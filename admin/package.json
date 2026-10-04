@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test:e2e:dashboard-designer": "node e2e/dashboard-designer/run.mjs",
+    "test:e2e:composer-send-recovery": "node e2e/composer-send-recovery/run.mjs",
     "build": "node --max-old-space-size=5120 --input-type=module -e \"import { build } from 'vite'; await build()\"",
     "predev": "node ../api/scripts/check-dev-port.mjs --admin",
     "dev": "vite",

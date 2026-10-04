@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -41,7 +40,7 @@ import {
   newChannelConversationMessageId,
   reviveChannelConversationDraft,
   type ChannelConversationDraft,
-} from '../lib/channel-conversation-draft'
+} from '../components/features/channels/channel-conversation-draft'
 import {
   composerAttachmentIdsMatch,
   isDefinitiveSendRefusal,
@@ -106,8 +105,6 @@ export const ChannelConversationComposePage = () => {
   const sendAttempt = draft.draft.sendAttempt
   const setDraft = draft.setDraft
   const draftRevision = draft.revision
-  // Staged exactly as in any conversation — paste, the paperclip, a drop —
-  // and linked by the first message, which is what makes them its files.
   const attachments = useComposerAttachments()
   const addFiles = attachments.addFiles
   const [attachmentsRevisionReady, setAttachmentsRevisionReady] = useState<number | null>(null)
@@ -124,6 +121,13 @@ export const ChannelConversationComposePage = () => {
     }
     activeAttemptIdRef.current = null
   }
+  useEffect(() => () => {
+    activeDraftContextRef.current = {
+      ...activeDraftContextRef.current,
+      generation: activeDraftContextRef.current.generation + 1,
+    }
+    activeAttemptIdRef.current = null
+  }, [])
 
   const setMessage = useCallback((value: string) => {
     if (sending.current || sendAttempt) return
@@ -164,11 +168,7 @@ export const ChannelConversationComposePage = () => {
   const close = useCallback(() => {
     void navigate(returnTo, { replace: true })
   }, [navigate, returnTo])
-  // A route, not a popup — the phone-navigation stack already owns Back for
-  // it there (docs/navigation/overview.md §6), so it registers as a modal overlay only
-  // on `split`, where it visually IS a centred dialog over the channel list.
-  // Never a breakpoint read of its own: `phoneLayout` is the layout question
-  // this page already answers for its own scrim/full-screen branch.
+  // Phone navigation owns Back; on split, the route is a centred modal.
   const overlay = useOverlay({
     id: 'channel-conversation-compose',
     initialFocusRef: addressInputRef,
@@ -435,10 +435,7 @@ export const ChannelConversationComposePage = () => {
                 />
               </div>
 
-              {/* The one composer (docs/standards/design-system.md), so a new
-                  conversation's first message is written with everything any
-                  other message is: paste, the paperclip, emoji, dictation. It
-                  brings its own gutter within the shell's visible viewport. */}
+              {/* Shared composer for first messages and existing conversations. */}
               <div className="mt-auto flex-shrink-0">
                 <ChannelComposer
                   attachments={attachments}
