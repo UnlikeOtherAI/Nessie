@@ -7,7 +7,7 @@
     "complete": "Sie sind vom Bezahlvorgang zurück. Wir prüfen den Status.",
     "refreshing": "Zahlung wird überprüft…",
     "refresh": "Erneut prüfen",
-    "continuePayment": "Mit der Zahlung fortfahren",
+    "continuePayment": "Zahlung fortsetzen",
     "refreshFailed": "Die Zahlung kann gerade nicht überprüft werden.",
     "detailsRefreshFailed": "Der Zahlungsstatus ist bestätigt, aber die Abrechnungsdaten konnten nicht aktualisiert werden.",
     "openUnsupported": "Aktualisieren Sie Nessie und öffnen Sie den Checkout erneut.",
@@ -42,8 +42,7 @@
       "closed": "Abgeschlossen"
     },
     "currencyTotals_one": "Summe für {{count}} Währung",
-    "currencyTotals_other": "Summen für {{count}} Währungen",
-    "providerGrouping": "Die Übersicht ist nach abgerechnetem Dienst gruppiert. Die Nutzung einzelner KI-Anbieter ist hier nicht verfügbar."
+    "currencyTotals_other": "Summen für {{count}} Währungen"
   },
   "credits": {
     "usedByService": "Verbrauch nach Dienst",
@@ -171,7 +170,7 @@
     "calledThrough": "Aufgerufen über",
     "linesOf": "{{lines}} von {{total}} Positionen",
     "noMeteredUsage": "In diesem Zeitraum gab es keine gemessene Nutzung.",
-    "providerGrouping": "Gruppiert nach dem Abrechnungsprodukt, dem aufrufenden Produkt und der Herkunft in Nessie. Das Protokoll erfasst die Nutzung nicht für einzelne KI-Anbieter, etwa einen Modellanbieter.",
+    "providerGrouping": "Die Übersicht ist nach abgerechnetem Dienst gruppiert. Die Nutzung einzelner KI-Anbieter ist hier nicht verfügbar.",
     "access": {
       "direct": "Direkter Zugang",
       "indirect": "Zugang über einen anderen Dienst"

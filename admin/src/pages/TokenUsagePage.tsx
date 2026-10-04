@@ -84,22 +84,24 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
                   <p className="mt-1 text-sm">{t(paymentRefresh.status === 'purchaseProjectionRefreshFailed'
                     ? 'checkout.detailsRefreshFailed' : 'checkout.refreshFailed')}</p>
                 )}
-                {paymentRefresh.canContinuePayment && (
-                  <button className="admin-button admin-button-primary mt-3" type="button"
-                    disabled={paymentRefresh.continuePaymentPending}
-                    onClick={() => { void paymentRefresh.continuePayment() }}>
-                    {t('checkout.continuePayment')}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {paymentRefresh.canContinuePayment && (
+                    <button className="admin-button admin-button-primary" type="button"
+                      disabled={paymentRefresh.continuePaymentPending}
+                      onClick={() => { void paymentRefresh.continuePayment() }}>
+                      {t('checkout.continuePayment')}
+                    </button>
+                  )}
+                  <button className="admin-button admin-button-secondary" type="button"
+                    disabled={paymentRefresh.status === 'refreshing'} onClick={paymentRefresh.refresh}>
+                    {t('checkout.refresh')}
                   </button>
-                )}
+                </div>
                 {continuePaymentError && (
                   <p className="mt-2 text-sm text-[color:var(--danger-text)]" role="alert">
                     {continuePaymentError}
                   </p>
                 )}
-                <button className="admin-button admin-button-secondary mt-3" type="button"
-                  disabled={paymentRefresh.status === 'refreshing'} onClick={paymentRefresh.refresh}>
-                  {t('checkout.refresh')}
-                </button>
               </Notice>
             </div>
           )}

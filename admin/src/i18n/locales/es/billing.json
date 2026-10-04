@@ -7,7 +7,7 @@
     "complete": "Ha vuelto del pago. Estamos comprobando su estado.",
     "refreshing": "Comprobando el pago…",
     "refresh": "Volver a comprobar",
-    "continuePayment": "Continuar con el pago",
+    "continuePayment": "Continuar el pago",
     "refreshFailed": "No podemos comprobar el pago ahora.",
     "detailsRefreshFailed": "El estado del pago está verificado, pero no se pudieron actualizar los datos de facturación.",
     "openUnsupported": "Actualiza Nessie y vuelve a abrir el pago.",
@@ -42,8 +42,7 @@
       "closed": "Cerrado"
     },
     "currencyTotals_one": "Total en {{count}} moneda",
-    "currencyTotals_other": "Totales para {{count}} divisas",
-    "providerGrouping": "El resumen se agrupa por servicio facturado. Aquí no está disponible el uso de cada proveedor de IA."
+    "currencyTotals_other": "Totales para {{count}} divisas"
   },
   "credits": {
     "usedByService": "Uso por servicio",
@@ -171,7 +170,7 @@
     "calledThrough": "Llamado a través de",
     "linesOf": "{{lines}} de {{total}} partidas",
     "noMeteredUsage": "No hubo uso medido en este período.",
-    "providerGrouping": "Agrupado por producto de facturación, llamante y origen de Nessie. El protocolo no registra el uso de cada proveedor de IA, como un proveedor de modelos.",
+    "providerGrouping": "El resumen se agrupa por servicio facturado. Aquí no está disponible el uso de cada proveedor de IA.",
     "access": {
       "direct": "Acceso directo",
       "indirect": "Acceso a través de otro servicio"

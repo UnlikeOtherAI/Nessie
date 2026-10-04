@@ -7,7 +7,7 @@
     "complete": "Jste zpět z platby. Ověřujeme její stav.",
     "refreshing": "Ověřujeme platbu…",
     "refresh": "Zkontrolovat znovu",
-    "continuePayment": "Pokračovat k platbě",
+    "continuePayment": "Pokračovat v platbě",
     "refreshFailed": "Stav platby teď nemůžeme ověřit.",
     "detailsRefreshFailed": "Stav platby je ověřený, ale fakturační údaje se nepodařilo obnovit.",
     "openUnsupported": "Aktualizujte aplikaci a otevřete platbu znovu.",
@@ -43,8 +43,7 @@
     },
     "currencyTotals_one": "Součet pro {{count}} měnu",
     "currencyTotals_few": "Součty pro {{count}} měny",
-    "currencyTotals_other": "Součty pro {{count}} měn",
-    "providerGrouping": "Přehled je podle účtované služby. Spotřeba jednotlivých poskytovatelů AI zde není k dispozici."
+    "currencyTotals_other": "Součty pro {{count}} měn"
   },
   "credits": {
     "usedByService": "Spotřeba podle služeb",
@@ -172,7 +171,7 @@
     "calledThrough": "Voláno přes",
     "linesOf": "{{lines}} z {{total}} položek",
     "noMeteredUsage": "V tomto období není měřená spotřeba.",
-    "providerGrouping": "Seskupeno podle produktu pro fakturaci, volání a původ v Nessie. Protokol nesleduje spotřebu jednotlivých poskytovatelů AI, například dodavatele modelu.",
+    "providerGrouping": "Přehled je podle účtované služby. Spotřeba jednotlivých poskytovatelů AI zde není k dispozici.",
     "access": {
       "direct": "Přímý přístup",
       "indirect": "Přístup přes jinou službu"

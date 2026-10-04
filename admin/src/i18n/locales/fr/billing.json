@@ -7,7 +7,7 @@
     "complete": "Vous êtes de retour du paiement. Nous vérifions son état.",
     "refreshing": "Vérification du paiement…",
     "refresh": "Vérifier à nouveau",
-    "continuePayment": "Continuer le paiement",
+    "continuePayment": "Reprendre le paiement",
     "refreshFailed": "Impossible de vérifier le paiement pour le moment.",
     "detailsRefreshFailed": "Le statut du paiement est vérifié, mais les données de facturation n’ont pas pu être actualisées.",
     "openUnsupported": "Mettez Nessie à jour, puis rouvrez le paiement.",
@@ -42,8 +42,7 @@
       "closed": "Clôturé"
     },
     "currencyTotals_one": "Total pour {{count}} devise",
-    "currencyTotals_other": "Totaux pour {{count}} devises",
-    "providerGrouping": "Le récapitulatif est regroupé par service facturé. L’usage de chaque fournisseur d’IA n’est pas disponible ici."
+    "currencyTotals_other": "Totaux pour {{count}} devises"
   },
   "credits": {
     "usedByService": "Utilisation par service",
@@ -171,7 +170,7 @@
     "calledThrough": "Appelé via",
     "linesOf": "{{lines}} sur {{total}} lignes",
     "noMeteredUsage": "Aucune utilisation mesurée sur cette période.",
-    "providerGrouping": "Regroupé selon le produit de facturation, l’appelant et l’origine dans Nessie. Le protocole ne suit pas l’utilisation par fournisseur d’IA individuel, comme un fournisseur de modèles.",
+    "providerGrouping": "Le récapitulatif est regroupé par service facturé. L’usage de chaque fournisseur d’IA n’est pas disponible ici.",
     "access": {
       "direct": "Accès direct",
       "indirect": "Accès via un autre service"
