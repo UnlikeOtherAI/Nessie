@@ -71,6 +71,27 @@ Local persistence verification uses a dedicated PostgreSQL 16 container with
 separate disposable databases for all four repositories. These are not the
 shared developer or production databases.
 
+## Interim local evidence
+
+Sol's UOA populated migration regression verifies an unambiguous team backfill,
+an ambiguous organisation settlement held without apportioning its historic
+debit, exact financial-total preservation, and restoration of the identity
+trigger after an injected migration failure. The focused persistence suite
+passed eight tests. UOA Admin typecheck, lint and headless dialog checks passed;
+the service and tariff dialogs visibly default to 3,000 basis points (30%).
+
+Water's focused consumer suite passed 44 tests. Nessie's Swift relay concurrency
+proof covers concurrent sends, durable sequence restoration and isolation of a
+failed older call from a later call. These are local proofs, not production
+provider reconciliation. The broad Nessie run passed 3,005 admin, 695 runtime
+and 1,927 worker unit tests before unrelated worker database fixture failures;
+it was stopped and does not establish a full passing database suite.
+
+Remaining review includes malformed optional receipt dimensions, exact decimal
+rate snapshots, provider-resolved pricing, historic payer intervals, net Stripe
+allocation and operator reconciliation. Acceptance items above remain pending
+until the complete implementations are integrated and verified.
+
 ## Voice metering decision
 
 The current voice standard requires a direct device-to-Google socket. Sol's
