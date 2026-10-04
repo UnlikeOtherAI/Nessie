@@ -66,6 +66,36 @@ databaseTest('run billing origin survives replay and binds each child to its adm
       budget_run_id: root.id, budget_run_started_at: createdAt.toISOString(),
       budget_run_owner_sub: owner,
     })
+    // A checkpoint continuation, a continuation of that continuation, and
+    // a restarted run must not acquire a fresh commercial root budget.
+    let parentId = root.id
+    for (const field of ['continuationOfRunId', 'continuationOfRunId', 'restartOfRunId'] as const) {
+      const resumed = await prisma.run.create({ data: {
+        agentId: agent.id, threadId: thread.id, status: 'completed',
+        [field]: parentId, createdAt: childAt,
+      } })
+      await enqueue(resumed.id)
+      assert.deepEqual(await loadRunBillingOrigin(prisma,
+        { ...attribution, runId: resumed.id }, owner), {
+        run_started_at: childAt.toISOString(), run_owner_sub: owner,
+        budget_run_id: root.id, budget_run_started_at: createdAt.toISOString(),
+        budget_run_owner_sub: owner,
+      })
+      parentId = resumed.id
+    }
+    const historical = await prisma.run.create({ data: {
+      agentId: agent.id, threadId: thread.id, status: 'completed',
+    } })
+    const historicalContinuation = await prisma.run.create({ data: {
+      agentId: agent.id, threadId: thread.id, status: 'completed',
+      continuationOfRunId: historical.id, createdAt: childAt,
+    } })
+    await enqueue(historicalContinuation.id)
+    assert.deepEqual(await loadRunBillingOrigin(prisma,
+      { ...attribution, runId: historicalContinuation.id }, owner), {
+      run_started_at: childAt.toISOString(), run_owner_sub: owner,
+      budget_run_id: historical.id,
+    })
     await enqueue(child.id, 'another-owner')
     assert.deepEqual(await loadRunBillingOrigin(prisma, attribution, owner), claims)
     await assert.rejects(loadRunBillingOrigin(prisma, attribution, 'another-owner'), /captured billing origin/)
