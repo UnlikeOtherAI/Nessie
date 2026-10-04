@@ -28,6 +28,16 @@ const BILLING_ACTION_FALLBACK = 'Something went wrong. Try again.'
 const mutationErrorMessage = (error: unknown): string | null =>
   error ? formErrorMessage(error, BILLING_ACTION_FALLBACK) : null
 
+const fixedSeats = (plan: { monthly_subscription: { charge_basis: string; seat_policy: string | null } }) =>
+  plan.monthly_subscription.charge_basis === 'per_seat'
+    && plan.monthly_subscription.seat_policy === 'fixed'
+
+const validFixedSeatQuantity = (value: string): number | null => {
+  const quantity = value ? Number(value) : NaN
+  return Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= 1_000_000
+    ? quantity : null
+}
+
 const actionButtonClass = (
   action: BillingStatementAction,
 ): string =>
@@ -46,6 +56,8 @@ export const UoaBillingPlanSummary = () => {
   const { t } = useTranslation('billing')
   const statement = useUoaBillingStatement()
   const hostedAction = useUoaBillingHostedAction()
+  const [seatQuantity, setSeatQuantity] = useState('')
+  const [seatError, setSeatError] = useState(false)
   const data = statement.data
   const upgrade = data?.actions.find((action) => action.id === 'upgrade')
 
@@ -53,7 +65,11 @@ export const UoaBillingPlanSummary = () => {
 
   const runUpgrade = () => {
     if (!upgrade?.enabled) return
-    hostedAction.mutate('upgrade', {
+    const quantity = fixedSeats(data.plan) ? validFixedSeatQuantity(seatQuantity) : null
+    if (fixedSeats(data.plan) && quantity === null) { setSeatError(true); return }
+    setSeatError(false)
+    hostedAction.mutate(quantity !== null
+      ? { id: 'upgrade', fixedSeatQuantity: quantity } : 'upgrade', {
       onSuccess: (result) => {
         window.location.assign(result.redirect_url)
       },
@@ -69,13 +85,19 @@ export const UoaBillingPlanSummary = () => {
             {data.plan.display_name}
           </div>
           <div className="mt-1 text-[color:var(--tx2)]">
-            {t('statement.planTerms', {
+            {t(data.plan.monthly_subscription.amount_role === 'per_seat_unit'
+              ? 'statement.planTermsPerSeat' : 'statement.planTerms', {
               monthly: data.plan.monthly_subscription.display,
             })}
           </div>
         </div>
         {upgrade && (
           <div className="flex flex-none items-center gap-3">
+            {fixedSeats(data.plan) && <label className="text-sm font-medium">{t('statement.fixedSeatsLabel')}
+              <input className="mt-1 block min-h-11 w-32 rounded-lg border border-[color:var(--bd)] bg-transparent px-3"
+                type="number" min={1} max={1000000} step={1} required
+                value={seatQuantity} onChange={(event) => setSeatQuantity(event.target.value)} />
+            </label>}
             <button
               className="admin-button admin-button-primary"
               disabled={!upgrade.enabled || hostedAction.isPending}
@@ -88,6 +110,7 @@ export const UoaBillingPlanSummary = () => {
           </div>
         )}
       </div>
+      {seatError && <p className="mt-3 text-xs text-[color:var(--danger-text)]" role="alert">{t('statement.fixedSeatsError')}</p>}
       {hostedAction.error instanceof Error && (
         <div className="mt-3 text-xs text-[color:var(--danger-text)]">
           {hostedAction.error.message}
@@ -101,6 +124,8 @@ export const UoaBillingStatementPanel = () => {
   const { t } = useTranslation('billing')
   const statement = useUoaBillingStatement()
   const hostedAction = useUoaBillingHostedAction()
+  const [seatQuantity, setSeatQuantity] = useState('')
+  const [seatError, setSeatError] = useState(false)
   const previewAction = useUoaBillingCancellationPreview()
   const confirmAction = useUoaBillingCancellationConfirm()
   const [preview, setPreview] =
@@ -125,7 +150,15 @@ export const UoaBillingStatementPanel = () => {
       setPreview(result)
       return
     }
-    const result = await hostedAction.mutateAsync(action.id)
+    const quantity = action.id === 'upgrade' && data && fixedSeats(data.plan)
+      ? validFixedSeatQuantity(seatQuantity) : null
+    if (action.id === 'upgrade' && data && fixedSeats(data.plan) && quantity === null) {
+      setSeatError(true)
+      return
+    }
+    setSeatError(false)
+    const result = await hostedAction.mutateAsync(quantity !== null
+      ? { id: 'upgrade', fixedSeatQuantity: quantity } : action.id)
     window.location.assign(result.redirect_url)
   }
 
@@ -237,6 +270,13 @@ export const UoaBillingStatementPanel = () => {
                           )}
                         </div>
                       </div>
+                      {action.id === 'upgrade' && data && fixedSeats(data.plan) && action.enabled && (
+                        <label className="text-sm font-medium">{t('statement.fixedSeatsLabel')}
+                          <input className="mt-1 block min-h-11 w-32 rounded-lg border border-[color:var(--bd)] bg-transparent px-3"
+                            type="number" min={1} max={1000000} step={1} required
+                            value={seatQuantity} onChange={(event) => setSeatQuantity(event.target.value)} />
+                        </label>
+                      )}
                       <button
                         className={actionButtonClass(action)}
                         data-testid={`uoa-billing-action-${action.id}`}
@@ -256,6 +296,7 @@ export const UoaBillingStatementPanel = () => {
           )}
         </QueryState>
 
+        {seatError && <p className="mt-3 text-xs text-[color:var(--danger-text)]" role="alert">{t('statement.fixedSeatsError')}</p>}
         {actionError && (
           <div className="mt-4 text-sm text-[color:var(--danger-text)]">
             {actionError}

@@ -29,6 +29,7 @@ import {
   AuditEntryPage,
   AutomationsPage,
   BillingPage,
+  BillingCyclesPage,
   BoardSettingsPage,
   ChannelConversationComposePage,
   CompanyAccountPage,
@@ -405,6 +406,7 @@ export const router = createBrowserRouter([
       { path: '/admin/keys', element: lazyElement(KeysPage, 'list') },
       { path: '/admin/usage', element: lazyElement(UsagePage, 'detail') },
       { path: '/admin/billing', element: lazyElement(BillingPage, 'detail') },
+      { path: '/admin/billing/cycles', element: lazyElement(BillingCyclesPage, 'detail') },
       { path: '/admin/security', element: lazyElement(OrganizationSecurityPage, 'list') },
       { path: '/admin/security/audit/:entryId', element: lazyElement(AuditEntryPage, 'detail') },
       {

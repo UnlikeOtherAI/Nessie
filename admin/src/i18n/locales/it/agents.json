@@ -124,7 +124,7 @@
     "empty": "(Vuoto)",
     "spaceUnavailable": "Questo spazio dei documenti non è disponibile.",
     "loading": "Caricamento documenti…",
-    "overTokenLimit": "Le istruzioni principali sono di {{estimated}} token circa, oltre il limite di {{limit}}. Accorciale prima che l’agente possa avviare o riprendere un’esecuzione.",
+    "overTokenLimit": "Le istruzioni principali sono troppo lunghe per questo modello. Accorciale prima di avviare o riprendere l’agente.",
     "guidance": "I file AGENTS.md e personality.md pubblicati definiscono ogni nuova esecuzione. I documenti possono avere accesso più limitato rispetto all’agente. Non salvare segreti qui.",
     "readOnly": "Sola lettura",
     "loadFailed": "Impossibile caricare i documenti di questo agente.",

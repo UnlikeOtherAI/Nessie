@@ -5,6 +5,7 @@ import { BudgetDialog } from '../../components/features/usage/BudgetDialog'
 import { BudgetsSection } from '../../components/features/usage/BudgetsSection'
 import { LocalUsageSection } from '../../components/features/usage/LocalUsageSection'
 import { OrganizationAdminGate } from '../../components/shared/OrganizationAdminGate'
+import { useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
 import { PageBody } from '../../components/shared/PageBody'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -17,18 +18,16 @@ type BudgetDialogState = { budget: BudgetStatus | null; open: boolean; serial: n
 
 /**
  * Admin › Usage and limits (`/admin/usage`): what the organisation used, from
- * Nessie's own records, and the budgets that cap it — in tokens and estimated
- * US dollars, never the billing service's credits (Credits and billing is that
- * page, and the two never render together). Owner-only.
- *
- * The breakdowns behind these numbers are Advanced › Telemetry, and the prices
- * the estimates use are Advanced › Model pricing.
+ * Nessie's technical records are visible only to a verified instance operator.
+ * Customer managers retain the existing budget controls until the UOA credit
+ * budget relay replaces them; UOA's customer charges are never inferred here.
  */
 export const UsagePage = () => {
   const { t } = useTranslation('operations')
   const { me } = useAuthSession()
   // The reads below stay disabled for anyone the gate refuses.
   const isOrganizationAdmin = useIsOrganizationAdmin()
+  const isSuperAdmin = useIsSuperAdmin()
   const budgets = useBudgets(isOrganizationAdmin)
   const [dialog, setDialog] = useState<BudgetDialogState>({ budget: null, open: false, serial: 0 })
   const openDialog = (budget: BudgetStatus | null) =>
@@ -52,7 +51,7 @@ export const UsagePage = () => {
       <ScreenHeader actions={actions} eyebrow={t('rootPages.organisation')} title={t('rootPages.usageTitle')} />
       <OrganizationAdminGate>
         <PageBody>
-          <LocalUsageSection enabled={isOrganizationAdmin} />
+          {isSuperAdmin ? <LocalUsageSection enabled /> : null}
           <BudgetsSection budgets={budgets} onEdit={openDialog} />
         </PageBody>
         {me ? (

@@ -25,23 +25,25 @@ file is the rule**.
   linked UOA user/org/team, rejects local team drift, and lets UOA
   independently recheck billing-manager membership. The public
   protocol is consumed from the MIT-licensed
-  `@unlikeotherai/billing-statement-protocol` 2.0.0 package, vendored
+  `@unlikeotherai/billing-statement-protocol` 5.0.0 package, vendored
   byte-for-byte from UOA commit
-  `20dd1829ea23f0e391f816befedcb1bb9d66f9be` and protected by a root SHA-256
+  `1d3663188417fb1a370861ca4959eb1ca90d0759` and protected by a root SHA-256
   verification gate. API validation uses its exported JSON Schemas and the
   admin imports its exported view-model types; local editable copies are
-  forbidden. This 2.0/3.0 producer contract still exposes
-  `pinned_inputs.tariff.id/version`; UOA must remove that private reference in
-  the next canonical package before the producer rollout, and all consumers
-  must revendor it. `/schemas/billing-statement-v2.json` is display-ready: Nessie
-  renders its customer plan, measured usage, UOA-authored charges, line items, totals, and the complete
-  connected-service team/origin/user portfolio from one exact Ledger
-  `metering-portfolio-v1` `group_by=user` snapshot without rating, aggregation,
-  share calculation, or cancellation reasoning. Frozen customer actions remain
+  forbidden. Statement V1/V2 protocols 5.0/6.0, Credits V1 protocol 2.0,
+  and Cycles V2 protocol 3.0 retain route schema versions 1/2. Private tariff
+  identifiers, provider costs, markup, tokens, calls, and modality dimensions
+  are absent from customer JSON and billing downloads. Nessie renders the
+  customer plan, consumed credits, UOA-authored charges, line items and totals
+  without rating, aggregation, or cancellation reasoning. The exact Ledger
+  `metering-portfolio-v1` `group_by=user` snapshot remains a private pinned input.
+  Frozen customer actions remain
   on the version-1 action contract. For actions the API re-fetches the statement,
   accepts only the
   frozen action-id/path pair, verifies its subject, and forwards UOA's
-  server-produced body unchanged. Browser-supplied action bodies and return URLs
+  server-produced body unchanged except the validated customer-selected
+  `fixed_seat_quantity` for fixed per-seat Checkout. The public monthly amount
+  there is a unit price, never a locally multiplied invoice total. Browser-supplied action bodies and return URLs
   are forbidden. Cancellation relays only UOA's opaque short-lived preview
   token, UOA idempotency key, and selected UOA choice; UOA locks and revalidates
   team-wide direct access before confirming. Nessie stores no tariff, Stripe
@@ -62,14 +64,23 @@ file is the rule**.
   validates the exact frozen action, and relays it unchanged.
   `/admin/billing` (Credits and billing) is the customer billing surface, and
   a person's own `/settings/usage` (Usage) is the same screen's member
-  projection; both contain only these UOA-authored models. Nessie's
-  owner-only local token, pricing, estimate, projection, connector, file, and
-  budget telemetry is isolated on its own pages — Usage and limits
-  (`/admin/usage`: usage and budgets), Advanced › Telemetry and Advanced ›
-  Model pricing — and must never be rendered beside customer credits or
-  statements.
+  projection; both contain only these UOA-authored models.
+  `/admin/billing/cycles` opens from Credits and billing. Its cursor-paginated
+  list and detail remain bound to the selected team. Only a verified current
+  organisation billing manager may see the separate organisation subscription
+  cycle. The API proxies only fixed canonical list/detail/download routes and
+  checks the signed product/subject/scope on every request. Legal invoice PDFs
+  and PDF/CSV usage breakdowns download separately when available; pending
+  documents are shown as pending. UOA-authored charges, paid/outstanding,
+  credits and seat intervals render verbatim.
+  No customer money is calculated locally or spread across team cycles.
+  Technical token/pricing telemetry remains private to the verified instance
+  super-admin in Advanced › Telemetry and Advanced › Model pricing; ordinary
+  organisation managers cannot read their API routes directly. The customer
+  Usage and limits screen is migrating to UOA-enforced credit budgets, with
+  the local storage quota kept separate.
   Integrated-product APIs do not query or return local usage summaries.
-  A consumer deployed before UOA starts serving protocol 2.0/3.0 fails
+  A consumer deployed before UOA starts serving these protocols fails
   statement reads closed until the producer rollout; it never interprets the
   earlier private shape as a public statement. Focused API checks run with
   `DATABASE_URL` set through
@@ -79,3 +90,5 @@ file is the rule**.
   local session; the call is bound to the linked user/org/team and fails login
   closed unless UOA returns `204` with `no-store`. Connector, DeepWater, agent,
   and other indirect execution paths never create this direct-access evidence.
+
+A voided manual invoice appears as a separate Voided cycle with no current amount due; the originally finalized legal invoice remains in its historical cycle.

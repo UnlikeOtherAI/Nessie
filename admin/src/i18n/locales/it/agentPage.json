@@ -155,7 +155,7 @@
     "documents": "I suoi documenti",
     "documentsDescription": "L'intero spazio dei documenti, AGENTS.md e personality.md tra questi. Un documento può essere condiviso in modo più ristretto rispetto all'agente.",
     "noDocumentAccess": "Puoi vedere questo agente, ma non le sue istruzioni o i suoi documenti.",
-    "overTokenLimit": "Queste istruzioni riguardano circa i token {{estimated}}, superiori al limite di token {{limit}}. Accorciarli prima che l'agente possa iniziare o riprendere il lavoro.",
+    "overTokenLimit": "Queste istruzioni sono troppo lunghe per questo modello. Accorciale prima di avviare o riprendere il lavoro.",
     "todosOff": "Le cose da fare sono terminate per questo agente.",
     "turnOnTodos": "Attivali nelle Impostazioni",
     "openTodos": "Apri le attività"

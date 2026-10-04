@@ -60,7 +60,6 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
     budget.maxCostCents === undefined ? null : t('outcome.budgetMoney', {
       amount: money(budget.maxCostCents, budget.currency, i18n.language),
     }),
-    budget.maxTokens === undefined ? null : t('outcome.budgetTokens', { count: budget.maxTokens }),
     budget.maxToolCalls === undefined ? null : t('outcome.budgetCalls', { count: budget.maxToolCalls }),
   ].filter((part): part is string => part !== null) : []
   const waitingAccess = job?.accessBlocks.filter((block) =>
