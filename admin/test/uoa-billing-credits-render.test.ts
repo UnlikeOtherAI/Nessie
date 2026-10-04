@@ -139,7 +139,7 @@ const renderCredits = (
     canReadStatement: credits.viewer.role === 'billing_manager',
     scope,
   })
-  queryClient.setQueryData(billingCreditsKey(scope, 'en-US'), credits)
+  queryClient.setQueryData(billingCreditsKey(scope, 'en-GB'), credits)
   return renderToStaticMarkup(
     createElement(
       QueryClientProvider,

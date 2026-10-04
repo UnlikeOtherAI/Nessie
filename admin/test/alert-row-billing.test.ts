@@ -45,7 +45,7 @@ const rendered = (alert: UserAlertRecord) => renderToStaticMarkup(createElement(
 
 test('billing notices contain only localized source attention and open the shared billing surface', () => {
   assert.match(rendered(billingAlert('billing_attention', 'card_expired')),
-    />The team's payment card has expired</)
+    />The team&#x27;s payment card has expired</)
   assert.match(rendered(billingAlert('billing_funding_request')),
     />A team member asked the billing manager to review billing</)
   assert.deepEqual(getAlertLink(billingAlert('billing_attention', 'card_expired')), { to: '/settings/usage' })

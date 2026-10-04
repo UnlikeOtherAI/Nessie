@@ -7,7 +7,7 @@ test('the selected supported language is forwarded without region guessing', () 
   assert.equal(selectedBillingLocale('cs'), 'cs')
   assert.equal(selectedBillingLocale('en-GB'), 'en-GB')
   assert.equal(selectedBillingLocale('de'), 'de')
-  assert.equal(selectedBillingLocale('cs-CZ'), 'en-US')
+  assert.equal(selectedBillingLocale('cs-CZ'), 'en-GB')
 })
 
 test('billing URLs preserve an existing query and append a single selected locale', () => {
