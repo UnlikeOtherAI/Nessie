@@ -153,7 +153,7 @@ try {
   assert.equal(web.state.purchases, 0, 'a checkout return cannot create a purchase')
   assert.match(await notice.getByRole('status').getAttribute('class'), /info-soft/)
   await web.page.waitForTimeout(350)
-  await web.page.screenshot({ path: resolve(output, 'billing-return-desktop.png'), fullPage: true })
+  await web.page.screenshot({ animations: 'disabled', path: resolve(output, 'billing-return-desktop.png'), fullPage: true })
   report.push({ case: 'capability 503 → retry → scoped bounded refresh', passed: true, reads: settledReads })
 
   // The option must expose both price and credits without hover, using radios.
@@ -163,7 +163,7 @@ try {
   assert.ok((await buy.innerText()).includes(manager.funding_policy.offers[0].payment_amount.display))
   assert.ok((await buy.innerText()).includes(manager.funding_policy.offers[0].credits_received.display))
   await web.page.waitForTimeout(350)
-  await web.page.screenshot({ path: resolve(output, 'billing-buy-desktop.png'), fullPage: true })
+  await web.page.screenshot({ animations: 'disabled', path: resolve(output, 'billing-buy-desktop.png'), fullPage: true })
   await web.page.keyboard.press('Escape')
   await web.page.getByRole('button', { name: new RegExp(manager.automatic_top_up.display_status) }).click()
   const auto = web.page.getByRole('dialog')
@@ -174,20 +174,26 @@ try {
     }
   }
   await web.page.waitForTimeout(350)
-  await web.page.screenshot({ path: resolve(output, 'billing-auto-desktop.png'), fullPage: true })
+  await web.page.screenshot({ animations: 'disabled', path: resolve(output, 'billing-auto-desktop.png'), fullPage: true })
   await web.page.keyboard.press('Escape')
-  await web.page.setViewportSize({ width: 390, height: 844 })
-  await web.page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
-  await web.page.waitForTimeout(350)
-  await web.page.screenshot({ path: resolve(output, 'billing-buy-phone.png'), fullPage: true })
-  assert.ok(await buy.evaluate((element) => element.scrollWidth <= element.clientWidth + 1))
-  await web.page.keyboard.press('Escape')
-  await web.page.getByRole('button', { name: new RegExp(manager.automatic_top_up.display_status) }).click()
-  await web.page.waitForTimeout(350)
-  await web.page.screenshot({ path: resolve(output, 'billing-auto-phone.png'), fullPage: true })
-  assert.ok(await auto.evaluate((element) => element.scrollWidth <= element.clientWidth + 1))
-  report.push({ case: 'visible price, credits and consent terms at desktop and 390px', passed: true })
   await web.context.close()
+  // A phone has its own shell from first paint. Resizing the desktop shell
+  // mid-dialog can legitimately remount its route during the transition.
+  const mobileOffers = await fixtureContext(browser, { width: 390, touch: true })
+  await mobileOffers.page.goto(`${ADMIN_URL}/admin/billing`)
+  await mobileOffers.page.getByTestId('remaining-credits').waitFor()
+  await mobileOffers.page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
+  const phoneDialog = mobileOffers.page.getByRole('dialog')
+  await phoneDialog.getByRole('radio').first().waitFor()
+  await mobileOffers.page.screenshot({ animations: 'disabled', path: resolve(output, 'billing-buy-phone.png'), fullPage: true })
+  assert.ok(await phoneDialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1))
+  await mobileOffers.page.keyboard.press('Escape')
+  await mobileOffers.page.getByRole('button', { name: new RegExp(manager.automatic_top_up.display_status) }).click()
+  await phoneDialog.getByRole('radio').first().waitFor()
+  await mobileOffers.page.screenshot({ animations: 'disabled', path: resolve(output, 'billing-auto-phone.png'), fullPage: true })
+  assert.ok(await phoneDialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1))
+  report.push({ case: 'visible price, credits and consent terms at desktop and 390px', passed: true })
+  await mobileOffers.context.close()
 
   for (const locale of ['cs', 'de']) {
     const localized = await fixtureContext(browser, { locale })
@@ -201,13 +207,13 @@ try {
       exact: true,
     }).waitFor()
     assert.doesNotMatch(await statement.innerText(), /\b(?:UOA|SSO|indirect|Metered usage)\b/)
-    await localized.page.screenshot({ path: resolve(output, `billing-statement-products-${locale}.png`), fullPage: true })
+    await localized.page.screenshot({ animations: 'disabled', path: resolve(output, `billing-statement-products-${locale}.png`), fullPage: true })
     for (const tab of ['people', 'providers']) {
       await statement.getByRole('tab', { name: copy.details[tab], exact: true }).click()
       await statement.getByRole('tab', { name: copy.details[tab], exact: true, selected: true }).waitFor()
       await statement.getByText(tab === 'people' ? 'viewer_synthetic' : 'Nessie', { exact: true }).click()
       await statement.getByText(copy.details.units.tokens, { exact: tab === 'people' }).waitFor()
-      await localized.page.screenshot({ path: resolve(output, `billing-statement-${tab}-${locale}.png`), fullPage: true })
+      await localized.page.screenshot({ animations: 'disabled', path: resolve(output, `billing-statement-${tab}-${locale}.png`), fullPage: true })
     }
     report.push({ case: `source statement, actions and usage details consistently use ${locale}`, passed: true })
     await localized.context.close()
@@ -247,7 +253,7 @@ try {
   await native.page.waitForTimeout(350)
   assert.match(await native.page.getByTestId('uoa-billing-checkout-return')
     .getByRole('status').getAttribute('class'), /success-soft/)
-  await native.page.screenshot({ path: resolve(output, 'billing-purchase-confirmed-phone.png'), fullPage: true })
+  await native.page.screenshot({ animations: 'disabled', path: resolve(output, 'billing-purchase-confirmed-phone.png'), fullPage: true })
   report.push({ case: 'native handoff retains WebView and refreshes on foreground', passed: true })
   await native.context.close()
 
@@ -324,7 +330,7 @@ try {
     } else {
       assert.equal(await resume.count(), 0, 'non-resumable purchases have no invented payment action')
     }
-    await payment.page.screenshot({ path: resolve(output, `billing-purchase-${outcome}-phone.png`), fullPage: true })
+    await payment.page.screenshot({ animations: 'disabled', path: resolve(output, `billing-purchase-${outcome}-phone.png`), fullPage: true })
     report.push({ case: `exact purchase ${outcome} has truthful copy and only an authorized continuation`, passed: true })
     await payment.context.close()
   }
@@ -344,7 +350,7 @@ try {
   assert.equal(coldReturn.state.purchaseStatusReads[0]?.purchaseId, 'synthetic-purchase-123')
   assert.equal(coldReturn.state.purchases, 1)
   assert.equal(await coldReturn.page.getByText('Platba potvrzena', { exact: true }).count(), 0)
-  await coldReturn.page.screenshot({ path: resolve(output, 'billing-cancelled-browser-return.png'), fullPage: true })
+  await coldReturn.page.screenshot({ animations: 'disabled', path: resolve(output, 'billing-cancelled-browser-return.png'), fullPage: true })
   report.push({ case: 'cold browser return after cancellation verifies the same purchase without assuming payment', passed: true })
   await coldReturn.context.close()
 
@@ -424,7 +430,7 @@ try {
     await page.goto(`${ADMIN_URL}/login?code=synthetic-code&state=synthetic-state`)
     await page.getByRole('alert').filter({ hasText: copy }).waitFor()
     assert.doesNotMatch(await page.locator('body').innerText(), /Private upstream diagnostic|\bUOA\b/)
-    await page.screenshot({ path: resolve(output, `first-sign-in-${code}.png`), fullPage: true })
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `first-sign-in-${code}.png`), fullPage: true })
     report.push({ case: `first sign-in ${code} explains the actual cause`, passed: true })
     await context.close()
   }
@@ -433,7 +439,7 @@ try {
   const pages = browser?.contexts().flatMap((context) => context.pages()) ?? []
   for (const [index, page] of pages.entries()) {
     if (page.isClosed()) continue
-    await page.screenshot({ path: resolve(output, `billing-failure-${index}.png`), fullPage: true })
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `billing-failure-${index}.png`), fullPage: true })
     await writeFile(resolve(output, `billing-failure-${index}.txt`), await page.locator('body').innerText())
   }
   throw error
