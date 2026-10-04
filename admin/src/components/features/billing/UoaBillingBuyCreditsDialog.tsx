@@ -47,7 +47,7 @@ export const UoaBillingBuyCreditsDialog = ({
             reason: offer.unavailable_reason ?? t('buy.unavailable'),
           })
         : null,
-    ].filter(Boolean).join(' · '),
+    ].filter(Boolean).join(' '),
     disabled: !offer.available,
   }))
 

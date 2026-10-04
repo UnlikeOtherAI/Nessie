@@ -20,7 +20,6 @@
     "planTerms": "{{monthly}}/měs. · přirážka {{markup}} · kredity a předplatná se účtují zvlášť",
     "comparePlans": "Porovnat tarify",
     "actionError": "Něco se pokazilo. Zkuste to znovu.",
-    "sourceDescription": "Úplný výpis poskytuje fakturace UnlikeOtherAI (SSO): podmínky tarifu, ocenění spotřeby, přiřazení služeb, položky a akce. Nessie komerční fakturaci nepočítá.",
     "unavailable": "Fakturace není dostupná.",
     "loading": "Načítání výpisu zákazníka…",
     "totalDue": "Celkem k úhradě",
@@ -36,9 +35,14 @@
     "subscription": "Předplatné",
     "notSubscribed": "Bez předplatného",
     "cancellationScheduled": "Zrušení je naplánováno",
-    "managedBySso": "Předplatné spravuje SSO",
-    "noDirectSubscription": "Žádné přímé předplatné",
-    "actions": "Akce"
+    "actions": "Akce",
+    "period": {
+      "open": "Probíhá",
+      "closed": "Uzavřeno"
+    },
+    "currencyTotals_one": "Součet pro {{count}} měnu",
+    "currencyTotals_few": "Součty pro {{count}} měny",
+    "currencyTotals_other": "Součty pro {{count}} měn"
   },
   "credits": {
     "usedByService": "Spotřeba podle služeb",
@@ -155,7 +159,19 @@
     "calledThrough": "Voláno přes",
     "linesOf": "{{lines}} z {{total}} položek",
     "noMeteredUsage": "V tomto období není měřená spotřeba.",
-    "providerGrouping": "Seskupeno podle produktu pro fakturaci, volání a původ v Nessie. Protokol nesleduje spotřebu jednotlivých poskytovatelů AI, například dodavatele modelu."
+    "providerGrouping": "Seskupeno podle produktu pro fakturaci, volání a původ v Nessie. Protokol nesleduje spotřebu jednotlivých poskytovatelů AI, například dodavatele modelu.",
+    "access": {
+      "direct": "Přímý přístup",
+      "indirect": "Přístup přes jinou službu"
+    },
+    "units": {
+      "tokens": "tokeny",
+      "requests": "požadavky",
+      "seconds": "sekundy",
+      "images": "obrázky",
+      "characters": "znaky",
+      "test_runs": "Testovací běhy"
+    }
   },
   "page": {
     "organisationEyebrow": "Organizace",

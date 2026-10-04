@@ -20,7 +20,6 @@
     "planTerms": "{{monthly}}/mois · majoration de {{markup}} · crédits et abonnements facturés séparément",
     "comparePlans": "Comparer les formules",
     "actionError": "Une erreur s’est produite. Réessayez.",
-    "sourceDescription": "La facturation UnlikeOtherAI (SSO) fournit ce relevé complet : conditions de la formule, tarification de l’utilisation, attribution des services, lignes et actions. Nessie ne calcule pas la facturation commerciale.",
     "unavailable": "La facturation est indisponible.",
     "loading": "Chargement du relevé client…",
     "totalDue": "Total à payer",
@@ -36,9 +35,13 @@
     "subscription": "Abonnement",
     "notSubscribed": "Aucun abonnement",
     "cancellationScheduled": "Résiliation programmée",
-    "managedBySso": "Abonnement géré par le SSO",
-    "noDirectSubscription": "Aucun abonnement direct",
-    "actions": "Actions"
+    "actions": "Actions",
+    "period": {
+      "open": "En cours",
+      "closed": "Clôturé"
+    },
+    "currencyTotals_one": "Total pour {{count}} devise",
+    "currencyTotals_other": "Totaux pour {{count}} devises"
   },
   "credits": {
     "usedByService": "Utilisation par service",
@@ -155,7 +158,19 @@
     "calledThrough": "Appelé via",
     "linesOf": "{{lines}} sur {{total}} lignes",
     "noMeteredUsage": "Aucune utilisation mesurée sur cette période.",
-    "providerGrouping": "Regroupé selon le produit de facturation, l’appelant et l’origine dans Nessie. Le protocole ne suit pas l’utilisation par fournisseur d’IA individuel, comme un fournisseur de modèles."
+    "providerGrouping": "Regroupé selon le produit de facturation, l’appelant et l’origine dans Nessie. Le protocole ne suit pas l’utilisation par fournisseur d’IA individuel, comme un fournisseur de modèles.",
+    "access": {
+      "direct": "Accès direct",
+      "indirect": "Accès via un autre service"
+    },
+    "units": {
+      "tokens": "tokens",
+      "requests": "requêtes",
+      "seconds": "secondes",
+      "images": "images",
+      "characters": "caractères",
+      "test_runs": "Exécutions de test"
+    }
   },
   "page": {
     "organisationEyebrow": "Organisation",

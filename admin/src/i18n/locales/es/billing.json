@@ -20,7 +20,6 @@
     "planTerms": "{{monthly}}/mes · recargo {{markup}} · créditos y suscripciones se facturan por separado",
     "comparePlans": "Comparar planes",
     "actionError": "Se ha producido un error. Inténtalo de nuevo.",
-    "sourceDescription": "La facturación de UnlikeOtherAI (SSO) proporciona este extracto completo: condiciones del plan, valoración del uso, atribución de servicios, partidas y acciones. Nessie no calcula la facturación comercial.",
     "unavailable": "La facturación no está disponible.",
     "loading": "Cargando el extracto del cliente…",
     "totalDue": "Total a pagar",
@@ -36,9 +35,13 @@
     "subscription": "Suscripción",
     "notSubscribed": "Sin suscripción",
     "cancellationScheduled": "Cancelación programada",
-    "managedBySso": "Suscripción gestionada por SSO",
-    "noDirectSubscription": "Sin suscripción directa",
-    "actions": "Acciones"
+    "actions": "Acciones",
+    "period": {
+      "open": "En curso",
+      "closed": "Cerrado"
+    },
+    "currencyTotals_one": "Total en {{count}} moneda",
+    "currencyTotals_other": "Totales para {{count}} divisas"
   },
   "credits": {
     "usedByService": "Uso por servicio",
@@ -155,7 +158,19 @@
     "calledThrough": "Llamado a través de",
     "linesOf": "{{lines}} de {{total}} partidas",
     "noMeteredUsage": "No hubo uso medido en este período.",
-    "providerGrouping": "Agrupado por producto de facturación, llamante y origen de Nessie. El protocolo no registra el uso de cada proveedor de IA, como un proveedor de modelos."
+    "providerGrouping": "Agrupado por producto de facturación, llamante y origen de Nessie. El protocolo no registra el uso de cada proveedor de IA, como un proveedor de modelos.",
+    "access": {
+      "direct": "Acceso directo",
+      "indirect": "Acceso a través de otro servicio"
+    },
+    "units": {
+      "tokens": "tokens",
+      "requests": "solicitudes",
+      "seconds": "segundos",
+      "images": "imágenes",
+      "characters": "caracteres",
+      "test_runs": "Ejecuciones de prueba"
+    }
   },
   "page": {
     "organisationEyebrow": "Organización",

@@ -1,0 +1,397 @@
+{
+  "schema_version": 1,
+  "credit_account_id": "credit-account-synthetic",
+  "generated_at": "2026-07-21T12:00:00.000Z",
+  "storefront": {
+    "id": "service_nessie",
+    "identifier": "nessie",
+    "name": "Nessie"
+  },
+  "subject": {
+    "user_id": "viewer_synthetic",
+    "organisation_id": "org_synthetic",
+    "team_id": "team_synthetic"
+  },
+  "conversion": {
+    "credits_per_usd": "1000",
+    "settlement_currency": "USD",
+    "description": "1 000 kreditů vždy odpovídá 1,00 USD. Spotřeba se počítá přesně, odečítají se však pouze celé kredity."
+  },
+  "current_period": {
+    "starts_at": "2026-07-01T00:00:00.000Z",
+    "ends_at": "2026-08-01T00:00:00.000Z"
+  },
+  "collection": {
+    "stripe_collection_enabled": true,
+    "stripe_mode": "test"
+  },
+  "credit_balance": {
+    "credits": "0",
+    "display": "0 kreditů",
+    "usd_equivalent": {
+      "amount": "0",
+      "currency": "USD",
+      "display": "US$0.00"
+    },
+    "state": "zero",
+    "label": "Zbývající kredity",
+    "description": "Tento zůstatek sdílí celý tým napříč připojenými službami."
+  },
+  "pending_credits": {
+    "top_up_count": 0,
+    "credits_received": {
+      "credits": "0",
+      "display": "0 kreditů",
+      "usd_equivalent": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "US$0.00"
+      }
+    },
+    "label": "Čeká 0 dobití",
+    "description": "Čekající kredity se přičtou až po ověření platby a nejsou součástí zbývajícího zůstatku.",
+    "payment_amount": {
+      "amount": "0",
+      "amount_minor": "0",
+      "currency": "USD",
+      "display": "US$0.00"
+    }
+  },
+  "capabilities": {
+    "can_top_up": true,
+    "can_manage_automatic_top_up": true
+  },
+  "viewer": {
+    "role": "billing_manager",
+    "usage_visibility": "full_team",
+    "description": "Zobrazí se vám využití celého týmu a můžete spravovat dobíjení."
+  },
+  "funding_policy": {
+    "top_up_enabled": true,
+    "automatic_top_up_enabled": true,
+    "title": "Doplnit týmové kredity",
+    "description": "Kredity platí používání propojených služeb. Předplatná se účtují zvlášť. Začněte nejmenším dostupným dobitím.",
+    "offers": [
+      {
+        "id": "offer_1",
+        "key": "credits_usd_10",
+        "name": "Malé dobití kreditů",
+        "description": "Jednorázové dobití. Nezapíná automatické dobíjení.",
+        "payment_amount": {
+          "amount": "10",
+          "amount_minor": "1000",
+          "currency": "USD",
+          "display": "US$10.00"
+        },
+        "credits_received": {
+          "credits": "10000",
+          "display": "10 000 kreditů",
+          "usd_equivalent": {
+            "amount": "10",
+            "currency": "USD",
+            "display": "US$10.00"
+          }
+        },
+        "available": true,
+        "unavailable_reason": null,
+        "action": {
+          "id": "top_up",
+          "kind": "hosted_redirect",
+          "label": "Koupit 10 000 kreditů",
+          "description": "Zaplaťte jednorázové dobití. Nezapíná automatické dobíjení.",
+          "enabled": true,
+          "disabled_reason": null,
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/top-up-checkout",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "offer_id": "offer_1"
+            }
+          }
+        }
+      },
+      {
+        "id": "offer_2",
+        "key": "credits_usd_25",
+        "name": "Střední dobití kreditů",
+        "description": "Jednorázové dobití. Nezapíná automatické dobíjení.",
+        "payment_amount": {
+          "amount": "25",
+          "amount_minor": "2500",
+          "currency": "USD",
+          "display": "US$25.00"
+        },
+        "credits_received": {
+          "credits": "25000",
+          "display": "25 000 kreditů",
+          "usd_equivalent": {
+            "amount": "25",
+            "currency": "USD",
+            "display": "US$25.00"
+          }
+        },
+        "available": true,
+        "unavailable_reason": null,
+        "action": {
+          "id": "top_up",
+          "kind": "hosted_redirect",
+          "label": "Koupit 25 000 kreditů",
+          "description": "Zaplaťte jednorázové dobití. Nezapíná automatické dobíjení.",
+          "enabled": true,
+          "disabled_reason": null,
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/top-up-checkout",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "offer_id": "offer_2"
+            }
+          }
+        }
+      },
+      {
+        "id": "offer_3",
+        "key": "credits_usd_50",
+        "name": "Velké dobití kreditů",
+        "description": "Jednorázové dobití. Nezapíná automatické dobíjení.",
+        "payment_amount": {
+          "amount": "50",
+          "amount_minor": "5000",
+          "currency": "USD",
+          "display": "US$50.00"
+        },
+        "credits_received": {
+          "credits": "50000",
+          "display": "50 000 kreditů",
+          "usd_equivalent": {
+            "amount": "50",
+            "currency": "USD",
+            "display": "US$50.00"
+          }
+        },
+        "available": true,
+        "unavailable_reason": null,
+        "action": {
+          "id": "top_up",
+          "kind": "hosted_redirect",
+          "label": "Koupit 50 000 kreditů",
+          "description": "Zaplaťte jednorázové dobití. Nezapíná automatické dobíjení.",
+          "enabled": true,
+          "disabled_reason": null,
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/top-up-checkout",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "offer_id": "offer_3"
+            }
+          }
+        }
+      },
+      {
+        "id": "offer_4",
+        "key": "credits_usd_100",
+        "name": "Největší dobití kreditů",
+        "description": "Jednorázové dobití. Nezapíná automatické dobíjení.",
+        "payment_amount": {
+          "amount": "100",
+          "amount_minor": "10000",
+          "currency": "USD",
+          "display": "US$100.00"
+        },
+        "credits_received": {
+          "credits": "100000",
+          "display": "100 000 kreditů",
+          "usd_equivalent": {
+            "amount": "100",
+            "currency": "USD",
+            "display": "US$100.00"
+          }
+        },
+        "available": true,
+        "unavailable_reason": null,
+        "action": {
+          "id": "top_up",
+          "kind": "hosted_redirect",
+          "label": "Koupit 100 000 kreditů",
+          "description": "Zaplaťte jednorázové dobití. Nezapíná automatické dobíjení.",
+          "enabled": true,
+          "disabled_reason": null,
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/top-up-checkout",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "offer_id": "offer_4"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "automatic_top_up": {
+    "state": "disabled",
+    "display_status": "Vypnuto",
+    "description": "Automatické dobíjení je pro tento tým vypnuté.",
+    "threshold": null,
+    "refill_offer_id": null,
+    "monthly_cap": null,
+    "charged_this_month": {
+      "amount": "0",
+      "amount_minor": "0",
+      "currency": "USD",
+      "display": "US$0.00"
+    },
+    "remaining_monthly_cap": null,
+    "payment_method": {
+      "status": "missing",
+      "display": "Není uložena žádná platební metoda"
+    },
+    "consent": {
+      "status": "missing",
+      "version": null,
+      "consented_at": null,
+      "consented_by": null,
+      "description": "Souhlas platí pro uloženou hranici zůstatku, částku dobití a měsíční limit."
+    },
+    "options": [
+      {
+        "selected": false,
+        "label": "Dobít 25 000 kreditů, když zůstatek klesne pod 5 000 kreditů",
+        "description": "Tato volba určuje hranici, částku dobití a měsíční limit.",
+        "threshold": {
+          "credits": "5000",
+          "display": "5 000 kreditů",
+          "usd_equivalent": {
+            "amount": "5",
+            "currency": "USD",
+            "display": "US$5.00"
+          }
+        },
+        "refill_offer_id": "offer_2",
+        "refill_payment_amount": {
+          "amount": "25",
+          "amount_minor": "2500",
+          "currency": "USD",
+          "display": "US$25.00"
+        },
+        "refill_credits_received": {
+          "credits": "25000",
+          "display": "25 000 kreditů",
+          "usd_equivalent": {
+            "amount": "25",
+            "currency": "USD",
+            "display": "US$25.00"
+          }
+        },
+        "monthly_cap": {
+          "amount": "100",
+          "amount_minor": "10000",
+          "currency": "USD",
+          "display": "US$100.00"
+        },
+        "setup_action": {
+          "id": "auto_top_up_setup",
+          "kind": "hosted_redirect",
+          "label": "Nastavit automatické dobíjení",
+          "description": "Před zapnutím zkontrolujte a potvrďte tyto podmínky.",
+          "enabled": true,
+          "disabled_reason": null,
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/auto-top-up/setup",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "option_id": "option_synthetic"
+            }
+          }
+        },
+        "update_action": {
+          "id": "auto_top_up_update",
+          "kind": "mutation",
+          "label": "Použít tuto možnost dobíjení",
+          "description": "Změnit hranici zůstatku, částku dobití a měsíční limit.",
+          "enabled": false,
+          "disabled_reason": "Možnost teď nelze změnit. Zkontrolujte platební kartu a souhlas.",
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/auto-top-up/update",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "option_id": "option_synthetic"
+            }
+          }
+        }
+      }
+    ],
+    "disable_action": null,
+    "recover_action": {
+      "id": "auto_top_up_recover",
+      "kind": "hosted_redirect",
+      "label": "Zkontrolovat platbu",
+      "description": "Otevřete zabezpečenou stránku a zkontrolujte platbu nebo kartu.",
+      "enabled": false,
+      "disabled_reason": "Tuto akci teď nelze použít.",
+      "request": {
+        "method": "POST",
+        "path": "/billing/v1/credits/auto-top-up/recover",
+        "body": {
+          "product": "nessie",
+          "organisation_id": "org_synthetic",
+          "team_id": "team_synthetic",
+          "user_id": "viewer_synthetic"
+        }
+      }
+    }
+  },
+  "credit_summary": {
+    "credits_added": {
+      "credits": "0",
+      "display": "0 kreditů",
+      "usd_equivalent": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "US$0.00"
+      }
+    },
+    "credits_consumed": {
+      "credits": "0",
+      "display": "0 kreditů",
+      "usd_equivalent": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "US$0.00"
+      }
+    },
+    "pending_credits": {
+      "credits": "0",
+      "display": "0 kreditů",
+      "usd_equivalent": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "US$0.00"
+      }
+    },
+    "consumed_breakdown": []
+  },
+  "recent_entries": []
+}

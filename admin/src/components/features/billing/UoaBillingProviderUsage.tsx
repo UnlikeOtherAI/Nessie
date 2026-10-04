@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BillingStatementV2 } from '@unlikeotherai/billing-statement-protocol'
+import { billingUsageUnitLabel } from '../../../facades/billing/presentation'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Row } from '../../shared/RowList'
 import { EmptyLine, FlatList, MetricTile } from './UoaBillingStatementParts'
@@ -113,7 +114,7 @@ const ProviderRow = ({
             {[...group.units.entries()].map(([unit, totals]) => (
               <MetricTile
                 key={unit}
-                label={t('details.rawBilledUnit', { unit })}
+                label={t('details.rawBilledUnit', { unit: billingUsageUnitLabel(unit, t) })}
                 value={`${totals.raw} / ${totals.billable}`}
               />
             ))}

@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "credit_account_id": "credit-account-synthetic",
+  "generated_at": "2026-07-21T12:00:00.000Z",
+  "storefront": {
+    "id": "service_nessie",
+    "identifier": "nessie",
+    "name": "Nessie"
+  },
+  "subject": {
+    "user_id": "viewer_synthetic",
+    "organisation_id": "org_synthetic",
+    "team_id": "team_synthetic"
+  },
+  "conversion": {
+    "credits_per_usd": "1000",
+    "settlement_currency": "USD",
+    "description": "1 000 kreditů vždy odpovídá 1,00 USD. Spotřeba se počítá přesně, odečítají se však pouze celé kredity."
+  },
+  "current_period": {
+    "starts_at": "2026-07-01T00:00:00.000Z",
+    "ends_at": "2026-08-01T00:00:00.000Z"
+  },
+  "collection": {
+    "stripe_collection_enabled": true,
+    "stripe_mode": "test"
+  },
+  "credit_balance": {
+    "credits": "1250",
+    "display": "1 250 kreditů",
+    "usd_equivalent": {
+      "amount": "1.25",
+      "currency": "USD",
+      "display": "US$1.25"
+    },
+    "state": "available",
+    "label": "Zbývající kredity",
+    "description": "Tento zůstatek sdílí celý tým napříč připojenými službami."
+  },
+  "pending_credits": {
+    "top_up_count": 0,
+    "credits_received": {
+      "credits": "0",
+      "display": "0 kreditů",
+      "usd_equivalent": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "US$0.00"
+      }
+    },
+    "label": "Čeká 0 dobití",
+    "description": "Čekající kredity se přičtou až po ověření platby a nejsou součástí zbývajícího zůstatku.",
+    "payment_amount": null
+  },
+  "capabilities": {
+    "can_top_up": false,
+    "can_manage_automatic_top_up": false
+  },
+  "viewer": {
+    "role": "member",
+    "usage_visibility": "own_plus_team_aggregate",
+    "description": "Zobrazí se vám vaše využití a souhrnné údaje o týmu."
+  },
+  "funding_policy": null,
+  "automatic_top_up": {
+    "payment_method": {
+      "status": "ready"
+    }
+  },
+  "credit_summary": {
+    "credits_added": {
+      "credits": "0",
+      "display": "0 kreditů",
+      "usd_equivalent": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "US$0.00"
+      }
+    },
+    "credits_consumed": {
+      "credits": "500",
+      "display": "500 kreditů",
+      "usd_equivalent": {
+        "amount": "0.5",
+        "currency": "USD",
+        "display": "US$0.50"
+      }
+    },
+    "pending_credits": {
+      "credits": "0",
+      "display": "0 kreditů",
+      "usd_equivalent": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "US$0.00"
+      }
+    },
+    "consumed_breakdown": [
+      {
+        "service": {
+          "id": "service_nessie",
+          "identifier": "nessie",
+          "name": "Nessie"
+        },
+        "credits_consumed": {
+          "credits": "500",
+          "display": "500 kreditů",
+          "usd_equivalent": {
+            "amount": "0.5",
+            "currency": "USD",
+            "display": "US$0.50"
+          }
+        },
+        "viewer_credits_consumed": {
+          "credits": "0",
+          "display": "0 kreditů",
+          "usd_equivalent": {
+            "amount": "0",
+            "currency": "USD",
+            "display": "US$0.00"
+          }
+        },
+        "other_team_members_credits_consumed": {
+          "credits": "500",
+          "display": "500 kreditů",
+          "usd_equivalent": {
+            "amount": "0.5",
+            "currency": "USD",
+            "display": "US$0.50"
+          }
+        },
+        "unattributed_credits_consumed": {
+          "credits": "0",
+          "display": "0 kreditů",
+          "usd_equivalent": {
+            "amount": "0",
+            "currency": "USD",
+            "display": "US$0.00"
+          }
+        }
+      }
+    ]
+  },
+  "recent_entries": [
+    {
+      "id": "entry_synthetic",
+      "occurred_at": "2026-07-21T12:00:00.000Z",
+      "service": {
+        "id": "service_nessie",
+        "identifier": "nessie",
+        "name": "Nessie"
+      },
+      "kind": "top_up",
+      "direction": "credit",
+      "label": "Kredity přidané službou Nessie",
+      "detail": "Ověřená platba přidala 1 000 kreditů do sdíleného týmového zůstatku.",
+      "credits": {
+        "credits": "1000",
+        "display": "1 000 kreditů",
+        "usd_equivalent": {
+          "amount": "1",
+          "currency": "USD",
+          "display": "US$1.00"
+        }
+      },
+      "credit_balance_after": {
+        "credits": "1250",
+        "display": "1 250 kreditů",
+        "usd_equivalent": {
+          "amount": "1.25",
+          "currency": "USD",
+          "display": "US$1.25"
+        }
+      },
+      "attribution": "unattributed"
+    }
+  ]
+}
