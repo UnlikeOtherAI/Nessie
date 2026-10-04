@@ -51,6 +51,8 @@ export type NativeShellMessage = {
   listText?: string
   listTextMuted?: string
   right?: number
+  /** Correlates an awaited connector authorization open with its admin caller. */
+  requestId?: string
   name?: string
   path?: string
   screenType?: string

@@ -29,6 +29,7 @@ const scriptBuilders: ReadonlyArray<{ name: string; script: () => string }> = [
       pendingPushPath: null,
       platform: 'ios',
       voiceCall: true,
+      connectorAuthorizationAcknowledgement: true,
     }),
   },
   { name: 'nativePhoneTabBarClearanceScript', script: () => nativePhoneTabBarClearanceScript(0) },
