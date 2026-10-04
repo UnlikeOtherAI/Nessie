@@ -12,6 +12,7 @@ import { channelComposerDraftKey } from '../../src/components/features/channels/
 import { useChannelComposer } from '../../src/components/features/channels/useChannelComposer'
 import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
 import type { ChannelRecord } from '../../src/lib/api-client'
+import { ChannelRecordSchema } from '@nessie/schemas'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
@@ -29,10 +30,24 @@ const recipient = {
   email: 'taylor@example.test',
   role: 'member',
 }
-const channel = {
-  id: 'fixture-new-channel',
-  defaultThreadId: 'fixture-new-thread',
-} as ChannelRecord
+const channel = ChannelRecordSchema.parse({
+  createdAt: '2026-10-04T10:00:00.000Z',
+  defaultThreadId: '30000000-0000-4000-8000-000000000002',
+  id: '30000000-0000-4000-8000-000000000001',
+  label: 'New chat',
+  organizationId: '30000000-0000-4000-8000-000000000003',
+  projectId: '30000000-0000-4000-8000-000000000004',
+  projectName: 'Composer recovery',
+  scope: 'project',
+  teamId: '30000000-0000-4000-8000-000000000005',
+  teamName: 'Composer recovery',
+  type: 'standard',
+  updatedAt: '2026-10-04T10:00:00.000Z',
+  viewerCanManage: true,
+  viewerCanManageAgents: true,
+  viewerIsMember: true,
+  visibility: 'public',
+}) satisfies ChannelRecord
 const existingChannel = {
   adminOnlyPosting: false,
   id: 'fixture-existing-channel',

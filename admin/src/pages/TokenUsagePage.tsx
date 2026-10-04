@@ -45,6 +45,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
   const checkoutIntent = useConsumedIntent(UOA_BILLING_CHECKOUT_RETURN_PARAMETER)
   const checkoutReturn = parseUoaBillingCheckoutReturn(checkoutIntent.value)
   const paymentRefresh = useBillingReturnRefresh(checkoutReturn ? checkoutIntent.serial : null)
+  const purchaseStatus = paymentRefresh.purchaseStatus
   const returnPath = readBillingReturn()
   const showReturn = checkoutReturn !== null || paymentRefresh.status !== 'idle'
 
@@ -70,12 +71,15 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
             <div data-testid="uoa-billing-checkout-return">
               <Notice padding="lg" role="status" tone="info">
                 <div className="font-semibold text-[color:var(--tx)]">
-                  {t('checkout.title')}
+                  {purchaseStatus?.title ?? t('checkout.title')}
                 </div>
                 <p className="mt-1 text-sm">
-                  {t(paymentRefresh.status === 'failed' ? 'checkout.refreshFailed'
+                  {purchaseStatus?.message ?? t(paymentRefresh.status === 'failed' ? 'checkout.refreshFailed'
                     : paymentRefresh.status === 'refreshed' ? 'checkout.refreshed' : 'checkout.refreshing')}
                 </p>
+                {purchaseStatus && paymentRefresh.status === 'failed' && (
+                  <p className="mt-1 text-sm">{t('checkout.refreshFailed')}</p>
+                )}
                 <button className="admin-button admin-button-secondary mt-3" type="button"
                   disabled={paymentRefresh.status === 'refreshing'} onClick={paymentRefresh.refresh}>
                   {t('checkout.refresh')}

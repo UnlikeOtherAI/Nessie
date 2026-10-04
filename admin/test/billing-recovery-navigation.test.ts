@@ -5,7 +5,10 @@ import { isCreditRefusalMessage } from '../src/facades/billing/message-notice.js
 import { dispatchExternalAuthorizationUrl } from '../src/lib/open-external-url.js'
 import { NATIVE_APP_FOREGROUND_EVENT, subscribeToAppForeground } from '../src/lib/native-app-foreground.js'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context.js'
-import { billingReturnPath, clearBillingReturn, readBillingReturn, rememberBillingReturn } from '../src/navigation/billing-return.js'
+import {
+  billingReturnPath, clearBillingPurchaseId, clearBillingReturn, readBillingPurchaseId,
+  readBillingReturn, rememberBillingPurchaseId, rememberBillingReturn,
+} from '../src/navigation/billing-return.js'
 
 test('only typed credit refusal metadata offers commercial recovery', () => {
   assert.equal(isCreditRefusalMessage({ orchestrationNotice: { kind: 'credits_exhausted' } }), true)
@@ -83,6 +86,39 @@ test('payment return survives reload in the same scope but never crosses account
     assert.equal(readBillingReturn(), '/admin/agents/new')
     clearBillingReturn()
     assert.equal(readBillingReturn(), null)
+  } finally {
+    retireTeamContent()
+    if (previous) Object.defineProperty(globalThis, 'sessionStorage', previous)
+    else Reflect.deleteProperty(globalThis, 'sessionStorage')
+    dom.window.close()
+  }
+})
+
+test('only an opaque purchase reference survives in its existing scoped return record', () => {
+  const dom = new JSDOM('', { url: 'https://app.example/' })
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage')
+  Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: dom.window.sessionStorage })
+  const identity = { apiOrigin: 'https://api.example', organizationId: 'org', teamId: 'one', userId: 'alice' }
+  try {
+    activateTeamContent(identity)
+    rememberBillingReturn('/admin/agents/new')
+    rememberBillingPurchaseId('opaque-uoa-purchase-123')
+    assert.equal(readBillingPurchaseId(), 'opaque-uoa-purchase-123')
+    assert.equal(readBillingReturn(), '/admin/agents/new')
+    const saved = JSON.parse(dom.window.sessionStorage.getItem('nessie.content.v1:'
+      + `${encodeURIComponent(JSON.stringify(['https://api.example', 'alice', 'org', 'one']))}:billing:return`) ?? '{}')
+    assert.deepEqual(Object.keys(saved).sort(), ['expiresAt', 'path', 'purchaseId'])
+    assert.equal(saved.purchaseId, 'opaque-uoa-purchase-123')
+    assert.equal(JSON.stringify(saved).includes('amount'), false)
+
+    activateTeamContent({ ...identity, teamId: 'two' })
+    assert.equal(readBillingPurchaseId(), null)
+    activateTeamContent(identity)
+    assert.equal(readBillingPurchaseId(), 'opaque-uoa-purchase-123')
+    clearBillingPurchaseId()
+    assert.equal(readBillingPurchaseId(), null)
+    assert.equal(readBillingReturn(), '/admin/agents/new')
+    clearBillingReturn()
   } finally {
     retireTeamContent()
     if (previous) Object.defineProperty(globalThis, 'sessionStorage', previous)

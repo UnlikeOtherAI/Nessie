@@ -13,4 +13,5 @@ export const billingKeys = {
   credits: ['uoa-billing-credits'] as const,
   recurringAddons: ['uoa-billing-recurring-addons'] as const,
   statement: ['uoa-billing-statement'] as const,
+  purchaseStatus: ['uoa-billing-purchase-status'] as const,
 }

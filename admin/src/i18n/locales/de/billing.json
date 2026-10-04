@@ -4,7 +4,7 @@
   "checkout": {
     "title": "Zahlungsvorgang",
     "cancelled": "Sie sind vom Zahlungsvorgang zurückgekehrt. Wir aktualisieren Teamguthaben und Abrechnungsdaten; es wird keine Änderung angenommen.",
-    "complete": "Sie sind vom Zahlungsvorgang zurückgekehrt. Wir aktualisieren Teamguthaben und Abrechnungsdaten, um bestätigte Änderungen anzuzeigen.",
+    "complete": "Sie sind vom Zahlungsvorgang zurückgekehrt. Wir aktualisieren die Abrechnungsdaten; die Rückkehr bestätigt keine Zahlung.",
     "refreshing": "Zahlung wird überprüft…",
     "refresh": "Erneut prüfen",
     "refreshFailed": "Die Zahlung kann gerade nicht überprüft werden.",

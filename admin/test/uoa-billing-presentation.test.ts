@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { billingApiUrl, selectedBillingLocale } from '../src/facades/billing/presentation.js'
+
+test('the selected supported language is forwarded without region guessing', () => {
+  assert.equal(selectedBillingLocale('cs'), 'cs')
+  assert.equal(selectedBillingLocale('en-GB'), 'en-GB')
+  assert.equal(selectedBillingLocale('de'), 'de')
+  assert.equal(selectedBillingLocale('cs-CZ'), 'en-US')
+})
+
+test('billing URLs preserve an existing query and append a single selected locale', () => {
+  assert.equal(billingApiUrl('/api/billing/credits', 'cs'), '/api/billing/credits?locale=cs')
+  assert.equal(
+    billingApiUrl('/api/billing/credits/purchase-status?purchase_id=p%2F1', 'en-GB'),
+    '/api/billing/credits/purchase-status?purchase_id=p%2F1&locale=en-GB',
+  )
+})

@@ -1,5 +1,9 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
+import {
+  BILLING_CUSTOMER_LOCALES,
+  type BillingCustomerLocale,
+} from '@unlikeotherai/billing-statement-protocol'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { getUoaBillingCapability } from '../services/uoa-billing-capability.js'
@@ -17,6 +21,7 @@ import {
   updateUoaBillingAutoTopUp,
 } from '../services/uoa-billing-funding.js'
 import { parseBillingCancellationConfirmRequest } from '../services/uoa-billing-protocol.js'
+import { getUoaBillingCreditPurchaseStatus } from '../services/uoa-billing-purchase-status.js'
 import {
   confirmUoaBillingCancellation,
   createUoaBillingCancellationPreview,
@@ -26,14 +31,22 @@ import {
 import type { RouteDeps } from './types.js'
 
 const EmptyBodySchema = z.object({}).strict()
+const BillingLocaleQuerySchema = z.object({
+  locale: z.enum(BILLING_CUSTOMER_LOCALES),
+}).strict()
 const StatementQuerySchema = z
   .object({
+    locale: z.enum(BILLING_CUSTOMER_LOCALES),
     month: z
       .string()
       .regex(/^\d{4}-(?:0[1-9]|1[0-2])$/)
       .optional(),
   })
   .strict()
+const CreditPurchaseStatusQuerySchema = z.object({
+  locale: z.enum(BILLING_CUSTOMER_LOCALES),
+  purchase_id: z.string().min(1).max(256),
+}).strict()
 const OfferParamsSchema = z.object({ offerId: z.string().min(1).max(256) }).strict()
 const OptionParamsSchema = z.object({ optionId: z.string().min(1).max(256) }).strict()
 const SubscriptionParamsSchema = z
@@ -53,6 +66,16 @@ const sendBillingError = (
   sendApiError(reply, error.statusCode, error.code, error.message)
   return reply
 }
+
+const parseBillingLocale = (
+  request: { query: unknown },
+  reply: FastifyReply,
+): BillingCustomerLocale | null => {
+  const parsed = parseInput(BillingLocaleQuerySchema, request.query, reply, 'query')
+  return parsed?.locale ?? null
+}
+
+const billingPresentation = (locale: BillingCustomerLocale) => ({ presentationLocale: locale })
 
 export const registerBillingRoutes = (
   app: FastifyInstance,
@@ -78,10 +101,12 @@ export const registerBillingRoutes = (
   app.get('/api/billing/credits', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const locale = parseBillingLocale(request, reply)
+    if (!locale) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(
-        await getUoaBillingCredits(prisma, actorContext),
+        await getUoaBillingCredits(prisma, actorContext, billingPresentation(locale)),
       )
     } catch (error) {
       const response = sendBillingError(reply, error)
@@ -93,10 +118,12 @@ export const registerBillingRoutes = (
   app.get('/api/billing/recurring-addons', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const locale = parseBillingLocale(request, reply)
+    if (!locale) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(
-        await getUoaBillingRecurringAddons(prisma, actorContext),
+        await getUoaBillingRecurringAddons(prisma, actorContext, billingPresentation(locale)),
       )
     } catch (error) {
       const response = sendBillingError(reply, error)
@@ -108,6 +135,8 @@ export const registerBillingRoutes = (
   app.post('/api/billing/credits/top-ups/:offerId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const locale = parseBillingLocale(request, reply)
+    if (!locale) return reply
     const params = parseInput(OfferParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
@@ -118,6 +147,7 @@ export const registerBillingRoutes = (
           prisma,
           actorContext,
           params.offerId,
+          billingPresentation(locale),
         ),
       )
     } catch (error) {
@@ -132,6 +162,8 @@ export const registerBillingRoutes = (
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
+      const locale = parseBillingLocale(request, reply)
+      if (!locale) return reply
       const params = parseInput(OptionParamsSchema, request.params, reply, 'params')
       if (!params) return reply
       if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
@@ -142,6 +174,7 @@ export const registerBillingRoutes = (
             prisma,
             actorContext,
             params.optionId,
+            billingPresentation(locale),
           ),
         )
       } catch (error) {
@@ -157,6 +190,8 @@ export const registerBillingRoutes = (
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
+      const locale = parseBillingLocale(request, reply)
+      if (!locale) return reply
       const params = parseInput(OptionParamsSchema, request.params, reply, 'params')
       if (!params) return reply
       if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
@@ -165,6 +200,7 @@ export const registerBillingRoutes = (
           prisma,
           actorContext,
           params.optionId,
+          billingPresentation(locale),
         )
         return reply
           .header('Cache-Control', 'private, no-store')
@@ -181,9 +217,11 @@ export const registerBillingRoutes = (
   app.post('/api/billing/credits/auto-top-up/disable', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const locale = parseBillingLocale(request, reply)
+    if (!locale) return reply
     if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
     try {
-      await disableUoaBillingAutoTopUp(prisma, actorContext)
+      await disableUoaBillingAutoTopUp(prisma, actorContext, billingPresentation(locale))
       return reply
         .header('Cache-Control', 'private, no-store')
         .status(204)
@@ -198,11 +236,13 @@ export const registerBillingRoutes = (
   app.post('/api/billing/credits/auto-top-up/recover', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const locale = parseBillingLocale(request, reply)
+    if (!locale) return reply
     if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(
-        await recoverUoaBillingAutoTopUp(prisma, actorContext),
+        await recoverUoaBillingAutoTopUp(prisma, actorContext, billingPresentation(locale)),
       )
     } catch (error) {
       const response = sendBillingError(reply, error)
@@ -216,6 +256,8 @@ export const registerBillingRoutes = (
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
+      const locale = parseBillingLocale(request, reply)
+      if (!locale) return reply
       const params = parseInput(OfferParamsSchema, request.params, reply, 'params')
       if (!params) return reply
       if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
@@ -226,6 +268,7 @@ export const registerBillingRoutes = (
             prisma,
             actorContext,
             params.offerId,
+            billingPresentation(locale),
           ),
         )
       } catch (error) {
@@ -241,6 +284,8 @@ export const registerBillingRoutes = (
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
+      const locale = parseBillingLocale(request, reply)
+      if (!locale) return reply
       const params = parseInput(
         SubscriptionParamsSchema,
         request.params,
@@ -256,6 +301,7 @@ export const registerBillingRoutes = (
             prisma,
             actorContext,
             params.subscriptionId,
+            billingPresentation(locale),
           ),
         )
       } catch (error) {
@@ -271,6 +317,8 @@ export const registerBillingRoutes = (
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
+      const locale = parseBillingLocale(request, reply)
+      if (!locale) return reply
       const body = parseInput(
         AddonCancellationConfirmSchema,
         request.body,
@@ -284,6 +332,7 @@ export const registerBillingRoutes = (
             prisma,
             actorContext,
             body,
+            billingPresentation(locale),
           ),
         )
       } catch (error) {
@@ -306,6 +355,7 @@ export const registerBillingRoutes = (
           prisma,
           actorContext,
           query.month,
+          billingPresentation(query.locale),
         ),
       )
     } catch (error) {
@@ -319,6 +369,8 @@ export const registerBillingRoutes = (
     app.post(`/api/billing/actions/${id}`, async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
+      const locale = parseBillingLocale(request, reply)
+      if (!locale) return reply
       if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
       try {
         reply.header('Cache-Control', 'private, no-store')
@@ -327,6 +379,7 @@ export const registerBillingRoutes = (
             prisma,
             actorContext,
             id,
+            billingPresentation(locale),
           ),
         )
       } catch (error) {
@@ -343,6 +396,8 @@ export const registerBillingRoutes = (
   app.post('/api/billing/cancellation/preview', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const locale = parseBillingLocale(request, reply)
+    if (!locale) return reply
     if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
@@ -350,6 +405,7 @@ export const registerBillingRoutes = (
         await createUoaBillingCancellationPreview(
           prisma,
           actorContext,
+          billingPresentation(locale),
         ),
       )
     } catch (error) {
@@ -362,6 +418,8 @@ export const registerBillingRoutes = (
   app.post('/api/billing/cancellation/confirm', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const locale = parseBillingLocale(request, reply)
+    if (!locale) return reply
     const body = parseBillingCancellationConfirmRequest(request.body)
     if (!body) {
       sendApiError(
@@ -379,8 +437,29 @@ export const registerBillingRoutes = (
           prisma,
           actorContext,
           body,
+          billingPresentation(locale),
         ),
       )
+    } catch (error) {
+      const response = sendBillingError(reply, error)
+      if (response) return response
+      throw error
+    }
+  })
+
+  app.get('/api/billing/credits/purchase-status', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const query = parseInput(CreditPurchaseStatusQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    try {
+      reply.header('Cache-Control', 'private, no-store')
+      return createApiResponse(await getUoaBillingCreditPurchaseStatus(
+        prisma,
+        actorContext,
+        query.purchase_id,
+        billingPresentation(query.locale),
+      ))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response

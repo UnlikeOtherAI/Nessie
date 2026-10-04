@@ -315,8 +315,15 @@ these Nessie proxy endpoints:
 Every active exact-team member may also read UOA's customer-safe funding
 projections through:
 
-- `GET /api/billing/credits`;
-- `GET /api/billing/recurring-addons`.
+- `GET /api/billing/credits?locale=<supported-locale>`;
+- `GET /api/billing/recurring-addons?locale=<supported-locale>`;
+- `GET /api/billing/credits/purchase-status?locale=<supported-locale>&purchase_id=<opaque-id>`.
+
+Customer-facing billing reads, previews, and actions require one exact locale
+from UOA's supported customer locale set. Nessie forwards that selection in
+UOA's presentation negotiation headers; it does not translate UOA-authored
+display strings or alter frozen action bodies. Locale is part of each billing
+query key alongside the UOA user, organization, team, and credential epoch.
 
 The credit view always leads with the selected team's remaining credits and
 then shows pending, added, and consumed credits for the current period,
@@ -359,9 +366,8 @@ member or contractor in Team B therefore never sees Team A's projection after
 switching active teams.
 
 The consumer contract is the public MIT-licensed
-`@unlikeotherai/billing-statement-protocol` 1.2.0 package authored by UOA.
-Nessie vendors that package byte-for-byte from UOA commit
-`698765f`; the root lint gate verifies its
+`@unlikeotherai/billing-statement-protocol` package authored by UOA. Nessie
+vendors that package byte-for-byte from the recorded UOA source commit; the root lint gate verifies its
 complete SHA-256 manifest. API responses and requests are validated with the
 package's exported JSON Schemas, while the admin imports its exported view-model
 types. Nessie must not keep an independently editable schema or type copy.
@@ -440,9 +446,15 @@ UOA pins Stripe Checkout returns to Nessie's root route with exactly one
 `uoa_billing=checkout_complete` or `uoa_billing=checkout_cancelled` query
 parameter. The root route preserves the complete query while redirecting those
 two values to `/admin/billing`. The Credits and billing page shows a neutral return notice
-and explicitly refetches the canonical UOA statement, credits, and recurring
-add-ons; those projections, rather than the query value, remain the authority
-for any confirmed change. Missing, duplicate, or unknown `uoa_billing` values
+and explicitly refetches canonical UOA projections. A credit Checkout redirect
+may also carry one opaque purchase ID; Nessie stores only that ID in the
+existing user/organization/team-scoped, expiring session return record, then
+asks UOA for its exact signed purchase status. Only UOA's source state, title,
+and message are shown, and bounded automatic reads continue only while the
+source marks the purchase as awaiting confirmation. A read failure offers an
+explicit retry; URL parameters and refreshed balances never prove payment.
+Other hosted actions clear any previous purchase ID and retain the general
+projection refresh. Missing, duplicate, or unknown `uoa_billing` values
 follow the ordinary `/channels` landing path and do not show a notice or trigger
 a billing refetch.
 

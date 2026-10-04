@@ -4,7 +4,7 @@
   "checkout": {
     "title": "Platební proces",
     "cancelled": "Vrátili jste se z platebního procesu. Obnovujeme týmové kredity a fakturační údaje; nepředpokládáme žádnou změnu fakturace.",
-    "complete": "Vrátili jste se z platebního procesu. Obnovujeme týmové kredity a fakturační údaje, aby se zobrazily potvrzené změny.",
+    "complete": "Vrátili jste se z platebního procesu. Obnovujeme fakturační údaje; návrat nepotvrzuje platbu.",
     "refreshing": "Ověřujeme platbu…",
     "refresh": "Zkontrolovat znovu",
     "refreshFailed": "Stav platby teď nemůžeme ověřit.",
