@@ -52,7 +52,7 @@ export const AgentInstructionsTab = ({
       {builtIn ? <BuiltInAgentNote /> : null}
       {core?.state === 'oversized' ? (
         <Notice tone="warning">
-          {t('instructions.overTokenLimit', { estimated: core.estimatedTokens, limit: core.tokenBudget ?? t('instructions.allowed') })}
+          {t('instructions.overTokenLimit')}
         </Notice>
       ) : null}
       <AgentInstructionsField form={form} readOnly={readOnly} />

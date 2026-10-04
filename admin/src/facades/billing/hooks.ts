@@ -218,8 +218,13 @@ export const useUoaBillingStatement = () => {
 
 export const useUoaBillingHostedAction = () => {
   const apiClient = useApiClient()
-  return useMutation<BillingHostedRedirectResponse, unknown, 'portal' | 'upgrade'>({
-    mutationFn: (id) => apiClient.post(`/api/billing/actions/${id}`),
+  return useMutation<BillingHostedRedirectResponse, unknown,
+    'portal' | 'upgrade' | { id: 'upgrade'; fixedSeatQuantity: number }>({
+    mutationFn: (action) => typeof action === 'string'
+      ? apiClient.post(`/api/billing/actions/${action}`)
+      : apiClient.post('/api/billing/actions/upgrade', {
+        fixed_seat_quantity: action.fixedSeatQuantity,
+      }),
   })
 }
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import Fastify from 'fastify'
+import Fastify, { type FastifyReply } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -51,6 +51,7 @@ test('file usage summary reports current storage and transfer bytes', async () =
     prisma,
     requireActorContext: () => actorContext,
     requireOrgAdmin: () => true,
+    requireSuperAdmin: async () => true,
   } as unknown as Parameters<typeof registerLedgerRoutes>[1])
 
   try {
@@ -72,6 +73,34 @@ test('file usage summary reports current storage and transfer bytes', async () =
         { key: 'upload', bytes: 2048, events: 1 },
       ],
     })
+  } finally {
+    await app.close()
+  }
+})
+
+test('ordinary organisation managers cannot read private operator telemetry or pricing', async () => {
+  const app = Fastify({ logger: false })
+  registerLedgerRoutes(app, {
+    prisma: {} as PrismaClient,
+    requireActorContext: () => actorContext,
+    requireOrgAdmin: () => true,
+    requireSuperAdmin: async (_actor: AuthorizedActionContext, reply: FastifyReply) => {
+      reply.code(403).send({ error: 'FORBIDDEN' })
+      return false
+    },
+  } as unknown as Parameters<typeof registerLedgerRoutes>[1])
+
+  try {
+    for (const [method, url] of [
+      ['GET', '/api/ledger/usage'],
+      ['GET', '/api/ledger/tokens/summary'],
+      ['GET', '/api/ledger/files/summary'],
+      ['GET', '/api/ledger/tokens/pricing'],
+      ['POST', '/api/ledger/tokens/pricing/sync'],
+    ] as const) {
+      const response = await app.inject({ method, url })
+      assert.equal(response.statusCode, 403, `${method} ${url}`)
+    }
   } finally {
     await app.close()
   }

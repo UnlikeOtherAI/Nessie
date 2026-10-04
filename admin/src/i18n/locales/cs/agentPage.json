@@ -155,7 +155,7 @@
     "documents": "Jeho dokumenty",
     "documentsDescription": "Celý jeho dokumentový prostor, mezi nimi AGENTS.md a personality.md. Dokument lze sdílet úžeji než agent.",
     "noDocumentAccess": "Můžete vidět tohoto agenta, ale ne jeho pokyny nebo dokumenty.",
-    "overTokenLimit": "Tyto pokyny se týkají přibližně tokenů {{estimated}} nad limitem tokenů {{limit}}. Zkraťte je, než bude agent moci začít nebo pokračovat v práci.",
+    "overTokenLimit": "Tyto pokyny jsou pro tento model příliš dlouhé. Zkraťte je před spuštěním nebo obnovením práce.",
     "todosOff": "Úkoly jsou pro tohoto agenta vypnuté.",
     "turnOnTodos": "Zapněte je v Nastavení",
     "openTodos": "Otevřít úkoly"
