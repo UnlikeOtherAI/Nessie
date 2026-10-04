@@ -57,6 +57,11 @@ file is the rule**.
   status and directs detailed settings to billing managers. Every mutation
   re-fetches the UOA view,
   validates the exact frozen action, and relays it unchanged.
+  Billing-manager purchase choices use accessible radio cards that visibly
+  show each offer's display-ready price, credits, description, and availability
+  reason. Before automatic top-up setup opens consent, each UOA-defined option
+  visibly shows its exact threshold, refill charge, refill credits, and monthly
+  cap; these option terms remain distinct from the current-settings summary.
   `/admin/billing` (Credits and billing) is the customer billing surface, and
   a person's own `/settings/usage` (Usage) is the same screen's member
   projection; both contain only these UOA-authored models. Nessie's

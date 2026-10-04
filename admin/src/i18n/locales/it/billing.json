@@ -4,7 +4,11 @@
   "checkout": {
     "title": "Pagamento",
     "cancelled": "Sei tornato dal pagamento. Stiamo aggiornando i crediti del team e i dati di fatturazione; non si presume alcuna modifica.",
-    "complete": "Sei tornato dal pagamento. Stiamo aggiornando i crediti del team e i dati di fatturazione per mostrare le modifiche confermate."
+    "complete": "Sei tornato dal pagamento. Stiamo aggiornando i crediti del team e i dati di fatturazione per mostrare le modifiche confermate.",
+    "refreshing": "Verifica del pagamento…",
+    "refresh": "Verifica di nuovo",
+    "refreshFailed": "Al momento non possiamo verificare il pagamento.",
+    "refreshed": "I dati di fatturazione sono aggiornati."
   },
   "statement": {
     "title": "Estratto conto",
@@ -54,7 +58,12 @@
   },
   "buy": {
     "redirecting": "Reindirizzamento…",
-    "buyAmount": "Acquista {{amount}}"
+    "buyAmount": "Acquista {{amount}}",
+    "offers": "Offerte",
+    "offerTerms": "Prezzo: {{price}} · ricevi {{credits}}",
+    "unavailableReason": "{{reason}}",
+    "noAvailableOffers": "Nessuna offerta disponibile",
+    "unavailable": "Non disponibile"
   },
   "autoTopUp": {
     "title": "Ricarica automatica",
@@ -65,7 +74,9 @@
     "capRemaining": "Limite residuo",
     "paymentMethod": "Metodo di pagamento",
     "options": "Opzioni di ricarica automatica",
-    "selected": "Selezionato"
+    "selected": "Selezionato",
+    "refillPrice": "Prezzo della ricarica",
+    "refillCredits": "Crediti aggiunti"
   },
   "cancellation": {
     "close": "Chiudi",
@@ -147,5 +158,20 @@
     "yourSettingsEyebrow": "Le tue impostazioni",
     "creditsAndBillingTitle": "Crediti e fatturazione",
     "usageTitle": "Utilizzo"
+  },
+  "paymentMethod": {
+    "missing": "Nessuna carta",
+    "ready": "Pronta",
+    "requires_action": "Richiede verifica",
+    "expired": "Scaduta"
+  },
+  "recovery": {
+    "creditsExhausted": "I crediti non bastano per la prossima risposta.",
+    "manage": "Gestisci crediti",
+    "viewUsage": "Visualizza crediti",
+    "member": "Un responsabile della fatturazione può aggiungere crediti.",
+    "unavailable": "Al momento non possiamo verificare l’accesso alla fatturazione.",
+    "retry": "Riprova",
+    "back": "Torna al lavoro"
   }
 }

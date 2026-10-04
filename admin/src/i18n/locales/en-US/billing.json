@@ -4,7 +4,11 @@
   "checkout": {
     "title": "Billing checkout",
     "cancelled": "You have returned from checkout. We are refreshing your team credits and billing details; no billing change is assumed.",
-    "complete": "You have returned from checkout. We are refreshing your team credits and billing details to show confirmed changes."
+    "complete": "You have returned from checkout. We are refreshing your team credits and billing details to show confirmed changes.",
+    "refreshing": "Checking your payment…",
+    "refresh": "Check again",
+    "refreshFailed": "We can’t check the payment right now.",
+    "refreshed": "Billing details are up to date."
   },
   "statement": {
     "title": "Statement",
@@ -54,7 +58,12 @@
   },
   "buy": {
     "redirecting": "Redirecting…",
-    "buyAmount": "Buy {{amount}}"
+    "buyAmount": "Buy {{amount}}",
+    "offers": "Offers",
+    "offerTerms": "Price: {{price}} · receive {{credits}}",
+    "unavailableReason": "{{reason}}",
+    "noAvailableOffers": "No available offers",
+    "unavailable": "Unavailable"
   },
   "autoTopUp": {
     "title": "Automatic top-up",
@@ -65,7 +74,9 @@
     "capRemaining": "Cap remaining",
     "paymentMethod": "Payment method",
     "options": "Automatic top-up options",
-    "selected": "Selected"
+    "selected": "Selected",
+    "refillPrice": "Refill price",
+    "refillCredits": "Credits added"
   },
   "cancellation": {
     "close": "Close",
@@ -147,5 +158,20 @@
     "yourSettingsEyebrow": "Your settings",
     "creditsAndBillingTitle": "Credits and billing",
     "usageTitle": "Usage"
+  },
+  "paymentMethod": {
+    "missing": "No card",
+    "ready": "Ready",
+    "requires_action": "Needs verification",
+    "expired": "Expired"
+  },
+  "recovery": {
+    "creditsExhausted": "There aren’t enough credits for the next reply.",
+    "manage": "Manage credits",
+    "viewUsage": "View credits",
+    "member": "A billing manager can add credits.",
+    "unavailable": "We can’t check billing access right now.",
+    "retry": "Try again",
+    "back": "Back to your work"
   }
 }

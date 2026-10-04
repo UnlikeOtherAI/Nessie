@@ -4,7 +4,11 @@
   "checkout": {
     "title": "Platební proces",
     "cancelled": "Vrátili jste se z platebního procesu. Obnovujeme týmové kredity a fakturační údaje; nepředpokládáme žádnou změnu fakturace.",
-    "complete": "Vrátili jste se z platebního procesu. Obnovujeme týmové kredity a fakturační údaje, aby se zobrazily potvrzené změny."
+    "complete": "Vrátili jste se z platebního procesu. Obnovujeme týmové kredity a fakturační údaje, aby se zobrazily potvrzené změny.",
+    "refreshing": "Ověřujeme platbu…",
+    "refresh": "Zkontrolovat znovu",
+    "refreshFailed": "Stav platby teď nemůžeme ověřit.",
+    "refreshed": "Fakturační údaje jsou aktuální."
   },
   "statement": {
     "title": "Výpis",
@@ -54,7 +58,12 @@
   },
   "buy": {
     "redirecting": "Přesměrování…",
-    "buyAmount": "Koupit {{amount}}"
+    "buyAmount": "Koupit {{amount}}",
+    "offers": "Nabídky",
+    "offerTerms": "Cena: {{price}} · získáte {{credits}}",
+    "unavailableReason": "{{reason}}",
+    "noAvailableOffers": "Žádné dostupné nabídky",
+    "unavailable": "Nedostupné"
   },
   "autoTopUp": {
     "title": "Automatické dobíjení",
@@ -65,7 +74,9 @@
     "capRemaining": "Zbývá do limitu",
     "paymentMethod": "Platební metoda",
     "options": "Možnosti automatického dobíjení",
-    "selected": "Vybráno"
+    "selected": "Vybráno",
+    "refillPrice": "Cena dobití",
+    "refillCredits": "Přidané kredity"
   },
   "cancellation": {
     "close": "Zavřít",
@@ -147,5 +158,20 @@
     "yourSettingsEyebrow": "Vaše nastavení",
     "creditsAndBillingTitle": "Kredity a fakturace",
     "usageTitle": "Využití"
+  },
+  "paymentMethod": {
+    "missing": "Bez karty",
+    "ready": "Připraveno",
+    "requires_action": "Vyžaduje ověření",
+    "expired": "Platnost vypršela"
+  },
+  "recovery": {
+    "creditsExhausted": "Na další odpověď není dost kreditů.",
+    "manage": "Spravovat kredity",
+    "viewUsage": "Zobrazit kredity",
+    "member": "Kredity může doplnit správce fakturace.",
+    "unavailable": "Přístup k fakturaci teď nemůžeme ověřit.",
+    "retry": "Zkusit znovu",
+    "back": "Zpět k práci"
   }
 }

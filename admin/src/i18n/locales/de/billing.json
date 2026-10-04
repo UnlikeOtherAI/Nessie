@@ -4,7 +4,11 @@
   "checkout": {
     "title": "Zahlungsvorgang",
     "cancelled": "Sie sind vom Zahlungsvorgang zurückgekehrt. Wir aktualisieren Teamguthaben und Abrechnungsdaten; es wird keine Änderung angenommen.",
-    "complete": "Sie sind vom Zahlungsvorgang zurückgekehrt. Wir aktualisieren Teamguthaben und Abrechnungsdaten, um bestätigte Änderungen anzuzeigen."
+    "complete": "Sie sind vom Zahlungsvorgang zurückgekehrt. Wir aktualisieren Teamguthaben und Abrechnungsdaten, um bestätigte Änderungen anzuzeigen.",
+    "refreshing": "Zahlung wird überprüft…",
+    "refresh": "Erneut prüfen",
+    "refreshFailed": "Die Zahlung kann gerade nicht überprüft werden.",
+    "refreshed": "Die Abrechnungsdaten sind aktuell."
   },
   "statement": {
     "title": "Abrechnung",
@@ -54,7 +58,12 @@
   },
   "buy": {
     "redirecting": "Weiterleitung…",
-    "buyAmount": "{{amount}} kaufen"
+    "buyAmount": "{{amount}} kaufen",
+    "offers": "Angebote",
+    "offerTerms": "Preis: {{price}} · Sie erhalten {{credits}}",
+    "unavailableReason": "{{reason}}",
+    "noAvailableOffers": "Keine verfügbaren Angebote",
+    "unavailable": "Nicht verfügbar"
   },
   "autoTopUp": {
     "title": "Automatische Aufladung",
@@ -65,7 +74,9 @@
     "capRemaining": "Verbleibendes Limit",
     "paymentMethod": "Zahlungsmethode",
     "options": "Optionen für automatische Aufladung",
-    "selected": "Ausgewählt"
+    "selected": "Ausgewählt",
+    "refillPrice": "Aufladebetrag",
+    "refillCredits": "Gutgeschriebene Credits"
   },
   "cancellation": {
     "close": "Schließen",
@@ -147,5 +158,20 @@
     "yourSettingsEyebrow": "Ihre Einstellungen",
     "creditsAndBillingTitle": "Guthaben und Abrechnung",
     "usageTitle": "Nutzung"
+  },
+  "paymentMethod": {
+    "missing": "Keine Karte",
+    "ready": "Bereit",
+    "requires_action": "Bestätigung erforderlich",
+    "expired": "Abgelaufen"
+  },
+  "recovery": {
+    "creditsExhausted": "Für die nächste Antwort reichen die Credits nicht aus.",
+    "manage": "Credits verwalten",
+    "viewUsage": "Credits ansehen",
+    "member": "Eine abrechnungsverantwortliche Person kann Credits hinzufügen.",
+    "unavailable": "Der Abrechnungszugriff kann gerade nicht geprüft werden.",
+    "retry": "Erneut versuchen",
+    "back": "Zurück zur Arbeit"
   }
 }
