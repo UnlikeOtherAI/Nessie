@@ -8,6 +8,7 @@
     "refreshing": "Zahlung wird überprüft…",
     "refresh": "Erneut prüfen",
     "refreshFailed": "Die Zahlung kann gerade nicht überprüft werden.",
+    "detailsRefreshFailed": "Der Zahlungsstatus ist bestätigt, aber die Abrechnungsdaten konnten nicht aktualisiert werden.",
     "openUnsupported": "Aktualisieren Sie Nessie und öffnen Sie den Checkout erneut.",
     "openFailed": "Nessie konnte den Checkout nicht öffnen. Versuchen Sie es erneut.",
     "openUnconfirmed": "Nessie konnte das Öffnen des Checkouts nicht bestätigen. Prüfen Sie den Browser, bevor Sie es erneut versuchen.",

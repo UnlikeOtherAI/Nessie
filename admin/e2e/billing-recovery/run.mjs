@@ -19,6 +19,22 @@ const statement = await load('billing-statement-v2')
 const addons = (await load('billing-recurring-addons-v1')).recurring_addons
 const scope = { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user }
 const report = []
+const purchaseCopy = {
+  cs: {
+    open: { title: 'Platba čeká na dokončení', message: 'Dokončete platbu v otevřeném platebním okně.' },
+    processing: { title: 'Platbu ověřujeme', message: 'Platbu ještě ověřujeme.' },
+    succeeded: { title: 'Platba potvrzena', message: 'Platba je potvrzená. Kredity jsou připravené.' },
+    failed: { title: 'Platba se nepodařila', message: 'Zkontrolujte údaje o kartě nebo u banky, než zahájíte další nákup.' },
+    needs_review: { title: 'Stav platby zatím nelze ověřit', message: 'Stav platby teď nemůžeme ověřit. Ověřte ho znovu za chvíli.' },
+  },
+  de: {
+    open: { title: 'Zahlung noch nicht abgeschlossen', message: 'Schließen Sie die Zahlung im geöffneten Checkout ab.' },
+    processing: { title: 'Zahlung wird geprüft', message: 'Wir prüfen Ihre Zahlung noch.' },
+    succeeded: { title: 'Zahlung bestätigt', message: 'Ihre Zahlung ist bestätigt. Ihre Credits sind verfügbar.' },
+    failed: { title: 'Zahlung fehlgeschlagen', message: 'Prüfen Sie Ihre Karten- oder Bankdaten, bevor Sie einen weiteren Kauf starten.' },
+    needs_review: { title: 'Zahlungsstatus nicht verfügbar', message: 'Wir können die Zahlung gerade nicht prüfen. Versuchen Sie es in Kürze erneut.' },
+  },
+}
 
 const fixtureContext = async (browser, {
   width = 1280, native = false, canManage = true, nativeOutcome = 'opened',
@@ -47,6 +63,7 @@ const fixtureContext = async (browser, {
   const state = {
     capabilityError: false,
     credits: structuredClone(manager),
+    creditsFailure: false,
     purchaseStatusReads: [],
     purchaseStatusSequence: [],
     purchaseStatusFailure: false,
@@ -68,20 +85,29 @@ const fixtureContext = async (browser, {
       body: 'event: error\ndata: {"code":"CREDITS_EXHAUSTED"}\n\n',
     })
     if (path === '/api/inference/model-tiers') return json({ enabled: false, tiers: [] })
-    if (path === '/api/billing/credits') { state.reads += 1; return json(state.credits) }
+    if (path === '/api/billing/credits') {
+      state.reads += 1
+      if (state.creditsFailure) return route.fulfill({
+        status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } },
+      })
+      return json(state.credits)
+    }
     if (path === '/api/billing/credits/purchase-status') {
       state.purchaseStatusReads.push({ locale: url.searchParams.get('locale'), purchaseId: url.searchParams.get('purchase_id') })
       if (state.purchaseStatusFailure) return route.fulfill({
         status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } },
       })
       const next = state.purchaseStatusSequence.shift() ?? 'succeeded'
+      const locale = url.searchParams.get('locale') ?? 'en-US'
+      const sourceCopy = purchaseCopy[locale]?.[next]
+        ?? { title: 'Payment status', message: 'The payment status was checked.' }
       return json({
         awaiting_confirmation: next === 'processing',
-        message: `Synthetic source status: ${next}`,
+        message: sourceCopy.message,
         purchase_id: 'synthetic-purchase-123',
         schema_version: 1,
         state: next,
-        title: `Source status ${next}`,
+        title: sourceCopy.title,
       })
     }
     if (path === '/api/billing/statement') return json(statement)
@@ -180,7 +206,7 @@ try {
   await native.page.getByTestId('uoa-billing-checkout-return').waitFor()
   await native.page.waitForFunction(() => document.querySelector('[data-testid="remaining-credits"]'))
   assert.ok(native.state.reads > beforeReturn)
-  await native.page.getByText('Source status succeeded', { exact: true }).waitFor({ timeout: 10_000 })
+  await native.page.getByText('Platba potvrzena', { exact: true }).waitFor({ timeout: 10_000 })
   assert.deepEqual(native.state.purchaseStatusReads.map((read) => read.purchaseId), [
     'synthetic-purchase-123', 'synthetic-purchase-123',
   ])
@@ -188,13 +214,15 @@ try {
   assert.ok(native.state.billingRequests
     .filter((url) => url.pathname !== '/api/billing/capability')
     .every((url) => url.searchParams.get('locale') === 'cs'))
+  await native.page.waitForTimeout(2000)
+  assert.equal(native.state.purchaseStatusReads.length, 2, 'a confirmed status stops the timer')
   await native.page.waitForTimeout(350)
   await native.page.screenshot({ path: resolve(output, 'billing-purchase-confirmed-phone.png'), fullPage: true })
   report.push({ case: 'native handoff retains WebView and refreshes on foreground', passed: true })
   await native.context.close()
 
   const failedPurchase = await fixtureContext(browser, { native: true, width: 390 })
-  failedPurchase.state.purchaseStatusSequence = ['failed']
+  failedPurchase.state.purchaseStatusSequence = ['open']
   failedPurchase.state.purchaseStatusFailure = true
   await failedPurchase.page.goto(`${ADMIN_URL}/admin/billing`)
   await failedPurchase.page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
@@ -210,13 +238,35 @@ try {
   await failedReturn.getByText('Stav platby teď nemůžeme ověřit.', { exact: false }).waitFor()
   failedPurchase.state.purchaseStatusFailure = false
   await failedReturn.getByRole('button', { name: 'Zkontrolovat znovu' }).click()
-  await failedReturn.getByText('Source status failed', { exact: true }).waitFor()
+  await failedReturn.getByText('Platba čeká na dokončení', { exact: true }).waitFor()
+  await failedPurchase.page.waitForTimeout(1800)
+  assert.equal(failedPurchase.state.purchaseStatusReads.length, 2, 'an open purchase needs an explicit check')
+  failedPurchase.state.purchaseStatusSequence = ['succeeded']
+  failedPurchase.state.creditsFailure = true
+  await failedReturn.getByRole('button', { name: 'Zkontrolovat znovu' }).click()
+  await failedReturn.getByText('Platba potvrzena', { exact: true }).waitFor()
+  await failedReturn.getByText('Stav platby je ověřený, ale fakturační údaje se nepodařilo obnovit.', { exact: true }).waitFor()
+  assert.equal(await failedReturn.getByText('Stav platby teď nemůžeme ověřit.', { exact: true }).count(), 0,
+    'a confirmed purchase stays authoritative when billing projections fail')
   const terminalReads = failedPurchase.state.purchaseStatusReads.length
   await failedPurchase.page.waitForTimeout(2000)
   assert.equal(failedPurchase.state.purchaseStatusReads.length, terminalReads,
     'a source terminal failure stops automatic reads')
-  assert.equal(terminalReads, 2, 'unverifiable status requires an explicit retry')
-  report.push({ case: 'unverifiable status offers explicit retry; source failure is terminal', passed: true })
+  assert.equal(terminalReads, 3, 'unverifiable status requires an explicit retry, and retry keeps the same purchase')
+  assert.deepEqual(failedPurchase.state.purchaseStatusReads.map((read) => read.purchaseId), [
+    'synthetic-purchase-123', 'synthetic-purchase-123', 'synthetic-purchase-123',
+  ])
+  failedPurchase.state.creditsFailure = false
+  await failedPurchase.page.evaluate(() => {
+    // Reload the same opaque return under a new locale.
+    localStorage.setItem('nessie.language', 'de')
+    window.location.assign('/admin/billing?uoa_billing=checkout_complete')
+  })
+  await failedPurchase.page.getByText('Zahlung bestätigt', { exact: true }).waitFor()
+  assert.equal(failedPurchase.state.purchaseStatusReads.at(-1)?.locale, 'de')
+  assert.equal(await failedPurchase.page.getByText('Platba potvrzena', { exact: true }).count(), 0,
+    'a locale change hides the previous source presentation before the new read')
+  report.push({ case: 'unverifiable status offers explicit retry; later check preserves exact purchase id', passed: true })
   await failedPurchase.context.close()
 
   for (const [outcome, errorText] of [

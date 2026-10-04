@@ -319,11 +319,13 @@ projections through:
 - `GET /api/billing/recurring-addons?locale=<supported-locale>`;
 - `GET /api/billing/credits/purchase-status?locale=<supported-locale>&purchase_id=<opaque-id>`.
 
-Customer-facing billing reads, previews, and actions require one exact locale
-from UOA's supported customer locale set. Nessie forwards that selection in
-UOA's presentation negotiation headers; it does not translate UOA-authored
-display strings or alter frozen action bodies. Locale is part of each billing
-query key alongside the UOA user, organization, team, and credential epoch.
+Customer-facing billing reads, previews, and actions accept only one exact
+locale from UOA's supported customer locale set. Nessie's UI always sends its
+selected locale; older clients that omit it retain the established English
+presentation. Nessie forwards a locale in UOA's presentation negotiation
+headers; it does not translate UOA-authored display strings or alter frozen
+action bodies. Locale is part of each billing query key alongside the UOA user,
+organization, team, and credential epoch.
 
 The credit view always leads with the selected team's remaining credits and
 then shows pending, added, and consumed credits for the current period,
@@ -451,8 +453,11 @@ may also carry one opaque purchase ID; Nessie stores only that ID in the
 existing user/organization/team-scoped, expiring session return record, then
 asks UOA for its exact signed purchase status. Only UOA's source state, title,
 and message are shown, and bounded automatic reads continue only while the
-source marks the purchase as awaiting confirmation. A read failure offers an
-explicit retry; URL parameters and refreshed balances never prove payment.
+source marks the purchase as awaiting confirmation. The reference remains
+available for a later explicit check, including when the first answer is
+`open`, `requires_action`, or `needs_review`; a later hosted action replaces or
+clears it. A read failure offers an explicit retry; URL parameters and refreshed
+balances never prove payment.
 Other hosted actions clear any previous purchase ID and retain the general
 projection refresh. Missing, duplicate, or unknown `uoa_billing` values
 follow the ordinary `/channels` landing path and do not show a notice or trigger

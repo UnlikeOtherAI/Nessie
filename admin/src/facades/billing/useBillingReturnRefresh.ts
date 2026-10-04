@@ -14,10 +14,13 @@ import {
   useUoaBillingCapability,
 } from './hooks'
 import { billingApiUrl, useBillingLocale } from './presentation'
-import { clearBillingPurchaseId, readBillingPurchaseId } from '../../navigation/billing-return'
+import { readBillingPurchaseId } from '../../navigation/billing-return'
 
 // A finite return check tolerates delayed webhooks; a URL never proves payment.
 const CHECK_DELAYS_MS = [0, 1500, 3000, 6000, 12000] as const
+type RefreshStatus =
+  | 'idle' | 'refreshing' | 'refreshed' | 'failed' | 'purchasePending' | 'purchaseResolved'
+  | 'purchaseProjectionRefreshFailed'
 
 export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
   const capability = useUoaBillingCapability()
@@ -25,14 +28,31 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
   const apiClient = useApiClient()
   const context = useTeamContentContext()
   const locale = useBillingLocale()
+  const scope = capability.data?.scope
+  const presentationKey = JSON.stringify([
+    context.generation,
+    locale,
+    scope?.userId ?? null,
+    scope?.organisationId ?? null,
+    scope?.teamId ?? null,
+    scope?.tokenVersion ?? null,
+  ])
   const [request, setRequest] = useState(0)
-  const [status, setStatus] = useState<
-    'idle' | 'refreshing' | 'refreshed' | 'failed' | 'purchasePending' | 'purchaseResolved'
-  >('idle')
-  const [purchaseStatus, setPurchaseStatus] = useState<BillingCreditPurchaseStatusV1 | null>(null)
-  const [resolvedPurchaseId, setResolvedPurchaseId] = useState<string | null>(null)
+  const [statusState, setStatusState] = useState<{ key: string; value: RefreshStatus }>({ key: '', value: 'idle' })
+  const [purchaseState, setPurchaseState] = useState<{
+    key: string
+    value: BillingCreditPurchaseStatusV1
+  } | null>(null)
   const [nativeOpened, setNativeOpened] = useState(false)
   const refetchCapability = capability.refetch
+  const canReadStatement = capability.data?.canReadStatement === true
+  const purchaseId = checkoutSerial !== null || request > 0 ? readBillingPurchaseId() : null
+  const statusKey = JSON.stringify([presentationKey, purchaseId])
+  const setStatus = useCallback((value: RefreshStatus) => {
+    setStatusState({ key: statusKey, value })
+  }, [statusKey])
+  const status = statusState.key === statusKey ? statusState.value : 'idle'
+  const purchaseStatus = purchaseState?.key === statusKey ? purchaseState.value : null
   const refresh = useCallback(() => {
     if (!isCurrentTeamContent(context)) return
     setStatus('refreshing')
@@ -41,10 +61,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
       if (result.isError) setStatus('failed')
       else setRequest((value) => value + 1)
     })
-  }, [context, refetchCapability])
-  const scope = capability.data?.scope
-  const canReadStatement = capability.data?.canReadStatement === true
-  const purchaseId = checkoutSerial !== null || request > 0 ? readBillingPurchaseId() : null
+  }, [context, refetchCapability, setStatus])
 
   useEffect(() => {
     const opened = () => setNativeOpened(true)
@@ -63,7 +80,6 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
   useEffect(() => {
     // Do not consume the return before the exact authorized billing scope exists.
     if (!scope || (checkoutSerial === null && request === 0)) return
-    if (!purchaseId && resolvedPurchaseId) return
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
     let attempt = 0
@@ -88,12 +104,16 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
             staleTime: 0,
           })
           if (cancelled || !isCurrentTeamContent(context)) return
-          setPurchaseStatus(sourceStatus)
+          setPurchaseState({ key: statusKey, value: sourceStatus })
           if (!sourceStatus.awaiting_confirmation) {
-            clearBillingPurchaseId()
-            setResolvedPurchaseId(purchaseId)
-            await refreshFunding()
-            if (!cancelled && isCurrentTeamContent(context)) setStatus('purchaseResolved')
+            // Preserve the exact opaque reference so a later explicit check can
+            // see an open, failed, or needs-review purchase progress elsewhere.
+            try {
+              await refreshFunding()
+              if (!cancelled && isCurrentTeamContent(context)) setStatus('purchaseResolved')
+            } catch {
+              if (!cancelled && isCurrentTeamContent(context)) setStatus('purchaseProjectionRefreshFailed')
+            }
             return
           }
           attempt += 1
@@ -115,8 +135,8 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
     }
     void check()
     return () => { cancelled = true; if (timer) clearTimeout(timer) }
-  }, [apiClient, canReadStatement, checkoutSerial, context, locale, purchaseId,
-    queryClient, request, resolvedPurchaseId, scope])
+  }, [apiClient, canReadStatement, checkoutSerial, context, locale, presentationKey, purchaseId, statusKey,
+    queryClient, request, scope, setStatus])
 
   return {
     purchaseStatus,

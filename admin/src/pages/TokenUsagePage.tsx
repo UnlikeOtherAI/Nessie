@@ -77,8 +77,10 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
                   {purchaseStatus?.message ?? t(paymentRefresh.status === 'failed' ? 'checkout.refreshFailed'
                     : paymentRefresh.status === 'refreshed' ? 'checkout.refreshed' : 'checkout.refreshing')}
                 </p>
-                {purchaseStatus && paymentRefresh.status === 'failed' && (
-                  <p className="mt-1 text-sm">{t('checkout.refreshFailed')}</p>
+                {purchaseStatus && (paymentRefresh.status === 'failed'
+                  || paymentRefresh.status === 'purchaseProjectionRefreshFailed') && (
+                  <p className="mt-1 text-sm">{t(paymentRefresh.status === 'purchaseProjectionRefreshFailed'
+                    ? 'checkout.detailsRefreshFailed' : 'checkout.refreshFailed')}</p>
                 )}
                 <button className="admin-button admin-button-secondary mt-3" type="button"
                   disabled={paymentRefresh.status === 'refreshing'} onClick={paymentRefresh.refresh}>

@@ -118,7 +118,6 @@ test('customer billing queries require one supported locale and reject extra fie
   const app = makeApp('owner')
   try {
     for (const url of [
-      '/api/billing/credits',
       '/api/billing/credits?locale=cs-CZ',
       '/api/billing/credits?locale=cs&extra=1',
       '/api/billing/credits?locale=cs&locale=de',
@@ -128,6 +127,8 @@ test('customer billing queries require one supported locale and reject extra fie
     }
     const valid = await app.inject({ method: 'GET', url: '/api/billing/credits?locale=cs' })
     assert.equal(valid.statusCode, 503, 'a supported locale reaches the unconfigured UOA service')
+    const legacy = await app.inject({ method: 'GET', url: '/api/billing/credits' })
+    assert.equal(legacy.statusCode, 503, 'an omitted locale preserves legacy English behavior')
   } finally {
     await app.close()
   }
@@ -150,6 +151,10 @@ test('purchase status requires an exact opaque id and supported locale', async (
       method: 'GET', url: '/api/billing/credits/purchase-status?locale=cs&purchase_id=p-1',
     })
     assert.equal(valid.statusCode, 503)
+    const legacy = await app.inject({
+      method: 'GET', url: '/api/billing/credits/purchase-status?purchase_id=p-1',
+    })
+    assert.equal(legacy.statusCode, 503, 'omitted locale defaults to the established English presentation')
   } finally {
     await app.close()
   }
