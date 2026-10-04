@@ -163,7 +163,7 @@ export const BillingCyclesPage = () => {
               </div>
               {cycle.subscription_lines.length > 0 && (
                 <section>
-                  <h3 className="font-semibold">{t('cycles.subscription')}</h3>
+                  <h3 className="font-semibold">{t(cycle.state === 'voided' ? 'cycles.historicalSubscription' : 'cycles.subscription')}</h3>
                   {cycle.subscription_lines.map((line) => (
                     <div className="border-b border-[color:var(--bd)] py-3 text-sm" key={line.id}>
                       <p className="font-semibold">{line.label} · {line.customer_charge.display}</p>
@@ -179,16 +179,16 @@ export const BillingCyclesPage = () => {
               )}
               {cycle.usage_lines.length > 0 && (
                 <section>
-                  <h3 className="font-semibold">{t('cycles.usageCharges')}</h3>
+                  <h3 className="font-semibold">{t(cycle.state === 'voided' ? 'cycles.historicalUsageCharges' : 'cycles.usageCharges')}</h3>
                   {cycle.usage_lines.map((line) => (
                     <div className="border-b border-[color:var(--bd)] py-3 text-sm" key={line.id}>
                       <p className="font-semibold">{line.label} · {line.customer_charge?.display ?? t('cycles.chargeUnconfirmed')}</p>
-                      <p className="text-[color:var(--tx2)]">{t('cycles.credits', { amount: line.credits_consumed ?? t('cycles.pending') })}</p>
+                      <p className="text-[color:var(--tx2)]">{t(cycle.state === 'voided' ? 'cycles.historicalCredits' : 'cycles.credits', { amount: line.credits_consumed ?? t('cycles.pending') })}</p>
                     </div>
                   ))}
                 </section>
               )}
-              <p className="text-sm">{t('cycles.credits', { amount: cycle.credits.consumed ?? t('cycles.pending') })}
+              <p className="text-sm">{t(cycle.state === 'voided' ? 'cycles.historicalCredits' : 'cycles.credits', { amount: cycle.credits.consumed ?? t('cycles.pending') })}
                 {cycle.credits.opening_balance !== null && ` · ${t('cycles.openingBalance', { amount: cycle.credits.opening_balance })}`}
                 {cycle.credits.closing_balance !== null && ` · ${t('cycles.closingBalance', { amount: cycle.credits.closing_balance })}`}
               </p>
