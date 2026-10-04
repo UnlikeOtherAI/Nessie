@@ -5,6 +5,7 @@ import type { AgentMention, MentionInputHandle } from '../../shared/MentionInput
 import {
   useSendMessage,
   useUploadAttachment,
+  type PendingAgentInvite,
   type SendMessageThreadExtras,
 } from '../../../facades/messages/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
@@ -21,7 +22,11 @@ import {
   storableComposerAttachments,
   type ComposerDraft,
 } from './composer-draft'
-import { useComposerAttachments, type ComposerAttachments } from './useComposerAttachments'
+import {
+  useComposerAttachments,
+  type ComposerAttachments,
+  type StagedAttachment,
+} from './useComposerAttachments'
 import type { SecretRecord } from '../../../facades/secrets/hooks'
 import { useMentionInviteGate, type MentionInviteController } from './useMentionInviteGate'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -115,6 +120,7 @@ export const useChannelComposer = ({
   const [oversizePaste, setOversizePaste] = useState<string | null>(null)
   const [sendError, setSendError] = useState<string | null>(null)
   const [requiresConfirmation, setRequiresConfirmation] = useState(false)
+  const [isSendingAsFile, setIsSendingAsFile] = useState(false)
   const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
   const invites = useChannelComposerInvites(activeChannel?.id, activeThreadId)
   const { setPendingAgentInvites, setPendingInviteMessageIds } = invites
@@ -203,20 +209,29 @@ export const useChannelComposer = ({
   }, [activeChannel?.id, activeThreadId, dismissSecretCapture])
 
   const deliverText = useCallback(
-    async (rawText: string, agentMentions: AgentMention[] = []) => {
-      if (sendInFlightRef.current) return
+    async (
+      rawText: string,
+      agentMentions: AgentMention[] = [],
+      extraAttachments: StagedAttachment[] = [],
+      options: { ownsSendLock?: boolean; preserveDraftText?: boolean } = {},
+    ) => {
+      if (sendInFlightRef.current && !options.ownsSendLock) return
       const text = rawText.trim()
       const currentDraft = draft.draft
       const isRetry = Boolean(currentDraft.sendAttempt)
+      const attemptText = isRetry
+        ? currentDraft.sendAttempt?.content ?? currentDraft.text.trim()
+        : text
       const attachmentIds = isRetry
         ? currentDraft.attachments.flatMap((entry) => entry.attachmentId ? [entry.attachmentId] : [])
-        : attachments.attachmentIds
+        : [...attachments.attachmentIds, ...extraAttachments.flatMap((entry) =>
+          entry.attachmentId ? [entry.attachmentId] : [])]
       // A post needs text or at least one uploaded file (attachment-only send).
-      if (!activeChannel || (!text && attachmentIds.length === 0)) {
+      if (!activeChannel || (!attemptText && attachmentIds.length === 0)) {
         return
       }
 
-      if (text.length > CHAT_MESSAGE_MAX_CHARS) {
+      if (!isRetry && text.length > CHAT_MESSAGE_MAX_CHARS) {
         // Typed-past-the-limit path: show the same dialog so the user can
         // trim or cancel instead of getting a server 413 after the round
         // trip.
@@ -224,7 +239,7 @@ export const useChannelComposer = ({
         return
       }
 
-      if (interceptSecret(text, { agentMentions, replacementMode: 'message' })) {
+      if (interceptSecret(attemptText, { agentMentions, replacementMode: 'message' })) {
         // Cancel the debounced local write and synchronously remove any draft
         // written while the credential was still incomplete.
         clearDraft()
@@ -233,12 +248,12 @@ export const useChannelComposer = ({
       }
 
       if (sendMessage.isPending) return
-      sendInFlightRef.current = true
-      const attemptText = isRetry ? currentDraft.text.trim() : text
+      if (!options.ownsSendLock) sendInFlightRef.current = true
       const attemptAttachmentIds = attachmentIds
       const sendAttempt = currentDraft.sendAttempt ?? {
         agentMentions,
         clientMessageId: newClientMessageId(),
+        content: attemptText,
         extras: getSendExtras?.() ?? {},
         ...(requiresConfirmation && activeChannel.adminOnlyPosting && !getSendExtras
           ? { requiresConfirmation: true as const } : {}),
@@ -255,8 +270,8 @@ export const useChannelComposer = ({
         if (!isRetry) {
           setDraft((current) => ({
             ...current,
-            attachments: storableComposerAttachments(attachments.staged),
-            text: rawText,
+            attachments: storableComposerAttachments([...attachments.staged, ...extraAttachments]),
+            ...(!options.preserveDraftText ? { text: rawText } : {}),
             sendAttempt,
           }))
           // The key, exact submitted text and finished upload ids must survive
@@ -317,7 +332,8 @@ export const useChannelComposer = ({
         }
       } catch (error) {
         if (!isCurrentAttempt()) return
-        if (isDefinitiveSendRefusal(error)) {
+        const definitiveRefusal = isDefinitiveSendRefusal(error) && !isRetry
+        if (definitiveRefusal) {
           setOptimisticMessages((current) =>
             current.filter((entry) => entry.clientId !== sendAttempt.clientMessageId),
           )
@@ -329,15 +345,15 @@ export const useChannelComposer = ({
           )
         }
         setDraft((current) =>
-          settleComposerSendAttempt(current, sendAttempt.clientMessageId, error),
+          settleComposerSendAttempt(current, sendAttempt.clientMessageId, error, isRetry),
         )
-        if (isDefinitiveSendRefusal(error)) {
+        if (definitiveRefusal) {
           activeAttemptIdRef.current = null
           sendAttemptLockedRef.current = false
         }
         setSendError(formErrorMessage(error, t('child.sendError')))
       } finally {
-        sendInFlightRef.current = false
+        if (!options.ownsSendLock) sendInFlightRef.current = false
       }
     },
     [activeChannel, attachments, clearDraft, draft, draftKey, interceptSecret, sendMessage,
@@ -397,7 +413,12 @@ export const useChannelComposer = ({
   // post it as a message referencing the uploaded file.
   const sendAsFile = useCallback(
     async (rawText: string) => {
-      if (!activeChannel) {
+      if (
+        !activeChannel
+        || sendInFlightRef.current
+        || draft.draft.sendAttempt
+        || sendMessage.isPending
+      ) {
         return
       }
       if (interceptSecret(rawText, { agentMentions: [], replacementMode: 'file' })) {
@@ -405,26 +426,28 @@ export const useChannelComposer = ({
         return
       }
       setSendError(null)
+      sendInFlightRef.current = true
+      setIsSendingAsFile(true)
       try {
         const file = new File([rawText], 'pasted-text.txt', { type: 'text/plain' })
         const attachment = await uploadAttachment.mutateAsync(file)
-        await sendMessage.mutateAsync({
-          attachmentIds: [attachment.id],
-          content: `Shared file: ${attachment.filename}`,
-          ...(requiresConfirmation && activeChannel.adminOnlyPosting && !getSendExtras
-            ? { requiresConfirmation: true } : {}),
-          // Same routing as a typed reply — without this the escape hatch posted
-          // to the channel instead of into the open reply thread.
-          ...getSendExtras?.(),
-        })
-        clearDraft()
-        setRequiresConfirmation(false)
         setOversizePaste(null)
+        await deliverText(`Shared file: ${attachment.filename}`, [], [{
+          attachmentId: attachment.id,
+          clientId: newClientMessageId(),
+          filename: attachment.filename,
+          pct: 100,
+          sizeBytes: file.size,
+          status: 'done',
+        }], { ownsSendLock: true, preserveDraftText: true })
       } catch (error) {
         setSendError(formErrorMessage(error, t('child.sendError')))
+      } finally {
+        setIsSendingAsFile(false)
+        sendInFlightRef.current = false
       }
     },
-    [activeChannel, clearDraft, interceptSecret, uploadAttachment, sendMessage, getSendExtras, requiresConfirmation, t],
+    [activeChannel, draft.draft, deliverText, interceptSecret, uploadAttachment, sendMessage, t],
   )
 
   const confirmSecretCapture = useCallback(
@@ -449,7 +472,7 @@ export const useChannelComposer = ({
     oversizePaste,
     setOversizePaste,
     mentionRef,
-    isSendPending: sendMessage.isPending,
+    isSendPending: sendMessage.isPending || isSendingAsFile,
     hasUnresolvedAttempt: Boolean(draft.draft.sendAttempt),
     sendError,
     attachments,

@@ -61,6 +61,15 @@ test('a definitive HTTP refusal unlocks the edited draft without dropping upload
   assert.equal(settled.text, 'corrected text')
   assert.equal(settled.attachments[0]?.attachmentId, 'upload-1')
   assert.equal('sendAttempt' in settled, false)
+
+  const refusedRetry = settleComposerSendAttempt(
+    attemptDraft,
+    'message-key-1',
+    new ApiClientError('credit exhausted', 'CREDITS_EXHAUSTED', 403),
+    true,
+  )
+  assert.equal(refusedRetry.sendAttempt?.clientMessageId, 'message-key-1')
+  assert.equal(refusedRetry.attachments[0]?.attachmentId, 'upload-1')
 })
 
 test('stored unresolved attempts restore only text and finished attachment metadata', () => {

@@ -40,6 +40,22 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
     url: 'https://app.example/',
   })
   const restoreDom = installDom(dom)
+  const previousFetch = globalThis.fetch
+  globalThis.fetch = async (input, init) => {
+    if (String(input).endsWith('/api/uploads')) {
+      return new Response(JSON.stringify({
+        data: {
+          createdAt: '2026-10-04T00:00:00.000Z',
+          filename: 'pasted-text.txt',
+          id: 'file-attachment',
+          kind: 'file',
+          mime: 'text/plain',
+          sizeBytes: '12',
+        },
+      }), { headers: { 'content-type': 'application/json' }, status: 201 })
+    }
+    return previousFetch(input, init)
+  }
   const { activateTeamContent, retireTeamContent } = await import('../src/lib/team-content-context')
   activateTeamContent({
     apiOrigin: 'https://api.example',
@@ -172,11 +188,21 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await settle(act)
       assert.equal(calls.length, 2)
       assert.deepEqual(calls[1]?.body, sentBody)
-      calls[1]?.response.resolve({
+      calls[1]?.response.reject(new ApiClientError('Credits exhausted', 'CREDITS_EXHAUSTED', 403))
+      await act(async () => { await retry })
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+      assert.equal(composer?.message, 'submitted text')
+
+      let confirmedRetry!: Promise<void>
+      await act(async () => { confirmedRetry = composer!.sendText('still ignored') })
+      await settle(act)
+      assert.equal(calls.length, 3)
+      assert.deepEqual(calls[2]?.body, sentBody)
+      calls[2]?.response.resolve({
         message: { id: 'message-id', content: 'submitted text' },
         pendingAgentInvites: [],
       })
-      await act(async () => { await retry })
+      await act(async () => { await confirmedRetry })
       assert.equal(composer?.hasUnresolvedAttempt, false)
       assert.equal(dom.window.localStorage.getItem(draftKey), null)
 
@@ -184,8 +210,8 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       let refusedSend!: Promise<void>
       await act(async () => { refusedSend = composer!.sendText('refused text') })
       await settle(act)
-      const refusedBody = calls[2]?.body as Record<string, unknown>
-      calls[2]?.response.reject(new ApiClientError('Invalid message', 'VALIDATION_ERROR', 400))
+      const refusedBody = calls[3]?.body as Record<string, unknown>
+      calls[3]?.response.reject(new ApiClientError('Invalid message', 'VALIDATION_ERROR', 400))
       await act(async () => { await refusedSend })
       assert.equal(composer?.hasUnresolvedAttempt, false)
       assert.equal(composer?.message, 'refused text')
@@ -198,13 +224,39 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       let correctedSend!: Promise<void>
       await act(async () => { correctedSend = composer!.sendText('corrected text') })
       await settle(act)
-      const correctedBody = calls[3]?.body as Record<string, unknown>
+      const correctedBody = calls[4]?.body as Record<string, unknown>
       assert.notEqual(correctedBody.clientMessageId, refusedBody.clientMessageId)
-      calls[3]?.response.resolve({
+      calls[4]?.response.resolve({
         message: { id: 'corrected-message', content: 'corrected text' },
         pendingAgentInvites: [],
       })
       await act(async () => { await correctedSend })
+
+      await act(async () => composer?.setMessage('keep this draft'))
+      await act(async () => composer?.setOversizePaste('large source'))
+      let fileSend!: Promise<void>
+      await act(async () => { fileSend = composer!.sendAsFile('large source') })
+      await settle(act)
+      const fileBody = calls[5]?.body as Record<string, unknown>
+      const fileDraft = JSON.parse(dom.window.localStorage.getItem(draftKey) ?? 'null')
+      assert.equal(fileBody.content, 'Shared file: pasted-text.txt')
+      assert.deepEqual(fileBody.attachmentIds, ['file-attachment'])
+      assert.equal(fileDraft.text, 'keep this draft')
+      assert.equal(fileDraft.attachments[0].attachmentId, 'file-attachment')
+      assert.equal(fileDraft.sendAttempt.clientMessageId, fileBody.clientMessageId)
+      calls[5]?.response.reject(new TypeError('offline'))
+      await act(async () => { await fileSend })
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+
+      let fileRetry!: Promise<void>
+      await act(async () => { fileRetry = composer!.sendText('ignored file retry editor') })
+      await settle(act)
+      assert.deepEqual(calls[6]?.body, fileBody)
+      calls[6]?.response.resolve({
+        message: { id: 'file-message', content: 'Shared file: pasted-text.txt' },
+        pendingAgentInvites: [],
+      })
+      await act(async () => { await fileRetry })
     } finally {
       for (const call of calls) {
         call.response.resolve({ message: { id: 'cleanup', content: 'cleanup' }, pendingAgentInvites: [] })
@@ -215,6 +267,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
     }
   } finally {
     retireTeamContent()
+    globalThis.fetch = previousFetch
     restoreDom()
     dom.window.close()
   }

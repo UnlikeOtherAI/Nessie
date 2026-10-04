@@ -94,6 +94,7 @@ interface ChannelConversationSurfaceProps {
     | 'confirmSecretCapture'
     | 'dismissPendingAgent'
     | 'dismissSecretCapture'
+    | 'hasUnresolvedAttempt'
     | 'mentionInvite'
     | 'insertEmoji'
     | 'inviteErrors'

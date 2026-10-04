@@ -18,6 +18,7 @@ export type ComposerDraft = {
   sendAttempt?: {
     agentMentions: AgentMention[]
     clientMessageId: string
+    content?: string
     extras: SendMessageThreadExtras
     requiresConfirmation?: true
   }
@@ -72,8 +73,13 @@ export const settleComposerSendAttempt = (
   draft: ComposerDraft,
   clientMessageId: string,
   error: unknown,
+  isRetry = false,
 ): ComposerDraft => {
-  if (!isDefinitiveSendRefusal(error) || draft.sendAttempt?.clientMessageId !== clientMessageId) {
+  if (
+    !isDefinitiveSendRefusal(error)
+    || isRetry
+    || draft.sendAttempt?.clientMessageId !== clientMessageId
+  ) {
     return draft
   }
   const next = { ...draft }
@@ -109,6 +115,7 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
     ? {
       agentMentions: rawAttempt.agentMentions as AgentMention[],
       clientMessageId: rawAttempt.clientMessageId,
+      ...(typeof rawAttempt.content === 'string' ? { content: rawAttempt.content } : {}),
       extras,
       ...(rawAttempt.requiresConfirmation === true ? { requiresConfirmation: true as const } : {}),
     }
