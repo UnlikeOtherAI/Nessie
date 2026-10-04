@@ -331,6 +331,11 @@ export const createUoaDelegatedIdentityService = (input: {
   settings: UoaDelegatedIdentitySettings
   fetchImpl?: typeof fetch
   now?: () => number
+  registerNativeRunScopes?: (
+    attribution: LedgerAttribution,
+    identity: UoaProductIdentity,
+    origin: Record<string, string>,
+  ) => Promise<void>
 }): UoaDelegatedIdentityService => {
   const fetchImpl = input.fetchImpl ?? fetch
   const now = input.now ?? Date.now
@@ -434,6 +439,11 @@ export const createUoaDelegatedIdentityService = (input: {
           audience,
           nowSeconds,
         )
+        if (options.delegationScope === 'ai.invoke'
+          && completeAttribution.runId && runBillingOrigin.run_started_at) {
+          await input.registerNativeRunScopes?.(
+            completeAttribution, identity, runBillingOrigin)
+        }
       }
       return headers
     },

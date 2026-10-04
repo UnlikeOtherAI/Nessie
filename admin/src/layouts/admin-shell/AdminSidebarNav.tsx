@@ -40,9 +40,12 @@ export const AdminSidebarNav = ({
   const billing = useUoaBillingCapability();
   const viewer = useMemo<AdminNavViewer>(
     () => ({
-      billingAvailable: billing.isSuccess, canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession,
+      billingAvailable: billing.isSuccess,
+      canManageBilling: billing.data?.canManageBilling === true,
+      canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession,
     }),
-    [billing.isSuccess, canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession],
+    [billing.isSuccess, billing.data?.canManageBilling,
+      canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession],
   );
   const expansion = useAdminMenuExpansion(pathname);
   // W29: the count is the entitlement-scoped failed-runs feed the triage

@@ -77,8 +77,23 @@ file is the rule**.
   Technical token/pricing telemetry remains private to the verified instance
   super-admin in Advanced › Telemetry and Advanced › Model pricing; ordinary
   organisation managers cannot read their API routes directly. The customer
-  Usage and limits screen is migrating to UOA-enforced credit budgets, with
-  the local storage quota kept separate.
+  Usage and limits reads and edits UOA credit budgets through exact
+  product-bound GET/PUT/DELETE relays. The API binds the selected UOA
+  organisation and team, checks fresh billing-manager authority, and verifies
+  native project/run scopes before writes. It does not convert local tokens or
+  estimated dollars into credits. Storage quotas stay separate product-owned
+  byte limits; their editor changes only `storageLimitBytes`, preserving any
+  private operational budget fields on the same legacy row.
+  A finite project cap first registers the selected team's immutable local
+  `Project.createdAt` with UOA under the current billing manager. Paid Ledger
+  header issuance registers the captured physical run and original root
+  birth/owner tuples under the run's current original UOA subject before
+  returning dispatch headers. A refused registration prevents that paid call;
+  historical roots without captured proof do not acquire invented cap evidence.
+  Registration is distinct from the fresh UOA delegation Ledger verifies on
+  each physical call.
+  Legacy `/api/ledger/budget*` token/estimate controls and raw metering APIs are
+  verified instance-super-admin routes, including direct API requests.
   Integrated-product APIs do not query or return local usage summaries.
   A consumer deployed before UOA starts serving these protocols fails
   statement reads closed until the producer rollout; it never interprets the

@@ -13,8 +13,10 @@ import {
   billingStatementV2JsonSchema,
   billingCycleDetailV2JsonSchema,
   billingCyclesListV2JsonSchema,
+  billingCreditBudgetV1JsonSchema,
   type BillingCycleDetailV2,
   type BillingCyclesListV2,
+  type BillingCreditBudgetListV1,
   type BillingCreditsV1,
   type BillingRecurringAddonCancellationConfirmationV1,
   type BillingRecurringAddonCancellationConfirmRequestV1,
@@ -35,6 +37,7 @@ const statementValidator = ajv.compile<BillingStatementV2>(
 )
 const cyclesListValidator = ajv.compile<BillingCyclesListV2>(billingCyclesListV2JsonSchema)
 const cycleDetailValidator = ajv.compile<BillingCycleDetailV2>(billingCycleDetailV2JsonSchema)
+const creditBudgetsValidator = ajv.compile<BillingCreditBudgetListV1>(billingCreditBudgetV1JsonSchema)
 const creditsValidator = ajv.compile<BillingCreditsV1>(
   billingCreditsV1JsonSchema,
 )
@@ -84,6 +87,10 @@ export const parseBillingCyclesListV2 = (
 export const parseBillingCycleDetailV2 = (
   value: unknown,
 ): BillingCycleDetailV2 | null => parseWith(cycleDetailValidator, value)
+
+export const parseBillingCreditBudgetsV1 = (
+  value: unknown,
+): BillingCreditBudgetListV1 | null => parseWith(creditBudgetsValidator, value)
 
 export const parseBillingCreditsV1 = (
   value: unknown,
