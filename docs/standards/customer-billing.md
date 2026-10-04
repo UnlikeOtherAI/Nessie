@@ -70,6 +70,11 @@ file is the rule**.
   infers billing authority from a local owner/admin role. If no authorized
   recipient maps to an active member, the request result says it was not
   delivered.
+  The authenticated shell keeps that same team-, user-, token-version-, and
+  locale-scoped credits query fresh every 60 seconds while the browser or native
+  app is online and foregrounded; the refresh pauses when the surface is hidden,
+  the app backgrounds, or the session is not linked. It stores no second copy of
+  the projection and never blocks chat if the read fails.
   Billing-manager purchase choices use accessible radio cards that visibly
   show each offer's display-ready price, credits, description, and availability
   reason. Before automatic top-up setup opens consent, each UOA-defined option

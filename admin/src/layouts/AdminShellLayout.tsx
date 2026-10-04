@@ -63,6 +63,7 @@ import { useUnreadDirectMessages } from '../facades/threads/unread-direct-messag
 import { useFocusMode } from '../providers/FocusModeProvider';
 import { AnnouncementStrip } from '../components/features/announcements/AnnouncementStrip';
 import { NewsNotificationBridge } from '../components/features/announcements/NewsNotificationBridge';
+import { BillingAttentionRefresh } from '../components/features/billing/BillingAttentionRefresh';
 
 import { teamsFromMe } from '../lib/teams';
 import { buildShellItems } from './admin-shell/shell-items';
@@ -347,6 +348,7 @@ const AuthenticatedAdminShellLayout = () => {
     <AgentIdentityProvider>
     <PresenceProvider>
       <AttentionDisplayManager />
+      <BillingAttentionRefresh />
       <PushSurfacePresenceHeartbeat />
       <ToastProvider>
         <NewsNotificationBridge />
