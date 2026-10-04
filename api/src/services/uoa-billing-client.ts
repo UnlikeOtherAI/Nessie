@@ -68,6 +68,10 @@ export type UoaBillingClient = {
     path: string,
     body: Readonly<Record<string, unknown>>,
   ) => Promise<void>
+  postDocument: (
+    path: string,
+    body: Readonly<Record<string, unknown>>,
+  ) => Promise<{ bytes: Buffer; contentType: 'application/pdf' | 'text/csv' }>
   subject: UoaBillingSubject
 }
 
@@ -289,6 +293,7 @@ const requestBilling = async (
   path: string,
   body: Readonly<Record<string, unknown>>,
   deps: UoaBillingClientDeps,
+  accept: 'json' | 'document' = 'json',
 ): Promise<Response> => {
   // Validate the path first: the assertion's audience is exactly the
   // endpoint this request hits, and a rejected action must never be signed.
@@ -308,7 +313,7 @@ const requestBilling = async (
       {
         method: 'POST',
         headers: {
-          Accept: 'application/json',
+          Accept: accept === 'document' ? 'application/pdf, text/csv' : 'application/json',
           'Cache-Control': 'no-store',
           'Content-Type': 'application/json',
           'X-UOA-Actor': actor,
@@ -368,6 +373,47 @@ const clientForSubject = (
   subject,
   post: async (path, body) =>
     readJson(await requestBilling(settings, subject, path, body, deps)),
+  postDocument: async (path, body) => {
+    const response = await requestBilling(settings, subject, path, body, deps, 'document')
+    const contentType = response.headers.get('content-type')?.split(';')[0]?.trim()
+    const cacheControl = response.headers.get('cache-control')?.toLowerCase() ?? ''
+    const maxBytes = 20 * 1_024 * 1_024
+    const advertisedLength = Number(response.headers.get('content-length'))
+    if (response.status !== 200 || !cacheControl.includes('no-store')
+      || (contentType !== 'application/pdf' && contentType !== 'text/csv')
+      || (Number.isFinite(advertisedLength) && advertisedLength > maxBytes)) {
+      await response.body?.cancel()
+      return invalidUoaBillingResponse('invalid document metadata')
+    }
+    const chunks: Buffer[] = []
+    let length = 0
+    if (!response.body) return invalidUoaBillingResponse('an empty document')
+    const reader = response.body.getReader()
+    try {
+      let part = await reader.read()
+      while (!part.done) {
+        const chunk = Buffer.from(part.value)
+        length += chunk.length
+        if (length > maxBytes) {
+          await reader.cancel()
+          return invalidUoaBillingResponse('an oversized document')
+        }
+        chunks.push(chunk)
+        part = await reader.read()
+      }
+    } catch {
+      await reader.cancel()
+      return invalidUoaBillingResponse('an incomplete document')
+    } finally {
+      reader.releaseLock()
+    }
+    const bytes = Buffer.concat(chunks)
+    if (bytes.length === 0 || (contentType === 'application/pdf'
+      && !bytes.subarray(0, 5).equals(Buffer.from('%PDF-')))) {
+      return invalidUoaBillingResponse('an invalid document')
+    }
+    return { bytes, contentType }
+  },
   postNoContent: async (path, body) => {
     const response = await requestBilling(settings, subject, path, body, deps)
     const cacheDirectives = response.headers

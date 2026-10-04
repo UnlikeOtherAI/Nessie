@@ -124,7 +124,7 @@
     "empty": "(Vide)",
     "spaceUnavailable": "Cet espace documentaire n’est pas disponible.",
     "loading": "Chargement des documents…",
-    "overTokenLimit": "Les instructions principales sont estimées à {{estimated}} jetons, au-dessus de la limite de {{limit}}. Raccourcissez-les avant que l’agent puisse démarrer ou reprendre une exécution.",
+    "overTokenLimit": "Les instructions principales sont trop longues pour ce modèle. Raccourcissez-les avant de démarrer ou de reprendre l’agent.",
     "guidance": "Les fichiers AGENTS.md et personality.md publiés influencent chaque nouvelle exécution. Les documents peuvent avoir un accès plus restreint que cet agent. N’y stockez pas de secrets.",
     "readOnly": "Lecture seule",
     "loadFailed": "Impossible de charger les documents de cet agent.",

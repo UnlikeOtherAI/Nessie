@@ -9,9 +9,14 @@ const CheckoutTariffSchema = z
       .object({
         amount_minor: MinorAmountSchema,
         currency: z.string().regex(/^[A-Z]{3}$/),
+        charge_basis: z.enum(['flat', 'per_seat']),
+        seat_policy: z.enum(['automatic', 'fixed']).nullable(),
+        seat_timing: z.enum(['full_month', 'prorated']).nullable(),
+        amount_role: z.enum(['monthly_total', 'per_seat_unit']),
       })
       .strict(),
     usage_billing_enabled: z.boolean(),
+    usage_payment_mode: z.enum(['prepaid', 'pay_as_you_go']),
     payment_collection_enabled: z.boolean(),
     raw_usage_preserved: z.literal(true),
   })

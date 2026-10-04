@@ -11,6 +11,7 @@ export const billingConsumerActionV1ConformanceFixtures = {
     user_id: 'user_synthetic',
     success_url: 'https://product.example.com/billing/checkout/success',
     cancel_url: 'https://product.example.com/billing/checkout/cancel',
+    fixed_seat_quantity: 12,
   },
   checkout_session_response: {
     checkout_session_id: 'bcs_synthetic',
@@ -21,8 +22,13 @@ export const billingConsumerActionV1ConformanceFixtures = {
       monthly_subscription: {
         amount_minor: '4900',
         currency: 'USD',
+        charge_basis: 'per_seat',
+        seat_policy: 'fixed',
+        seat_timing: 'prorated',
+        amount_role: 'per_seat_unit',
       },
       usage_billing_enabled: true,
+      usage_payment_mode: 'prepaid',
       payment_collection_enabled: true,
       raw_usage_preserved: true,
     },

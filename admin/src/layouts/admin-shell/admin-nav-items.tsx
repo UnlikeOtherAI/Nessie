@@ -171,8 +171,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         organizationAdminOnly: true,
         leading: { icon: 'accessRules' },
       },
-      { path: '/admin/advanced/pricing', label: 'Model pricing', organizationAdminOnly: true, leading: { icon: 'pricing' } },
-      { path: '/admin/advanced/telemetry', label: 'Telemetry', organizationAdminOnly: true, leading: { icon: 'telemetry' } },
+      { path: '/admin/advanced/pricing', label: 'Model pricing', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'pricing' } },
+      { path: '/admin/advanced/telemetry', label: 'Telemetry', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'telemetry' } },
       {
         path: '/admin/advanced/announcements',
         label: 'Announcements',

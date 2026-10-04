@@ -26,10 +26,6 @@ const statement: BillingStatementV2 = {
     ...billingStatementV2ConformanceFixture.plan,
     display_name: 'Standard',
   },
-  connected_service_usage: {
-    ...billingStatementV2ConformanceFixture.connected_service_usage,
-    statement_product: 'nessie',
-  },
 }
 const client = {
   get: async (path: string) => {

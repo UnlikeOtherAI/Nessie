@@ -120,7 +120,6 @@ export const statement = {
         sha256: 'b'.repeat(64),
       },
     ],
-    tariff: { id: 'tariff_nessie', version: 3 },
   },
   plan: {
     display_name: 'Standard',
@@ -128,7 +127,9 @@ export const statement = {
     monthly_subscription: {
       ...money('20.00', '$20.00'),
       amount_minor: '2000',
+      charge_basis: 'flat', seat_policy: null, seat_timing: null, amount_role: 'monthly_total',
     },
+    usage_payment_mode: 'pay_as_you_go',
     assignment: { scope: 'team', id: 'assignment_nessie' },
   },
   collection: {
@@ -156,155 +157,29 @@ export const statement = {
     },
   ],
   usage: {
-    lines: [
-      {
-        id: 'usage_deepwater',
-        service_id: 'deepwater',
-        usage_unit: 'tokens',
-        calls: '2',
-        attribution: {
-          user_id: 'uoa-user',
-          billing_product: 'deepwater',
-          caller_product: 'nessie',
-          origin_product: 'nessie',
-        },
-        raw_units: {
-          input: '80',
-          cached_input: '0',
-          output: '20',
-          total: '100',
-        },
-        share: {
-          basis_points: 10000,
-          percent: '100.00',
-          display: '100.00%',
-        },
-        customer_charge: money('1.20', '$1.20'),
+    lines: [{
+      id: 'usage_deepwater',
+      attribution: {
+        user_id: 'uoa-user',
+        billing_product: 'deepwater',
+        caller_product: 'nessie',
+        origin_product: 'nessie',
       },
-    ],
-    totals: [
-      {
-        usage_unit: 'tokens',
-        raw_units: '100',
-        display: '100 raw tokens',
-      },
-    ],
+      customer_charge: money('1.20', '$1.20'),
+    }],
     charge_totals: [{
       currency: 'USD',
       usage_charge: money('1.20', '$1.20'),
     }],
-    user_totals: [
-      {
-        user_id: 'uoa-user',
-        name: 'Ada',
-        email: 'ada@example.com',
-        calls: '2',
-        usage: [
-          {
-            usage_unit: 'tokens',
-            raw_units: '100',
-          },
-        ],
-        charges: [{
-          currency: 'USD',
-          usage_charge: money('1.20', '$1.20'),
-        }],
-      },
-    ],
-  },
-  connected_service_usage: {
-    title: 'Connected-service usage',
-    description:
-      'Team-wide raw usage across connected services. Other services are shown for transparency and are not added to this statement total.',
-    statement_product: 'nessie',
-    services: [
-      {
-        billing_product: 'deepwater',
-        name: 'DeepWater',
-        display_name: 'DeepWater',
-        access: 'indirect',
-        direct_user_count: 0,
-        title: 'DeepWater team usage',
-        description:
-          'DeepWater used 1,000 raw tokens across this team. DeepWater originated 56%; Nessie originated 44%.',
-        totals: {
-          calls: '10',
-          usage: [{
-            usage_unit: 'tokens',
-            raw_units: '1000',
-            display: '1,000 raw tokens across this team',
-          }],
-        },
-        origins: [
-          {
-            product: 'deepwater',
-            name: 'DeepWater',
-            display_name: 'DeepWater',
-            is_statement_product: false,
-            calls: '6',
-            call_share: {
-              basis_points: 6_000,
-              percent: '60.00',
-              display: '60% of DeepWater calls',
-            },
-            usage: [{
-              usage_unit: 'tokens',
-              raw_units: '560',
-              share: {
-                basis_points: 5_600,
-                percent: '56.00',
-                display: '56% of DeepWater tokens',
-              },
-              display: 'DeepWater originated 560 raw tokens (56%)',
-            }],
-          },
-          {
-            product: 'nessie',
-            name: 'Nessie',
-            display_name: 'Nessie',
-            is_statement_product: true,
-            calls: '4',
-            call_share: {
-              basis_points: 4_000,
-              percent: '40.00',
-              display: '40% of DeepWater calls',
-            },
-            usage: [{
-              usage_unit: 'tokens',
-              raw_units: '440',
-              share: {
-                basis_points: 4_400,
-                percent: '44.00',
-                display: '44% of DeepWater tokens',
-              },
-              display: 'Nessie originated 440 raw tokens (44%)',
-            }],
-          },
-        ],
-        users: [{
-          user_id: 'uoa-user',
-          name: 'Ada',
-          email: 'ada@example.com',
-          display_name: 'Ada',
-          calls: '10',
-          call_share: {
-            basis_points: 10_000,
-            percent: '100.00',
-            display: '100% of DeepWater calls',
-          },
-          usage: [{
-            usage_unit: 'tokens',
-            raw_units: '1000',
-            share: {
-              basis_points: 10_000,
-              percent: '100.00',
-              display: '100% of DeepWater tokens',
-            },
-            display: 'Ada used 1,000 raw tokens (100%)',
-          }],
-        }],
-      },
-    ],
+    user_totals: [{
+      user_id: 'uoa-user',
+      name: 'Ada',
+      email: 'ada@example.com',
+      charges: [{
+        currency: 'USD',
+        usage_charge: money('1.20', '$1.20'),
+      }],
+    }],
   },
   commercial_lines: [
     {
@@ -382,7 +257,9 @@ export const checkoutTariff = {
   monthly_subscription: {
     amount_minor: '2000',
     currency: 'USD',
+    charge_basis: 'flat', seat_policy: null, seat_timing: null, amount_role: 'monthly_total',
   },
+  usage_payment_mode: 'pay_as_you_go',
   usage_billing_enabled: true,
   payment_collection_enabled: true,
   raw_usage_preserved: true,

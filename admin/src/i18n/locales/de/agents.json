@@ -124,7 +124,7 @@
     "empty": "(Leer)",
     "spaceUnavailable": "Dieser Dokumentbereich ist nicht verfügbar.",
     "loading": "Dokumente werden geladen…",
-    "overTokenLimit": "Die Kernanweisungen umfassen schätzungsweise {{estimated}} Tokens und liegen damit über dem Limit von {{limit}}. Kürze sie, bevor der Agent einen Durchlauf startet oder fortsetzt.",
+    "overTokenLimit": "Die Kernanweisungen sind für dieses Modell zu lang. Kürze sie, bevor der Agent startet oder fortfährt.",
     "guidance": "Veröffentlichte AGENTS.md und personality.md prägen jeden neuen Durchlauf. Dokumente können engeren Zugriff haben als dieser Agent. Speichere hier keine Geheimnisse.",
     "readOnly": "Schreibgeschützt",
     "loadFailed": "Die Dokumente dieses Agenten konnten nicht geladen werden.",
