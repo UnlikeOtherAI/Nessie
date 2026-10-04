@@ -48,6 +48,7 @@ const delegationToken = (tokenVersion: number | null = 7): string => {
 }
 
 const linkedPrisma = (tokenVersion = 7) => ({
+  $queryRaw: async () => [],
   productAccountLink: {
     findUnique: async () => ({
       activeOrgId: 'uoa-org',

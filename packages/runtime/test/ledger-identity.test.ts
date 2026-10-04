@@ -84,6 +84,7 @@ const delegationToken = (tokenVersion: number | undefined = 7): string => {
 test('delegates from signed team despite different last-seen link metadata', async () => {
   const exchanges: Array<{ body: Record<string, unknown>; init: RequestInit; url: string }> = []
   const prisma = {
+    $queryRaw: async () => [],
     productAccountLink: {
       findUnique: async () => ({
         activeOrgId: 'last-seen-other-org',
@@ -196,6 +197,7 @@ test('separates delegation cache entries across UOA token versions', async () =>
   const assertions: Record<string, unknown>[] = []
   const service = createLedgerIdentityService({
     prisma: {
+      $queryRaw: async () => [],
       productAccountLink: {
         findUnique: async () => ({
           activeOrgId: 'uoa-org',
@@ -240,6 +242,7 @@ test('separates delegation cache entries across UOA token versions', async () =>
 test('requires a linked SSO subject for DeepWater', async () => {
   const service = createLedgerIdentityService({
     prisma: {
+      $queryRaw: async () => [],
       productAccountLink: { findUnique: async () => null },
     } as never,
     settings,
@@ -256,6 +259,7 @@ test('requires a linked SSO subject for DeepWater', async () => {
 test('fails closed before signing when required Ledger attribution is absent', async () => {
   const service = createLedgerIdentityService({
     prisma: {
+      $queryRaw: async () => [],
       productAccountLink: { findUnique: async () => null },
     } as never,
     settings,
@@ -354,6 +358,7 @@ test('actor attribution only clears the action agent for named system work', () 
 test('uses attribution tool-call identity when no explicit override is supplied', async () => {
   const service = createLedgerIdentityService({
     prisma: {
+      $queryRaw: async () => [],
       productAccountLink: { findUnique: async () => null },
     } as never,
     settings,
@@ -375,6 +380,7 @@ test('uses attribution tool-call identity when no explicit override is supplied'
 test('rejects a legacy local session that has no immutable UOA proof', async () => {
   const service = createLedgerIdentityService({
     prisma: {
+      $queryRaw: async () => [],
       productAccountLink: {
         findUnique: async () => ({
           activeOrgId: null,
@@ -403,6 +409,7 @@ test('rejects a legacy local session that has no immutable UOA proof', async () 
 test('rejects a legacy UOA proof that has no credential epoch', async () => {
   const service = createLedgerIdentityService({
     prisma: {
+      $queryRaw: async () => [],
       productAccountLink: {
         findUnique: async () => ({
           activeOrgId: 'uoa-org',
@@ -430,6 +437,7 @@ test('rejects a legacy UOA proof that has no credential epoch', async () => {
 test('does not delegate a revoked product link', async () => {
   const service = createLedgerIdentityService({
     prisma: {
+      $queryRaw: async () => [],
       productAccountLink: {
         findUnique: async () => ({
           activeOrgId: 'uoa-org',
