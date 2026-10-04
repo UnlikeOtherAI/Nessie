@@ -131,9 +131,11 @@ export const runForegroundBillingAttention = async () => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
       document.dispatchEvent(new Event('visibilitychange'))
     })
+    await new Promise((done) => setTimeout(done, 50))
+    const beforeOffline = active.counts.credits
     await active.context.setOffline(true)
     await active.page.clock.runFor(60_000)
-    assert.equal(active.counts.credits, 2, 'offline browser pauses billing refresh')
+    assert.equal(active.counts.credits, beforeOffline, 'offline browser pauses billing refresh')
     await active.context.setOffline(false)
 
     const local = await openFixture(browser, { providerType: 'local', fakeClock: true })
