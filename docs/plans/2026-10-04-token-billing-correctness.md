@@ -117,10 +117,16 @@ This is a tracked coverage gap, not completion of C2.
 Finite renewal grants, Ledger's encrypted delivery outbox, Water's encrypted
 restart carrier and cancellation revocation are integrated. Their focused
 database suites pass 31 Ledger and 34 Water checks on separate disposable
-databases. The broader Ledger suite currently reports 1,540 passed, 76 failed
-and one skipped test: research fixtures missing the new grant authorization
-are being repaired before delivery. Production financial admission is not
-weakened to accommodate a fixture.
+databases. The repaired broader Ledger suite reports 1,616 passed, zero failed and one
+skipped test. Those grant-authorized fixtures do not weaken production
+financial admission. This result precedes the additional credit-budget work;
+the final integrated suite must be retained again before delivery.
+
+Nessie now preserves physical and delegation-root run admission metadata in
+its immutable `RunBillingOrigin` row, captured in the queue transaction. All
+698 runtime checks pass with the dedicated migrated PostgreSQL database,
+including rollback, replay, queue retention and signed origin claims. Product
+scope registration before paid dispatch remains a separate integration task.
 
 UOA's actual invoice capture and durable payment/void reconciliation queue are
 integrated. Twelve focused PostgreSQL checks cover original legal PDF identity,
