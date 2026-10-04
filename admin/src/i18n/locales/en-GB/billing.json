@@ -7,7 +7,7 @@
     "complete": "You’re back from checkout. We’re checking its status.",
     "refreshing": "Checking your payment…",
     "refresh": "Check again",
-    "continuePayment": "Continue to payment",
+    "continuePayment": "Continue payment",
     "refreshFailed": "We can’t check the payment right now.",
     "detailsRefreshFailed": "The payment status is verified, but billing details could not be refreshed.",
     "openUnsupported": "Update Nessie, then open checkout again.",
@@ -42,8 +42,7 @@
       "closed": "Closed"
     },
     "currencyTotals_one": "Total for {{count}} currency",
-    "currencyTotals_other": "{{count}} currency totals",
-    "providerGrouping": "The summary is grouped by billed service. Usage by individual AI providers isn’t available here."
+    "currencyTotals_other": "{{count}} currency totals"
   },
   "credits": {
     "usedByService": "Used by service",
@@ -171,7 +170,7 @@
     "calledThrough": "Called through",
     "linesOf": "{{lines}} of {{total}} lines",
     "noMeteredUsage": "No metered usage in this period.",
-    "providerGrouping": "Grouped by Nessie’s billing, caller, and origin product attribution. The protocol does not track usage for individual AI providers, such as a model vendor.",
+    "providerGrouping": "The summary is grouped by billed service. Usage by individual AI providers isn’t available here.",
     "access": {
       "direct": "Direct access",
       "indirect": "Access through another service"

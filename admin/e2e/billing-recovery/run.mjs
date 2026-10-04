@@ -56,6 +56,7 @@ const fixtureContext = async (browser, {
     purchaseStatusReads: [],
     purchaseStatusSequence: [],
     purchaseStatusFailure: false,
+    purchaseStatusContinuations: false,
     reads: 0,
     purchases: 0,
     billingRequests: [],
@@ -99,6 +100,12 @@ const fixtureContext = async (browser, {
         schema_version: 1,
         state: next,
         title: sourceCopy.title,
+        ...(state.purchaseStatusContinuations && ['open', 'requires_action', 'failed'].includes(next) ? {
+          continuation: {
+            purchase_id: 'synthetic-purchase-123',
+            redirect_url: 'https://checkout.stripe.com/c/pay/synthetic-billing-test',
+          },
+        } : {}),
       })
     }
     if (path === '/api/billing/statement') return json(sourceFixtures[url.searchParams.get('locale')].statement)
@@ -195,6 +202,7 @@ try {
     await localized.page.screenshot({ path: resolve(output, `billing-statement-products-${locale}.png`), fullPage: true })
     for (const tab of ['people', 'providers']) {
       await statement.getByRole('tab', { name: copy.details[tab], exact: true }).click()
+      await statement.getByRole('tab', { name: copy.details[tab], exact: true, selected: true }).waitFor()
       await statement.getByText(tab === 'people' ? 'viewer_synthetic' : 'Nessie', { exact: true }).click()
       await statement.getByText(copy.details.units.tokens, { exact: tab === 'people' }).waitFor()
       await localized.page.screenshot({ path: resolve(output, `billing-statement-${tab}-${locale}.png`), fullPage: true })
@@ -287,6 +295,54 @@ try {
   report.push({ case: 'unverifiable status offers explicit retry; later check preserves exact purchase id', passed: true })
   await failedPurchase.context.close()
 
+  for (const outcome of ['requires_action', 'failed', 'expired', 'needs_review']) {
+    const payment = await fixtureContext(browser, { native: true, width: 390 })
+    payment.state.purchaseStatusSequence = [outcome]
+    payment.state.purchaseStatusContinuations = true
+    await payment.page.goto(`${ADMIN_URL}/admin/billing`)
+    await payment.page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
+    await payment.page.getByRole('dialog').getByRole('button', {
+      name: manager.funding_policy.offers.find((offer) => offer.available && offer.action.enabled).action.label,
+      exact: true,
+    }).click()
+    await payment.page.waitForFunction(() => window.__billingOpened.length === 1)
+    await payment.page.evaluate(() => window.dispatchEvent(
+      new CustomEvent('nessie:native-app-foreground', { detail: true }),
+    ))
+    const status = payment.page.getByTestId('uoa-billing-checkout-return')
+    await status.getByText(sourceFixtures.cs['purchase-status'].states[outcome].title, { exact: true }).waitFor()
+    const resume = status.getByRole('button', { name: 'Pokračovat v platbě', exact: true })
+    if (['requires_action', 'failed'].includes(outcome)) {
+      await resume.click()
+      await payment.page.waitForFunction(() => window.__billingOpened.length === 2)
+      assert.equal(payment.state.purchases, 1, 'continuation must reopen the exact session without another money POST')
+    } else {
+      assert.equal(await resume.count(), 0, 'non-resumable purchases have no invented payment action')
+    }
+    await payment.page.screenshot({ path: resolve(output, `billing-purchase-${outcome}-phone.png`), fullPage: true })
+    report.push({ case: `exact purchase ${outcome} has truthful copy and only an authorized continuation`, passed: true })
+    await payment.context.close()
+  }
+
+  const coldReturn = await fixtureContext(browser)
+  coldReturn.state.purchaseStatusSequence = ['open', 'open']
+  coldReturn.state.purchaseStatusContinuations = true
+  await coldReturn.page.goto(`${ADMIN_URL}/admin/billing`)
+  await coldReturn.page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
+  await coldReturn.page.getByRole('dialog').getByRole('button', {
+    name: manager.funding_policy.offers.find((offer) => offer.available && offer.action.enabled).action.label,
+    exact: true,
+  }).click()
+  await coldReturn.page.waitForURL('https://checkout.stripe.com/**')
+  await coldReturn.page.goto(`${ADMIN_URL}/admin/billing?uoa_billing=checkout_cancelled`)
+  await coldReturn.page.getByText('Platba čeká na dokončení', { exact: true }).waitFor()
+  assert.equal(coldReturn.state.purchaseStatusReads[0]?.purchaseId, 'synthetic-purchase-123')
+  assert.equal(coldReturn.state.purchases, 1)
+  assert.equal(await coldReturn.page.getByText('Platba potvrzena', { exact: true }).count(), 0)
+  await coldReturn.page.screenshot({ path: resolve(output, 'billing-cancelled-browser-return.png'), fullPage: true })
+  report.push({ case: 'cold browser return after cancellation verifies the same purchase without assuming payment', passed: true })
+  await coldReturn.context.close()
+
   for (const [outcome, errorText] of [
     ['failed', 'Otevření platby se nepodařilo. Zkuste to znovu.'],
     ['unsupported', 'Aktualizujte aplikaci a otevřete platbu znovu.'],
@@ -367,6 +423,14 @@ try {
     report.push({ case: `first sign-in ${code} explains the actual cause`, passed: true })
     await context.close()
   }
+} catch (error) {
+  const pages = browser?.contexts().flatMap((context) => context.pages()) ?? []
+  for (const [index, page] of pages.entries()) {
+    if (page.isClosed()) continue
+    await page.screenshot({ path: resolve(output, `billing-failure-${index}.png`), fullPage: true })
+    await writeFile(resolve(output, `billing-failure-${index}.txt`), await page.locator('body').innerText())
+  }
+  throw error
 } finally {
   if (browser) await browser.close()
   await stopProcess(server)

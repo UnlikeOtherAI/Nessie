@@ -1,9 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type {
-  BillingCreditPurchaseStatusV1,
-  BillingHostedRedirectResponse,
-} from '@unlikeotherai/billing-statement-protocol'
+import type { BillingCreditPurchaseStatusV1 } from '@unlikeotherai/billing-statement-protocol'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { subscribeToAppForeground } from '../../lib/native-app-foreground'
 import { isCurrentTeamContent } from '../../lib/team-content-context'
@@ -18,10 +15,6 @@ import {
 } from './hooks'
 import { billingApiUrl, useBillingLocale } from './presentation'
 import { readBillingPurchaseId } from '../../lib/billing-return-state'
-
-type BillingCreditPurchaseStatusWithContinuation = BillingCreditPurchaseStatusV1 & {
-  continuation?: BillingHostedRedirectResponse
-}
 
 // A finite return check tolerates delayed webhooks; a URL never proves payment.
 const CHECK_DELAYS_MS = [0, 1500, 3000, 6000, 12000] as const
@@ -48,7 +41,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
   const [statusState, setStatusState] = useState<{ key: string; value: RefreshStatus }>({ key: '', value: 'idle' })
   const [purchaseState, setPurchaseState] = useState<{
     key: string
-    value: BillingCreditPurchaseStatusWithContinuation
+    value: BillingCreditPurchaseStatusV1
   } | null>(null)
   const [nativeOpened, setNativeOpened] = useState(false)
   const [continueState, setContinueState] = useState<{
@@ -130,7 +123,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
       try {
         if (purchaseId) {
           const queryKey = billingPurchaseStatusKey(scope, locale, purchaseId)
-          const sourceStatus = await queryClient.fetchQuery<BillingCreditPurchaseStatusWithContinuation>({
+          const sourceStatus = await queryClient.fetchQuery<BillingCreditPurchaseStatusV1>({
             queryKey,
             queryFn: () => apiClient.get(
               billingApiUrl(`/api/billing/credits/purchase-status?purchase_id=${encodeURIComponent(purchaseId)}`, locale),

@@ -17,8 +17,7 @@ Each locale directory (`cs/` and `de/`) contains:
   source payment-copy catalog.
 
 The source was UOA commit `8ce6c3a746525571985c7fb1929949dc1057fd33` (`fix(billing): refine Czech statement wording`), including localized statement usage and payment copy.
-The temporary generator is `/private/tmp/generate-nessie-billing-fixtures-cs.ts`.
-It invokes `buildBillingCreditsProjection`, `getCanonicalBillingStatementV2`,
+The one-off fixture generation invoked `buildBillingCreditsProjection`, `getCanonicalBillingStatementV2`,
 `getBillingRecurringAddons`, and `billingCreditPaymentCopy`. The fixture
 patterns are based on:
 

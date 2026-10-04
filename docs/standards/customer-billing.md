@@ -27,7 +27,7 @@ file is the rule**.
   protocol is consumed from the MIT-licensed
   `@unlikeotherai/billing-statement-protocol` 1.5.0 package, vendored
   byte-for-byte from UOA commit
-  `f83b617e05c689047868ae101830cefa6cc13dd0` and protected by a root SHA-256
+  `462f7f1b44e176500f74ad4bb65a11e6de74f6ae` and protected by a root SHA-256
   verification gate. It retains the existing 1.4 credits reconciliation
   capability and optional `billing_status` unchanged. API validation uses its
   exported JSON Schemas and the
@@ -64,6 +64,10 @@ file is the rule**.
   existing recipient alert bell using source event identity; Nessie stores no
   balance, card state, reason text, or other financial projection. An absent
   attention field is not an empty list and cannot clear existing rows. A
+  per-recipient generation is reserved before each source read and checked in
+  the reconciliation transaction, so a late older response cannot recreate
+  resolved alerts. The cursor stores ordering metadata only; the network read
+  holds no database lock, and a failed read leaves existing alerts intact. A
   funding request re-reads and relays UOA's exact enabled subject action, then
   delivers a generic alert only to the exact UOA recipient subjects that map to
   linked Nessie accounts with live membership in that same team. Nessie never
@@ -137,6 +141,9 @@ The headless `test:e2e:billing-recovery` evaluation uses synthetic UOA responses
 and an intercepted hosted page. It verifies capability recovery, bounded reads,
 visible purchase/consent terms and phone layouts. This is not evidence of a real
 Stripe charge or a physical-device payment journey.
+The headless billing-attention evaluation also verifies the alert doorway from
+chat, capability recovery, the 60-second refresh, and browser/native lifecycle
+pauses. It uses synthetic HTTP boundaries and the browser clock.
 
 Customer copy names credits, payments, cards, and billing managers. Internal
 service acronyms stay in diagnostic and integration documentation only. Hosted

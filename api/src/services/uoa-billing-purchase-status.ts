@@ -30,11 +30,8 @@ export const getUoaBillingCreditPurchaseStatus = async (
   if (!result || result.purchase_id !== purchaseId) {
     return invalidUoaBillingResponse('an invalid credit purchase status')
   }
-  const continuationValue = sourceValue && typeof sourceValue === 'object' && !Array.isArray(sourceValue)
-    ? (sourceValue as { continuation?: unknown }).continuation
-    : undefined
-  if (continuationValue === undefined) return result
-  const continuation = parseUoaBillingHostedRedirect(continuationValue)
+  if (!result.continuation) return result
+  const continuation = parseUoaBillingHostedRedirect(result.continuation)
   if (continuation.purchase_id !== purchaseId
     || !['open', 'requires_action', 'failed'].includes(result.state)) {
     return invalidUoaBillingResponse('a continuation for another credit purchase')
