@@ -85,6 +85,7 @@
     "test:e2e:deepcrm-tools-real": "node --import tsx e2e/deepcrm-tools-real/run.mjs",
     "verify:spreadsheet-lazy": "node e2e/spreadsheet-shell/lazy-chunk.mjs",
     "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
+    "test:billing-statement": "node --test --import tsx test/billing-cycle-pagination.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "shots": "node e2e/marketing-shots/run.mjs",
     "shots:save": "node e2e/marketing-shots/snapshot.mjs save",

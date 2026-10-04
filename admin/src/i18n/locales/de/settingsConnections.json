@@ -263,7 +263,6 @@
     "disconnectTitle": "{{provider}} trennen?",
     "models": "Modelle",
     "listingNotice": "Die Liste des Anbieters garantiert keinen Zugriff. Unbestätigte Modelle werden bei Verwendung geprüft.",
-    "contextTokens": "{{tokens}} Kontext-Token",
     "contextUnknown": "Kontextlimit nicht angegeben",
     "modelListed": "Vom Anbieter gelistet",
     "modelUnavailable": "Für dieses Konto nicht verfügbar",
