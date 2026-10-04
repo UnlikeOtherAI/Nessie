@@ -17,7 +17,7 @@ lineage and adjustments rather than rewriting charged records.
 
 ## Acceptance register
 
-All items below remain pending until implementation and evidence are recorded.
+The requirements below are tracked across the four integration branches.
 Each implementation includes its repository documentation and focused regression
 tests. Database, browser, CI, merge, deployment and live-provider evidence are
 reported separately.
@@ -71,26 +71,36 @@ Local persistence verification uses a dedicated PostgreSQL 16 container with
 separate disposable databases for all four repositories. These are not the
 shared developer or production databases.
 
-## Interim local evidence
+## Consumer verification
 
-Sol's UOA populated migration regression verifies an unambiguous team backfill,
-an ambiguous organisation settlement held without apportioning its historic
-debit, exact financial-total preservation, and restoration of the identity
-trigger after an injected migration failure. The focused persistence suite
-passed eight tests. UOA Admin typecheck, lint and headless dialog checks passed;
-the service and tariff dialogs visibly default to 3,000 basis points (30%).
+Nessie consumer repairs normalize cache-inclusive input, include cache writes in
+run budgets, retain DeepSeek cache fields and flush terminal stream buffers.
+Voice completion omits absent usage; browser and native reports persist their
+original Ledger credential generation and UOA call identity. Both outboxes
+retain failed reports durably. Revocation and origin-team authorization are
+checked before replay. The Ledger side holds client-only voice observations.
 
-Water's focused consumer suite passed 44 tests. Nessie's Swift relay concurrency
-proof covers concurrent sends, durable sequence restoration and isolation of a
-failed older call from a later call. These are local proofs, not production
-provider reconciliation. The broad Nessie run passed 3,005 admin, 695 runtime
-and 1,927 worker unit tests before unrelated worker database fixture failures;
-it was stopped and does not establish a full passing database suite.
+Focused verification passed 31 voice database tests, 11 admin tests and 21
+canonical protocol tests, API/admin typecheck and lint, worker build, a Swift
+relay actor harness and headless voice UI checks. The integrated source commit
+`d66b3509460892aeaa7f89873978a9dfcc8d456a` passed all required CI and desktop
+checks, including every API and worker database test leg. These establish N1,
+V1 and V2 for the implemented consumer paths. A physical device and real Google
+call were not exercised; V3 still requires the decision below and trusted
+provider receipt semantics.
 
-Remaining review includes malformed optional receipt dimensions, exact decimal
-rate snapshots, provider-resolved pricing, historic payer intervals, net Stripe
-allocation and operator reconciliation. Acceptance items above remain pending
-until the complete implementations are integrated and verified.
+Water's integrated repair preserves provider-measured embedding batches,
+research/cache/reasoning/total dimensions and makes unavailable hosted paid
+usage terminal. The full API suite passed 295 files and 2,938 tests on an isolated
+migrated database, with two skipped tests. API/admin typecheck and lint, focused
+protocol tests and headless pending-billing UI verification passed. W1 and W2
+have local implementation proof; CI, deployment and live-provider verification
+are distinct delivery stages.
+
+UOA and Ledger financial integration remains under verification, including
+month-effective tariffs, persisted concurrent credit/Stripe settlement,
+provider actual-cost recovery and immutable receipt corrections. No historical
+production charge, tariff, credit or invoice has been changed.
 
 ## Voice metering decision
 
