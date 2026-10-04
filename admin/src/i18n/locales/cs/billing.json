@@ -272,6 +272,49 @@
     "download": "Download {{format}}",
     "downloadError": "This document could not be downloaded. Try again.",
     "adjustments": "Later adjustments",
-    "usageCharges": "Usage charges"
+    "usageCharges": "Usage charges",
+    "customerCreditDue": "Dlužný kredit zákazníkovi {{amount}}"
+  },
+  "invoices": {
+    "view": "Faktury a platby",
+    "title": "Faktury a platby",
+    "intro": "Skutečné platby a právní faktury pro vybraný tým. Spotřeba a zůstatky kreditů jsou ve fakturačních cyklech.",
+    "managerOnly": "Faktury mohou zobrazit jen správci fakturace.",
+    "month": "Měsíc platby",
+    "all": "Všechny faktury",
+    "loading": "Načítání faktur…",
+    "unavailable": "Faktury se nepodařilo načíst. Zkuste to znovu.",
+    "empty": "V tomto měsíci nebyly zaznamenány žádné platby.",
+    "pendingDocument": "Právní doklad se připravuje",
+    "paidThisMonth": "Zaplaceno v tomto měsíci {{amount}}",
+    "viewDetail": "Zobrazit fakturu",
+    "loadOlder": "Načíst starší faktury",
+    "gross": "Celková hrubá částka faktury {{amount}}",
+    "tax": "Daň {{amount}}",
+    "unconfirmed": "Nepotvrzeno",
+    "totalPaid": "Celkem zaplaceno na faktuře {{amount}}",
+    "outstanding": "Zbývá uhradit {{amount}}",
+    "charges": "Skutečné poplatky",
+    "creditsPurchased": "Zakoupené kredity {{amount}}",
+    "download": "Stáhnout právní fakturu PDF",
+    "creditNoteExplanation": "Tento dobropis zaznamenává kredit zákazníka. Původní faktura zůstává v historii.",
+    "kind": {
+      "prepaid_purchase": "Nákup předplacených kreditů",
+      "monthly_service": "Měsíční služba",
+      "adjustment": "Úprava",
+      "credit_note": "Dobropis"
+    },
+    "status": {
+      "pending_document": "Doklad se připravuje",
+      "issued": "Vystaveno",
+      "paid": "Zaplaceno",
+      "partially_paid": "Částečně zaplaceno",
+      "voided": "Stornováno",
+      "refunded": "Vráceno",
+      "partially_refunded": "Částečně vráceno",
+      "disputed": "Sporné",
+      "partially_disputed": "Částečně sporné",
+      "written_off": "Odepsáno"
+    }
   }
 }

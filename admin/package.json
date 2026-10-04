@@ -86,7 +86,7 @@
     "test:e2e:deepcrm-tools-real": "node --import tsx e2e/deepcrm-tools-real/run.mjs",
     "verify:spreadsheet-lazy": "node e2e/spreadsheet-shell/lazy-chunk.mjs",
     "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
-    "test:billing-statement": "node --test --import tsx test/billing-cycle-pagination.test.ts",
+    "test:billing-statement": "node --test --import tsx test/billing-cycle-pagination.test.ts test/executor-coding-agents.test.ts test/agent-designer-draft-restore.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "shots": "node e2e/marketing-shots/run.mjs",
     "shots:save": "node e2e/marketing-shots/snapshot.mjs save",
@@ -110,7 +110,8 @@
     "test:e2e:navigation-forms": "node e2e/navigation-forms/run.mjs",
     "test:e2e:cold-clients": "node e2e/navigation-forms/cold-clients.mjs",
     "test:e2e:navigation-footers": "node e2e/navigation-forms/footers.mjs",
-    "test:e2e:agent-communications": "node e2e/agent-communications/run.mjs"
+    "test:e2e:agent-communications": "node e2e/agent-communications/run.mjs",
+    "test:e2e:billing-invoices": "node e2e/billing-invoices/run.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

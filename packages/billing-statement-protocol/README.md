@@ -2,7 +2,7 @@
 
 Public, open-source-safe consumer contracts for UOA's display-ready
 `BillingStatementV1`, `BillingStatementV2`, shared `BillingCreditsV1`, recurring
-add-ons, customer billing actions, and monthly billing cycles.
+add-ons, customer billing actions, monthly billing cycles, and actual charge invoices.
 
 Package 5.0.0 exposes customer charges, exact consumed credits, and monthly
 subscription/seat terms. Statement V1/V2 and cycle responses omit raw token,
@@ -52,6 +52,9 @@ The public HTTP artifacts are:
 - `/schemas/billing-cycles-v2.json`
 - `/schemas/billing-cycles-v2.example.json`
 - `/schemas/billing-cycles-v2.openapi.json`
+- `/schemas/billing-customer-invoices-v1.json`
+- `/schemas/billing-customer-invoices-v1.example.json`
+- `/schemas/billing-customer-invoices-v1.openapi.json`
 
 TypeScript consumers use the package root:
 
@@ -89,6 +92,31 @@ adjustments. Available documents carry exact server-authored POST actions for
 never has a final invoice download. Consumed prepaid credits reduce outstanding
 usage liability and do not create a second payment invoice. Public payloads
 contain customer charges and seat prices, never provider cost or markup.
+
+`POST /billing/v1/invoices/list` groups accepted charges and actual issued documents by
+their immutable charge month. Each row carries `payments_in_charge_month` so an
+invoice paid in several months never counts its full legal total as fresh cash
+in each month. `/detail` returns the verified payment history and accepts an
+optional `charge_month` to preserve the selected list context. A prepaid
+payment uses its accepted payment time even if legal issuance finishes in the
+next month. Each successful prepaid purchase, including every automatic
+recharge, has its own invoice; reading this API never creates one.
+`/detail` contains legal customer charge lines only, and `/download` returns
+only verified immutable PDF bytes after fresh payer authorization. Usage and
+credit consumption remain in the separate cycle/account view and are never
+re-invoiced when prepaid credits are spent. A multi-product legal invoice stays
+in UOA organisation finance; a single-product credential never relays its whole
+PDF or other-product lines.
+An accepted payment awaiting legal issuer or tax evidence appears as
+`pending_document`: the actual charged amount and purchased credits remain
+visible, while number, issuance time, tax, and PDF download are unavailable.
+Invoice totals use positive deductions: gross less credits applied and voided
+amount equals due; due less actual paid and written-off amounts equals
+outstanding. The original legal PDF and charge lines stay immutable after a
+void or later payment event.
+Refunds and disputes are positive, separately named verified effects; the
+original accepted payment and legal PDF remain visible. A partial effect has
+its own status and never becomes an invented legal credit note.
 
 New consumers request `POST /billing/v2/customer-statement`. Its
 `usage.lines` and `usage.user_totals` contain customer charges only, rated by
@@ -161,7 +189,8 @@ Customer cycles show subscription seats, rated usage charges and credits.
 An actual invoice void appends a `voided` cycle with zero current liability;
 the earlier issued invoice and its original PDF remain immutable history.
 `usage_lines` contain `id`, customer-facing `label`, `customer_charge`, and
-`credits_consumed`; no raw usage dimensions or provider/service pricing keys.
+`credits_consumed` and, when verified, `credits.waived`; no raw usage dimensions
+or provider/service pricing keys.
 Raw token counts, reasoning, cache and modality evidence remain private to
 Ledger and UOA reconciliation and never enter customer JSON or downloads.
 Credit budgets are a separate customer credit-only contract; their policies
@@ -172,3 +201,10 @@ the committed JSON Schema, example, or OpenAPI artifact drifts from the typed
 source. Breaking protocol changes require a protocol major and package major. The
 `schema_version` integer identifies the stable v1/v2 route family; each family
 has an independent semantic protocol version.
+
+# Cycle pagination
+
+The first page may contain an open preview before persisted cycles. Its
+`YYYY-MM:preview` cursor resumes at the first persisted team or organisation
+cycle, including one in that same month. Persisted pages use the team or
+organisation cursor and never repeat the preview.

@@ -18,4 +18,8 @@ export const billingKeys = {
     ['uoa-billing-cycles', scope, cursor] as const,
   cycle: (scope: string, id: string | null) =>
     ['uoa-billing-cycle', scope, id] as const,
+  invoices: (scope: string, month: string, cursor: string | null) =>
+    ['uoa-billing-invoices', scope, month, cursor] as const,
+  invoice: (scope: string, month: string, id: string | null) =>
+    ['uoa-billing-invoice', scope, month, id] as const,
 }

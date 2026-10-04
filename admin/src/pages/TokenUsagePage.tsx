@@ -122,6 +122,10 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
                 <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
                   to="/admin/billing/cycles">{t('cycles.view')}</Link>
               )}
+              {canReadStatement && (
+                <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
+                  to="/admin/billing/invoices">{t('invoices.view')}</Link>
+              )}
               <UoaBillingRecurringAddonsPanel />
             </>
           ) : (

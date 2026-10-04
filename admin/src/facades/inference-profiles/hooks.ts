@@ -13,14 +13,9 @@ export type CuratedProfile = {
   guidance?: string
   limitations?: string
   intendedUses?: string
-  costSource?: string
-  costUnit?: string
-  estimatedUnitCost?: number
   latencyExpectation?: string
   dataHandling?: string
   currentRevisionId?: string
-  pricingCurrency?: string
-  pricingAsOf?: string
   routeGraph: { stages: Array<{ id: string; provider: string; model: string; role: string }> }
 }
 
@@ -30,11 +25,6 @@ export type ProfileDraft = {
   guidance: string
   limitations: string
   intendedUses: string
-  costSource: string
-  costUnit: string
-  pricingCurrency: string
-  pricingAsOf: string
-  estimatedUnitCost?: number
   latencyExpectation: string
   dataHandling: string
   provider: string
@@ -47,14 +37,6 @@ const bodyFor = (draft: ProfileDraft, profile?: CuratedProfile) => ({
   guidance: draft.guidance.trim(),
   limitations: draft.limitations.trim(),
   intendedUses: draft.intendedUses.trim(),
-  costSource: draft.costSource.trim(),
-  costUnit: draft.costUnit.trim(),
-  ...(draft.pricingCurrency.trim() ? { pricingCurrency: draft.pricingCurrency.trim().toUpperCase() }
-    : profile ? { pricingCurrency: null } : {}),
-  ...(draft.pricingAsOf ? { pricingAsOf: draft.pricingAsOf }
-    : profile ? { pricingAsOf: null } : {}),
-  ...(draft.estimatedUnitCost === undefined ? profile ? { estimatedUnitCost: null } : {}
-    : { estimatedUnitCost: draft.estimatedUnitCost }),
   latencyExpectation: draft.latencyExpectation.trim(),
   dataHandling: draft.dataHandling.trim(),
   ...(!profile ? { mode: 'single', streamPolicy: 'primary-only', exposure: 'standard' } : {}),

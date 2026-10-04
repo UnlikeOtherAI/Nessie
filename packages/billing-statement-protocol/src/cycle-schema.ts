@@ -51,20 +51,24 @@ const product = object(['id', 'identifier', 'name'], {
   id, identifier: id, name: { type: 'string' },
 });
 const totals = object(
-  ['currency', 'subscription', 'usage_charge', 'credits_applied',
+  ['currency', 'subscription', 'usage_charge', 'tax', 'gross_total', 'credits_applied',
     'total_due', 'total_paid', 'outstanding'],
   {
     currency: { type: 'string', pattern: '^[A-Z]{3}$' },
     subscription: moneySchema({ signed: true }),
     usage_charge: moneySchema({ signed: true }),
+    tax: moneySchema({ signed: true }),
+    gross_total: moneySchema({ signed: true }),
     credits_applied: moneySchema({ signed: true }),
     total_due: moneySchema({ signed: true }),
     total_paid: moneySchema({ signed: true }),
     outstanding: moneySchema({ signed: true }),
+    customer_credit_due: moneySchema(),
   },
 );
 const summaryProperties = {
   cycle_id: id,
+  correction_of_cycle_id: id,
   period,
   state: { enum: ['open_preview', 'pending_reconciliation', 'finalized', 'adjusted', 'voided'] },
   scope,
@@ -72,7 +76,8 @@ const summaryProperties = {
   totals: { type: 'array', items: totals },
   document_available: { type: 'boolean' },
 };
-const summaryRequired = Object.keys(summaryProperties);
+const summaryRequired = Object.keys(summaryProperties)
+  .filter((key) => key !== 'correction_of_cycle_id');
 const seatInterval = object(['starts_at', 'ends_at', 'quantity'], {
   starts_at: datetime, ends_at: datetime, quantity: decimal,
 });
@@ -90,17 +95,20 @@ const subscriptionLine = object([
   intervals: { type: 'array', items: seatInterval },
   customer_charge: moneySchema({ signed: true }),
 });
-const usageLine = object([
-  'id', 'label', 'customer_charge', 'credits_consumed',
+const usageLine = { ...object([
+  'id', 'label', 'usage_payment_mode', 'customer_charge', 'credits_consumed',
 ], {
   id, label: { type: 'string', minLength: 1 },
+  usage_payment_mode: { enum: ['prepaid', 'pay_as_you_go'] },
   customer_charge: { anyOf: [exactMoney, { type: 'null' }] },
   credits_consumed: nullableCredits,
-});
+}), allOf: [{ if: { properties: { usage_payment_mode: { const: 'prepaid' } } },
+  then: { properties: { customer_charge: { type: 'null' } } } }] };
 const creditSummary = object([
   'consumed', 'opening_balance', 'closing_balance', 'status',
 ], {
-  consumed: nullableCredits, opening_balance: nullableCredits, closing_balance: nullableCredits,
+  consumed: nullableCredits, waived: nullableCredits,
+  opening_balance: nullableCredits, closing_balance: nullableCredits,
   status: { enum: ['confirmed', 'pending_reconciliation'] },
 });
 const downloadAction = object(['method', 'path', 'body'], {
@@ -130,7 +138,7 @@ const adjustment = object([
 
 export const billingCyclesListRequestV2JsonSchema = billingSubjectActionBodySchema({
   limit: { type: 'integer', minimum: 1, maximum: 24 },
-  cursor: { type: 'string', pattern: '^[0-9]{4}-(0[1-9]|1[0-2]):(team|organisation)$' },
+  cursor: { type: 'string', pattern: '^[0-9]{4}-(0[1-9]|1[0-2]):(preview|team|organisation)$' },
 });
 export const billingCycleDetailRequestV2JsonSchema = billingSubjectActionBodySchema(
   { cycle_id: id }, ['cycle_id'],
@@ -147,7 +155,7 @@ export const billingCyclesListV2JsonSchema = {
     subject,
     cycles: { type: 'array', items: object(summaryRequired, summaryProperties) },
     next_cursor: { anyOf: [
-      { type: 'string', pattern: '^[0-9]{4}-(0[1-9]|1[0-2]):(team|organisation)$' },
+      { type: 'string', pattern: '^[0-9]{4}-(0[1-9]|1[0-2]):(preview|team|organisation)$' },
       { type: 'null' },
     ] },
   }),

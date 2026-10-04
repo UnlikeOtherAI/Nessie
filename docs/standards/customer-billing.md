@@ -27,11 +27,12 @@ file is the rule**.
   protocol is consumed from the MIT-licensed
   `@unlikeotherai/billing-statement-protocol` 5.0.0 package, vendored
   byte-for-byte from UOA commit
-  `1d3663188417fb1a370861ca4959eb1ca90d0759` and protected by a root SHA-256
+  `213eddac683978fd5f4fb9d8c65f7458a4a3c096` and protected by a root SHA-256
   verification gate. API validation uses its exported JSON Schemas and the
   admin imports its exported view-model types; local editable copies are
   forbidden. Statement V1/V2 protocols 5.0/6.0, Credits V1 protocol 2.0,
-  and Cycles V2 protocol 3.0 retain route schema versions 1/2. Private tariff
+  Cycles V2 protocol 3.0 and Invoice V1 protocol 1.0 retain their documented
+  route schema versions. Private tariff
   identifiers, provider costs, markup, tokens, calls, and modality dimensions
   are absent from customer JSON and billing downloads. Nessie renders the
   customer plan, consumed credits, UOA-authored charges, line items and totals
@@ -51,7 +52,7 @@ file is the rule**.
   payment consent, recurring add-on, statement, or cancellation state. Every
   active exact-team member may read the same UOA-owned team credit account.
   The display leads with remaining credits, then pending/added/used credits,
-  connected-service usage, recent activity, and automatic top-up status. UOA
+  customer charges, recent activity, and automatic top-up status. UOA
   fixes 1,000 credits to US$1 and returns display-ready values; Nessie never
   converts tokens, raw Ledger units, provider cost, or money into credits.
   Billing managers receive named-user/payment detail and frozen top-up,
@@ -69,14 +70,31 @@ file is the rule**.
   list and detail remain bound to the selected team. Only a verified current
   organisation billing manager may see the separate organisation subscription
   cycle. The API proxies only fixed canonical list/detail/download routes and
-  checks the signed product/subject/scope on every request. Legal invoice PDFs
-  and PDF/CSV usage breakdowns download separately when available; pending
+  checks the signed product/subject/scope on every request. PDF/CSV usage
+  breakdowns download when available; pending
   documents are shown as pending. UOA-authored charges, paid/outstanding,
   credits and seat intervals render verbatim.
+  `/admin/billing/invoices` is a distinct doorway from Credits and billing and
+  Billing cycles. It lists UOA-authored actual charge invoices by charged month,
+  not by legal issue month. A prepaid purchase or automatic recharge appears
+  once for each accepted payment; pending legal documents remain visible with
+  no fabricated number or tax. Detail shows only actual charge lines, paid
+  amounts in the selected month separately from immutable whole-invoice totals,
+  and the UOA legal PDF when issued. A credit note is a separate legal record;
+  the original invoice remains historical. The API permits only the fixed
+  InvoiceV1 list/detail/download paths, validates the strict public schema,
+  binds product, subject and selected-team scope, and rechecks billing-manager
+  authority after reading PDF bytes before delivering them.
   No customer money is calculated locally or spread across team cycles.
   Technical token/pricing telemetry remains private to the verified instance
   super-admin in Advanced › Telemetry and Advanced › Model pricing; ordinary
   organisation managers cannot read their API routes directly. The customer
+  AI models profile editor omits provider price basis, and its org-admin API
+  rejects writes and omits legacy stored cost source, unit, rate, currency and
+  pricing date. Signed executor descriptors may retain an external coding
+  agent's local USD turn cap for execution, but the customer machine review
+  does not display it as a Nessie credit budget.
+  The customer
   Usage and limits reads and edits UOA credit budgets through exact
   product-bound GET/PUT/DELETE relays. The API binds the selected UOA
   organisation and team, checks fresh billing-manager authority for shared
@@ -120,6 +138,10 @@ file is the rule**.
   see and reauthorise only their own held runs, and billing managers can
   manage held runs in their selected team, from Usage and limits. Retry
   replaces only the fresh UOA authorizer assertion, not the cap or origin.
+  A captured run billing origin is content-free financial evidence. Deleting
+  its run or thread content must leave the immutable physical/root birth,
+  original owner and cap authority available for reconciliation; the origin
+  row itself cannot be deleted or rewritten.
   Uncapped launches, scheduled triggers, and worker starts keep their ordinary
   queue path; finite ancestor caps are still checked by UOA at paid dispatch.
   Legacy `/api/ledger/budget*` token/estimate controls and raw metering APIs are

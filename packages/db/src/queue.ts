@@ -111,16 +111,35 @@ export const enqueueQueueJob = async (
 }
 
 export const enqueueRunExecution = async (
-  prisma: Pick<PrismaClient, '$executeRaw'>,
+  prisma: Pick<PrismaClient, '$executeRaw' | '$queryRaw'>,
   payload: RunExecuteJobPayload,
   idempotencyKey?: string,
 ): Promise<boolean> => {
-  if (payload.creditBudgetIntent) {
+  // Read the agent's customer ceiling at the same admission point used by
+  // manual, scheduled, delegated, and background runs. The resulting intent
+  // is frozen into the job: later agent edits cannot loosen an admitted run.
+  const agentCaps = await prisma.$queryRaw<Array<{ default_run_credit_cap: Prisma.Decimal | null }>>(
+    Prisma.sql`SELECT default_run_credit_cap FROM agents WHERE id = ${payload.agentId}::uuid`,
+  )
+  if (agentCaps.length !== 1) throw new Error('RUN_AGENT_NOT_FOUND')
+  const agentCap = agentCaps[0]!.default_run_credit_cap?.toString()
+  const explicitCap = payload.creditBudgetIntent?.limitCredits
+  const toMicrocredits = (value: string): bigint => {
+    const [integer, fraction = ''] = value.split('.')
+    return BigInt(integer!) * 1_000_000n + BigInt(fraction.padEnd(6, '0') || '0')
+  }
+  const effectiveCap = agentCap === undefined ? explicitCap
+    : explicitCap === undefined ? agentCap
+      : toMicrocredits(agentCap) <= toMicrocredits(explicitCap) ? agentCap : explicitCap
+  const admittedPayload = effectiveCap === undefined ? payload : {
+    ...payload, creditBudgetIntent: { limitCredits: effectiveCap },
+  }
+  if (admittedPayload.creditBudgetIntent) {
     // A capped run and its admission job must appear together even when a
     // caller has not wrapped this helper in a wider transaction. The run row
     // itself is already created by the caller's transaction; this single SQL
     // statement keeps the two queue rows indivisible across process crashes.
-    const runPayload = JSON.stringify(payload)
+    const runPayload = JSON.stringify(admittedPayload)
     const preparationPayload = JSON.stringify({ runId: payload.runId,
       authorizerActorContext: payload.creditBudgetAuthorizerContext ?? payload.actorContext })
     const enqueued = await prisma.$executeRaw(
@@ -144,7 +163,7 @@ export const enqueueRunExecution = async (
   }
   const enqueued = await enqueueQueueJob(prisma, {
     idempotencyKey,
-    payload,
+    payload: admittedPayload,
     topic: 'run.execute',
   })
   return enqueued
