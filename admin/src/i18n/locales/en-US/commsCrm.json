@@ -6,7 +6,7 @@
     "subtitle": "Choose a CRM for the current team.",
     "team": "Team",
     "adminRequired": "A team owner or admin must select the CRM.",
-    "uoaRequired": "Connect this organization and team through UOA before selecting DeepCRM.",
+    "uoaRequired": "Finish linking this organization and team before selecting DeepCRM.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "DeepCRM uses your UnlikeOtherAI sign-in, so there is nothing to connect. Saving sets up this team's DeepCRM, and everyone on the team opens it as themselves.",

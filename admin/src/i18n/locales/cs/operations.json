@@ -76,7 +76,7 @@
     "byConnector": "Podle konektoru",
     "byOperation": "Podle operace",
     "internalOnly": "Pouze interní provoz",
-    "internalDescription": "Údaje o tokenech, konektorech, souborech, rozpočtech a cenách modelů pomáhají vlastníkům provozovat Nessie. Zákaznické kredity, výpisy, předplatná a poplatky poskytuje UOA v sekci Kredity a fakturace.",
+    "internalDescription": "Údaje o tokenech, konektorech, souborech, rozpočtech a cenách modelů pomáhají vlastníkům provozovat Nessie. Zákaznické kredity, výpisy, předplatná a platby najdete v sekci Kredity a fakturace.",
     "costInactive": "Sledování nákladů není aktivní. Bylo zaznamenáno {{tokens}} tokenů bez cen modelů, proto interní odhady ukazují 0 $. Níže přidejte sazby modelů.",
     "tokenLoadFailed": "Využití tokenů se nepodařilo načíst.",
     "tokenLoading": "Načítání využití tokenů…",

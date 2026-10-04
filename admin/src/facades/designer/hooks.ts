@@ -5,7 +5,6 @@ import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import type { DesignerPageContext } from './types'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
-import { draftKey, useDraft } from '../../navigation/useDraft'
 
 export type ChatMessage = {
   content: string
@@ -16,26 +15,9 @@ export type DesignerChatErrorCode = 'BUDGET_EXCEEDED' | 'CREDITS_EXHAUSTED' | 'U
 
 export type DesignerChatError = { code: DesignerChatErrorCode }
 
-type DesignerChatDraft = {
+export type DesignerChatDraft = {
   input: string
   messages: ChatMessage[]
-}
-
-const EMPTY_CHAT_DRAFT: DesignerChatDraft = { input: '', messages: [] }
-
-const reviveChatDraft = (value: unknown): DesignerChatDraft | null => {
-  if (typeof value !== 'object' || value === null) return null
-  const draft = value as Partial<DesignerChatDraft>
-  if (typeof draft.input !== 'string' || !Array.isArray(draft.messages)) return null
-  const messages = draft.messages.flatMap((message): ChatMessage[] => {
-    if (typeof message !== 'object' || message === null) return []
-    const candidate = message as Partial<ChatMessage>
-    return (candidate.role === 'assistant' || candidate.role === 'user')
-      && typeof candidate.content === 'string'
-      ? [{ content: candidate.content, role: candidate.role }]
-      : []
-  })
-  return { input: draft.input, messages }
 }
 
 type DesignerChatState = {
@@ -48,7 +30,11 @@ type DesignerChatState = {
 }
 
 type DesignerChatOptions = {
-  draftId?: string
+  draft: {
+    draft: DesignerChatDraft
+    revision: number
+    setDraft: (value: DesignerChatDraft) => void
+  }
   onToolCall?: (name: string, args: Record<string, unknown>) => boolean
   /** True means the active page handles or refuses this UI change itself. */
   onToolCallStart?: (name: string) => boolean
@@ -123,20 +109,12 @@ const scrollSystemPromptToBottom = (): void => {
 export const useDesignerChat = (
   formState: AgentFormState,
   actions: AgentDesignerActions,
-  availableModels: AgentModelOption[] = [],
-  options: DesignerChatOptions = {},
+  availableModels: AgentModelOption[],
+  options: DesignerChatOptions,
 ) => {
   const { token } = useAuthSession()
   const context = useRef(readTeamContentContext()).current
-  const draft = useDraft<DesignerChatDraft>(
-    draftKey('agent-designer-chat', options.draftId ?? 'new'),
-    {
-      initial: EMPTY_CHAT_DRAFT,
-      isEmpty: (value) => value.input.length === 0 && value.messages.length === 0,
-      revive: reviveChatDraft,
-    },
-  )
-  const { draft: storedChat, revision: draftRevision, setDraft: setChatDraft } = draft
+  const { draft: storedChat, revision: draftRevision, setDraft: setChatDraft } = options.draft
   useEffect(() => () => abortRef.current?.abort(), [])
   const [state, setState] = useState<DesignerChatState>({
     error: null,

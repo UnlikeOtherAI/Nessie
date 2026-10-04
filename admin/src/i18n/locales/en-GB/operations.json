@@ -76,7 +76,7 @@
     "byConnector": "By connector",
     "byOperation": "By operation",
     "internalOnly": "Internal operations only",
-    "internalDescription": "Token, connector, file, budget and model pricing data helps owners operate Nessie. Customer credits, statements, subscriptions and charges come from UOA in Credits & billing.",
+    "internalDescription": "Token, connection, file, budget and model pricing data helps owners operate Nessie. Find customer credits, statements, subscriptions and payments in Credits & billing.",
     "costInactive": "Cost tracking is inactive. {{tokens}} tokens were recorded without model pricing, so internal estimates show $0. Add model rates below to see cost estimates.",
     "tokenLoadFailed": "Failed to load token usage.",
     "tokenLoading": "Loading token usage…",

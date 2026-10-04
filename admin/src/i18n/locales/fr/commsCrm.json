@@ -6,7 +6,7 @@
     "subtitle": "Choisissez un CRM pour l’équipe actuelle.",
     "team": "Équipe",
     "adminRequired": "Le propriétaire ou un administrateur de l’équipe doit choisir le CRM.",
-    "uoaRequired": "Connectez cette organisation et cette équipe via UOA avant de choisir DeepCRM.",
+    "uoaRequired": "Terminez l’association de cette organisation et de cette équipe avant de choisir DeepCRM.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "DeepCRM utilise votre connexion UnlikeOtherAI : il n'y a rien à connecter. L'enregistrement configure le DeepCRM de cette équipe, et chaque membre l'ouvre avec son propre compte.",
