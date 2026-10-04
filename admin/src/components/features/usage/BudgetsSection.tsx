@@ -11,9 +11,9 @@ import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 import {
-  BUDGET_MODE_LABEL,
-  BUDGET_PERIOD_LABEL,
-  BUDGET_SCOPE_LABEL,
+  budgetModeLabel,
+  budgetPeriodLabel,
+  budgetScopeLabel,
   budgetScopeTitle,
   budgetStanding,
   describeBudgetRule,
@@ -96,10 +96,10 @@ export const BudgetsSection = ({ budgets, onEdit }: BudgetsSectionProps) => {
                 >
                   <span className="mt-0.5 grid gap-0.5 text-xs text-[color:var(--tx3)]">
                     <span>
-                      {BUDGET_SCOPE_LABEL[budget.scopeType]} · {BUDGET_MODE_LABEL[budget.mode]}
+                      {budgetScopeLabel(budget.scopeType)} · {budgetModeLabel(budget.mode)}
                       {budget.mode === 'off' || budget.mode === 'unlimited'
                         ? ''
-                        : ` · ${BUDGET_PERIOD_LABEL[budget.period]}`}
+                        : ` · ${budgetPeriodLabel(budget.period)}`}
                     </span>
                     <span>{describeBudgetRule(budget)}</span>
                     {budget.mode === 'off' || budget.mode === 'unlimited' ? null : (
@@ -115,7 +115,7 @@ export const BudgetsSection = ({ budgets, onEdit }: BudgetsSectionProps) => {
         )}
       </QueryState>
       {remove.isError
-        ? <FormError>{formErrorMessage(remove.error, 'The budget could not be deleted.')}</FormError>
+        ? <FormError>{formErrorMessage(remove.error, t('deleteFailed'))}</FormError>
         : null}
 
       <ConfirmDialog

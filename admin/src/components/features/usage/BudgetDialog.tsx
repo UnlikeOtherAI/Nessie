@@ -17,7 +17,7 @@ import { FormActions, FormError } from '../../shared/FormActions'
 import { Input, Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import {
-  BUDGET_MODE_OPTIONS,
+  budgetModeOptions,
   budgetScopeTitle,
 } from './budget-presentation'
 import { BYTES_PER_GB } from './usage-format'
@@ -179,7 +179,7 @@ const BudgetForm = ({
       <ChoiceGroup
         label={t('mode')}
         onChange={setMode}
-        options={BUDGET_MODE_OPTIONS}
+        options={budgetModeOptions()}
         value={mode}
         variant="card"
       />
