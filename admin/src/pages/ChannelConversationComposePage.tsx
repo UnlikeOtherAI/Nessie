@@ -1,5 +1,5 @@
 
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
@@ -33,6 +33,20 @@ import { NO_MENTION_INVITE } from '../components/features/channels/useMentionInv
 import { useSecretCapture } from '../components/features/channels/useSecretCapture'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { formErrorMessage } from '../facades/forms/form-errors'
+import { useDraft } from '../navigation/useDraft'
+import {
+  channelConversationDraftIsEmpty,
+  channelConversationDraftKey,
+  emptyChannelConversationDraft,
+  newChannelConversationMessageId,
+  reviveChannelConversationDraft,
+  type ChannelConversationDraft,
+} from '../lib/channel-conversation-draft'
+import {
+  composerAttachmentIdsMatch,
+  isDefinitiveSendRefusal,
+  storableComposerAttachments,
+} from '../components/features/channels/composer-draft'
 
 const getRecipientName = (
   recipient: Recipient,
@@ -66,6 +80,8 @@ export const ChannelConversationComposePage = () => {
   const { data: allAgents = [] } = useAgents({ scope: 'all' })
   const startConversation = useStartChannelConversation()
   const sendMessage = useSendMessageToThread()
+  const sending = useRef(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   // A credential in the first message is stopped for the vault as in every
   // composer. There is no room yet, so the capture offers Personal only: the
   // room the send creates is stored in the team's own project whoever it
@@ -79,18 +95,70 @@ export const ChannelConversationComposePage = () => {
   } = useSecretCapture({ projectId: null })
   const mentionRef = useRef<MentionInputHandle>(null)
   const addressInputRef = useRef<HTMLInputElement>(null)
+  const composerDraftKey = channelConversationDraftKey()
+  const draft = useDraft<ChannelConversationDraft>(composerDraftKey, {
+    initial: emptyChannelConversationDraft,
+    isEmpty: channelConversationDraftIsEmpty,
+    revive: reviveChannelConversationDraft,
+  })
+  const message = draft.draft.text
+  const recipients = draft.draft.recipients
+  const sendAttempt = draft.draft.sendAttempt
+  const setDraft = draft.setDraft
+  const draftRevision = draft.revision
   // Staged exactly as in any conversation — paste, the paperclip, a drop —
   // and linked by the first message, which is what makes them its files.
   const attachments = useComposerAttachments()
-  const drop = useFileDrop(attachments.addFiles)
-  // One start at a time. Enter clears the editor but not the staged files, so
-  // a second Enter while the first start is in flight would send them again.
-  const sending = useRef(false)
-
-  const [recipients, setRecipients] = useState<Recipient[]>([])
-  const [message, setMessage] = useState('')
+  const addFiles = attachments.addFiles
+  const [attachmentsRevisionReady, setAttachmentsRevisionReady] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [oversizePaste, setOversizePaste] = useState<string | null>(null)
+  const isPending = isSubmitting || startConversation.isPending || sendMessage.isPending
+  const hasUnresolvedAttempt = Boolean(draft.draft.sendAttempt) && !isPending
+  const activeDraftContextRef = useRef({ draftKey: composerDraftKey, generation: 0 })
+  const activeAttemptIdRef = useRef(sendAttempt?.clientMessageId ?? null)
+  if (activeDraftContextRef.current.draftKey !== composerDraftKey) {
+    activeDraftContextRef.current = {
+      draftKey: composerDraftKey,
+      generation: activeDraftContextRef.current.generation + 1,
+    }
+    activeAttemptIdRef.current = null
+  }
+
+  const setMessage = useCallback((value: string) => {
+    if (sending.current || sendAttempt) return
+    setDraft((current) => ({ ...current, text: value }))
+  }, [sendAttempt, setDraft])
+  const setRecipients = useCallback((value: Recipient[]) => {
+    if (sending.current || sendAttempt) return
+    setDraft((current) => ({ ...current, recipients: value }))
+  }, [sendAttempt, setDraft])
+
+  const dropFiles = useCallback((files: File[]) => {
+    if (!sending.current && !sendAttempt) addFiles(files)
+  }, [addFiles, sendAttempt])
+  const drop = useFileDrop(dropFiles)
+
+  useEffect(() => {
+    if (draftRevision === 0 && !draft.restored) {
+      attachments.restoreStaged([])
+      setAttachmentsRevisionReady(0)
+      return
+    }
+    mentionRef.current?.setText(draft.draft.text)
+    attachments.restoreStaged(draft.draft.attachments)
+    setAttachmentsRevisionReady(draftRevision)
+    // The uncontrolled editor and staged files sync only on useDraft replacements, not typing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attachments.restoreStaged, draft.restored, draftRevision])
+
+  useEffect(() => {
+    if (attachmentsRevisionReady !== draftRevision) return
+    const staged = storableComposerAttachments(attachments.staged)
+    setDraft((current) => composerAttachmentIdsMatch(current.attachments, staged)
+      ? current
+      : { ...current, attachments: staged })
+  }, [attachments.staged, attachmentsRevisionReady, draftRevision, setDraft])
 
   const returnTo = readChannelComposeReturnTo(location.state)
   const close = useCallback(() => {
@@ -155,17 +223,95 @@ export const ChannelConversationComposePage = () => {
     [agentsById, recipients, tCommon, usersById],
   )
 
-  // Enter empties the editor before the send is attempted (`MentionInput`), so
-  // a send that did not happen puts the words back; the staged files never
-  // left, because they are cleared only once the message holds them.
+  // Enter empties the editor before the send is attempted (`MentionInput`).
   const restoreText = useCallback((text: string) => {
     if (!text || mentionRef.current?.getText().trim()) return
     mentionRef.current?.setText(text)
     setMessage(text)
-  }, [])
+  }, [setMessage])
+
+  const runAttempt = useCallback(async (
+    attempt: NonNullable<ChannelConversationDraft['sendAttempt']>,
+    isRetry: boolean,
+    initialDraft?: ChannelConversationDraft,
+  ) => {
+    if (sending.current || !composerDraftKey) return
+    sending.current = true
+    setIsSubmitting(true)
+    const attemptContext = activeDraftContextRef.current
+    activeAttemptIdRef.current = attempt.clientMessageId
+    const isCurrentAttempt = () =>
+      activeDraftContextRef.current === attemptContext
+      && activeAttemptIdRef.current === attempt.clientMessageId
+    try {
+      if (initialDraft) {
+        draft.setDraft(initialDraft)
+        await draft.flush()
+      }
+      if (!isCurrentAttempt()) return
+
+      let resolvedAttempt = attempt
+      if (!resolvedAttempt.channelId || !resolvedAttempt.threadId) {
+        const channel = await startConversation.mutateAsync({
+          agentIds: resolvedAttempt.recipients
+            .filter((recipient) => recipient.kind === 'agent')
+            .map((recipient) => recipient.id),
+          userIds: resolvedAttempt.recipients
+            .filter((recipient) => recipient.kind === 'user')
+            .map((recipient) => recipient.id),
+        })
+        if (!isCurrentAttempt()) return
+        resolvedAttempt = {
+          ...resolvedAttempt,
+          channelId: channel.id,
+          threadId: channel.defaultThreadId,
+        }
+        const persistedAttempt = resolvedAttempt
+        draft.setDraft((current) => current.sendAttempt?.clientMessageId === attempt.clientMessageId
+          ? { ...current, sendAttempt: persistedAttempt }
+          : current)
+        await draft.flush()
+      }
+      if (!isCurrentAttempt()) return
+      await sendMessage.mutateAsync({
+        agentMentions: resolvedAttempt.agentMentions,
+        attachmentIds: resolvedAttempt.attachmentIds,
+        clientMessageId: resolvedAttempt.clientMessageId,
+        content: resolvedAttempt.content,
+        threadId: resolvedAttempt.threadId!,
+      })
+      if (!isCurrentAttempt()) return
+      attachments.clearStaged()
+      draft.clear()
+      activeAttemptIdRef.current = null
+      mentionRef.current?.clear()
+      void navigate(`/channels/${resolvedAttempt.channelId}/threads/${resolvedAttempt.threadId}`, { replace: true })
+    } catch (err) {
+      if (!isCurrentAttempt()) return
+      restoreText(attempt.content)
+      if (!isRetry && isDefinitiveSendRefusal(err)) {
+        draft.setDraft((current) => {
+          if (current.sendAttempt?.clientMessageId !== attempt.clientMessageId) return current
+          const next = { ...current }
+          delete next.sendAttempt
+          return next
+        })
+        activeAttemptIdRef.current = null
+      }
+      setError(formErrorMessage(err, t('compose.startError')))
+    } finally {
+      sending.current = false
+      setIsSubmitting(false)
+    }
+  }, [attachments, composerDraftKey, draft, navigate, restoreText, sendMessage, startConversation, t])
 
   const submit = useCallback(
     async (rawText: string, agentMentions: AgentMention[] = []) => {
+      const existingAttempt = draft.draft.sendAttempt
+      if (existingAttempt) {
+        await runAttempt(existingAttempt, true)
+        return
+      }
       const content = rawText.trim()
       const attachmentIds = attachments.attachmentIds
       // Text, finished uploads, or both — the same rule as every composer.
@@ -188,37 +334,21 @@ export const ChannelConversationComposePage = () => {
         setMessage('')
         return
       }
-
-      sending.current = true
-      try {
-        const channel = await startConversation.mutateAsync({
-          agentIds: recipients
-            .filter((recipient) => recipient.kind === 'agent')
-            .map((recipient) => recipient.id),
-          userIds: recipients
-            .filter((recipient) => recipient.kind === 'user')
-            .map((recipient) => recipient.id),
-        })
-        await sendMessage.mutateAsync({
-          ...(agentMentions.length > 0 ? { agentMentions } : {}),
-          ...(attachmentIds.length > 0 ? { attachmentIds } : {}),
-          content,
-          threadId: channel.defaultThreadId,
-        })
-        mentionRef.current?.clear()
-        setMessage('')
-        attachments.clearStaged()
-        // The thread this message was written in, not the bare room: an agent
-        // DM's bare address is its session home, which does not show it.
-        void navigate(`/channels/${channel.id}/threads/${channel.defaultThreadId}`, { replace: true })
-      } catch (err) {
-        restoreText(content)
-        setError(formErrorMessage(err, t('compose.startError')))
-      } finally {
-        sending.current = false
+      const attempt = {
+        agentMentions,
+        attachmentIds,
+        clientMessageId: newChannelConversationMessageId(),
+        content,
+        recipients,
       }
+      await runAttempt(attempt, false, {
+        attachments: storableComposerAttachments(attachments.staged),
+        recipients,
+        text: rawText,
+        sendAttempt: attempt,
+      })
     },
-    [attachments, interceptSecret, navigate, recipients, restoreText, sendMessage, startConversation, t],
+    [attachments, draft.draft, interceptSecret, recipients, restoreText, runAttempt, setMessage, t],
   )
 
   // Saved to the vault: the masked text starts the conversation like any
@@ -230,8 +360,6 @@ export const ChannelConversationComposePage = () => {
     },
     [releaseSecret, submit],
   )
-
-  const isPending = startConversation.isPending || sendMessage.isPending
 
   if (!me) {
     return null
@@ -293,6 +421,7 @@ export const ChannelConversationComposePage = () => {
                   autoFocus
                   inputRef={addressInputRef}
                   label={t('compose.to')}
+                  disabled={isPending || hasUnresolvedAttempt}
                   // People are listed first, so a short cap would push every
                   // agent out of reach until the person typed; the list
                   // scrolls instead.
@@ -314,7 +443,7 @@ export const ChannelConversationComposePage = () => {
                 <ChannelComposer
                   attachments={attachments}
                   isSendPending={isPending}
-                  hasUnresolvedAttempt={false}
+                  hasUnresolvedAttempt={hasUnresolvedAttempt}
                   mentionEntities={mentionEntities}
                   mentionRef={mentionRef}
                   message={message}
