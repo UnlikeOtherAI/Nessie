@@ -318,7 +318,7 @@ export const UoaBillingStatementDetails = ({
             value={tab}
           />
         </div>
-        <div className="mt-3">
+        <div aria-label={t(`details.${tab}`)} className="mt-3" id={`uoa-billing-usage-tabpanel-${tab}`} role="tabpanel">
           {tab === 'products' && <ProductsTab statement={statement} />}
           {tab === 'people' && <PeopleTab statement={statement} />}
           {tab === 'providers' && <ProvidersTab statement={statement} />}

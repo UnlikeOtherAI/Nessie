@@ -58,7 +58,7 @@ export const verifyResponsiveBilling = async ({ browser, fixtureContext, sourceF
       const check = async (surface) => {
         const description = `${surface} ${locale} ${width}px`
         await assertLayout(page, touch, description)
-        await page.screenshot({ path: resolve(output, `${surface}-${locale}-${width}.png`) })
+        await page.screenshot({ animations: 'disabled', path: resolve(output, `${surface}-${locale}-${width}.png`) })
         report.push({ case: description, passed: true })
       }
       await page.goto(`${ADMIN_URL}/admin/billing`)
@@ -91,9 +91,11 @@ export const verifyResponsiveBilling = async ({ browser, fixtureContext, sourceF
           await statement.getByRole('button', { name: billing.details.usageBreakdown, exact: true }).click()
           await page.getByRole('option', { name: billing.details[tab], exact: true }).click()
         }
+        const panel = statement.getByRole('tabpanel', { name: billing.details[tab], exact: true })
+        await panel.waitFor()
         const person = sourceFixtures[locale].statement.usage.user_totals[0]
-        await statement.getByText(tab === 'people' ? person.name ?? person.email : 'Nessie', { exact: true }).click()
-        await statement.locator('dl').first().waitFor()
+        await panel.getByText(tab === 'people' ? person.name ?? person.email : 'Nessie', { exact: true }).click()
+        await panel.locator('dl').first().waitFor()
         await check(`statement-${tab}`)
       }
       await page.goto(`${ADMIN_URL}/admin/usage`)

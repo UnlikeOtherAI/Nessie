@@ -194,7 +194,8 @@
     "standing": {
       "noCap": "Aucun plafond",
       "over": "Plafond dépassé",
-      "used": "{{percent}} % utilisé"
+      "used": "{{percent}} % utilisé",
+      "inherits": "Hérite"
     },
     "units": {
       "B": "o",

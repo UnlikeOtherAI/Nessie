@@ -194,7 +194,8 @@
     "standing": {
       "noCap": "Kein Limit",
       "over": "Limit überschritten",
-      "used": "{{percent}} % genutzt"
+      "used": "{{percent}} % genutzt",
+      "inherits": "Übernimmt"
     },
     "units": {
       "B": "B",

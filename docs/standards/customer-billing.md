@@ -165,7 +165,8 @@ content width as well as the viewport: a clipped shell must not hide overflow.
 Billing and operational usage retain the shared full-width `PageBody` and
 section labels. A narrow viewport wraps balance actions and statement amounts;
 commercial-line explanations remain visible rather than becoming truncated row
-subtitles. The plan uses `Card`, and detailed metrics use `KeyValueList`.
+subtitles. Usage tabs address named tab panels, including when the shared tab
+bar collapses to its compact picker. The plan uses `Card`, and detailed metrics use `KeyValueList`.
 Purchase return notices use the shared `Notice` tones: success requires the
 exact purchase's `succeeded` state, an unresolved check or required intervention
 is a warning, and processing remains informational. A refreshed balance alone

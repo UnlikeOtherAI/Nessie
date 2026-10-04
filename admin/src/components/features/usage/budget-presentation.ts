@@ -74,7 +74,7 @@ export type BudgetStanding = { label: string; tone: 'danger' | 'muted' | 'succes
 
 /** The chip beside a budget: how far through its cap it is. */
 export const budgetStanding = (budget: BudgetStatus): BudgetStanding => {
-  if (budget.mode === 'off') return { label: budgetModeLabel('off'), tone: 'muted' }
+  if (budget.mode === 'off') return { label: t('standing.inherits'), tone: 'muted' }
   if (budget.mode === 'unlimited') return { label: budgetModeLabel('unlimited'), tone: 'muted' }
   if (budget.percentUsed === null) return { label: t('standing.noCap'), tone: 'muted' }
   if (budget.level === 'over') return { label: t('standing.over'), tone: 'danger' }
