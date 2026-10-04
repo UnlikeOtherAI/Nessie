@@ -74,7 +74,9 @@ file is the rule**.
   locale-scoped credits query fresh every 60 seconds while the browser or native
   app is online and foregrounded; the refresh pauses when the surface is hidden,
   the app backgrounds, or the session is not linked. It stores no second copy of
-  the projection and never blocks chat if the read fails.
+  the projection and never blocks chat if the read fails. A failed capability
+  check is retried on foreground and every 60 seconds until authorization can
+  be established; successful capability reads are not polled on that interval.
   Billing-manager purchase choices use accessible radio cards that visibly
   show each offer's display-ready price, credits, description, and availability
   reason. Before automatic top-up setup opens consent, each UOA-defined option
@@ -114,9 +116,13 @@ path. Opening Stripe, returning through its URL, or refreshing billing data is
 never proof that a payment succeeded. The billing screen refreshes the exact
 authorized scope after a checkout return or a native foreground return, with
 five bounded checks and an explicit retry after failure. Retry reloads the
-capability first; retiring a team stops the old refresh and navigation.
-Until UOA supplies a terminal purchase projection, the notice confirms only that
+capability first; retiring a team stops the old refresh and navigation. Until
+UOA supplies a terminal purchase projection, the notice confirms only that
 billing data is current, never that credits were added.
+For an exact purchase in `open`, `requires_action`, or `failed` state, its
+source-validated continuation can reopen the same checkout only after an
+explicit click. A `processing` purchase never reopens checkout; continuation
+does not create a new purchase or submit an action again.
 
 The recovery notice remembers only a registered internal destination for
 30 minutes in the existing API/person/organisation/team storage namespace.

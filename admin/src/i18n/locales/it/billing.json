@@ -3,15 +3,16 @@
   "signInRequired": "Accedi per vedere i crediti del team",
   "checkout": {
     "title": "Pagamento",
-    "cancelled": "Sei tornato dal pagamento. Stiamo aggiornando i crediti del team e i dati di fatturazione; non si presume alcuna modifica.",
-    "complete": "Sei tornato dal pagamento. Stiamo aggiornando i dati di fatturazione; il ritorno non conferma il pagamento.",
+    "cancelled": "Sei tornato dal pagamento. Stiamo verificandone lo stato.",
+    "complete": "Sei tornato dal pagamento. Stiamo verificandone lo stato.",
     "refreshing": "Verifica del pagamento…",
     "refresh": "Verifica di nuovo",
+    "continuePayment": "Continua con il pagamento",
     "refreshFailed": "Al momento non possiamo verificare il pagamento.",
     "detailsRefreshFailed": "Lo stato del pagamento è verificato, ma non è stato possibile aggiornare i dati di fatturazione.",
     "openUnsupported": "Aggiorna Nessie e riapri il pagamento.",
     "openFailed": "Nessie non è riuscita ad aprire il pagamento. Riprova.",
-    "openUnconfirmed": "Nessie non ha confermato l’apertura del pagamento. Controlla il browser prima di riprovare.",
+    "openUnconfirmed": "Non è stato possibile confermare l’apertura del pagamento. Controlla il browser.",
     "refreshed": "I dati di fatturazione sono aggiornati."
   },
   "statement": {
@@ -41,7 +42,8 @@
       "closed": "Chiuso"
     },
     "currencyTotals_one": "Totale per {{count}} valuta",
-    "currencyTotals_other": "Totali per {{count}} valute"
+    "currencyTotals_other": "Totali per {{count}} valute",
+    "providerGrouping": "Il riepilogo è raggruppato per servizio fatturato. Qui non è disponibile l’utilizzo dei singoli fornitori di IA."
   },
   "credits": {
     "usedByService": "Utilizzo per servizio",

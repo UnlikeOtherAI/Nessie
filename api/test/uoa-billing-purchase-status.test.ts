@@ -77,3 +77,69 @@ test('the source status must satisfy its strict public schema', async () => {
       && error.code === 'UOA_BILLING_RESPONSE_INVALID',
   )
 })
+
+test('an open status exposes only a validated continuation for the exact purchase', async () => {
+  const redirect = {
+    purchase_id: status.purchase_id,
+    redirect_url: 'https://checkout.stripe.com/c/pay/cs_test_synthetic',
+  }
+  const result = await getUoaBillingCreditPurchaseStatus(
+    prisma() as never,
+    actorContext as never,
+    status.purchase_id,
+    {
+      env,
+      fetchImpl: (async () => new Response(JSON.stringify({
+        ...status, awaiting_confirmation: true, continuation: redirect, state: 'open',
+      }))) as typeof fetch,
+    },
+  )
+  assert.deepEqual((result as typeof result & { continuation?: unknown }).continuation, redirect)
+})
+
+test('a continuation for another purchase or an untrusted host is refused', async () => {
+  for (const continuation of [
+    { purchase_id: 'different-purchase', redirect_url: 'https://checkout.stripe.com/c/pay/cs_test_synthetic' },
+    { purchase_id: status.purchase_id, redirect_url: 'https://evil.example/checkout' },
+  ]) {
+    await assert.rejects(
+      getUoaBillingCreditPurchaseStatus(
+        prisma() as never,
+        actorContext as never,
+        status.purchase_id,
+        {
+          env,
+          fetchImpl: (async () => new Response(JSON.stringify({
+            ...status, awaiting_confirmation: true, continuation, state: 'open',
+          }))) as typeof fetch,
+        },
+      ),
+      (error: unknown) => error instanceof UoaBillingError
+        && error.code === 'UOA_BILLING_RESPONSE_INVALID',
+    )
+  }
+})
+
+test('processing purchases cannot expose a continuation that could reopen checkout', async () => {
+  await assert.rejects(
+    getUoaBillingCreditPurchaseStatus(
+      prisma() as never,
+      actorContext as never,
+      status.purchase_id,
+      {
+        env,
+        fetchImpl: (async () => new Response(JSON.stringify({
+          ...status,
+          state: 'processing',
+          awaiting_confirmation: true,
+          continuation: {
+            purchase_id: status.purchase_id,
+            redirect_url: 'https://checkout.stripe.com/c/pay/cs_test_synthetic',
+          },
+        }))) as typeof fetch,
+      },
+    ),
+    (error: unknown) => error instanceof UoaBillingError
+      && error.code === 'UOA_BILLING_RESPONSE_INVALID',
+  )
+})

@@ -102,7 +102,10 @@ export const billingPurchaseStatusKey = (
  * every billing cache key, preventing one team's manager projection from being
  * reused after another active-team switch.
  */
-export const useUoaBillingCapability = (options: { uoaSessionOnly?: boolean } = {}) => {
+export const useUoaBillingCapability = (options: {
+  uoaSessionOnly?: boolean
+  pollForAttention?: boolean
+} = {}) => {
   const apiClient = useApiClient()
   const session = useOptionalAuthSession()
   const scope = billingSessionScope(session?.me ?? null)
@@ -110,7 +113,11 @@ export const useUoaBillingCapability = (options: { uoaSessionOnly?: boolean } = 
     enabled: scope !== null && (!options.uoaSessionOnly || session?.me?.auth.providerType === 'uoa'),
     queryKey: billingCapabilityKey(scope),
     queryFn: () => apiClient.get('/api/billing/capability'),
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: options.pollForAttention === true,
+    refetchInterval: options.pollForAttention
+      ? (query) => query.state.status === 'error' ? 60_000 : false
+      : false,
+    refetchIntervalInBackground: false,
     retry: false,
     staleTime: 0,
   })
@@ -121,7 +128,10 @@ export const useUoaBillingCredits = (options: { pollForAttention?: boolean } = {
   const session = useOptionalAuthSession()
   const pollForAttention = options.pollForAttention === true
   const foregroundUoaSession = pollForAttention && session?.me?.auth.providerType === 'uoa'
-  const capability = useUoaBillingCapability({ uoaSessionOnly: pollForAttention })
+  const capability = useUoaBillingCapability({
+    uoaSessionOnly: pollForAttention,
+    pollForAttention,
+  })
   const locale = useBillingLocale()
   return useQuery<BillingCreditsV1>({
     enabled: capability.data !== undefined && (!pollForAttention || foregroundUoaSession),
