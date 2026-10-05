@@ -50,7 +50,10 @@ try {
       'Answer customers\' questions about delivery times, and hand over to a person when an order has gone missing.',
     )
     await simple.getByTestId('agent-suggest-setup').click()
-    await simple.getByTestId('agent-suggest-note').waitFor({ timeout: 60_000 })
+    await simple.getByTestId('agent-suggest-note').waitFor({ timeout: 20_000 }).catch(async () => {
+      const requests = await simple.evaluate(() => window.__agentSetupFixture.designerRequests.length)
+      problems.push(`suggest: no closing note (${requests} Designer requests)`)
+    })
     await shoot(simple, 'new-simple-suggested')
 
     const five = await open('scenario=new&levels=five')
