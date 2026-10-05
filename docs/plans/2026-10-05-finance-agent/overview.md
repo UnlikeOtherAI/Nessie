@@ -22,6 +22,7 @@ approved for deployment.
 | [xero-evidence-and-cfo.md](xero-evidence-and-cfo.md) | Xero as a first-party catalogue app and its connect ladder, saving and reading PDF evidence, the CFO blueprint and its prompt |
 | [ui.md](ui.md) | Every admin surface to the row: anatomy, states, copy, test ids, and the fixture suite |
 | [waves-and-verification.md](waves-and-verification.md) | Who builds what on which paths, every verification case, the live proof, and the adjudication log |
+| [integration-verification.md](integration-verification.md) | Observed integration checks, proof limits and the prompt review hold |
 
 ## Objective
 
