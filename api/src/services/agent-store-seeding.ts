@@ -1,7 +1,7 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import { filingForKind } from '@nessie/memory'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { AgentStoreMemoryKindSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { AgentStoreMemoryKindSchema, privateAgentHomeKey, type AuthorizedActionContext } from '@nessie/schemas'
 import { AgentStoreError, AGENT_STORE_INSTALL_MEMORY_ORIGIN } from '@nessie/team-admin'
 
 import type { RouteDeps } from '../routes/types.js'
@@ -25,14 +25,22 @@ export const seedAgentStoreMemories = async (
   const agent = await prisma.agent.findFirst({
     where: { id: agentId, deletedAt: null, organizationId: actor.tenant.organizationId, teamId,
       ownerUserId: actor.actor.actorId },
-    select: { homeChannelId: true, visibility: true },
+    select: { visibility: true },
   })
   if (actor.actor.actorType !== 'user' || !install || !agent) {
     throw new AgentStoreError('AGENT_NOT_FOUND', 'Agent not found')
   }
   if (!install.includeLearned || !deps.thoughtService) return
   const audienceType = agent.visibility === 'private' ? 'channel' : 'team'
-  const audienceId = audienceType === 'channel' ? agent.homeChannelId : teamId
+  const home = audienceType === 'channel' ? await prisma.channel.findFirst({
+    where: {
+      dmKey: privateAgentHomeKey({ agentId, organizationId: actor.tenant.organizationId,
+        ownerUserId: actor.actor.actorId }),
+      deletedAt: null, organizationId: actor.tenant.organizationId, teamId, type: 'dm', visibility: 'private',
+    },
+    select: { id: true },
+  }) : null
+  const audienceId = audienceType === 'channel' ? home?.id : teamId
   if (!audienceId) return
   const [items, filed] = await Promise.all([
     prisma.agentListingItem.findMany({
