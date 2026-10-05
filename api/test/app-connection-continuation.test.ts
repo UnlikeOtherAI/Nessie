@@ -28,6 +28,19 @@ const seedRequest = async (prisma: PrismaClient, expired = false) => {
   return { seed, request }
 }
 
+databaseTest('a durable needs-client request keeps its waiting run parked', async (t) => {
+  const prisma = prismaForRaces()
+  const { seed, request } = await seedRequest(prisma)
+  t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
+  await prisma.agentAppConnectionRequest.update({
+    where: { id: request.id }, data: { status: 'needs_client', failureCode: null },
+  })
+  await settleAppConnectionRequest(prisma, request.id)
+  const persisted = await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })
+  assert.equal(persisted.status, 'needs_client')
+  assert.equal(persisted.continuationRunId, null)
+})
+
 databaseTest('racing failed callbacks resume one parked request and consume one checkpoint', async (t) => {
   const prisma = prismaForRaces()
   const { seed, request } = await seedRequest(prisma)
