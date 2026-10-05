@@ -116,7 +116,8 @@ test('parameter facts render from the contracts that validate them', () => {
   for (const option of AgentEffortSchema.options) {
     assert.ok(rendered.includes(option), `effort ${option} is stated`)
   }
-  assert.match(rendered, /maxTokens, maxToolCalls, maxIterations, maxWallclockMs, maxCostCents/)
+  assert.match(rendered, /defaultRunCreditCap — optional exact credit budget for every new run/)
+  assert.doesNotMatch(rendered, /maxTokens|maxCostCents/)
 })
 
 test('the trigger types offered are the ones a create surface accepts, with their generated settings', () => {

@@ -1,36 +1,29 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
-import { useAgents } from '../facades/agents/hooks'
-import { agentDisplayName, agentDisplayRole } from '../components/features/agents/agent-display-name'
+import { CHAT_MESSAGE_MAX_CHARS, RunCreditBudgetIntentSchema } from '@nessie/schemas'
 import { useStartChannelConversation } from '../facades/channels/hooks'
 import { useSendMessageToThread } from '../facades/messages/hooks'
 import type { SecretRecord } from '../facades/secrets/hooks'
-import { useUsers } from '../facades/users/hooks'
-import type { AgentRecord, UserRecord } from '../lib/api-client'
 import { readChannelComposeReturnTo } from '../lib/channel-compose-navigation'
-import { selectAddressableAgents, type Recipient } from '../lib/channel-compose-recipients'
+import type { Recipient } from '../lib/channel-compose-recipients'
 import { usePhoneLayout } from '../navigation/mobile-shell'
 import { useFileDrop } from '../hooks/useFileDrop'
 import { OverlayOwnerProvider } from '../components/overlays/overlay-owner'
 import { OverlayPortal } from '../components/overlays/OverlayPortal'
 import { useOverlay } from '../components/overlays/useOverlay'
-import type {
-  AgentMention,
-  MentionEntity,
-  MentionInputHandle,
-} from '../components/shared/MentionInput'
+import type { AgentMention, MentionInputHandle } from '../components/shared/MentionInput'
 import { DropZoneOverlay } from '../components/shared/DropZoneOverlay'
 import { OversizePasteDialog } from '../components/shared/OversizePasteDialog'
-import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { RecipientBar } from '../components/shared/RecipientBar'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { ChannelComposer } from '../components/features/channels/ChannelComposer'
+import { useChannelConversationAddressBook } from '../components/features/channels/useChannelConversationAddressBook'
 import { useComposerAttachments } from '../components/features/channels/useComposerAttachments'
 import { NO_MENTION_INVITE } from '../components/features/channels/useMentionInviteGate'
 import { useSecretCapture } from '../components/features/channels/useSecretCapture'
 import { useAuthSession } from '../providers/AuthSessionProvider'
+import { useUoaBillingCapability } from '../facades/billing/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { useDraft } from '../navigation/useDraft'
 import {
@@ -47,40 +40,19 @@ import {
   storableComposerAttachments,
 } from '../components/features/channels/composer-draft'
 
-const getRecipientName = (
-  recipient: Recipient,
-  usersById: Map<string, UserRecord>,
-  agentsById: Map<string, AgentRecord>,
-  unknownUser: string,
-  unknownAgent: string,
-): string => {
-  if (recipient.kind === 'user') {
-    return usersById.get(recipient.id)?.displayName ?? unknownUser
-  }
-  return agentsById.get(recipient.id)?.name ?? unknownAgent
-}
-
 export const ChannelConversationComposePage = () => {
   const { t } = useTranslation('channels')
-  const { t: tCommon } = useTranslation('common')
-  const { t: tAgents } = useTranslation('agents')
   const location = useLocation()
   const navigate = useNavigate()
   const phoneLayout = usePhoneLayout()
   const { me, token } = useAuthSession()
-  // Owner OR admin: the same standing `POST /api/channels/conversations`
-  // requires when the body names agents. The two must agree, or the picker
-  // offers a recipient the route refuses.
-  const isAdmin = useIsOrganizationAdmin()
-  const { data: allUsers = [] } = useUsers()
-  // `scope: 'all'` is the arm that includes the read-only system tier. The
-  // default list excludes every `systemManaged` agent, which is why no global
-  // agent and no Personal Assistant could ever appear in this address book.
-  const { data: allAgents = [] } = useAgents({ scope: 'all' })
   const startConversation = useStartChannelConversation()
   const sendMessage = useSendMessageToThread()
   const sending = useRef(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const billingCapability = useUoaBillingCapability()
+  const canSetCreditCap = Boolean(billingCapability.data?.scope?.userId)
+  const [creditCapInput, setCreditCapInput] = useState('')
   // A credential in the first message is stopped for the vault as in every
   // composer. There is no room yet, so the capture offers Personal only: the
   // room the send creates is stored in the team's own project whoever it
@@ -103,6 +75,7 @@ export const ChannelConversationComposePage = () => {
   const message = draft.draft.text
   const recipients = draft.draft.recipients
   const sendAttempt = draft.draft.sendAttempt
+  const creditCap = sendAttempt?.creditBudgetIntent?.limitCredits ?? creditCapInput
   const setDraft = draft.setDraft
   const draftRevision = draft.revision
   const attachments = useComposerAttachments()
@@ -112,6 +85,11 @@ export const ChannelConversationComposePage = () => {
   const [oversizePaste, setOversizePaste] = useState<string | null>(null)
   const isPending = isSubmitting || startConversation.isPending || sendMessage.isPending
   const hasUnresolvedAttempt = Boolean(draft.draft.sendAttempt) && !isPending
+  useEffect(() => {
+    setCreditCapInput('')
+  }, [composerDraftKey, billingCapability.data?.scope?.organisationId,
+    billingCapability.data?.scope?.teamId, billingCapability.data?.scope?.userId,
+    billingCapability.data?.scope?.tokenVersion])
   const activeDraftContextRef = useRef({ draftKey: composerDraftKey, generation: 0 })
   const activeAttemptIdRef = useRef(sendAttempt?.clientMessageId ?? null)
   if (activeDraftContextRef.current.draftKey !== composerDraftKey) {
@@ -137,6 +115,10 @@ export const ChannelConversationComposePage = () => {
     if (sending.current || sendAttempt) return
     setDraft((current) => ({ ...current, recipients: value }))
   }, [sendAttempt, setDraft])
+  const setCreditCap = useCallback((value: string) => {
+    if (sending.current || sendAttempt) return
+    setCreditCapInput(value)
+  }, [sendAttempt])
 
   const dropFiles = useCallback((files: File[]) => {
     if (!sending.current && !sendAttempt) addFiles(files)
@@ -159,10 +141,12 @@ export const ChannelConversationComposePage = () => {
   useEffect(() => {
     if (attachmentsRevisionReady !== draftRevision) return
     const staged = storableComposerAttachments(attachments.staged)
-    setDraft((current) => composerAttachmentIdsMatch(current.attachments, staged)
+    setDraft((current) => current.sendAttempt
+      || !composerAttachmentIdsMatch(current.attachments, draft.draft.attachments)
+      || composerAttachmentIdsMatch(current.attachments, staged)
       ? current
       : { ...current, attachments: staged })
-  }, [attachments.staged, attachmentsRevisionReady, draftRevision, setDraft])
+  }, [attachments.staged, attachmentsRevisionReady, draft.draft.attachments, draftRevision, setDraft])
 
   const returnTo = readChannelComposeReturnTo(location.state)
   const close = useCallback(() => {
@@ -178,49 +162,8 @@ export const ChannelConversationComposePage = () => {
     open: !phoneLayout,
   })
 
-  // The viewer is offered too, first and marked as themselves: addressed
-  // alone, the message opens their conversation with themselves — the one
-  // that carries their own Browser. Beside anybody else they are simply a
-  // member, as the start route already treats them.
-  const viewer = useMemo(() => allUsers.find((user) => user.id === me?.user.id) ?? null, [allUsers, me])
-  const users = useMemo<UserRecord[]>(
-    () => [...(viewer ? [viewer] : []), ...allUsers.filter((user) => user.id !== me?.user.id)],
-    [allUsers, me, viewer],
-  )
-  const selfOption = useMemo(
-    () => viewer ? { label: t('compose.selfRecipient', { name: viewer.displayName }), userId: viewer.id } : null,
-    [t, viewer],
-  )
-
-  const usersById = useMemo(
-    () => new Map(users.map((user) => [user.id, user])),
-    [users],
-  )
-  const agents = useMemo(
-    () => selectAddressableAgents(allAgents, { isAdmin }).map((agent) => ({
-      ...agent,
-      name: agentDisplayName(agent, tAgents),
-      role: agentDisplayRole(agent, tAgents),
-    })),
-    [allAgents, isAdmin, tAgents],
-  )
-  const agentsById = useMemo(
-    () => new Map(agents.map((agent) => [agent.id, agent])),
-    [agents],
-  )
-
-  const mentionEntities = useMemo<MentionEntity[]>(
-    () =>
-      recipients.map((recipient) => ({
-        detail: recipient.kind === 'user' ? 'person' : 'agent',
-        id: recipient.id,
-        name: getRecipientName(
-          recipient, usersById, agentsById, tCommon('unknownUser'), tCommon('unknownAgent'),
-        ),
-        trigger: '@',
-        type: recipient.kind,
-      })),
-    [agentsById, recipients, tCommon, usersById],
+  const { agents, mentionEntities, selfOption, users } = useChannelConversationAddressBook(
+    me?.user.id, recipients,
   )
 
   // Enter empties the editor before the send is attempted (`MentionInput`).
@@ -235,6 +178,10 @@ export const ChannelConversationComposePage = () => {
     isRetry: boolean,
     initialDraft?: ChannelConversationDraft,
   ) => {
+    if (attempt.creditBudgetIntentInvalid) {
+      setError(t('composer.creditCapInvalid'))
+      return
+    }
     if (sending.current || !composerDraftKey) return
     sending.current = true
     setIsSubmitting(true)
@@ -278,6 +225,9 @@ export const ChannelConversationComposePage = () => {
         attachmentIds: resolvedAttempt.attachmentIds,
         clientMessageId: resolvedAttempt.clientMessageId,
         content: resolvedAttempt.content,
+        ...(resolvedAttempt.creditBudgetIntent
+          ? { creditBudgetIntent: resolvedAttempt.creditBudgetIntent }
+          : {}),
         threadId: resolvedAttempt.threadId!,
       })
       if (!isCurrentAttempt()) return
@@ -324,6 +274,19 @@ export const ChannelConversationComposePage = () => {
         addressInputRef.current?.focus()
         return
       }
+      if (creditCap && !canSetCreditCap) {
+        restoreText(content)
+        setError(t('composer.creditCapSendRenewal'))
+        return
+      }
+      const parsedCreditBudgetIntent = creditCap
+        ? RunCreditBudgetIntentSchema.safeParse({ limitCredits: creditCap })
+        : null
+      if (creditCap && !parsedCreditBudgetIntent?.success) {
+        restoreText(content)
+        setError(t('composer.creditCapInvalid'))
+        return
+      }
       setError(null)
       // Before the conversation is started, not only before the message, so a
       // discarded credential leaves no conversation behind. Its words are not
@@ -339,6 +302,9 @@ export const ChannelConversationComposePage = () => {
         attachmentIds,
         clientMessageId: newChannelConversationMessageId(),
         content,
+        ...(parsedCreditBudgetIntent?.success
+          ? { creditBudgetIntent: parsedCreditBudgetIntent.data }
+          : {}),
         recipients,
       }
       await runAttempt(attempt, false, {
@@ -348,7 +314,8 @@ export const ChannelConversationComposePage = () => {
         sendAttempt: attempt,
       })
     },
-    [attachments, draft.draft, interceptSecret, recipients, restoreText, runAttempt, setMessage, t],
+    [attachments, canSetCreditCap, creditCap, draft.draft, interceptSecret, recipients,
+      restoreText, runAttempt, setMessage, t],
   )
 
   // Saved to the vault: the masked text starts the conversation like any
@@ -438,6 +405,9 @@ export const ChannelConversationComposePage = () => {
               {/* Shared composer for first messages and existing conversations. */}
               <div className="mt-auto flex-shrink-0">
                 <ChannelComposer
+                  creditCap={creditCap}
+                  canSetCreditCap={canSetCreditCap}
+                  onCreditCapChange={setCreditCap}
                   attachments={attachments}
                   isSendPending={isPending}
                   hasUnresolvedAttempt={hasUnresolvedAttempt}

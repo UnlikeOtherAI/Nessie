@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
 /**
  * The executor run launcher's eighth bundle: "Local apps on this computer".
@@ -53,8 +54,12 @@ const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/executor-run-launcher')
 
 // One context per case: the route decides what the machine can offer, and a
 // case records every request it sees so it can assert on the wire.
-const openCase = async (browser, { localAppsReady, width }) => {
+const openCase = async (browser, { localAppsReady, width, signedIn = false }) => {
   const context = await browser.newContext({ viewport: { height: 900, width } })
+  if (signedIn) await context.addInitScript(() => {
+    window.localStorage.setItem('nessie.admin.token', 'executor-run-launcher-fixture')
+  })
+  const shell = createSidebarMenuFixtures()
   const availability = []
   const launches = []
   await context.route('**/api/**', async (route) => {
@@ -64,6 +69,12 @@ const openCase = async (browser, { localAppsReady, width }) => {
     const respond = (data) => route.fulfill({ json: { data } })
     // The session read answers signed out, which keeps the shared event
     // stream closed; the launcher's own lease notice finds no lease here.
+    if (path === '/api/billing/capability' && signedIn) return respond({
+      canManageBilling: false, canReadStatement: false,
+      scope: { organisationId: ids.org, teamId: ids.team,
+        tokenVersion: 7, userId: ids.user },
+    })
+    if (path.startsWith('/api/auth/') && signedIn) return shell.respond(route)
     if (path.startsWith('/api/auth/')) {
       return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'fixture' } } })
     }
@@ -107,6 +118,7 @@ const openCase = async (browser, { localAppsReady, width }) => {
         taskId: uuid('a8'),
       })
     }
+    if (signedIn) return shell.respond(route)
     throw new Error(`Unexpected fixture request ${request.method()} ${path}`)
   })
   const page = await context.newPage()
@@ -114,7 +126,7 @@ const openCase = async (browser, { localAppsReady, width }) => {
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.goto(`${ADMIN_URL}/e2e/executor-run-launcher/index.html`)
   await page.getByRole('dialog').getByText('Run on a computer', { exact: true }).waitFor()
-  return { availability, context, errors, launches, page }
+  return { availability, context, errors, launches, page, shell }
 }
 
 const admin = await startAdmin({ reuseExisting: false })
@@ -159,6 +171,26 @@ try {
     assert.deepEqual(errors, [])
     await context.close()
     console.log(`executor-run-launcher: local apps at ${width}px launched with the pair`)
+  }
+
+  // A linked team member can choose a bounded credit cap for this physical
+  // run. Keep its actual launch payload and both layouts as durable proof.
+  for (const width of [1280, 390]) {
+    const { context, errors, launches, page } = await openCase(browser, {
+      localAppsReady: true, width, signedIn: true,
+    })
+    await page.getByLabel('Computer capability').selectOption('mcp.tools+mcp.call')
+    const cap = page.getByRole('textbox', { name: 'Credit cap for this run (optional)' })
+    await cap.fill('12.125')
+    const budgetProof = '/Users/dictator/Documents/Codex/2026-10-04/token-billing-proof/nessie/budget-admission'
+    await mkdir(budgetProof, { recursive: true })
+    await page.screenshot({ fullPage: true,
+      path: resolve(budgetProof, `executor-launch-${width}-credit-cap.png`) })
+    await page.getByRole('button', { name: 'Start computer run', exact: true }).click()
+    await page.getByText('Computer run started', { exact: true }).waitFor()
+    assert.deepEqual(launches[0]?.creditBudgetIntent, { limitCredits: '12.125' })
+    assert.deepEqual(errors, [])
+    await context.close()
   }
 
   // No machine offers the pair: the existing explanation copy, and nothing to

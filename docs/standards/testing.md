@@ -13,6 +13,10 @@ file is the rule.**
 - **A test file must live where its package's `test` script globs, and `pnpm lint:test-globs` enforces it.** `node --test` is handed explicit globs, so a `*.test.ts` outside them is not skipped loudly — it is never discovered. It reviews as coverage, and runs neither locally nor in CI. `admin/src/lib/popover-placement.test.ts` lived that way from the commit that introduced it: ten cases, two of which had never been true, and nothing said so for as long as the file sat beside its module while the script globbed `test/`. `packages/memory/src/scope-for-visibility.test.ts` was the same, on code the disclosure-boundaries standard names. Colocating tests with source is fine and several packages do it on purpose — `worker`, `mobile` and `packages/mock-llm` all glob `src/**`; what is not fine is a package globbing one place and writing tests in another. `scripts/lint-test-globs.mjs` (part of root `pnpm lint`) compares the two per package, following intra-package `pnpm run` hops, and reports a package whose runner discovers its own files (vitest) as unchecked rather than passing it silently.
 - **`@nessie/api#test` is ordered after `@nessie/worker#test` in `turbo.json`, deliberately.** Plain `test` depends only on `^build`, so Turbo — unlike topological `pnpm -r` — would otherwise run both packages' database suites at once against the one database. `worker/test/db` drives the global queue pollers and refuses to start on a database holding rows they would claim, while api's trigger-dispatch suites legitimately pass through exactly that state; one orphaned `(agent, thread)` pending pair held open fails all four worker DB tests. Keep this ordering for ordinary shared-database invocations. CI uses the explicitly isolated path below.
 
+The translation source check accepts i18next plural base keys when the English
+catalog has both `_one` and `_other` forms. Locale completeness and interpolation
+checks still apply to those forms; a single missing form does not satisfy the key.
+
 ## CI with isolated databases
 
 CI runs the package suites as seven legs of the `test-legs` job, each on its
@@ -55,7 +59,9 @@ one fails, and any failure fails the run.
 
 For local verification, create and migrate two dedicated disposable databases,
 export both URLs and run the same script, optionally with Turbo `--filter`
-arguments. Verify before pushing. Ordinary `pnpm test` still builds through
+arguments. Use `TZ=UTC`, matching CI: node-postgres interprets Prisma
+`timestamp without time zone` values in the process timezone, so a local
+non-UTC zone shifts memory-consolidation cutoff times. Verify before pushing. Ordinary `pnpm test` still builds through
 Turbo and orders worker before API against one database; never use `--only`
 by itself to imitate the isolated runner.
 

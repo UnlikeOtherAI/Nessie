@@ -19,6 +19,8 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createThreadMessage, messageEmbeddingForSender } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
 import { deliverCreatedMessage } from '../services/message-delivery.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
+import { assertRunCreditBudgetAuthorizer } from '../services/run-credit-budget-authorization.js'
 import {
   mapMessageRecord,
   mapMessageRecordWithAttachments,
@@ -72,6 +74,17 @@ export const registerCreateThreadMessageRoute = (
     const body = parseInput(CreateThreadMessageBodySchema, request.body, reply)
     if (!body) {
       return reply
+    }
+    if (body.creditBudgetIntent) {
+      try {
+        await assertRunCreditBudgetAuthorizer(prisma, actorContext)
+      } catch (error) {
+        if (error instanceof UoaBillingError) {
+          sendApiError(reply, error.statusCode, error.code, error.message)
+          return reply
+        }
+        throw error
+      }
     }
 
     const { threadId } = request.params as { threadId: string }
@@ -227,7 +240,9 @@ export const registerCreateThreadMessageRoute = (
     // `pa_send` posts as the person too and a second copy of it would drift.
     await deliverCreatedMessage(
       { buildChannelRealtimeScopes, messageMemoryCaptureConfig, prisma, realtimeHub },
-      { actorContext, content, log: request.log, result, thread, ticketWorkThread: workThread !== null },
+      { actorContext, content, log: request.log, result, thread,
+        ...(body.creditBudgetIntent ? { creditBudgetIntent: body.creditBudgetIntent } : {}),
+        ticketWorkThread: workThread !== null },
     )
 
     return reply.code(201).send(

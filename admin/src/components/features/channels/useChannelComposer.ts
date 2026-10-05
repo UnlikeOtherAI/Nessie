@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CHAT_MESSAGE_MAX_CHARS, detectSecrets } from '@nessie/schemas'
+import {
+  CHAT_MESSAGE_MAX_CHARS,
+  RunCreditBudgetIntentSchema,
+  detectSecrets,
+  type RunCreditBudgetIntent,
+} from '@nessie/schemas'
 import type { AgentMention, MentionInputHandle } from '../../shared/MentionInput'
 import {
   useSendMessage,
   useUploadAttachment,
-  type PendingAgentInvite,
   type SendMessageThreadExtras,
 } from '../../../facades/messages/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { useUoaBillingCapability } from '../../../facades/billing/hooks'
 import type { ChannelRecord, ThreadMessageRecord } from '../../../lib/api-client'
 import type { OptimisticMessage } from './channel-feed'
 import { useDraft } from '../../../navigation/useDraft'
@@ -24,68 +29,27 @@ import {
 } from './composer-draft'
 import {
   useComposerAttachments,
-  type ComposerAttachments,
   type StagedAttachment,
 } from './useComposerAttachments'
 import type { SecretRecord } from '../../../facades/secrets/hooks'
-import { useMentionInviteGate, type MentionInviteController } from './useMentionInviteGate'
+import { useMentionInviteGate } from './useMentionInviteGate'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
   secretCaptureProjectId,
   useSecretCapture,
-  type SecretCapture,
 } from './useSecretCapture'
 import { useChannelComposerInvites } from './useChannelComposerInvites'
 
 interface UseChannelComposerParams {
   activeChannel: ChannelRecord | null
-  /**
-   * The thread this composer posts into — the conversation on screen, which is
-   * the room's General thread only when no other one is open. Explicit rather
-   * than derived from the channel: a channel now holds many threads, and a
-   * composer that resolved its own would post into General from inside a
-   * conversation (docs/plans/2026-09-08-agent-conversations.md).
-   */
+  /** The visible thread; channels have many threads, so never infer General. */
   activeThreadId: string | undefined
   threadMessages: ThreadMessageRecord[]
   currentUserId: string | undefined
-  // Optional per-send extras (reply-thread routing, #233) read at send time so
-  // the "Also send to channel" checkbox can toggle without re-wiring the hook.
+  // Reply-routing extras are read at send time so the checkbox stays live.
   getSendExtras?: () => SendMessageThreadExtras
-  // `draft:composer:<channelId>` / `draft:reply:<rootMessageId>` — the entity
-  // this composer belongs to. Null while it is not yet known; the composer then
-  // keeps its state in memory only.
+  // Entity-scoped draft key; null while the owning channel/thread is unknown.
   draftKey: string | null
-}
-
-interface UseChannelComposerResult {
-  message: string
-  requiresConfirmation: boolean
-  setRequiresConfirmation: React.Dispatch<React.SetStateAction<boolean>>
-  setMessage: React.Dispatch<React.SetStateAction<string>>
-  optimisticMessages: OptimisticMessage[]
-  oversizePaste: string | null
-  setOversizePaste: React.Dispatch<React.SetStateAction<string | null>>
-  mentionRef: React.RefObject<MentionInputHandle | null>
-  isSendPending: boolean
-  hasUnresolvedAttempt: boolean
-  sendError: string | null
-  // Files staged for the next send (paperclip + drag-and-drop).
-  attachments: ComposerAttachments
-  insertEmoji: (emoji: string) => void
-  sendText: (rawText: string, agentMentions?: AgentMention[]) => Promise<void>
-  sendMessageSubmit: (event?: FormEvent<HTMLFormElement>) => Promise<void>
-  sendAsFile: (rawText: string) => Promise<void>
-  pendingAgentInvites: PendingAgentInvite[]
-  invitingAgentId: string | null
-  inviteErrors: Record<string, string>
-  invitePendingAgent: (agentId: string) => Promise<void>
-  dismissPendingAgent: (agentId: string) => void
-  secretCapture: SecretCapture | null
-  confirmSecretCapture: (secret: SecretRecord) => Promise<void>
-  dismissSecretCapture: () => void
-  // The invite-before-send question for people who cannot read this channel.
-  mentionInvite: MentionInviteController
 }
 
 const newClientMessageId = (): string =>
@@ -100,9 +64,17 @@ export const useChannelComposer = ({
   currentUserId,
   draftKey,
   getSendExtras,
-}: UseChannelComposerParams): UseChannelComposerResult => {
+}: UseChannelComposerParams) => {
   const { t } = useTranslation('channels')
   const sendMessage = useSendMessage(activeThreadId)
+  const billingCapability = useUoaBillingCapability()
+  const canSetCreditCap = Boolean(billingCapability.data?.scope?.userId)
+  const [creditCapInput, setCreditCapInput] = useState('')
+  useEffect(() => { setCreditCapInput('') }, [draftKey,
+    billingCapability.data?.scope?.organisationId,
+    billingCapability.data?.scope?.teamId,
+    billingCapability.data?.scope?.userId,
+    billingCapability.data?.scope?.tokenVersion])
   const uploadAttachment = useUploadAttachment()
   const attachments = useComposerAttachments()
   // Drafts (docs/navigation/overview.md → "Drafts"): text and staged-attachment
@@ -133,6 +105,11 @@ export const useChannelComposer = ({
   const mentionRef = useRef<MentionInputHandle>(null)
   const sendAttemptLockedRef = useRef(Boolean(draft.draft.sendAttempt) || sendMessage.isPending)
   sendAttemptLockedRef.current = Boolean(draft.draft.sendAttempt) || sendMessage.isPending
+  const setCreditCap = useCallback<React.Dispatch<React.SetStateAction<string>>>((value) => {
+    if (sendAttemptLockedRef.current) return
+    setCreditCapInput(value)
+  }, [])
+  const creditCap = draft.draft.sendAttempt?.creditBudgetIntent?.limitCredits ?? creditCapInput
   const sendInFlightRef = useRef(false)
   const activeDraftContextRef = useRef({ draftKey, generation: 0 })
   const activeAttemptIdRef = useRef(draft.draft.sendAttempt?.clientMessageId ?? null)
@@ -164,8 +141,10 @@ export const useChannelComposer = ({
   const { revision: draftRevision } = draft
   const draftValue = draft.draft
   const restoreStaged = attachments.restoreStaged
+  const restoringDraftAttachmentsRef = useRef(false)
   useEffect(() => {
     activeAttemptIdRef.current = draftValue.sendAttempt?.clientMessageId ?? null
+    restoringDraftAttachmentsRef.current = true
     mentionRef.current?.setText(draftValue.text)
     restoreStaged(draftValue.attachments)
     // Reacting to the draft's own replacements only; `draftValue` is read at
@@ -177,15 +156,19 @@ export const useChannelComposer = ({
   const stagedAttachments = attachments.staged
   useEffect(() => {
     const storable = storableComposerAttachments(stagedAttachments)
+    if (restoringDraftAttachmentsRef.current) {
+      if (!composerAttachmentIdsMatch(draftValue.attachments, storable)) return
+      restoringDraftAttachmentsRef.current = false
+    }
+    // Hydration may already have replaced the ref behind this render.
     setDraft((current) =>
-      composerAttachmentIdsMatch(current.attachments, storable)
+      current.sendAttempt || !composerAttachmentIdsMatch(current.attachments, draftValue.attachments)
+      || composerAttachmentIdsMatch(current.attachments, storable)
         ? current
         : { ...current, attachments: storable })
-  }, [setDraft, stagedAttachments])
+  }, [draftRevision, draftValue.attachments, setDraft, stagedAttachments])
 
-  // Clear optimistic bubble once the real message from the server arrives.
-  // Match on content + proximity: any optimistic entry whose content equals
-  // a persisted user message can be dropped.
+  // Remove optimistic bubbles once matching persisted messages arrive.
   useEffect(() => {
     if (optimisticMessages.length === 0) return
     const persistedContents = new Set(
@@ -219,6 +202,10 @@ export const useChannelComposer = ({
       const text = rawText.trim()
       const currentDraft = draft.draft
       const isRetry = Boolean(currentDraft.sendAttempt)
+      if (currentDraft.sendAttempt?.creditBudgetIntentInvalid) {
+        setSendError(t('composer.creditCapInvalid'))
+        return
+      }
       const attemptText = isRetry
         ? currentDraft.sendAttempt?.content ?? currentDraft.text.trim()
         : text
@@ -229,6 +216,20 @@ export const useChannelComposer = ({
       // A post needs text or at least one uploaded file (attachment-only send).
       if (!activeChannel || (!attemptText && attachmentIds.length === 0)) {
         return
+      }
+
+      let creditBudgetIntent: RunCreditBudgetIntent | undefined
+      if (!isRetry && creditCap) {
+        if (!canSetCreditCap) {
+          setSendError(t('composer.creditCapSendRenewal'))
+          return
+        }
+        const parsed = RunCreditBudgetIntentSchema.safeParse({ limitCredits: creditCap })
+        if (!parsed.success) {
+          setSendError(t('composer.creditCapInvalid'))
+          return
+        }
+        creditBudgetIntent = parsed.data
       }
 
       if (!isRetry && text.length > CHAT_MESSAGE_MAX_CHARS) {
@@ -255,6 +256,7 @@ export const useChannelComposer = ({
         clientMessageId: newClientMessageId(),
         content: attemptText,
         extras: getSendExtras?.() ?? {},
+        ...(creditBudgetIntent ? { creditBudgetIntent } : {}),
         ...(requiresConfirmation && activeChannel.adminOnlyPosting && !getSendExtras
           ? { requiresConfirmation: true as const } : {}),
       }
@@ -298,6 +300,7 @@ export const useChannelComposer = ({
         const result = await sendMessage.mutateAsync({
           clientMessageId: sendAttempt.clientMessageId,
           content: attemptText,
+          ...(sendAttempt.creditBudgetIntent ? { creditBudgetIntent: sendAttempt.creditBudgetIntent } : {}),
           ...(sendAttempt.agentMentions.length > 0 ? { agentMentions: sendAttempt.agentMentions } : {}),
           ...(attemptAttachmentIds.length > 0 ? { attachmentIds: attemptAttachmentIds } : {}),
           ...sendAttempt.extras,
@@ -309,6 +312,7 @@ export const useChannelComposer = ({
         // message is no longer unsent.
         attachments.clearStaged()
         clearDraft()
+        setCreditCapInput('')
         activeAttemptIdRef.current = null
         sendAttemptLockedRef.current = false
         setOptimisticMessages((current) =>
@@ -358,7 +362,7 @@ export const useChannelComposer = ({
     },
     [activeChannel, attachments, clearDraft, draft, draftKey, interceptSecret, sendMessage,
       getSendExtras, setDraft, requiresConfirmation, setPendingAgentInvites,
-      setPendingInviteMessageIds, t],
+      setPendingInviteMessageIds, creditCap, canSetCreditCap, t],
   )
 
   // A held draft goes back into the editor, so Cancel leaves it where it was.
@@ -465,6 +469,9 @@ export const useChannelComposer = ({
 
   return {
     message,
+    creditCap,
+    canSetCreditCap,
+    setCreditCap,
     requiresConfirmation,
     setRequiresConfirmation,
     setMessage,

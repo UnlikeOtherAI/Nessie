@@ -7,6 +7,7 @@ import {
   MessageRoleSchema,
   OrganizationIdSchema,
   RunIdSchema,
+  RunCreditBudgetIntentSchema,
   RunStatusSchema,
   ThreadIdSchema,
   ThreadRecordSchema,
@@ -224,6 +225,8 @@ export type ThreadThinking = z.infer<typeof ThreadThinkingSchema>
 
 export const CreateThreadMessageBodySchema = z
   .object({
+    /** UOA-enforced cap for each agent run this message starts. */
+    creditBudgetIntent: RunCreditBudgetIntentSchema.optional(),
     // Optional: an attachment-only post (drag-drop / paperclip with no text) is
     // a valid message. The refine below keeps "neither text nor files" out.
     content: z.string().max(CHAT_MESSAGE_MAX_CHARS).optional(),

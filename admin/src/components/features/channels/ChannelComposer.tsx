@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
+import { CHAT_MESSAGE_MAX_CHARS, RunCreditLimitSchema } from '@nessie/schemas'
 import { faPaperclip } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -25,6 +25,9 @@ import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-dictation-state'
 
 interface ChannelComposerProps {
+  creditCap?: string
+  canSetCreditCap?: boolean
+  onCreditCapChange?: (value: string) => void
   mentionRef: RefObject<MentionInputHandle | null>
   mentionEntities: MentionEntity[]
   placeholder: string
@@ -61,6 +64,9 @@ interface ChannelComposerProps {
 }
 
 export const ChannelComposer = ({
+  creditCap = '',
+  canSetCreditCap = false,
+  onCreditCapChange,
   mentionRef,
   mentionEntities,
   placeholder,
@@ -100,12 +106,15 @@ export const ChannelComposer = ({
     mentionRef.current?.setText(initialMessageRef.current)
   }, [mentionRef])
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
+  const creditCapValid = !creditCap || RunCreditLimitSchema.safeParse(creditCap).success
   // Text or at least one finished upload, and never mid-upload.
   const canSend =
     (message.trim().length > 0 || attachments.attachmentIds.length > 0)
     && !attachments.isUploading
     && !isSendPending
     && !voiceDictationBlocksSubmit(voiceState)
+    && creditCapValid
+    && (!creditCap || canSetCreditCap || hasUnresolvedAttempt)
 
   // At rest the composer is a single line: just the placeholder and Send. It
   // opens while focus is anywhere inside it, and stays open while anything is
@@ -114,6 +123,7 @@ export const ChannelComposer = ({
     message.trim().length > 0
     || attachments.staged.length > 0
     || attachments.error !== null
+    || creditCap.length > 0
   const composerLocked = isSendPending || hasUnresolvedAttempt
 
   return (
@@ -176,19 +186,36 @@ export const ChannelComposer = ({
         </div>
       )}
       {hasUnresolvedAttempt ? (
-        <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">
-          {t('composer.sendOutcomeUnknown')}
-        </p>
+        <>
+          <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">
+            {t('composer.sendOutcomeUnknown')}
+          </p>
+          {sendError ? (
+            <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">{sendError}</p>
+          ) : null}
+        </>
       ) : sendError ? (
         <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">
           {sendError}
         </p>
       ) : null}
+      {(canSetCreditCap || creditCap.length > 0) && expandedByContent ? <label
+        className="mb-2 flex flex-wrap items-center gap-2 text-xs text-[color:var(--tx2)]">
+        <span>{t('composer.creditCapLabel')}</span>
+        <input aria-label={t('composer.creditCapLabel')}
+          className="admin-input !w-28 flex-none" inputMode="decimal"
+          disabled={!canSetCreditCap || composerLocked}
+          onChange={(event) => onCreditCapChange?.(event.target.value)}
+          placeholder={t('composer.creditCapPlaceholder')} value={creditCap} />
+        <span className="hidden sm:inline">{t('composer.creditCapDescription')}</span>
+        {!canSetCreditCap ? <span role="alert">{t('composer.creditCapAccessRenewal')}</span> : null}
+      </label> : null}
       <ComposerShell
         expandedByContent={expandedByContent}
         sendWidth={hasUnresolvedAttempt ? sendWidth : null}
         onSubmit={(event) => {
-          if (voiceDictationBlocksSubmit(voiceState)) {
+          if (voiceDictationBlocksSubmit(voiceState) || !creditCapValid
+            || (creditCap.length > 0 && !canSetCreditCap && !hasUnresolvedAttempt)) {
             event.preventDefault()
             return
           }
@@ -209,7 +236,8 @@ export const ChannelComposer = ({
             onOversizePaste={onOversizePaste}
             onPasteFiles={attachments.addFiles}
             onSubmit={onSubmitText}
-            submitDisabled={voiceDictationBlocksSubmit(voiceState) || attachments.isUploading}
+            submitDisabled={voiceDictationBlocksSubmit(voiceState) || attachments.isUploading
+              || !creditCapValid || (creditCap.length > 0 && !canSetCreditCap && !hasUnresolvedAttempt)}
             placeholder={placeholder}
           />
           <ComposerAttachments attachments={attachments} />

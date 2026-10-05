@@ -21,4 +21,5 @@ test('approval card names team members and pinned model routes', () => {
   assert.match(rendered, /Delivery Manager → Researcher/)
   assert.match(rendered, /Careful model \(provider\/model\)/)
   assert.doesNotMatch(rendered, new RegExp(specialistId))
+  assert.doesNotMatch(rendered, /1000|tokens|USD|Cost estimate|Budget:/i)
 })

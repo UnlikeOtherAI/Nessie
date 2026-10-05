@@ -36,12 +36,28 @@ try {
   // accepted message rather than adding a duplicate.
   await page.getByRole('button', { name: 'Existing chat' }).click()
   await page.getByRole('heading', { name: 'Existing chat' }).waitFor()
+  await page.route('**/api/uploads', (route) => route.fulfill({ status: 201, json: { data: {
+    id: 'fixture-upload', filename: 'notes.txt', kind: 'file', mime: 'text/plain',
+    sizeBytes: '9', createdAt: '2026-10-05T08:00:00.000Z',
+  } } }))
   const existingEditor = page.locator('form.admin-compose [contenteditable="true"]').last()
   await existingEditor.fill('Retry this existing conversation message')
+  await page.locator('input[type="file"]').last().setInputFiles({
+    name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('synthetic'),
+  })
+  await page.getByText('notes.txt', { exact: true }).waitFor()
+  await page.getByLabel('Run credit cap (optional)', { exact: true }).fill('25.125')
   await existingEditor.press('Enter')
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
   const existingFirst = (await fixtureState()).messageRequests[0]
   assert.ok(existingFirst?.body.clientMessageId)
+  assert.deepEqual(existingFirst.body.creditBudgetIntent, { limitCredits: '25.125' })
+  assert.deepEqual(existingFirst.body.attachmentIds, ['fixture-upload'])
+  await page.goto(`${fixtureUrl}?path=%2Fexisting`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
+  await page.getByText('notes.txt', { exact: true }).waitFor()
+  assert.equal(await page.getByLabel('Run credit cap (optional)', { exact: true }).inputValue(), '25.125')
+  assert.equal(await page.getByLabel('Run credit cap (optional)', { exact: true }).isDisabled(), true)
   await page.getByRole('button', { name: 'Retry sending this message' }).click()
   await page.waitForFunction(() =>
     window.__composerRecoveryFixture.readState().messageRequests.length === 2)
@@ -83,6 +99,11 @@ try {
     state.nextMessageIsDeferred = true
     localStorage.setItem('nessie.e2e.composer-send-recovery', JSON.stringify(state))
   })
+  await page.getByLabel('Run credit cap (optional)', { exact: true }).fill('15.25')
+  await page.locator('input[type="file"]').last().setInputFiles({
+    name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('synthetic'),
+  })
+  await page.getByText('notes.txt', { exact: true }).waitFor()
   await restoredEditor.press('Enter')
   await page.waitForFunction(() => window.__composerRecoveryFixture.readState().messageRequests.length === 1)
   await page.getByRole('button', { name: 'Back to Channels' }).click()
@@ -98,6 +119,12 @@ try {
   await page.screenshot({ path: join(screenshots, 'new-chat-unresolved-phone.png'), fullPage: true })
   const newFirst = (await fixtureState()).messageRequests[0]
   assert.ok(newFirst?.body.clientMessageId)
+  assert.deepEqual(newFirst.body.creditBudgetIntent, { limitCredits: '15.25' })
+  assert.deepEqual(newFirst.body.attachmentIds, ['fixture-upload'])
+  await page.getByText('notes.txt', { exact: true }).waitFor()
+  const restoredCap = page.getByLabel('Run credit cap (optional)', { exact: true })
+  assert.equal(await restoredCap.inputValue(), '15.25')
+  assert.equal(await restoredCap.isDisabled(), true)
   await page.getByRole('button', { name: 'Retry sending this message' }).click()
   await page.getByRole('heading', { name: 'Message delivered' }).waitFor()
   const newState = await fixtureState()

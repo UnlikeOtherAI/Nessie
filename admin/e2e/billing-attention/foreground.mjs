@@ -164,8 +164,11 @@ export const runForegroundBillingAttention = async () => {
     const local = await openFixture(browser, { providerType: 'local', fakeClock: true })
     contexts.push(local.context)
     await pauseClock(local.page)
+    // The run-cap editor can read capability once; attention must never poll
+    // capabilities or financial projections for a local-provider session.
+    const localCapabilityReads = local.counts.capability
     await local.page.clock.runFor(120_000)
-    assert.equal(local.counts.capability, 0, 'local provider session does not read UOA billing')
+    assert.equal(local.counts.capability, localCapabilityReads, 'local provider session does not poll billing capability')
     assert.equal(local.counts.credits, 0)
 
     const capabilityRecovery = await openFixture(browser, { capabilityUnavailable: true, fakeClock: true })

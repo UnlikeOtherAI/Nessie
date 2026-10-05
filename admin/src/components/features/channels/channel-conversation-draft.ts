@@ -1,4 +1,10 @@
-import { AgentMentionSchema, detectSecrets, type AgentMention } from '@nessie/schemas'
+import {
+  AgentMentionSchema,
+  RunCreditBudgetIntentSchema,
+  detectSecrets,
+  type AgentMention,
+  type RunCreditBudgetIntent,
+} from '@nessie/schemas'
 import type { Recipient } from '../../../lib/channel-compose-recipients'
 import { draftKey } from '../../../navigation/useDraft'
 import type { StagedAttachment } from './useComposerAttachments'
@@ -13,6 +19,8 @@ export type ChannelConversationDraft = {
     channelId?: string
     clientMessageId: string
     content: string
+    creditBudgetIntent?: RunCreditBudgetIntent
+    creditBudgetIntentInvalid?: true
     recipients: Recipient[]
     threadId?: string
   }
@@ -75,6 +83,9 @@ export const reviveChannelConversationDraft = (stored: unknown): ChannelConversa
   const recipients = reviveRecipients(stored.recipients)
   const attachments = reviveAttachments(stored.attachments)
   const rawAttempt = isRecord(stored.sendAttempt) ? stored.sendAttempt : null
+  const creditBudgetIntent = rawAttempt?.creditBudgetIntent === undefined
+    ? undefined
+    : RunCreditBudgetIntentSchema.safeParse(rawAttempt.creditBudgetIntent)
   const attemptRecipients = rawAttempt ? reviveRecipients(rawAttempt.recipients) : []
   const attemptAttachments = rawAttempt && Array.isArray(rawAttempt.attachmentIds)
     ? rawAttempt.attachmentIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
@@ -92,6 +103,10 @@ export const reviveChannelConversationDraft = (stored: unknown): ChannelConversa
       ...(typeof rawAttempt.channelId === 'string' ? { channelId: rawAttempt.channelId } : {}),
       clientMessageId: rawAttempt.clientMessageId,
       content: rawAttempt.content,
+      ...(creditBudgetIntent?.success ? { creditBudgetIntent: creditBudgetIntent.data } : {}),
+      ...(rawAttempt.creditBudgetIntentInvalid === true
+        || (rawAttempt.creditBudgetIntent !== undefined && !creditBudgetIntent?.success)
+        ? { creditBudgetIntentInvalid: true as const } : {}),
       recipients: attemptRecipients,
       ...(typeof rawAttempt.threadId === 'string' ? { threadId: rawAttempt.threadId } : {}),
     }

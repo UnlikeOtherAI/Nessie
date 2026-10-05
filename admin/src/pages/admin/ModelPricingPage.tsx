@@ -6,13 +6,12 @@ import { Notice } from '../../components/primitives/Notice'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../components/shared/DataTable'
 import { FormError } from '../../components/shared/FormActions'
-import { OrganizationAdminGate } from '../../components/shared/OrganizationAdminGate'
+import { SuperAdminGate, useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
 import { PageBody, PageFooter } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
-import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useDeletePricingProfile, usePricingProfiles, useRepricePastUsage, useSyncModelServicePricing } from '../../facades/usage/hooks'
 import type { PricingProfile } from '../../facades/usage/types'
@@ -31,12 +30,12 @@ type DialogState = { open: boolean; replacing: PricingProfile | null; serial: nu
  * Advanced › Model pricing (`/admin/advanced/pricing`): the prices every local
  * estimate is made at. The model service's published prices are the default,
  * so an estimate is never $0.00 for want of a typed rate; an owner's own price
- * wins over the published one for the models it names. Owner-only.
+ * wins over the published one for the models it names. Instance operator only.
  */
 export const ModelPricingPage = () => {
   const { t } = useTranslation('opsBudget')
-  const isOrganizationAdmin = useIsOrganizationAdmin()
-  const profiles = usePricingProfiles(isOrganizationAdmin)
+  const isSuperAdmin = useIsSuperAdmin()
+  const profiles = usePricingProfiles(isSuperAdmin)
   const sync = useSyncModelServicePricing()
   const reprice = useRepricePastUsage()
   const remove = useDeletePricingProfile()
@@ -45,7 +44,7 @@ export const ModelPricingPage = () => {
   const openDialog = (replacing: PricingProfile | null) =>
     setDialog((current) => ({ open: true, replacing, serial: current.serial + 1 }))
 
-  const actions: PageHeaderAction[] = isOrganizationAdmin
+  const actions: PageHeaderAction[] = isSuperAdmin
     ? [
       { icon: 'plus', id: 'add-price', label: t('pricing.addPrice'), onSelect: () => openDialog(null), primary: true, priority: 100 },
       {
@@ -111,7 +110,7 @@ export const ModelPricingPage = () => {
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader actions={actions} eyebrow={t('pricing.advanced')} title={t('pricing.title')} />
-      <OrganizationAdminGate>
+      <SuperAdminGate>
         <PageBody>
           {sync.isSuccess ? (
             <Notice role="status" tone="info">
@@ -173,7 +172,7 @@ export const ModelPricingPage = () => {
           pending={remove.isPending}
           title={t('pricing.deleteTitle')}
         />
-      </OrganizationAdminGate>
+      </SuperAdminGate>
     </section>
   )
 }

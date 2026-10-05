@@ -1,5 +1,4 @@
 import type { AgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm.js'
-import { emptyRunLimitsForm } from '../../src/facades/designer/run-limits.js'
 import type { AgentDesignerActions, AgentFormState } from '../../src/facades/designer/types.js'
 
 /**
@@ -16,7 +15,7 @@ export const designerActions: AgentDesignerActions = {
   setModelSelection: noop,
   setName: noop,
   setRole: noop,
-  setRunLimit: noop,
+  setDefaultRunCreditCap: noop,
   setSpeakingStyle: noop,
   setSystemPrompt: noop,
   setTodosEnabled: noop,
@@ -34,7 +33,7 @@ export const designerState = (overrides: Partial<AgentFormState> = {}): AgentFor
   name: 'Checklist agent',
   provider: '',
   role: 'assistant',
-  runLimits: emptyRunLimitsForm,
+  defaultRunCreditCap: '',
   speakingStyle: '',
   streamingField: null,
   systemPrompt: 'You check lists.',

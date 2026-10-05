@@ -57,7 +57,7 @@ export const toAgentConfigProjection = (
   owner: record.owner ?? null,
   ...(record.provider ? { provider: record.provider } : {}),
   role: record.role,
-  ...(record.runLimits ? { runLimits: record.runLimits } : {}),
+  defaultRunCreditCap: record.defaultRunCreditCap ?? null,
   systemManaged: record.systemManaged === true,
   ...(record.systemPrompt ? { systemPrompt: record.systemPrompt } : {}),
   todosEnabled: record.todosEnabled,

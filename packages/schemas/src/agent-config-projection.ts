@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-import { AgentEffortSchema, AgentRunLimitsSchema } from './lifecycle.js'
+import { AgentEffortSchema } from './lifecycle.js'
+import { RunCreditLimitSchema } from './jobs.js'
 import { AgentOwnerSchema, AgentVisibilitySchema } from './team-records.js'
 import { VoiceNameSchema } from './voice.js'
 
@@ -32,7 +33,7 @@ export const AgentConfigProjectionSchema = z.object({
   owner: AgentOwnerSchema.nullable(),
   provider: z.string().optional(),
   role: z.string(),
-  runLimits: AgentRunLimitsSchema.optional(),
+  defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   systemManaged: z.boolean(),
   systemPrompt: z.string().optional(),
   todosEnabled: z.boolean(),

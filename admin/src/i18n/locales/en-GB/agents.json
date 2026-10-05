@@ -124,7 +124,7 @@
     "empty": "(Empty)",
     "spaceUnavailable": "This document space is not available.",
     "loading": "Loading documents…",
-    "overTokenLimit": "Core instructions are estimated at {{estimated}} tokens, above the limit of {{limit}}. Shorten them before the agent can start or resume a run.",
+    "overTokenLimit": "Core instructions are too long for this model. Shorten them before the agent starts or resumes a run.",
     "guidance": "Published AGENTS.md and personality.md shape every new run. Documents can have narrower access than this agent. Don’t store secrets here.",
     "readOnly": "Read-only",
     "loadFailed": "This agent’s documents could not be loaded.",
@@ -367,39 +367,11 @@
       "configureTitle": "Set every agent option yourself"
     },
     "runLimits": {
-      "title": "Run limits",
-      "description": "Optional ceilings for a single run. Leave a field blank for no explicit limit — the deployment backstop still applies.",
-      "noLimit": "No limit",
-      "fields": {
-        "maxTokens": {
-          "label": "Max tokens",
-          "hint": "Total tokens the run may consume."
-        },
-        "maxToolCalls": {
-          "label": "Max tool calls",
-          "hint": "Total tool calls across the run."
-        },
-        "maxIterations": {
-          "label": "Max reasoning steps",
-          "hint": "Think/act cycles before the run stops."
-        },
-        "maxDurationMinutes": {
-          "label": "Max duration (minutes)",
-          "hint": "Wall-clock time the run may take."
-        },
-        "maxCostCents": {
-          "label": "Max cost (cents)",
-          "hint": "Spend ceiling for the run, in cents."
-        }
-      },
-      "pageLimits": {
-        "description": "Optional. Leave a field blank for no limit of this agent’s own — the organisation’s limits still apply.",
-        "more": "More limits",
-        "cost": {
-          "label": "Stop a task after (dollars of estimated cost)",
-          "hint": "A task is stopped once its estimated cost reaches this many dollars."
-        }
-      }
+      "creditTitle": "Default run credit budget",
+      "creditLabel": "Credits per run",
+      "creditHelp": "Every new run of this agent is held until this exact credit budget is enforced. A smaller limit chosen at launch still applies.",
+      "creditInvalid": "Enter a non-negative credit amount with up to six decimal places.",
+      "noLimit": "—"
     },
     "speech": {
       "title": "Voice and manner",
@@ -448,7 +420,7 @@
         "description": "Review this agent and the team controls available to you."
       },
       "edit": {
-        "description": "Configure this agent’s identity, model, instructions, and run limits.",
+        "description": "Configure this agent’s identity, model, instructions, and credit budgets.",
         "action": "editing the agent configuration"
       },
       "activity": {

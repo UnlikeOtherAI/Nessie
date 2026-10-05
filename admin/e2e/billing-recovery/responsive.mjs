@@ -32,19 +32,20 @@ const assertLayout = async (page, touch, description) => {
   if (touch) assert.deepEqual(layout.small, [], `${description}: small touch controls`)
 }
 
-const mockLocalUsage = async (context) => context.route('**/api/ledger/**', (route) => {
-  const url = new URL(route.request().url())
-  if (url.pathname === '/api/ledger/budgets') return route.fulfill({ json: { data: [] } })
-  if (url.pathname !== '/api/ledger/usage') return route.abort()
-  const totals = { inputTokens: 10_000, cacheReadTokens: 5000, outputTokens: 5000,
-    totalTokens: 20_000, estimatedCost: 0.72, unpricedTokens: 0 }
-  return route.fulfill({ json: { data: {
-    ...totals, by: url.searchParams.get('by'), period: url.searchParams.get('period'),
-    from: '2026-10-01T00:00:00Z', to: '2026-11-01T00:00:00Z', currency: 'USD',
-    rows: [{ ...totals, id: ids.team, kind: 'named', count: null,
-      name: 'Synthetic long team name for narrow-screen layout' }],
-  } } })
-})
+const mockCustomerBudgets = async (context) => {
+  await context.route('**/api/ledger/**', (route) => {
+    throw new Error(`Customer billing must not read private telemetry: ${route.request().url()}`)
+  })
+  await context.route('**/api/billing/credit-budgets**', (route) => {
+    const path = new URL(route.request().url()).pathname
+    if (route.request().method() !== 'GET') return route.abort()
+    return route.fulfill({ json: { data: path.endsWith('/held-runs') ? { runs: [] } : {
+      schema_version: 1, product: 'nessie', organization_id: ids.org, team_id: ids.team, budgets: [],
+    } } })
+  })
+  // Storage has its own implementation and is outside this evaluation.
+  await context.route('**/api/storage/quotas', (route) => route.fulfill({ json: { data: { quotas: [] } } }))
+}
 
 export const verifyResponsiveBilling = async ({ browser, fixtureContext, sourceFixtures, output, report }) => {
   for (const width of [320, 390, 768, 1280]) {
@@ -53,8 +54,7 @@ export const verifyResponsiveBilling = async ({ browser, fixtureContext, sourceF
       const current = await fixtureContext(browser, { width, locale, touch })
       const { page, context } = current
       const billing = await copy(locale, 'billing')
-      const budgets = await copy(locale, 'opsBudget')
-      await mockLocalUsage(context)
+      await mockCustomerBudgets(context)
       const check = async (surface) => {
         const description = `${surface} ${locale} ${width}px`
         await assertLayout(page, touch, description)
@@ -75,37 +75,20 @@ export const verifyResponsiveBilling = async ({ browser, fixtureContext, sourceF
       await check('auto-top-up')
       await page.keyboard.press('Escape')
       await page.getByRole('button', { name: billing.credits.viewStatement, exact: true }).click()
-      await page.getByTestId('uoa-billing-statement').getByText('Nessie', { exact: true }).waitFor()
+      await page.getByTestId('uoa-billing-statement').getByText(billing.cycles.usageCharges, { exact: true }).waitFor()
       await check('statement')
       // The line's full explanation is visible, not an ellipsized subtitle.
       const detail = page.getByText(sourceFixtures[locale].statement.commercial_lines[0].detail, { exact: true })
       assert.equal(await detail.evaluate((element) => getComputedStyle(element).whiteSpace), 'normal')
       const statement = page.getByTestId('uoa-billing-statement')
-      await statement.getByText('Nessie', { exact: true }).click()
-      await statement.locator('dl').first().waitFor()
-      await check('statement-products')
-      for (const tab of ['people', 'providers']) {
-        const tabControl = statement.getByRole('tab', { name: billing.details[tab], exact: true })
-        if (await tabControl.count()) await tabControl.click()
-        else {
-          await statement.getByRole('button', { name: billing.details.usageBreakdown, exact: true }).click()
-          await page.getByRole('option', { name: billing.details[tab], exact: true }).click()
-        }
-        const panel = statement.getByRole('tabpanel', { name: billing.details[tab], exact: true })
-        await panel.waitFor()
-        const person = sourceFixtures[locale].statement.usage.user_totals[0]
-        await panel.getByText(tab === 'people' ? person.name ?? person.email : 'Nessie', { exact: true }).click()
-        await panel.locator('dl').first().waitFor()
-        await check(`statement-${tab}`)
-      }
+      assert.doesNotMatch(await statement.innerText(), /\b(?:tokens|markup|provider cost|UOA|SSO)\b/i)
       await page.goto(`${ADMIN_URL}/admin/usage`)
-      await page.getByText('Synthetic long team name for narrow-screen layout', { exact: true }).waitFor()
+      await page.getByText(billing.budgets.empty, { exact: true }).waitFor()
       await check('usage')
-      await page.getByRole('button', { name: budgets.form.newTitle, exact: true }).click()
-      await page.getByRole('dialog').waitFor()
-      assert.doesNotMatch(await page.getByRole('dialog').innerText(), /\b(?:Inherit|Stop automations|Switch to a cheaper model)\b/)
-      await check('new-budget')
-      await page.keyboard.press('Escape')
+      await page.getByLabel(billing.budgets.limitLabel, { exact: true }).fill('2500.125')
+      await page.getByRole('button', { name: billing.budgets.save, exact: true }).scrollIntoViewIfNeeded()
+      assert.doesNotMatch(await page.locator('.admin-page-body').innerText(), /\b(?:tokens|markup|USD|Inherit|Stop paid work at the cap)\b/)
+      await check('new-credit-budget')
       assert.equal(current.state.purchases, 0)
       await context.close()
     }

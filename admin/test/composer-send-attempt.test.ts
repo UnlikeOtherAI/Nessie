@@ -25,6 +25,7 @@ const attemptDraft = {
     agentMentions: [],
     clientMessageId: 'message-key-1',
     extras: {},
+    creditBudgetIntent: { limitCredits: '8.50' },
   },
   text: 'original text',
 }
@@ -77,6 +78,19 @@ test('stored unresolved attempts restore only text and finished attachment metad
   assert.deepEqual(restored, attemptDraft)
   assert.equal('File' in (restored?.attachments[0] ?? {}), false)
   assert.equal(reviveComposerDraft(emptyComposerDraft), null)
+
+  const invalidCap = reviveComposerDraft({
+    ...attemptDraft,
+    sendAttempt: {
+      ...attemptDraft.sendAttempt,
+      creditBudgetIntent: { limitCredits: '1e2' },
+    },
+  })
+  assert.equal(invalidCap?.sendAttempt?.clientMessageId, 'message-key-1')
+  assert.equal(invalidCap?.sendAttempt?.creditBudgetIntentInvalid, true)
+  const invalidCapAfterReload = reviveComposerDraft(invalidCap)
+  assert.equal(invalidCapAfterReload?.sendAttempt?.clientMessageId, 'message-key-1')
+  assert.equal(invalidCapAfterReload?.sendAttempt?.creditBudgetIntentInvalid, true)
 })
 
 test('the composer keeps its draft until acknowledgement and locks every edit path for retry', () => {
@@ -88,6 +102,8 @@ test('the composer keeps its draft until acknowledgement and locks every edit pa
   assert.match(hook, /await draft\.flush\(\)[\s\S]*?sendMessage\.mutateAsync/)
   assert.match(hook, /currentDraft\.sendAttempt/)
   assert.match(hook, /clientMessageId: sendAttempt\.clientMessageId/)
+  assert.match(hook, /creditBudgetIntent: sendAttempt\.creditBudgetIntent/)
+  assert.match(hook, /currentDraft\.sendAttempt\?\.creditBudgetIntentInvalid/)
   assert.match(hook, /if \(sendAttemptLockedRef\.current\)/)
   assert.doesNotMatch(hook, /setMessage\(''\)/)
   assert.match(composer, /inert=\{composerLocked/)

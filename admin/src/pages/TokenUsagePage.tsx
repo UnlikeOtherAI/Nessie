@@ -119,6 +119,14 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
                 onViewStatement={canReadStatement ? () => setView('statement') : undefined}
               />
               {canReadStatement && <UoaBillingPlanSummary />}
+              {canReadStatement && (
+                <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
+                  to="/admin/billing/cycles">{t('cycles.view')}</Link>
+              )}
+              {canReadStatement && (
+                <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
+                  to="/admin/billing/invoices">{t('invoices.view')}</Link>
+              )}
               <UoaBillingRecurringAddonsPanel />
             </>
           ) : (

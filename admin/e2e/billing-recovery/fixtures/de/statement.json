@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "statement_id": "bst_fb626dbc-cde9-4aeb-85fd-27351b99426a",
+  "statement_id": "bst_f38191a1-1dab-4918-9056-ca45b9837df8",
   "generated_at": "2026-07-21T12:00:00.000Z",
   "product": {
     "id": "service_nessie",
@@ -28,29 +28,21 @@
         "captured_at": "2026-07-21T12:00:00.000Z",
         "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
       }
-    ],
-    "tariff": {
-      "id": "tariff_synthetic",
-      "version": 1
-    }
+    ]
   },
   "plan": {
-    "tariff_id": "tariff_synthetic",
-    "key": "standard",
-    "version": 1,
-    "name": "Standard",
-    "display_name": "Standard · v1",
-    "mode": "standard",
+    "display_name": "Monatliches Abonnement",
     "collection_mode": "stripe",
-    "markup_bps": 2000,
-    "markup_percent": "20.00",
-    "markup_display": "20.00%",
-    "usage_multiplier_bps": 12000,
+    "usage_payment_mode": "pay_as_you_go",
     "monthly_subscription": {
       "amount_minor": "2000",
       "amount": "20",
       "currency": "GBP",
-      "display": "£20"
+      "display": "20,00 £",
+      "charge_basis": "flat",
+      "seat_policy": null,
+      "seat_timing": null,
+      "amount_role": "monthly_total"
     },
     "assignment": {
       "scope": "team",
@@ -89,82 +81,26 @@
     "lines": [
       {
         "id": "usage_1",
-        "service_id": "openai",
-        "usage_unit": "tokens",
-        "calls": "1",
         "attribution": {
           "user_id": "viewer_synthetic",
           "billing_product": "nessie",
           "caller_product": "nessie",
           "origin_product": "nessie"
         },
-        "raw_units": {
-          "input": "100",
-          "cached_input": "0",
-          "output": "25",
-          "total": "125"
-        },
-        "billable_units": {
-          "input": "120",
-          "cached_input": "0",
-          "output": "30",
-          "total": "150"
-        },
-        "share": {
-          "basis_points": 10000,
-          "percent": "100.00",
-          "display": "100,00 % von Nutzung von Tokens"
-        },
-        "provider_cost": {
-          "amount": "0.2",
+        "customer_charge": {
+          "amount": "0.24",
           "currency": "USD",
-          "display": "$0.2",
-          "provenance": "provider_pricebook"
-        },
-        "rated_charge": {
-          "base": {
-            "amount": "0.2",
-            "currency": "USD",
-            "display": "$0.2"
-          },
-          "markup": {
-            "amount": "0.04",
-            "currency": "USD",
-            "display": "$0.04"
-          },
-          "total": {
-            "amount": "0.24",
-            "currency": "USD",
-            "display": "$0.24"
-          }
+          "display": "0,24 $"
         }
       }
     ],
-    "totals": [
-      {
-        "usage_unit": "tokens",
-        "raw_units": "125",
-        "billable_units": "150",
-        "display": "150 abrechenbare Tokens (125 Rohwerte)"
-      }
-    ],
-    "cost_totals": [
+    "charge_totals": [
       {
         "currency": "USD",
-        "provider_cost": {
-          "amount": "0.2",
-          "currency": "USD",
-          "display": "$0.2"
-        },
-        "markup": {
-          "amount": "0.04",
-          "currency": "USD",
-          "display": "$0.04"
-        },
         "usage_charge": {
           "amount": "0.24",
           "currency": "USD",
-          "display": "$0.24"
+          "display": "0,24 $"
         }
       }
     ],
@@ -173,31 +109,13 @@
         "user_id": "viewer_synthetic",
         "name": null,
         "email": "viewer_synthetic",
-        "calls": "1",
-        "usage": [
-          {
-            "usage_unit": "tokens",
-            "raw_units": "125",
-            "billable_units": "150"
-          }
-        ],
-        "costs": [
+        "charges": [
           {
             "currency": "USD",
-            "provider_cost": {
-              "amount": "0.2",
-              "currency": "USD",
-              "display": "$0.2"
-            },
-            "markup": {
-              "amount": "0.04",
-              "currency": "USD",
-              "display": "$0.04"
-            },
             "usage_charge": {
               "amount": "0.24",
               "currency": "USD",
-              "display": "$0.24"
+              "display": "0,24 $"
             }
           }
         ]
@@ -209,24 +127,24 @@
       "id": "monthly_tariff_synthetic",
       "kind": "monthly_subscription",
       "product": "nessie",
-      "label": "Standard – Monatliches Abonnement",
-      "detail": "In Ihrem aktuellen Tarif enthalten.",
+      "label": "Monatliches Abonnement",
+      "detail": "Abonnementgebühr für diesen Abrechnungszeitraum",
       "amount": {
         "amount": "20",
         "currency": "GBP",
-        "display": "£20"
+        "display": "20,00 £"
       }
     },
     {
       "id": "usage_USD",
       "kind": "usage",
       "product": "nessie",
-      "label": "Gemessene Nutzung",
-      "detail": "Anbieterkosten $0.2 + Aufschlag 20,00 % ($0.04)",
+      "label": "Nutzungsgebühr",
+      "detail": "Nutzungsgebühr für diesen Abrechnungszeitraum",
       "amount": {
         "amount": "0.24",
         "currency": "USD",
-        "display": "$0.24"
+        "display": "0,24 $"
       }
     }
   ],
@@ -236,27 +154,27 @@
       "monthly": {
         "amount": "20",
         "currency": "GBP",
-        "display": "£20"
+        "display": "20,00 £"
       },
       "usage": {
         "amount": "0",
         "currency": "GBP",
-        "display": "£0"
+        "display": "0,00 £"
       },
       "add_ons": {
         "amount": "0",
         "currency": "GBP",
-        "display": "£0"
+        "display": "0,00 £"
       },
       "credits": {
         "amount": "0",
         "currency": "GBP",
-        "display": "£0"
+        "display": "0,00 £"
       },
       "total_due": {
         "amount": "20",
         "currency": "GBP",
-        "display": "£20"
+        "display": "20,00 £"
       }
     },
     {
@@ -264,27 +182,27 @@
       "monthly": {
         "amount": "0",
         "currency": "USD",
-        "display": "$0"
+        "display": "0,00 $"
       },
       "usage": {
         "amount": "0.24",
         "currency": "USD",
-        "display": "$0.24"
+        "display": "0,24 $"
       },
       "add_ons": {
         "amount": "0",
         "currency": "USD",
-        "display": "$0"
+        "display": "0,00 $"
       },
       "credits": {
         "amount": "0",
         "currency": "USD",
-        "display": "$0"
+        "display": "0,00 $"
       },
       "total_due": {
         "amount": "0.24",
         "currency": "USD",
-        "display": "$0.24"
+        "display": "0,24 $"
       }
     }
   ],
@@ -351,126 +269,5 @@
         }
       }
     }
-  ],
-  "connected_service_usage": {
-    "title": "Nutzung verbundener Dienste",
-    "description": "Teamweite Nutzung verbundener Dienste. Andere Dienste dienen der Übersicht und werden nicht zur Summe dieser Abrechnung addiert.",
-    "statement_product": "nessie",
-    "services": [
-      {
-        "billing_product": "nessie",
-        "name": "Nessie",
-        "display_name": "Nessie",
-        "access": "indirect",
-        "direct_user_count": 0,
-        "title": "Teamnutzung: Nessie",
-        "description": "Das Team nutzte 125 Tokens. Nessie entfiel auf 100,00 % der Nutzung von Tokens. Die Nutzung anderer Dienste dient nur zur Information und ändert diese Abrechnungssumme nicht.",
-        "totals": {
-          "calls": "1",
-          "usage": [
-            {
-              "usage_unit": "tokens",
-              "raw_units": "125",
-              "display": "125 Rohwerte für Tokens im ganzen Team"
-            }
-          ],
-          "provider_costs": [
-            {
-              "currency": "USD",
-              "provider_cost": {
-                "amount": "0.2",
-                "currency": "USD",
-                "display": "$0.2"
-              },
-              "display": "$0.2 Rohkosten des Anbieters im ganzen Team"
-            }
-          ]
-        },
-        "origins": [
-          {
-            "product": "nessie",
-            "name": "Nessie",
-            "display_name": "Nessie",
-            "is_statement_product": true,
-            "calls": "1",
-            "call_share": {
-              "basis_points": 10000,
-              "percent": "100.00",
-              "display": "100,00 % von Aufrufe von Nessie"
-            },
-            "usage": [
-              {
-                "usage_unit": "tokens",
-                "raw_units": "125",
-                "share": {
-                  "basis_points": 10000,
-                  "percent": "100.00",
-                  "display": "100,00 % von Nutzung von Tokens"
-                },
-                "display": "Nessie nutzte 125 Rohwerte für Tokens (100.00 %)"
-              }
-            ],
-            "provider_costs": [
-              {
-                "currency": "USD",
-                "provider_cost": {
-                  "amount": "0.2",
-                  "currency": "USD",
-                  "display": "$0.2"
-                },
-                "share": {
-                  "basis_points": 10000,
-                  "percent": "100.00",
-                  "display": "100,00 % der USD-Anbieterkosten von Nessie"
-                },
-                "display": "Nessie verursachte $0.2 Rohkosten beim Anbieter (100,00 %)"
-              }
-            ]
-          }
-        ],
-        "users": [
-          {
-            "user_id": "viewer_synthetic",
-            "name": null,
-            "email": null,
-            "display_name": "viewer_synthetic",
-            "calls": "1",
-            "call_share": {
-              "basis_points": 10000,
-              "percent": "100.00",
-              "display": "100,00 % von Aufrufe von Nessie"
-            },
-            "usage": [
-              {
-                "usage_unit": "tokens",
-                "raw_units": "125",
-                "share": {
-                  "basis_points": 10000,
-                  "percent": "100.00",
-                  "display": "100,00 % von Nutzung von Tokens"
-                },
-                "display": "viewer_synthetic nutzte 125 Rohwerte für Tokens (100.00 %)"
-              }
-            ],
-            "provider_costs": [
-              {
-                "currency": "USD",
-                "provider_cost": {
-                  "amount": "0.2",
-                  "currency": "USD",
-                  "display": "$0.2"
-                },
-                "share": {
-                  "basis_points": 10000,
-                  "percent": "100.00",
-                  "display": "100,00 % der USD-Anbieterkosten von Nessie"
-                },
-                "display": "viewer_synthetic verursachte $0.2 Rohkosten beim Anbieter (100,00 %)"
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

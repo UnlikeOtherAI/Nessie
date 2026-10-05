@@ -59,6 +59,7 @@ const fixtureContext = async (browser, {
     purchaseStatusFailure: false,
     purchaseStatusContinuations: false,
     reads: 0,
+    creditReadTimes: [],
     purchases: 0,
     billingRequests: [],
   }
@@ -78,6 +79,7 @@ const fixtureContext = async (browser, {
     if (path === '/api/inference/model-tiers') return json({ enabled: false, tiers: [] })
     if (path === '/api/billing/credits') {
       state.reads += 1
+      state.creditReadTimes.push(Date.now())
       if (state.creditsFailure) return route.fulfill({
         status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } },
       })
@@ -149,7 +151,8 @@ try {
   await notice.getByText('Fakturační údaje jsou aktuální.', { exact: false }).waitFor({ timeout: 35_000 })
   const settledReads = web.state.reads
   await web.page.waitForTimeout(2000)
-  assert.equal(web.state.reads, settledReads, 'return refresh must stop after its bounded checks')
+  assert.equal(web.state.reads, settledReads,
+    `return refresh must stop after its bounded checks: ${JSON.stringify(web.state.creditReadTimes)}`)
   assert.equal(web.state.purchases, 0, 'a checkout return cannot create a purchase')
   assert.match(await notice.getByRole('status').getAttribute('class'), /info-soft/)
   await web.page.waitForTimeout(350)
@@ -202,19 +205,11 @@ try {
     await localized.page.getByRole('button', { name: copy.credits.viewStatement, exact: true }).click()
     const statement = localized.page.getByTestId('uoa-billing-statement')
     await statement.getByText(new RegExp(copy.statement.period.open)).waitFor()
-    await statement.getByText('Nessie', { exact: true }).click()
-    await statement.getByText(sourceFixtures[locale].statement.connected_service_usage.services[0].description, {
-      exact: true,
-    }).waitFor()
-    assert.doesNotMatch(await statement.innerText(), /\b(?:UOA|SSO|indirect|Metered usage)\b/)
-    await localized.page.screenshot({ animations: 'disabled', path: resolve(output, `billing-statement-products-${locale}.png`), fullPage: true })
-    for (const tab of ['people', 'providers']) {
-      await statement.getByRole('tab', { name: copy.details[tab], exact: true }).click()
-      await statement.getByRole('tab', { name: copy.details[tab], exact: true, selected: true }).waitFor()
-      await statement.getByText(tab === 'people' ? 'viewer_synthetic' : 'Nessie', { exact: true }).click()
-      await statement.getByText(copy.details.units.tokens, { exact: tab === 'people' }).waitFor()
-      await localized.page.screenshot({ animations: 'disabled', path: resolve(output, `billing-statement-${tab}-${locale}.png`), fullPage: true })
-    }
+    await statement.getByText(sourceFixtures[locale].statement.commercial_lines[0].detail, { exact: true }).waitFor()
+    await statement.getByText(copy.cycles.usageCharges, { exact: true }).waitFor()
+    assert.doesNotMatch(await statement.innerText(),
+      /\b(?:UOA|SSO|indirect|Metered usage|tokens|markup|provider cost)\b/i)
+    await localized.page.screenshot({ animations: 'disabled', path: resolve(output, `billing-statement-${locale}.png`), fullPage: true })
     report.push({ case: `source statement, actions and usage details consistently use ${locale}`, passed: true })
     await localized.context.close()
   }

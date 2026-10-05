@@ -1,6 +1,5 @@
 import {
   AgentEffortSchema,
-  AgentRunLimitsSchema,
   AgentVisibilitySchema,
 } from '@nessie/schemas'
 import { buildBrowserbaseSetupPrompt } from '@nessie/runtime'
@@ -262,8 +261,8 @@ const parametersSection = (avatarLineText: string): string[] => [
     + 'provider\'s reasoning effort ONLY; it is not a spend setting.',
   ),
   bullet(
-    `runLimits — optional per-run caps (${Object.keys(AgentRunLimitsSchema.shape).join(', ')}) `
-    + 'over the deployment backstop. Omit for the backstop.',
+    'defaultRunCreditCap — optional exact credit budget for every new run. '
+    + 'A smaller launch cap still applies; UOA enforces it before paid work.',
   ),
   bullet(
     'todosEnabled — organisation owners and admins only. It authorises trigger-driven '
