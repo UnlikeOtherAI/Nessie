@@ -24,7 +24,6 @@ import {
   runAutoReview,
 } from './auto-review.js'
 import { liveTurnDenialMessage } from '../project-operator-admission.js'
-import type { AgenticToolResult } from '../tools.js'
 import {
   buildToolActorContext,
   consumeVerifiedToolApproval,
@@ -40,7 +39,7 @@ import {
 import type { RunContext } from './types.js'
 export type { ToolActorContext, ToolAuthorizationDecision, ToolAuthorizationContext,
   ToolAuthorizationAuditEmitter, ToolAuthorizationHooks } from './tool-authorization-contract.js'
-import type { ToolActorContext, ToolAuthorizationDecision, ToolAuthorizationContext,
+import type { ToolAuthorizationDecision, ToolAuthorizationContext,
   ToolAuthorizationAuditEmitter, ToolAuthorizationHooks } from './tool-authorization-contract.js'
 
 const auditDenial = async (
