@@ -16,6 +16,7 @@
 // suite releases that browser as the reaper would before pressing, so the
 // continuation reopens it and its tabs (the "lifetime ended" branch of the
 // chapter's flow). Run it manually, on its own database and ports:
+//   pnpm exec turbo run build --filter=@nessie/worker "--filter=@nessie/admin^..." --concurrency=1
 //   DATABASE_URL=… NAV_E2E_API_PORT=5620 NAV_E2E_ADMIN_PORT=5621 \
 //   CHROMIUM_PATH=… pnpm --filter @nessie/admin test:e2e:secure-entry
 import { randomUUID } from 'node:crypto'
@@ -52,6 +53,9 @@ const waitFor = async (read, label, timeoutMs = 120_000) => {
 /** Initial render diagnostics only; stop listening before any canary is entered. */
 const watchRenderDiagnostics = (viewer) => {
   let remaining = 24
+  let failRender
+  const failed = new Promise((_, reject) => { failRender = reject })
+  void failed.catch(() => undefined)
   const report = (kind, message) => {
     if (remaining-- <= 0) return
     console.error(`[secure-entry render] ${kind}: ${redactDetectedSecrets(message).slice(0, 2000)}`)
@@ -59,18 +63,27 @@ const watchRenderDiagnostics = (viewer) => {
   const onConsole = (message) => {
     if (['error', 'warning'].includes(message.type())) report(message.type(), message.text())
   }
-  const onError = (error) => report('pageerror', error.stack ?? error.message)
+  const onError = (error) => {
+    report('pageerror', error.stack ?? error.message)
+    failRender(new Error('The initial app render raised a page error; see the bounded diagnostics.'))
+  }
   const onFailed = (request) => {
     const url = new URL(request.url())
     report('requestfailed', `${request.method()} ${url.origin}${url.pathname}: ${request.failure()?.errorText ?? ''}`)
+    if (request.resourceType() === 'script') {
+      failRender(new Error('An initial app script failed to load; see the bounded diagnostics.'))
+    }
   }
   viewer.on('console', onConsole)
   viewer.on('pageerror', onError)
   viewer.on('requestfailed', onFailed)
-  return () => {
-    viewer.off('console', onConsole)
-    viewer.off('pageerror', onError)
-    viewer.off('requestfailed', onFailed)
+  return {
+    failed,
+    stop: () => {
+      viewer.off('console', onConsole)
+      viewer.off('pageerror', onError)
+      viewer.off('requestfailed', onFailed)
+    },
   }
 }
 
@@ -226,12 +239,15 @@ const main = async () => {
     viewer.on('websocket', (socket) => socket.on('framereceived', ({ payload }) => frames.push(String(payload))))
     // A fresh Vite server compiles the admin on its first page load, which can
     // take minutes on a busy machine; pay for it once, before any card waits.
-    const stopRenderDiagnostics = watchRenderDiagnostics(viewer)
+    const renderDiagnostics = watchRenderDiagnostics(viewer)
     try {
       await viewer.goto(`${ADMIN_URL}/channels/${agent.homeChannelId}`, { timeout: 600_000, waitUntil: 'domcontentloaded' })
-      await viewer.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 0) > 0, null, {
-        timeout: 600_000,
-      })
+      await Promise.race([
+        viewer.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 0) > 0, null, {
+          timeout: 600_000,
+        }),
+        renderDiagnostics.failed,
+      ])
     } catch (error) {
       const folder = process.env.SECURE_ENTRY_E2E_SCREENSHOT_DIRECTORY
       if (folder) {
@@ -240,7 +256,7 @@ const main = async () => {
       }
       throw error
     } finally {
-      stopRenderDiagnostics()
+      renderDiagnostics.stop()
     }
 
     const ran = []
