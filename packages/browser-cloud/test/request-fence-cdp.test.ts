@@ -37,9 +37,9 @@ test('real Chrome fences redirect, script request and popup; human control bypas
       '--disable-popup-blocking', 'about:blank'], { stdio: 'ignore', windowsHide: true })
     t.after(async () => {
       await new Promise<void>((resolve) => server.close(() => resolve()))
-      if (process.platform === 'win32' && child.pid) {
+      if (process.platform === 'win32' && child.pid && child.exitCode === null) {
         execFileSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], { stdio: 'ignore' })
-      } else child.kill('SIGKILL')
+      } else if (child.exitCode === null) child.kill('SIGKILL')
       await pause(500)
       rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     })
