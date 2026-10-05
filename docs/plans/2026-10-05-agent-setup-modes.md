@@ -1,0 +1,350 @@
+# Agent setup: Simple and Advanced
+
+Ondrej, 2026-10-05: setting up an agent has two modes. **Simple** asks a few
+plain questions — what is it for, how capable must it be, does it need the web
+— and picks the model from the answers, saying what a given amount of credits
+buys on each choice. **Advanced** is every option, as today. The models behind
+the choices are set once for the whole installation, and an organisation or a
+team may still set its own.
+
+This document is the contract. Where it and a brief disagree, this wins; where
+the code and this disagree, the code wins and the deviation is reported.
+
+## Decisions
+
+1. **A mode is a view of one form, never a fact about an agent.** Simple and
+   Advanced edit the same `useAgentConfigForm` state and save through the same
+   writers. Nothing records which mode made an agent, so no agent can be
+   "stuck" in one, and switching never loses a word. An agent whose setup
+   Simple cannot express (a model that is not a level, a person's own AI plan,
+   a local model) is shown there as **Custom**, with the way to Advanced.
+2. **Which mode opens is the person's.** `User.preferences.agentSetupMode`
+   (`'simple' | 'advanced'`, absent reads as `simple`), written through the
+   existing `PATCH /api/auth/me/preferences` the moment the switch changes.
+   Account-level like `navigationStyle`
+   ([scoped-settings.md](../standards/scoped-settings.md)): it is how a person
+   works, with nothing above it to lock.
+3. **The choices are the existing five levels.** Simple setup offers the
+   `inference.modelTiers` ladder
+   ([2026-09-28-simple-model-choices.md](2026-09-28-simple-model-choices.md)).
+   No second vocabulary: Basic, Standard, Advanced, Expert, Premium, renamed by
+   whoever sets them.
+4. **The installation is the cascade's root.** The instance operator sets
+   default levels for every organisation on **Advanced › Default model
+   levels**. Resolution is installation → organisation → team, whole ladder,
+   most specific wins, and the walk stops at the first level marked `locked`.
+   A fresh organisation therefore has Simple setup working with no admin work.
+5. **`enabled` keeps its one meaning.** It still decides only whether the
+   *model picker* is restricted to the levels. Simple setup uses the ladder
+   whenever one resolves, so the effective read gains `ladder` beside `tiers`
+   rather than changing what `tiers` means.
+6. **What credits buy is the operator's statement, not arithmetic.** Each
+   installation level may carry an estimate — "1,000 credits ≈ 400 replies or
+   30 longer tasks" — typed by the operator, who alone knows what a model
+   costs here. Nessie never derives it from tokens, provider prices, markup or
+   money ([customer-billing.md](../standards/customer-billing.md)); it stores
+   two integers and a reference amount, and prints them. Estimates follow the
+   **model**: an organisation or team level on a model the installation's
+   ladder also names shows that estimate, any other model shows none.
+7. **"What it is" decides the rest, and the model decides that.** Simple's
+   **Suggest a setup** hands the description to the Design Assistant, which
+   fills the same form through its existing tools — name, role, instructions,
+   the level, web on or off. Nothing matches words in the description
+   (`AGENTS.md` → "Natural-language intent is model-judged").
+8. **"The web" is the `web` tool category's ordinary builtins.** Today
+   `web_search`, `web_fetch` and `http_fetch`: deny-mode keys, on unless the
+   policy says `false`. Explicit-grant tools in or near the category (deep
+   research, the cloud browser) are not part of the question; they stay on the
+   Access tab.
+
+## Contract
+
+### Schemas — `@nessie/schemas` (built; do not re-shape)
+
+`model-tiers.ts`:
+
+```ts
+export const ModelTierEstimateSchema = z.object({
+  replies: z.number().int().positive().max(10_000_000).nullable(),
+  tasks: z.number().int().positive().max(10_000_000).nullable(),
+})
+export const MODEL_TIER_REFERENCE_CREDITS_DEFAULT = 1000   // MIN 100, MAX 10_000_000
+
+export const EffectiveModelTierSchema = ModelTierSchema.extend({
+  estimate: ModelTierEstimateSchema.nullable(),
+})
+export const EffectiveModelTiersSchema = z.object({
+  enabled: z.boolean(),
+  tiers: z.array(ModelTierSchema),                              // unchanged: empty when off
+  ladder: z.array(EffectiveModelTierSchema).default([]),        // always resolved, by level
+  referenceCredits: z.number().int().positive().nullable().default(null),
+})
+
+export const ModelTierSourceScopeSchema = z.enum(['installation', 'organization', 'team'])
+// ModelTiersSettingsSchema: resolved.setAtScope / lockedAtScope are now a
+// ModelTierSourceScope, and it gains
+//   above: { value: ModelTiersValue | null, setAtScope: ModelTierSourceScope | null }
+// — what this level would use with no row of its own.
+
+export const InstallationModelTierSchema = ModelTierSchema.extend({
+  estimate: ModelTierEstimateSchema.nullable(),
+})
+export const InstallationModelTiersValueSchema = z.object({
+  enabled: z.boolean(),
+  tiers: z.array(InstallationModelTierSchema).max(5),
+  referenceCredits: z.number().int().min(100).max(10_000_000),
+})
+export const InstallationModelTiersSettingsSchema = z.object({
+  value: InstallationModelTiersValueSchema.nullable(),
+  locked: z.boolean(),
+  choices: z.array(ModelTierChoiceSchema).nullable(),
+  catalogueError: z.object({ code: z.string(), message: z.string() }).nullable(),
+})
+export const WriteInstallationModelTiersBodySchema = z.object({
+  value: InstallationModelTiersValueSchema.nullable(),
+  locked: z.boolean().optional(),
+})
+```
+
+`identity.ts`: `UserPreferencesSchema.agentSetupMode: z.enum(['simple', 'advanced']).optional()`.
+
+`ladder` and `above` default on parse, so an answer from a server that
+predates them is still read (blue-green). Their inferred types are required:
+every place the API or a fixture *builds* one must now supply them.
+
+### Storage
+
+A new instance-level table — `ScopedSetting` rows carry an organisation on
+every row, which the installation has none of:
+
+```prisma
+/// One row per installation-wide setting. No tenant column: read by every
+/// organisation's resolver, written only by the instance operator.
+model InstallationSetting {
+  key             String   @id
+  value           Json?
+  locked          Boolean  @default(false)
+  updatedByUserId String   @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  @@map("installation_settings")
+}
+```
+
+The one key is `MODEL_TIERS_SETTING_KEY` (`inference.modelTiers`), its value an
+`InstallationModelTiersValue`. No generic installation-settings route is added.
+
+### Resolution — `packages/team-admin/src/model-tiers.ts`
+
+- **Ladder in force** for a team: the team's row, else the organisation's,
+  else the installation's — except that a locked level ends the walk: an
+  installation lock makes the installation's value the answer for everybody;
+  an organisation lock makes the organisation's *resolved* value the team's.
+  A lower row left over from before a lock is ignored, not deleted.
+- `EffectiveModelTiers.enabled` / `tiers`: as today, from the value in force
+  (`tiers` empty unless `enabled`).
+- `EffectiveModelTiers.ladder`: the value in force's tiers, sorted, whether or
+  not `enabled`. Still **not** filtered by availability — the client
+  intersects with its own filtered options, as the picker does.
+- `ladder[n].estimate`: the installation tier with the **same
+  `(provider, model)`**, its `estimate`; else null. Independent of which scope
+  set the ladder.
+- `referenceCredits`: the installation's, when at least one `ladder` entry has
+  a non-null estimate; else null.
+- `ModelTiersSettings.above`: the walk's answer with this scope's own row left
+  out. At a team under an organisation row it is the organisation's; at an
+  organisation it is the installation's (`setAtScope: 'installation'`) or
+  `{ value: null, setAtScope: null }`. An installation value is projected to a
+  `ModelTiersValue` (estimates dropped) wherever it appears in
+  `own`/`resolved`/`above`.
+
+### Routes
+
+| Route | Gate | Answer |
+|---|---|---|
+| `GET /api/inference/model-tiers?agentId=` | unchanged | `EffectiveModelTiers` with `ladder`, `referenceCredits` |
+| `GET` / `PUT /api/inference/model-tiers/settings` | unchanged | `ModelTiersSettings` with `above`; `setAtScope` / `lockedAtScope` may be `installation` |
+| `GET /api/inference/model-tiers/installation` | `User.superAdmin` | `InstallationModelTiersSettings` |
+| `PUT /api/inference/model-tiers/installation` | `User.superAdmin` | the same, after the write |
+
+Changes to the existing `PUT …/settings`:
+
+- `scope: 'organization'` with `value: null` clears the organisation's row
+  (it then uses the installation's). `locked` may still be sent with it: a
+  lock may carry no value.
+- Under an installation lock, an organisation **or** team write that carries a
+  value is refused `409 SETTING_LOCKED_ABOVE`; clearing (`value: null`) passes.
+
+`PUT …/installation` refusals: `403` without `superAdmin`;
+`MODEL_TIERS_DUPLICATE_LEVEL`, `MODEL_TIERS_DUPLICATE_MODEL`,
+`MODEL_TIERS_EMPTY` as for a scope; `MODEL_TIER_MODEL_UNAVAILABLE` when a pair
+is not a live Ledger pair (no organisation filter applies — an organisation
+that switched the pair off is simply not offered that level), with the
+unchanged-level pass; `503` with Ledger's code when the catalogue cannot be
+read; the settings read still answers then, `choices: null`.
+A write emits `inference.model_tiers.installation_updated` — enabled, tier
+count, how many tiers carry an estimate, locked; no model names, no figures.
+
+`PATCH /api/auth/me/preferences` accepts `agentSetupMode`.
+
+`POST /api/designer/chat` accepts `quickSetup: true` (optional). With it the
+service adds one directive to the Design Assistant's instructions for that
+turn: *the person is in Simple setup and has described the agent; without
+asking a question unless the description is unusable, set a short name and
+role, write its instructions, choose the lowest offered model that can do the
+work (`availableModels` arrives cheapest first), switch `web_search`,
+`web_fetch` and `http_fetch` on only if the work needs public or current web
+information and off otherwise, then say in at most two sentences what was
+chosen and why.* The flag is a mode the client is in, not a reading of the
+message.
+
+## Surface
+
+| Screen | Element | Goes to |
+|---|---|---|
+| New agent (`/admin/agents/new`) | header tabs **Simple · Advanced · Assistant** (`?mode=simple\|configure\|create`) | Simple is the landing tab unless the person's preference is Advanced |
+| An agent's page › Settings | **Setup: Simple \| Advanced** switch, first row, for whoever may edit a non-built-in agent | the same tab, redrawn |
+| Advanced sidebar group | **Default model levels**, instance operator only | `/admin/advanced/model-levels` — home of the installation's ladder and estimates |
+| Admin › AI models, organisation scope | Simple model choices gains **Use the installation's defaults / Set this organisation's own** when the installation has a ladder | — |
+| Simple setup, no ladder anywhere | the ordinary model field, and for the operator a link to Default model levels (for an organisation admin, AI models) | — |
+
+### New agent
+
+`CREATION_MODE_VALUES = ['simple', 'configure', 'create']`. `configure` and
+`create` keep their addresses; their labels become **Advanced** and
+**Assistant**. With no `?mode=`, the tab is `simple`, or `configure` when the
+preference is `advanced`. Choosing Simple or Advanced writes the preference;
+choosing Assistant writes nothing. Only one of the two form panels is mounted
+at a time (they share the fixed field ids the assistant's reveal looks up);
+the form and the conversation live above both, so nothing is lost.
+
+Simple, top to bottom, one column:
+
+1. **What should it do?** — the instructions field itself (`agent-system-prompt`),
+   five rows, with help "Say it in your own words. This becomes the agent's
+   instructions." Under it **Suggest a setup** (secondary; disabled while empty
+   or streaming) and "The Agent Designer fills in the rest. Uses credits."
+   While it runs: "Setting it up…" and **Stop**. When it ends: the assistant's
+   closing sentences as a note, and its level marked **Suggested**. A refusal
+   uses the Designer's existing typed errors (`CREDITS_EXHAUSTED`,
+   `BUDGET_EXCEEDED`, unavailable) in one line.
+2. **Name and role** — the Advanced fields, side by side from `md`.
+3. **How capable should it be?** — the level cards (below).
+4. **Does it need the web?** — one switch, "Search and read public web pages",
+   with "Off: it works only from what it is given and what it can reach in
+   Nessie."
+5. **Who can use it?** — the visibility picker, as Advanced.
+6. A closing line that names what is not asked — effort, run limits, voice,
+   tools, to-dos — and opens Advanced.
+
+Create agent is the header's primary action in every mode, blocked by the same
+`form.blocker`.
+
+### The level cards (`CapabilityChoice`)
+
+A radio group: real radios, one arrow-key stop. One card per `ladder` level
+whose model is among the form's options, cheapest first; from `md` they sit
+side by side (`repeat(auto-fit, minmax(13rem, 1fr))`), stacked below.
+
+```
+(•) ▂▃▅▆█  Standard                         [Suggested]
+    A good balance of cost and quality for most work.
+    1,000 credits ≈ 400 replies or 30 longer tasks
+    Runs on GPT-5 mini · OpenAI                       (10px)
+```
+
+- The estimate line is printed only for a level that has one; with both
+  figures "≈ R replies or T longer tasks", with one, that one. Numbers use the
+  active locale's grouping.
+- Under the group, when any card has an estimate: "Estimates for typical work,
+  set by whoever runs this Nessie. What an agent actually uses depends on the
+  work."
+- **Custom** card, last, only when the selection is not a level: the model's
+  own name (a plan's funding label as the picker words it), "Set in Advanced",
+  selected, and choosing a level replaces it.
+- Levels that resolve but none of whose models may be used here: the picker's
+  existing "none available" sentence instead of cards.
+- No ladder at all: the ordinary `AgentModelField` in this section's place.
+
+A new agent starts on the lowest offered level (`useAgentConfigForm`'s leading
+model now prefers the ladder's first offered level over the catalogue's first
+entry, in both modes).
+
+### An agent's Settings tab
+
+The switch is offered when the viewer may edit and the agent is not built-in;
+everyone else gets today's tab unchanged. Advanced is today's tab, unchanged.
+Simple:
+
+1. **Name and role** — saved by the page's Save bar.
+2. **How capable should it be?** — the cards, bound to the form's model; saved
+   by the Save bar. The model doorways line stays under it.
+3. **Web access** — the switch saves at once through the Access tab's own
+   ordinary-policy writer (the generic agent `PUT` over the catalogue's
+   ordinary options, never a protected key), says "Saved" or the refusal, and
+   puts itself back on a refusal. Mixed (some of the three on) reads as on,
+   with "Some web tools are off — see Access".
+4. A closing line: instructions are on Instructions, tools on Access; effort,
+   run limits, voice, to-dos, ownership and deleting are in Advanced.
+
+### Advanced › Default model levels
+
+`/admin/advanced/model-levels`, `SuperAdminGate`, registered in
+`router-lazy-pages.ts`, `router.tsx`, `admin-nav-items.tsx` (+ its translation
+key) and the Advanced pattern in `admin-organization-surfaces.ts`.
+
+- The ladder editor of AI models (`ModelTierLadder`), each level with a third
+  line: `≈ [ 400 ] replies   [ 30 ] longer tasks` — two whole-number inputs,
+  blank meaning unsaid, disabled until the level has a model.
+- **Estimates are for** `[ 1,000 ]` **credits** — one number for the ladder.
+- **Offer only these in the model picker** — the `enabled` default.
+- **Organisations can't set their own levels** — the lock.
+- One Save for all of it; Discard; the catalogue-unreadable notice as on AI
+  models. A saved level whose model Ledger withdrew is flagged on its row.
+
+## Who builds what
+
+| Wave | Owner | Scope |
+|---|---|---|
+| 0 | Fable (done first) | this document; the schemas above, built; the admin UI of every surface above with its facades and `en-GB` copy; a fixture page to look at it |
+| 1 | Opus | `InstallationSetting` migration; resolver, `above`, `ladder`, estimates, locks; the installation routes and audit event; organisation `value: null`; preference accepted; every construction site of the widened types; API + DB tests |
+| 2 | Opus | Designer `quickSetup` directive and its tests against the mock model |
+| 3 | Opus | the six other locales; admin unit tests; the fixture suite `test:e2e:agent-setup` (1280 and 390 px) and repairs to suites the new landing tab or the organisation source choice move; read-cache fixture |
+| 4 | Opus | standards (`inference-model-availability.md`, `scoped-settings.md`), `AGENTS.md` / `CLAUDE.md` lines, real-stack walk |
+
+## Verification
+
+Fixture suite cases (wave 3), each at both widths unless said:
+
+1. New agent lands on Simple; with the preference `advanced`, on Advanced;
+   switching writes the preference once per change and never for Assistant.
+2. Three levels with estimates: cards in level order, the estimate line per
+   card, the footnote; a level with one figure prints one; a level with none
+   prints no line.
+3. Choosing a card posts that level's `(provider, model)` on Create; the web
+   switch off posts `web_search`, `web_fetch`, `http_fetch` as `false` and on
+   posts none of them.
+4. Suggest a setup: the request carries `quickSetup: true` and the ladder's
+   options cheapest first; the played tool calls fill name, role, instructions,
+   level and web; the level is marked Suggested and stays marked after another
+   is chosen; Stop ends the run; a `CREDITS_EXHAUSTED` refusal is worded.
+5. No ladder: the model field instead of cards. A ladder with nothing usable:
+   the "none available" sentence.
+6. Settings on an agent on a level: Simple shows it selected; on a model
+   outside the ladder: Custom, selected; choosing a level and saving sends it.
+7. Settings' web switch: one `PUT` with only ordinary keys; a refused write
+   puts the switch back and says so.
+8. A built-in agent and a reader: no switch, today's tab.
+9. Default model levels: five rows, estimates disabled without a model, one
+   `PUT` with the whole value, `locked`, and blank estimates as null; not the
+   operator: the gate's sentence.
+10. AI models, organisation: with an installation ladder the source choice
+    appears, "use the installation's" shows it read-only and Save sends
+    `value: null`; under an installation lock the section is greyed and says
+    the installation locked it.
+
+API and database (wave 1): the cascade at each of the six row combinations,
+both locks, estimates following a model onto another scope's level,
+`referenceCredits` null without estimates, each refusal code, the audit row,
+tenant isolation of organisation rows, and one test shown failing with the
+resolver's installation step removed.
