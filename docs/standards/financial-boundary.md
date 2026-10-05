@@ -175,7 +175,9 @@ again. For a drafts-only run:
 
 A drafts-only cloud browser installs a separate CDP Fetch attachment for every
 owned target before it navigates. This attachment survives selection of another
-tab. Related targets pause before running and receive the same fence. HTTPS
+tab. Browser-level auto-attachment on the session's own provider connection
+pauses popup targets before their initial navigation; recursive page attachment
+covers frames and workers. Page attachment alone does not cover popups. HTTPS
 navigation, blocked accounting/bank/tax domains and payment API/checkout paths
 are checked from URL structure; the model's page channel gains no commands.
 Every verb rechecks the current origin. Signed-in click, type and commit-key
@@ -198,3 +200,11 @@ an array of at most 200 lower-case domain names. The shared write service
 rejects clearing, removing prior entries, and writing at team or personal scope;
 there is no generic scoped-setting deletion route. Every intercepted request
 reads current additions, so a live browser honors additions without reopening.
+
+On 2026-10-05, the Minis real-Chromium regression first failed because a popup
+reached the checkout fixture. After browser-level attachment was added, Turbo
+`test:finance-browser --filter=@nessie/browser-cloud` exited 0 at `1eb42442c`: 131
+passed, zero failed, seven live-Browserbase experiments skipped. The enabled
+Chromium case blocked script, popup, iframe and redirect requests before the
+fixture received them and allowed checkout under human control. This proves
+local CDP behavior, not live Browserbase or an unknown provider payment path.
