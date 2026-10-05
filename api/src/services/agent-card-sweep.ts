@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { deleteSpentSecureEntries } from '@nessie/browser-cloud'
 
 /**
  * A card with an expiry stops accepting answers when it lapses.
@@ -9,9 +10,12 @@ import type { PrismaClient } from '@prisma/client'
  * per expiry is the noise the rolling watch status exists to avoid.
  */
 export const sweepExpiredAgentCards = async (
-  prisma: Pick<PrismaClient, 'agentCard'>,
+  prisma: Pick<PrismaClient, 'agentCard' | 'browserSecretFill' | '$executeRaw'>,
 ): Promise<string[]> => {
   const now = new Date()
+  // A secure-entry card's sealed password: gone at its deadline when nobody
+  // used it, and with its browser session when somebody did.
+  await deleteSpentSecureEntries(prisma, now)
   const lapsed = await prisma.agentCard.findMany({
     select: { id: true },
     take: 200,
