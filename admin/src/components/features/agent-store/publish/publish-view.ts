@@ -175,6 +175,25 @@ export const orderFindings = <TFinding extends AgentStoreFinding>(findings: read
 /** The catalogue key of a detector's sentence: dots and hyphens are the catalogue's separators. */
 export const findingKey = (detector: string): string => detector.replace(/[.-]/g, '_')
 
+/**
+ * Who is reading a finding's sentence: the publisher, in whose organisation
+ * the names are; a reviewer at Nessie; or a reader of the published listing.
+ */
+export type FindingVoice = 'publisher' | 'reviewer' | 'reader'
+
+/** The two sentences that say "your organisation", which is true only for the publisher. */
+const OWN_ORGANISATION_DETECTORS: ReadonlySet<string> = new Set(['private.identifier', 'private.possible'])
+
+/**
+ * The catalogue key of a detector's sentence for the person reading it. For
+ * anybody but the publisher the organisation is "the publisher's", and a
+ * reader of the listing is never shown the name that matched.
+ */
+export const findingSentenceKey = (detector: string, voice: FindingVoice = 'publisher'): string =>
+  voice !== 'publisher' && OWN_ORGANISATION_DETECTORS.has(detector)
+    ? `${findingKey(detector)}_${voice}`
+    : findingKey(detector)
+
 /** What changes when an item is read, so a re-checked item is re-fetched. */
 export const itemRevision = (item: AgentStoreVersionItem): string =>
   [item.state, item.included ? 'in' : 'out', item.edited ? 'edited' : 'prepared', ...item.findings.map(

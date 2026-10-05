@@ -2,6 +2,7 @@ import type { AgentListingDetail } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../primitives/icons'
 import { useStoreDates } from './agent-store-dates'
+import { findingSentenceKey } from './publish/publish-view'
 
 type ListingChecksTabProps = {
   listing: AgentListingDetail
@@ -56,7 +57,7 @@ export const ListingChecksTab = ({ listing, onReadInstructions }: ListingChecksT
           <ul className="mt-2 grid gap-1 text-sm text-[color:var(--tx3)]">
             {checks.kept.map((entry) => (
               <li key={`${entry.itemId}-${entry.detector}`}>
-                {entry.itemTitle} — {t(`finding.${entry.detector.replace(/[.-]/g, '_')}`, { match: '…' })}
+                {entry.itemTitle} — {t(`finding.${findingSentenceKey(entry.detector, 'reader')}`)}
               </li>
             ))}
           </ul>

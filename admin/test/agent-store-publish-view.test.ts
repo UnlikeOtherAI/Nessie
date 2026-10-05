@@ -11,6 +11,7 @@ import {
 import { diffChanged, lineDiff } from '../src/components/features/agent-store/publish/line-diff.js'
 import {
   findingKey,
+  findingSentenceKey,
   firstItemToRead,
   groupPublishItems,
   initialPublishForm,
@@ -212,6 +213,15 @@ test('a detector\'s sentence is found under a key the catalogue can hold', () =>
   assert.equal(findingKey('link.external'), 'link_external')
   assert.equal(findingKey('enc.zero-width'), 'enc_zero_width')
   assert.equal(findingKey('intent.credential-solicit'), 'intent_credential_solicit')
+})
+
+test('only the publisher is told a name is from "your organisation"', () => {
+  assert.equal(findingSentenceKey('private.possible'), 'private_possible')
+  assert.equal(findingSentenceKey('private.possible', 'reviewer'), 'private_possible_reviewer')
+  assert.equal(findingSentenceKey('private.identifier', 'reader'), 'private_identifier_reader')
+  // Every other sentence is a fact about the text and reads the same to anyone.
+  assert.equal(findingSentenceKey('link.external', 'reader'), 'link_external')
+  assert.equal(findingSentenceKey('intent.concealment', 'reviewer'), 'intent_concealment')
 })
 
 test('what was taken out is one number', () => {

@@ -88,6 +88,7 @@ test('a page is a link with its name and its mark from the library', () => {
     rows(group(model, 'agents')).map((held) => [held.label, held.to, held.leading]),
     [
       ['Agents', '/admin/agents', { icon: 'person' }],
+      ['Agent Store', '/admin/agent-store', { icon: 'agentStore' }],
       ['Apps', '/admin/apps', { icon: 'apps' }],
       ['Computers', '/admin/computers', { icon: 'computer' }],
       ['Automations', '/admin/automations', { icon: 'automations' }],

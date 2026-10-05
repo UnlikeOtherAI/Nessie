@@ -237,6 +237,7 @@ test('navigating rows prewarm before the click', () => {
     'admin/src/components/features/agents/AgentsTable.tsx',
     'admin/src/components/features/executors/ExecutorsTable.tsx',
     'admin/src/components/features/apps/AppCard.tsx',
+    'admin/src/components/features/agent-store/AgentListingCard.tsx',
     'admin/src/pages/project/ProjectDashboardsTab.tsx',
     'admin/src/pages/project/settings/ProjectBoardsSection.tsx',
   ]
@@ -255,5 +256,5 @@ test('navigating rows prewarm before the click', () => {
 })
 
 test('the registry is a small closed set, not a growing switch', () => {
-  assert.equal(PREWARM_REGISTRY.length, 9)
+  assert.equal(PREWARM_REGISTRY.length, 10)
 })

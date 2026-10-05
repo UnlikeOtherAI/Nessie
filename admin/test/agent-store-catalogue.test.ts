@@ -12,7 +12,7 @@ import {
   AGENT_STORE_PREPARE_FAILURES,
 } from '@nessie/schemas'
 
-import { findingKey } from '../src/components/features/agent-store/publish/publish-view.js'
+import { findingSentenceKey } from '../src/components/features/agent-store/publish/publish-view.js'
 
 /**
  * The store's sentences are looked up by values the server sends — a refusal
@@ -44,8 +44,16 @@ for (const locale of LOCALES) {
     assert.deepEqual(missing(entries.errors, AGENT_STORE_ERROR_CODES), [])
   })
 
-  test(`${locale}: every detector has its sentence`, () => {
-    assert.deepEqual(missing(entries.finding, AGENT_STORE_DETECTORS.map(findingKey)), [])
+  test(`${locale}: every detector has its sentence, for each person who can read it`, () => {
+    const keys = AGENT_STORE_DETECTORS.flatMap((detector) =>
+      (['publisher', 'reviewer', 'reader'] as const).map((voice) => findingSentenceKey(detector, voice)))
+    assert.deepEqual(missing(entries.finding, [...new Set(keys)]), [])
+  })
+
+  test(`${locale}: a reader of a listing is never shown the name that matched`, () => {
+    const readerOnly = Object.entries(entries.finding ?? {}).filter(([key]) => key.endsWith('_reader'))
+    assert.equal(readerOnly.length, 2)
+    for (const [key, sentence] of readerOnly) assert.equal(sentence.includes('{{match}}'), false, key)
   })
 
   test(`${locale}: every category and every grant has its name`, () => {

@@ -66,7 +66,7 @@ export const PublishItemPanel = ({
 
   return (
     <section className="grid min-w-0 gap-4" data-item-mark={mark} data-testid="publish-item-panel">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="min-w-0 truncate text-base font-semibold text-[color:var(--tx)]">
           {isListing ? t('publish.listingItemTitle') : item.title}
         </h3>
@@ -84,7 +84,7 @@ export const PublishItemPanel = ({
             value={show}
           />
         ) : null}
-      </header>
+      </div>
 
       {!item.included ? (
         <p className="text-sm text-[color:var(--tx3)]" data-testid="publish-item-excluded">
