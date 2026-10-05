@@ -155,14 +155,13 @@ const checkWaiting = async (
   for (const item of items) {
     if (item.preparedText !== '') identical.set(item.preparedDigest, (identical.get(item.preparedDigest) ?? 0) + 1)
   }
-  const structural = new Map<string, StructuralFinding[]>(checking.map((item): [string, StructuralFinding[]] => [
-    item.id,
-    runStructuralDetectors(item.preparedText, {
-      identicalItems: identical.get(item.preparedDigest) ?? 1,
-      inventory,
-      kind: item.kind,
-    }),
-  ]))
+  // Run per item as its judgement lands, so a large version's scanning is spread between writes
+  // rather than holding the worker's event loop for all of it at once.
+  const structuralOf = (item: ItemRow): StructuralFinding[] => runStructuralDetectors(item.preparedText, {
+    identicalItems: identical.get(item.preparedDigest) ?? 1,
+    inventory,
+    kind: item.kind,
+  })
   const byId = new Map<string, ItemRow>(checking.map((item): [string, ItemRow] => [item.id, item]))
 
   await judgeItems(checking.map((item) => ({ id: item.id, kind: item.kind, text: item.preparedText })), {
@@ -183,7 +182,7 @@ const checkWaiting = async (
             judged: outcome.status === 'judged' ? outcome.findings : [],
             preparedDigest: item.preparedDigest,
             preparedText: item.preparedText,
-            structural: structural.get(item.id) ?? [],
+            structural: structuralOf(item),
           }),
           itemId: item.id,
           preparedDigest: item.preparedDigest,
