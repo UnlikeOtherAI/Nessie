@@ -319,9 +319,9 @@ The original failure and any cleanup failure are both preserved. A process
 crash can still interrupt setup before compensation; installation is not claimed
 atomic. Supporting an outer transaction across those provider writes is deferred.
 
-- **Tool choices are the complete offer.** Enabled ordinary builtin defaults
-  appear among the source's offers; anything left unticked is switched off on
-  the installed agent. A selected connected app enables only its declared
+- **Portable app choices are the complete app offer.** Ordinary builtin
+  defaults remain the normal new-agent baseline; a carried builtin wish left
+  unticked is switched off. A selected connected app enables only its declared
   stable tool ids in the installing registry, with destination-only operations
   and unrelated default-on apps explicitly disabled. Protected allow-mode
   operations remain absent until granted separately through Access.
