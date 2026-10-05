@@ -1177,3 +1177,17 @@ test('operator client is available to fixed endpoint entries with no catalogue c
   })
   assert.equal(new URL(flow.authorizationUrl).searchParams.get('client_id'), 'operator-app')
 })
+
+test('token endpoint invalid_client has a classified failure without reflecting provider text', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: 'invalid_client',
+    error_description: 'untrusted provider diagnostic' }), { status: 400 })
+  try {
+    await assert.rejects(defaultTokenExchange({ tokenUrl: 'https://provider.example/token',
+      code: 'code', redirectUri: 'https://nessie.example/callback', clientId: 'app', resolveHost: publicResolver }),
+    (error: unknown) => error instanceof McpOAuthError && error.code === 'oauth_invalid_client'
+      && !error.message.includes('untrusted'))
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
