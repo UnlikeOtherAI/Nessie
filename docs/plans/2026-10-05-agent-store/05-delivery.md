@@ -298,3 +298,11 @@ metadata contains identifiers, audiences, counts and digests, never item text.
 - **Pictures use a neutral filename.** The publication attachment, catalogue
   download and installed copy carry `agent-picture`, including signed URL
   download responses, so Content-Disposition does not expose the source name.
+
+- **Configuration declarations join the listing's checked text.** The complete
+  portable configuration is serialized below its words, so app names and keys,
+  model display names, tool labels and all other strings cross the same
+  structural and model checks. Every listing edit regenerates that section
+  from the stored immutable configuration. Findings refer to the exact text
+  the item viewer reads. A blocked declaration must be corrected at its source
+  and prepared as a new draft; the current publish form does not edit it.
