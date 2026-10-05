@@ -2,11 +2,10 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { resolveLiveEntitlements } from '@nessie/runtime'
-import {
-  assertDashboardSourcesReadableForViewer, canReadDashboardSourceBasis,
-  createDashboardMembership, DashboardServiceError,
-  resolveDashboardAccess, resolveDashboardActor,
-} from '@nessie/dashboard'
+import { resolveDashboardAccess } from '../access.js'
+import { createDashboardMembership, resolveDashboardActor } from './dashboard-membership.js'
+import { assertDashboardSourcesReadableForViewer, canReadDashboardSourceBasis } from './dashboard-source-access.js'
+import { DashboardServiceError } from './dashboards.js'
 
 export const canAccessDashboardSourceAttachment = async (
   prisma: PrismaClient,

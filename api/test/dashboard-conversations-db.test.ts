@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient, type Prisma } from '@prisma/client'
 import {
+  canAccessMessageAttachment,
   canReadDashboardConversation,
   createDashboard,
   createDashboardMembership,
@@ -19,7 +20,6 @@ import {
 import { readChannelForViewer, searchChannelsForViewer } from '../src/services/channel-directory.js'
 import { deleteChannel, listChannelsForUser, setChannelArchived } from '../src/services/channels.js'
 import { findThreadForUser } from '../src/services/message-read-state.js'
-import { canAccessMessageAttachment } from '../src/services/attachments.js'
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
