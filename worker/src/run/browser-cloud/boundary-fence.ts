@@ -15,7 +15,8 @@ import { reviewBrowserAction } from './boundary-review.js'
 
 const addedSites = async (context: BrowserToolContext): Promise<string[]> => {
   const setting = await context.prisma.scopedSetting.findFirst({
-    where: { organizationId: context.channel.organizationId, scope: 'organization', key: BROWSER_FINANCIAL_BLOCKED_SITES_KEY },
+    where: { organizationId: context.channel.organizationId, scope: 'organization',
+      key: BROWSER_FINANCIAL_BLOCKED_SITES_KEY },
     select: { value: true },
   })
   return readBrowserFinancialSites(setting?.value)
@@ -24,10 +25,14 @@ const addedSites = async (context: BrowserToolContext): Promise<string[]> => {
 const refusal = async (
   context: BrowserToolContext, reason: BoundaryNoticeReason, target: string,
 ): Promise<BrowserToolOutcome> => {
-  if (context.runContext) await recordFinancialBoundaryRefusal(context.prisma, context.runContext, context.actorContext, {
+  if (context.runContext) await recordFinancialBoundaryRefusal(
+    context.prisma, context.runContext, context.actorContext, {
     layer: 'browser', reason, target,
-  })
-  return { output: 'The drafts-only boundary stopped this browser action. A person must do it themselves.', success: false }
+    },
+  )
+  return {
+    output: 'The drafts-only boundary stopped this browser action. A person must do it themselves.', success: false,
+  }
 }
 export const ensureBrowserBoundaryFence = async (
   deps: CloudBrowserDeps, context: BrowserToolContext, cdp: CdpClient, sessionId: string,
@@ -66,7 +71,11 @@ export const browserBoundaryGuard = async (
     : command.action === 'navigate' ? command.url : undefined
   if (typeof address === 'string') {
     const reason = draftsOnlyRequestRefusal(address, true, await addedSites(context))
-    if (reason) return refusal(context, reason, (() => { try { return new URL(address).hostname } catch { return 'invalid address' } })())
+    if (reason) {
+      let host = 'invalid address'
+      try { host = new URL(address).hostname } catch { /* the invalid address was already refused */ }
+      return refusal(context, reason, host)
+    }
   }
   const sessions = await findLiveSessionsForRun(deps.prisma, context.run.id, requestedSessionKind(args))
   for (const session of sessions) {
@@ -85,7 +94,9 @@ export const browserBoundaryGuard = async (
       const gate = await originGateFor(poolFor(deps), session.id)
       const authenticated = !gate || gate.authenticatedOrigins.has(new URL(url).origin)
       if (authenticated) {
-        const observation = await observeBrowser(page, { scrub: await sessionScrub(deps, deps.prisma, session.id) })
+        const observation = await observeBrowser(page, {
+          scrub: await sessionScrub(deps, deps.prisma, session.id),
+        })
         if (!await reviewBrowserAction(observation, typeof command.nodeId === 'number' ? command.nodeId : undefined,
           context.browserBoundaryReviewer, String(command.action))) return refusal(context, 'risky_action', new URL(url).hostname)
       }

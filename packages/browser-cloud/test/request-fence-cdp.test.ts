@@ -48,7 +48,9 @@ test('real Chrome fences redirect, script request and popup; human control bypas
     assert.ok(existsSync(portFile), 'Chrome opened CDP')
     const [port, path] = readFileSync(portFile, 'utf8').trim().split('\n').map((part) => part.trim())
     const endpoint = `ws://127.0.0.1:${port}${path}`
-    const provider = localCdpProviderFromEnv({ mode: 'local', env: { NESSIE_BROWSER_CLOUD_TEST_CDP_ENDPOINT: endpoint } })
+    const provider = localCdpProviderFromEnv({
+      mode: 'local', env: { NESSIE_BROWSER_CLOUD_TEST_CDP_ENDPOINT: endpoint },
+    })
     assert.ok(provider?.connect)
     const cdp = await provider.connect(endpoint)
     t.after(() => cdp.close())
@@ -61,7 +63,9 @@ test('real Chrome fences redirect, script request and popup; human control bypas
     })
     await cdp.call('Page.navigate', { url: origin })
     await pause(300)
-    await cdp.call('Runtime.evaluate', { expression: `fetch('${origin}/checkout').catch(() => 'blocked')`, awaitPromise: true })
+    await cdp.call('Runtime.evaluate', {
+      expression: `fetch('${origin}/checkout').catch(() => 'blocked')`, awaitPromise: true,
+    })
     assert.equal(received.includes('/checkout'), false)
     assert.ok(denied.includes('payment_page'))
     await cdp.call('Runtime.evaluate', { expression: `window.open('${origin}/checkout')` })
