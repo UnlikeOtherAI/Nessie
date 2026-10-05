@@ -175,6 +175,7 @@
         "toolRegistry": "Tool registry",
         "accessRules": "Access rules",
         "modelPricing": "Model pricing",
+        "modelLevels": "Default model levels",
         "telemetry": "Telemetry",
         "announcements": "Announcements",
         "systemHealth": "System health",

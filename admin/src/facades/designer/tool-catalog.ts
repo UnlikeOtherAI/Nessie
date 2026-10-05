@@ -352,6 +352,20 @@ export const buildToolPolicy = (
   return policy
 }
 
+/**
+ * The options the generic agent `PUT` may carry: every ordinary key, and
+ * DeepCRM's standard rows. Protected explicit grants are refused there — each
+ * goes through the registry writer — so no caller of that `PUT` builds a
+ * policy over anything but this list.
+ */
+export const ordinaryToolOptions = (
+  options: readonly DesignerToolOption[],
+  deepCrmOptions: readonly DesignerToolOption[],
+): DesignerToolOption[] => [
+  ...options.filter((option) => !option.protectedExplicit),
+  ...deepCrmOptions.filter((option) => option.deepCrm?.access === 'standard'),
+]
+
 /** Apply a model's all-or-nothing ordinary-tool selection without touching protected local state. */
 export const completeToolSelection = (
   toolState: Record<string, boolean>,

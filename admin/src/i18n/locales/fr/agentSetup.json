@@ -1,0 +1,113 @@
+{
+  "mode": {
+    "ariaLabel": "Quelle part de la configuration afficher",
+    "simple": "Simple",
+    "advanced": "Avancé",
+    "simpleHelp": "Les quelques choix les plus importants. Tout le reste conserve son réglage actuel.",
+    "advancedHelp": "Tous les paramètres de cet agent."
+  },
+  "newAgent": {
+    "ariaLabel": "Comment configurer l’agent",
+    "simple": "Simple",
+    "simpleTitle": "Répondez à quelques questions et laissez Nessie choisir le reste",
+    "advanced": "Avancé",
+    "advancedTitle": "Définissez vous-même toutes les options de l’agent",
+    "assistant": "Assistant",
+    "assistantTitle": "Décrivez l’agent au fil d’une conversation avec le concepteur d’agents"
+  },
+  "simple": {
+    "what": {
+      "title": "Que doit-il faire ?",
+      "label": "Avec vos propres mots",
+      "help": "Dites à quoi sert l’agent et comment il doit s’y prendre. Cela devient ses instructions, que vous pourrez affiner plus tard.",
+      "placeholder": "Par exemple : répondre aux questions des clients sur les délais de livraison, et passer la main à une personne quand une commande s’est perdue."
+    },
+    "suggest": {
+      "action": "Suggérer une configuration",
+      "running": "Configuration en cours…",
+      "stop": "Arrêter",
+      "help": "Le concepteur d’agents complète le reste à partir de votre description. Consomme des crédits."
+    },
+    "name": {
+      "title": "Nom et rôle"
+    },
+    "audience": {
+      "title": "Qui peut l’utiliser ?"
+    },
+    "more": "L’effort de raisonnement, les limites d’exécution, la voix, les outils individuels et les tâches gardent leurs valeurs par défaut.",
+    "openAdvanced": "Ouvrir Avancé"
+  },
+  "settings": {
+    "more": "Ses instructions se trouvent dans l’onglet Instructions et ses outils dans l’onglet Accéder. L’effort de raisonnement, les limites d’exécution, la voix, les tâches, la propriété et la suppression se trouvent dans Avancé."
+  },
+  "capability": {
+    "title": "Quel niveau de performance lui faut-il ?",
+    "description": "Une option plus performante réfléchit davantage et coûte plus cher pour le même travail.",
+    "loading": "Chargement des options…",
+    "suggested": "Suggéré",
+    "custom": "Personnalisé",
+    "customHelp": "Choisi dans Avancé. Choisissez une option ici pour le remplacer.",
+    "openAdvanced": "Ouvrir Avancé",
+    "estimate": {
+      "both": "{{credits}} crédits ≈ {{replies}} ou {{tasks}}",
+      "replies": "{{credits}} crédits ≈ {{replies}}",
+      "tasks": "{{credits}} crédits ≈ {{tasks}}",
+      "replyCount_one": "{{formatted}} réponse",
+      "replyCount_many": "{{formatted}} réponses",
+      "replyCount_other": "{{formatted}} réponses",
+      "taskCount_one": "{{formatted}} tâche plus longue",
+      "taskCount_many": "{{formatted}} tâches plus longues",
+      "taskCount_other": "{{formatted}} tâches plus longues"
+    },
+    "estimateNote": "Estimations pour un travail type aux prix actuels des modèles. La consommation réelle d’un agent dépend du travail.",
+    "noLevels": "Aucun niveau de modèle n’a encore été configuré, la liste complète des modèles est donc affichée.",
+    "setDefaults": "Définir les niveaux de modèle par défaut",
+    "setInModels": "Les définir dans Modèles d’IA"
+  },
+  "web": {
+    "title": "A-t-il besoin du web ?",
+    "label": "Rechercher et lire des pages web publiques",
+    "onHelp": "Il peut faire des recherches et ouvrir des pages sur le web public.",
+    "offHelp": "Il travaille uniquement avec ce qu’on lui fournit et ce à quoi il a accès dans Nessie.",
+    "mixed": "Certains outils web sont désactivés. Chacun se trouve dans l’onglet Accéder.",
+    "saved": "Enregistré.",
+    "saveFailed": "L’accès au web n’a pas pu être modifié. Rien n’a été enregistré."
+  },
+  "levels": {
+    "organisationSource": "Niveaux pour cette organisation",
+    "useInstallation": "Utiliser les niveaux par défaut de l’instance",
+    "useOwnOrganisation": "Définir ceux de cette organisation",
+    "inheritedInstallationOn_one": "Utilise le niveau par défaut de l’instance, et le sélecteur de modèle ne propose que celui-ci.",
+    "inheritedInstallationOn_other": "Utilise les {{count}} niveaux par défaut de l’instance, et le sélecteur de modèle ne propose que ceux-ci.",
+    "inheritedInstallationOff_one": "La configuration simple des agents propose le niveau par défaut de l’instance. Le sélecteur de modèle liste toujours tous les modèles.",
+    "inheritedInstallationOff_other": "La configuration simple des agents propose les {{count}} niveaux par défaut de l’instance. Le sélecteur de modèle liste toujours tous les modèles.",
+    "inheritedInstallationNone": "L’instance n’a aucun niveau par défaut.",
+    "lockedByInstallation": "La personne qui gère cette instance Nessie a défini les niveaux pour toutes les organisations, ils ne peuvent donc pas être modifiés ici.",
+    "setByInstallation": "Défini par l’instance",
+    "lockedByInstallationChip": "Verrouillé par l’instance"
+  },
+  "installation": {
+    "eyebrow": "Avancé",
+    "title": "Niveaux de modèle par défaut",
+    "description": "Les niveaux de modèle dont part chaque organisation de cette instance Nessie, du moins cher au plus performant. La configuration simple des agents les propose par leur nom ; une organisation ou une équipe peut choisir d’autres modèles, sauf si vous les verrouillez. Ce que permettent les crédits à chaque niveau est calculé à partir des prix actuels des modèles, et reste donc à jour de lui-même.",
+    "reference": "Montrer ce que permet ce nombre de crédits",
+    "referenceHelp": "Un seul montant pour tous les niveaux, afin de comparer les options à égalité.",
+    "referenceInvalid": "Saisissez un nombre entier de crédits entre 100 et 10 000 000.",
+    "restrict": "Ne proposer que ceux-ci dans le sélecteur de modèle",
+    "restrictDetail": "Activé : le sélecteur de modèle complet liste les niveaux à la place de tous les modèles. Désactivé : il liste tous les modèles, et la configuration simple propose toujours les niveaux.",
+    "lock": "Les organisations ne peuvent pas définir leurs propres niveaux",
+    "lockDetail": "Toutes les organisations et équipes utilisent ceux-ci. Sinon, un propriétaire ou un administrateur peut définir les siens.",
+    "save": "Enregistrer les niveaux",
+    "saved": "Niveaux de modèle par défaut enregistrés.",
+    "saveFailed": "Les niveaux n’ont pas pu être enregistrés. Rien n’a été modifié.",
+    "loading": "Chargement des niveaux de modèle par défaut…",
+    "loadFailed": "Impossible de charger les niveaux de modèle par défaut.",
+    "rate": "Crédits consommés par US$1 de coût du modèle",
+    "rateHelp": "1 000 crédits valent US$1 : 1 300 correspond donc au coût du modèle plus 30 %. Gardez la même valeur que le tarif dans UnlikeOtherAI. Laissez le champ vide si cette instance Nessie ne facture pas de crédits ; aucune estimation n’est alors affichée.",
+    "ratePlaceholder": "Par exemple 1300",
+    "rateInvalid": "Saisissez un nombre entier entre 1 et 1 000 000, ou laissez le champ vide.",
+    "previewNow": "Affiché actuellement : {{estimate}}",
+    "previewAfterSave": "L’estimation apparaîtra une fois l’enregistrement effectué.",
+    "previewNoPrice": "Aucun prix n’est publié pour ce modèle, aucune estimation n’est donc affichée."
+  }
+}

@@ -212,7 +212,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     fillsViewport: true,
     depth: 1,
     parentOf: toAdmin,
-    pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|health|push|debug)$/,
+    pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|model-levels|health|push|debug)$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',

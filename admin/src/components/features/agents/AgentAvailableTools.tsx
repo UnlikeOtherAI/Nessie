@@ -5,6 +5,7 @@ import {
   buildToolPolicy,
   combineToolCatalogQueries,
   deepCrmToolState,
+  ordinaryToolOptions,
   useDeepCrmToolSections,
   useDesignerToolCatalog,
   usePersonalAssistantToolCatalog,
@@ -85,10 +86,7 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
   // allow or revoke for each descriptor. DeepCRM's standard rows are ordinary
   // keys: they ride in the same PUT as the builtins.
   const genericOptions = useMemo(
-    () => [
-      ...options.filter((option) => !option.protectedExplicit),
-      ...deepCrm.options.filter((option) => option.deepCrm?.access === 'standard'),
-    ],
+    () => ordinaryToolOptions(options, deepCrm.options),
     [deepCrm.options, options],
   )
   const drawnState = useMemo(
