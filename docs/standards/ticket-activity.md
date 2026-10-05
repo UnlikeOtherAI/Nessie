@@ -146,7 +146,7 @@ reads say who made the change and how the call was authenticated.
   uploaded with `attachment_upload`. The only other writer of
   `Attachment.taskId` is the sync's provider-file store (below).
 - **`Attachment.taskId` / `taskCommentId` are app-enforced, like `messageId`.**
-  `canAccessAttachment` (`api/src/services/attachments.ts`) has a `taskId` arm,
+  `canAccessAttachment` (`packages/dashboard/src/services/attachment-access.ts`) has a `taskId` arm,
   after `messageId` and `emailMessageId` and before the knowledge-page denial
   and the uploader fallback: a ticket's file is readable by exactly whoever
   `isTaskAccessibleToUser` admits — nobody else, the uploader included once
