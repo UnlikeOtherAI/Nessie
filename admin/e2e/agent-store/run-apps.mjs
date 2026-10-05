@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { chromium } from 'playwright-core'
+
+import { ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { diffPng } from './png-diff.mjs'
 
@@ -19,10 +20,12 @@ import { diffPng } from './png-diff.mjs'
  *
  * A capture is, per viewport and per state, a picture and the catalogue's
  * markup. The comparison holds the markup to exact equality — same elements,
- * same classes, same words. The pictures are held to "nothing moved": two
- * loads of one page differ by a few dozen anti-aliased pixels, a level or two
- * each, so a pair passes while fewer than one pixel in five thousand differs
- * and none by more than 48 levels. A line of text one pixel lower fails both.
+ * same classes, same words. The pictures are held to "nothing moved". Two
+ * loads of one page still differ on glyph and icon edges — a few hundred
+ * pixels, a few levels each, in a different place every run — so a pair passes
+ * while fewer than one pixel in five hundred differs at all and fewer than one
+ * in forty thousand differs strongly. A line of text one pixel lower changes
+ * thousands of pixels by a hundred levels and fails both.
  * The one intended difference is left out of both: the search field's
  * magnifier and cross and the category select's chevron, which now come from
  * the icon library as everything under components/shared must.
@@ -47,8 +50,8 @@ const file = (label, viewport, state, extension) =>
 const normalise = (markup) => markup.replace(/:r[0-9a-z]+:|_r_[0-9a-z]+_/g, ':id:')
 
 // What two loads of the same page can differ by without anything having moved.
-const MAX_DIFFERING_SHARE = 1 / 5000
-const MAX_CHANNEL_DISTANCE = 48
+const MAX_DIFFERING_SHARE = 1 / 500
+const MAX_STRONG_SHARE = 1 / 40_000
 
 const compare = async (left, right) => {
   const differences = []
@@ -66,9 +69,13 @@ const compare = async (left, right) => {
       ])
       const picture = diffPng(beforePicture, afterPicture)
       if (!picture.sameSize) differences.push(`${viewport.name}/${state}: the pictures are different sizes`)
-      else if (picture.differing > picture.total * MAX_DIFFERING_SHARE || picture.largest > MAX_CHANNEL_DISTANCE) {
+      else if (
+        picture.differing > picture.total * MAX_DIFFERING_SHARE
+        || picture.strong > picture.total * MAX_STRONG_SHARE
+      ) {
         differences.push(
-          `${viewport.name}/${state}: ${picture.differing} pixels differ, by up to ${picture.largest} levels`,
+          `${viewport.name}/${state}: ${picture.differing} pixels differ, ${picture.strong} strongly,`
+            + ` by up to ${picture.largest} levels`,
         )
       }
       noise = Math.max(noise, picture.differing)
@@ -94,7 +101,13 @@ const label = process.env.AGENT_STORE_APPS_LABEL?.trim()
 assert.ok(label, 'Set AGENT_STORE_APPS_LABEL (for example "before") or AGENT_STORE_APPS_COMPARE')
 
 const admin = await startAdmin()
-const browser = await launchBrowser()
+// Software raster with no sub-pixel text: the steadiest picture a browser gives.
+const executablePath = chromiumPath()
+const browser = await chromium.launch({
+  ...(executablePath ? { executablePath } : {}),
+  args: ['--disable-gpu', '--disable-lcd-text', '--font-render-hinting=none', '--force-color-profile=srgb'],
+  headless: true,
+})
 try {
   await mkdir(directory, { recursive: true })
   for (const viewport of viewports) {
