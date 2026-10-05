@@ -66,6 +66,7 @@ test('peer delegation preserves known and unknown private-source authors for the
   let storedBasis: unknown = null
   let storedSources: unknown = null
   let storedUoaIdentity: unknown = null
+  let storedBoundary: unknown = null
   const restricted = context({
     actorContext: {
       actor: { actorId: parseUserId(ID), actorType: 'user' },
@@ -102,16 +103,18 @@ test('peer delegation preserves known and unknown private-source authors for the
         findUnique: async () => ({ financialBoundary: 'none' }),
       },
       agentBinding: { count: async () => 1 },
-      // The sending run's boundary (`inheritedRunFinancialBoundary`).
-      run: { findUnique: async () => ({ financialBoundary: null, agent: { financialBoundary: 'none' } }) },
+      // The sending run was itself started by a drafts-only run (`inheritedRunFinancialBoundary`).
+      run: { findUnique: async () => ({ financialBoundary: 'drafts_only', agent: { financialBoundary: 'none' } }) },
       agentMailboxMessage: {
         create: async ({ data }: { data: {
           basis: unknown
           disclosureSources: unknown
+          financialBoundary?: unknown
           uoaIdentity?: unknown
         } }) => {
           storedBasis = data.basis
           storedSources = data.disclosureSources
+          storedBoundary = data.financialBoundary
           storedUoaIdentity = data.uoaIdentity
           return { id: ID }
         },
@@ -126,6 +129,7 @@ test('peer delegation preserves known and unknown private-source authors for the
   assert.deepEqual(storedUoaIdentity, {
     organizationId: 'uoa-org', subject: 'uoa-subject', teamId: 'uoa-team', tokenVersion: 7,
   })
+  assert.equal(storedBoundary, 'drafts_only', 'the peer\'s run is created with the sender\'s boundary')
 })
 
 test('peer delegation refuses an agent after its source binding is removed', async () => {

@@ -402,6 +402,12 @@ when one changes, the same turn updates it, not this section.
   card in their own Personal Assistant one. Read
   [`docs/approval-gating-spec.md`](docs/approval-gating-spec.md) → "Core rules"
   before adding an approval kind or a surface that lists them.
+- **A drafts-only agent prepares; it never approves, pays, buys or sends
+  money.** The boundary is a one-way agent column, inherited by every run a
+  run starts and refused in code before grants, policy rules, standing consent
+  and approvals, so none of them can lift it. Read
+  [`docs/standards/financial-boundary.md`](docs/standards/financial-boundary.md)
+  before adding a tool category, a run creator or a connector class.
 - **Disclosure boundaries — what an agent read decides who may read its answer.**
   Every read that enters a run's context feeds the `ConsumedSourceSink` in the
   same change; an empty basis means unrestricted, so a forgotten read fails
