@@ -72,20 +72,36 @@ passed script, popup, iframe and redirect interception before request delivery
 and permitted human takeover. The first popup assertion failure supplies the
 observed red result before the fence correction.
 
-On `56ac438c7`, `pnpm exec turbo run build --filter=@nessie/worker --no-daemon
---concurrency=1` exited 0 before `pnpm --filter @nessie/admin
-test:e2e:secure-entry` was attempted on ports 5504/5505. The canary command exited
-1 during API startup, before any canary case or screenshot: the installed
-`@deep/agent` package lacks `dist/index.js`, which the embedded worker imports.
-Its documented installed build, `pnpm --dir node_modules/@deep/agent run build`,
-also exited 1: `node ../../scripts/build-package.mjs -p tsconfig.json` resolves
-to missing `node_modules/scripts/build-package.mjs`. No upstream dependency
-repair or loader workaround was added. Canary containment remains unverified.
+The clean-checkout canary prerequisite includes the worker and frontend
+closure: `pnpm exec turbo run build --filter=@nessie/worker
+"--filter=@nessie/admin^..." --no-daemon --concurrency=1`. The admin stays on
+Vite hot reload. The initial missing Deep package artifact was restored by the
+repository's documented scripts-enabled frozen install, warming pnpm 9.12.0
+and using an isolated ignored store; no dependency version or upstream source
+changed. A separate first-render failure identified missing client-core build
+artifacts, resolved by the frontend closure.
 
-Logs remain in the browser worktree on Minis under
-`C:/Users/ondre/Projects/Nessie/.worktrees/finance-sol-browser/.nessie/`: 
-`browser-tests.log`, `browser-cdp-green.log`, `browser-lint.log`,
-`browser-canary-build.log`, `browser-canary.log` and `browser-deep-build.log`.
-These are disposable worktree artifacts; retain them separately before cleanup
-if needed. The browser tranche produced no screenshots; the existing card and
-run-control fixture screenshots are reported above.
+On `6287045b1`, the focused admin replay gate exited 0 (two passed, no failures
+or skips), and scoped canary ESLint exited 0. The harness now opens its seeded
+conversation through the canonical resource link rather than the agent's
+conversation picker. Recorded provider input proved the resolved card's
+canonical fill-id note arrived intact before a repeated current-turn
+instruction; the mock selector was corrected and its regression also prevents
+reuse of an earlier page's fill on a newer page.
+
+The real-stack canary on ports 5504/5505 remains **unverified**. It submitted
+the first card and resumed, observed the text-field refusal, then failed:
+`browser_observe` was subject to the cumulative identical-call rule and refused
+the third observation despite intervening navigation. The browser therefore
+remained on the other-origin page before any successful password fill. This is
+an observed execution blocker, not proof of containment.
+
+Logs and the pre-entry picker screenshot are preserved outside the checkout at
+`C:/Users/ondre/Projects/nessie-evidence/finance-sol-browser-20261005`.
+`canary-replay-4363ca4d4.json` records the stale-selector failure;
+`canary-replay-6287045b1.json` records the observation refusal (individual dump
+bodies are capped, so later requests may be truncated). The focused gate and
+actual Chrome fence logs remain `browser-tests.log` and
+`browser-cdp-green.log`. Screenshot `plain-before-entry-picker-7ea384ca8.png`
+was captured before credential entry. No live Browserbase/provider proof is
+claimed.
