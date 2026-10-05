@@ -198,6 +198,9 @@ export const TelemetryPage = lazy(() =>
 export const ModelPricingPage = lazy(() =>
   import('./pages/admin/ModelPricingPage').then((m) => ({ default: m.ModelPricingPage })),
 )
+export const ModelLevelsPage = lazy(() =>
+  import('./pages/admin/ModelLevelsPage').then((m) => ({ default: m.ModelLevelsPage })),
+)
 
 // ── Your settings ───────────────────────────────────────────────────────────
 export const SettingsProfilePage = lazy(() =>

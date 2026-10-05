@@ -13,6 +13,7 @@ import { useAssignAgentModelFunding } from '../../../../facades/agents/model-fun
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { findModelOption, modelOptionSource } from '../designer/model-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
+import { capabilityOptions } from '../setup/capability-options'
 import { modelCatalogErrorWords } from './model-catalog-error'
 import { saveBlockedReason } from '../designer/save-readiness'
 import { useAgentDesigner } from '../designer/useAgentDesigner'
@@ -101,6 +102,13 @@ export const useAgentConfigForm = ({
     () => choosableModelOptions(modelOptions, modelTiers),
     [modelOptions, modelTiers],
   )
+  // The levels in force whether or not the picker is restricted to them: what
+  // Simple setup offers, as the choices this person may actually make here.
+  const modelLadder = modelOnly ? undefined : tiersQuery.data?.ladder
+  const capabilityChoices = useMemo(
+    () => capabilityOptions(modelLadder ?? [], modelOptions),
+    [modelLadder, modelOptions],
+  )
 
   const initialState = useMemo<Partial<AgentFormState> | undefined>(() => {
     if (!agent) return initialVisibility ? { visibility: initialVisibility } : undefined
@@ -141,11 +149,13 @@ export const useAgentConfigForm = ({
   // never asked to pick one. Lead with the catalogue's first model-service
   // entry — never the picker's first row, which is the person's own plan: a
   // default nobody chose must not spend somebody's personal subscription.
-  // With simple choices on that entry is the lowest choice, so the default is
-  // also the cheapest thing the organisation offers — and it waits for the
-  // choices to arrive, or a new agent would start on a model they hide.
+  // Where levels are set, that entry is the lowest level offered, whether or
+  // not the picker is restricted to them: the default is the cheapest thing
+  // the organisation names — and it waits for the levels to arrive, or a new
+  // agent would start on a model they hide.
   const { setModelSelection, setVisibility, dispatch } = actions
-  const leadingModel = choosableModels.find((option) => modelOptionSource(option) === 'ledger')
+  const leadingModel = capabilityChoices[0]?.option
+    ?? choosableModels.find((option) => modelOptionSource(option) === 'ledger')
     ?? choosableModels[0]
   const tiersSettled = !tiersQuery.isLoading
   useEffect(() => {
@@ -279,6 +289,8 @@ export const useAgentConfigForm = ({
     avatarAttachmentId,
     blocker,
     canSave,
+    /** Simple setup's level cards: the ladder in force, cut to what may be chosen here. */
+    capabilityChoices,
     isDirty,
     isEdit,
     isSaving,
@@ -291,6 +303,12 @@ export const useAgentConfigForm = ({
     /** The simple choices in force, or null when the picker lists every model. */
     modelTiers,
     modelsLoading: modelOptionsQuery.isLoading,
+    /** Whether any scope has set levels at all, usable here or not. */
+    hasModelLadder: (modelLadder?.length ?? 0) > 0,
+    /** The levels have been read (or the read failed): what to draw is known. */
+    modelLadderSettled: tiersSettled,
+    /** The amount of credits the levels' estimates are stated for; null when none is. */
+    referenceCredits: modelOnly ? null : tiersQuery.data?.referenceCredits ?? null,
     onModelSelect,
     save,
     saveError,
