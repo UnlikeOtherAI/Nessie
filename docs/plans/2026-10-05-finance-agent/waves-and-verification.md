@@ -223,3 +223,10 @@ orders the API’s focused task after the worker’s to protect the database.
 Use a dedicated migrated database; a run with skipped database cases is not
 acceptance evidence. Headless `test:e2e:finance-cards` and `test:e2e:run-stop`
 provide the separate rendered-flow check.
+
+The narrower `pnpm exec turbo run test:finance-ci-repair --filter=@nessie/api
+--filter=@nessie/worker --filter=@nessie/admin --filter=@nessie/runtime
+--concurrency=1` keeps CI regressions in signed downloads, upload authorization,
+selected-team mailbox attachment access, client setup states, spreadsheet tool
+destinations and browser sign-in navigation covered without repeating the full
+core gate. It uses the same exported database and encryption configuration.

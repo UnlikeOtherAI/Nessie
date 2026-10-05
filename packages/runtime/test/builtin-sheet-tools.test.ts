@@ -70,10 +70,11 @@ test('no sheet tool is gated behind the personal assistant or an explicit grant'
   }
 })
 
-test('every tool but sheet_create is addressed by pageId; sheet_create is addressed by space', () => {
+test('every tool but sheet_create requires pageId; sheet_create allows the requester’s default space', () => {
   for (const definition of SHEET_TOOL_DEFINITIONS) {
     if (definition.id === 'sheet_create') {
-      assert.deepEqual(definition.parameters.required, ['spaceId', 'title'])
+      assert.deepEqual(definition.parameters.required, ['title'])
+      assert.equal(definition.parameters.properties?.spaceId.type, 'string')
       continue
     }
     assert.ok(
