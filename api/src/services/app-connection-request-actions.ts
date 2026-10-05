@@ -1,3 +1,4 @@
+import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   APP_CONNECT_ERROR_CODES,
@@ -138,15 +139,18 @@ export const beginAppConnectionRequest = async (
     const recovery = presenter.recovery ? await prisma.agentAppConnectionRequest.findUnique({
       where: { id: requestId }, select: { mcpInstanceId: true, recoveryCredentialRef: true },
     }) : null
-    const outcome = recovery?.recoveryCredentialRef && recovery.mcpInstanceId
-      ? await reconnectAppConnection(context, recovery.mcpInstanceId)
+    const saved = presenter.action === 'reconnect' ? await prisma.agentAppConnectionRequest.findUnique({
+      where: { id: requestId }, select: { mcpInstanceId: true },
+    }) : recovery
+    const outcome = (recovery?.recoveryCredentialRef || presenter.action === 'reconnect') && saved?.mcpInstanceId
+      ? await reconnectAppConnection(context, saved.mcpInstanceId)
       : (await runConnect(context, { identifier: catalogEntryId,
           scopeId: actorContext.actor.actorId, scopeType: 'user' })).outcome
     const status = outcome.status === 'connected'
       ? 'awaiting_grant'
       : outcome.status === 'needs_secret'
         ? 'needs_secret'
-        : 'connecting'
+        : outcome.status === 'needs_client' ? 'needs_client' : 'connecting'
     await prisma.agentAppConnectionRequest.updateMany({
       where: {
         id: requestId,
@@ -163,6 +167,7 @@ export const beginAppConnectionRequest = async (
         status,
       },
     })
+    if (outcome.status === 'connected') await settleAppConnectionRequest(prisma, requestId)
     return BeginAppConnectionRequestResponseSchema.parse(
       outcome.status === 'authorize'
         ? { authorizationUrl: outcome.authorizationUrl, status: outcome.status }
