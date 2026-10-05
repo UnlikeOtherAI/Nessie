@@ -28,10 +28,11 @@ test('a page with no text layer reads as empty, beside pages that have text', as
   assert.deepEqual(pdf.pages, ['', 'Signed copy', ''])
 })
 
-test('a PDF held in a view part-way into a larger buffer reads as itself', async () => {
-  // Node pools every Buffer under 4 KiB into one shared slab, so a small
-  // stored file arrives as exactly this: a view that does not start at its
-  // buffer's first byte. Another document sits in front of it here.
+test('small PDFs read one after another each read as themselves', async () => {
+  // Every one of these is under 4 KiB, so Node pools them; pdf.js's
+  // in-process worker used to clone such a Buffer into the pool and read
+  // the next document out of the previous one's bytes. One of them also
+  // arrives as a view part-way into a larger buffer, as a stored file can.
   const decoy = buildPdf(['Somebody else entirely'])
   const pdf = buildPdf(['Receipt 77', 'Paid in full'])
   const slab = Buffer.alloc(decoy.length + pdf.length)
@@ -39,7 +40,9 @@ test('a PDF held in a view part-way into a larger buffer reads as itself', async
   pdf.copy(slab, decoy.length)
   const view = slab.subarray(decoy.length)
 
+  assert.deepEqual(await readPdfPages(decoy, 40), { pageCount: 1, pages: ['Somebody else entirely'] })
   assert.deepEqual(await readPdfPages(view, 40), { pageCount: 2, pages: ['Receipt 77', 'Paid in full'] })
+  assert.deepEqual(await readPdfPages(buildPdf(['Third']), 40), { pageCount: 1, pages: ['Third'] })
   assert.equal((await parsePdfText(view)).text, '\n\nReceipt 77\n\nPaid in full')
 })
 

@@ -23,29 +23,26 @@ type PdfPage = {
 }
 
 type PdfParse = (
-  buffer: Buffer,
+  bytes: Uint8Array,
   options?: { max?: number; pagerender?: (page: PdfPage) => Promise<string> },
 ) => Promise<{ numpages: number; text: string }>
 
 const pdfParse = require('pdf-parse') as PdfParse
 
 /**
- * pdf.js reads a document's inner streams from the bytes' whole backing
- * `ArrayBuffer` (its `makeSubStream` takes `bytes.buffer`), ignoring where the
- * view starts in it. Node hands out small Buffers — anything under 4 KiB that
- * `Buffer.concat` or `Buffer.from` makes — as views into one shared pool, so a
- * small PDF would be read out of another file's bytes. pdf.js gets bytes that
- * own their buffer.
+ * The bytes pdf.js is handed: a plain `Uint8Array` copy, never a `Buffer`.
+ * pdf-parse runs pdf.js on its in-process worker, which clones the document
+ * with `new bytes.constructor(bytes)` — for a Buffer that is `Buffer.from`,
+ * which puts anything under 4 KiB into Node's shared pool — and then reads
+ * each object through `makeSubStream`, which indexes the clone's whole
+ * backing `ArrayBuffer` from its first byte. A small PDF was read out of the
+ * pool's other contents: an earlier document's objects, or "bad XRef entry".
+ * A plain `Uint8Array` clones into a buffer of its own.
  */
-const ownedBytes = (bytes: Buffer): Buffer => {
-  if (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength) return bytes
-  const owned = Buffer.alloc(bytes.byteLength)
-  bytes.copy(owned)
-  return owned
-}
+const pdfBytes = (bytes: Buffer): Uint8Array => new Uint8Array(bytes)
 
 /** The whole document's text, pages joined — what Knowledge indexes. */
-export const parsePdfText = (buffer: Buffer): Promise<{ text: string }> => pdfParse(ownedBytes(buffer))
+export const parsePdfText = (buffer: Buffer): Promise<{ text: string }> => pdfParse(pdfBytes(buffer))
 
 /**
  * One page's text, assembled exactly as pdf-parse's own renderer assembles it
@@ -80,7 +77,7 @@ export type PdfPages = {
  */
 export const readPdfPages = async (buffer: Buffer, maxPages: number): Promise<PdfPages> => {
   const rendered = new Map<number, string>()
-  const parsed = await pdfParse(ownedBytes(buffer), {
+  const parsed = await pdfParse(pdfBytes(buffer), {
     max: maxPages,
     pagerender: async (page) => {
       const text = await renderPageText(page)
