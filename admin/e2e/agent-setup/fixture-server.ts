@@ -72,6 +72,9 @@ const get = async (path: string): Promise<unknown> => {
       stripImageMetadata: false,
     }
     case `/api/agents/${AGENT_ID}`: return state.agent
+    // The shell's own reads, which these screens do not draw from.
+    case '/api/agents': return []
+    case '/api/personal-assistant': return null
     default:
       if (url.pathname.includes('/deep-crm/')) return { teams: [] }
       state.unanswered.push(`GET ${path}`)

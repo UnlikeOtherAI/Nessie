@@ -15,7 +15,7 @@ import type { AgentRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { ModelLevelsPage } from '../../src/pages/admin/ModelLevelsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AGENT_ID } from './fixture-data'
 import { client, installSession } from './fixture-server'
@@ -100,6 +100,14 @@ const router = createMemoryRouter([
 ], { initialEntries: [entry] })
 Object.assign(window, { __agentSetupRouter: router })
 
+/**
+ * The screens mount once the session is in, as they do in the app. The Design
+ * Assistant holds the content context it was mounted in, so a page that
+ * mounted before sign-in settled would hold a retired one and send nothing.
+ */
+const SignedIn = ({ children }: { children: ReactNode }) =>
+  useAuthSession().sessionState === 'authenticated' ? <>{children}</> : null
+
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
 await initializeLocalization()
@@ -107,9 +115,11 @@ createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
       <ApiClientProvider client={client}>
-        <AgentIdentityProvider>
-          <RouterProvider router={router} />
-        </AgentIdentityProvider>
+        <SignedIn>
+          <AgentIdentityProvider>
+            <RouterProvider router={router} />
+          </AgentIdentityProvider>
+        </SignedIn>
       </ApiClientProvider>
     </AuthSessionProvider>
   </QueryClientProvider>,
