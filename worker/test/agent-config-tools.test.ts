@@ -35,6 +35,9 @@ const teamId = `00000000-0000-4000-8000-${suite}00000003`
 const channelId = `00000000-0000-4000-8000-${suite}00000004`
 const designerChannelId = `00000000-0000-4000-8000-${suite}00000005`
 const threadId = `00000000-0000-4000-8000-${suite}00000006`
+// A second team of the organisation, where a cross-team request stands.
+const otherProjectId = `00000000-0000-4000-8000-${suite}00000007`
+const otherTeamId = `00000000-0000-4000-8000-${suite}00000008`
 
 const stewardUserId = `00000000-0000-4000-8000-${suite}00000010`
 const otherMemberUserId = `00000000-0000-4000-8000-${suite}00000011`
@@ -68,6 +71,10 @@ const seed = async (prisma: PrismaClient) => {
     data: { id: projectId, name: `p-${suite}`, organizationId: orgId },
   })
   await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
+  await prisma.project.create({
+    data: { id: otherProjectId, name: `p2-${suite}`, organizationId: orgId },
+  })
+  await prisma.team.create({ data: { id: otherTeamId, name: `t2-${suite}`, projectId: otherProjectId } })
   await prisma.channel.createMany({
     data: [
       {
@@ -141,8 +148,8 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.knowledgeSpace.deleteMany({ where: { organizationId: orgId } })
   await prisma.agent.deleteMany({ where: { organizationId: orgId } })
   await prisma.channel.deleteMany({ where: { id: { in: [channelId, designerChannelId] } } })
-  await prisma.team.deleteMany({ where: { id: teamId } })
-  await prisma.project.deleteMany({ where: { id: projectId } })
+  await prisma.team.deleteMany({ where: { id: { in: [teamId, otherTeamId] } } })
+  await prisma.project.deleteMany({ where: { id: { in: [projectId, otherProjectId] } } })
   await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
   await prisma.user.deleteMany({ where: { id: { in: userIds } } })
   await prisma.organization.deleteMany({ where: { id: orgId } })
@@ -163,12 +170,18 @@ const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
 const buildContext = (
   prisma: PrismaClient,
   userId: string,
+  // The team the run acts in; its room is loaded without one, so this is it.
+  selectedTeamId = teamId,
 ): BuiltinToolRuntimeContext =>
   ({
     actorContext: {
-      actionContext: { requestId: `request-${suite}`, teamId },
+      actionContext: { requestId: `request-${suite}`, teamId: selectedTeamId },
       actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId: orgId, projectId, teamId },
+      tenant: {
+        organizationId: orgId,
+        projectId: selectedTeamId === teamId ? projectId : otherProjectId,
+        teamId: selectedTeamId,
+      },
     },
     agentId: designerAgentId,
     agentKind: 'shared',
@@ -347,6 +360,58 @@ dbTest('agent_avatar_update follows the same edit authority', async () => {
       ),
       /managed by Nessie itself/,
     )
+  })
+})
+
+/**
+ * The team is the data boundary (docs/standards/team-model.md). Run in another
+ * team of the organisation, the tool finds no agent of this one — for an
+ * organisation owner too, whose edit authority reaches every agent of the team
+ * they stand in and no other — and answers as it does for an unknown id.
+ */
+dbTest('agent_avatar_update from another team finds no agent, for an organisation owner too', async () => {
+  await withDb(async (prisma) => {
+    const before = await prisma.agent.findUniqueOrThrow({
+      where: { id: personOwnedAgentId },
+      select: { avatarBackgroundColor: true },
+    })
+    const inOtherTeam = buildContext(prisma, orgOwnerUserId, otherTeamId)
+    for (const agentId of [personOwnedAgentId, teamOwnedAgentId]) {
+      assert.match(
+        await refusal(runAgentAvatarUpdateTool(inOtherTeam, {
+          agentId,
+          avatarAttachmentId: null,
+          avatarBackgroundColor: '#F8D7DA',
+        })),
+        /^Agent not found\.$/,
+      )
+    }
+    assert.match(
+      await refusal(runAgentAvatarUpdateTool(inOtherTeam, {
+        agentId: '00000000-0000-4000-8000-ffff00000002',
+        avatarAttachmentId: null,
+      })),
+      /^Agent not found\.$/,
+      'the same answer as an id that names nothing',
+    )
+    const after = await prisma.agent.findUniqueOrThrow({
+      where: { id: personOwnedAgentId },
+      select: { avatarBackgroundColor: true },
+    })
+    assert.equal(after.avatarBackgroundColor, before.avatarBackgroundColor, 'the portrait is untouched')
+
+    // Standing in the agent's own team, the same owner sets it as before.
+    const set = await runAgentAvatarUpdateTool(buildContext(prisma, orgOwnerUserId), {
+      agentId: personOwnedAgentId,
+      avatarAttachmentId: null,
+      avatarBackgroundColor: '#F8D7DA',
+    })
+    assert.match(set.outputPreview, /Cleared the portrait/)
+    const saved = await prisma.agent.findUniqueOrThrow({
+      where: { id: personOwnedAgentId },
+      select: { avatarBackgroundColor: true },
+    })
+    assert.equal(saved.avatarBackgroundColor, '#F8D7DA')
   })
 })
 
