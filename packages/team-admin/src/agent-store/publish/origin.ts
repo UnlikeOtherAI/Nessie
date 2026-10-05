@@ -29,6 +29,7 @@ export const readAgentStoreOrigin = async (
   const install = await prisma.agentListingInstall.findUnique({
     select: {
       listingId: true,
+      includeLearned: true,
       version: { select: { config: true, id: true, number: true } },
     },
     where: { agentId: agent.id },
@@ -39,10 +40,12 @@ export const readAgentStoreOrigin = async (
       select: { name: true, publishedVersion: { select: { number: true } }, slug: true },
       where: { AND: [agentListingVisibleWhere(agentStoreViewerOf(actor)), { id: install.listingId }] },
     }),
-    prisma.agentListingItem.count({ where: { included: true, kind: 'memory', versionId: install.version.id } }),
+    install.includeLearned
+      ? prisma.agentListingItem.count({ where: { included: true, kind: 'memory', versionId: install.version.id } })
+      : Promise.resolve(0),
     prisma.thought.count({
       where: {
-        deletedAt: null,
+        teamId: agent.teamId,
         metadata: { equals: AGENT_STORE_INSTALL_MEMORY_ORIGIN, path: ['memory_origin'] },
         ownerId: agent.id,
         ownerType: 'agent',

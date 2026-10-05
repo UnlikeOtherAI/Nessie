@@ -253,3 +253,21 @@ As the wave reported them; the branch is pushed and not yet reviewed or merged.
   "one published version per listing" is held by the pointer alone, so
   publishing must supersede before it publishes; search must use the same
   dictionaries as the trigger, as `app-search.ts` does.
+
+### Install learning and provenance
+
+- **The installer’s learned-memory choice is durable.** The install adds an
+  `includeLearned` boolean (default false for earlier installs). Its About
+  origin counts zero offered memories when the installer declined them. An
+  explicit retry may only file the selected group, as its original installer
+  on their own agent in the selected team.
+- **Seed identity includes the published item.** Capture keeps two identical
+  texts distinct when they came from two publication items; a partial unique
+  index prevents concurrent retries from filing the same installed item twice.
+  Retired seeds remain counted as filed and are never resurrected by retry.
+- **Core provisioning accepts origin and trust.** Store installs stamp both
+  canonical instruction documents as `import` / `unverified_import`; existing
+  callers keep the provisioner’s existing defaults.
+- **Removal and publication serialize on the listing.** Publish recomputes the
+  removal review requirement under its row lock, so a concurrent moderator
+  removal cannot be bypassed with an earlier authority snapshot.

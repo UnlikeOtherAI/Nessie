@@ -146,7 +146,13 @@ export const publishOrSubmitVersion = async (
       status,
       words: current,
     })
-    const review = current.audience === 'global' || listing.requiresReview
+    // Serialize the removal flag with publication. A moderation removal may
+    // have committed since the authority read above; its requirement wins.
+    await tx.$queryRaw`SELECT id FROM agent_listings WHERE id = ${listing.id}::uuid FOR UPDATE`
+    const liveListing = await tx.agentListing.findUniqueOrThrow({
+      where: { id: listing.id }, select: { requiresReview: true },
+    })
+    const review = current.audience === 'global' || liveListing.requiresReview
     if (!review) {
       const counts = await listVersionInTransaction(tx, { gateDigest: gate.digest, listingId: listing.id, versionId })
       return {

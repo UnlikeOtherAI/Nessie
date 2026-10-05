@@ -141,3 +141,9 @@ children.
 Specs and forward learning work:
 [agent documents](../plans/2026-08-31-agent-documents.md) and
 [agent documents and learning](../plans/2026-09-08-agent-documents-and-learning.md).
+
+Core provisioning accepts explicit origin and trust for newly created versions.
+An Agent Store install supplies `import` and `unverified_import` for both
+canonical instruction files, with the installer as author and an empty
+conversation disclosure basis. The ordinary migration and edit callers retain
+their existing provenance defaults.
