@@ -29,6 +29,7 @@ import { useChannelCall } from './useChannelCall'
 import { useChannelTab } from './useChannelTab'
 import { useConversationsColumnFit } from './useConversationsColumnFit'
 import { useChannelTitleFavorite } from './useChannelTitleFavorite'
+import { workingComposerAgent } from '../working-agent-composer'
 import { useChannelParticipants } from './useChannelParticipants'
 import { useChannelChatTools } from './useChannelChatTools'
 import { useChannelMessageSurface } from './useChannelMessageSurface'
@@ -281,14 +282,12 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
       : activeChannel?.type === 'dm'
         ? t('channels.messageRecipient', { recipient: activeChannel.label })
         : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') })
-  const steeringAgent = activeChannel?.type === 'dm'
-    && !isExternalAgentActiveChannel && !activeChannel.isGroupDm
-    && channelUsers.length === 1 && channelUsers[0]?.id === me?.user.id
-    && boundAgents.length === 1
-    ? boundAgents[0] : null
-  const composePlaceholder = steeringAgent && messageSurface.pendingMessages.some(
-    (entry) => entry.agentId === steeringAgent.id && entry.rootMessageId === null,
-  ) ? t('channels.messageWorkingAgent', { recipient: steeringAgent.name }) : idleComposePlaceholder
+  const steeringAgentName = workingComposerAgent({
+    channel: activeChannel, users: channelUsers, agents: boundAgents, currentUserId: me?.user.id,
+    pending: messageSurface.pendingMessages, rootMessageId: null,
+  })
+  const composePlaceholder = steeringAgentName
+    ? t('channels.messageWorkingAgent', { recipient: steeringAgentName }) : idleComposePlaceholder
 
   // A conversation's Details: the pushed screen on `single`, a sheet on
   // `split`, and the header's two doorways into it.
