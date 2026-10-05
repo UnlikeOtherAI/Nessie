@@ -203,3 +203,31 @@ the decision, and why — so nobody re-litigates a settled point.
   a native bar can draw. Their Material glyph names (`store`,
   `verified-user`) were chosen from the long-standing set and have not been
   seen on a device.
+
+### Wave 1a — tables (`agent-store/w1a-tables`, `e76e5a149`, `fa06009cd`)
+
+As the wave reported them; the branch is pushed and not yet reviewed or merged.
+
+- **Refusals carry `statusCode`, one per code**, like the package's other coded
+  errors, and map through `sendApiError`.
+- **An agent the caller cannot reach answers `AGENT_NOT_FOUND`**, the 404
+  `/api/agents/:agentId` itself gives; the contract has no store code for it.
+  Open: add one to the contract, or keep the house code.
+- **Both authority functions take the Documents-home read as a dependency**
+  (`AgentStoreAuthorityDeps.canReadAgentDocumentsHome`), because that check
+  lives in the API.
+- **An install's foreign keys are deferred, not immediate.** Deleting an
+  organisation that added its own listing passed or failed on the order two
+  cascades fired. History is still protected at commit; a publishing
+  organisation cannot be deleted while another organisation holds an install.
+- **Publish authority checks reachability before publishability**, so a
+  built-in agent answers 404 there and its `built_in` reason comes from the
+  publication read.
+- **Item CHECKs are "exactly"**: a document carries a role and a memory a kind.
+- **A `## ` line inside a block is escaped, not refused**, and the parsers
+  enforce the checklist writer's own limits.
+- **Not built, for 1b to settle:** the install row has no "how many were filed"
+  column (count thoughts by `metadata.store.itemId` instead, or add one);
+  "one published version per listing" is held by the pointer alone, so
+  publishing must supersede before it publishes; search must use the same
+  dictionaries as the trigger, as `app-search.ts` does.
