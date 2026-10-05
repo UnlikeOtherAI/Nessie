@@ -146,3 +146,7 @@ is `test:e2e:agent-store-real`: it drives the real API and embedded worker with
 deterministic model responses and checks persisted documents, schedules,
 memories, recall, review and cross-organisation installs. A fixture screenshot
 proves rendering, not persistence or a live model provider.
+
+Preparation model calls own a referenced per-call deadline, including when a
+provider hangs without retaining a socket. Success, failure and job cancellation
+clear that timer; timeout still marks the call failed and keeps the gate closed.
