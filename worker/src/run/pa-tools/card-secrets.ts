@@ -70,6 +70,16 @@ export const assertCardSecretDestinations = async (
       continue
     }
 
+    // A page password names a browser and an origin, which only the worker may
+    // read off the page (`browser_secret_request`). A card a model wrote can
+    // never name them, so `card_post` refuses the destination outright.
+    if (block.destination.kind === 'browser_field') {
+      throw new Error(
+        `Field "${block.key}" asks for a password for a page, which only browser_secret_request can ask for: `
+        + 'call it with the password field\'s nodeId from browser_observe.',
+      )
+    }
+
     if (block.destination.kind === 'browserbase_connection') {
       // The connection is authorized against the person who presses, not the
       // agent posting the card. The API mirrors the Settings route at press

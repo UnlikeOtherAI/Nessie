@@ -280,8 +280,9 @@ runDatabaseTest('two owners share one live browser and neither reaches the other
     await closeLiveTab(prisma, { cdp: a, sessionId: scout.sessionId, handle: opened.handle })
 
     // Capture saves each owner's own tabs only.
-    assert.equal(await captureSessionTabs(prisma, { cdp: a, sessionId: scout.sessionId }), true)
-    assert.equal(await captureSessionTabs(prisma, { cdp: b, sessionId: clerk.sessionId }), true)
+    const encryptionSecret = 'test-auth-secret'
+    assert.equal(await captureSessionTabs(prisma, { cdp: a, encryptionSecret, sessionId: scout.sessionId }), true)
+    assert.equal(await captureSessionTabs(prisma, { cdp: b, encryptionSecret, sessionId: clerk.sessionId }), true)
     const saved = async (agentId: string) => (await listAgentBrowserTabs(prisma, {
       organizationId: s.organizationId, agentBrowserId: s.store.id, owner: { agentId },
     })).map((tab) => tab.url)

@@ -181,6 +181,11 @@
     "liveTakeControl": "Live-Vorschau. Übernimm die Steuerung, um den Browser zu verwenden.",
     "agentBrowser": "Browser von {{agent}}"
   },
+  "handoff": {
+    "signInTo": "Melde dich an bei: {{sites}}",
+    "thenHandBack": "Wenn du fertig bist, gib den Computer an {{agent}} zurück.",
+    "handBackTo": "An {{agent}} zurückgeben"
+  },
   "preview": {
     "closing": "Browser wird geschlossen.",
     "closesIn": "Wird in {{time}} geschlossen.",

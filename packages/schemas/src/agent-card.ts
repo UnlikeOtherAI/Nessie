@@ -400,7 +400,13 @@ const PresentedSecretBlockSchema = z
     key: AgentCardKeySchema,
     label: z.string(),
     help: z.string().optional(),
+    /** Where the value is kept, or — for `page` — the host it is entered on. */
     destinationLabel: z.string(),
+    /**
+     * `store`: kept in a credential store. `page`: entered into a page in the
+     * agent's browser and kept nowhere. Absent on an older card means `store`.
+     */
+    delivery: z.enum(['store', 'page']).optional(),
   })
   .strict()
 
@@ -464,11 +470,47 @@ export type AgentCardChatAnswer = z.infer<typeof AgentCardChatAnswerSchema>
  * actionable?" flag the client trusts: it folds status, expiry, and whether
  * this particular viewer is a respondent into one server decision.
  */
+export const BROWSER_SIGN_IN_MAX_SITES = 6
+
+/** A page the agent left open for the person to sign in on. */
+export const BrowserSignInSiteSchema = z.object({
+  label: z.string().trim().min(1).max(40),
+  /** Host of that page, read from the tab by the worker: "www.amazon.co.uk". */
+  host: z.string().min(1).max(253),
+}).strict()
+export type BrowserSignInSite = z.infer<typeof BrowserSignInSiteSchema>
+
+/**
+ * Where "Open computer" leads. `here`: this conversation is the private home
+ * of the card's agent and this person, so they drive the agent's own tabs in
+ * its Browser tool. `self`: their own browser, in their conversation with
+ * themselves, on the session the card names.
+ */
+export const BrowserSignInDoorwaySchema = z.enum(['here', 'self'])
+export type BrowserSignInDoorway = z.infer<typeof BrowserSignInDoorwaySchema>
+
+/**
+ * `waiting`: nobody has taken the controls on this session since the card.
+ * `open`: this person has a live browser on it now. `signed_in`: they took
+ * the controls since the card and no browser of theirs is open on it, so Done
+ * will be accepted. Computed at read time; never stored.
+ */
+export const BrowserSignInStateSchema = z.enum(['waiting', 'open', 'signed_in'])
+export type BrowserSignInState = z.infer<typeof BrowserSignInStateSchema>
+
 export const BrowserLoginCardPresenterSchema = z.object({
   mode: z.literal('session'),
   service: z.string().min(1).max(200),
   /** Which of the person's browsers the sign-in belongs in. */
   session: z.enum(['personal', 'team']),
+  /** The pages to sign in on. Absent from a server that predates them. */
+  sites: z.array(BrowserSignInSiteSchema).max(BROWSER_SIGN_IN_MAX_SITES).optional(),
+  /** Absent means `self`. */
+  doorway: BrowserSignInDoorwaySchema.optional(),
+  /** The conversation `here` opens; null for `self`. */
+  channelId: z.string().uuid().nullable().optional(),
+  /** Absent means `waiting`. */
+  state: BrowserSignInStateSchema.optional(),
 }).strict()
 
 /**
@@ -481,6 +523,8 @@ export const BrowserSignInCardRecordSchema = z.object({
   mode: z.literal('session'),
   service: z.string().min(1).max(200),
   session: z.enum(['personal', 'team']),
+  /** The agent's own tabs it left open for the person; absent on older cards. */
+  sites: z.array(BrowserSignInSiteSchema).max(BROWSER_SIGN_IN_MAX_SITES).optional(),
 }).strict()
 export type BrowserSignInCardRecord = z.infer<typeof BrowserSignInCardRecordSchema>
 export type BrowserLoginCardPresenter = z.infer<typeof BrowserLoginCardPresenterSchema>

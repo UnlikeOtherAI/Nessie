@@ -192,8 +192,16 @@ export const presentAgentCard = async (
       : []
 
   const secretLabels: Record<string, string> = {}
+  // Where a typed value goes: a credential store, or — for a secure entry —
+  // straight into a page, labelled by the host it is entered on.
+  const secretDelivery: Record<string, 'store' | 'page'> = {}
   for (const block of spec.blocks) {
     if (block.type !== 'secret') continue
+    secretDelivery[block.key] = block.destination.kind === 'browser_field' ? 'page' : 'store'
+    if (block.destination.kind === 'browser_field') {
+      secretLabels[block.key] = new URL(block.destination.origin).host
+      continue
+    }
     if (block.destination.kind === 'vault_secret') {
       // Named, not described: the person is about to save this under a name
       // they will see again on the Secrets screen, so the label is that name.
@@ -245,7 +253,8 @@ export const presentAgentCard = async (
     actions: spec.actions,
     agentId: card.agent.id,
     agentName: card.agent.name,
-    blocks: presentAgentCardBlocks(spec, secretLabels),
+    blocks: presentAgentCardBlocks(spec, secretLabels).map((block) =>
+      (block.type === 'secret' ? { ...block, delivery: secretDelivery[block.key] ?? 'store' } : block)),
     browserLogin: action === 'respond'
       ? (() => {
         const signIn = readBrowserSignIn(card.browserLogin)

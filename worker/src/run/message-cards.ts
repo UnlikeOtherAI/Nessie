@@ -6,6 +6,8 @@ import {
 } from '@nessie/schemas'
 import { buildAgentCardStateNote, isAgentCardChatAnswer, type AgentCardValue } from '@nessie/team-admin'
 
+import { secureEntryNotes } from './browser-cloud/secure-entry-note.js'
+
 /**
  * Cards in the model's context.
  *
@@ -82,6 +84,7 @@ export const loadMessageCardNotes = async (
         resolvedAtLabel: card.resolvedAt?.toISOString() ?? null,
         resolvedByName: card.resolvedBy?.displayName ?? null,
         secretKeys: Object.keys(secretOutcomes),
+        secretNotes: secureEntryNotes(secretOutcomes),
         spec: spec.data,
         status: card.status,
         waitingForNames: card.respondentUserIds.map(
