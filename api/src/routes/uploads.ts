@@ -18,7 +18,7 @@ import { createApiResponse, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { toAttachmentRecord } from '../contracts/messaging.js'
 import { enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
-import { canAccessAttachment, canAccessMessageAttachment } from '../services/attachments.js'
+import { canAccessAttachment, canAccessMessageAttachment } from '@nessie/dashboard'
 import type { RouteDeps } from './types.js'
 
 // Chat/avatar uploads keep a 25 MB ceiling even though the global multipart

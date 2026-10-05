@@ -2,13 +2,13 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { parseAgentId, parseRunId, type WsScope, type WsSnapshot } from '@nessie/schemas'
 import {
   buildAccessibleChannelWhere,
+  buildDisclosureReadableThreadWhere,
   isSystemManagedAgent,
 } from '@nessie/team-admin'
 
 import { filterReadableAgentRuns, type DisclosureAgentVisibilityScope } from './agent-read-disclosure.js'
 import {
   buildAccessibleRunWhere,
-  buildDisclosureReadableThreadWhere,
   toTimestamp,
 } from './agent-read-primitives.js'
 import { ACTIVE_RUN_STATUSES } from './run-access.js'

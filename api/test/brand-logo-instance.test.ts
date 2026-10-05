@@ -6,11 +6,11 @@ import { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 
 import type { PrismaClient } from '@prisma/client'
+import { isRelinkableAttachment } from '@nessie/dashboard'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerOrganizationRoutes } from '../src/routes/organizations.js'
-import { isRelinkableAttachment } from '../src/services/attachments.js'
 
 /**
  * `GET /api/brand/logo` paints the unauthenticated sign-in screen, so it is

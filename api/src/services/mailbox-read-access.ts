@@ -1,10 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { canUserReadDisclosureBasis } from '@nessie/runtime'
-import { canReadCommunicationAgent } from '@nessie/team-admin'
+import { buildDisclosureReadableThreadWhere, canReadCommunicationAgent } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-
-import { buildDisclosureReadableThreadWhere } from './agent-read-primitives.js'
 
 const basisSchema = z.array(z.object({ scopeId: z.string().min(1), scopeType: z.string().min(1) }))
 const sourcesSchema = z.array(z.object({
