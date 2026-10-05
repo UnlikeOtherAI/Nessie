@@ -37,31 +37,35 @@ const EstimateFields = ({ credits, draft, name, onChange }: {
 }) => {
   const { t } = useTranslation('agentSetup')
   const disabled = draft.pair === null
+  // A figure and its word stay together when the row wraps, and the field is
+  // as wide as the number it holds rather than the row.
+  const figure = (
+    value: string,
+    label: string,
+    word: string,
+    onType: (typed: string) => void,
+  ) => (
+    <span className="inline-flex items-center gap-2">
+      <Input
+        aria-label={label}
+        disabled={disabled}
+        inputMode="numeric"
+        onChange={(event) => onType(event.target.value)}
+        placeholder="—"
+        size="compact"
+        style={{ width: '5.5rem' }}
+        value={value}
+      />
+      <span>{word}</span>
+    </span>
+  )
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-[color:var(--tx2)]">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[color:var(--tx2)]">
       <span>{t('installation.estimateLead', { credits })}</span>
-      <Input
-        aria-label={t('installation.repliesFor', { name })}
-        className="w-24"
-        disabled={disabled}
-        inputMode="numeric"
-        onChange={(event) => onChange({ replies: event.target.value })}
-        placeholder="—"
-        size="compact"
-        value={draft.replies}
-      />
-      <span>{t('installation.replies')}</span>
-      <Input
-        aria-label={t('installation.tasksFor', { name })}
-        className="w-24"
-        disabled={disabled}
-        inputMode="numeric"
-        onChange={(event) => onChange({ tasks: event.target.value })}
-        placeholder="—"
-        size="compact"
-        value={draft.tasks}
-      />
-      <span>{t('installation.tasks')}</span>
+      {figure(draft.replies, t('installation.repliesFor', { name }), t('installation.replies'),
+        (replies) => onChange({ replies }))}
+      {figure(draft.tasks, t('installation.tasksFor', { name }), t('installation.tasks'),
+        (tasks) => onChange({ tasks }))}
     </div>
   )
 }

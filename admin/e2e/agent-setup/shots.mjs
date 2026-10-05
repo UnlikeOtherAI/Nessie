@@ -37,7 +37,19 @@ try {
     }
     const shoot = async (page, name) => {
       await page.waitForTimeout(400)
-      await page.screenshot({ fullPage: true, path: resolve(screenshots, `${viewport.name}-${name}.png`) })
+      await page.screenshot({ path: resolve(screenshots, `${viewport.name}-${name}.png`) })
+      // The page scrolls inside its own body, so the rest of it is a second picture.
+      const scrolled = await page.evaluate(() => {
+        const body = document.querySelector('.admin-page-body')
+        if (!body || body.scrollHeight <= body.clientHeight + 8) return false
+        body.scrollTop = body.scrollHeight
+        return true
+      })
+      if (scrolled) {
+        await page.waitForTimeout(200)
+        await page.screenshot({ path: resolve(screenshots, `${viewport.name}-${name}-end.png`) })
+        await page.evaluate(() => { document.querySelector('.admin-page-body').scrollTop = 0 })
+      }
       const unanswered = await page.evaluate(() => window.__agentSetupFixture.unanswered)
       if (unanswered.length > 0) problems.push(`${name}: unanswered ${[...new Set(unanswered)].join(', ')}`)
     }
