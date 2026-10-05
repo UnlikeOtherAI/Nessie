@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { acquireCdp } from './session-pool.js'
 import { poolFor } from './browser-tool-access.js'
+import { sessionScrub } from './secure-entry-output.js'
 
 export const LoginSitesSchema = z.array(z.object({
   label: z.string().trim().min(1).max(40), tab: BrowserTabHandleSchema,
@@ -21,6 +22,7 @@ export const resolveLoginSites = async (
   const cdp = await acquireCdp(poolFor(deps), session.id)
   if (!cdp) return null
   const tabs = await liveTabs(deps.prisma, { cdp, sessionId: session.id })
+  const scrub = await sessionScrub(deps, deps.prisma, session.id)
   const sites: Array<{ label: string; host: string }> = []
   for (const requested of input.sites) {
     const tab = tabs.find((candidate) => candidate.handle === requested.tab)
@@ -28,7 +30,7 @@ export const resolveLoginSites = async (
     try {
       const url = new URL(tab.url)
       if (!['https:', 'http:'].includes(url.protocol) || !url.hostname) return null
-      sites.push({ label: requested.label, host: url.hostname })
+      sites.push({ label: requested.label, host: scrub(url.hostname).slice(0, 253) })
     } catch { return null }
   }
   return sites

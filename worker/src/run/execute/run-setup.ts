@@ -1,4 +1,4 @@
-import { releaseSessionsForRun } from '@nessie/browser-cloud'
+import { prepareContinuationBrowserSessions } from '../browser-cloud/continuation-sessions.js'
 import { privateTodoRecallScopeForTools, stampAgentTodoRead } from './agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
 import type { RunExecutionSetup } from './run-setup-contract.js'
@@ -43,7 +43,7 @@ import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
 import { prepareRunExecutorToolset } from './run-setup-executor.js'
 import { viewerSatisfiesBasis } from '@nessie/runtime'
 import { resolveLiveEntitlements } from '@nessie/runtime'
-import { resolveDisclosureViewer } from './disclosure-viewer.js'
+import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { loadToolSelection } from './tool-registry.js'
 import {
@@ -88,13 +88,7 @@ export const prepareRunExecution = async (
     prompt: string
   },
 ): Promise<RunExecutionSetup> => {
-  // The resume transaction transfers live owners; only expired leftovers remain
-  // on the parked run. Capture and stop them before this continuation can open.
-  if (context.run.continuationOfRunId && deps.cloudBrowser) {
-    await releaseSessionsForRun(deps.cloudBrowser, {
-      runId: context.run.continuationOfRunId, releasedBy: 'continuation_expired',
-    })
-  }
+  await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
   const { allowedBuiltinIds: allowedToolIds, selectedOperationIds } =
     await loadToolSelection(deps.prisma, context)
 
@@ -419,18 +413,7 @@ export const prepareRunExecution = async (
   // own turn — reading as that person, not as someone they act for — what
   // enters from here on is what their request fetched, and a reply built only
   // on it is them sharing it with the room (rule 4, `roomShareOf`).
-  if (
-    liveRequester
-    && viewer.kind === 'user'
-    && viewer.userId === payload.actorContext.actor.actorId
-    && !context.run.delegationInvocationId
-  ) {
-    context.consumedSources.openRequestedReads({
-      messageId: payload.messageId,
-      scopeKeys: new Set(viewer.scopes.map((scope) => `${scope.scopeType}:${scope.scopeId}`)),
-      userId: viewer.userId,
-    })
-  }
+  openRunRequestedReads(context, payload, viewer, liveRequester)
 
   return {
     allowedToolIds,

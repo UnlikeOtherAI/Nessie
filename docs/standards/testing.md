@@ -190,3 +190,9 @@ this measurement boundary.
 ### Transaction race barriers
 
 A database test that holds several transaction callbacks at a barrier must configure enough connections for every participant and any root preflight reads. The five-way epic-placement race uses six connections explicitly; a CPU-derived pool smaller than the barrier cannot release and exhausts transaction budgets before the actual row-lock contention begins. Keep the concurrent participants and transaction timeout assertions intact.
+
+The cloud-browser request-fence CDP test runs only when `CHROMIUM_PATH` points
+at a test Chrome binary; `OPENSSL_PATH` optionally names OpenSSL for its
+throwaway HTTPS fixture. Both are declared in Turbo's test environment, so the
+prescribed Turbo path can run the real browser proof. A skipped CDP test is
+reported as unverified, regardless of the package's other passing tests.

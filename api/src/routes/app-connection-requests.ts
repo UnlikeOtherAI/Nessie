@@ -1,3 +1,4 @@
+import { announceAppConnectionRequest } from '../services/app-connection-announce.js'
 import { buildOAuthCallbackUrl } from './mcp/oauth.js'
 import { submitAppConnectionClient, selectAppConnectionResource } from '../services/app-connection-client-actions.js'
 import { AppConnectionRequestClientSchema, AppConnectionRequestResourceSchema, AppConnectionRequestSecretSchema, BeginAppConnectionRequestSchema } from '@nessie/schemas'
@@ -73,6 +74,8 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
         }
         if (sendAppsConnectError(reply, error)) return reply
         throw error
+      } finally {
+        await announceAppConnectionRequest(deps, params.id)
       }
     })
   }
@@ -84,7 +87,7 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
       if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
       const params = parseInput(RequestParamsSchema, request.params, reply, 'id')
       if (!params) return reply
-      const secret = action === 'secret' ? parseInput(AppConnectionRequestClientSchema, AppConnectionRequestResourceSchema, AppConnectionRequestSecretSchema, request.body, reply) : null
+      const secret = action === 'secret' ? parseInput(AppConnectionRequestSecretSchema, request.body, reply) : null
       if (action === 'secret' && !secret) return reply
       const context = buildAppConnectContext(request, reply, actorContext, deps)
       if (!context) return reply
@@ -102,6 +105,8 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
         }
         if (sendAppsConnectError(reply, error)) return reply
         throw error
+      } finally {
+        await announceAppConnectionRequest(deps, params.id)
       }
     })
   }
@@ -136,6 +141,8 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
       }
       if (sendAppsConnectError(reply, error)) return reply
       throw error
+    } finally {
+      await announceAppConnectionRequest(deps, params.id)
     }
   })
 }
