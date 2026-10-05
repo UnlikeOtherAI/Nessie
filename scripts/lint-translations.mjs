@@ -284,7 +284,10 @@ export async function checkTranslations(i18nRoot, sourceRoot, { advanced = false
         const namespaceCatalog = sourceCatalogs.get(namespace);
         const relativeFile = relative(sourceRoot, file);
         if (!namespaceCatalog) errors.push(`${relativeFile}: useTranslation references unknown namespace ${namespace}`);
-        else if (!namespaceCatalog.has(key)) errors.push(`${relativeFile}: missing translation key ${namespace}.${key}`);
+        else if (!namespaceCatalog.has(key)
+          && !(namespaceCatalog.has(`${key}_one`) && namespaceCatalog.has(`${key}_other`))) {
+          errors.push(`${relativeFile}: missing translation key ${namespace}.${key}`);
+        }
       }
     }
   }
