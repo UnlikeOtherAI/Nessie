@@ -171,3 +171,10 @@ unacknowledged, and unseen people. The author can manually request one direct
 message reminder to each currently eligible person who has not acknowledged;
 the reminder is authored by the original sender and links to the exact post. Queue
 retries use the receipt's `reminderMessageId` to avoid duplicate DMs.
+
+## Agent Store review alerts
+
+`agent_store` alerts notify super-admins of submissions and publication
+managers of decisions or removal. Their event keys deduplicate retries. Review
+alerts are visible only to a current super-admin; manager alerts require the
+publishing team and current management authority. See [Agent Store](agent-store.md).

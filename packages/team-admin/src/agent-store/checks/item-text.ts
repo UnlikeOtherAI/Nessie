@@ -55,7 +55,14 @@ export type ChecklistItemValue = {
 
 export type ScheduleItemValue = { name: string; prompt: string }
 
-export type ListingItemValue = { name: string; role: string; summary: string; description: string; changeNote?: string | null }
+export type ListingItemValue = {
+  name: string
+  role: string
+  summary: string
+  description: string
+  changeNote?: string | null
+  declarations?: string | null
+}
 
 const STEP_HEADING = /^## /
 /** A line a parser would read as a step heading, or as an escaped one. */
@@ -178,7 +185,7 @@ export const formatListingItemText = (value: ListingItemValue): string => {
   if (name === '') throw shapeError('listing')
   const role = oneLine(value.role)
   const heading = role === '' ? `# ${name}` : `# ${name}\n${role}`
-  return [heading, oneLine(value.summary), block(value.description), block(value.changeNote ?? '')]
+  return [heading, oneLine(value.summary), block(value.description), block(value.changeNote ?? ''), block(value.declarations ?? '')]
     .filter((part) => part !== '').join('\n\n')
 }
 

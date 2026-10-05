@@ -604,3 +604,10 @@ On coarse pointers, the shared `admin-button` and `Dialog` close control have
 at least a 44px target. The close control reserves its own space beside a
 shrinkable title. Inline form choices pass the existing `TabBar.touchTarget`
 option, as do billing and usage filters. Desktop geometry is unchanged.
+
+## Catalogue surfaces
+
+Apps and the [Agent Store](agent-store.md) share
+`admin/src/components/shared/catalogue/` for shelves, grids and their search
+and category controls. Their card class constants preserve the Apps markup
+without adding wrapper elements. Domain actions remain in their own cards.

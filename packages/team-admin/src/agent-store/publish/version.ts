@@ -14,6 +14,7 @@ import { publishAudiencesFor, type AgentStoreDeps } from '../authority.js'
 import { formatListingItemText, parseChecklistItemText, parseScheduleItemText, preparedItemTitle } from '../checks/item-text.js'
 import { parseStoredFindings, preparedTextDigest } from '../checks/stored-findings.js'
 import { AgentStoreError } from '../errors.js'
+import { snapshotDeclarationText } from '../snapshot-config.js'
 import { lockEditableVersion, lockVersion } from './gate.js'
 import { enqueueAgentStorePrepare } from './prepare-job.js'
 import { ITEMS_ALWAYS_INCLUDED, presentVersionDetail } from './version-read.js'
@@ -81,7 +82,10 @@ export const patchVersion = async (
     if (!words) return
     // The listing's words are an item of their own, never edited as text:
     // regenerated from the form and checked again when they changed.
-    const text = formatListingItemText(words)
+    const config = await tx.agentListingVersion.findUniqueOrThrow({
+      where: { id: versionId }, select: { config: true },
+    })
+    const text = formatListingItemText({ ...words, declarations: snapshotDeclarationText(config.config) })
     const digest = preparedTextDigest(text)
     const changed = await tx.agentListingItem.updateMany({
       data: { findings: [], preparedDigest: digest, preparedText: text, state: 'checking', title: words.name },
