@@ -96,7 +96,7 @@ const collectItems = async (
       folder: document.folder,
       kind: 'document' as const,
       sourceRef: { kind: 'document', pageId: document.id, versionId: document.versionId },
-      sourceText: text,
+      sourceText: `# ${document.title}\n\n${text}`,
       title: document.title,
     }
   }))
@@ -145,12 +145,10 @@ const checkLimits = (items: readonly ItemDraft[], listingText: string): void => 
 
 const BASE32 = 'abcdefghijklmnopqrstuvwxyz234567'
 
-/** kebab(name) + "-" + six base32 characters: fixed when the listing is made, never changed. */
-const newListingSlug = (name: string): string => {
-  const kebab = name.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/g, '')
-  const suffix = [...randomBytes(6)].map((byte) => BASE32[byte % 32]).join('')
-  return `${kebab || 'agent'}-${suffix}`
+/** Opaque stable address: no unreviewed publisher text enters a public URL. */
+const newListingSlug = (): string => {
+  const suffix = [...randomBytes(12)].map((byte) => BASE32[byte % 32]).join('')
+  return `agent-${suffix}`
 }
 
 export type DraftCreated = {
@@ -188,13 +186,27 @@ export const createDraftVersion = async (
   }
   checkSelection(sources, body.selection)
   const words = { description: body.listing.description, name: body.listing.name, role: body.listing.role,
-    summary: body.listing.summary }
+    summary: body.listing.summary, changeNote: body.listing.changeNote ?? null }
   const listingText = formatListingItemText(words)
   const items = await collectItems(deps, actor, sources, body.selection)
   checkLimits(items, listingText)
   const agent = await prisma.agent.findUniqueOrThrow({ select: SNAPSHOT_AGENT_SELECT, where: { id: sources.agent.id } })
   const config = await buildSnapshotConfig(prisma, agent, sources.agent)
   const attribution = attributionFromActorContext(actor, { agentId: agent.id, systemComponent: 'agent-store' })
+  const folderLabels = new Map<string, string>()
+  const neutralFolder = (path: string | null): string | null => {
+    if (!path) return null
+    let prefix = ''
+    return path.split('/').filter(Boolean).map((part) => {
+      prefix += `/${part}`
+      let label = folderLabels.get(prefix)
+      if (!label) {
+        label = `Folder ${folderLabels.size + 1}`
+        folderLabels.set(prefix, label)
+      }
+      return label
+    }).join('/') || null
+  }
   const picture = body.selection.picture && sources.pictureAttachmentId
     ? await deps.files.copy(sources.pictureAttachmentId, {
       attribution,
@@ -204,6 +216,9 @@ export const createDraftVersion = async (
     })
     : null
   if (body.selection.picture && !picture) throw selectionInvalid({ picture: ['picture'] })
+  if (picture) await prisma.attachment.update({
+    where: { id: picture.attachment.id }, data: { filename: 'agent-picture' },
+  })
   const counts = countsOfItems(items.map((item) => ({ ...item, included: true })))
   try {
     return await prisma.$transaction(async (tx) => {
@@ -216,7 +231,7 @@ export const createDraftVersion = async (
           organizationId: sources.agent.organizationId,
           role: words.role,
           showPublisher: body.showPublisher,
-          slug: newListingSlug(words.name),
+          slug: newListingSlug(),
           sourceAgentId: sources.agent.id,
           summary: words.summary,
           teamId: sources.agent.teamId,
@@ -257,7 +272,9 @@ export const createDraftVersion = async (
           },
           ...items.map((item, index) => ({
             documentRole: item.documentRole ?? null,
-            folder: item.folder ?? null,
+            // Preserve folder topology with neutral labels; original folder
+            // names never leave the publisher’s inventory.
+            folder: neutralFolder(item.folder ?? null),
             kind: item.kind,
             memoryKind: item.memoryKind ?? null,
             position: index + 1,
