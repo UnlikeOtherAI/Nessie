@@ -23,8 +23,13 @@ an agent in the middle of long work, and how they talk to it while it works.
    the parked run holds the conversation's slot and their message pends
    behind it.
 3. A step has no count, and the chat card shows no steps.
-4. A message sent while a run is working is not read until the run ends, and
-   there is no pause.
+4. A message sent while a run is working is not read until the run ends.
+   Stop keeps nothing: it writes no checkpoint, so there is no pause.
+5. A waiting card that expires leaves its run parked for good. The sweep
+   flips the card and nothing else; an expired approval ends its run, an
+   expired card does not. Neither expiry nor cancel publishes `card.updated`.
+6. The press body caps every string at 4,000 characters, while a `textarea`
+   may declare 100,000 (the mail card does), so a long answer is refused.
 
 ## 1. The `choice` block
 
@@ -93,6 +98,10 @@ Validation at the press, when the action submits:
 passes the same secret interception as a plain input
 (`SECRET_INTERCEPTED`).
 
+The string arm's bound becomes `AGENT_CARD_MAX_INPUT_CHARS`; each field's own
+`maxLength` is already enforced by `validateAgentCardSubmission`. That closes
+gap 6.
+
 ### What the press writes
 
 The response message says the answer in words, one line per field, with
@@ -143,9 +152,30 @@ message as the answer.
 
 ```ts
 // AgentCardPresenterSchema gains
-/** A respondent answered in words; the card took no press. */
-answeredInChat: z.boolean(),
+/** A respondent answered in words; the card took no press. Null otherwise. */
+chatAnswer: z.object({ byName: z.string().nullable(), at: z.string() }).strict().nullable(),
 ```
+
+A typed answer has no action, so `resolvedActionKey` stays null and the
+presenter's `resolution` stays null; `chatAnswer` is what the card shows.
+
+**Where.** The top-level transaction of `createThreadMessage`
+(`api/src/services/message-create.ts`) — the API, because
+`resumeSuspendedRun` lives only there. It reuses the claim-and-resume block
+of `respondToAgentCard` (`agent-card-response.ts` :299-386) with the typed
+message as `responseMessageId`, skips `enqueueOrchestrateDecide` as a press
+and `ticketWorkSteer` already do (or `resolveCardResponseDecisions` queues a
+second reply), and publishes `card.updated` after commit. Ticket-work threads
+keep their own steer. The continuation must be shown the typed message: a run
+parked on a card inside a reply thread reads a root-scoped window, so the
+test covers a card in the main chat **and** one under a reply.
+
+**An expired waiting card ends its run**, the way an expired approval does
+(`approvals.ts` :407-443): `sweepExpiredAgentCards` terminalises the run that
+waits on the card, with a stop notice that says the question expired, so the
+conversation's slot is free and pending messages drain. It does not wake the
+agent; a person's next message starts an ordinary run. Expiry and cancel now
+publish `card.updated`.
 
 The existing typed path for prepared buttons is unchanged; it is for cards
 that do not wait.
@@ -176,4 +206,74 @@ realtime event it already listens to.
 
 ## 4. Steering
 
-Filled in below once the run-loop seams are pinned; see "Seams".
+### A message reaches a working run
+
+**Rule.** In a conversation whose only person is the one talking, a top-level
+message from the run's requester, sent while that agent's run is `running`,
+is given to that run at its next dispatch boundary as a user turn. The run's
+one final message answers everything; no second reply run starts.
+
+Today the message is stored as a `RunThreadPendingMessage` and drained after
+the run ends. The change is who drains it.
+
+- **Where.** After `markDispatchBoundary(null)` in
+  `worker/src/run/agentic-loop.ts` (:521), beside the existing user-role
+  `loopNudge`, and never on a re-entry pass (:293).
+- **Claim.** Under `acquireThreadRunLock`, the run takes the pending rows for
+  its own agent and thread that its requester wrote and that are ordinary
+  messages — not drain-alone, override, credit-cap or another sender's rows.
+  The claim and the crash checkpoint that contains the injected turn commit
+  together: a crash before it leaves the rows pending, a crash after it finds
+  them in the transcript, and either way the agent answers once.
+- **Admission.** The turn enters through the same disclosure admission and
+  `ConsumedSourceSink` feed that `loadConversation` gives a trigger message
+  (`prompt.ts` :385-516), attachments included, as a new arm of the closed
+  provenance union (`provenanced-provider-input.ts`).
+- **No judgement.** The orchestrator already decided this message is for this
+  agent when it pended it; nothing reads its content again.
+- **Marker.** The 👀 working marker is painted on the message when it is
+  claimed.
+- Budgets do not reset.
+
+### Pause
+
+Stop abandons: it writes no checkpoint and discards crash state. **Pause**
+keeps the run's place.
+
+- `POST /api/runs/:runId/pause`, authorised exactly as cancel is, sets a
+  flag the loop reads at the same boundary as the cancel probe
+  (`checkCancelled`, `run-loop-lifecycle.ts` :51-57).
+- The loop then takes the existing wind-down handover (`run-stop.ts`
+  :156-159, :209-212) with `stopReason: 'paused'`: a checkpoint, and a notice
+  stamped `metadata.runStop = { runId, stopReason, checkpointId, continuable:
+  true }`. The existing **Continue** button resumes it
+  (`run-continuation.ts` :110-132), and so does a reply.
+- A parked or queued run has nothing to pause; the route answers `409`.
+
+### Two hours of work
+
+Interactive runs never continue themselves, and a run is about forty minutes
+of work on the default budget. Nothing clamps `runLimits`, and only a
+blueprint can set them. The CFO blueprint sets a two-hour wall clock
+([its chapter](xero-evidence-and-cfo.md)); the purchase register is the
+resume state when a run does stop; Continue and a typed reply both pick up
+its checkpoint.
+
+## Seams
+
+| What | Where |
+| --- | --- |
+| Block and spec schemas | `packages/schemas/src/agent-card.ts` (`InputBlockSchema` :174-226, spec rules :300-318) |
+| Press body and result | `packages/schemas/src/agent-card-message-schema.ts` (:58-64), parsed at `api/src/routes/agent-cards.ts` :60 |
+| Value validation | `validateAgentCardSubmission`, `packages/team-admin/src/agent-card-values.ts` :59-119, via `prepareResponse` (`api/src/services/agent-card-response.ts` :86) and `validateSubmission` (`api/src/services/agent-cards.ts` :348); `422 CARD_INVALID_VALUES`, then `422 SECRET_INTERCEPTED` |
+| Response message text | `renderAgentCardResponseText`, `packages/team-admin/src/agent-card-presentation.ts` :94-118 |
+| The note later runs read | `buildAgentCardStateNote`, same file :172-208; loaded at `worker/src/run/message-cards.ts` :19 |
+| Plain-text twin of a card | `renderAgentCardPlainText` |
+| The parked-run claim | `claimThreadRunOrPend` (`worker/src/run/orchestrate-dispatch.ts` :105); `waiting_input` counts as active (`packages/db/src/thread-run-claim.ts` :8-13) |
+| The typed path for prepared buttons | `worker/src/run/orchestrate-card-answer.ts` (`loadAnswerableCard` :34-83; it requires **no** `waitRunId`) |
+| Card sweep | `api/src/services/agent-card-sweep.ts` :11-34 |
+| `card.updated` | `packages/schemas/src/realtime-ws.ts` :98-103; the admin invalidates `agentCardKeys.card` (`facades/agents/realtime.ts` :295-300) |
+| To-do step tool | `worker/src/run/pa-tools/todos.ts` :66-71; definition in `packages/runtime/src/builtin-todo-tools.ts` |
+| To-do chat card | `admin/src/components/features/channels/TodoProgressCard.tsx`; steps are drawn today only by `agents/todos/TodoInstanceCard.tsx` :97-134; realtime `agent.todo.updated`, key `agentTodoKeys.card(todoId)` |
+| Cancel probe and stop | `agentic-loop.ts` :241, :285, :535; `cancel-stop.ts` (`finalizeCancelledRun`) |
+| Budgets | `resolveEffectiveRunBudget`, `worker/src/run/run-budget.ts` :78-95 |
