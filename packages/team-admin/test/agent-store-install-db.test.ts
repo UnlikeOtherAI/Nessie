@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { attributionFromActorContext, BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import type { AgentInstallBody } from '@nessie/schemas'
 
@@ -215,6 +215,130 @@ dbTest('two organisations adding one listing get two unrelated agents; withdrawi
         assert.deepEqual(after, before, 'agents already added are untouched')
         await assert.rejects(installAgentListing(prisma, deps, seed.actor(seed.admin.id, 'admin', seed.teamB.id), listing.slug,
           installBody()), refused('AGENT_STORE_LISTING_NOT_FOUND'), 'nobody can add a withdrawn listing')
+      } finally {
+        await removeInstallJobs(prisma, seed)
+        await cleanup()
+      }
+    })
+  } finally {
+    await ledger.close()
+  }
+})
+
+dbTest('failed document publication removes the new home, pages and every staged attachment', async () => {
+  const ledger = await startLedgerStub([MODEL])
+  try {
+    await withPublisher('install-cleanup', async (prisma, seed) => {
+      const { cleanup, deps } = agentStoreTestDeps(prisma, { modelCatalogue: async () => ledger.access })
+      const staged: string[] = []
+      let failedAgentId = ''
+      let failedSpaceId = ''
+      let failedHomeId: string | null = null
+      try {
+        const { listing } = await seedListing(prisma, seed, deps)
+        const failing = {
+          ...deps,
+          files: {
+            ...deps.files,
+            store: async (...args: Parameters<typeof deps.files.store>) => {
+              const stored = await deps.files.store(...args)
+              staged.push(stored.attachment.id)
+              return stored
+            },
+          },
+          knowledge: {
+            ...deps.knowledge,
+            publishPage: async (input: Parameters<typeof deps.knowledge.publishPage>[0]) => {
+              const page = await prisma.knowledgePage.findUniqueOrThrow({
+                where: { id: input.pageId }, select: { spaceId: true, space: { select: { ownerAgentId: true } } },
+              })
+              failedAgentId = page.space.ownerAgentId ?? ''
+              failedSpaceId = page.spaceId
+              const agent = await prisma.agent.findUniqueOrThrow({ where: { id: failedAgentId } })
+              failedHomeId = agent.homeChannelId
+              throw new Error('Injected publication failure after document creation')
+            },
+          },
+        }
+        await assert.rejects(installAgentListing(prisma, failing,
+          seed.actor(seed.stranger.id, 'owner', seed.otherTeam.id, seed.otherOrganization.id), listing.slug,
+          installBody({ visibility: 'private' })), /Injected publication failure/)
+        assert.ok(failedAgentId && failedSpaceId && failedHomeId)
+        assert.equal(await prisma.agent.findUnique({ where: { id: failedAgentId } }), null)
+        assert.equal(await prisma.knowledgeSpace.findUnique({ where: { id: failedSpaceId } }), null,
+          'the Docs home is removed rather than becoming unowned')
+        assert.equal(await prisma.channel.findUnique({ where: { id: failedHomeId ?? '' } }), null)
+        assert.ok(staged.length >= 3, 'both instruction files and the failed page staged bytes')
+        assert.equal(await prisma.attachment.count({ where: { id: { in: staged } } }), 0)
+        assert.equal(await prisma.agentListingInstall.count({ where: { agentId: failedAgentId } }), 0)
+        assert.ok(await prisma.agent.findUnique({ where: { id: seed.agents.steward.id } }), 'source agent survives')
+      } finally {
+        await removeInstallJobs(prisma, seed)
+        await cleanup()
+      }
+    })
+  } finally {
+    await ledger.close()
+  }
+})
+
+dbTest('final install audit failure removes documents, checklists, schedules and staged files', async () => {
+  const ledger = await startLedgerStub([MODEL])
+  try {
+    await withPublisher('install-audit-cleanup', async (prisma, seed) => {
+      const { cleanup, deps } = agentStoreTestDeps(prisma, { modelCatalogue: async () => ledger.access })
+      const staged: string[] = []
+      let failedAgentId = ''
+      let failedHomeId: string | null = null
+      let failedSpaceId = ''
+      try {
+        const { listing } = await seedListing(prisma, seed, deps)
+        const tracked = { ...deps, files: { ...deps.files,
+          store: async (...args: Parameters<typeof deps.files.store>) => {
+            const stored = await deps.files.store(...args)
+            staged.push(stored.attachment.id)
+            return stored
+          },
+        } }
+        const failedAudit = new Proxy(prisma, {
+          get(target, property) {
+            if (property !== '$transaction') return Reflect.get(target, property)
+            return (run: (tx: Prisma.TransactionClient) => Promise<unknown>) =>
+              target.$transaction((tx) => run(new Proxy(tx, {
+                get(transaction, key) {
+                  if (key !== 'auditLog') return Reflect.get(transaction, key)
+                  return new Proxy(transaction.auditLog, {
+                    get(log, operation) {
+                      if (operation !== 'create') return Reflect.get(log, operation)
+                      return async (input: Prisma.AuditLogCreateArgs) => {
+                        if (input.data.action !== 'agent_listing.installed') return log.create(input)
+                        failedAgentId = (input.data.metadata as { agentId: string }).agentId
+                        const agent = await prisma.agent.findUniqueOrThrow({ where: { id: failedAgentId } })
+                        failedHomeId = agent.homeChannelId
+                        const space = await prisma.knowledgeSpace.findFirstOrThrow({ where: { ownerAgentId: failedAgentId } })
+                        failedSpaceId = space.id
+                        assert.equal(await prisma.agentTodoTemplate.count({ where: { agentId: failedAgentId } }), 1)
+                        assert.equal(await prisma.agentTrigger.count({ where: { agentId: failedAgentId } }), 1)
+                        throw new Error('Injected final audit failure')
+                      }
+                    },
+                  })
+                },
+              })))
+          },
+        })
+        await assert.rejects(installAgentListing(failedAudit, tracked,
+          seed.actor(seed.stranger.id, 'owner', seed.otherTeam.id, seed.otherOrganization.id), listing.slug,
+          installBody({ visibility: 'private' })), /Injected final audit failure/)
+        assert.ok(failedAgentId && failedSpaceId && failedHomeId)
+        assert.equal(await prisma.agent.findUnique({ where: { id: failedAgentId } }), null)
+        assert.equal(await prisma.knowledgeSpace.findUnique({ where: { id: failedSpaceId } }), null)
+        assert.equal(await prisma.channel.findUnique({ where: { id: failedHomeId ?? '' } }), null)
+        assert.equal(await prisma.agentTodoTemplate.count({ where: { agentId: failedAgentId } }), 0)
+        assert.equal(await prisma.agentTrigger.count({ where: { agentId: failedAgentId } }), 0)
+        assert.equal(await prisma.attachment.count({ where: { id: { in: staged } } }), 0)
+        assert.equal(await prisma.agentListingInstall.count({ where: { agentId: failedAgentId } }), 0)
+        assert.equal((await prisma.agentListing.findUniqueOrThrow({ where: { id: listing.id } })).installCount, 0)
       } finally {
         await removeInstallJobs(prisma, seed)
         await cleanup()
