@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import type {
   AgentAvatarBackgroundColor,
@@ -353,17 +354,25 @@ export const updateAgentRecord = async (
 /**
  * An agent's portrait follows the same edit authority as the rest of its
  * configuration — the live owner of a private or person-owned agent, anyone
- * entitled to a team-owned one, plus organization owners and admins.
+ * entitled to a team-owned one, plus organization owners and admins — inside
+ * the team the actor stands in. Another team's agent is not found, exactly as
+ * a missing id (docs/standards/team-model.md → "The team is the data
+ * boundary"); a system agent is found and refused with its own code.
  */
 export const updateAgentAvatar = async (
   prisma: PrismaClient,
   agentId: string,
-  actor: AgentEditActor,
+  actor: AgentEditActor & { teamId: string | null },
   avatarAttachmentId: string | null,
   avatarBackgroundColor?: AgentAvatarBackgroundColor,
 ): Promise<AgentRecord | null> => {
   const existing = await prisma.agent.findUnique({
-    where: { id: agentId },
+    where: {
+      id: agentId,
+      organizationId: actor.organizationId,
+      deletedAt: null,
+      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
+    },
     select: {
       id: true,
       organizationId: true,
@@ -386,7 +395,10 @@ export const updateAgentAvatar = async (
   await assertAgentEditAuthority(prisma, actor, existing)
 
   const agent = await prisma.agent.update({
-    where: { id: agentId },
+    where: {
+      id: agentId, organizationId: actor.organizationId, deletedAt: null,
+      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
+    },
     data: {
       avatarAttachmentId,
       ...(avatarBackgroundColor !== undefined ? { avatarBackgroundColor } : {}),
@@ -418,7 +430,10 @@ export const updateAgentAvatar = async (
         take: 1,
       },
     },
+  }).catch((error: unknown) => {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') return null
+    throw error
   })
 
-  return mapAgentRecord(agent)
+  return agent ? mapAgentRecord(agent) : null
 }

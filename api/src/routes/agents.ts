@@ -569,6 +569,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
         agentId,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId ?? null,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },

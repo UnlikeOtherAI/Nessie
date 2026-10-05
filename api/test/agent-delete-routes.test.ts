@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import Fastify, { type LightMyRequestResponse } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import {
   parseOrganizationId,
@@ -8,6 +10,9 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { buildVisibleAgentWhere } from '@nessie/db'
+
+import { registerAgentDeleteRoutes } from '../src/routes/agent-delete.js'
+import { updateAgentAvatar } from '@nessie/team-admin'
 
 import { deleteAgent } from '../src/services/agent-delete.js'
 
@@ -30,18 +35,32 @@ const orgId = `00000000-0000-4000-8000-${suite}00000001`
 const projectId = `00000000-0000-4000-8000-${suite}00000002`
 const teamId = `00000000-0000-4000-8000-${suite}00000003`
 const channelId = `00000000-0000-4000-8000-${suite}00000004`
+// A second team of the same organisation: where the cross-team caller stands.
+const otherProjectId = `00000000-0000-4000-8000-${suite}00000005`
+const otherTeamId = `00000000-0000-4000-8000-${suite}00000006`
 
 const agentId = `00000000-0000-4000-8000-${suite}00000010`
 const systemAgentId = `00000000-0000-4000-8000-${suite}00000011`
 const privateAgentId = `00000000-0000-4000-8000-${suite}00000012`
+const teamOwnedAgentId = `00000000-0000-4000-8000-${suite}00000013`
 
 const stewardUserId = `00000000-0000-4000-8000-${suite}00000020`
 const memberUserId = `00000000-0000-4000-8000-${suite}00000021`
 const adminUserId = `00000000-0000-4000-8000-${suite}00000022`
+const ownerUserId = `00000000-0000-4000-8000-${suite}00000023`
 
-const userIds = [stewardUserId, memberUserId, adminUserId]
+const userIds = [stewardUserId, memberUserId, adminUserId, ownerUserId]
+const roleOf = (userId: string): string =>
+  userId === adminUserId ? 'admin' : userId === ownerUserId ? 'owner' : 'member'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+/** The caller as the session puts them: their role, standing in `selectedTeamId`. */
+const actorIn = (userId: string, selectedTeamId: string): AuthorizedActionContext => ({
+  actor: { actorType: 'user', actorId: userId, roles: [roleOf(userId)] },
+  tenant: { organizationId: parseOrganizationId(orgId), teamId: parseTeamId(selectedTeamId) },
+  actionContext: { requestId: `req-agent-delete-${userId}`, teamId: parseTeamId(selectedTeamId) },
+})
 
 const actorFor = (userId: string, role = 'member'): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: [role] },
@@ -61,12 +80,14 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.organizationMember.createMany({
     data: userIds.map((userId) => ({
       organizationId: orgId,
-      role: userId === adminUserId ? 'admin' : 'member',
+      role: roleOf(userId),
       userId,
     })),
   })
   await prisma.project.create({ data: { id: projectId, name: `p-${suite}`, organizationId: orgId } })
   await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
+  await prisma.project.create({ data: { id: otherProjectId, name: `p2-${suite}`, organizationId: orgId } })
+  await prisma.team.create({ data: { id: otherTeamId, name: `t2-${suite}`, projectId: otherProjectId } })
   await prisma.channel.create({
     data: {
       id: channelId,
@@ -93,13 +114,18 @@ const seed = async (prisma: PrismaClient) => {
         name: `Private ${suite}`,
         organizationId: orgId,
         ownerUserId: stewardUserId,
+        // Every creation path records the selected team, a private agent's too.
+        teamId,
         visibility: 'private',
       },
+      // No steward: any member who can reach it may edit it, and so delete it.
+      { id: teamOwnedAgentId, name: `Shared ${suite}`, organizationId: orgId, teamId },
     ],
   })
 
   // The live capabilities the delete has to revoke.
   await prisma.agentBinding.create({ data: { agentId, channelId } })
+  await prisma.agentBinding.create({ data: { agentId: teamOwnedAgentId, channelId } })
   await prisma.agentTrigger.create({
     data: { agentId, name: `trigger-${suite}`, type: 'scheduled' },
   })
@@ -132,7 +158,7 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.channelMember.deleteMany({ where: { channel: { organizationId: orgId } } })
   await prisma.thread.deleteMany({ where: { channel: { organizationId: orgId } } })
   await prisma.channel.deleteMany({ where: { organizationId: orgId } })
-  await prisma.team.deleteMany({ where: { id: teamId } })
+  await prisma.team.deleteMany({ where: { id: { in: [teamId, otherTeamId] } } })
   await prisma.project.deleteMany({ where: { organizationId: orgId } })
   await prisma.organizationMember.deleteMany({ where: { organizationId: orgId } })
   await prisma.user.deleteMany({ where: { id: { in: userIds } } })
@@ -250,5 +276,143 @@ dbTest('an agent in another organisation is not found', async () => {
     assert.equal((await deleteAgent(prisma, stranger, agentId)).kind, 'not_found')
     const row = await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
     assert.equal(row.deletedAt, null)
+  })
+})
+
+/** `DELETE /api/agents/:agentId` over the real database, as `state.actor` asks it. */
+const withDeleteRoute = async (
+  prisma: PrismaClient,
+  state: { actor: AuthorizedActionContext },
+  run: (remove: (id: string) => Promise<LightMyRequestResponse>) => Promise<void>,
+) => {
+  const app = Fastify({ logger: false })
+  registerAgentDeleteRoutes(app, {
+    prisma,
+    realtimeHub: { publishWs: async () => undefined },
+    requireActorContext: () => state.actor,
+    requireUserActor: () => true,
+  } as never)
+  try {
+    await run((id) => app.inject({ method: 'DELETE', url: `/api/agents/${id}` }))
+  } finally {
+    await app.close()
+  }
+}
+
+/**
+ * The team is the data boundary (docs/standards/team-model.md), for a delete
+ * too. Whoever stands in another team of the organisation — an organisation
+ * admin or owner, or the agent's own steward — finds no agent there: the
+ * answer is exactly the one an unknown id gets, and nothing is revoked.
+ * Standing in the agent's own team, the same person deletes it as before.
+ */
+const crossTeamCallers = [
+  ['an organisation admin', adminUserId],
+  ['an organisation owner', ownerUserId],
+  ['the agent\'s own steward', stewardUserId],
+] as const
+
+for (const [who, userId] of crossTeamCallers) {
+  dbTest(`${who} standing in another team gets 404 for the agent, exactly as for a missing one`, async () => {
+    await withDb(async (prisma) => {
+      const state = { actor: actorIn(userId, otherTeamId) }
+      await withDeleteRoute(prisma, state, async (remove) => {
+        const missing = await remove(randomUUID())
+        assert.equal(missing.statusCode, 404, missing.body)
+        for (const id of [agentId, teamOwnedAgentId]) {
+          const refused = await remove(id)
+          assert.equal(refused.statusCode, 404, `${who} deleted a team's agent from another team: ${refused.statusCode}`)
+          assert.deepEqual(refused.json(), missing.json(), 'a sibling team\'s agent answers as a missing one')
+        }
+
+        // Nothing was deleted, and nothing the agent can do was revoked.
+        for (const id of [agentId, teamOwnedAgentId]) {
+          const row = await prisma.agent.findUniqueOrThrow({ where: { id }, select: { deletedAt: true } })
+          assert.equal(row.deletedAt, null, 'still undeleted')
+          assert.equal(await prisma.agentBinding.count({ where: { agentId: id } }), 1, 'still in its room')
+        }
+        assert.equal(await prisma.agentTrigger.count({ where: { agentId } }), 1, 'its trigger still fires')
+        const space = await prisma.knowledgeSpace.findFirstOrThrow({ where: { organizationId: orgId } })
+        assert.equal(space.ownerAgentId, agentId, 'its documents are still its own')
+        assert.equal(
+          await prisma.auditLog.count({ where: { action: 'agent.deleted', organizationId: orgId } }),
+          0,
+        )
+
+        // In the agent's own team, the same person deletes it as today.
+        state.actor = actorIn(userId, teamId)
+        const deleted = await remove(agentId)
+        assert.equal(deleted.statusCode, 204, deleted.body)
+        const gone = await prisma.agent.findUniqueOrThrow({ where: { id: agentId }, select: { deletedAt: true } })
+        assert.notEqual(gone.deletedAt, null)
+      })
+    })
+  })
+}
+
+dbTest('a member with edit authority in the agent\'s own team still deletes it', async () => {
+  await withDb(async (prisma) => {
+    // An ordinary member reaches the team-owned agent through its public room,
+    // which is the edit entitlement — asked inside the team they stand in.
+    await withDeleteRoute(prisma, { actor: actorIn(memberUserId, teamId) }, async (remove) => {
+      const deleted = await remove(teamOwnedAgentId)
+      assert.equal(deleted.statusCode, 204, deleted.body)
+    })
+    const row = await prisma.agent.findUniqueOrThrow({
+      where: { id: teamOwnedAgentId },
+      select: { deletedAt: true },
+    })
+    assert.notEqual(row.deletedAt, null)
+    assert.equal(await prisma.agentBinding.count({ where: { agentId: teamOwnedAgentId } }), 0)
+  })
+})
+
+
+dbTest('a team move after preflight prevents deletion and capability revocation', async () => {
+  await withDb(async (prisma) => {
+    const transaction = prisma.$transaction.bind(prisma)
+    let moved = false
+    // Move at the transaction boundary: the preflight already authorized Team A.
+    const original = prisma.$transaction
+    prisma.$transaction = (async (...args: unknown[]) => {
+      if (!moved) {
+        moved = true
+        await prisma.agent.update({ where: { id: agentId }, data: { teamId: otherTeamId } })
+      }
+      return Reflect.apply(transaction, prisma, args)
+    }) as typeof prisma.$transaction
+    try {
+      assert.deepEqual(await deleteAgent(prisma, actorIn(adminUserId, teamId), agentId), { kind: 'not_found' })
+      assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).deletedAt, null)
+      assert.equal(await prisma.agentBinding.count({ where: { agentId } }), 1)
+      assert.equal(await prisma.agentTrigger.count({ where: { agentId } }), 1)
+    } finally {
+      prisma.$transaction = original
+    }
+  })
+})
+
+
+dbTest('a team move after avatar preflight prevents changing the portrait', async () => {
+  await withDb(async (prisma) => {
+    await prisma.agent.update({ where: { id: agentId }, data: { avatarBackgroundColor: '#F8D7DA' } })
+    const update = prisma.agent.update.bind(prisma.agent)
+    const original = prisma.agent.update
+    let moved = false
+    prisma.agent.update = (async (...args: unknown[]) => {
+      if (!moved) {
+        moved = true
+        await update({ where: { id: agentId }, data: { teamId: otherTeamId } })
+      }
+      return Reflect.apply(update, prisma.agent, args)
+    }) as typeof prisma.agent.update
+    try {
+      assert.equal(await updateAgentAvatar(prisma, agentId, {
+        organizationId: orgId, teamId, userId: adminUserId,
+      }, null, '#F3D7EB'), null)
+      assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).avatarBackgroundColor, '#F8D7DA')
+    } finally {
+      prisma.agent.update = original
+    }
   })
 })

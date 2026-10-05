@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { ensureSharedChannelRootInTransaction } from './channel-create.js'
 import {
   buildAddress,
@@ -94,6 +95,11 @@ export const assertMailboxEligible = (agent: MailboxAgent): void => {
 export type CreateMailboxInput = {
   agentId: string
   organizationId: string
+  /**
+   * The caller's selected team. The agent is found inside it, so another
+   * team's agent is `agent_not_found` (docs/standards/team-model.md).
+   */
+  teamId: string | null
   localPart: string
   /** Verified custom domain, or null for the deployment's default domain. */
   domainId?: string | null
@@ -142,7 +148,11 @@ export const createAgentMailbox = async (
   }
 
   const agent = await prisma.agent.findFirst({
-    where: { id: input.agentId, organizationId: input.organizationId },
+    where: {
+      id: input.agentId,
+      organizationId: input.organizationId,
+      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(input))],
+    },
     select: {
       agentKind: true,
       executionMode: true,
@@ -297,15 +307,20 @@ const resolveMailboxScope = async (
   return prisma.$transaction((tx) => ensureSharedChannelRootInTransaction(tx, { organizationId, teamId }))
 }
 
+/**
+ * The live mailbox of an agent in the caller's selected team (`teamId`):
+ * another team's agent has none here, exactly as an agent without one.
+ */
 export const loadAgentMailbox = async (
   prisma: PrismaClient,
-  input: { agentId: string; organizationId: string },
+  input: { agentId: string; organizationId: string; teamId: string | null },
 ): Promise<MailboxRecord | null> => {
   const mailbox = await prisma.agentMailbox.findFirst({
     where: {
       agentId: input.agentId,
       organizationId: input.organizationId,
       retiredAt: null,
+      agent: { is: agentWorkingInTeamWhere(selectedTeamIdOf(input)) },
     },
     select: {
       address: true,
@@ -326,6 +341,8 @@ export const loadAgentMailbox = async (
 export type UpdateMailboxInput = {
   mailboxId: string
   organizationId: string
+  /** The caller's selected team, which the mailbox was loaded in. */
+  teamId: string | null
   sendPolicy?: 'approval' | 'auto_reply' | 'auto'
   displayName?: string | null
 }
@@ -339,7 +356,10 @@ export const updateAgentMailbox = async (
       ...(input.sendPolicy ? { sendPolicy: input.sendPolicy } : {}),
       ...(input.displayName !== undefined ? { displayName: input.displayName } : {}),
     },
-    where: { id: input.mailboxId, organizationId: input.organizationId, retiredAt: null },
+    where: {
+      id: input.mailboxId, organizationId: input.organizationId, retiredAt: null,
+      agent: { is: agentWorkingInTeamWhere(selectedTeamIdOf(input)) },
+    },
   })
   if (updated.count === 0) return null
   const mailbox = await prisma.agentMailbox.findUnique({
@@ -350,6 +370,7 @@ export const updateAgentMailbox = async (
   return loadAgentMailbox(prisma, {
     agentId: mailbox.agentId,
     organizationId: mailbox.organizationId,
+    teamId: input.teamId,
   })
 }
 
@@ -360,12 +381,15 @@ export const updateAgentMailbox = async (
  */
 export const retireAgentMailbox = async (
   prisma: PrismaClient,
-  input: { mailboxId: string; organizationId: string },
+  input: { mailboxId: string; organizationId: string; teamId: string | null },
 ): Promise<boolean> =>
   prisma.$transaction(async (tx) => {
     const claimed = await tx.agentMailbox.updateMany({
       data: { retiredAt: new Date(), status: 'suspended', statusReason: 'Mailbox deleted.' },
-      where: { id: input.mailboxId, organizationId: input.organizationId, retiredAt: null },
+      where: {
+        id: input.mailboxId, organizationId: input.organizationId, retiredAt: null,
+        agent: { is: agentWorkingInTeamWhere(selectedTeamIdOf(input)) },
+      },
     })
     if (claimed.count === 0) return false
     const mailbox = await tx.agentMailbox.findUnique({

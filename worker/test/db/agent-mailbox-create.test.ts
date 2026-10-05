@@ -33,7 +33,7 @@ const seedOrg = async (prisma: PrismaClient) => {
       teamId: team.id,
     },
   })
-  return { agentId: agent.id, organizationId: org.id }
+  return { agentId: agent.id, organizationId: org.id, teamId: team.id }
 }
 
 const cleanup = async (prisma: PrismaClient, organizationId: string) => {
@@ -61,6 +61,7 @@ runDatabaseTest('claiming an address creates the mailbox, its channel and its th
       defaultDomain: 'Nessie.Works',
       localPart,
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
     })
 
     assert.equal(mailbox.address, `${localPart}@nessie.works`, 'domain and local part normalize')
@@ -100,6 +101,7 @@ runDatabaseTest('a second claim on the same agent is refused in words', async ()
       defaultDomain: 'nessie.works',
       localPart: `first-${randomUUID().slice(0, 8)}`,
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
     })
 
     await assert.rejects(
@@ -109,6 +111,7 @@ runDatabaseTest('a second claim on the same agent is refused in words', async ()
         defaultDomain: 'nessie.works',
         localPart: `second-${randomUUID().slice(0, 8)}`,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
       }),
       (error: unknown) =>
         error instanceof AgentMailboxError && error.refusal === 'already_has_mailbox',
@@ -131,11 +134,13 @@ runDatabaseTest('a retired address stays claimed, so it cannot be taken again', 
       defaultDomain: 'nessie.works',
       localPart,
       organizationId: first.organizationId,
+      teamId: first.teamId,
     })
     assert.equal(
       await retireAgentMailbox(prisma, {
         mailboxId: mailbox.id,
         organizationId: first.organizationId,
+        teamId: first.teamId,
       }),
       true,
     )
@@ -149,6 +154,7 @@ runDatabaseTest('a retired address stays claimed, so it cannot be taken again', 
         defaultDomain: 'nessie.works',
         localPart,
         organizationId: second.organizationId,
+        teamId: second.teamId,
       }),
       (error: unknown) => error instanceof AgentMailboxError && error.refusal === 'address_taken',
     )
@@ -170,6 +176,7 @@ runDatabaseTest('a reserved local part is refused before anything is written', a
         defaultDomain: 'nessie.works',
         localPart: 'postmaster',
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
       }),
       (error: unknown) =>
         error instanceof AgentMailboxError && error.refusal === 'invalid_local_part',
