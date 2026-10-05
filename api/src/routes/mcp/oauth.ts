@@ -364,9 +364,9 @@ export const registerMcpOAuthRoutes = (
             data: { status: 'failed', failureCode },
           })
           for (const row of requests) {
-            await settleAppConnectionRequest(prisma, row.id)
-            if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
-          }
+        await settleAppConnectionRequest(prisma, row.id)
+        if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
+      }
         }
       }
       app.log.warn({ sanitizedError: sanitized }, 'OAuth provider returned error on callback')
@@ -430,9 +430,9 @@ export const registerMcpOAuthRoutes = (
         where: { mcpInstanceId: completed.instanceId }, select: { id: true },
       })
       for (const row of requests) {
-            await settleAppConnectionRequest(prisma, row.id)
-            if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
-          }
+        await settleAppConnectionRequest(prisma, row.id)
+        if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
+      }
       // The redirect lands in a bare browser tab — answer with a human page,
       // not JSON.
       const page = buildOAuthCallbackPage({ ok: true }, resolveAdminOrigin(config))
