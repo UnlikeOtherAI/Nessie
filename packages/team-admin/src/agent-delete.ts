@@ -48,7 +48,15 @@ export const deleteAgent = async (
   }, agent)
   if (!authority.canEdit) return { kind: 'refused', ...(authority.refusal ?? { code: AGENT_EDIT_AUTHORITY_ERROR_CODES.NOT_ENTITLED, message: 'You cannot change this agent.' }) }
   const now = new Date()
-  await prisma.$transaction(async (tx) => {
+  const deleted = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.agent.updateMany({
+      where: {
+        id: agent.id, organizationId: actorContext.tenant.organizationId, deletedAt: null,
+        AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actorContext.tenant))],
+      },
+      data: { deletedAt: now },
+    })
+    if (claimed.count === 0) return false
     await cancelAgentDelegations(tx, {
       organizationId: actorContext.tenant.organizationId, agentId: agent.id,
       cancelledByUserId: actorContext.actor.actorId,
@@ -57,7 +65,6 @@ export const deleteAgent = async (
       where: { OR: [{ coordinatorAgentId: agent.id }, { specialistAgentId: agent.id }] },
       data: { enabled: false },
     })
-    await tx.agent.update({ where: { id: agent.id }, data: { deletedAt: now } })
     await tx.agentBinding.deleteMany({ where: { agentId: agent.id } })
     // Its ticket triggers' work and machine access end before the triggers go,
     // while they still know which trigger held them.
@@ -81,6 +88,8 @@ export const deleteAgent = async (
     await tx.toolGrant.deleteMany({ where: { agentId: agent.id } })
     await tx.executorAgentOperationGrant.deleteMany({ where: { agentId: agent.id } })
     await tx.mailboxConnectionAgentAccess.deleteMany({ where: { agentId: agent.id } })
+    return true
   })
+  if (!deleted) return { kind: 'not_found' }
   return { kind: 'deleted', agentId: agent.id }
 }

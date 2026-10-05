@@ -197,6 +197,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     const retired = await retireAgentMailbox(prisma, {
       mailboxId: existing.id,
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
     })
     if (!retired) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
 

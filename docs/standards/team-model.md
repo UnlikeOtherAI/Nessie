@@ -241,7 +241,7 @@ Agents, knowledge, disclosure and memory compose the same fragments:
   writers take the actor's team with the actor), triggers, run lists,
   execution environments, the agents a mention summons, the model "In use"
   counts — through `agentInTeamWhere` or, where a system agent may appear,
-  `agentWorkingInTeamWhere`. Mailbox updates include that predicate in the
+  `agentWorkingInTeamWhere`. Agent deletion and mailbox updates/retirement include that predicate in the
   database mutation itself, so a shared service call cannot change a mailbox
   and only discover its team mismatch when loading the result. The Personal Assistant and global agents are
   organisation rows (code-owned blueprints); their homes, the conversations in
