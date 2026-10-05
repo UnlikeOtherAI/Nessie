@@ -91,7 +91,12 @@ runDatabaseTest('T4: a pause stops at the boundary with a checkpoint the notice 
   })
   assert.equal((paused.payload as { pausedByUserId: string }).pausedByUserId, room.people[0])
   assert.equal((paused.payload as { checkpointId: string }).checkpointId, checkpoint.id)
+
+  // The admin holds "Pausing…" until the bubble goes: the run's outbox job
+  // ends the stream with the notice, as it does for every finished run.
   await h.deliver(started.runId)
+  const done = h.sse.find((event) => event.event === 'stream.done' && event.data.runId === started.runId)
+  assert.equal(done?.data.messageId, notice.id)
 })
 
 runDatabaseTest('T4: Continue resumes a paused run from its checkpoint', async (t) => {

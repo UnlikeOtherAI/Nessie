@@ -69,6 +69,12 @@ runDatabaseTest('T1: one person and one agent — a message sent mid-run joins t
   const events = await steeredEvents(h.prisma, started.taskId)
   assert.deepEqual(events.map((event) => (event.payload as { messageIds: string[] }).messageIds), [[steerId]])
   assert.equal(await working(h.prisma, room, steerId), 1, 'the taken message is marked as worked on')
+  // What an open chat sees: one bubble for the whole exchange, and the 👀
+  // landing on the message the moment the run takes it.
+  assert.equal(h.sse.filter((event) => event.event === 'stream.start').length, 1)
+  assert.ok(h.sse.some((event) => event.event === 'message.reaction'
+    && event.data.messageId === steerId && event.data.emoji === '👀'
+    && (event.data.mutation as { operation: string }).operation === 'upsert'))
 
   // The run's end: its outbox job takes the markers off and drains the
   // conversation, which has nothing left to answer.
@@ -76,6 +82,8 @@ runDatabaseTest('T1: one person and one agent — a message sent mid-run joins t
   assert.equal((await runsIn(h.prisma, room)).length, 1, 'no second run answers the message')
   assert.equal(await working(h.prisma, room, steerId), 0)
   assert.equal(await working(h.prisma, room, started.messageId), 0)
+  assert.ok(h.sse.some((event) => event.event === 'stream.done' && event.data.runId === started.runId))
+  assert.equal(h.sse.filter((event) => event.event === 'stream.start').length, 1, 'and no second bubble')
 })
 
 // The claim of the waiting rows and the checkpoint holding their turns are one
@@ -229,6 +237,47 @@ runDatabaseTest('T3: a room with a second person — the message waits and drain
   assert.equal(runs.length, 2, 'the drain answers it with a run of its own')
   assert.equal(runs[1]!.triggerMessageId, steerId)
   assert.deepEqual(await waiting(h.prisma, room), [])
+})
+
+runDatabaseTest('T3: a message whose sources the room may not read is not taken; it drains into a run of its own', async (t) => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const elsewhere = await h.prisma.channel.create({
+    data: {
+      label: 'board',
+      organizationId: room.organizationId,
+      projectId: room.projectId,
+      slug: `board-${room.threadId}`,
+      teamId: room.teamId,
+      type: 'standard',
+      visibility: 'private',
+    },
+  })
+  const started = await h.startRun(room, 'Sort last quarter\'s receipts into business and personal.')
+  let steerId = ''
+  h.script(
+    [catalogTurn('Going through the receipts.', 'steer-t3b-catalog'), { text: 'Sorted.' }],
+    async (_body, index) => {
+      if (index === 0) {
+        steerId = await h.sendWhileWorking(room, {
+          basis: [{ scopeId: elsewhere.id, scopeType: 'channel' }],
+          content: STEER,
+        })
+      }
+    },
+  )
+
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+
+  assert.ok(h.requests.every((request) => !request.includes(STEER)))
+  assert.deepEqual((await waiting(h.prisma, room)).map((row) => row.messageId), [steerId])
+  const [answer] = await h.prisma.message.findMany({
+    where: { role: 'assistant', threadId: room.threadId },
+    include: { basisScopes: true },
+  })
+  assert.deepEqual(answer?.basisScopes, [], 'the working run\'s reply is not restricted by it')
+  await h.deliver(started.runId)
+  assert.equal((await runsIn(h.prisma, room)).at(-1)?.triggerMessageId, steerId)
 })
 
 runDatabaseTest('harness teardown', async () => {

@@ -204,6 +204,14 @@ export const startOneOnOneHarness = async () => {
   const { claimThreadRunOrPend } = await import('@nessie/db')
   const { startMockPipeline } = await import('../../test-harness/pipeline.js')
   const pipeline = await startMockPipeline({ workers: 0 })
+  // Every thread-stream event, as an open chat would receive it: the bubble's
+  // `stream.start` and `stream.done`, and the reactions on messages.
+  const sse: Array<{ data: Record<string, unknown>; event: string; threadId: string }> = []
+  const publishSse = pipeline.deps.realtimeTransport.publishSse.bind(pipeline.deps.realtimeTransport)
+  pipeline.deps.realtimeTransport.publishSse = async (...args: Parameters<typeof publishSse>) => {
+    sse.push({ data: args[2] as Record<string, unknown>, event: args[1], threadId: args[0] })
+    return publishSse(...args)
+  }
   const { executeRunJob } = await import('../../src/run/execute.js')
   const { loadCrashCheckpoint } = await import('../../src/run/execute/crash-checkpoint.js')
   const { RunDrainedError } = await import('../../src/run/loop-resume.js')
@@ -230,12 +238,15 @@ export const startOneOnOneHarness = async () => {
     RunDrainedError,
     /** Every main inference request since the last `script`, in order. */
     requests,
+    /** Every thread-stream event since the last `script`, in order. */
+    sse,
 
     /** The model's turns for the next run, and what to do before each main request. */
     script: (next: ScriptedTurn[], hook: ((body: string, index: number) => Promise<void>) | null = null) => {
       turns = next
       beforeMain = hook
       requests.length = 0
+      sse.length = 0
     },
 
     /** A fresh room for one test, removed with it: one person by default, then whoever else is in it. */
@@ -272,9 +283,20 @@ export const startOneOnOneHarness = async () => {
      * A message a person sends while the agent works, pended the way the
      * orchestrator pends it behind the run in flight.
      */
-    sendWhileWorking: async (room: OneOnOneRoom, input: { content: string; rootMessageId?: string; userId?: string }) => {
+    sendWhileWorking: async (room: OneOnOneRoom, input: {
+      /** Disclosure basis the message carries, as a derived post's would. */
+      basis?: Array<{ scopeId: string; scopeType: string }>
+      content: string
+      rootMessageId?: string
+      userId?: string
+    }) => {
       const userId = input.userId ?? room.people[0]!
       const sent = await message(room, { ...input, userId })
+      if (input.basis?.length) {
+        await prisma.messageBasisScope.createMany({
+          data: input.basis.map((scope) => ({ ...scope, messageId: sent.id, organizationId: room.organizationId })),
+        })
+      }
       const outcome = await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
         agentId: room.agentId,
         threadId: room.threadId,
