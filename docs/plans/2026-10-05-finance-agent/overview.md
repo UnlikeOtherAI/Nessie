@@ -4,6 +4,14 @@ Status: plan, 2026-10-05. This directory is the contract for the build. Where
 a chapter and the code disagree, the code wins and the deviation is reported;
 where a brief and a chapter disagree, the chapter wins.
 
+Integration clarification: input cards and secure credential cards already
+exist. This work extends their blocks, destinations and continuation behavior;
+it does not introduce a second card system. The owner also reports an existing
+Xero MCP connection. The source inventory below does not establish what is
+configured in a running installation, and must not be used as authority to
+replace that connection. The CFO prompt is held for owner review and is not
+approved for deployment.
+
 ## Table of contents
 
 | File | Concern |
