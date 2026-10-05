@@ -140,11 +140,12 @@ export const AgentCardMessage = ({
   // A choice is always answered when its card is submitted.
   const choicesAnswered = choices.every((block) =>
     hasChoiceAnswer(choiceAnswerOf(block, effectiveValues, effectiveOwnAnswers)))
-  // The card's only field is one single choice: its options answer the card
-  // through the submitting action, whose own button is then not drawn.
   const agentName = card.agentName ?? t('child.agentCard.theAgent')
+  // A sign-in card's pill and primary action follow the hand-off.
   const signIn = card.browserLogin ? signInPill(card.browserLogin, card.status) : null
   const readyToHandBack = card.browserLogin ? signInState(card.browserLogin) === 'signed_in' : false
+  // The card's only field is one single choice: its options answer the card
+  // through the submitting action, whose own button is then not drawn.
   const submitAction = card.actions.find((action) => action.submits && !action.href)
   const quickChoice = card.status === 'open' && submitAction ? findQuickAnswerChoice(card.blocks) : null
 
@@ -183,10 +184,10 @@ export const AgentCardMessage = ({
         onError: (error) => {
           // A sign-in card's Done waits for the sign-in and a closed browser;
           // each refusal says which, in the reader's language.
-          const signIn = error instanceof ApiClientError
+          const refusal = error instanceof ApiClientError
             ? SIGN_IN_REFUSALS[error.code ?? '']
             : undefined
-          setSubmissionError(signIn ? t(signIn) : formErrorMessage(error, t('child.agentCard.actionError')))
+          setSubmissionError(refusal ? t(refusal) : formErrorMessage(error, t('child.agentCard.actionError')))
         },
         onSuccess: (result) => {
           setSecrets({})
