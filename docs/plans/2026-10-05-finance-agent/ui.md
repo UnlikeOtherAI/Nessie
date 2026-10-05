@@ -71,7 +71,7 @@ Choose any that apply                                    ← hint, 11px, --tx3
 | State | What is drawn |
 | --- | --- |
 | Pressing | The pressed option shows selected; every control is disabled until the press settles. |
-| Refused | The server's sentence in `.agent-card-error`, the form still open. |
+| Refused | A line in `.agent-card-error` saying the action could not be completed, in the reader's language; the form still open. |
 | Not a respondent | Options visible and disabled; footer reads *Waiting for `<names>`*. |
 | Answered by a press | Question above, answer below: the chosen labels joined by commas; an own answer in quotation marks. |
 | Answered in chat (`chatAnswer`) | The pill reads **Answered in chat**; no value row; footer *`<name>` · `<time>`*. A card words cannot answer reads **Closed — answered in chat**. |

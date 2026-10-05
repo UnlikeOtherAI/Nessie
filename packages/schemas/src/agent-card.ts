@@ -4,12 +4,22 @@ import {
   AgentCardActionSchema,
   AgentCardKeySchema,
 } from './agent-card-actions.js'
+import {
+  AgentCardChoiceBlockSchema,
+  AgentCardChoiceValuesSchema,
+} from './agent-card-choice.js'
+import {
+  AGENT_CARD_DEFAULT_INPUT_MAX_CHARS,
+  AGENT_CARD_MAX_INPUT_CHARS,
+} from './agent-card-limits.js'
 import { AgentCardServiceSchema } from './agent-card-service.js'
 import { AgentCardSecretDestinationSchema } from './agent-card-secret.js'
 import { AgentCardDiagramSchema } from './agent-card-diagram.js'
 
 export { AgentCardSecretDestinationSchema, type AgentCardSecretDestination } from './agent-card-secret.js'
 export { AgentCardDiagramSchema, type AgentCardDiagram } from './agent-card-diagram.js'
+export * from './agent-card-choice.js'
+export { AGENT_CARD_DEFAULT_INPUT_MAX_CHARS, AGENT_CARD_MAX_INPUT_CHARS } from './agent-card-limits.js'
 
 export {
   AgentCardActionSchema,
@@ -62,10 +72,6 @@ export const AGENT_CARD_MAX_DETAIL_BLOCKS = 6
 export const AGENT_CARD_MAX_OPTIONS = 200
 /** The card's covering note. Same bound as a `text` block: past it, say it on the card. */
 export const AGENT_CARD_MAX_MESSAGE_CHARS = 2000
-/** The normal input limit; a textarea must opt into a larger bounded value. */
-export const AGENT_CARD_DEFAULT_INPUT_MAX_CHARS = 500
-/** Email-sized text is allowed only when the card declares its own bound. */
-export const AGENT_CARD_MAX_INPUT_CHARS = 100_000
 /** 60 seconds … 30 days. Below a minute nobody can answer; beyond a month is not a card. */
 export const AGENT_CARD_MIN_EXPIRY_SECONDS = 60
 export const AGENT_CARD_MAX_EXPIRY_SECONDS = 30 * 24 * 60 * 60
@@ -244,6 +250,7 @@ export const AgentCardBlockSchema = z.union([
   ImageBlockSchema,
   LinkBlockSchema,
   InputBlockSchema,
+  AgentCardChoiceBlockSchema,
   SecretBlockSchema,
 ])
 export type AgentCardBlock = z.infer<typeof AgentCardBlockSchema>
@@ -279,7 +286,7 @@ export const AgentCardSpecSchema = z
   .strict()
   .superRefine((spec, ctx) => {
     const fieldKeys = spec.blocks.flatMap((block) =>
-      block.type === 'input' || block.type === 'secret' ? [block.key] : [],
+      block.type === 'input' || block.type === 'choice' || block.type === 'secret' ? [block.key] : [],
     )
     const duplicateFields = collectDuplicates(fieldKeys)
     if (duplicateFields.length > 0) {
@@ -308,7 +315,7 @@ export const AgentCardSpecSchema = z
     // A card that asks for something needs a way to submit it, or the person
     // is looking at inputs with no button that reads them.
     const asksForInput = spec.blocks.some(
-      (block) => block.type === 'input' || block.type === 'secret',
+      (block) => block.type === 'input' || block.type === 'choice' || block.type === 'secret',
     )
     if (asksForInput && !spec.actions.some((action) => action.submits)) {
       ctx.addIssue({
@@ -415,6 +422,7 @@ export const PresentedAgentCardBlockSchema = z.union([
   PresentedImageBlockSchema,
   LinkBlockSchema,
   InputBlockSchema,
+  AgentCardChoiceBlockSchema,
   PresentedSecretBlockSchema,
 ])
 export type PresentedAgentCardBlock = z.infer<typeof PresentedAgentCardBlockSchema>
@@ -426,12 +434,30 @@ export const AgentCardResolutionSchema = z
     byUserId: z.string().uuid().nullable(),
     byName: z.string().nullable(),
     at: z.string(),
-    values: z.record(z.union([z.string(), z.number(), z.boolean()])),
+    values: z.record(z.union([z.string(), z.number(), z.boolean(), AgentCardChoiceValuesSchema])),
+    /**
+     * Key → the person's own words for a choice. Absent on a card resolved
+     * before choices existed.
+     */
+    ownAnswers: z.record(z.string()).optional(),
     /** Key → 'provided'. Never a value, never a reference. */
     secrets: z.record(z.literal('provided')),
   })
   .strict()
 export type AgentCardResolution = z.infer<typeof AgentCardResolutionSchema>
+
+/**
+ * A respondent answered a waiting card in words instead of pressing it
+ * (docs/standards/agent-cards.md → "A typed reply answers a waiting card").
+ * It took no action, so the card has no `resolution`; this is what it shows.
+ */
+export const AgentCardChatAnswerSchema = z
+  .object({
+    byName: z.string().nullable(),
+    at: z.string(),
+  })
+  .strict()
+export type AgentCardChatAnswer = z.infer<typeof AgentCardChatAnswerSchema>
 
 /**
  * What one viewer may see and do. `action` is the only "is this still
@@ -486,6 +512,8 @@ export const AgentCardPresenterSchema = z
     /** Display names of the people the agent asked; empty when anyone may press. */
     waitingFor: z.array(z.string()),
     resolution: AgentCardResolutionSchema.nullable(),
+    /** Set when the card was answered in chat; absent or null otherwise. */
+    chatAnswer: AgentCardChatAnswerSchema.nullable().optional(),
     /** Private login-grant facts, visible only to the card's respondent. */
     browserLogin: BrowserLoginCardPresenterSchema.nullable(),
   })
