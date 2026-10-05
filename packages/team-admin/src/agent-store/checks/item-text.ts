@@ -55,7 +55,7 @@ export type ChecklistItemValue = {
 
 export type ScheduleItemValue = { name: string; prompt: string }
 
-export type ListingItemValue = { name: string; role: string; summary: string; description: string }
+export type ListingItemValue = { name: string; role: string; summary: string; description: string; changeNote?: string | null }
 
 const STEP_HEADING = /^## /
 /** A line a parser would read as a step heading, or as an escaped one. */
@@ -178,5 +178,14 @@ export const formatListingItemText = (value: ListingItemValue): string => {
   if (name === '') throw shapeError('listing')
   const role = oneLine(value.role)
   const heading = role === '' ? `# ${name}` : `# ${name}\n${role}`
-  return [heading, oneLine(value.summary), block(value.description)].filter((part) => part !== '').join('\n\n')
+  return [heading, oneLine(value.summary), block(value.description), block(value.changeNote ?? '')]
+    .filter((part) => part !== '').join('\n\n')
+}
+
+/** Public labels only come from the text whose digest the checks cover. */
+export const preparedItemTitle = (kind: string, text: string): string => {
+  if (kind === 'identity') return 'AGENTS.md'
+  if (kind === 'working_rules') return 'personality.md'
+  return text.split(/\r?\n/u).find((line) => line.trim() !== '')
+    ?.replace(/^#+\s*/u, '').trim().slice(0, 200) || 'Published item'
 }

@@ -238,7 +238,9 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
         sendApiError(reply, 404, 'AGENT_STORE_LISTING_NOT_FOUND', 'This listing has no picture')
         return reply
       }
-      return sendAttachmentDownload(request, reply, download, {
+      return sendAttachmentDownload(request, reply, {
+        ...download, attachment: { ...download.attachment, filename: 'agent-picture' },
+      }, {
         attribution: attributionFromActorContext(input.actor),
         prisma,
         source: 'api.agent_store.listing_avatar',
