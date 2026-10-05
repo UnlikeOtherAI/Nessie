@@ -23,7 +23,7 @@ import { publishReactionChanged, setAgentReaction, WORKING_EMOJI } from './worki
 
 /**
  * A message reaches a working run (docs/standards/tech-and-run-budgets.md →
- * "Active run lifecycle controls").
+ * "A message reaches a working run").
  *
  * In a one-on-one room — one person, one agent — a top-level message the run's
  * own requester sends while the run works is theirs to add to that work, so the
