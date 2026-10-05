@@ -64,7 +64,7 @@ export const listingSteps = async (context, viewport) => {
     else {
       // Collapsed to a dropdown where the strip does not fit.
       await page.getByRole('button', { name: /About|What's inside|Checks|Versions|Manage/ }).first().click()
-      await page.getByRole('option', { name }).click()
+      await page.getByRole('listbox').getByRole('option', { name }).click()
     }
   }
   await openTab('Checks')

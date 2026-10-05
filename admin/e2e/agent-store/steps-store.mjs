@@ -49,6 +49,9 @@ export const storeSteps = async (context, viewport) => {
   // A trust mark says what stands behind the listing, on demand.
   await refund.getByTestId('listing-trust-reviewed').hover()
   await refund.getByText('Not a guarantee — read its instructions.', { exact: false }).waitFor()
+  // The hint opens onto the tile: at the right edge of a narrow screen it must not run off it.
+  const hint = await refund.getByRole('tooltip').boundingBox()
+  assert.ok(hint && hint.x >= 0 && hint.x + hint.width <= viewport.width, 'the trust hint is on the screen')
   await shoot(page, viewport, 'store-shelves')
 
   // "Show all" opens the shelf in place.

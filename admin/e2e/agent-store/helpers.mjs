@@ -103,7 +103,7 @@ export const openTab = async (page, label, names, name) => {
     return
   }
   await page.getByRole('button', { name: new RegExp(names.join('|')) }).first().click()
-  await page.getByRole('option', { name }).click()
+  await page.getByRole('listbox').getByRole('option', { name }).click()
 }
 
 /**
@@ -117,5 +117,5 @@ export const chooseSegment = async (page, strip, name) => {
     return
   }
   await strip.getByRole('button').first().click()
-  await page.getByRole('option', { name }).click()
+  await page.getByRole('listbox').getByRole('option', { name }).click()
 }

@@ -92,12 +92,22 @@ const smallTargets = (page) => page.evaluate(() => {
   return small
 })
 
+/** The store's own name in each language: one sentence that proves the catalogue is the translated one. */
+const STORE_TITLE = { cs: 'Obchod s agenty', de: 'Agenten-Store' }
+
 const fitIn = async (browser, locale, language) => {
   const context = await openContext(browser, PHONE, locale)
+  // Every screen is measured before anything fails, so one run names all that does not fit.
+  const found = []
+  const measure = async (page, name) => {
+    for (const problem of await misfits(page)) found.push(`${name}: ${problem}`)
+    for (const target of await smallTargets(page)) found.push(`${name}: under 44 px — ${target}`)
+  }
   for (const [name, at, mood, ready] of SCREENS) {
     const page = await openAt(context, at, mood)
     await page.getByTestId(ready).first().waitFor()
     assert.equal(await page.evaluate(() => document.documentElement.lang), language, `${name} is in ${language}`)
+    if (name === 'store') await page.getByRole('heading', { name: STORE_TITLE[language] }).first().waitFor()
     if (name === 'publish-choose') {
       // Every fold open: the longest this screen gets.
       for (const group of ['documents', 'learned', 'checklists', 'schedules']) {
@@ -105,8 +115,7 @@ const fitIn = async (browser, locale, language) => {
       }
     }
     await page.waitForLoadState('networkidle')
-    assert.deepEqual(await misfits(page), [], `${name} fits 390 px in ${language}`)
-    assert.deepEqual(await smallTargets(page), [], `${name} has 44 px actions in ${language}`)
+    await measure(page, name)
     await shoot(page, { name: `${language}-phone` }, name)
     await page.close()
   }
@@ -115,17 +124,17 @@ const fitIn = async (browser, locale, language) => {
   const store = await openAt(context, '/admin/agent-store')
   await store.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
   await store.getByTestId('install-listing-form').waitFor()
-  assert.deepEqual(await misfits(store), [], `the add dialog fits 390 px in ${language}`)
-  assert.deepEqual(await smallTargets(store), [], `the add dialog has 44 px actions in ${language}`)
+  await measure(store, 'add dialog')
   await shoot(store, { name: `${language}-phone` }, 'install-dialog')
   await store.close()
   const review = await openAt(context, SUBMISSION, { superAdmin: '1' })
   await review.getByTestId('review-ask-changes').click()
   await review.getByTestId('review-note-form').waitFor()
-  assert.deepEqual(await misfits(review), [], `the review note fits 390 px in ${language}`)
-  assert.deepEqual(await smallTargets(review), [], `the review note has 44 px actions in ${language}`)
+  await measure(review, 'review note')
   await review.close()
   await context.close()
+  // The same control misfitting many times is one line.
+  assert.deepEqual([...new Set(found)], [], `every screen fits 390 px with 44 px actions in ${language}`)
 }
 
 /** The test id of the focused element, or of its nearest ancestor that has one. */

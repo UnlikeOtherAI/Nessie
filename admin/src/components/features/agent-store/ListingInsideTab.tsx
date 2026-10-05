@@ -38,7 +38,7 @@ export const ListingInsideTab = ({ group, itemId, slug }: {
   if (items.data.items.length === 0) return <EmptyState>{t('listing.insideEmpty')}</EmptyState>
 
   return (
-    <div className="grid gap-4" data-testid="listing-inside">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4" data-testid="listing-inside">
       <p className="text-xs text-[color:var(--tx3)]">{t('listing.exactText')}</p>
       <ListingItemList
         initialGroup={group}

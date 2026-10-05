@@ -71,6 +71,8 @@ export const ListingTrustMark = ({ form, trust }: ListingTrustMarkProps) => {
 
   return (
     <HoverHint
+      // The mark sits at the tile's right edge: its hint opens leftwards, onto the tile.
+      align="end"
       className={`h-6 w-6 rounded-full ${TRUST_MARK_COLOUR[trust]}`}
       description={help}
       label={label}

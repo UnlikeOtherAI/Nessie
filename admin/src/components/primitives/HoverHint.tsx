@@ -1,6 +1,12 @@
 import { useId, useState, type MouseEventHandler, type ReactNode } from 'react'
 
 type HoverHintProps = {
+  /**
+   * Where the panel sits over the mark: centred, or with its right edge on the
+   * mark's — for a mark at the right edge of its tile, whose centred panel
+   * would run off a narrow screen.
+   */
+  align?: 'center' | 'end'
   /** The visible mark this hint explains — an icon, a dot, a count. */
   children: ReactNode
   /** Geometry and colour for the trigger itself; the hint styles itself. */
@@ -29,6 +35,7 @@ type HoverHintProps = {
  * on it so far; the other three are a separate migration.
  */
 export const HoverHint = ({
+  align = 'center',
   children,
   className = '',
   description,
@@ -72,9 +79,9 @@ export const HoverHint = ({
       {children}
       <span
         className={[
-          'pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-64',
+          `pointer-events-none absolute bottom-full ${align === 'end' ? 'right-0' : 'left-1/2'} mb-2 w-max max-w-64`,
           'z-[var(--layer-popover)]',
-          '-translate-x-1/2 rounded-md border border-[color:var(--sep)]',
+          `${align === 'end' ? '' : '-translate-x-1/2 '}rounded-md border border-[color:var(--sep)]`,
           'bg-[color:var(--panel)] p-2 text-left text-xs font-normal normal-case leading-4',
           'tracking-normal text-[color:var(--tx)] shadow-lg',
           open ? 'block' : 'hidden',
