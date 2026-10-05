@@ -38,20 +38,29 @@ export const settleAppConnectionRequest = async (
   if (!xero) connected = connected && card?.status === 'ready'
   const teamId = state.success ? state.data.actorContext.tenant.teamId : null
   if (connected && xero && teamId) {
-    const names = new Set(firstPartyToolDescriptors('xero').map((tool) => tool.name))
-    const tools = request.mcpInstance!.toolRegistryEntries.filter((tool) => {
-      const metadata = tool.metadata as { firstParty?: { provider?: string; effect?: string } } | null
-      const config = tool.transportConfig as { toolName?: string }
-      return metadata?.firstParty?.provider === 'xero' && names.has(config.toolName ?? '')
-        && (metadata.firstParty.effect === 'read' || metadata.firstParty.effect === 'draft')
-    })
-    if (tools.length) await setAgentExplicitToolAccessEntries(prisma, {
-      agentId: request.agentId, actorUserId: request.requestedByUserId,
-      actorTeamId: teamId, enabled: true,
-      organizationId: request.organizationId, toolRegistryEntryIds: tools.map((tool) => tool.id),
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${request.requestedByUserId}:${requestId}`}, 0))`
+      await tx.$queryRaw`SELECT id FROM agent_app_connection_requests WHERE id = ${requestId}::uuid FOR UPDATE`
+      const live = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId },
+        include: { mcpInstance: { include: { toolRegistryEntries: true } } },
+      })
+      if (live.expiresAt <= new Date() || !['connecting', 'awaiting_grant', 'ready'].includes(live.status)
+        || live.mcpInstance?.lifecycleState !== 'active' || live.originRunId !== request.originRunId) return
+      const names = new Set(firstPartyToolDescriptors('xero').map((tool) => tool.name))
+      const tools = live.mcpInstance.toolRegistryEntries.filter((tool) => {
+        const metadata = tool.metadata as { firstParty?: { provider?: string; effect?: string } } | null
+        const config = tool.transportConfig as { toolName?: string }
+        return tool.enabled && tool.status === 'active' && metadata?.firstParty?.provider === 'xero'
+          && names.has(config.toolName ?? '')
+          && (metadata.firstParty.effect === 'read' || metadata.firstParty.effect === 'draft')
+      })
+      if (tools.length) await setAgentExplicitToolAccessEntries(prisma, {
+        agentId: live.agentId, actorUserId: live.requestedByUserId, actorTeamId: teamId, enabled: true,
+        organizationId: live.organizationId, toolRegistryEntryIds: tools.map((tool) => tool.id),
+      })
+      await tx.agentAppConnectionRequest.update({ where: { id: requestId }, data: { status: 'ready' } })
     })
   }
-  if (connected) await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: { in: ['connecting', 'awaiting_grant'] } }, data: { status: 'ready' } })
   if (realtime) await announceAppConnectionRequest(realtime, requestId)
   if (!state.success || !state.data.wait) return
   if (!connected && !expired && request.status !== 'failed') return
@@ -60,12 +69,15 @@ export const settleAppConnectionRequest = async (
   try {
     await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${request.requestedByUserId}:${requestId}`}, 0))`
-      const current = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
-      if (current.continuationRunId || ['cancelled', 'superseded', 'expired'].includes(current.status)) return
+      const current = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId },
+        include: { mcpInstance: { select: { lifecycleState: true, transportConfig: true } } },
+      })
+      if (current.originRunId !== request.originRunId || current.requestedByUserId !== request.requestedByUserId
+        || current.continuationRunId || ['cancelled', 'superseded', 'expired'].includes(current.status)) return
       if (current.expiresAt > new Date() && current.status !== 'failed'
         && !['connecting', 'awaiting_grant', 'ready'].includes(current.status)) return
       if (current.expiresAt <= new Date() && !realtime) return
-      const stillConnected = connected && current.expiresAt > new Date()
+      const stillConnected = connected && current.mcpInstance?.lifecycleState === 'active' && current.expiresAt > new Date()
         && ['connecting', 'awaiting_grant', 'ready'].includes(current.status)
       if (!stillConnected && current.status !== 'failed' && current.expiresAt > new Date()) return
       const run = await tx.run.findUnique({ where: { id: request.originRunId }, select: { status: true } })
@@ -76,7 +88,7 @@ export const settleAppConnectionRequest = async (
           spec: { title: 'Connect the app' }, waitRunId: request.originRunId })
         return
       }
-      const detail = stillConnected ? `Connected to ${readFirstPartyTenant(request.mcpInstance?.transportConfig)?.name ?? 'the app'}.`
+      const detail = stillConnected ? `Connected to ${readFirstPartyTenant(current.mcpInstance?.transportConfig)?.name ?? 'the app'}.`
         : `Connection failed: ${request.failureCode ?? 'CONNECTION_FAILED'}.`
       const checkpoint = await tx.runCheckpoint.findUniqueOrThrow({ where: { runId: request.originRunId } })
       await tx.runCheckpoint.update({ where: { runId: request.originRunId }, data: {

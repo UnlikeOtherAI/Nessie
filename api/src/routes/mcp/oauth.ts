@@ -300,11 +300,9 @@ export const registerMcpOAuthRoutes = (
     try {
       const result = await startOAuth({
         prisma,
-        store: { put: stateStore.put, take: async (state) => {
-          consumed.record = await stateStore.take(state)
-          return consumed.record
-        } },
+        store: stateStore,
         secretStore: oauthSecretStore,
+        secretResolver: ctx.secretResolver,
         instanceId,
         actorContext,
         callbackUrl,
