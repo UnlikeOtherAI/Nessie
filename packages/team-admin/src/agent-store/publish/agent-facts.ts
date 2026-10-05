@@ -15,7 +15,7 @@ import {
   type ToolCategoryId,
 } from '@nessie/schemas'
 
-import { resolveEffectiveModelTiers } from '../../model-tiers.js'
+import { resolveModelTierCascade } from '../../model-tiers-cascade.js'
 import { AgentSnapshotConfigSchema, type AgentSnapshotConfig } from '../snapshot-config.js'
 
 /**
@@ -181,8 +181,9 @@ export const agentModelHint = async (
   const provider = agent.provider?.trim()
   const model = agent.model?.trim()
   if (!provider || !model || agent.modelSubscriptionId || looksLikeSubscriptionProviderColumn(provider)) return null
-  const tiers = await resolveEffectiveModelTiers(prisma, { organizationId: agent.organizationId, teamId: agent.teamId })
-  const tier = tiers.tiers.find((entry) => entry.provider === provider && entry.model === model)
+  const tiers = await resolveModelTierCascade(prisma, { organizationId: agent.organizationId, teamId: agent.teamId })
+  const enabledTiers = tiers.resolved.value?.enabled ? tiers.resolved.value.tiers : []
+  const tier = enabledTiers.find((entry) => entry.provider === provider && entry.model === model)
   return { displayName: model, model, provider, tierLevel: tier?.level ?? null }
 }
 
