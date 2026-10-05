@@ -126,7 +126,8 @@ test('the generic agent write carries ordinary keys and DeepCRM\'s standard rows
   assert.deepEqual(ordinary.map((tool) => tool.key), ['web_search', connector.key, 'crm_standard'])
 
   // So a web change built over it never names a protected key, however the state reads.
-  const policy = buildToolPolicy(ordinary, withWebAccess([search], { crm_standard: true, deep_water_run_update: true }, false))
+  const stored = { crm_standard: true, deep_water_run_update: true }
+  const policy = buildToolPolicy(ordinary, withWebAccess([search], stored, false))
   assert.deepEqual(policy, { crm_standard: true, web_search: false })
   assert.equal('deep_water_run_update' in policy, false)
 })

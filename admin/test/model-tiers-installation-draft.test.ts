@@ -239,7 +239,8 @@ test('an organisation using the installation\'s defaults sends value null, and i
     value: null,
   })
   // Inheriting has nothing to fill in, even with the picker switch left on.
-  assert.equal(draftProblem({ ...draft, enabled: true, levels: draft.levels.map((level) => ({ ...level, pair: null })) }), null)
+  const emptied = draft.levels.map((level) => ({ ...level, pair: null }))
+  assert.equal(draftProblem({ ...draft, enabled: true, levels: emptied }), null)
 })
 
 test('an organisation with its own ladder starts on it and goes back to the installation\'s with value null', () => {

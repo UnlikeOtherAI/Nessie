@@ -65,15 +65,16 @@ export const createHarness = (context, viewport) => {
 export const fixtureState = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.__agentSetupFixture)))
 
 /** The writes to one path, in order. */
-export const writesTo = async (page, path, method) =>
-  (await fixtureState(page)).writes.filter((write) => write.path === path && (!method || write.method === method))
+export const writesTo = async (page, path, method) => (await fixtureState(page)).writes
+  .filter((write) => write.path === path && (!method || write.method === method))
 
 export const PREFERENCES = '/api/auth/me/preferences'
 
 /** Wait until the fixture has recorded `count` writes to `path`. */
 export const waitForWrites = async (page, path, count) => {
   await page.waitForFunction(
-    ([target, expected]) => window.__agentSetupFixture.writes.filter((write) => write.path === target).length >= expected,
+    ([target, expected]) =>
+      window.__agentSetupFixture.writes.filter((write) => write.path === target).length >= expected,
     [path, count],
     { timeout: SETTLE_MS },
   )

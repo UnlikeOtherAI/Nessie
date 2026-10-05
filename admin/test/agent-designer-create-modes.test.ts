@@ -22,10 +22,9 @@ test('New agent offers Simple, Advanced and Assistant through the shared tab bar
   assert.match(modes, /idPrefix="agent-creation-mode"/)
   // The mode is the flow's one strip, in the URL; with none there it is the
   // setup the person last used — Simple unless that was Advanced.
-  assert.match(
-    flow,
-    /useTabParam\(\n {4}'mode', CREATION_MODE_VALUES, setupMode\.mode === 'advanced' \? 'configure' : 'simple',\n {2}\)/,
-  )
+  assert.ok(flow.includes(
+    "useTabParam(\n    'mode', CREATION_MODE_VALUES, setupMode.mode === 'advanced' ? 'configure' : 'simple',\n  )",
+  ))
   assert.match(flow, /tabs=\{<AgentCreationModeTabs onChange=\{selectMode\} value=\{mode\} \/>\}/)
   // Choosing Simple or Advanced records it; choosing Assistant records nothing.
   assert.match(
