@@ -18,7 +18,6 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
 import { actorAndParams, handle } from './agent-store.js'
 import { requestIds } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
@@ -35,12 +34,6 @@ import { sendAttachmentDownload } from './uploads.js'
 const QuerySchema = z.object({ status: AgentStoreReviewStatusSchema.default('waiting') }).strict()
 const VersionParamsSchema = z.object({ versionId: z.string().uuid() }).strict()
 const ItemParamsSchema = z.object({ itemId: z.string().uuid(), versionId: z.string().uuid() }).strict()
-
-const AUDIT_ACTION = {
-  approve: 'agent_listing.approved',
-  reject: 'agent_listing.rejected',
-  request_changes: 'agent_listing.changes_requested',
-} as const
 
 export const registerAgentStoreReviewRoutes = (app: FastifyInstance, deps: RouteDeps, store: AgentStoreDeps): void => {
   const { prisma } = deps
@@ -111,16 +104,7 @@ export const registerAgentStoreReviewRoutes = (app: FastifyInstance, deps: Route
     const body = parseInput(AgentStoreReviewDecisionBodySchema, request.body, reply)
     if (!body) return reply
     return handle(reply, async () => {
-      const decided = await decideSubmission(prisma, input.actor, input.params.versionId, body)
-      await emitAuditEvent(prisma, {
-        action: AUDIT_ACTION[decided.decision],
-        actorContext: input.actor,
-        metadata: { audience: decided.audience, number: decided.number, versionId: decided.versionId },
-        outcome: 'success',
-        resourceId: decided.listingId,
-        resourceType: 'agent_listing',
-        ...requestIds(request),
-      })
+      await decideSubmission(prisma, input.actor, input.params.versionId, body)
       return reply.code(204).send()
     })
   })
