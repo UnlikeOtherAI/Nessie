@@ -98,6 +98,8 @@
       // receive CI's deterministic dedicated key ring through the same strict
       // boundary, or the import correctly fails before the test can run.
       "env": [
+        "CHROMIUM_PATH",
+        "OPENSSL_PATH",
         "DATABASE_URL",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
         "NESSIE_ENCRYPTION_KEY_RING",

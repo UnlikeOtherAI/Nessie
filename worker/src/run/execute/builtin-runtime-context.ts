@@ -1,4 +1,4 @@
-import type { BrowserBoundaryReviewer } from '../browser-cloud/boundary-review.js'
+import { cacheBrowserBoundaryReviewer, type BrowserBoundaryReviewer } from '../browser-cloud/boundary-review.js'
 import { parseOrganizationId, type RunExecuteJobPayload } from '@nessie/schemas'
 import { executeBuiltinTool } from '../tools.js'
 import { summarizeToolInput } from '../tool-util.js'
@@ -36,19 +36,7 @@ export const createBuiltinToolExecutor = ({
   resolvedBuiltinToolIds,
   browserBoundaryReviewer,
 }: BuiltinRuntimeContextInput) => {
-  const reviewVerdicts = new Map<string, Promise<'reads' | 'could_commit'>>()
-  const cachedBrowserReviewer: BrowserBoundaryReviewer = async (page) => {
-    if (!browserBoundaryReviewer) return 'could_commit'
-    let origin: string
-    try { origin = new URL(page.url).origin } catch { return 'could_commit' }
-    const key = JSON.stringify([origin, page])
-    let verdict = reviewVerdicts.get(key)
-    if (!verdict) {
-      verdict = browserBoundaryReviewer(page).catch(() => 'could_commit' as const)
-      reviewVerdicts.set(key, verdict)
-    }
-    return verdict
-  }
+  const cachedBrowserReviewer = cacheBrowserBoundaryReviewer(browserBoundaryReviewer)
   const buildContext = (
     toolActorContext: ToolActorContext,
     toolCallId: string,
