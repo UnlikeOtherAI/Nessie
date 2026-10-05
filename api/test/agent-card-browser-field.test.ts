@@ -219,7 +219,7 @@ runDatabaseTest('a press for a browser that was reset is refused while the card 
 
 runDatabaseTest('a stored secret block says store, and a page password nobody used is swept at its deadline', async (t) => {
   const s = await seed(t)
-  const { card: vault } = await s.postCard({
+  const { card: vault, run: vaultRun } = await s.postCard({
     schemaVersion: 1,
     title: 'Save the key',
     blocks: [{ type: 'secret', key: 'key', label: 'API key', destination: { kind: 'vault_secret', name: 'SHOP_KEY' } }],
@@ -227,6 +227,8 @@ runDatabaseTest('a stored secret block says store, and a page password nobody us
   })
   const presented = await presentAgentCard(s.prisma, vault, s.user.id)
   assert.deepEqual(presented?.blocks.map((block) => (block.type === 'secret' ? block.delivery : null)), ['store'])
+  // One run waits in a thread at a time, and the next card's press resumes its own.
+  await s.prisma.run.update({ where: { id: vaultRun.id }, data: { finishedAt: new Date(), status: 'cancelled' } })
 
   const { card } = await s.postCard(passwordCard(s.store.id))
   await respondToAgentCard(s.deps as never, {
