@@ -249,8 +249,8 @@ actual customer spend and limits come from UOA credits and credit budgets.
   - **Loop detection** (`worker/src/run/tool-loop-detection.ts`) is decided
     before dispatch. The third identical name+arguments call anywhere in the
     run is refused and the model told to stop and answer. Observation tools
-    (`OBSERVATION_TOOL_NAMES`: `coding_session_list`,
-    `coding_session_review`, `coding_session_wait`) are exempt from
+    (`OBSERVATION_TOOL_NAMES`, including `browser_observe`,
+    `coding_session_list`, `coding_session_review`, `coding_session_wait`) are exempt from
     that rule: only consecutive identical calls count, any other call resets
     the streak, and the fourth in a row is refused with "The result has not
     changed. Wait with a different call, or tell the person where things
@@ -258,7 +258,9 @@ actual customer spend and limits come from UOA credits and credit budgets.
     session's answer has not changed. If it is working, call
     coding_session_wait; if it is waiting for you, send it feedback or close
     it; otherwise tell the person where things stand and end your turn." A
-    wait (`WATCH_TOOL_NAMES`) reports after it ran whether the session moved
+    browser observation after navigation or a field change is therefore allowed
+    even after earlier observations in the run; repeated actions still keep
+    their cumulative guard. A wait (`WATCH_TOOL_NAMES`) reports after it ran whether the session moved
     and why it stopped (`AgenticToolResult.watch`: `progressed`, and a state
     of `watching`, `needs_model` or `end_turn`), and is judged by that:
     - **Watching** — the session was still working, or the machine did not

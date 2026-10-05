@@ -58,6 +58,29 @@ test('the third identical call of an ordinary tool is refused, whatever came bet
   assert.equal(countToolCall(counts, 'kb_search', { q: 'x' })?.nudge, REPEATED_CALL_NUDGE)
 })
 
+test('browser observations remain usable after navigation, including checkpoint resume', () => {
+  let counts = new Map<string, number>()
+  for (let page = 0; page < 5; page += 1) {
+    assert.equal(countToolCall(counts, 'browser_act', { action: 'navigate', url: `https://example.com/${page}` }), null)
+    assert.equal(countToolCall(counts, 'browser_observe', {}), null)
+    counts = restoreLoopCounts(Object.fromEntries(counts))
+  }
+  for (let call = 1; call < OBSERVATION_LOOP_THRESHOLD - 1; call += 1) {
+    assert.equal(countToolCall(counts, 'browser_observe', {}), null)
+  }
+  assert.equal(countToolCall(counts, 'browser_observe', {})?.nudge, REPEATED_OBSERVATION_NUDGE)
+})
+
+test('observing a browser does not reset the cumulative guard on repeated actions', () => {
+  const counts = new Map<string, number>()
+  const action = { action: 'click', nodeId: 1 }
+  for (let call = 0; call < 2; call += 1) {
+    assert.equal(countToolCall(counts, 'browser_act', action), null)
+    assert.equal(countToolCall(counts, 'browser_observe', {}), null)
+  }
+  assert.equal(countToolCall(counts, 'browser_act', action)?.nudge, REPEATED_CALL_NUDGE)
+})
+
 test('an observation tool is refused only on the fourth identical call in a row', () => {
   const counts = new Map<string, number>()
   for (let call = 1; call < OBSERVATION_LOOP_THRESHOLD; call += 1) {

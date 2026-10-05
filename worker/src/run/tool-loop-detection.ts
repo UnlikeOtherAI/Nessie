@@ -56,6 +56,7 @@ export type WatchReport = {
 
 /** Tools that only look. Later tools that wait on or list work join here. */
 export const OBSERVATION_TOOL_NAMES: ReadonlySet<string> = new Set([
+  'browser_observe', // Page-changing actions require a fresh observation.
   'executor_mcp_tools', // Internal transport; retained for non-model callers.
   // `executorToolName('mcp.tools')`, spelled out so this module stays free of
   // the executor toolset's imports; a test pins that the two agree.
