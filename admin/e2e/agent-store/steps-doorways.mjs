@@ -49,6 +49,13 @@ export const doorwaySteps = async (context, viewport) => {
   assert.equal(posted.length, 1)
   await page.close()
 
+  const reader = await openAt(context, AT, { origin: 'pending', 'origin-reader': '1' })
+  await reader.getByTestId('agent-store-origin-learned').getByText('4 of 6 things it learned were loaded').waitFor()
+  assert.equal(await reader.getByTestId('agent-store-load-rest').count(), 0)
+  assert.equal((await calls(reader)).filter((call) => call.path.endsWith('/store/load-learned')).length, 0)
+  await shoot(reader, viewport, 'agent-section-reader')
+  await reader.close()
+
   // Its listing is gone: the line says so and is no link.
   const gone = await openAt(context, AT, { origin: 'gone' })
   await gone.getByTestId('agent-store-origin').getByText('Its listing is no longer in the store.').waitFor()

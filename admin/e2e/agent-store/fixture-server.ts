@@ -155,6 +155,7 @@ const addedAgentStore = (): AgentStorePublication => {
       ? { id: 'e0000000-0000-4000-8000-000000000001', number: 3, status: 'draft' }
       : null,
     origin: origin === 'none' || origin === 'published' ? null : {
+      canLoadLearned: params.get('origin-reader') !== '1',
       learned: { filed: loaded ? 6 : 4, total: 6 },
       listing: origin === 'gone' ? null : { name: 'Refund Desk', slug: 'refund-desk' },
       newerVersion: origin === 'gone' ? null : 3,
