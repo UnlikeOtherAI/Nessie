@@ -26,23 +26,23 @@ import type {
  * Advanced › Default model levels, and an organisation choosing between the
  * installation's defaults and its own
  * (docs/plans/2026-10-05-agent-setup-modes.md → "Advanced › Default model
- * levels"; decision 4).
- *
- * How a level's credit estimate is entered is being redesigned (the server is
- * to compute it), so nothing here pins the estimate fields: the ladder, its
- * names, the reference amount, the picker switch and the lock only.
+ * levels"; decisions 4 and 6). The page edits the levels, the amount an
+ * estimate is stated for and credits per US dollar; the estimates themselves
+ * are the server's and are never part of what is saved.
  */
 
 const installation = (overrides: Partial<InstallationModelTiersSettings> = {}): InstallationModelTiersSettings => ({
   catalogueError: null,
   choices: [],
   locked: false,
+  preview: [],
   value: {
+    creditsPerUsd: 1300,
     enabled: true,
-    referenceCredits: 2000,
+    referenceCredits: 10_000,
     tiers: [
-      { estimate: null, label: null, level: 1, model: 'gpt-5-nano', provider: 'openai' },
-      { estimate: null, label: 'Deep work', level: 4, model: 'gpt-5', provider: 'openai' },
+      { label: null, level: 1, model: 'gpt-5-nano', provider: 'openai' },
+      { label: 'Deep work', level: 4, model: 'gpt-5', provider: 'openai' },
     ],
   },
   ...overrides,
@@ -53,16 +53,13 @@ const withLevel = (draft: InstallationDraft, index: number, next: Partial<Instal
   levels: draft.levels.map((level, at) => at === index ? { ...level, ...next } : level),
 })
 
-/** A stored tier without its estimate: what this file pins. */
-const ladderOf = (draft: InstallationDraft) =>
-  installationDraftValue(draft)?.tiers.map(({ label, level, model, provider }) => ({ label, level, model, provider })) ?? null
-
-test('the stored defaults are five rows to edit, a level without a model left blank', () => {
+test('the stored setup is five rows to edit and the two numbers as typed', () => {
   const draft = draftFromInstallation(installation())
   assert.equal(draft.levels.length, 5)
   assert.equal(draft.enabled, true)
   assert.equal(draft.locked, false)
-  assert.equal(draft.referenceCredits, '2000')
+  assert.equal(draft.referenceCredits, '10000')
+  assert.equal(draft.creditsPerUsd, '1300')
   assert.deepEqual(draft.levels.map((level) => [level.label, level.pair?.model ?? null]), [
     ['', 'gpt-5-nano'],
     ['', null],
@@ -72,16 +69,23 @@ test('the stored defaults are five rows to edit, a level without a model left bl
   ])
 })
 
-test('before anything is saved the page starts empty, off, unlocked and on the default amount', () => {
+test('before anything is saved the page starts empty, off, unlocked, on the default amount and no conversion', () => {
   const draft = draftFromInstallation(installation({ value: null }))
   assert.equal(draft.enabled, false)
   assert.equal(draft.locked, false)
   assert.equal(draft.referenceCredits, '1000')
+  assert.equal(draft.creditsPerUsd, '')
   assert.ok(draft.levels.every((level) => level.pair === null && level.label === ''))
   assert.equal(installationDraftProblem(draft), null)
 })
 
-test('the stored draft writes back exactly what was read', () => {
+test('an installation that does not charge credits reads back with the conversion blank', () => {
+  const free = installation()
+  const draft = draftFromInstallation({ ...free, value: { ...free.value!, creditsPerUsd: null } })
+  assert.equal(draft.creditsPerUsd, '')
+})
+
+test('the stored draft writes back exactly what was read, as one value with the lock', () => {
   const settings = installation({ locked: true })
   assert.deepEqual(installationDraftWrite(draftFromInstallation(settings)), { locked: true, value: settings.value })
 })
@@ -93,24 +97,47 @@ test('only a level with a model is a level, at its own place, a blank name meani
   draft = withLevel(draft, 3, { label: '   ', pair: { model: 'gpt-5', provider: 'openai' } })
   // A name on a level with no model is not saved.
   draft = withLevel(draft, 4, { label: 'Orphan' })
+  draft = { ...draft, creditsPerUsd: ' 1300 ', referenceCredits: ' 2500 ' }
   assert.equal(installationDraftProblem(draft), null)
-  assert.equal(installationDraftValue(draft)?.enabled, false)
-  assert.equal(installationDraftValue(draft)?.referenceCredits, 1000)
-  assert.deepEqual(ladderOf(draft), [
-    { label: null, level: 1, model: 'gpt-5-nano', provider: 'openai' },
-    { label: 'Thinking', level: 3, model: 'claude-sonnet-5', provider: 'anthropic' },
-    { label: null, level: 4, model: 'gpt-5', provider: 'openai' },
-  ])
+  // No estimate is ever part of what is saved.
+  assert.deepEqual(installationDraftValue(draft), {
+    creditsPerUsd: 1300,
+    enabled: false,
+    referenceCredits: 2500,
+    tiers: [
+      { label: null, level: 1, model: 'gpt-5-nano', provider: 'openai' },
+      { label: 'Thinking', level: 3, model: 'claude-sonnet-5', provider: 'anthropic' },
+      { label: null, level: 4, model: 'gpt-5', provider: 'openai' },
+    ],
+  })
 })
 
-test('with no level at all there are no defaults to store, and the write says null', () => {
-  const draft = { ...draftFromInstallation(installation({ value: null })), locked: true, referenceCredits: '500' }
-  assert.equal(installationDraftValue(draft), null)
-  assert.deepEqual(installationDraftWrite(draft), { locked: true, value: null })
-  // Clearing every level of a saved ladder removes it.
+test('with no level at all the value is still sent: the two numbers stand on their own', () => {
+  const draft = {
+    ...draftFromInstallation(installation({ value: null })),
+    creditsPerUsd: '1300',
+    locked: true,
+    referenceCredits: '500',
+  }
+  assert.deepEqual(installationDraftWrite(draft), {
+    locked: true,
+    value: { creditsPerUsd: 1300, enabled: false, referenceCredits: 500, tiers: [] },
+  })
+  // Clearing every level of a saved ladder keeps the setup's numbers.
   const saved = draftFromInstallation(installation())
   const cleared = { ...saved, enabled: false, levels: saved.levels.map((level) => ({ ...level, pair: null })) }
-  assert.deepEqual(installationDraftWrite(cleared), { locked: false, value: null })
+  assert.deepEqual(installationDraftWrite(cleared).value, {
+    creditsPerUsd: 1300,
+    enabled: false,
+    referenceCredits: 10_000,
+    tiers: [],
+  })
+})
+
+test('a blank conversion is null: this Nessie does not charge credits', () => {
+  const draft = { ...draftFromInstallation(installation()), creditsPerUsd: '   ' }
+  assert.equal(installationDraftProblem(draft), null)
+  assert.equal(installationDraftValue(draft).creditsPerUsd, null)
 })
 
 test('the reference amount must be a whole number from 100 to 10,000,000', () => {
@@ -121,7 +148,18 @@ test('the reference amount must be a whole number from 100 to 10,000,000', () =>
   for (const typed of ['100', ' 2500 ', '10000000']) {
     assert.equal(installationDraftProblem({ ...draft, referenceCredits: typed }), null, `"${typed}"`)
   }
-  assert.equal(installationDraftValue({ ...draft, referenceCredits: ' 2500 ' })?.referenceCredits, 2500)
+})
+
+test('the conversion, when given, must be a whole number from 1 to 1,000,000', () => {
+  const draft = draftFromInstallation(installation())
+  for (const typed of ['0', '-5', '1.3', '1,300', 'lots', '1000001']) {
+    assert.equal(installationDraftProblem({ ...draft, creditsPerUsd: typed }), 'rate', `"${typed}"`)
+  }
+  for (const typed of ['1', ' 1300 ', '1000000', '']) {
+    assert.equal(installationDraftProblem({ ...draft, creditsPerUsd: typed }), null, `"${typed}"`)
+  }
+  // A bad reference amount is named first.
+  assert.equal(installationDraftProblem({ ...draft, creditsPerUsd: '0', referenceCredits: '5' }), 'reference')
 })
 
 test('offering only the levels in the picker needs at least one level', () => {
@@ -136,11 +174,13 @@ test('two drafts are the same when they would save the same thing', () => {
   const draft = draftFromInstallation(installation())
   assert.equal(sameInstallationDraft(draft, withLevel(draft, 1, { label: 'Unsaved' })), true)
   assert.equal(sameInstallationDraft(draft, withLevel(draft, 3, { label: ' Deep work ' })), true)
+  assert.equal(sameInstallationDraft(draft, { ...draft, creditsPerUsd: ' 1300 ' }), true)
   assert.equal(sameInstallationDraft(draft, withLevel(draft, 3, { label: 'Deeper work' })), false)
   assert.equal(sameInstallationDraft(draft, withLevel(draft, 1, { pair: { model: 'gpt-5-mini', provider: 'openai' } })), false)
   assert.equal(sameInstallationDraft(draft, { ...draft, enabled: false }), false)
   assert.equal(sameInstallationDraft(draft, { ...draft, locked: true }), false)
   assert.equal(sameInstallationDraft(draft, { ...draft, referenceCredits: '1000' }), false)
+  assert.equal(sameInstallationDraft(draft, { ...draft, creditsPerUsd: '' }), false)
 })
 
 const orgValue = { enabled: true, tiers: [{ label: null, level: 2, model: 'gpt-5-mini', provider: 'openai' }] }

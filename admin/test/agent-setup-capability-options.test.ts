@@ -3,7 +3,6 @@ import test from 'node:test'
 
 import {
   capabilityOptions,
-  estimateShape,
   hasAnyEstimate,
   selectedCapability,
 } from '../src/components/features/agents/setup/capability-options.js'
@@ -13,8 +12,8 @@ import type { AgentModelOption } from '../src/lib/api-client.js'
 /**
  * Simple setup's level cards as pure decisions
  * (docs/plans/2026-10-05-agent-setup-modes.md → "The level cards"): which
- * levels are offered, which card the form's model is, and which sentence an
- * estimate makes.
+ * levels are offered, which card the form's model is, and when the estimate
+ * footnote is owed. How an estimate reads is `model-tiers-estimate-copy`'s.
  */
 
 const option = (overrides: Partial<AgentModelOption>): AgentModelOption => ({
@@ -95,14 +94,6 @@ test('the form\'s model is the card with its pair, and anything else is no card'
   // A plan on a level's model name is still not that level.
   assert.equal(selectedCapability(choices, planNano), null)
   assert.equal(selectedCapability(choices, localMini), null)
-})
-
-test('an estimate reads as both figures, the one it has, or no line at all', () => {
-  assert.equal(estimateShape({ replies: 400, tasks: 30 }), 'both')
-  assert.equal(estimateShape({ replies: 400, tasks: null }), 'replies')
-  assert.equal(estimateShape({ replies: null, tasks: 30 }), 'tasks')
-  assert.equal(estimateShape({ replies: null, tasks: null }), null)
-  assert.equal(estimateShape(null), null)
 })
 
 test('the footnote is owed only when some card prints an estimate', () => {
