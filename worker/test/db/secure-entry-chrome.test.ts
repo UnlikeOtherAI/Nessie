@@ -14,6 +14,7 @@ import {
   BROWSER_SECRET_REQUEST_TOOL_ID,
   BROWSER_TABS_TOOL_ID,
 } from '@nessie/runtime'
+import { detectSecrets } from '@nessie/schemas'
 import { createAgentRecord } from '@nessie/team-admin'
 
 // The canary pages and the test's own Chrome, shared with the real-stack suite.
@@ -43,6 +44,18 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
  */
 const enabled = Boolean(process.env.DATABASE_URL) && Boolean(chromePath())
 const sleep = (ms: number) => new Promise((done) => { setTimeout(done, ms) })
+
+/**
+ * `Canary-<uuid>`, drawn until the structural secret scanner (which every tool
+ * result passes through) does not match it — about half of them have the
+ * entropy it flags — so the scrub is the only thing between it and a model.
+ */
+const newCanary = (): string => {
+  for (;;) {
+    const value = `Canary-${randomUUID()}`
+    if (detectSecrets(value).length === 0 && detectSecrets(`You typed: ${value}`).length === 0) return value
+  }
+}
 const escapeForPattern = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
 
 const nodeIdFor = (output: string, role: string, name: string): number => {
@@ -206,7 +219,7 @@ test('the four canary pages: entered into the page, absent from everything a mod
     const store = await prisma.agentBrowser.findFirstOrThrow({
       where: { organizationId: s.organization.id, kind: 'personal' }, select: { id: true },
     })
-    const canary = `Canary-${randomUUID()}`
+    const canary = newCanary()
     canaries.push(canary)
     const sealed = sealSecureEntry(ring, canary)
     const entry = await prisma.browserSecretFill.create({
