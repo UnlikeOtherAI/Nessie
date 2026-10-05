@@ -219,7 +219,8 @@ export const buildMcpToolset = async (
         description: row.description, inputSchema: stringRecord(row.inputSchema), instanceId: row.mcpInstanceId,
         connectorLabel: row.mcpInstance.catalogEntry.label, scopeType: row.mcpInstance.scopeType,
         scopeId: row.mcpInstance.scopeId, deepCrm: facts,
-        financialEffect: mcpToolFinancialEffect({ catalogEntry: row.mcpInstance.catalogEntry, metadata: row.metadata }) })
+        financialEffect: mcpToolFinancialEffect({ catalogEntry: row.mcpInstance.catalogEntry, metadata: row.metadata }),
+      })
       transportByExposedName.set(exposedName, { registryEntryId: row.id,
         fingerprint: descriptorFingerprint(row, originalToolName), deepWater: false,
         deepCrmTeamId: row.mcpInstance.scopeId, originalToolName, instanceId: row.mcpInstanceId,
