@@ -198,6 +198,20 @@ the decision, and why — so nobody re-litigates a settled point.
   (at most 100), or the 50 most recent decisions, with `total` so the screen
   can say when there is more. A moderation queue that needs a second page
   needs more reviewers, not a pager.
+- **A name finding's sentence depends on who reads it.** "A name from your
+  organisation" is true only for the publisher. A reviewer reads "the
+  publisher's organisation" with the name; a reader of a listing reads it
+  without the name, which the listing's read never carries
+  (`findingSentenceKey`, four more catalogue keys).
+- **The shared toolbar takes its stacking class from its caller.**
+  `scripts/lint-layers.mjs` allows no new literal z-index and its allowlist
+  only shrinks. The App Store's toolbar keeps the literal its allowlisted file
+  already had, so its markup is unchanged; the Agent Store passes a layer of
+  the scale, and its card's own controls sit on the scale too.
+- **The store's audience strip is labelled "Who it is for"**, not "Who
+  published": its options are audiences, not publishers.
+- **A schedule's timing is said in words** in step 1, through
+  `describeRepeatingSchedule`, never as its cron expression.
 - **Two icon names were added to `@nessie/screen-bar`** (`agentStore`,
   `shieldCheck`), because every name in the admin's icon registry must be one
   a native bar can draw. Their Material glyph names (`store`,
