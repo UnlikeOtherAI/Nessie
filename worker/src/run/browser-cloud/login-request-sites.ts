@@ -19,6 +19,7 @@ export const resolveLoginSites = async (
   const sessions = await findLiveSessionsForRun(deps.prisma, input.runId, input.session)
   if (sessions.length !== 1) return null
   const session = sessions[0]
+  if (!session) return null
   const cdp = await acquireCdp(poolFor(deps), session.id)
   if (!cdp) return null
   const tabs = await liveTabs(deps.prisma, { cdp, sessionId: session.id })
