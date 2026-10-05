@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 
 import { AGENT_STORE_JUDGED_DETECTORS } from '@nessie/schemas'
@@ -130,6 +131,25 @@ test('a long document is rewritten a section at a time, cut at blank lines outsi
   const [outcome] = await rewriteItems([{ id: 'doc', kind: 'document', text }], { call: model.call })
   assert.equal(model.calls.length, chunks.length)
   assert.deepEqual(outcome, { id: 'doc', removed: removedNone, status: 'rewritten', text: text.replaceAll('refund', 'return') })
+})
+
+test('a model deadline settles even when its process has no other live handles', () => {
+  const moduleUrl = new URL('../src/agent-store/checks/model-calls.ts', import.meta.url).href
+  const script = `
+    import assert from 'node:assert/strict'
+    import { callAgentStoreModel } from ${JSON.stringify(moduleUrl)}
+    let signal
+    const result = await callAgentStoreModel({ purpose: 'rewrite', system: '', user: '' }, {
+      call: (request) => { signal = request.signal; return new Promise(() => {}) }, timeoutMs: 40,
+    })
+    assert.equal(result, null)
+    assert.equal(signal.aborted, true)
+  `
+  const child = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '--eval', script], {
+    encoding: 'utf8', timeout: 5_000,
+  })
+  assert.equal(child.error, undefined, 'the owned deadline must settle without a test keepalive')
+  assert.equal(child.status, 0, child.stderr)
 })
 
 test('a call that does not answer in time is a failed call', async () => {
