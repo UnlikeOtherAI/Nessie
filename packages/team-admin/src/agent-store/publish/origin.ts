@@ -67,6 +67,7 @@ export const readAgentStoreOrigin = async (
   const canLoadLearned = actor.actor.actorType === 'user'
     && install.installedByUserId === actor.actor.actorId
     && install.organizationId === actor.tenant.organizationId
+    && install.teamId === actor.tenant.teamId
     && install.teamId === agent.teamId
     && await prisma.agent.count({ where: {
       id: agent.id, deletedAt: null, organizationId: actor.tenant.organizationId,
