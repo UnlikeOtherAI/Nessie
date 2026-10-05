@@ -175,7 +175,7 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
   assert.equal(await prisma.knowledgePageVersion.count({ where: { page: { spaceId: space.id } } }), 2,
     'a mismatched binding rolls back both versions')
   await assert.rejects(provider.updateAgentCoreDocuments({ ...update, organizationId: randomUUID() }),
-    /must be Markdown files/, 'another organisation cannot claim the staged bytes')
+    /attachment was not found in this organization/, 'another organisation cannot claim the staged bytes')
   await prisma.attachment.update({ where: { id: identity.attachmentId }, data: { knowledgePageId: null } })
   assert.equal((await provider.updateAgentCoreDocuments(update)).kind, 'updated')
   for (const draft of validDrafts) {
