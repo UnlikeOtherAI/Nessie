@@ -1,11 +1,19 @@
 import {
   createPrivateKey,
   randomUUID,
-  sign as signBytes,
   type KeyObject,
 } from 'node:crypto'
+import { signBillingActor, type BillingActorSettings } from './uoa-billing-actor.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { BILLING_CREDITS_PROTOCOL_HEADER, BILLING_CREDITS_PROTOCOL_VERSION, BILLING_CREDITS_READ_PATH } from '@unlikeotherai/billing-statement-protocol'
+import {
+  BILLING_CREDITS_PROTOCOL_HEADER,
+  BILLING_CREDITS_PROTOCOL_VERSION,
+  BILLING_CREDITS_READ_PATH,
+  BILLING_LOCALE_HEADER,
+  BILLING_PRESENTATION_HEADER,
+  BILLING_PRESENTATION_VERSION,
+  type BillingCustomerLocale,
+} from '@unlikeotherai/billing-statement-protocol'
 import {
   safeFetch,
   type PinnedFetch,
@@ -23,7 +31,6 @@ export const NESSIE_UOA_BILLING_ACTOR_KEY_ENV =
   'UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE'
 
 const NESSIE_PRODUCT = 'nessie'
-const BILLING_ACTOR_TTL_SECONDS = 45
 const DEFAULT_UOA_BASE_URL = 'https://authentication.unlikeotherai.com'
 
 type PrivateActorJwk = {
@@ -36,10 +43,7 @@ type PrivateActorJwk = {
   use?: string
 }
 
-type BillingSettings = {
-  actorIssuer: string
-  actorKey: KeyObject
-  actorKeyId: string
+type BillingSettings = BillingActorSettings & {
   appKey: string
   baseUrl: string
 }
@@ -57,6 +61,7 @@ export type UoaBillingClientDeps = {
   resolveHost?: ResolveHost
   now?: () => number
   randomId?: () => string
+  presentationLocale?: BillingCustomerLocale
 }
 
 export type UoaBillingClient = {
@@ -224,44 +229,6 @@ const loadBillingSettings = (
   }
 }
 
-const encodeJson = (value: unknown): string =>
-  Buffer.from(JSON.stringify(value)).toString('base64url')
-
-const signBillingActor = (
-  settings: BillingSettings,
-  subject: UoaBillingSubject,
-  audience: string,
-  nowSeconds: number,
-  jti: string,
-  nativeScope?: Readonly<Record<string, unknown>>,
-): string => {
-  const header = encodeJson({
-    alg: 'RS256',
-    kid: settings.actorKeyId,
-    typ: 'JWT',
-  })
-  const payload = encodeJson({
-    iss: settings.actorIssuer,
-    aud: audience,
-    sub: subject.userId,
-    product: NESSIE_PRODUCT,
-    organisation_id: subject.organizationId,
-    team_id: subject.teamId,
-    tv: subject.tokenVersion,
-    iat: nowSeconds,
-    exp: nowSeconds + BILLING_ACTOR_TTL_SECONDS,
-    jti,
-    ...(nativeScope ? { native_scope: nativeScope } : {}),
-  })
-  const signingInput = `${header}.${payload}`
-  const signature = signBytes(
-    'RSA-SHA256',
-    Buffer.from(signingInput),
-    settings.actorKey,
-  ).toString('base64url')
-  return `${signingInput}.${signature}`
-}
-
 const mapTeamError = (error: BillingTeamError): never => {
   throw new UoaBillingError(
     error.code === 'BILLING_CONTEXT_MISMATCH'
@@ -341,6 +308,10 @@ const requestBilling = async (
           'Content-Type': 'application/json',
           'X-UOA-Actor': actor,
           'X-UOA-App-Key': settings.appKey,
+          ...(deps.presentationLocale ? {
+            [BILLING_PRESENTATION_HEADER]: BILLING_PRESENTATION_VERSION,
+            [BILLING_LOCALE_HEADER]: deps.presentationLocale,
+          } : {}),
           ...(path === BILLING_CREDITS_READ_PATH ? {
             [BILLING_CREDITS_PROTOCOL_HEADER]: BILLING_CREDITS_PROTOCOL_VERSION,
           } : {}),

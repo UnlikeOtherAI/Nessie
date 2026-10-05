@@ -123,9 +123,11 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           <DesignerChat
             continuingInChat={assistant.continuingInChat}
             error={assistant.chat.error}
+            input={assistant.chat.input}
             messages={assistant.chat.messages}
             onClose={() => setDockOpen(false)}
             onContinueInChat={assistant.onContinueInChat}
+            onInputChange={assistant.chat.setInput}
             onSend={(message) => void assistant.chat.send(message)}
             onStop={assistant.chat.stop}
             pageContext={agentPageAssistantContext(tab, t)}

@@ -89,7 +89,7 @@ const SCRIM_STYLE: CSSProperties = {
 }
 
 const closeButtonClass = [
-  'flex h-7 w-7 items-center justify-center',
+  'admin-dialog-close flex h-7 w-7 shrink-0 items-center justify-center',
   'rounded text-[color:var(--tx3)]',
   'hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)]',
 ].join(' ')
@@ -169,7 +169,7 @@ export const Dialog = ({
           tabIndex={-1}
         >
           <div className="create-channel-header">
-            <div>
+            <div className="min-w-0">
               <h2 className="text-lg font-bold text-[color:var(--tx)]" id={titleId}>
                 {title}
               </h2>
@@ -179,7 +179,7 @@ export const Dialog = ({
                 </div>
               ) : null}
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               {headerActions}
               <button
                 aria-label={t('close')}

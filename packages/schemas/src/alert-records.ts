@@ -75,8 +75,20 @@ export const UserAlertKindSchema = z.enum([
   // (`deep-crm-sync:<team>:<revision>`), to the organisation's owners, and
   // revalidated against the team's live sync health so a repair clears it.
   'deep_crm_sync_health',
+  // Customer-billing alerts carry source-owned status, scoped to one team.
+  'billing_attention',
+  'billing_funding_request',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
+
+export const BillingAttentionKindSchema = z.enum([
+  'low_credits',
+  'credits_exhausted',
+  'payment_action_required',
+  'card_expired',
+  'auto_top_up_paused',
+])
+export type BillingAttentionKind = z.infer<typeof BillingAttentionKindSchema>
 
 /**
  * What a `budget_alert` row says: which budget, what happened, how far along.
@@ -169,6 +181,8 @@ export const UserAlertRecordSchema = z.object({
   // The team a DeepCRM alert is about, by its current name. Present only on
   // the two DeepCRM kinds; optional so the previous build's rows still parse.
   deepCrmTeamName: z.string().nullable().optional(),
+  billingTeamId: z.string().uuid().nullable().optional(),
+  billingAttention: BillingAttentionKindSchema.nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),

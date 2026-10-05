@@ -499,6 +499,18 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `badgeCounts[tab.key]` directly instead of a three-way `channels
   | assignedWork | knowledge` mapping, so every section — including Admin and
   Search — can carry a badge once the admin posts one.
+- **Hosted authorization URL acknowledgement.** The admin can post
+  `nessie:connector-authorization { authorizationUrl, requestId? }`. The
+  native shell still validates the credential-free HTTPS URL and awaits
+  `Linking.openURL`; when a request id is present it returns the result through
+  `runScript` as the `nessie:native-connector-authorization-result` event with
+  `{ requestId, outcome: 'opened' | 'failed' }`. `opened` means the operating
+  system accepted the URL, not that a payment completed. The shell advertises
+  `connectorAuthorizationAcknowledgement: true` in
+  `window.__nessieNativeShell`; billing waits for a matching result and fails
+  visibly on opener failure, timeout, or an older shell without that field.
+  Existing connector callers omit `requestId` and keep their established
+  fire-and-forget behavior.
 - **A tab tap selects a section.** The shell hands the tapped tab's `path`
   from `TABS` to `window.__nessieSelectTab`, which selects through the shared
   ledger after `nativeTabRoot` (`admin/src/navigation/native-tab-roots.ts`)

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  BILLING_LOCALE_HEADER,
+  BILLING_PRESENTATION_HEADER,
+  BILLING_PRESENTATION_VERSION,
   billingCustomerInvoiceDetailV1ConformanceFixture,
   billingCustomerInvoicesListV1ConformanceFixture,
 } from '@unlikeotherai/billing-statement-protocol'
@@ -31,7 +34,10 @@ const request = (response: unknown) => ({ env,
 
 test('invoice list and detail bind product, charge month and selected team', async () => {
   const calls: Array<{ path: string; body: Record<string, unknown> }> = []
-  const deps = { env, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const deps = { env, presentationLocale: 'cs' as const, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const headers = new Headers(init?.headers)
+    assert.equal(headers.get(BILLING_LOCALE_HEADER), 'cs')
+    assert.equal(headers.get(BILLING_PRESENTATION_HEADER), BILLING_PRESENTATION_VERSION)
     const path = new URL(input.toString()).pathname
     const body = JSON.parse(String(init?.body)) as Record<string, unknown>
     calls.push({ path, body })

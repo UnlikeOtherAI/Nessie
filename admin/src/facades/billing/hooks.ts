@@ -6,16 +6,24 @@ import type {
   BillingCancellationConfirmationV1,
   BillingCancellationPreviewV1,
   BillingCreditsV1,
+  BillingCustomerLocale,
   BillingHostedRedirectResponse,
   BillingRecurringAddonCancellationConfirmationV1,
   BillingRecurringAddonCancellationPreviewV1,
   BillingRecurringAddonsV1,
   BillingStatementV2,
 } from '@unlikeotherai/billing-statement-protocol'
-import type { MeResponse, UoaBillingCapability } from '@nessie/schemas'
+import type {
+  MeResponse,
+  UoaBillingCapability,
+  UoaBillingFundingRequestResult,
+} from '@nessie/schemas'
 import { billingKeys } from './keys'
+import { openBillingHostedRedirect } from './hosted-navigation'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
+import { billingApiUrl, useBillingLocale } from './presentation'
 
 type BillingSessionScope = {
   organizationId: string
@@ -41,30 +49,52 @@ export const billingCapabilityKey = (scope: BillingSessionScope | null) => [
   scope?.sessionId ?? 'no-session',
 ] as const
 
-export const billingCreditsKey = (scope: UoaBillingCapability['scope']) => [
+export const billingCreditsKey = (
+  scope: UoaBillingCapability['scope'], locale: BillingCustomerLocale,
+) => [
   ...billingKeys.credits,
   scope.userId,
   scope.organisationId,
   scope.teamId,
   scope.tokenVersion,
+  locale,
 ] as const
 
 export const billingRecurringAddonsKey = (
   scope: UoaBillingCapability['scope'],
+  locale: BillingCustomerLocale,
 ) => [
   ...billingKeys.recurringAddons,
   scope.userId,
   scope.organisationId,
   scope.teamId,
   scope.tokenVersion,
+  locale,
 ] as const
 
-export const billingStatementKey = (scope: UoaBillingCapability['scope']) => [
+export const billingStatementKey = (
+  scope: UoaBillingCapability['scope'], locale: BillingCustomerLocale,
+) => [
   ...billingKeys.statement,
   scope.userId,
   scope.organisationId,
   scope.teamId,
   scope.tokenVersion,
+  locale,
+] as const
+
+export const billingPurchaseStatusKey = (
+  scope: UoaBillingCapability['scope'],
+  locale: BillingCustomerLocale,
+  purchaseId: string,
+) => [
+  ...billingKeys.purchaseStatus,
+  scope.userId,
+  scope.organisationId,
+  scope.teamId,
+  scope.tokenVersion,
+  locale,
+  purchaseId,
 ] as const
 
 /**
@@ -72,30 +102,46 @@ export const billingStatementKey = (scope: UoaBillingCapability['scope']) => [
  * every billing cache key, preventing one team's manager projection from being
  * reused after another active-team switch.
  */
-export const useUoaBillingCapability = () => {
+export const useUoaBillingCapability = (options: {
+  uoaSessionOnly?: boolean
+  pollForAttention?: boolean
+} = {}) => {
   const apiClient = useApiClient()
   const session = useOptionalAuthSession()
   const scope = billingSessionScope(session?.me ?? null)
   return useQuery<UoaBillingCapability>({
-    enabled: scope !== null,
+    enabled: scope !== null && (!options.uoaSessionOnly || session?.me?.auth.providerType === 'uoa'),
     queryKey: billingCapabilityKey(scope),
     queryFn: () => apiClient.get('/api/billing/capability'),
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: options.pollForAttention === true,
+    refetchInterval: options.pollForAttention
+      ? (query) => query.state.status === 'error' ? 60_000 : false
+      : false,
+    refetchIntervalInBackground: false,
     retry: false,
     staleTime: 0,
   })
 }
 
-export const useUoaBillingCredits = () => {
+export const useUoaBillingCredits = (options: { pollForAttention?: boolean } = {}) => {
   const apiClient = useApiClient()
-  const capability = useUoaBillingCapability()
+  const session = useOptionalAuthSession()
+  const pollForAttention = options.pollForAttention === true
+  const foregroundUoaSession = pollForAttention && session?.me?.auth.providerType === 'uoa'
+  const capability = useUoaBillingCapability({
+    uoaSessionOnly: pollForAttention,
+    pollForAttention,
+  })
+  const locale = useBillingLocale()
   return useQuery<BillingCreditsV1>({
-    enabled: capability.data !== undefined,
+    enabled: capability.data !== undefined && (!pollForAttention || foregroundUoaSession),
     queryKey: billingCreditsKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
-    }),
-    queryFn: () => apiClient.get('/api/billing/credits'),
-    refetchOnWindowFocus: false,
+    }, locale),
+    queryFn: () => apiClient.get(billingApiUrl('/api/billing/credits', locale)),
+    refetchOnWindowFocus: pollForAttention,
+    refetchInterval: foregroundUoaSession ? 60_000 : false,
+    refetchIntervalInBackground: false,
     retry: false,
     staleTime: 0,
   })
@@ -104,12 +150,13 @@ export const useUoaBillingCredits = () => {
 export const useUoaBillingRecurringAddons = () => {
   const apiClient = useApiClient()
   const capability = useUoaBillingCapability()
+  const locale = useBillingLocale()
   return useQuery<BillingRecurringAddonsV1>({
     enabled: capability.data !== undefined,
     queryKey: billingRecurringAddonsKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
-    }),
-    queryFn: () => apiClient.get('/api/billing/recurring-addons'),
+    }, locale),
+    queryFn: () => apiClient.get(billingApiUrl('/api/billing/recurring-addons', locale)),
     refetchOnWindowFocus: false,
     retry: false,
     staleTime: 0,
@@ -125,28 +172,36 @@ const invalidateFunding = (
   void queryClient.invalidateQueries({ queryKey: billingKeys.capability })
 }
 
-export const useUoaBillingCreditTopUp = () => {
+/** All hosted funding actions share one native/browser handoff and mutation error path. */
+const useHostedBillingMutation = <TVariables,>(
+  path: (value: TVariables) => string,
+  body?: (value: TVariables) => Record<string, unknown> | undefined,
+) => {
   const apiClient = useApiClient()
-  return useMutation<BillingHostedRedirectResponse, unknown, string>({
-    mutationFn: (offerId) => apiClient.post(`/api/billing/credits/top-ups/${offerId}`),
-  })
-}
-
-export const useUoaBillingAutoTopUpSetup = () => {
-  const apiClient = useApiClient()
-  return useMutation<BillingHostedRedirectResponse, unknown, string>({
-    mutationFn: (optionId) => apiClient.post(
-      `/api/billing/credits/auto-top-up/options/${optionId}/setup`,
+  const context = useTeamContentContext()
+  const locale = useBillingLocale()
+  return useMutation<BillingHostedRedirectResponse, unknown, TVariables>({
+    mutationFn: async (value) => openBillingHostedRedirect(
+      await apiClient.post<BillingHostedRedirectResponse>(billingApiUrl(path(value), locale), body?.(value)), context,
     ),
   })
 }
 
+export const useUoaBillingCreditTopUp = () => useHostedBillingMutation<string>(
+  (offerId) => `/api/billing/credits/top-ups/${offerId}`,
+)
+
+export const useUoaBillingAutoTopUpSetup = () => useHostedBillingMutation<string>(
+  (optionId) => `/api/billing/credits/auto-top-up/options/${optionId}/setup`,
+)
+
 export const useUoaBillingAutoTopUpSelect = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
+  const locale = useBillingLocale()
   return useMutation<void, unknown, string>({
     mutationFn: (optionId) => apiClient.post(
-      `/api/billing/credits/auto-top-up/options/${optionId}/select`,
+      billingApiUrl(`/api/billing/credits/auto-top-up/options/${optionId}/select`, locale),
     ),
     onSuccess: () => invalidateFunding(queryClient),
   })
@@ -155,33 +210,40 @@ export const useUoaBillingAutoTopUpSelect = () => {
 export const useUoaBillingAutoTopUpDisable = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
+  const locale = useBillingLocale()
   return useMutation<void>({
-    mutationFn: () => apiClient.post('/api/billing/credits/auto-top-up/disable'),
+    mutationFn: () => apiClient.post(billingApiUrl('/api/billing/credits/auto-top-up/disable', locale)),
     onSuccess: () => invalidateFunding(queryClient),
   })
 }
 
-export const useUoaBillingAutoTopUpRecover = () => {
+export const useUoaBillingAutoTopUpRecover = () => useHostedBillingMutation<void>(
+  () => '/api/billing/credits/auto-top-up/recover',
+)
+
+/** UOA chooses and verifies billing recipients; the browser supplies no target. */
+export const useUoaBillingFundingRequest = () => {
   const apiClient = useApiClient()
-  return useMutation<BillingHostedRedirectResponse>({
-    mutationFn: () => apiClient.post('/api/billing/credits/auto-top-up/recover'),
+  const queryClient = useQueryClient()
+  const locale = useBillingLocale()
+  return useMutation<UoaBillingFundingRequestResult>({
+    mutationFn: () => apiClient.post(
+      billingApiUrl('/api/billing/credits/funding-request', locale), {},
+    ),
+    onSuccess: () => invalidateFunding(queryClient),
   })
 }
 
-export const useUoaBillingRecurringAddonCheckout = () => {
-  const apiClient = useApiClient()
-  return useMutation<BillingHostedRedirectResponse, unknown, string>({
-    mutationFn: (offerId) => apiClient.post(
-      `/api/billing/recurring-addons/offers/${offerId}/subscribe`,
-    ),
-  })
-}
+export const useUoaBillingRecurringAddonCheckout = () => useHostedBillingMutation<string>(
+  (offerId) => `/api/billing/recurring-addons/offers/${offerId}/subscribe`,
+)
 
 export const useUoaBillingRecurringAddonCancellationPreview = () => {
   const apiClient = useApiClient()
+  const locale = useBillingLocale()
   return useMutation<BillingRecurringAddonCancellationPreviewV1, unknown, string>({
     mutationFn: (subscriptionId) => apiClient.post(
-      `/api/billing/recurring-addons/subscriptions/${subscriptionId}/cancellation/preview`,
+      billingApiUrl(`/api/billing/recurring-addons/subscriptions/${subscriptionId}/cancellation/preview`, locale),
     ),
   })
 }
@@ -189,13 +251,14 @@ export const useUoaBillingRecurringAddonCancellationPreview = () => {
 export const useUoaBillingRecurringAddonCancellationConfirm = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
+  const locale = useBillingLocale()
   return useMutation<
     BillingRecurringAddonCancellationConfirmationV1,
     unknown,
     { choice: 'cancel_addon'; idempotency_key: string; preview_token: string }
   >({
     mutationFn: (request) => apiClient.post(
-      '/api/billing/recurring-addons/cancellation/confirm', request,
+      billingApiUrl('/api/billing/recurring-addons/cancellation/confirm', locale), request,
     ),
     onSuccess: () => invalidateFunding(queryClient),
   })
@@ -204,46 +267,46 @@ export const useUoaBillingRecurringAddonCancellationConfirm = () => {
 export const useUoaBillingStatement = () => {
   const apiClient = useApiClient()
   const capability = useUoaBillingCapability()
+  const locale = useBillingLocale()
   return useQuery<BillingStatementV2>({
     enabled: capability.data?.canReadStatement === true,
     queryKey: billingStatementKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
-    }),
-    queryFn: () => apiClient.get('/api/billing/statement'),
+    }, locale),
+    queryFn: () => apiClient.get(billingApiUrl('/api/billing/statement', locale)),
     refetchOnWindowFocus: false,
     retry: false,
     staleTime: 0,
   })
 }
 
-export const useUoaBillingHostedAction = () => {
-  const apiClient = useApiClient()
-  return useMutation<BillingHostedRedirectResponse, unknown,
-    'portal' | 'upgrade' | { id: 'upgrade'; fixedSeatQuantity: number }>({
-    mutationFn: (action) => typeof action === 'string'
-      ? apiClient.post(`/api/billing/actions/${action}`)
-      : apiClient.post('/api/billing/actions/upgrade', {
-        fixed_seat_quantity: action.fixedSeatQuantity,
-      }),
-  })
-}
+export const useUoaBillingHostedAction = () => useHostedBillingMutation<
+  'portal' | 'upgrade' | { id: 'upgrade'; fixedSeatQuantity: number }
+>(
+  (action) => `/api/billing/actions/${typeof action === 'string' ? action : action.id}`,
+  (action) => typeof action === 'string' ? undefined : { fixed_seat_quantity: action.fixedSeatQuantity },
+)
 
 export const useUoaBillingCancellationPreview = () => {
   const apiClient = useApiClient()
+  const locale = useBillingLocale()
   return useMutation<BillingCancellationPreviewV1>({
-    mutationFn: () => apiClient.post('/api/billing/cancellation/preview'),
+    mutationFn: () => apiClient.post(billingApiUrl('/api/billing/cancellation/preview', locale)),
   })
 }
 
 export const useUoaBillingCancellationConfirm = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
+  const locale = useBillingLocale()
   return useMutation<
     BillingCancellationConfirmationV1,
     unknown,
     BillingCancellationConfirmRequest
   >({
-    mutationFn: (request) => apiClient.post('/api/billing/cancellation/confirm', request),
+    mutationFn: (request) => apiClient.post(
+      billingApiUrl('/api/billing/cancellation/confirm', locale), request,
+    ),
     onSuccess: () => invalidateFunding(queryClient),
   })
 }

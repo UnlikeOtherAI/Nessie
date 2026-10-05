@@ -2,6 +2,8 @@ import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import {
   billingCancellationConfirmationV1JsonSchema,
+  billingCreditPurchaseStatusV1JsonSchema,
+  billingCreditFundingRequestV1JsonSchema,
   billingCancellationConfirmRequestJsonSchema,
   billingCancellationPreviewV1JsonSchema,
   billingHostedRedirectResponseJsonSchema,
@@ -22,6 +24,8 @@ import {
   type BillingCustomerInvoicesListV1,
   type BillingCustomerInvoiceDetailV1,
   type BillingCreditsV1,
+  type BillingCreditPurchaseStatusV1,
+  type BillingCreditFundingRequestV1,
   type BillingRecurringAddonCancellationConfirmationV1,
   type BillingRecurringAddonCancellationConfirmRequestV1,
   type BillingRecurringAddonCancellationPreviewV1,
@@ -46,6 +50,12 @@ const invoiceListValidator = ajv.compile<BillingCustomerInvoicesListV1>(billingC
 const invoiceDetailValidator = ajv.compile<BillingCustomerInvoiceDetailV1>(billingCustomerInvoiceDetailV1JsonSchema)
 const creditsValidator = ajv.compile<BillingCreditsV1>(
   billingCreditsV1JsonSchema,
+)
+const creditPurchaseStatusValidator = ajv.compile<BillingCreditPurchaseStatusV1>(
+  billingCreditPurchaseStatusV1JsonSchema,
+)
+const creditFundingRequestValidator = ajv.compile<BillingCreditFundingRequestV1>(
+  billingCreditFundingRequestV1JsonSchema,
 )
 const recurringAddonsValidator = ajv.compile<BillingRecurringAddonsV1>(
   billingRecurringAddonsV1JsonSchema,
@@ -109,6 +119,16 @@ export const parseBillingCustomerInvoiceDetailV1 = (
 export const parseBillingCreditsV1 = (
   value: unknown,
 ): BillingCreditsV1 | null => parseWith(creditsValidator, value)
+
+export const parseBillingCreditPurchaseStatusV1 = (
+  value: unknown,
+): BillingCreditPurchaseStatusV1 | null =>
+  parseWith(creditPurchaseStatusValidator, value)
+
+export const parseBillingCreditFundingRequestV1 = (
+  value: unknown,
+): BillingCreditFundingRequestV1 | null =>
+  parseWith(creditFundingRequestValidator, value)
 
 export const parseBillingRecurringAddonsV1 = (
   value: unknown,

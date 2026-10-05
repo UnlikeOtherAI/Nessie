@@ -116,11 +116,11 @@ test('a composer draft carrying a detected credential is never stored', () => {
 
 test('the composers send one idempotency key per unsent draft', () => {
   const composer = read('components/features/channels/useChannelComposer.ts')
-  assert.match(composer, /clientMessageIdRef/)
-  assert.match(composer, /clientMessageId,/)
-  // Reset on a successful send and on a channel switch — never reused across
-  // two different posts.
-  assert.match(composer, /clientMessageIdRef\.current = null/)
+  assert.match(composer, /currentDraft\.sendAttempt/)
+  assert.match(composer, /clientMessageId: sendAttempt\.clientMessageId/)
+  // Successful acknowledgement clears the attempt with its draft; an
+  // unresolved result keeps it in the entity-keyed draft for safe replay.
+  assert.match(composer, /attachments\.clearStaged\(\)[\s\S]*?clearDraft\(\)/)
 
   const hooks = read('facades/messages/hooks.ts')
   assert.match(hooks, /clientMessageId\?: string/)

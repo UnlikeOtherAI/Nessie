@@ -268,6 +268,7 @@ export const ThreadInboxCard = ({
             <input
               checked={alsoSendToChannel}
               className="accent-[var(--accent)]"
+              disabled={composer.isSendPending || composer.hasUnresolvedAttempt}
               onChange={(event) => setAlsoSendToChannel(event.target.checked)}
               type="checkbox"
             />
@@ -281,6 +282,7 @@ export const ThreadInboxCard = ({
             inviteErrors={composer.inviteErrors}
             invitingAgentId={composer.invitingAgentId}
             isSendPending={composer.isSendPending}
+            hasUnresolvedAttempt={composer.hasUnresolvedAttempt}
             sendError={composer.sendError}
             mentionEntities={mentionEntities}
             mentionRef={composer.mentionRef}

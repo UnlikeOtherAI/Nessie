@@ -1,7 +1,7 @@
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseInput } from '../lib/api.js'
 import { getUoaBillingCapability } from '../services/uoa-billing-capability.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import {
@@ -9,15 +9,16 @@ import {
   getUoaBillingInvoice,
   listUoaBillingInvoices,
 } from '../services/uoa-billing-invoices.js'
+import { BillingLocaleQuerySchema, billingPresentation, sendBillingError } from './billing-request.js'
 import type { RouteDeps } from './types.js'
 
 const EmptyBodySchema = z.object({}).strict()
 const InvoiceIdSchema = z.string().regex(/^[A-Za-z0-9_:-]{1,256}$/)
-const InvoiceListQuerySchema = z.object({
+const InvoiceListQuerySchema = BillingLocaleQuerySchema.extend({
   charge_month: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/),
   cursor: z.string().regex(/^[A-Za-z0-9_:.-]{1,512}$/).optional(),
 }).strict()
-const InvoiceDetailQuerySchema = z.object({
+const InvoiceDetailQuerySchema = BillingLocaleQuerySchema.extend({
   invoice_id: InvoiceIdSchema,
   charge_month: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/).optional(),
 }).strict()
@@ -25,12 +26,6 @@ const InvoiceDownloadBodySchema = z.object({
   invoice_id: InvoiceIdSchema,
   document_id: InvoiceIdSchema,
 }).strict()
-
-const sendInvoiceError = (reply: FastifyReply, error: unknown): FastifyReply | null => {
-  if (!(error instanceof UoaBillingError)) return null
-  sendApiError(reply, error.statusCode, error.code, error.message)
-  return reply
-}
 
 export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
@@ -53,9 +48,9 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
       await requireManager(actor)
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await listUoaBillingInvoices(
-        prisma, actor, query.charge_month, query.cursor))
+        prisma, actor, query.charge_month, query.cursor, billingPresentation(query.locale)))
     } catch (error) {
-      const response = sendInvoiceError(reply, error)
+      const response = sendBillingError(reply, error)
       if (response) return response
       throw error
     }
@@ -70,9 +65,9 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
       await requireManager(actor)
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await getUoaBillingInvoice(
-        prisma, actor, query.invoice_id, query.charge_month))
+        prisma, actor, query.invoice_id, query.charge_month, billingPresentation(query.locale)))
     } catch (error) {
-      const response = sendInvoiceError(reply, error)
+      const response = sendBillingError(reply, error)
       if (response) return response
       throw error
     }
@@ -94,7 +89,7 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
         .header('X-Content-Type-Options', 'nosniff')
         .type(document.contentType).send(document.bytes)
     } catch (error) {
-      const response = sendInvoiceError(reply, error)
+      const response = sendBillingError(reply, error)
       if (response) return response
       throw error
     }

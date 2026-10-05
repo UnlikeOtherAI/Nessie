@@ -178,3 +178,23 @@ test('a bearer with a different providerId is refused before the upstream exchan
   assert.equal(response.json().error.code, 'TEAM_IDENTITY_MISMATCH')
   assertUntouched(response, spy, upstream)
 })
+
+for (const [status, code] of [
+  [503, 'SERVICE_ACCESS_UNAVAILABLE'],
+  [403, 'SERVICE_ACCESS_DENIED'],
+] as const) {
+  test(`verified identity with service access ${status} issues no session`, async () => {
+    const upstream = stubAliceExchange()
+    upstream.billingConfirmStatus = status
+    const spy: MutationSpy = { calls: [], cookieIssued: false }
+    const app = await buildApp(spy)
+    const response = await recoveryExchange(app)
+    assert.equal(response.statusCode, status)
+    assert.equal(response.json().error.code, code)
+    assert.equal(upstream.billingConfirms, 1)
+    assert.equal(response.headers['set-cookie'], undefined)
+    assert.equal(spy.cookieIssued, false)
+    assert.deepEqual(spy.calls, [])
+    await app.close()
+  })
+}

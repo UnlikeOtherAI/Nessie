@@ -14,6 +14,8 @@ export type NativeShellInfo = {
   formFactor?: 'ipad' | 'phone' | string
   /** Sections accepted by this installed shell's nessie:screen parser. */
   screenSections?: string[]
+  /** Whether this shell reports OS acceptance for hosted authorization URLs. */
+  connectorAuthorizationAcknowledgement?: boolean
 }
 
 type NativeShellWindow = Window & {

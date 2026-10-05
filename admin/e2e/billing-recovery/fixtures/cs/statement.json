@@ -1,0 +1,273 @@
+{
+  "schema_version": 2,
+  "statement_id": "bst_96cfdee2-ee67-46cc-90c3-6c27a8975952",
+  "generated_at": "2026-07-21T12:00:00.000Z",
+  "product": {
+    "id": "service_nessie",
+    "identifier": "nessie",
+    "name": "Nessie"
+  },
+  "subject": {
+    "user_id": "viewer_synthetic",
+    "organisation_id": "org_synthetic",
+    "team_id": "team_synthetic"
+  },
+  "period": {
+    "key": "2026-07",
+    "starts_at": "2026-07-01T00:00:00.000Z",
+    "ends_at": "2026-08-01T00:00:00.000Z",
+    "state": "open"
+  },
+  "pinned_inputs": {
+    "ledger_snapshots": [
+      {
+        "contract": "metering-portfolio-v1",
+        "group_by": "user",
+        "cursor": "synthetic-cursor-user",
+        "id": "synthetic-snapshot-user",
+        "captured_at": "2026-07-21T12:00:00.000Z",
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    ]
+  },
+  "plan": {
+    "display_name": "Měsíční předplatné",
+    "collection_mode": "stripe",
+    "usage_payment_mode": "pay_as_you_go",
+    "monthly_subscription": {
+      "amount_minor": "2000",
+      "amount": "20",
+      "currency": "GBP",
+      "display": "20,00 £",
+      "charge_basis": "flat",
+      "seat_policy": null,
+      "seat_timing": null,
+      "amount_role": "monthly_total"
+    },
+    "assignment": {
+      "scope": "team",
+      "id": "assignment_synthetic"
+    }
+  },
+  "collection": {
+    "payment_collection_enabled": true,
+    "stripe_collection_enabled": true,
+    "stripe_mode": "test"
+  },
+  "subscription": {
+    "id": "subscription_synthetic",
+    "status": "active",
+    "display_status": "Aktivní",
+    "scope": "team",
+    "cancel_at_period_end": false,
+    "current_period_start": "2026-07-01T00:00:00.000Z",
+    "current_period_end": "2026-08-01T00:00:00.000Z"
+  },
+  "services": [
+    {
+      "product": "nessie",
+      "name": "Nessie",
+      "display_name": "Nessie",
+      "access": "indirect",
+      "direct_user_count": 0,
+      "roles": [
+        "billing_product",
+        "caller_product",
+        "origin_product"
+      ]
+    }
+  ],
+  "usage": {
+    "lines": [
+      {
+        "id": "usage_1",
+        "attribution": {
+          "user_id": "viewer_synthetic",
+          "billing_product": "nessie",
+          "caller_product": "nessie",
+          "origin_product": "nessie"
+        },
+        "customer_charge": {
+          "amount": "0.24",
+          "currency": "USD",
+          "display": "0,24 US$"
+        }
+      }
+    ],
+    "charge_totals": [
+      {
+        "currency": "USD",
+        "usage_charge": {
+          "amount": "0.24",
+          "currency": "USD",
+          "display": "0,24 US$"
+        }
+      }
+    ],
+    "user_totals": [
+      {
+        "user_id": "viewer_synthetic",
+        "name": null,
+        "email": "viewer_synthetic",
+        "charges": [
+          {
+            "currency": "USD",
+            "usage_charge": {
+              "amount": "0.24",
+              "currency": "USD",
+              "display": "0,24 US$"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "commercial_lines": [
+    {
+      "id": "monthly_tariff_synthetic",
+      "kind": "monthly_subscription",
+      "product": "nessie",
+      "label": "Měsíční předplatné",
+      "detail": "Cena předplatného za toto fakturační období",
+      "amount": {
+        "amount": "20",
+        "currency": "GBP",
+        "display": "20,00 £"
+      }
+    },
+    {
+      "id": "usage_USD",
+      "kind": "usage",
+      "product": "nessie",
+      "label": "Spotřeba podle využití",
+      "detail": "Cena spotřeby za toto fakturační období",
+      "amount": {
+        "amount": "0.24",
+        "currency": "USD",
+        "display": "0,24 US$"
+      }
+    }
+  ],
+  "totals": [
+    {
+      "currency": "GBP",
+      "monthly": {
+        "amount": "20",
+        "currency": "GBP",
+        "display": "20,00 £"
+      },
+      "usage": {
+        "amount": "0",
+        "currency": "GBP",
+        "display": "0,00 £"
+      },
+      "add_ons": {
+        "amount": "0",
+        "currency": "GBP",
+        "display": "0,00 £"
+      },
+      "credits": {
+        "amount": "0",
+        "currency": "GBP",
+        "display": "0,00 £"
+      },
+      "total_due": {
+        "amount": "20",
+        "currency": "GBP",
+        "display": "20,00 £"
+      }
+    },
+    {
+      "currency": "USD",
+      "monthly": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "0,00 US$"
+      },
+      "usage": {
+        "amount": "0.24",
+        "currency": "USD",
+        "display": "0,24 US$"
+      },
+      "add_ons": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "0,00 US$"
+      },
+      "credits": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "0,00 US$"
+      },
+      "total_due": {
+        "amount": "0.24",
+        "currency": "USD",
+        "display": "0,24 US$"
+      }
+    }
+  ],
+  "capabilities": {
+    "can_upgrade": false,
+    "can_open_portal": true,
+    "can_cancel": true
+  },
+  "actions": [
+    {
+      "id": "upgrade",
+      "kind": "hosted_redirect",
+      "label": "Změnit tarif",
+      "description": "Vyberte tarif a zaplaťte za službu přes zabezpečenou platební stránku.",
+      "enabled": false,
+      "disabled_reason": "Předplatné už je aktivní.",
+      "request": {
+        "method": "POST",
+        "path": "/billing/v1/stripe/checkout-session",
+        "body": {
+          "product": "nessie",
+          "organisation_id": "org_synthetic",
+          "team_id": "team_synthetic",
+          "user_id": "viewer_synthetic",
+          "success_url": "https://app.example.test/?uoa_billing=checkout_complete",
+          "cancel_url": "https://app.example.test/?uoa_billing=checkout_cancelled"
+        }
+      }
+    },
+    {
+      "id": "portal",
+      "kind": "hosted_redirect",
+      "label": "Spravovat platby",
+      "description": "Otevřít zabezpečený portál pro správu plateb.",
+      "enabled": true,
+      "disabled_reason": null,
+      "request": {
+        "method": "POST",
+        "path": "/billing/v1/stripe/portal-session",
+        "body": {
+          "product": "nessie",
+          "organisation_id": "org_synthetic",
+          "team_id": "team_synthetic",
+          "user_id": "viewer_synthetic",
+          "return_url": "https://app.example.test/"
+        }
+      }
+    },
+    {
+      "id": "cancel",
+      "kind": "confirmation_dialog",
+      "label": "Zrušit předplatné",
+      "description": "Před potvrzením zobrazit, kterých služeb se zrušení týká.",
+      "enabled": true,
+      "disabled_reason": null,
+      "request": {
+        "method": "POST",
+        "path": "/billing/v1/cancellation/preview",
+        "body": {
+          "product": "nessie",
+          "organisation_id": "org_synthetic",
+          "team_id": "team_synthetic",
+          "user_id": "viewer_synthetic"
+        }
+      }
+    }
+  ]
+}

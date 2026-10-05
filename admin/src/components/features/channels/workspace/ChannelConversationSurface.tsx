@@ -97,6 +97,7 @@ interface ChannelConversationSurfaceProps {
     | 'confirmSecretCapture'
     | 'dismissPendingAgent'
     | 'dismissSecretCapture'
+    | 'hasUnresolvedAttempt'
     | 'mentionInvite'
     | 'insertEmoji'
     | 'inviteErrors'
@@ -442,6 +443,7 @@ export const ChannelConversationSurface = ({
                   <label className="flex items-center gap-2 px-5 pb-1 text-xs text-[color:var(--tx2)]">
                     <input checked={composer.requiresConfirmation}
                       className="accent-[var(--accent)]"
+                      disabled={composer.isSendPending || composer.hasUnresolvedAttempt}
                       onChange={(event) => composer.setRequiresConfirmation(event.target.checked)}
                       type="checkbox" />
                     {t('overhaul.requiresConfirmation')}
@@ -455,6 +457,7 @@ export const ChannelConversationSurface = ({
               inviteErrors={composer.inviteErrors}
               invitingAgentId={composer.invitingAgentId}
               isSendPending={composer.isSendPending}
+              hasUnresolvedAttempt={composer.hasUnresolvedAttempt}
               sendError={composer.sendError}
               mentionEntities={mentionEntities}
               mentionRef={composer.mentionRef}

@@ -2,7 +2,7 @@ import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-con
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 
-import { isNativeAppForegroundEvent, NATIVE_APP_FOREGROUND_EVENT } from '../../lib/native-app-foreground'
+import { subscribeToAppForeground } from '../../lib/native-app-foreground'
 import { openExternalAuthorizationUrl } from '../../lib/open-external-url'
 import { accountKeys } from '../accounts/keys'
 import { useStartCommsConnection, type StartCommsConnectionInput } from './hooks'
@@ -22,20 +22,7 @@ export const useAuthorizeCommsConnection = () => {
       void queryClient.invalidateQueries({ queryKey: commsKeys.connections })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     }
-    const onReturn = () => {
-      if (document.visibilityState !== 'hidden') refresh()
-    }
-    const onNativeReturn = (event: Event) => {
-      if (isNativeAppForegroundEvent(event)) refresh()
-    }
-    window.addEventListener('focus', onReturn)
-    document.addEventListener('visibilitychange', onReturn)
-    window.addEventListener(NATIVE_APP_FOREGROUND_EVENT, onNativeReturn)
-    return () => {
-      window.removeEventListener('focus', onReturn)
-      document.removeEventListener('visibilitychange', onReturn)
-      window.removeEventListener(NATIVE_APP_FOREGROUND_EVENT, onNativeReturn)
-    }
+    return subscribeToAppForeground(refresh)
   }, [context, queryClient])
 
   const authorize = async (input: StartCommsConnectionInput): Promise<void> => {

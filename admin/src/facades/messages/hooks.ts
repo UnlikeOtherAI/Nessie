@@ -109,6 +109,7 @@ export const useSendMessageToThread = () => {
     mutationFn: (input: {
       agentMentions?: AgentMention[]
       attachmentIds?: string[]
+      clientMessageId?: string
       content: string
       creditBudgetIntent?: { limitCredits: string }
       threadId: string
@@ -116,6 +117,7 @@ export const useSendMessageToThread = () => {
       apiClient.post<SendMessageResponse>(`/api/threads/${input.threadId}/messages`, {
         agentMentions: input.agentMentions,
         attachmentIds: input.attachmentIds,
+        clientMessageId: input.clientMessageId,
         content: input.content,
         ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
       }),

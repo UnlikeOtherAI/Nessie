@@ -146,7 +146,10 @@ export const useChannelMessageSurface = ({
     currentUserId,
     draftKey: channelComposerDraftKey(inConversation ? threadId : activeChannel?.id),
   })
-  const chatDrop = useFileDrop(composer.attachments.addFiles)
+  const chatDrop = useFileDrop(
+    composer.attachments.addFiles,
+    composer.isSendPending || composer.hasUnresolvedAttempt,
+  )
   const messageActions = useChannelMessageActions(activeThreadId)
   const cancelEdit = messageActions.cancelEdit
   const shareRestricted = useShareRestrictedMessage(activeThreadId)

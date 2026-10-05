@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { BillingCycleDetailV2, BillingCyclesListV2 } from '@unlikeotherai/billing-statement-protocol'
 
+import { PageBody } from '../components/shared/PageBody'
+import { billingApiUrl, useBillingLocale } from '../facades/billing/presentation'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { getBaseUrl } from '../lib/api-client'
 import { mergeBillingCyclePage } from '../lib/billing-cycle-pagination'
@@ -27,12 +29,13 @@ export const BillingCyclesPage = () => {
   const utcDate = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
   }).format(new Date(value))
+  const locale = useBillingLocale()
   const api = useApiClient()
   const { token } = useAuthSession()
   const teamContext = useTeamContentContext()
   const capability = useUoaBillingCapability()
   const scope = capability.data?.scope
-  const scopeKey = scope ? JSON.stringify(scope) : 'pending'
+  const scopeKey = JSON.stringify({ scope: scope ?? null, locale })
   const canRead = capability.data?.canManageBilling === true
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [cursor, setCursor] = useState<string | null>(null)
@@ -43,14 +46,14 @@ export const BillingCyclesPage = () => {
   const list = useQuery<BillingCyclesListV2>({
     enabled: canRead,
     queryKey: billingKeys.cycles(scopeKey, cursor),
-    queryFn: () => api.get(`/api/billing/cycles${cursor ? `?${new URLSearchParams({ cursor })}` : ''}`),
+    queryFn: () => api.get(billingApiUrl(`/api/billing/cycles${cursor ? `?${new URLSearchParams({ cursor })}` : ''}`, locale)),
     retry: false,
     staleTime: 0,
   })
   const detail = useQuery<BillingCycleDetailV2>({
     enabled: canRead && selectedId !== null,
     queryKey: billingKeys.cycle(scopeKey, selectedId),
-    queryFn: () => api.get(`/api/billing/cycles/detail?${new URLSearchParams({ cycle_id: selectedId ?? '' })}`),
+    queryFn: () => api.get(billingApiUrl(`/api/billing/cycles/detail?${new URLSearchParams({ cycle_id: selectedId ?? '' })}`, locale)),
     retry: false,
     staleTime: 0,
   })
@@ -109,8 +112,7 @@ export const BillingCyclesPage = () => {
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader eyebrow={t('title')} title={t('cycles.title')} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-7 md:px-10">
-        <div className="mx-auto grid w-full max-w-[1040px] gap-6">
+      <PageBody>
           <p className="text-sm text-[color:var(--tx2)]">{t('cycles.intro')}</p>
           {canRead && <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
             to="/admin/billing/invoices">{t('invoices.view')}</Link>}
@@ -222,8 +224,7 @@ export const BillingCyclesPage = () => {
               {cycle.adjustments.length > 0 && <p className="text-sm">{t('cycles.adjustments')}: {cycle.adjustments.map((item) => item.customer_amount.display).join(' · ')}</p>}
             </div>
           ) : null}
-        </div>
-      </div>
+      </PageBody>
     </section>
   )
 }

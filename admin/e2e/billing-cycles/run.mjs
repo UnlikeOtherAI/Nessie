@@ -53,7 +53,7 @@ try {
     { name: 'mobile', width: 390, height: 844 },
   ]) {
     for (const [label, theme] of [['light', 'daylight'], ['dark', 'midnight']]) {
-    const context = await browser.newContext({ viewport, locale: 'en-GB', acceptDownloads: true })
+    const context = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, locale: 'en-GB', acceptDownloads: true })
     await context.addInitScript((selectedTheme) => {
       window.localStorage.setItem('nessie.admin.token', 'sidebar-menus-fixture')
       window.localStorage.setItem('nessie.theme.choice', selectedTheme)
@@ -109,6 +109,14 @@ try {
     assert.match(visible, /Credits consumed 13000/u)
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      if (viewport.width < 1024) {
+        const smallControls = await page.locator('.admin-page-body button').evaluateAll((buttons) =>
+          buttons.filter((button) => {
+            const box = button.getBoundingClientRect()
+            return box.width > 0 && box.height > 0 && (box.width < 44 || box.height < 44)
+          }).map((button) => button.textContent))
+        assert.deepEqual(smallControls, [], 'billing cycle actions need usable touch targets')
+      }
       await page.screenshot({ fullPage: true,
         path: resolve(proofDir, `${viewport.name}-${label}.png`) })
       await writeFile(resolve(proofDir, `${viewport.name}-${label}-content.txt`),

@@ -76,7 +76,7 @@
     "byConnector": "Par connecteur",
     "byOperation": "Par opération",
     "internalOnly": "Opérations internes uniquement",
-    "internalDescription": "Les données sur les jetons, connecteurs, fichiers, budgets et tarifs des modèles aident les propriétaires à exploiter Nessie. Les crédits clients, relevés, abonnements et frais proviennent d’UOA dans Crédits et facturation.",
+    "internalDescription": "Les données sur les jetons, connexions, fichiers, budgets et tarifs des modèles aident à administrer Nessie. Retrouvez les crédits, relevés, abonnements et paiements dans Crédits et facturation.",
     "costInactive": "Le suivi des coûts est inactif. {{tokens}} jetons ont été enregistrés sans tarifs de modèles ; les estimations internes affichent donc 0 $. Ajoutez les tarifs ci-dessous.",
     "tokenLoadFailed": "Impossible de charger l’utilisation des jetons.",
     "tokenLoading": "Chargement de l’utilisation des jetons…",

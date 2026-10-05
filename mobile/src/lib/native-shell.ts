@@ -20,6 +20,8 @@ export type NativeShellInfo = {
    * the button and not the module.
    */
   voiceCall: boolean
+  /** This shell reports whether the OS accepted a hosted authorization URL. */
+  connectorAuthorizationAcknowledgement: boolean
 }
 
 /**
@@ -45,7 +47,7 @@ window.__nessieNativeShell = { appIcon: ${JSON.stringify(info.appIcon !== null)}
   JSON.stringify(info.bottomInset)
 }, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: ${
   JSON.stringify(info.voiceCall)
-}, screenSections: ${JSON.stringify(TABS.map((tab) => tab.key))} };
+}, connectorAuthorizationAcknowledgement: ${JSON.stringify(info.connectorAuthorizationAcknowledgement)}, screenSections: ${JSON.stringify(TABS.map((tab) => tab.key))} };
 window.__nessieNativeAppForeground = true;
 ${info.appIcon ? `window.__nessieNativeAppIcon = ${JSON.stringify(info.appIcon)};` : ''}
 window.__nessiePushSurfaceClientId = ${JSON.stringify(info.clientId)};

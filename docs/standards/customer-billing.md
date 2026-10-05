@@ -25,9 +25,9 @@ file is the rule**.
   linked UOA user/org/team, rejects local team drift, and lets UOA
   independently recheck billing-manager membership. The public
   protocol is consumed from the MIT-licensed
-  `@unlikeotherai/billing-statement-protocol` 5.0.0 package, vendored
+  `@unlikeotherai/billing-statement-protocol` 5.1.0 package, vendored
   byte-for-byte from UOA commit
-  `cb732a7168c69b765efd5a2814cd3e8aad6e98e9` and protected by a root SHA-256
+  `a598ecc8cc0dfb7d89ab71b52e443e578e63bde0` and protected by a root SHA-256
   verification gate. Vendored conformance tests retain upstream formatting and
   intentional rest omissions; local lint keeps their remaining correctness checks.
   API validation uses its exported JSON Schemas and the
@@ -65,6 +65,33 @@ file is the rule**.
   status and directs detailed settings to billing managers. Every mutation
   re-fetches the UOA view,
   validates the exact frozen action, and relays it unchanged.
+  The credits projection may also carry UOA-authored attention kinds and a
+  manager-request action. A credits read reconciles those kinds into the
+  existing recipient alert bell using source event identity; Nessie stores no
+  balance, card state, reason text, or other financial projection. An absent
+  attention field is not an empty list and cannot clear existing rows. A
+  per-recipient generation is reserved before each source read and checked in
+  the reconciliation transaction, so a late older response cannot recreate
+  resolved alerts. The cursor stores ordering metadata only; the network read
+  holds no database lock, and a failed read leaves existing alerts intact. A
+  funding request re-reads and relays UOA's exact enabled subject action, then
+  delivers a generic alert only to the exact UOA recipient subjects that map to
+  linked Nessie accounts with live membership in that same team. Nessie never
+  infers billing authority from a local owner/admin role. If no authorized
+  recipient maps to an active member, the request result says it was not
+  delivered.
+  The authenticated shell keeps that same team-, user-, token-version-, and
+  locale-scoped credits query fresh every 60 seconds while the browser or native
+  app is online and foregrounded; the refresh pauses when the surface is hidden,
+  the app backgrounds, or the session is not linked. It stores no second copy of
+  the projection and never blocks chat if the read fails. A failed capability
+  check is retried on foreground and every 60 seconds until authorization can
+  be established; successful capability reads are not polled on that interval.
+  Billing-manager purchase choices use accessible radio cards that visibly
+  show each offer's display-ready price, credits, description, and availability
+  reason. Before automatic top-up setup opens consent, each UOA-defined option
+  visibly shows its exact threshold, refill charge, refill credits, and monthly
+  cap; these option terms remain distinct from the current-settings summary.
   `/admin/billing` (Credits and billing) is the customer billing surface, and
   a person's own `/settings/usage` (Usage) is the same screen's member
   projection; both contain only these UOA-authored models.
@@ -165,4 +192,91 @@ file is the rule**.
   closed unless UOA returns `204` with `no-store`. Connector, DeepWater, agent,
   and other indirect execution paths never create this direct-access evidence.
 
+The Agent Designer carries a Ledger-classified credit refusal as the typed
+`CREDITS_EXHAUSTED` reason. Its recovery notice uses the UOA billing capability
+to send billing managers to Credits and billing and other members to their own
+Usage projection. The Designer's `BUDGET_EXCEEDED` response remains a separate
+operational budget state; a generic provider HTTP 402 is never treated as
+customer credit exhaustion. New-agent creation keeps its manual Configure
+doorway available when the Designer cannot reply.
+
+Chat run failures carry the same typed reason in the existing
+`orchestrationNotice` metadata. The assistant message renders the shared recovery
+notice, using current UOA capabilities rather than local roles or a balance
+comparison. An already accepted chat message is never resubmitted by this notice.
+
+All hosted billing actions use the shared external authorization opener inside
+their mutation. A shell opening failure therefore stays in the dialog's error
+path. Opening Stripe, returning through its URL, or refreshing billing data is
+never proof that a payment succeeded. The billing screen refreshes the exact
+authorized scope after a checkout return or a native foreground return, with
+five bounded checks and an explicit retry after failure. Retry reloads the
+capability first; retiring a team stops the old refresh and navigation. Until
+UOA supplies a terminal purchase projection, the notice confirms only that
+billing data is current, never that credits were added.
+For an exact purchase in `open`, `requires_action`, or `failed` state, its
+source-validated continuation can reopen the same checkout only after an
+explicit click. A `processing` purchase never reopens checkout; continuation
+does not create a new purchase or submit an action again.
+
+The recovery notice remembers only a registered internal destination for
+30 minutes in the existing API/person/organisation/team storage namespace.
+The billing screen offers a normal navigation link back to that work; it never
+restarts a chat, tool or agent. No payment data or draft text enters this record.
+The scoped return and opaque purchase reference are persisted by the admin's
+lower-level billing-return state module; navigation alone validates saved paths
+against registered screens, and billing facades consume the opaque reference
+without depending on navigation.
+
+The headless `test:e2e:billing-recovery` evaluation uses synthetic UOA responses
+and an intercepted hosted page. It verifies capability recovery, bounded reads,
+visible purchase/consent terms and phone layouts. This is not evidence of a real
+Stripe charge or a physical-device payment journey.
+The headless billing-attention evaluation also verifies the alert doorway from
+chat, capability recovery, the 60-second refresh, and browser/native lifecycle
+pauses. It uses synthetic HTTP boundaries and the browser clock.
+
+Customer copy names credits, payments, cards, and billing managers. Internal
+service acronyms stay in diagnostic and integration documentation only. Hosted
+action failures share one translated error presenter, including native opening
+failure, missing acknowledgement, and an older shell that needs updating.
+
+A verified identity whose direct service access cannot be confirmed receives
+`SERVICE_ACCESS_UNAVAILABLE` (503), distinct from invalid credentials. An
+authoritative refusal receives `SERVICE_ACCESS_DENIED` (403). Both issue no
+session; the shared web/native callback completion explains retry or contacting
+the team administrator. The public invitation CTA matches the existing private
+beta sign-in badge. Own AI subscriptions cover supported models; metered tools
+can still consume credits, so public copy makes no blanket free-usage promise.
+
+The member credits panel uses a single shrinkable grid track and wraps its
+heading badge on phones. The headless attention evaluation checks the panel
+content width as well as the viewport: a clipped shell must not hide overflow.
+
+Billing and operational usage retain the shared full-width `PageBody` and
+section labels. A narrow viewport wraps balance actions and statement amounts;
+commercial-line explanations remain visible rather than becoming truncated row
+subtitles. The plan uses `Card`. Customer statements retain only the current
+public charges and people sections; older provider/token breakdown tabs stay removed.
+Purchase return notices use the shared `Notice` tones: success requires the
+exact purchase's `succeeded` state, an unresolved check or required intervention
+is a warning, and processing remains informational. A refreshed balance alone
+still cannot produce a success notice.
+
+The billing recovery browser evaluation also checks credits, purchase and
+automatic top-up dialogs, statements and customer credit budgets in
+Czech and German at 320, 390, 768 and 1280 CSS pixels. Touch contexts check the
+actual control or radio-label target, not just the viewport, and fail on page
+content overflow. All payment boundaries remain synthetic.
+
 A voided manual invoice appears as a separate Voided cycle with no current amount due; the originally finalized legal invoice remains in its historical cycle. Its retained subscription, usage, and credit lines are labeled as historical evidence, while the voided cycle shows UOA-authored zero current aggregates.
+
+Billing cycle routes use their own registration module beside invoice and credit-budget routes. Both retain the existing authority, strict input validation and canonical service boundaries.
+
+Cycle and invoice JSON reads negotiate the same selected presentation locale as
+credits and statements. Locale is part of the read cache and paginated view scope;
+a language change retires the preceding presentation. Financial snapshots and
+issued document bytes are not rewritten or translated by Nessie. Both pages reuse
+`PageBody`, including its shared gutters and narrow-screen sizing. The billing
+client keeps its short-lived endpoint-bound actor signer in a separate service;
+authentication, native scope evidence and expiry are unchanged.

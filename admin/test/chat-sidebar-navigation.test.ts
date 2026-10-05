@@ -180,6 +180,7 @@ test('the new-message surface excludes the sender and keeps recipients available
   // with the board watchers editor. What it must keep doing is asserted there;
   // what the compose screen must keep doing is asserted here.
   const recipientBar = readSource('../src/components/shared/RecipientBar.tsx')
+  const addressBook = readSource('../src/components/features/channels/useChannelConversationAddressBook.ts')
   // Clicking anywhere in the chip row focuses the field and opens the list.
   assert.match(recipientBar, /setFocused\(true\)/)
   // Browser contact/email autofill must not cover the address book.
@@ -197,7 +198,8 @@ test('the new-message surface excludes the sender and keeps recipients available
   assert.match(source, /agents=\{agents\}/)
   assert.match(source, /users=\{users\}/)
   assert.doesNotMatch(source, /role="tablist"|role="tabpanel"|useTabParam/)
-  assert.match(source, /allUsers\.filter\(\(user\) => user\.id !== me\?\.user\.id\)/)
+  assert.match(source, /useChannelConversationAddressBook\(\s*me\?\.user\.id,\s*recipients,?\s*\)/)
+  assert.match(addressBook, /allUsers\.filter\(\(user\) => user\.id !== viewerId\)/)
   // Selecting somebody does not close the list: the bar keeps offering whoever
   // is left, which is what makes addressing several people one gesture. Also
   // moved into RecipientBar with the rest of the address bar.

@@ -84,6 +84,7 @@ export const ChoiceGroup = <T extends string>({
           }))}
           onChange={onChange}
           role="radiogroup"
+          touchTarget
           value={value}
         />
       ) : (

@@ -76,7 +76,7 @@
     "byConnector": "Nach Connector",
     "byOperation": "Nach Vorgang",
     "internalOnly": "Nur für den internen Betrieb",
-    "internalDescription": "Daten zu Token, Connectors, Dateien, Budgets und Modellpreisen helfen Eigentümern beim Betrieb von Nessie. Kundenguthaben, Abrechnungen, Abonnements und Gebühren kommen von UOA unter Guthaben & Abrechnung.",
+    "internalDescription": "Daten zu Tokens, Verbindungen, Dateien, Budgets und Modellpreisen helfen beim Betrieb von Nessie. Kundenguthaben, Abrechnungen, Abonnements und Zahlungen finden Sie unter Guthaben & Abrechnung.",
     "costInactive": "Die Kostenerfassung ist inaktiv. {{tokens}} Token wurden ohne Modellpreise erfasst; interne Schätzungen zeigen daher 0 $. Fügen Sie unten Modellpreise hinzu.",
     "tokenLoadFailed": "Tokennutzung konnte nicht geladen werden.",
     "tokenLoading": "Tokennutzung wird geladen…",
@@ -117,7 +117,7 @@
     "localUsage": {
       "by": {
         "team": "Teams",
-        "agent": "Agents",
+        "agent": "Agenten",
         "person": "Personen",
         "singular": {
           "team": "Team",

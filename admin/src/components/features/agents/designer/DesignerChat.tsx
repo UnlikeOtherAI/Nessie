@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ChatMessage } from '../../../../facades/designer/hooks'
+import type { ChatMessage, DesignerChatError } from '../../../../facades/designer/hooks'
 import { useAgentDesignerAgent } from '../../../../facades/designer/agent-designer-identity'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
@@ -11,9 +11,10 @@ import { type VoiceDictationState, voiceDictationBlocksSubmit } from '../../chan
 import { formatDictationInsertion } from '../../../../lib/dictation-text'
 import { agentDisplayName } from '../agent-display-name'
 import { MessageMarkdown } from '../../channels/MessageMarkdown'
+import { BillingRecoveryNotice } from '../../billing/BillingRecoveryNotice'
 
 type DesignerChatProps = {
-  error: string | null
+  error: DesignerChatError | null
   /** The chat-first half of the new-agent Create / Configure choice. */
   guidedCreation?: boolean
   messages: ChatMessage[]
@@ -24,6 +25,9 @@ type DesignerChatProps = {
   onContinueInChat?: () => void
   continuingInChat?: boolean
   onSend: (message: string) => void
+  input: string
+  onInputChange: (value: string) => void
+  onConfigure?: () => void
   onClose?: () => void
   onStop: () => void
   status: string | null
@@ -63,6 +67,9 @@ export const DesignerChat = ({
   messages,
   onContinueInChat,
   onSend,
+  input,
+  onInputChange,
+  onConfigure,
   onClose,
   onStop,
   status,
@@ -74,7 +81,6 @@ export const DesignerChat = ({
   const { token } = useAuthSession()
   const designer = useAgentDesignerAgent()
   const designerName = designer ? agentDisplayName(designer, t) : t('designer.chat.name')
-  const [input, setInput] = useState('')
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -95,7 +101,7 @@ export const DesignerChat = ({
     e.preventDefault()
     if (!input.trim() || streaming || voiceDictationBlocksSubmit(voiceState)) return
     onSend(input)
-    setInput('')
+    onInputChange('')
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -112,12 +118,12 @@ export const DesignerChat = ({
     const before = input.slice(0, start)
     const after = input.slice(end)
     const insertion = formatDictationInsertion(before, transcript, after)
-    setInput(`${before}${insertion}${after}`)
+    onInputChange(`${before}${insertion}${after}`)
     window.setTimeout(() => {
       element?.focus({ preventScroll: true })
       element?.setSelectionRange(start + insertion.length, start + insertion.length)
     }, 0)
-  }, [input])
+  }, [input, onInputChange])
 
   return (
     <div className="flex h-full flex-col">
@@ -220,11 +226,35 @@ export const DesignerChat = ({
           {thinking && <ThinkingIndicator status={status} />}
         </div>
 
-        {error && (
+        {error?.code === 'CREDITS_EXHAUSTED' ? (
+          <>
+            <BillingRecoveryNotice />
+            {guidedCreation && onConfigure ? (
+              <button
+                className="admin-button admin-button-secondary admin-button-compact mt-2"
+                onClick={onConfigure}
+                type="button"
+              >
+                {t('designer.configureManually')}
+              </button>
+            ) : null}
+          </>
+        ) : error ? (
           <Notice className="mt-2" radius="lg" size="sm" tone="danger">
-            {error}
+            {error.code === 'BUDGET_EXCEEDED'
+              ? t('designer.errors.budgetExceeded')
+              : t('designer.chatFailed')}
+            {guidedCreation && onConfigure ? (
+              <button
+                className="admin-button admin-button-secondary admin-button-compact ml-2"
+                onClick={onConfigure}
+                type="button"
+              >
+                {t('designer.configureManually')}
+              </button>
+            ) : null}
           </Notice>
-        )}
+        ) : null}
       </div>
 
       {/* Input */}
@@ -236,7 +266,7 @@ export const DesignerChat = ({
             className="admin-input flex-1 resize-none min-h-[40px] max-h-[120px]"
             disabled={streaming}
             onKeyDown={handleKeyDown}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => onInputChange(e.target.value)}
             placeholder={t('designer.chat.placeholder')}
             rows={1}
             value={input}

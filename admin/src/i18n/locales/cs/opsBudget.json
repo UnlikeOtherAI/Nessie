@@ -130,5 +130,80 @@
     "editTitle": "Upravit rozpočet",
     "newTitle": "Nový rozpočet",
     "deleteBody": "Rozpočet pro {{scope}} převezme nastavení nejbližšího nadřazeného rozpočtu, pokud existuje. Později můžete vytvořit nový."
-  }
+  },
+  "presentation": {
+    "noPrice": "Bez ceny",
+    "mode": {
+      "off": "Převzít nadřazený rozpočet",
+      "warn": "Upozornit",
+      "enforce": "Zastavit automatizace",
+      "degrade": "Přejít na levnější model",
+      "unlimited": "Bez limitu"
+    },
+    "modeDescription": {
+      "off": "Nemá vlastní rozpočet; platí rozpočet nad ním.",
+      "warn": "Upozorní vlastníky při dosažení varovné hranice. Nic se nezastaví.",
+      "enforce": "Po překročení limitu se zastaví plánované a automatické běhy. Požadavky lidí pokračují, pokud jejich zastavení také nezapnete.",
+      "degrade": "Po překročení limitu práce pokračuje s levnějším modelem, který vyberete.",
+      "unlimited": "Bez limitu; nadřazené rozpočty se neuplatní."
+    },
+    "period": {
+      "weekly": "Každý týden",
+      "monthly": "Každý měsíc",
+      "yearly": "Každý rok"
+    },
+    "scope": {
+      "organization": "Organizace",
+      "team": "Tým",
+      "project": "Projekt"
+    },
+    "removed": {
+      "organization": "Organizace",
+      "team": "Odebraný tým",
+      "project": "Odebraný projekt"
+    },
+    "cap": {
+      "cost": "odhadovaných {{amount}}",
+      "tokens": "{{tokens}} tokenů",
+      "joiner": " nebo ",
+      "period": {
+        "weekly": "{{caps}} týdně",
+        "monthly": "{{caps}} měsíčně",
+        "yearly": "{{caps}} ročně"
+      }
+    },
+    "rule": {
+      "inherits": "Přebírá rozpočet nad sebou.",
+      "unlimited": "Bez limitu; nadřazené rozpočty se neuplatní.",
+      "noCap": "Zatím nemá limit, takže nic nevaruje ani nezastavuje.",
+      "warn": "Limit {{caps}}; vlastníky upozorní při {{percent}} %.",
+      "enforce": "Po překročení {{caps}} se zastaví automatizace; vlastníky upozorní při {{percent}} %.",
+      "enforcePeople": "Po překročení {{caps}} se zastaví automatizace i požadavky lidí; vlastníky upozorní při {{percent}} %.",
+      "degrade": "Po překročení {{caps}} práce přejde na {{model}}; vlastníky upozorní při {{percent}} %.",
+      "cheaperModel": "levnější model"
+    },
+    "spend": {
+      "weekly": "{{tokens}} tokenů a odhad {{amount}} tento týden.",
+      "monthly": "{{tokens}} tokenů a odhad {{amount}} tento měsíc.",
+      "yearly": "{{tokens}} tokenů a odhad {{amount}} tento rok."
+    },
+    "storage": {
+      "noCap": "Uloženo {{used}}; bez limitu úložiště.",
+      "capped": "Uloženo {{used}} z limitu úložiště {{cap}}."
+    },
+    "standing": {
+      "noCap": "Bez limitu",
+      "over": "Limit překročen",
+      "used": "Využito {{percent}} %",
+      "inherits": "Přebírá rozpočet"
+    },
+    "units": {
+      "B": "B",
+      "KB": "kB",
+      "MB": "MB",
+      "GB": "GB",
+      "TB": "TB"
+    }
+  },
+  "deleteFailed": "Rozpočet se nepodařilo odstranit."
 }

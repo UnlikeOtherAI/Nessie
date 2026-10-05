@@ -1,0 +1,295 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { JSDOM } from 'jsdom'
+import type { ApiClient } from '@nessie/client-core'
+import type { ChannelRecord, ThreadMessageRecord } from '../src/lib/api-client'
+
+const installDom = (dom: JSDOM) => {
+  const values = {
+    document: dom.window.document,
+    Element: dom.window.Element,
+    HTMLElement: dom.window.HTMLElement,
+    IS_REACT_ACT_ENVIRONMENT: true,
+    localStorage: dom.window.localStorage,
+    navigator: dom.window.navigator,
+    window: dom.window,
+  }
+  const previous = new Map<string, PropertyDescriptor | undefined>()
+  for (const [key, value] of Object.entries(values)) {
+    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
+    Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
+  }
+  return () => {
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else Reflect.deleteProperty(globalThis, key)
+    }
+  }
+}
+
+const settle = async (act: (callback: () => Promise<void>) => Promise<void>) => {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+}
+
+test('an offline send keeps the exact draft and attachment for explicit same-key replay', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+    pretendToBeVisual: true,
+    url: 'https://app.example/',
+  })
+  const restoreDom = installDom(dom)
+  const previousFetch = globalThis.fetch
+  globalThis.fetch = async (input, init) => {
+    if (String(input).endsWith('/api/uploads')) {
+      return new Response(JSON.stringify({
+        data: {
+          createdAt: '2026-10-04T00:00:00.000Z',
+          filename: 'pasted-text.txt',
+          id: 'file-attachment',
+          kind: 'file',
+          mime: 'text/plain',
+          sizeBytes: '12',
+        },
+      }), { headers: { 'content-type': 'application/json' }, status: 201 })
+    }
+    return previousFetch(input, init)
+  }
+  const { activateTeamContent, retireTeamContent } = await import('../src/lib/team-content-context')
+  activateTeamContent({
+    apiOrigin: 'https://api.example',
+    organizationId: 'org',
+    teamId: 'team',
+    userId: 'user',
+  })
+
+  try {
+    const React = await import('react')
+    const { act, createElement: h } = React
+    const { createRoot } = await import('react-dom/client')
+    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+    const { ApiClientError, ApiClientProvider } = await import('@nessie/client-core')
+    const { I18nextProvider } = await import('react-i18next')
+    const { AuthSessionContext } = await import('../src/providers/auth-session-context')
+    const localization = await import('../src/i18n/i18n')
+    const i18n = localization.default
+    await localization.initializeLocalization()
+    const { channelComposerDraftKey } = await import('../src/components/features/channels/composer-draft')
+    const { useChannelComposer } = await import('../src/components/features/channels/useChannelComposer')
+
+    type Deferred<T> = { promise: Promise<T>; reject: (error: unknown) => void; resolve: (value: T) => void }
+    const deferred = <T,>(): Deferred<T> => {
+      let resolve!: (value: T) => void
+      let reject!: (error: unknown) => void
+      const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej })
+      return { promise, reject, resolve }
+    }
+    const calls: Array<{ body: unknown; response: Deferred<unknown> }> = []
+    const apiClient = {
+      delete: async () => undefined,
+      get: async (path: string) => path === '/api/billing/capability'
+        ? { scope: { organisationId: 'org', teamId: 'team', tokenVersion: 1, userId: 'user' } }
+        : [],
+      patch: async () => undefined,
+      post: (_path: string, body: unknown) => {
+        const response = deferred<unknown>()
+        calls.push({ body, response })
+        return response.promise
+      },
+      put: async () => undefined,
+    } as unknown as ApiClient
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const draftKey = channelComposerDraftKey('channel-id') as string
+    dom.window.localStorage.setItem(draftKey, JSON.stringify({
+      attachments: [{
+        attachmentId: 'uploaded-attachment',
+        clientId: 'local-upload',
+        filename: 'notes.txt',
+        pct: 100,
+        sizeBytes: 24,
+        status: 'done',
+      }],
+      text: 'old mirror value',
+    }))
+    const activeChannel = {
+      adminOnlyPosting: false,
+      id: 'channel-id',
+      isGroupDm: false,
+      label: 'Direct chat',
+      projectId: null,
+      scope: 'standalone',
+      systemChannelType: null,
+      type: 'dm',
+    } as ChannelRecord
+    let composer: ReturnType<typeof useChannelComposer> | undefined
+    const Probe = () => {
+      composer = useChannelComposer({
+        activeChannel,
+        activeThreadId: 'thread-id',
+        currentUserId: 'user',
+        draftKey,
+        threadMessages: [] as ThreadMessageRecord[],
+      })
+      return h('p', null, composer.message)
+    }
+    const auth = {
+      me: {
+        context: { organizationId: 'org', teamId: 'team' },
+        session: { sessionId: 'session' },
+        user: { id: 'user', roleIds: [] },
+      },
+      token: null,
+    } as never
+    const container = dom.window.document.createElement('div')
+    dom.window.document.body.appendChild(container)
+    const root = createRoot(container)
+    const wrapper = (child: ReturnType<typeof h>) => h(
+      QueryClientProvider,
+      { client: queryClient },
+      h(ApiClientProvider, { client: apiClient },
+        h(AuthSessionContext.Provider, { value: auth },
+          h(I18nextProvider, { i18n }, child))),
+    )
+
+    try {
+      await act(async () => root.render(wrapper(h(Probe))))
+      await settle(act)
+      assert.equal(composer?.message, 'old mirror value')
+      await act(async () => composer?.attachments.restoreStaged([{
+        attachmentId: 'uploaded-attachment',
+        clientId: 'local-upload',
+        filename: 'notes.txt',
+        pct: 100,
+        sizeBytes: 24,
+        status: 'done',
+      }]))
+      await settle(act)
+      await act(async () => composer?.setCreditCap('4.25'))
+
+      let firstSend!: Promise<void>
+      let duplicateSend!: Promise<void>
+      await act(async () => {
+        // Simulate a raw editor/secret-capture replacement value that has not
+        // yet reached the draft mirror, plus a same-tick double submit.
+        firstSend = composer!.sendText('submitted text')
+        duplicateSend = composer!.sendText('submitted text')
+      })
+      await settle(act)
+      assert.equal(calls.length, 1)
+      const sentBody = calls[0]?.body as Record<string, unknown>
+      const storedAfterStart = JSON.parse(dom.window.localStorage.getItem(draftKey) ?? 'null')
+      assert.equal(sentBody.content, 'submitted text')
+      assert.deepEqual(sentBody.creditBudgetIntent, { limitCredits: '4.25' })
+      assert.equal(storedAfterStart.text, 'submitted text')
+      assert.equal(storedAfterStart.sendAttempt.clientMessageId, sentBody.clientMessageId)
+      assert.deepEqual(storedAfterStart.sendAttempt.creditBudgetIntent, { limitCredits: '4.25' })
+      assert.deepEqual(sentBody.attachmentIds, ['uploaded-attachment'])
+      assert.equal(storedAfterStart.attachments[0].attachmentId, 'uploaded-attachment')
+
+      await act(async () => composer?.setMessage('typed during send'))
+      assert.equal(composer?.message, 'submitted text')
+      calls[0]?.response.reject(new TypeError('offline'))
+      await act(async () => { await Promise.all([firstSend, duplicateSend]) })
+      assert.equal(calls.length, 1, 'a failed request does not retry automatically')
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+      assert.equal(composer?.message, 'submitted text')
+
+      await act(async () => root.render(null))
+      composer = undefined
+      await act(async () => root.render(wrapper(h(Probe))))
+      await settle(act)
+      assert.equal(composer?.creditCap, '4.25', 'reload restores the immutable cap with the unresolved attempt')
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+      assert.deepEqual(composer?.attachments.attachmentIds, ['uploaded-attachment'])
+
+      let retry!: Promise<void>
+      await act(async () => { retry = composer!.sendText('ignored new editor value') })
+      await settle(act)
+      assert.equal(calls.length, 2)
+      assert.deepEqual(calls[1]?.body, sentBody)
+      calls[1]?.response.reject(new ApiClientError('Credits exhausted', 'CREDITS_EXHAUSTED', 403))
+      await act(async () => { await retry })
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+      assert.equal(composer?.message, 'submitted text')
+
+      let confirmedRetry!: Promise<void>
+      await act(async () => { confirmedRetry = composer!.sendText('still ignored') })
+      await settle(act)
+      assert.equal(calls.length, 3)
+      assert.deepEqual(calls[2]?.body, sentBody)
+      calls[2]?.response.resolve({
+        message: { id: 'message-id', content: 'submitted text' },
+        pendingAgentInvites: [],
+      })
+      await act(async () => { await confirmedRetry })
+      assert.equal(composer?.hasUnresolvedAttempt, false)
+      assert.equal(composer?.creditCap, '', 'acknowledgement clears the one-run cap')
+      assert.equal(dom.window.localStorage.getItem(draftKey), null)
+
+      await act(async () => composer?.setMessage('refused text'))
+      let refusedSend!: Promise<void>
+      await act(async () => { refusedSend = composer!.sendText('refused text') })
+      await settle(act)
+      const refusedBody = calls[3]?.body as Record<string, unknown>
+      calls[3]?.response.reject(new ApiClientError('Invalid message', 'VALIDATION_ERROR', 400))
+      await act(async () => { await refusedSend })
+      assert.equal(composer?.hasUnresolvedAttempt, false)
+      assert.equal(composer?.message, 'refused text')
+      assert.equal(
+        composer?.optimisticMessages.some((entry) => entry.clientId === refusedBody.clientMessageId),
+        false,
+      )
+
+      await act(async () => composer?.setMessage('corrected text'))
+      let correctedSend!: Promise<void>
+      await act(async () => { correctedSend = composer!.sendText('corrected text') })
+      await settle(act)
+      const correctedBody = calls[4]?.body as Record<string, unknown>
+      assert.notEqual(correctedBody.clientMessageId, refusedBody.clientMessageId)
+      calls[4]?.response.resolve({
+        message: { id: 'corrected-message', content: 'corrected text' },
+        pendingAgentInvites: [],
+      })
+      await act(async () => { await correctedSend })
+
+      await act(async () => composer?.setMessage('keep this draft'))
+      await act(async () => composer?.setOversizePaste('large source'))
+      let fileSend!: Promise<void>
+      await act(async () => { fileSend = composer!.sendAsFile('large source') })
+      await settle(act)
+      const fileBody = calls[5]?.body as Record<string, unknown>
+      const fileDraft = JSON.parse(dom.window.localStorage.getItem(draftKey) ?? 'null')
+      assert.equal(fileBody.content, 'Shared file: pasted-text.txt')
+      assert.deepEqual(fileBody.attachmentIds, ['file-attachment'])
+      assert.equal(fileDraft.text, 'keep this draft')
+      assert.equal(fileDraft.attachments[0].attachmentId, 'file-attachment')
+      assert.equal(fileDraft.sendAttempt.clientMessageId, fileBody.clientMessageId)
+      calls[5]?.response.reject(new TypeError('offline'))
+      await act(async () => { await fileSend })
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+
+      let fileRetry!: Promise<void>
+      await act(async () => { fileRetry = composer!.sendText('ignored file retry editor') })
+      await settle(act)
+      assert.deepEqual(calls[6]?.body, fileBody)
+      calls[6]?.response.resolve({
+        message: { id: 'file-message', content: 'Shared file: pasted-text.txt' },
+        pendingAgentInvites: [],
+      })
+      await act(async () => { await fileRetry })
+    } finally {
+      for (const call of calls) {
+        call.response.resolve({ message: { id: 'cleanup', content: 'cleanup' }, pendingAgentInvites: [] })
+      }
+      await act(async () => root.unmount())
+      queryClient.clear()
+      container.remove()
+    }
+  } finally {
+    retireTeamContent()
+    globalThis.fetch = previousFetch
+    restoreDom()
+    dom.window.close()
+  }
+})

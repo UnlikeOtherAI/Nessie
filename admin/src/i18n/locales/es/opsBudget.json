@@ -130,5 +130,80 @@
     "editTitle": "Editar presupuesto",
     "newTitle": "Nuevo presupuesto",
     "deleteBody": "{{scope}} seguirá el presupuesto superior más cercano, si lo hay. Más adelante puedes establecer otro presupuesto."
-  }
+  },
+  "presentation": {
+    "noPrice": "Sin precio",
+    "mode": {
+      "off": "Heredar",
+      "warn": "Avisar",
+      "enforce": "Detener automatizaciones",
+      "degrade": "Cambiar a un modelo más económico",
+      "unlimited": "Sin límite"
+    },
+    "modeDescription": {
+      "off": "No tiene presupuesto propio; se aplica el presupuesto superior.",
+      "warn": "Avisar a los propietarios al alcanzar el nivel de aviso. No se detiene nada.",
+      "enforce": "Al superar el límite, se detienen las ejecuciones programadas y automáticas. Las solicitudes de las personas continúan salvo que también las detengas.",
+      "degrade": "Al superar el límite, el trabajo continúa con un modelo más económico que elijas.",
+      "unlimited": "Sin límite; no se aplican los presupuestos superiores."
+    },
+    "period": {
+      "weekly": "Cada semana",
+      "monthly": "Cada mes",
+      "yearly": "Cada año"
+    },
+    "scope": {
+      "organization": "Organización",
+      "team": "Equipo",
+      "project": "Proyecto"
+    },
+    "removed": {
+      "organization": "La organización",
+      "team": "Un equipo eliminado",
+      "project": "Un proyecto eliminado"
+    },
+    "cap": {
+      "cost": "un estimado de {{amount}}",
+      "tokens": "{{tokens}} tokens",
+      "joiner": " o ",
+      "period": {
+        "weekly": "{{caps}} a la semana",
+        "monthly": "{{caps}} al mes",
+        "yearly": "{{caps}} al año"
+      }
+    },
+    "rule": {
+      "inherits": "Hereda el presupuesto superior.",
+      "unlimited": "Sin límite; no se aplican los presupuestos superiores.",
+      "noCap": "Aún no tiene límite, así que no avisa ni detiene nada.",
+      "warn": "Límite de {{caps}}; avisa a los propietarios al {{percent}} %.",
+      "enforce": "Al superar {{caps}}, se detienen las automatizaciones; avisa a los propietarios al {{percent}} %.",
+      "enforcePeople": "Al superar {{caps}}, se detienen las automatizaciones y las solicitudes de las personas; avisa a los propietarios al {{percent}} %.",
+      "degrade": "Al superar {{caps}}, el trabajo cambia a {{model}}; avisa a los propietarios al {{percent}} %.",
+      "cheaperModel": "un modelo más económico"
+    },
+    "spend": {
+      "weekly": "{{tokens}} tokens y un estimado de {{amount}} esta semana.",
+      "monthly": "{{tokens}} tokens y un estimado de {{amount}} este mes.",
+      "yearly": "{{tokens}} tokens y un estimado de {{amount}} este año."
+    },
+    "storage": {
+      "noCap": "{{used}} almacenados; sin límite de almacenamiento.",
+      "capped": "{{used}} almacenados de un límite de {{cap}}."
+    },
+    "standing": {
+      "noCap": "Sin límite",
+      "over": "Límite superado",
+      "used": "{{percent}} % usado",
+      "inherits": "Heredado"
+    },
+    "units": {
+      "B": "B",
+      "KB": "kB",
+      "MB": "MB",
+      "GB": "GB",
+      "TB": "TB"
+    }
+  },
+  "deleteFailed": "No se pudo eliminar el presupuesto."
 }

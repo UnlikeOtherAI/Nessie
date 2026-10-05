@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { ApiClientError } from '@nessie/client-core'
+import {
+  emptyComposerDraft,
+  reviveComposerDraft,
+  settleComposerSendAttempt,
+} from '../src/components/features/channels/composer-draft'
+
+const readSource = (relativePath: string): string =>
+  readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
+
+const attemptDraft = {
+  attachments: [{
+    attachmentId: 'upload-1',
+    clientId: 'local-1',
+    filename: 'notes.txt',
+    pct: 100,
+    sizeBytes: 24,
+    status: 'done' as const,
+  }],
+  sendAttempt: {
+    agentMentions: [],
+    clientMessageId: 'message-key-1',
+    extras: {},
+    creditBudgetIntent: { limitCredits: '8.50' },
+  },
+  text: 'original text',
+}
+
+test('an uncertain offline or server result preserves the exact attempt for replay', () => {
+  const editedWhileWaiting = { ...attemptDraft, text: 'typed while the request was settling' }
+  for (const error of [
+    new TypeError('offline'),
+    new ApiClientError('server unavailable', 'INTERNAL_ERROR', 500),
+  ]) {
+    const settled = settleComposerSendAttempt(attemptDraft, 'message-key-1', error)
+    assert.equal(settled, attemptDraft)
+    assert.equal(settled.sendAttempt?.clientMessageId, 'message-key-1')
+    assert.equal(settled.attachments[0]?.attachmentId, 'upload-1')
+  }
+  const settledConcurrent = settleComposerSendAttempt(
+    editedWhileWaiting,
+    'message-key-1',
+    new TypeError('offline'),
+  )
+  assert.equal(settledConcurrent.text, 'typed while the request was settling')
+  assert.equal(settledConcurrent.attachments[0]?.attachmentId, 'upload-1')
+  assert.equal(settledConcurrent.sendAttempt?.clientMessageId, 'message-key-1')
+})
+
+test('a definitive HTTP refusal unlocks the edited draft without dropping uploads', () => {
+  const concurrentlyEdited = { ...attemptDraft, text: 'corrected text' }
+  const settled = settleComposerSendAttempt(
+    concurrentlyEdited,
+    'message-key-1',
+    new ApiClientError('forbidden', 'FORBIDDEN', 403),
+  )
+
+  assert.equal(settled.text, 'corrected text')
+  assert.equal(settled.attachments[0]?.attachmentId, 'upload-1')
+  assert.equal('sendAttempt' in settled, false)
+
+  const refusedRetry = settleComposerSendAttempt(
+    attemptDraft,
+    'message-key-1',
+    new ApiClientError('credit exhausted', 'CREDITS_EXHAUSTED', 403),
+    true,
+  )
+  assert.equal(refusedRetry.sendAttempt?.clientMessageId, 'message-key-1')
+  assert.equal(refusedRetry.attachments[0]?.attachmentId, 'upload-1')
+})
+
+test('stored unresolved attempts restore only text and finished attachment metadata', () => {
+  const restored = reviveComposerDraft(attemptDraft)
+  assert.deepEqual(restored, attemptDraft)
+  assert.equal('File' in (restored?.attachments[0] ?? {}), false)
+  assert.equal(reviveComposerDraft(emptyComposerDraft), null)
+
+  const invalidCap = reviveComposerDraft({
+    ...attemptDraft,
+    sendAttempt: {
+      ...attemptDraft.sendAttempt,
+      creditBudgetIntent: { limitCredits: '1e2' },
+    },
+  })
+  assert.equal(invalidCap?.sendAttempt?.clientMessageId, 'message-key-1')
+  assert.equal(invalidCap?.sendAttempt?.creditBudgetIntentInvalid, true)
+  const invalidCapAfterReload = reviveComposerDraft(invalidCap)
+  assert.equal(invalidCapAfterReload?.sendAttempt?.clientMessageId, 'message-key-1')
+  assert.equal(invalidCapAfterReload?.sendAttempt?.creditBudgetIntentInvalid, true)
+})
+
+test('the composer keeps its draft until acknowledgement and locks every edit path for retry', () => {
+  const hook = readSource('../src/components/features/channels/useChannelComposer.ts')
+  const composer = readSource('../src/components/features/channels/ChannelComposer.tsx')
+  const channelDrop = readSource('../src/components/features/channels/workspace/useChannelMessageSurface.ts')
+  const replyDrop = readSource('../src/components/features/channels/thread-panel/ThreadReplyPanel.tsx')
+
+  assert.match(hook, /await draft\.flush\(\)[\s\S]*?sendMessage\.mutateAsync/)
+  assert.match(hook, /currentDraft\.sendAttempt/)
+  assert.match(hook, /clientMessageId: sendAttempt\.clientMessageId/)
+  assert.match(hook, /creditBudgetIntent: sendAttempt\.creditBudgetIntent/)
+  assert.match(hook, /currentDraft\.sendAttempt\?\.creditBudgetIntentInvalid/)
+  assert.match(hook, /if \(sendAttemptLockedRef\.current\)/)
+  assert.doesNotMatch(hook, /setMessage\(''\)/)
+  assert.match(composer, /inert=\{composerLocked/)
+  assert.match(composer, /hasUnresolvedAttempt \? 'composer\.retrySend'/)
+  assert.match(channelDrop, /composer\.isSendPending \|\| composer\.hasUnresolvedAttempt/)
+  assert.match(replyDrop, /isSendPending \|\| hasUnresolvedAttempt/)
+})

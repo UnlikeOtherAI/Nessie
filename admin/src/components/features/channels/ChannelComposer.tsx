@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
+import { CHAT_MESSAGE_MAX_CHARS, RunCreditLimitSchema } from '@nessie/schemas'
 import { faPaperclip } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -21,7 +21,7 @@ import type { SecretCapture } from './useSecretCapture'
 import type { MentionInviteController } from './useMentionInviteGate'
 import type { ComposerAttachments as ComposerAttachmentsState } from './useComposerAttachments'
 import { VoiceDictationControl } from './VoiceDictationControl'
-import { ComposerShell } from '../../shared/ComposerShell'
+import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-dictation-state'
 
 interface ChannelComposerProps {
@@ -33,6 +33,7 @@ interface ChannelComposerProps {
   placeholder: string
   message: string
   isSendPending: boolean
+  hasUnresolvedAttempt: boolean
   sendError: string | null
   attachments: ComposerAttachmentsState
   onChangeMessage: (value: string) => void
@@ -71,6 +72,7 @@ export const ChannelComposer = ({
   placeholder,
   message,
   isSendPending,
+  hasUnresolvedAttempt,
   sendError,
   attachments,
   onChangeMessage,
@@ -94,7 +96,9 @@ export const ChannelComposer = ({
   executorLeaseIndicator,
 }: ChannelComposerProps) => {
   const { t } = useTranslation('channels')
+  const { t: tCommon } = useTranslation('common')
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [sendSlotRef, sendWidth] = useSendSlotWidth()
   const initialMessageRef = useRef(message)
   // A tab can remount this editor while the conversation's draft hook stays
   // alive. Restore that draft on mount too, without repainting each keystroke.
@@ -102,7 +106,7 @@ export const ChannelComposer = ({
     mentionRef.current?.setText(initialMessageRef.current)
   }, [mentionRef])
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
-  const creditCapValid = !creditCap || /^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/.test(creditCap)
+  const creditCapValid = !creditCap || RunCreditLimitSchema.safeParse(creditCap).success
   // Text or at least one finished upload, and never mid-upload.
   const canSend =
     (message.trim().length > 0 || attachments.attachmentIds.length > 0)
@@ -110,7 +114,7 @@ export const ChannelComposer = ({
     && !isSendPending
     && !voiceDictationBlocksSubmit(voiceState)
     && creditCapValid
-    && (!creditCap || canSetCreditCap)
+    && (!creditCap || canSetCreditCap || hasUnresolvedAttempt)
 
   // At rest the composer is a single line: just the placeholder and Send. It
   // opens while focus is anywhere inside it, and stays open while anything is
@@ -120,6 +124,7 @@ export const ChannelComposer = ({
     || attachments.staged.length > 0
     || attachments.error !== null
     || creditCap.length > 0
+  const composerLocked = isSendPending || hasUnresolvedAttempt
 
   return (
     // The shell fits the visual viewport, so the composer needs no keyboard
@@ -180,7 +185,16 @@ export const ChannelComposer = ({
           ))}
         </div>
       )}
-      {sendError ? (
+      {hasUnresolvedAttempt ? (
+        <>
+          <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">
+            {t('composer.sendOutcomeUnknown')}
+          </p>
+          {sendError ? (
+            <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">{sendError}</p>
+          ) : null}
+        </>
+      ) : sendError ? (
         <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">
           {sendError}
         </p>
@@ -190,7 +204,7 @@ export const ChannelComposer = ({
         <span>{t('composer.creditCapLabel')}</span>
         <input aria-label={t('composer.creditCapLabel')}
           className="admin-input !w-28 flex-none" inputMode="decimal"
-          disabled={!canSetCreditCap}
+          disabled={!canSetCreditCap || composerLocked}
           onChange={(event) => onCreditCapChange?.(event.target.value)}
           placeholder={t('composer.creditCapPlaceholder')} value={creditCap} />
         <span className="hidden sm:inline">{t('composer.creditCapDescription')}</span>
@@ -198,9 +212,10 @@ export const ChannelComposer = ({
       </label> : null}
       <ComposerShell
         expandedByContent={expandedByContent}
+        sendWidth={hasUnresolvedAttempt ? sendWidth : null}
         onSubmit={(event) => {
           if (voiceDictationBlocksSubmit(voiceState) || !creditCapValid
-            || (creditCap.length > 0 && !canSetCreditCap)) {
+            || (creditCap.length > 0 && !canSetCreditCap && !hasUnresolvedAttempt)) {
             event.preventDefault()
             return
           }
@@ -211,22 +226,23 @@ export const ChannelComposer = ({
             then sends it with no text, as Send does — but never while an
             upload is in flight, which would post without that file and drop
             it from the strip. */}
-        <MentionInput
-          ref={mentionRef}
-          canSubmitEmpty={attachments.attachmentIds.length > 0}
-          entities={mentionEntities}
-          maxLength={CHAT_MESSAGE_MAX_CHARS}
-          onChange={onChangeMessage}
-          onOversizePaste={onOversizePaste}
-          onPasteFiles={attachments.addFiles}
-          onSubmit={onSubmitText}
-          submitDisabled={voiceDictationBlocksSubmit(voiceState) || attachments.isUploading
-            || !creditCapValid || (creditCap.length > 0 && !canSetCreditCap)}
-          placeholder={placeholder}
-        />
-        <ComposerAttachments attachments={attachments} />
-        <div className="admin-compose-bar">
-          <div className="admin-compose-actions flex items-center gap-1">
+        <div inert={composerLocked || undefined}>
+          <MentionInput
+            ref={mentionRef}
+            canSubmitEmpty={attachments.attachmentIds.length > 0}
+            entities={mentionEntities}
+            maxLength={CHAT_MESSAGE_MAX_CHARS}
+            onChange={onChangeMessage}
+            onOversizePaste={onOversizePaste}
+            onPasteFiles={attachments.addFiles}
+            onSubmit={onSubmitText}
+            submitDisabled={voiceDictationBlocksSubmit(voiceState) || attachments.isUploading
+              || !creditCapValid || (creditCap.length > 0 && !canSetCreditCap && !hasUnresolvedAttempt)}
+            placeholder={placeholder}
+          />
+          <ComposerAttachments attachments={attachments} />
+          <div className="admin-compose-bar">
+          <div className={`admin-compose-actions flex items-center gap-1 ${hasUnresolvedAttempt ? 'invisible' : ''}`}>
             <button
               className={toolbarButtonClass}
               onClick={onInsertAtSign}
@@ -298,6 +314,7 @@ export const ChannelComposer = ({
             <input
               className="hidden"
               data-testid="composer-file-input"
+              disabled={composerLocked}
               multiple
               onChange={(event) => {
                 attachments.addFiles(Array.from(event.target.files ?? []))
@@ -308,13 +325,14 @@ export const ChannelComposer = ({
               type="file"
             />
           </div>
+          </div>
         </div>
         {/* Pinned to the composer's bottom line rather than sitting in the
             toolbar, so Send holds its place on screen while the editor grows
             upward past it. */}
-        <div className="admin-compose-send-slot">
+        <div className="admin-compose-send-slot" ref={sendSlotRef}>
           <VoiceDictationControl
-            disabled={isSendPending}
+            disabled={composerLocked}
             onInsertTranscript={(text) => {
               mentionRef.current?.insertDictationText(text)
               mentionRef.current?.focus()
@@ -322,24 +340,33 @@ export const ChannelComposer = ({
             onStateChange={setVoiceState}
           />
           <button
-            aria-label={t('composer.sendMessage')}
-            className="admin-compose-send flex h-[30px] items-center justify-center rounded-lg bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50"
+            aria-label={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}
+            title={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}
+            className={[
+              'admin-compose-send flex h-[30px] items-center justify-center rounded-lg',
+              'bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50',
+              hasUnresolvedAttempt ? 'admin-compose-send-text' : '',
+            ].join(' ')}
             disabled={!canSend}
             type="submit"
           >
-            <svg
-              className="admin-compose-action-icon h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="m12 19 9 2-9-18-9 18 9-2Zm0 0v-8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            {hasUnresolvedAttempt ? (
+              <span>{tCommon('retry')}</span>
+            ) : (
+              <svg
+                className="admin-compose-action-icon h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="m12 19 9 2-9-18-9 18 9-2Zm0 0v-8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
           </button>
         </div>
       </ComposerShell>

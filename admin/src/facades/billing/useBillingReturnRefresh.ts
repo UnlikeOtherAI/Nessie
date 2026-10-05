@@ -1,0 +1,178 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { BillingCreditPurchaseStatusV1 } from '@unlikeotherai/billing-statement-protocol'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { subscribeToAppForeground } from '../../lib/native-app-foreground'
+import { isCurrentTeamContent } from '../../lib/team-content-context'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { BILLING_HOSTED_OPENED_EVENT, openBillingHostedRedirect } from './hosted-navigation'
+import {
+  billingCreditsKey,
+  billingPurchaseStatusKey,
+  billingRecurringAddonsKey,
+  billingStatementKey,
+  useUoaBillingCapability,
+} from './hooks'
+import { billingApiUrl, useBillingLocale } from './presentation'
+import { readBillingPurchaseId } from '../../lib/billing-return-state'
+
+// A finite return check tolerates delayed webhooks; a URL never proves payment.
+const CHECK_DELAYS_MS = [0, 1500, 3000, 6000, 12000] as const
+type RefreshStatus =
+  | 'idle' | 'refreshing' | 'refreshed' | 'failed' | 'purchasePending' | 'purchaseResolved'
+  | 'purchaseProjectionRefreshFailed'
+
+export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
+  const capability = useUoaBillingCapability()
+  const queryClient = useQueryClient()
+  const apiClient = useApiClient()
+  const context = useTeamContentContext()
+  const locale = useBillingLocale()
+  const scope = capability.data?.scope
+  const presentationKey = JSON.stringify([
+    context.generation,
+    locale,
+    scope?.userId ?? null,
+    scope?.organisationId ?? null,
+    scope?.teamId ?? null,
+    scope?.tokenVersion ?? null,
+  ])
+  const [request, setRequest] = useState(0)
+  const [statusState, setStatusState] = useState<{ key: string; value: RefreshStatus }>({ key: '', value: 'idle' })
+  const [purchaseState, setPurchaseState] = useState<{
+    key: string
+    value: BillingCreditPurchaseStatusV1
+  } | null>(null)
+  const [nativeOpened, setNativeOpened] = useState(false)
+  const [continueState, setContinueState] = useState<{
+    key: string
+    pending: boolean
+    error: unknown
+  }>({ key: '', pending: false, error: null })
+  const continueInFlight = useRef(false)
+  const refetchCapability = capability.refetch
+  const canReadStatement = capability.data?.canReadStatement === true
+  const purchaseId = checkoutSerial !== null || request > 0 ? readBillingPurchaseId() : null
+  const statusKey = JSON.stringify([presentationKey, purchaseId])
+  const setStatus = useCallback((value: RefreshStatus) => {
+    setStatusState({ key: statusKey, value })
+  }, [statusKey])
+  const status = statusState.key === statusKey ? statusState.value : 'idle'
+  const purchaseStatus = purchaseState?.key === statusKey ? purchaseState.value : null
+  const continuation = purchaseStatus && ['open', 'requires_action', 'failed'].includes(purchaseStatus.state)
+    ? purchaseStatus.continuation
+    : undefined
+  const canContinue = Boolean(continuation?.purchase_id && continuation.purchase_id === purchaseId)
+  const continuePending = continueState.key === statusKey && continueState.pending
+  const continueError = continueState.key === statusKey ? continueState.error : null
+  const refresh = useCallback(() => {
+    if (!isCurrentTeamContent(context)) return
+    setStatus('refreshing')
+    void refetchCapability().then((result) => {
+      if (!isCurrentTeamContent(context)) return
+      if (result.isError) setStatus('failed')
+      else setRequest((value) => value + 1)
+    })
+  }, [context, refetchCapability, setStatus])
+  const continuePayment = useCallback(async () => {
+    if (!continuation || continuation.purchase_id !== purchaseId || continueInFlight.current
+      || !isCurrentTeamContent(context)) return
+    continueInFlight.current = true
+    setContinueState({ key: statusKey, pending: true, error: null })
+    let error: unknown = null
+    try {
+      await openBillingHostedRedirect(continuation, context)
+    } catch (caught) {
+      if (isCurrentTeamContent(context)) error = caught
+    } finally {
+      continueInFlight.current = false
+      if (isCurrentTeamContent(context)) setContinueState({ key: statusKey, pending: false, error })
+    }
+  }, [context, continuation, purchaseId, statusKey])
+
+  useEffect(() => {
+    const opened = () => setNativeOpened(true)
+    window.addEventListener(BILLING_HOSTED_OPENED_EVENT, opened)
+    const unsubscribe = subscribeToAppForeground(() => {
+      if (!nativeOpened) return
+      setNativeOpened(false)
+      refresh()
+    })
+    return () => {
+      window.removeEventListener(BILLING_HOSTED_OPENED_EVENT, opened)
+      unsubscribe()
+    }
+  }, [nativeOpened, refresh])
+
+  useEffect(() => {
+    // Do not consume the return before the exact authorized billing scope exists.
+    if (!scope || (checkoutSerial === null && request === 0)) return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let attempt = 0
+    const keys = [billingCreditsKey(scope, locale), billingRecurringAddonsKey(scope, locale),
+      ...(canReadStatement ? [billingStatementKey(scope, locale)] : [])]
+    const refreshFunding = async () => {
+      await Promise.all(keys.map((queryKey) => queryClient.refetchQueries(
+        { exact: true, queryKey, type: 'all' }, { throwOnError: true },
+      )))
+    }
+    const check = async () => {
+      if (cancelled || !isCurrentTeamContent(context)) return
+      setStatus('refreshing')
+      try {
+        if (purchaseId) {
+          const queryKey = billingPurchaseStatusKey(scope, locale, purchaseId)
+          const sourceStatus = await queryClient.fetchQuery<BillingCreditPurchaseStatusV1>({
+            queryKey,
+            queryFn: () => apiClient.get(
+              billingApiUrl(`/api/billing/credits/purchase-status?purchase_id=${encodeURIComponent(purchaseId)}`, locale),
+            ),
+            retry: false,
+            staleTime: 0,
+          })
+          if (cancelled || !isCurrentTeamContent(context)) return
+          setPurchaseState({ key: statusKey, value: sourceStatus })
+          if (!sourceStatus.awaiting_confirmation) {
+            // Preserve the exact opaque reference so a later explicit check can
+            // see an open, failed, or needs-review purchase progress elsewhere.
+            try {
+              await refreshFunding()
+              if (!cancelled && isCurrentTeamContent(context)) setStatus('purchaseResolved')
+            } catch {
+              if (!cancelled && isCurrentTeamContent(context)) setStatus('purchaseProjectionRefreshFailed')
+            }
+            return
+          }
+          attempt += 1
+          if (attempt < CHECK_DELAYS_MS.length) {
+            timer = setTimeout(() => { void check() }, CHECK_DELAYS_MS[attempt])
+          } else {
+            setStatus('purchasePending')
+          }
+          return
+        }
+        await refreshFunding()
+        if (cancelled || !isCurrentTeamContent(context)) return
+        attempt += 1
+        if (attempt < CHECK_DELAYS_MS.length) timer = setTimeout(() => { void check() }, CHECK_DELAYS_MS[attempt])
+        else setStatus('refreshed')
+      } catch {
+        if (!cancelled && isCurrentTeamContent(context)) setStatus('failed')
+      }
+    }
+    void check()
+    return () => { cancelled = true; if (timer) clearTimeout(timer) }
+  }, [apiClient, canReadStatement, checkoutSerial, context, locale, presentationKey, purchaseId, statusKey,
+    queryClient, request, scope, setStatus])
+
+  return {
+    purchaseStatus,
+    canContinuePayment: canContinue,
+    continuePayment,
+    continuePaymentPending: continuePending,
+    continuePaymentError: continueError,
+    refresh,
+    status: capability.isError ? 'failed' as const : status,
+  }
+}

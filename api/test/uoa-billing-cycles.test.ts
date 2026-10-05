@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  BILLING_LOCALE_HEADER,
+  BILLING_PRESENTATION_HEADER,
+  BILLING_PRESENTATION_VERSION,
   billingCycleDetailV2ConformanceFixture,
   billingCyclesListV2ConformanceFixture,
 } from '@unlikeotherai/billing-statement-protocol'
@@ -31,7 +34,10 @@ const list = { ...billingCyclesListV2ConformanceFixture, subject: subjectBody,
 
 test('cycle list uses selected-team scope and document download preserves PDF bytes', async () => {
   const requests: Array<{ path: string; body: unknown }> = []
-  const deps = { env, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const deps = { env, presentationLocale: 'cs' as const, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const headers = new Headers(init?.headers)
+    assert.equal(headers.get(BILLING_LOCALE_HEADER), 'cs')
+    assert.equal(headers.get(BILLING_PRESENTATION_HEADER), BILLING_PRESENTATION_VERSION)
     const path = new URL(input.toString()).pathname
     requests.push({ path, body: JSON.parse(String(init?.body)) as unknown })
     if (path.endsWith('/list')) return new Response(JSON.stringify(list))
