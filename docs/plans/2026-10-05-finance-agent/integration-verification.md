@@ -16,8 +16,15 @@ The owner reports an existing Xero MCP connection. Repository source inspection
 does not establish its runtime configuration or compatibility with the proposed
 first-party adapter. No existing live connection has been replaced or verified.
 
-The CFO prompt remains held for owner review. The independent browser reviewer
-text was separately approved; that approval does not approve the CFO prompt.
+The owner approved the CFO prompt subject to three requirements: ask for
+drafts or full mode, research applicable local legal requirements first using
+trustworthy sources (preferably government), and require an independent internal
+adversarial subagent to double-check every agent-driven calculation. The latter
+two requirements are now in the prompt and its canonical plan. Full mode remains
+undefined pending the owner's scope decision; the current implementation still
+enforces drafts-only. Merge is authorized once these requirements and the
+verification gates are satisfied. The browser reviewer text was separately
+approved.
 
 ## Completed checks
 
@@ -33,6 +40,10 @@ text was separately approved; that approval does not approve the CFO prompt.
 | Owned browser source ESLint | No errors or warnings, exit 0 | `28ce33f20` |
 | Worker build dependency closure | 32 Turbo tasks passed, exit 0 | `56ac438c7` |
 | Translation lint | All seven locales passed | `796954ad1` |
+| Full repository lint | 45 tasks passed | `28ce33f20` |
+| Core worker tests | 87 passed, 0 failed, 0 skipped | `baa328832` |
+| Core API and worker gate | API 56/56 and worker 87/87; 0 failed, 0 skipped; 37 Turbo tasks passed | `e4f19b90f` |
+| Working composer fixture | Desktop and phone hint/reset checks passed | `baa328832` |
 
 The package command was `pnpm exec turbo run test --filter=@nessie/mcp-manage
 --filter=@nessie/xero-connect --concurrency=1`, with a dedicated migrated database
@@ -53,11 +64,23 @@ takeover. The seven skipped cases require live Browserbase.
 
 ## Outstanding verification
 
-The complete core server suite, secure-entry canary, final repository lint and
-required GitHub checks still require their final recorded outcomes. This record must
-be updated with their actual outcomes before claiming integration acceptance.
+Required GitHub checks must pass on the final PR revision; their live state is
+reported by the PR. The secure-entry canary is blocked as recorded below.
+CI found a missing link to this chapter after the local lint pass; the overview
+now includes that link. Integration is not approved for deployment while the
+canary verification or the full-mode scope decision remains outstanding.
 Real-model behavior and live Xero/Browserbase acceptance are not established by
 the local fixtures or scripted loop tests.
+
+The final core gate ran `pnpm exec turbo run test:finance-core
+--filter=@nessie/api --concurrency=1` with the dedicated database and test key
+configuration. Its specialized API task explicitly forwards the environment;
+an earlier run that skipped database cases was rejected. The passing run
+executed card response races and expiry, browser-secret sealing, Pause/Continue,
+the durable `needs_client` state and OAuth refresh rotation. The worker cases
+also proved persisted receipt evidence and a scripted CFO loop saving and
+reusing its rulebook, draft and purchase register across conversations. That
+scripted loop does not establish real-model or CFO-prompt behavior.
 
 ## Browser commands and blocked canary
 
@@ -105,3 +128,4 @@ actual Chrome fence logs remain `browser-tests.log` and
 `browser-cdp-green.log`. Screenshot `plain-before-entry-picker-7ea384ca8.png`
 was captured before credential entry. No live Browserbase/provider proof is
 claimed.
+

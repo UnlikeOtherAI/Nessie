@@ -22,6 +22,7 @@
     }
   },
   "scripts": {
+    "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/builtin-sheet-tools.test.ts",
     "test:finance-browser": "node --test --test-concurrency=1 --import tsx test/browser-financial-sites.test.ts test/browser-financial-sites-write.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
