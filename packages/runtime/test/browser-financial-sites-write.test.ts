@@ -10,7 +10,8 @@ test('generic setting writer enforces permanent blocked-site entries under the t
   const tx = {
     $executeRaw: async () => 0,
     scopedSetting: {
-      findMany: async () => [{ scope: 'organization', value: stored, locked: false }],
+      findMany: async () => [{ key: BROWSER_FINANCIAL_BLOCKED_SITES_KEY,
+        scope: 'organization', value: stored, locked: false }],
       findFirst: async () => ({ id: 'existing' }),
       update: async (input: { data: { value: unknown } }) => { writes += 1; stored = input.data.value },
     },
