@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AgentStatusResponse } from '@nessie/schemas'
 import type { AgentRecord } from '../../lib/api-client'
 import { agentCardKeys } from '../agent-cards/keys'
+import { appConnectionRequestKeys } from '../app-connection-requests/keys'
 import { agentTodoKeys } from '../agent-todos/keys'
 import { approvalKeys } from '../approvals/keys'
 import { channelKeys } from '../channels/keys'
@@ -89,6 +90,8 @@ export const useAgentRealtime = (input: {
 
   const handleServerMessage = useCallback((message: WsServerMessage) => {
     if (message.type === 'subscribed') {
+      // Reconnect re-reads OAuth results that arrived while this socket was away.
+      void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.all })
       setRecords(snapshotToRecords(message.snapshot))
       queryClient.setQueryData<AgentRecord[] | undefined>(
         agentKeys.all,
@@ -292,6 +295,13 @@ export const useAgentRealtime = (input: {
     // A card reached a terminal state. Only the card's own query is invalidated:
     // the press also wrote a reply, which refreshes the thread through
     // `message.reply` like any other message.
+    if (message.event === 'app.connection.updated') {
+      void queryClient.invalidateQueries({
+        queryKey: appConnectionRequestKeys.card(message.data.requestId),
+      })
+      return
+    }
+
     if (message.event === 'card.updated') {
       void queryClient.invalidateQueries({
         queryKey: agentCardKeys.card(message.data.cardId),

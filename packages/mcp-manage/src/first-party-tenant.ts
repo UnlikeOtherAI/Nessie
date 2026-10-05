@@ -47,7 +47,7 @@ export const writeFirstPartyTenant = async (
   const tenant = FirstPartyTenantSchema.parse(input.tenant)
   const instance = await db.mcpServerInstance.findFirst({
     where: { id: input.instanceId, organizationId: input.organizationId },
-    select: { catalogEntry: { select: { defaultTransportConfig: true } } },
+    select: { transportConfig: true, catalogEntry: { select: { defaultTransportConfig: true } } },
   })
   if (!instance) {
     throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.NOT_FOUND, `MCP server instance ${input.instanceId} not found`)
@@ -60,7 +60,7 @@ export const writeFirstPartyTenant = async (
   }
   await db.mcpServerInstance.update({
     where: { id: input.instanceId },
-    data: { transportConfig: { [TENANT_KEY]: tenant } },
+    data: { transportConfig: { ...(record(instance.transportConfig) as Record<string, Prisma.InputJsonValue>), [TENANT_KEY]: tenant } },
   })
   return tenant
 }

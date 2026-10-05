@@ -267,9 +267,11 @@ export const restoreBrowserTabs = async (
   tabs: ReadonlyArray<{ url: string }>,
   /** Told where each tab landed, so its handle can follow it (`recordTabHandles`). */
   placed?: (index: number, targetId: string) => void,
+  beforeNavigate?: () => Promise<void>,
 ): Promise<number> => {
   const [first, ...rest] = tabs
   if (!first) return 0
+  await beforeNavigate?.()
   await cdp.call('Page.navigate', { url: first.url })
   const firstTarget = cdp.pageTargetId?.()
   if (firstTarget) placed?.(0, firstTarget)
@@ -278,14 +280,25 @@ export const restoreBrowserTabs = async (
     try {
       const created = await cdp.call(
         'Target.createTarget',
-        { url: tab.url, background: true },
+        { url: beforeNavigate ? 'about:blank' : tab.url, background: true },
         { sessionId: null },
       )
-      if (typeof created.targetId === 'string') placed?.(index + 1, created.targetId)
+      if (typeof created.targetId === 'string') {
+        if (beforeNavigate) {
+          await cdp.attachToPage(created.targetId)
+          await beforeNavigate()
+          await cdp.call('Page.navigate', { url: tab.url })
+        }
+        placed?.(index + 1, created.targetId)
+      }
       restored += 1
     } catch {
       // One unreachable address must not cost the rest of the browser.
     }
+  }
+  if (beforeNavigate && firstTarget) {
+    await cdp.attachToPage(firstTarget)
+    await beforeNavigate()
   }
   return restored
 }

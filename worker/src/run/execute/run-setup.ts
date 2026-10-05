@@ -1,3 +1,4 @@
+import { releaseSessionsForRun } from '@nessie/browser-cloud'
 import { privateTodoRecallScopeForTools, stampAgentTodoRead } from './agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
 import type { RunExecutionSetup } from './run-setup-contract.js'
@@ -87,6 +88,13 @@ export const prepareRunExecution = async (
     prompt: string
   },
 ): Promise<RunExecutionSetup> => {
+  // The resume transaction transfers live owners; only expired leftovers remain
+  // on the parked run. Capture and stop them before this continuation can open.
+  if (context.run.continuationOfRunId && deps.cloudBrowser) {
+    await releaseSessionsForRun(deps.cloudBrowser, {
+      runId: context.run.continuationOfRunId, releasedBy: 'continuation_expired',
+    })
+  }
   const { allowedBuiltinIds: allowedToolIds, selectedOperationIds } =
     await loadToolSelection(deps.prisma, context)
 
