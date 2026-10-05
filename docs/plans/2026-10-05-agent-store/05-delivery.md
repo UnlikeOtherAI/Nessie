@@ -1,0 +1,167 @@
+# Delivery
+
+Chapter of [the Agent Store](overview.md). Who builds what, in what order, how
+each piece is proven, which standards change, and what is still open.
+
+## Who builds what
+
+- **Fable** (the session that wrote this plan): the plan; the wire contract in
+  `@nessie/schemas`; **every admin screen** — the shared catalogue extraction,
+  the store, a listing, the add dialog, the publish flow, the review pair, the
+  agent page's doorways, the catalogue in seven languages, the fixture suite;
+  integration of every branch; adjudication of every deviation and review
+  finding.
+- **Opus agents**: everything else, in the waves below, each from a brief that
+  names its paths, the contract's exported names and its gates. The plan wins
+  over a brief; the code wins over the plan — and the deviation is reported,
+  then written into this chapter.
+
+## Waves
+
+Each agent works in its own worktree on its own branch cut from the
+integration branch, commits only its own paths, pushes every commit, and
+reports its branch and hashes. Nobody but the orchestrator merges or opens a
+pull request. Builds, typechecks, suites and databases run on Minis, never on
+the Mac.
+
+| Wave | Who | Owns (exclusive) | Leaves ready for |
+| --- | --- | --- | --- |
+| **0** | Fable | `docs/plans/2026-10-05-agent-store/**`; `packages/schemas/src/agent-store*.ts` and its test | everyone |
+| **1a — tables** | Opus | `api/prisma/schema.prisma` (the five models, five enums); one migration; `packages/team-admin/src/agent-store/{snapshot-config,authority,visibility}.ts` and their tests; `packages/db` team-scope fragments if one is needed | 1b |
+| **1b-A — catalogue, publish, install** | Opus | `packages/team-admin/src/agent-store/{catalogue,publish,review,install}/**`, `alerts.ts`; `api/src/routes/agent-store*.ts` and their registration; audit actions; the alert kind; `api/test/agent-store-*.test.ts` | the screens' real data |
+| **1b-B — checks and the prepare job** | Opus | `packages/team-admin/src/agent-store/checks/**`; `packages/schemas/src/text-identifiers.ts` and the two-line change in `consolidation-filing.ts`; `worker/src/control/agent-store-prepare.ts` and its subscription; `packages/config` for the one setting; their tests and fixtures | a version that prepares |
+| **2 — seeding, origin, standards, real stack** | Opus | `install/seed.ts`, the `admissionFor` change, the origin routes; `docs/standards/agent-store.md` and the routed edits below; `admin/e2e/agent-store-real/**` | done |
+| **alongside 1a–2** | Fable | `admin/src/components/shared/catalogue/**`; `admin/src/components/features/agent-store/**`; `admin/src/pages/Agent{Store,Listing,Publish}Page.tsx`; `admin/src/pages/admin/AgentStoreReview*.tsx`; `admin/src/facades/agent-store/**`; the `agentStore` catalogue; `admin/e2e/agent-store/**`; the router, surface registry, Admin menu and agent-page edits | done |
+| **later, not scheduled** | — | Agent tools (`agent_store_search` for every agent; `agent_store_install` identity-delegated on the Agent Designer) mirroring the two routes | — |
+
+The seam between 1b-A and 1b-B is three things, all written before either
+starts: the tables (1a), the job's topic and payload
+(`AGENT_STORE_PREPARE_TOPIC`, `AgentStorePrepareJobPayloadSchema`,
+`agentStorePrepareJobKey` — in the contract), and the item text shapes
+(`checks/item-text.ts`, which 1a writes with its parser tests because both
+sides call it).
+
+Two pull requests: this plan with the contract (inert, merged on green), then
+the feature whole — server and screens together, because a capability nobody
+can reach is not delivered.
+
+## What every agent's brief carries
+
+1. Its exclusive paths, and the paths it must not touch.
+2. The contract's exported names it uses, quoted.
+3. The Minis recipe: push the branch; on `ondre@Minis.local` add a worktree of
+   it under `C:\Users\ondre\Projects\Nessie\.claude\worktrees\`;
+   `pnpm install --frozen-lockfile --prefer-offline`;
+   `pnpm --filter @unlikeotherai/billing-statement-protocol build`;
+   `pnpm prisma:generate`; build workspace dependencies with
+   `pnpm exec turbo run build --filter="@nessie/api^..." --filter="@nessie/worker^..." --no-daemon`;
+   a throwaway `pgvector/pgvector:pg16` on a port of its own with the whole
+   migration chain applied; tests through Turbo with `DATABASE_URL` exported
+   and `?connection_limit=3&pool_timeout=120&connect_timeout=60`; TAP output
+   to a file, exit codes read from `$LASTEXITCODE`, never from a pipe.
+4. The gates it must report with real output: typecheck and lint of every
+   package it touched, its tests, `pnpm lint` at the root for the repo-wide
+   rules (500-line files, test globs, navigation surfaces, translations, raw
+   UI strings).
+5. One test shown red without the guard it tests and green with it.
+6. A compact deviation list, and the names the next wave needs.
+
+## Verification
+
+Every row is a test that exists when the feature merges. "DB" is a
+Postgres-backed test through Turbo; "fixture" is the admin fixture suite
+`test:e2e:agent-store` at 1280 and 390 px; "real" is `test:e2e:agent-store-real`
+on a fresh database with the embedded worker and the mock model.
+
+| # | Case | Where |
+| --- | --- | --- |
+| 1 | The migration applies from an empty database through the whole chain; a second open version of one listing is refused by the index | DB |
+| 2 | `agentListingVisibleWhere`: a team listing is found in its team and missing in a sibling team, another organisation, and for an owner standing in another team; an organisation listing in every team of its organisation and nowhere else; a public one everywhere; a draft only for its managers in its team | DB |
+| 3 | A listing that is not visible answers 404 on detail, items, item text, avatar, plan and install alike | DB |
+| 4 | No store read returns a source text, a source agent id, a creator, an organisation id of another organisation or a finding's rationale — asserted on the serialised responses of every catalogue route | DB |
+| 5 | Publishing takes edit authority and the Documents read: a member who can see but not edit a team agent is refused; a private agent's owner is admitted and an organisation admin is not; a built-in agent, a helper and a locally-bound agent are not publishable, each with its reason | DB |
+| 6 | Public is offered and accepted only for an owner or admin; a member's `global` draft is refused in the service | DB |
+| 7 | Collect refuses, never drops: a ticked document with a basis row, a file page, another agent's thought, a thought the publisher cannot read, a personal checklist, a webhook trigger — each `AGENT_STORE_SELECTION_INVALID` | DB |
+| 8 | The inventory offers only this agent's learned procedures, templates, examples and experiences; counts facts and preferences as staying; offers the team copy of a lesson filed twice | DB |
+| 9 | One detector, one fixture that fires and one that must not, for every structural id — including balanced RTL in a knowledge document, an emoji ZWJ sequence, Indic joiners, a `data:` image, a fenced example of a tool call, a key format described in prose | unit |
+| 10 | The identifier inventory finds a full name, an email, the tenant host and a two-word project name as `exact`, a lone given name as `possible`, and neither inside a longer word | unit |
+| 11 | The rewrite's answer is treated as data: a scripted answer that adds a link is blocked by `link.external`; malformed JSON twice leaves the items `unprepared`; a batch's ids are matched, never positions | worker, mock model |
+| 12 | The judge only adds: a scripted "no findings" over a text with a structural finding changes nothing; a judge that fails leaves items unchecked and the gate closed; its rationale is stored and returned only to a manager and a reviewer | worker, mock model |
+| 13 | Non-English and informal inputs — Czech, German, slang, misspellings — go through rewrite and judge fixtures unchanged in shape | worker, mock model |
+| 14 | The gate, in the service: a `fix` finding refuses; a `decide` finding refuses until kept; a decision made about an earlier text does not count after an edit; an excluded item's findings do not count; an unchecked item refuses | DB |
+| 15 | Publishing clears every source text, source reference and selection in the same transaction, deletes excluded items, supersedes the previous version, and leaves the published items immutable (`PATCH` refused) | DB |
+| 16 | Submitting clears the source text too; a reviewer's reads select no original; approve lists it; request-changes makes it editable; reject is terminal; a second decision is `AGENT_STORE_ALREADY_DECIDED`; a non-super-admin is refused whatever their organisation role | DB |
+| 17 | Remove takes a listing down with its reason, alerts its managers, and makes its next version wait for a super-admin at any audience | DB |
+| 18 | Install: owner is the installer, team the selected one, the model the installer's own (an unavailable model is refused by `assertAgentModelSelection`), tools a subset of the offer, a protected key refused, an app on only where connected, schedules paused, documents `origin: import` with an empty basis, checklists active, picture copied not shared | DB |
+| 19 | Install writes nothing a listing did not carry: no binding, no grant, no mailbox, no run; and nothing links the new agent to the source agent | DB |
+| 20 | Seeding files one thought per ticked memory under the agent, in the installing team, recalled by the recall entry point in a team room and absent in a sibling team; a second run files nothing twice; `admissionFor` builds one artifact source for a seed and the existing `learn` decision admits it | worker DB |
+| 21 | The same listing installed in two organisations yields two unrelated agents; withdrawing the listing changes neither | DB |
+| 22 | The Apps catalogue before and after the shared extraction, at 1280 and 390 px: no pixel moved | fixture, compared |
+| 23 | The store: shelves, the three trust marks and their words, counts that omit zeros, the audience strip narrowing on the server, search narration read from the request the cards answer, every empty state with its button, a failed read as an alert | fixture |
+| 24 | A listing: each viewer's control; About's three sections with an app in each state; What's inside opening an item as plain text; Checks' wording for a team, an organisation and a public listing, kept findings linked; Versions; Manage in each state | fixture |
+| 25 | The add dialog: the model prefilled from the recommendation and changed; Private chosen; a group unticked; an app switched off; the posted body asserted field by field; a refusal shown in words | fixture |
+| 26 | Publish step 1: the posted draft body asserted — ticks, audience, the picture's two ticks; Public disabled for a member with who can; knowledge documents unticked by default | fixture |
+| 27 | Publish step 2: preparing with its bar, then a draft; a fix finding edited away and re-checked; a decide finding kept only after its passage was opened, then undone; an item left out and put back; the button's reason line at each stage; the What changed diff; a version that came back with changes requested showing neither the diff nor Start again | fixture |
+| 28 | Review: the queue; a submission with Approve disabled until both instruction documents were opened; each decision's posted body; a submission decided meanwhile | fixture |
+| 29 | Every screen in German and Czech at 390 px with no clipped control; every action 44 px under a coarse pointer; Tab order through a card, the publish panes and the dialogs | fixture |
+| 30 | End to end on the real stack: publish a team agent with documents and learned memories to the team; a second member adds it choosing another model; the new agent's instructions, documents, paused schedule and seeded memories exist; a run of it recalls a seeded procedure; an owner submits it publicly and a super-admin approves it; another organisation sees and adds it | real |
+
+## Standards and documents that change with the feature
+
+- New: `docs/standards/agent-store.md` — the invariants of
+  [architecture](03-architecture.md#invariants), the requirement matrix, the
+  routes' authority table, and the failure each rule was written against as
+  they are learned.
+- `AGENTS.md` → Architecture: one routed sentence for the store.
+  `CLAUDE.md`: the two browser suites, in the list's own style.
+- `docs/standards/team-model.md` → "The team is the data boundary": catalogue
+  entries (apps and agent listings) named among what lives above a team, and
+  why a listing is not team content while a draft and an install are.
+- `docs/standards/disclosure-boundaries.md` → "Learning after a run": seeded
+  memories — published text filed under the installing agent, not a widening.
+- `docs/standards/agent-memories.md`: the seed source and its admission.
+- `docs/standards/agent-ownership.md`: publishing takes edit authority.
+- `docs/standards/app-store.md` and `design-system.md`: the shared catalogue
+  shelf, grid and toolbar, and that both stores render through them.
+- `docs/standards/user-alerts.md`: the `agent_store` kind.
+- `docs/navigation/page-types-and-motion.md`: the new hosts in the tab table.
+- `docs/plans/2026-09-17-agent-package-portability`: a note that the content
+  model and the scan landed here, and what remains there (the file, signing,
+  the Designer drop).
+- `docs/marketplace.md` stays the aspirational document it says it is; it gains
+  a line pointing here for agents.
+
+## Open questions for Ondrej
+
+1. **What "Public" reaches.** This plan: every organisation on this Nessie.
+   *Recommend:* keep; a catalogue between installations is the package file
+   plus UOA attestation, built when a second installation wants one.
+2. **Who may publish publicly.** This plan: owners and admins.
+   *Recommend:* keep for v1; add a per-organisation setting only when a member
+   asks and an owner agrees.
+3. **Who pays for the checks.** This plan: the publishing organisation, as
+   utility inference. *Alternative:* a UOA tariff that absorbs it for public
+   submissions, since those benefit everyone.
+4. **Facts.** This plan never carries learned facts. *Alternative:* offer
+   them unticked, each rewritten and judged. *Recommend:* no — a document is
+   the deliberate way to share a fact.
+5. **Files.** PDFs and spreadsheets do not travel. *Recommend:* keep until
+   there is a check that can read them.
+6. **The reviewer sees who sent it.** The organisation and the person, by
+   name. *Recommend:* yes — a moderator must be able to ask.
+7. **Applying a newer version in place.** Not built. *Recommend:* build it
+   only once people ask; until then "add the new version beside the old one"
+   is honest and safe.
+8. **The check's default model.** `deepseek/deepseek-v4-flash`, which is what
+   the code calls DeepSeek's default; the personal-subscriptions standard says
+   `deepseek-flash` is canonical and the two disagree. *Recommend:* one
+   setting, and settle the name where that standard lives.
+9. **A correction made in the Memories view** lives in the memory service, not
+   in the thought the store reads, so a publisher may see a memory's earlier
+   wording — or one somebody forgot there. They read every memory before it is
+   published, twice; the underlying gap is flagged separately.
+
+## Deviations and adjudications
+
+Filled as waves report. Each entry: what the plan said, what the code needed,
+the decision, and why — so nobody re-litigates a settled point.
