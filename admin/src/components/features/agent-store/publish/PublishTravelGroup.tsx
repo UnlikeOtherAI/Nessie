@@ -10,6 +10,12 @@ export type TravelRow = {
   title: string
 }
 
+/** A tick's box is 16 px; what a finger presses is 44. Both groups' ticks line up in one column. */
+const TICK_TARGET = [
+  'inline-flex shrink-0 items-center justify-center',
+  'pointer-coarse:min-h-11 pointer-coarse:min-w-11',
+].join(' ')
+
 type PublishTravelGroupProps = {
   /** A line under the heading: what the group's default means. */
   help?: string
@@ -46,19 +52,22 @@ export const PublishTravelGroup = ({
   return (
     <section className="border-t border-[color:var(--sep)] py-3 first:border-t-0" data-testid={testId}>
       <div className="flex items-center gap-3">
-        <input
-          aria-label={label}
-          checked={all}
-          className="h-4 w-4 shrink-0 accent-[var(--accent)]"
-          data-testid={`${testId}-all`}
-          disabled={selectable.length === 0}
-          onChange={(event) => onToggleAll(event.target.checked)}
-          ref={(node) => {
-            // Some but not all: the one state a checkbox cannot be given as an attribute.
-            if (node) node.indeterminate = chosen > 0 && !all
-          }}
-          type="checkbox"
-        />
+        {/* The label is the target: a finger gets 44 px around a 16 px box. */}
+        <label className={TICK_TARGET}>
+          <input
+            aria-label={label}
+            checked={all}
+            className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+            data-testid={`${testId}-all`}
+            disabled={selectable.length === 0}
+            onChange={(event) => onToggleAll(event.target.checked)}
+            ref={(node) => {
+              // Some but not all: the one state a checkbox cannot be given as an attribute.
+              if (node) node.indeterminate = chosen > 0 && !all
+            }}
+            type="checkbox"
+          />
+        </label>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-[color:var(--tx)]">
             {label}
@@ -87,30 +96,29 @@ export const PublishTravelGroup = ({
         ) : null}
       </div>
       {open ? (
-        <ul className="mt-2 grid gap-1 pl-7" id={id}>
-          {rows.map((row) => {
-            const rowId = `${id}-${row.id}`
-            return (
-              <li className="flex items-start gap-2" data-testid={`${testId}-row-${row.id}`} key={row.id}>
+        <ul className="mt-2 grid gap-1 pl-7 pointer-coarse:pl-14" id={id}>
+          {rows.map((row) => (
+            <li data-testid={`${testId}-row-${row.id}`} key={row.id}>
+              {/* One label around the box and its words, so the whole row is the target. */}
+              <label className="flex min-w-0 items-start gap-2 text-sm pointer-coarse:min-h-11 pointer-coarse:py-2">
                 <input
                   checked={row.refusal === null && selected.has(row.id)}
                   className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
                   disabled={row.refusal !== null}
-                  id={rowId}
                   onChange={(event) => onToggle(row.id, event.target.checked)}
                   type="checkbox"
                 />
-                <label className="min-w-0 flex-1 text-sm" htmlFor={rowId}>
+                <span className="min-w-0 flex-1">
                   <span className={row.refusal ? 'text-[color:var(--tx3)]' : 'text-[color:var(--tx)]'}>
                     {row.title}
                   </span>
                   {row.refusal ?? row.detail ? (
                     <span className="block text-xs text-[color:var(--tx3)]">{row.refusal ?? row.detail}</span>
                   ) : null}
-                </label>
-              </li>
-            )
-          })}
+                </span>
+              </label>
+            </li>
+          ))}
         </ul>
       ) : null}
     </section>
@@ -124,14 +132,16 @@ export const PublishFixedGroup = ({ label, note }: { label: string; note: string
     data-testid="publish-group-instructions"
   >
     <div className="flex items-center gap-3">
-      <input
-        aria-label={label}
-        checked
-        className="h-4 w-4 shrink-0 accent-[var(--accent)]"
-        disabled
-        readOnly
-        type="checkbox"
-      />
+      <span className={TICK_TARGET}>
+        <input
+          aria-label={label}
+          checked
+          className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+          disabled
+          readOnly
+          type="checkbox"
+        />
+      </span>
       <p className="text-sm font-medium text-[color:var(--tx)]">
         {label}
         <span className="font-normal text-[color:var(--tx3)]"> · {note}</span>

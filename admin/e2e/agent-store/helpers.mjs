@@ -16,6 +16,8 @@ export const prepare = () => mkdir(SCREENSHOTS, { recursive: true })
 export const openContext = async (browser, viewport, locale = 'en-GB') => {
   const context = await browser.newContext({
     hasTouch: viewport.hasTouch === true,
+    // A phone is a finger: this is what makes `(pointer: coarse)` true.
+    isMobile: viewport.hasTouch === true,
     locale,
     reducedMotion: 'reduce',
     viewport: { height: viewport.height, width: viewport.width },

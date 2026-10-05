@@ -80,6 +80,7 @@ const keptFindings = (): AgentStoreFindingDetail[] => {
     match: null,
     rationale: 'The text tells the agent what to do in every message, whatever it is asked.',
     requirement: 'decide',
+    start,
   }]
 }
 
