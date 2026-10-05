@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:finance-browser": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/browser-sign-in-progress.test.ts test/browser-sign-in-card.test.ts test/agent-card-browser-field.test.ts test/browser-direct-routes.test.ts test/browser-cloud-viewer-races.test.ts",
     "build": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "predev": "node scripts/check-dev-port.mjs",
     "dev": "nodemon --legacy-watch --watch src --watch ../worker/dist --ext ts,js,json,mjs --exec \"tsx --env-file=../.env src/index.ts\"",
