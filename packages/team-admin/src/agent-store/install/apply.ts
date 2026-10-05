@@ -131,6 +131,12 @@ const writeDocuments = async (context: InstallContext, documents: readonly Insta
       await deps.files.delete(stored.attachment.id, place.organizationId, context.attribution).catch(() => false)
       throw error
     })
+    const bound = await prisma.attachment.updateMany({
+      data: { knowledgePageId: page.id },
+      where: { id: stored.attachment.id, organizationId: place.organizationId,
+        OR: [{ knowledgePageId: null }, { knowledgePageId: page.id }] },
+    })
+    if (bound.count !== 1) throw new Error('Imported attachment belongs to another document')
     await deps.knowledge.publishPage({ actorUserId: userId, organizationId: place.organizationId, pageId: page.id })
   }
 }
