@@ -719,7 +719,8 @@ Facts not restated there:
   enters the run's sink after setup is what their request fetched: run setup
   opens their turn on the sink once everything the platform assembles — the
   window, recall, a checkpoint, a trigger's lineage, the toolsets — is in
-  (`openRequestedReads`, `run-setup.ts`), and only for a live requester reading
+  (`openRunRequestedReads` in `disclosure-viewer.ts`, called by `run-setup.ts`),
+  and only for a live requester reading
   as themselves (`viewer.userId` is the actor; never a delegated identity,
   never a delegated assignment, never a run nobody is live in). `roomShareOf`
   (`agent-message.ts`) then makes the reply the room's when every scope that

@@ -1,7 +1,7 @@
 import { BROWSER_FINANCIAL_BLOCKED_SITES_KEY, readBrowserFinancialSites } from '@nessie/runtime'
 import {
   attachedPageChannel, currentPageUrl, draftsOnlyRequestRefusal, findLiveSessionsForRun,
-  installRequestFence, observeBrowser, type CdpClient, type CloudBrowserDeps, type RequestFenceClient,
+  installRequestFence, liveTabs, observeBrowser, type CdpClient, type CloudBrowserDeps, type RequestFenceClient,
 } from '@nessie/browser-cloud'
 import type { BoundaryNoticeReason } from '@nessie/schemas'
 
@@ -83,6 +83,14 @@ export const browserBoundaryGuard = async (
     if (!cdp || !await ensureBrowserBoundaryFence(deps, context, cdp, session.id)) {
       return refusal(context, 'risky_action', 'browser fence unavailable')
     }
+    if (typeof args.tab === 'string') {
+      const target = (await liveTabs(deps.prisma, { cdp, sessionId: session.id }))
+        .find((tab) => tab.handle === args.tab)
+      if (target && target.url !== 'about:blank') {
+        const targetReason = draftsOnlyRequestRefusal(target.url, true, await addedSites(context))
+        if (targetReason) return refusal(context, targetReason, new URL(target.url).hostname)
+      }
+    }
     const page = attachedPageChannel(cdp)
     const url = await currentPageUrl(page)
     if (!url) return refusal(context, 'risky_action', 'browser origin unavailable')
@@ -97,8 +105,10 @@ export const browserBoundaryGuard = async (
         const observation = await observeBrowser(page, {
           scrub: await sessionScrub(deps, deps.prisma, session.id),
         })
-        if (!await reviewBrowserAction(observation, typeof command.nodeId === 'number' ? command.nodeId : undefined,
-          context.browserBoundaryReviewer, String(command.action))) return refusal(context, 'risky_action', new URL(url).hostname)
+        if (!await reviewBrowserAction(
+          observation, typeof command.nodeId === 'number' ? command.nodeId : undefined,
+          context.browserBoundaryReviewer, String(command.action),
+        )) return refusal(context, 'risky_action', new URL(url).hostname)
       }
     }
   }

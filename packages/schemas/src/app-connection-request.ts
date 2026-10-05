@@ -3,6 +3,9 @@ import { z } from 'zod'
 import { AppAuthMethodSchema, AppTrustLevelSchema } from './apps.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 
+/** Content-free socket invalidation; the presenter supplies all viewer-scoped state. */
+export const AppConnectionUpdatedEventSchema = z.object({ requestId: z.string().uuid() }).strict()
+
 /**
  * The state machine for a connection a person approves from an agent-authored
  * chat card. This belongs to app setup only; executor setup has a separate

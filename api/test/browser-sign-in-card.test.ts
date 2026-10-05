@@ -191,6 +191,7 @@ runDatabaseTest('Done waits for the sign-in and a closed browser, then resumes t
 
   // Signed in (taking the controls saved the login), but the browser is still open.
   const live = await s.directSession()
+  assert.equal(await refusal(press()), 'BROWSER_SIGN_IN_MISSING', 'opening alone is no control proof')
   await s.signIn()
   assert.equal(await refusal(press()), 'BROWSER_SIGN_IN_STILL_OPEN')
 
