@@ -224,3 +224,60 @@ dbTest('two organisations adding one listing get two unrelated agents; withdrawi
     await ledger.close()
   }
 })
+
+dbTest('failed document publication removes the new home, pages and every staged attachment', async () => {
+  const ledger = await startLedgerStub([MODEL])
+  try {
+    await withPublisher('install-cleanup', async (prisma, seed) => {
+      const { cleanup, deps } = agentStoreTestDeps(prisma, { modelCatalogue: async () => ledger.access })
+      const staged: string[] = []
+      let failedAgentId = ''
+      let failedSpaceId = ''
+      let failedHomeId: string | null = null
+      try {
+        const { listing } = await seedListing(prisma, seed, deps)
+        const failing = {
+          ...deps,
+          files: {
+            ...deps.files,
+            store: async (...args: Parameters<typeof deps.files.store>) => {
+              const stored = await deps.files.store(...args)
+              staged.push(stored.attachment.id)
+              return stored
+            },
+          },
+          knowledge: {
+            ...deps.knowledge,
+            publishPage: async (input: Parameters<typeof deps.knowledge.publishPage>[0]) => {
+              const page = await prisma.knowledgePage.findUniqueOrThrow({
+                where: { id: input.pageId }, select: { spaceId: true, space: { select: { ownerAgentId: true } } },
+              })
+              failedAgentId = page.space.ownerAgentId ?? ''
+              failedSpaceId = page.spaceId
+              const agent = await prisma.agent.findUniqueOrThrow({ where: { id: failedAgentId } })
+              failedHomeId = agent.homeChannelId
+              throw new Error('Injected publication failure after document creation')
+            },
+          },
+        }
+        await assert.rejects(installAgentListing(prisma, failing,
+          seed.actor(seed.stranger.id, 'owner', seed.otherTeam.id, seed.otherOrganization.id), listing.slug,
+          installBody({ visibility: 'private' })), /Injected publication failure/)
+        assert.ok(failedAgentId && failedSpaceId && failedHomeId)
+        assert.equal(await prisma.agent.findUnique({ where: { id: failedAgentId } }), null)
+        assert.equal(await prisma.knowledgeSpace.findUnique({ where: { id: failedSpaceId } }), null,
+          'the Docs home is removed rather than becoming unowned')
+        assert.equal(await prisma.channel.findUnique({ where: { id: failedHomeId ?? '' } }), null)
+        assert.ok(staged.length >= 3, 'both instruction files and the failed page staged bytes')
+        assert.equal(await prisma.attachment.count({ where: { id: { in: staged } } }), 0)
+        assert.equal(await prisma.agentListingInstall.count({ where: { agentId: failedAgentId } }), 0)
+        assert.ok(await prisma.agent.findUnique({ where: { id: seed.agents.steward.id } }), 'source agent survives')
+      } finally {
+        await removeInstallJobs(prisma, seed)
+        await cleanup()
+      }
+    })
+  } finally {
+    await ledger.close()
+  }
+})
