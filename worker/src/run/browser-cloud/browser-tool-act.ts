@@ -18,6 +18,7 @@ import {
 } from './browser-tool-access.js'
 import { acquireCdp, originGateFor, writeOriginGate } from './session-pool.js'
 import { noteVisitedOrigin } from './origin-gate.js'
+import { sessionScrub } from './secure-entry-output.js'
 import { scheduleTabCapture } from './tab-capture.js'
 import { requestedSessionKind, verbArguments } from './browser-session-target.js'
 
@@ -58,7 +59,7 @@ export const runAct = async (
         const gate = await originGateFor({ prisma: tx }, fresh.sessionId)
         const page = attachedPageChannel(cdp)
         const result = await actInBrowser(page, parsed.data)
-        const observation = await observeBrowser(page)
+        const observation = await observeBrowser(page, { scrub: await sessionScrub(deps, tx, fresh.sessionId) })
         if (gate) {
           noteVisitedOrigin(gate, observation.url)
           // The session row is locked by this transaction. A base-client
