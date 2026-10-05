@@ -29,6 +29,18 @@ type DesignerChatState = {
   thinking: boolean
 }
 
+/**
+ * What one send may say beyond the message. `quickSetup` is Simple setup's
+ * "Suggest a setup": the message is the person's description, and the service
+ * tells the Design Assistant to fill the whole draft from it in one turn. It
+ * is a mode the screen is in, never a reading of the message. The models it
+ * may choose from then are the levels, cheapest first.
+ */
+export type DesignerSendOptions = {
+  availableModels?: AgentModelOption[]
+  quickSetup?: boolean
+}
+
 type DesignerChatOptions = {
   draft: {
     draft: DesignerChatDraft
@@ -160,7 +172,7 @@ export const useDesignerChat = (
   }, [draftRevision, setChatDraft, state.input, state.messages])
 
   const send = useCallback(
-    async (userMessage: string) => {
+    async (userMessage: string, sendOptions: DesignerSendOptions = {}) => {
       if (!isCurrentTeamContent(context) || !userMessage.trim() || state.streaming) return
 
       const userMsg: ChatMessage = { role: 'user', content: userMessage.trim() }
@@ -206,8 +218,9 @@ export const useDesignerChat = (
             },
             // Sent in picker order, so the prompt's "leading model" and the
             // form's preselection are the same entry.
-            availableModels,
+            availableModels: sendOptions.availableModels ?? availableModels,
             pageContext: options.pageContext,
+            ...(sendOptions.quickSetup ? { quickSetup: true } : {}),
           }),
           signal: controller.signal,
         })

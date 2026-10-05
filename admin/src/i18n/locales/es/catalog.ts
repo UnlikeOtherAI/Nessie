@@ -37,6 +37,7 @@ import settingsConnections from './settingsConnections.json'
 import commsCrm from './commsCrm.json'
 import commsSavedReplies from './commsSavedReplies.json'
 import modelTiers from './modelTiers.json'
+import agentSetup from './agentSetup.json'
 import agentStore from './agentStore.json'
 import executors from './executors.json'
 import statusSentences from './statusSentences.json'
@@ -81,6 +82,7 @@ export default {
   commsCrm,
   commsSavedReplies,
   modelTiers,
+  agentSetup,
   agentStore,
   executors,
   statusSentences,

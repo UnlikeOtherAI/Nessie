@@ -178,6 +178,7 @@
         "toolRegistry": "Tool-Register",
         "accessRules": "Zugriffsregeln",
         "modelPricing": "Modellpreise",
+        "modelLevels": "Standard-Modellstufen",
         "telemetry": "Telemetrie",
         "announcements": "Ankündigungen",
         "systemHealth": "Systemstatus",

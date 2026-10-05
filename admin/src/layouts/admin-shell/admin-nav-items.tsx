@@ -176,6 +176,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         leading: { icon: 'accessRules' },
       },
       { path: '/admin/advanced/pricing', label: 'Model pricing', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'pricing' } },
+      // The installation's default levels, which every organisation starts from.
+      {
+        path: '/admin/advanced/model-levels',
+        label: 'Default model levels',
+        visibleTo: (viewer) => viewer.isSuperAdmin,
+        leading: { icon: 'layers' },
+      },
       { path: '/admin/advanced/telemetry', label: 'Telemetry', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'telemetry' } },
       {
         path: '/admin/advanced/announcements',
@@ -241,6 +248,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/advanced/tools': 'toolRegistry',
   '/admin/advanced/access-rules': 'accessRules',
   '/admin/advanced/pricing': 'modelPricing',
+  '/admin/advanced/model-levels': 'modelLevels',
   '/admin/advanced/telemetry': 'telemetry',
   '/admin/advanced/announcements': 'announcements',
   '/admin/advanced/health': 'systemHealth',

@@ -282,6 +282,7 @@ test('admin: /admin depth0 and every admin page depth1 under it', () => {
     '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models', '/admin/connections',
     '/admin/keys', '/admin/usage', '/admin/billing', '/admin/security',
     '/admin/advanced/tools', '/admin/advanced/access-rules', '/admin/advanced/pricing',
+    '/admin/advanced/model-levels',
     '/admin/advanced/telemetry', '/admin/advanced/health', '/admin/advanced/push',
     '/admin/advanced/debug',
   ]) {

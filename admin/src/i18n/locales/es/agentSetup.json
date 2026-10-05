@@ -1,0 +1,113 @@
+{
+  "mode": {
+    "ariaLabel": "Cuánto de la configuración mostrar",
+    "simple": "Sencilla",
+    "advanced": "Avanzada",
+    "simpleHelp": "Las pocas opciones que más importan. Todo lo demás conserva su ajuste actual.",
+    "advancedHelp": "Todos los ajustes de este agente."
+  },
+  "newAgent": {
+    "ariaLabel": "Cómo configurar el agente",
+    "simple": "Sencilla",
+    "simpleTitle": "Responde unas pocas preguntas y deja que Nessie elija el resto",
+    "advanced": "Avanzada",
+    "advancedTitle": "Define tú mismo todas las opciones del agente",
+    "assistant": "Asistente",
+    "assistantTitle": "Describe el agente en una conversación con el Diseñador de agentes"
+  },
+  "simple": {
+    "what": {
+      "title": "¿Qué debe hacer?",
+      "label": "Con tus propias palabras",
+      "help": "Explica para qué sirve el agente y cómo debe trabajar. Esto se convierte en sus instrucciones, que podrás afinar más adelante.",
+      "placeholder": "Por ejemplo: responde las preguntas de los clientes sobre plazos de entrega y pasa el caso a una persona cuando un pedido se haya perdido."
+    },
+    "suggest": {
+      "action": "Sugerir una configuración",
+      "running": "Configurando…",
+      "stop": "Detener",
+      "help": "El Diseñador de agentes completa el resto a partir de tu descripción. Consume créditos."
+    },
+    "name": {
+      "title": "Nombre y rol"
+    },
+    "audience": {
+      "title": "¿Quién puede usarlo?"
+    },
+    "more": "El esfuerzo de razonamiento, los límites de ejecución, la voz, las herramientas individuales y las tareas mantienen sus valores predeterminados.",
+    "openAdvanced": "Abrir Avanzada"
+  },
+  "settings": {
+    "more": "Sus instrucciones están en Instrucciones y sus herramientas en Acceso. El esfuerzo de razonamiento, los límites de ejecución, la voz, las tareas, la propiedad y la eliminación están en Avanzada."
+  },
+  "capability": {
+    "title": "¿Qué capacidad debe tener?",
+    "description": "Una opción con más capacidad razona más a fondo y cuesta más por el mismo trabajo.",
+    "loading": "Cargando las opciones…",
+    "suggested": "Sugerida",
+    "custom": "Personalizado",
+    "customHelp": "Elegido en Avanzada. Elige aquí una opción para sustituirlo.",
+    "openAdvanced": "Abrir Avanzada",
+    "estimate": {
+      "both": "{{credits}} créditos ≈ {{replies}} o {{tasks}}",
+      "replies": "{{credits}} créditos ≈ {{replies}}",
+      "tasks": "{{credits}} créditos ≈ {{tasks}}",
+      "replyCount_one": "{{formatted}} respuesta",
+      "replyCount_many": "{{formatted}} respuestas",
+      "replyCount_other": "{{formatted}} respuestas",
+      "taskCount_one": "{{formatted}} tarea más larga",
+      "taskCount_many": "{{formatted}} tareas más largas",
+      "taskCount_other": "{{formatted}} tareas más largas"
+    },
+    "estimateNote": "Estimaciones para un trabajo típico a los precios actuales de los modelos. Lo que un agente consume realmente depende del trabajo.",
+    "noLevels": "Todavía no se han configurado niveles de modelo, así que se muestra la lista completa de modelos.",
+    "setDefaults": "Definir los niveles de modelo predeterminados",
+    "setInModels": "Defínelos en Modelos de IA"
+  },
+  "web": {
+    "title": "¿Necesita la web?",
+    "label": "Buscar y leer páginas web públicas",
+    "onHelp": "Puede buscar información y abrir páginas en la web pública.",
+    "offHelp": "Trabaja solo con lo que se le da y con lo que puede alcanzar en Nessie.",
+    "mixed": "Algunas herramientas web están desactivadas. Cada una está en la pestaña Acceso.",
+    "saved": "Guardado.",
+    "saveFailed": "No se pudo cambiar el acceso a la web. No se ha guardado nada."
+  },
+  "levels": {
+    "organisationSource": "Niveles para esta organización",
+    "useInstallation": "Usar los niveles predeterminados de la instancia",
+    "useOwnOrganisation": "Definir los de esta organización",
+    "inheritedInstallationOn_one": "Usa el nivel predeterminado de la instancia, y el selector de modelos solo ofrece ese.",
+    "inheritedInstallationOn_other": "Usa los {{count}} niveles predeterminados de la instancia, y el selector de modelos solo ofrece esos.",
+    "inheritedInstallationOff_one": "La configuración sencilla de agentes ofrece el nivel predeterminado de la instancia. El selector de modelos sigue mostrando todos los modelos.",
+    "inheritedInstallationOff_other": "La configuración sencilla de agentes ofrece los {{count}} niveles predeterminados de la instancia. El selector de modelos sigue mostrando todos los modelos.",
+    "inheritedInstallationNone": "La instancia no tiene niveles predeterminados.",
+    "lockedByInstallation": "Quien gestiona esta instancia de Nessie ha definido los niveles para todas las organizaciones, así que no se pueden cambiar aquí.",
+    "setByInstallation": "Definido por la instancia",
+    "lockedByInstallationChip": "Bloqueado por la instancia"
+  },
+  "installation": {
+    "eyebrow": "Avanzado",
+    "title": "Niveles de modelo predeterminados",
+    "description": "Los niveles de modelo de los que parte cada organización de esta instancia de Nessie, del más económico al más potente. La configuración sencilla de agentes los ofrece por su nombre; una organización o un equipo puede elegir otros modelos, a menos que los bloquees. Lo que se obtiene con los créditos en cada nivel se calcula a partir de los precios actuales de los modelos, así que se mantiene al día por sí solo.",
+    "reference": "Mostrar lo que se obtiene con esta cantidad de créditos",
+    "referenceHelp": "Una sola cantidad para todos los niveles, para comparar las opciones en igualdad de condiciones.",
+    "referenceInvalid": "Introduce un número entero de créditos entre 100 y 10.000.000.",
+    "restrict": "Ofrecer solo estos en el selector de modelos",
+    "restrictDetail": "Activado: el selector de modelos completo muestra los niveles en lugar de todos los modelos. Desactivado: muestra todos los modelos, y la configuración sencilla sigue ofreciendo los niveles.",
+    "lock": "Las organizaciones no pueden definir sus propios niveles",
+    "lockDetail": "Todas las organizaciones y equipos usan estos. Si no, un propietario o administrador puede definir los suyos.",
+    "save": "Guardar niveles",
+    "saved": "Niveles de modelo predeterminados guardados.",
+    "saveFailed": "No se pudieron guardar los niveles. No se ha cambiado nada.",
+    "loading": "Cargando los niveles de modelo predeterminados…",
+    "loadFailed": "No se pudieron cargar los niveles de modelo predeterminados.",
+    "rate": "Créditos consumidos por cada US$1 de coste del modelo",
+    "rateHelp": "1000 créditos equivalen a US$1, así que 1300 es el coste del modelo más un 30 %. Mantén el mismo valor que la tarifa en UnlikeOtherAI. Déjalo en blanco si esta instancia de Nessie no cobra créditos; en ese caso no se muestran estimaciones.",
+    "ratePlaceholder": "Por ejemplo, 1300",
+    "rateInvalid": "Introduce un número entero entre 1 y 1.000.000, o déjalo en blanco.",
+    "previewNow": "Lo que se muestra ahora: {{estimate}}",
+    "previewAfterSave": "La estimación aparecerá una vez guardado.",
+    "previewNoPrice": "No hay ningún precio publicado para este modelo, así que no se muestra ninguna estimación."
+  }
+}

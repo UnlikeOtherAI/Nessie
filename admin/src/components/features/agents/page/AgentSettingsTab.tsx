@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDeleteAgent } from '../../../../facades/agents/mutations'
-import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
+import { useAgentSetupModeSetting, useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useCurrentOrganization } from '../../../../facades/organization/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { AgentOwnershipState } from '../AgentOwnershipState'
+import { AgentSetupModeSwitch } from '../setup/AgentSetupModeSwitch'
+import { SimpleAgentSettings } from '../setup/SimpleAgentSettings'
 import {
   AgentModelFields,
   AgentNameRoleFields,
@@ -93,18 +95,13 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
   )
 }
 
-/**
- * Settings: how the agent is set up — its name and role, its visibility
- * (chosen once), its model with the doorways to a plan or an administrator,
- * effort and run limits, voice, to-dos, who owns it, and deleting it. The
- * form fields save with Instructions through the page's one Save.
- */
-export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSettingsTabProps) => {
+/** Every setting, as the tab has always shown them. */
+const AdvancedSettings = ({ agent, builtIn, canEdit, form }: AgentSettingsTabProps) => {
   const { t } = useTranslation('agentPage')
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const readOnly = builtIn || !canEdit
   return (
-    <PageBody>
+    <>
       {builtIn ? <BuiltInAgentNote /> : null}
       <Section title={t('settings.nameAndRole')}>
         <AgentNameRoleFields form={form} readOnly={readOnly} />
@@ -131,6 +128,44 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
           <DeleteAgent agent={agent} />
         </Section>
       ) : null}
+    </>
+  )
+}
+
+/**
+ * Settings: how the agent is set up — its name and role, its visibility
+ * (chosen once), its model with the doorways to a plan or an administrator,
+ * effort and run limits, voice, to-dos, who owns it, and deleting it. The
+ * form fields save with Instructions through the page's one Save.
+ *
+ * Whoever may change an agent that is not built in chooses how much of that
+ * is on screen: Simple is its name, how capable it is and whether it may use
+ * the web; Advanced is all of it. Both are this one form, and the choice is
+ * the person's own (docs/plans/2026-10-05-agent-setup-modes.md).
+ */
+export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSettingsTabProps) => {
+  const setupMode = useAgentSetupModeSetting()
+  const readOnly = builtIn || !canEdit
+  if (!readOnly) {
+    return (
+      <PageBody>
+        <AgentSetupModeSwitch onChange={setupMode.setMode} value={setupMode.mode} />
+        {setupMode.mode === 'simple' ? (
+          <SimpleAgentSettings
+            agent={agent}
+            form={form}
+            modelDoorways={<ModelDoorways />}
+            onOpenAdvanced={() => setupMode.setMode('advanced')}
+          />
+        ) : (
+          <AdvancedSettings agent={agent} builtIn={builtIn} canEdit={canEdit} form={form} />
+        )}
+      </PageBody>
+    )
+  }
+  return (
+    <PageBody>
+      <AdvancedSettings agent={agent} builtIn={builtIn} canEdit={canEdit} form={form} />
     </PageBody>
   )
 }

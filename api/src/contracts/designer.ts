@@ -40,6 +40,11 @@ export const DesignerChatBodySchema = z.object({
   // cannot see, and the pair it names has to be one the form can resolve.
   availableModels: z.array(AgentModelOptionSchema).optional(),
   pageContext: DesignerPageContextSchema.optional(),
+  // Simple setup's "Suggest a setup": the screen the person is on, set by the
+  // client — never inferred from what the message says. With it, this turn's
+  // instructions ask for the whole draft at once, and `availableModels` are the
+  // levels, cheapest first. docs/plans/2026-10-05-agent-setup-modes.md
+  quickSetup: z.boolean().optional(),
 })
 
 /**

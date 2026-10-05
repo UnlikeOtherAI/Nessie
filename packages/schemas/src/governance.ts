@@ -296,6 +296,10 @@ export const AuditActionSchema = z.enum([
   // Simple model choices (`inference.modelTiers`) written through their own
   // route: scope, team, on/off, tier count and lock — no model names.
   'inference.model_tiers.updated',
+  // The installation's default levels, written by the instance operator:
+  // on/off, tier count, whether a credits-per-dollar conversion is set, and
+  // the lock — no model names and no figures.
+  'inference.model_tiers.installation_updated',
   // MCP connector instances and the credentials bound to them. The
   // credential reference is audited, never the secret material itself.
   'mcp.instance.created',

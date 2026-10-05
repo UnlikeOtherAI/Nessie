@@ -14,11 +14,14 @@ import { Switch } from '../../primitives/Switch'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { FormError, FormSuccess } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
-import { ScopedSettingGate } from '../settings/ScopedSettingGate'
+import { InertGate, ScopedSettingGate } from '../settings/ScopedSettingGate'
 import {
+  canInherit,
   draftFromSettings,
   draftProblem,
   draftWrite,
+  inheritedValue,
+  levelsFrom,
   sameDraft,
   type TiersDraft,
 } from './model-tiers-draft'
@@ -30,24 +33,32 @@ type ModelTiersSettingsProps = {
 }
 
 /**
- * The organisation's inherited choices, as a team that uses them sees them:
- * read, never edited here, with the one sentence that says whether they are
- * on at all.
+ * The ladder from above, as a scope that uses it sees it: read, never edited
+ * here, with the one sentence that says what it means for people. A team
+ * reads its organisation's; an organisation — and a team whose organisation
+ * set none — reads the installation's defaults, which Simple agent setup
+ * offers whether or not the model picker is restricted to them.
  */
 const Inherited = ({ settings }: { settings: Settings }) => {
   const { t } = useTranslation('modelTiers')
-  const value = settings.resolved.value
-  const on = Boolean(value?.enabled && value.tiers.length > 0)
+  const { t: setupT } = useTranslation('agentSetup')
+  const value = inheritedValue(settings)
+  const count = value?.tiers.length ?? 0
+  const on = Boolean(value?.enabled && count > 0)
+  const fromInstallation = settings.scope === 'organization' || settings.above.setAtScope === 'installation'
+  const sentence = !fromInstallation
+    ? on ? t('settings.inheritedOn', { count }) : t('settings.inheritedOff')
+    : count === 0
+      ? setupT('levels.inheritedInstallationNone')
+      : setupT(on ? 'levels.inheritedInstallationOn' : 'levels.inheritedInstallationOff', { count })
   return (
     <div className="grid gap-3">
-      <Notice size="sm" tone={on ? 'success' : 'neutral'}>
-        {on ? t('settings.inheritedOn', { count: value?.tiers.length ?? 0 }) : t('settings.inheritedOff')}
-      </Notice>
-      {value && value.tiers.length > 0 ? (
+      <Notice size="sm" tone={on ? 'success' : 'neutral'}>{sentence}</Notice>
+      {value && count > 0 ? (
         <ModelTierLadder
           choices={settings.choices}
           idPrefix="model-tiers-inherited"
-          levels={draftFromSettings({ ...settings, own: { locked: false, value } }).levels}
+          levels={levelsFrom(value)}
         />
       ) : null}
     </div>
@@ -95,6 +106,7 @@ const SaveBar = ({ dirty, needsOne, onDiscard, onSave, pending }: {
  */
 const Editor = ({ settings, teamId }: { settings: Settings; teamId?: string }) => {
   const { t } = useTranslation('modelTiers')
+  const { t: setupT } = useTranslation('agentSetup')
   const save = useSaveModelTierSettings()
   const saved = draftFromSettings(settings)
   const [edited, setEdited] = useState<TiersDraft | null>(null)
@@ -104,8 +116,12 @@ const Editor = ({ settings, teamId }: { settings: Settings; teamId?: string }) =
   const dirty = edited !== null && !sameDraft(edited, saved)
   const problem = draftProblem(draft)
   const isTeam = settings.scope === 'team'
-  // Only a team can be locked out, and only by its organisation.
-  const lockedAbove = isTeam && settings.resolved.lockedAtScope === 'organization'
+  // A team is locked out by its organisation, and either scope by the
+  // installation, whose lock the settings gate has no scope to name.
+  const lockedAtScope = settings.resolved.lockedAtScope
+  const lockedByInstallation = lockedAtScope === 'installation'
+  const lockedAbove = lockedByInstallation || (isTeam && lockedAtScope === 'organization')
+  const setAtScope = settings.resolved.setAtScope
 
   const update = (next: Partial<TiersDraft>) => {
     setSuccess(null)
@@ -124,25 +140,18 @@ const Editor = ({ settings, teamId }: { settings: Settings; teamId?: string }) =
     })
   }
 
-  return (
-    <ScopedSettingGate
-      setting={{
-        canEdit: !lockedAbove,
-        key: 'inference.modelTiers',
-        lockedAtScope: settings.resolved.lockedAtScope,
-        lockedHere: settings.own.locked,
-        setAtScope: settings.resolved.setAtScope,
-        value: settings.resolved.value,
-      }}
-    >
+  const body = (
       <div className="grid gap-4">
-        {isTeam ? (
+        {canInherit(settings) ? (
           <ChoiceGroup
-            label={t('settings.teamSource')}
+            label={isTeam ? t('settings.teamSource') : setupT('levels.organisationSource')}
             onChange={(source) => update({ source })}
-            options={[
+            options={isTeam ? [
               { label: t('settings.useOrganisation'), value: 'inherit' },
               { label: t('settings.useOwn'), value: 'own' },
+            ] : [
+              { label: setupT('levels.useInstallation'), value: 'inherit' },
+              { label: setupT('levels.useOwnOrganisation'), value: 'own' },
             ]}
             value={draft.source}
           />
@@ -205,6 +214,23 @@ const Editor = ({ settings, teamId }: { settings: Settings; teamId?: string }) =
         <FormError>{error}</FormError>
         <FormSuccess>{success}</FormSuccess>
       </div>
+  )
+
+  if (lockedByInstallation) {
+    return <InertGate reason={setupT('levels.lockedByInstallation')}>{body}</InertGate>
+  }
+  return (
+    <ScopedSettingGate
+      setting={{
+        canEdit: !lockedAbove,
+        key: 'inference.modelTiers',
+        lockedAtScope,
+        lockedHere: settings.own.locked,
+        setAtScope: setAtScope === 'installation' ? null : setAtScope,
+        value: settings.resolved.value,
+      }}
+    >
+      {body}
     </ScopedSettingGate>
   )
 }
