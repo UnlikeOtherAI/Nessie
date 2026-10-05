@@ -362,9 +362,9 @@ export const registerMcpOAuthRoutes = (
             data: { status: 'failed', failureCode },
           })
           for (const row of requests) {
-        await settleAppConnectionRequest(prisma, row.id)
-        if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
-      }
+            await settleAppConnectionRequest(prisma, row.id)
+            if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
+          }
         }
       }
       app.log.warn({ sanitizedError: sanitized }, 'OAuth provider returned error on callback')
