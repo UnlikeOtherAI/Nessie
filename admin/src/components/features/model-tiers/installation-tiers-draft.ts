@@ -53,9 +53,8 @@ export const draftFromInstallation = (settings: InstallationModelTiersSettings):
 
 /** Why a draft cannot be saved as it stands, or null. */
 export const installationDraftProblem = (draft: InstallationDraft): InstallationDraftProblem => {
-  if (!within(wholeNumber(draft.referenceCredits), MODEL_TIER_REFERENCE_CREDITS_MIN, MODEL_TIER_REFERENCE_CREDITS_MAX)) {
-    return 'reference'
-  }
+  const reference = wholeNumber(draft.referenceCredits)
+  if (!within(reference, MODEL_TIER_REFERENCE_CREDITS_MIN, MODEL_TIER_REFERENCE_CREDITS_MAX)) return 'reference'
   if (draft.creditsPerUsd.trim()
     && !within(wholeNumber(draft.creditsPerUsd), MODEL_TIER_CREDITS_PER_USD_MIN, MODEL_TIER_CREDITS_PER_USD_MAX)) {
     return 'rate'
