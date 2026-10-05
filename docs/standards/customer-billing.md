@@ -28,7 +28,9 @@ file is the rule**.
   `@unlikeotherai/billing-statement-protocol` 5.0.0 package, vendored
   byte-for-byte from UOA commit
   `cb732a7168c69b765efd5a2814cd3e8aad6e98e9` and protected by a root SHA-256
-  verification gate. API validation uses its exported JSON Schemas and the
+  verification gate. Vendored conformance tests retain upstream formatting and
+  intentional rest omissions; local lint keeps their remaining correctness checks.
+  API validation uses its exported JSON Schemas and the
   admin imports its exported view-model types; local editable copies are
   forbidden. Statement V1/V2 protocols 5.0/6.0, Credits V1 protocol 2.0,
   Cycles V2 protocol 3.0 and Invoice V1 protocol 1.0 retain their documented
