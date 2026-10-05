@@ -386,7 +386,7 @@ export {
 } from './agent-store/publish/version.js'
 export { publishOrSubmitVersion, type PublishOutcome } from './agent-store/publish/publish.js'
 export { removeListing, withdrawListing, type ListingTakenDown } from './agent-store/publish/withdraw.js'
-export { AGENT_STORE_INSTALL_MEMORY_ORIGIN } from './agent-store/publish/origin.js'
+export { AGENT_STORE_INSTALL_MEMORY_ORIGIN, readAgentStoreOrigin } from './agent-store/publish/origin.js'
 export { decideSubmission, type SubmissionDecided } from './agent-store/review/decide.js'
 export {
   getSubmission,
