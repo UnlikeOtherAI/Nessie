@@ -149,7 +149,12 @@ test('the top-level document is the frame tree’s root, with its loader', async
 
 test('an entry focuses, selects what the field held, and inserts once', async () => {
   const calls: Array<{ method: string; params: Record<string, unknown> }> = []
-  const cdp = { call: async (method: string, params: Record<string, unknown> = {}) => { calls.push({ method, params }); return {} } }
+  const cdp = {
+    call: async (method: string, params: Record<string, unknown> = {}) => {
+      calls.push({ method, params })
+      return {}
+    },
+  }
   await enterSecureValue(cdp as never, 10, 'Canary-typed')
   assert.deepEqual(calls.map((call) => call.method), [
     'DOM.focus', 'Input.dispatchKeyEvent', 'Input.dispatchKeyEvent', 'Input.insertText',
