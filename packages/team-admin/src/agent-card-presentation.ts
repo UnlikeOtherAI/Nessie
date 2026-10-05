@@ -156,6 +156,8 @@ export type AgentCardNoteState = {
   resolvedByName: string | null
   resolutionValues: Record<string, string | number | boolean>
   secretKeys: string[]
+  /** A server-written line per secret key in place of "provided" — a page password's fill id. */
+  secretNotes?: Record<string, string>
   waitingForNames: string[]
   /** The tool each prepared button runs, by action key (`AgentCard.preparedActions`). */
   preparedTools?: Record<string, string>
@@ -191,7 +193,7 @@ export const buildAgentCardStateNote = (state: AgentCardNoteState): string => {
     for (const [key, value] of Object.entries(state.resolutionValues)) {
       parts.push(`${key}=${formatValue(value)}`)
     }
-    for (const key of state.secretKeys) parts.push(`secret "${key}": provided`)
+    for (const key of state.secretKeys) parts.push(`secret "${key}": ${state.secretNotes?.[key] ?? 'provided'}`)
     const tool = state.resolvedActionKey ? state.preparedTools?.[state.resolvedActionKey] : undefined
     if (tool && state.preparedOutcome) {
       parts.push(state.preparedOutcome === 'succeeded'

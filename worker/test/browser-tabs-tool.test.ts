@@ -80,6 +80,8 @@ const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<s
   }
   const tx = {
     cloudBrowserSession,
+    // Nothing was entered through a secure entry, so every verb's scrub reads no value.
+    browserSecretFill: { count: async () => 0, findMany: async () => [] },
     $executeRaw: async (sql: { strings?: readonly string[] }) => {
       queries.push((sql.strings ?? []).join('?'))
       return 0
