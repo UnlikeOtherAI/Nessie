@@ -97,8 +97,10 @@ export const browserBoundaryGuard = async (
         const observation = await observeBrowser(page, {
           scrub: await sessionScrub(deps, deps.prisma, session.id),
         })
-        if (!await reviewBrowserAction(observation, typeof command.nodeId === 'number' ? command.nodeId : undefined,
-          context.browserBoundaryReviewer, String(command.action))) return refusal(context, 'risky_action', new URL(url).hostname)
+        if (!await reviewBrowserAction(
+          observation, typeof command.nodeId === 'number' ? command.nodeId : undefined,
+          context.browserBoundaryReviewer, String(command.action),
+        )) return refusal(context, 'risky_action', new URL(url).hostname)
       }
     }
   }

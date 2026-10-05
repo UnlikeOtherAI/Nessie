@@ -72,7 +72,8 @@ test('real Chrome fences redirect, script request and popup; human control bypas
     await pause(500)
     assert.equal(received.includes('/checkout'), false, 'popup request never reaches checkout')
     await cdp.call('Runtime.evaluate', {
-      expression: `const frame = document.createElement('iframe'); frame.src = '${origin}/checkout'; document.body.append(frame)`,
+      expression: `const frame = document.createElement('iframe'); frame.src = '${origin}/checkout'; `
+        + 'document.body.append(frame)',
     })
     await pause(300)
     assert.equal(received.includes('/checkout'), false, 'iframe request never reaches checkout')
