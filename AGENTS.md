@@ -94,6 +94,7 @@ before changing their data, publishers, actions or layout.
   managed `DEEP_AGENT_READ_TOKEN` (fine-grained `deep.agent` Contents:Read);
   never commit, log or persist it.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
+- Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](docs/plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
@@ -824,3 +825,8 @@ on dynamic discovery. See [personal checklist scope and catalog verification](do
 
 Board column emoji is optional in the existing column create/update tools and
 travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).
+
+The CFO and its drafts-only bookkeeping workflow use the existing global-agent
+homes, cards, browser grants and Xero connection. See
+[the finance plan](docs/plans/2026-10-05-finance-agent/overview.md) and
+[global agents](docs/standards/global-agents.md#cfo).

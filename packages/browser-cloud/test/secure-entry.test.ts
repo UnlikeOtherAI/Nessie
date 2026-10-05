@@ -45,10 +45,10 @@ test('the scrub escapes a value, so a password full of pattern characters is sti
   assert.equal(scrub(`x${value}y and pXssXw(o)r`), `x${SECURE_ENTRY_MASK}y and pXssXw(o)r`)
 })
 
-test('a value under four characters is not scrubbed — it would deface the page, not protect it', () => {
+test('short passwords and PINs are scrubbed on every exact occurrence', () => {
   const scrub = scrubberFor(['abc', 'abcd'])
-  assert.equal(scrub('abc abcd'), `abc ${SECURE_ENTRY_MASK}`)
-  assert.equal(scrubberFor(['12'])('1212'), '1212')
+  assert.equal(scrub('abc abcd'), `${SECURE_ENTRY_MASK} ${SECURE_ENTRY_MASK}`)
+  assert.equal(scrubberFor(['12'])('1212'), `${SECURE_ENTRY_MASK}${SECURE_ENTRY_MASK}`)
 })
 
 test('the scrub opens what the press sealed, for its own sessions only', async () => {

@@ -42,12 +42,12 @@ const RUN_AGENT_APPROVAL = '00000000-0000-4000-8000-0000000000a5'
 const RUN_AGENT_INPUT = '00000000-0000-4000-8000-0000000000a6'
 const AGENT_PAGE_ID = '00000000-0000-4000-8000-0000000000b3'
 
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/run-stop')
+const screenshots = resolve(process.env.NESSIE_FINANCE_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'run-stop')
 
 // Mutable per context: which run, in which agent status, the agent header's
 // status read reports.
 const openCase = async (browser, contextOptions) => {
-  const state = { agentRunId: RUN_AGENT, agentStatus: 'thinking', cancels: [], pauses: [] }
+  const state = { agentRunId: RUN_AGENT, agentStatus: 'thinking', cancels: [], pauses: [], continues: [] }
   // The copy asserted below is en-US; pin it so a host browser in another
   // English locale (en-GB says "Could not stop…") runs the same suite.
   const context = await browser.newContext({ locale: 'en-US', ...contextOptions })
@@ -74,6 +74,11 @@ const openCase = async (browser, contextOptions) => {
       // Held briefly, so the pending state is visible before the answer too.
       await new Promise((done) => { setTimeout(done, 400) })
       return route.fulfill({ json: { data: { status: 'pause_requested' } }, status: 202 })
+    }
+    const continuation = /^\/api\/runs\/([^/]+)\/continue$/.exec(path)
+    if (continuation && request.method() === 'POST') {
+      state.continues.push(continuation[1])
+      return route.fulfill({ json: { data: { runId: RUN_THREAD, status: 'queued' } }, status: 202 })
     }
     if (path === `/api/agents/${AGENT_PAGE_ID}/status` && request.method() === 'GET') {
       return route.fulfill({
@@ -193,6 +198,12 @@ try {
   assert.equal(await stopResearcher.count(), 1, 'Stop stays beside a pending Pause')
   assert.deepEqual(state.cancels, [], 'Pause cancels nothing')
   await researcherBubble.screenshot({ path: resolve(screenshots, '01b-pausing.png') })
+
+  const pausedNotice = page.getByRole('region', { name: 'Paused run' })
+  await pausedNotice.getByTestId('run-stop-continue').click()
+  assert.deepEqual(state.continues, [RUN_THREAD], 'Continue resumes the paused run on the wire')
+  await page.getByText('Run continued', { exact: true }).waitFor()
+  await pausedNotice.screenshot({ path: resolve(screenshots, '01c-paused-continue.png') })
 
   // Preserve post -> think -> post, with the active bubble under every update.
   for (const [runId, region] of [[RUN_CHANNEL, channel],

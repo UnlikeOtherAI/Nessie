@@ -19,10 +19,6 @@ export const useAppConnectionRequestCard = (requestId: string | undefined) => {
     // Each pointer resolves a private consent decision. Another request's card
     // must never provide its app choice or actions while this one is loading.
     placeholderData: undefined,
-    // The OAuth callback can return through another browser or a native system
-    // session, where there is no shared popup event. The request remains the
-    // source of truth; this is only a bounded re-read while it is connecting.
-    refetchInterval: (query) => query.state.data?.status === 'connecting' ? 2_000 : false,
   })
 }
 

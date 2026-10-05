@@ -349,9 +349,10 @@ app.delete("/api/browser-sessions/:sessionId", async (request, reply) => {
   // that named this session: the login is saved, the browser is closed, and
   // each waiting run resumes through the same one-shot press as the card's
   // own Done (`assertBrowserSignInDone` checks both facts again).
-  if (session.agentId === null && session.agentBrowserId) {
+  if (session.agentBrowserId) {
     const cards = await findSignInCardsForSession(prisma, {
       agentBrowserId: session.agentBrowserId,
+      agentId: session.agentId,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,

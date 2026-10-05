@@ -6,6 +6,7 @@ import {
   type CloudBrowserDeps,
 } from '@nessie/browser-cloud'
 
+import { LoginSitesSchema } from './login-request-sites.js'
 import { requestBrowserLogin } from './login-request.js'
 import { captureTabsNow } from './tab-capture.js'
 import { releaseCdp } from './session-pool.js'
@@ -51,7 +52,10 @@ export const runLoginRequest = async (
       success: false,
     }
   }
+  const sites = LoginSitesSchema.safeParse(args.sites ?? [])
+  if (!sites.success) return { output: 'sites needs at most six labels and tab handles from browser_tabs.', success: false }
   return requestBrowserLogin(deps, context, {
+    sites: sites.data,
     reason,
     service,
     session: args.session === 'personal' || args.session === 'team' ? args.session : null,

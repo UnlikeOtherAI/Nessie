@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   AgentCardSpecSchema,
+  BrowserSignInCardRecordSchema,
   PreparedCardActionsSchema,
   PreparedCardExecutionSchema,
 } from '@nessie/schemas'
@@ -39,6 +40,7 @@ export const loadMessageCardNotes = async (
       respondentUserIds: true,
       responseMessageId: true,
       secretOutcomes: true,
+      browserLogin: true,
       spec: true,
       status: true,
     },
@@ -94,7 +96,11 @@ export const loadMessageCardNotes = async (
           ? { preparedTools: Object.fromEntries(Object.entries(prepared.data).map(([key, call]) => [key, call.tool])) }
           : {}),
         ...(execution.success ? { preparedOutcome: execution.data.outcome ?? 'running' } : {}),
-      }),
+      }) + (() => {
+        const signIn = BrowserSignInCardRecordSchema.safeParse(card.browserLogin)
+        return card.status === 'resolved' && signIn.success && signIn.data.sites?.length
+          ? `\nBrowser tabs handed back: ${signIn.data.sites.map((site) => site.label).join(', ')}.` : ''
+      })(),
     )
   }
   return notes
