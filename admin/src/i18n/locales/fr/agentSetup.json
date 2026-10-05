@@ -59,7 +59,7 @@
       "taskCount_many": "{{formatted}} tâches plus longues",
       "taskCount_other": "{{formatted}} tâches plus longues"
     },
-    "estimateNote": "Estimations pour un travail type, définies par la personne qui gère cette instance Nessie. La consommation réelle d’un agent dépend du travail.",
+    "estimateNote": "Estimations pour un travail type aux prix actuels des modèles. La consommation réelle d’un agent dépend du travail.",
     "noLevels": "Aucun niveau de modèle n’a encore été configuré, la liste complète des modèles est donc affichée.",
     "setDefaults": "Définir les niveaux de modèle par défaut",
     "setInModels": "Les définir dans Modèles d’IA"
@@ -89,13 +89,8 @@
   "installation": {
     "eyebrow": "Avancé",
     "title": "Niveaux de modèle par défaut",
-    "description": "Les niveaux dont part chaque organisation de cette instance Nessie, du moins cher au plus performant. La configuration simple des agents les propose par leur nom ; une organisation ou une équipe peut définir les siens, sauf si vous les verrouillez. Pour chaque niveau, indiquez ce que permet une quantité donnée de crédits, afin que chacun puisse choisir en tenant compte du coût.",
-    "estimateLead": "{{credits}} credits ≈",
-    "replies": "replies",
-    "tasks": "longer tasks",
-    "repliesFor": "Replies the credits buy on {{name}}",
-    "tasksFor": "Longer tasks the credits buy on {{name}}",
-    "reference": "Les estimations portent sur ce nombre de crédits",
+    "description": "Les niveaux de modèle dont part chaque organisation de cette instance Nessie, du moins cher au plus performant. La configuration simple des agents les propose par leur nom ; une organisation ou une équipe peut choisir d’autres modèles, sauf si vous les verrouillez. Ce que permettent les crédits à chaque niveau est calculé à partir des prix actuels des modèles, et reste donc à jour de lui-même.",
+    "reference": "Montrer ce que permet ce nombre de crédits",
     "referenceHelp": "Un seul montant pour tous les niveaux, afin de comparer les options à égalité.",
     "referenceInvalid": "Saisissez un nombre entier de crédits entre 100 et 10 000 000.",
     "restrict": "Ne proposer que ceux-ci dans le sélecteur de modèle",
@@ -105,8 +100,14 @@
     "save": "Enregistrer les niveaux",
     "saved": "Niveaux de modèle par défaut enregistrés.",
     "saveFailed": "Les niveaux n’ont pas pu être enregistrés. Rien n’a été modifié.",
-    "estimateInvalid": "An estimate is a whole number above zero, or blank.",
     "loading": "Chargement des niveaux de modèle par défaut…",
-    "loadFailed": "Impossible de charger les niveaux de modèle par défaut."
+    "loadFailed": "Impossible de charger les niveaux de modèle par défaut.",
+    "rate": "Crédits consommés par US$1 de coût du modèle",
+    "rateHelp": "1 000 crédits valent US$1 : 1 300 correspond donc au coût du modèle plus 30 %. Gardez la même valeur que le tarif dans UnlikeOtherAI. Laissez le champ vide si cette instance Nessie ne facture pas de crédits ; aucune estimation n’est alors affichée.",
+    "ratePlaceholder": "Par exemple 1300",
+    "rateInvalid": "Saisissez un nombre entier entre 1 et 1 000 000, ou laissez le champ vide.",
+    "previewNow": "Affiché actuellement : {{estimate}}",
+    "previewAfterSave": "L’estimation apparaîtra une fois l’enregistrement effectué.",
+    "previewNoPrice": "Aucun prix n’est publié pour ce modèle, aucune estimation n’est donc affichée."
   }
 }

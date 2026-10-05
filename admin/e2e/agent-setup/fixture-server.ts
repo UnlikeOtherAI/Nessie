@@ -12,6 +12,7 @@ import {
   modelOptions,
   organisationSettings,
   tools,
+  withEstimates,
 } from './fixture-data'
 
 /**
@@ -90,7 +91,13 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
   }
   if (path === '/api/inference/model-tiers/installation') {
     const next = body as { locked?: boolean; value: typeof state.installation.value }
-    state.installation = { ...state.installation, locked: next.locked ?? false, value: next.value }
+    state.installation = {
+      ...state.installation,
+      locked: next.locked ?? false,
+      // The server answers a save with the estimates the new setup produces.
+      preview: next.value ? withEstimates(next.value.tiers, next.value) : [],
+      value: next.value,
+    }
     return state.installation
   }
   if (path === '/api/inference/model-tiers/settings') {

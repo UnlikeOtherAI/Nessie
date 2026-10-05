@@ -61,7 +61,7 @@
       "taskCount_many": "{{formatted}} delší úlohy",
       "taskCount_other": "{{formatted}} delších úloh"
     },
-    "estimateNote": "Odhady pro běžnou práci, které nastavil ten, kdo tuto instanci Nessie provozuje. Skutečná spotřeba agenta závisí na práci.",
+    "estimateNote": "Odhady pro běžnou práci podle dnešních cen modelů. Skutečná spotřeba agenta závisí na práci.",
     "noLevels": "Zatím nejsou nastaveny žádné úrovně modelů, proto se zobrazuje celý seznam modelů.",
     "setDefaults": "Nastavit výchozí úrovně modelů",
     "setInModels": "Nastavit je v Modelech AI"
@@ -93,13 +93,8 @@
   "installation": {
     "eyebrow": "Pokročilé",
     "title": "Výchozí úrovně modelů",
-    "description": "Úrovně, ze kterých vychází každá organizace v této instanci Nessie, od nejlevnější po nejvýkonnější. Jednoduché nastavení agenta je nabízí podle názvu; organizace nebo tým si může nastavit vlastní, pokud je neuzamknete. U každé úrovně uveďte, co za určité množství kreditů lidé dostanou, aby mohli vybírat s ohledem na cenu.",
-    "estimateLead": "{{credits}} credits ≈",
-    "replies": "replies",
-    "tasks": "longer tasks",
-    "repliesFor": "Replies the credits buy on {{name}}",
-    "tasksFor": "Longer tasks the credits buy on {{name}}",
-    "reference": "Odhady platí pro tento počet kreditů",
+    "description": "Úrovně modelů, ze kterých vychází každá organizace v této instanci Nessie, od nejlevnější po nejvýkonnější. Jednoduché nastavení agenta je nabízí podle názvu; organizace nebo tým si může zvolit jiné modely, pokud je neuzamknete. Co lidé za kredity na každé úrovni dostanou, se počítá z dnešních cen modelů, takže to samo zůstává aktuální.",
+    "reference": "Ukázat, co pořídí tento počet kreditů",
     "referenceHelp": "Jedna částka pro všechny úrovně, aby šly volby přímo porovnat.",
     "referenceInvalid": "Zadejte celý počet kreditů od 100 do 10 000 000.",
     "restrict": "Ve výběru modelu nabízet jen tyto úrovně",
@@ -109,8 +104,14 @@
     "save": "Uložit úrovně",
     "saved": "Výchozí úrovně modelů byly uloženy.",
     "saveFailed": "Úrovně se nepodařilo uložit. Nic se nezměnilo.",
-    "estimateInvalid": "An estimate is a whole number above zero, or blank.",
     "loading": "Načítání výchozích úrovní modelů…",
-    "loadFailed": "Výchozí úrovně modelů se nepodařilo načíst."
+    "loadFailed": "Výchozí úrovně modelů se nepodařilo načíst.",
+    "rate": "Kredity spotřebované za US$1 nákladů na model",
+    "rateHelp": "1 000 kreditů odpovídá US$1, takže 1 300 znamená náklady na model plus 30 %. Udržujte stejnou hodnotu jako tarif v UnlikeOtherAI. Pokud tato instance Nessie kredity neúčtuje, nechte pole prázdné; odhady se pak nezobrazují.",
+    "ratePlaceholder": "Například 1300",
+    "rateInvalid": "Zadejte celé číslo od 1 do 1 000 000, nebo pole nechte prázdné.",
+    "previewNow": "Lidé teď vidí: {{estimate}}",
+    "previewAfterSave": "Odhad se zobrazí po uložení.",
+    "previewNoPrice": "Pro tento model není zveřejněna žádná cena, proto lidé žádný odhad neuvidí."
   }
 }

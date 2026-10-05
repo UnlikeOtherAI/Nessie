@@ -59,7 +59,7 @@
       "taskCount_many": "{{formatted}} attività più lunghe",
       "taskCount_other": "{{formatted}} attività più lunghe"
     },
-    "estimateNote": "Stime per un lavoro tipico, impostate da chi gestisce questa istanza di Nessie. Il consumo effettivo di un agente dipende dal lavoro.",
+    "estimateNote": "Stime per un lavoro tipico ai prezzi attuali dei modelli. Il consumo effettivo di un agente dipende dal lavoro.",
     "noLevels": "Non sono ancora stati impostati livelli di modello, quindi viene mostrato l’elenco completo dei modelli.",
     "setDefaults": "Imposta i livelli di modello predefiniti",
     "setInModels": "Impostali in Modelli IA"
@@ -89,13 +89,8 @@
   "installation": {
     "eyebrow": "Avanzate",
     "title": "Livelli di modello predefiniti",
-    "description": "I livelli da cui parte ogni organizzazione di questa istanza di Nessie, dal più economico al più potente. La configurazione semplice degli agenti li offre per nome; un’organizzazione o un team può impostarne di propri, a meno che tu non li blocchi. Per ogni livello indica cosa si ottiene con una certa quantità di crediti, così le persone possono scegliere tenendo conto del costo.",
-    "estimateLead": "{{credits}} credits ≈",
-    "replies": "replies",
-    "tasks": "longer tasks",
-    "repliesFor": "Replies the credits buy on {{name}}",
-    "tasksFor": "Longer tasks the credits buy on {{name}}",
-    "reference": "Le stime valgono per questo numero di crediti",
+    "description": "I livelli di modello da cui parte ogni organizzazione di questa istanza di Nessie, dal più economico al più potente. La configurazione semplice degli agenti li offre per nome; un’organizzazione o un team può scegliere altri modelli, a meno che tu non li blocchi. Quanto si ottiene con i crediti a ogni livello viene calcolato dai prezzi attuali dei modelli, quindi resta aggiornato da solo.",
+    "reference": "Mostra cosa si ottiene con questi crediti",
     "referenceHelp": "Un solo importo per tutti i livelli, così le opzioni si confrontano alla pari.",
     "referenceInvalid": "Inserisci un numero intero di crediti tra 100 e 10.000.000.",
     "restrict": "Offri solo questi nel selettore di modelli",
@@ -105,8 +100,14 @@
     "save": "Salva i livelli",
     "saved": "Livelli di modello predefiniti salvati.",
     "saveFailed": "Impossibile salvare i livelli. Non è stato modificato nulla.",
-    "estimateInvalid": "An estimate is a whole number above zero, or blank.",
     "loading": "Caricamento dei livelli di modello predefiniti…",
-    "loadFailed": "Impossibile caricare i livelli di modello predefiniti."
+    "loadFailed": "Impossibile caricare i livelli di modello predefiniti.",
+    "rate": "Crediti consumati per ogni US$1 di costo del modello",
+    "rateHelp": "1.000 crediti corrispondono a US$1, quindi 1.300 significa costo del modello più il 30%. Mantieni lo stesso valore della tariffa in UnlikeOtherAI. Lascia il campo vuoto se questa istanza di Nessie non addebita crediti; in quel caso non vengono mostrate stime.",
+    "ratePlaceholder": "Ad esempio 1300",
+    "rateInvalid": "Inserisci un numero intero tra 1 e 1.000.000, oppure lascia il campo vuoto.",
+    "previewNow": "Mostrato ora alle persone: {{estimate}}",
+    "previewAfterSave": "La stima comparirà dopo il salvataggio.",
+    "previewNoPrice": "Per questo modello non è pubblicato alcun prezzo, quindi le persone non vedono alcuna stima."
   }
 }
