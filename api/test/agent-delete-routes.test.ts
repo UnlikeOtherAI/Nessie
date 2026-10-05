@@ -12,6 +12,8 @@ import {
 import { buildVisibleAgentWhere } from '@nessie/db'
 
 import { registerAgentDeleteRoutes } from '../src/routes/agent-delete.js'
+import { updateAgentAvatar } from '@nessie/team-admin'
+
 import { deleteAgent } from '../src/services/agent-delete.js'
 
 /**
@@ -386,6 +388,30 @@ dbTest('a team move after preflight prevents deletion and capability revocation'
       assert.equal(await prisma.agentTrigger.count({ where: { agentId } }), 1)
     } finally {
       prisma.$transaction = original
+    }
+  })
+})
+
+
+dbTest('a team move after avatar preflight prevents changing the portrait', async () => {
+  await withDb(async (prisma) => {
+    const update = prisma.agent.update.bind(prisma.agent)
+    const original = prisma.agent.update
+    let moved = false
+    prisma.agent.update = (async (...args: unknown[]) => {
+      if (!moved) {
+        moved = true
+        await update({ where: { id: agentId }, data: { teamId: otherTeamId } })
+      }
+      return Reflect.apply(update, prisma.agent, args)
+    }) as typeof prisma.agent.update
+    try {
+      assert.equal(await updateAgentAvatar(prisma, agentId, {
+        organizationId: orgId, teamId, userId: adminUserId,
+      }, null, '#000000'), null)
+      assert.notEqual((await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).avatarBackgroundColor, '#000000')
+    } finally {
+      prisma.agent.update = original
     }
   })
 })

@@ -370,6 +370,7 @@ export const updateAgentAvatar = async (
     where: {
       id: agentId,
       organizationId: actor.organizationId,
+      deletedAt: null,
       AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
     },
     select: {
@@ -394,7 +395,10 @@ export const updateAgentAvatar = async (
   await assertAgentEditAuthority(prisma, actor, existing)
 
   const agent = await prisma.agent.update({
-    where: { id: agentId },
+    where: {
+      id: agentId, organizationId: actor.organizationId, deletedAt: null,
+      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
+    },
     data: {
       avatarAttachmentId,
       ...(avatarBackgroundColor !== undefined ? { avatarBackgroundColor } : {}),
@@ -426,7 +430,10 @@ export const updateAgentAvatar = async (
         take: 1,
       },
     },
+  }).catch((error: unknown) => {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') return null
+    throw error
   })
 
-  return mapAgentRecord(agent)
+  return agent ? mapAgentRecord(agent) : null
 }
