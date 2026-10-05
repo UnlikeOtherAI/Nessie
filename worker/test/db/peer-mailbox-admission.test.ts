@@ -31,6 +31,7 @@ const delegationToken = (tokenVersion = 7) =>
   `header.${Buffer.from(JSON.stringify({ exp: 2_000_000_300, tv: tokenVersion })).toString('base64url')}.signature`
 
 const ledgerService = (input: {
+  prisma: Pick<PrismaClient, '$queryRaw'>
   link: { status: string; uoaSub: string | null; uoaTokenVersion: number | null } | null
   onExchange?: () => void
   onLinkLookup?: (where: {
@@ -43,6 +44,7 @@ const ledgerService = (input: {
   onTeamLookup?: (where: { id: string }) => void
 }) => createLedgerIdentityService({
   prisma: {
+    $queryRaw: input.prisma.$queryRaw.bind(input.prisma),
     productAccountLink: {
       findUnique: async ({ where }: { where: {
         organizationId_userId_productSlug: {
@@ -126,6 +128,7 @@ runDatabaseTest('peer delivery keeps a restricted research basis through the coo
   let linkedUserId: string | undefined
   let linkedTeamId: string | undefined
   const valid = ledgerService({
+    prisma,
     link: { status: 'linked', uoaSub: 'requester-one', uoaTokenVersion: 7 },
     onExchange: () => { exchanges += 1 },
     onLinkLookup: (where) => { linkedUserId = where.organizationId_userId_productSlug.userId },
@@ -149,7 +152,7 @@ runDatabaseTest('peer delivery keeps a restricted research basis through the coo
     { status: 'linked', uoaSub: 'requester-one', uoaTokenVersion: 8 },
     { status: 'revoked', uoaSub: 'requester-one', uoaTokenVersion: 7 },
   ]) {
-    const rejected = ledgerService({ link })
+    const rejected = ledgerService({ prisma, link })
     await assert.rejects(
       rejected.requestHeaders(attribution, { requireUoaIdentity: true }),
       (error: unknown) => error instanceof LedgerIdentityError
