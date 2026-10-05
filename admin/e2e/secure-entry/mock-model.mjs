@@ -119,7 +119,7 @@ const FILL_ID = /fill id ([0-9a-f-]{36})/gu
 const lastMatch = (pattern, text) => [...text.matchAll(pattern)].at(-1) ?? null
 
 /** The next main turn: load the browser tools, take the next scripted step, or say it is done. */
-const decideMain = (body) => {
+export const decideMain = (body) => {
   const messages = Array.isArray(body.messages) ? body.messages : []
   // The conversation holds every earlier page's instruction and card note: the
   // newest instruction is this run's page, and only a note after it is its fill.
