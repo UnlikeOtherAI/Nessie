@@ -76,3 +76,6 @@ the worker must still complete both durable runs and receive the seeded procedur
 in its actual model request. The answer states that procedure rather than promising
 a later action. Origin fixtures also verify that other readers see partial loading
 status without the installer-only Load rest action.
+
+The public audience step clicks the visible choice card and verifies its native
+radio is checked; the accessible radio itself is visually hidden by the shared primitive.

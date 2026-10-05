@@ -32,7 +32,9 @@ export const publish = async (person, sourceId, token, audience) => {
   await page.goto(`${ADMIN_URL}/admin/agents/${sourceId}/publish`, { waitUntil: 'domcontentloaded' })
   await page.getByTestId('publish-step-choose').waitFor()
   if (audience === 'global') {
-    await page.getByTestId('publish-audience').getByRole('radio', { name: /Public/ }).check()
+    const publicRadio = page.getByTestId('publish-audience').getByRole('radio', { name: /Public/ })
+    await page.getByTestId('publish-audience').locator('label').filter({ has: publicRadio }).click()
+    assert.equal(await publicRadio.isChecked(), true)
     await page.getByLabel('What changed').fill('The handover method is ready for other organisations.')
   }
   await page.getByLabel('Summary').fill('Helps finish work and prepare a clear handover.')
