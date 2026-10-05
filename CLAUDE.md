@@ -621,3 +621,8 @@ Personal AI-plan model discovery, owner-scoped refresh and run context pins foll
 
 Board column emoji is optional in the existing column create/update tools and
 travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).
+
+The CFO and its drafts-only bookkeeping workflow use the existing global-agent
+homes, cards, browser grants and Xero connection. See
+[the finance plan](docs/plans/2026-10-05-finance-agent/overview.md) and
+[global agents](docs/standards/global-agents.md#cfo).
