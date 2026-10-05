@@ -22,7 +22,9 @@ export const draftsOnlyRequestRefusal = (
     || [...DRAFTS_ONLY_BLOCKED_SITES, ...addedBlockedSites].some((site) => beneath(url.hostname, site)))) {
     return 'blocked_site'
   }
-  return PAYMENT_HOSTS.some((host) => beneath(url.hostname, host)) || COMMIT_PATH.test(url.pathname)
+  let path: string
+  try { path = decodeURIComponent(url.pathname) } catch { return 'payment_page' }
+  return PAYMENT_HOSTS.some((host) => beneath(url.hostname, host)) || COMMIT_PATH.test(path)
     ? 'payment_page' : null
 }
 
