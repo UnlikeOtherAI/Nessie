@@ -78,6 +78,12 @@ export const UserAlertKindSchema = z.enum([
   // Customer-billing alerts carry source-owned status, scoped to one team.
   'billing_attention',
   'billing_funding_request',
+  // The Agent Store: a reviewer's decision on a listing, or its removal, for
+  // the people behind it (`agent-store:<versionId>:<decision>`), and a public
+  // submission waiting, for every super-admin (`agent-store:submitted:<versionId>`).
+  // Written in the deploy that adds it: no realtime frame carries it, only the
+  // recipient's next bell read.
+  'agent_store',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 
@@ -120,6 +126,26 @@ export const ClientsAttentionSummarySchema = z.object({
   agentName: z.string().nullable(),
 })
 export type ClientsAttentionSummary = z.infer<typeof ClientsAttentionSummarySchema>
+
+/** Why an `agent_store` row was written. Also the last segment of its `eventKey`. */
+export const AGENT_STORE_ALERT_REASONS = ['submitted', 'approved', 'changes_requested', 'rejected', 'removed'] as const
+export const AgentStoreAlertReasonSchema = z.enum(AGENT_STORE_ALERT_REASONS)
+export type AgentStoreAlertReason = z.infer<typeof AgentStoreAlertReasonSchema>
+
+/**
+ * What an `agent_store` row says, read when the bell is, so a renamed listing
+ * reads by its current name. `submitted` is a super-admin's (it links to the
+ * submission); every other reason is for the people behind the listing (it
+ * links to the listing's Manage tab). A reviewer is never named.
+ */
+export const AgentStoreAlertSummarySchema = z.object({
+  reason: AgentStoreAlertReasonSchema,
+  slug: z.string().min(1),
+  listingName: z.string(),
+  versionId: z.string().uuid(),
+  versionNumber: z.number().int().positive(),
+})
+export type AgentStoreAlertSummary = z.infer<typeof AgentStoreAlertSummarySchema>
 
 export const TeamInvitationAlertMetadataSchema = z.object({
   inviteId: z.string().min(1),
@@ -183,6 +209,9 @@ export const UserAlertRecordSchema = z.object({
   deepCrmTeamName: z.string().nullable().optional(),
   billingTeamId: z.string().uuid().nullable().optional(),
   billingAttention: BillingAttentionKindSchema.nullable().optional(),
+  // Present only on an `agent_store` row; optional so the previous build's
+  // rows still parse.
+  agentStore: AgentStoreAlertSummarySchema.nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),
