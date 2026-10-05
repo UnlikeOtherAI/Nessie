@@ -299,8 +299,8 @@ metadata contains identifiers, audiences, counts and digests, never item text.
   download and installed copy carry `agent-picture`, including signed URL
   download responses, so Content-Disposition does not expose the source name.
 
-- **Configuration declarations join the listing's checked text.** The complete
-  portable configuration is serialized below its words, so app names and keys,
+- **Configuration declarations join the listing's checked text.** Every string in the complete
+  portable configuration is rendered literally below its words, so app names and keys,
   model display names, tool labels and all other strings cross the same
   structural and model checks. Every listing edit regenerates that section
   from the stored immutable configuration. Findings refer to the exact text
