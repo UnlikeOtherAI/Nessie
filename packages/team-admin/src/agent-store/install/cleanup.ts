@@ -37,5 +37,7 @@ export const removeUnfinishedAgentInstall = async (
       failures.push(error)
     }
   }
-  if (failures.length > 0) throw new AggregateError(failures, 'An unfinished install’s staged files could not be removed')
+  if (failures.length > 0) {
+    throw new AggregateError(failures, 'An unfinished install’s staged files could not be removed')
+  }
 }
