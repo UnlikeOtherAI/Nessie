@@ -1,3 +1,4 @@
+import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 
@@ -70,6 +71,7 @@ const runAgentCardSweep = async (
   try {
     await withSweepLock(lockPool, AGENT_CARD_SWEEP_LOCK, async () => {
       await sweepExpiredAgentCards({ ...realtime, prisma })
+      await sweepAppConnectionContinuations(prisma)
     })
   } catch {
     console.error('[agent-card-sweep] Failed to expire lapsed cards')

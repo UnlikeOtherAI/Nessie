@@ -1,3 +1,4 @@
+import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import { canStartOAuthForInstance, healthcheckInstance, resolveCredentialRef, storeInstanceSecret, testInstance } from '@nessie/mcp-manage'
 import type { AppConnectContext } from '@nessie/mcp-manage'
@@ -48,6 +49,7 @@ export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
     data: { status: healthy ? 'awaiting_grant' : 'needs_secret', failureCode: healthy ? null : 'CONNECTION_FAILED' } })
   await emitAuditEvent(prisma, { actorContext: context.actorContext, action: 'mcp.credential.written',
     resourceType: 'mcp_instance', resourceId: instance.id, outcome: 'success', metadata: { placement: 'personal' } })
+  if (healthy) await settleAppConnectionRequest(prisma, requestId)
   if (!healthy) refuse('The app did not accept this credential. Check it and try again.')
 }
 

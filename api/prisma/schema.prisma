@@ -4564,6 +4564,7 @@ model AgentAppConnectionRequest {
   failureCode               String?                         @map("failure_code")
   // A lookup aid only: the final status-transition transaction remains the
   // one-shot guard because PostgreSQL allows multiple NULLs in this key.
+  resumeState               Json?                           @map("resume_state")
   continuationRunId         String?                         @unique @map("continuation_run_id") @db.Uuid
   offerCooldownUntil        DateTime                        @map("offer_cooldown_until")
   connectAttemptRevision    Int                             @default(0) @map("connect_attempt_revision")
