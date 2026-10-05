@@ -619,7 +619,26 @@
       "pausedRoutines": "Die Verbindung ist am {{time}} ausgefallen. Pausierte Routinen: {{count}}. Nach dem Verbinden bleiben sie bis zur Fortsetzung pausiert.",
       "resumed": "Routinen fortgesetzt. Für jede wurde eine Nachholprüfung eingeplant.",
       "actionFailed": "Die Aktion wurde nicht abgeschlossen. Ihre Routinen bleiben pausiert; prüfen Sie die Verbindung und versuchen Sie es erneut.",
-      "saveKey": "Schlüssel speichern und prüfen"
+      "saveKey": "Schlüssel speichern und prüfen",
+      "needsOwnApp": "Braucht deine API-App",
+      "needsOwnAppDetail": "Erstelle eine Web-App im Entwicklerportal von {{app}} und füge ihre Angaben hier ein.",
+      "failedFixableDetail": "Die Verbindung wurde nicht abgeschlossen.",
+      "tryAgain": "Erneut versuchen",
+      "chooseResource": "Wähle die Organisation, in der {{name}} arbeiten soll.",
+      "ownApp": {
+        "redirectUri": "Weiterleitungs-URI",
+        "clientId": "Client-ID",
+        "clientSecret": "Client-Geheimnis",
+        "secretNote": "{{name}} sieht das Geheimnis nie, und es wird in diesem Chat nicht gespeichert.",
+        "save": "Speichern und verbinden",
+        "saving": "Wird gespeichert…"
+      },
+      "failure": {
+        "oauth_invalid_client": "{{app}} hat diese Client-ID und dieses Geheimnis nicht akzeptiert.",
+        "oauth_redirect_mismatch": "Die Weiterleitungs-URI in deiner {{app}}-App stimmt nicht überein. Kopiere die untenstehende hinein und versuche es erneut.",
+        "oauth_access_denied": "Die Verbindung wurde in {{app}} abgebrochen.",
+        "oauth_no_organisation": "In {{app}} wurde keine Organisation ausgewählt."
+      }
     },
     "restrictedWithheld": "Diese Antwort basiert auf Quellen, auf die du keinen Zugriff hast, und wird daher nicht angezeigt.",
     "restrictedShared": "Diese Antwort basiert auf Quellen, die nicht allen Mitgliedern dieses Kanals zugänglich sind.",

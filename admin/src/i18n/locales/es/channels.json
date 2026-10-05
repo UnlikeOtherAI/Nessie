@@ -619,7 +619,26 @@
       "pausedRoutines": "La conexión falló el {{time}}. Rutinas en pausa: {{count}}. Tras reconectar, seguirán en pausa hasta que las reanudes.",
       "resumed": "Rutinas reanudadas. Se ha programado una comprobación de recuperación para cada una.",
       "actionFailed": "La acción no se completó. Tus rutinas siguen en pausa; revisa la conexión e inténtalo de nuevo.",
-      "saveKey": "Guardar y verificar clave"
+      "saveKey": "Guardar y verificar clave",
+      "needsOwnApp": "Necesita tu aplicación de API",
+      "needsOwnAppDetail": "Crea una aplicación web en el portal de desarrolladores de {{app}} y pega aquí sus datos.",
+      "failedFixableDetail": "La conexión no terminó.",
+      "tryAgain": "Reintentar",
+      "chooseResource": "Elige la organización en la que debe trabajar {{name}}.",
+      "ownApp": {
+        "redirectUri": "URI de redirección",
+        "clientId": "ID de cliente",
+        "clientSecret": "Secreto de cliente",
+        "secretNote": "{{name}} nunca ve el secreto y no se guarda en este chat.",
+        "save": "Guardar y conectar",
+        "saving": "Guardando…"
+      },
+      "failure": {
+        "oauth_invalid_client": "{{app}} no aceptó ese ID de cliente y ese secreto.",
+        "oauth_redirect_mismatch": "La URI de redirección de tu aplicación de {{app}} no coincide. Copia en ella la de abajo y vuelve a intentarlo.",
+        "oauth_access_denied": "La conexión se canceló en {{app}}.",
+        "oauth_no_organisation": "No se eligió ninguna organización en {{app}}."
+      }
     },
     "restrictedWithheld": "Esta respuesta usó fuentes a las que no tienes acceso, por lo que no se muestra.",
     "restrictedShared": "Esta respuesta usó fuentes que no están disponibles para todas las personas que leen este canal.",

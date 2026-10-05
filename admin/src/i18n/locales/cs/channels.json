@@ -621,7 +621,26 @@
       "pausedRoutines": "Připojení selhalo {{time}}. Pozastavené rutiny: {{count}}. Po opětovném připojení zůstanou pozastavené, dokud je neobnovíte.",
       "resumed": "Rutiny byly obnoveny. Pro každou byla zařazena jedna doplňující kontrola.",
       "actionFailed": "Akce nebyla dokončena. Rutiny zůstávají pozastavené; zkontrolujte připojení a zkuste to znovu.",
-      "saveKey": "Uložit a ověřit klíč"
+      "saveKey": "Uložit a ověřit klíč",
+      "needsOwnApp": "Potřebuje vaši API aplikaci",
+      "needsOwnAppDetail": "Vytvořte webovou aplikaci ve vývojářském portálu služby {{app}} a vložte sem její údaje.",
+      "failedFixableDetail": "Připojení se nedokončilo.",
+      "tryAgain": "Zkusit znovu",
+      "chooseResource": "Vyberte organizaci, ve které má {{name}} pracovat.",
+      "ownApp": {
+        "redirectUri": "Adresa přesměrování (Redirect URI)",
+        "clientId": "ID klienta",
+        "clientSecret": "Tajný klíč klienta",
+        "secretNote": "{{name}} tajný klíč nikdy neuvidí a v tomto chatu se neuchovává.",
+        "save": "Uložit a připojit",
+        "saving": "Ukládá se…"
+      },
+      "failure": {
+        "oauth_invalid_client": "Služba {{app}} toto ID klienta a tajný klíč nepřijala.",
+        "oauth_redirect_mismatch": "Adresa přesměrování ve vaší aplikaci {{app}} nesouhlasí. Zkopírujte do ní tu níže a zkuste to znovu.",
+        "oauth_access_denied": "Připojení bylo ve službě {{app}} zrušeno.",
+        "oauth_no_organisation": "Ve službě {{app}} nebyla vybrána žádná organizace."
+      }
     },
     "restrictedWithheld": "Tato odpověď vychází ze zdrojů, ke kterým nemáte přístup, proto se nezobrazuje.",
     "restrictedShared": "Tato odpověď využila zdroje, které nejsou dostupné všem čtenářům tohoto kanálu.",

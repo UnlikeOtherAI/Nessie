@@ -153,6 +153,7 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeFinanceCardsFixture ? {
             financeCards: resolve(__dirname, 'e2e/finance-cards/index.html'),
+            financeCardsConnect: resolve(__dirname, 'e2e/finance-cards/connect.html'),
           } : {}),
           ...(includeExecutorLocalMcpFixture ? {
             executorLocalMcp: resolve(__dirname, 'e2e/executor-local-mcp/index.html'),
