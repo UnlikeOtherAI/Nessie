@@ -59,8 +59,15 @@ export const startChrome = async () => {
   return {
     endpoint: `ws://127.0.0.1:${port}${path}`,
     stop: async () => {
+      const exited = child.exitCode === null ? new Promise((done) => { child.once('exit', done) }) : null
       await stopTree(child)
-      rmSync(profile, { force: true, maxRetries: 5, recursive: true })
+      await Promise.race([exited, sleep(10_000)])
+      // Windows releases a killed Chrome's profile files a moment after it exits.
+      try {
+        rmSync(profile, { force: true, maxRetries: 20, recursive: true, retryDelay: 250 })
+      } catch (error) {
+        console.warn(`[secure-entry] left the Chrome profile at ${profile}: ${error instanceof Error ? error.message : error}`)
+      }
     },
   }
 }
