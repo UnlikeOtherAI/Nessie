@@ -29,7 +29,9 @@ export const admitRunAttachmentRead = async (prisma: PrismaClient, scope: RunFil
   if (!attachment) return null
   const context: AttachmentReadContext = {
     prisma, actorContext: scope.actorContext, consumedSources: scope.consumedSources,
-    channel: { id: scope.channelId, organizationId: parseOrganizationId(scope.organizationId), owningTeamId: scope.owningTeamId },
+    channel: {
+      id: scope.channelId, organizationId: parseOrganizationId(scope.organizationId), owningTeamId: scope.owningTeamId,
+    },
   }
   try {
     await admitAttachmentRead(context, attachment)
