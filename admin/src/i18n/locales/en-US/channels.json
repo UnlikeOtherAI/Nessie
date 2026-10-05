@@ -14,6 +14,7 @@
   "channels": {
     "messagePersonalAssistant": "Message Personal Assistant",
     "messageRecipient": "Message {{recipient}}",
+    "messageWorkingAgent": "Message {{recipient}} — it reads this at its next step",
     "messageRoom": "Message #{{channel}} or @mention an agent",
     "channelFallback": "channel",
     "scope": "Channels",

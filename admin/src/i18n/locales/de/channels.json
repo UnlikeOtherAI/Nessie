@@ -14,6 +14,7 @@
   "channels": {
     "messagePersonalAssistant": "Persönlichem Assistenten schreiben",
     "messageRecipient": "Nachricht an {{recipient}}",
+    "messageWorkingAgent": "Nachricht an {{recipient}} — wird beim nächsten Schritt gelesen",
     "messageRoom": "Nachricht in #{{channel}} oder Agenten mit @ erwähnen",
     "channelFallback": "Kanal",
     "scope": "Kanäle",
