@@ -105,3 +105,17 @@ export const openTab = async (page, label, names, name) => {
   await page.getByRole('button', { name: new RegExp(names.join('|')) }).first().click()
   await page.getByRole('option', { name }).click()
 }
+
+/**
+ * Chooses one option of a filter strip (`role="radiogroup"`). Where the strip
+ * does not fit it collapses to a dropdown showing the current choice.
+ */
+export const chooseSegment = async (page, strip, name) => {
+  const radio = strip.getByRole('radio', { name })
+  if (await radio.count()) {
+    await radio.click()
+    return
+  }
+  await strip.getByRole('button').first().click()
+  await page.getByRole('option', { name }).click()
+}
