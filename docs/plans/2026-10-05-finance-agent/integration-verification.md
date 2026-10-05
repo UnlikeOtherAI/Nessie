@@ -28,7 +28,10 @@ text was separately approved; that approval does not approve the CFO prompt.
 | Xero/MCP typecheck closure | 19 tasks passed | `6687ec0cd` |
 | Finance card fixture | Passed; 16 screenshots, desktop and phone flows | `796954ad1` |
 | Run controls fixture | Passed; Pause, Stop and Continue request/toast checks | `796954ad1` |
-| Browser-cloud focused tests | 131 passed, 0 failed, 7 live-provider experiments skipped | `1eb42442c` |
+| Browser-cloud focused tests | 131 passed, 0 failed, 7 live-provider experiments skipped; targeted task exited 0 | `65c2a03a3` |
+| Complete finance-browser focused gate | 184 passed, 0 failed, 7 live-provider experiments skipped; 39 Turbo tasks passed, exit 0 | `94b9dc82f` |
+| Owned browser source ESLint | No errors or warnings, exit 0 | `28ce33f20` |
+| Worker build dependency closure | 32 Turbo tasks passed, exit 0 | `56ac438c7` |
 | Translation lint | All seven locales passed | `796954ad1` |
 
 The package command was `pnpm exec turbo run test --filter=@nessie/mcp-manage
@@ -50,8 +53,39 @@ takeover. The seven skipped cases require live Browserbase.
 
 ## Outstanding verification
 
-The complete core and browser server suites, secure-entry canary, final
-repository lint and required GitHub checks are still pending. This record must
+The complete core server suite, secure-entry canary, final repository lint and
+required GitHub checks still require their final recorded outcomes. This record must
 be updated with their actual outcomes before claiming integration acceptance.
 Real-model behavior and live Xero/Browserbase acceptance are not established by
 the local fixtures or scripted loop tests.
+
+## Browser commands and blocked canary
+
+The full bounded gate used `pnpm exec turbo run test:finance-browser --no-daemon
+--filter=@nessie/browser-cloud --filter=@nessie/runtime --filter=@nessie/worker
+--filter=@nessie/api --concurrency=1`, with `TZ=UTC`,
+`NESSIE_TEST_PRISTINE_DATABASE=1`, `CHROMIUM_PATH`, `OPENSSL_PATH` and a dedicated
+migrated database exported. Package results were browser-cloud 131/138 passed
+(seven live Browserbase experiments skipped), runtime 3/3, worker 30/30 and API
+20/20. Worker and API database cases had no skips. The enabled Chromium case
+passed script, popup, iframe and redirect interception before request delivery
+and permitted human takeover. The first popup assertion failure supplies the
+observed red result before the fence correction.
+
+On `56ac438c7`, `pnpm exec turbo run build --filter=@nessie/worker --no-daemon
+--concurrency=1` exited 0 before `pnpm --filter @nessie/admin
+test:e2e:secure-entry` was attempted on ports 5504/5505. The canary command exited
+1 during API startup, before any canary case or screenshot: the installed
+`@deep/agent` package lacks `dist/index.js`, which the embedded worker imports.
+Its documented installed build, `pnpm --dir node_modules/@deep/agent run build`,
+also exited 1: `node ../../scripts/build-package.mjs -p tsconfig.json` resolves
+to missing `node_modules/scripts/build-package.mjs`. No upstream dependency
+repair or loader workaround was added. Canary containment remains unverified.
+
+Logs remain in the browser worktree on Minis under
+`C:/Users/ondre/Projects/Nessie/.worktrees/finance-sol-browser/.nessie/`: 
+`browser-tests.log`, `browser-cdp-green.log`, `browser-lint.log`,
+`browser-canary-build.log`, `browser-canary.log` and `browser-deep-build.log`.
+These are disposable worktree artifacts; retain them separately before cleanup
+if needed. The browser tranche produced no screenshots; the existing card and
+run-control fixture screenshots are reported above.
