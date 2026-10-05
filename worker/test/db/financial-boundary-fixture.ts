@@ -148,7 +148,7 @@ export const contextFor = async (prisma: PrismaClient, s: BoundarySeed, runId: s
       replyPlacement: null,
       threadId: s.threadId,
     },
-    task: { id: randomUUID() },
+    task: { id: (await prisma.task.findFirstOrThrow({ where: { runId }, select: { id: true } })).id },
   }
 }
 
@@ -170,6 +170,9 @@ export const runFor = async (
       threadId: s.threadId,
       triggerMessageId: message.id,
     },
+  })
+  await prisma.task.create({
+    data: { agentId: s.agentId, organizationId: s.organizationId, runId: run.id, status: 'inbox' },
   })
   return { id: run.id, messageId: message.id }
 }
