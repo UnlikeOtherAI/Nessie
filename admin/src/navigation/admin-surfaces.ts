@@ -165,7 +165,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     depth: 2,
     identityOf: (match) => `agent-listing:${match[1]}`,
     keyScope: () => 'agent-listing',
-    intent: { consume: ['add'], state: ['tab', 'group'] },
+    intent: { consume: ['add'], state: ['tab', 'group', 'item'] },
     parentOf: toAgentStore,
     pattern: /^\/admin\/agent-store\/([^/]+)$/,
     root: adminRoot,

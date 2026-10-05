@@ -97,6 +97,16 @@ export const AgentStoreSubmissionPage = () => {
       const params = new URLSearchParams(current)
       params.set('tab', 'inside')
       params.set('group', next)
+      params.delete('item')
+      return params
+    }, { replace: true })
+  }
+  const openItem = (itemId: string) => {
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current)
+      params.set('tab', 'inside')
+      params.set('item', itemId)
+      params.delete('group')
       return params
     }, { replace: true })
   }
@@ -183,7 +193,9 @@ export const AgentStoreSubmissionPage = () => {
               {tab === 'inside' ? (
                 <ListingItemList
                   initialGroup={group}
+                  initialItemId={searchParams.get('item')}
                   items={data.items}
+                  key={searchParams.get('item') ?? 'all'}
                   onOpened={(item) => setOpened((current) => new Set(current).add(item.id))}
                   renderBody={(item) => <SubmissionItemBody item={item} versionId={data.versionId} />}
                   renderMark={(item) => (item.findings.length > 0 ? (
@@ -191,7 +203,11 @@ export const AgentStoreSubmissionPage = () => {
                   ) : null)}
                 />
               ) : tab === 'checks' ? (
-                <ListingChecksTab listing={data.listing} onReadInstructions={() => openGroup('instructions')} />
+                <ListingChecksTab
+                  listing={data.listing}
+                  onOpenItem={openItem}
+                  onReadInstructions={() => openGroup('instructions')}
+                />
               ) : (
                 <ListingAboutTab listing={data.listing} onOpenGroup={openGroup} />
               )}

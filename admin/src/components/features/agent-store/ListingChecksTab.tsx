@@ -6,6 +6,8 @@ import { findingSentenceKey } from './publish/publish-view'
 
 type ListingChecksTabProps = {
   listing: AgentListingDetail
+  /** Opens What's inside on one item — where a kept finding can be read in its text. */
+  onOpenItem: (itemId: string) => void
   onReadInstructions: () => void
 }
 
@@ -14,7 +16,7 @@ type ListingChecksTabProps = {
  * a score, and never the word "safe": a listing written to pass a check passes
  * it, so the last thing this tab says is always to read the instructions.
  */
-export const ListingChecksTab = ({ listing, onReadInstructions }: ListingChecksTabProps) => {
+export const ListingChecksTab = ({ listing, onOpenItem, onReadInstructions }: ListingChecksTabProps) => {
   const { t } = useTranslation('agentStore')
   const dates = useStoreDates()
   const { checks } = listing
@@ -57,7 +59,15 @@ export const ListingChecksTab = ({ listing, onReadInstructions }: ListingChecksT
           <ul className="mt-2 grid gap-1 text-sm text-[color:var(--tx3)]">
             {checks.kept.map((entry) => (
               <li key={`${entry.itemId}-${entry.detector}`}>
-                {entry.itemTitle} — {t(`finding.${findingSentenceKey(entry.detector, 'reader')}`)}
+                <button
+                  className="text-left text-[color:var(--lnk)] underline pointer-coarse:min-h-11"
+                  data-testid="listing-kept-item"
+                  onClick={() => onOpenItem(entry.itemId)}
+                  type="button"
+                >
+                  {entry.itemTitle}
+                </button>
+                {' — '}{t(`finding.${findingSentenceKey(entry.detector, 'reader')}`)}
               </li>
             ))}
           </ul>

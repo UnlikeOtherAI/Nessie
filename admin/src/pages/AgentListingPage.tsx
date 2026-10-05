@@ -57,6 +57,16 @@ export const AgentListingPage = () => {
       const params = new URLSearchParams(current)
       params.set('tab', 'inside')
       params.set('group', next)
+      params.delete('item')
+      return params
+    }, { replace: true })
+  }
+  const openItem = (itemId: string) => {
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current)
+      params.set('tab', 'inside')
+      params.set('item', itemId)
+      params.delete('group')
       return params
     }, { replace: true })
   }
@@ -132,9 +142,13 @@ export const AgentListingPage = () => {
               role="tabpanel"
             >
               {tab === 'inside' ? (
-                <ListingInsideTab group={group} slug={listing.slug} />
+                <ListingInsideTab group={group} itemId={searchParams.get('item')} slug={listing.slug} />
               ) : tab === 'checks' ? (
-                <ListingChecksTab listing={listing} onReadInstructions={() => openGroup('instructions')} />
+                <ListingChecksTab
+                  listing={listing}
+                  onOpenItem={openItem}
+                  onReadInstructions={() => openGroup('instructions')}
+                />
               ) : tab === 'versions' ? (
                 <ListingVersionsTab versions={listing.versions} />
               ) : tab === 'manage' && listing.manage ? (

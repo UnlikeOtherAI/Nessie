@@ -22,7 +22,12 @@ const ItemText = ({ item, slug }: { item: AgentListingItemSummary; slug: string 
  * What's inside — everything the agent will be given, readable before adding
  * it. What a person can add is what they can read first.
  */
-export const ListingInsideTab = ({ group, slug }: { group: ListingGroup | null; slug: string }) => {
+export const ListingInsideTab = ({ group, itemId, slug }: {
+  group: ListingGroup | null
+  /** An item to open on, from a kept finding on the Checks tab. */
+  itemId: string | null
+  slug: string
+}) => {
   const { t } = useTranslation('agentStore')
   const items = useAgentListingItems(slug)
 
@@ -37,7 +42,10 @@ export const ListingInsideTab = ({ group, slug }: { group: ListingGroup | null; 
       <p className="text-xs text-[color:var(--tx3)]">{t('listing.exactText')}</p>
       <ListingItemList
         initialGroup={group}
+        initialItemId={itemId}
         items={items.data.items}
+        // A different item to open on is a different reading: start it folded as the link asks.
+        key={itemId ?? 'all'}
         renderBody={(item) => <ItemText item={item} slug={slug} />}
       />
     </div>

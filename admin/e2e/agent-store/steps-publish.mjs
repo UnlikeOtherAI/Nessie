@@ -59,6 +59,10 @@ const chooseStep = async (context, viewport) => {
   await page.getByTestId('publish-group-schedules-fold').click()
   await page.getByTestId(`publish-group-schedules-row-${item(14)}`)
     .getByText('Tied to something that only exists here').waitFor()
+  // A schedule's timing is said in words, never as its expression.
+  const sweep = await page.getByTestId(`publish-group-schedules-row-${item(13)}`).innerText()
+  assert.match(sweep, /08:00/)
+  assert.equal(sweep.includes('* *'), false)
   assert.equal(
     await page.getByTestId('publish-sharing').innerText(),
     'Sharing 2 instruction documents, 1 document, 4 things it learned, 1 checklist, 1 schedule.',
