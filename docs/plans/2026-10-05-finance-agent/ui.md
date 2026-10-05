@@ -306,3 +306,8 @@ Fixture screenshots can be retained outside a disposable worktree with
 `NESSIE_FINANCE_ARTIFACTS_DIR`; finance-cards and run-stop use separate
 subdirectories there. The working-agent composer hint appears only in a
 one-person agent DM with a live run for that composer’s reply scope.
+
+The working-agent composer placeholder is rendered with the shared `ChannelComposer`
+in `pnpm --filter @nessie/admin test:e2e:working-composer`: desktop and phone
+show the next-step hint while that scoped run is live and restore the ordinary
+recipient placeholder when it ends.
