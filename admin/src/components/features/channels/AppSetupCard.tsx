@@ -182,20 +182,10 @@ export const AppSetupCardView = ({
         {t(card.recovery ? 'child.appSetup.actionFailed' : 'child.appSetup.failedDetail')}
       </p> : null}
       {failure ? <AppSetupFailureNote app={app} code={failure} /> : null}
-      {card.redirectUri && (card.status === 'needs_client' || failure === 'oauth_redirect_mismatch')
+      {/* A mismatch is fixed before trying again, so its value sits above the app's Try again. */}
+      {card.redirectUri && card.status !== 'needs_client' && failure === 'oauth_redirect_mismatch'
         ? <AppSetupRedirectUri value={card.redirectUri} />
         : null}
-      {card.status === 'needs_client' && onClient ? (
-        <AppSetupOwnAppForm agentName={card.agent.name} onSubmit={onClient} pending={Boolean(actionPending)} />
-      ) : null}
-      {card.status === 'selecting_resources' && onResource && (card.resources?.length ?? 0) > 0 ? (
-        <AppSetupResources
-          agentName={card.agent.name}
-          onChoose={onResource}
-          pending={Boolean(actionPending)}
-          resources={card.resources ?? []}
-        />
-      ) : null}
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {card.candidates.map((candidate) => (
           <div
@@ -230,6 +220,19 @@ export const AppSetupCardView = ({
           </div>
         ))}
       </div>
+      {/* What the app needs from the person comes after the app it is for. */}
+      {card.status === 'needs_client' && card.redirectUri ? <AppSetupRedirectUri value={card.redirectUri} /> : null}
+      {card.status === 'needs_client' && onClient ? (
+        <AppSetupOwnAppForm agentName={card.agent.name} onSubmit={onClient} pending={Boolean(actionPending)} />
+      ) : null}
+      {card.status === 'selecting_resources' && onResource && (card.resources?.length ?? 0) > 0 ? (
+        <AppSetupResources
+          agentName={card.agent.name}
+          onChoose={onResource}
+          pending={Boolean(actionPending)}
+          resources={card.resources ?? []}
+        />
+      ) : null}
       {card.action === 'resume' && onResume ? (
         <button type="button" className="admin-button admin-button-primary mt-3" disabled={actionPending}
           onClick={(event) => { event.stopPropagation(); onResume() }}>
