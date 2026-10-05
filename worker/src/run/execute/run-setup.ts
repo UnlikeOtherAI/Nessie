@@ -43,7 +43,7 @@ import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
 import { prepareRunExecutorToolset } from './run-setup-executor.js'
 import { viewerSatisfiesBasis } from '@nessie/runtime'
 import { resolveLiveEntitlements } from '@nessie/runtime'
-import { resolveDisclosureViewer } from './disclosure-viewer.js'
+import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { loadToolSelection } from './tool-registry.js'
 import {
@@ -413,18 +413,7 @@ export const prepareRunExecution = async (
   // own turn — reading as that person, not as someone they act for — what
   // enters from here on is what their request fetched, and a reply built only
   // on it is them sharing it with the room (rule 4, `roomShareOf`).
-  if (
-    liveRequester
-    && viewer.kind === 'user'
-    && viewer.userId === payload.actorContext.actor.actorId
-    && !context.run.delegationInvocationId
-  ) {
-    context.consumedSources.openRequestedReads({
-      messageId: payload.messageId,
-      scopeKeys: new Set(viewer.scopes.map((scope) => `${scope.scopeType}:${scope.scopeId}`)),
-      userId: viewer.userId,
-    })
-  }
+  openRunRequestedReads(context, payload, viewer, liveRequester)
 
   return {
     allowedToolIds,
