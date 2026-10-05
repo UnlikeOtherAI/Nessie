@@ -10,6 +10,9 @@ import { runDatabaseTest } from './support.js'
 runDatabaseTest('first-party receipts admit saved owner files, refuse foreign owners and refresh membership', async (t) => {
   const f = await seedSpreadsheetRun('receipt-access')
   t.after(f.cleanup)
+  f.context.actorContext = { ...f.context.actorContext,
+    actor: { actorType: 'user', actorId: f.userId, roles: ['owner'] },
+  }
   const bytes = Buffer.from('receipt')
   const attachment = await f.prisma.attachment.create({ data: {
     organizationId: f.organizationId, uploaderId: f.userId, filename: 'receipt.pdf',
@@ -40,6 +43,9 @@ runDatabaseTest('first-party receipts admit saved owner files, refuse foreign ow
 runDatabaseTest('first-party receipts inherit private message provenance and refuse another team', async (t) => {
   const f = await seedSpreadsheetRun('receipt-private')
   t.after(f.cleanup)
+  f.context.actorContext = { ...f.context.actorContext,
+    actor: { actorType: 'user', actorId: f.userId, roles: ['owner'] },
+  }
   const channel = await f.prisma.channel.update({
     where: { id: f.context.channel.id }, data: { visibility: 'private' },
   })
