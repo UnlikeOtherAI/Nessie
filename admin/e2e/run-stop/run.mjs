@@ -136,6 +136,7 @@ try {
         'Message CTO — it reads this at its next step')
       await composer.screenshot({ path: resolve(screenshots, `working-composer-${name}.png`) })
       await fixture.page.evaluate((id) => window.__runStopFixture.streamDone(id), RUN_CHANNEL)
+      await composer.locator('[role="textbox"][data-placeholder="Message CTO"]').waitFor()
       assert.equal(await editor.getAttribute('data-placeholder'), 'Message CTO')
       assert.deepEqual(fixture.errors, [])
       await fixture.context.close()
