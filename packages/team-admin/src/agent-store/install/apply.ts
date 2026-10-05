@@ -356,6 +356,8 @@ export const installAgentListing = async (
       authorType: 'user',
       organizationId: place.organizationId,
       provisionOnly: true,
+      origin: 'import',
+      trust: 'unverified_import',
       uploaderId: actor.actor.actorId,
     })
     await writeDocuments(context, documents)
@@ -366,6 +368,7 @@ export const installAgentListing = async (
         data: {
           agentId: agent.id,
           installedByUserId: actor.actor.actorId,
+          includeLearned: body.include.learned,
           listingId: listing.id,
           organizationId: place.organizationId,
           teamId: place.teamId,
