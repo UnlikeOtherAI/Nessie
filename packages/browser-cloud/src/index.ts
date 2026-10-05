@@ -197,4 +197,6 @@ export {
 
 export { LOCAL_CDP_ENDPOINT_ENV, localCdpProviderFromEnv } from './local-cdp-provider.js'
 
-export { draftsOnlyRequestRefusal, installRequestFence, DRAFTS_ONLY_BLOCKED_SITES, type RequestFenceClient } from './request-fence.js'
+export {
+  draftsOnlyRequestRefusal, installRequestFence, DRAFTS_ONLY_BLOCKED_SITES, type RequestFenceClient,
+} from './request-fence.js'

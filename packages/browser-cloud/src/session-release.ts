@@ -4,7 +4,7 @@ import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { connectCdp, type CdpClient } from './cdp-client.js'
 import { CAPTURE_TIMEOUT_MS, captureSessionTabs } from './agent-browser-tabs.js'
 import { forgetSecureEntries } from './secure-entry.js'
-import { loadSessionCapability } from './session-capability.js'
+import { loadSessionReleaseCapability } from './session-capability.js'
 import {
   BLOCKING_SESSION_STATUSES,
   LIVE_SESSION_STATUSES,
@@ -193,7 +193,7 @@ export const releaseCloudBrowserSession = async (
   })
   const capture = !input.skipCapture && owner.browser.agentBrowserId !== null
   if ((capture || others > 0) && owner.browser.status === 'active' && deps.encryptionSecret) {
-    const capability = await loadSessionCapability(deps.prisma, {
+    const capability = await loadSessionReleaseCapability(deps.prisma, {
       sessionId: input.sessionId,
       encryptionSecret: deps.encryptionSecret,
     })
