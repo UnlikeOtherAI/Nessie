@@ -103,6 +103,12 @@ export {
   sweepPendingThreadMessages,
   type ThreadRunClaimOutcome,
 } from './thread-serialization.js'
+export {
+  claimSteeringMessages,
+  findSteeringCandidates,
+  steeredMessageIdsOfRun,
+  type SteeringCandidate,
+} from './thread-steering.js'
 
 // Single source of truth for the Prisma connection across api/, worker/, and the
 // seed CLI. A module-scoped singleton means that when the worker runs embedded in

@@ -10,13 +10,17 @@ import { setAgentStatus } from './lifecycle.js'
 import { publishAgentStatus } from './realtime.js'
 import { replyDestination } from './reply-delivery.js'
 import type { RunInference } from './run-inference.js'
+import { createRunSteering } from './run-steering.js'
 import { buildScopes } from './scopes.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ToolProgressDescriber } from './tool-progress.js'
 import { recordToolEnd } from './tool-events.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
-/** Run-owned lifecycle hooks: cancellation, retained context, progress and checkpoints. */
+/**
+ * Run-owned lifecycle hooks: cancellation and pause, messages taken mid-run,
+ * retained context, progress and checkpoints.
+ */
 export const createRunLoopLifecycle = (
   deps: ExecutionDependencies,
   payload: RunExecuteJobPayload,
@@ -27,13 +31,21 @@ export const createRunLoopLifecycle = (
     describeTool: ToolProgressDescriber
     inference: RunInference
     invocationSink: InvocationRecord[]
+    /** A DeepWater hand-off turn keeps its server-authored prompt and takes nothing mid-run. */
+    isHandoffTurn: boolean
     normalizeToolName: (name: string) => string
     thinkingRecorder: ThinkingRecorder
   },
-): Pick<AgenticLoopInput, 'checkCancelled' | 'compactContext' | 'callbacks' | 'reviewCompletion'> => {
+): Pick<AgenticLoopInput,
+  'checkCancelled' | 'checkPaused' | 'compactContext' | 'callbacks' | 'deliverSteering' | 'reviewCompletion'> => {
   const { normalizeToolName } = input
   let continuationPending = false
+  const deliverSteering = createRunSteering(deps, payload, context, {
+    crashCheckpoint: input.crashCheckpoint,
+    isHandoffTurn: input.isHandoffTurn,
+  })
   return {
+    ...(deliverSteering ? { deliverSteering } : {}),
     reviewCompletion: async (messages, outputText, options) => {
       if (context.run.delegationAwaitingResults) return { needsFollowUp: false, reason: 'Waiting for delegated results.', invocations: [] }
       await input.thinkingRecorder.appendStatus('checking_completion')
@@ -54,6 +66,16 @@ export const createRunLoopLifecycle = (
         select: { cancelRequestedAt: true },
       })
       return row?.cancelRequestedAt != null
+    },
+    // The same read for `POST /api/runs/:id/pause`'s flag. The loop asks it
+    // after the cancel probe at the same boundaries and hands back a paused
+    // result, which `run-outcome.ts` checkpoints (`stopReason: 'paused'`).
+    checkPaused: async () => {
+      const row = await deps.prisma.run.findUnique({
+        where: { id: context.run.id },
+        select: { pauseRequestedAt: true },
+      })
+      return row?.pauseRequestedAt != null
     },
     compactContext: async ({ messages, targetTokens }) =>
       runContextCompaction({

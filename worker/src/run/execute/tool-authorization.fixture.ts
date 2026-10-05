@@ -420,7 +420,7 @@ export const runLoop = async (input: {
       // Crash checkpoints are exercised in `worker/test/db/`; these cases are
       // about authorization, so the writer records nothing and says so (false:
       // nothing became durable).
-      crashCheckpoint: { write: async () => false },
+      crashCheckpoint: { write: async () => false, writeWithin: async () => false },
       deepWaterHandoffGuard: quietGuard(),
       executorToolset,
       identityToolIds: new Set<string>(),

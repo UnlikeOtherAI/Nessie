@@ -18,10 +18,12 @@ export type RunStopReason =
 // How a run's work ended for checkpoint/metadata purposes: a hard stop reason,
 // or `wound_down` — the model was told the run was ending (spec §3a) and chose
 // to finish and hand over, so no system notice is posted; the checkpoint is
-// still written quietly so a follow-up resumes with full state.
+// still written quietly so a follow-up resumes with full state — or `paused`,
+// the same handover a person asked for.
 export type RunEndReason =
   | RunStopReason
   | 'wound_down'
+  | 'paused'
   | 'approval_required'
   | 'card_response'
   | 'access_required'

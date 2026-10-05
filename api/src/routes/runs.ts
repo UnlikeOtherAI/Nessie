@@ -11,6 +11,7 @@ import {
   listActiveRuns,
   listRestartableRuns,
   requestRunCancellation,
+  requestRunPause,
   restartRun,
 } from '../services/runs.js'
 import type { RouteDeps } from './types.js'
@@ -106,6 +107,44 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
       case 'cancel_requested':
         reply.code(202)
         return createApiResponse({ status: 'cancel_requested' })
+    }
+  })
+
+  // Cooperative pause: the run keeps its place. A working run gets a flag the
+  // agentic loop reads at the same boundaries as the cancel flag, and stops
+  // there with a checkpoint that Continue or a reply resumes; its notice says
+  // so and carries `metadata.runStop` with `stopReason: 'paused'`. Anything
+  // that is not working has nothing to pause.
+  app.post('/api/runs/:runId/pause', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+
+    const { runId } = request.params as { runId: string }
+    const result = await requestRunPause(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      pausedByUserId: actorContext.actor.actorId,
+      runId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+    })
+
+    switch (result.kind) {
+      case 'not_found':
+        sendApiError(reply, 404, 'RUN_NOT_FOUND', 'Run not found')
+        return reply
+      case 'handoff_managed':
+        sendApiError(reply, 409, 'RUN_HANDOFF_MANAGED', HANDOFF_CANCEL_HINT)
+        return reply
+      case 'not_pausable':
+        sendApiError(
+          reply,
+          409,
+          'RUN_NOT_PAUSABLE',
+          `Run is ${result.status}; only a working run outside a delegated job can be paused`,
+        )
+        return reply
+      case 'pause_requested':
+        reply.code(202)
+        return createApiResponse({ status: 'pause_requested' })
     }
   })
 

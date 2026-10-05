@@ -169,6 +169,10 @@ export const prepareRunStop = async (
  * quietly (reason `wound_down`) so a reply or the Continue button resumes with
  * full state. Returns null when the checkpoint could not be produced; the run
  * still completes normally, it just loses the resume affordance.
+ *
+ * A pause takes the same handover with reason `paused` (`prepareRunPause`):
+ * a person asked the run to stop and keep its place, so it is continuable
+ * whoever started it.
  */
 export const prepareWindDownHandover = async (
   deps: ExecutionDependencies,
@@ -180,6 +184,7 @@ export const prepareWindDownHandover = async (
     invocationSink: InvocationRecord[]
     loopResult: LoopResult
     priorGeneration: number
+    reason: 'paused' | 'wound_down'
   },
 ): Promise<RunStopPlan['runStopMetadata'] | null> => {
   try {
@@ -199,7 +204,7 @@ export const prepareWindDownHandover = async (
       generation: input.priorGeneration + 1,
       note,
       organizationId: context.channel.organizationId,
-      reason: 'wound_down',
+      reason: input.reason,
       rootMessageId: context.replyRootMessageId ?? null,
       runId: context.run.id,
       sources,
@@ -208,13 +213,71 @@ export const prepareWindDownHandover = async (
     })
     return {
       checkpointId,
-      continuable: isInteractiveRun(payload),
+      continuable: input.reason === 'paused' || isInteractiveRun(payload),
       runId: context.run.id,
-      stopReason: 'wound_down',
+      stopReason: input.reason,
     }
   } catch (error) {
-    console.error('[worker] failed to checkpoint wound-down run', context.run.id, error)
+    console.error(`[worker] failed to checkpoint ${input.reason} run`, context.run.id, error)
     return null
+  }
+}
+
+// Member-visible copy for a paused run, appended to (or standing in for) its
+// partial answer. Units of work only, like every stop notice.
+export const buildPauseStopNotice = (hadPartialText: boolean, continuable: boolean): string => {
+  const next = continuable
+    ? 'Reply or press Continue to pick up where it stopped.'
+    : 'Its place could not be saved; reply to have me start again.'
+  return hadPartialText
+    ? `_⏸️ This run was paused here, so the answer above may be incomplete. ${next}_`
+    : `⏸️ This run was paused before it produced an answer. ${next}`
+}
+
+/**
+ * A run a person paused (`POST /api/runs/:id/pause`): the wind-down handover
+ * with reason `paused` — a checkpoint whose note a Continue press or a reply
+ * resumes — its `run.paused` event saying who asked and when, and the notice
+ * stamped `runStop` so the admin offers Continue on it.
+ */
+export const prepareRunPause = async (
+  deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload,
+  context: RunContext,
+  input: {
+    goal: string
+    hadPartialText: boolean
+    inference: RunInference
+    invocationSink: InvocationRecord[]
+    loopResult: LoopResult
+    priorGeneration: number
+  },
+): Promise<{ notice: string; runStopMetadata: RunStopPlan['runStopMetadata'] }> => {
+  const handover = await prepareWindDownHandover(deps, payload, context, { ...input, reason: 'paused' })
+  const request = await deps.prisma.run.findUnique({
+    where: { id: context.run.id },
+    select: { pauseRequestedAt: true, pauseRequestedByUserId: true },
+  })
+  await deps.prisma.taskEvent.create({
+    data: {
+      eventType: 'run.paused',
+      payload: {
+        checkpointId: handover?.checkpointId ?? null,
+        costCents: input.loopResult.totalCostCents,
+        hadPartialText: input.hadPartialText,
+        iterations: input.loopResult.iterations,
+        pauseRequestedAt: request?.pauseRequestedAt?.toISOString() ?? null,
+        pausedByUserId: request?.pauseRequestedByUserId ?? null,
+        tokensUsed: input.loopResult.totalTokensUsed,
+        toolCallsUsed: input.loopResult.toolCallsUsed,
+        wallclockMs: input.loopResult.wallclockMs,
+      },
+      taskId: context.task.id,
+    },
+  })
+  return {
+    notice: buildPauseStopNotice(input.hadPartialText, handover !== null),
+    runStopMetadata: handover ?? { continuable: false, runId: context.run.id, stopReason: 'paused' },
   }
 }
 
