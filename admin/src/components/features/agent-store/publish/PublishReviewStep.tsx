@@ -101,18 +101,22 @@ export const PublishReviewStep = ({ onBack, version }: PublishReviewStepProps) =
     organization: t('publish.publishOrganization'),
     team: t('publish.publishTeam'),
   }
-  const headerActions: PageHeaderAction[] = editable ? [
-    {
-      disabled: !version.gate.ready || actions.publish.isPending,
+  // The primary action keeps its place while the copy is being prepared — disabled,
+  // so what will happen next is on screen before it can. A failed preparation
+  // offers the way back to step 1, where "share fewer items" is done.
+  const preparing = version.status === 'preparing'
+  const headerActions: PageHeaderAction[] = [
+    ...(editable || preparing ? [{
+      disabled: !editable || !version.gate.ready || actions.publish.isPending,
       id: 'publish-submit',
       label: actions.publish.isPending ? t('publish.publishing') : publishLabel[version.audience],
       onSelect: publish,
       primary: true,
       priority: 100,
-    },
-    { id: 'publish-change', label: t('publish.changeShared'), onSelect: () => setConfirm('change'), priority: 60 },
-    { id: 'publish-discard', label: t('publish.discard'), onSelect: () => setConfirm('discard'), priority: 50 },
-  ] : [
+    }] : []),
+    ...(editable || version.status === 'failed' ? [{
+      id: 'publish-change', label: t('publish.changeShared'), onSelect: () => setConfirm('change'), priority: 60,
+    }] : []),
     { id: 'publish-discard', label: t('publish.discard'), onSelect: () => setConfirm('discard'), priority: 50 },
   ]
   const panel = (item: NonNullable<typeof selected>) => (

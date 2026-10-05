@@ -110,7 +110,11 @@ export const listingSteps = async (context, viewport) => {
     'Nobody at Nessie has read this listing. It is shared inside your team.',
   )
   await team.getByTestId('listing-kept').getByText('The publisher kept 2 flagged passages.').waitFor()
-  await team.getByTestId('listing-kept').getByText('personality.md — Text that tells the agent to hide what it does.').waitFor()
+  const kept = team.getByTestId('listing-kept')
+  await kept.getByText('personality.md — Text that tells the agent to hide what it does.').waitFor()
+  // To a reader the organisation is the publisher's, and the name that matched is never shown.
+  await kept.getByText('Handle a refund — A name from the publisher\'s organisation.', { exact: true }).waitFor()
+  assert.equal((await kept.innerText()).includes('“'), false)
   await shoot(team, viewport, 'listing-checks-team')
   await team.close()
 

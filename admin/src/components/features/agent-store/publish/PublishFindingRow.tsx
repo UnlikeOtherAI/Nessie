@@ -3,7 +3,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { useStoreDates } from '../agent-store-dates'
-import { findingKey } from './publish-view'
+import { findingSentenceKey } from './publish-view'
 
 type PublishFindingRowProps = {
   /** Null on a reviewer's reading: a reviewer decides the submission, not a finding. */
@@ -65,7 +65,10 @@ export const PublishFindingRow = ({ actions, finding, text }: PublishFindingRowP
           {requirementLabel[finding.requirement]}
         </Pill>
         <p className="min-w-0 flex-1 text-sm text-[color:var(--tx)]">
-          {t(`finding.${findingKey(finding.detector)}`, { match: finding.match ?? '' })}
+          {/* Without actions this is a reviewer's reading, for whom the organisation is the publisher's. */}
+          {t(`finding.${findingSentenceKey(finding.detector, actions ? 'publisher' : 'reviewer')}`, {
+            match: finding.match ?? '',
+          })}
           <span className="text-[color:var(--tx3)]"> · {t('publish.line', { line: finding.line })}</span>
         </p>
       </div>
