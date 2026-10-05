@@ -19,11 +19,11 @@
 //   DATABASE_URL=… NAV_E2E_API_PORT=5620 NAV_E2E_ADMIN_PORT=5621 \
 //   CHROMIUM_PATH=… pnpm --filter @nessie/admin test:e2e:secure-entry
 import { randomUUID } from 'node:crypto'
-import { writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { detectSecrets } from '@nessie/schemas'
+import { detectSecrets, redactDetectedSecrets } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import { chromium } from 'playwright-core'
 
@@ -47,6 +47,31 @@ const waitFor = async (read, label, timeoutMs = 120_000) => {
     await sleep(250)
   }
   throw new Error(`Timed out waiting for ${label}.`)
+}
+
+/** Initial render diagnostics only; stop listening before any canary is entered. */
+const watchRenderDiagnostics = (viewer) => {
+  let remaining = 24
+  const report = (kind, message) => {
+    if (remaining-- <= 0) return
+    console.error(`[secure-entry render] ${kind}: ${redactDetectedSecrets(message).slice(0, 2000)}`)
+  }
+  const onConsole = (message) => {
+    if (['error', 'warning'].includes(message.type())) report(message.type(), message.text())
+  }
+  const onError = (error) => report('pageerror', error.stack ?? error.message)
+  const onFailed = (request) => {
+    const url = new URL(request.url())
+    report('requestfailed', `${request.method()} ${url.origin}${url.pathname}: ${request.failure()?.errorText ?? ''}`)
+  }
+  viewer.on('console', onConsole)
+  viewer.on('pageerror', onError)
+  viewer.on('requestfailed', onFailed)
+  return () => {
+    viewer.off('console', onConsole)
+    viewer.off('pageerror', onError)
+    viewer.off('requestfailed', onFailed)
+  }
 }
 
 /** Every text and JSON column holding any needle: the generic scan; only `bytea` (the sealed value) is outside it. */
@@ -201,10 +226,22 @@ const main = async () => {
     viewer.on('websocket', (socket) => socket.on('framereceived', ({ payload }) => frames.push(String(payload))))
     // A fresh Vite server compiles the admin on its first page load, which can
     // take minutes on a busy machine; pay for it once, before any card waits.
-    await viewer.goto(`${ADMIN_URL}/channels/${agent.homeChannelId}`, { timeout: 600_000, waitUntil: 'domcontentloaded' })
-    await viewer.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 0) > 0, null, {
-      timeout: 600_000,
-    })
+    const stopRenderDiagnostics = watchRenderDiagnostics(viewer)
+    try {
+      await viewer.goto(`${ADMIN_URL}/channels/${agent.homeChannelId}`, { timeout: 600_000, waitUntil: 'domcontentloaded' })
+      await viewer.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 0) > 0, null, {
+        timeout: 600_000,
+      })
+    } catch (error) {
+      const folder = process.env.SECURE_ENTRY_E2E_SCREENSHOT_DIRECTORY
+      if (folder) {
+        await mkdir(folder, { recursive: true })
+        await viewer.screenshot({ path: join(folder, 'initial-render-failure.png'), fullPage: true }).catch(() => undefined)
+      }
+      throw error
+    } finally {
+      stopRenderDiagnostics()
+    }
 
     const ran = []
     for (const page of PAGES) {
