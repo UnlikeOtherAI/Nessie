@@ -6,13 +6,12 @@ import {
   steeredMessageIdsOfRun,
   type SteeringCandidate,
 } from '@nessie/db'
-import type { ProviderMessage } from '@nessie/runtime'
+import { isOneOnOneAgentRoom, type ProviderMessage } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import type { AgenticLoopInput } from '../agentic-loop-types.js'
 import { fileServiceFor } from '../file-service.js'
 import type { LoopResumeState } from '../loop-resume.js'
-import { isOneOnOneAgentRoom } from '../orchestrate-one-on-one.js'
 import { persistCurrentRunBasis, roomRestrictionOf } from './agent-message.js'
 import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import { createConsumedSourceSink, type ConsumedSourceSink } from './disclosure-basis.js'
