@@ -1,3 +1,4 @@
+import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { isAdminActor } from '@nessie/schemas'
 import { ExecutorError } from '@nessie/executor-manage'
 import { Prisma } from '@prisma/client'
@@ -209,30 +210,17 @@ const assertBrowserSignInDone = async (
 ): Promise<void> => {
   const signIn = readBrowserSignIn(card.browserLogin);
   if (!signIn) return;
-  const [signedIn, stillOpen] = await Promise.all([
-    // Signed in since the agent asked: a login from before the card is what
-    // the agent already had, so it is not what the card asked for.
-    deps.prisma.agentBrowserLogin.count({
-      where: { agentBrowserId: signIn.agentBrowserId, userId, lastSignedInAt: { gte: card.createdAt } },
-    }),
-    deps.prisma.cloudBrowserSession.count({
-      where: {
-        browser: { agentBrowserId: signIn.agentBrowserId },
-        agentId: null,
-        requestedByUserId: userId,
-        status: { in: ["allocating", "active", "releasing"] },
-        expiresAt: { gt: new Date() },
-      },
-    }),
-  ]);
-  if (signedIn === 0) {
+  const progress = await browserSignInProgress(deps.prisma, {
+    agentBrowserId: signIn.agentBrowserId, agentId: card.agentId, userId, createdAt: card.createdAt,
+  });
+  if (progress === 'waiting') {
     throw new AgentCardResponseError(
       409,
       "BROWSER_SIGN_IN_MISSING",
       `Sign in first: open your browser on the ${signIn.session} session, take the controls and sign in, then press Done.`,
     );
   }
-  if (stillOpen > 0) {
+  if (progress === 'open') {
     throw new AgentCardResponseError(
       409,
       "BROWSER_SIGN_IN_STILL_OPEN",
