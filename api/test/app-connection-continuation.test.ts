@@ -1,3 +1,4 @@
+import { firstPartyToolDescriptors, firstPartyToolClass } from '@nessie/mcp-manage'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -91,19 +92,28 @@ databaseTest('usable Xero grants read and draft only to its requesting agent', a
     installedBy: seed.user.id, lifecycleState: 'active', requiresExplicitToolGrant: true,
     transportConfig: { tenant: { id: '00000000-0000-4000-8000-00000000000f', name: 'Demo Company' } },
   } })
-  const tools = await Promise.all(['organisation_get', 'bill_draft_create', 'execute'].map((name, index) => prisma.toolRegistryEntry.create({
-    data: { organizationId: seed.organization.id, scopeKey: instance.id, toolId: `mcp:${instance.id}:${name}`,
-      mcpInstanceId: instance.id, label: name, description: name, overview: name, handlerKind: 'mcp',
-      source: 'mcp_remote', transport: 'mcp', transportConfig: { toolName: name },
-      metadata: { firstParty: { provider: 'xero', effect: ['read', 'draft', 'execute'][index] }, requiresExplicitGrant: true },
+  const descriptors = firstPartyToolDescriptors('xero')
+  const tools = await Promise.all(descriptors.map((descriptor) => prisma.toolRegistryEntry.create({
+    data: { organizationId: seed.organization.id, scopeKey: instance.id, toolId: `mcp:${instance.id}:${descriptor.name}`,
+      mcpInstanceId: instance.id, label: descriptor.name, description: descriptor.description ?? '',
+      overview: descriptor.name, inputSchema: descriptor.inputSchema as never, handlerKind: 'mcp',
+      source: 'mcp_remote', transport: 'mcp', transportConfig: { toolName: descriptor.name },
+      metadata: { firstParty: firstPartyToolClass('xero', descriptor), requiresExplicitGrant: true },
     },
   })))
+  const forbidden = await prisma.toolRegistryEntry.create({ data: {
+    organizationId: seed.organization.id, scopeKey: instance.id, toolId: `mcp:${instance.id}:execute`,
+    mcpInstanceId: instance.id, label: 'execute', description: 'execute', overview: 'execute', handlerKind: 'mcp',
+    source: 'mcp_remote', transport: 'mcp', transportConfig: { toolName: 'execute' },
+    metadata: { firstParty: { provider: 'xero', effect: 'execute' } },
+  } })
   await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: {
     status: 'connecting', mcpInstanceId: instance.id, connectionBackend: 'mcp', failureCode: null,
   } })
   await settleAppConnectionRequest(prisma, request.id)
   const grants = await prisma.toolGrant.findMany({ where: { toolId: { in: tools.map((tool) => tool.id) } } })
-  assert.deepEqual(grants.map((grant) => grant.toolId).sort(), tools.slice(0, 2).map((tool) => tool.id).sort())
+  assert.deepEqual(grants.map((grant) => grant.toolId).sort(), tools.map((tool) => tool.id).sort())
+  assert.equal(await prisma.toolGrant.count({ where: { toolId: forbidden.id } }), 0)
   assert.ok(grants.every((grant) => grant.agentId === seed.agent.id && grant.state === 'allowed'))
   assert.match((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: seed.run.id } })).note, /Demo Company/)
 })
