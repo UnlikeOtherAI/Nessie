@@ -104,10 +104,28 @@ Removing a person from a source removes its memories from their view.
 - **Correct** (`POST …/memories/:revisionId/revisions`): the person's text
   is saved as a draft revision of the version they read — a fence, then
   `admit` with `expectedRevisionId` — whose admission authority is unverified
-  and never activates; the version in use stays in use.
+  and never activates; the version in use stays in use. So does the thought
+  the memory was admitted from, which keeps giving thought recall that same
+  wording: anything that ever activates a correction must change the thought
+  in the same step.
 - **Forget** (`POST …/memories/:revisionId/forget`): the whole record, every
-  version, for everyone it was kept for. Copies already said in a
-  conversation stay there; nothing follows a legitimate share.
+  version, for everyone it was kept for — and the Nessie thought it was
+  admitted from. What an agent learns is a thought first and a record named
+  by it (`nessie-thought:<id>`, `thoughtRecordId`) second, and thought recall
+  runs whether the agent's switch is on or off, so forgetting only the record
+  left the agent recalling what the person was told it forgot. The thought
+  goes first (`forgetThoughtOfRecord`), retired as a superseded thought is:
+  `deleted_at` takes it out of recall, deduplication, merging and admission,
+  and `remember_admission: forgotten` says why. Then the record is forgotten.
+  If the service does not answer, the agent knows less than the view shows,
+  never more, and pressing Forget again finishes it; the other order could
+  leave the service saying "forgotten" while recall still served the text,
+  with no record left to lead back to the thought. Only a thought of the
+  person's organisation and team that was handed to the service is retired,
+  and only after the check below allows the forget; a memory whose thought is
+  already gone, or that names none, is forgotten in the service alone. Copies
+  already said in a conversation stay there; nothing follows a legitimate
+  share.
 
 Who may correct or forget (`memoryCohortWritable`): a person's own personal
 memory — team-wide or this agent's — is theirs; a memory kept for the team
@@ -246,6 +264,13 @@ the way Remember does. `api/test/agent-memories-team-boundary-db.test.ts`
 proves, through the real gate on a database, that Team B's readable places
 hold nothing of Team A and that Team A's memory is absent from the view in
 Team B — even from a service that returns it — while present in Team A.
+`api/test/agent-memories-forget-db.test.ts` files a learned thought, admits it
+through the worker's admission, forgets it through the route as a person with
+the Save authority (after refusing one without it) and asks the one recall
+entry point: nobody in the room recalls it afterwards; a forget the service
+does not finish leaves the thought out of recall and is finished by pressing
+again; a memory whose thought is gone or that names none is still forgotten;
+and another team's thought is never retired.
 `worker/test/db/memory-learned-recall.test.ts` drives learned recall and
 admission through the real recall entry point and consolidation job against a
 stand-in (`worker/test/db/remember-fixture.ts`) that can return everything:

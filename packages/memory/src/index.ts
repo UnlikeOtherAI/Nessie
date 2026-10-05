@@ -97,6 +97,7 @@ export {
   getExperienceStats,
   type ExperienceStats,
   forgetMessageThoughts,
+  forgetThoughtOfRecord,
 } from './lifecycle.js'
 export { withTransaction } from './transaction.js'
 export * from './remember/index.js'
