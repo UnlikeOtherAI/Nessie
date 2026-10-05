@@ -1,0 +1,79 @@
+import type { CdpClient } from './cdp-client.js'
+
+export const DRAFTS_ONLY_BLOCKED_SITES = [
+  'xero.com', 'quickbooks.intuit.com', 'freeagent.com', 'sage.com',
+  'paypal.com', 'wise.com', 'revolut.com', 'hsbc.co.uk', 'barclays.co.uk',
+  'lloydsbank.com', 'natwest.com', 'santander.co.uk', 'chase.com',
+  'hmrc.gov.uk', 'tax.service.gov.uk', 'irs.gov',
+] as const
+const PAYMENT_HOSTS = ['api.stripe.com', 'checkout.stripe.com', 'api.paypal.com', 'api.braintreegateway.com']
+const COMMIT_PATH = /(?:^|\/)(?:checkout|place-order|place_order|submit-order|submit_order|payment|payments|pay)(?:\/|$)/i
+const beneath = (host: string, domain: string): boolean => host === domain || host.endsWith(`.${domain}`)
+
+/** Only structural URL facts; action meaning belongs to the independent model. */
+export const draftsOnlyRequestRefusal = (
+  address: string,
+  document: boolean,
+  addedBlockedSites: readonly string[] = [],
+): 'blocked_site' | 'payment_page' | null => {
+  let url: URL
+  try { url = new URL(address) } catch { return 'blocked_site' }
+  if (document && (url.protocol !== 'https:'
+    || [...DRAFTS_ONLY_BLOCKED_SITES, ...addedBlockedSites].some((site) => beneath(url.hostname, site)))) {
+    return 'blocked_site'
+  }
+  return PAYMENT_HOSTS.some((host) => beneath(url.hostname, host)) || COMMIT_PATH.test(url.pathname)
+    ? 'payment_page' : null
+}
+
+export type RequestFenceClient = CdpClient & {
+  onProtocolEvent: (listener: (event: {
+    method: string; params: Record<string, unknown>; sessionId: string | null
+  }) => void) => () => void
+}
+
+/** Install outside the model's page channel. Fail closed if installation fails. */
+export const installRequestFence = async (
+  cdp: RequestFenceClient,
+  input: {
+    humanControls: () => Promise<boolean>
+    denied: (reason: 'blocked_site' | 'payment_page', host: string) => Promise<void>
+  },
+): Promise<void> => {
+  const pageSessionId = cdp.pageSessionId()
+  if (!pageSessionId) throw new Error('No page to fence')
+  const installed = new Set<string>()
+  const install = async (sessionId: string): Promise<void> => {
+    if (installed.has(sessionId)) return
+    await cdp.call('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] }, { sessionId })
+    await cdp.call('Target.setAutoAttach', {
+      autoAttach: true, waitForDebuggerOnStart: true, flatten: true,
+    }, { sessionId })
+    installed.add(sessionId)
+  }
+  cdp.onProtocolEvent((event) => {
+    if (event.method === 'Target.attachedToTarget' && event.sessionId && installed.has(event.sessionId)) {
+      const child = event.params.sessionId
+      if (typeof child === 'string') {
+        void install(child).then(() => cdp.call('Runtime.runIfWaitingForDebugger', {}, { sessionId: child }))
+          .catch(() => cdp.close())
+      }
+      return
+    }
+    if (event.method !== 'Fetch.requestPaused' || !event.sessionId || !installed.has(event.sessionId)) return
+    const sessionId = event.sessionId
+    const requestId = event.params.requestId
+    const request = event.params.request as { url?: unknown } | undefined
+    if (typeof requestId !== 'string' || typeof request?.url !== 'string') { cdp.close(); return }
+    const address = request.url
+    void (async () => {
+      const reason = await input.humanControls() ? null
+        : draftsOnlyRequestRefusal(address, event.params.resourceType === 'Document')
+      await cdp.call(reason ? 'Fetch.failRequest' : 'Fetch.continueRequest', {
+        requestId, ...(reason ? { errorReason: 'BlockedByClient' } : {}),
+      }, { sessionId })
+      if (reason) await input.denied(reason, new URL(address).hostname)
+    })().catch(() => cdp.close())
+  })
+  await install(pageSessionId)
+}
