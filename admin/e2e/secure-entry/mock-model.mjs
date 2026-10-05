@@ -126,6 +126,12 @@ const decideMain = (body) => {
   const phase = fillId ? 'p2' : 'p1'
   const toolNames = (body.tools ?? []).map((tool) => tool?.function?.name ?? tool?.name ?? '')
   if (!BROWSER_TOOLS.every((name) => toolNames.includes(name))) {
+    // Operations are loaded through the execution-scoped catalog before they are callable.
+    const loads = messages.filter((message) => (message.tool_calls ?? [])
+      .some((call) => call.function?.name === 'tool_catalog')).length
+    if (!toolNames.includes('tool_catalog') || loads >= 2) {
+      return { text: `The browser tools are not available to this agent: ${toolNames.join(', ')}` }
+    }
     return { toolCalls: [{ arguments: { action: 'load', operationIds: BROWSER_TOOLS }, toolName: 'tool_catalog' }] }
   }
   const instructionIndex = messages.findLastIndex((message) => message.role === 'user' && textOf(message).includes('secure-entry '))
