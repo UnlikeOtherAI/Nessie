@@ -181,6 +181,11 @@
     "liveTakeControl": "Náhled v reálném čase. Chcete-li prohlížeč používat, převezměte ovládání.",
     "agentBrowser": "Prohlížeč agenta {{agent}}"
   },
+  "handoff": {
+    "signInTo": "Přihlaste se: {{sites}}",
+    "thenHandBack": "Až budete hotovi, předejte počítač zpět agentovi {{agent}}.",
+    "handBackTo": "Předat zpět agentovi {{agent}}"
+  },
   "preview": {
     "closing": "Prohlížeč se zavírá.",
     "closesIn": "Zavře se za {{time}}.",

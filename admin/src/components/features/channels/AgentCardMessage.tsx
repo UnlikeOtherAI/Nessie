@@ -28,6 +28,7 @@ import {
   type AgentCardFieldValue,
 } from './AgentCardBlocks'
 import { hasChoiceAnswer, type AgentCardChoiceAnswer, type AgentCardChoiceBlock } from './AgentCardChoice'
+import { AgentCardSignIn, signInDoorwayHere, signInPill, signInState } from './AgentCardSignIn'
 import { ChatCardShell } from './ChatCardShell'
 
 const statusKey: Record<AgentCardPresenter['status'], string> = {
@@ -141,6 +142,9 @@ export const AgentCardMessage = ({
     hasChoiceAnswer(choiceAnswerOf(block, effectiveValues, effectiveOwnAnswers)))
   // The card's only field is one single choice: its options answer the card
   // through the submitting action, whose own button is then not drawn.
+  const agentName = card.agentName ?? t('child.agentCard.theAgent')
+  const signIn = card.browserLogin ? signInPill(card.browserLogin, card.status) : null
+  const readyToHandBack = card.browserLogin ? signInState(card.browserLogin) === 'signed_in' : false
   const submitAction = card.actions.find((action) => action.submits && !action.href)
   const quickChoice = card.status === 'open' && submitAction ? findQuickAnswerChoice(card.blocks) : null
 
@@ -216,17 +220,25 @@ export const AgentCardMessage = ({
     return next
   }
 
-  // A sign-in happens in the person's own browser, in their conversation
-  // with themselves, on the session the card names. The conversation is the
-  // one the server finds or makes for them (`POST /api/dm/:userId`).
-  const openOwnBrowser = () => {
-    const signIn = card.browserLogin
-    if (!signIn || !me) return
+  // "Open computer". Where the card's conversation is the private home of its
+  // agent and this person, it opens that conversation's own Browser tool on
+  // the agent's tabs. Anywhere else the sign-in happens in the person's own
+  // browser, in their conversation with themselves, on the session the card
+  // names — the conversation the server finds or makes (`POST /api/dm/:userId`).
+  const openComputer = () => {
+    const login = card.browserLogin
+    if (!login) return
     setSubmissionError(null)
+    const here = signInDoorwayHere(login, card.cardId)
+    if (here) {
+      void navigate(here)
+      return
+    }
+    if (!me) return
     openDm.mutate(me.user.id, {
       onError: (error: Error) => setSubmissionError(formErrorMessage(error, t('child.agentCard.browserAccessError'))),
       onSuccess: (channel) => {
-        void navigate(`/channels/${channel.id}/tools/browser?session=${signIn.session}`)
+        void navigate(`/channels/${channel.id}/tools/browser?session=${login.session}`)
       },
     })
   }
@@ -252,8 +264,8 @@ export const AgentCardMessage = ({
             <h3 className="agent-card-title">
               {card.title}
             </h3>
-            <Pill size="sm" tone={statusTone[card.status]}>
-              {t(card.chatAnswer ? chatAnswerKey(card.status) : statusKey[card.status])}
+            <Pill size="sm" tone={signIn?.tone ?? statusTone[card.status]}>
+              {t(card.chatAnswer ? chatAnswerKey(card.status) : signIn?.key ?? statusKey[card.status])}
             </Pill>
           </div>
           {card.subtitle ? (
@@ -264,6 +276,7 @@ export const AgentCardMessage = ({
 
       <div className="agent-card-body">
         <AgentCardBlocks
+          agentName={agentName}
           blocks={card.blocks}
           disabled={!canRespond || respond.isPending}
           onChoiceChange={changeChoice}
@@ -293,10 +306,8 @@ export const AgentCardMessage = ({
         />
       </div>
 
-      {card.browserLogin ? (
-        <div className="agent-card-notice">
-          <p>{t(card.browserLogin.session === 'team' ? 'child.agentCard.signInTeam' : 'child.agentCard.signInPersonal')}</p>
-        </div>
+      {card.browserLogin && card.status === 'open' ? (
+        <AgentCardSignIn agentName={agentName} login={card.browserLogin} />
       ) : null}
 
       <FormError className="agent-card-error">{submissionError}</FormError>
@@ -306,21 +317,24 @@ export const AgentCardMessage = ({
           canRespond ? (
             <>
               {card.browserLogin ? (
+                // The one thing to do next is primary: open the computer, and
+                // once they have signed in and closed it, Done.
                 <button
-                  className={actionClass('secondary')}
+                  className={actionClass(readyToHandBack ? 'secondary' : 'primary')}
+                  data-testid="agent-card-open-computer"
                   disabled={openDm.isPending || respond.isPending}
                   onClick={(event) => {
                     event.stopPropagation()
-                    openOwnBrowser()
+                    openComputer()
                   }}
                   type="button"
                 >
-                  {t('child.agentCard.openOwnBrowser')}
+                  {t('child.agentCard.openComputer')}
                 </button>
               ) : null}
               {card.actions.filter((action) => !(quickChoice && action === submitAction)).map((action) => (
               <button
-                className={actionClass(action.style)}
+                className={actionClass(card.browserLogin ? (readyToHandBack ? 'primary' : 'secondary') : action.style)}
                 data-testid={`agent-card-action-${action.key}`}
                 disabled={respond.isPending || (action.submits && !choicesAnswered)}
                 key={action.key}

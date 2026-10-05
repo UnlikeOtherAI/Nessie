@@ -148,6 +148,83 @@ export const cards = {
   expired: base('A supplier I have not seen before', { action: 'none', blocks: [treatment], status: 'expired' }),
 } satisfies Record<string, AgentCardPresenter>
 
+const HOME_CHANNEL_ID = '22222222-2222-4222-8222-222222222222'
+
+const signIn = (overrides: Partial<NonNullable<AgentCardPresenter['browserLogin']>>) => ({
+  channelId: HOME_CHANNEL_ID,
+  doorway: 'here' as const,
+  mode: 'session' as const,
+  service: 'Amazon, eBay and Screwfix',
+  session: 'personal' as const,
+  sites: [
+    { host: 'www.amazon.co.uk', label: 'Amazon' },
+    { host: 'www.ebay.co.uk', label: 'eBay' },
+    { host: 'www.screwfix.com', label: 'Screwfix' },
+  ],
+  state: 'waiting' as const,
+  ...overrides,
+})
+
+const signInCard = (overrides: Partial<AgentCardPresenter>): AgentCardPresenter =>
+  base('Sign in to Amazon, eBay and Screwfix', {
+    actions: [{ key: 'done', label: 'Done', style: 'primary', submits: true }],
+    blocks: [{ markdown: 'This needs a sign-in to Amazon, eBay and Screwfix in your personal browser.', type: 'text' }],
+    browserLogin: signIn({}),
+    subtitle: 'To read your order history',
+    ...overrides,
+  })
+
+/** The sign-in card in each state of the hand-off, and the secure field's two deliveries. */
+export const handoffCards = {
+  signInWaiting: signInCard({
+    message: 'I need you signed in to three shops before I can read your orders. I have opened each sign-in page.',
+  }),
+  signInReady: signInCard({ browserLogin: signIn({ state: 'signed_in' }) }),
+  signInTeam: signInCard({
+    blocks: [{ markdown: 'This needs a sign-in to Xero in the team browser.', type: 'text' }],
+    browserLogin: signIn({ channelId: null, doorway: 'self', service: 'Xero', session: 'team', sites: [], state: 'open' }),
+    title: 'Sign in to Xero',
+  }),
+  signInRefused: signInCard({}),
+  signInDone: signInCard({
+    action: 'none',
+    resolution: {
+      actionKey: 'done',
+      actionLabel: 'Done',
+      at: '2026-10-05T13:10:00.000Z',
+      byName: 'Ondrej Rafaj',
+      byUserId: '66666666-6666-4666-8666-666666666666',
+      secrets: {},
+      values: {},
+    },
+    status: 'resolved',
+  }),
+  securePage: base('Password for www.amazon.co.uk', {
+    actions: [{ key: 'send', label: 'Send', style: 'primary', submits: true }],
+    blocks: [{
+      delivery: 'page',
+      destinationLabel: 'www.amazon.co.uk',
+      key: 'password',
+      label: 'Amazon password',
+      type: 'secret',
+    }],
+    message: 'Amazon is asking for your password again before it will show the order details.',
+  }),
+  secureStore: base('Your Xero app', {
+    actions: [{ key: 'send', label: 'Save', style: 'primary', submits: true }],
+    blocks: [{
+      delivery: 'store',
+      destinationLabel: 'Xero',
+      key: 'client_secret',
+      label: 'Client secret',
+      type: 'secret',
+    }],
+  }),
+  handoffBar: signInCard({}),
+} satisfies Record<string, AgentCardPresenter>
+
+export const HANDOFF = { agentId: AGENT_ID, channelId: HOME_CHANNEL_ID, threadId: THREAD_ID }
+
 const TODO_ID = '44444444-4444-4444-8444-444444444444'
 
 const step = (
