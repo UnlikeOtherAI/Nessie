@@ -47,7 +47,11 @@ export const recordBrowserDisclosure = (
   context.consumedSources.add(browserDisclosureScope(context.agentId, principalUserId, sharedTeamId))
 }
 
-export const poolFor = (deps: CloudBrowserDeps): SessionPoolDeps => ({ prisma: deps.prisma })
+/** The dial follows the deps, so a test's own CDP endpoint (`localCdpProviderFromEnv`) is dialled too. */
+export const poolFor = (deps: CloudBrowserDeps): SessionPoolDeps => ({
+  prisma: deps.prisma,
+  ...(deps.connect ? { connect: deps.connect } : {}),
+})
 
 export const unavailable: BrowserToolOutcome = {
   output: 'Cloud browsing is not configured on this deployment. Connect a Browserbase account in team settings first.',

@@ -32,6 +32,7 @@ export type TicketWorkScope = { standing: boolean; taskId: string }
 export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set([
   'http_fetch', 'web_fetch', 'web_search',
   'browser_open', 'browser_observe', 'browser_act', 'browser_download', 'browser_login_request', 'browser_tabs',
+  'browser_secret_request', 'browser_secret_fill',
   'dashboard_source_probe',
   'delegate', 'spawn_subtask', 'agent_peer_delegate', 'history_lookup',
   'agent_conversation_start', 'agent_conversation_send',

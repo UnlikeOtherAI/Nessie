@@ -20,6 +20,8 @@ import {
   BROWSER_LOGIN_REQUEST_TOOL_ID,
   BROWSER_OBSERVE_TOOL_ID,
   BROWSER_OPEN_TOOL_ID,
+  BROWSER_SECRET_FILL_TOOL_ID,
+  BROWSER_SECRET_REQUEST_TOOL_ID,
   BROWSER_TABS_TOOL_ID,
 } from '@nessie/runtime'
 import {
@@ -50,6 +52,8 @@ import { chooseRunBrowserSession, requestedSessionKind } from './browser-session
 import { runClose, runLoginRequest } from './browser-tool-terminal.js'
 import { runAct } from './browser-tool-act.js'
 import { runTabs } from './browser-tool-tabs.js'
+import { runSecretFill, runSecretRequest } from './secret-entry.js'
+import { filledDocumentRefusal, scrubVerbOutput, sessionScrub } from './secure-entry-output.js'
 import { scheduleTabCapture } from './tab-capture.js'
 import {
   asToolFailure,
@@ -270,7 +274,9 @@ const runOpen = async (
       return abandon(`That page could not be opened: ${
         error instanceof Error ? error.message : String(error)}`)
     }
-    const observation = await observeBrowser(attachedPageChannel(cdp))
+    const observation = await observeBrowser(attachedPageChannel(cdp), {
+      scrub: await sessionScrub(deps, deps.prisma, opened.sessionId),
+    })
     scheduleTabCapture(deps, opened.sessionId)
     return {
       output: untrustedBrowserData(renderObservation(observation)),
@@ -306,8 +312,11 @@ const runObserve = async (
       context,
       kind,
       session.sessionId,
-      async () => {
-        const observation = await observeBrowser(attachedPageChannel(cdp), parsed.data)
+      async (fresh, tx) => {
+        const observation = await observeBrowser(attachedPageChannel(cdp), {
+          ...parsed.data,
+          scrub: await sessionScrub(deps, tx, fresh.sessionId),
+        })
         return { output: untrustedBrowserData(renderObservation(observation)), success: true }
       },
     )
@@ -344,7 +353,9 @@ const runDownload = async (
       context,
       kind,
       session.sessionId,
-      async (fresh) => {
+      async (fresh, tx) => {
+        const filled = await filledDocumentRefusal(tx, { cdp, sessionId: fresh.sessionId })
+        if (filled) return filled
         return downloadFromBrowser(cdp, context, {
           gate: await originGateFor(pool, fresh.sessionId),
           nodeId,
@@ -378,6 +389,10 @@ const verbFor = (
       return runDownload
     case BROWSER_TABS_TOOL_ID:
       return runTabs
+    case BROWSER_SECRET_REQUEST_TOOL_ID:
+      return runSecretRequest
+    case BROWSER_SECRET_FILL_TOOL_ID:
+      return runSecretFill
     default:
       return null
   }
@@ -399,12 +414,16 @@ export const cloudBrowserTool = (
   if (!verb) return null
   const inputSummary = summarizeToolInput(args)
   const deps = depsFor(context)
+  // A password entered through a secure-entry card is masked in whatever text
+  // the verb returns, before anything bounds it (`secure-entry-output.ts`).
+  const scrub = (text: string): Promise<string> =>
+    (deps ? scrubVerbOutput(deps, context, text) : Promise.resolve(text))
   const settle = async (): Promise<AgenticToolResult> => {
     try {
       const outcome = deps ? await verb(deps, context, args) : unavailable
       return {
         inputSummary,
-        output: truncateToolResult(outcome.output),
+        output: truncateToolResult(await scrub(outcome.output)),
         success: outcome.success,
         // Parks the run on the card: decided after dispatch, because the card
         // has to exist before anybody can press it.
@@ -415,7 +434,7 @@ export const cloudBrowserTool = (
       if (isFatalToolExecutionError(error)) throw error
       return {
         inputSummary,
-        output: `Tool error: ${error instanceof Error ? error.message : String(error)}`,
+        output: await scrub(`Tool error: ${error instanceof Error ? error.message : String(error)}`),
         success: false,
       }
     }

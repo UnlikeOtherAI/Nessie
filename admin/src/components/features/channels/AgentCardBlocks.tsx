@@ -13,6 +13,7 @@ import {
   type AgentCardChoiceBlock,
 } from './AgentCardChoice'
 import { AgentCardDiagramBlock } from './AgentCardDiagram'
+import { AgentCardSecret } from './AgentCardSecret'
 
 /**
  * The body of an agent card: one renderer for the whole closed block
@@ -120,9 +121,10 @@ const settledValueText = (
   block: Extract<PresentedAgentCardBlock, { type: 'input' | 'secret' }>,
   values: Record<string, AgentCardFieldValue>,
   providedSecretKeys: string[],
+  secretWords: { notProvided: string; provided: string },
 ): string => {
   if (block.type === 'secret') {
-    return providedSecretKeys.includes(block.key) ? 'provided' : 'not provided'
+    return providedSecretKeys.includes(block.key) ? secretWords.provided : secretWords.notProvided
   }
   const value = values[block.key]
   if (value === undefined || value === '') return '—'
@@ -222,6 +224,7 @@ const CardStaticBlock = ({ block }: {
 }
 
 export const AgentCardBlocks = ({
+  agentName,
   blocks,
   disabled,
   onChoiceChange,
@@ -235,6 +238,8 @@ export const AgentCardBlocks = ({
   onSecretChange,
   values,
 }: {
+  /** Who is asking, for the line that says the agent never sees a secret. */
+  agentName: string
   blocks: PresentedAgentCardBlock[]
   disabled: boolean
   onChoiceChange: (block: AgentCardChoiceBlock, answer: AgentCardChoiceAnswer) => void
@@ -301,28 +306,25 @@ export const AgentCardBlocks = ({
           <div className="agent-card-value-row" key={block.key}>
             <span>{block.label}</span>
             <span>
-              {settledValueText(block, values, providedSecretKeys)}
+              {settledValueText(block, values, providedSecretKeys, {
+                notProvided: t('child.agentCard.secretNotProvided'),
+                provided: t('child.agentCard.secretProvided'),
+              })}
+              {block.type === 'secret' && block.delivery === 'page' ? ` · ${block.destinationLabel}` : ''}
             </span>
           </div>
         )
       }
       if (block.type === 'secret') {
         return (
-          <label className="agent-card-input-field" key={block.key}>
-            <span>{block.label}</span>
-            <input
-              autoComplete="off"
-              className="agent-card-control"
-              disabled={disabled}
-              onChange={(event) => onSecretChange(block.key, event.target.value)}
-              onClick={(event) => event.stopPropagation()}
-              type="password"
-              value={secrets[block.key] ?? ''}
-            />
-            <span className="agent-card-help">
-              {block.help ?? t('child.agentCard.secretStoredHelp', { destination: block.destinationLabel })}
-            </span>
-          </label>
+          <AgentCardSecret
+            agentName={agentName}
+            block={block}
+            disabled={disabled}
+            key={block.key}
+            onChange={(value) => onSecretChange(block.key, value)}
+            value={secrets[block.key] ?? ''}
+          />
         )
       }
 

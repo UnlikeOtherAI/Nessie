@@ -3,12 +3,14 @@ import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/clien
 import type { AgentCardPresenter } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter } from 'react-router-dom'
+import { useState } from 'react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 
+import { BrowserHandoffBar, useBrowserHandoff } from '../../src/components/features/browser-cloud/BrowserHandoffBar'
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { TodoProgressCardView } from '../../src/components/features/channels/TodoProgressCard'
 import '../../src/styles.css'
-import { cards, completedTodo, runningTodo } from './cards'
+import { cards, completedTodo, HANDOFF, handoffCards, runningTodo } from './cards'
 
 /**
  * The finance agent's chat surfaces, drawn by the product's own components
@@ -29,12 +31,15 @@ type PressBody = {
 declare global {
   interface Window {
     __financePosts: Array<{ body: PressBody; cardId: string }>
+    /** Every other POST the page makes: the browser resume a hand-off starts. */
+    __financeCalls: string[]
   }
 }
 window.__financePosts = []
+window.__financeCalls = []
 
 const served = new Map<string, AgentCardPresenter>(
-  Object.values(cards).map((card) => [card.cardId, card]),
+  [...Object.values(cards), ...Object.values(handoffCards)].map((card) => [card.cardId, card]),
 )
 
 const client = {
@@ -46,10 +51,17 @@ const client = {
   patch: async () => ({ ok: true }),
   post: async (path: string, body: PressBody) => {
     const match = /^\/api\/agent-cards\/([^/]+)\/respond$/.exec(path)
-    const cardId = match?.[1] ?? ''
+    if (!match) {
+      window.__financeCalls.push(path)
+      return { restoredTabs: 3, sessionId: '99999999-9999-4999-8999-000000000001' }
+    }
+    const cardId = match[1] ?? ''
     const card = served.get(cardId)
     if (!card) throw new ApiClientError('Not found', 'NOT_FOUND', 404)
     window.__financePosts.push({ body, cardId })
+    if (cardId === handoffCards.signInRefused.cardId) {
+      throw new ApiClientError('No sign-in yet', 'BROWSER_SIGN_IN_MISSING', 409)
+    }
     if (cardId === cards.refused.cardId) {
       throw new ApiClientError(
         'Choose an answer for "How should I treat purchases from Screwfix?".',
@@ -67,7 +79,8 @@ const client = {
         byName: 'Ondrej Rafaj',
         byUserId: '66666666-6666-4666-8666-666666666666',
         ownAnswers: body.ownAnswers ?? {},
-        secrets: {},
+        // What the server keeps of a secret: that it was provided.
+        secrets: Object.fromEntries(Object.keys(body.secrets ?? {}).map((key) => [key, 'provided' as const])),
         values: body.values ?? {},
       },
       status: 'resolved',
@@ -87,12 +100,50 @@ const Case = ({ card, name }: { card: AgentCardPresenter; name: string }) => (
   </div>
 )
 
+/** Where the router is, so the runner can read a doorway's destination. */
+const WhereAmI = () => {
+  const location = useLocation()
+  return <output data-testid="location" style={{ fontSize: '11px', opacity: 0.6 }}>{location.pathname}{location.search}</output>
+}
+
+/**
+ * The Browser tool's side of a hand-off, as `AgentScreenPanel` uses it: the
+ * hook reads the card from the address, brings the agent's browser back once,
+ * and lets go of the address when the card closes.
+ */
+const HandoffHost = () => {
+  const [sessionId, setSessionId] = useState<string | null>(null)
+  const handoff = useBrowserHandoff({
+    agentId: HANDOFF.agentId, onResumed: setSessionId, sessionId, threadId: HANDOFF.threadId,
+  })
+  return (
+    <div data-testid="handoff-host">
+      {handoff ? <BrowserHandoffBar handoff={handoff} /> : null}
+      <output data-testid="handoff-session" style={{ fontSize: '11px', opacity: 0.6 }}>{sessionId ?? 'no browser'}</output>
+      <button
+        data-testid="handoff-close-card"
+        onClick={() => {
+          // The hand-back, as the server settles it: the card is resolved.
+          served.set(handoffCards.handoffBar.cardId, { ...handoffCards.handoffBar, action: 'none', status: 'resolved' })
+          void queryClient.invalidateQueries()
+        }}
+        type="button"
+      >
+        settle the card
+      </button>
+    </div>
+  )
+}
+
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}>
-      <MemoryRouter initialEntries={['/channels/cfo']}>
+      <MemoryRouter
+        initialEntries={[`/channels/${HANDOFF.channelId}/tools/browser?handoff=${handoffCards.handoffBar.cardId}`]}
+      >
         <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '16px' }}>
           <div style={{ display: 'grid', gap: '20px', maxWidth: '520px' }}>
+            <WhereAmI />
             <Case card={cards.quickChips} name="quick-chips" />
             <Case card={cards.quickRows} name="quick-rows" />
             <Case card={cards.formMultiple} name="form-multiple" />
@@ -104,6 +155,14 @@ createRoot(document.getElementById('root')!).render(
             <Case card={cards.answeredChat} name="answered-chat" />
             <Case card={cards.closedChat} name="closed-chat" />
             <Case card={cards.expired} name="expired" />
+            <Case card={handoffCards.signInWaiting} name="sign-in-waiting" />
+            <Case card={handoffCards.signInReady} name="sign-in-ready" />
+            <Case card={handoffCards.signInTeam} name="sign-in-team" />
+            <Case card={handoffCards.signInRefused} name="sign-in-refused" />
+            <Case card={handoffCards.signInDone} name="sign-in-done" />
+            <Case card={handoffCards.securePage} name="secure-page" />
+            <Case card={handoffCards.secureStore} name="secure-store" />
+            <HandoffHost />
             <div data-testid="todo-running">
               <TodoProgressCardView todo={runningTodo} todoId={runningTodo.id} unavailable={false} />
             </div>

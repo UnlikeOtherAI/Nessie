@@ -1,3 +1,4 @@
+import { deleteSpentSecureEntries } from '@nessie/browser-cloud'
 import type { PrismaClient } from '@prisma/client'
 import { drainPendingThreadMessagesBestEffort } from '@nessie/db'
 
@@ -54,6 +55,7 @@ const announceEndedRun = async (deps: CardSweepDeps, card: ClosedAgentCard, ende
  */
 export const sweepExpiredAgentCards = async (deps: CardSweepDeps): Promise<string[]> => {
   const now = new Date()
+  await deleteSpentSecureEntries(deps.prisma, now)
   const lapsed = await deps.prisma.agentCard.findMany({
     select: { id: true, status: true },
     take: 200,
