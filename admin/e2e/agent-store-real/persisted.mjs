@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { API_URL } from '../navigation/lib/config.mjs'
 import { call, eventually, request } from './http.mjs'
 import { INSTRUCTIONS, PROCEDURE, RULES } from './seed.mjs'
 
-export const verifyInstall = async (prisma, id, scope, ownerId, versionId) => {
+export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token) => {
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id } })
   assert.deepEqual([agent.ownerUserId, agent.teamId, agent.organizationId, agent.model, agent.provider],
     [ownerId, scope.teamId, scope.organizationId, 'store-installed', 'openai'])
-  assert.equal(agent.systemPrompt, INSTRUCTIONS)
-  assert.equal(agent.speakingStyle, RULES)
+  assert.equal(agent.systemPrompt, null, 'the canonical documents own instructions')
+  assert.equal(agent.speakingStyle, null, 'the canonical documents own working rules')
   const origin = await prisma.agentListingInstall.findUniqueOrThrow({ where: { agentId: id } })
   assert.equal(origin.versionId, versionId)
   const home = await prisma.knowledgeSpace.findFirstOrThrow({ where: { ownerAgentId: id } })
@@ -15,6 +17,22 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId) => {
     include: { basisScopes: true, disclosureSources: true },
   } }, where: { spaceId: home.id, deletedAt: null } })
   assert.equal(pages.filter((page) => page.coreDocumentFor !== null).length, 2)
+  const coreTexts = []
+  for (const page of pages.filter((row) => row.coreDocumentFor !== null)) {
+    const version = page.publishedVersion
+    assert.ok(version?.attachmentId, 'core instructions are stored as real Markdown artifacts')
+    assert.deepEqual([version.origin, version.trust, version.authorType, version.authorId],
+      ['import', 'unverified_import', 'user', ownerId])
+    assert.equal(version.basisScopes.length, 0)
+    assert.equal(version.disclosureSources.length, 0)
+    const response = await fetch(`${API_URL}/api/attachments/${version.attachmentId}`,
+      { headers: { authorization: `Bearer ${token}` } })
+    assert.equal(response.status, 200)
+    const text = await response.text()
+    coreTexts.push(text)
+  }
+  assert.deepEqual(coreTexts.sort(), [INSTRUCTIONS, RULES].sort(),
+    'downloaded canonical core bytes match both published instruction documents')
   const document = pages.find((page) => page.title === 'Handover method')
   assert.ok(document?.publishedVersion)
   assert.equal(document.publishedVersion.origin, 'import')
@@ -50,17 +68,19 @@ export const invisible = async (slug, token, itemId) => {
 // The answer text alone is no recall evidence: the actual inference request
 // must contain the seeded procedure and the durable run must finish.
 export const runRecalls = async (prisma, model, scope, ownerToken, installerToken, agentId) => {
-  const channel = await call('/api/channels', { body: { label: 'Handover acceptance',
+  const channel = await call('/api/channels', { body: { label: `Handover acceptance ${randomUUID().slice(0, 8)}`,
     projectId: scope.projectId, teamId: scope.teamId, visibility: 'public' }, method: 'POST', token: ownerToken })
   await call(`/api/agents/${agentId}/bindings`, { body: { channelId: channel.id },
     method: 'POST', token: ownerToken })
   const before = model.calls.length
+  const startedAt = new Date()
   await call(`/api/threads/${channel.defaultThreadId}/messages`, { body: {
     agentMentions: [{ agentId, type: 'agent' }],
     content: '@Installed Handover How should I hand work over?',
   }, method: 'POST', token: installerToken })
   return eventually(async () => {
-    const run = await prisma.run.findFirst({ orderBy: { createdAt: 'desc' }, where: { agentId } })
+    const run = await prisma.run.findFirst({ orderBy: { createdAt: 'desc' },
+      where: { agentId, createdAt: { gte: startedAt }, threadId: channel.defaultThreadId } })
     assert.ok(run, 'the addressed agent started a durable run')
     assert.equal(run.status, 'completed', `run ${run.id}: ${run.status} ${run.errorMessage ?? ''}`)
     const inference = model.calls.slice(before).filter((entry) => entry.body.model === 'store-installed')
