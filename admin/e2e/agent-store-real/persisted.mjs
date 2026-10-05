@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { API_URL } from '../navigation/lib/config.mjs'
 import { call, eventually, request } from './http.mjs'
 import { INSTRUCTIONS, PROCEDURE, RULES } from './seed.mjs'
 
-export const verifyInstall = async (prisma, id, scope, ownerId, versionId) => {
+export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token) => {
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id } })
   assert.deepEqual([agent.ownerUserId, agent.teamId, agent.organizationId, agent.model, agent.provider],
     [ownerId, scope.teamId, scope.organizationId, 'store-installed', 'openai'])
@@ -15,6 +16,19 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId) => {
     include: { basisScopes: true, disclosureSources: true },
   } }, where: { spaceId: home.id, deletedAt: null } })
   assert.equal(pages.filter((page) => page.coreDocumentFor !== null).length, 2)
+  for (const page of pages.filter((row) => row.coreDocumentFor !== null)) {
+    const version = page.publishedVersion
+    assert.ok(version?.attachmentId, 'core instructions are stored as real Markdown artifacts')
+    assert.deepEqual([version.origin, version.trust, version.authorType, version.authorId],
+      ['import', 'unverified_import', 'user', ownerId])
+    assert.equal(version.basisScopes.length, 0)
+    assert.equal(version.disclosureSources.length, 0)
+    const response = await fetch(`${API_URL}/api/attachments/${version.attachmentId}`,
+      { headers: { authorization: `Bearer ${token}` } })
+    assert.equal(response.status, 200)
+    const text = await response.text()
+    assert.ok([INSTRUCTIONS, RULES].includes(text), 'downloaded core bytes match the published instructions')
+  }
   const document = pages.find((page) => page.title === 'Handover method')
   assert.ok(document?.publishedVersion)
   assert.equal(document.publishedVersion.origin, 'import')
