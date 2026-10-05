@@ -161,7 +161,8 @@ test('ordinary and global agents offer cards in their member-accessible conversa
   const ordinary = { ...requestRow, agent: { ...requestRow.agent, agentKind: 'shared', systemManaged: false },
     thread: { channel: { ...requestRow.thread.channel, dmKey: null, systemChannelType: null,
       members: [{ userId }, { userId: otherUserId }] } } }
-  assert.equal((await getAppConnectionRequestPresenter(makePrisma(ordinary), actorContextFor(userId), requestId))?.action, 'begin')
+  const presented = await getAppConnectionRequestPresenter(makePrisma(ordinary), actorContextFor(userId), requestId)
+  assert.equal(presented?.action, 'begin')
   const revoked = { ...ordinary, thread: { channel: { ...ordinary.thread.channel, members: [{ userId: otherUserId }] } } }
   assert.equal(await getAppConnectionRequestPresenter(makePrisma(revoked), actorContextFor(userId), requestId), null)
   const unbound = { ...ordinary, agent: { ...ordinary.agent, bindings: [] } }
