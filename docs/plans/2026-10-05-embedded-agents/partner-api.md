@@ -30,12 +30,19 @@ organisation. This chapter designs the surface a partner's backend talks to.
 | Credential | Form | Where it lives | Proves |
 |---|---|---|---|
 | Secret key | `Authorization: Bearer nsk1_<env>_…` | The partner's server only | Which partner, which environment |
-| Member assertion | `X-Nessie-Member-Assertion: <JWT>` | Minted per call by the partner's server | Which person at which merchant, for 60 seconds, once |
+| Assertion | `X-Nessie-Assertion: <JWT>` | Minted per call by the partner's server, signed with its signing key | A member at a merchant, or an operator on the partner's staff — for 60 seconds, once, for one route |
 | Publishable key | `npk1_<env>_…` in the script tag | Public | Which partner the Bridge is loading for; grants nothing |
-| Embedded session | `Authorization: Bearer <JWT>` | The sidebar frame's memory | A member, for ten minutes, on the allowlisted routes |
+| Session code | Opaque, one use | Crosses the partner's page once | Nothing by itself — it is redeemable only by the frame key it was minted for |
+| Embedded session | `Authorization: Bearer <JWT>` plus a proof of possession per request | The sidebar frame's memory | A member, for ten minutes, on the allowlisted routes |
+| Decision key | A signature over the decision | The frame origin's storage, non-exportable | That the decision was made in a Nessie frame in a browser this member enrolled |
 
 - A secret key is stored as a SHA-256 hash, shown once, and rotated with an
   overlap: two keys may be live while a partner deploys.
+- **The secret key alone only reads the partner's own data and posts
+  events.** Every call that changes something also carries an assertion —
+  a member's when it acts for a person, an operator's otherwise — so the
+  two secrets a partner holds must both leak before anything can be
+  changed.
 - The assertion's claims are in
   [tenancy-and-identity.md](tenancy-and-identity.md) → "The member
   assertion". Its `aud` is the exact URL of the route being called, so an
@@ -46,82 +53,102 @@ organisation. This chapter designs the surface a partner's backend talks to.
   `PARTNER_KEY_OUT_OF_SCOPE` anywhere else.
 - In the test environment the secret key alone may mint a session for a
   named test member, so a first integration needs no signing code. Live
-  refuses this.
+  refuses this. Test tenants run real models at Nessie's cost, so each
+  partner's test environment has a monthly spend ceiling, enforced as a
+  credit budget, and a limit on test merchants.
 - A partner may restrict its secret key to address ranges.
 
 ## Resources
 
 | Method and path | Acts as | Does |
 |---|---|---|
-| `PUT /merchants/{ref}` | Partner + owner assertion on first creation | Create or update a merchant: display name, country, timezone, locale. Idempotent on `ref` |
-| `GET /merchants`, `GET /merchants/{ref}` | Partner | Enrolment, state, hires, health |
-| `POST /merchants/{ref}/suspend`, `/resume`, `/offboard` | Partner | Lifecycle |
-| `PUT /merchants/{ref}/members/{sub}` | Partner | Add a member or change their role |
-| `DELETE /merchants/{ref}/members/{sub}` | Partner | Remove a member; ends their sessions |
-| `POST /sessions` | Partner + assertion | Mint an embedded session |
-| `GET /listings` | Partner | The catalogue: listing, offer summary, access list and its hash per locale |
-| `POST /merchants/{ref}/hires` | Member (owner or admin) | Hire, with a consent record |
+| `PUT /merchants/{ref}` | Operator, naming an owner | Create or update a merchant: display name, country, timezone, locale. Creation always names an owner. Idempotent on `ref` |
+| `GET /merchants`, `GET /merchants/{ref}` | Partner (key only) | Enrolment, state, hires, health |
+| `POST /merchants/{ref}/suspend`, `/resume`, `/offboard` | Operator | Lifecycle; offboarding has a cooling-off period before UOA's deletion starts |
+| `PUT /merchants/{ref}/members/{sub}` | Operator | Ask UOA to add a member or change their role |
+| `DELETE /merchants/{ref}/members/{sub}` | Operator | Ask UOA to remove a member; ends their sessions |
+| `POST /sessions` | Member | Mint a session code for a frame key |
+| `GET /listings` | Partner (key only) | The catalogue: listing, offer summary, access list and its hash per locale |
+| `POST /merchants/{ref}/hires` | Member (owner or admin) | Start a hire; returns a `decision_url` where consent is given |
 | `GET /merchants/{ref}/hires`, `GET /hires/{id}` | Partner | State, revision, attention reason |
-| `POST /hires/{id}/pause`, `/resume`, `/end`, `/confirm` | Member (owner or admin) | Lifecycle; `confirm` re-authorises or accepts a held revision |
+| `POST /hires/{id}/pause`, `/resume` | Member (owner or admin) | Lifecycle |
+| `POST /hires/{id}/end`, `/confirm` | Member (owner or admin) | Returns a `decision_url`; `confirm` re-authorises or accepts a held revision |
 | `PATCH /hires/{id}` | Member (owner or admin) | The merchant's overlay, within the locks |
-| `PUT /merchants/{ref}/policy` | Partner | The partner's layer for one merchant |
+| `PUT /merchants/{ref}/policy` | Operator | The partner's layer for one merchant |
 | `POST /hires/{id}/conversations` | Member | Start a conversation with the employee |
 | `POST /conversations/{id}/messages` | Member | Say something; attachments by upload id |
 | `GET /conversations/{id}/messages` | Member | Read |
 | `POST /uploads` | Member | One file; returns an id |
 | `POST /hires/{id}/tasks` | Member | Assign a task with a brief and context |
 | `GET /tasks/{id}` | Member | State and result |
-| `POST /approvals/{id}/resolve` | Member | Approve or decline, as that person |
-| `POST /events` | Partner | Tell hired agents something happened |
-| `PUT /merchants/{ref}/connections/{key}/credential` | Partner | Provision this merchant's credential for a connection |
-| `GET`, `PUT`, `DELETE /webhook-endpoints` | Partner | Manage delivery endpoints |
-| `GET /webhook-deliveries`, `POST …/{id}/replay` | Partner | Inspect and replay |
-| `GET /billing/statement` | Partner + billing-manager assertion | The UOA-authored partner statement |
+| `GET /approvals/{id}` | Member | What is being asked, and its `decision_url` |
+| `POST /approvals/{id}/decline` | Member | Decline. Declining is always safe |
+| `POST /events` | Partner (key only) | Tell hired agents something happened |
+| `PUT /merchants/{ref}/connections/{key}/credential` | Operator | Provision this merchant's credential for a connection |
+| `GET`, `PUT`, `DELETE /webhook-endpoints` | Operator | Manage delivery endpoints |
+| `GET /webhook-deliveries`, `POST …/{id}/replay` | Partner (key only); replay needs an operator | Inspect and replay |
 
 What is absent is as deliberate as what is present: no route creates or
 edits an offer (authoring is the Console's), none reads a merchant's content
-without a member, and none grants a tool.
+without a member, none grants a tool, none approves, and none returns a
+bill — the partner's statement is a customer-billing surface that needs a
+signed-in billing manager, so it is the Console's
+([billing-and-metering.md](billing-and-metering.md) → "What each party
+sees").
 
 ## Minting a session
 
 ```http
 POST /api/partner/v1/sessions
 Authorization: Bearer nsk1_live_…
-X-Nessie-Member-Assertion: eyJhbGciOiJFUzI1NiIsImtpZCI6…
+X-Nessie-Assertion: eyJhbGciOiJFUzI1NiIsImtpZCI6…
 
-{ "create_merchant_if_missing": true,
-  "merchant": { "name": "Okafor's Kitchen", "country": "GB",
-                "timezone": "Europe/London" } }
+{ "frame_key": "sha256:Zk3…" }
 ```
 
 ```json
-{ "session_token": "eyJ…", "expires_at": "2026-10-05T10:14:00Z",
+{ "session_code": "nsc_…", "expires_in": 60,
   "merchant": { "ref": "m_10422", "state": "active" },
   "member":   { "role": "owner" } }
 ```
 
-The partner's page passes `session_token` to the Bridge. The merchant block
-is used only when the merchant does not exist and the assertion's role is
-`owner`; otherwise it is ignored, never merged.
+`frame_key` is the thumbprint the Bridge handed the partner's page. The
+partner's page passes `session_code` back to the Bridge; only the frame
+that owns the key can redeem it, once, within a minute. A merchant that does
+not exist is not created here — creation is `PUT /merchants/{ref}`, which a
+partner may call from the same handler when its own records say the
+merchant is new.
 
 ## Hiring without the sidebar
 
-A tier 2 partner renders its own hire screen from `GET /listings`, which
-returns the access list as structured data with its hash in each supported
-locale. It then posts:
+A tier 2 partner renders its own catalogue from `GET /listings` and starts
+a hire with `POST /merchants/{ref}/hires`:
 
 ```json
 { "listing": "lst_bookkeeper",
-  "consent": { "access_hash": "sha256:9d1c…", "locale": "en-GB",
-               "shown_at": "2026-10-05T10:02:11Z" },
   "overlay": { "routines": { "nightly-close": { "time": "23:00" } } } }
 ```
 
-The member assertion on the call names who consented. The hash must be the
-current one for the listing's pinned revision; a stale or missing hash is
-refused with `CONSENT_HASH_MISMATCH`. The partner is contractually required
-to have shown the list it was given; the hash is what makes it checkable
-which list that was.
+The answer is a hire in `pending_consent` and a `decision_url`.
+
+## Decisions
+
+Consent to a hire, approval of a write or a destructive action, and ending
+a hire are **made on Nessie's origin in every tier**. The sidebar renders
+them itself. A partner with its own interface opens the `decision_url` —
+in the Bridge's frame, shown as a sheet, or in a window — where Nessie
+draws the access list or the approval and the member presses, signed by
+their decision key. The partner hears the outcome by webhook.
+
+This is the hosted-checkout pattern, for the same reason: the party
+integrating must not be the party that can say "the customer agreed". It
+costs a tier 2 partner one frame it does not style. It buys three things:
+the list a merchant agrees to is the list Nessie generated, not a copy; a
+partner's backend cannot grant its own merchants' tools by asserting an
+owner; and decision D19 holds without an exception.
+
+Two things stay in the API because they are safe: declining, and answering
+a confirmation the offer's policy classes as `allowed` with notice.
 
 ## Conversations and tasks, headless
 
@@ -150,20 +177,40 @@ system.
   "data": { "business_date": "2026-10-04", "register": "front" } }
 ```
 
-- **Types are declared.** A connection's manifest lists its event types with
-  a payload schema ([api-connections.md](api-connections.md) → "Events").
-  An undeclared type or a payload that fails its schema is refused.
-- **They reuse internal events.** A partner event is an open event named
-  `partner.<partner key>.<type>`, published into the merchant's organisation
-  by the partner API — a second authenticated publisher beside the
-  organisation-admin `POST /api/events`. Delivery, the dedupe key (the
-  event's `id`), one indexed read and per-subject wake limits are the
-  catalogue's own (`docs/standards/internal-events.md`).
+**This is a new event source, not a reuse of either existing one.** Nessie
+has two (`docs/standards/internal-events.md`): *open* events, published by
+an organisation admin with no trust level, no wake limit and no
+confinement; and *catalogue* events, defined in code, whose untrusted wakes
+are confined so tightly that no connector toolset is built at all. Neither
+fits. As an open event a partner's payload would be unconfined and
+unlimited; as an untrusted catalogue event a `day_closed` run could not call
+the partner API it was woken to use. And a key-only publisher has no
+merchant-team actor, which the open route requires.
+
+A **partner event** is therefore its own kind, with these properties:
+
+- **Declared.** A connection's manifest lists its event types with a
+  payload schema ([api-connections.md](api-connections.md) → "Events").
+  An undeclared type, or a payload that fails its schema, is refused.
+- **Named** `<connection key>.<type>` inside the partner's own namespace.
+  An offer's routine names the type; the connection it is bound to supplies
+  the rest.
+- **Deduplicated** on the partner's `id`, one delivery per routine.
+- **Limited.** Each `(merchant, type)` has a wake limit per hour and per
+  day, set in the manifest and capped by the programme.
+- **Fired as the hire's captured origin** — the consenting member — never
+  as the partner and never as nobody
+  ([tenancy-and-identity.md](tenancy-and-identity.md) → "Unattended work").
+- **Confined to the routine's declared tools.** The run is built with the
+  tools that routine names in the reviewed offer — typically the
+  connection's read operations, the agent's documents and a report — and
+  nothing else the hire holds. Writes follow the approval policy as always.
 - **The payload is data.** It reaches the model framed as untrusted content
-  from the partner's system, and the wake is confined to the tools the
-  routine's offer names.
-- **The answer is 202** with the dedupe verdict. What the agent did arrives
-  as webhooks.
+  from the partner's system.
+
+The answer is 202 with the dedupe verdict. What the agent did arrives as
+webhooks. The internal-events standard gains this third kind in the change
+that builds it.
 
 ## Webhooks out
 
@@ -222,7 +269,7 @@ details. Codes a partner will meet:
 | `MEMBER_ASSERTION_INVALID` | 401 | Signature, audience, expiry, replay or an unregistered origin; `details.check` names which |
 | `MEMBER_NOT_AUTHORIZED` | 403 | UOA's role for this person does not allow it |
 | `MERCHANT_NOT_FOUND`, `MERCHANT_SUSPENDED` | 404, 409 | Enrolment |
-| `CONSENT_HASH_MISMATCH` | 409 | The list shown is not the current one |
+| `DECISION_REQUIRED` | 409 | The action needs a decision on Nessie's origin; `details.decision_url` says where |
 | `HIRE_NOT_FUNDED` | 402 | UOA refused; `details` carries UOA's customer-facing reason |
 | `CONNECTION_REQUIRED` | 409 | A required connection is missing or unreviewed |
 | `EVENT_TYPE_UNDECLARED`, `EVENT_PAYLOAD_INVALID` | 422 | Events |
@@ -247,7 +294,7 @@ Agent cost is not limited here — it is limited by credit budgets
 |---|---|---|
 | Keys | `nsk1_test_`, `npk1_test_` | `nsk1_live_`, `npk1_live_` |
 | Merchants | Their own rows; never visible in live | — |
-| Money | A UOA test tariff; nothing is charged | UOA's real plans |
+| Money | A UOA test tariff; nothing is charged; a monthly ceiling per partner | UOA's real plans |
 | Connections | The partner's own approval is enough | Reviewed by Nessie staff |
 | Sidebar | A "Test" banner | — |
 | Models and tools | Real | Real |
@@ -260,8 +307,8 @@ except payment.
 
 - **`@nessie/embed`** — the Bridge's loader types and a thin wrapper for
   `Nessie.init`, `open`, `close`, `on`.
-- **`@nessie/partner`** — for Node: signing a member assertion, minting a
-  session, verifying a webhook signature, typed calls generated from the
+- **`@nessie/partner`** — for Node: signing an assertion, minting a
+  session code, verifying a webhook signature, typed calls generated from the
   OpenAPI document.
 
 Every package in the repository is private today. Publishing these two is a
@@ -271,7 +318,8 @@ documented HTTP surface is the product and the packages are a convenience.
 ## What a partner's own agent does
 
 A partner that runs its own AI may want it to talk to a hired agent. That is
-a message posted as a member, like any other. The `/mcp` server is not
+a message posted as a member, like any other — and, like any other member,
+it cannot approve. The `/mcp` server is not
 widened for it: its scopes exclude chat, runs and agents on purpose, and
 publishing through it "is an approval, never a scope"
 (`docs/standards/paired-agents.md`).
