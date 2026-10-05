@@ -89,17 +89,24 @@ const seedAgent = async ({ prisma, token }) => {
     actingUserId: me.user.id, apiKey: 'test-cdp-key', organizationId: me.context.organizationId,
     scope: 'organization', teamId: null, userId: null,
   }))
-  const homeThread = await prisma.thread.findFirstOrThrow({
+  // The private agent's home: its one-person DM with its owner, the private home
+  // a personal browser opens in.
+  const home = await prisma.channel.findFirstOrThrow({
     select: { id: true },
-    where: { channelId: agent.homeChannelId },
+    where: {
+      agentBindings: { some: { agentId: agent.id, principalUserId: null } },
+      members: { some: { userId: me.user.id } },
+      type: 'dm',
+    },
   })
+  const homeThread = await prisma.thread.findFirstOrThrow({ select: { id: true }, where: { channelId: home.id } })
   const browserDeps = {
     encryptionSecret: ring,
     prisma,
     resolveSecret: async () => 'test-cdp-key',
     ...browserCloud.localCdpProviderFromEnv({ env: process.env, mode: 'local' }),
   }
-  return { agent, browserCloud, browserDeps, homeChannelId: agent.homeChannelId, homeThreadId: homeThread.id }
+  return { agent, browserCloud, browserDeps, homeChannelId: home.id, homeThreadId: homeThread.id }
 }
 
 /** One page: ask, release the parked browser, press Send on the real card, wait for the continuation. */
