@@ -7,6 +7,9 @@ database. Turbo builds dependencies before the checks, publication, review,
 install, route, learned-memory admission and prepare-job suites run. This gate
 includes database rollback checks; it complements the browser evaluation and
 the required CI checks.
+Also run the same task with `--filter=@nessie/knowledge` when changing canonical
+instruction writers: it covers document integrity, stale two-file updates,
+foreign attachment bindings and successful replacement binding.
 
 `pnpm --filter @nessie/admin test:e2e:agent-store-real` exercises verification
 row 30 of [the delivery plan](../plans/2026-10-05-agent-store/05-delivery.md).
