@@ -24,7 +24,11 @@ const harness = (options: { included?: boolean; private?: boolean; missing?: boo
       agentListingInstall: { findFirst: async () => options.missing ? null : {
         includeLearned: options.included ?? true, listingId: 'listing', versionId: 'version',
       } },
-      agent: { findFirst: async () => ({ homeChannelId: 'private-home', visibility: options.private ? 'private' : 'team' }) },
+      agent: { findFirst: async () => ({ visibility: options.private ? 'private' : 'team' }) },
+      channel: { findFirst: async (query: unknown) => {
+        where.push(query)
+        return { id: 'private-home' }
+      } },
       agentListingItem: { findMany: async () => [
         { id: 'one', preparedText: 'Check the total.', memoryKind: 'procedure' },
         { id: 'two', preparedText: 'Check the total.', memoryKind: 'experience' },
