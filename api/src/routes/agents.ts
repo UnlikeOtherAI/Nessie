@@ -21,9 +21,9 @@ import {
 } from '@nessie/schemas'
 import { canReadSpace, readCanonicalAgentCore, writeCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
+import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { canAccessAttachment, isRelinkableAttachment } from '../services/attachments.js'
 import {
   cloneAgentRecord,
   createAgentRecord,

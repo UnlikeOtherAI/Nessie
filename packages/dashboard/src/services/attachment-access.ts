@@ -1,14 +1,29 @@
 import type { PrismaClient } from '@prisma/client'
-import { canReadDashboardConversation } from '@nessie/dashboard'
-import { channelInTeamWhere } from '@nessie/db'
+import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
-import { isAgentVisibleToUser, isTaskAccessibleToUser } from '@nessie/team-admin'
+import {
+  buildDisclosureReadableThreadWhere,
+  channelInTeamWhere,
+  isAgentVisibleToUser,
+  isTaskAccessibleToUser,
+} from '@nessie/team-admin'
 
-import { buildDisclosureReadableThreadWhere } from './agent-read-primitives.js'
-import { canUserReadRunDerivedRecord } from './run-derived-read.js'
 import { canAccessDashboardSourceAttachment } from './dashboard-attachment-access.js'
+import { canReadDashboardConversation } from './dashboard-conversations.js'
 
-type AttachmentAccessRow = {
+/**
+ * Who may read a stored file — the one predicate.
+ *
+ * Every door that serves or hands on an `Attachment` asks this: the API's
+ * download, thumbnail and link routes, and the worker when a run reads a file
+ * for the person it acts for (`attachment_read`). It lives here, rather than
+ * beside its sibling predicates in `@nessie/team-admin`, because two of its
+ * arms are dashboard questions and `@nessie/dashboard` already depends on
+ * `@nessie/team-admin`: this is the lowest package that can ask every arm and
+ * that both the API and the worker import. Never copy an arm out of it.
+ */
+
+export type AttachmentAccessRow = {
   id: string
   organizationId: string
   messageId: string | null

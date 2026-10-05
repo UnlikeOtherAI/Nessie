@@ -1,8 +1,8 @@
 import { Prisma, type Feedback, type PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type FeedbackRecord, type PaginationParams } from '@nessie/schemas'
+import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 
-import { canAccessAttachment, isRelinkableAttachment } from './attachments.js'
 import { createGithubIssue } from './github.js'
 
 export type FeedbackOwner = {
