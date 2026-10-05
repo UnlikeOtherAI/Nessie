@@ -42,6 +42,8 @@ Screenshots and `result.json` are written to a unique directory under
 `AGENT_STORE_REAL_ARTIFACTS_DIR` (the OS temporary directory by default),
 outside the worktree. The suite prints its path. The JSON contains durable listing,
 version, agent, thought and run identifiers on success; on failure it records
-the error and screenshots of the open screens. This proves the local stack
+the error and screenshots of the open screens. `model-calls.json` records
+the deterministic model's request bodies, including the actual recalled
+procedure; it contains no authentication headers. This proves the local stack
 with deterministic inference. It does not prove live-provider reasoning,
 UOA authentication or a production deployment.
