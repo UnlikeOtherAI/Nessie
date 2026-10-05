@@ -128,7 +128,7 @@ Chapter: [drafts-only-boundary.md](drafts-only-boundary.md). Branch
 
 | Wave | Owner | Paths |
 | --- | --- | --- |
-| 3.0 contract | Fable | `packages/schemas/src/boundary-notice.ts` (new), the agent record's `financialBoundary`; `GlobalAgentBlueprint.financialBoundary` |
+| 3.0 contract | Fable | `packages/schemas/src/financial-boundary.ts` (new), the agent record's `financialBoundary`; `GlobalAgentBlueprint.financialBoundary` |
 | 3.A dispatch | Opus | `api/prisma` (one migration: `agents.financial_boundary`, `runs.financial_boundary`); `api/src/routes/agents.ts` and its service for the one-way write; `packages/team-admin/src/global-agent-bootstrap.ts`; every run creator named in the chapter's seams; `worker/src/run/execute/financial-boundary.ts` (new), `tool-authorization.ts`, `run-tool-admission.ts`, `policy.ts`; the notice writer; tests; `docs/standards/financial-boundary.md` (new) and its signpost in `AGENTS.md` |
 | 3.B browser | Opus | `packages/browser-cloud/src/request-fence.ts` (new), `worker/src/run/browser-cloud/boundary-fence.ts` (new), `boundary-review.ts` (new), the verb entry points; the blocked-site and tripwire lists; fixture shop pages; tests |
 | 3.UI surface | Fable | `AgentMoneyBoundary.tsx`, `AgentAccessTab.tsx`, `BoundaryNotice.tsx`, `ChannelMessageBody.tsx`, locales, the fixture suite |
