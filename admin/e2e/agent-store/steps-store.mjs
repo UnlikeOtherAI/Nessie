@@ -128,7 +128,8 @@ export const storeSteps = async (context, viewport) => {
   await picker.getByText('An agent that runs on a model on your own computer cannot be published.').waitFor()
   await shoot(yours, viewport, 'store-picker')
   await picker.getByText('Shipping Tracker').click()
-  await yours.getByTestId('left-to').waitFor()
-  assert.equal(await yours.getByTestId('left-to').innerText(), '/admin/agents/d0000000-0000-4000-8000-000000000011/publish')
+  const publishAt = '/admin/agents/d0000000-0000-4000-8000-000000000011/publish'
+  await yours.waitForFunction((at) => window.__agentStoreRouter.state.location.pathname === at, publishAt)
+  await yours.getByTestId('agent-publish-page').waitFor()
   await yours.close()
 }

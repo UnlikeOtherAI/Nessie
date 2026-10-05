@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 
-import { address, calls, headerAction, leftTo, openAt, pressHeaderAction, publishState, shoot } from './helpers.mjs'
+import {
+  address,
+  calls,
+  headerAction,
+  leftTo,
+  openAt,
+  pressHeaderAction,
+  publishState,
+  shoot,
+} from './helpers.mjs'
 
 /**
  * Publishing an agent: choosing what travels, the prepared copy with the gate
