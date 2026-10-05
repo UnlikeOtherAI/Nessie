@@ -385,7 +385,7 @@ dbTest('personal Forget retires an own card-slot thought across agents, but cann
       const crossedId = await fileLearnedThought(pool, f, f.a, 'Keep this agent memory.')
       await pool.query(
         `UPDATE thoughts SET audience_type = 'user', audience_id = $2, metadata = metadata || $3::jsonb WHERE id = $1`,
-        [crossedId, f.ana, JSON.stringify({ remember_agent_id: randomUUID() })],
+        [crossedId, f.ana, JSON.stringify({ remember_agent_id: cohort.agentId === null ? f.agentId : randomUUID() })],
       )
       const crossed = stub.add(revisionOf({
         cohort, markdown: 'Keep this agent memory.', recordId: `nessie-thought:${crossedId}`,
