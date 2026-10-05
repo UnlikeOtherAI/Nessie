@@ -38,8 +38,9 @@ the answer sentence alone is never proof of recall. Team-only reads return
 404 for a sibling team, including the organisation owner standing there, and
 for another organisation across every listing read/install doorway.
 
-Screenshots and `result.json` are written to
-`e2e/screenshots/agent-store-real/`. The JSON contains durable listing,
+Screenshots and `result.json` are written to a unique directory under
+`AGENT_STORE_REAL_ARTIFACTS_DIR` (the OS temporary directory by default),
+outside the worktree. The suite prints its path. The JSON contains durable listing,
 version, agent, thought and run identifiers on success; on failure it records
 the error and screenshots of the open screens. This proves the local stack
 with deterministic inference. It does not prove live-provider reasoning,
