@@ -79,3 +79,7 @@ status without the installer-only Load rest action.
 
 The public audience step clicks the visible choice card and verifies its native
 radio is checked; the accessible radio itself is visually hidden by the shared primitive.
+
+Public preparation flags the fixture model name's shared word with actor names.
+The publisher opens both expected configuration passages and explicitly keeps
+those findings through the real UI before the public gate can become ready.

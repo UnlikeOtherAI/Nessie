@@ -35,7 +35,8 @@ export const publish = async (person, sourceId, token, audience) => {
     const publicRadio = page.getByTestId('publish-audience').getByRole('radio', { name: /Public/ })
     await page.getByTestId('publish-audience').locator('label').filter({ has: page.getByRole('radio', { name: /Public/ }) }).click()
     assert.equal(await publicRadio.isChecked(), true)
-    await page.getByLabel('What changed').fill('The handover method is ready for other organisations.')
+    const changeNote = page.getByLabel('What changed')
+    if (await changeNote.count()) await changeNote.fill('The handover method is ready for other organisations.')
   }
   await page.getByLabel('Summary').fill('Helps finish work and prepare a clear handover.')
   await page.getByLabel('Description').fill('A careful assistant with a repeatable handover procedure.')
@@ -43,9 +44,33 @@ export const publish = async (person, sourceId, token, audience) => {
     && response.url().endsWith(`/api/agents/${sourceId}/store/versions`))
   await (await headerAction(page, 'Prepare for publishing')).click()
   const answer = await prepared
-  assert.equal(answer.status(), 201, await answer.text())
+  assert.equal(answer.status(), 201, answer.status() === 201 ? undefined : await answer.text())
   const detail = (await answer.json()).data
   await page.getByTestId('publish-step-review').waitFor()
+  if (audience === 'global') {
+    const checked = await eventually(async () => {
+      const version = await call(`/api/agent-store/versions/${detail.versionId}`, { token })
+      assert.equal(version.status, 'draft')
+      assert.equal(version.gate.unchecked, 0)
+      return version
+    })
+    const decisions = checked.items.flatMap((item) => item.findings
+      .filter((finding) => finding.requirement === 'decide').map((finding) => ({ item, finding })))
+    assert.equal(decisions.length, 2, 'only the fixture model names need publisher decisions')
+    for (const { item, finding } of decisions) {
+      assert.equal(item.kind, 'listing')
+      assert.equal(finding.detector, 'private.possible')
+      await page.getByTestId(`publish-item-${item.id}`).getByTestId('publish-item-select').click()
+      const row = page.getByTestId(`publish-finding-${finding.id}`)
+      await row.getByTestId('publish-finding-passage-toggle').click()
+      assert.match(await row.getByTestId('publish-finding-passage').innerText(), /store-source/)
+      const decided = page.waitForResponse((response) => response.request().method() === 'PUT'
+        && response.url().endsWith(`/findings/${finding.id}/decision`))
+      await row.getByTestId('publish-finding-keep').click()
+      assert.equal((await decided).status(), 200)
+      await row.getByTestId('publish-finding-kept').waitFor()
+    }
+  }
   await eventually(async () => {
     const version = await call(`/api/agent-store/versions/${detail.versionId}`, { token })
     assert.equal(version.status, 'draft', JSON.stringify(version).slice(0, 500))
@@ -69,7 +94,7 @@ export const publish = async (person, sourceId, token, audience) => {
     && response.url().endsWith(`/versions/${detail.versionId}/publish`))
   await (await headerAction(page, action)).click()
   const result = await sent
-  assert.equal(result.status(), 200, await result.text())
+  assert.equal(result.status(), 200, result.status() === 200 ? undefined : await result.text())
   const published = (await result.json()).data
   await snap(`publish-${audience}-sent`)
   return { ...published, versionId: detail.versionId }
@@ -90,7 +115,7 @@ export const install = async (person, slug, name) => {
     && response.url().endsWith(`/listings/${slug}/install`))
   await form.getByTestId('install-submit').click()
   const response = await posted
-  assert.equal(response.status(), 201, await response.text())
+  assert.equal(response.status(), 201, response.status() === 201 ? undefined : await response.text())
   const result = (await response.json()).data
   await page.waitForURL(`**/admin/agents/${result.agentId}`)
   await page.getByText(`${name} is in your team.`, { exact: true }).waitFor()
@@ -116,6 +141,6 @@ export const approve = async (person, versionId, items) => {
     && response.url().endsWith(`/review/${versionId}/decision`))
   await approveButton.click()
   const response = await decided
-  assert.equal(response.status(), 200, await response.text())
+  assert.equal(response.status(), 204)
   await snap('review-approved')
 }
