@@ -7,12 +7,11 @@ import type { BoundaryNoticeReason } from '@nessie/schemas'
 import { recordFinancialBoundaryRefusal } from '../execute/financial-boundary-notice.js'
 import type { BrowserToolContext, BrowserToolOutcome } from './browser-tool-access.js'
 import { poolFor } from './browser-tool-access.js'
-import { acquireCdp, originGateFor } from './session-pool.js'
+import { acquireCdp, browserFenceTargets, originGateFor } from './session-pool.js'
 import { sessionScrub } from './secure-entry-output.js'
 import { requestedSessionKind, verbArguments } from './browser-session-target.js'
 import { reviewBrowserAction } from './boundary-review.js'
 
-const installed = new WeakMap<CdpClient, Set<string>>()
 const refusal = async (
   context: BrowserToolContext, reason: BoundaryNoticeReason, target: string,
 ): Promise<BrowserToolOutcome> => {
@@ -26,7 +25,8 @@ export const ensureBrowserBoundaryFence = async (
 ): Promise<boolean> => {
   if (context.runContext?.run.financialBoundary !== 'drafts_only') return true
   if (!cdp.onProtocolEvent || !('attachToTarget' in cdp) || !cdp.pageTargetId?.()) return false
-  const pages = installed.get(cdp) ?? new Set<string>()
+  const pages = await browserFenceTargets(poolFor(deps), sessionId)
+  if (!pages) return false
   const page = cdp.pageTargetId!()!
   if (pages.has(page)) return true
   try {
@@ -41,7 +41,6 @@ export const ensureBrowserBoundaryFence = async (
       denied: async (reason, host) => { await refusal(context, reason, host) },
     })
     pages.add(page)
-    installed.set(cdp, pages)
     return true
   } catch { return false }
 }
