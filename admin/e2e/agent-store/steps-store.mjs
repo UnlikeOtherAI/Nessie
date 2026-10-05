@@ -39,6 +39,8 @@ export const storeSteps = async (context, viewport) => {
   assert.equal(await refund.getByTestId('agent-listing-card-state').innerText(), 'Added by 37 teams')
   assert.equal(await refund.getByTestId('agent-listing-card-action').innerText(), 'Add')
   await refund.getByTestId('listing-trust-reviewed').waitFor()
+  // A narrow shelf shows two rows of one column, so the third card waits behind "Show all".
+  if (!desktop) await page.getByTestId('agent-store-shelf-toggle-support').click()
   const returns = page.getByTestId('agent-listing-card-returns-helper')
   assert.equal(await returns.getByTestId('agent-listing-card-state').innerText(), 'In this team')
   assert.equal(await returns.getByTestId('agent-listing-card-action').innerText(), 'Open')
