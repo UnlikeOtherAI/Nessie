@@ -29,13 +29,15 @@ import '../../src/styles.css'
  * address would carry it and `&pref=advanced` for a person who last used
  * Advanced), `settings` (an agent's Settings tab; `&current=custom` puts it on
  * a model that is no level, `&current=mixed` leaves one web tool off,
- * `&refuse=web` refuses the web switch's write, `&readonly=1` is a reader),
- * `installation` (Advanced › Default model levels; `&installation=empty`
- * before anything is saved, `&super=0` for somebody who is not the operator)
- * and `organisation` (AI models' levels under an installation; `&own=1` with
- * a ladder of its own, `&locked=installation` under the operator's lock).
- * `&levels=` picks the ladder (`fixture-data.ts`), and `&designer=no-credits`
- * refuses the Design Assistant.
+ * `&refuse=web` refuses the agent's writes, `&readonly=1` is a reader,
+ * `&builtin=1` a built-in agent), `installation` (Advanced › Default model
+ * levels; `&installation=empty` before anything is saved, `&super=0` for
+ * somebody who is not the operator) and `organisation` (AI models' levels
+ * under an installation; `&own=1` with a ladder of its own,
+ * `&locked=installation` under the operator's lock, `&installation=empty`
+ * with no installation ladder at all). `&levels=` picks the ladder
+ * (`fixture-data.ts`); `&designer=no-credits` refuses the Design Assistant and
+ * `&designer=slow` keeps it running until it is stopped.
  */
 
 const params = new URLSearchParams(location.search)
@@ -44,13 +46,16 @@ const scenario = params.get('scenario') ?? 'new'
 installSession()
 
 const SettingsForm = ({ agent }: { agent: AgentRecord }) => {
-  const readOnly = params.get('readonly') === '1'
-  const form = useAgentConfigForm({ agent, coreDocuments: [], modelOnly: readOnly })
+  const builtIn = params.get('builtin') === '1'
+  const reader = params.get('readonly') === '1'
+  // As the agent page decides it: only the model is edited where the rest is not the viewer's.
+  const modelOnly = builtIn || reader
+  const form = useAgentConfigForm({ agent, coreDocuments: [], modelOnly })
   return (
     <div className="flex h-screen min-h-0 flex-col">
-      {readOnly ? null : <AgentSaveBar form={form} onSave={() => void form.save()} />}
+      {modelOnly ? null : <AgentSaveBar form={form} onSave={() => void form.save()} />}
       <div className="flex min-h-0 flex-1 flex-col" data-testid="agent-tab-settings">
-        <AgentSettingsTab agent={agent} builtIn={false} canEdit={!readOnly} form={form} />
+        <AgentSettingsTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form} />
       </div>
     </div>
   )
