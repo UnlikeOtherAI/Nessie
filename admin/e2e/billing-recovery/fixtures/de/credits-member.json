@@ -15,7 +15,7 @@
   "conversion": {
     "credits_per_usd": "1000",
     "settlement_currency": "USD",
-    "description": "1.000 Credits entsprechen immer 1,00 US$. Die Nutzung wird genau erfasst, abgezogen werden jedoch nur ganze Credits."
+    "description": "1.000 Credits entsprechen immer 1,00 US$. Nutzung und Guthaben werden auf ein Millionstel Credit genau erfasst."
   },
   "current_period": {
     "starts_at": "2026-07-01T00:00:00.000Z",
@@ -31,7 +31,7 @@
     "usd_equivalent": {
       "amount": "1.25",
       "currency": "USD",
-      "display": "US$1.25"
+      "display": "1,25 $"
     },
     "state": "available",
     "label": "Verbleibende Credits",
@@ -45,7 +45,7 @@
       "usd_equivalent": {
         "amount": "0",
         "currency": "USD",
-        "display": "US$0.00"
+        "display": "0,00 $"
       }
     },
     "label": "0 Aufladungen ausstehend",
@@ -74,7 +74,7 @@
       "usd_equivalent": {
         "amount": "0",
         "currency": "USD",
-        "display": "US$0.00"
+        "display": "0,00 $"
       }
     },
     "credits_consumed": {
@@ -83,7 +83,7 @@
       "usd_equivalent": {
         "amount": "0.5",
         "currency": "USD",
-        "display": "US$0.50"
+        "display": "0,50 $"
       }
     },
     "pending_credits": {
@@ -92,7 +92,7 @@
       "usd_equivalent": {
         "amount": "0",
         "currency": "USD",
-        "display": "US$0.00"
+        "display": "0,00 $"
       }
     },
     "consumed_breakdown": [
@@ -108,7 +108,7 @@
           "usd_equivalent": {
             "amount": "0.5",
             "currency": "USD",
-            "display": "US$0.50"
+            "display": "0,50 $"
           }
         },
         "viewer_credits_consumed": {
@@ -117,7 +117,7 @@
           "usd_equivalent": {
             "amount": "0",
             "currency": "USD",
-            "display": "US$0.00"
+            "display": "0,00 $"
           }
         },
         "other_team_members_credits_consumed": {
@@ -126,7 +126,7 @@
           "usd_equivalent": {
             "amount": "0.5",
             "currency": "USD",
-            "display": "US$0.50"
+            "display": "0,50 $"
           }
         },
         "unattributed_credits_consumed": {
@@ -135,7 +135,7 @@
           "usd_equivalent": {
             "amount": "0",
             "currency": "USD",
-            "display": "US$0.00"
+            "display": "0,00 $"
           }
         }
       }
@@ -160,7 +160,7 @@
         "usd_equivalent": {
           "amount": "1",
           "currency": "USD",
-          "display": "US$1.00"
+          "display": "1,00 $"
         }
       },
       "credit_balance_after": {
@@ -169,7 +169,7 @@
         "usd_equivalent": {
           "amount": "1.25",
           "currency": "USD",
-          "display": "US$1.25"
+          "display": "1,25 $"
         }
       },
       "attribution": "unattributed"

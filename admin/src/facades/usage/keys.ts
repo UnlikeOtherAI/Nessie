@@ -13,6 +13,7 @@ export const usageKeys = {
   budgets: ['usage', 'budgets'] as const,
   connectorSummary: (groupBy: string) => ['usage', 'connector-summary', groupBy] as const,
   fileSummary: ['usage', 'file-summary'] as const,
+  storageQuotas: (scope: string) => ['usage', 'storage-quotas', scope] as const,
   local: (by: LocalUsageBy, period: LocalUsagePeriod) => ['usage', 'local', by, period] as const,
   pricing: ['usage', 'pricing'] as const,
   tokenByOutcome: ['usage', 'token-by-outcome'] as const,

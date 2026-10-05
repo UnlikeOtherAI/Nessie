@@ -22,11 +22,6 @@ const curationData = (input: CreateInferenceRoutingProfileBody | UpdateInference
   ...(input.guidance === undefined ? {} : { guidance: input.guidance }),
   ...(input.intendedUses === undefined ? {} : { intendedUses: input.intendedUses }),
   ...(input.limitations === undefined ? {} : { limitations: input.limitations }),
-  ...(input.costSource === undefined ? {} : { costSource: input.costSource || null }),
-  ...(input.costUnit === undefined ? {} : { costUnit: input.costUnit || null }),
-  ...(input.estimatedUnitCost === undefined ? {} : { estimatedUnitCost: input.estimatedUnitCost }),
-  ...(input.pricingCurrency === undefined ? {} : { pricingCurrency: input.pricingCurrency || null }),
-  ...(input.pricingAsOf === undefined ? {} : { pricingAsOf: input.pricingAsOf ? new Date(input.pricingAsOf) : null }),
   ...(input.latencyExpectation === undefined ? {} : { latencyExpectation: input.latencyExpectation || null }),
   ...(input.dataHandling === undefined ? {} : { dataHandling: input.dataHandling || null }),
 })

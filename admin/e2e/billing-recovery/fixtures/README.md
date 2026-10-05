@@ -10,13 +10,14 @@ Each locale directory (`cs/` and `de/`) contains:
   one enabled automatic top-up setup choice.
 - `credits-member.json` — member projection with an active team balance and
   anonymous team usage.
-- `statement.json` — canonical v2 statement and connected-service portfolio.
+- `statement.json` — canonical v2 statement with customer charges and credit-only usage.
 - `addons.json` — DeepWater recurring add-on projection, kept separate from
   the Nessie credits and statement product.
 - `purchase-status.json` — all purchase-state presentation strings from the
   source payment-copy catalog.
 
-The source was UOA commit `8ce6c3a746525571985c7fb1929949dc1057fd33` (`fix(billing): refine Czech statement wording`), including localized statement usage and payment copy.
+The source was UOA commit `a598ecc8cc0dfb7d89ab71b52e443e578e63bde0`, including the customer-only
+commercial contract and localized monetary displays.
 The one-off fixture generation invoked `buildBillingCreditsProjection`, `getCanonicalBillingStatementV2`,
 `getBillingRecurringAddons`, and `billingCreditPaymentCopy`. The fixture
 patterns are based on:

@@ -103,7 +103,7 @@ const space = {
 // home and records the (empty) core migration, so a readable home reports an
 // active core with no estimated tokens.
 const readableHome = {
-  core: { estimatedTokens: 0, state: 'active' },
+  core: { state: 'active' },
   coreDocuments: [
     {
       filename: 'AGENTS.md',

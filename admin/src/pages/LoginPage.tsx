@@ -214,51 +214,13 @@ export const LoginPage = () => {
     releases: t('downloads.releases'),
   }
 
-  const sourceSlides = SIGN_IN_SHOWCASE_SLIDES
-  const showcaseSlides: ShowcaseSlide[] = [
-    {
-      ...sourceSlides[0]!,
-      title: t('showcase.draft.title'),
-      body: t('showcase.draft.body'),
-      members: t('showcase.draft.members'),
-      messages: [
-        { ...sourceSlides[0]!.messages[0]!, text: t('showcase.draft.first') },
-        {
-          ...sourceSlides[0]!.messages[1]!, text: t('showcase.draft.second'),
-          action: t('showcase.draft.action'),
-        },
-        { ...sourceSlides[0]!.messages[2]!, text: t('showcase.draft.third') },
-      ],
-    },
-    {
-      ...sourceSlides[1]!,
-      title: t('showcase.handoffs.title'),
-      body: t('showcase.handoffs.body'),
-      members: t('showcase.handoffs.members'),
-      messages: [
-        { ...sourceSlides[1]!.messages[0]!, text: t('showcase.handoffs.first') },
-        {
-          ...sourceSlides[1]!.messages[1]!, text: t('showcase.handoffs.second'),
-          action: t('showcase.handoffs.action'),
-        },
-        { ...sourceSlides[1]!.messages[2]!, text: t('showcase.handoffs.third') },
-      ],
-    },
-    {
-      ...sourceSlides[2]!,
-      title: t('showcase.followUps.title'),
-      body: t('showcase.followUps.body'),
-      members: t('showcase.followUps.members'),
-      messages: [
-        {
-          ...sourceSlides[2]!.messages[0]!, text: t('showcase.followUps.first'),
-          action: t('showcase.followUps.action'), time: t('showcase.followUps.time'),
-        },
-        { ...sourceSlides[2]!.messages[1]!, text: t('showcase.followUps.second') },
-        { ...sourceSlides[2]!.messages[2]!, text: t('showcase.followUps.third') },
-      ],
-    },
-  ]
+  // The replays stay in English inside their window; the title and the line
+  // under each are translated.
+  const showcaseSlides: ShowcaseSlide[] = SIGN_IN_SHOWCASE_SLIDES.map((slide) => ({
+    ...slide,
+    body: t(`showcase.${slide.id}.body`),
+    title: t(`showcase.${slide.id}.title`),
+  }))
 
   return (
     <>
@@ -285,7 +247,6 @@ export const LoginPage = () => {
         productName="Nessie"
         reserveWindowControls={isDesktopApp()}
         showcase={<SignInShowcase
-          agentLabel={t('showcase.agent')}
           slides={showcaseSlides}
           slidesLabel={t('showcase.slidesLabel')}
         />}

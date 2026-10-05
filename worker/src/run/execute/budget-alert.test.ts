@@ -74,7 +74,7 @@ const makeDeps = (state: Recorded, opts: { throwOnEvent?: boolean } = {}) => {
       $executeRaw: async (query: { values: unknown[] }) => {
         state.enqueued.push({
           topic: String(query.values[0]),
-          idempotencyKey: query.values[4] as string | undefined,
+          idempotencyKey: query.values[5] as string | undefined,
         })
         return 1
       },

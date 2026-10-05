@@ -173,13 +173,16 @@ const invalidateFunding = (
 }
 
 /** All hosted funding actions share one native/browser handoff and mutation error path. */
-const useHostedBillingMutation = <TVariables,>(path: (value: TVariables) => string) => {
+const useHostedBillingMutation = <TVariables,>(
+  path: (value: TVariables) => string,
+  body?: (value: TVariables) => Record<string, unknown> | undefined,
+) => {
   const apiClient = useApiClient()
   const context = useTeamContentContext()
   const locale = useBillingLocale()
   return useMutation<BillingHostedRedirectResponse, unknown, TVariables>({
     mutationFn: async (value) => openBillingHostedRedirect(
-      await apiClient.post<BillingHostedRedirectResponse>(billingApiUrl(path(value), locale)), context,
+      await apiClient.post<BillingHostedRedirectResponse>(billingApiUrl(path(value), locale), body?.(value)), context,
     ),
   })
 }
@@ -277,8 +280,11 @@ export const useUoaBillingStatement = () => {
   })
 }
 
-export const useUoaBillingHostedAction = () => useHostedBillingMutation<'portal' | 'upgrade'>(
-  (id) => `/api/billing/actions/${id}`,
+export const useUoaBillingHostedAction = () => useHostedBillingMutation<
+  'portal' | 'upgrade' | { id: 'upgrade'; fixedSeatQuantity: number }
+>(
+  (action) => `/api/billing/actions/${typeof action === 'string' ? action : action.id}`,
+  (action) => typeof action === 'string' ? undefined : { fixed_seat_quantity: action.fixedSeatQuantity },
 )
 
 export const useUoaBillingCancellationPreview = () => {

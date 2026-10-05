@@ -13,6 +13,49 @@ inference factory before eager usage persistence. The first ledger row is
 immutable under the invocation's idempotency key; terminal writes cannot add
 labels afterward.
 
+UOA credit caps use the product's immutable admission metadata. The
+`run.execute` queue insert captures `Run.createdAt`, the original UOA subject,
+and the selected native project/team in `RunBillingOrigin`, in the admission
+transaction. The shared `ai.invoke` signer reads that row and the captured
+delegation root: `run_started_at`/`run_owner_sub` describe the physical run,
+and `budget_run_id`/`budget_run_started_at`/`budget_run_owner_sub` describe its
+root budget. Checkpoint continuations, continuation chains and restarts retain
+that captured root budget; they cannot reset spending by creating a new run.
+Queue retention and a changed session cannot replace this proof.
+Historical or system work without a captured owner has no invented run origin;
+UOA must hold an enforced run cap until the evidence is complete. These are
+stable UOA references and product run metadata, not a second identity store.
+When a billing manager or the immutable physical owner writes a run cap, the
+billing relay verifies the selected team's captured physical and original root
+origins, registers the physical birth/owner tuple and the root tuple when its
+owner matches, then writes the policy against the physical run. Another
+owner's original root and its existing ceiling remain unchanged. Missing root
+proof prevents the policy write. Paid dispatch independently registers the
+same provable tuples under the original run owner before issuing Ledger
+headers. A cap selected at launch
+uses a `budget_held` execution row and an atomic preparation job. The worker
+registers the immutable physical scope and any same-owner root, then requires UOA policy
+readback before changing the execution row to pending. The held row has no
+scheduling deadline or time-based release. Its original owner, or a current
+billing manager for that team, can inspect and reauthorise failed preparation
+without changing the original run owner or cap.
+
+An agent may set `defaultRunCreditCap`, an exact decimal credit ceiling for
+each newly admitted run. Every `run.execute` producer goes through the same
+queue insertion: admission reads the stored default, chooses the smaller of it
+and an explicit launch cap in integer microcredits, and freezes that choice in
+the held execution job and its preparation job. A later edit cannot relax an
+already admitted run. Manual, scheduled, delegated and other background runs
+all use this path; absent a provable original human authorizer, a finite cap
+remains held rather than being installed under a service or ambient actor.
+Customer agent records and edit tools expose only this credit setting. The
+worker's `Agent.runLimits` JSON remains a private technical backstop and is
+never a customer financial allowance or converted to credits.
+Outcome-job approval cards and customer detail APIs expose team, action and
+delivery decisions without the planner's private token ceilings, USD estimates
+or provider price sources. Those estimates remain internal planning evidence;
+actual customer spend and limits come from UOA credits and credit budgets.
+
 - Node/TypeScript (strict mode), Fastify, Prisma + PostgreSQL
 - Multi-tenancy: Organisation → Team → Project → Channel ([team-model.md](team-model.md)) with `organization_id` scoping on all child tables
 - RBAC policy engine with deny-overrides; OIDC SSO with PKCE
@@ -83,8 +126,8 @@ labels afterward.
     end of that conversation as a cache breakpoint, beside the anchor and the
     final message; prefix-caching providers need nothing. A provider's cache
     lasts minutes, so this pays in a live conversation and in a run's own
-    calls, never in a once-a-day schedule. Admin › Usage and limits shows the
-    share of input read from the cache.
+    calls, never in a once-a-day schedule. Only the verified instance operator
+    may inspect cache-read telemetry; customer Usage and limits shows credits.
   - Non-interactive runs (`payload.interactive !== true`) never ask and
     auto-continue up to `NESSIE_RUN_AUTO_CONTINUATIONS` (default 2), yielding to
     the per-(agent, thread) slot when busy. `delegate` sub-agents take a fixed
@@ -364,14 +407,12 @@ labels afterward.
   the one hierarchy, most specific first. The resolver used to try the team
   first, the inverted `Team.projectId` foreign key's order, while the admin's
   copy described a third. A scope set to Inherit (`off`) falls through to the
-  one above; Unlimited stops the walk. Admin › Usage and limits (`/admin/usage`)
-  shows local usage by team, agent or person for a week, month or year
-  (`GET /api/ledger/usage`, which folds another person's private agents into
-  one nameless row) and the budgets, in tokens and estimated US dollars. The
-  breakdowns behind them are Advanced › Telemetry and the prices every estimate
-  uses are Advanced › Model pricing: the model service's published prices unless
-  an owner sets their own ([token-ledger-spec.md](../token-ledger-spec.md) §4),
-  so an estimate is not $0.00 for want of a typed rate.
+  one above; Unlimited stops the walk. These are private technical controls:
+  `/api/ledger/budget*` and `GET /api/ledger/usage` require a verified instance
+  super-admin, including direct API access. Customer Usage and limits
+  (`/admin/usage`) instead edits UOA-enforced credit budgets; local stored-byte
+  quotas have a separate control. The private telemetry breakdowns are in
+  Advanced › Telemetry and private model estimates in Advanced › Model pricing.
 - **Budget threshold alerts + failed-run attribution** (local ops only, never
   UOA credits). The gate no longer only observes usage passively: `evaluateBudget`
   (`packages/runtime/src/budget.ts`) returns the byte-identical verdict PLUS an

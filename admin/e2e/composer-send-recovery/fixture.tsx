@@ -99,6 +99,11 @@ Object.assign(window, {
 const apiClient = {
   delete: async () => undefined,
   get: async (path: string) => {
+    if (path === '/api/billing/capability') return {
+      canManageBilling: true, canReadStatement: true,
+      scope: { userId: currentUser.id, organisationId: channel.organizationId,
+        teamId: channel.teamId, tokenVersion: 7 },
+    }
     if (path === '/api/users') return [currentUser, recipient]
     if (path === '/api/agents?scope=all') return []
     return []
@@ -153,7 +158,11 @@ const apiClient = {
 } as unknown as ApiClient
 
 const session = {
-  me: { user: { ...currentUser, roleIds: ['owner'], preferences: {} } },
+  me: {
+    user: { ...currentUser, roleIds: ['owner'], preferences: {} },
+    context: { organizationId: channel.organizationId, teamId: channel.teamId },
+    session: { sessionId: 'fixture-session' },
+  },
   token: 'fixture-token',
 } as unknown as AuthSessionContextValue
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
@@ -182,6 +191,9 @@ const ExistingComposer = () => {
     <main className="min-h-screen bg-[var(--main)] p-5 text-[color:var(--tx)]">
       <h1 className="mb-4 text-xl font-semibold">Existing chat</h1>
       <ChannelComposer
+        creditCap={composer.creditCap}
+        canSetCreditCap={composer.canSetCreditCap}
+        onCreditCapChange={composer.setCreditCap}
         attachments={composer.attachments}
         hasUnresolvedAttempt={composer.hasUnresolvedAttempt}
         inviteErrors={composer.inviteErrors}

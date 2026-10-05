@@ -39,7 +39,7 @@
         "amount": "50",
         "amount_minor": "5000",
         "currency": "USD",
-        "display": "US$50.00 / měsíc"
+        "display": "50,00 US$ / měsíc"
       },
       "interval": "month",
       "available": true,

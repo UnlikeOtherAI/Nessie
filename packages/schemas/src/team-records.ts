@@ -2,7 +2,6 @@ import { z } from 'zod'
 
 import {
   AgentEffortSchema,
-  AgentRunLimitsSchema,
   AgentStatusSchema,
   AgentTriggerTypeSchema,
   RunStatusSchema,
@@ -22,6 +21,7 @@ import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 import { AgentSpeakingStyleSchema } from './agent-speech.js'
 import { VoiceNameSchema } from './voice.js'
 import { ChannelDecisionPolicySchema } from './channel-decisions.js'
+import { RunCreditLimitSchema } from './jobs.js'
 
 /**
  * Records the API returns for channels, agents, and triggers.
@@ -431,10 +431,8 @@ export const AgentRecordSchema = z.object({
   /** Exact local-device consent selected by the Designer Save transaction. */
   localInferenceBindingId: z.string().uuid().optional(),
   effort: AgentEffortSchema.optional(),
-  // Explicit per-run caps. Absent = every dimension governed by the deployment
-  // backstop; `effort` carries no spend meaning (see
-  // docs/plans/2026-08-05-run-budgets-context-and-research-routing.md §1).
-  runLimits: AgentRunLimitsSchema.optional(),
+  /** Customer default enforced in UOA for each newly admitted paid run. */
+  defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   todosEnabled: z.boolean(),
   /**
    * The Gemini Live voice this agent speaks in on a call. Absent = the

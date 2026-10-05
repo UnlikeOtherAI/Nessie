@@ -17,6 +17,7 @@ import {
   createUoaBillingSubjectBody,
   createUoaBillingClient,
   invalidUoaBillingResponse,
+  UoaBillingError,
   type UoaBillingClient,
   type UoaBillingClientDeps,
   type UoaBillingSubject,
@@ -67,9 +68,6 @@ const parseStatement = (
     || statement.subject.organisation_id !== subject.organizationId
     || statement.subject.team_id !== subject.teamId
     || (billingMonth !== undefined && statement.period.key !== billingMonth)
-    || statement.plan.tariff_id !== statement.pinned_inputs.tariff.id
-    || statement.plan.version !== statement.pinned_inputs.tariff.version
-    || statement.connected_service_usage.statement_product !== NESSIE_PRODUCT
     || !snapshot
     || snapshot.contract !== 'metering-portfolio-v1'
     || snapshot.group_by !== 'user'
@@ -125,18 +123,42 @@ export const executeUoaBillingHostedAction = async (
   actorContext: AuthorizedActionContext,
   id: HostedActionId,
   deps?: UoaBillingClientDeps,
+  fixedSeatQuantity?: number,
 ): Promise<BillingHostedRedirectResponse> => {
   const client = await createUoaBillingClient(prisma, actorContext, deps)
+  const statement = await loadStatement(client)
   const action = actionFor(
-    await loadStatement(client),
+    statement,
     id,
     client.subject,
   )
-  const response = await client.post(action.request.path, action.request.body)
+  const fixedSeats = statement.plan.monthly_subscription.charge_basis === 'per_seat'
+    && statement.plan.monthly_subscription.seat_policy === 'fixed'
+  if (id === 'upgrade' && (fixedSeats
+    ? !Number.isSafeInteger(fixedSeatQuantity) || fixedSeatQuantity! < 1 || fixedSeatQuantity! > 1_000_000
+    : fixedSeatQuantity !== undefined)) {
+    throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
+      'Select a valid fixed seat quantity before checkout.', 400)
+  }
+  const response = await client.post(action.request.path, {
+    ...action.request.body,
+    ...(id === 'upgrade' && fixedSeats ? { fixed_seat_quantity: fixedSeatQuantity } : {}),
+  })
   if (id === 'upgrade') {
     const parsed = UoaBillingCheckoutResponseSchema.safeParse(response)
     if (!parsed.success) {
       return invalidUoaBillingResponse('an invalid Checkout response')
+    }
+    const quoted = parsed.data.tariff.monthly_subscription
+    const selected = statement.plan.monthly_subscription
+    if (quoted.amount_minor !== selected.amount_minor
+      || quoted.currency !== selected.currency
+      || quoted.charge_basis !== selected.charge_basis
+      || quoted.seat_policy !== selected.seat_policy
+      || quoted.seat_timing !== selected.seat_timing
+      || quoted.amount_role !== selected.amount_role
+      || parsed.data.tariff.usage_payment_mode !== statement.plan.usage_payment_mode) {
+      return invalidUoaBillingResponse('a checkout quote that differs from the statement')
     }
     const result = {
       redirect_url: assertStripeRedirectUrl(

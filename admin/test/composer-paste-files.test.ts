@@ -211,5 +211,5 @@ test('the one chat composer stages pasted files and holds Enter for their upload
   )
   assert.match(composer, /onPasteFiles=\{attachments\.addFiles\}/)
   assert.match(composer, /canSubmitEmpty=\{attachments\.attachmentIds\.length > 0\}/)
-  assert.match(composer, /submitDisabled=\{[^}]*attachments\.isUploading\}/)
+  assert.match(composer, /submitDisabled=\{[^}]*attachments\.isUploading[^}]*\}/)
 })

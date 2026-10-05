@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "test:e2e:dashboard-designer": "node e2e/dashboard-designer/run.mjs",
-    "test:e2e:composer-send-recovery": "node e2e/composer-send-recovery/run.mjs",
     "build": "node --max-old-space-size=5120 --input-type=module -e \"import { build } from 'vite'; await build()\"",
     "predev": "node ../api/scripts/check-dev-port.mjs --admin",
     "dev": "vite",
@@ -19,6 +18,7 @@
     "test:e2e:executor-attention": "node e2e/executor-attention/run.mjs",
     "test:e2e:executor-detail": "node e2e/executor-detail/run.mjs",
     "test:e2e:executor-run-launcher": "node e2e/executor-run-launcher/run.mjs",
+    "test:e2e:billing-budget-admission": "node e2e/billing-budget-admission/run.mjs",
     "test:e2e:executor-lease": "node e2e/executor-lease/run.mjs",
     "test:e2e:executor-coding-sessions": "node e2e/executor-coding-sessions/run.mjs",
     "test:e2e:connected-mail": "node e2e/connected-mail/run.mjs",
@@ -86,6 +86,7 @@
     "test:e2e:deepcrm-tools-real": "node --import tsx e2e/deepcrm-tools-real/run.mjs",
     "verify:spreadsheet-lazy": "node e2e/spreadsheet-shell/lazy-chunk.mjs",
     "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
+    "test:billing-statement": "node --test --import tsx test/billing-cycle-pagination.test.ts test/executor-coding-agents.test.ts test/agent-designer-draft-restore.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "shots": "node e2e/marketing-shots/run.mjs",
     "shots:save": "node e2e/marketing-shots/snapshot.mjs save",
@@ -110,6 +111,8 @@
     "test:e2e:cold-clients": "node e2e/navigation-forms/cold-clients.mjs",
     "test:e2e:navigation-footers": "node e2e/navigation-forms/footers.mjs",
     "test:e2e:agent-communications": "node e2e/agent-communications/run.mjs",
+    "test:e2e:billing-invoices": "node e2e/billing-invoices/run.mjs",
+    "test:e2e:composer-send-recovery": "node e2e/composer-send-recovery/run.mjs",
     "test:e2e:billing-recovery": "node e2e/billing-recovery/run.mjs",
     "test:e2e:billing-attention": "node e2e/billing-attention/run.mjs"
   },

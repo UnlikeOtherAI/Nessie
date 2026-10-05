@@ -9,8 +9,10 @@ const snapshotOf = (profile: InferenceRoutingProfile): Prisma.InputJsonValue => 
     label: record.label, mode: record.mode, routeGraph: record.routeGraph,
     streamPolicy: record.streamPolicy, toolMediatorProfileId: record.toolMediatorProfileId,
     guidance: record.guidance, intendedUses: record.intendedUses, limitations: record.limitations,
-    costSource: record.costSource, costUnit: record.costUnit, estimatedUnitCost: record.estimatedUnitCost,
-    pricingCurrency: record.pricingCurrency, pricingAsOf: record.pricingAsOf,
+    costSource: profile.costSource, costUnit: profile.costUnit,
+    estimatedUnitCost: profile.estimatedUnitCost?.toNumber(),
+    pricingCurrency: profile.pricingCurrency,
+    pricingAsOf: profile.pricingAsOf?.toISOString(),
     latencyExpectation: record.latencyExpectation, dataHandling: record.dataHandling,
   }
   return asJsonValue(Object.fromEntries(Object.entries(snapshot).filter(([, value]) => value !== undefined)))

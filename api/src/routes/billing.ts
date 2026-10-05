@@ -1,13 +1,11 @@
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import {
   BILLING_CUSTOMER_LOCALES,
-  type BillingCustomerLocale,
 } from '@unlikeotherai/billing-statement-protocol'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { getUoaBillingCapability } from '../services/uoa-billing-capability.js'
-import { UoaBillingError } from '../services/uoa-billing-client.js'
 import {
   confirmUoaBillingRecurringAddonCancellation,
   createUoaBillingFundingRequest,
@@ -33,11 +31,15 @@ import {
   executeUoaBillingHostedAction,
   getUoaBillingStatement,
 } from '../services/uoa-billing-statement.js'
+import { billingPresentation, parseBillingLocale, sendBillingError } from './billing-request.js'
 import type { RouteDeps } from './types.js'
+import { registerBillingCreditBudgetRoutes } from './billing-credit-budgets.js'
+import { registerBillingCycleRoutes } from './billing-cycles.js'
+import { registerBillingInvoiceRoutes } from './billing-invoices.js'
 
 const EmptyBodySchema = z.object({}).strict()
-const BillingLocaleQuerySchema = z.object({
-  locale: z.enum(BILLING_CUSTOMER_LOCALES).default('en-US'),
+const FixedSeatCheckoutBodySchema = z.object({
+  fixed_seat_quantity: z.number().int().min(1).max(1_000_000).optional(),
 }).strict()
 const StatementQuerySchema = z
   .object({
@@ -63,31 +65,14 @@ const AddonCancellationConfirmSchema = z.object({
   choice: z.literal('cancel_addon'),
 }).strict()
 
-const sendBillingError = (
-  reply: FastifyReply,
-  error: unknown,
-): FastifyReply | null => {
-  if (!(error instanceof UoaBillingError)) return null
-  sendApiError(reply, error.statusCode, error.code, error.message)
-  return reply
-}
-
-const parseBillingLocale = (
-  request: { query: unknown },
-  reply: FastifyReply,
-): BillingCustomerLocale | null => {
-  const parsed = parseInput(BillingLocaleQuerySchema, request.query, reply, 'query')
-  return parsed?.locale ?? null
-}
-
-const billingPresentation = (locale: BillingCustomerLocale) => ({ presentationLocale: locale })
-
 export const registerBillingRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
 ): void => {
+  registerBillingCreditBudgetRoutes(app, deps)
+  registerBillingInvoiceRoutes(app, deps)
+  registerBillingCycleRoutes(app, deps)
   const { prisma, requireActorContext } = deps
-
   app.get('/api/billing/capability', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -411,7 +396,9 @@ export const registerBillingRoutes = (
       if (!actorContext) return reply
       const locale = parseBillingLocale(request, reply)
       if (!locale) return reply
-      if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
+      const body = parseInput(id === 'upgrade' ? FixedSeatCheckoutBodySchema : EmptyBodySchema,
+        request.body ?? {}, reply)
+      if (!body) return reply
       try {
         reply.header('Cache-Control', 'private, no-store')
         return createApiResponse(
@@ -420,6 +407,9 @@ export const registerBillingRoutes = (
             actorContext,
             id,
             billingPresentation(locale),
+            id === 'upgrade'
+              ? FixedSeatCheckoutBodySchema.parse(body).fixed_seat_quantity
+              : undefined,
           ),
         )
       } catch (error) {

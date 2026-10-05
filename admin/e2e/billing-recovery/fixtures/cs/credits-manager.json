@@ -15,7 +15,7 @@
   "conversion": {
     "credits_per_usd": "1000",
     "settlement_currency": "USD",
-    "description": "1 000 kreditů vždy odpovídá 1,00 USD. Spotřeba se počítá přesně, odečítají se však pouze celé kredity."
+    "description": "1 000 kreditů vždy odpovídá 1,00 USD. Spotřebu a zůstatek evidujeme s přesností na miliontinu kreditu."
   },
   "current_period": {
     "starts_at": "2026-07-01T00:00:00.000Z",
@@ -31,7 +31,7 @@
     "usd_equivalent": {
       "amount": "0",
       "currency": "USD",
-      "display": "US$0.00"
+      "display": "0,00 US$"
     },
     "state": "zero",
     "label": "Zbývající kredity",
@@ -45,7 +45,7 @@
       "usd_equivalent": {
         "amount": "0",
         "currency": "USD",
-        "display": "US$0.00"
+        "display": "0,00 US$"
       }
     },
     "label": "Čeká 0 dobití",
@@ -54,7 +54,7 @@
       "amount": "0",
       "amount_minor": "0",
       "currency": "USD",
-      "display": "US$0.00"
+      "display": "0,00 US$"
     }
   },
   "capabilities": {
@@ -81,7 +81,7 @@
           "amount": "10",
           "amount_minor": "1000",
           "currency": "USD",
-          "display": "US$10.00"
+          "display": "10,00 US$"
         },
         "credits_received": {
           "credits": "10000",
@@ -89,7 +89,7 @@
           "usd_equivalent": {
             "amount": "10",
             "currency": "USD",
-            "display": "US$10.00"
+            "display": "10,00 US$"
           }
         },
         "available": true,
@@ -123,7 +123,7 @@
           "amount": "25",
           "amount_minor": "2500",
           "currency": "USD",
-          "display": "US$25.00"
+          "display": "25,00 US$"
         },
         "credits_received": {
           "credits": "25000",
@@ -131,7 +131,7 @@
           "usd_equivalent": {
             "amount": "25",
             "currency": "USD",
-            "display": "US$25.00"
+            "display": "25,00 US$"
           }
         },
         "available": true,
@@ -165,7 +165,7 @@
           "amount": "50",
           "amount_minor": "5000",
           "currency": "USD",
-          "display": "US$50.00"
+          "display": "50,00 US$"
         },
         "credits_received": {
           "credits": "50000",
@@ -173,7 +173,7 @@
           "usd_equivalent": {
             "amount": "50",
             "currency": "USD",
-            "display": "US$50.00"
+            "display": "50,00 US$"
           }
         },
         "available": true,
@@ -207,7 +207,7 @@
           "amount": "100",
           "amount_minor": "10000",
           "currency": "USD",
-          "display": "US$100.00"
+          "display": "100,00 US$"
         },
         "credits_received": {
           "credits": "100000",
@@ -215,7 +215,7 @@
           "usd_equivalent": {
             "amount": "100",
             "currency": "USD",
-            "display": "US$100.00"
+            "display": "100,00 US$"
           }
         },
         "available": true,
@@ -253,7 +253,7 @@
       "amount": "0",
       "amount_minor": "0",
       "currency": "USD",
-      "display": "US$0.00"
+      "display": "0,00 US$"
     },
     "remaining_monthly_cap": null,
     "payment_method": {
@@ -278,7 +278,7 @@
           "usd_equivalent": {
             "amount": "5",
             "currency": "USD",
-            "display": "US$5.00"
+            "display": "5,00 US$"
           }
         },
         "refill_offer_id": "offer_2",
@@ -286,7 +286,7 @@
           "amount": "25",
           "amount_minor": "2500",
           "currency": "USD",
-          "display": "US$25.00"
+          "display": "25,00 US$"
         },
         "refill_credits_received": {
           "credits": "25000",
@@ -294,14 +294,14 @@
           "usd_equivalent": {
             "amount": "25",
             "currency": "USD",
-            "display": "US$25.00"
+            "display": "25,00 US$"
           }
         },
         "monthly_cap": {
           "amount": "100",
           "amount_minor": "10000",
           "currency": "USD",
-          "display": "US$100.00"
+          "display": "100,00 US$"
         },
         "setup_action": {
           "id": "auto_top_up_setup",
@@ -370,7 +370,7 @@
       "usd_equivalent": {
         "amount": "0",
         "currency": "USD",
-        "display": "US$0.00"
+        "display": "0,00 US$"
       }
     },
     "credits_consumed": {
@@ -379,7 +379,7 @@
       "usd_equivalent": {
         "amount": "0",
         "currency": "USD",
-        "display": "US$0.00"
+        "display": "0,00 US$"
       }
     },
     "pending_credits": {
@@ -388,7 +388,7 @@
       "usd_equivalent": {
         "amount": "0",
         "currency": "USD",
-        "display": "US$0.00"
+        "display": "0,00 US$"
       }
     },
     "consumed_breakdown": []

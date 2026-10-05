@@ -25,6 +25,7 @@ test('a new-conversation retry restores its exact message key, recipients and fi
       channelId: 'channel-1',
       clientMessageId: 'message-key-1',
       content: 'masked first message',
+      creditBudgetIntent: { limitCredits: '12.75' },
       recipients: [{ id: 'agent-1', kind: 'agent' }],
       threadId: 'thread-1',
     },
@@ -39,5 +40,16 @@ test('a new-conversation retry restores its exact message key, recipients and fi
     text: 'masked first message',
   })
   assert.equal(channelConversationDraftIsEmpty(restored!), false)
+  assert.deepEqual(restored?.sendAttempt?.creditBudgetIntent, { limitCredits: '12.75' })
   assert.equal(reviveChannelConversationDraft({ ...stored, sendAttempt: { clientMessageId: '' } })?.sendAttempt, undefined)
+
+  const invalidCap = reviveChannelConversationDraft({
+    ...stored,
+    sendAttempt: { ...stored.sendAttempt, creditBudgetIntent: { limitCredits: '12.7500001' } },
+  })
+  assert.equal(invalidCap?.sendAttempt?.clientMessageId, 'message-key-1')
+  assert.equal(invalidCap?.sendAttempt?.creditBudgetIntentInvalid, true)
+  const invalidCapAfterReload = reviveChannelConversationDraft(invalidCap)
+  assert.equal(invalidCapAfterReload?.sendAttempt?.clientMessageId, 'message-key-1')
+  assert.equal(invalidCapAfterReload?.sendAttempt?.creditBudgetIntentInvalid, true)
 })

@@ -117,6 +117,12 @@ export const ToolDetailPage = lazy(() =>
 export const BillingPage = lazy(() =>
   import('./pages/TokenUsagePage').then((m) => ({ default: m.BillingPage })),
 )
+export const BillingCyclesPage = lazy(() =>
+  import('./pages/BillingCyclesPage').then((m) => ({ default: m.BillingCyclesPage })),
+)
+export const BillingInvoicesPage = lazy(() =>
+  import('./pages/BillingInvoicesPage').then((m) => ({ default: m.BillingInvoicesPage })),
+)
 export const PersonalUsagePage = lazy(() =>
   import('./pages/TokenUsagePage').then((m) => ({ default: m.PersonalUsagePage })),
 )

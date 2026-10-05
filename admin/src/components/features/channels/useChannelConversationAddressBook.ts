@@ -1,0 +1,66 @@
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useAgents } from '../../../facades/agents/hooks'
+import { agentDisplayName, agentDisplayRole } from '../agents/agent-display-name'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { useUsers } from '../../../facades/users/hooks'
+import type { AgentRecord, UserRecord } from '../../../lib/api-client'
+import { selectAddressableAgents, type Recipient } from '../../../lib/channel-compose-recipients'
+import type { MentionEntity } from '../../shared/MentionInput'
+
+const recipientName = (
+  recipient: Recipient,
+  usersById: Map<string, UserRecord>,
+  agentsById: Map<string, AgentRecord>,
+  unknownUser: string,
+  unknownAgent: string,
+): string => recipient.kind === 'user'
+  ? usersById.get(recipient.id)?.displayName ?? unknownUser
+  : agentsById.get(recipient.id)?.name ?? unknownAgent
+
+/** The address book offered by the new-conversation composer. */
+export const useChannelConversationAddressBook = (viewerId: string | undefined, recipients: Recipient[]) => {
+  const { t } = useTranslation('channels')
+  const { t: tCommon } = useTranslation('common')
+  const { t: tAgents } = useTranslation('agents')
+  const isAdmin = useIsOrganizationAdmin()
+  const { data: allUsers = [] } = useUsers()
+  // `all` includes addressable system agents omitted from the default list.
+  const { data: allAgents = [] } = useAgents({ scope: 'all' })
+
+  const viewer = useMemo(
+    () => allUsers.find((user) => user.id === viewerId) ?? null,
+    [allUsers, viewerId],
+  )
+  const users = useMemo<UserRecord[]>(
+    () => [...(viewer ? [viewer] : []), ...allUsers.filter((user) => user.id !== viewerId)],
+    [allUsers, viewer, viewerId],
+  )
+  const selfOption = useMemo(
+    () => viewer ? { label: t('compose.selfRecipient', { name: viewer.displayName }), userId: viewer.id } : null,
+    [t, viewer],
+  )
+  const usersById = useMemo(() => new Map(users.map((user) => [user.id, user])), [users])
+  const agents = useMemo(
+    () => selectAddressableAgents(allAgents, { isAdmin }).map((agent) => ({
+      ...agent,
+      name: agentDisplayName(agent, tAgents),
+      role: agentDisplayRole(agent, tAgents),
+    })),
+    [allAgents, isAdmin, tAgents],
+  )
+  const agentsById = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
+  const mentionEntities = useMemo<MentionEntity[]>(
+    () => recipients.map((recipient) => ({
+      detail: recipient.kind === 'user' ? 'person' : 'agent',
+      id: recipient.id,
+      name: recipientName(recipient, usersById, agentsById,
+        tCommon('unknownUser'), tCommon('unknownAgent')),
+      trigger: '@',
+      type: recipient.kind,
+    })),
+    [agentsById, recipients, tCommon, usersById],
+  )
+
+  return { agents, mentionEntities, selfOption, users }
+}

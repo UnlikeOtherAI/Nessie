@@ -35,16 +35,28 @@ databaseTest('curated profiles publish immutable revisions through the existing 
     const createdResponse = await app.inject({ method: 'POST', url: '/api/inference/routing-profiles', payload: {
       label: 'Quick discovery', enabled: true, mode: 'single', routeGraph,
       guidance: 'Prefer bounded evidence searches. Escalate uncertainty.', intendedUses: 'Documentation discovery',
-      limitations: 'No image generation', costSource: 'Administrator estimate', costUnit: 'million input tokens',
-      estimatedUnitCost: 0.25, pricingCurrency: 'USD', pricingAsOf: '2026-09-28T09:00:00.000Z',
+      limitations: 'No image generation',
       latencyExpectation: 'A few seconds', dataHandling: 'Use the configured organization provider.',
     } })
     assert.equal(createdResponse.statusCode, 201, createdResponse.body)
     const created = InferenceRoutingProfileRecordSchema.parse(createdResponse.json().data)
     assert.equal(created.lifecycleStatus, 'draft')
     assert.equal(created.currentRevisionId, undefined)
-    assert.equal(created.estimatedUnitCost, 0.25)
-    assert.equal(created.pricingAsOf, '2026-09-28T09:00:00.000Z')
+    assert.equal('estimatedUnitCost' in createdResponse.json().data, false)
+    const privateWrite = await app.inject({ method: 'PATCH',
+      url: `/api/inference/routing-profiles/${created.id}`,
+      payload: { estimatedUnitCost: 0.25, costUnit: 'million input tokens' } })
+    assert.equal(privateWrite.statusCode, 400)
+    await prisma.inferenceRoutingProfile.update({ where: { id: created.id }, data: {
+      costSource: 'historical private estimate', costUnit: 'million input tokens',
+      estimatedUnitCost: 0.25, pricingCurrency: 'USD',
+    } })
+    const storedProjection = await app.inject({ method: 'GET',
+      url: `/api/inference/routing-profiles/${created.id}` })
+    assert.equal(storedProjection.statusCode, 200)
+    for (const field of ['costSource', 'costUnit', 'estimatedUnitCost', 'pricingCurrency']) {
+      assert.equal(field in storedProjection.json().data, false, field)
+    }
     const url = `/api/inference/routing-profiles/${created.id}`
     const approvals = await Promise.all([
       app.inject({ method: 'POST', url: `${url}/approve` }),
@@ -63,13 +75,12 @@ databaseTest('curated profiles publish immutable revisions through the existing 
     // The editor resends the same graph while changing guidance. JSONB key
     // order must not turn this into a material route change or revoke approval.
     const editedResponse = await app.inject({ method: 'PATCH', url, payload: {
-      routeGraph, guidance: 'Search in the source language and cite the evidence.', estimatedUnitCost: 0,
+      routeGraph, guidance: 'Search in the source language and cite the evidence.',
     } })
     assert.equal(editedResponse.statusCode, 200, editedResponse.body)
     const edited = InferenceRoutingProfileRecordSchema.parse(editedResponse.json().data)
     assert.equal(edited.lifecycleStatus, 'approved')
     assert.notEqual(edited.currentRevisionId, approved.currentRevisionId)
-    assert.equal(edited.estimatedUnitCost, 0)
     assert.deepEqual((await prisma.inferenceRoutingProfileRevision.findUniqueOrThrow({
       where: { id: approved.currentRevisionId },
     })).snapshot, originalSnapshot, 'published revisions used by running jobs must stay unchanged')
@@ -88,15 +99,11 @@ databaseTest('curated profiles publish immutable revisions through the existing 
     assert.notEqual(published.currentRevisionId, edited.currentRevisionId)
     assert.equal(await prisma.inferenceRoutingProfileRevision.count({ where: { profileId: created.id } }), 3)
 
-    const clearedResponse = await app.inject({ method: 'PATCH', url, payload: {
-      costSource: null, costUnit: null, estimatedUnitCost: null, pricingCurrency: null, pricingAsOf: null,
-      enabled: false,
-    } })
+    const clearedResponse = await app.inject({ method: 'PATCH', url, payload: { enabled: false } })
     assert.equal(clearedResponse.statusCode, 200, clearedResponse.body)
     const cleared = InferenceRoutingProfileRecordSchema.parse(clearedResponse.json().data)
     assert.equal(cleared.enabled, false)
-    assert.equal(cleared.estimatedUnitCost, undefined)
-    assert.equal(cleared.pricingAsOf, undefined)
+    assert.equal('estimatedUnitCost' in clearedResponse.json().data, false)
 
     context = { ...context, tenant: { organizationId: foreign.id as typeof context.tenant.organizationId } }
     assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404)

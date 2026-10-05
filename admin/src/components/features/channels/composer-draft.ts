@@ -1,4 +1,10 @@
-import { AgentMentionSchema, detectSecrets, type AgentMention } from '@nessie/schemas'
+import {
+  AgentMentionSchema,
+  RunCreditBudgetIntentSchema,
+  detectSecrets,
+  type AgentMention,
+  type RunCreditBudgetIntent,
+} from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
 
 import { draftKey } from '../../../navigation/useDraft'
@@ -19,6 +25,8 @@ export type ComposerDraft = {
     agentMentions: AgentMention[]
     clientMessageId: string
     content?: string
+    creditBudgetIntent?: RunCreditBudgetIntent
+    creditBudgetIntentInvalid?: true
     extras: SendMessageThreadExtras
     requiresConfirmation?: true
   }
@@ -97,6 +105,9 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
   }
   const text = typeof stored.text === 'string' ? stored.text : ''
   const rawAttempt = isRecord(stored.sendAttempt) ? stored.sendAttempt : null
+  const creditBudgetIntent = rawAttempt?.creditBudgetIntent === undefined
+    ? undefined
+    : RunCreditBudgetIntentSchema.safeParse(rawAttempt.creditBudgetIntent)
   const rawExtras = rawAttempt && isRecord(rawAttempt.extras) ? rawAttempt.extras : null
   const extras: SendMessageThreadExtras | null = rawExtras
     ? {
@@ -116,6 +127,10 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
       agentMentions: rawAttempt.agentMentions as AgentMention[],
       clientMessageId: rawAttempt.clientMessageId,
       ...(typeof rawAttempt.content === 'string' ? { content: rawAttempt.content } : {}),
+      ...(creditBudgetIntent?.success ? { creditBudgetIntent: creditBudgetIntent.data } : {}),
+      ...(rawAttempt.creditBudgetIntentInvalid === true
+        || (rawAttempt.creditBudgetIntent !== undefined && !creditBudgetIntent?.success)
+        ? { creditBudgetIntentInvalid: true as const } : {}),
       extras,
       ...(rawAttempt.requiresConfirmation === true ? { requiresConfirmation: true as const } : {}),
     }

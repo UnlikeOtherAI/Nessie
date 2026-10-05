@@ -46,9 +46,7 @@ export const AiPlanAccountControls = ({
             <li className="text-sm" key={model.model}>
               <span className="font-medium">{model.displayName}</span>
               <div className="text-[color:var(--tx2)]">
-                {model.model} · {model.contextWindowTokens
-                  ? t('subscription.contextTokens', { tokens: model.contextWindowTokens.toLocaleString() })
-                  : t('subscription.contextUnknown')}
+                {model.model}
                 {' · '}{t(model.availability === 'listed' ? 'subscription.modelListed'
                   : model.availability === 'unavailable' ? 'subscription.modelUnavailable' : 'subscription.modelUnverified')}
               </div>

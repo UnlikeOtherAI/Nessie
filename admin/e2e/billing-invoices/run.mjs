@@ -1,0 +1,190 @@
+import assert from 'node:assert/strict'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import {
+  billingCustomerInvoiceDetailV1ConformanceFixture,
+  billingCustomerInvoicesListV1ConformanceFixture,
+} from '@unlikeotherai/billing-statement-protocol'
+
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+
+const proofDir = process.env.NESSIE_BILLING_INVOICE_PROOF_DIR
+  ?? '/Users/dictator/Documents/Codex/2026-10-04/token-billing-proof/nessie/invoices'
+const packageRoot = new URL('../../../packages/billing-statement-protocol/', import.meta.url)
+const creditsFixture = JSON.parse(await readFile(new URL('fixtures/billing-credits-v1.example.json', packageRoot)))
+const statementFixture = JSON.parse(await readFile(new URL('fixtures/billing-statement-v2.example.json', packageRoot)))
+const addonsFixture = JSON.parse(await readFile(new URL('fixtures/billing-recurring-addons-v1.example.json', packageRoot)))
+const creditNote = JSON.parse(await readFile(new URL('../../../api/test/fixtures/nessie-credit-note-invoice.json',
+  import.meta.url)))
+const subject = { product: 'nessie', organisation_id: ids.org,
+  team_id: ids.team, user_id: ids.user }
+const credits = { ...creditsFixture,
+  storefront: { ...creditsFixture.storefront, identifier: 'nessie' },
+  subject: { ...creditsFixture.subject,
+    user_id: ids.user, organisation_id: ids.org, team_id: ids.team },
+}
+const statement = { ...statementFixture,
+  product: { ...statementFixture.product, identifier: 'nessie' },
+  subject: { ...statementFixture.subject,
+    user_id: ids.user, organisation_id: ids.org, team_id: ids.team },
+}
+const detail = {
+  ...billingCustomerInvoiceDetailV1ConformanceFixture,
+  scope: { ...billingCustomerInvoiceDetailV1ConformanceFixture.scope,
+    organisation_id: ids.org, team_id: ids.team },
+  document: { ...billingCustomerInvoiceDetailV1ConformanceFixture.document,
+    download_action: { ...billingCustomerInvoiceDetailV1ConformanceFixture.document.download_action,
+      body: { ...billingCustomerInvoiceDetailV1ConformanceFixture.document.download_action.body,
+        ...subject } } },
+}
+const list = { ...billingCustomerInvoicesListV1ConformanceFixture, subject,
+  invoices: billingCustomerInvoicesListV1ConformanceFixture.invoices.map((invoice) => ({
+    ...invoice, scope: { ...invoice.scope, organisation_id: ids.org, team_id: ids.team },
+  })) }
+const refunded = (amount, amountMinor) => ({ ...detail.totals.refunded_amount,
+  amount, amount_minor: amountMinor, display: `US$${amount}` })
+const partialRefund = { ...detail, invoice_id: `${detail.invoice_id}_partial`,
+  status: 'partially_refunded', totals: { ...detail.totals, refunded_amount: refunded('10', '1000') } }
+const fullRefund = { ...detail, invoice_id: `${detail.invoice_id}_full`,
+  status: 'refunded', totals: { ...detail.totals, refunded_amount: refunded('50', '5000') } }
+const refundList = { ...list, invoices: [
+  ...list.invoices,
+  ...[partialRefund, fullRefund].map((invoice) => ({ ...list.invoices[0],
+    invoice_id: invoice.invoice_id, status: invoice.status, totals: invoice.totals })),
+] }
+const noteList = { ...list, charge_month: creditNote.charge_month, next_cursor: null,
+  invoices: [{ invoice_id: creditNote.invoice_id, kind: creditNote.kind,
+    status: creditNote.status, number: creditNote.number,
+    charged_at: creditNote.charged_at, charge_month: creditNote.charge_month,
+    payments_in_charge_month: creditNote.payments_in_charge_month,
+    issued_at: creditNote.issued_at, scope: creditNote.scope,
+    product_identifiers: creditNote.product_identifiers,
+    totals: creditNote.totals, document_available: creditNote.document_available }] }
+
+const admin = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  browser = await launchBrowser()
+  await mkdir(proofDir, { recursive: true })
+  const results = []
+  for (const viewport of [
+    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'mobile', width: 390, height: 844 },
+  ]) {
+    for (const [palette, theme] of [['light', 'daylight'], ['dark', 'midnight']]) {
+      const context = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, locale: 'en-GB', acceptDownloads: true })
+      await context.addInitScript((selectedTheme) => {
+        window.localStorage.setItem('nessie.admin.token', 'invoice-fixture')
+        window.localStorage.setItem('nessie.theme.choice', selectedTheme)
+      }, theme)
+      const shell = createSidebarMenuFixtures()
+      const apiRequests = []
+      await context.route('**/api/**', async (route) => {
+        const url = new URL(route.request().url())
+        const path = url.pathname
+        if (path === '/api/billing/capability') return route.fulfill({ json: { data: {
+          canManageBilling: true, canReadStatement: true,
+          scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user },
+        } } })
+        if (path === '/api/billing/credits') return route.fulfill({ json: { data: credits } })
+        if (path === '/api/billing/statement') return route.fulfill({ json: { data: statement } })
+        if (path === '/api/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
+        if (path === '/api/billing/invoices') {
+          apiRequests.push({ method: route.request().method(), path,
+            query: Object.fromEntries(url.searchParams) })
+          return route.fulfill({ json: { data: url.searchParams.get('charge_month') === creditNote.charge_month
+            ? noteList : refundList } })
+        }
+        if (path === '/api/billing/invoices/detail') {
+          apiRequests.push({ method: route.request().method(), path,
+            query: Object.fromEntries(url.searchParams) })
+          const invoiceId = url.searchParams.get('invoice_id')
+          return route.fulfill({ json: { data: invoiceId === creditNote.invoice_id
+            ? creditNote : invoiceId === partialRefund.invoice_id ? partialRefund
+              : invoiceId === fullRefund.invoice_id ? fullRefund : detail } })
+        }
+        if (path === '/api/billing/invoices/download') {
+          const body = route.request().postDataJSON()
+          apiRequests.push({ method: route.request().method(), path, body })
+          return route.fulfill({ status: 200, body: Buffer.from('%PDF-1.4\n%%EOF'),
+            headers: { 'content-type': 'application/pdf',
+              'content-disposition': 'attachment; filename="invoice-fixture.pdf"' } })
+        }
+        return shell.respond(route)
+      })
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.stack ?? String(error)))
+      page.on('console', (message) => {
+        if (message.type() === 'error' && !message.text().includes('/api/activity?token=')) {
+          errors.push(message.text())
+        }
+      })
+      await page.goto(`${ADMIN_URL}/admin/billing/invoices`)
+      try {
+        await page.getByRole('heading', { name: 'Invoices and payments' }).waitFor({ timeout: 10_000 })
+        await page.locator('input[type="month"]').fill(list.charge_month)
+        await page.getByText('Paid this month US$50').first().waitFor({ timeout: 10_000 })
+      } catch (error) {
+        await writeFile(resolve(proofDir, `${viewport.name}-${palette}-diagnostic.txt`),
+          `${page.url()}\n${await page.locator('body').innerText()}\n${errors.join('\n')}`)
+        throw error
+      }
+      await page.getByText('Legal document pending').first().waitFor()
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-list.png`),
+        fullPage: true })
+      await page.getByRole('button', { name: 'View invoice' }).first().click()
+      await page.getByText('Credits purchased 50000').waitFor()
+      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-detail.png`),
+        fullPage: true })
+      const downloadPromise = page.waitForEvent('download')
+      await page.getByRole('button', { name: 'Download legal invoice PDF' }).click()
+      const download = await downloadPromise
+      const file = resolve(proofDir, `${viewport.name}-${palette}-invoice.pdf`)
+      await download.saveAs(file)
+      assert.match((await readFile(file)).toString(), /^%PDF-/u)
+      assert.deepEqual(apiRequests.at(-1), { method: 'POST', path: '/api/billing/invoices/download',
+        body: { invoice_id: detail.invoice_id, document_id: detail.document.document_id } })
+      await page.getByRole('button', { name: 'All invoices' }).click()
+      await page.getByRole('button', { name: 'View invoice' }).nth(2).click()
+      await page.getByText('Partially refunded').waitFor()
+      await page.getByText('Refunded US$10').waitFor()
+      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-partial-refund.png`),
+        fullPage: true })
+      await page.getByRole('button', { name: 'All invoices' }).click()
+      await page.getByRole('button', { name: 'View invoice' }).nth(3).click()
+      await page.getByText('Refunded US$50').waitFor()
+      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-full-refund.png`),
+        fullPage: true })
+      await page.getByRole('button', { name: 'All invoices' }).click()
+      await page.locator('input[type="month"]').fill(creditNote.charge_month)
+      await page.getByRole('button', { name: 'View credit note' }).click()
+      await page.getByText('Credit note amount $1.56').waitFor()
+      await page.getByText('Credit owed $0.6').waitFor()
+      assert.equal(await page.getByText('Full invoice gross').count(), 0)
+      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-credit-note.png`),
+        fullPage: true })
+      const noteDownloadPromise = page.waitForEvent('download')
+      await page.getByRole('button', { name: 'Download credit note PDF' }).click()
+      const noteDownload = await noteDownloadPromise
+      const noteFile = resolve(proofDir, `${viewport.name}-${palette}-credit-note.pdf`)
+      await noteDownload.saveAs(noteFile)
+      assert.match((await readFile(noteFile)).toString(), /^%PDF-/u)
+      assert.deepEqual(apiRequests.at(-1), { method: 'POST', path: '/api/billing/invoices/download',
+        body: { invoice_id: creditNote.invoice_id, document_id: creditNote.document.document_id } })
+      assert.deepEqual(errors, [])
+      results.push({ viewport: viewport.name, palette, page: page.url(),
+        download: file, creditNoteDownload: noteFile, requests: apiRequests })
+      await context.close()
+    }
+  }
+  await writeFile(resolve(proofDir, 'evaluation.json'), JSON.stringify(results, null, 2))
+  console.log(`Billing invoice fixture passed ${results.length} viewport/palette cases; ${proofDir}`)
+} finally {
+  await browser?.close()
+  await stopProcess(admin)
+}

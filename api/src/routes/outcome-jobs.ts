@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
-import { AgentSpecialistGraphSchema, OutcomeJobRecordSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { AgentSpecialistGraphSchema, customerOutcomeJobRecord, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   AgentManagementError, AgentSpecialistError, OutcomeJobError, finishOutcomeJob,
   getOutcomeJobRecord, listOutcomeJobs, loadOutcomeJobGraph, saveOutcomeJobTeam, stopOutcomeJob,
@@ -34,7 +34,7 @@ export const registerOutcomeJobRoutes = (
     canReadAttachment: (id: string) => canReadOutcomeJobAttachment(deps.prisma, context, id),
   })
   const record = async (context: AuthorizedActionContext, id: string) =>
-    OutcomeJobRecordSchema.parse(await getOutcomeJobRecord(deps.prisma, context, id, readOptions(context)))
+    customerOutcomeJobRecord(await getOutcomeJobRecord(deps.prisma, context, id, readOptions(context)))
   const actor = (request: Parameters<RouteDeps['requireActorContext']>[0], reply: FastifyReply) => {
     const context = deps.requireActorContext(request, reply)
     return context && deps.requireUserActor(context, reply) ? context : null
@@ -45,9 +45,8 @@ export const registerOutcomeJobRoutes = (
     const query = parseInput(ListQuery, request.query, reply, 'query')
     if (!query) return reply
     try {
-      return createApiResponse(OutcomeJobRecordSchema.array().parse(
-        await listOutcomeJobs(deps.prisma, context, query, readOptions(context)),
-      ))
+      return createApiResponse((await listOutcomeJobs(deps.prisma, context, query,
+        readOptions(context))).map(customerOutcomeJobRecord))
     } catch (error) { return sendOutcomeError(reply, error) }
   })
   app.get('/api/outcome-jobs/:jobId', async (request, reply) => {

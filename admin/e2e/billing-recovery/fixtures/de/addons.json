@@ -39,7 +39,7 @@
         "amount": "50",
         "amount_minor": "5000",
         "currency": "USD",
-        "display": "US$50.00 / Monat"
+        "display": "50,00 $ / Monat"
       },
       "interval": "month",
       "available": true,

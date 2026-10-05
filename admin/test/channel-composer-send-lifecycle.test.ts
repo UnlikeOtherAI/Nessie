@@ -88,7 +88,9 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
     const calls: Array<{ body: unknown; response: Deferred<unknown> }> = []
     const apiClient = {
       delete: async () => undefined,
-      get: async () => [],
+      get: async (path: string) => path === '/api/billing/capability'
+        ? { scope: { organisationId: 'org', teamId: 'team', tokenVersion: 1, userId: 'user' } }
+        : [],
       patch: async () => undefined,
       post: (_path: string, body: unknown) => {
         const response = deferred<unknown>()
@@ -131,7 +133,14 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       })
       return h('p', null, composer.message)
     }
-    const auth = { me: null, token: null } as never
+    const auth = {
+      me: {
+        context: { organizationId: 'org', teamId: 'team' },
+        session: { sessionId: 'session' },
+        user: { id: 'user', roleIds: [] },
+      },
+      token: null,
+    } as never
     const container = dom.window.document.createElement('div')
     dom.window.document.body.appendChild(container)
     const root = createRoot(container)
@@ -156,6 +165,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
         status: 'done',
       }]))
       await settle(act)
+      await act(async () => composer?.setCreditCap('4.25'))
 
       let firstSend!: Promise<void>
       let duplicateSend!: Promise<void>
@@ -170,8 +180,10 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       const sentBody = calls[0]?.body as Record<string, unknown>
       const storedAfterStart = JSON.parse(dom.window.localStorage.getItem(draftKey) ?? 'null')
       assert.equal(sentBody.content, 'submitted text')
+      assert.deepEqual(sentBody.creditBudgetIntent, { limitCredits: '4.25' })
       assert.equal(storedAfterStart.text, 'submitted text')
       assert.equal(storedAfterStart.sendAttempt.clientMessageId, sentBody.clientMessageId)
+      assert.deepEqual(storedAfterStart.sendAttempt.creditBudgetIntent, { limitCredits: '4.25' })
       assert.deepEqual(sentBody.attachmentIds, ['uploaded-attachment'])
       assert.equal(storedAfterStart.attachments[0].attachmentId, 'uploaded-attachment')
 
@@ -182,6 +194,14 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       assert.equal(calls.length, 1, 'a failed request does not retry automatically')
       assert.equal(composer?.hasUnresolvedAttempt, true)
       assert.equal(composer?.message, 'submitted text')
+
+      await act(async () => root.render(null))
+      composer = undefined
+      await act(async () => root.render(wrapper(h(Probe))))
+      await settle(act)
+      assert.equal(composer?.creditCap, '4.25', 'reload restores the immutable cap with the unresolved attempt')
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+      assert.deepEqual(composer?.attachments.attachmentIds, ['uploaded-attachment'])
 
       let retry!: Promise<void>
       await act(async () => { retry = composer!.sendText('ignored new editor value') })
@@ -204,6 +224,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       })
       await act(async () => { await confirmedRetry })
       assert.equal(composer?.hasUnresolvedAttempt, false)
+      assert.equal(composer?.creditCap, '', 'acknowledgement clears the one-run cap')
       assert.equal(dom.window.localStorage.getItem(draftKey), null)
 
       await act(async () => composer?.setMessage('refused text'))

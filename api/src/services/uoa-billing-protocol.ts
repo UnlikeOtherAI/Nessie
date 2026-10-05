@@ -13,6 +13,16 @@ import {
   billingRecurringAddonCancellationPreviewV1JsonSchema,
   billingRecurringAddonsV1JsonSchema,
   billingStatementV2JsonSchema,
+  billingCycleDetailV2JsonSchema,
+  billingCyclesListV2JsonSchema,
+  billingCreditBudgetV1JsonSchema,
+  billingCustomerInvoicesListV1JsonSchema,
+  billingCustomerInvoiceDetailV1JsonSchema,
+  type BillingCycleDetailV2,
+  type BillingCyclesListV2,
+  type BillingCreditBudgetListV1,
+  type BillingCustomerInvoicesListV1,
+  type BillingCustomerInvoiceDetailV1,
   type BillingCreditsV1,
   type BillingCreditPurchaseStatusV1,
   type BillingCreditFundingRequestV1,
@@ -33,6 +43,11 @@ addFormats.default(ajv)
 const statementValidator = ajv.compile<BillingStatementV2>(
   billingStatementV2JsonSchema,
 )
+const cyclesListValidator = ajv.compile<BillingCyclesListV2>(billingCyclesListV2JsonSchema)
+const cycleDetailValidator = ajv.compile<BillingCycleDetailV2>(billingCycleDetailV2JsonSchema)
+const creditBudgetsValidator = ajv.compile<BillingCreditBudgetListV1>(billingCreditBudgetV1JsonSchema)
+const invoiceListValidator = ajv.compile<BillingCustomerInvoicesListV1>(billingCustomerInvoicesListV1JsonSchema)
+const invoiceDetailValidator = ajv.compile<BillingCustomerInvoiceDetailV1>(billingCustomerInvoiceDetailV1JsonSchema)
 const creditsValidator = ajv.compile<BillingCreditsV1>(
   billingCreditsV1JsonSchema,
 )
@@ -80,6 +95,26 @@ const parseWith = <T>(
 export const parseBillingStatementV2 = (
   value: unknown,
 ): BillingStatementV2 | null => parseWith(statementValidator, value)
+
+export const parseBillingCyclesListV2 = (
+  value: unknown,
+): BillingCyclesListV2 | null => parseWith(cyclesListValidator, value)
+
+export const parseBillingCycleDetailV2 = (
+  value: unknown,
+): BillingCycleDetailV2 | null => parseWith(cycleDetailValidator, value)
+
+export const parseBillingCreditBudgetsV1 = (
+  value: unknown,
+): BillingCreditBudgetListV1 | null => parseWith(creditBudgetsValidator, value)
+
+export const parseBillingCustomerInvoicesListV1 = (
+  value: unknown,
+): BillingCustomerInvoicesListV1 | null => parseWith(invoiceListValidator, value)
+
+export const parseBillingCustomerInvoiceDetailV1 = (
+  value: unknown,
+): BillingCustomerInvoiceDetailV1 | null => parseWith(invoiceDetailValidator, value)
 
 export const parseBillingCreditsV1 = (
   value: unknown,

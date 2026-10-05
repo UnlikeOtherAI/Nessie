@@ -1,0 +1,29 @@
+import type { FastifyReply } from 'fastify'
+import { z } from 'zod'
+import { BILLING_CUSTOMER_LOCALES, type BillingCustomerLocale } from '@unlikeotherai/billing-statement-protocol'
+import { parseInput, sendApiError } from '../lib/api.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
+
+export const BillingLocaleQuerySchema = z.object({
+  locale: z.enum(BILLING_CUSTOMER_LOCALES).default('en-US'),
+}).strict()
+
+export const sendBillingError = (
+  reply: FastifyReply,
+  error: unknown,
+): FastifyReply | null => {
+  if (!(error instanceof UoaBillingError)) return null
+  sendApiError(reply, error.statusCode, error.code, error.message)
+  return reply
+}
+
+export const parseBillingLocale = (
+  request: { query: unknown },
+  reply: FastifyReply,
+): BillingCustomerLocale | null => {
+  const parsed = parseInput(BillingLocaleQuerySchema, request.query, reply, 'query')
+  return parsed?.locale ?? null
+}
+
+export const billingPresentation = (locale: BillingCustomerLocale) => ({ presentationLocale: locale })
+

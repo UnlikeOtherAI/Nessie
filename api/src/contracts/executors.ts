@@ -25,6 +25,7 @@ import {
   ExecutorRunBindRequestSchema,
   ExecutorRunBindResponseSchema,
   ExecutorRunLaunchRequestSchema,
+  RunCreditBudgetIntentSchema,
   ExecutorRunLaunchResponseSchema,
   ExecutorScopeSchema,
   ExecutorWorkspaceReviewRecordResponseSchema,
@@ -52,7 +53,9 @@ export const ExecutorRunBindBodySchema = ExecutorRunBindRequestSchema
 export type ExecutorRunBindBody = z.infer<typeof ExecutorRunBindBodySchema>
 export const ExecutorRunBindSchema = ExecutorRunBindResponseSchema
 
-export const ExecutorRunLaunchBodySchema = ExecutorRunLaunchRequestSchema
+export const ExecutorRunLaunchBodySchema = ExecutorRunLaunchRequestSchema.extend({
+  creditBudgetIntent: RunCreditBudgetIntentSchema.optional(),
+})
 export type ExecutorRunLaunchBody = z.infer<typeof ExecutorRunLaunchBodySchema>
 export const ExecutorRunLaunchSchema = ExecutorRunLaunchResponseSchema
 
