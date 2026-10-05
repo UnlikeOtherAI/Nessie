@@ -170,3 +170,17 @@ again. For a drafts-only run:
 - A first-party connector's projection stores each tool's
   `_meta["works.nessie/effect"]` under the same key in its registry row's
   `metadata`.
+
+### Cloud browser request fence
+
+A drafts-only cloud browser installs a separate CDP Fetch attachment for every
+owned target before it navigates. This attachment survives selection of another
+tab. Related targets pause before running and receive the same fence. HTTPS
+navigation, blocked accounting/bank/tax domains and payment API/checkout paths
+are checked from URL structure; the model's page channel gains no commands.
+Every verb rechecks the current origin. Signed-in click, type and commit-key
+acts require an independent reviewer over bounded, scrubbed page facts, with no
+conversation or field values. An absent reviewer or failed fence refuses.
+Human control claims bypass request interception while the live claim lasts.
+The host/path lists are incomplete and the browser layer reduces risk rather
+than proving that an unknown shop cannot commit a payment.
