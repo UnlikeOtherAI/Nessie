@@ -25,9 +25,9 @@ export const ensureBrowserBoundaryFence = async (
   deps: CloudBrowserDeps, context: BrowserToolContext, cdp: CdpClient, sessionId: string,
 ): Promise<boolean> => {
   if (context.runContext?.run.financialBoundary !== 'drafts_only') return true
-  if (!cdp.onProtocolEvent || !cdp.pageSessionId()) return false
+  if (!cdp.onProtocolEvent || !('attachToTarget' in cdp) || !cdp.pageTargetId?.()) return false
   const pages = installed.get(cdp) ?? new Set<string>()
-  const page = cdp.pageSessionId()!
+  const page = cdp.pageTargetId!()!
   if (pages.has(page)) return true
   try {
     await installRequestFence(cdp as RequestFenceClient, {
@@ -57,7 +57,7 @@ export const browserBoundaryGuard = async (
     : command.action === 'navigate' ? command.url : undefined
   if (typeof address === 'string') {
     const reason = draftsOnlyRequestRefusal(address, true)
-    if (reason) return refusal(context, reason, new URL(address).hostname)
+    if (reason) return refusal(context, reason, (() => { try { return new URL(address).hostname } catch { return 'invalid address' } })())
   }
   const sessions = await findLiveSessionsForRun(deps.prisma, context.run.id, requestedSessionKind(args))
   for (const session of sessions) {

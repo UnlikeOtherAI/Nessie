@@ -27,6 +27,7 @@ export const draftsOnlyRequestRefusal = (
 }
 
 export type RequestFenceClient = CdpClient & {
+  attachToTarget: (targetId: string) => Promise<string>
   onProtocolEvent: (listener: (event: {
     method: string; params: Record<string, unknown>; sessionId: string | null
   }) => void) => () => void
@@ -40,7 +41,10 @@ export const installRequestFence = async (
     denied: (reason: 'blocked_site' | 'payment_page', host: string) => Promise<void>
   },
 ): Promise<void> => {
-  const pageSessionId = cdp.pageSessionId()
+  const targetId = cdp.pageTargetId?.()
+  if (!targetId) throw new Error('No owned target to fence')
+  // A dedicated attachment survives the page channel switching tabs.
+  const pageSessionId = await cdp.attachToTarget(targetId)
   if (!pageSessionId) throw new Error('No page to fence')
   const installed = new Set<string>()
   const install = async (sessionId: string): Promise<void> => {
