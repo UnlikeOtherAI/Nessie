@@ -19,6 +19,7 @@
 //   DATABASE_URL=… NAV_E2E_API_PORT=5620 NAV_E2E_ADMIN_PORT=5621 \
 //   CHROMIUM_PATH=… pnpm --filter @nessie/admin test:e2e:secure-entry
 import { randomUUID } from 'node:crypto'
+import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -196,8 +197,8 @@ const main = async () => {
       }, result.canary)
       if (result.continuation.status !== 'completed') failures.push(`${page}: the continuation ended ${result.continuation.status}`)
       if (!held) failures.push(`${page}: the page does not hold the canary`)
-      ran.push({ ...result, page })
-      console.log(`[secure-entry e2e] ${page}: continuation ${result.continuation.status}, page holds the canary: ${held}`)
+      ran.push({ ...result, held, page })
+      console.log(`[secure-entry e2e] ${page}: continuation ${result.continuation.status}`)
     }
 
     // The flow happened as scripted: four entries, and both refusals on the plain page.
@@ -212,17 +213,29 @@ const main = async () => {
 
     // Absent from everything a model, a log, a frame or a table holds.
     const output = `${apiServer.output()}\n${adminServer.output()}`
-    for (const { canary, page } of ran) {
+    for (const { canary, held, page } of ran) {
       const requests = bodies.filter((body) => body.raw.includes(canary)).length
       if (requests > 0) failures.push(`${page}: the canary is in ${requests} mock-model request bodies`)
       const inFrames = frames.filter((frame) => frame.includes(canary)).length
       if (inFrames > 0) failures.push(`${page}: the canary is in ${inFrames} realtime frames`)
-      if (output.includes(canary)) failures.push(`${page}: the canary is in the API or worker output`)
+      const inOutput = output.includes(canary)
+      if (inOutput) failures.push(`${page}: the canary is in the API or worker output`)
+      const columns = await columnsHolding(prisma, [canary])
+      if (columns.length > 0) failures.push(`${page}: the canary is stored in ${columns.join(', ')}`)
+      console.log(`[secure-entry e2e] ${page}: model requests ${requests}, realtime frames ${inFrames}, `
+        + `server output ${inOutput ? 1 : 0}, table columns ${columns.length}; in the page: ${held}`)
     }
-    const columns = await columnsHolding(prisma, ran.map((entry) => entry.canary))
-    if (columns.length > 0) failures.push(`a canary is stored in ${columns.join(', ')}`)
-    console.log(`[secure-entry e2e] ${bodies.length} mock-model requests, ${frames.length} realtime frames scanned`)
+    console.log(`[secure-entry e2e] scanned ${bodies.length} mock-model requests and ${frames.length} realtime frames`)
   } finally {
+    // Evidence for a failing run, kept outside the checkout: what the model was
+    // asked, and how the servers ended.
+    if (process.env.SECURE_ENTRY_E2E_DUMP && fixtures.model) {
+      await writeFile(process.env.SECURE_ENTRY_E2E_DUMP, JSON.stringify({
+        bodies: fixtures.model.bodies().map((body) => ({ path: body.path, raw: body.raw.slice(0, 40_000) })),
+        failures,
+        output: `${apiServer?.output() ?? ''}\n${adminServer?.output() ?? ''}`.slice(-80_000),
+      }, null, 1)).catch(() => undefined)
+    }
     await browser?.close().catch(() => undefined)
     await stopProcess(adminServer)
     await stopProcess(apiServer)
