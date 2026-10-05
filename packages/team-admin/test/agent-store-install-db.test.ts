@@ -161,6 +161,9 @@ dbTest('an added agent is the installer’s, on their choices, with what the lis
         const originAgent = { id: agent.id, organizationId: seed.otherOrganization.id,
           teamId: seed.otherTeam.id, toolPolicy: agent.toolPolicy }
         assert.equal((await readAgentStoreOrigin(prisma, deps, asStranger, originAgent))?.canLoadLearned, true)
+        const wrongTeam = { ...asStranger, tenant: { ...asStranger.tenant, teamId: seed.teamA.id } }
+        assert.equal((await readAgentStoreOrigin(prisma, deps, wrongTeam, originAgent))?.canLoadLearned, false,
+          'the selected team must match the install')
         const otherReader = seed.actor(seed.owner.id, 'owner', seed.otherTeam.id, seed.otherOrganization.id)
         assert.equal((await readAgentStoreOrigin(prisma, deps, otherReader, originAgent))?.canLoadLearned, false,
           'a reader who did not install it cannot load memories')
