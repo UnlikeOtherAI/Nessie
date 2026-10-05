@@ -57,3 +57,43 @@ export const useAppConnectionRecoveryAction = () => {
     },
   })
 }
+
+/**
+ * A person's own API client for an app that needs one. The secret travels
+ * from the masked form to the sealed store in this one request; `gcTime: 0`
+ * and the caller's `reset()` keep it out of the mutation cache afterwards.
+ * Saving the client starts the sign-in, so the answer is Begin's.
+ */
+export const useSubmitAppConnectionClient = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    gcTime: 0,
+    mutationFn: (input: { clientId: string; clientSecret: string; requestId: string }) =>
+      apiClient.post<BeginAppConnectionRequestResponse>(
+        `/api/agent-app-connection-requests/${input.requestId}/client`,
+        { clientId: input.clientId, clientSecret: input.clientSecret },
+      ),
+    // The card says what went wrong beside the form.
+    onError: () => undefined,
+    onSettled: (_result, _error, input) => {
+      void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.card(input.requestId) })
+    },
+  })
+}
+
+/** Which of the authorised organisations the connection works in. */
+export const useChooseAppConnectionResource = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { requestId: string; resourceId: string }) =>
+      apiClient.post(`/api/agent-app-connection-requests/${input.requestId}/resource`, {
+        resourceId: input.resourceId,
+      }),
+    onError: () => undefined,
+    onSettled: (_result, _error, input) => {
+      void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.card(input.requestId) })
+    },
+  })
+}

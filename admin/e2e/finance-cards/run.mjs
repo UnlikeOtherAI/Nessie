@@ -7,6 +7,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { runHandoffChecks } from './handoff-run.mjs'
 import { runBoundaryChecks } from './boundary-run.mjs'
+import { runConnectChecks } from './connect-run.mjs'
 
 /**
  * The finance agent's chat surfaces (docs/plans/2026-10-05-finance-agent/ui.md).
@@ -280,6 +281,8 @@ try {
   await runHandoffChecks({ browser, shot })
   // ── The drafts-only boundary: the Access tab's Money section, the notice ─
   await runBoundaryChecks({ browser, shot })
+  // ── Connecting an app that signs in with its own client ───────────────────
+  await runConnectChecks({ browser, shot })
 
   console.log(`Finance cards proofs passed: ${written.join(', ')}`)
 } finally {
