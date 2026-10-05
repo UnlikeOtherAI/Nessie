@@ -372,6 +372,8 @@ export type AgentInstallTool = z.infer<typeof AgentInstallToolSchema>
  */
 export const AgentInstallPlanSchema = z.object({
   name: NonEmptyStringSchema,
+  /** The selected team's name, resolved when read, for the dialog's title. */
+  teamName: z.string(),
   /** The listing's recommendation resolved here: this team's model for the level, else the same model, else none. */
   model: z.object({
     provider: NonEmptyStringSchema,
@@ -413,9 +415,10 @@ export const AgentInstallResultSchema = z.object({
 export type AgentInstallResult = z.infer<typeof AgentInstallResultSchema>
 
 /**
- * Where an agent came from, on its own About tab
- * (`GET /api/agents/:agentId/store-origin`); null for an agent nobody added
- * from the store.
+ * Where an agent came from, on its own About tab — part of
+ * `GET /api/agents/:agentId/store`, and the answer of
+ * `POST /api/agents/:agentId/store/load-learned`; null for an agent nobody
+ * added from the store.
  */
 export const AgentStoreOriginSchema = z.object({
   /** Null when the listing is no longer visible to the reader. */

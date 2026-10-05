@@ -96,7 +96,7 @@ on a fresh database with the embedded worker and the mock model.
 | 19 | Install writes nothing a listing did not carry: no binding, no grant, no mailbox, no run; and nothing links the new agent to the source agent | DB |
 | 20 | Seeding files one thought per ticked memory under the agent, in the installing team, recalled by the recall entry point in a team room and absent in a sibling team; a second run files nothing twice; `admissionFor` builds one artifact source for a seed and the existing `learn` decision admits it | worker DB |
 | 21 | The same listing installed in two organisations yields two unrelated agents; withdrawing the listing changes neither | DB |
-| 22 | The Apps catalogue before and after the shared extraction, at 1280 and 390 px: no pixel moved | fixture, compared |
+| 22 | The Apps catalogue before and after the shared extraction, at 1280 and 390 px: identical markup and pictures, the toolbar's three marks aside | fixture, compared |
 | 23 | The store: shelves, the three trust marks and their words, counts that omit zeros, the audience strip narrowing on the server, search narration read from the request the cards answer, every empty state with its button, a failed read as an alert | fixture |
 | 24 | A listing: each viewer's control; About's three sections with an app in each state; What's inside opening an item as plain text; Checks' wording for a team, an organisation and a public listing, kept findings linked; Versions; Manage in each state | fixture |
 | 25 | The add dialog: the model prefilled from the recommendation and changed; Private chosen; a group unticked; an app switched off; the posted body asserted field by field; a refusal shown in words | fixture |
@@ -165,3 +165,41 @@ on a fresh database with the embedded worker and the mock model.
 
 Filled as waves report. Each entry: what the plan said, what the code needed,
 the decision, and why — so nobody re-litigates a settled point.
+
+### The admin UI
+
+- **The shared toolbar's marks come from the icon library.** The plan said the
+  Apps page would not change by a pixel. `admin/test/icon-library.test.ts`
+  refuses a file under `components/shared` that draws its own mark, and the
+  search field and category select moved there. Their three marks now come
+  from `Icon`; the before/after comparison masks the toolbar in the picture
+  and leaves its marks out of the markup, and holds everything else to
+  equality.
+- **The card tile is three class constants, not a `CatalogueCardFrame`.** A
+  wrapping component would have added an element to the App card, which the
+  comparison forbids. `CATALOGUE_CARD_CLASS`, `CATALOGUE_CARD_LINK_CLASS` and
+  `CATALOGUE_CARD_ACTION_CLASS` give both cards the same tile.
+- **Two more pieces were shared than the plan listed:** the category select
+  and the search highlight, which had no App-specific half.
+- **The comparison holds markup to equality and pictures to "nothing moved".**
+  Two loads of the same code differed by a few dozen anti-aliased pixels, a
+  level or two each, even on settled frames. So the markup must be identical
+  (React's generated ids normalised), a frame is kept once the next one is the
+  same picture, and a pair of pictures passes while fewer than one pixel in
+  five thousand differs and none by more than 48 levels — a line of text one
+  pixel lower fails both limits.
+- **An agent's store read carries its origin.** The plan had a separate
+  `GET /api/agents/:agentId/store-origin`. The agent page asks "can I publish
+  this?" and "where did it come from?" every time it opens, so both are one
+  read, `GET /api/agents/:agentId/store`, and loading the rest of what an
+  added agent learned is `POST /api/agents/:agentId/store/load-learned`,
+  which answers with the new origin.
+- **The review queue is bounded, not paged:** everything waiting, oldest first
+  (at most 100), or the 50 most recent decisions, with `total` so the screen
+  can say when there is more. A moderation queue that needs a second page
+  needs more reviewers, not a pager.
+- **Two icon names were added to `@nessie/screen-bar`** (`agentStore`,
+  `shieldCheck`), because every name in the admin's icon registry must be one
+  a native bar can draw. Their Material glyph names (`store`,
+  `verified-user`) were chosen from the long-standing set and have not been
+  seen on a device.
