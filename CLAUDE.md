@@ -380,7 +380,8 @@ That standard also covers the instance-level endpoint for separately installed D
   [`docs/standards/executor-local-mcp.md`](docs/standards/executor-local-mcp.md).
 - **Agent Store real-stack coverage:** run
   `pnpm --filter @nessie/admin test:e2e:agent-store-real` against its dedicated
-  database; see [the test guide](docs/testing/agent-store-real.md) and
+  database; its focused server gate is `turbo run test:agent-store` with
+  `DATABASE_URL` exported. See [the test guide](docs/testing/agent-store-real.md) and
   [Agent Store invariants](docs/standards/agent-store.md).
 - **Agent Store coverage:** run
   `pnpm --filter @nessie/admin test:e2e:agent-store`. A pure fixture suite

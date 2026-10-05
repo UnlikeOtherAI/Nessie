@@ -1,5 +1,13 @@
 # Agent Store real-stack evaluation
 
+The focused server gate is `pnpm exec turbo run test:agent-store
+--filter=@nessie/team-admin --filter=@nessie/api --filter=@nessie/worker
+--concurrency=1`, with `DATABASE_URL` exported for a dedicated migrated test
+database. Turbo builds dependencies before the checks, publication, review,
+install, route, learned-memory admission and prepare-job suites run. This gate
+includes database rollback checks; it complements the browser evaluation and
+the required CI checks.
+
 `pnpm --filter @nessie/admin test:e2e:agent-store-real` exercises verification
 row 30 of [the delivery plan](../plans/2026-10-05-agent-store/05-delivery.md).
 It starts this checkout's API with the embedded worker and its Vite admin,

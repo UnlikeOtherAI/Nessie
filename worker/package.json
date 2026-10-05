@@ -29,7 +29,8 @@
     "history:backfill-messages": "tsx src/control/message-embedding-backfill-cli.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:app-recovery": "node --test --test-concurrency=2 --import tsx src/run/project-operator-admission.test.ts src/run/tool-policy.test.ts src/run/mcp-toolset.test.ts",
-    "test:checklists": "node --test --test-concurrency=1 --import tsx test/ticket-checklists.test.ts test/pa-tools-ticket-activity.test.ts src/run/tool-catalog-adapter.test.ts src/run/execute/run-setup.test.ts test/db/ticket-checklists.test.ts"
+    "test:checklists": "node --test --test-concurrency=1 --import tsx test/ticket-checklists.test.ts test/pa-tools-ticket-activity.test.ts src/run/tool-catalog-adapter.test.ts src/run/execute/run-setup.test.ts test/db/ticket-checklists.test.ts",
+    "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\""
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent",
