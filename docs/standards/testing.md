@@ -196,3 +196,8 @@ at a test Chrome binary; `OPENSSL_PATH` optionally names OpenSSL for its
 throwaway HTTPS fixture. Both are declared in Turbo's test environment, so the
 prescribed Turbo path can run the real browser proof. A skipped CDP test is
 reported as unverified, regardless of the package's other passing tests.
+
+`test:finance-browser` is the bounded finance browser handoff, secure-entry and
+request-fence gate. Run it through Turbo with the database and browser variables
+above exported. It builds the dependency closure and orders the API leg after
+the worker leg on the same database; it does not replace the full CI test gate.
