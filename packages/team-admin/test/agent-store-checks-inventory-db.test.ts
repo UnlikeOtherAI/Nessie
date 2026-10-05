@@ -32,7 +32,8 @@ dbTest('the inventory reads every source the plan names, for its organisation al
     await prisma.user.update({ where: { id: member.id }, data: { displayName: `Zdeňka Horáková${suffix}` } })
     const project = await prisma.project.create({ data: { name: `Atlas${suffix}`, organizationId: organization.id, teamId: team.id } })
     const channel = await prisma.channel.create({
-      data: { label: `Escalations${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id },
+      data: { label: `Escalations${suffix}`, slug: `escalations-${suffix}`,
+        organizationId: organization.id, projectId: project.id, teamId: team.id },
     })
     const agent = (name: string, extra: Record<string, unknown> = {}) => prisma.agent.create({
       data: { name, organizationId: organization.id, teamId: team.id, visibility: 'team', ...extra },
