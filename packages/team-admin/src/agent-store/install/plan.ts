@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AgentInstallPlan, AgentListingModelHint, AuthorizedActionContext } from '@nessie/schemas'
 
 import { isModelPairSelectableAtScope, loadScopeDisabledModelPairs } from '../../inference-model-availability.js'
-import { resolveEffectiveModelTiers } from '../../model-tiers.js'
+import { resolveModelTierCascade } from '../../model-tiers-cascade.js'
 import type { AgentStoreDeps } from '../authority.js'
 import { parseListingCounts } from '../catalogue/presenter.js'
 import { findVisibleListing, listingNotFound, type ListingFacts } from '../catalogue/reader.js'
@@ -60,10 +60,11 @@ export const resolveRecommendedModel = async (
 ): Promise<AgentInstallPlan['model']> => {
   if (!hint) return null
   const [tiers, disabled] = await Promise.all([
-    resolveEffectiveModelTiers(prisma, place),
+    resolveModelTierCascade(prisma, place),
     loadScopeDisabledModelPairs(prisma, place.organizationId, place.teamId),
   ])
-  const level = hint.tierLevel === null ? undefined : tiers.tiers.find((tier) => tier.level === hint.tierLevel)
+  const enabledTiers = tiers.resolved.value?.enabled ? tiers.resolved.value.tiers : []
+  const level = hint.tierLevel === null ? undefined : enabledTiers.find((tier) => tier.level === hint.tierLevel)
   const candidates = [
     ...(level ? [{ model: level.model, provider: level.provider }] : []),
     { model: hint.model, provider: hint.provider },
