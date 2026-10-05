@@ -120,3 +120,28 @@ databaseTest('a callback cannot resume under a different person from the card ow
   assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 0)
   assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: seed.run.id } })).status, 'waiting_input')
 })
+
+databaseTest('a cancellation committed after the callback read prevents continuation', async (t) => {
+  const prisma = prismaForRaces()
+  const { seed, request } = await seedRequest(prisma)
+  t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
+  let entered: () => void = () => undefined
+  let release: () => void = () => undefined
+  const ready = new Promise<void>((resolve) => { entered = resolve })
+  const barrier = new Promise<void>((resolve) => { release = resolve })
+  const delayed = new Proxy(prisma, { get(target, property) {
+    if (property !== '$transaction') return Reflect.get(target, property)
+    return async (action: Parameters<PrismaClient['$transaction']>[0]) => {
+      entered()
+      await barrier
+      return target.$transaction(action as never)
+    }
+  } })
+  const settling = settleAppConnectionRequest(delayed, request.id)
+  await ready
+  await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: { status: 'cancelled' } })
+  release()
+  await settling
+  assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 0)
+  assert.equal((await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })).status, 'cancelled')
+})

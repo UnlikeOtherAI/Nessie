@@ -1,3 +1,4 @@
+import { announceAppConnectionRequest } from '../../services/app-connection-announce.js'
 import { settleAppConnectionRequest } from '../../services/app-connection-continuation.js'
 import { createHash } from 'node:crypto'
 
@@ -7,6 +8,7 @@ import {
   createPgOAuthStateStore,
   getInstance,
   startOAuth,
+  type OAuthStateRecord,
 } from '@nessie/mcp-manage'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 
@@ -300,6 +302,7 @@ export const registerMcpOAuthRoutes = (
         prisma,
         store: stateStore,
         secretStore: oauthSecretStore,
+        secretResolver: ctx.secretResolver,
         instanceId,
         actorContext,
         callbackUrl,
@@ -358,7 +361,10 @@ export const registerMcpOAuthRoutes = (
             where: { id: { in: requests.map((row) => row.id) } },
             data: { status: 'failed', failureCode },
           })
-          for (const row of requests) await settleAppConnectionRequest(prisma, row.id)
+          for (const row of requests) {
+        await settleAppConnectionRequest(prisma, row.id)
+        if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
+      }
         }
       }
       app.log.warn({ sanitizedError: sanitized }, 'OAuth provider returned error on callback')
@@ -404,10 +410,14 @@ export const registerMcpOAuthRoutes = (
       }
       throw error
     }
+    const consumed = { record: null as OAuthStateRecord | null }
     try {
       const completed = await completeOAuth({
         prisma,
-        store: stateStore,
+        store: { put: stateStore.put, take: async (state) => {
+          consumed.record = await stateStore.take(state)
+          return consumed.record
+        } },
         secretStore: oauthSecretStore,
         secretResolver: ctx.secretResolver,
         state: query.state,
@@ -415,9 +425,12 @@ export const registerMcpOAuthRoutes = (
         callbackUrl,
       })
       const requests = await prisma.agentAppConnectionRequest.findMany({
-        where: { mcpInstanceId: completed.instanceId, status: { in: ['connecting', 'awaiting_grant'] } }, select: { id: true },
+        where: { mcpInstanceId: completed.instanceId }, select: { id: true },
       })
-      for (const row of requests) await settleAppConnectionRequest(prisma, row.id)
+      for (const row of requests) {
+        await settleAppConnectionRequest(prisma, row.id)
+        if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
+      }
       // The redirect lands in a bare browser tab — answer with a human page,
       // not JSON.
       const page = buildOAuthCallbackPage({ ok: true }, resolveAdminOrigin(config))
@@ -426,6 +439,12 @@ export const registerMcpOAuthRoutes = (
         .type('text/html')
         .send(page.html)
     } catch (error) {
+      if (consumed.record && ctx.realtimeHub) {
+        const requests = await prisma.agentAppConnectionRequest.findMany({ where: {
+          mcpInstanceId: consumed.record.instanceId, requestedByUserId: consumed.record.actorId,
+        }, select: { id: true } })
+        for (const row of requests) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
+      }
       if (sendMcpError(reply, error)) return reply
       throw error
     }
