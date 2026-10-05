@@ -40,7 +40,11 @@ file is the rule**.
   (`redactMessageId`) — the half that takes a credential back out of a context
   it already reached. The replacement text is server-computed from the value
   the person typed; the block is `.strict()`, so an agent can neither choose
-  the new wording nor edit a message by this route. Details:
+  the new wording nor edit a message by this route. A fifth, `browser_field`,
+  is a password for one page in the agent's browser: only
+  `browser_secret_request` writes it (`card_post` refuses it), the press seals
+  it into its own row, and the worker enters it by id — see "A password for a
+  page" below. Details:
   `CLAUDE.md` → "Agent chat cards"; spec:
   `docs/plans/2026-09-01-agent-chat-cards.md`.
 
@@ -385,8 +389,9 @@ this standard, not an exception to it.
     an answer too, answered in the main chat because the message is top-level.
 - **Every card goes through one door.** `postAgentCard`
   (`worker/src/run/pa-tools/agent-card-post.ts`) is the only place the worker
-  writes an `AgentCard` row: `card_post`, the executor review card and
-  `browser_login_request`'s sign-in card all post through it, so none can
+  writes an `AgentCard` row: `card_post`, the executor review card,
+  `browser_login_request`'s sign-in card and `browser_secret_request`'s
+  password card all post through it, so none can
   exist without its message and its pointer, and each gets the same reply
   bookkeeping, realtime notice and respondents' bell. The sign-in tool used to
   carry its own copy of all five, which is where two copies drift. Those three
@@ -428,6 +433,40 @@ this standard, not an exception to it.
   The connection only supplies Browserbase credentials. It is never an
   implicit per-agent browser grant; the existing explicit grant remains a
   separate owner-side decision for each named agent.
+- **A password for a page is the fifth destination, and no model ever holds
+  it.** `browser_field` (`{ agentBrowserId, origin }`) is written only by
+  `browser_secret_request`, through the card door, from what the worker read
+  off the page: the node is an `<input type="password">` according to the DOM
+  agent (never its accessibility role), in a same-origin frame of an `https:`
+  page, in a browser whose password is the asker's alone — their personal
+  session, or the team session only in their private conversation with the
+  agent. `card_post` refuses the destination outright
+  (`assertCardSecretDestinations`), so a model-authored card can never name an
+  origin. The server-written card is titled "Password for `<host>`", holds one
+  `secret` block and one `send` action that submits, goes to the requester
+  alone, expires in fifteen minutes, and parks the run like the sign-in card —
+  but leaves the browser open, so an answer inside its lifetime finds the page
+  where it was. The press (`agent-card-browser-field.ts`, called from the
+  placement switch before the connector fall-through) checks that the browser
+  is still this organisation's live store — a reset one refuses
+  `409 CARD_SECRET_REFUSED` with the card left open — and, inside the press
+  transaction, seals the value into a `browser_secret_fills` row (AES-256-GCM
+  under the deployment ring, purpose `browser.secret-fill`, fifteen minutes).
+  `secretOutcomes[key]` is `{ kind: 'browser_field', fillId, origin }`; the
+  presenter gives the block `delivery: 'page'` and the host as its
+  `destinationLabel`, and every other destination `delivery: 'store'`. The
+  continuation learns the value only as a server-written line of the card
+  note — "provided for `<origin>`, fill id `<uuid>` — enter it with
+  `browser_secret_fill`" — and `browser_secret_fill` types it once, into a
+  password field on that origin, by id. Exactly two code paths ever open the
+  row, both in `@nessie/browser-cloud` `secure-entry.ts`: the fill's one-time
+  claim and the session's scrub. It is deleted when the session it was entered
+  into is released, by the card sweep at its deadline when nobody used it, and
+  on sight once its session has gone; it is deliberately outside the at-rest
+  rotation inventory, which would open it a third way. The browser side is in
+  [the personal-browser plan](../plans/2026-10-01-personal-browser-grants-and-shared-profile.md),
+  step 6 as built; the design in
+  [the finance hand-off chapter](../plans/2026-10-05-finance-agent/handoff-and-secure-entry.md).
 - **A plain `input` block is not a credential field.** Its value is written to
   `resolutionValues`, to the response message, to realtime and into the agent's
   next context, so a credential typed into one is refused at the press with

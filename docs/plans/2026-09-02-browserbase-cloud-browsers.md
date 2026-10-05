@@ -455,6 +455,13 @@ it.
 
 ### 4.6 Credentials — decided: no injection, ever
 
+*Narrowed 2026-10-05:* a password the person types on a secure-entry card is
+entered once into one password field by the worker, sealed only until then,
+and never reaches a model — still nothing is stored past the browser session,
+and the model never types a credential
+([secure entry](2026-10-05-finance-agent/handoff-and-secure-entry.md),
+[as built](2026-10-01-personal-browser-grants-and-shared-profile.md), step 6).
+
 Decision (2026-09-02): **there is no credential storage or automated
 credential entry in this integration, in any phase.** The precedent is every
 "here's a browser" agent product — you get a browser; when a session expires
