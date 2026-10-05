@@ -35,7 +35,8 @@
     "test:dashboard": "node --test --test-concurrency=1 --import tsx \"test/dashboard-*.test.ts\" test/attachment-unlinked-access.test.ts test/realtime-delivery-revocation.test.ts test/scheduled-trigger-origin.test.ts test/security-scoping.test.ts",
     "test:checklists": "node --test --test-concurrency=1 --import tsx test/task-checklist-routes.test.ts test/mcp-task-checklists.test.ts",
     "test:ticket-grouping": "node --test --test-concurrency=1 --import tsx test/task-epics-migration.test.ts test/task-epics-routes.test.ts test/mcp-task-epics.test.ts test/tasks-move.test.ts",
-    "test:index-pagination": "node --test --test-concurrency=2 --import tsx test/index-history-pagination.test.ts test/growing-index-pagination.test.ts"
+    "test:index-pagination": "node --test --test-concurrency=2 --import tsx test/index-history-pagination.test.ts test/growing-index-pagination.test.ts",
+    "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\""
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

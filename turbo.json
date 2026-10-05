@@ -104,6 +104,12 @@
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
     },
+    "test:agent-store": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "test:checklists": {
       "dependsOn": ["^build"],
       "cache": false,
