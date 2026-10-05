@@ -195,3 +195,7 @@ The API maintenance sweep recovers completion before suspension, grants only the
 requesting agent through the explicit grant writer, and claims one continuation
 in the same transaction as the shared run resume core. Expired requests end the
 waiting run through the existing expiry core.
+
+The durable request status `needs_client` records the missing OAuth app while
+the run remains parked. Supplying an app advances that same request through the
+connection ladder; it does not create a second continuation.
