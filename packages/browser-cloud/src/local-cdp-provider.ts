@@ -74,6 +74,9 @@ const openLocalSocket = (endpoint: string) => async (
   return { close: () => socket.close(), closed, send: (payload) => socket.send(payload) }
 }
 
+const CLOSED_PAGE_WAIT_MS = 10_000
+const CLOSED_PAGE_POLL_MS = 50
+
 /** Close every page the last session left and open the one a new browser starts on. */
 const freshBrowser = async (connect: (url: string) => Promise<TargetAwareCdpClient>, endpoint: string) => {
   const cdp = await connect(endpoint)
@@ -83,6 +86,16 @@ const freshBrowser = async (connect: (url: string) => Promise<TargetAwareCdpClie
     await cdp.call('Target.createTarget', { url: 'about:blank' }, { sessionId: null })
     for (const page of left) {
       await cdp.call('Target.closeTarget', { targetId: page.targetId }, { sessionId: null })
+    }
+    // Chrome answers closeTarget before the page is gone. A page still closing
+    // has no opener and no owner, so the new session's first attach would
+    // claim it as the page the browser starts on and wait on a Page.enable
+    // that never answers. The session is handed over once they have all left.
+    const closed = new Set(left.map((page) => page.targetId))
+    const deadline = Date.now() + CLOSED_PAGE_WAIT_MS
+    while ((await cdp.targets()).some((target) => closed.has(target.targetId))) {
+      if (Date.now() > deadline) throw new Error('The test Chrome kept a page the new session closed.')
+      await new Promise((resolve) => { setTimeout(resolve, CLOSED_PAGE_POLL_MS) })
     }
   } finally {
     cdp.close()
