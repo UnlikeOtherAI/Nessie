@@ -258,6 +258,7 @@ file first. Standards files live in `docs/standards/` and are authoritative;
 when one changes, the same turn updates it, not this section.
 
 - All standards, specs, and design decisions live in `docs/`.
+- Agent Store publication, preparation, review and independent installation follow [the Agent Store standard](docs/standards/agent-store.md).
 - When a document is finished, move it to `docs/done/`.
 - New code goes into `api/`, `admin/`, `web/`, `worker/`, `packages/`;
   reusable concepts are re-implemented in `packages/`.
