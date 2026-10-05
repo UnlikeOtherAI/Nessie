@@ -10,19 +10,21 @@ type ListingTrustMarkProps = {
   trust: ListingTrust
 }
 
-const TRUST_ICON: Record<Exclude<ListingTrust, 'none'>, IconName> = {
+type ShownTrust = Exclude<ListingTrust, 'none' | 'pending'>
+
+const TRUST_ICON: Record<ShownTrust, IconName> = {
   organization: 'organisation',
   reviewed: 'shieldCheck',
   team: 'team',
 }
 
-const TRUST_TONE: Record<Exclude<ListingTrust, 'none'>, PillTone> = {
+const TRUST_TONE: Record<ShownTrust, PillTone> = {
   organization: 'muted',
   reviewed: 'success',
   team: 'muted',
 }
 
-const TRUST_MARK_COLOUR: Record<Exclude<ListingTrust, 'none'>, string> = {
+const TRUST_MARK_COLOUR: Record<ShownTrust, string> = {
   organization: 'text-[color:var(--tx3)]',
   reviewed: 'text-[color:var(--success-text)]',
   team: 'text-[color:var(--tx3)]',
@@ -38,6 +40,14 @@ export const ListingTrustMark = ({ form, trust }: ListingTrustMarkProps) => {
   const { t } = useTranslation('agentStore')
   if (trust === 'none') {
     return form === 'full' ? <Pill tone="muted" uppercase={false}>{t('trust.notListed')}</Pill> : null
+  }
+  // A public version waiting for its reviewer: it wears no mark that could read as approval.
+  if (trust === 'pending') {
+    return form === 'full' ? (
+      <span data-testid="listing-trust-pending">
+        <Pill tone="info" uppercase={false}>{t('trust.pendingFull')}</Pill>
+      </span>
+    ) : null
   }
   const label = trust === 'reviewed'
     ? t('trust.reviewed')

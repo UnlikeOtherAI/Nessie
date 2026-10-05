@@ -113,6 +113,9 @@ const submission = (versionId: string): AgentStoreSubmissionDetail => {
       },
       installCount: null,
       installs: [],
+      // Not published yet: the version it would become, and no date.
+      publishedAt: null,
+      version: entry.number,
       versions: [],
     }),
     number: entry.number,

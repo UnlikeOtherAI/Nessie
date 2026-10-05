@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { ListingAvatar } from './ListingAvatar'
 import { ListingTrustMark } from './ListingTrustMark'
 import { useStoreDates } from './agent-store-dates'
-import { listingTrust } from './agent-store-view'
+import { listingDetailTrust } from './agent-store-view'
 
 type AgentListingHeroProps = {
   listing: AgentListingDetail
@@ -45,7 +45,7 @@ export const AgentListingHero = ({ listing, onInstall }: AgentListingHeroProps) 
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {/* h2: the screen's one h1 is the ScreenHeader's title. */}
             <h2 className="min-w-0 text-2xl font-semibold text-[color:var(--tx)]">{listing.name}</h2>
-            <ListingTrustMark form="full" trust={listingTrust(listing.audience)} />
+            <ListingTrustMark form="full" trust={listingDetailTrust(listing)} />
           </div>
           {listing.role ? <p className="text-sm text-[color:var(--tx2)]">{listing.role}</p> : null}
           {line ? <p className="text-xs text-[color:var(--tx3)]" data-testid="agent-listing-line">{line}</p> : null}

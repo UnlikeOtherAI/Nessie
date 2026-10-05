@@ -68,6 +68,7 @@
   "trust": {
     "reviewed": "Geprüft",
     "reviewedFull": "Öffentlich · Geprüft",
+    "pendingFull": "Öffentlich · Wartet auf Prüfung",
     "reviewedHelp": "Automatisch geprüft und von Nessie-Mitarbeitenden gelesen, bevor der Agent gelistet wurde. Keine Garantie — lies seine Anweisungen.",
     "organization": "Deine Organisation",
     "organizationHelp": "Innerhalb deiner Organisation geteilt. Automatisch geprüft; niemand bei Nessie hat den Eintrag gelesen.",

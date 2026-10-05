@@ -48,7 +48,7 @@ export const AGENT_STORE_SEARCH_LIMIT = 100
  * What stands behind a listing, from its audience alone: a public listing was
  * read by a super-admin; anything narrower was only checked automatically.
  */
-export type ListingTrust = 'reviewed' | 'organization' | 'team' | 'none'
+export type ListingTrust = 'reviewed' | 'pending' | 'organization' | 'team' | 'none'
 
 export const listingTrust = (audience: AgentStoreAudience | null): ListingTrust => {
   if (audience === 'global') return 'reviewed'
@@ -56,6 +56,17 @@ export const listingTrust = (audience: AgentStoreAudience | null): ListingTrust 
   if (audience === 'team') return 'team'
   return 'none'
 }
+
+/**
+ * The trust mark of a listing read in full. A public version nobody at Nessie
+ * has read yet — a submission, as its reviewer sees it — is `pending`: the mark
+ * says "Reviewed" only once that is true.
+ */
+export const listingDetailTrust = (listing: {
+  audience: AgentStoreAudience | null
+  checks: { reviewedAt: string | null }
+}): ListingTrust =>
+  listing.audience === 'global' && listing.checks.reviewedAt === null ? 'pending' : listingTrust(listing.audience)
 
 // ─── What it knows ──────────────────────────────────────────────────────────
 
