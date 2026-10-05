@@ -4634,35 +4634,6 @@ button.reaction-pill-active:focus-visible {
 
 .agent-card-choice-hint {
   margin: 1px 0 6px;
-/* The receipt for something a drafts-only run was refused. It has nothing to
-   press, so it reads as a statement: a mark, what was tried, and the limit. */
-.boundary-notice-head {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.boundary-notice-mark {
-  color: var(--warning);
-}
-
-.boundary-notice-title {
-  color: var(--tx);
-  font-size: 13px;
-  font-weight: var(--font-weight-semibold);
-}
-
-.boundary-notice-what,
-.boundary-notice-limit {
-  margin: 4px 0 0 23px;
-  overflow-wrap: anywhere;
-}
-
-.boundary-notice-what {
-  color: var(--tx2);
-}
-
-.boundary-notice-limit {
   color: var(--tx3);
   font-size: 11px;
 }
@@ -4944,6 +4915,39 @@ button.reaction-pill-active:focus-visible {
   line-height: 15px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+/* The receipt for something a drafts-only run was refused. It has nothing to
+   press, so it reads as a statement: a mark, what was tried, and the limit. */
+.boundary-notice-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.boundary-notice-mark {
+  color: var(--warning);
+}
+
+.boundary-notice-title {
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.boundary-notice-what,
+.boundary-notice-limit {
+  margin: 4px 0 0 23px;
+  overflow-wrap: anywhere;
+}
+
+.boundary-notice-what {
+  color: var(--tx2);
+}
+
+.boundary-notice-limit {
+  color: var(--tx3);
+  font-size: 11px;
 }
 
 .gmail-draft-card .gmail-draft-subject {
