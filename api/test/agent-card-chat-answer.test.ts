@@ -166,6 +166,33 @@ runDatabaseTest('where the rule does not apply, the message pends behind the par
   }
 })
 
+runDatabaseTest('whichever answer comes second, a press or a typed reply, changes nothing', async (t) => {
+  // Typed first: the press finds the card answered and is refused.
+  const typedFirst = await withSeed(t, {})
+  const typed = await sendMessage(typedFirst.app, typedFirst.seed, 'jen inkoust')
+  assert.equal(typed.statusCode, 201, typed.body)
+  const late = await press(typedFirst.app, typedFirst.seed, { actionKey: 'send', secrets: {}, values: { expenses: ['ink'] } })
+  assert.equal(late.statusCode, 409, late.body)
+  assert.match(late.body, /CARD_NOT_OPEN/)
+  const answered = await cardRow(typedFirst.prisma, typedFirst.seed)
+  assert.equal(answered.responseMessageId, (typed.json() as { data: { message: { id: string } } }).data.message.id)
+  assert.equal(answered.resolutionValues, null)
+  assert.equal((await continuations(typedFirst.prisma, typedFirst.seed)).length, 1)
+
+  // Pressed first: the typed message is an ordinary message again.
+  const pressedFirst = await withSeed(t, {})
+  const pressed = await press(pressedFirst.app, pressedFirst.seed, { actionKey: 'send', secrets: {}, values: { expenses: ['drill'] } })
+  assert.equal(pressed.statusCode, 200, pressed.body)
+  const after = await sendMessage(pressedFirst.app, pressedFirst.seed, 'oh and the ink too')
+  assert.equal(after.statusCode, 201, after.body)
+  const afterId = (after.json() as { data: { message: { id: string } } }).data.message.id
+  const card = await cardRow(pressedFirst.prisma, pressedFirst.seed)
+  assert.equal(card.resolvedActionKey, 'send')
+  assert.notEqual(card.responseMessageId, afterId)
+  assert.equal((await continuations(pressedFirst.prisma, pressedFirst.seed)).length, 1)
+  assert.ok((await queuedKeys(pressedFirst.prisma, pressedFirst.seed)).includes(`orchestrate:${afterId}`))
+})
+
 runDatabaseTest('a press and a typed reply racing for the card have exactly one winner', async (t) => {
   const prisma = prismaForRaces()
   const { app, published, seed } = await withSeed(t, {}, prisma)
