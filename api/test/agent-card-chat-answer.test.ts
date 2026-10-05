@@ -179,21 +179,42 @@ runDatabaseTest('a press and a typed reply racing for the card have exactly one 
     await tx.$queryRaw`SELECT id FROM agent_cards WHERE id = ${seed.card.id}::uuid FOR UPDATE`
     await released
   }, { timeout: 20_000 })
-  while (holderPid === 0) await new Promise((resolve) => setTimeout(resolve, 10))
+  const lockDeadline = Date.now() + 5_000
+  while (holderPid === 0) {
+    if (Date.now() > lockDeadline) {
+      release()
+      assert.fail('the card row was never locked')
+    }
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
 
   const pressing = press(app, seed, { actionKey: 'send', values: { expenses: ['ink'] } })
   const typing = sendMessage(app, seed, 'drill and ink')
+  // The first claim waits on the holder; the second queues on the row behind
+  // the first, so it is blocked by that one rather than by the holder.
   const waiting = async () => (await prisma.$queryRaw<{ n: number }[]>`
-    SELECT count(*)::int AS n FROM pg_stat_activity WHERE ${holderPid}::int = ANY(pg_blocking_pids(pid))
+    SELECT count(*)::int AS n FROM pg_stat_activity waiter
+    WHERE ${holderPid}::int = ANY(pg_blocking_pids(waiter.pid))
+      OR EXISTS (
+        SELECT 1 FROM pg_stat_activity ahead
+        WHERE ${holderPid}::int = ANY(pg_blocking_pids(ahead.pid))
+          AND ahead.pid = ANY(pg_blocking_pids(waiter.pid))
+      )
   `)[0]!.n
-  const deadline = Date.now() + 4_000
-  while ((await waiting()) < 2) {
-    if (Date.now() > deadline) assert.fail('the press and the message never both reached the card claim')
-    await new Promise((resolve) => setTimeout(resolve, 20))
+  let reached = false
+  try {
+    const deadline = Date.now() + 4_000
+    while (!reached && Date.now() < deadline) {
+      reached = (await waiting()) >= 2
+      if (!reached) await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+  } finally {
+    // Released whatever happened, so a failure never leaves the row locked.
+    release()
   }
-  release()
   await holding
   const [pressed, sent] = await Promise.all([pressing, typing])
+  assert.ok(reached, 'the press and the message both reached the card claim before either could take it')
   assert.equal(sent.statusCode, 201, sent.body)
   const messageId = (sent.json() as { data: { message: { id: string } } }).data.message.id
 
