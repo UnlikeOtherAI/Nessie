@@ -347,3 +347,31 @@ dbTest('a memory whose thought is gone, or that names none, is forgotten; anothe
     assert.equal(untouched?.metadata['remember_admission'], 'pending')
   })
 })
+
+
+dbTest('personal Forget retires an own card-slot thought across agents, but cannot retire a shared thought', async () => {
+  await withMemories(async ({ f, forget, pool, stub }) => {
+    const personal = {
+      agentId: null, organizationId: EXT_ORG, scope: 'personal' as const, subject: subjectOf(f.ana),
+      teamId: f.a.externalTeamId,
+    }
+    const sharedId = await fileLearnedThought(pool, f, f.a, DEPLOYS)
+    const misnamed = stub.add(revisionOf({
+      cohort: personal, recordId: `nessie-thought:${sharedId}`, scopeKeys: [`channel:${f.a.room.id}`],
+    }))
+    assert.equal((await forget(f.ana, misnamed.revisionId)).statusCode, 200)
+    assert.equal((await thoughtRow(pool, sharedId))?.deleted_at, null, 'personal authority cannot retire shared state')
+
+    const ownId = await fileLearnedThought(pool, f, f.a, 'Call me Ana.')
+    await pool.query(
+      `UPDATE thoughts SET audience_type = 'user', audience_id = $2, metadata = metadata || $3::jsonb WHERE id = $1`,
+      [ownId, f.ana, JSON.stringify({ card_slot: 'form_of_address', remember_agent_id: randomUUID() })],
+    )
+    const own = stub.add(revisionOf({
+      cohort: personal, recordId: `nessie-thought:${ownId}`, scopeKeys: [`user:${f.ana}`],
+    }))
+    const result = await forget(f.ana, own.revisionId)
+    assert.equal(result.statusCode, 200, result.body)
+    assert.ok((await thoughtRow(pool, ownId))?.deleted_at, 'own personal slots can be forgotten through any agent view')
+  })
+})
