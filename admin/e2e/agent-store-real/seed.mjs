@@ -5,6 +5,7 @@ import { call } from './http.mjs'
 export const PROCEDURE = 'Before handing work over, compare the acceptance checklist with the completed work, then explain any remaining gap.'
 export const INSTRUCTIONS = 'You help people finish their work carefully and explain each next action clearly.'
 export const RULES = 'Use short paragraphs. Ask when a necessary detail is missing. Show the evidence for completed work.'
+export const DOCUMENT = '<p>Compare what was requested with what was delivered. List any outstanding action.</p>'
 
 export const switchTo = (token, scope) => call('/api/auth/switch-context', {
   body: scope, method: 'POST', token,
@@ -44,7 +45,7 @@ export const sourceAgent = async (prisma, scope, ownerToken) => {
   organizationId: scope.organizationId, projectId: space.projectId, teamId: scope.teamId,
   spaceId: space.id, status: 'draft', title: 'Handover method' } })
   const version = await prisma.knowledgePageVersion.create({ data: { authorId: agent.id, authorType: 'agent',
-    body: '<p>Compare what was requested with what was delivered. List any outstanding action.</p>',
+    body: DOCUMENT,
     pageId: page.id, versionNumber: 1 } })
   await prisma.knowledgePage.update({ data: { publishedVersionId: version.id, status: 'published' },
     where: { id: page.id } })
