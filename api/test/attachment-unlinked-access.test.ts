@@ -169,9 +169,18 @@ test('an email attachment is readable by someone who can see its agent', async (
   const allowed = await canAccessAttachment(
     makePrisma({ emailReadable: true }),
     { ...unlinked, emailMessageId: '00000000-0000-4000-8000-00000000000b', uploaderId: null },
-    { organizationId, userId: otherMemberId },
+    { organizationId, teamId: 'team-1', userId: otherMemberId },
   )
   assert.equal(allowed, true)
+})
+
+test('a readable mailbox attachment is refused outside the selected team', async () => {
+  const allowed = await canAccessAttachment(
+    makePrisma({ emailReadable: true }),
+    { ...unlinked, emailMessageId: '00000000-0000-4000-8000-00000000000b', uploaderId: null },
+    { organizationId, teamId: 'team-2', userId: otherMemberId },
+  )
+  assert.equal(allowed, false)
 })
 
 test('an email attachment is refused to someone who cannot see its agent', async () => {
@@ -181,7 +190,7 @@ test('an email attachment is refused to someone who cannot see its agent', async
   const allowed = await canAccessAttachment(
     makePrisma({ userAvatar: true }),
     { ...unlinked, emailMessageId: '00000000-0000-4000-8000-00000000000b', uploaderId: null },
-    { organizationId, userId: otherMemberId },
+    { organizationId, teamId: 'team-1', userId: otherMemberId },
   )
   assert.equal(allowed, false)
 })
