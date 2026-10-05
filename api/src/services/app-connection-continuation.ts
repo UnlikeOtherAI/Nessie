@@ -1,3 +1,4 @@
+import { announceAppConnectionRequest } from './app-connection-announce.js'
 import { getAppConnectionRequestPresenter } from './app-connection-request-presenter.js'
 import { drainPendingThreadMessagesBestEffort } from '@nessie/db'
 import { announceEndedRun, type CardSweepDeps } from './agent-card-sweep.js'
@@ -7,7 +8,7 @@ import { endRunWaitingOnExpiredCard } from './agent-card-expiry.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { AgentCardResumeStateSchema } from './agent-cards.js'
 import { resumeSuspendedRun, ResumeRollback } from './run-resume-core.js'
-import { firstPartyToolDescriptors, readFirstPartyTenant, setAgentExplicitToolAccessEntries } from '@nessie/mcp-manage'
+import { firstPartyProviderOf, firstPartyToolDescriptors, readFirstPartyTenant, setAgentExplicitToolAccessEntries } from '@nessie/mcp-manage'
 
 /** The completion sweep also recovers a callback that won before the worker parked. */
 export const settleAppConnectionRequest = async (
@@ -16,6 +17,7 @@ export const settleAppConnectionRequest = async (
   const request = await prisma.agentAppConnectionRequest.findUnique({ where: { id: requestId },
     include: { mcpInstance: { include: {
       toolRegistryEntries: { where: { enabled: true, status: 'active' } },
+      catalogEntry: { select: { defaultTransportConfig: true } },
     } } },
   })
   if (!request || request.continuationRunId) return
@@ -27,12 +29,15 @@ export const settleAppConnectionRequest = async (
   }
   const state = AgentCardResumeStateSchema.extend({ wait: z.boolean() }).safeParse(request.resumeState)
   const expired = request.expiresAt <= new Date()
-  const connected = !expired && request.mcpInstance?.lifecycleState === 'active'
+  let connected = !expired && request.mcpInstance?.lifecycleState === 'active'
     && ['connecting', 'awaiting_grant', 'ready'].includes(request.status)
-  if (state.success && !expired
-    && !(await getAppConnectionRequestPresenter(prisma, state.data.actorContext, requestId))) return
+  const card = state.success && !expired
+    ? await getAppConnectionRequestPresenter(prisma, state.data.actorContext, requestId) : null
+  if (state.success && !expired && !card) return
+  const xero = firstPartyProviderOf(request.mcpInstance?.catalogEntry.defaultTransportConfig) === 'xero'
+  if (!xero) connected = connected && card?.status === 'ready'
   const teamId = state.success ? state.data.actorContext.tenant.teamId : null
-  if (connected && teamId) {
+  if (connected && xero && teamId) {
     const names = new Set(firstPartyToolDescriptors('xero').map((tool) => tool.name))
     const tools = request.mcpInstance!.toolRegistryEntries.filter((tool) => {
       const metadata = tool.metadata as { firstParty?: { provider?: string; effect?: string } } | null
@@ -47,24 +52,31 @@ export const settleAppConnectionRequest = async (
     })
   }
   if (connected) await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: { in: ['connecting', 'awaiting_grant'] } }, data: { status: 'ready' } })
+  if (realtime) await announceAppConnectionRequest(realtime, requestId)
   if (!state.success || !state.data.wait) return
   if (!connected && !expired && request.status !== 'failed') return
   if (expired && !realtime) return
   let ended: EndedCardRun | null = null
   try {
     await prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-continuation:${requestId}`}, 0))`
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${request.requestedByUserId}:${requestId}`}, 0))`
       const current = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
-      if (current.continuationRunId) return
+      if (current.continuationRunId || ['cancelled', 'superseded', 'expired'].includes(current.status)) return
+      if (current.expiresAt > new Date() && current.status !== 'failed'
+        && !['connecting', 'awaiting_grant', 'ready'].includes(current.status)) return
+      if (current.expiresAt <= new Date() && !realtime) return
+      const stillConnected = connected && current.expiresAt > new Date()
+        && ['connecting', 'awaiting_grant', 'ready'].includes(current.status)
+      if (!stillConnected && current.status !== 'failed' && current.expiresAt > new Date()) return
       const run = await tx.run.findUnique({ where: { id: request.originRunId }, select: { status: true } })
       if (run?.status !== 'waiting_input') return
-      if (expired && !connected) {
+      if (current.expiresAt <= new Date() && !stillConnected) {
         await tx.agentAppConnectionRequest.update({ where: { id: requestId }, data: { status: 'expired', completedAt: new Date() } })
         ended = await endRunWaitingOnExpiredCard(tx, { id: requestId, organizationId: request.organizationId,
           spec: { title: 'Connect the app' }, waitRunId: request.originRunId })
         return
       }
-      const detail = connected ? `Connected to ${readFirstPartyTenant(request.mcpInstance?.transportConfig)?.name ?? 'the app'}.`
+      const detail = stillConnected ? `Connected to ${readFirstPartyTenant(request.mcpInstance?.transportConfig)?.name ?? 'the app'}.`
         : `Connection failed: ${request.failureCode ?? 'CONNECTION_FAILED'}.`
       const checkpoint = await tx.runCheckpoint.findUniqueOrThrow({ where: { runId: request.originRunId } })
       await tx.runCheckpoint.update({ where: { runId: request.originRunId }, data: {
@@ -77,14 +89,15 @@ export const settleAppConnectionRequest = async (
         runId: request.originRunId, suspendedStatus: 'waiting_input', triggerMessageId: state.data.messageId,
       })
       const claimed = await tx.agentAppConnectionRequest.updateMany({
-        where: { id: requestId, continuationRunId: null },
-        data: { continuationRunId: continuation.runId, status: connected ? 'ready' : 'failed', completedAt: new Date() },
+        where: { id: requestId, continuationRunId: null, status: current.status },
+        data: { continuationRunId: continuation.runId, status: stillConnected ? 'ready' : 'failed', completedAt: new Date() },
       })
       if (claimed.count !== 1) throw new ResumeRollback('already_resumed')
     })
   } catch (error) {
     if (!(error instanceof ResumeRollback)) throw error
   }
+  if (realtime) await announceAppConnectionRequest(realtime, requestId)
   if (ended && realtime) {
     const completed = ended as EndedCardRun
     await drainPendingThreadMessagesBestEffort(prisma, {
