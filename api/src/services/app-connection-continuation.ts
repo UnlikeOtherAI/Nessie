@@ -7,7 +7,7 @@ import { endRunWaitingOnExpiredCard } from './agent-card-expiry.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { AgentCardResumeStateSchema } from './agent-cards.js'
 import { resumeSuspendedRun, ResumeRollback } from './run-resume-core.js'
-import { readFirstPartyTenant, setAgentExplicitToolAccessEntries } from '@nessie/mcp-manage'
+import { firstPartyToolDescriptors, readFirstPartyTenant, setAgentExplicitToolAccessEntries } from '@nessie/mcp-manage'
 
 /** The completion sweep also recovers a callback that won before the worker parked. */
 export const settleAppConnectionRequest = async (
@@ -33,9 +33,12 @@ export const settleAppConnectionRequest = async (
     && !(await getAppConnectionRequestPresenter(prisma, state.data.actorContext, requestId))) return
   const teamId = state.success ? state.data.actorContext.tenant.teamId : null
   if (connected && teamId) {
+    const names = new Set(firstPartyToolDescriptors('xero').map((tool) => tool.name))
     const tools = request.mcpInstance!.toolRegistryEntries.filter((tool) => {
-      const metadata = tool.metadata as { firstParty?: { effect?: string } } | null
-      return metadata?.firstParty?.effect === 'read' || metadata?.firstParty?.effect === 'draft'
+      const metadata = tool.metadata as { firstParty?: { provider?: string; effect?: string } } | null
+      const config = tool.transportConfig as { toolName?: string }
+      return metadata?.firstParty?.provider === 'xero' && names.has(config.toolName ?? '')
+        && (metadata.firstParty.effect === 'read' || metadata.firstParty.effect === 'draft')
     })
     if (tools.length) await setAgentExplicitToolAccessEntries(prisma, {
       agentId: request.agentId, actorUserId: request.requestedByUserId,
