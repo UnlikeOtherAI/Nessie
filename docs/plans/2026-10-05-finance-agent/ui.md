@@ -71,7 +71,7 @@ Choose any that apply                                    ← hint, 11px, --tx3
 | State | What is drawn |
 | --- | --- |
 | Pressing | The pressed option shows selected; every control is disabled until the press settles. |
-| Refused | The server's sentence in `.agent-card-error`, the form still open. |
+| Refused | A line in `.agent-card-error` saying the action could not be completed, in the reader's language; the form still open. |
 | Not a respondent | Options visible and disabled; footer reads *Waiting for `<names>`*. |
 | Answered by a press | Question above, answer below: the chosen labels joined by commas; an own answer in quotation marks. |
 | Answered in chat (`chatAnswer`) | The pill reads **Answered in chat**; no value row; footer *`<name>` · `<time>`*. A card words cannot answer reads **Closed — answered in chat**. |
@@ -287,7 +287,10 @@ Seams and rules in [answer-cards-and-steering.md](answer-cards-and-steering.md).
 (`NESSIE_FINANCE_CARDS_E2E_FIXTURE`, script `test:e2e:finance-cards`) over the
 real `AgentCardMessage`, `TodoProgressCard`, `BoundaryNotice`, the Access
 tab's Money section and `AppSetupCardView`, at 1280 and 390 px, in `en-GB`
-and one other locale. It pins: chips against rows; a quick answer posting
+and German. One script, three pages, each added by the slice that owns its
+surface: `index.html` (cards, the to-do card, the sign-in card, the secure
+field and the hand-off hook), `boundary.html` and `connect.html`. Pause is
+pinned where Stop already is, in `admin/e2e/run-stop`. It pins: chips against rows; a quick answer posting
 exactly `{actionKey, values}` on one press; a form posting an array for a
 multiple choice; the own answer excluding a selection; Tab and arrow order;
 every state in the tables above; the sign-in card in each `state` and both

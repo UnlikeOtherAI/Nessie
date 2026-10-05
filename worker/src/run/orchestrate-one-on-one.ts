@@ -29,25 +29,9 @@ import { loadAttachmentAnnotator, resolveDecisionViewer } from './orchestrate-co
  * agent, every message is addressed to it, so Jev decides *how* the agent
  * answers rather than whether it does. All of it is keyed on structure — the
  * channel's type, its member count, its agent bindings — never on what a
- * message says.
+ * message says. What such a room is lives in `@nessie/runtime`
+ * (`isOneOnOneAgentRoom`), because the API's send path asks it too.
  */
-
-/** A DM whose only member is the person talking. */
-export const isSinglePersonRoom = (channel: { type: string; memberCount: number }): boolean =>
-  channel.type === 'dm' && channel.memberCount === 1
-
-/**
- * A single-person room with exactly one agent. An external-agent DM is excluded:
- * its every turn is proxied to its own product, so Nessie never gives it a
- * reply shape or skips a turn with a reaction.
- */
-export const isOneOnOneAgentRoom = (
-  channel: { memberCount: number; systemChannelType: string | null; type: string },
-  channelAgents: readonly unknown[],
-): boolean =>
-  isSinglePersonRoom(channel)
-  && channel.systemChannelType !== 'external_agent'
-  && channelAgents.length === 1
 
 /**
  * The fallback placement when Jev did not judge the turn: a top-level turn in
