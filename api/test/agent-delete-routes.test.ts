@@ -395,6 +395,7 @@ dbTest('a team move after preflight prevents deletion and capability revocation'
 
 dbTest('a team move after avatar preflight prevents changing the portrait', async () => {
   await withDb(async (prisma) => {
+    await prisma.agent.update({ where: { id: agentId }, data: { avatarBackgroundColor: '#F8D7DA' } })
     const update = prisma.agent.update.bind(prisma.agent)
     const original = prisma.agent.update
     let moved = false
@@ -408,8 +409,8 @@ dbTest('a team move after avatar preflight prevents changing the portrait', asyn
     try {
       assert.equal(await updateAgentAvatar(prisma, agentId, {
         organizationId: orgId, teamId, userId: adminUserId,
-      }, null, '#000000'), null)
-      assert.notEqual((await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).avatarBackgroundColor, '#000000')
+      }, null, '#F3D7EB'), null)
+      assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).avatarBackgroundColor, '#F8D7DA')
     } finally {
       prisma.agent.update = original
     }
