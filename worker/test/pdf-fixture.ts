@@ -1,0 +1,46 @@
+/**
+ * Small, real PDFs built in the test rather than committed as binaries.
+ *
+ * Each page is either a line of text drawn in Helvetica (a standard font, so
+ * nothing is embedded) or `null` — a page with nothing but a filled box on it,
+ * which is what a scan looks like to a text extractor: no text layer. The
+ * cross-reference table carries the real byte offsets, so pdf.js opens the
+ * file without falling back to its repair path.
+ */
+
+const escapePdfText = (text: string): string => text.replace(/[\\()]/g, (character) => `\\${character}`)
+
+export const buildPdf = (pages: ReadonlyArray<string | null>): Buffer => {
+  const objects: string[] = []
+  objects[1] = '<</Type/Catalog/Pages 2 0 R>>'
+  objects[3] = '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'
+  const pageRefs: string[] = []
+  let next = 4
+  for (const text of pages) {
+    const pageNumber = next
+    const contentNumber = next + 1
+    next += 2
+    const stream = text === null
+      ? '0.5 g 72 72 468 648 re f'
+      : `BT /F1 12 Tf 72 720 Td (${escapePdfText(text)}) Tj ET`
+    objects[contentNumber] = `<</Length ${Buffer.byteLength(stream, 'latin1')}>>\nstream\n${stream}\nendstream`
+    objects[pageNumber] = '<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]'
+      + `/Resources<</Font<</F1 3 0 R>>>>/Contents ${contentNumber} 0 R>>`
+    pageRefs.push(`${pageNumber} 0 R`)
+  }
+  objects[2] = `<</Type/Pages/Kids[${pageRefs.join(' ')}]/Count ${pages.length}>>`
+
+  let body = '%PDF-1.4\n'
+  const offsets: number[] = []
+  for (let number = 1; number < next; number += 1) {
+    offsets[number] = Buffer.byteLength(body, 'latin1')
+    body += `${number} 0 obj\n${objects[number]}\nendobj\n`
+  }
+  const xrefAt = Buffer.byteLength(body, 'latin1')
+  body += `xref\n0 ${next}\n0000000000 65535 f \n`
+  for (let number = 1; number < next; number += 1) {
+    body += `${String(offsets[number]).padStart(10, '0')} 00000 n \n`
+  }
+  body += `trailer\n<</Size ${next}/Root 1 0 R>>\nstartxref\n${xrefAt}\n%%EOF\n`
+  return Buffer.from(body, 'latin1')
+}

@@ -129,8 +129,16 @@ const readErrorReason = (payload: unknown): string | undefined => {
   return undefined
 }
 
+/** A response that outgrew its caller's bound: it was cut off while streaming, before parsing. */
+export class GoogleResponseTooLargeError extends Error {
+  constructor(operation: string, maxBytes: number) {
+    super(`[comms-google] ${operation} response exceeds ${maxBytes} bytes`)
+    this.name = 'GoogleResponseTooLargeError'
+  }
+}
+
 const responseLimitError = (operation: string, maxBytes: number): Error =>
-  new Error(`[comms-google] ${operation} response exceeds ${maxBytes} bytes`)
+  new GoogleResponseTooLargeError(operation, maxBytes)
 
 /** Read at most `maxBytes`; production fetch responses are stopped mid-stream. */
 const readBoundedText = async (

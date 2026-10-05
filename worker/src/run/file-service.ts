@@ -12,6 +12,13 @@ import type { PrismaClient } from '@prisma/client'
  * and the storage backend — so nothing in the worker has a reason to reach for
  * `getStorage` or `prisma.attachment` on its own.
  */
+/**
+ * The most a tool may bring in from outside and store as a file — a browser
+ * download, a mail attachment saved from a mailbox. Big enough for reports,
+ * exports and receipts; small enough not to bloat a run.
+ */
+export const FETCHED_FILE_MAX_BYTES = 25 * 1024 * 1024
+
 export const fileServiceFor = (prisma: PrismaClient): FileService => {
   const config = loadConfig()
   return createFileService({
