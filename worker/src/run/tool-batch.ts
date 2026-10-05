@@ -11,7 +11,7 @@ export type ToolApprovalSuspension = {
   toolName: string
 }
 
-export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
+export type AgentCardSuspension = { cardId: string } | { accessBlockId: string } | { appConnectionRequestId: string }
 
 export type ExecutedToolResult = {
   acknowledgeDelivery?: () => void

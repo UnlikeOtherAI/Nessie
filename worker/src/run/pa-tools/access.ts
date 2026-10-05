@@ -134,7 +134,7 @@ export const resolveRunTeamId = (
  * reason the API rejects the request outright.
  */
 export const resolveActingMember = async (
-  context: BuiltinToolRuntimeContext,
+  context: Pick<BuiltinToolRuntimeContext, 'prisma' | 'actorContext' | 'channel'>,
 ): Promise<ActingMember> => {
   const userId = requireActingUserId(context)
   const organizationId = context.channel.organizationId

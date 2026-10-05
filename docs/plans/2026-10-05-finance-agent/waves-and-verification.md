@@ -212,3 +212,14 @@ with the reason, or deferred — so that a rejected finding is not argued
 twice.
 
 *(empty)*
+
+## Integrated core regression command
+
+With `DATABASE_URL` and the deterministic hosted test encryption ring exported,
+run `pnpm exec turbo run test:finance-core --concurrency=2` for answer-card
+presses, typed replies, expiry, steering, Pause/Continue checkpoints, PDF
+reading and CFO home/blueprint checks. Turbo builds dependencies first and
+orders the API’s focused task after the worker’s to protect the database.
+Use a dedicated migrated database; a run with skipped database cases is not
+acceptance evidence. Headless `test:e2e:finance-cards` and `test:e2e:run-stop`
+provide the separate rendered-flow check.

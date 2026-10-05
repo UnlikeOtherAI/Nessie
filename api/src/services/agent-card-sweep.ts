@@ -6,7 +6,7 @@ import { announceClosedAgentCards, type ClosedAgentCard } from './agent-card-clo
 import { endRunWaitingOnExpiredCard, type EndedCardRun } from './agent-card-expiry.js'
 import { publishMessageNew, publishMessageReply } from './message-delivery.js'
 
-type CardSweepDeps = Parameters<typeof announceClosedAgentCards>[0] & {
+export type CardSweepDeps = Parameters<typeof announceClosedAgentCards>[0] & {
   prisma: PrismaClient
 }
 
@@ -19,7 +19,7 @@ const CLOSED_CARD_SELECT = {
 } as const
 
 /** The run's notice, told to the room after commit — logged, never thrown. */
-const announceEndedRun = async (deps: CardSweepDeps, card: ClosedAgentCard, ended: EndedCardRun) => {
+export const announceEndedRun = async (deps: CardSweepDeps, card: ClosedAgentCard, ended: EndedCardRun) => {
   try {
     const channel = await deps.prisma.channel.findUniqueOrThrow({
       where: { id: card.channelId },
