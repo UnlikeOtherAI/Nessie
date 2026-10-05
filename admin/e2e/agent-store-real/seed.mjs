@@ -1,3 +1,4 @@
+import { seedDefaultPolicies } from '../../../../api/src/services/policy-seed.ts'
 import assert from 'node:assert/strict'
 import { createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto'
 import { call } from './http.mjs'
@@ -63,3 +64,6 @@ export const sourceAgent = async (prisma, scope, ownerToken) => {
   assert.ok(inventory.schedules.some((row) => row.id === schedule.id && row.selectable))
   return { ...agent, documentId: page.id, memoryId: thought.id, scheduleId: schedule.id }
 }
+
+export const bootstrapPolicies = async (prisma, organizationId, createdBy) =>
+  prisma.$transaction((tx) => seedDefaultPolicies(tx, organizationId, createdBy))
