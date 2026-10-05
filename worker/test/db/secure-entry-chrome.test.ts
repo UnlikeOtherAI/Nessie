@@ -213,7 +213,8 @@ test('the four canary pages: entered into the page, absent from everything a mod
 
   /** Open the page, ask for the password, and answer the card the way the press does. */
   const askAndAnswer = async (path: string) => {
-    await call(BROWSER_OPEN_TOOL_ID, { url: `${localhost}/${path}` })
+    const opened = await call(BROWSER_OPEN_TOOL_ID, { url: `${localhost}/${path}` })
+    assert.equal(opened.success, true, `browser_open: ${opened.output}`)
     const observed = await observeUntil(passwordField, `the ${path} sign-in form`)
     const requested = await call(BROWSER_SECRET_REQUEST_TOOL_ID, {
       label: 'Fixture password', nodeId: nodeIdFor(observed, 'textbox', 'Password'),
