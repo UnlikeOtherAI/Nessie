@@ -8,6 +8,7 @@ import {
   formatScheduleItemText,
   parseChecklistItemText,
   parseScheduleItemText,
+  preparedItemTitle,
   type ChecklistItemValue,
 } from '../src/index.js'
 
@@ -199,4 +200,15 @@ test('the listing text is its name and role, its summary, then its description',
     'an empty role is left out rather than drawn as a blank line',
   )
   assert.throws(() => formatListingItemText({ description: 'd', name: ' ', role: 'r', summary: 's' }), isShapeError)
+})
+
+test('public item labels use prepared text and change notes join the checked listing text', () => {
+  assert.equal(preparedItemTitle('document', '\n# The customer refund process\n\nSteps.'), 'The customer refund process')
+  assert.equal(preparedItemTitle('memory', 'Obtain consent first.\nThen continue.'), 'Obtain consent first.')
+  assert.equal(preparedItemTitle('identity', '# Private original name'), 'AGENTS.md')
+  const text = formatListingItemText({
+    name: 'Refund agent', role: 'Support', summary: 'Handles refunds.', description: 'Checks amounts.',
+    changeNote: 'Added contact ops@acme.test',
+  })
+  assert.ok(text.includes('ops@acme.test'), 'the check receives public version notes too')
 })

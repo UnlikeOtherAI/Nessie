@@ -271,7 +271,7 @@ dbTest('a draft copies the ticked pieces with their originals, checks the listin
       assert.equal(items[0]?.sourceText, null, 'the listing words are checked, never rewritten')
       assert.ok(items[0]?.preparedDigest, 'and carry their digest')
       assert.deepEqual(items.slice(1).map((item) => [item.preparedText, item.preparedDigest]), items.slice(1).map(() => ['', '']))
-      assert.equal(items[3]?.sourceText, 'Check the order, then refund.')
+      assert.match(items[3]?.sourceText ?? '', /^# .+\n\nCheck the order, then refund\.$/)
       assert.match(items[5]?.sourceText ?? '', /^# Refund run\n/)
       assert.deepEqual(items[6]?.structure, { cron: '0 9 * * 1', timezone: null, type: 'scheduled' })
       const version = await prisma.agentListingVersion.findUniqueOrThrow({ where: { id: draft.versionId } })
