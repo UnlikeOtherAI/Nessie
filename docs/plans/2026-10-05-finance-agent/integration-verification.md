@@ -30,6 +30,10 @@ text was separately approved; that approval does not approve the CFO prompt.
 | Run controls fixture | Passed; Pause, Stop and Continue request/toast checks | `796954ad1` |
 | Browser-cloud focused tests | 131 passed, 0 failed, 7 live-provider experiments skipped | `1eb42442c` |
 | Translation lint | All seven locales passed | `796954ad1` |
+| Full repository lint | 45 tasks passed | `28ce33f20` |
+| Core worker tests | 87 passed, 0 failed, 0 skipped | `baa328832` |
+| Working composer fixture | Desktop and phone hint/reset checks passed | `baa328832` |
+| Full browser focused gate | 184 passed, 0 failed, 7 live-provider experiments skipped; 39 Turbo tasks passed | `94b9dc82f` |
 
 The package command was `pnpm exec turbo run test --filter=@nessie/mcp-manage
 --filter=@nessie/xero-connect --concurrency=1`, with a dedicated migrated database
@@ -50,8 +54,9 @@ takeover. The seven skipped cases require live Browserbase.
 
 ## Outstanding verification
 
-The complete core and browser server suites, secure-entry canary, final
-repository lint and required GitHub checks are still pending. This record must
+The core API suite, secure-entry canary and required GitHub checks are still
+pending. CI found a missing link to this chapter after the local lint pass;
+the overview now includes that link. This record must
 be updated with their actual outcomes before claiming integration acceptance.
 Real-model behavior and live Xero/Browserbase acceptance are not established by
 the local fixtures or scripted loop tests.
