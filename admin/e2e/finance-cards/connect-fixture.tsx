@@ -1,9 +1,12 @@
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import type { AppSetupCardPresenter } from '@nessie/schemas'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 
 import { AppSetupCardView } from '../../src/components/features/channels/AppSetupCard'
+import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
 
 /**
@@ -79,9 +82,28 @@ const cases: Array<[string, AppSetupCardPresenter]> = [
   ['connect-ready', card({ action: 'none', status: 'ready' })],
 ]
 
+// The app's mark reads the session to fetch its icon, so the page is signed
+// in the way the other connection-card fixtures are: a planted token and one
+// answer for the session read.
+window.localStorage.setItem('nessie.admin.token', 'finance-cards-connect')
+window.fetch = async () => Response.json({ data: {
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
+  context: {
+    bootstrapMode: false, organizationId: '44444444-4444-4444-8444-444444444444', projectId: null, teamId: null,
+  },
+  session: { issuedAt: '2026-10-05T00:00:00.000Z', sessionId: 'finance-cards-connect' },
+  user: {
+    displayName: 'Ondrej Rafaj', email: 'fixture@example.test', id: '55555555-5555-4555-8555-555555555555',
+    roleIds: ['member'], superAdmin: false,
+  },
+} })
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const apiClient = { get: async () => null, post: async () => ({ ok: true }) } as unknown as ApiClient
+
 await initializeLocalization()
 
 createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={queryClient}><AuthSessionProvider><ApiClientProvider client={apiClient}>
   <MemoryRouter initialEntries={['/channels/cfo']}>
     <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '16px' }}>
       <div style={{ display: 'grid', gap: '20px', maxWidth: '560px' }}>
@@ -99,5 +121,6 @@ createRoot(document.getElementById('root')!).render(
         ))}
       </div>
     </div>
-  </MemoryRouter>,
+  </MemoryRouter>
+  </ApiClientProvider></AuthSessionProvider></QueryClientProvider>,
 )

@@ -88,7 +88,9 @@ export const AppSetupCard = ({
       connectingCatalogEntryId={begin.isPending ? begin.variables?.catalogEntryId : undefined}
       onConnect={connect}
       actionPending={recoveryAction.isPending || submitClient.isPending || chooseResource.isPending}
-      actionError={begin.isError || recoveryAction.isError || secretFailed || submitClient.isError || chooseResource.isError}
+      actionError={
+        begin.isError || recoveryAction.isError || secretFailed || submitClient.isError || chooseResource.isError
+      }
       onClient={(client) => {
         if (!requestId) return
         setBlockedAuthorizationUrl(null)
