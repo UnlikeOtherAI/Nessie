@@ -38,6 +38,7 @@ export const installRequestFence = async (
   cdp: RequestFenceClient,
   input: {
     humanControls: () => Promise<boolean>
+    addedBlockedSites?: () => Promise<readonly string[]>
     denied: (reason: 'blocked_site' | 'payment_page', host: string) => Promise<void>
   },
 ): Promise<void> => {
@@ -72,7 +73,7 @@ export const installRequestFence = async (
     const address = request.url
     void (async () => {
       const reason = await input.humanControls() ? null
-        : draftsOnlyRequestRefusal(address, event.params.resourceType === 'Document')
+        : draftsOnlyRequestRefusal(address, event.params.resourceType === 'Document', await input.addedBlockedSites?.() ?? [])
       await cdp.call(reason ? 'Fetch.failRequest' : 'Fetch.continueRequest', {
         requestId, ...(reason ? { errorReason: 'BlockedByClient' } : {}),
       }, { sessionId })

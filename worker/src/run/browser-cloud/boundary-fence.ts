@@ -1,3 +1,4 @@
+import { BROWSER_FINANCIAL_BLOCKED_SITES_KEY, readBrowserFinancialSites } from '@nessie/runtime'
 import {
   attachedPageChannel, currentPageUrl, draftsOnlyRequestRefusal, findLiveSessionsForRun,
   installRequestFence, observeBrowser, type CdpClient, type CloudBrowserDeps, type RequestFenceClient,
@@ -11,6 +12,14 @@ import { acquireCdp, browserFenceTargets, originGateFor } from './session-pool.j
 import { sessionScrub } from './secure-entry-output.js'
 import { requestedSessionKind, verbArguments } from './browser-session-target.js'
 import { reviewBrowserAction } from './boundary-review.js'
+
+const addedSites = async (context: BrowserToolContext): Promise<string[]> => {
+  const setting = await context.prisma.scopedSetting.findFirst({
+    where: { organizationId: context.channel.organizationId, scope: 'organization', key: BROWSER_FINANCIAL_BLOCKED_SITES_KEY },
+    select: { value: true },
+  })
+  return readBrowserFinancialSites(setting?.value)
+}
 
 const refusal = async (
   context: BrowserToolContext, reason: BoundaryNoticeReason, target: string,
@@ -31,6 +40,7 @@ export const ensureBrowserBoundaryFence = async (
   if (pages.has(page)) return true
   try {
     await installRequestFence(cdp as RequestFenceClient, {
+      addedBlockedSites: () => addedSites(context),
       humanControls: async () => {
         const session = await deps.prisma.cloudBrowserSession.findUnique({
           where: { id: sessionId }, select: { controlledByUserId: true, controlClaimedAt: true },
@@ -55,7 +65,7 @@ export const browserBoundaryGuard = async (
   const address = tool === 'browser_open' ? args.url
     : command.action === 'navigate' ? command.url : undefined
   if (typeof address === 'string') {
-    const reason = draftsOnlyRequestRefusal(address, true)
+    const reason = draftsOnlyRequestRefusal(address, true, await addedSites(context))
     if (reason) return refusal(context, reason, (() => { try { return new URL(address).hostname } catch { return 'invalid address' } })())
   }
   const sessions = await findLiveSessionsForRun(deps.prisma, context.run.id, requestedSessionKind(args))
@@ -67,7 +77,7 @@ export const browserBoundaryGuard = async (
     const page = attachedPageChannel(cdp)
     const url = await currentPageUrl(page)
     if (!url) return refusal(context, 'risky_action', 'browser origin unavailable')
-    const reason = url === 'about:blank' ? null : draftsOnlyRequestRefusal(url, true)
+    const reason = url === 'about:blank' ? null : draftsOnlyRequestRefusal(url, true, await addedSites(context))
     if (reason) return refusal(context, reason, new URL(url).hostname)
     const gesture = command.action === 'click' || command.action === 'type'
       || command.action === 'press' && ['Enter', 'Space', ' '].includes(String(command.key))
