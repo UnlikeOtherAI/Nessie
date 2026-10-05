@@ -71,7 +71,7 @@ const OriginBlock = ({ agentId, origin }: { agentId: string; origin: Origin }) =
           data-testid="agent-store-origin-learned"
         >
           {t('origin.learnedPartial', { filed: origin.learned.filed, total: origin.learned.total })}
-          <button
+          {origin.canLoadLearned ? <button
             className="admin-button admin-button-compact admin-button-secondary"
             data-testid="agent-store-load-rest"
             disabled={loadRest.isPending}
@@ -84,7 +84,7 @@ const OriginBlock = ({ agentId, origin }: { agentId: string; origin: Origin }) =
             type="button"
           >
             {loadRest.isPending ? t('origin.loadingRest') : t('origin.loadRest')}
-          </button>
+          </button> : null}
         </p>
       ) : null}
       {error ? <p className="text-[color:var(--danger-text)]" role="alert">{error}</p> : null}

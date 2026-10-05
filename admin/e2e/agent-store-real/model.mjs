@@ -1,5 +1,7 @@
 import { createServer } from 'node:http'
 
+export const RUN_ANSWER = 'Compare the acceptance checklist with the completed work, then explain any remaining gap.'
+
 // Only inference is doubled. Catalogue, queue, worker, storage and browser HTTP
 // requests use the real stack. Every supplied item id is echoed by the model.
 export const openModel = async () => {
@@ -32,7 +34,9 @@ export const openModel = async () => {
       ? JSON.stringify({ items: input.items.map((item) => input.agent
         ? { findings: [], id: item.id }
         : { id: item.id, removed: { links: 0, numbers: 0, organisations: 0, other: 0, people: 0 }, text: item.text }) })
-      : body.response_format ? '{}' : 'I will follow the procedure available in my recalled memories.'
+      : input?.proposedFinalAnswer && input?.delivery && input?.reviewTask
+        ? JSON.stringify({ needsFollowUp: false, reason: 'The answer explains the handover procedure.' })
+        : body.response_format ? '{}' : RUN_ANSWER
     const envelope = { choices: [{ finish_reason: 'stop', index: 0,
       message: { content: answer, role: 'assistant' } }], id: `store-model-${calls.length}`,
     model: body.model, object: 'chat.completion', usage: { completion_tokens: 30, prompt_tokens: 80, total_tokens: 110 } }
