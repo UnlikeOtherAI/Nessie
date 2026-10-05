@@ -380,6 +380,30 @@ dbTest('personal Forget retires an own card-slot thought across agents, but cann
     assert.equal((await forget(f.ana, misnamedShared.revisionId)).statusCode, 200)
     assert.equal((await thoughtRow(pool, otherPersonId))?.deleted_at, null, 'shared authority cannot retire personal state')
 
+    const agentPersonal = { ...personal, agentId: f.agentId }
+    for (const cohort of [personal, agentPersonal]) {
+      const crossedId = await fileLearnedThought(pool, f, f.a, 'Keep this agent memory.')
+      await pool.query(
+        `UPDATE thoughts SET audience_type = 'user', audience_id = $2, metadata = metadata || $3::jsonb WHERE id = $1`,
+        [crossedId, f.ana, JSON.stringify({ remember_agent_id: randomUUID() })],
+      )
+      const crossed = stub.add(revisionOf({
+        cohort, markdown: 'Keep this agent memory.', recordId: `nessie-thought:${crossedId}`,
+        scopeKeys: [`user:${f.ana}`],
+      }))
+      assert.equal((await forget(f.ana, crossed.revisionId)).statusCode, 200)
+      assert.equal((await thoughtRow(pool, crossedId))?.deleted_at, null, 'personal cohorts cannot cross learning agents')
+    }
+
+    const agentOwnId = await fileLearnedThought(pool, f, f.a, 'My agent-specific preference.')
+    await pool.query(`UPDATE thoughts SET audience_type = 'user', audience_id = $2 WHERE id = $1`, [agentOwnId, f.ana])
+    const agentOwn = stub.add(revisionOf({
+      cohort: agentPersonal, markdown: 'My agent-specific preference.', recordId: `nessie-thought:${agentOwnId}`,
+      scopeKeys: [`user:${f.ana}`],
+    }))
+    assert.equal((await forget(f.ana, agentOwn.revisionId)).statusCode, 200)
+    assert.ok((await thoughtRow(pool, agentOwnId))?.deleted_at, 'matching personal agent cohort retires its thought')
+
     const ownId = await fileLearnedThought(pool, f, f.a, 'Call me Ana.')
     await pool.query(
       `UPDATE thoughts SET audience_type = 'user', audience_id = $2, metadata = metadata || $3::jsonb WHERE id = $1`,

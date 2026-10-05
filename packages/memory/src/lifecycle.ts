@@ -235,7 +235,7 @@ export const forgetMessageThoughts = async (
  * whose thought is already gone, retires nothing. Returns how many were.
  */
 export const forgetThoughtOfRecord = async (
-  input: { agentId: string; organizationId: string; recordId: string; teamId: string; userId: string | null },
+  input: { cohortAgentId: string | null; organizationId: string; recordId: string; teamId: string; userId: string | null },
   db: Pick<Pool, 'query'>,
 ): Promise<number> => {
   const thoughtId = thoughtOfRecord(input.recordId)
@@ -252,10 +252,13 @@ export const forgetThoughtOfRecord = async (
          AND th.metadata->>'remember_admission' IS NOT NULL
          AND (($5::text IS NULL AND th.audience_type <> 'user' AND th.metadata->>'remember_agent_id' = $4)
            OR (th.audience_type = 'user' AND th.audience_id::text = $5
-             AND th.metadata->>'remember_asker_id' = $5))
+             AND th.metadata->>'remember_asker_id' = $5
+             AND ((jsonb_typeof(th.metadata->'card_slot') = 'string' AND $4::text IS NULL)
+               OR (COALESCE(jsonb_typeof(th.metadata->'card_slot'), 'null') <> 'string'
+                 AND th.metadata->>'remember_agent_id' = $4))))
          AND ${thoughtInTeamSql(3)}
      )`,
-    [thoughtId, input.organizationId, input.teamId, input.agentId, input.userId],
+    [thoughtId, input.organizationId, input.teamId, input.cohortAgentId, input.userId],
   )
   return result.rowCount ?? 0
 }

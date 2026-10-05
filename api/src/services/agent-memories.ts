@@ -434,7 +434,8 @@ export const forgetAgentMemory = async (
   }
   await forgetThoughtOfRecord(
     {
-      agentId, organizationId: viewer.organizationId, recordId: revision.recordId, teamId: viewer.teamId,
+      cohortAgentId: revision.cohort.agentId, organizationId: viewer.organizationId,
+      recordId: revision.recordId, teamId: viewer.teamId,
       userId: revision.cohort.scope === 'personal' ? viewer.userId : null,
     },
     deps.pool,
