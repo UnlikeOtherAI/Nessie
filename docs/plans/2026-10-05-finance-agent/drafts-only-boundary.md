@@ -87,7 +87,7 @@ resumed. For a drafts-only run:
 
 | Tool | Rule |
 | --- | --- |
-| Builtin, by `category` | **An allow-list.** `conversation`, `channels`, `knowledge`, `files`, `spreadsheets`, `web`, `browser`, `email-calendar`, `agent-mailbox`, `clients`, `social`, `calls`, `scheduling`, `todos`, `projects`, `agents`, `apps`, `dashboards`, `team`, `accounting`. A category not on it is refused, so a category added later is closed until someone decides. `executors` and `workflows` are not on it. |
+| Builtin, by `category` | **An allow-list.** `conversation`, `channels`, `knowledge`, `files`, `spreadsheets`, `web`, `browser`, `email-calendar`, `agent-mailbox`, `clients`, `social`, `calls`, `scheduling`, `todos`, `projects`, `agents`, `apps`, `dashboards`, `team`. A category not on it is refused, so a category added later is closed until someone decides. `executors` and `workflows` are not on it. |
 | Builtin declaring `moneyEffect: 'commit'` | Refused, whatever its category. |
 | `http_fetch` | `GET` and `HEAD` only. |
 | MCP tool | Allowed only when its stored descriptor says `readOnlyHint: true`, or its connector is first-party and classifies that tool `read` or `draft`. Unknown is refused. |
