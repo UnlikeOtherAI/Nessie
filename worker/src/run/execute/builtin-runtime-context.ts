@@ -36,6 +36,19 @@ export const createBuiltinToolExecutor = ({
   resolvedBuiltinToolIds,
   browserBoundaryReviewer,
 }: BuiltinRuntimeContextInput) => {
+  const reviewVerdicts = new Map<string, Promise<'reads' | 'could_commit'>>()
+  const cachedBrowserReviewer: BrowserBoundaryReviewer = async (page) => {
+    if (!browserBoundaryReviewer) return 'could_commit'
+    let origin: string
+    try { origin = new URL(page.url).origin } catch { return 'could_commit' }
+    const key = JSON.stringify([origin, page.role, page.name])
+    let verdict = reviewVerdicts.get(key)
+    if (!verdict) {
+      verdict = browserBoundaryReviewer(page).catch(() => 'could_commit' as const)
+      reviewVerdicts.set(key, verdict)
+    }
+    return verdict
+  }
   const buildContext = (
     toolActorContext: ToolActorContext,
     toolCallId: string,
@@ -62,7 +75,7 @@ export const createBuiltinToolExecutor = ({
         'private' | 'team',
     },
     cloudBrowser: deps.cloudBrowser,
-    browserBoundaryReviewer,
+    browserBoundaryReviewer: cachedBrowserReviewer,
     subscriptionSecrets: deps.subscriptionSecrets,
     consumedSources: context.consumedSources,
     documentStream: deps.documentStream,

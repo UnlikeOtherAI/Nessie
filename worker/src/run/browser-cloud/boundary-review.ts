@@ -15,8 +15,10 @@ export const reviewBrowserAction = async (
   const target = observation.nodes.find((node) => node.nodeId === nodeId)
   try {
     return await reviewer({
-      title: observation.title, url: observation.url, role: target?.role ?? 'keyboard target',
-      name: target?.name ?? '', labels: observation.nodes.slice(0, 12).map((node) => node.name),
+      title: observation.title.slice(0, 256), url: observation.url.slice(0, 1024),
+      role: (target?.role ?? 'keyboard target').slice(0, 80),
+      name: (target?.name ?? '').slice(0, 256),
+      labels: observation.nodes.slice(0, 12).map((node) => node.name.slice(0, 120)),
     }) === 'reads'
   } catch { return false }
 }

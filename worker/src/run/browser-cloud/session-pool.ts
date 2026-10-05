@@ -46,6 +46,7 @@ type PooledSession = {
   originGate: OriginGateState
   /** The gate as last written, so an unchanged gate costs no UPDATE. */
   persistedGate: string
+  fencedTargets: Set<string>
 }
 
 const pool = new Map<string, PooledSession>()
@@ -96,6 +97,7 @@ const cache = (
     lastUsedAt: Date.now(),
     originGate,
     persistedGate: JSON.stringify(serialiseOriginGate(originGate)),
+    fencedTargets: new Set(),
   }
   pool.set(sessionId, entry)
   return entry
@@ -218,6 +220,7 @@ export const acquireCdp = async (
       const current = pool.get(sessionId)
       if (current?.cdp === cdp) current.cdp = null
     })
+    entry.fencedTargets.clear()
     entry.cdp = cdp
     return cdp
   })()
@@ -237,3 +240,7 @@ export const releaseCdp = (sessionId: string): void => {
 }
 
 export const __testing = { pool, IDLE_EVICTION_MS }
+
+/** Socket-local installations disappear when this socket reconnects. */
+export const browserFenceTargets = async (deps: SessionPoolDeps, sessionId: string): Promise<Set<string> | null> =>
+  (await entryFor(deps, sessionId))?.fencedTargets ?? null
