@@ -327,11 +327,11 @@ test('the four canary pages: entered into the page, absent from everything a mod
     await call(BROWSER_ACT_TOOL_ID, { action: 'click', nodeId: nodeIdFor(observed, 'button', 'Sign in') })
     const landed = await observeUntil((output) => output.includes('/landing?'), 'the GET landing')
     assert.equal(landed.includes(canary), false, `the GET address leaked the canary to the model:\n${landed}`)
-    assert.match(landed, /password=\[secure entry\]/u)
+    assert.match(landed, /pw=\[secure entry\]/u)
     assert.ok(pages.requests().some((line) => line.startsWith('GET /landing?') && line.includes(canary)),
       'the page received the value')
     const tabs = await call(BROWSER_TABS_TOOL_ID, { action: 'list' })
-    assert.match(tabs.output, /password=\[secure entry\]/u)
+    assert.match(tabs.output, /pw=\[secure entry\]/u)
     await call(BROWSER_CLOSE_TOOL_ID, {})
     const saved = await prisma.agentBrowserTab.findMany({
       where: { organizationId: s.organization.id }, select: { title: true, url: true },
