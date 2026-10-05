@@ -1,4 +1,9 @@
-import type { AgentCardPresenter, AgentTodoRecord, AgentTodoStepRecord } from '@nessie/schemas'
+import type {
+  AgentCardChoiceBlock,
+  AgentCardPresenter,
+  AgentTodoRecord,
+  AgentTodoStepRecord,
+} from '@nessie/schemas'
 
 /**
  * The cards and checklists the finance-cards fixture serves. They are the
@@ -9,6 +14,8 @@ import type { AgentCardPresenter, AgentTodoRecord, AgentTodoStepRecord } from '@
 const AGENT_ID = '88888888-8888-4888-8888-888888888888'
 const THREAD_ID = '55555555-5555-4555-8555-555555555555'
 const ORG_ID = '00000000-0000-4000-8000-000000000001'
+// The record schemas brand their ids; a fixture's are plain strings.
+const branded = <Id extends string>(value: string): Id => value as Id
 
 let serial = 0
 const id = (): string => {
@@ -38,7 +45,7 @@ const base = (title: string, overrides: Partial<AgentCardPresenter>): AgentCardP
   ...overrides,
 })
 
-const treatment = {
+const treatment: AgentCardChoiceBlock = {
   key: 'treatment',
   label: 'How should I treat purchases from Screwfix?',
   mode: 'single',
@@ -48,9 +55,9 @@ const treatment = {
     { label: 'Ask each time', value: 'ask' },
   ],
   type: 'choice',
-} as const
+}
 
-const account = {
+const account: AgentCardChoiceBlock = {
   key: 'account',
   label: 'Which account do small tools go to?',
   mode: 'single',
@@ -60,9 +67,9 @@ const account = {
     { description: 'Only if they are resold', label: '310 — Cost of goods sold', value: '310' },
   ],
   type: 'choice',
-} as const
+}
 
-const purchases = {
+const purchases: AgentCardChoiceBlock = {
   key: 'business_items',
   label: 'Which of these are business expenses?',
   mode: 'multiple',
@@ -73,7 +80,7 @@ const purchases = {
     { description: 'Toolstation, 21 April 2024', label: 'Work boots — £64.00', value: 'boots' },
   ],
   type: 'choice',
-} as const
+}
 
 export const cards = {
   quickChips: base('A supplier I have not seen before', {
@@ -167,12 +174,12 @@ const step = (
 
 export const runningTodo: AgentTodoRecord = {
   activeRunId: null,
-  agentId: AGENT_ID,
+  agentId: branded(AGENT_ID),
   completedAt: null,
   createdAt: '2026-10-05T12:00:00.000Z',
   createdByUserId: null,
   id: TODO_ID,
-  organizationId: ORG_ID,
+  organizationId: branded(ORG_ID),
   status: 'running',
   steps: [
     step(0, 'Sweep Gmail for receipts', 'completed', { progress: { done: 212, unit: 'found' } }),
@@ -195,7 +202,7 @@ export const runningTodo: AgentTodoRecord = {
   ],
   templateId: null,
   templateVersion: null,
-  threadId: THREAD_ID,
+  threadId: branded(THREAD_ID),
   title: 'VAT catch-up 2023–25',
   triggerId: null,
   updatedAt: '2026-10-05T12:45:00.000Z',
