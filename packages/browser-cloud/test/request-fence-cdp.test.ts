@@ -41,6 +41,7 @@ test('real Chrome fences redirect, script request and popup; human control bypas
       for (let retry = 0; retry < 30 && child.exitCode === null && child.signalCode === null; retry += 1) {
         await pause(100)
       }
+      fixtureCdp?.close()
       await new Promise<void>((resolve) => server.close(() => resolve()))
       if (process.platform === 'win32' && child.pid && (child.exitCode === null && child.signalCode === null)) {
         try {
@@ -65,7 +66,6 @@ test('real Chrome fences redirect, script request and popup; human control bypas
     assert.ok(provider?.connect)
     const cdp = await provider.connect(endpoint)
     fixtureCdp = cdp as RequestFenceClient
-    t.after(() => cdp.close())
     await cdp.attachToPage()
     let human = false
     const denied: string[] = []
