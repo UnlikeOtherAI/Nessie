@@ -356,7 +356,10 @@ export const updateAgentMailbox = async (
       ...(input.sendPolicy ? { sendPolicy: input.sendPolicy } : {}),
       ...(input.displayName !== undefined ? { displayName: input.displayName } : {}),
     },
-    where: { id: input.mailboxId, organizationId: input.organizationId, retiredAt: null },
+    where: {
+      id: input.mailboxId, organizationId: input.organizationId, retiredAt: null,
+      agent: { is: agentWorkingInTeamWhere(selectedTeamIdOf(input)) },
+    },
   })
   if (updated.count === 0) return null
   const mailbox = await prisma.agentMailbox.findUnique({
