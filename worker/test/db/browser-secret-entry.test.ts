@@ -9,7 +9,7 @@ import {
   BROWSER_SECRET_FILL_TOOL_ID,
   BROWSER_SECRET_REQUEST_TOOL_ID,
 } from '@nessie/runtime'
-import { AgentCardSpecSchema } from '@nessie/schemas'
+import { AgentCardSpecSchema, detectSecrets } from '@nessie/schemas'
 import { createAgentRecord } from '@nessie/team-admin'
 
 import { cloudBrowserTool } from '../../src/run/browser-cloud/browser-tools.js'
@@ -224,6 +224,18 @@ const pressed = async (
   })
 }
 
+/**
+ * A canary the structural secret scanner does not match — it would mask about
+ * half of all `Canary-<uuid>` values in a tool result on its own — so what is
+ * asserted is the scrub.
+ */
+const unflaggedCanary = (): string => {
+  for (;;) {
+    const value = `Canary-${randomUUID()}`
+    if (detectSecrets(`You typed: ${value}`).length === 0) return value
+  }
+}
+
 const passwordPage = (overrides: Partial<Page> = {}): Page => ({
   axText: 'Sign in to the shop',
   field: { localName: 'input', type: 'password' },
@@ -376,7 +388,7 @@ runDatabaseTest('the fill types the value once, and nothing the page then shows 
   const { run, session } = await s.runWithBrowser({ kind: 'personal', threadId: s.homeThreadId })
   t.after(() => releaseCdp(session.id))
   const context = contextFor(prisma, s, { channelId: s.home.id, runId: run.id, threadId: s.homeThreadId })
-  const canary = `Canary-${randomUUID()}`
+  const canary = unflaggedCanary()
   const entry = await pressed(prisma, s, { agentBrowserId: s.personal.id, runId: run.id, threadId: s.homeThreadId, value: canary })
   // The mirroring page: what is typed is copied into its text.
   const page = passwordPage({ axText: `You typed: ${canary}` })

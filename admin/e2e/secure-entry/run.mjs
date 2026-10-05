@@ -23,6 +23,7 @@ import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { detectSecrets } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import { chromium } from 'playwright-core'
 
@@ -110,10 +111,22 @@ const seedAgent = async ({ prisma, token }) => {
   return { agent, browserCloud, browserDeps, homeChannelId: home.id, homeThreadId: homeThread.id }
 }
 
+/**
+ * `Canary-<uuid>`, drawn until the structural secret scanner — which every
+ * tool result passes through, and which matches about half of them on entropy
+ * alone — does not match it, so the scrub is the only thing being measured.
+ */
+const newCanary = () => {
+  for (;;) {
+    const value = `Canary-${randomUUID()}`
+    if (detectSecrets(value).length === 0 && detectSecrets(`You typed: ${value}`).length === 0) return value
+  }
+}
+
 /** One page: ask, release the parked browser, press Send on the real card, wait for the continuation. */
 const runPage = async (input) => {
   const { browserCloud, browserDeps, homeChannelId, homeThreadId, origins, page, prisma, token, viewer } = input
-  const canary = `Canary-${randomUUID()}`
+  const canary = newCanary()
   const host = new URL(origins.localhost).host
   const sentAt = new Date()
   await call(`/api/threads/${homeThreadId}/messages`, {
