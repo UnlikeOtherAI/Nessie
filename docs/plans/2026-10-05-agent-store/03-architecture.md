@@ -279,9 +279,8 @@ never taken from a body or a query.
 | `POST /api/agent-store/listings/:slug/remove` | super-admin | `removeListing` |
 | `GET /api/agent-store/mine` | any member | `listMyListings` |
 | `GET /api/agent-store/publishable-agents` | any member | `listPublishableAgents` |
-| `GET /api/agents/:agentId/store` | may read the agent | `getAgentStorePublication` |
-| `GET /api/agents/:agentId/store-origin` | may read the agent | `getAgentStoreOrigin` |
-| `POST /api/agents/:agentId/store-origin/load-learned` | may edit the agent | `seedLearnedMemories` (the rest) |
+| `GET /api/agents/:agentId/store` | may read the agent | `getAgentStorePublication` — publishing and origin in one read, since the agent's page asks both every time |
+| `POST /api/agents/:agentId/store/load-learned` | may edit the agent | `seedLearnedMemories` (the rest) |
 | `GET /api/agents/:agentId/store/inventory` | may publish it | `buildPublishInventory` |
 | `POST /api/agents/:agentId/store/versions` | may publish it | `createDraftVersion` |
 | `GET /api/agent-store/versions/:versionId` | manages the listing | `getVersionDetail` |

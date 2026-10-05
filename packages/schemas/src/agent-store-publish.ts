@@ -9,6 +9,7 @@ import {
   AgentStoreCategorySchema,
   AgentStoreDocumentRoleSchema,
   AgentStoreMemoryKindSchema,
+  AgentStoreOriginSchema,
 } from './agent-store.js'
 import {
   AgentStoreAudienceSchema,
@@ -42,7 +43,12 @@ export const AGENT_STORE_NOT_PUBLISHABLE_REASONS = [
 export const AgentStoreNotPublishableReasonSchema = z.enum(AGENT_STORE_NOT_PUBLISHABLE_REASONS)
 export type AgentStoreNotPublishableReason = z.infer<typeof AgentStoreNotPublishableReasonSchema>
 
-/** `GET /api/agents/:agentId/store` — what the agent page's doorway and the publish flow start from. */
+/**
+ * `GET /api/agents/:agentId/store` — an agent's whole relation to the store in
+ * one read: whether this person may publish it and where that stands, and
+ * where it came from when somebody added it from a listing. One read, because
+ * the agent's page asks both questions every time it opens.
+ */
 export const AgentStorePublicationSchema = z.object({
   publishable: z.boolean(),
   notPublishableReason: AgentStoreNotPublishableReasonSchema.nullable(),
@@ -60,6 +66,7 @@ export const AgentStorePublicationSchema = z.object({
     number: z.number().int().positive(),
     status: AgentListingVersionStatusSchema,
   }).nullable(),
+  origin: AgentStoreOriginSchema,
 })
 export type AgentStorePublication = z.infer<typeof AgentStorePublicationSchema>
 
@@ -367,7 +374,12 @@ export const AgentStoreSubmissionRowSchema = z.object({
 })
 export type AgentStoreSubmissionRow = z.infer<typeof AgentStoreSubmissionRowSchema>
 
-/** `GET /api/agent-store/review?status=waiting|decided&offset=`. */
+/**
+ * `GET /api/agent-store/review?status=waiting|decided` — a moderator's queue,
+ * bounded rather than paged: everything waiting, oldest first (at most 100),
+ * or the 50 most recent decisions. `total` says when there is more than was
+ * sent, so the screen can say so.
+ */
 export const AgentStoreReviewListResponseSchema = z.object({
   submissions: z.array(AgentStoreSubmissionRowSchema),
   waiting: z.number().int().nonnegative(),
