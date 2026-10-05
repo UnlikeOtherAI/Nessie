@@ -169,11 +169,16 @@ test('the four canary pages: entered into the page, absent from everything a mod
   const pages = await startFixturePages()
   const chrome = await startChrome()
   const s = await seed(prisma)
+  // Each step on its own: a failure in one must not leave Chrome, the page
+  // server or a pooled socket holding the process open.
   t.after(async () => {
-    await s.cleanup()
-    await prisma.$disconnect()
-    await chrome.stop()
-    await pages.close()
+    const sessions = await prisma.cloudBrowserSession.findMany({ where: { runId: s.run.id }, select: { id: true } })
+      .catch(() => [])
+    for (const session of sessions) releaseCdp(session.id)
+    await chrome.stop().catch((error: unknown) => console.error('[secure-entry-chrome] Chrome did not stop', error))
+    await pages.close().catch(() => undefined)
+    await s.cleanup().catch((error: unknown) => console.error('[secure-entry-chrome] cleanup failed', error))
+    await prisma.$disconnect().catch(() => undefined)
   })
   const ring = capabilitySealSecret()
   const cloudBrowser: CloudBrowserDeps = {
@@ -327,7 +332,4 @@ test('the four canary pages: entered into the page, absent from everything a mod
     assert.deepEqual(leaked, [], `${canary} reached a model-visible result`)
   }
   assert.deepEqual(await columnsHolding(prisma, canaries), [], 'a canary is stored in the database')
-  for (const session of await prisma.cloudBrowserSession.findMany({ where: { runId: s.run.id }, select: { id: true } })) {
-    releaseCdp(session.id)
-  }
 })
