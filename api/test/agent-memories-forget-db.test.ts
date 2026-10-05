@@ -48,7 +48,9 @@ const seed = async (prisma: PrismaClient) => {
   const makeTeam = async (name: string) => {
     const externalTeamId = `uoa-team-${randomUUID()}`
     const anchor = await prisma.project.create({ data: { name: `${name} anchor`, organizationId } })
-    const team = await prisma.team.create({ data: { externalOrgId: EXT_ORG, externalTeamId, name, projectId: anchor.id } })
+    const team = await prisma.team.create({
+      data: { externalOrgId: EXT_ORG, externalTeamId, name, projectId: anchor.id },
+    })
     const project = await prisma.project.create({ data: { name: `${name} work`, organizationId, teamId: team.id } })
     await prisma.teamMember.createMany({ data: [ana, ben].map((userId) => ({ teamId: team.id, userId })) })
     await prisma.projectMember.createMany({ data: [ana, ben].map((userId) => ({ projectId: project.id, userId })) })
@@ -141,8 +143,10 @@ const fileLearnedThought = async (pool: Pool, f: Fixture, team: Team, content: s
   return id
 }
 
+type Stub = ReturnType<typeof createRememberStub>
+
 /** Ana's run hands what it filed to the memory service, exactly as the consolidation job does. */
-const admitAsAna = async (prisma: PrismaClient, pool: Pool, f: Fixture, stub: ReturnType<typeof createRememberStub>) => {
+const admitAsAna = async (prisma: PrismaClient, pool: Pool, f: Fixture, stub: Stub) => {
   const runId = randomUUID()
   const person = await runMemoryPerson(prisma, runActorOf(f, f.ana) as never, {
     agentId: f.agentId, channelId: f.a.room.id, runId, teamId: f.a.team.id,
@@ -159,7 +163,7 @@ const recalledFor = async (
   pool: Pool,
   f: Fixture,
   userId: string,
-  stub: ReturnType<typeof createRememberStub>,
+  stub: Stub,
 ): Promise<string[]> => {
   const recall = await recallMemories(
     {
@@ -201,7 +205,7 @@ const withMemories = async (
     outage: { forget: boolean }
     pool: Pool
     prisma: PrismaClient
-    stub: ReturnType<typeof createRememberStub>
+    stub: Stub
   }) => Promise<void>,
 ) => {
   const prisma = new PrismaClient()
