@@ -4,6 +4,17 @@ Status: plan, 2026-10-05. This directory is the contract for the build. Where
 a chapter and the code disagree, the code wins and the deviation is reported;
 where a brief and a chapter disagree, the chapter wins.
 
+## Table of contents
+
+| File | Concern |
+|---|---|
+| [answer-cards-and-steering.md](answer-cards-and-steering.md) | The `choice` block, a typed reply resuming a run that waits on a card, counted to-do steps, a message reaching a working run, pause |
+| [handoff-and-secure-entry.md](handoff-and-secure-entry.md) | The sign-in card's *Open computer* doorway, a continuation keeping its browser, and a password entered into a page without a model holding it |
+| [drafts-only-boundary.md](drafts-only-boundary.md) | The boundary on the run: where it is recorded, the three layers, what cannot lift it, its proofs and its honest limits |
+| [xero-evidence-and-cfo.md](xero-evidence-and-cfo.md) | Xero as a first-party catalogue app and its connect ladder, saving and reading PDF evidence, the CFO blueprint and its prompt |
+| [ui.md](ui.md) | Every admin surface to the row: anatomy, states, copy, test ids, and the fixture suite |
+| [waves-and-verification.md](waves-and-verification.md) | Who builds what on which paths, every verification case, the live proof, and the adjudication log |
+
 ## Objective
 
 A person points an agent at their live commercial and financial accounts and
