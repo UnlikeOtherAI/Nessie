@@ -53,6 +53,8 @@ try {
           return route.fulfill({ json: { data: { runs: [{
             run_id: heldRun, enqueued_at: '2026-10-04T20:00:00.000Z',
             limit_credits: '12.125', status: retried ? 'preparing' : 'needs_reauthorization',
+            conversation: { channel_id: ids.general, thread_id: ids.designReview,
+              title: 'Plan the next run' },
           }] } } })
         }
         if (path === `/api/billing/credit-budgets/held-runs/${heldRun}/retry`) {
@@ -83,10 +85,10 @@ try {
         await page.screenshot({ fullPage: true,
           path: resolve(proofDir, `${viewport.name}-${label}-top.png`) })
       }
-      await page.getByRole('button', { name: 'Reauthorise' }).scrollIntoViewIfNeeded()
+      await page.getByRole('button', { name: 'Try again', exact: true }).scrollIntoViewIfNeeded()
       await page.screenshot({ fullPage: true,
         path: resolve(proofDir, `${viewport.name}-${label}-held.png`) })
-      await page.getByRole('button', { name: 'Reauthorise' }).click()
+      await page.getByRole('button', { name: 'Try again', exact: true }).click()
       await page.getByText('Preparing').waitFor()
       assert.deepEqual(requests, [{ method: 'POST',
         path: `/api/billing/credit-budgets/held-runs/${heldRun}/retry` }])
