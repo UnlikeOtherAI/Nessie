@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { canUserReadRunDerivedRecord } from '@nessie/runtime'
+import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 import {
   buildDisclosureReadableThreadWhere,
@@ -70,6 +70,7 @@ export const canAccessMessageAttachment = async (
     /** The selected team: a public channel is public within its own team. */
     teamId: string
     userId: string
+    uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<boolean> => {
   const message = await prisma.message.findFirst({
@@ -87,9 +88,18 @@ export const canAccessMessageAttachment = async (
         },
       },
     },
-    select: { id: true, thread: { select: { channel: { select: { dashboardId: true } } } } },
+    select: { id: true, agentId: true,
+      basisScopes: { select: { scopeType: true, scopeId: true } },
+      disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+      thread: { select: { channel: { select: { id: true, dashboardId: true } } } } },
   })
-  if (message?.thread.channel.dashboardId) return canReadDashboardConversation(prisma, {
+  if (!message) return false
+  if (message.basisScopes.length > 0 && !await canUserReadDisclosureBasis(prisma, {
+    agentId: message.agentId, basis: message.basisScopes, channelId: message.thread.channel.id,
+    disclosureSources: message.disclosureSources, messageId: message.id,
+    organizationId: input.organizationId, uoaIdentity: input.uoaIdentity, userId: input.userId,
+  })) return false
+  if (message.thread.channel.dashboardId) return canReadDashboardConversation(prisma, {
     ...input, dashboardId: message.thread.channel.dashboardId,
   })
   return Boolean(message)
@@ -116,6 +126,7 @@ export const canAccessEmailAttachment = async (
   input: {
     emailMessageId: string
     organizationId: string
+    teamId: string
     userId: string
   },
 ): Promise<boolean> => {
@@ -127,9 +138,8 @@ export const canAccessEmailAttachment = async (
     },
     select: { mailbox: { select: { agentId: true, agent: { select: { teamId: true } } } } },
   })
-  if (!email?.mailbox) return false
-  // Judged in the mailbox agent's own team until a file read carries the
-  // reader's selected team (docs/standards/team-model.md).
+  if (!email?.mailbox || email.mailbox.agent.teamId !== input.teamId) return false
+  // A saved mailbox file stays within the reader’s selected team.
   return isAgentVisibleToUser(prisma, {
     agentId: email.mailbox.agentId,
     organizationId: input.organizationId,
@@ -262,6 +272,7 @@ export const canAccessAttachment = async (
   if (attachment.messageId) {
     return canAccessMessageAttachment(prisma, {
       messageId: attachment.messageId,
+      uoaIdentity: input.uoaIdentity,
       organizationId: input.organizationId,
       teamId: input.teamId,
       userId: input.userId,
@@ -270,6 +281,7 @@ export const canAccessAttachment = async (
   if (attachment.emailMessageId) {
     return canAccessEmailAttachment(prisma, {
       emailMessageId: attachment.emailMessageId,
+      teamId: input.teamId,
       organizationId: input.organizationId,
       userId: input.userId,
     })
