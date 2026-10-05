@@ -1,6 +1,7 @@
 import {
   loadThoughtDisclosureLineage,
   thoughtIdsInTeam,
+  thoughtOfRecord,
   type AccessibleScopes,
   type ThoughtDisclosureLineage,
 } from '@nessie/memory'
@@ -32,11 +33,6 @@ type Queryable = ExecutionDependencies['searchConfig']['pool']
 
 export const scopeKeysOf = (scopes: Scopes): string[] =>
   scopes.audienceTypes.flatMap((type, index) => scopes.audienceIds[index] ? [`${type}:${scopes.audienceIds[index]}`] : [])
-
-const THOUGHT_RECORD = /^nessie-thought:([0-9a-f-]{36})$/u
-
-/** The Nessie thought a memory was admitted from (`memory-admission.ts` names its record so), if any. */
-export const thoughtOfRecord = (recordId: string): string | null => THOUGHT_RECORD.exec(recordId)?.[1] ?? null
 
 /**
  * The places a search the person asked for may reach in the memory service:

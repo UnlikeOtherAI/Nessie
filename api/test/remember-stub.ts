@@ -274,7 +274,13 @@ export const createRememberStub = (input: {
       }
       case 'admit': {
         if (!fences.has(String(body.reviewId))) return fail(409, 'admission_fence_lost')
-        const proposal = body.proposal as Record<string, unknown> & { evidence: RememberRevision['evidence']; markdown: string }
+        const proposal = body.proposal as Record<string, unknown> & {
+          cardSlot?: RememberRevision['cardSlot']
+          evidence: RememberRevision['evidence']
+          markdown: string
+          recordId: string
+          role: RememberRevision['role']
+        }
         const base = revisions.find((value) => value.revisionId === proposal.expectedRevisionId)
         const sources = [...(body.sources as RememberRevision['evidence']), ...proposal.evidence].map((e) => e.source)
         const result = await callback(binding, {
@@ -292,9 +298,15 @@ export const createRememberStub = (input: {
         if (!authority?.mayEdit || authority.markdownHash !== sha256(proposal.markdown)
           || authority.role !== proposal.role || authority.risk !== proposal.risk) return fail(403, 'revision_not_authorized')
         if (!result.decision.mayProcess) return fail(403, 'processor_not_consented')
+        // A new record is the one the proposal names, learned from what it cites.
         const draft: RememberRevision = {
-          ...(base
-            ?? revisionOf({ cohort: body.cohort as RememberCohort, markdown: proposal.markdown, scopeKeys: [] })),
+          ...(base ?? {
+            ...revisionOf({
+              cardSlot: proposal.cardSlot, cohort: body.cohort as RememberCohort, markdown: proposal.markdown,
+              recordId: proposal.recordId, role: proposal.role, scopeKeys: [],
+            }),
+            evidence: proposal.evidence,
+          }),
           canonicalHash: sha256(proposal.markdown), createdAt: Date.now(), markdown: proposal.markdown,
           parentRevisionId: base?.revisionId ?? null, revisionId: randomUUID(),
           state: authority.mayActivate ? 'active' : 'candidate', support: authority.support,
