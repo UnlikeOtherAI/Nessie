@@ -107,6 +107,8 @@ export const makeFixture = (options: FixtureOptions = {}) => {
         // are reads on the transaction client.
         count: async () => (options.entitledAgentName === null ? 0 : 1),
         findFirst: async () => ({ id: TARGET_AGENT_ID }),
+        // The woken agent's own boundary, which its run inherits beside the sender's.
+        findUnique: async () => ({ financialBoundary: 'none' }),
       },
       thread: {
         create: async () => {
@@ -163,6 +165,8 @@ export const makeFixture = (options: FixtureOptions = {}) => {
           if (options.claimThrows) throw new Error('claim exploded')
           return null
         },
+        // The sending run's boundary, which the woken run inherits.
+        findUnique: async () => ({ financialBoundary: null, agent: { financialBoundary: 'none' } }),
         create: async ({ data }: { data: { replyPlacement: string; triggerMessageId: string } }) => {
           runsCreated.push({
             replyPlacement: data.replyPlacement,

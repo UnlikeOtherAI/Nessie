@@ -12,7 +12,10 @@ import {
   type RunStatus,
 } from '@nessie/schemas'
 
-import { agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, isThreadRunSlotBusy, selectedTeamIdOf } from '@nessie/db'
+import {
+  agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, inheritedRunFinancialBoundary, isThreadRunSlotBusy,
+  selectedTeamIdOf,
+} from '@nessie/db'
 import { buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
 import { resolveRunReplayContext } from './run-policy-replay.js'
 import type { ClosedAgentCard } from './agent-card-closed-announce.js'
@@ -314,6 +317,8 @@ export const restartRun = async (
     const newRun = await tx.run.create({
       data: {
         agentId: run.agentId,
+        // A restart replays the original's input, so it keeps its boundary.
+        financialBoundary: await inheritedRunFinancialBoundary(tx, { parentRunId: run.id, agentId: run.agentId }),
         principalUserId: run.principalUserId,
         status: 'pending',
         threadId: run.threadId,
