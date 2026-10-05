@@ -68,7 +68,7 @@ const client = {
   put: async () => ({ ok: true }),
 } as unknown as ApiClient
 
-// New agent's two modes over one draft: the Configure fields are the same
+// New agent's modes over one draft: the Advanced fields are the same
 // components the agent page's Settings and Instructions tabs render.
 const DesignerFixture = () => {
   const [mode, setMode] = useState<CreationMode>('configure')
