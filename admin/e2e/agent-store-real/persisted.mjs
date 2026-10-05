@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { ADMIN_URL, API_URL } from '../navigation/lib/config.mjs'
 import { submitMentionedRequest } from '../disclosure/fixture.mjs'
 import { call, eventually, request } from './http.mjs'
-import { INSTRUCTIONS, PROCEDURE, RULES } from './seed.mjs'
+import { DOCUMENT, INSTRUCTIONS, PROCEDURE, RULES } from './seed.mjs'
 
 export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token) => {
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id } })
@@ -26,7 +26,7 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
       ['import', 'unverified_import', 'user', ownerId])
     assert.equal(version.basisScopes.length, 0)
     assert.equal(version.disclosureSources.length, 0)
-    const response = await fetch(`${API_URL}/api/attachments/${version.attachmentId}`,
+    const response = await fetch(`${API_URL}/api/knowledge-base/attachments/${version.attachmentId}/download`,
       { headers: { authorization: `Bearer ${token}` } })
     assert.equal(response.status, 200)
     const text = await response.text()
@@ -39,6 +39,11 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
   assert.equal(document.publishedVersion.origin, 'import')
   assert.equal(document.publishedVersion.basisScopes.length, 0)
   assert.equal(document.publishedVersion.disclosureSources.length, 0)
+  assert.ok(document.publishedVersion.attachmentId, 'the added document is a reachable artifact')
+  const documentResponse = await fetch(`${API_URL}/api/knowledge-base/attachments/`
+    + `${document.publishedVersion.attachmentId}/download`, { headers: { authorization: `Bearer ${token}` } })
+  assert.equal(documentResponse.status, 200)
+  assert.equal(await documentResponse.text(), `# Handover method\n\n${DOCUMENT}`)
   const schedules = await prisma.agentTrigger.findMany({ where: { agentId: id } })
   assert.equal(schedules.length, 1)
   assert.deepEqual([schedules[0].enabled, schedules[0].status], [false, 'paused'])
