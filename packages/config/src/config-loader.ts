@@ -8,6 +8,7 @@ import {
   type NessieMode,
   type RuntimeCapabilities,
   RuntimeCapabilitiesSchema,
+  DEFAULT_AGENT_STORE_REVIEW_MODEL,
   DEFAULT_DEEPCRM_MCP_URL,
 } from './config-schema.js'
 import { assertLocalOnlyCapability, FILESYSTEM_STORAGE } from './local-only.js'
@@ -59,6 +60,7 @@ export const ConfigEnvMap = {
   NESSIE_EMBEDDING_BASE_URL: 'embedding.baseUrl',
   NESSIE_EMBEDDING_MODEL: 'embedding.modelName',
   NESSIE_EMBEDDING_SERVICE_ID: 'embedding.serviceId',
+  NESSIE_AGENT_STORE_REVIEW_MODEL: 'agentStore.reviewModel',
   NESSIE_API_HOST: 'api.host',
   NESSIE_API_PORT: 'api.port',
   NESSIE_API_TRUSTED_PROXY_HOPS: 'api.trustedProxyHops',
@@ -219,6 +221,7 @@ const DEFAULT_CONFIG: NessieConfig = {
     backends: [],
   },
   embedding: {},
+  agentStore: { reviewModel: { ...DEFAULT_AGENT_STORE_REVIEW_MODEL } },
   api: {
     host: '0.0.0.0',
     port: 5454,
