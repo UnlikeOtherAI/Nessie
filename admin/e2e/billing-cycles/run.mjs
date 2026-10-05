@@ -132,6 +132,8 @@ try {
     await page.getByRole('button', { name: 'View cycle' }).first().click()
     await page.getByText('2026-07 · Voided').waitFor()
     await page.getByText(/No current amount due for this voided cycle/u).waitFor()
+    assert.doesNotMatch(await page.getByRole('heading', { name: '2026-07 · Voided' }).locator('..').innerText(),
+      /Subscription US\$0|Usage US\$0|Due US\$0|Outstanding US\$0/u)
     assert.equal(await page.getByText('No documents are available yet.').count(), 0)
     await page.screenshot({ fullPage: true,
       path: resolve(proofDir, `${viewport.name}-${label}-voided.png`) })
