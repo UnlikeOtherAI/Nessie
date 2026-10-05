@@ -102,13 +102,14 @@ export const useAgentStoreVersion = (versionId: string | undefined) => {
 export const useAgentStoreVersionItem = (
   versionId: string | undefined,
   itemId: string | undefined,
+  revision: string,
 ) => {
   const apiClient = useApiClient()
 
   return useQuery<AgentStoreVersionItemDetail>({
     enabled: Boolean(versionId) && Boolean(itemId),
     placeholderData: keepPreviousData,
-    queryKey: agentStoreKeys.versionItem(versionId, itemId),
+    queryKey: agentStoreKeys.versionItem(versionId, itemId, revision),
     queryFn: () => apiClient.get(`${versionPath(versionId)}/items/${encodeURIComponent(itemId ?? '')}`),
   })
 }
@@ -134,7 +135,8 @@ export const useAgentStoreVersionActions = (versionId: string) => {
   const refreshItem = async (itemId: string): Promise<void> => {
     await Promise.all([
       refreshVersion(),
-      queryClient.invalidateQueries({ queryKey: agentStoreKeys.versionItem(versionId, itemId) }),
+      // The prefix reaches every revision of the item's read.
+      queryClient.invalidateQueries({ queryKey: agentStoreKeys.versionItem(versionId, itemId).slice(0, 4) }),
     ])
   }
   const refreshStore = async (): Promise<void> => {

@@ -20,10 +20,16 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * catalogue's markup. The comparison holds the markup to exact equality —
  * same elements, same classes, same words — which with one stylesheet is the
  * same pixels; the pictures are there to be looked at, and are compared too.
+ * The one intended difference is left out of both: the search field's
+ * magnifier and cross and the category select's chevron, which now come from
+ * the icon library as everything under components/shared must.
  * Pure fixture: no API, no database.
  */
 
-const directory = resolve(REPO_ROOT, 'e2e/screenshots/agent-store')
+// A baseline is captured from another checkout — the one before the change —
+// into this one's directory, so the two sets sit side by side.
+const directory = process.env.AGENT_STORE_SHOTS_DIR?.trim()
+  || resolve(REPO_ROOT, 'e2e/screenshots/agent-store')
 const viewports = [
   { height: 900, name: 'desktop', width: 1280 },
   { height: 844, name: 'phone', width: 390 },
@@ -83,11 +89,32 @@ try {
     context.setDefaultNavigationTimeout(180_000)
     const page = await context.newPage()
     const capture = async (state) => {
-      // Let the last request land and the tab bar finish measuring itself.
+      // Let the last request land, the fonts arrive and the tab bar finish
+      // measuring itself, with the pointer over nothing.
       await page.waitForLoadState('networkidle')
-      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
-      await page.screenshot({ fullPage: true, path: file(label, viewport.name, state, 'png') })
-      const markup = await page.getByTestId('apps-fixture-root').evaluate((node) => node.outerHTML)
+      await page.mouse.move(1, 1)
+      await page.evaluate(async () => {
+        await document.fonts.ready
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+      })
+      // The toolbar's three marks moved to the icon library with the shared
+      // toolbar — the one intended change — so the bar is masked in the picture
+      // and its marks are left out of the markup. Everything else is compared.
+      await page.screenshot({
+        fullPage: true,
+        mask: [page.getByTestId('apps-toolbar')],
+        path: file(label, viewport.name, state, 'png'),
+      })
+      const markup = await page.getByTestId('apps-fixture-root').evaluate((node) => {
+        const copy = node.cloneNode(true)
+        for (const mark of copy.querySelectorAll('[data-testid="apps-toolbar"] svg')) {
+          // The mark, and the box the library draws it in.
+          const holder = mark.parentElement
+          if (holder && holder.tagName === 'SPAN' && holder.childElementCount === 1) holder.remove()
+          else mark.remove()
+        }
+        return copy.outerHTML
+      })
       await writeFile(file(label, viewport.name, state, 'html'), markup)
     }
 
