@@ -77,13 +77,19 @@ export const callAgentStoreModel = async (
   options: AgentStoreModelOptions,
 ): Promise<string | null> => {
   if (options.signal?.aborted) throw new AgentStorePreparationInterrupted()
-  const timeout = AbortSignal.timeout(options.timeoutMs ?? AGENT_STORE_MODEL_TIMEOUT_MS)
-  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout
+  // AbortSignal.timeout uses an unreferenced timer. A pending call must own
+  // its deadline even when the provider holds no socket or other event-loop handle.
+  const deadline = new AbortController()
+  const timer = setTimeout(() => deadline.abort(new DOMException('Model call timed out', 'TimeoutError')),
+    options.timeoutMs ?? AGENT_STORE_MODEL_TIMEOUT_MS)
+  const signal = options.signal ? AbortSignal.any([options.signal, deadline.signal]) : deadline.signal
   try {
     return await untilAborted(options.call({ ...request, signal }), signal)
   } catch {
     if (options.signal?.aborted) throw new AgentStorePreparationInterrupted()
     return null
+  } finally {
+    clearTimeout(timer)
   }
 }
 
