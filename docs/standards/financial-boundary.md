@@ -184,3 +184,10 @@ conversation or field values. An absent reviewer or failed fence refuses.
 Human control claims bypass request interception while the live claim lasts.
 The host/path lists are incomplete and the browser layer reduces risk rather
 than proving that an unknown shop cannot commit a payment.
+
+The browser reviewer uses the independent `reviewer` utility purpose, receives
+only bounded page facts, and records its inference usage in the owning run.
+Only the exact `reads` answer permits the gesture; uncertainty, malformed
+output or inference failure refuses it. The reviewer prompt in
+`worker/src/run/execute/browser-boundary-reviewer.ts` was approved on
+2026-10-05; further prompt edits require consultation with the owner.
