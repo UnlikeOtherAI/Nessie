@@ -108,6 +108,7 @@ try {
   throw error
 } finally {
   await writeFile(resolve(SHOTS, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`)
+  await writeFile(resolve(SHOTS, 'model-calls.json'), `${JSON.stringify(model.calls, null, 2)}\n`)
   for (const entry of people) await entry.context.close().catch(() => undefined)
   if (browser) await browser.close()
   await stopProcess(admin)
