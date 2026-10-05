@@ -28,15 +28,15 @@ test('connected app selection maps only declared stable tool ids and leaves gran
     toolRegistryEntry: { findMany: async (input: { where: { id?: { in: string[] } } }) =>
       input.where.id ? rows.filter((entry) => input.where.id?.in.includes(entry.id)) : rows },
   } as unknown as PrismaClient
-  const config = snapshotConfig({ apps: [{ catalogueKey: 'app', name: 'App', toolIds: ['read', 'protected'] }] })
+  const ordinary = BUILTIN_TOOL_DEFINITIONS.find((tool) => !tool.requiresExplicitGrant && !tool.projectDelegatedOnly)
+  assert.ok(ordinary)
+  const config = snapshotConfig({ tools: [{ id: ordinary.id, name: ordinary.label }], apps: [{ catalogueKey: 'app', name: 'App', toolIds: ['read', 'protected'] }] })
   const policy = await buildInstalledToolPolicy(prisma, { organizationId: 'org', teamId: 'team' }, config,
     [{ appSlug: 'app', catalogueKey: 'app', name: 'App', state: 'connected' }], body(['app']))
   assert.equal(policy[kept.id], undefined, 'the declared default-on operation stays on')
   assert.equal(policy[newOperation.id], false, 'destination-only operation stays off')
   assert.equal(policy[unrelated.id], false, 'an unrelated destination app stays off')
   assert.equal(policy[explicit.id], undefined, 'the store grants no protected operation')
-  const ordinary = BUILTIN_TOOL_DEFINITIONS.find((tool) => !tool.requiresExplicitGrant && !tool.projectDelegatedOnly)
-  assert.ok(ordinary)
   assert.equal(policy[ordinary.id], false, 'an unticked builtin stays off')
   const declined = await buildInstalledToolPolicy(prisma, { organizationId: 'org', teamId: 'team' }, config,
     [{ appSlug: 'app', catalogueKey: 'app', name: 'App', state: 'connected' }], body([]))

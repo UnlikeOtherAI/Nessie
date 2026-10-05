@@ -39,8 +39,7 @@ export const buildInstalledToolPolicy = async (
   if (tools.length > 0 || unavailable.length > 0) throw choiceInvalid({ apps: unavailable, tools })
   const ticked = new Set(body.tools)
   const policy: Record<string, boolean> = {}
-  for (const tool of BUILTIN_TOOL_DEFINITIONS) {
-    if (tool.requiresExplicitGrant) continue
+  for (const tool of config.tools) {
     if (ticked.has(tool.id) && builtinIsAllowMode(tool.id)) policy[tool.id] = true
     else if (!ticked.has(tool.id) && !builtinIsAllowMode(tool.id)) policy[tool.id] = false
   }
