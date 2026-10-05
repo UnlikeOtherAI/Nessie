@@ -42,7 +42,7 @@ const RUN_AGENT_APPROVAL = '00000000-0000-4000-8000-0000000000a5'
 const RUN_AGENT_INPUT = '00000000-0000-4000-8000-0000000000a6'
 const AGENT_PAGE_ID = '00000000-0000-4000-8000-0000000000b3'
 
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/run-stop')
+const screenshots = resolve(process.env.NESSIE_FINANCE_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'run-stop')
 
 // Mutable per context: which run, in which agent status, the agent header's
 // status read reports.

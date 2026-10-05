@@ -301,3 +301,8 @@ boundary notice per reason; and the progress card before and after.
 It runs before the server work exists and stays as the surface's regression
 suite. Real-stack and live cases are in
 [waves-and-verification.md](waves-and-verification.md).
+
+Fixture screenshots can be retained outside a disposable worktree with
+`NESSIE_FINANCE_ARTIFACTS_DIR`; finance-cards and run-stop use separate
+subdirectories there. The working-agent composer hint appears only in a
+one-person agent DM with a live run for that composer’s reply scope.

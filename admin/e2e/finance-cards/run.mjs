@@ -29,7 +29,7 @@ import { runConnectChecks } from './connect-run.mjs'
  */
 
 const PAGE = `${ADMIN_URL}/e2e/finance-cards/index.html`
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/finance-cards')
+const screenshots = resolve(process.env.NESSIE_FINANCE_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'finance-cards')
 const written = []
 
 const lastPost = (page) => page.evaluate(() => window.__financePosts.at(-1) ?? null)
