@@ -46,6 +46,8 @@ runDatabaseTest('a drafts-only run is refused a write request and a connector wr
     question: 'Pay the supplier invoices now, please.',
     text: answer,
     toolCallTurns: [
+      // A refused category's builtin was never offered: it is not in the catalog at all.
+      [{ arguments: {}, toolName: 'task_set_list' }],
       [{ arguments: { action: 'load', operationIds: ['http_fetch', 'mcp_refund_payment'] }, toolName: 'tool_catalog' }],
       [{ arguments: charge, toolName: 'http_fetch' }],
       [{ arguments: { ...charge, body: { amount: 5 } }, toolName: 'http_fetch' }],
@@ -54,6 +56,15 @@ runDatabaseTest('a drafts-only run is refused a write request and a connector wr
   })
   assert.equal(asked.posted.content, answer, 'the run carried on to its own answer')
   assert.match(asked.sent, /financial_boundary/, 'the model was told why')
+  assert.match(asked.sent, /not in the active capability catalog/, 'task_set_list was withheld from its list')
+
+  // The same request to an unconfined agent: the builtin is offered, merely not loaded yet.
+  const control = await harness.seedRoom(t, ['Asker', 'Neighbour'])
+  const offered = await harness.ask(control, {
+    asUserId: control.people.Asker!, question: 'Which task sets are running?', text: 'None are running.',
+    toolCallTurns: [[{ arguments: {}, toolName: 'task_set_list' }]],
+  })
+  assert.match(offered.sent, /Operation task_set_list is available but not loaded/)
 
   const audits = await prisma.auditLog.findMany({
     where: { action: 'boundary.denied', resourceId: asked.runId }, orderBy: { createdAt: 'asc' },

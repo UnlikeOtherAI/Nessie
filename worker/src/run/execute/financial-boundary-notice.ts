@@ -89,22 +89,18 @@ export const recordFinancialBoundaryRefusal = async (
   actorContext: AuthorizedActionContext,
   input: { layer: FinancialBoundaryLayer; reason: BoundaryNoticeReason; target: string },
 ): Promise<void> => {
+  // The notice's own bound: a host or a label, at most 120 characters.
+  const target = input.target.trim().slice(0, 120)
   await emitWorkerAuditEvent(prisma, actorContext, {
     action: 'boundary.denied',
-    metadata: {
-      agentId: context.agent.id,
-      layer: input.layer,
-      reason: input.reason,
-      runId: context.run.id,
-      target: input.target,
-    },
+    metadata: { agentId: context.agent.id, layer: input.layer, reason: input.reason, runId: context.run.id, target },
     outcome: 'denied',
     reason: input.reason,
     resourceId: context.run.id,
     resourceType: 'run',
   })
   const personId = actorContext.actionContext.effectiveUserId
-  if (personId) await postBoundaryNotice(prisma, context, personId, input)
+  if (personId && target) await postBoundaryNotice(prisma, context, personId, { reason: input.reason, target })
 }
 
 /**
