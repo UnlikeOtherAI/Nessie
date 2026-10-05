@@ -15,8 +15,19 @@ side fixes retain separate PRs, as requested in the handoff.
 
 The feature remains one integrated server-and-screens delivery through #1123.
 No successful fixture run substitutes for the real-stack test below. Final gate
-results belong in this log with their tested revision; unfinished checks stay
-unfinished.
+results and their tested revision are recorded in
+[the feature PR](https://github.com/UnlikeOtherAI/Nessie/pull/1123); unfinished
+checks stay unfinished. The independent memory and selected-team fixes are
+[#1124](https://github.com/UnlikeOtherAI/Nessie/pull/1124) and
+[#1125](https://github.com/UnlikeOtherAI/Nessie/pull/1125).
+
+The MVP evidence distinguishes fixture rendering, database assertions and the
+real stack with deterministic HTTP inference. It does not claim production
+deployment, UOA sign-in or live-provider reasoning. Connected-app policy edge
+cases have unit coverage; a dedicated persisted-policy database case remains
+coverage work. Seed admission has artifact-shape coverage and the real stack
+checks worker recall; a dedicated sibling-team seed-recall database case and
+live Remember admission are not claimed by that browser run.
 
 ## Waves
 
