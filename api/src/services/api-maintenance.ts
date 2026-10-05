@@ -71,7 +71,7 @@ const runAgentCardSweep = async (
   try {
     await withSweepLock(lockPool, AGENT_CARD_SWEEP_LOCK, async () => {
       await sweepExpiredAgentCards({ ...realtime, prisma })
-      await sweepAppConnectionContinuations(prisma)
+      await sweepAppConnectionContinuations(prisma, { ...realtime, prisma })
     })
   } catch {
     console.error('[agent-card-sweep] Failed to expire lapsed cards')

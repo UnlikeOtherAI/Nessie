@@ -167,8 +167,9 @@ const makePrismaStub = (options: StubOptions = {}): {
 
   const prisma = {
     mcpServerInstance: {
-      findFirst: async () => current,
+      findFirst: async () => current && { ...current, catalogEntry },
       findUnique: async () => current && { ...current, catalogEntry },
+      findUniqueOrThrow: async () => current && { ...current, catalogEntry },
       update: async ({ data }: { data: Record<string, unknown> }) => applyUpdate(data),
     },
     mcpCatalogEntry: {
@@ -177,6 +178,7 @@ const makePrismaStub = (options: StubOptions = {}): {
       findFirst: async (args: { where?: { name?: unknown } }) =>
         args?.where?.name === undefined ? catalogEntry : null,
     },
+    agentAppConnectionRequest: { updateMany: async () => ({ count: 1 }) },
     mcpServerCredentialOverride: {
       findUnique: async (args: {
         where: { instanceId_principalType_principalId: Record<string, string> }
@@ -208,7 +210,7 @@ const makePrismaStub = (options: StubOptions = {}): {
           findFirst: async () => catalogEntry,
         },
         mcpServerInstance: {
-          findFirst: async () => current,
+          findFirst: async () => current && { ...current, catalogEntry },
           findUnique: async () => current && { ...current, catalogEntry },
           update: async ({ data }: { data: Record<string, unknown> }) => applyUpdate(data),
           updateMany: async ({ data }: { data: Record<string, unknown> }) => {
@@ -1177,3 +1179,53 @@ test('operator client is available to fixed endpoint entries with no catalogue c
   })
   assert.equal(new URL(flow.authorizationUrl).searchParams.get('client_id'), 'operator-app')
 })
+
+test('token endpoint invalid_client has a classified failure without reflecting provider text', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: 'invalid_client',
+    error_description: 'untrusted provider diagnostic' }), { status: 400 })
+  try {
+    await assert.rejects(defaultTokenExchange({ tokenUrl: 'https://provider.example/token',
+      code: 'code', redirectUri: 'https://nessie.example/callback', clientId: 'app', resolveHost: publicResolver }),
+    (error: unknown) => error instanceof McpOAuthError && error.code === 'oauth_invalid_client'
+      && !error.message.includes('untrusted'))
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+for (const count of [0, 1, 2]) {
+  test(`Xero callback with ${count} organisations stores only authorised selections`, async () => {
+    const store = createInMemoryStateStore()
+    const own = { ...baseInstance, scopeType: 'user' as const, scopeId: USER_A,
+      transportConfig: { oauthClientRef: 'sealed-own' } }
+    const { prisma, instanceUpdates } = makePrismaStub({ instance: own, catalogEntry: {
+      ...oauthCatalogEntry, defaultTransportConfig: { transport: 'first_party', provider: 'xero' },
+    } })
+    await store.put('xero-state', { actorId: USER_A, organizationId: ORG_A, instanceId: own.id,
+      mode: 'dynamic', redirectUri: 'https://nessie.example/callback', expiresAt: Date.now() + 60_000,
+      clientId: 'own-app', tokenEndpoint: 'https://identity.xero.com/connect/token' })
+    const tenants = ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002']
+      .slice(0, count).map((tenantId, index) => ({ tenantId, tenantName: `Company ${index}` }))
+    const complete = () => completeOAuth({ prisma, store, state: 'xero-state', code: 'code',
+      callbackUrl: 'https://nessie.example/callback', secretStore: { put: async () => 'sealed-token' },
+      secretResolver: { resolve: async () => 'access-token' },
+      tokenExchange: async () => ({ accessToken: 'access-token', refreshToken: 'refresh-token' }),
+      xeroHttp: { resolveHost: publicResolver, fetchImpl: async (url) => new Response(JSON.stringify(
+        url.toString().endsWith('/connections') ? tenants : { Organisations: [{ Name: 'Company 0' }] },
+      ), { status: 200 }) },
+    })
+    if (count === 0) {
+      await assert.rejects(complete(), (error: unknown) => error instanceof McpOAuthError
+        && error.code === 'oauth_no_organisation')
+      return
+    }
+    await complete()
+    const config = instanceUpdates.find((update) => update.transportConfig)?.transportConfig as Record<string, unknown>
+    assert.equal(config.oauthClientRef, 'sealed-own')
+    if (count === 1) assert.deepEqual(config.tenant, { id: tenants[0]!.tenantId, name: 'Company 0' })
+    else assert.deepEqual(config.resources, tenants.map((tenant) => ({ id: tenant.tenantId, name: tenant.tenantName })))
+    await assert.rejects(complete(), (error: unknown) => error instanceof McpOAuthError
+      && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID)
+  })
+}
