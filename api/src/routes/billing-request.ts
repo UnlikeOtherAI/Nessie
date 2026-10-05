@@ -26,4 +26,3 @@ export const parseBillingLocale = (
 }
 
 export const billingPresentation = (locale: BillingCustomerLocale) => ({ presentationLocale: locale })
-
