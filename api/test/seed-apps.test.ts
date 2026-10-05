@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { DEEPCRM_CATALOG_ID } from '../src/db/seed-connectors.js'
+import { DEEPCRM_CATALOG_ID, XERO_CATALOG_ID } from '../src/db/seed-connectors.js'
 import { seedAppStoreListings } from '../src/db/seed-apps.js'
 
 type UpdateArgs = { where: { id: string }; data: Record<string, unknown> }
@@ -33,4 +33,32 @@ test('DeepCRM sits on the CRM & Sales shelf as a first-party app', async () => {
   assert.equal(deepCrm.data.trustLevel, 'nessie')
   // Switched on by a team's CRM choice, not installed from a shelf.
   assert.equal(deepCrm.data.featured, false)
+})
+
+test('Xero sits on the Finance shelf as a first-party app a person connects', async () => {
+  const updates: UpdateArgs[] = []
+  const prisma = {
+    mcpCatalogEntry: {
+      findUnique: async ({ where }: { where: { id: string } }) => ({ id: where.id, slug: null }),
+      findFirst: async () => null,
+      update: async (args: UpdateArgs) => {
+        updates.push(args)
+        return args.data
+      },
+    },
+  } as unknown as PrismaClient
+
+  await seedAppStoreListings(prisma)
+  const xero = updates.find((update) => update.where.id === XERO_CATALOG_ID)
+  assert.ok(xero)
+  assert.equal(xero.data.slug, 'xero')
+  // The connection card names the provider by this, in its own sentences.
+  assert.equal(xero.data.displayName, 'Xero')
+  assert.equal(xero.data.primaryCategory, 'finance')
+  assert.deepEqual(xero.data.categories, ['finance'])
+  assert.equal(xero.data.trustLevel, 'nessie')
+  assert.equal(xero.data.moderationState, 'approved')
+  // A connect-an-account app: `builtin` would draw it "always available" with no Connect.
+  assert.equal(xero.data.distribution, 'remote')
+  assert.equal(xero.data.featured, false)
 })
