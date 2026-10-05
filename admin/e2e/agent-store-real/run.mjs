@@ -72,9 +72,9 @@ try {
     assert.equal((await request(path, { token: siblingToken })).status, 404,
       `an owner standing in the sibling team cannot read ${path}`)
   }
-  const runId = await runRecalls(prisma, model, scope, ownerToken, colleague.token, installedId)
+  const runId = await runRecalls(prisma, model, scope, ownerToken, installer, installedId)
   await call(`/api/agents/${installedId}/store/load-learned`, { body: {}, method: 'POST', token: colleague.token })
-  const secondRunId = await runRecalls(prisma, model, scope, ownerToken, colleague.token, installedId)
+  const secondRunId = await runRecalls(prisma, model, scope, ownerToken, installer, installedId)
   const memoriesAfter = await prisma.thought.count({ where: { ownerId: installedId,
     metadata: { path: ['memory_origin'], equals: 'agent_store_install' } } })
   assert.equal(memoriesAfter, 1, 'retry and the second run do not file an install seed twice')
