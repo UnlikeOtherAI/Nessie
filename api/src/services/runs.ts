@@ -246,6 +246,51 @@ export const requestRunCancellation = async (
   return { kind: 'already_terminal', status: fresh?.status ?? run.status }
 }
 
+export type PauseRunResult =
+  | { kind: 'not_found' }
+  | { kind: 'handoff_managed'; productSlug: string }
+  // Queued, parked on an approval or a card, finished, or part of a delegated
+  // job: nothing is working that could stop and keep its place.
+  | { kind: 'not_pausable'; status: RunStatus }
+  // The cooperative flag is set (or already was); the worker checkpoints the
+  // run at its next boundary.
+  | { kind: 'pause_requested'; agentId: string; channelId: string }
+
+/**
+ * Ask a working run to stop at its next boundary and keep its place, which
+ * Continue or a reply resumes. The same entitlement as cancel, the same
+ * hand-off guard. A delegated job's runs are stopped together or not at all,
+ * so they cannot be paused. A second request while one is pending answers the
+ * same and keeps the first request's who and when.
+ */
+export const requestRunPause = async (
+  prisma: PrismaClient,
+  input: { organizationId: string; pausedByUserId: string; runId: string; teamId: string },
+): Promise<PauseRunResult> => {
+  const run = await loadRunForActor(prisma, input.runId, {
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    userId: input.pausedByUserId,
+  })
+  if (!run) return { kind: 'not_found' }
+
+  const productSlug = handoffProductSlug(run.triggerMessageMetadata)
+  if (productSlug) return { kind: 'handoff_managed', productSlug }
+  if (run.delegationRootRunId) return { kind: 'not_pausable', status: run.status }
+
+  await prisma.run.updateMany({
+    where: { id: run.id, pauseRequestedAt: null, status: 'running' },
+    data: { pauseRequestedAt: new Date(), pauseRequestedByUserId: input.pausedByUserId },
+  })
+  const fresh = await prisma.run.findUnique({
+    where: { id: run.id },
+    select: { pauseRequestedAt: true, status: true },
+  })
+  return fresh?.status === 'running' && fresh.pauseRequestedAt !== null
+    ? { kind: 'pause_requested', agentId: run.agentId, channelId: run.channelId }
+    : { kind: 'not_pausable', status: fresh?.status ?? run.status }
+}
+
 export type RestartRunResult =
   | { kind: 'not_found' }
   | { kind: 'handoff_managed'; productSlug: string }

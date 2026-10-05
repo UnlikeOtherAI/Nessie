@@ -1228,6 +1228,7 @@ model User {
   productIntegrationRuns                ProductIntegrationRun[]
   principalProductIntegrationRuns       ProductIntegrationRun[]                @relation("ProductIntegrationRunPrincipal")
   cancelledRuns                         Run[]                                  @relation("RunCancelledBy")
+  pausedRuns                            Run[]                                  @relation("RunPausedBy")
   pairedExecutors                       Executor[]                             @relation("ExecutorPairingOwner")
   executorPrivateAssignments            ExecutorPrivateAssignment[]            @relation("ExecutorPrivateAssignmentUser")
   reviewedExecutorCapabilityRevisions   ExecutorCapabilityRevision[]           @relation("ExecutorCapabilityReviewer")
@@ -4281,6 +4282,13 @@ model Run {
   // terminal `run.cancelled` TaskEvent; the queued-cancel path records it in the
   // same statement that flips the run to `cancelled`.
   cancelRequestedByUserId             String?                         @map("cancel_requested_by_user_id") @db.Uuid
+  // Cooperative pause. Set by POST /api/runs/:id/pause on a running run; the
+  // agentic loop reads it at the same boundaries as the cancel flag and stops
+  // with a checkpoint (`stopReason: 'paused'`), which Continue or a reply in
+  // the conversation resumes. A cancel requested as well wins.
+  pauseRequestedAt                    DateTime?                       @map("pause_requested_at")
+  // Who asked for the pause, for the terminal `run.paused` TaskEvent.
+  pauseRequestedByUserId              String?                         @map("pause_requested_by_user_id") @db.Uuid
   // The user message that started this run. Populated by the chat orchestrator
   // and integration handoffs. Enables the cancel handoff-guard (reads the
   // message's `integrationLaunch` metadata) and restart (replays the same input).
@@ -4354,6 +4362,7 @@ model Run {
   trigger                             AgentTrigger?                   @relation(fields: [triggerId], references: [id], onDelete: SetNull)
   triggerDelivery                     AgentTriggerDelivery?           @relation("RunTriggerDelivery", fields: [triggerDeliveryId], references: [id], onDelete: SetNull)
   cancelRequestedBy                   User?                           @relation("RunCancelledBy", fields: [cancelRequestedByUserId], references: [id], onDelete: SetNull)
+  pauseRequestedBy                    User?                           @relation("RunPausedBy", fields: [pauseRequestedByUserId], references: [id], onDelete: SetNull)
   triggerMessage                      Message?                        @relation("RunTriggerMessage", fields: [triggerMessageId], references: [id], onDelete: SetNull)
   restartOfRun                        Run?                            @relation("RunRestart", fields: [restartOfRunId], references: [id], onDelete: SetNull)
   restarts                            Run[]                           @relation("RunRestart")
