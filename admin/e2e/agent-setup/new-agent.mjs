@@ -208,7 +208,8 @@ const suggest = async (harness) => {
   const refused = await harness.open('scenario=new&designer=no-credits')
   await describe(refused)
   await refused.getByTestId('agent-suggest-setup').click()
-  const notice = refused.getByTestId('billing-recovery')
+  // The hidden Assistant panel holds the same conversation, and its refusal too.
+  const notice = refused.locator('#agent-creation-mode-tabpanel-simple').getByTestId('billing-recovery')
   await notice.waitFor({ timeout: SETTLE_MS })
   await notice.getByText('There aren’t enough credits for the next reply.').waitFor()
   assert.equal(await refused.getByTestId('agent-suggest-note').count(), 0)
