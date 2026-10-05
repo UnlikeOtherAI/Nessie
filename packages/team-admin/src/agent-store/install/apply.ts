@@ -3,35 +3,31 @@ import { Readable } from 'node:stream'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { ensureAgentDocsSpace, ensureCanonicalAgentCore, resolveAgentDocumentProjectId } from '@nessie/knowledge'
-import { attributionFromActorContext, BUILTIN_TOOL_DEFINITIONS, type LedgerAttribution } from '@nessie/runtime'
+import { attributionFromActorContext, type LedgerAttribution } from '@nessie/runtime'
 import {
   AgentAvatarBackgroundColorSchema,
   AgentStoreDocumentRoleSchema,
   isAdminActor,
-  mcpToolPolicyDefault,
   type AgentInstallBody,
   type AgentInstallResult,
-  type AgentListingAppNeed,
   type AuthorizedActionContext,
   type ScheduledTriggerLaunchOrigin,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { createAgentRecord } from '../../agent-create.js'
-import { deleteAgent } from '../../agent-delete.js'
 import { assertAgentModelSelection } from '../../agent-model-selection.js'
 import { createAgentTodoTemplate } from '../../agent-todo-templates.js'
-import { AgentToolPolicyError, assertGenericAgentToolPolicyInput } from '../../agent-tool-policy-core.js'
 import { normalizeNextRunAt } from '../../trigger-core.js'
 import { createAgentTrigger } from '../../trigger-create.js'
 import { captureScheduledLaunchOrigin } from '../../trigger-launch-origin.js'
 import { mayCreateAgentsInSelectedTeam, type AgentStoreDeps } from '../authority.js'
 import { parseChecklistItemText, parseScheduleItemText } from '../checks/item-text.js'
 import { AgentStoreError } from '../errors.js'
-import { APP_TOOL_ROW_SELECT, appToolRowsWhere } from '../publish/agent-facts.js'
-import type { AgentSnapshotConfig } from '../snapshot-config.js'
 import { agentStoreViewerOf } from '../visibility.js'
 import { loadListedVersion } from './plan.js'
+import { buildInstalledToolPolicy } from './tool-policy.js'
+import { removeUnfinishedAgentInstall } from './cleanup.js'
 
 /**
  * Adding an agent from a listing (docs/plans/2026-10-05-agent-store/
@@ -42,70 +38,16 @@ import { loadListedVersion } from './plan.js'
  *
  * The agent is created through the one chokepoint and its two instruction
  * documents through the provisioner every new agent crosses, exactly as
- * `POST /api/agents` does; neither joins an outer transaction, so the steps
- * run in order and a failure after the agent exists deletes it again. The
- * install row is written last, with the listing's count.
+ * `POST /api/agents` does. Agent creation supports an outer transaction, but
+ * the knowledge/file providers commit their own writes, so setup runs in
+ * order and a failure after the agent exists removes it again. The
+ * install row is written last, with the listing's count. Failed setup hard
+ * removes only this new agent's pages, home and staged files; provider writes
+ * commit separately, so this is compensation rather than atomic provisioning.
  */
-
-const choiceInvalid = (details: Record<string, string[]>): AgentStoreError =>
-  new AgentStoreError('AGENT_STORE_INSTALL_CHOICE_INVALID', 'Choose only what this listing offers.', details)
 
 const installRefused = (reason: string): AgentStoreError =>
   new AgentStoreError('AGENT_STORE_INSTALL_REFUSED', 'You cannot add this agent here.', { reason })
-
-const BUILTIN_BY_ID = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, tool]))
-
-/** On only when the policy says `true` — an explicit grant or a project board tool. */
-const builtinIsAllowMode = (toolId: string): boolean => {
-  const tool = BUILTIN_BY_ID.get(toolId)
-  return tool?.requiresExplicitGrant === true || tool?.projectDelegatedOnly === true
-}
-
-/**
- * The new agent's tool policy, from the installer's ticks: a ticked tool that
- * is off until granted is switched on; an unticked one on by default is
- * switched off; a connected app left unticked has its default-on tools
- * switched off by this organisation's registry ids. Anything the listing did
- * not offer, or a key only a grant may set, is refused.
- */
-const buildToolPolicy = async (
-  prisma: PrismaClient,
-  place: { organizationId: string; teamId: string },
-  config: AgentSnapshotConfig,
-  apps: readonly AgentListingAppNeed[],
-  body: AgentInstallBody,
-): Promise<Record<string, boolean>> => {
-  const offered = new Set(config.tools.map((tool) => tool.id))
-  const connected = new Set(apps.filter((app) => app.state === 'connected').map((app) => app.catalogueKey))
-  const tools = body.tools.filter((id) => !offered.has(id))
-  const unavailable = body.apps.filter((key) => !connected.has(key))
-  if (tools.length > 0 || unavailable.length > 0) throw choiceInvalid({ apps: unavailable, tools })
-  const ticked = new Set(body.tools)
-  const policy: Record<string, boolean> = {}
-  for (const tool of config.tools) {
-    if (ticked.has(tool.id) && builtinIsAllowMode(tool.id)) policy[tool.id] = true
-    else if (!ticked.has(tool.id) && !builtinIsAllowMode(tool.id)) policy[tool.id] = false
-  }
-  const leftOff = [...connected].filter((key) => !body.apps.includes(key))
-  if (leftOff.length > 0) {
-    const rows = await prisma.toolRegistryEntry.findMany({
-      select: APP_TOOL_ROW_SELECT,
-      where: {
-        AND: [appToolRowsWhere(place), { mcpInstance: { is: { catalogEntry: { is: { slug: { in: leftOff } } } } } }],
-      },
-    })
-    for (const row of rows) {
-      if (!mcpToolPolicyDefault(row.metadata, row.scopeKey).allowMode) policy[row.id] = false
-    }
-  }
-  try {
-    await assertGenericAgentToolPolicyInput(prisma, policy)
-  } catch (error) {
-    if (error instanceof AgentToolPolicyError) throw choiceInvalid({ tools: Object.keys(policy) })
-    throw error
-  }
-  return policy
-}
 
 type InstallItem = {
   documentRole: string | null
@@ -302,7 +244,7 @@ export const installAgentListing = async (
   })
   if (schedules.length > 0 && capture.kind !== 'captured') throw installRefused('schedules_need_a_signed_in_session')
   const apps = await deps.resolveAppNeeds(actor, version.config.apps)
-  const toolPolicy = await buildToolPolicy(prisma, place, version.config, apps, body)
+  const toolPolicy = await buildInstalledToolPolicy(prisma, place, version.config, apps, body)
   const selection = await assertAgentModelSelection(prisma, {
     ...await deps.modelCatalogue(actor),
     actingUserId: actor.actor.actorId,
@@ -314,7 +256,17 @@ export const installAgentListing = async (
     teamId: place.teamId,
   })
   const attribution = attributionFromActorContext(actor, { systemComponent: 'agent-store' })
+  const stagedAttachments = new Set<string>()
+  const trackedFiles: typeof deps.files = {
+    ...deps.files,
+    store: async (...args) => {
+      const stored = await deps.files.store(...args)
+      stagedAttachments.add(stored.attachment.id)
+      return stored
+    },
+  }
   const picture = await copyListingPicture(prisma, deps, actor, listing.id, attribution)
+  if (picture) stagedAttachments.add(picture)
   const color = AgentAvatarBackgroundColorSchema.safeParse(version.config.avatarBackgroundColor)
   const agent = await createAgentRecord(prisma, {
     ...(picture ? { avatarAttachmentId: picture } : {}),
@@ -338,19 +290,25 @@ export const installAgentListing = async (
     visibility: body.visibility,
     voiceName: version.config.voiceName,
   }).catch(async (error: unknown) => {
-    if (picture) await deps.files.delete(picture, place.organizationId, attribution).catch(() => false)
+    if (picture) {
+      try {
+        await deps.files.delete(picture, place.organizationId, attribution)
+      } catch (cleanupError) {
+        throw new AggregateError([error, cleanupError], 'Agent creation failed and its staged picture could not be removed')
+      }
+    }
     throw error
   })
   const context: InstallContext = {
     actor,
     agent: { homeChannelId: agent.homeChannelId ?? null, id: agent.id, name: agent.name },
     attribution,
-    deps,
+    deps: { ...deps, files: trackedFiles },
     place,
     prisma,
   }
   try {
-    await ensureCanonicalAgentCore(prisma, deps.knowledge, deps.files, {
+    await ensureCanonicalAgentCore(prisma, deps.knowledge, trackedFiles, {
       agentId: agent.id,
       attribution,
       authorId: actor.actor.actorId,
@@ -386,9 +344,14 @@ export const installAgentListing = async (
       })
     })
   } catch (error) {
-    // Nothing half-added is left behind: the agent's own delete revokes
-    // everything it was given so far.
-    await deleteAgent(prisma, actor, agent.id).catch(() => undefined)
+    try {
+      await removeUnfinishedAgentInstall(prisma, trackedFiles, {
+        agentId: agent.id, attachmentIds: [...stagedAttachments], attribution,
+        homeChannelId: agent.homeChannelId ?? null, ...place,
+      })
+    } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], 'Agent setup failed and its cleanup also failed')
+    }
     throw error
   }
   return {
