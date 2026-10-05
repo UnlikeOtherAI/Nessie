@@ -21,7 +21,7 @@ export const settleAppConnectionRequest = async (
     } } },
   })
   if (!request || request.continuationRunId) return
-  if (request.mcpInstance?.lifecycleState === 'error' && request.status === 'connecting') {
+  if (request.mcpInstance?.lifecycleState === 'error' && ['connecting', 'awaiting_grant'].includes(request.status)) {
     await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: 'connecting' },
       data: { status: 'failed', failureCode: 'CONNECTION_FAILED' } })
     request.status = 'failed'
@@ -30,7 +30,7 @@ export const settleAppConnectionRequest = async (
   const state = AgentCardResumeStateSchema.extend({ wait: z.boolean() }).safeParse(request.resumeState)
   const expired = request.expiresAt <= new Date()
   let connected = !expired && request.mcpInstance?.lifecycleState === 'active'
-    && ['connecting', 'awaiting_grant', 'ready'].includes(request.status)
+    && ['awaiting_grant', 'ready'].includes(request.status)
   const card = state.success && !expired
     ? await getAppConnectionRequestPresenter(prisma, state.data.actorContext, requestId) : null
   if (state.success && !expired && !card) return
@@ -46,7 +46,7 @@ export const settleAppConnectionRequest = async (
           catalogEntry: { select: { defaultTransportConfig: true } },
         } } },
       })
-      if (live.expiresAt <= new Date() || !['connecting', 'awaiting_grant', 'ready'].includes(live.status)
+      if (live.expiresAt <= new Date() || !['awaiting_grant', 'ready'].includes(live.status)
         || live.mcpInstance?.lifecycleState !== 'active' || live.originRunId !== request.originRunId
         || live.mcpInstanceId !== request.mcpInstanceId
         || firstPartyProviderOf(live.mcpInstance.catalogEntry.defaultTransportConfig) !== 'xero') return
@@ -87,10 +87,10 @@ export const settleAppConnectionRequest = async (
       if (current.originRunId !== request.originRunId || current.requestedByUserId !== request.requestedByUserId
         || current.continuationRunId || ['cancelled', 'superseded'].includes(current.status)) return
       if (current.expiresAt > new Date() && current.status !== 'failed'
-        && !['connecting', 'awaiting_grant', 'ready'].includes(current.status)) return
+        && !['awaiting_grant', 'ready'].includes(current.status)) return
       if (current.expiresAt <= new Date() && !realtime) return
       const stillConnected = connected && current.mcpInstance?.lifecycleState === 'active' && current.expiresAt > new Date()
-        && ['connecting', 'awaiting_grant', 'ready'].includes(current.status)
+        && ['awaiting_grant', 'ready'].includes(current.status)
       if (!stillConnected && current.status !== 'failed' && current.expiresAt > new Date()) return
       const run = await tx.run.findUnique({ where: { id: request.originRunId }, select: { status: true } })
       if (run?.status !== 'waiting_input') return
