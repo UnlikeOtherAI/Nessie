@@ -53,6 +53,8 @@ export const installSteps = async (context, viewport) => {
 
   await page.getByTestId('left-to').waitFor()
   assert.equal(await leftTo(page), '/admin/agents/d0000000-0000-4000-8000-000000000099')
+  // It says so in the installer's own name for it, on the agent's page it lands on.
+  await page.getByText('Refunds is in your team.').waitFor()
   assert.deepEqual(await calls(page), [{
     body: {
       apps: [],
