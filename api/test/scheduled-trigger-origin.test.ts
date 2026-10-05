@@ -93,6 +93,8 @@ const createHarness = (
       queuePayloads.push(JSON.parse(encoded))
       return 1
     },
+    // The central run admission reads the agent's frozen default credit cap.
+    $queryRaw: async () => [{ default_run_credit_cap: null }],
   }
   const prisma = {
     agent: {

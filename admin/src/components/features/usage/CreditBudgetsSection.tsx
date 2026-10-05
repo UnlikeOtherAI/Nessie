@@ -68,7 +68,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
     retry: false,
   })
   const heldRuns = useQuery<{ runs: HeldRun[] }>({
-    queryKey: ['held-run-credit-budgets', scopeKey],
+    queryKey: billingKeys.heldRunCreditBudgets(scopeKey),
     queryFn: () => api.get('/api/billing/credit-budgets/held-runs'),
     retry: false,
   })
@@ -89,7 +89,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
     setRetryError(false)
     try {
       await api.post(`/api/billing/credit-budgets/held-runs/${encodeURIComponent(runId)}/retry`, {})
-      await queryClient.invalidateQueries({ queryKey: ['held-run-credit-budgets', scopeKey] })
+      await queryClient.invalidateQueries({ queryKey: billingKeys.heldRunCreditBudgets(scopeKey) })
     } catch {
       setRetryError(true)
     } finally {
