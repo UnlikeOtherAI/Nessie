@@ -11,7 +11,7 @@ import {
 } from '@nessie/schemas'
 
 import { publishAudiencesFor, type AgentStoreDeps } from '../authority.js'
-import { formatListingItemText, parseChecklistItemText, parseScheduleItemText } from '../checks/item-text.js'
+import { formatListingItemText, parseChecklistItemText, parseScheduleItemText, preparedItemTitle } from '../checks/item-text.js'
 import { parseStoredFindings, preparedTextDigest } from '../checks/stored-findings.js'
 import { AgentStoreError } from '../errors.js'
 import { lockEditableVersion, lockVersion } from './gate.js'
@@ -136,7 +136,9 @@ export const patchItem = async (
       if (digest === item.preparedDigest) return
       await tx.agentListingItem.update({
         data: {
-          edited: true, findings: [], preparedDigest: digest, preparedText: patch.preparedText, state: 'checking',
+          edited: true, findings: [],
+          title: preparedItemTitle(item.kind, patch.preparedText),
+          preparedDigest: digest, preparedText: patch.preparedText, state: 'checking',
         },
         where: { id: item.id },
       })
