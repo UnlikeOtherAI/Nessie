@@ -381,12 +381,15 @@ export const updateAgentMailbox = async (
  */
 export const retireAgentMailbox = async (
   prisma: PrismaClient,
-  input: { mailboxId: string; organizationId: string },
+  input: { mailboxId: string; organizationId: string; teamId: string | null },
 ): Promise<boolean> =>
   prisma.$transaction(async (tx) => {
     const claimed = await tx.agentMailbox.updateMany({
       data: { retiredAt: new Date(), status: 'suspended', statusReason: 'Mailbox deleted.' },
-      where: { id: input.mailboxId, organizationId: input.organizationId, retiredAt: null },
+      where: {
+        id: input.mailboxId, organizationId: input.organizationId, retiredAt: null,
+        agent: { is: agentWorkingInTeamWhere(selectedTeamIdOf(input)) },
+      },
     })
     if (claimed.count === 0) return false
     const mailbox = await tx.agentMailbox.findUnique({

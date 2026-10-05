@@ -140,6 +140,7 @@ runDatabaseTest('a retired address stays claimed, so it cannot be taken again', 
       await retireAgentMailbox(prisma, {
         mailboxId: mailbox.id,
         organizationId: first.organizationId,
+        teamId: first.teamId,
       }),
       true,
     )
