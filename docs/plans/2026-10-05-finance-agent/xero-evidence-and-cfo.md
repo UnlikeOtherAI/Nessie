@@ -409,3 +409,9 @@ Receipt metadata is admitted before tool authorization, so the existing
 private-conversation external write gate sees its source before dispatch opens
 bytes. Linked message files also obey the existing disclosure-basis predicate,
 and mailbox files must belong to the selected team.
+
+Connection cards receive `app.connection.updated` through the shared activity
+WebSocket on the requesting person's lane. The event carries only the opaque
+request id; the presenter rechecks current team and ownership on every read.
+Reconnect invalidates open connection cards, including results received while
+the socket was away. OAuth progress does not use a polling timer.
