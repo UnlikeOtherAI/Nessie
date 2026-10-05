@@ -235,7 +235,9 @@ export const forgetMessageThoughts = async (
  * whose thought is already gone, retires nothing. Returns how many were.
  */
 export const forgetThoughtOfRecord = async (
-  input: { cohortAgentId: string | null; organizationId: string; recordId: string; teamId: string; userId: string | null },
+  input: {
+    cohortAgentId: string | null; organizationId: string; recordId: string; teamId: string; userId: string | null
+  },
   db: Pick<Pool, 'query'>,
 ): Promise<number> => {
   const thoughtId = thoughtOfRecord(input.recordId)
