@@ -1,4 +1,4 @@
-import { collectStream } from '@nessie/runtime'
+import { collectStream, type FileService } from '@nessie/runtime'
 import type { FirstPartyAttachmentLoader } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -39,14 +39,19 @@ const findRunReadableAttachment = async (prisma: PrismaClient, scope: RunFileSco
   return attachment
 }
 
-export const createRunAttachmentLoader = (prisma: PrismaClient, scope: RunFileScope): FirstPartyAttachmentLoader =>
+export const createRunAttachmentLoader = (
+  prisma: PrismaClient, scope: RunFileScope,
+  files: Pick<FileService, 'openStream'> = {
+    openStream: (id, organizationId) => fileServiceFor(prisma).openStream(id, organizationId),
+  },
+): FirstPartyAttachmentLoader =>
   async (attachmentId, { maxBytes }) => {
     const attachment = await findRunReadableAttachment(prisma, scope, attachmentId)
     if (!attachment) return { kind: 'refused', reason: 'not_found' }
     const sizeBytes = Number(attachment.sizeBytes)
     // Refused from the row, before a byte is read.
     if (sizeBytes > maxBytes) return { kind: 'refused', reason: 'too_large', sizeBytes }
-    const opened = await fileServiceFor(prisma).openStream(attachment.id, scope.organizationId)
+    const opened = await files.openStream(attachment.id, scope.organizationId)
     if (!opened) return { kind: 'refused', reason: 'unreadable' }
     const bytes = await collectStream(opened.stream)
     return { kind: 'file', file: { bytes, fileName: attachment.filename, mime: attachment.mime } }
