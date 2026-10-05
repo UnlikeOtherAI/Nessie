@@ -1,0 +1,287 @@
+import assert from 'node:assert/strict'
+
+import type { PrismaClient } from '@prisma/client'
+
+import {
+  catalogTurn,
+  startOneOnOneHarness,
+  type OneOnOneHarness,
+  type OneOnOneRoom,
+} from './one-on-one-run-fixture.js'
+import { runDatabaseTest } from './support.js'
+
+// A message reaches a working run (docs/standards/tech-and-run-budgets.md →
+// "A message reaches a working run"). In a person's own conversation with one
+// agent, what they send while the agent works is given to that run at its next
+// boundary, and its one final message answers everything; anywhere else the
+// message waits and drains into a run of its own, as it always has. Every run
+// here goes through the real run executor; only inference is the mock
+// provider, and every request it receives is recorded.
+
+// The drain must not sit through a slow inference once a crash is simulated.
+process.env['NESSIE_RUN_DRAIN_GRACE_MS'] = '1'
+
+const STEER = 'Skip step four, the Makita receipt is personal.'
+
+let harness: OneOnOneHarness | null = null
+const useHarness = async (): Promise<OneOnOneHarness> => {
+  harness ??= await startOneOnOneHarness()
+  return harness
+}
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+
+const runsIn = (prisma: PrismaClient, room: OneOnOneRoom) =>
+  prisma.run.findMany({ where: { threadId: room.threadId }, orderBy: { createdAt: 'asc' } })
+
+const steeredEvents = (prisma: PrismaClient, taskId: string) =>
+  prisma.taskEvent.findMany({ where: { eventType: 'run.steered', taskId } })
+
+const waiting = (prisma: PrismaClient, room: OneOnOneRoom) =>
+  prisma.runThreadPendingMessage.findMany({ where: { threadId: room.threadId } })
+
+const working = (prisma: PrismaClient, room: OneOnOneRoom, messageId: string) =>
+  prisma.messageReaction.count({ where: { agentId: room.agentId, emoji: '👀', messageId } })
+
+const answers = (prisma: PrismaClient, room: OneOnOneRoom) =>
+  prisma.message.findMany({ where: { role: 'assistant', threadId: room.threadId } })
+
+runDatabaseTest('T1: one person and one agent — a message sent mid-run joins that run and is answered once', async (t) => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'Sort last quarter\'s receipts into business and personal.')
+  let steerId = ''
+  h.script(
+    [catalogTurn('Going through the receipts.', 'steer-t1-catalog'), { text: 'Done, and step four is skipped.' }],
+    async (_body, index) => {
+      if (index === 0) steerId = await h.sendWhileWorking(room, { content: STEER })
+    },
+  )
+
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+
+  assert.equal(h.requests.length, 2)
+  assert.ok(!h.requests[0]!.includes(STEER), 'the run started before the message was sent')
+  assert.ok(h.requests[1]!.includes(STEER), 'the message is in the run\'s next model request')
+  assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).status, 'completed')
+  assert.deepEqual((await answers(h.prisma, room)).map((message) => message.content), ['Done, and step four is skipped.'])
+  assert.deepEqual(await waiting(h.prisma, room), [], 'the run took the waiting message')
+  const events = await steeredEvents(h.prisma, started.taskId)
+  assert.deepEqual(events.map((event) => (event.payload as { messageIds: string[] }).messageIds), [[steerId]])
+  assert.equal(await working(h.prisma, room, steerId), 1, 'the taken message is marked as worked on')
+  // What an open chat sees: one bubble for the whole exchange, and the 👀
+  // landing on the message the moment the run takes it.
+  assert.equal(h.sse.filter((event) => event.event === 'stream.start').length, 1)
+  assert.ok(h.sse.some((event) => event.event === 'message.reaction'
+    && event.data.messageId === steerId && event.data.emoji === '👀'
+    && (event.data.mutation as { operation: string }).operation === 'upsert'))
+
+  // The run's end: its outbox job takes the markers off and drains the
+  // conversation, which has nothing left to answer.
+  await h.deliver(started.runId)
+  assert.equal((await runsIn(h.prisma, room)).length, 1, 'no second run answers the message')
+  assert.equal(await working(h.prisma, room, steerId), 0)
+  assert.equal(await working(h.prisma, room, started.messageId), 0)
+  assert.ok(h.sse.some((event) => event.event === 'stream.done' && event.data.runId === started.runId))
+  assert.equal(h.sse.filter((event) => event.event === 'stream.start').length, 1, 'and no second bubble')
+})
+
+// The claim of the waiting rows and the checkpoint holding their turns are one
+// transaction. This kills the worker between the two: the checkpoint's write
+// inside the claim fails and the job's drain signal fires at the same instant.
+const killedAtTheCheckpoint = (prisma: PrismaClient, kill: () => void): PrismaClient => {
+  const crashingTx = (tx: object): object => new Proxy(tx, {
+    get(target, property) {
+      const value = Reflect.get(target, property, target) as unknown
+      if (typeof value !== 'function') return value
+      if (property !== '$executeRaw') return value.bind(target)
+      return (query: unknown, ...values: unknown[]) => {
+        if (Array.isArray(query) && query.join('').includes('INSERT INTO run_checkpoints')) {
+          kill()
+          throw new Error('worker died between taking the messages and checkpointing them')
+        }
+        return (value as (...args: unknown[]) => unknown).call(target, query, ...values)
+      }
+    },
+  })
+  return new Proxy(prisma, {
+    get(target, property) {
+      const value = Reflect.get(target, property, target) as unknown
+      if (property === '$transaction') {
+        return (work: unknown, options?: unknown) => typeof work === 'function'
+          ? target.$transaction((tx) => (work as (tx: object) => Promise<unknown>)(crashingTx(tx)), options as never)
+          : target.$transaction(work as never, options as never)
+      }
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  })
+}
+
+runDatabaseTest('T2: a worker killed between taking the message and checkpointing it answers it exactly once', async (t) => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'Reconcile the bank feed against the bills.')
+  let steerId = ''
+  h.script(
+    [
+      catalogTurn('Opening the bank feed.', 'steer-t2-first'),
+      catalogTurn('Matching the bills.', 'steer-t2-second', { cursor: 0 }),
+      { text: 'Reconciled, without step four.' },
+    ],
+    async (_body, index) => {
+      if (index === 0) steerId = await h.sendWhileWorking(room, { content: STEER })
+    },
+  )
+
+  const abort = new AbortController()
+  await assert.rejects(
+    () => h.executeRunJob(
+      { ...h.pipeline.deps, prisma: killedAtTheCheckpoint(h.pipeline.prisma, () => abort.abort()) },
+      started.payload,
+      { attempt: 1, maxAttempts: 3 },
+      { signal: abort.signal },
+    ),
+    (error: unknown) => error instanceof h.RunDrainedError,
+  )
+
+  // Nothing of the claim landed: the message is still waiting, and the
+  // transcript a successor resumes from does not hold it.
+  assert.equal(h.requests.length, 1)
+  assert.deepEqual((await waiting(h.prisma, room)).map((row) => row.messageId), [steerId])
+  assert.deepEqual(await steeredEvents(h.prisma, started.taskId), [])
+  const crashState = await h.loadCrashCheckpoint(h.prisma, started.runId)
+  assert.ok(crashState, 'the successor has a checkpoint to resume from')
+  assert.ok(!JSON.stringify(crashState.messages).includes(STEER))
+
+  // A successor takes the run over in place and takes the message at its own
+  // next boundary.
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 })
+
+  assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).status, 'completed')
+  assert.equal(h.requests.filter((request) => request.includes(STEER)).length, 1, 'offered to the model once')
+  assert.ok(h.requests.at(-1)!.includes(STEER))
+  assert.deepEqual((await answers(h.prisma, room)).map((message) => message.content), ['Reconciled, without step four.'])
+  assert.deepEqual(await waiting(h.prisma, room), [])
+  assert.equal((await steeredEvents(h.prisma, started.taskId)).length, 1)
+  await h.deliver(started.runId)
+  assert.equal((await runsIn(h.prisma, room)).length, 1, 'and no second run answers it')
+})
+
+runDatabaseTest('T2: a worker killed after the claim commits resumes with the message in its transcript', async (t) => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'Draft the bills for the Amazon orders.')
+  let steerId = ''
+  h.script(
+    [
+      catalogTurn('Reading the orders.', 'steer-t2b-catalog'),
+      // Long enough that the drain lands while the model is still answering.
+      { latencyMs: 2_000, text: 'Drafted, without the drill.' },
+    ],
+    async (_body, index) => {
+      if (index === 0) steerId = await h.sendWhileWorking(room, { content: STEER })
+    },
+  )
+
+  const abort = new AbortController()
+  const killOnceTaken = (async () => {
+    const deadline = Date.now() + 30_000
+    while (!abort.signal.aborted && Date.now() < deadline) {
+      if ((await steeredEvents(h.prisma, started.taskId)).length > 0) abort.abort()
+      else await sleep(10)
+    }
+  })()
+  await assert.rejects(
+    () => h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 }, { signal: abort.signal }),
+    (error: unknown) => error instanceof h.RunDrainedError,
+  )
+  await killOnceTaken
+  assert.deepEqual(await waiting(h.prisma, room), [], 'the claim committed')
+  const crashState = await h.loadCrashCheckpoint(h.prisma, started.runId)
+  assert.ok(crashState && JSON.stringify(crashState.messages).includes(STEER), 'and its turn is durable')
+
+  const requestsBefore = h.requests.length
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 })
+
+  assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).status, 'completed')
+  assert.ok(h.requests.slice(requestsBefore).every((request) => request.includes(STEER)), 'the successor holds it')
+  assert.deepEqual((await answers(h.prisma, room)).map((message) => message.content), ['Drafted, without the drill.'])
+  assert.equal((await steeredEvents(h.prisma, started.taskId)).length, 1, 'taken once, never again')
+  assert.ok(steerId)
+  await h.deliver(started.runId)
+  assert.equal((await runsIn(h.prisma, room)).length, 1)
+})
+
+runDatabaseTest('T3: a room with a second person — the message waits and drains as it always has', async (t) => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t, 2)
+  const started = await h.startRun(room, 'Sort last quarter\'s receipts into business and personal.')
+  let steerId = ''
+  h.script(
+    [catalogTurn('Going through the receipts.', 'steer-t3-catalog'), { text: 'Sorted.' }],
+    async (_body, index) => {
+      if (index === 0) steerId = await h.sendWhileWorking(room, { content: STEER })
+    },
+  )
+
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+
+  assert.equal(h.requests.length, 2)
+  assert.ok(h.requests.every((request) => !request.includes(STEER)), 'the working run is not handed it')
+  assert.deepEqual((await waiting(h.prisma, room)).map((row) => row.messageId), [steerId])
+  assert.deepEqual(await steeredEvents(h.prisma, started.taskId), [])
+  assert.equal(await working(h.prisma, room, steerId), 0)
+
+  await h.deliver(started.runId)
+  const runs = await runsIn(h.prisma, room)
+  assert.equal(runs.length, 2, 'the drain answers it with a run of its own')
+  assert.equal(runs[1]!.triggerMessageId, steerId)
+  assert.deepEqual(await waiting(h.prisma, room), [])
+})
+
+runDatabaseTest('T3: a message whose sources the room may not read is not taken; it drains into a run of its own', async (t) => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const elsewhere = await h.prisma.channel.create({
+    data: {
+      label: 'board',
+      organizationId: room.organizationId,
+      projectId: room.projectId,
+      slug: `board-${room.threadId}`,
+      teamId: room.teamId,
+      type: 'standard',
+      visibility: 'private',
+    },
+  })
+  const started = await h.startRun(room, 'Sort last quarter\'s receipts into business and personal.')
+  let steerId = ''
+  h.script(
+    [catalogTurn('Going through the receipts.', 'steer-t3b-catalog'), { text: 'Sorted.' }],
+    async (_body, index) => {
+      if (index === 0) {
+        steerId = await h.sendWhileWorking(room, {
+          basis: [{ scopeId: elsewhere.id, scopeType: 'channel' }],
+          content: STEER,
+        })
+      }
+    },
+  )
+
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+
+  assert.ok(h.requests.every((request) => !request.includes(STEER)))
+  assert.deepEqual((await waiting(h.prisma, room)).map((row) => row.messageId), [steerId])
+  const [answer] = await h.prisma.message.findMany({
+    where: { role: 'assistant', threadId: room.threadId },
+    include: { basisScopes: true },
+  })
+  assert.deepEqual(answer?.basisScopes, [], 'the working run\'s reply is not restricted by it')
+  await h.deliver(started.runId)
+  assert.equal((await runsIn(h.prisma, room)).at(-1)?.triggerMessageId, steerId)
+})
+
+runDatabaseTest('harness teardown', async () => {
+  if (!harness) return
+  await harness.close()
+  harness = null
+})

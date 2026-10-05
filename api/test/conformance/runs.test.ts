@@ -21,6 +21,8 @@ const seedRun = (store: TenantStore) => {
       status: 'running',
       cancelRequestedAt: null,
       cancelRequestedByUserId: null,
+      pauseRequestedAt: null,
+      pauseRequestedByUserId: null,
       triggerMessageId: null,
       restartOfRunId: null,
     },
@@ -49,6 +51,18 @@ test('POST /api/runs/:id/cancel 404s on another org\'s run and leaves it running
   assert.equal(res.statusCode, 404)
   assert.equal(rows[0]?.['status'], 'running')
   assert.equal(rows[0]?.['cancelRequestedAt'], null)
+  await app.close()
+})
+
+test('POST /api/runs/:id/pause 404s on another org\'s run and leaves it unflagged', async () => {
+  const store = new TenantStore()
+  const rows = seedRun(store)
+  const app = makeApp(registerRunRoutes, store, foreignOwner())
+
+  const res = await app.inject({ method: 'POST', url: `/api/runs/${RUN_A}/pause` })
+  assert.equal(res.statusCode, 404)
+  assert.equal(rows[0]?.['status'], 'running')
+  assert.equal(rows[0]?.['pauseRequestedAt'], null)
   await app.close()
 })
 

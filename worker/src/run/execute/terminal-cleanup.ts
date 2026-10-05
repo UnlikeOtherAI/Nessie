@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { steeredMessageIdsOfRun } from '@nessie/db'
 import type { PgRealtimeTransport } from '@nessie/runtime'
 import { releaseAgentTodosForTerminalRun } from '@nessie/team-admin'
 
@@ -62,11 +63,15 @@ export const cleanupTerminalRun = async (
     await releaseAgentTodosForTerminalRun(prisma, runId)
     await releaseRunCloudBrowsers(runId)
     if (!run?.triggerMessageId) return
-    await clearWorking(prisma, transport, {
+    const clear = (messageId: string): Promise<void> => clearWorking(prisma, transport, {
       agentId: run.agentId,
-      messageId: workingMessageIdForTrigger({ ...run.triggerMessage, id: run.triggerMessageId }),
+      messageId,
       ...(run.principalUserId ? { onBehalfOfUserId: run.principalUserId } : {}),
       threadId: run.threadId,
     })
+    await clear(workingMessageIdForTrigger({ ...run.triggerMessage, id: run.triggerMessageId }))
+    // And the marker on every message the run took while it worked
+    // (`run-steering.ts`); only a run with a trigger takes any.
+    for (const messageId of await steeredMessageIdsOfRun(prisma, runId)) await clear(messageId)
   })
 }
