@@ -10,11 +10,17 @@ export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId
   const request = await prisma.agentAppConnectionRequest.findUnique({ where: { id: requestId },
     include: { agent: { select: { teamId: true } }, mcpInstance: { include: { toolRegistryEntries: { where: { enabled: true, status: 'active' } } } } } })
   if (!request || request.continuationRunId) return
+  if (request.mcpInstance?.lifecycleState === 'error' && request.status === 'connecting') {
+    await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: 'connecting' },
+      data: { status: 'failed', failureCode: 'CONNECTION_FAILED' } })
+    request.status = 'failed'
+    request.failureCode = 'CONNECTION_FAILED'
+  }
   const state = AgentCardResumeStateSchema.extend({ wait: z.boolean() }).safeParse(request.resumeState)
   const expired = request.expiresAt <= new Date()
-  const connected = request.mcpInstance?.lifecycleState === 'active'
+  const connected = !expired && request.mcpInstance?.lifecycleState === 'active'
     && ['connecting', 'awaiting_grant', 'ready'].includes(request.status)
-  const teamId = state.success ? state.data.actorContext.tenant.teamId : request.agent.teamId
+  const teamId = state.success ? state.data.actorContext.tenant.teamId : null
   if (connected && teamId) {
     const tools = request.mcpInstance!.toolRegistryEntries
     if (tools.length) await setAgentExplicitToolAccessEntries(prisma, {
@@ -42,7 +48,7 @@ export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId
       const detail = connected ? `Connected to ${readFirstPartyTenant(request.mcpInstance?.transportConfig)?.name ?? 'the app'}.`
         : `Connection failed: ${request.failureCode ?? 'CONNECTION_FAILED'}.`
       // Server-written context; no token or own-client secret can enter this line.
-      await tx.message.create({ data: { organizationId: request.organizationId, threadId: request.threadId,
+      await tx.message.create({ data: { threadId: request.threadId,
         role: 'system', content: detail, metadata: { appConnectionRequestId: requestId } } })
       const continuation = await resumeSuspendedRun(tx, {
         eventPayload: { appConnectionRequestId: requestId }, interactive: state.data.interactive,
