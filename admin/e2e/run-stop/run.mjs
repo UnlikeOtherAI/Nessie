@@ -47,7 +47,7 @@ const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/run-stop')
 // Mutable per context: which run, in which agent status, the agent header's
 // status read reports.
 const openCase = async (browser, contextOptions) => {
-  const state = { agentRunId: RUN_AGENT, agentStatus: 'thinking', cancels: [] }
+  const state = { agentRunId: RUN_AGENT, agentStatus: 'thinking', cancels: [], pauses: [] }
   // The copy asserted below is en-US; pin it so a host browser in another
   // English locale (en-GB says "Could not stop…") runs the same suite.
   const context = await browser.newContext({ locale: 'en-US', ...contextOptions })
@@ -67,6 +67,13 @@ const openCase = async (browser, contextOptions) => {
       // Held briefly, so the pending state is visible before the answer too.
       await new Promise((done) => { setTimeout(done, 400) })
       return route.fulfill({ json: { data: { status: 'cancel_requested' } }, status: 202 })
+    }
+    const pause = /^\/api\/runs\/([^/]+)\/pause$/.exec(path)
+    if (pause && request.method() === 'POST') {
+      state.pauses.push(pause[1])
+      // Held briefly, so the pending state is visible before the answer too.
+      await new Promise((done) => { setTimeout(done, 400) })
+      return route.fulfill({ json: { data: { status: 'pause_requested' } }, status: 202 })
     }
     if (path === `/api/agents/${AGENT_PAGE_ID}/status` && request.method() === 'GET') {
       return route.fulfill({
@@ -153,7 +160,36 @@ try {
     assert.ok(parts.ticker.x >= parts.name.x + parts.name.width,
       `${name}: the ticker follows the name on its row`)
   }
+  // Pause sits before Stop on a working run's bubble, is the same size of
+  // target, shares the name's row — and the agent header, which also shows a
+  // run that is only waiting, has none: only a working run can be paused.
+  const researcherBubble = channel.getByTestId('thinking-bubble').filter({ hasText: 'Researcher' })
+  const pauseResearcher = researcherBubble.getByRole('button', { name: 'Pause Researcher', exact: true })
+  const pauseBox = await boxOf(pauseResearcher)
+  assert.ok(Math.round(pauseBox.width) === 26 && Math.round(pauseBox.height) === 26,
+    `Pause is a 26px target under a mouse, got ${pauseBox.width}×${pauseBox.height}`)
+  const stopBox = await boxOf(stopResearcher)
+  assert.ok(pauseBox.x + pauseBox.width <= stopBox.x + 1, 'Pause comes before Stop')
+  assert.ok(Math.abs(middleOf(pauseBox) - middleOf(stopBox)) <= 1, 'Pause and Stop share a row')
+  assert.equal(await agentPage.getByRole('button', { name: /^Pause / }).count(), 0,
+    'the agent header offers no Pause')
   await page.screenshot({ fullPage: true, path: resolve(screenshots, '01-live.png') })
+
+  // The request, once, and "Pausing…" holding after the answer: Pause is
+  // cooperative, as Stop is. It never opens the thought process, and Stop is
+  // still there beside it.
+  await pauseResearcher.click()
+  await researcherBubble.getByText('Pausing…', { exact: true }).waitFor()
+  assert.deepEqual(state.pauses, [RUN_THREAD])
+  await page.waitForTimeout(900)
+  const pausing = researcherBubble.getByRole('button', { name: 'Pausing Researcher…', exact: true })
+  assert.equal(await pausing.getAttribute('aria-disabled'), 'true', 'Pausing… holds after the API answered')
+  await pausing.click({ force: true })
+  assert.deepEqual(state.pauses, [RUN_THREAD], 'a pending Pause sends nothing more')
+  assert.equal(await page.getByTestId('opened').innerText(), 'Nothing opened', 'Pause never opens the thought process')
+  assert.equal(await stopResearcher.count(), 1, 'Stop stays beside a pending Pause')
+  assert.deepEqual(state.cancels, [], 'Pause cancels nothing')
+  await researcherBubble.screenshot({ path: resolve(screenshots, '01b-pausing.png') })
 
   // Preserve post -> think -> post, with the active bubble under every update.
   for (const [runId, region] of [[RUN_CHANNEL, channel],
