@@ -322,7 +322,7 @@ dbTest('a memory whose thought is gone, or that names none, is forgotten; anothe
     assert.equal(stub.forgotten.has(elsewhere.recordId), true)
 
     const malformed = stub.add(revisionOf({
-      cohort: shared(f.a, f.agentId), recordId: `nessie-thought:${'f'.repeat(36)}`,
+      cohort: shared(f.a, f.agentId), markdown: 'External procedure.', recordId: `nessie-thought:${'f'.repeat(36)}`,
       scopeKeys: [`channel:${f.a.room.id}`],
     }))
     const afterMalformed = await forget(f.ana, malformed.revisionId)
@@ -335,7 +335,8 @@ dbTest('a memory whose thought is gone, or that names none, is forgotten; anothe
       [otherAgentThought, JSON.stringify({ remember_agent_id: randomUUID() })],
     )
     const otherAgentMemory = stub.add(revisionOf({
-      cohort: shared(f.a, f.agentId), recordId: `nessie-thought:${otherAgentThought}`,
+      cohort: shared(f.a, f.agentId), markdown: 'Another agent owns this procedure.',
+      recordId: `nessie-thought:${otherAgentThought}`,
       scopeKeys: [`channel:${f.a.room.id}`],
     }))
     assert.equal((await forget(f.ana, otherAgentMemory.revisionId)).statusCode, 200)
@@ -364,7 +365,7 @@ dbTest('personal Forget retires an own card-slot thought across agents, but cann
     }
     const sharedId = await fileLearnedThought(pool, f, f.a, DEPLOYS)
     const misnamed = stub.add(revisionOf({
-      cohort: personal, recordId: `nessie-thought:${sharedId}`, scopeKeys: [`channel:${f.a.room.id}`],
+      cohort: personal, markdown: DEPLOYS, recordId: `nessie-thought:${sharedId}`, scopeKeys: [`channel:${f.a.room.id}`],
     }))
     assert.equal((await forget(f.ana, misnamed.revisionId)).statusCode, 200)
     assert.equal((await thoughtRow(pool, sharedId))?.deleted_at, null, 'personal authority cannot retire shared state')
@@ -373,7 +374,7 @@ dbTest('personal Forget retires an own card-slot thought across agents, but cann
     await pool.query(`UPDATE thoughts SET audience_type = 'user', audience_id = $2 WHERE id = $1`,
       [otherPersonId, f.ben])
     const misnamedShared = stub.add(revisionOf({
-      cohort: shared(f.a, f.agentId), recordId: `nessie-thought:${otherPersonId}`,
+      cohort: shared(f.a, f.agentId), markdown: 'Ben prefers short answers.', recordId: `nessie-thought:${otherPersonId}`,
       scopeKeys: [`channel:${f.a.room.id}`],
     }))
     assert.equal((await forget(f.ana, misnamedShared.revisionId)).statusCode, 200)
@@ -385,7 +386,7 @@ dbTest('personal Forget retires an own card-slot thought across agents, but cann
       [ownId, f.ana, JSON.stringify({ card_slot: 'form_of_address', remember_agent_id: randomUUID() })],
     )
     const own = stub.add(revisionOf({
-      cohort: personal, recordId: `nessie-thought:${ownId}`, scopeKeys: [`user:${f.ana}`],
+      cohort: personal, markdown: 'Call me Ana.', recordId: `nessie-thought:${ownId}`, scopeKeys: [`user:${f.ana}`],
     }))
     const result = await forget(f.ana, own.revisionId)
     assert.equal(result.statusCode, 200, result.body)
