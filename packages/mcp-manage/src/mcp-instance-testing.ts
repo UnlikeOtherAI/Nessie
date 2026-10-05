@@ -14,11 +14,18 @@ import {
   resolveInstanceTransport,
   resolveProbeTransport,
   type ManagerFactory,
+  type McpProbeResult,
 } from './mcp-instance-probe.js'
 import type { McpInstanceRow } from './mcp-instances.js'
 import { projectMcpToolDescriptors } from './mcp-tool-registry-projection.js'
-import type { SecretResolver } from './secret-resolver.js'
+import { EnvSecretResolver, type SecretResolver } from './secret-resolver.js'
 import { assertCatalogLifecycleIsUserManaged } from './managed-products.js'
+import {
+  firstPartyProviderOf,
+  probeFirstPartyConnection,
+  projectFirstPartyTools,
+  type FirstPartyHttpOptions,
+} from './first-party-providers.js'
 
 /**
  * Probe options shared by test, refresh, and healthcheck operations.
@@ -43,6 +50,33 @@ export type ProbeOptions = {
   /** OAuth callback preconditions; absent for ordinary manual probes. */
   expectedCredentialRef?: string
   expectedTransportUrl?: string
+  /** Test seam beneath a first-party provider's one sender. */
+  firstPartyHttp?: FirstPartyHttpOptions
+}
+
+const defaultSecretResolver = new EnvSecretResolver()
+
+/**
+ * One probe of a captured binding. A first-party connector is not dialled:
+ * its probe resolves the credential the same way and calls the provider's
+ * organisation read in-process (`probeFirstPartyConnection`).
+ */
+const probeBinding = async (
+  instance: McpInstanceRow,
+  catalogEntry: { authMethod: string; authConfig: unknown; defaultTransportConfig: unknown },
+  options: ProbeOptions,
+): Promise<McpProbeResult> => {
+  const provider = firstPartyProviderOf(catalogEntry.defaultTransportConfig)
+  if (provider) {
+    return probeFirstPartyConnection({
+      provider,
+      instance,
+      secretResolver: options.secretResolver ?? defaultSecretResolver,
+      ...(options.firstPartyHttp ? { http: options.firstPartyHttp } : {}),
+    })
+  }
+  const transport = await resolveProbeTransport(instance, catalogEntry, options.secretResolver)
+  return probeConnection(transport, options.managerFactory)
 }
 
 export type HealthcheckResult = {
@@ -103,12 +137,7 @@ export const healthcheckInstance = async (
     instance,
     options.probeUserId,
   )
-  const transport = await resolveProbeTransport(
-    { ...instance, credentialRef },
-    catalogEntry,
-    options.secretResolver,
-  )
-  const probe = await probeConnection(transport, options.managerFactory)
+  const probe = await probeBinding({ ...instance, credentialRef }, catalogEntry, options)
   return {
     healthy: probe.ok,
     latencyMs: probe.latencyMs,
@@ -213,11 +242,9 @@ export const testInstance = async (
     throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
       'Connector endpoint or credentials changed during sign-in')
   }
-  const transport = await resolveProbeTransport(
-    { ...binding.instance, credentialRef: binding.credentialRef },
-    binding.catalogEntry, options.secretResolver,
+  const probe = await probeBinding(
+    { ...binding.instance, credentialRef: binding.credentialRef }, binding.catalogEntry, options,
   )
-  const probe = await probeConnection(transport, options.managerFactory)
   const now = new Date()
 
   const updated = await prisma.$transaction(async (tx) => {
@@ -241,9 +268,15 @@ export const testInstance = async (
         healthLastCheckedAt: now, lastError: null,
       },
     })
-    await projectMcpToolDescriptors(tx, {
-      organizationId, instance: live.instance, descriptors: probe.descriptors ?? [],
-    })
+    // A first-party connector's tools are its manifest, projected with their classes.
+    const provider = firstPartyProviderOf(live.catalogEntry.defaultTransportConfig)
+    if (provider) {
+      await projectFirstPartyTools(tx, { organizationId, instance: live.instance, provider })
+    } else {
+      await projectMcpToolDescriptors(tx, {
+        organizationId, instance: live.instance, descriptors: probe.descriptors ?? [],
+      })
+    }
     return result
   })
   if (!probe.ok) {

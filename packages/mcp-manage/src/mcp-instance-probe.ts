@@ -61,6 +61,12 @@ export const transportToConnectionSpec = (
         MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
         'ws transport is not yet supported by the MCP client',
       )
+    case 'first_party':
+      // Nothing to open: a first-party connector's tools run in-process.
+      throw new McpInstanceError(
+        MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+        'A first-party connector has no MCP connection; its tools run inside Nessie',
+      )
     default: {
       const _never: never = config
       void _never

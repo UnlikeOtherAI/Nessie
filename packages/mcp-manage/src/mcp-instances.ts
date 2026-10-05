@@ -14,8 +14,10 @@ import {
 import { findApplicableLock } from './mcp-catalog-endpoint-lock.js'
 import {
   McpSecurityError,
+  assertFirstPartyInstanceTransport,
   assertUserAuthoredMcpTransportSafe,
 } from './mcp-security.js'
+import { firstPartyProviderOf } from './first-party-providers.js'
 import {
   MCP_INSTANCE_ERROR_CODES,
   McpInstanceError,
@@ -357,7 +359,13 @@ export const createInstance = async (
   await assertScopeIdInOrganization(prisma, organizationId, input.scopeType, input.scopeId)
 
   try {
-    await assertUserAuthoredMcpTransportSafe(catalogEntry.defaultTransportConfig)
+    // A first-party entry's transport is Nessie's own seed, not a person's,
+    // and its connection may not carry one of its own.
+    if (firstPartyProviderOf(catalogEntry.defaultTransportConfig)) {
+      assertFirstPartyInstanceTransport(input.transportConfig)
+    } else {
+      await assertUserAuthoredMcpTransportSafe(catalogEntry.defaultTransportConfig)
+    }
     await assertUserAuthoredMcpTransportSafe(input.transportConfig)
   } catch (error) {
     mapSecurityError(error)
