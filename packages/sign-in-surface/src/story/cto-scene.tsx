@@ -2,7 +2,7 @@ import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ctoDemo } from './content'
 import { AgentTile, AppWindow, Chip, Msg, Steps, workspaceSidebar } from './chrome'
-import { useFrame, useTimeline, type Step } from './engine'
+import { useScene, type SceneProps, type Step } from './engine'
 
 // The hero: the CTO's DM opens in the sidebar, a new conversation is started,
 // a request is typed and sent, the agent works through its steps and pings.
@@ -25,9 +25,8 @@ const steps: Step[] = [
   { id: 'reset', ms: 700 },
 ]
 
-export function CtoScene({ playing }: { playing: boolean }) {
-  const frame = useFrame()
-  const timeline = useTimeline(steps, playing && frame.visible)
+export function CtoScene(props: SceneProps) {
+  const { frame, timeline } = useScene(steps, props)
   const { past, step, typed } = timeline
 
   const open = past('openCto')
