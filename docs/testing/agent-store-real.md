@@ -49,6 +49,10 @@ the answer sentence alone is never proof of recall. Team-only reads return
 404 for a sibling team, including the organisation owner standing there, and
 for another organisation across every listing read/install doorway.
 
+The installer joins a new team room through its real Join control, then addresses
+the installed agent with the composer's structured mention. Both recall runs use
+this browser path.
+
 The long learned-procedure title must stay within the publisher's item column;
 the browser measures the column and row bounds before saving its screenshot.
 Installed-agent screenshots wait for the loaded heading and manager information.
