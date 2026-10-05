@@ -58,7 +58,7 @@ export const invisible = async (slug, token, itemId) => {
     const result = await request(`/api/agent-store/listings/${slug}${suffix}`, {
       ...(suffix === '/install' ? { body: { apps: [], include: { checklists: true,
         documents: true, learned: true, schedules: true }, model: 'store-installed',
-      modelSubscriptionId: null, name: 'Forbidden install', provider: 'openai', tools: [], visibility: 'shared' },
+      modelSubscriptionId: null, name: 'Forbidden install', provider: 'openai', tools: [], visibility: 'team' },
       method: 'POST' } : {}), token,
     })
     assert.equal(result.status, 404, `${suffix}: ${JSON.stringify(result.body)}`)
