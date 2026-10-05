@@ -6,6 +6,8 @@ import type {
   BillingCustomerInvoicesListV1,
 } from '@unlikeotherai/billing-statement-protocol'
 
+import { PageBody } from '../components/shared/PageBody'
+import { billingApiUrl, useBillingLocale } from '../facades/billing/presentation'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { billingKeys } from '../facades/billing/keys'
 import { useUoaBillingCapability } from '../facades/billing/hooks'
@@ -19,11 +21,12 @@ const currentMonth = () => new Date().toISOString().slice(0, 7)
 
 export const BillingInvoicesPage = () => {
   const { t } = useTranslation('billing')
+  const locale = useBillingLocale()
   const api = useApiClient()
   const { token } = useAuthSession()
   const teamContext = useTeamContentContext()
   const capability = useUoaBillingCapability()
-  const scopeKey = JSON.stringify(capability.data?.scope ?? null)
+  const scopeKey = JSON.stringify({ scope: capability.data?.scope ?? null, locale })
   const canRead = capability.data?.canManageBilling === true
   const [month, setMonth] = useState(currentMonth)
   const [cursor, setCursor] = useState<string | null>(null)
@@ -41,17 +44,17 @@ export const BillingInvoicesPage = () => {
   const list = useQuery<BillingCustomerInvoicesListV1>({
     enabled: canRead,
     queryKey: billingKeys.invoices(scopeKey, month, cursor),
-    queryFn: () => api.get(`/api/billing/invoices?${new URLSearchParams({
+    queryFn: () => api.get(billingApiUrl(`/api/billing/invoices?${new URLSearchParams({
       charge_month: month, ...(cursor ? { cursor } : {}),
-    })}`),
+    })}`, locale)),
     retry: false,
   })
   const detail = useQuery<BillingCustomerInvoiceDetailV1>({
     enabled: canRead && selectedId !== null,
     queryKey: billingKeys.invoice(scopeKey, month, selectedId),
-    queryFn: () => api.get(`/api/billing/invoices/detail?${new URLSearchParams({
+    queryFn: () => api.get(billingApiUrl(`/api/billing/invoices/detail?${new URLSearchParams({
       invoice_id: selectedId ?? '', charge_month: month,
-    })}`),
+    })}`, locale)),
     retry: false,
   })
 
@@ -113,8 +116,7 @@ export const BillingInvoicesPage = () => {
   const invoice = selectedId ? detail.data : null
   return <section className="flex h-full min-h-0 flex-col">
     <ScreenHeader eyebrow={t('title')} title={t('invoices.title')} />
-    <div className="min-h-0 flex-1 overflow-y-auto px-5 py-7 md:px-10">
-      <div className="mx-auto grid w-full max-w-[1040px] gap-6">
+    <PageBody>
         <p className="text-sm text-[color:var(--tx2)]">{t('invoices.intro')}</p>
         {!capability.isLoading && !canRead && <p role="alert">{t('invoices.managerOnly')}</p>}
         {canRead && <label className="grid w-fit gap-2 text-sm font-semibold">
@@ -190,7 +192,6 @@ export const BillingInvoicesPage = () => {
           </button> : <p>{t('invoices.pendingDocument')}</p>}
           {downloadError && <p role="alert" className="text-[color:var(--error)]">{t('cycles.downloadError')}</p>}
         </div>}
-      </div>
-    </div>
+    </PageBody>
   </section>
 }

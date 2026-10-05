@@ -4,6 +4,7 @@ import {
   BILLING_CREDITS_AUTO_TOP_UP_RECOVER_PATH,
   BILLING_CREDITS_AUTO_TOP_UP_SETUP_PATH,
   BILLING_CREDITS_AUTO_TOP_UP_UPDATE_PATH,
+  BILLING_CREDIT_FUNDING_REQUEST_PATH,
   BILLING_CREDITS_READ_PATH,
   BILLING_CREDITS_TOP_UP_PATH,
   BILLING_RECURRING_ADDONS_CANCELLATION_CONFIRM_PATH,
@@ -12,6 +13,8 @@ import {
   BILLING_RECURRING_ADDONS_READ_PATH,
   type BillingCreditsV1,
   type BillingCreditsManagerV1,
+  type BillingCreditFundingRequestActionV1,
+  type BillingCreditFundingRequestV1,
   type BillingHostedRedirectResponse,
   type BillingRecurringAddonCancellationConfirmationV1,
   type BillingRecurringAddonCancellationPreviewV1,
@@ -40,6 +43,8 @@ import {
   parseBillingRecurringAddonsV1,
 } from './uoa-billing-protocol.js'
 import { parseUoaBillingHostedRedirect } from './uoa-billing-redirect.js'
+import { recordUoaBillingFundingRequest } from './uoa-billing-alerts.js'
+import { parseBillingCreditFundingRequestV1 } from './uoa-billing-protocol.js'
 
 const NESSIE_PRODUCT = 'nessie'
 
@@ -106,6 +111,37 @@ export const getUoaBillingCredits = async (
   deps?: UoaBillingClientDeps,
 ): Promise<BillingCreditsV1> =>
   loadCredits(await createUoaBillingClient(prisma, actorContext, deps))
+
+export const createUoaBillingFundingRequest = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+  deps?: UoaBillingClientDeps,
+): Promise<{ delivered: boolean }> => {
+  const client = await createUoaBillingClient(prisma, actorContext, deps)
+  const credits = await loadCredits(client)
+  const action: BillingCreditFundingRequestActionV1 | undefined = credits.funding_request
+  if (!action) return unavailable()
+  if (!action.enabled) {
+    throw new UoaBillingError(
+      'UOA_BILLING_ACTION_UNAVAILABLE',
+      action.disabled_reason ?? 'This billing action is unavailable.',
+      409,
+    )
+  }
+  if (
+    action.request.method !== 'POST'
+    || action.request.path !== BILLING_CREDIT_FUNDING_REQUEST_PATH
+    || !hasExactUoaActionBody(action.request.body, createUoaBillingSubjectBody(client.subject))
+  ) {
+    return invalidUoaBillingResponse('an invalid funding-request action')
+  }
+
+  const result: BillingCreditFundingRequestV1 | null = parseBillingCreditFundingRequestV1(
+    await client.post(action.request.path, action.request.body),
+  )
+  if (!result) return invalidUoaBillingResponse('an invalid funding-request response')
+  return recordUoaBillingFundingRequest(prisma, actorContext, result)
+}
 
 export const getUoaBillingRecurringAddons = async (
   prisma: BillingFundingPrisma,

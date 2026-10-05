@@ -41,7 +41,7 @@ const stripComments = (source: string): string =>
 const MUTATE_CALL = /\.mutate(?:Async)?\(/
 // Any of the four reads the rejection: an inline `onError`, a `try`/`catch`
 // or `.catch(`, or either of the two shared helpers in facades/forms/form-errors.ts.
-const READS_ITS_OWN_ERROR = /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b/
+const READS_ITS_OWN_ERROR = /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b|\bbillingActionErrorMessage\b/
 
 /**
  * Files that call a mutation with no local `onError`/`catch`/`toFormErrors`/
@@ -63,7 +63,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/agents/AgentOwnershipState.tsx': REASON,
   'components/features/agents/todos/AgentTodosTab.tsx':
     'TodoItemEditor awaits these callbacks and catches rejected promises into visible field/form errors.',
-  'components/features/billing/UoaBillingRecurringAddonsPanel.tsx': REASON,
   'components/features/channels/panels/ChannelPersonalAssistantPresences.tsx': REASON,
   'components/features/dashboards/DashboardCanvas.tsx': REASON,
   'components/features/knowledge/AttachmentsDrawer.tsx': REASON,

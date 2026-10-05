@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { faArrowRight, faCheck, faKey, faServer } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { pricing, signInUrl } from './content'
+import { pricing, contactUrl } from './content'
 import { Button } from './ui'
 
 export function Pricing() {
@@ -33,7 +33,7 @@ export function Pricing() {
                 </li>
               ))}
             </ul>
-            <Button href={signInUrl}>{plan.cta}</Button>
+            <Button href={contactUrl}>{plan.cta}</Button>
           </article>
           <aside className="n-price-self">
             <span className="n-assistant-icon">

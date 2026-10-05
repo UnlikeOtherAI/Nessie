@@ -26,6 +26,24 @@ desktop top bar and a phone browser's home header, and the account menu every
 shell opens carries an Alerts row
 ([native-shell.md](../navigation/native-shell.md) §10).
 
+Customer billing uses two team-scoped kinds. `billing_attention` is reconciled
+from the current recipient's verified UOA credits projection and contains only
+a typed source attention kind. An omitted source field makes no claim and
+leaves existing rows untouched; an explicitly empty list clears resolved rows
+for that exact team. Overlapping credits reads reserve a per-recipient/team
+generation before the upstream call; only a response holding the current
+generation may reconcile rows, so a late older response is ignored. A failed
+newest read leaves the previous alert state in place.
+The cursor contains no billing data and does not grant visibility: reads still
+require active membership in the selected team. `billing_funding_request` is written only after UOA
+authorizes the request and returns its exact recipients; Nessie maps those
+subjects to linked local accounts with active membership in the same
+organisation and team. Both use the existing `(user_id, event_key)`
+deduplication and a `billing_team_id` relation. Visibility checks the selected
+team and live membership, so billing notices never follow a person into a
+different team. Their bell copy contains no amount, card detail, or UOA reason
+text; the shared Usage and billing screen owns the remedy.
+
 ## Who a mention can address
 
 **Anyone active in the organisation can be @mentioned; only somebody who can

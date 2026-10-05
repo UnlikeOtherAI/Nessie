@@ -7,7 +7,7 @@ import {
   finalCta,
   footerColumns,
   legalLinks,
-  signInUrl,
+  contactUrl,
   statsBand,
   stories,
 } from './content'
@@ -57,7 +57,7 @@ export function FinalCta() {
     <section className="n-final" id="final">
       <h2 className="n-h2">{finalCta.title}</h2>
       <div className="n-actions">
-        <Button href={signInUrl} light>Get started</Button>
+        <Button href={contactUrl} light>Request an invitation</Button>
         <Button ghost href={androidDownloadUrl} icon={faAndroid} light>Download Android</Button>
       </div>
     </section>

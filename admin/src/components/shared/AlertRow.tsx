@@ -20,6 +20,12 @@ const describeAlert = (
   translate: (key: string, options?: Record<string, string>) => string,
 ): string => {
   const actor = alert.actorDisplayName ?? translate('alertRow.someone')
+  if (alert.kind === 'billing_attention') {
+    return translate(`alertRow.billingAttention.${alert.billingAttention ?? 'unknown'}`)
+  }
+  if (alert.kind === 'billing_funding_request') {
+    return translate('alertRow.billingFundingRequest')
+  }
   if (alert.kind === 'budget_alert') {
     const budget = alert.budgetAlert
     if (!budget) return translate('alertRow.budgetNeedsAttention')

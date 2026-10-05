@@ -130,5 +130,80 @@
     "editTitle": "Budget bearbeiten",
     "newTitle": "Neues Budget",
     "deleteBody": "Für {{scope}} gilt anschließend das nächsthöhere Budget, falls vorhanden. Du kannst später ein neues Budget festlegen."
-  }
+  },
+  "presentation": {
+    "noPrice": "Kein Preis",
+    "mode": {
+      "off": "Übernehmen",
+      "warn": "Warnen",
+      "enforce": "Automationen stoppen",
+      "degrade": "Zu einem günstigeren Modell wechseln",
+      "unlimited": "Unbegrenzt"
+    },
+    "modeDescription": {
+      "off": "Kein eigenes Budget; das übergeordnete Budget gilt.",
+      "warn": "Verantwortliche beim Erreichen der Warnschwelle benachrichtigen. Nichts wird gestoppt.",
+      "enforce": "Über dem Limit werden geplante und automatische Läufe gestoppt. Anfragen von Personen laufen weiter, sofern du sie nicht ebenfalls stoppst.",
+      "degrade": "Über dem Limit läuft die Arbeit mit einem günstigeren Modell deiner Wahl weiter.",
+      "unlimited": "Kein Limit; übergeordnete Budgets gelten nicht."
+    },
+    "period": {
+      "weekly": "Jede Woche",
+      "monthly": "Jeden Monat",
+      "yearly": "Jedes Jahr"
+    },
+    "scope": {
+      "organization": "Organisation",
+      "team": "Team",
+      "project": "Projekt"
+    },
+    "removed": {
+      "organization": "Die Organisation",
+      "team": "Ein entferntes Team",
+      "project": "Ein entferntes Projekt"
+    },
+    "cap": {
+      "cost": "geschätzte {{amount}}",
+      "tokens": "{{tokens}} Token",
+      "joiner": " oder ",
+      "period": {
+        "weekly": "{{caps}} pro Woche",
+        "monthly": "{{caps}} pro Monat",
+        "yearly": "{{caps}} pro Jahr"
+      }
+    },
+    "rule": {
+      "inherits": "Übernimmt das übergeordnete Budget.",
+      "unlimited": "Kein Limit; übergeordnete Budgets gelten nicht.",
+      "noCap": "Noch ohne Limit, daher wird nichts gemeldet oder gestoppt.",
+      "warn": "Limit {{caps}}; Verantwortliche werden bei {{percent}} % gewarnt.",
+      "enforce": "Über {{caps}} werden Automationen gestoppt; Verantwortliche werden bei {{percent}} % gewarnt.",
+      "enforcePeople": "Über {{caps}} werden Automationen und Anfragen von Personen gestoppt; Verantwortliche werden bei {{percent}} % gewarnt.",
+      "degrade": "Über {{caps}} wechselt die Arbeit zu {{model}}; Verantwortliche werden bei {{percent}} % gewarnt.",
+      "cheaperModel": "einem günstigeren Modell"
+    },
+    "spend": {
+      "weekly": "{{tokens}} Token und geschätzte {{amount}} diese Woche.",
+      "monthly": "{{tokens}} Token und geschätzte {{amount}} diesen Monat.",
+      "yearly": "{{tokens}} Token und geschätzte {{amount}} dieses Jahr."
+    },
+    "storage": {
+      "noCap": "{{used}} gespeichert; kein Speicherlimit.",
+      "capped": "{{used}} von {{cap}} Speicherlimit belegt."
+    },
+    "standing": {
+      "noCap": "Kein Limit",
+      "over": "Limit überschritten",
+      "used": "{{percent}} % genutzt",
+      "inherits": "Übernimmt"
+    },
+    "units": {
+      "B": "B",
+      "KB": "KB",
+      "MB": "MB",
+      "GB": "GB",
+      "TB": "TB"
+    }
+  },
+  "deleteFailed": "Das Budget konnte nicht gelöscht werden."
 }

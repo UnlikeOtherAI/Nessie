@@ -2,9 +2,18 @@
   "title": "Credits & billing",
   "signInRequired": "Sign in to view team credits",
   "checkout": {
-    "title": "Billing checkout",
-    "cancelled": "You have returned from checkout. We are refreshing your team credits and billing details; no billing change is assumed.",
-    "complete": "You have returned from checkout. We are refreshing your team credits and billing details to show confirmed changes."
+    "title": "Payment",
+    "cancelled": "You’re back from checkout. We’re checking its status.",
+    "complete": "You’re back from checkout. We’re checking its status.",
+    "refreshing": "Checking your payment…",
+    "refresh": "Check again",
+    "continuePayment": "Continue payment",
+    "refreshFailed": "We can’t check the payment right now.",
+    "detailsRefreshFailed": "The payment status is verified, but billing details could not be refreshed.",
+    "openUnsupported": "Update Nessie, then open checkout again.",
+    "openFailed": "Nessie couldn’t open checkout. Try again.",
+    "openUnconfirmed": "We couldn’t confirm that checkout opened. Check your browser.",
+    "refreshed": "Billing details are up to date."
   },
   "statement": {
     "title": "Statement",
@@ -15,7 +24,6 @@
     "fixedSeatsError": "Select a fixed seat quantity from 1 to 1,000,000.",
     "comparePlans": "Compare plans",
     "actionError": "Something went wrong. Try again.",
-    "sourceDescription": "UnlikeOtherAI billing (SSO) supplies this complete statement — plan terms, usage rating, service attribution, line items, and actions. Nessie does not calculate commercial billing.",
     "unavailable": "Billing is unavailable.",
     "loading": "Loading customer statement…",
     "totalDue": "Total due",
@@ -30,9 +38,13 @@
     "subscription": "Subscription",
     "notSubscribed": "Not subscribed",
     "cancellationScheduled": "Cancellation is scheduled",
-    "managedBySso": "Subscription managed by SSO",
-    "noDirectSubscription": "No direct subscription",
-    "actions": "Actions"
+    "actions": "Actions",
+    "period": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "currencyTotals_one": "Total for {{count}} currency",
+    "currencyTotals_other": "{{count}} currency totals"
   },
   "credits": {
     "usedByService": "Used by service",
@@ -52,28 +64,46 @@
     "balance": "Credit balance",
     "fullTeamDetail": "Full team detail",
     "yourUsageTeamTotals": "Your usage and team totals",
-    "summary": "{{added}} added · {{used}} used · {{pending}} pending"
+    "summary": "{{added}} added · {{used}} used · {{pending}} pending",
+    "attention": {
+      "low_credits": "Team credits are running low.",
+      "credits_exhausted": "Team credits are exhausted.",
+      "payment_action_required": "The team payment needs to be checked.",
+      "card_expired": "The team payment card has expired.",
+      "auto_top_up_paused": "Automatic top-up has stopped."
+    },
+    "fundingRequestSending": "Sending…",
+    "fundingRequestDelivered": "Your billing manager has been notified.",
+    "fundingRequestNotDelivered": "The notice could not be delivered. Contact your team administrator.",
+    "fundingRequestFailed": "Could not send the request. Try again."
   },
   "buy": {
     "redirecting": "Redirecting…",
-    "buyAmount": "Buy {{amount}}"
+    "buyAmount": "Buy {{amount}}",
+    "offers": "Offers",
+    "offerTerms": "Price: {{price}} · receive {{credits}}",
+    "unavailableReason": "{{reason}}",
+    "noAvailableOffers": "No available offers",
+    "unavailable": "Unavailable"
   },
   "autoTopUp": {
     "title": "Automatic top-up",
-    "threshold": "Threshold",
+    "threshold": "Top up below",
     "notSet": "Not set",
     "monthlyCap": "Monthly cap",
     "chargedThisMonth": "Charged this month",
     "capRemaining": "Cap remaining",
     "paymentMethod": "Payment method",
     "options": "Automatic top-up options",
-    "selected": "Selected"
+    "selected": "Selected",
+    "refillPrice": "Refill price",
+    "refillCredits": "Credits added"
   },
   "cancellation": {
     "close": "Close",
     "subscription": "Subscription",
     "chooseWhatToCancel": "Choose what to cancel",
-    "directSubscriptions": "Direct subscriptions checked by SSO",
+    "directSubscriptions": "Direct subscriptions",
     "directUsers_one": "{{count}} direct user",
     "directUsers_other": "{{count}} direct users",
     "indirectServices": "Indirect services",
@@ -137,8 +167,20 @@
     "calledThrough": "Called through",
     "linesOf": "{{lines}} of {{total}} lines",
     "noMeteredUsage": "No metered usage in this period.",
-    "providerGrouping": "Grouped by Nessie’s billing, caller, and origin product attribution. The protocol does not track usage for individual AI providers, such as a model vendor.",
-    "usageCharge": "Usage charge"
+    "providerGrouping": "The summary is grouped by billed service. Usage by individual AI providers isn’t available here.",
+    "usageCharge": "Usage charge",
+    "access": {
+      "direct": "Direct access",
+      "indirect": "Access through another service"
+    },
+    "units": {
+      "tokens": "tokens",
+      "requests": "requests",
+      "seconds": "seconds",
+      "images": "images",
+      "characters": "characters",
+      "test_runs": "Test runs"
+    }
   },
   "page": {
     "organisationEyebrow": "Organization",
@@ -322,5 +364,20 @@
       "partially_disputed": "Partially disputed",
       "written_off": "Written off"
     }
+  },
+  "paymentMethod": {
+    "missing": "No card",
+    "ready": "Ready",
+    "requires_action": "Needs verification",
+    "expired": "Expired"
+  },
+  "recovery": {
+    "creditsExhausted": "There aren’t enough credits for the next reply.",
+    "manage": "Manage credits",
+    "viewUsage": "View credits",
+    "member": "A billing manager can add credits.",
+    "unavailable": "We can’t check billing access right now.",
+    "retry": "Try again",
+    "back": "Back to your work"
   }
 }

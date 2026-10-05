@@ -1471,7 +1471,6 @@ button {
     justify-content: space-between;
   }
 
-  .n-signin,
   .n-header-actions > .n-icon-btn:first-child {
     display: none;
   }

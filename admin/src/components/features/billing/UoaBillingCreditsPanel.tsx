@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import type {
   BillingCreditsManagerV1,
   BillingCreditsMemberV1,
   BillingCreditsV1,
 } from '@unlikeotherai/billing-statement-protocol'
 
-import { useUoaBillingCredits } from '../../../facades/billing/hooks'
+import { useUoaBillingCredits, useUoaBillingFundingRequest } from '../../../facades/billing/hooks'
+import { SectionLabel } from '../../primitives/SectionLabel'
 import { Pill } from '../../primitives/Pill'
+import { Notice } from '../../primitives/Notice'
 import { QueryState } from '../../shared/QueryState'
 import { Row } from '../../shared/RowList'
 import { UoaBillingAutoTopUpDialog } from './UoaBillingAutoTopUpDialog'
@@ -33,7 +36,7 @@ const ManagerServiceBreakdown = ({
   const { t } = useTranslation('billing')
   return (
   <div>
-    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.usedByService')}</h2>
+    <SectionLabel as="h2" size="sm">{t('credits.usedByService')}</SectionLabel>
     {credits.credit_summary.consumed_breakdown.length === 0 ? (
       <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noneUsed')}</p>
     ) : (
@@ -73,7 +76,7 @@ const MemberServiceBreakdown = ({
   const { t } = useTranslation('billing')
   return (
   <div>
-    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.usedByService')}</h2>
+    <SectionLabel as="h2" size="sm">{t('credits.usedByService')}</SectionLabel>
     {credits.credit_summary.consumed_breakdown.length === 0 ? (
       <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noneUsed')}</p>
     ) : (
@@ -105,7 +108,7 @@ const RecentActivity = ({ credits }: { credits: BillingCreditsV1 }) => {
   const { t, i18n } = useTranslation('billing')
   return (
   <div>
-    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.recentActivity')}</h2>
+    <SectionLabel as="h2" size="sm">{t('credits.recentActivity')}</SectionLabel>
     {credits.recent_entries.length === 0 ? (
       <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noRecentActivity')}</p>
     ) : (
@@ -146,7 +149,7 @@ const AutoTopUpRow = ({
       <div className="mt-5 border-y border-[color:var(--sep)] py-4">
         <div className="font-medium text-[color:var(--tx)]">{t('credits.autoTopUp')}</div>
         <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
-          {t('credits.paymentStatus', { status: credits.automatic_top_up.payment_method.status })}
+          {t(`paymentMethod.${credits.automatic_top_up.payment_method.status}`)}
         </div>
         <p className="mt-1 text-xs text-[color:var(--tx2)]">
           {t('credits.autoTopUpManagerOnly')}
@@ -182,7 +185,7 @@ const BalanceActions = ({
 }) => {
   const { t } = useTranslation('billing')
   return (
-  <div className="flex flex-none gap-2.5">
+  <div className="flex min-w-0 flex-wrap gap-2.5">
     {onViewStatement && (
       <button
         className="admin-button admin-button-secondary"
@@ -216,19 +219,20 @@ export const UoaBillingCreditsPanel = ({
   const data = credits.data
   const [buyCreditsOpen, setBuyCreditsOpen] = useState(false)
   const [autoTopUpOpen, setAutoTopUpOpen] = useState(false)
+  const fundingRequest = useUoaBillingFundingRequest()
 
   return (
-    <section data-testid="uoa-billing-credits">
+    <section className="min-w-0" data-testid="uoa-billing-credits">
       <QueryState
         errorLabel={t('credits.unavailable')}
         loadingLabel={t('credits.loading')}
         query={credits}
       >
         {() => data && (
-          <div className="grid gap-8">
+          <div className="grid min-w-0 grid-cols-1 gap-8">
             <div>
-              <div className="mb-3.5 flex items-center gap-2.5">
-                <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.balance')}</h2>
+              <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
+                <SectionLabel as="h2" size="sm">{t('credits.balance')}</SectionLabel>
                 <Pill size="sm" tone="outline">
                   {data.viewer.role === 'billing_manager'
                     ? t('credits.fullTeamDetail')
@@ -268,6 +272,44 @@ export const UoaBillingCreditsPanel = ({
                   onViewStatement={onViewStatement}
                 />
               </div>
+              {data.controlled_by && (
+                <p className="mt-3 text-sm text-[color:var(--tx2)]">{data.controlled_by.message}</p>
+              )}
+              {data.attention && data.attention.length > 0 && (
+                <Notice className="mt-4" data-testid="billing-credit-attention" role="status" tone="warning">
+                  <ul className="list-disc space-y-1 pl-5">
+                    {data.attention.map((item) => (
+                      <li key={item.event_key}>{t(`credits.attention.${item.kind}`)}</li>
+                    ))}
+                  </ul>
+                </Notice>
+              )}
+              {data.funding_request && (
+                <div className="mt-4 grid justify-items-start gap-2" data-testid="billing-funding-request">
+                  {data.funding_request.disabled_reason && (
+                    <p className="text-sm text-[color:var(--tx2)]">{data.funding_request.disabled_reason}</p>
+                  )}
+                  <button
+                    className="admin-button admin-button-secondary"
+                    disabled={!data.funding_request.enabled || fundingRequest.isPending}
+                    onClick={() => fundingRequest.mutate()}
+                    type="button"
+                  >
+                    {fundingRequest.isPending ? t('credits.fundingRequestSending') : data.funding_request.label}
+                  </button>
+                  {fundingRequest.data && (
+                    <Notice role="status" tone={fundingRequest.data.delivered ? 'success' : 'neutral'}>
+                      {t(fundingRequest.data.delivered
+                        ? 'credits.fundingRequestDelivered' : 'credits.fundingRequestNotDelivered')}
+                    </Notice>
+                  )}
+                  {fundingRequest.isError && (
+                    <Notice role="alert" tone="danger">
+                      {billingActionErrorMessage(fundingRequest.error) ?? t('credits.fundingRequestFailed')}
+                    </Notice>
+                  )}
+                </div>
+              )}
               <AutoTopUpRow credits={data} onOpen={() => setAutoTopUpOpen(true)} />
               <p className="mt-3 text-xs text-[color:var(--tx3)]">
                 {data.conversion.description}

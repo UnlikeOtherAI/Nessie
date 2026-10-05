@@ -134,6 +134,7 @@ export const LocalUsageSection = ({ enabled }: { enabled: boolean }) => {
           items={byItems}
           onChange={setBy}
           role="radiogroup"
+          touchTarget
           value={by}
         />
         <TabBar
@@ -141,6 +142,7 @@ export const LocalUsageSection = ({ enabled }: { enabled: boolean }) => {
           items={periodItems}
           onChange={setPeriod}
           role="radiogroup"
+          touchTarget
           value={period}
         />
       </div>

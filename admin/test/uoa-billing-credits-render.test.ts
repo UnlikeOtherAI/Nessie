@@ -139,7 +139,7 @@ const renderCredits = (
     canReadStatement: credits.viewer.role === 'billing_manager',
     scope,
   })
-  queryClient.setQueryData(billingCreditsKey(scope), credits)
+  queryClient.setQueryData(billingCreditsKey(scope, 'en-GB'), credits)
   return renderToStaticMarkup(
     createElement(
       QueryClientProvider,
@@ -180,7 +180,7 @@ test('member view preserves team transparency without names or money actions', (
   assert.match(markup, /Automatic top-up/)
   assert.match(
     markup,
-    new RegExp(`Payment method: ${member.automatic_top_up.payment_method.status}`),
+    new RegExp(catalogText('billing', `paymentMethod.${member.automatic_top_up.payment_method.status}`)),
   )
   assert.match(markup, /Only a billing manager can change automatic top-up\./)
   assert.doesNotMatch(markup, />Buy credits</)
@@ -190,6 +190,32 @@ test('member view preserves team transparency without names or money actions', (
   assert.doesNotMatch(markup, /Charged this month:/)
   assert.doesNotMatch(markup, new RegExp(manager.funding_policy.title))
   if (otherUser) assert.doesNotMatch(markup, new RegExp(otherUser.display_name))
+})
+
+test('the member view renders UOA attention and its real enabled billing-request action', () => {
+  const attentionCredits = {
+    ...member,
+    attention: [
+      { event_key: 'source-low', kind: 'low_credits' },
+      { event_key: 'source-card', kind: 'card_expired' },
+    ],
+    funding_request: {
+      label: 'Ask the billing manager',
+      enabled: true,
+      disabled_reason: null,
+      request: {
+        method: 'POST',
+        path: '/billing/v1/credits/funding-request',
+        body: { product: 'nessie', organisation_id: manager.subject.organisation_id,
+          team_id: manager.subject.team_id, user_id: manager.subject.user_id },
+      },
+    },
+  } as unknown as BillingCreditsMemberV1
+  const markup = renderCredits(attentionCredits)
+  assert.ok(markup.includes(catalogText('billing', 'credits.attention.low_credits')))
+  assert.ok(markup.includes(catalogText('billing', 'credits.attention.card_expired')))
+  assert.match(markup, />Ask the billing manager</)
+  assert.match(markup, /data-testid="billing-funding-request"/)
 })
 
 test('the buy-credits dialog, opened, lists the real funding offers', () => {
@@ -208,6 +234,32 @@ test('the buy-credits dialog, opened, lists the real funding offers', () => {
   assert.ok(markup.includes(firstOffer.name))
   assert.ok(markup.includes(firstOffer.payment_amount.display))
   assert.ok(markup.includes(firstOffer.credits_received.display))
+  assert.match(markup, /type="radio"/)
+  assert.ok(markup.includes('Price: US$20.00 · receive 20,000 credits'))
+  assert.ok(markup.includes(firstOffer.description))
+})
+
+test('unavailable credit offers stay visible with their reason and cannot be selected', () => {
+  const offer = manager.funding_policy.offers[0]
+  assert.ok(offer)
+  const reason = 'This offer is temporarily unavailable.'
+  const markup = withProviders(
+    createElement(UoaBillingBuyCreditsDialog, {
+      credits: {
+        ...manager,
+        funding_policy: {
+          ...manager.funding_policy,
+          offers: [{ ...offer, available: false, unavailable_reason: reason }],
+        },
+      },
+      onClose: () => undefined,
+      open: true,
+    }),
+  )
+
+  assert.match(markup, /<input[^>]*disabled[^>]*type="radio"/)
+  assert.ok(markup.includes(reason))
+  assert.match(markup, /<button[^>]*disabled[^>]*type="button"/)
 })
 
 test('a closed buy-credits dialog renders nothing', () => {
@@ -239,7 +291,55 @@ test('the automatic top-up dialog, opened, exposes the real options and actions'
   assert.ok(markup.includes(automatic.monthly_cap?.display ?? ''))
   assert.ok(markup.includes(automatic.charged_this_month.display))
   assert.ok(markup.includes(automatic.options[0]?.label ?? ''))
+  const option = automatic.options[0]
+  assert.ok(option)
+  for (const value of [
+    option.threshold.display,
+    option.refill_payment_amount.display,
+    option.refill_credits_received.display,
+    option.monthly_cap.display,
+  ]) {
+    assert.ok(markup.includes(value), `expected visible option term ${value}`)
+  }
+  assert.ok(markup.includes(catalogText('billing', 'autoTopUp.refillPrice')))
+  assert.ok(markup.includes(catalogText('billing', 'autoTopUp.refillCredits')))
+  const action = option.setup_action.enabled || !option.update_action.enabled
+    ? option.setup_action : option.update_action
+  assert.ok(markup.includes(action.description))
+  if (!action.enabled) assert.ok(markup.includes(action.disabled_reason ?? ''))
   if (automatic.disable_action) assert.ok(markup.includes(automatic.disable_action.label))
+})
+
+test('a selected automatic top-up choice uses its terms when the active settings are unset', () => {
+  const option = manager.automatic_top_up.options[0]
+  assert.ok(option)
+  const credits = {
+    ...manager,
+    automatic_top_up: {
+      ...manager.automatic_top_up,
+      state: 'disabled' as const,
+      threshold: null,
+      monthly_cap: null,
+      options: [{ ...option, selected: true }],
+    },
+  }
+  const markup = withProviders(
+    createElement(UoaBillingAutoTopUpDialog, {
+      credits,
+      onClose: () => undefined,
+      open: true,
+    }),
+  )
+  const optionStart = markup.indexOf(option.label)
+  assert.notEqual(optionStart, -1)
+  const optionRow = markup.slice(optionStart)
+
+  assert.ok(optionRow.includes(option.threshold.display))
+  assert.ok(optionRow.includes(option.refill_payment_amount.display))
+  assert.ok(optionRow.includes(option.refill_credits_received.display))
+  assert.ok(optionRow.includes(option.monthly_cap.display))
+  assert.ok(!optionRow.includes(catalogText('billing', 'autoTopUp.notSet')))
+  assert.ok(!markup.includes(catalogText('billing', 'autoTopUp.notSet')))
 })
 
 test('a closed automatic top-up dialog renders nothing', () => {

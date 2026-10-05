@@ -150,6 +150,40 @@ test('re-fetches and relays the exact frozen credit top-up action', async () => 
   ])
 })
 
+test('localized credit reads and actions negotiate presentation without changing frozen action bodies', async () => {
+  const requests: Array<{ body: unknown; headers: Headers; path: string }> = []
+  const offer = credits.funding_policy.offers[0]
+  assert.ok(offer)
+  await createUoaBillingCreditTopUp(
+    prisma() as never,
+    actorContext as never,
+    offer.id,
+    {
+      env,
+      presentationLocale: 'de',
+      fetchImpl: (async (input, init) => {
+        const path = new URL(input.toString()).pathname
+        requests.push({
+          body: JSON.parse(String(init?.body)) as unknown,
+          headers: new Headers(init?.headers),
+          path,
+        })
+        return new Response(JSON.stringify(path === '/billing/v1/credits'
+          ? credits
+          : { redirect_url: 'https://checkout.stripe.com/c/pay/credits' }))
+      }) as typeof fetch,
+    },
+  )
+
+  assert.equal(requests.length, 2)
+  for (const request of requests) {
+    assert.equal(request.headers.get('x-uoa-billing-presentation'), '1.5.0')
+    assert.equal(request.headers.get('x-uoa-billing-locale'), 'de')
+  }
+  assert.deepEqual(requests[0]?.body, subjectBody)
+  assert.deepEqual(requests[1]?.body, offer.action.request.body)
+})
+
 test('selects only an exact UOA-authored auto-top-up option', async () => {
   const option = credits.automatic_top_up.options[0]
   assert.ok(option)

@@ -1,7 +1,6 @@
 import {
   attributionFromActorContext,
   completeLedgerAttribution,
-  CREDITS_EXHAUSTED_USER_MESSAGE,
   isCreditsExhaustedError,
   reasoningTextFromOpenAi,
   runWebSearch,
@@ -60,10 +59,10 @@ const hasValidToolSelection = (
   }
 }
 
-export const userMessageForDesignerError = (error: unknown): string =>
-  isCreditsExhaustedError(error)
-    ? CREDITS_EXHAUSTED_USER_MESSAGE
-    : 'The Design Assistant could not complete that request. Please try again.'
+export type DesignerErrorCode = 'CREDITS_EXHAUSTED' | 'UNAVAILABLE'
+
+export const designerErrorCodeFor = (error: unknown): DesignerErrorCode =>
+  isCreditsExhaustedError(error) ? 'CREDITS_EXHAUSTED' : 'UNAVAILABLE'
 
 type OpenAIMessage = {
   content: string | null
@@ -454,10 +453,10 @@ export const streamDesignerChat = async (
       message: 'The draft has updates, but the assistant needs another message to finish explaining them.',
     })
     if (!hasText) writeSseEvent(reply, 'error', {
-      message: userMessageForDesignerError(new Error('Designer returned no text')),
+      code: 'UNAVAILABLE',
     })
   } catch (error) {
-    writeSseEvent(reply, 'error', { message: userMessageForDesignerError(error) })
+    writeSseEvent(reply, 'error', { code: designerErrorCodeFor(error) })
   }
 
   writeSseEvent(reply, 'done', {})

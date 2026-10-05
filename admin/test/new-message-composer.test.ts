@@ -28,18 +28,21 @@ test('the page writes in the one composer, not a copy of its editor', () => {
 test('its files are staged the way every composer stages them, a drop included', () => {
   assert.match(page, /const attachments = useComposerAttachments\(\)/)
   assert.match(page, /attachments=\{attachments\}/)
-  assert.match(page, /useFileDrop\(attachments\.addFiles\)/)
+  assert.match(page, /const drop = useFileDrop\(dropFiles\)/)
+  assert.match(page, /if \(!sending\.current && !sendAttempt\) addFiles\(files\)/)
   assert.match(page, /\{\.\.\.drop\.dropHandlers\}/)
   assert.match(page, /<DropZoneOverlay active=\{drop\.isDragging\} label=\{t\('compose\.dropFiles'\)\} \/>/)
 })
 
 test('the first message carries the finished uploads, and only a sent one clears them', () => {
-  assert.match(page, /\.\.\.\(attachmentIds\.length > 0 \? \{ attachmentIds \} : \{\}\)/)
+  assert.match(page, /attachmentIds: resolvedAttempt\.attachmentIds/)
+  assert.match(page, /attachmentIds,\s*clientMessageId: newChannelConversationMessageId\(\)/)
   const success = page.slice(page.indexOf('await sendMessage.mutateAsync'), page.indexOf('} catch (err) {'))
   const failure = page.slice(page.indexOf('} catch (err) {'), page.indexOf('} finally {'))
   assert.match(success, /attachments\.clearStaged\(\)/)
-  assert.doesNotMatch(failure, /clearStaged/, 'a failed start keeps the staged files')
-  assert.match(failure, /restoreText\(content\)/, 'and puts back words Enter already took')
+  assert.match(success, /draft\.clear\(\)/)
+  assert.doesNotMatch(failure, /clearStaged|draft\.clear/, 'a failed send keeps the staged files and draft')
+  assert.match(failure, /restoreText\(attempt\.content\)/, 'and restores words Enter already took')
 })
 
 test('a typed credential is held before the conversation is started', () => {
@@ -52,10 +55,10 @@ test('a typed credential is held before the conversation is started', () => {
   const intercept = submit.indexOf('interceptSecret(content, { agentMentions')
   assert.ok(intercept > 0, 'the send scans its text')
   assert.ok(
-    intercept < submit.indexOf('startConversation.mutateAsync'),
+    intercept < submit.indexOf('await runAttempt(attempt, false'),
     'before the conversation request, not just the message one',
   )
-  const held = submit.slice(intercept, submit.indexOf('sending.current = true'))
+  const held = submit.slice(intercept, submit.indexOf('return', intercept) + 'return'.length)
   assert.match(held, /mentionRef\.current\?\.clear\(\)/)
   assert.match(held, /setMessage\(''\)/)
   assert.match(held, /return/)
@@ -69,7 +72,6 @@ test('it shows the one capture form, and saving starts the conversation masked',
   assert.match(page, /onDismissSecretCapture=\{dismissSecretCapture\}/)
   const confirm = page.slice(
     page.indexOf('const confirmSecretCapture'),
-    page.indexOf('const isPending'),
   )
   // The masked turn takes the same start as any first message, so it lands in
   // its thread, carries the staged files, and restores its words on failure.
@@ -78,7 +80,17 @@ test('it shows the one capture form, and saving starts the conversation masked',
 })
 
 test('it lands in the thread it wrote in, which an agent DM’s bare address is not', () => {
-  assert.match(page, /navigate\(`\/channels\/\$\{channel\.id\}\/threads\/\$\{channel\.defaultThreadId\}`/)
+  assert.match(
+    page,
+    /navigate\(`\/channels\/\$\{resolvedAttempt\.channelId\}\/threads\/\$\{resolvedAttempt\.threadId\}`/,
+  )
+})
+
+test('the first message freezes a validated credit cap into its persisted retry attempt', () => {
+  assert.match(page, /RunCreditBudgetIntentSchema\.safeParse\(\{ limitCredits: creditCap \}\)/)
+  assert.match(page, /creditBudgetIntent: parsedCreditBudgetIntent\.data/)
+  assert.match(page, /creditBudgetIntent: resolvedAttempt\.creditBudgetIntent/)
+  assert.match(page, /creditCap = sendAttempt\?\.creditBudgetIntent\?\.limitCredits \?\? creditCapInput/)
 })
 
 test('on split its popovers take the modal-owned layer, since the panel is a modal there', () => {

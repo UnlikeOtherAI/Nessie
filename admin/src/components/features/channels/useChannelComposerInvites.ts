@@ -1,0 +1,72 @@
+import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useBindAgent } from '../../../facades/agents/hooks'
+import type { PendingAgentInvite } from '../../../facades/messages/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+
+export const useChannelComposerInvites = (
+  channelId: string | null | undefined,
+  threadId: string | undefined,
+) => {
+  const { t } = useTranslation('channels')
+  const bindAgent = useBindAgent()
+  const [pendingAgentInvites, setPendingAgentInvites] = useState<PendingAgentInvite[]>([])
+  const [pendingInviteMessageIds, setPendingInviteMessageIds] = useState<Record<string, string>>({})
+  const [invitingAgentId, setInvitingAgentId] = useState<string | null>(null)
+  const [inviteErrors, setInviteErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setPendingAgentInvites([])
+    setPendingInviteMessageIds({})
+    setInviteErrors({})
+  }, [channelId, threadId])
+
+  const clearInviteError = useCallback((agentId: string) => {
+    setInviteErrors((current) => {
+      if (!(agentId in current)) return current
+      const next = { ...current }
+      delete next[agentId]
+      return next
+    })
+  }, [])
+
+  const dismissPendingAgent = useCallback((agentId: string) => {
+    setPendingAgentInvites((current) => current.filter((invite) => invite.id !== agentId))
+    setPendingInviteMessageIds((current) => {
+      const next = { ...current }
+      delete next[agentId]
+      return next
+    })
+    clearInviteError(agentId)
+  }, [clearInviteError])
+
+  const invitePendingAgent = useCallback(async (agentId: string) => {
+    if (!channelId) return
+    setInvitingAgentId(agentId)
+    clearInviteError(agentId)
+    try {
+      const triggerMessageId = pendingInviteMessageIds[agentId]
+      await bindAgent.mutateAsync({
+        agentId,
+        channelId,
+        ...(triggerMessageId ? { triggerMessageId } : {}),
+      })
+      dismissPendingAgent(agentId)
+    } catch (error) {
+      setInviteErrors((current) => ({ ...current, [agentId]: formErrorMessage(error, t('child.inviteAgentError')) }))
+    } finally {
+      setInvitingAgentId(null)
+    }
+  }, [bindAgent, channelId, clearInviteError, dismissPendingAgent, pendingInviteMessageIds, t])
+
+  return {
+    dismissPendingAgent,
+    inviteErrors,
+    invitePendingAgent,
+    invitingAgentId,
+    pendingAgentInvites,
+    pendingInviteMessageIds,
+    setPendingAgentInvites,
+    setPendingInviteMessageIds,
+  }
+}

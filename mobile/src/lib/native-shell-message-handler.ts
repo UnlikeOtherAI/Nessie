@@ -7,7 +7,9 @@ import {
   isOpenExternalMessage,
 } from './call-external-url'
 import {
+  connectorAuthorizationResultScript,
   isConnectorAuthorizationMessage,
+  type ConnectorAuthorizationOpenResult,
 } from './connector-authorization'
 import { isHapticMessage } from './haptics'
 import { isAppIconMessage } from './native-app-icon'
@@ -40,7 +42,7 @@ type Input = {
   markBooted: () => void
   noteBackState: (hasBackDepth: boolean) => void
   noteTransientMenu: (active: boolean) => void
-  openConnectorAuthorization: (url: string) => void
+  openConnectorAuthorization: (url: string) => Promise<ConnectorAuthorizationOpenResult>
   openExternalUrl: (url: string) => void
   reconcileNativeAttention: (total: number) => Promise<void>
   replayPendingPushPath: () => string | null
@@ -122,7 +124,15 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     return
   }
   if (isConnectorAuthorizationMessage(message)) {
-    input.openConnectorAuthorization(message.authorizationUrl)
+    void input.openConnectorAuthorization(message.authorizationUrl).then((outcome) => {
+      if (message.requestId) {
+        input.runScript(connectorAuthorizationResultScript(message.requestId, outcome))
+      }
+    }, () => {
+      if (message.requestId) {
+        input.runScript(connectorAuthorizationResultScript(message.requestId, 'failed'))
+      }
+    })
     return
   }
   if (message.type === 'nessie:external-auth' && typeof message.url === 'string') {

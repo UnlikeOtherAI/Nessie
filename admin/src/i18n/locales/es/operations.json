@@ -76,7 +76,7 @@
     "byConnector": "Por conector",
     "byOperation": "Por operación",
     "internalOnly": "Solo operaciones internas",
-    "internalDescription": "Los datos de tokens, conectores, archivos, presupuestos y precios de modelos ayudan a los propietarios a operar Nessie. Los créditos, extractos, suscripciones y cargos de clientes proceden de UOA en Créditos y facturación.",
+    "internalDescription": "Los datos de tokens, conexiones, archivos, presupuestos y precios de modelos ayudan a administrar Nessie. Los créditos, extractos, suscripciones y pagos están en Créditos y facturación.",
     "costInactive": "El seguimiento de costes está inactivo. Se registraron {{tokens}} tokens sin precios de modelos, por lo que las estimaciones internas muestran 0 $. Añade las tarifas abajo.",
     "tokenLoadFailed": "No se pudo cargar el uso de tokens.",
     "tokenLoading": "Cargando uso de tokens…",

@@ -1,7 +1,6 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { UoaBillingCreditsPanel } from '../components/features/billing/UoaBillingCreditsPanel'
 import { UoaBillingRecurringAddonsPanel } from '../components/features/billing/UoaBillingRecurringAddonsPanel'
 import {
@@ -9,15 +8,16 @@ import {
   UoaBillingStatementPanel,
 } from '../components/features/billing/UoaBillingStatementPanel'
 import { Notice } from '../components/primitives/Notice'
+import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { PageBody } from '../components/shared/PageBody'
+import { clearBillingReturn, readBillingReturn } from '../navigation/billing-return'
+import { useBillingReturnRefresh } from '../facades/billing/useBillingReturnRefresh'
 import {
   parseUoaBillingCheckoutReturn,
   UOA_BILLING_CHECKOUT_RETURN_PARAMETER,
 } from '../facades/billing/checkout-return'
 import {
-  billingCreditsKey,
-  billingRecurringAddonsKey,
-  billingStatementKey,
   useUoaBillingCapability,
 } from '../facades/billing/hooks'
 import { useConsumedIntent } from '../navigation/intent'
@@ -35,48 +35,25 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
   const { t } = useTranslation('billing')
   const { me } = useAuthSession()
   const billingCapability = useUoaBillingCapability()
-  const queryClient = useQueryClient()
-  const refreshedCheckoutSerial = useRef(0)
   const canReadStatement = billingCapability.data?.canReadStatement === true
   // The prototype's two-view navigation ("Usage & billing" ↔ "Statement")
   // mapped onto this one route: both views read the same real queries, this
   // just changes which panels are on screen.
   const [view, setView] = useState<'statement' | 'usage'>('usage')
-  // UOA sends the person back here with the outcome; it is a consumed intent
+  // A return from UOA prompts verification; its URL does not prove payment. The intent
   // (docs/navigation/overview.md §8), so the notice shows for this visit and a
   // refresh or Back lands on the plain address without re-announcing it.
   const checkoutIntent = useConsumedIntent(UOA_BILLING_CHECKOUT_RETURN_PARAMETER)
   const checkoutReturn = parseUoaBillingCheckoutReturn(checkoutIntent.value)
-  const checkoutNotice = checkoutReturn
-    ? {
-      title: t('checkout.title'),
-      message: checkoutReturn === 'checkout_cancelled'
-        ? t('checkout.cancelled') : t('checkout.complete'),
-    }
-    : null
-
-  useEffect(() => {
-    if (
-      !checkoutReturn
-      || refreshedCheckoutSerial.current === checkoutIntent.serial
-    ) {
-      return
-    }
-    refreshedCheckoutSerial.current = checkoutIntent.serial
-    const scope = billingCapability.data?.scope
-    if (!scope) return
-    for (const queryKey of [
-      billingCreditsKey(scope),
-      billingRecurringAddonsKey(scope),
-      ...(canReadStatement ? [billingStatementKey(scope)] : []),
-    ]) {
-      void queryClient.refetchQueries({
-        exact: true,
-        queryKey,
-        type: 'all',
-      })
-    }
-  }, [billingCapability.data?.scope, canReadStatement, checkoutIntent.serial, checkoutReturn, queryClient])
+  const paymentRefresh = useBillingReturnRefresh(checkoutReturn ? checkoutIntent.serial : null)
+  const purchaseStatus = paymentRefresh.purchaseStatus
+  const needsAttention = paymentRefresh.status === 'failed'
+    || paymentRefresh.status === 'purchaseProjectionRefreshFailed'
+    || (purchaseStatus && ['requires_action', 'failed', 'expired', 'needs_review'].includes(purchaseStatus.state))
+  const returnTone = needsAttention ? 'warning' : purchaseStatus?.state === 'succeeded' ? 'success' : 'info'
+  const continuePaymentError = billingActionErrorMessage(paymentRefresh.continuePaymentError)
+  const returnPath = readBillingReturn()
+  const showReturn = checkoutReturn !== null || paymentRefresh.status !== 'idle'
 
   if (!me) {
     return (
@@ -95,22 +72,46 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
         title={view === 'statement' ? t('statement.title') : t(titleKey)}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-10 py-9">
-        {/* The prototype reads as a single dense column, not the admin's
-            usual edge-to-edge body — this page caps its own content width
-            rather than using the shared full-width `PageBody`. */}
-        <div className="mx-auto grid w-full max-w-[1040px] gap-8">
-          {checkoutNotice && (
+      <PageBody>
+          {showReturn && (
             <div data-testid="uoa-billing-checkout-return">
-              <Notice padding="lg" role="status" tone="info">
+              <Notice padding="lg" role={needsAttention ? 'alert' : 'status'} tone={returnTone}>
                 <div className="font-semibold text-[color:var(--tx)]">
-                  {checkoutNotice.title}
+                  {purchaseStatus?.title ?? t('checkout.title')}
                 </div>
                 <p className="mt-1 text-sm">
-                  {checkoutNotice.message}
+                  {purchaseStatus?.message ?? t(paymentRefresh.status === 'failed' ? 'checkout.refreshFailed'
+                    : paymentRefresh.status === 'refreshed' ? 'checkout.refreshed' : 'checkout.refreshing')}
                 </p>
+                {purchaseStatus && (paymentRefresh.status === 'failed'
+                  || paymentRefresh.status === 'purchaseProjectionRefreshFailed') && (
+                  <p className="mt-1 text-sm">{t(paymentRefresh.status === 'purchaseProjectionRefreshFailed'
+                    ? 'checkout.detailsRefreshFailed' : 'checkout.refreshFailed')}</p>
+                )}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {paymentRefresh.canContinuePayment && (
+                    <button className="admin-button admin-button-primary" type="button"
+                      disabled={paymentRefresh.continuePaymentPending}
+                      onClick={() => { void paymentRefresh.continuePayment() }}>
+                      {t('checkout.continuePayment')}
+                    </button>
+                  )}
+                  <button className="admin-button admin-button-secondary" type="button"
+                    disabled={paymentRefresh.status === 'refreshing'} onClick={paymentRefresh.refresh}>
+                    {t('checkout.refresh')}
+                  </button>
+                </div>
+                {continuePaymentError && (
+                  <p className="mt-2 text-sm text-[color:var(--danger-text)]" role="alert">
+                    {continuePaymentError}
+                  </p>
+                )}
               </Notice>
             </div>
+          )}
+          {returnPath && (
+            <Link className="admin-button admin-button-secondary justify-self-start"
+              to={returnPath} onClick={clearBillingReturn}>{t('recovery.back')}</Link>
           )}
           {view === 'usage' ? (
             <>
@@ -131,8 +132,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
           ) : (
             canReadStatement && <UoaBillingStatementPanel />
           )}
-        </div>
-      </div>
+      </PageBody>
     </section>
   )
 }

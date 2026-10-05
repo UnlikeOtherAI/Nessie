@@ -2,14 +2,20 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  BUDGET_MODE_LABEL,
-  BUDGET_MODE_OPTIONS,
+  budgetModeLabel,
+  budgetModeOptions,
+  budgetPeriodLabel,
+  budgetScopeLabel,
   budgetScopeTitle,
   budgetStanding,
   describeBudgetRule,
   describeBudgetSpend,
 } from '../src/components/features/usage/budget-presentation.js'
 import type { BudgetStatus } from '../src/facades/usage/types.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+
+await initializeLocalization()
+await i18n.changeLanguage('en-GB')
 
 // Plan §8.6 and the build brief's decision: the stored modes keep their names,
 // a person reads Inherit · Warn · Stop automations · Switch to a cheaper model
@@ -40,7 +46,7 @@ const budget = (over: Partial<BudgetStatus> = {}): BudgetStatus => ({
 
 test('the five modes read as what they do, in the decided order', () => {
   assert.deepEqual(
-    BUDGET_MODE_OPTIONS.map((option) => [option.value, option.label]),
+    budgetModeOptions().map((option) => [option.value, option.label]),
     [
       ['off', 'Inherit'],
       ['warn', 'Warn'],
@@ -49,24 +55,24 @@ test('the five modes read as what they do, in the decided order', () => {
       ['unlimited', 'Unlimited'],
     ],
   )
-  for (const option of BUDGET_MODE_OPTIONS) {
+  for (const option of budgetModeOptions()) {
     assert.ok(option.description && option.description.length > 20, option.value)
-    assert.equal(BUDGET_MODE_LABEL[option.value], option.label)
+    assert.equal(budgetModeLabel(option.value), option.label)
   }
 })
 
 test('a budget is a sentence, and its money is an estimate', () => {
   assert.equal(
     describeBudgetRule(budget()),
-    'Capped at an estimated $100.00 a month; warns the owners at 80%.',
+    'Capped at an estimated US$100.00 a month; warns the owners at 80%.',
   )
   assert.equal(
     describeBudgetRule(budget({ mode: 'enforce', tokenLimit: 1_000_000, blockHumansWhenOver: true })),
-    'Over an estimated $100.00 or 1,000,000 tokens a month, automations and people’s requests stop; warns the owners at 80%.',
+    'Over an estimated US$100.00 or 1,000,000 tokens a month, automations and people’s requests stop; warns the owners at 80%.',
   )
   assert.equal(
     describeBudgetRule(budget({ mode: 'degrade', degradeModel: 'gpt-5-mini', period: 'weekly' })),
-    'Over an estimated $100.00 a week, work switches to gpt-5-mini; warns the owners at 80%.',
+    'Over an estimated US$100.00 a week, work switches to gpt-5-mini; warns the owners at 80%.',
   )
   assert.equal(describeBudgetRule(budget({ mode: 'off' })), 'Inherits the budget above it.')
   assert.equal(describeBudgetRule(budget({ mode: 'unlimited' })), 'No cap, and the budgets above it do not apply.')
@@ -74,7 +80,7 @@ test('a budget is a sentence, and its money is an estimate', () => {
     describeBudgetRule(budget({ costLimitUsd: null })),
     'Has no cap yet, so it never warns or stops anything.',
   )
-  assert.equal(describeBudgetSpend(budget()), '120,000 tokens and an estimated $40.00 this month.')
+  assert.equal(describeBudgetSpend(budget()), '120,000 tokens and an estimated US$40.00 this month.')
 })
 
 test('a budget says how far through its cap it is, and names a scope that is gone', () => {
@@ -84,4 +90,19 @@ test('a budget says how far through its cap it is, and names a scope that is gon
   assert.deepEqual(budgetStanding(budget({ mode: 'off' })), { label: 'Inherits', tone: 'muted' })
   assert.equal(budgetScopeTitle(budget({ scopeName: null })), 'A removed team')
   assert.equal(budgetScopeTitle(budget({ scopeName: null, scopeType: 'organization' })), 'The organisation')
+  assert.equal(budgetScopeLabel('team'), 'Team')
+  assert.equal(budgetPeriodLabel('monthly'), 'Each month')
+})
+
+test('presentation helpers follow the selected language after import', async () => {
+  try {
+    await i18n.changeLanguage('cs')
+    assert.equal(budgetModeLabel('enforce'), 'Zastavit automatizace')
+    assert.equal(budgetScopeTitle(budget({ scopeName: null })), 'Odebraný tým')
+    assert.match(describeBudgetRule(budget()), /odhadovaných/)
+    assert.match(describeBudgetSpend(budget()), /tokenů/)
+    assert.deepEqual(budgetStanding(budget()), { label: 'Využito 40 %', tone: 'success' })
+  } finally {
+    await i18n.changeLanguage('en-GB')
+  }
 })

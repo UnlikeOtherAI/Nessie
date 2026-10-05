@@ -75,7 +75,7 @@ try {
     { name: 'mobile', width: 390, height: 844 },
   ]) {
     for (const [palette, theme] of [['light', 'daylight'], ['dark', 'midnight']]) {
-      const context = await browser.newContext({ viewport, locale: 'en-GB', acceptDownloads: true })
+      const context = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, locale: 'en-GB', acceptDownloads: true })
       await context.addInitScript((selectedTheme) => {
         window.localStorage.setItem('nessie.admin.token', 'invoice-fixture')
         window.localStorage.setItem('nessie.theme.choice', selectedTheme)

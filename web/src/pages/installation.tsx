@@ -314,7 +314,7 @@ $COMPOSE up -d`}</code></pre>
 
     <h2>Signing in</h2>
     <p>
-      Nessie authenticates people through UnlikeOtherAI (UOA), which is also the authority for the
+      Nessie authenticates people through UnlikeOtherAI, which also manages the
       organisation and team structure. The admin login page shows a single “Sign in with SSO” button.
     </p>
     <p>

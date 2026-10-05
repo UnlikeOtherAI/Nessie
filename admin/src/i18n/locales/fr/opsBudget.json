@@ -130,5 +130,80 @@
     "editTitle": "Modifier le budget",
     "newTitle": "Nouveau budget",
     "deleteBody": "{{scope}} suivra le budget parent le plus proche, le cas échéant. Vous pourrez définir un nouveau budget plus tard."
-  }
+  },
+  "presentation": {
+    "noPrice": "Sans prix",
+    "mode": {
+      "off": "Hériter",
+      "warn": "Avertir",
+      "enforce": "Arrêter les automatisations",
+      "degrade": "Passer à un modèle moins coûteux",
+      "unlimited": "Illimité"
+    },
+    "modeDescription": {
+      "off": "Aucun budget propre : le budget supérieur s’applique.",
+      "warn": "Avertir les propriétaires lorsque le seuil est atteint. Rien ne s’arrête.",
+      "enforce": "Au-delà du plafond, les exécutions planifiées et automatiques s’arrêtent. Les demandes des personnes continuent sauf si vous les bloquez aussi.",
+      "degrade": "Au-delà du plafond, le travail continue avec un modèle moins coûteux de votre choix.",
+      "unlimited": "Aucun plafond ; les budgets supérieurs ne s’appliquent pas."
+    },
+    "period": {
+      "weekly": "Chaque semaine",
+      "monthly": "Chaque mois",
+      "yearly": "Chaque année"
+    },
+    "scope": {
+      "organization": "Organisation",
+      "team": "Équipe",
+      "project": "Projet"
+    },
+    "removed": {
+      "organization": "L’organisation",
+      "team": "Une équipe supprimée",
+      "project": "Un projet supprimé"
+    },
+    "cap": {
+      "cost": "un montant estimé de {{amount}}",
+      "tokens": "{{tokens}} jetons",
+      "joiner": " ou ",
+      "period": {
+        "weekly": "{{caps}} par semaine",
+        "monthly": "{{caps}} par mois",
+        "yearly": "{{caps}} par an"
+      }
+    },
+    "rule": {
+      "inherits": "Hérite du budget supérieur.",
+      "unlimited": "Aucun plafond ; les budgets supérieurs ne s’appliquent pas.",
+      "noCap": "Aucun plafond pour le moment : rien n’est averti ni arrêté.",
+      "warn": "Plafond de {{caps}} ; avertit les propriétaires à {{percent}} %.",
+      "enforce": "Au-delà de {{caps}}, les automatisations s’arrêtent ; avertit les propriétaires à {{percent}} %.",
+      "enforcePeople": "Au-delà de {{caps}}, les automatisations et les demandes des personnes s’arrêtent ; avertit les propriétaires à {{percent}} %.",
+      "degrade": "Au-delà de {{caps}}, le travail passe à {{model}} ; avertit les propriétaires à {{percent}} %.",
+      "cheaperModel": "un modèle moins coûteux"
+    },
+    "spend": {
+      "weekly": "{{tokens}} jetons et un montant estimé de {{amount}} cette semaine.",
+      "monthly": "{{tokens}} jetons et un montant estimé de {{amount}} ce mois-ci.",
+      "yearly": "{{tokens}} jetons et un montant estimé de {{amount}} cette année."
+    },
+    "storage": {
+      "noCap": "{{used}} stockés ; aucun plafond de stockage.",
+      "capped": "{{used}} stockés sur un plafond de {{cap}}."
+    },
+    "standing": {
+      "noCap": "Aucun plafond",
+      "over": "Plafond dépassé",
+      "used": "{{percent}} % utilisé",
+      "inherits": "Hérite"
+    },
+    "units": {
+      "B": "o",
+      "KB": "Ko",
+      "MB": "Mo",
+      "GB": "Go",
+      "TB": "To"
+    }
+  },
+  "deleteFailed": "Le budget n’a pas pu être supprimé."
 }

@@ -1187,6 +1187,7 @@ model User {
   ownedOutcomeJobSpecialists            OutcomeJobSpecialist[]                 @relation("OutcomeJobTargetOwner")
   messageConversationReadStates         MessageConversationReadState[]
   userAlerts                            UserAlert[]
+  billingAttentionReconciliations       BillingAttentionReconciliation[]
   disclosureGrants                      DisclosureGrant[]
   scopeDisclosureGrants                 ScopeDisclosureGrant[]
   messageDisclosureSources              MessageDisclosureSource[]
@@ -1501,6 +1502,7 @@ model Organization {
   resourceLocks                         ResourceLock[]
   userStatuses                          UserStatus[]
   userAlerts                            UserAlert[]
+  billingAttentionReconciliations       BillingAttentionReconciliation[]
   feedback                              Feedback[]
   favorites                             Favorite[]
   productAccountLinks                   ProductAccountLink[]
@@ -2701,6 +2703,8 @@ model Team {
   plans                    Plan[]
   approvalRequests         ApprovalRequest[]
   productEnablements       ProductTeamEnablement[]
+  billingAlerts            UserAlert[]               @relation("BillingTeamAlert")
+  billingAttentionReconciliations BillingAttentionReconciliation[]
   agentBrowsers            AgentBrowser[]
   browserCookieImports     BrowserCookieImport[]
   productIntegrationRuns   ProductIntegrationRun[]
@@ -2992,6 +2996,10 @@ enum UserAlertKind {
   /// be signed as: once per health revision, to the organisation's owners, and
   /// shown only while the team's sync still needs Sync as me.
   deep_crm_sync_health
+  /// A UOA-projected credit or payment action for one exact team.
+  billing_attention
+  /// A UOA-authorised funding request delivered to its exact recipients.
+  billing_funding_request
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -3028,6 +3036,8 @@ model UserAlert {
   // The team's DeepCRM enablement a `deep_crm_*` alert is about; deleting it
   // (the team, or the organisation) deletes the row.
   productTeamEnablementId   String?                  @map("product_team_enablement_id") @db.Uuid
+  /// Exact customer-billing team; these rows never cross the selected-team boundary.
+  billingTeamId             String?                  @map("billing_team_id") @db.Uuid
   // A source-event generation key. New attention rows must carry one; legacy
   // mention rows predate this field and remain NULL.
   eventKey                  String?                  @map("event_key")
@@ -3063,6 +3073,7 @@ model UserAlert {
   commsEndpoint             CommsEndpoint?           @relation(fields: [commsEndpointId], references: [id], onDelete: Cascade)
   commsConversation         CommsConversation?       @relation(fields: [commsConversationId], references: [id], onDelete: Cascade)
   productTeamEnablement     ProductTeamEnablement?   @relation("ProductTeamEnablementAlert", fields: [productTeamEnablementId], references: [id], onDelete: Cascade)
+  billingTeam               Team?                    @relation("BillingTeamAlert", fields: [billingTeamId], references: [id], onDelete: Cascade)
   actorUser                 User?                    @relation("UserAlertActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
 
@@ -3080,7 +3091,26 @@ model UserAlert {
   @@index([commsConversationId])
   @@index([localInferenceBindingId])
   @@index([productTeamEnablementId])
+  @@index([billingTeamId, userId, kind])
   @@map("user_alerts")
+}
+
+/// Orders overlapping verified credits reads before they reconcile one
+/// recipient's current-team billing attention. This stores no billing facts
+/// and grants no visibility; alert reads still re-check live team membership.
+model BillingAttentionReconciliation {
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  generation     BigInt   @default(0)
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, teamId, userId])
+  @@map("billing_attention_reconciliations")
 }
 
 // A scoped notification entitlement, including UOA members who have never

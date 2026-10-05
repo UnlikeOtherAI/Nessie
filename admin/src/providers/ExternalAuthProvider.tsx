@@ -6,9 +6,11 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AuthSessionState } from '@nessie/client-core'
+import { ExternalAuthNotice } from '../components/overlays/ExternalAuthNotice'
 import i18n from '../i18n/i18n'
-import { completeExternalAuthCallback } from '../lib/external-auth-completion'
+import { completeExternalAuthCallback, type ExternalAuthCompletionResult } from '../lib/external-auth-completion'
 import { completedExternalAuthCallbackCache } from '../lib/pkce'
 import { isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
@@ -20,21 +22,17 @@ import {
   type ExternalAuthNavigation,
 } from './external-auth-navigation'
 
-const noticeClass = [
-  'fixed inset-x-0 top-2 z-50 mx-auto w-fit max-w-[min(90vw,32rem)]',
-  'rounded-xl border border-[color:var(--danger-border,rgba(220,80,80,0.45))]',
-  'bg-[color:var(--surface-overlay,var(--app-surface,#1c1f24))] px-4 py-2',
-  'text-[13px] leading-snug text-[color:var(--danger-text,#f2a0a0)] shadow-lg',
-].join(' ')
-
 type NativeCallbackWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
   __nessieExternalAuthCallback?: (url: string) => Promise<void>
 }
 
+type NoticeKey = Exclude<ExternalAuthCompletionResult, { outcome: 'completed' }>['messageKey']
+
 export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   const { addAccount, login, recoveryExchange, sessionState } = useAuthSession()
-  const [notice, setNotice] = useState<string | null>(null)
+  const { t } = useTranslation('auth')
+  const [notice, setNotice] = useState<NoticeKey | null>(null)
   const navigateRef = useRef<(path: string) => void>(() => undefined)
   const sessionStateRef = useRef(sessionState)
   sessionStateRef.current = sessionState
@@ -53,8 +51,9 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   }, [sessionState])
 
   const hub = useMemo(() => {
-    const publishTerminalResult = (message: string, returnPath: string, cancelled = false): void => {
-      setNotice(message)
+    const publishTerminalResult = (messageKey: NoticeKey, returnPath: string, cancelled = false): void => {
+      setNotice(messageKey)
+      const message = i18n.t(`externalAuth.${messageKey}`, { ns: 'auth' })
       // Settle any screen that started this sign-in and is still showing a
       // spinner (the login screen subscribes while unauthenticated).
       window.dispatchEvent(new CustomEvent(NATIVE_EXTERNAL_AUTH_EVENT, {
@@ -80,14 +79,14 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         navigateRef.current(result.returnPath)
       } else {
         publishTerminalResult(
-          i18n.t(`externalAuth.${result.messageKey}`, { ns: 'auth' }),
+          result.messageKey,
           result.returnPath,
           result.outcome === 'cancelled',
         )
       }
       return result.claimed
     }, completedExternalAuthCallbackCache, async () => {
-      publishTerminalResult(i18n.t('externalAuth.expired', { ns: 'auth' }), '/login')
+      publishTerminalResult('expired', '/login')
     })
   }, [])
 
@@ -104,7 +103,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
 
   const handleWebLocation = useCallback((url: string, origin: string) => {
     void hub.handleWebUrl(url, origin).catch(() => {
-      setNotice(i18n.t('externalAuth.failed', { ns: 'auth' }))
+      setNotice('failed')
     })
   }, [hub])
 
@@ -133,7 +132,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         })
         if (disposed) unlisten()
       })().catch(() => {
-        if (!disposed) setNotice(i18n.t('externalAuth.failed', { ns: 'auth' }))
+        if (!disposed) setNotice('failed')
       })
     }
 
@@ -156,7 +155,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   return (
     <ExternalAuthNavigationContext.Provider value={value}>
       {children}
-      {notice ? <p role="alert" className={noticeClass}>{notice}</p> : null}
+      {notice ? <ExternalAuthNotice message={t(`externalAuth.${notice}`)} /> : null}
     </ExternalAuthNavigationContext.Provider>
   )
 }

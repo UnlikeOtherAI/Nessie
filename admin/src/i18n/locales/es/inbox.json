@@ -93,6 +93,15 @@
     "deepCrmToolsChangedTeam": "DeepCRM añadió o cambió herramientas de {{team}} que necesitan autorización",
     "deepCrmToolsChanged": "DeepCRM añadió o cambió herramientas que necesitan autorización",
     "deepCrmSyncTeam": "La sincronización de DeepCRM de {{team}} necesita que vuelvas a iniciar sesión",
-    "deepCrmSync": "La sincronización de DeepCRM necesita que vuelvas a iniciar sesión"
+    "deepCrmSync": "La sincronización de DeepCRM necesita que vuelvas a iniciar sesión",
+    "billingAttention": {
+      "low_credits": "Al equipo le quedan pocos créditos",
+      "credits_exhausted": "El equipo se ha quedado sin créditos",
+      "payment_action_required": "Un pago del equipo requiere atención",
+      "card_expired": "La tarjeta de pago del equipo ha caducado",
+      "auto_top_up_paused": "La recarga automática se ha detenido",
+      "unknown": "La facturación del equipo requiere atención"
+    },
+    "billingFundingRequest": "Un miembro del equipo pidió al responsable de facturación que revisara los pagos"
   }
 }

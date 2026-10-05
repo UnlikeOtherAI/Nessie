@@ -16,7 +16,7 @@ try {
     { height: 900, name: 'desktop', width: 1440 },
     { height: 844, name: 'mobile', width: 390 },
   ]) {
-    const page = await browser.newPage({ viewport })
+    const page = await browser.newPage({ viewport, hasTouch: viewport.width < 1024 })
     page.on('pageerror', (error) => console.error(`billing privacy page error: ${error.message}`))
     page.on('console', (message) => {
       if (message.type() === 'error') console.error(`billing privacy browser error: ${message.text()}`)
@@ -27,7 +27,7 @@ try {
     await page.getByText('Standard', { exact: true }).waitFor()
     const visible = await page.locator('body').innerText()
     assert.match(visible, /Total due/)
-    assert.match(visible, /Usage charges/)
+    assert.match(visible, /Usage charges/i)
     assert.match(visible, /Example User/)
     assert.doesNotMatch(visible, /provider cost|markup|tokens|raw units|cache.write|reasoning/i)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)

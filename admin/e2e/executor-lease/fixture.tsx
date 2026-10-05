@@ -71,6 +71,7 @@ const FixtureComposer = ({
       inviteErrors={{}}
       invitingAgentId={null}
       isSendPending={false}
+      hasUnresolvedAttempt={false}
       mentionEntities={[]}
       mentionInvite={{
         error: null, onCancel: () => {}, onInviteAndSend: () => {}, onSendWithoutInviting: () => {},

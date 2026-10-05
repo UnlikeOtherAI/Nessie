@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { BillingStatementV2 } from '@unlikeotherai/billing-statement-protocol'
+import { SectionLabel } from '../../primitives/SectionLabel'
 import { Row } from '../../shared/RowList'
 import { EmptyLine, FlatList } from './UoaBillingStatementParts'
 
@@ -11,18 +12,20 @@ export const UoaBillingStatementDetails = ({ statement }: { statement: BillingSt
   return (
     <>
       <section className="mt-8">
-        <h2 className="mb-1 text-[17px] font-semibold text-[color:var(--tx)]">{t('details.lineItems')}</h2>
+        <SectionLabel as="h2" className="mb-1" size="sm">{t('details.lineItems')}</SectionLabel>
         {statement.commercial_lines.length === 0 ? <EmptyLine>{t('details.noLineItems')}</EmptyLine> : (
           <FlatList>
             {statement.commercial_lines.map((line) => (
-              <Row key={line.id} subtitle={line.detail} title={line.label}
-                trailing={<span className="font-mono text-[color:var(--tx)]">{line.amount.display}</span>} />
+              <Row key={line.id} title={<span className="whitespace-normal break-words">{line.label}</span>}
+                trailing={<span className="font-mono text-[color:var(--tx)]">{line.amount.display}</span>}>
+                <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{line.detail}</span>
+              </Row>
             ))}
           </FlatList>
         )}
       </section>
       <section className="mt-8">
-        <h2 className="mb-1 text-[17px] font-semibold text-[color:var(--tx)]">{t('cycles.usageCharges')}</h2>
+        <SectionLabel as="h2" className="mb-1" size="sm">{t('cycles.usageCharges')}</SectionLabel>
         {statement.usage.lines.length === 0 ? <EmptyLine>{t('details.noMeteredUsage')}</EmptyLine> : (
           <FlatList>
             {statement.usage.lines.map((line) => (
@@ -38,7 +41,7 @@ export const UoaBillingStatementDetails = ({ statement }: { statement: BillingSt
       </section>
       {statement.usage.user_totals.length > 0 && (
         <section className="mt-8">
-          <h2 className="mb-1 text-[17px] font-semibold text-[color:var(--tx)]">{t('details.people')}</h2>
+          <SectionLabel as="h2" className="mb-1" size="sm">{t('details.people')}</SectionLabel>
           <FlatList>
             {statement.usage.user_totals.map((user) => (
               <Row key={user.user_id} subtitle={user.name ? user.email : undefined}

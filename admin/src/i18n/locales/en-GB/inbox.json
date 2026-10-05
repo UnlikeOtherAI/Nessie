@@ -93,6 +93,15 @@
     "deepCrmToolsChangedTeam": "DeepCRM added or changed tools for {{team}} that need a grant",
     "deepCrmToolsChanged": "DeepCRM added or changed tools that need a grant",
     "deepCrmSyncTeam": "DeepCRM sync for {{team}} needs you to sign in again",
-    "deepCrmSync": "DeepCRM sync needs you to sign in again"
+    "deepCrmSync": "DeepCRM sync needs you to sign in again",
+    "billingAttention": {
+      "low_credits": "Team credits are running low",
+      "credits_exhausted": "The team has run out of credits",
+      "payment_action_required": "A billing payment needs attention",
+      "card_expired": "The team's payment card has expired",
+      "auto_top_up_paused": "Automatic top-up has stopped",
+      "unknown": "Team billing needs attention"
+    },
+    "billingFundingRequest": "A team member asked the billing manager to review billing"
   }
 }

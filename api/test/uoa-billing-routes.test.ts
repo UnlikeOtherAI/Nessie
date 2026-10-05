@@ -24,7 +24,11 @@ const context = (
 const makeApp = (role: 'member' | 'owner' | 'admin') => {
   const app = Fastify({ logger: false })
   registerBillingRoutes(app, {
-    prisma: {},
+    prisma: {
+      billingAttentionReconciliation: {
+        upsert: async () => ({ generation: 1n }),
+      },
+    },
     requireActorContext: () => context(role),
   } as never)
   return app
@@ -89,7 +93,7 @@ test('local roles never preempt UOA billing authority', async () => {
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/billing/statement',
+      url: '/api/billing/statement?locale=en-GB',
     })
     // The empty test deployment is unconfigured. Crucially, this is not a
     // local-role 403; UOA is the only billing-manager authority.
@@ -103,12 +107,132 @@ test('active team members can request shared credits and add-on status', async (
   const app = makeApp('member')
   try {
     for (const url of [
-      '/api/billing/credits',
-      '/api/billing/recurring-addons',
+      '/api/billing/credits?locale=en-GB',
+      '/api/billing/recurring-addons?locale=en-GB',
     ]) {
       const response = await app.inject({ method: 'GET', url })
       assert.notEqual(response.statusCode, 403, url)
     }
+  } finally {
+    await app.close()
+  }
+})
+
+test('customer billing queries require one supported locale and reject extra fields', async () => {
+  const app = makeApp('owner')
+  try {
+    for (const url of [
+      '/api/billing/credits?locale=cs-CZ',
+      '/api/billing/credits?locale=cs&extra=1',
+      '/api/billing/credits?locale=cs&locale=de',
+    ]) {
+      const response = await app.inject({ method: 'GET', url })
+      assert.equal(response.statusCode, 400, url)
+    }
+    const valid = await app.inject({ method: 'GET', url: '/api/billing/credits?locale=cs' })
+    assert.equal(valid.statusCode, 503, 'a supported locale reaches the unconfigured UOA service')
+    const legacy = await app.inject({ method: 'GET', url: '/api/billing/credits' })
+    assert.equal(legacy.statusCode, 503, 'an omitted locale preserves legacy English behavior')
+  } finally {
+    await app.close()
+  }
+})
+
+test('purchase status requires an exact opaque id and supported locale', async () => {
+  const app = makeApp('owner')
+  try {
+    for (const url of [
+      '/api/billing/credits/purchase-status?locale=cs',
+      '/api/billing/credits/purchase-status?locale=cs&purchase_id=',
+      '/api/billing/credits/purchase-status?locale=cs&purchase_id=p-1&extra=x',
+      '/api/billing/credits/purchase-status?locale=cs&purchase_id=p-1&purchase_id=p-2',
+      '/api/billing/credits/purchase-status?locale=cs-CZ&purchase_id=p-1',
+    ]) {
+      const response = await app.inject({ method: 'GET', url })
+      assert.equal(response.statusCode, 400, url)
+    }
+    const valid = await app.inject({
+      method: 'GET', url: '/api/billing/credits/purchase-status?locale=cs&purchase_id=p-1',
+    })
+    assert.equal(valid.statusCode, 503)
+    const legacy = await app.inject({
+      method: 'GET', url: '/api/billing/credits/purchase-status?purchase_id=p-1',
+    })
+    assert.equal(legacy.statusCode, 503, 'omitted locale defaults to the established English presentation')
+  } finally {
+    await app.close()
+  }
+})
+
+test('funding mutations defer manager authority to UOA', async () => {
+  const app = makeApp('member')
+  try {
+    for (const request of [
+      {
+        method: 'POST' as const,
+        url: '/api/billing/credits/top-ups/offer-example?locale=en-GB',
+      },
+      {
+        method: 'POST' as const,
+        url: '/api/billing/credits/auto-top-up/options/option-example/setup?locale=en-GB',
+      },
+      {
+        method: 'POST' as const,
+        url: '/api/billing/credits/auto-top-up/disable?locale=en-GB',
+      },
+      {
+        method: 'POST' as const,
+        url: '/api/billing/recurring-addons/offers/privacy/subscribe?locale=en-GB',
+      },
+    ]) {
+      const response = await app.inject(request)
+      assert.equal(response.statusCode, 503, request.url)
+    }
+  } finally {
+    await app.close()
+  }
+})
+
+test('billing manager request accepts no client-supplied recipient or billing subject', async () => {
+  const app = makeApp('member')
+  try {
+    const forged = await app.inject({
+      method: 'POST',
+      url: '/api/billing/credits/funding-request?locale=cs',
+      payload: { recipient_user_ids: ['forged-manager'], user_id: 'other-user' },
+    })
+    assert.equal(forged.statusCode, 400)
+    const unsupportedLocale = await app.inject({
+      method: 'POST',
+      url: '/api/billing/credits/funding-request?locale=cs-CZ',
+    })
+    assert.equal(unsupportedLocale.statusCode, 400)
+  } finally {
+    await app.close()
+  }
+})
+
+test('browser cannot submit a funding action body or billing subject', async () => {
+  const app = makeApp('owner')
+  try {
+    const topUp = await app.inject({
+      method: 'POST',
+      payload: { offer_id: 'other', organisation_id: 'other-org' },
+      url: '/api/billing/credits/top-ups/offer-example',
+    })
+    assert.equal(topUp.statusCode, 400)
+
+    const cancellation = await app.inject({
+      method: 'POST',
+      payload: {
+        choice: 'cancel_addon',
+        idempotency_key: 'i'.repeat(32),
+        preview_token: 'p'.repeat(48),
+        subscription_id: 'forged-subscription',
+      },
+      url: '/api/billing/recurring-addons/cancellation/confirm',
+    })
+    assert.equal(cancellation.statusCode, 400)
   } finally {
     await app.close()
   }
@@ -214,6 +338,25 @@ test('browser cannot submit a funding action body or billing subject', async () 
       url: '/api/billing/recurring-addons/cancellation/confirm',
     })
     assert.equal(cancellation.statusCode, 400)
+  } finally {
+    await app.close()
+  }
+})
+
+test('cycle and invoice reads accept a supported locale and refuse ambiguous presentation inputs', async () => {
+  const app = makeApp('owner')
+  try {
+    for (const path of ['/api/billing/cycles', '/api/billing/cycles/detail?cycle_id=cycle-1',
+      '/api/billing/invoices?charge_month=2026-10',
+      '/api/billing/invoices/detail?invoice_id=invoice-1']) {
+      const separator = path.includes('?') ? '&' : '?'
+      for (const query of ['locale=xx', 'locale=cs&locale=de', 'locale=cs&extra=1']) {
+        const response = await app.inject({ method: 'GET', url: `${path}${separator}${query}` })
+        assert.equal(response.statusCode, 400)
+      }
+      const valid = await app.inject({ method: 'GET', url: `${path}${separator}locale=cs` })
+      assert.equal(valid.statusCode, 503, 'supported locale reaches the unconfigured billing service')
+    }
   } finally {
     await app.close()
   }

@@ -59,7 +59,9 @@ one fails, and any failure fails the run.
 
 For local verification, create and migrate two dedicated disposable databases,
 export both URLs and run the same script, optionally with Turbo `--filter`
-arguments. Verify before pushing. Ordinary `pnpm test` still builds through
+arguments. Use `TZ=UTC`, matching CI: node-postgres interprets Prisma
+`timestamp without time zone` values in the process timezone, so a local
+non-UTC zone shifts memory-consolidation cutoff times. Verify before pushing. Ordinary `pnpm test` still builds through
 Turbo and orders worker before API against one database; never use `--only`
 by itself to imitate the isolated runner.
 

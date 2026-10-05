@@ -181,3 +181,10 @@ its link keeps the full `navigation.projects` name for accessibility and hover.
 The admin passes localized copy to the shared `@nessie/sign-in-surface`
 components, including their download links and illustrative showcase. The
 public website may continue to use the package's British English defaults.
+
+Operational usage and budgets translate their modes, scope labels, warnings,
+spending summaries and unknown-price state through `opsBudget`. Presentation
+helpers resolve the shared i18n language when called, not when imported, so an
+open screen follows a language change. Number and currency formatting uses the
+same active locale; estimated USD remains USD. Budget identifiers, enforcement,
+periods and stored amounts are unchanged.

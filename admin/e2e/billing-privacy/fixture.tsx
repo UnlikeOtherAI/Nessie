@@ -29,7 +29,7 @@ const statement: BillingStatementV2 = {
 }
 const client = {
   get: async (path: string) => {
-    if (path === '/api/billing/statement') return statement
+    if (new URL(path, 'https://fixture.invalid').pathname === '/api/billing/statement') return statement
     if (path === '/api/billing/capability') {
       return { canManageBilling: true, canReadStatement: true, scope }
     }
@@ -42,7 +42,7 @@ queries.setQueryData(billingCapabilityKey(null), {
   canReadStatement: true,
   scope,
 })
-queries.setQueryData(billingStatementKey(scope), statement)
+queries.setQueryData(billingStatementKey(scope, 'en-GB'), statement)
 
 await initializeLocalization()
 

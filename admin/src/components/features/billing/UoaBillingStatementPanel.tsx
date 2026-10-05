@@ -15,18 +15,13 @@ import {
   useUoaBillingHostedAction,
   useUoaBillingStatement,
 } from '../../../facades/billing/hooks'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
+import { Card } from '../../shared/Card'
+import { SectionLabel } from '../../primitives/SectionLabel'
 import { Pill } from '../../primitives/Pill'
 import { QueryState } from '../../shared/QueryState'
 import { UoaBillingCancellationDialog } from './UoaBillingCancellationDialog'
 import { UoaBillingStatementDetails } from './UoaBillingStatementDetails'
-
-const BILLING_ACTION_FALLBACK = 'Something went wrong. Try again.'
-
-// A mutation with no error carries `null`, not the fallback sentence — the
-// panel only renders an error block when there is one to show.
-const mutationErrorMessage = (error: unknown): string | null =>
-  error ? formErrorMessage(error, BILLING_ACTION_FALLBACK) : null
 
 const fixedSeats = (plan: { monthly_subscription: { charge_basis: string; seat_policy: string | null } }) =>
   plan.monthly_subscription.charge_basis === 'per_seat'
@@ -69,17 +64,13 @@ export const UoaBillingPlanSummary = () => {
     if (fixedSeats(data.plan) && quantity === null) { setSeatError(true); return }
     setSeatError(false)
     hostedAction.mutate(quantity !== null
-      ? { id: 'upgrade', fixedSeatQuantity: quantity } : 'upgrade', {
-      onSuccess: (result) => {
-        window.location.assign(result.redirect_url)
-      },
-    })
+      ? { id: 'upgrade', fixedSeatQuantity: quantity } : 'upgrade')
   }
 
   return (
     <section data-testid="uoa-billing-plan-summary">
-        <h2 className="mb-3.5 text-[17px] font-semibold text-[color:var(--tx)]">{t('statement.yourPlan')}</h2>
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[color:var(--overlay-weak)] px-6 py-5">
+      <SectionLabel as="h2" className="mb-3" size="sm">{t('statement.yourPlan')}</SectionLabel>
+      <Card className="flex min-w-0 flex-wrap items-center justify-between gap-4">
         <div>
           <div className="text-xl font-semibold tracking-tight text-[color:var(--tx)]">
             {data.plan.display_name}
@@ -92,7 +83,7 @@ export const UoaBillingPlanSummary = () => {
           </div>
         </div>
         {upgrade && (
-          <div className="flex flex-none items-center gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
             {fixedSeats(data.plan) && <label className="text-sm font-medium">{t('statement.fixedSeatsLabel')}
               <input className="mt-1 block min-h-11 w-32 rounded-lg border border-[color:var(--bd)] bg-transparent px-3"
                 type="number" min={1} max={1000000} step={1} required
@@ -109,11 +100,11 @@ export const UoaBillingPlanSummary = () => {
             </button>
           </div>
         )}
-      </div>
+      </Card>
       {seatError && <p className="mt-3 text-xs text-[color:var(--danger-text)]" role="alert">{t('statement.fixedSeatsError')}</p>}
       {hostedAction.error instanceof Error && (
         <div className="mt-3 text-xs text-[color:var(--danger-text)]">
-          {hostedAction.error.message}
+          {billingActionErrorMessage(hostedAction.error)}
         </div>
       )}
     </section>
@@ -157,9 +148,8 @@ export const UoaBillingStatementPanel = () => {
       return
     }
     setSeatError(false)
-    const result = await hostedAction.mutateAsync(quantity !== null
+    await hostedAction.mutateAsync(quantity !== null
       ? { id: 'upgrade', fixedSeatQuantity: quantity } : action.id)
-    window.location.assign(result.redirect_url)
   }
 
   const confirmCancellation = async (
@@ -176,8 +166,8 @@ export const UoaBillingStatementPanel = () => {
 
   const data = statement.data
   const actionError =
-    mutationErrorMessage(hostedAction.error)
-    ?? mutationErrorMessage(previewAction.error)
+    billingActionErrorMessage(hostedAction.error)
+    ?? billingActionErrorMessage(previewAction.error)
   const actionPending =
     hostedAction.isPending
     || previewAction.isPending
@@ -185,12 +175,12 @@ export const UoaBillingStatementPanel = () => {
   const primaryTotal = data && data.totals.length === 1 ? data.totals[0] : null
 
   return (
-    <section data-testid="uoa-billing-statement" className="grid gap-8">
+    <section data-testid="uoa-billing-statement" className="grid min-w-0 grid-cols-1 gap-8">
       <div>
         <div className="flex flex-wrap items-start justify-end gap-4">
           {data && (
             <Pill tone="outline">
-              {data.period.key} · {data.period.state}
+              {data.period.key} · {t(`statement.period.${data.period.state}`)}
             </Pill>
           )}
         </div>
@@ -206,7 +196,7 @@ export const UoaBillingStatementPanel = () => {
               <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <div className="text-[color:var(--tx2)]">{t('statement.totalDue')}</div>
-                  <div className="mt-1 text-[36px] font-semibold tracking-tight text-[color:var(--tx)]">
+                  <div className="mt-1 text-2xl font-semibold tracking-tight text-[color:var(--tx)]">
                     {primaryTotal?.total_due.display
                       ?? (data.totals.length > 0 ? t('statement.currencyTotals', { count: data.totals.length }) : t('statement.totalUnavailable'))}
                   </div>
@@ -244,20 +234,18 @@ export const UoaBillingStatementPanel = () => {
                 <div>
                   <div className="text-sm text-[color:var(--tx2)]">{t('statement.subscription')}</div>
                   <div className="mt-0.5 font-medium text-[color:var(--tx)]">{data.subscription?.display_status ?? t('statement.notSubscribed')}</div>
-                  <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
-                    {data.subscription?.cancel_at_period_end
-                      ? t('statement.cancellationScheduled')
-                      : data.subscription
-                        ? t('statement.managedBySso')
-                        : t('statement.noDirectSubscription')}
-                  </div>
+                  {data.subscription?.cancel_at_period_end && (
+                    <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
+                      {t('statement.cancellationScheduled')}
+                    </div>
+                  )}
                 </div>
               </div>
 
               <UoaBillingStatementDetails statement={data} />
 
               <div className="mt-8">
-                <h2 className="mb-1 text-[17px] font-semibold text-[color:var(--tx)]">{t('statement.actions')}</h2>
+                <SectionLabel as="h2" className="mb-1" size="sm">{t('statement.actions')}</SectionLabel>
                 <ul className="divide-y divide-[color:var(--sep)]">
                   {data.actions.map((action) => (
                     <li className="flex flex-wrap items-center justify-between gap-3 py-3.5" key={action.id}>
@@ -307,7 +295,7 @@ export const UoaBillingStatementPanel = () => {
       {(preview || confirmation) && (
         <UoaBillingCancellationDialog
           confirmation={confirmation}
-          error={mutationErrorMessage(confirmAction.error)}
+          error={billingActionErrorMessage(confirmAction.error)}
           onClose={closeDialog}
           onConfirm={(selection) => {
             void confirmCancellation(selection)
