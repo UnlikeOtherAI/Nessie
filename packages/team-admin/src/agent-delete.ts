@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { AGENT_EDIT_AUTHORITY_ERROR_CODES, resolveAgentEditAuthority, type AgentEditAuthorityErrorCode } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -10,14 +11,27 @@ export type DeleteAgentResult =
   | { kind: 'not_found' }
   | { kind: 'refused'; code: AgentEditAuthorityErrorCode; message: string }
 
-/** Shared soft delete. The transaction revokes every standing way an agent can act. */
+/**
+ * Shared soft delete. The transaction revokes every standing way an agent can act.
+ *
+ * The agent is looked up inside the caller's selected team before any authority
+ * is asked (docs/standards/team-model.md → "The team is the data boundary"):
+ * another team's agent is `not_found`, exactly as a missing id, for an
+ * organisation owner or admin and for its own steward alike. A system agent is
+ * an organisation row every team works with, so it is found and then refused
+ * with its own code.
+ */
 export const deleteAgent = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   agentId: string,
 ): Promise<DeleteAgentResult> => {
   const agent = await prisma.agent.findFirst({
-    where: { id: agentId, organizationId: actorContext.tenant.organizationId },
+    where: {
+      id: agentId,
+      organizationId: actorContext.tenant.organizationId,
+      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actorContext.tenant))],
+    },
     select: {
       deletedAt: true, id: true, organizationId: true, ownerUserId: true,
       systemManaged: true, visibility: true,
@@ -26,6 +40,7 @@ export const deleteAgent = async (
   if (!agent || agent.deletedAt) return { kind: 'not_found' }
   const authority = await resolveAgentEditAuthority(prisma, {
     organizationId: actorContext.tenant.organizationId,
+    teamId: actorContext.tenant.teamId ?? null,
     ...(actorContext.actionContext.uoaIdentity
       ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
       : {}),
