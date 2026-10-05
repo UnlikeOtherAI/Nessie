@@ -53,7 +53,10 @@ source lineage, credentials, conversation history, grants and machine bindings.
 `AgentSnapshotConfigSchema` is strict. The installer selects their own model,
 name, visibility, tools and connected apps. A recommendation is not a grant.
 Tools are bounded by the offered set and the existing protected-policy rule;
-app tool ids resolve to the installing team's connections. Schedules begin paused.
+app tool ids resolve to the installing team's connections. Only selected apps'
+offered operations carry over; destination-only operations and unrelated
+default-on apps are disabled. Protected operations require a fresh grant.
+Normal builtin defaults remain the ordinary agent baseline. Schedules begin paused.
 
 ## Prepared text and checks
 
@@ -105,6 +108,13 @@ team. Instruction and other document versions are `origin: import`,
 `trust: unverified_import`, attributed to the installer with an empty disclosure
 basis. Pictures are independent copies. No run, mailbox, grant, binding or
 membership is copied. Withdrawal does not change already installed agents.
+
+Knowledge and file providers commit their own writes. If setup fails, cleanup
+removes only the newly created agent, its Documents homes and private conversation,
+then its staged files. It must never detach a Documents home into unowned content.
+The final install record, count and audits share a transaction. This compensating
+flow is not atomic across a process crash; failures in both setup and cleanup
+remain visible in the error.
 
 The install records whether learned memories were selected. Declining them
 cannot later become implicit consent through **Load the rest**. Selected memory
