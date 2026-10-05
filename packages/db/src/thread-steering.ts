@@ -5,7 +5,7 @@ import { acquireThreadRunLock, RUN_STEERED_EVENT, runPrincipalWhere } from './th
 import { purposeDrainsAlone } from './thread-serialization.js'
 
 // A message that reaches a working run (docs/standards/tech-and-run-budgets.md
-// → "Active run lifecycle controls").
+// → "A message reaches a working run").
 //
 // While an (agent, thread) run is in flight every new message for that agent
 // waits as a `RunThreadPendingMessage` and is drained into a follow-up run when
