@@ -185,7 +185,10 @@ export const formatListingItemText = (value: ListingItemValue): string => {
   if (name === '') throw shapeError('listing')
   const role = oneLine(value.role)
   const heading = role === '' ? `# ${name}` : `# ${name}\n${role}`
-  return [heading, oneLine(value.summary), block(value.description), block(value.changeNote ?? ''), block(value.declarations ?? '')]
+  return [
+    heading, oneLine(value.summary), block(value.description),
+    block(value.changeNote ?? ''), block(value.declarations ?? ''),
+  ]
     .filter((part) => part !== '').join('\n\n')
 }
 
