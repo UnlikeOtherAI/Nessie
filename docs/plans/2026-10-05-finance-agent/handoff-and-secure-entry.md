@@ -378,6 +378,16 @@ and the current control/hand-back state at read time. Direct browsers and this
 card agent's person-resumed browsers both keep Done blocked until closed;
 hand-back of a resumed browser presses only that agent's cards on its store.
 Continuations atomically inherit unexpired active/allocating sessions. Expired
-sessions currently remain assigned to the parked run for the existing reaper to
-capture and release; immediate expiry capture during continuation is still an
-acceptance gap, and must not be reported as H7 proved.
+sessions remain assigned to the parked run until the continuation worker
+captures/releases them before tool setup, as detailed below. H7 remains pending
+its database and browser acceptance proof.
+
+The continuation worker now captures/releases the parked run's expired leftover
+sessions before tool setup. Live sessions have already moved atomically in the
+API transaction, so this cleanup cannot close an inherited live browser.
+Release has a purpose-specific capability read that allows expiry for capture,
+while the driving lookup continues to reject expired capabilities. This is a
+small timing deviation from the chapter: provider I/O occurs at continuation
+execution, outside the database claim transaction, rather than holding that
+transaction open across provider I/O. A provider that already ended the browser
+cannot supply a final capture; the per-action saved tabs remain the restore source.

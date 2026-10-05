@@ -1,7 +1,7 @@
 import type { BrowserObservation } from '@nessie/browser-cloud'
 
 export type BrowserBoundaryReviewInput = {
-  title: string; url: string; role: string; name: string; labels: string[]
+  action?: string; title: string; url: string; role: string; name: string; labels: string[]
 }
 export type BrowserBoundaryReviewer = (input: BrowserBoundaryReviewInput) => Promise<'reads' | 'could_commit'>
 
@@ -10,11 +10,13 @@ export const reviewBrowserAction = async (
   observation: BrowserObservation,
   nodeId: number | undefined,
   reviewer: BrowserBoundaryReviewer | undefined,
+  action?: string,
 ): Promise<boolean> => {
   if (!reviewer) return false
   const target = observation.nodes.find((node) => node.nodeId === nodeId)
   try {
     return await reviewer({
+      ...(action ? { action: action.slice(0, 30) } : {}),
       title: observation.title.slice(0, 256), url: observation.url.slice(0, 1024),
       role: (target?.role ?? 'keyboard target').slice(0, 80),
       name: (target?.name ?? '').slice(0, 256),

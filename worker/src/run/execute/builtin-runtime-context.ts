@@ -41,7 +41,7 @@ export const createBuiltinToolExecutor = ({
     if (!browserBoundaryReviewer) return 'could_commit'
     let origin: string
     try { origin = new URL(page.url).origin } catch { return 'could_commit' }
-    const key = JSON.stringify([origin, page.role, page.name])
+    const key = JSON.stringify([origin, page])
     let verdict = reviewVerdicts.get(key)
     if (!verdict) {
       verdict = browserBoundaryReviewer(page).catch(() => 'could_commit' as const)

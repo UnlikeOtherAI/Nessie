@@ -7,7 +7,8 @@ export const DRAFTS_ONLY_BLOCKED_SITES = [
   'hmrc.gov.uk', 'tax.service.gov.uk', 'irs.gov',
 ] as const
 const PAYMENT_HOSTS = ['api.stripe.com', 'checkout.stripe.com', 'api.paypal.com', 'api.braintreegateway.com']
-const COMMIT_PATH = /(?:^|\/)(?:checkout|place-order|place_order|submit-order|submit_order|payment|payments|pay)(?:\/|$)/i
+const COMMIT_PATH =
+  /(?:^|\/)(?:checkout|place-order|place_order|submit-order|submit_order|payment|payments|pay)(?:\/|$)/i
 const beneath = (host: string, domain: string): boolean => host === domain || host.endsWith(`.${domain}`)
 
 /** Only structural URL facts; action meaning belongs to the independent model. */
@@ -22,7 +23,9 @@ export const draftsOnlyRequestRefusal = (
     || [...DRAFTS_ONLY_BLOCKED_SITES, ...addedBlockedSites].some((site) => beneath(url.hostname, site)))) {
     return 'blocked_site'
   }
-  return PAYMENT_HOSTS.some((host) => beneath(url.hostname, host)) || COMMIT_PATH.test(url.pathname)
+  let path: string
+  try { path = decodeURIComponent(url.pathname) } catch { return 'payment_page' }
+  return PAYMENT_HOSTS.some((host) => beneath(url.hostname, host)) || COMMIT_PATH.test(path)
     ? 'payment_page' : null
 }
 
@@ -73,7 +76,9 @@ export const installRequestFence = async (
     const address = request.url
     void (async () => {
       const reason = await input.humanControls() ? null
-        : draftsOnlyRequestRefusal(address, event.params.resourceType === 'Document', await input.addedBlockedSites?.() ?? [])
+        : draftsOnlyRequestRefusal(
+          address, event.params.resourceType === 'Document', await input.addedBlockedSites?.() ?? [],
+        )
       await cdp.call(reason ? 'Fetch.failRequest' : 'Fetch.continueRequest', {
         requestId, ...(reason ? { errorReason: 'BlockedByClient' } : {}),
       }, { sessionId })
