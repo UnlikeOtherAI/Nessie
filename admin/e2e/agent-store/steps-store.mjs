@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-import { address, openAt, shoot } from './helpers.mjs'
+import { address, chooseSegment, openAt, shoot } from './helpers.mjs'
 
 /**
  * The store: its shelves, what a card says, the audience strip and search
@@ -59,14 +59,13 @@ export const storeSteps = async (context, viewport) => {
 
   // The audience strip narrows on the server, and its counts are the server's.
   const audience = page.getByTestId('agent-store-audience')
-  const team = audience.getByRole('radio', { name: /Team/ })
-  await team.click()
+  await chooseSegment(page, audience, /Team/)
   // The narrowed answer replaces the cards it was asked over, so wait for one to leave.
   await page.getByTestId('agent-listing-card-refund-desk').waitFor({ state: 'detached' })
   await page.getByTestId('agent-listing-card-returns-helper').waitFor()
   assert.match(await address(page), /audience=team/)
   await shoot(page, viewport, 'store-team')
-  await audience.getByRole('radio', { name: /^All/ }).click()
+  await chooseSegment(page, audience, /^All/)
   await page.getByTestId('agent-listing-card-refund-desk').waitFor()
 
   // Search: one ranked grid, narrated from the request the cards answer.
