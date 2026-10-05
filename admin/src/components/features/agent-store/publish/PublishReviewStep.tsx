@@ -51,10 +51,24 @@ export const PublishReviewStep = ({ onBack, version }: PublishReviewStepProps) =
   const editable = isEditableAgentListingVersion(version.status)
   const groups = useMemo(() => groupPublishItems(version.items), [version.items])
   const requested = searchParams.get('item')
-  const selectedId = version.items.some((item) => item.id === requested)
+  const requestedExists = version.items.some((item) => item.id === requested)
+  const firstToRead = useMemo(() => firstItemToRead(groups), [groups])
+  const settled = version.status !== 'preparing'
+  // Two panes always show an item: the most pressing one. Once the copy is
+  // prepared that pick is written to the address, so the panel stays on the
+  // item a person is working in while fixing it changes which one is "first".
+  useEffect(() => {
+    if (!twoPanes || !settled || requestedExists || !firstToRead) return
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current)
+      params.set('item', firstToRead)
+      return params
+    }, { replace: true })
+  }, [twoPanes, settled, requestedExists, firstToRead, setSearchParams])
+  const selectedId = requestedExists
     ? requested
     // One column opens nothing by itself — the list is the screen.
-    : twoPanes ? firstItemToRead(groups) : null
+    : twoPanes ? firstToRead : null
   const selected = version.items.find((item) => item.id === selectedId) ?? null
   const selectItem = (itemId: string) => {
     setSearchParams((current) => {
