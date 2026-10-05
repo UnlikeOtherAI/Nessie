@@ -74,8 +74,8 @@ const three: ModelTier[] = [
   { label: null, level: 2, model: 'gpt-5-mini', provider: 'openai' },
   { label: null, level: 3, model: 'claude-sonnet-5', provider: 'anthropic' },
 ]
-// Level 4's dearest model buys replies but not one whole longer task; level
-// 5's has no published price.
+// Level 4's dearest model buys 46 replies or 2 longer tasks; level 5's has no
+// published price, so it carries no estimate.
 const five: ModelTier[] = [
   ...three,
   { label: 'Deep work', level: 4, model: 'claude-opus-5', provider: 'anthropic' },
@@ -126,17 +126,18 @@ export const installationSettings = (empty: boolean): InstallationModelTiersSett
 }
 
 /** An organisation on Admin › AI models, with the installation's defaults above it. */
-export const organisationSettings = (locked: boolean, own: boolean): ModelTiersSettings => {
-  const installation = { enabled: false, tiers: three }
+export const organisationSettings = (locked: boolean, own: boolean, hasInstallation = true): ModelTiersSettings => {
+  const installation = hasInstallation ? { enabled: false, tiers: three } : null
   const ownValue = own ? { enabled: true, tiers: five.slice(1, 4) } : null
   return {
-    above: { setAtScope: 'installation', value: installation },
+    // With `&installation=empty` the operator has set nothing: no source to choose.
+    above: { setAtScope: installation ? 'installation' : null, value: installation },
     catalogueError: null,
     choices,
     own: { locked: false, value: ownValue },
     resolved: {
       lockedAtScope: locked ? 'installation' : null,
-      setAtScope: ownValue && !locked ? 'organization' : 'installation',
+      setAtScope: ownValue && !locked ? 'organization' : installation ? 'installation' : null,
       value: locked ? installation : ownValue ?? installation,
     },
     scope: 'organization',

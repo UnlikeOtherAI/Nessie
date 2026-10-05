@@ -32,7 +32,11 @@ const state = {
   agent: agent(params.get('current') ?? 'level'),
   designerRequests: [] as unknown[],
   installation: installationSettings(params.get('installation') === 'empty'),
-  organisation: organisationSettings(params.get('locked') === 'installation', params.get('own') === '1'),
+  organisation: organisationSettings(
+    params.get('locked') === 'installation',
+    params.get('own') === '1',
+    params.get('installation') !== 'empty',
+  ),
   preferences: (params.get('pref') === 'advanced' ? { agentSetupMode: 'advanced' } : {}) as Record<string, unknown>,
   unanswered: [] as string[],
   writes: [] as Recorded[],
@@ -73,6 +77,12 @@ const get = async (path: string): Promise<unknown> => {
       stripImageMetadata: false,
     }
     case `/api/agents/${AGENT_ID}`: return state.agent
+    // The credit refusal's way to billing: this person manages it.
+    case '/api/billing/capability': return {
+      canManageBilling: true,
+      canReadStatement: true,
+      scope: { organisationId: ORG, teamId: TEAM, tokenVersion: 1, userId: USER },
+    }
     // The shell's own reads, which these screens do not draw from.
     case '/api/agents': return []
     case '/api/personal-assistant': return null
@@ -143,28 +153,46 @@ const INSTRUCTIONS = [
   '- Keep replies short and friendly.',
 ].join('\n')
 
-/** The Design Assistant answering a quick setup: every tool it would call, then its closing words. */
-const designerStream = (): ReadableStream<Uint8Array> => new ReadableStream({
+/**
+ * The Design Assistant answering a quick setup: every tool it would call, then
+ * its closing words. It ends the way a real response does when the request is
+ * aborted, so Stop is tested against the same failure the hook handles live.
+ * `&designer=slow` names the agent and then holds until it is stopped.
+ */
+const designerStream = (signal: AbortSignal | null | undefined): ReadableStream<Uint8Array> => new ReadableStream({
   start: async (controller) => {
+    let aborted = false
+    signal?.addEventListener('abort', () => {
+      aborted = true
+      controller.error(new DOMException('The run was stopped.', 'AbortError'))
+    }, { once: true })
+    const send = (event: string, data: unknown) => {
+      if (!aborted) controller.enqueue(frame(event, data))
+    }
     const call = async (id: string, name: string, args: Record<string, unknown>) => {
-      controller.enqueue(frame('tool_call.start', { id, name }))
+      send('tool_call.start', { id, name })
       await pause(250)
-      controller.enqueue(frame('tool_call.done', { args, id, name }))
+      send('tool_call.done', { args, id, name })
       await pause(150)
     }
     await pause(300)
     await call('1', 'set_name', { name: 'Delivery Helper' })
+    if (params.get('designer') === 'slow') {
+      while (!aborted) await pause(200)
+      return
+    }
+    if (aborted) return
     await call('2', 'set_role', { role: 'Customer support' })
     await call('3', 'set_system_prompt', { content: INSTRUCTIONS })
     await call('4', 'set_model', { model: 'gpt-5-mini', provider: 'openai' })
     await call('5', 'batch_toggle_tools', {
       tools: ['web_search', 'web_fetch', 'http_fetch'].map((toolId) => ({ enabled: false, toolId })),
     })
-    controller.enqueue(frame('text.delta', {
+    send('text.delta', {
       content: 'I chose Standard: answering from order details is routine, but it has to read them carefully. '
         + 'I left the web off, because everything it needs is in your own systems.',
-    }))
-    controller.close()
+    })
+    if (!aborted) controller.close()
   },
 })
 
@@ -195,7 +223,7 @@ export const installSession = () => {
       if (params.get('designer') === 'no-credits') {
         return Response.json({ error: { code: 'CREDITS_EXHAUSTED' } }, { status: 402 })
       }
-      return new Response(designerStream(), { headers: { 'content-type': 'text/event-stream' } })
+      return new Response(designerStream(init?.signal), { headers: { 'content-type': 'text/event-stream' } })
     }
     return passThrough(input, init)
   }

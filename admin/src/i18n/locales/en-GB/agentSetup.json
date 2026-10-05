@@ -53,8 +53,10 @@
       "replies": "{{credits}} credits ≈ {{replies}}",
       "tasks": "{{credits}} credits ≈ {{tasks}}",
       "replyCount_one": "{{formatted}} reply",
+      "replyCount_many": "{{formatted}} replies",
       "replyCount_other": "{{formatted}} replies",
       "taskCount_one": "{{formatted}} longer task",
+      "taskCount_many": "{{formatted}} longer tasks",
       "taskCount_other": "{{formatted}} longer tasks"
     },
     "estimateNote": "Estimates for typical work at today's model prices. What an agent actually uses depends on the work.",
