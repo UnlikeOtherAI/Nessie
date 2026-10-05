@@ -267,7 +267,8 @@ Team B — even from a service that returns it — while present in Team A.
 `api/test/agent-memories-forget-db.test.ts` files a learned thought, admits it
 through the worker's admission, forgets it through the route as a person with
 the Save authority (after refusing one without it) and asks the one recall
-entry point: nobody in the room recalls it afterwards; a forget the service
+entry point: nobody in the room recalls it afterwards, while a memory learned
+beside it is still recalled; a forget the service
 does not finish leaves the thought out of recall and is finished by pressing
 again; a memory whose thought is gone or that names none is still forgotten;
 and another team's thought is never retired.
