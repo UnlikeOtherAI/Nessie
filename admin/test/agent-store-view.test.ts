@@ -16,6 +16,7 @@ import {
   buildAgentStoreShelves,
   isAgentStoreSearchActive,
   listingCountParts,
+  listingDetailTrust,
   listingInitials,
   listingTrust,
   shelfOffersShowAll,
@@ -70,6 +71,16 @@ test('a trust mark follows the audience alone: only a public listing was read by
   assert.equal(listingTrust('organization'), 'organization')
   assert.equal(listingTrust('team'), 'team')
   assert.equal(listingTrust(null), 'none')
+})
+
+test('a public version nobody at Nessie has read is waiting, never "Reviewed"', () => {
+  const read = { reviewedAt: '2026-10-04T08:55:00.000Z' }
+  assert.equal(listingDetailTrust({ audience: 'global', checks: { reviewedAt: null } }), 'pending')
+  assert.equal(listingDetailTrust({ audience: 'global', checks: read }), 'reviewed')
+  // Narrower audiences are never read by staff, and say so through their own mark.
+  assert.equal(listingDetailTrust({ audience: 'organization', checks: { reviewedAt: null } }), 'organization')
+  assert.equal(listingDetailTrust({ audience: 'team', checks: { reviewedAt: null } }), 'team')
+  assert.equal(listingDetailTrust({ audience: null, checks: { reviewedAt: null } }), 'none')
 })
 
 test('a card says what the agent knows in a fixed order and leaves zeros out', () => {

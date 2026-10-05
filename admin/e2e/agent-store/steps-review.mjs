@@ -56,6 +56,11 @@ export const reviewSteps = async (context, viewport) => {
     'Sent by Dana Whitfield at Northwind on 1 Oct 2026 for everyone on this Nessie. Version 4.',
   )
 
+  // Nobody has read it yet, so nothing on the page says "Reviewed".
+  const hero = page.getByTestId('agent-listing-hero')
+  await hero.getByTestId('listing-trust-pending').getByText('Public · Waiting for review').waitFor()
+  assert.equal(await page.getByTestId('listing-trust-reviewed').count(), 0)
+
   // What is approved is what was read: Approve waits for both instruction documents.
   const approve = page.getByTestId('review-approve')
   assert.equal(await approve.isDisabled(), true)

@@ -76,6 +76,7 @@
   "trust": {
     "reviewed": "Zkontrolováno",
     "reviewedFull": "Veřejné · Zkontrolováno",
+    "pendingFull": "Veřejné · Čeká na kontrolu",
     "reviewedHelp": "Automaticky zkontrolováno a před zařazením do obchodu přečteno pracovníky Nessie. Není to záruka — přečtěte si jeho pokyny.",
     "organization": "Vaše organizace",
     "organizationHelp": "Sdíleno v rámci vaší organizace. Automaticky zkontrolováno; nikdo z Nessie ho nečetl.",

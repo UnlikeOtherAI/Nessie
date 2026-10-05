@@ -68,6 +68,7 @@
   "trust": {
     "reviewed": "Reviewed",
     "reviewedFull": "Public · Reviewed",
+    "pendingFull": "Public · Waiting for review",
     "reviewedHelp": "Checked automatically and read by Nessie staff before it was listed. Not a guarantee — read its instructions.",
     "organization": "Your organization",
     "organizationHelp": "Shared inside your organization. Checked automatically; nobody at Nessie has read it.",
