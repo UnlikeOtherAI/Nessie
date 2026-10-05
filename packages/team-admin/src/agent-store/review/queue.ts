@@ -143,7 +143,9 @@ export const listSubmissions = async (
 }
 
 const findSubmission = async (prisma: PrismaClient, versionId: string): Promise<SubmissionRow> => {
-  const row = await prisma.agentListingVersion.findFirst({ select: SUBMISSION_SELECT, where: submittedWhere(versionId) })
+  const row = await prisma.agentListingVersion.findFirst({
+    select: SUBMISSION_SELECT, where: submittedWhere(versionId),
+  })
   if (!row) throw new AgentStoreError('AGENT_STORE_VERSION_NOT_FOUND', 'Version not found')
   return row
 }
@@ -199,7 +201,10 @@ export const getSubmission = async (
   }
 }
 
-/** `GET /api/agent-store/review/:versionId/items/:itemId` — the prepared text and every finding with its reason; never the original. */
+/**
+ * `GET /api/agent-store/review/:versionId/items/:itemId` — the prepared text
+ * and every finding with its reason; never the original.
+ */
 export const readSubmissionItem = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
@@ -213,7 +218,9 @@ export const readSubmissionItem = async (
       select: { ...FINDING_ITEM_SELECT, preparedText: true },
       where: { id: itemId, included: true, versionId: row.id },
     }),
-    prisma.agentListingFindingDecision.findMany({ select: FINDING_DECISION_SELECT, where: { itemId, versionId: row.id } }),
+    prisma.agentListingFindingDecision.findMany({
+      select: FINDING_DECISION_SELECT, where: { itemId, versionId: row.id },
+    }),
   ])
   if (!item) throw new AgentStoreError('AGENT_STORE_ITEM_NOT_FOUND', 'Item not found')
   return {
@@ -235,5 +242,6 @@ export const resolveSubmissionAvatar = async (
     where: submittedWhere(versionId),
   })
   if (!row) throw new AgentStoreError('AGENT_STORE_VERSION_NOT_FOUND', 'Version not found')
-  return row.avatarAttachment ? { attachmentId: row.avatarAttachment.id, organizationId: row.avatarAttachment.organizationId } : null
+  const picture = row.avatarAttachment
+  return picture ? { attachmentId: picture.id, organizationId: picture.organizationId } : null
 }

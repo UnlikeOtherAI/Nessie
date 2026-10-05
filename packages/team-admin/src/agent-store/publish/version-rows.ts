@@ -14,7 +14,9 @@ import { agentListingManageCandidatesWhere, agentStoreViewerOf } from '../visibi
 export const countsOfItems = (
   items: ReadonlyArray<{ included: boolean; kind: string; memoryKind?: string | null }>,
 ): AgentListingCounts => {
-  const counts: AgentListingCounts = { checklists: 0, documents: 0, examples: 0, lessons: 0, procedures: 0, schedules: 0 }
+  const counts: AgentListingCounts = {
+    checklists: 0, documents: 0, examples: 0, lessons: 0, procedures: 0, schedules: 0,
+  }
   for (const item of items) {
     if (!item.included) continue
     if (item.kind === 'document') counts.documents += 1

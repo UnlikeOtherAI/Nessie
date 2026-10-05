@@ -46,7 +46,9 @@ const selectionInvalid = (details: Record<string, string[]>): AgentStoreError =>
   )
 
 const overLimit = (limit: keyof typeof AGENT_STORE_LIMITS, item?: string): AgentStoreError =>
-  new AgentStoreError('AGENT_STORE_OVER_LIMIT', 'This is more than a listing can carry.', item ? { item, limit } : { limit })
+  new AgentStoreError(
+    'AGENT_STORE_OVER_LIMIT', 'This is more than a listing can carry.', item ? { item, limit } : { limit },
+  )
 
 /** Every tick must be one the inventory offers; anything else is refused by name, never dropped. */
 const checkSelection = (sources: PublishSources, selection: AgentStoreDraftBody['selection']): void => {
@@ -113,7 +115,9 @@ const collectItems = async (
     ...ticked(sources.checklists, selection.checklistIds).map((checklist) => ({
       kind: 'checklist' as const,
       sourceRef: { kind: 'checklist', templateId: checklist.id, version: checklist.version },
-      sourceText: formatChecklistItemText({ description: checklist.description, name: checklist.name, steps: checklist.steps }),
+      sourceText: formatChecklistItemText({
+        description: checklist.description, name: checklist.name, steps: checklist.steps,
+      }),
       title: checklist.name,
     })),
     ...ticked(sources.schedules, selection.scheduleIds).map((schedule) => ({
@@ -178,7 +182,9 @@ export const createDraftVersion = async (
     throw new AgentStoreError('AGENT_STORE_CHANGE_NOTE_REQUIRED', 'Say what changed in this version.')
   }
   if (body.selection.picture && !body.selection.pictureAffirmed) {
-    throw new AgentStoreError('AGENT_STORE_PICTURE_NOT_AFFIRMED', 'Confirm the picture shows no person and no company mark.')
+    throw new AgentStoreError(
+      'AGENT_STORE_PICTURE_NOT_AFFIRMED', 'Confirm the picture shows no person and no company mark.',
+    )
   }
   checkSelection(sources, body.selection)
   const words = { description: body.listing.description, name: body.listing.name, role: body.listing.role,
@@ -272,7 +278,9 @@ export const createDraftVersion = async (
       return { audience: body.audience, counts, listingId, number: sources.nextVersion, versionId: version.id }
     })
   } catch (error) {
-    if (picture) await deps.files.delete(picture.attachment.id, sources.agent.organizationId, attribution).catch(() => undefined)
+    if (picture) {
+      await deps.files.delete(picture.attachment.id, sources.agent.organizationId, attribution).catch(() => undefined)
+    }
     throw versionOpenRace(error) ?? error
   }
 }

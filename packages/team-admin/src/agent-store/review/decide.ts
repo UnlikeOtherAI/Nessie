@@ -100,7 +100,11 @@ export const decideSubmission = async (
     await alertPeopleBehindListing(tx, {
       listing: version.listing,
       reason: ALERT_REASON[body.decision],
-      version: { createdByUserId: version.createdByUserId, id: versionId, submittedByUserId: version.submittedByUserId },
+      version: {
+        createdByUserId: version.createdByUserId,
+        id: versionId,
+        submittedByUserId: version.submittedByUserId,
+      },
     })
     return {
       audience: version.audience,

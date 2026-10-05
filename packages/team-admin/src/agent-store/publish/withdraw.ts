@@ -51,7 +51,9 @@ export const withdrawListing = async (
     listingId: listing.id,
     publishedVersionId: listing.publishedVersionId,
     slug,
-    status: (await prisma.agentListing.findUniqueOrThrow({ select: { status: true }, where: { id: listing.id } })).status,
+    status: (await prisma.agentListing.findUniqueOrThrow({
+      select: { status: true }, where: { id: listing.id },
+    })).status,
   })
   if (listing.status !== 'listed') return unchanged()
   const withdrawn = await prisma.agentListing.updateMany({
@@ -84,7 +86,10 @@ export const removeListing = async (
     throw new AgentStoreError('AGENT_STORE_REVIEWER_REQUIRED', 'Only Nessie staff can remove a listing.')
   }
   const listing = await prisma.agentListing.findFirst({
-    select: { ...LISTING_FACTS_SELECT, publishedVersion: { select: { createdByUserId: true, id: true, submittedByUserId: true } } },
+    select: {
+      ...LISTING_FACTS_SELECT,
+      publishedVersion: { select: { createdByUserId: true, id: true, submittedByUserId: true } },
+    },
     where: { AND: [agentListingVisibleWhere(agentStoreViewerOf(actor)), { audience: 'global', slug }] },
   })
   if (!listing?.publishedVersion) throw listingNotFound()
@@ -104,7 +109,12 @@ export const removeListing = async (
     if (removed.count === 0) throw listingNotFound()
     await alertPeopleBehindListing(tx, { listing, reason: 'removed', version: publishedVersion })
     return {
-      audience: 'global', changed: true, listingId: listing.id, publishedVersionId: publishedVersion.id, slug, status: 'removed',
+      audience: 'global',
+      changed: true,
+      listingId: listing.id,
+      publishedVersionId: publishedVersion.id,
+      slug,
+      status: 'removed',
     }
   })
 }

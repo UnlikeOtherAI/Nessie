@@ -98,7 +98,9 @@ const assertItemShape = (kind: string, text: string): void => {
 }
 
 const recountVersion = async (tx: Prisma.TransactionClient, versionId: string): Promise<void> => {
-  const items = await tx.agentListingItem.findMany({ select: { included: true, kind: true, memoryKind: true }, where: { versionId } })
+  const items = await tx.agentListingItem.findMany({
+    select: { included: true, kind: true, memoryKind: true }, where: { versionId },
+  })
   await tx.agentListingVersion.update({
     data: { counts: countsOfItems(items) as Prisma.InputJsonValue },
     where: { id: versionId },
@@ -132,7 +134,9 @@ export const patchItem = async (
       const digest = preparedTextDigest(patch.preparedText)
       if (digest === item.preparedDigest) return
       await tx.agentListingItem.update({
-        data: { edited: true, findings: [], preparedDigest: digest, preparedText: patch.preparedText, state: 'checking' },
+        data: {
+          edited: true, findings: [], preparedDigest: digest, preparedText: patch.preparedText, state: 'checking',
+        },
         where: { id: item.id },
       })
       await enqueueAgentStorePrepare(tx, actor, placeOf(managed))
@@ -188,7 +192,9 @@ export const decideFinding = async (
     }
     const requirement = agentStoreDetectorRequirement(found.finding.detector, managed.version.audience)
     if (requirement !== 'decide') {
-      throw new AgentStoreError('AGENT_STORE_GATE_NOT_PASSED', 'This finding cannot be kept; the text must change.', { requirement })
+      throw new AgentStoreError(
+        'AGENT_STORE_GATE_NOT_PASSED', 'This finding cannot be kept; the text must change.', { requirement },
+      )
     }
     const decision = {
       decidedAt: new Date(),
@@ -227,7 +233,8 @@ export const discardVersion = async (
   // The picture copy was this version's alone: it was never published.
   const picture = managed.version.avatarAttachmentId
   if (picture) {
-    await deps.files.delete(picture, managed.listing.organizationId, attributionFromActorContext(actor)).catch(() => false)
+    await deps.files.delete(picture, managed.listing.organizationId, attributionFromActorContext(actor))
+      .catch(() => false)
   }
   return { listingId: managed.listing.id, number: managed.version.number }
 }

@@ -71,15 +71,25 @@ export type AgentStoreDeps = AgentStoreAuthorityDeps & {
    * `AGENT_STORE_NOT_PUBLISHABLE` (`not_yours_to_edit`) when the actor may not
    * read them.
    */
-  readAgentCore: (actor: AuthorizedActionContext, agentId: string) => Promise<{ identity: string; workingRules: string }>
+  readAgentCore: (
+    actor: AuthorizedActionContext,
+    agentId: string,
+  ) => Promise<{ identity: string; workingRules: string }>
   /**
    * Of these memories, the ones the actor may read: their audience and every
    * private conversation they were learned in lie in the places the actor may
    * open (the one memory gate, `resolveMemoryReadableScopeKeys`).
    */
-  readableMemoryIds: (actor: AuthorizedActionContext, agentId: string, thoughtIds: readonly string[]) => Promise<ReadonlySet<string>>
+  readableMemoryIds: (
+    actor: AuthorizedActionContext,
+    agentId: string,
+    thoughtIds: readonly string[],
+  ) => Promise<ReadonlySet<string>>
   /** Declared apps resolved for the actor's selected team through the App Store's own reads. */
-  resolveAppNeeds: (actor: AuthorizedActionContext, apps: readonly AgentStoreDeclaredApp[]) => Promise<AgentListingAppNeed[]>
+  resolveAppNeeds: (
+    actor: AuthorizedActionContext,
+    apps: readonly AgentStoreDeclaredApp[],
+  ) => Promise<AgentListingAppNeed[]>
   modelCatalogue: (actor: AuthorizedActionContext) => Promise<AgentStoreModelCatalogueAccess>
   /** Whether this deployment signs Ledger calls: a schedule then needs the session's UOA identity. */
   ledgerSigningConfigured: boolean

@@ -79,9 +79,10 @@ export const alertPeopleBehindListing = async (
     version: { createdByUserId: string; id: string; submittedByUserId: string | null }
   },
 ): Promise<number> => {
-  const owner = input.listing.sourceAgentId
-    ? (await tx.agent.findUnique({ select: { ownerUserId: true }, where: { id: input.listing.sourceAgentId } }))?.ownerUserId ?? null
+  const sourceAgent = input.listing.sourceAgentId
+    ? await tx.agent.findUnique({ select: { ownerUserId: true }, where: { id: input.listing.sourceAgentId } })
     : null
+  const owner = sourceAgent?.ownerUserId ?? null
   const candidates = [
     input.listing.createdByUserId,
     input.version.createdByUserId,
@@ -90,7 +91,11 @@ export const alertPeopleBehindListing = async (
   ].filter((userId): userId is string => userId !== null)
   const members = await tx.organizationMember.findMany({
     select: { userId: true },
-    where: { deactivatedAt: null, organizationId: input.listing.organizationId, userId: { in: [...new Set(candidates)] } },
+    where: {
+      deactivatedAt: null,
+      organizationId: input.listing.organizationId,
+      userId: { in: [...new Set(candidates)] },
+    },
   })
   if (members.length === 0) return 0
   const eventKey = agentStoreAlertEventKey(input.version.id, input.reason)

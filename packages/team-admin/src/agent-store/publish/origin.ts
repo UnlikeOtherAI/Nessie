@@ -48,7 +48,9 @@ export const readAgentStoreOrigin = async (
         ownerType: 'agent',
       },
     }),
-    prisma.agentTrigger.count({ where: { agentId: agent.id, enabled: false, type: { in: ['scheduled', 'interval'] } } }),
+    prisma.agentTrigger.count({
+      where: { agentId: agent.id, enabled: false, type: { in: ['scheduled', 'interval'] } },
+    }),
     agentReachedApps(prisma, agent),
     agentGrantNeeds(prisma, agent),
   ])

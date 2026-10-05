@@ -86,7 +86,9 @@ export const createAgentStoreDeps = (deps: RouteDeps): AgentStoreDeps => {
     modelCatalogue: async (actor) => ({
       config: deps.config.model,
       ...(process.env.LEDGER_PUBLIC_URL ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL } : {}),
-      requestHeaders: await ledgerAgentModelCatalogRequestHeaders({ actorContext: actor, ledgerIdentity: deps.ledgerIdentity }),
+      requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
+        actorContext: actor, ledgerIdentity: deps.ledgerIdentity,
+      }),
       subscriptionSecrets: deps.subscriptionSecrets ?? null,
     }),
     // The clone route's seam: provisioned first, then read through the space
@@ -134,7 +136,9 @@ export const createAgentStoreDeps = (deps: RouteDeps): AgentStoreDeps => {
     },
     resolveAppNeeds: (actor, apps) => Promise.all(apps.map(async (app) => {
       const record = await getStoreApp(prisma, actor, app.catalogueKey)
-      if (!record) return { appSlug: null, catalogueKey: app.catalogueKey, name: app.name, state: 'unavailable' as const }
+      if (!record) {
+        return { appSlug: null, catalogueKey: app.catalogueKey, name: app.name, state: 'unavailable' as const }
+      }
       return {
         appSlug: record.slug,
         catalogueKey: app.catalogueKey,
@@ -225,7 +229,9 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     if (!input) return reply
     return handle(reply, async () => {
       const picture = await resolveListingAvatar(prisma, store, input.actor, input.params.slug)
-      const download = picture ? await deps.fileService.openDownload(picture.attachmentId, picture.organizationId) : null
+      const download = picture
+        ? await deps.fileService.openDownload(picture.attachmentId, picture.organizationId)
+        : null
       if (!download) {
         sendApiError(reply, 404, 'AGENT_STORE_LISTING_NOT_FOUND', 'This listing has no picture')
         return reply
@@ -270,7 +276,9 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
       await emitAuditEvent(prisma, {
         action: 'agent.created',
         actorContext: input.actor,
-        metadata: { listingId: installed.listingId, ownerUserId: input.actor.actor.actorId, versionId: installed.versionId },
+        metadata: {
+          listingId: installed.listingId, ownerUserId: input.actor.actor.actorId, versionId: installed.versionId,
+        },
         outcome: 'success',
         resourceId: installed.agentId,
         resourceType: 'agent',
@@ -336,14 +344,16 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
   app.get('/api/agent-store/publishable-agents', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    return createApiResponse(AgentStorePublishableAgentsResponseSchema.parse(await listPublishableAgents(prisma, store, actor)))
+    return createApiResponse(
+      AgentStorePublishableAgentsResponseSchema.parse(await listPublishableAgents(prisma, store, actor)),
+    )
   })
 
   app.get('/api/agents/:agentId/store', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, AgentParamsSchema)
     if (!input) return reply
-    return handle(reply, async () => createApiResponse(
-      AgentStorePublicationSchema.parse(await getAgentStorePublication(prisma, store, input.actor, input.params.agentId)),
-    ))
+    return handle(reply, async () => createApiResponse(AgentStorePublicationSchema.parse(
+      await getAgentStorePublication(prisma, store, input.actor, input.params.agentId),
+    )))
   })
 }

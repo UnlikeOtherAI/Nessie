@@ -91,7 +91,8 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
     if (!input) return reply
     const body = parseInput(AgentStoreVersionPatchSchema, request.body, reply)
     if (!body) return reply
-    return handle(reply, async () => detail(await patchVersion(prisma, store, input.actor, input.params.versionId, body)))
+    return handle(reply, async () =>
+      detail(await patchVersion(prisma, store, input.actor, input.params.versionId, body)))
   })
 
   app.delete('/api/agent-store/versions/:versionId', async (request, reply) => {
@@ -106,7 +107,8 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
   app.post('/api/agent-store/versions/:versionId/prepare', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, VersionParamsSchema)
     if (!input) return reply
-    return handle(reply, async () => detail(await prepareVersionAgain(prisma, store, input.actor, input.params.versionId)))
+    return handle(reply, async () =>
+      detail(await prepareVersionAgain(prisma, store, input.actor, input.params.versionId)))
   })
 
   app.post('/api/agent-store/versions/:versionId/publish', async (request, reply) => {

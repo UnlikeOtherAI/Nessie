@@ -63,14 +63,18 @@ const checksOf = async (
   if (!published) return { checkedAt: null, kept: [], reviewedAt: null }
   const [items, decisions] = await Promise.all([
     prisma.agentListingItem.findMany({ select: FINDING_ITEM_SELECT, where: { versionId: published.id } }),
-    prisma.agentListingFindingDecision.findMany({ select: FINDING_DECISION_SELECT, where: { versionId: published.id } }),
+    prisma.agentListingFindingDecision.findMany({
+      select: FINDING_DECISION_SELECT, where: { versionId: published.id },
+    }),
   ])
   const checkedAt = published.submittedAt ?? published.publishedAt
   return {
     checkedAt: checkedAt ? checkedAt.toISOString() : null,
     kept: keptFindingsOf(items.filter((item) => item.kind !== 'listing'), decisions, published.audience)
       .map(({ finding, item }) => ({ detector: finding.detector, itemId: item.id, itemTitle: item.title })),
-    reviewedAt: published.reviewDecision === 'approve' && published.reviewedAt ? published.reviewedAt.toISOString() : null,
+    reviewedAt: published.reviewDecision === 'approve' && published.reviewedAt
+      ? published.reviewedAt.toISOString()
+      : null,
   }
 }
 
@@ -88,7 +92,9 @@ export const getAgentListing = async (
   const [row, published, history, installed, installs, reviewer] = await Promise.all([
     prisma.agentListing.findUniqueOrThrow({ select: LISTING_RECORD_SELECT, where: { id: facts.id } }),
     facts.publishedVersionId
-      ? prisma.agentListingVersion.findUnique({ select: PUBLISHED_VERSION_SELECT, where: { id: facts.publishedVersionId } })
+      ? prisma.agentListingVersion.findUnique({
+        select: PUBLISHED_VERSION_SELECT, where: { id: facts.publishedVersionId },
+      })
       : null,
     prisma.agentListingVersion.findMany({
       orderBy: { number: 'desc' },
@@ -129,7 +135,10 @@ export const getAgentListing = async (
   })
 }
 
-/** `GET /api/agent-store/listings/:slug/items` — the published version's index; the listing's own words are not among it. */
+/**
+ * `GET /api/agent-store/listings/:slug/items` — the published version's index;
+ * the listing's own words are not among it.
+ */
 export const listListingItems = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,

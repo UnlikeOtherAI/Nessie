@@ -87,7 +87,8 @@ export const findReadableListing = async (
 ): Promise<ReadableListing | null> => {
   const visible = await findVisibleListing(prisma, actor, slug)
   if (visible) {
-    return { authority: await resolveListingManageAuthority(prisma, deps, actor, visible), facts: visible, visible: true }
+    const authority = await resolveListingManageAuthority(prisma, deps, actor, visible)
+    return { authority, facts: visible, visible: true }
   }
   const candidate = await prisma.agentListing.findFirst({
     select: LISTING_FACTS_SELECT,
