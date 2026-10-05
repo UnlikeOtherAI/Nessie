@@ -57,7 +57,8 @@ databaseTest('completion before suspension remains recoverable on the next maint
   t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
   await prisma.run.update({ where: { id: seed.run.id }, data: { status: 'running' } })
   await settleAppConnectionRequest(prisma, request.id)
-  assert.equal((await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })).continuationRunId, null)
+  const untouched = await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })
+  assert.equal(untouched.continuationRunId, null)
   await prisma.run.update({ where: { id: seed.run.id }, data: { status: 'waiting_input' } })
   await settleAppConnectionRequest(prisma, request.id)
   assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 1)
@@ -93,7 +94,7 @@ databaseTest('usable Xero grants read and draft only to its requesting agent', a
   const tools = await Promise.all(['read', 'draft', 'execute'].map((effect) => prisma.toolRegistryEntry.create({
     data: { organizationId: seed.organization.id, scopeKey: instance.id, toolId: `mcp:${instance.id}:${effect}`,
       mcpInstanceId: instance.id, label: effect, description: effect, overview: effect, handlerKind: 'mcp',
-      source: 'mcp', transport: 'mcp', transportConfig: { toolName: effect },
+      source: 'mcp_remote', transport: 'mcp', transportConfig: { toolName: effect },
       metadata: { firstParty: { provider: 'xero', effect }, requiresExplicitGrant: true },
     },
   })))

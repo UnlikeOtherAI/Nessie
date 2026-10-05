@@ -10,9 +10,14 @@ import { resumeSuspendedRun, ResumeRollback } from './run-resume-core.js'
 import { readFirstPartyTenant, setAgentExplicitToolAccessEntries } from '@nessie/mcp-manage'
 
 /** The completion sweep also recovers a callback that won before the worker parked. */
-export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId: string, realtime?: CardSweepDeps): Promise<void> => {
+export const settleAppConnectionRequest = async (
+  prisma: PrismaClient, requestId: string, realtime?: CardSweepDeps,
+): Promise<void> => {
   const request = await prisma.agentAppConnectionRequest.findUnique({ where: { id: requestId },
-    include: { agent: { select: { teamId: true } }, mcpInstance: { include: { toolRegistryEntries: { where: { enabled: true, status: 'active' } } } } } })
+    include: { mcpInstance: { include: {
+      toolRegistryEntries: { where: { enabled: true, status: 'active' } },
+    } } },
+  })
   if (!request || request.continuationRunId) return
   if (request.mcpInstance?.lifecycleState === 'error' && request.status === 'connecting') {
     await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: 'connecting' },
@@ -89,7 +94,9 @@ export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId
   }
 }
 
-export const sweepAppConnectionContinuations = async (prisma: PrismaClient, realtime?: CardSweepDeps): Promise<void> => {
+export const sweepAppConnectionContinuations = async (
+  prisma: PrismaClient, realtime?: CardSweepDeps,
+): Promise<void> => {
   const requests = await prisma.agentAppConnectionRequest.findMany({
     where: { continuationRunId: null, OR: [
       { resumeState: { not: Prisma.DbNull }, originRun: { status: 'waiting_input' } },

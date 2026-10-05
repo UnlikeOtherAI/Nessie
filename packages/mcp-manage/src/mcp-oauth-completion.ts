@@ -180,7 +180,7 @@ export type CompleteOAuthResult = {
  * would fork that one writer.
  */
 const probeStoredCredential = async (
-  input: Pick<CompleteOAuthInput, 'prisma' | 'secretResolver' | 'managerFactory'>,
+  input: Pick<CompleteOAuthInput, 'prisma' | 'secretResolver' | 'managerFactory' | 'xeroHttp'>,
   target: { organizationId: string; instanceId: string; probeUserId: string;
     credentialRef: string; transportUrl?: string },
 ): Promise<void> => {
@@ -189,6 +189,7 @@ const probeStoredCredential = async (
       probeUserId: target.probeUserId,
       secretResolver: input.secretResolver,
       managerFactory: input.managerFactory,
+      firstPartyHttp: input.xeroHttp,
       expectedCredentialRef: target.credentialRef,
       expectedTransportUrl: target.transportUrl,
     })
