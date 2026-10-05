@@ -1,3 +1,4 @@
+import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import { reconnectAppConnection, testInstance, writeFirstPartyTenant, type AppConnectContext } from '@nessie/mcp-manage'
 import { AppConnectionRequestActionError, APP_CONNECTION_REQUEST_ACTION_ERROR_CODES } from './app-connection-request-actions.js'
@@ -52,4 +53,5 @@ export const selectAppConnectionResource = async (prisma: PrismaClient, context:
     probeUserId: context.actorContext.actor.actorId, secretResolver: context.secretResolver,
     managerFactory: context.managerFactory,
   })
+  await settleAppConnectionRequest(prisma, requestId)
 }

@@ -1,3 +1,4 @@
+import { buildOAuthCallbackUrl } from './mcp/oauth.js'
 import { submitAppConnectionClient, selectAppConnectionResource } from '../services/app-connection-client-actions.js'
 import { AppConnectionRequestClientSchema, AppConnectionRequestResourceSchema, AppConnectionRequestSecretSchema, BeginAppConnectionRequestSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
@@ -42,7 +43,8 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
       sendApiError(reply, 404, 'APP_CONNECTION_REQUEST_NOT_FOUND', 'App connection request not found')
       return reply
     }
-    return createApiResponse(presenter)
+    return createApiResponse({ ...presenter, redirectUri: ['needs_client', 'failed'].includes(presenter.status)
+      ? buildOAuthCallbackUrl(request, deps.config) : null })
   })
 
   for (const action of ['client', 'resource'] as const) {

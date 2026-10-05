@@ -95,7 +95,9 @@ export const handleRunLoopOutcome = async (
     // half-streamed becomes durable while a person is deciding.
     await input.documentStream.finalizeOutstanding('card_response')
     const suspendPlan = await prepareCardSuspend(deps, context, {
-      cardId: input.loopResult.pendingInput.cardId,
+      cardId: 'appConnectionRequestId' in input.loopResult.pendingInput
+        ? input.loopResult.pendingInput.appConnectionRequestId : input.loopResult.pendingInput.cardId,
+      appConnection: 'appConnectionRequestId' in input.loopResult.pendingInput,
       goal: input.prompt,
       inference: input.inference,
       invocationSink: input.invocations,

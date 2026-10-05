@@ -1,3 +1,4 @@
+import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   APP_CONNECT_ERROR_CODES,
@@ -164,6 +165,7 @@ export const beginAppConnectionRequest = async (
         status,
       },
     })
+    if (outcome.status === 'connected') await settleAppConnectionRequest(prisma, requestId)
     return BeginAppConnectionRequestResponseSchema.parse(
       outcome.status === 'authorize'
         ? { authorizationUrl: outcome.authorizationUrl, status: outcome.status }
