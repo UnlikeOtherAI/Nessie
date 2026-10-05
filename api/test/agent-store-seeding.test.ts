@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { randomUUID } from 'node:crypto'
 
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import type { RouteDeps } from '../src/routes/types.js'
 import { seedAgentStoreMemories } from '../src/services/agent-store-seeding.js'
 
+const installer = randomUUID()
+const organization = randomUUID()
+const team = randomUUID()
+
 const actor = AuthorizedActionContextSchema.parse({
-  actionContext: { requestId: 'request' }, actor: { actorId: 'installer', actorType: 'user' },
-  tenant: { organizationId: 'org', teamId: 'team' },
+  actionContext: { requestId: 'request' }, actor: { actorId: installer, actorType: 'user' },
+  tenant: { organizationId: organization, teamId: team },
 })
 const harness = (options: { included?: boolean; private?: boolean; missing?: boolean; filed?: string[] } = {}) => {
   const captures: Record<string, unknown>[] = []
@@ -49,13 +54,13 @@ test('load rest skips already filed and forgotten items, preserving publication 
   assert.equal(capture['ownerId'], 'agent')
   assert.equal(capture['privateToAgentId'], 'agent')
   assert.equal(capture['audienceType'], 'team')
-  assert.equal(capture['audienceId'], 'team')
+  assert.equal(capture['audienceId'], team)
   assert.equal(capture['memoryType'], 'episodic')
   assert.equal(capture['skipExtraction'], true)
   assert.deepEqual(capture['metadata'], {
     kind: 'experience', memory_origin: 'agent_store_install',
     store: { listingId: 'listing', versionId: 'version', itemId: 'two' },
-    remember_admission: 'pending', remember_agent_id: 'agent', remember_asker_id: 'installer',
+    remember_admission: 'pending', remember_agent_id: 'agent', remember_asker_id: installer,
   })
   assert.equal(JSON.stringify(fixture.where).includes('deletedAt'), false)
 })
