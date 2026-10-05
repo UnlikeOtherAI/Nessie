@@ -66,10 +66,11 @@ In sibling repositories, as reference implementations:
 **Why three and not one.** The agent must touch the page, so something must
 run in the page. The session must not be readable by the page, because any
 other script there — an analytics tag, an injected advert, a cross-site
-scripting bug in the partner's product — could take it. So the credential
-lives in a frame on Nessie's origin, which the page cannot read, and the
-DOM access lives in the page, which the frame cannot reach. Each half has
-exactly the power its job needs (D16).
+scripting bug in the partner's product — could take it. So the member signs
+in inside a frame on Nessie's origin, which the page cannot read, and the
+DOM access lives in the page, which the frame cannot reach. No token, code
+or key ever crosses between them. Each half has exactly the power its job
+needs (D16).
 
 What the page can still do is lie: it can feed the page agent false
 observations or ignore a command. That is inherent — it is the partner's
@@ -83,22 +84,27 @@ made in the frame or on the server.
         data-key="npk1_live_8f2c…"></script>
 <script>
   window.Nessie = window.Nessie || { q: [] };
-  Nessie.q.push(['init', {
-    getSessionToken: () => fetch('/api/nessie/session', { method: 'POST' })
-                              .then(r => r.json()).then(j => j.session_token),
-    locale: 'en-GB',
-    appVersion: '2026.10.1'
-  }]);
+  Nessie.q.push(['init', { merchant: 'm_10422', locale: 'en-GB',
+                           appVersion: '2026.10.1' }]);
 </script>
 ```
 
+That is the whole of tier 0. There is no backend endpoint to write: the
+member signs in to their own Nessie account inside the sidebar.
+
 | Call | Does |
 |---|---|
-| `init({ getSessionToken, locale?, appVersion?, launcher?, root? })` | Starts the Bridge. `getSessionToken` is the partner's own function; it is called whenever the frame needs a session |
-| `open({ hire?, listing?, context? })`, `close()` | Opens the sidebar, optionally on an employee or on the hire screen, with context such as `{ order: '1042' }` |
-| `on(event, handler)` | `ready`, `open`, `close`, `hire`, `working`, `idle`, `waiting` |
+| `init({ merchant, locale?, appVersion?, launcher?, root? })` | Starts the Bridge. `merchant` is the partner's own id for the business on screen — a hint for which account to open, not a claim |
+| `open({ hire?, listing?, task?, context? })`, `close()` | Opens the sidebar, optionally on an employee, the hire screen or a task, with context such as `{ order: '1042' }` |
+| `on(event, handler)` | `ready`, `open`, `close`, `signed_in`, `link`, `hire`, `working`, `idle`, `waiting`, `attention` |
 | `page({ route?, title? })` | For single-page applications that want to name a route explicitly |
-| `shutdown()` | Removes everything; for sign-out |
+| `shutdown()` | Removes everything; for the partner's own sign-out |
+
+`on('link', …)` gives the page a one-time link id when an owner asks to link
+and the partner has not declared them; the partner's page passes it to its
+own backend to confirm ([partner-api.md](partner-api.md) → "Declaring and
+linking a merchant"). It is the only value the Bridge ever hands the page,
+and it is not a credential.
 
 The script tag belongs on every page of the product, because a full
 navigation destroys the page agent and the next page must start one.
@@ -115,14 +121,21 @@ navigation destroys the page agent and the next page must start one.
    `MessageChannel`. The frame checks the message's origin against the
    partner's registered origins and answers on the port. Everything after
    that travels on the port — never as a broadcast `postMessage`.
-4. The frame asks for a session; the page calls `getSessionToken`; the token
-   crosses the port once and is kept only in the frame's memory. The token
-   is bound to the origin it was minted for; the API refuses it if the
-   frame's parent is another.
+4. The frame looks for the member's session. If there is none it shows who
+   it is and offers sign-in, which opens UOA's own sign-in in a top-level
+   window. The session it gets is held in the frame, in storage partitioned
+   to the partner's site, and is bound to the embedding origin.
 
-No cookie is involved at any step: third-party cookies inside a frame are
-partitioned or blocked, and a design that needed them would work in some
-browsers.
+Nothing in the handshake gives the page anything. What crosses the port
+from frame to page is page commands; what crosses from page to frame is
+observations, results and the merchant hint.
+
+A frame on another company's site is a third-party context, and browsers
+partition or block its cookies. The session slot the embed surface uses is
+partitioned to the embedding site on purpose
+([tenancy-and-identity.md](tenancy-and-identity.md) → "Signing in inside the
+frame"); a design that needed an unpartitioned third-party cookie would
+work in some browsers.
 
 ## The sidebar frame
 
@@ -155,6 +168,16 @@ All four are `requiresExplicitGrant` under one key, `page_observe`, in the
 tab, and a different key from the cloud and executor browsers, which are
 different transports with different reach (D17).
 
+**They are admitted only where their person is.** A page tool is offered to
+a run only when its requester is live, the conversation is that member's
+own with the employee, and that member has acknowledged page reading — the
+shape of the Agent Designer's identity tools, which are admitted only in
+their own home on an interactive turn. A routine, an event, a task and a
+work thread never hold them. The reason is disclosure as much as safety: a
+page shows what one person may see, and what a person asks for on their own
+turn becomes the conversation's
+([security-and-compliance.md](security-and-compliance.md) → "Disclosure").
+
 `page_act` takes the same argument schema the other transports take.
 `page_observe` adds `scope` and `cursor` because a business product's page
 is a table of four hundred rows more often than an article; `page_extract`
@@ -170,15 +193,17 @@ worker ── tool call ──► API ── realtime ──► frame ── por
 worker ◄── result ───── API ◄── POST result ─ frame ◄─ port ── page agent
 ```
 
-A tool call writes a request row; the frame receives it on its stream,
-relays it across the port, and posts the result back; the worker's wait is
+A tool call writes a request row addressed to one member's Bridge — the
+member the run acts for, enforced on the row, so a command can never be
+served by a colleague's tab. The frame receives it on its stream, relays it
+across the port, and posts the result back; the worker's wait is
 on the row, not on memory, so any replica can serve either leg — the
 horizontal-scaling rule. A request the page does not answer in time returns
 a typed result, not an error the model has to interpret:
 
 | Result | Means | The agent's usual next step |
 |---|---|---|
-| `no_open_page` | No Bridge is connected for this member | Park: "open <page> and I'll continue" |
+| `no_open_page` | This member has no Bridge connected | Park: "open <page> and I'll continue" |
 | `page_hidden` | The tab is in the background | Wait briefly, then park |
 | `user_active` | The person is typing or clicking | Stop and say so |
 | `stale_observation` | The node id is from before a change | Observe again |
@@ -271,18 +296,24 @@ keeps an instance id in session storage — and reports where it is. The run
 was parked on a row the whole time; it continues if this is the page it
 needs.
 
-A session can have several tabs. Commands go to the tab the member last
+A member can have several tabs. Commands go to the tab that member last
 used; a second tab's page agent is idle and says so.
 
 ### Presence
 
-The page transport works only while a member has the product open. That is
-its nature, not a defect to engineer around with a hidden browser acting as
-that person. Work that needs a page and has none parks with
-`waiting_for_page`, names the page, and resumes when the member opens it;
-the launcher shows how many things wait, and the partner hears
-`work.waiting_for_page` (D21). The unattended transport is a cloud browser
-with the merchant's own sign-in, in phase 6
+The page transport works only while its member has the product open, and
+only on work that member started. That is its nature, not a defect to
+engineer around with a hidden browser acting as that person — Nessie
+already refuses an authenticated browser to an unattended run, because "a
+schedule quietly acting inside a person's account is a different consent
+from 'help me now'".
+
+Work that needs a page and has none parks with `waiting_for_page` and names
+the page. The launcher shows how many things wait, the partner hears
+`work.waiting_for_page`, and when the member opens that page the sidebar
+offers **Continue** — the work resumes on that press, in their
+conversation, and not by itself (D21). The unattended transport is a cloud
+browser with the merchant's own sign-in, later, under a consent of its own
 ([site-learning.md](site-learning.md) → "The same map in a cloud browser").
 
 ## What a partner can do to make it better
@@ -315,12 +346,22 @@ page.
 
 ## Without the sidebar
 
-A tier 2 partner renders its own conversation. It may still install the
-loader with `launcher: false`: the frame is created invisibly, holds the
-session and relays page commands, and draws nothing. The "working on this
-page" indication and Stop then become the partner's obligation, stated in
-the partner agreement and checked at go-live, because an agent acting on a
-page with no visible sign is the thing this design refuses.
+A partner may prefer its own launcher, its own badge and its own place on
+the screen. `launcher: false` hides Nessie's; the partner opens the sidebar
+from its own controls with `Nessie.open`, and reads `on('attention')` for a
+count.
+
+What a partner cannot do is replace the frame. The conversation, the hire
+screen and every decision are drawn by Nessie, on Nessie's origin, because
+that is where the member's session is and because the party integrating
+must not be the party that can say the customer agreed (D19). The frame can
+be presented as a docked column, a sheet or a panel the partner sizes, and
+it takes the partner's accent; it is still Nessie's frame, and while a run
+holds the page its "working on this page" bar and Stop are visible.
+
+A partner that wants to draw the conversation itself is asking for a
+member-delegated integration, which is later work
+([partner-api.md](partner-api.md) → "Later: a partner's own interface").
 
 ## Other ways to deliver the same transport
 
@@ -328,7 +369,7 @@ page with no visible sign is the thing this design refuses.
 |---|---|---|
 | The script tag | The partner controls the product | This plan |
 | A browser extension | The system belongs to a third party — a bank's portal, a supplier's ordering site — and nobody can add a script | Later. The repository has an MV3 extension whose connected-browser handler is a stub; the page protocol here is the one it would speak |
-| A cloud browser | Nobody is present | Phase 6 |
+| A cloud browser | Nobody is present | Later |
 | The executor's browser | The merchant runs Nessie's executor | Not an embedded case |
 
 ## In-session operations (later, by agreement)
@@ -351,7 +392,10 @@ those same endpoints.
 
 | Situation | What the member sees |
 |---|---|
-| The partner's session endpoint fails | The launcher shows "Can't sign you in to your team right now" with Retry; nothing else loads |
+| The member is not signed in to Nessie | The sidebar says what it is and offers sign-in |
+| The business is not linked yet | An owner sees the link screen; anyone else sees who can link it |
+| The member is not on that business's Nessie team | "Ask <owner> to invite you" |
+| The browser blocks the frame's storage | The sidebar explains it must sign in each visit, and still works |
 | The partner's origin is not registered | Nothing loads; the Console's Install page shows the refused origin |
 | The frame is blocked by the page's policy | The loader reports it to the partner's console and to Install's diagnostics |
 | A flow no longer matches the page | The agent says it cannot find the control, stops before any write, and the flow is marked suspect |
@@ -373,10 +417,13 @@ those same endpoints.
 A fixture partner page — a small product with tables, forms, a modal, a
 single-page route change and a full navigation — is served on its own
 origin beside the frame's origin, so the suite crosses a real origin
-boundary. It asserts what a screenshot cannot: that the page never holds the
-session (a script in the fixture tries to read it), that a hello from an
+boundary. It asserts what a screenshot cannot: that nothing credential-shaped
+ever crosses the port (a script in the fixture records every message it can
+see), that a hello from an
 unregistered origin gets no port, that a password field is absent from an
 observation, that a covered element is not clicked, that a person's
-keystroke pauses a run, and that an approval rendered in the page by a
-hostile fixture script approves nothing. HugoPOS's own admin is the second
+keystroke pauses a run, that a command addressed to one member is not
+served by another member's tab, that a routine is never offered a page
+tool, and that an approval rendered in the page by a hostile fixture script
+approves nothing. HugoPOS's own admin is the second
 target: a real product with several hundred routes.

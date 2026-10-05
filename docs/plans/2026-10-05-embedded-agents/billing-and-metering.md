@@ -1,9 +1,10 @@
 # Billing and metering
 
 Part of [Nessie Embedded](overview.md). "We need to be able to identify
-those clients by IDs or somehow do billing." This chapter says what is
-charged, to whom, how a merchant's usage is told apart from every other
-merchant's, and which parts are not Nessie's to build.
+those clients by IDs or somehow do billing." With each merchant holding its
+own Nessie account (decided 2026-10-05), this chapter is mostly a statement
+of what already works, what the deal must settle, and what would be needed
+if a partner wanted to pay instead.
 
 ## The rule this chapter works inside
 
@@ -15,130 +16,91 @@ must not hold a metering-reader key, expose a raw-usage panel, rate or
 convert anything into credits or money, infer billing authority from a
 local role, or accept a browser-supplied action body or return URL.
 
-So this chapter designs three things only: what Nessie *asks* UOA, what
-Nessie *relays*, and what UOA and Ledger would have to gain. The third is a
-list of requests to those teams, not a design of their internals.
-
-## What exists
+## What exists, and is enough
 
 | Fact | Where |
 |---|---|
-| The payer is a UOA team's credit account, or its organisation's; 1,000 credits = US$1 | UOA `BillingCreditAccount`; `customer-billing.md` |
-| Tariffs are per product, immutable versions, assignable per organisation or team, by platform superusers only | UOA `BillingTariff`, `BillingTariffAssignment` |
+| An organisation is a billing customer: its team's credit account, or the organisation's; 1,000 credits = US$1 | UOA `BillingCreditAccount`; `customer-billing.md` |
+| Tariffs are per product, immutable versions, assignable per organisation or team by platform superusers | UOA `BillingTariff`, `BillingTariffAssignment` |
 | A tariff's monthly charge is flat or per seat; seats follow human membership | UOA; Nessie's published price is per user |
+| A negotiated contract per organisation: its own markup, a monthly price per service, one invoice a month | UOA `BillingOrganisationContract` |
 | Recurring add-ons: UOA-authored offers a billing manager subscribes to | Nessie relays `/api/billing/recurring-addons/*` |
 | Credit budgets at organisation, team, project and run scope, with an enforcing mode; a product registers its own project and run scopes | UOA `/billing/v1/credit-budgets`, `/scopes` |
 | Before any paid provider call, Ledger asks UOA to reserve against the payer and fails closed | UOA `/billing/v1/ledger/reservations` |
 | Every paid call is stored with organisation, team and user, and its project for budgets | Ledger `LedgerEntry`, `ProviderDispatch.budgetProjectId` |
-| UOA reads usage from Ledger one organisation at a time | UOA collector; `metering-portfolio-v1` |
-| A manual contract per organisation: negotiated markup, a monthly price per service, one invoice a month | UOA `BillingOrganisationContract` |
-| One organisation can take billing responsibility for all its own teams | UOA `BillingOrgResponsibility` |
-
-What does not exist anywhere: a payer that spans organisations, a
-consolidated invoice across organisations, a per-hire charge, a billable
-event reported by a product, revenue share, or billing webhooks to products.
+| Credits, statements, cycles, invoices, top-ups and their screens | `/admin/billing`, `/settings/usage`, `/api/billing/*` |
 
 ## Identifying the client
 
-A merchant is a UOA organisation with one team
+A merchant is an ordinary organisation
 ([tenancy-and-identity.md](tenancy-and-identity.md)). Every run a hired
 agent makes is attributed by the code that attributes every run today
 (`attributionFromActorContext`): the merchant's organisation, its team, the
-person the run acts for, the agent, the run. Ledger stores exactly that.
+person the run acts for, the agent, the run. Ledger stores exactly that, and
+UOA bills that organisation.
 
-The consequence is the reason for D2: **a merchant's usage is already a
-separate ledger**. There is no partner dimension to add to Ledger, no
-end-customer tag to invent, and no export to build from Nessie's local
-telemetry. The partner's own id for a merchant lives on `EmbedTenant` and is
-how the partner names it in the API and the Console; UOA's organisation id
-is how money names it.
+So **a merchant's usage is already a separate ledger and a separate bill**.
+There is no partner dimension to add to Ledger, no end-customer tag to
+invent, and no export to build from Nessie's local telemetry. The partner's
+own id for a merchant lives on `EmbedTenant` and is how the partner names
+it; UOA's organisation id is how money names it.
 
 **Per hire.** Each hire is given its own Nessie project, and its runs carry
 that project. Two existing mechanisms then apply per employee with no new
 dimension: UOA's project-scoped credit budget is a monthly cap on that
-employee, and the project the reservation carries is what lets UOA show
-usage per hire. The same project's default board is the Work tab's task
-list ([capability-matrix.md](capability-matrix.md) → `projects`).
+employee, and the project the reservation carries is what lets usage be
+shown per hire. The same project's default board is the Work tab's task
+list. That every run of a hire does carry the hire's project has to be
+confirmed against how a run's context derives its project today; it is
+listed in [delivery.md](delivery.md).
 
-## What is sold
+## What the deal must settle
 
-An employee, at a monthly price, with an allowance of work.
+The implementation deal with a partner gives its merchants Nessie accounts.
+Three things in it are commercial decisions this plan cannot make.
 
-| Part | What it is | Why |
+**1. What an embedded merchant pays for.** Nessie's published model charges
+per user, plus usage. Applied unchanged, a café whose five staff each open
+the sidebar once would pay for five seats before any employee did any work.
+The recommendation is a tariff for the deal that charges for what is being
+sold:
+
+| Part | What it is | How UOA holds it today |
 |---|---|---|
-| The hire fee | A fixed amount per active hire per month, by plan | It is what "hiring" means to a small business; it is predictable |
-| The work allowance | Credits included with the hire each month | Work costs something real — tokens, searches, research — and an unlimited promise would be priced for the worst case |
-| Beyond the allowance | Top-up or pay-as-you-go, always under a cap | A merchant must never find out about heavy use from an invoice |
+| The hire fee | A fixed amount per active hire per month | A recurring add-on per plan, or the monthly price in a negotiated contract |
+| The work | Credits consumed by what the employee does — inference, search, research | The credit account; top-ups; pay-as-you-go |
+| A ceiling | A monthly cap per employee and per account | Enforcing credit budgets |
 
-No number appears in this plan; prices are UOA's, by plan and by partner.
-The shape is chosen so that it maps onto what UOA has: credits, top-ups,
-budgets and a recurring charge.
+with no seat charge. Whether a recurring add-on can carry an included
+allowance of credits, so that "a Bookkeeper, with this much work included"
+is one line, is a question for the UOA side; if it cannot, the hire fee and
+the credits are two lines and the product is the same.
 
-*Rejected:* a price per seat — Nessie's own published model, but a merchant
-of five people with one bookkeeper is buying one employee, and members who
-only read a report should cost nothing. *Rejected:* pure usage — nobody
-hires an employee by the token.
+No number appears in this plan. Prices are UOA's, by plan and by deal.
 
-**It stays the `nessie` product.** A separate billing product would have to
-be added to hard-coded lists in both UOA and Ledger
-(`CANONICAL_PORTFOLIO_PRODUCTS`, `BILLING_PRODUCTS`). An embedded merchant
-is instead an organisation on an embedded tariff family of the `nessie`
-product, with no seat basis.
+**2. How a merchant's organisation gets the deal's tariff.** Tariff
+assignment is a platform superuser's act today. For the first partner that
+is an operational step when each merchant links. At volume it needs UOA to
+let the product ask for a named deal tariff on behalf of an organisation
+that has just linked to that partner (request R1, below) — a small
+contract, and the only billing request the launch may need.
 
-## Who pays
+**3. Who is the seller.** Under this model Nessie sells to the merchant: its
+invoice, its VAT, its refund. What, if anything, the partner earns from its
+merchants' spend is a line in the agreement, settled outside the platform —
+UOA has no split settlement.
 
-### Partner pays
+## Admission
 
-The partner is invoiced for all its merchants and charges them however it
-likes — inside its own subscription, as an add-on on its own price list, or
-not at all. The merchant sees no price in the sidebar, only "Included with
-your <partner> plan" and how much of the month's allowance is used.
+Nothing new is asked of UOA at run time. Paid work is admitted as all paid
+work is:
 
-This is the first mode to build, for three reasons: the merchant has nothing
-to buy, so hiring is one press; there is one commercial relationship and one
-invoice; and no card is captured inside a frame on somebody else's product
-on day one.
-
-It needs what UOA does not have: a payer that is a different organisation
-from the one that used the service (U3), a hire started by a merchant's
-owner yet charged to the partner under a policy the partner set in advance
-(U4), and a statement that lists merchants (U5).
-
-### Merchant pays
-
-The merchant pays Nessie directly. Hiring leads to UOA's hosted checkout,
-opened from the sidebar frame through the shared external opener; the hire
-is stamped when UOA says the purchase succeeded — never because the browser
-came back from a payment page, which the billing standard already forbids
-treating as proof. The merchant's billing managers are its owner and admins
-as UOA computes them. The sidebar's Billing tab is the existing credits,
-cycles and invoices projection.
-
-A partner that expects a share of what its merchants pay is asking for
-revenue share. UOA has no Stripe Connect and no split settlement; at first
-that is a line in the partner agreement settled outside the platform.
-
-### Both
-
-A partner pays a base and the merchant buys more. UOA's organisation-level
-responsibility is all-or-nothing today, so this is not in the first phases;
-U3 is written so that it would allow it.
-
-## Admission — the one question
-
-Nessie asks UOA whether a hire is funded, and acts on the answer. It does
-not know why the answer is what it is.
-
-| When | What is asked | On refusal |
+| When | What happens | On refusal |
 |---|---|---|
-| At hire, before stamping | May this merchant start this plan? | `HIRE_NOT_FUNDED` with UOA's customer-facing reason; nothing is stamped |
-| When UOA says something changed, and on a periodic sweep | Is each active hire still funded? | The hire goes to `needs_attention: funding_refused`; routines pause; the owner and the partner are told once |
-| At every paid provider call | Nothing new — Ledger already reserves against the payer through UOA | The run stops with the typed `CREDITS_EXHAUSTED` reason and its recovery notice |
-| When a run has a finite cap | Nothing new — the run is admitted `budget_held` and released when UOA reads the cap back | The run stays held; the person who can fix it sees it |
-
-The entitlement answer is cached in memory, bounded and short-lived. The
-cache is a convenience and never the authority: a refused reservation at
-dispatch is the enforcement, and it exists already.
+| At hire | If the listing's plan is a paid add-on, the owner subscribes through UOA's hosted action, opened from the frame; the hire is stamped when UOA says the purchase succeeded | The hire waits in `awaiting_funding`; no success is claimed because a browser came back from a payment page |
+| At every paid provider call | Ledger reserves against the merchant's account through UOA | The run stops with the typed `CREDITS_EXHAUSTED` reason and its recovery notice |
+| When a run has a finite cap | The run is admitted `budget_held` and released when UOA reads the cap back | The run stays held; the person who can fix it sees it |
+| When an add-on lapses | UOA's entitlement for the plan says so on the next read | The hire goes to `needs_attention: funding_refused`; routines pause; the owners are told once |
 
 An unattended run needs a person whose authority stands behind the spend;
 that is the consenting member's captured origin, and its limits are in
@@ -149,12 +111,13 @@ that is the consenting member's captured origin, and its limits are in
 | Cap | Mechanism | Who sets it |
 |---|---|---|
 | Per run | `Agent.defaultRunCreditCap`, frozen at admission | The offer sets a ceiling; every lower layer may lower it |
-| Per employee per month | A UOA credit budget at the hire's project scope, enforcing | The payer's billing manager; the listing may set a default |
-| Per merchant per month | A UOA credit budget at the merchant's organisation scope | The payer's billing manager — under partner-pays, the partner's (U3) |
+| Per employee per month | A UOA credit budget at the hire's project scope, enforcing | The merchant's billing manager; the listing proposes a default at hire |
+| Per account per month | A UOA credit budget at the organisation or team scope | The merchant's billing manager |
 | Private backstop | `Agent.runLimits` and the `NESSIE_RUN_BACKSTOP_*` envelope | The offer; never shown as a credit budget |
 
-Every budget is created, read and enforced in UOA through the exact relays
-that exist. The Console and the sidebar edit them through UOA's own models.
+Every budget is created, read and enforced in UOA through the relays that
+exist. The hire screen proposes a per-employee cap and the owner confirms
+it, so that no merchant's first knowledge of heavy use is an invoice.
 
 ## What is metered, and what is not
 
@@ -164,108 +127,92 @@ that exist. The Console and the sidebar edit them through UOA's own models.
 | Web search, research, OCR pages, images | Yes, through Ledger | Per unit |
 | The page transport | Nothing to meter | It runs in the member's browser; its only cost is the tokens of the run driving it |
 | API operations against the partner's system | Nothing to meter | The partner's API is the partner's cost |
-| A cloud browser | No | A customer brings its own Browserbase key today; a Nessie-provided browser needs L1 |
+| A cloud browser | No | A customer brings its own Browserbase key today; a Nessie-provided browser needs Ledger to meter it (later) |
 | Storage | Locally only | `StorageUsageEvent`; nothing reports it to UOA |
 
-The page transport's economics are worth stating: working a product with no
-API costs Nessie nothing but inference, because the browser is the
-member's.
+Working a product with no API costs Nessie nothing but inference, because
+the browser is the member's.
 
 ## What each party sees
 
 | Screen | Reader | Content | Source |
 |---|---|---|---|
-| Sidebar → Billing, partner-pays | Any member | The employees, "included with your plan", allowance used this month in credits | UOA's member projection for a beneficiary (U3) |
-| Sidebar → Billing, merchant-pays | Members; billing managers get more | Remaining credits, charges, activity, top-up, invoices | The existing credits, cycles and invoices models |
-| The hire screen's price line | The person hiring | A display-ready price, or nothing under partner-pays | UOA's offer model for the plan |
-| Console → Billing | The partner's billing managers | What the partner owes, by merchant and by hire, with downloads | UOA's partner statement (U5) |
-| `GET /api/partner/v1/billing/statement` | The partner's backend, with a billing manager's assertion | The same model | The same |
+| Sidebar → Billing | Members; billing managers get more | Remaining credits, charges, activity, top-up, the per-employee cap | The existing credits, cycles and invoices models, unchanged |
+| The hire screen's price line | The person hiring | A display-ready price for the plan | UOA's offer model |
+| The full product's Credits and billing | The same people | The same | The same |
+| Console → Merchants | The partner | Linked or not, which listings are hired, state. No money | `EmbedTenant`, `EmbedHire` |
+
+The partner has no billing screen for its merchants because it is not their
+payer and is not entitled to their bills. The partner's own Nessie
+organisation is billed like any other customer, in the ordinary admin.
 
 None of these shows a token count, a provider cost or a markup, and none
-contains a figure Nessie computed. Operational telemetry stays where it is,
-for the instance super-admin.
+contains a figure Nessie computed.
 
 ## What Nessie stores
 
 | Stored | Not stored |
 |---|---|
 | `EmbedListing.planRef` — an opaque reference to a UOA-owned plan | A price, a currency, a tariff |
-| `EmbedHire` — which listing, which revision, state, consent | A subscription, an invoice, a balance, a payment state |
+| `EmbedHire` — which listing, which revision, state, consent | A subscription, an invoice, a balance, a payment's state |
 | `RunBillingOrigin` — the existing content-free admission evidence | Anything derived from usage |
 
-A hire's state `needs_attention: funding_refused` records that UOA said no.
-It is an operational state with a remedy, not a copy of a financial one.
+`awaiting_funding` and `needs_attention: funding_refused` record that UOA
+has not said yes. They are operational states with a remedy, not copies of
+a financial one.
 
 ## Requests to UOA
 
-Each is a need, why what exists does not meet it, and the smallest shape
-that would. The UOA side decides how.
-
 | # | Need | Why what exists is not enough | Smallest shape | Needed by |
 |---|---|---|---|---|
-| U1 | A person the partner vouches for | Every UOA user is born from a verified mailbox or a social login; token exchange cannot introduce a person | Resolve `(identity source, external subject)` to a flagged user with a domain role and a `tv`; never matched by email; source can be suspended. Detail in the identity chapter | Phase 2 (phase 1 uses the pilot path) |
-| U2 | An embedded merchant is not a set of Nessie seats | Service-access confirmation and the per-user tariff assume a person at `app.nessie.works`; tariff assignment is superuser-only | A confirmation that names the embedded surface; an embedded tariff family with no seat basis; assignment of it to an organisation the product has just created | Phase 2 |
-| U3 | One organisation pays for others | Payer scopes are one organisation or one team; organisation responsibility covers only that organisation's own teams | A payer link from a payer organisation to a beneficiary organisation, per service, effective-dated. Reservations and credit resolution for the beneficiary charge the payer. The payer's billing managers may set budgets on the beneficiary. The beneficiary's members see usage and "paid by", never money | Phase 5 |
-| U4 | A hire is a commercial unit | Recurring add-ons are the nearest construct, but a subscription needs a human billing manager of the paying scope, and nothing says a plan carries an included allowance or a quantity | A per-hire recurring plan with included credits; started and stopped by a product-relayed action; under a payer link, authorised by a standing policy the payer set (allowed plans, a limit per beneficiary) instead of a human at the payer; an entitlement the product can read | Phase 5 |
-| U5 | A statement that lists merchants | Statements, cycles and invoices are one organisation or one team | A partner statement in `@unlikeotherai/billing-statement-protocol`: lines per beneficiary and per hire, totals, downloads; consumed exactly as the other protocols are — vendored, hash-gated, schema-validated | Phase 5 |
-| U6 | Unattended paid work that outlives a delegation | "Identity is attribution, not a renewable financial authorization" | The job-scoped renewal capability `docs/plans/2026-10-04-token-billing-correctness.md` already asks for | Phase 3 |
-| U7 | Many organisations, quickly | Organisation creation is rate limited per domain per hour | A higher limit for a product with a programme, or a bulk path | Phase 3 |
-| U8 | Knowing when funding changed | Products pull; nothing is pushed | An event or a feed a product can follow, so `entitlement.changed` is not a polling loop. Optional — a sweep works | Phase 5 |
+| R1 | A linked merchant's organisation lands on the deal's tariff | Assignment is superuser-only | A product may request a named, pre-approved deal tariff for an organisation at the moment it links to that deal's partner; UOA decides | The second partner; the first is done by hand |
+| R2 | Unattended paid work that outlives a delegation | "Identity is attribution, not a renewable financial authorization" | The job-scoped renewal capability `docs/plans/2026-10-04-token-billing-correctness.md` already asks for | Phase 3 |
+| R3 | A hire as one priced line | A recurring add-on may not carry an included credit allowance | A per-hire plan with included credits | Optional; two lines work |
 
-## Requests to Ledger
+Nothing is asked of Ledger: a merchant is an organisation and the product is
+`nessie`.
 
-| # | Need | Smallest shape | Needed by |
-|---|---|---|---|
-| L1 | Browser time as a metered unit | A browser connector metered like search, or an append-only, signed, idempotent route for a product to report catalogue units, with matching per-unit rating in UOA | Phase 6 |
-| L2 | Usage per hire in what UOA reads | A grouping by the project a dispatch already records, in the metering reads | Phase 5; optional if UOA derives it from reservations |
+## Later: a partner that pays for its merchants
 
-Nothing is asked of Ledger for identity, attribution or the first five
-phases: a merchant is an organisation and the product is `nessie`.
+Some partners will want to give the employee away inside their own
+subscription. That is a different payer from the one that used the service,
+and UOA has none: payer scopes are one organisation or one team,
+organisation responsibility covers only that organisation's own teams,
+statements and invoices are single-organisation, and a customer billing call
+needs a signed-in billing manager.
 
-## The pilot, with nothing new in UOA
+What it would take, recorded so the option is not mistaken for a switch:
 
-A design partner with tens of merchants can be billed with what exists:
+| Need | Smallest shape |
+|---|---|
+| A payer link | From a payer organisation to a beneficiary organisation, per service, effective-dated. Reservations and credit resolution for the beneficiary charge the payer. The beneficiary's members see usage and "paid by", never money |
+| The partner's own references on UOA's lines | An opaque product-supplied reference for the beneficiary and for each hire, carried through reservations and onto statements — Nessie may not relabel UOA's lines |
+| A statement that lists merchants | A partner statement in `@unlikeotherai/billing-statement-protocol`, consumed as the other protocols are |
+| A standing authorisation | A merchant's owner starts a hire, yet the partner pays: UOA needs a policy the payer set in advance (which plans, how many per beneficiary) in place of a human at the payer |
+| Caps across organisations | The payer's billing managers set budgets on beneficiaries |
 
-- Each merchant organisation is given, by a UOA superuser, an organisation
-  contract whose buyer is the partner: a monthly price for the service — the
-  hire fee — and a negotiated usage markup. UOA issues one invoice per
-  merchant organisation per month, addressed to the partner.
-- Merchant organisations have no team-level tariff assignments, which a
-  contract's activation requires.
-- A merchant's monthly cap is an organisation-scope credit budget.
-
-It is manual and it does not scale, and it is honest: every figure is
-UOA's. It is replaced by U3–U5, not kept beside them.
-
-## Before any of it
-
-- **The agreement.** Nessie's draft Terms forbid reselling or rebranding and
-  using the service as the backend of another product; the licence bars
-  hosting a competing service. A partner agreement is the carve-out, and it
-  is where revenue share, the "working on this page" obligation for
-  headless partners, data protection roles and the consent wording live.
-- **Tax and the merchant of record.** Who sells to the merchant — Nessie,
-  through UOA and Stripe, or the partner — decides whose invoice, whose VAT
-  and whose refund it is. Under partner-pays the partner sells to the
-  merchant and Nessie sells to the partner. Under merchant-pays Nessie sells
-  to the merchant. This is a decision for Ondrej and an accountant, recorded
-  in [delivery.md](delivery.md).
+Until then, a partner that insists on paying can be served by hand: each
+merchant organisation on a negotiated contract, with the partner's legal
+details entered as that organisation's invoice profile — a contract has no
+separate buyer — or invoiced outside UOA altogether. That is workable for
+tens of merchants and is not the product.
 
 ## Failure, stated
 
 | Situation | The member sees | The partner hears |
 |---|---|---|
-| The month's allowance is used and nothing allows more | The employee says it has reached this month's limit and who can raise it | `hire.needs_attention` |
-| A run's cap is reached | The run winds down and reports what is done and what is left | `task.needs_input` |
+| Credits run out | The employee says it has reached the account's limit; a billing manager is sent to Billing, anyone else to their own usage | `hire.needs_attention` |
+| An employee's monthly cap is reached | The same, naming the cap and who can raise it | `hire.needs_attention` |
+| A run's cap is reached | The run winds down and reports what is done and what is left | `task.needs_input`, for a task the partner asked for |
 | UOA cannot be reached at hire | "Can't confirm this right now" with Retry; nothing is stamped | — |
-| A payment is pending | The hire waits in `pending_payment`; no success is claimed | — |
-| The partner stops paying | Every hire of that partner pauses with `partner_suspended` | The partner already knows |
+| A payment is pending | The hire waits; no success is claimed | — |
+| The add-on is cancelled | The hire is paused at the end of what was paid for, by UOA's rule | `hire.paused` |
 
 ## Verification
 
-Relay routes get focused API tests in the pattern of
-`test:billing-statement`, with synthetic UOA responses and the exact-action
-checks the standard requires. The sidebar's Billing tab joins the
-billing-recovery browser evaluation. None of it is evidence of a real
-charge; the first real one is a recorded manual proof with a test partner,
-the way production proofs are recorded for DeepCRM.
+The sidebar's Billing tab is the existing billing surface in a narrower
+frame; it joins the billing-recovery browser evaluation at 320 and 390 px.
+The hire flow's hosted action gets a focused test with a synthetic UOA and
+the exact-action checks the standard requires. None of it is evidence of a
+real charge; the first real one is a recorded manual proof with the design
+partner.

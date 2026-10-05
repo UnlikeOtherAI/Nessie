@@ -8,16 +8,16 @@ section names the home and the doorway of every capability.
 
 | Actor | Who | Signs in with | Surface |
 |---|---|---|---|
-| Nessie staff | Authors offers, reviews connections and site maps, onboards partners | UOA, as today | The admin, including the Console |
+| Nessie | Authors offers, approves connections and site maps for live, enrols partners | UOA, as today | The admin, including the Console |
 | Partner staff | Product and engineering people at the POS company | UOA, as today, in the partner's own organisation | The Console; their own code |
-| Merchant owner or admin | Runs the business or manages it; may hire, end a hire, approve, and pay where UOA says so | The partner's product; the partner vouches | The sidebar in the partner's product |
-| Merchant staff | Asks questions, hands over receipts, answers confirmations addressed to them, sees their own conversations | Same | The sidebar |
+| Merchant owner or admin | Runs the business or manages it; may link, hire, end a hire, approve, and pay where UOA says so | Their own Nessie account, inside the sidebar | The sidebar in the partner's product; the full product if they want it |
+| Merchant staff | Asks questions, hands over receipts, answers confirmations addressed to them, sees their own conversations | The same | The same |
 | Hired agent | The employee | — | Appears in the sidebar; works through tools |
 
-Roles for merchant people are asserted by the partner and mapped to UOA's
-organisation roles. Nessie treats owner and admin alike, so there are two
-tiers, not three; see [tenancy-and-identity.md](tenancy-and-identity.md) →
-"Roles".
+A merchant has its own Nessie account as part of the implementation deal,
+and its people are ordinary members of it. Nessie treats owner and admin
+alike, so there are two tiers of merchant people, not three; see
+[tenancy-and-identity.md](tenancy-and-identity.md) → "Roles and colleagues".
 
 ## What a merchant is buying
 
@@ -45,42 +45,52 @@ partner must build, so the product is cut into tiers that each stand alone.
 
 | Tier | The partner builds | What merchants get | Typical effort |
 |---|---|---|---|
-| 0 — Sidebar | One script tag; one backend endpoint that mints a session | Hire, chat, approvals, routines, files, the agent working the partner's pages through the Bridge | A day |
-| 1 — Connected | Tier 0, plus an API connection reviewed in the Console, plus per-merchant credentials and events | The agent works through the API when nobody has a page open; routines run overnight | A week |
-| 2 — Headless | The API and webhooks; the partner renders everything itself | The same agents inside the partner's own interface, mobile app or till | The partner's choice |
+| 0 — Sidebar | One script tag with its id for the business on screen. No backend work | Sign in, link, hire, chat, files, approvals, schedules | An afternoon |
+| 1 — Connected | Tier 0, plus a system connection approved in the Console: an API (with per-merchant credentials) or the partner's own pages (a reviewed site map) | The employee works in the partner's system | Days for a documented API; longer where the product must be explored |
+| 2 — Woven in | Tier 1, plus events, tasks and webhooks from its backend; its own launcher and buttons | Routines that react to the business ("day closed"), buttons in the partner's own screens, the partner's own badges | The partner's choice |
 
-Tier 0 needs no API at the partner at all; that is the point of the Bridge.
-Tiers compose: a partner starts at 0 and adds 1 without changing what it
-already shipped.
+Two honest notes on "easy". Tier 0 really is a script tag — the member
+signs in to their own account, so there is no endpoint to write — but an
+employee with no connection can only work on what it is handed, which is a
+weak bookkeeper. And before anything runs for real merchants, a connection
+is approved by Nessie; that review is measured in days, and the Console
+shows where it stands.
+
+Tiers compose: a partner starts at 0 and adds the next without changing
+what it already shipped.
 
 ## Journey 1 — a partner goes live
 
-1. **Agreement and enrolment.** Nessie staff create the partner in the
-   Console (Partners → New): name, the partner's UOA organisation, environment
-   `test`. The partner's owners now see Embedded in their admin.
-2. **Install.** On Install, the partner copies its publishable key, registers
-   the origins its product is served from, registers the public keys (or a
-   JWKS URL) that sign member assertions, and creates a secret key shown once.
-3. **The session endpoint.** The partner adds one route to its backend that
-   calls `POST /api/partner/v1/sessions` for the signed-in person and returns
-   the token. The Install page has a tester that calls the partner's route and
-   says which step failed.
-4. **The script.** The partner adds the script tag. In `test`, the sidebar
-   shows a banner and hires cost nothing.
-5. **Catalogue.** The partner lists one or more offers, sets what its
+1. **Agreement and enrolment.** Nessie creates the partner in the Console
+   (Partners → New): its UOA organisation, a key handle, the test
+   environment. The partner's owners now see Embedded in their admin.
+2. **Install.** On Install, the partner registers the origins its product is
+   served from and adds the script tag, passing its own id for the business
+   on screen. The page says where the script was seen and where it was
+   refused.
+3. **Catalogue.** The partner lists one or more offers, sets what its
    merchants may change, and chooses a plan per listing.
-6. **Connect the product.** Either an API connection
+4. **Connect the product.** Either an API connection
    ([api-connections.md](api-connections.md)) or a page connection: the
-   partner signs in to a demonstration merchant account and starts Explore
-   ([site-learning.md](site-learning.md)). Either one ends in a review screen.
-7. **Go-live checklist.** The Console's Overview shows what is missing —
-   origins, keys, a reviewed connection, a listing with a plan, a webhook
-   endpoint that answered its challenge — and switches the environment to
-   `live` only when the list is empty.
+   partner signs in to a demonstration merchant in its own product and
+   starts Explore ([site-learning.md](site-learning.md)). Either one ends in
+   a review screen.
+5. **Declare merchants (recommended).** The partner imports its merchants'
+   ids with each owner's email, so that an owner links by signing in.
+6. **Go-live checklist.** The Console's Overview shows what is missing —
+   origins, the script, a listing, an approved connection where a listing
+   needs one — and enables `live` only when the list is empty.
+7. **Later, at its own pace:** a server key for events, tasks and
+   credentials; a webhook endpoint.
 
 ## Journey 2 — a merchant hires
 
-The member is already signed in to the partner's product. Nothing redirects.
+The member is signed in to the partner's product. The first time they open
+the sidebar in a browser there are two one-time steps before the catalogue:
+they sign in to Nessie — UOA's sign-in, in its own window — and, if the
+business is not linked yet and they are its owner, they link it
+([tenancy-and-identity.md](tenancy-and-identity.md) → "Linking"). After that
+the sidebar opens straight onto this:
 
 ```
 ┌─ partner's page ─────────────────────────────┬─ sidebar ─────────────────┐
@@ -101,7 +111,7 @@ The member is already signed in to the partner's product. Nothing redirects.
 ```
 
 1. The sidebar's Team tab lists the partner's listings. The price line is a
-   UOA-authored display value; with partner-pays it is absent.
+   UOA-authored display value for the listing's plan.
 2. **Hire** opens the consent screen. It is generated from the pinned
    revision and is the whole of what the merchant agrees to:
 
@@ -137,10 +147,11 @@ The member is already signed in to the partner's product. Nothing redirects.
 └──────────────────────────────────────────────┘
 ```
 
-3. **Hire** by an owner or admin records the consent, checks with UOA that the hire is funded, stamps the
-   agent and its routines, and opens its first conversation. If payment is
-   the merchant's, the step before stamping is UOA's hosted checkout; see
-   [billing-and-metering.md](billing-and-metering.md).
+3. **Hire** by an owner or admin records the consent, proposes a monthly
+   cap for this employee, and — where the plan is a paid one — opens UOA's
+   hosted purchase. When UOA says the hire is funded the agent and its
+   routines are stamped and its first conversation opens; see
+   [billing-and-metering.md](billing-and-metering.md) → "Admission".
 4. The employee introduces itself, says what it needs — usually a connection
    the merchant must agree to, or a first walk through a page — and waits.
 
@@ -189,17 +200,21 @@ Billing appears only for a person UOA says may see it.
   approval is still answered in the conversation it came from.
 - **Team** lists hires with state (working, paused, needs attention and why),
   and the listings still available.
-- **Billing** renders UOA's member or manager projection.
+- **Billing** is the account's existing Credits and billing, narrowed to the
+  sidebar: UOA's member or manager projection.
 
-Receipts, invoices and statements arrive three ways, all existing paths:
-dropped into the composer (`POST /api/uploads`), forwarded to the hire's own
-address where the offer gives it a mailbox (hosted agent email), or fetched
-by a tool from the partner's system.
+Receipts, invoices and statements arrive two ways, both existing paths:
+dropped into the composer (`POST /api/uploads`), or fetched by a tool from
+the partner's system. Forwarding them to an address of the employee's own
+is the obvious third and is Later — no agent path reads an email attachment
+yet ([capability-matrix.md](capability-matrix.md) → `agent-mailbox`).
 
 ## Journey 4 — the employee works the page
 
-The member asks for something the partner's API cannot do, or the partner has
-no API. The agent has the page grant from the hire's consent.
+The member asks, in their own conversation with the employee, for something
+the partner's API cannot do — or the partner has no API. The agent has the
+page grant from the hire's consent, and the member has said once that it
+may read the pages they have open.
 
 1. The agent says what it is about to do and the sidebar header shows
    "Working on this page" with a Stop control that is always visible.
@@ -218,41 +233,51 @@ page and the run continues if that page is the one it needs, or parks with
 
 ## Journey 5 — the night shift
 
-A routine fires at 23:30, or the partner posts `pos.day_closed`. There is no
+A routine fires at 23:30, or the partner posts `day_closed`. There is no
 live person: the run acts as the member who hired
 ([tenancy-and-identity.md](tenancy-and-identity.md) → "Unattended work").
 
 - With an API connection, the run does its work and posts a report to the
-  hire's work thread; the partner receives `task.completed`.
-- With only a page connection, work that needs a page parks as "waiting for
-  an open page", and the morning's first sidebar says "3 things are waiting —
-  open Expenses to let me finish". A cloud browser replaces the wait in
-  phase 6.
-- Anything that must be agreed parks on its card. The partner's webhook
-  `approval.requested` lets the partner raise it in its own notifications.
+  hire's work thread; if the partner asked for it as a task, the partner
+  hears `task.completed`.
+- A routine never holds the page tools. Work that needs a page becomes an
+  item waiting for a person: the morning's first sidebar says "3 things are
+  waiting — open Expenses and press Continue", and the work resumes on that
+  press, in that member's conversation. A cloud browser replaces the wait
+  later, under its own consent.
+- Anything that must be agreed parks on its card with an expiry that fits a
+  night — the next working morning, not thirty minutes. The partner hears
+  `attention.changed` with a count and can raise it in its own
+  notifications; it cannot see what waits.
 
 ## Journey 6 — change
 
 | Event | What happens | Who is told |
 |---|---|---|
 | Owner pauses a hire | Routines pause; conversations stay readable; billing follows UOA's rule for the plan | Members in the sidebar; `hire.paused` |
-| Owner ends a hire | Triggers and grants are revoked with the agent's soft delete; its documents and work threads stay for the retention period | `hire.ended` |
-| The member who hired leaves | The partner removes the member; UOA bumps their epoch; unattended work stops with `needs_reauthorization`; another owner sees "Confirm the Bookkeeper keeps working for you" | Owners; `hire.needs_attention` |
-| A new revision is rolled out | Applied if it asks for no more than was agreed; otherwise held and the owner sees what changed and a Confirm | Owners; `hire.updated` or `hire.consent_required` |
-| The partner's page changes | A flow starts failing verification; the site map entry is marked suspect; the agent re-learns or parks | Partner staff in the Console; `connection.needs_attention` |
+| Owner ends a hire | Triggers and grants are revoked with the agent's soft delete; its documents and work threads stay in the account | `hire.ended` |
+| The member who hired leaves the business | Their membership ends in UOA; unattended work stops with `needs_reauthorization`; another owner sees "Confirm the Bookkeeper keeps working for you" | Owners; `hire.needs_attention` |
+| A new revision is rolled out | Applied if it asks for no more than was agreed; otherwise held and the owner sees what changed and a Confirm | Owners; `hire.updated` or `hire.needs_attention` |
+| The partner's page changes | A flow starts failing verification; the site map entry is marked suspect; the agent asks before its next write there, or parks | Partner staff in the Console; `connection.needs_attention` |
 | A credential is rejected | Dependent routines pause; a recovery card appears in the conversation that needs it | The member; `connection.needs_attention` |
-| Credits run out | The run stops with the typed `CREDITS_EXHAUSTED` reason; the notice sends a billing manager to Billing and anyone else to their own usage | The member; the partner if partner-pays |
-| The merchant leaves the partner | Offboarding: hires end, export is offered, UOA's deletion workflow runs | `merchant.offboarded` |
+| Credits run out | The run stops with the typed `CREDITS_EXHAUSTED` reason; the notice sends a billing manager to Billing and anyone else to their own usage | The member; `hire.needs_attention` |
+| The merchant stops using the partner | Unlinking: that partner's hires pause and its connection is removed. The account, the conversations and everything the employees produced stay the merchant's | `merchant.unlinked` |
+| The partner is suspended | Its listings, events and connection stop everywhere; merchants keep their accounts | Members in the sidebar |
 
-## Journey 7 — the same thing with no sidebar
+## Journey 7 — woven into the partner's own screens
 
-A tier 2 partner calls the API where the sidebar would have been pressed:
-`GET /listings`, `POST /hires` with a consent record it collected in its own
-screen, `POST /hires/{id}/messages`, and listens for `message.created`,
-`approval.requested` and `task.completed`. Approvals are resolved through the
-API as a named member. The page transport is not available without the
-Bridge; the partner may install the page agent alone, with no sidebar frame
-drawn, and render the conversation itself. See [partner-api.md](partner-api.md).
+A partner that wants its product to feel like one thing hides Nessie's
+launcher and uses its own: a button on an order that calls
+`Nessie.open({ context: { order: '1042' } })`, a "Reconcile this day" button
+that posts a task from its backend and then opens the sidebar on it, a
+badge fed by `attention.changed`.
+
+The conversation, the hire screen and every decision are still drawn in
+Nessie's frame, which the partner sizes and places and which takes its
+accent ([bridge.md](bridge.md) → "Without the sidebar"). A partner drawing
+the conversation itself — in a phone app, on a till — is later work that
+needs a member to delegate access to their account
+([partner-api.md](partner-api.md) → "Later: a partner's own interface").
 
 ## The sidebar's rules
 
@@ -273,24 +298,30 @@ drawn, and render the conversation itself. See [partner-api.md](partner-api.md).
 
 | Capability | Home | In-context doorway |
 |---|---|---|
-| Enrol and configure a partner | Console → Partners (Nessie staff) | Admin sidebar → Embedded, shown to a partner's owners and admins |
-| Author an offer | Console → Offers | "Publish as an offer" on an ordinary agent's page; "Edit offer" on a hired agent seen by its publisher |
+| Enrol a partner | Console → Partners (super-admin) | Admin sidebar → Embedded |
+| Author an offer | Console → Offers | "Publish as an offer" on an ordinary agent's page |
 | List an offer for merchants | Console → Catalogue | "List this" on an offer's page |
-| Install keys, origins, webhooks | Console → Install | Go-live checklist rows; the failing step in the session tester |
+| Install the script, keys, webhooks | Console → Install | Go-live checklist rows; a refused origin's "Add it" |
+| Declare merchants | Console → Merchants | The checklist's optional row; a link request waiting for confirmation |
 | Connect an API | Console → Connections | "Connect your system" on the checklist; a listing whose required connection is missing |
-| Teach a site | Console → Connections → the page connection | "Explore" in the sidebar when it runs in teach mode; a suspect flow's alert |
+| Teach a site | Console → Connections → the page connection | Explore, which opens the product on the explorer; a suspect flow's alert |
 | See merchants and their hires | Console → Merchants | A webhook delivery row; a health alert |
+| Sign in | The sidebar's first screen | The launcher |
+| Link the account | The sidebar's link screen | Shown to an owner on an unlinked business; "Ask <owner>" for anyone else |
+| Invite a colleague | Sidebar → Team | "You're not on this team — ask <owner>" for the colleague |
 | Hire | Sidebar → Team | The empty Chat tab; a `Nessie.open({ listing })` call the partner wires to its own button |
 | Talk to the employee | Sidebar → Chat | The launcher; a partner deep link from an order or an invoice with context |
 | See work and routines | Sidebar → Work | The waiting count on the launcher; a report message's link |
-| Approve | The conversation the request came from | The launcher's count; the partner's own notification from `approval.requested` |
+| Approve | The conversation the request came from | The launcher's count; the partner's own badge from `attention.changed` |
+| Continue work that needs a page | The member's conversation | "Open Expenses and press Continue" on the launcher |
 | Pause or end a hire | Sidebar → Team → the hire | "Needs attention" on the hire's row |
-| Pay, see credits | Sidebar → Billing | A `CREDITS_EXHAUSTED` notice; the hire screen's price line |
-| Partner's bill | Console → Billing | A merchant row's "Paid by you" |
+| Pay, see credits, set a cap | Sidebar → Billing | A `CREDITS_EXHAUSTED` notice; the hire screen's price line and proposed cap |
 | Agent audit for a merchant | Sidebar → Team → the hire → Activity | A report message's "What I did" |
+| Everything else in the account | The full product | "Open in Nessie" in the sidebar |
 
-A capability that cannot fill both columns is not in the plan. Two were cut
-for that reason: a merchant-facing tool picker (nobody stands anywhere wanting
-it — the hire screen's list is the decision), and a partner-facing view of
-merchant conversations (the partner has no reason to stand there, and must
-not; see the security chapter).
+A capability that cannot fill both columns is not in the plan. Three were
+cut for that reason: a merchant-facing tool picker (nobody stands anywhere
+wanting it — the hire screen's list is the decision), a partner-facing view
+of merchant conversations, and a partner-facing bill for its merchants (the
+partner has no reason to stand in either place, and must not).
+

@@ -62,9 +62,10 @@ EmbedHire             a merchant took a listing
 `Agent` gains one server-set column, `embedHireId`, beside `systemSlug`. It
 marks a hire-managed agent, and nothing a caller sends can set it.
 
-The publisher of the first offers is a Nessie-operated organisation. A partner
-authoring its own offers is phase 6 and adds a review step; nothing in the
-model changes.
+The publisher of the first offers is an organisation Nessie operates, whose
+members author them as any team authors its agents. A partner authoring its
+own offers is later work and adds a review step; nothing in the model
+changes.
 
 ## The manifest
 
@@ -223,14 +224,13 @@ The hire screen's list ([product-and-journeys.md](product-and-journeys.md) →
   limits.
 
 Its normalised form is hashed (`accessHash`). Consent records that hash, the
-revision, the member, the time, the locale, the version of the surrounding
-copy, and the decision-key signature over all of it.
+revision, the member, the time, the locale and the version of the
+surrounding copy.
 
-**Where consent is given** is always a Nessie origin — the sidebar, or the
-`decision_url` a headless partner opens — never a screen the partner drew
-and never an API field ([partner-api.md](partner-api.md) → "Decisions").
-The party that integrates must not be the party able to say the customer
-agreed.
+**Where consent is given** is always Nessie's own frame, under the member's
+own session — never a screen the partner drew and never an API field
+(D19). The party that integrates must not be the party able to say the
+customer agreed.
 
 **Who may consent** is an owner or admin of the merchant organisation, by
 UOA's answer.
@@ -281,7 +281,9 @@ hire in `provisioning` with a reason.
 
 ## Who may change a hired agent
 
-`assertAgentFieldAuthority` gains one arm: an agent with `embedHireId` is
+A merchant's account is a whole account, so a hired agent is visible in the
+full product too, on its ordinary agent page. `assertAgentFieldAuthority`
+gains one arm: an agent with `embedHireId` is
 written only by the hire service. A direct `PUT /api/agents/:agentId`
 answers `AGENT_MANAGED_BY_HIRE`, the way a system agent answers
 `SYSTEM_AGENT_IMMUTABLE` and a managed connector instance answers
@@ -294,23 +296,24 @@ bootstrap.
 
 ## Approvals
 
-The offer chooses when an approval is asked. Two things about embedded need
+The offer chooses when an approval is asked. Two things about hires need
 rules the existing machinery does not have.
 
 - A gated action parks the run and writes an approval card into the
   conversation it came from (`packages/team-admin/src/approval-card.ts`).
 - A confirmation is answered by the member the run acts for; an approval by
-  an owner or admin, with their decision key.
-- The partner hears `approval.requested` and `approval.resolved`; it can
-  show that something waits and open the `decision_url`, and it cannot
-  approve.
+  an owner or admin.
+- The partner hears `attention.changed` — a count — and can put a badge on
+  its own launcher. It cannot see what waits and cannot approve.
 
 **Placement.** Today, an approver who cannot see the conversation gets a
-copy of the card in their Personal Assistant home. A lean tenant has no
-such home. So when a staff member's own conversation needs an owner's
-approval, the card is placed in that conversation *and* in the hire's work
-thread, which owners and admins can open. This is one new placement arm in
-`approval-card.ts`, taken only for hire-managed agents.
+copy of the card in their Personal Assistant conversation. That still
+happens — a merchant's account is a whole account — but the sidebar does
+not show that conversation, and an owner who lives in the partner's product
+would never find it. So when a staff member's own conversation needs an
+owner's approval, the card is also placed in the hire's work thread, which
+owners and admins can open from the sidebar. This is one new placement arm
+in `approval-card.ts`, taken only for hire-managed agents.
 
 **Expiry.** A request a run is parked on expires after thirty minutes
 (`APPROVAL_EXPIRY_SUSPENDED_RUN_MS`) — right for an agent waiting in a busy
@@ -335,6 +338,7 @@ A routine is an `AgentTrigger` the hire owns.
 |---|---|---|
 | Schedule | `scheduled` | Cron in the merchant's timezone, as the consenting member |
 | Partner event | A new kind ([partner-api.md](partner-api.md) → "Events in") | A declared event from the partner, confined to the tools the routine names |
+| Partner task | The same kind ([partner-api.md](partner-api.md) → "Tasks") | A declared task type from the partner's backend; the instruction is the offer's own text, the context is data |
 
 A routine fed by mail arriving at the hire's own address is Later: no agent
 path reads an email attachment yet, and a reply built from hosted mail is
@@ -364,7 +368,8 @@ of a payment's state, and nothing about why is stored.
 
 `needs_attention` always carries one of a closed set of reasons, each with a
 remedy the sidebar names: `reauthorization_required`, `consent_required`,
-`connection_unhealthy`, `funding_refused`, `partner_suspended`.
+`connection_unhealthy`, `funding_refused`, `partner_suspended`,
+`partner_unlinked`.
 
 Ending a hire soft-deletes its agents through the existing delete path, which
 revokes bindings, triggers, runs, mailbox and grants in one transaction.
@@ -405,7 +410,8 @@ merchant reference — never by anything from inside the merchant.
 
 ## Where offers come from
 
-- **Written in the editor**, by Nessie staff ([console.md](console.md)).
+- **Written in the editor**, by members of the publishing organisation
+  ([console.md](console.md)).
 - **Published from a working agent.** "Publish as an offer" on an ordinary
   agent's page builds a package from it — published know-how pages with an
   empty disclosure basis only, as the package plan specifies — and opens it
