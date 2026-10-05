@@ -3,7 +3,9 @@ import { z } from 'zod'
 
 export {
   EffectiveModelTiersSchema,
+  InstallationModelTiersSettingsSchema,
   ModelTiersSettingsSchema,
+  WriteInstallationModelTiersBodySchema,
   WriteModelTiersSettingsBodySchema,
 } from '@nessie/schemas'
 
