@@ -5,20 +5,30 @@ the interface "that allows us to configure any of those tools for the
 customers". It is one section of the existing admin, `/admin/embedded`, built
 from the admin's primitives and its one navigation framework.
 
-## Two audiences, one surface
+## Who sees what
 
 | Who | Sees | Because |
 |---|---|---|
-| Nessie staff (members of the publisher organisation) | Partners, Offers, Reviews, and every partner's Console when they switch into it as support | They author the know-how and review what partners connect |
-| A partner's owners and admins | Overview, Catalogue, Connections, Merchants, Install, Billing, Settings — for their own partner | They integrate and run the programme |
+| A partner's owners and admins | Overview, Catalogue, Connections, Merchants, Install, Settings — for their own partner | They integrate and run the programme |
 | A partner's ordinary members | The same pages, read-only | A control a reader lacks standing for stays on screen, disabled, saying who can use it |
+| Members of the organisation that publishes an offer | Offers, for the offers their organisation publishes | They author the know-how; an offer is their team's own object |
+| The instance super-admin | Partners and Reviews | Enrolling a partner and approving a connection for live are platform acts |
 
-It is the same components for both; what differs is entitlement, decided by
-the route's access predicate inside the selected team. There is no partner
-portal application, and no second implementation of any screen (D11).
+It is the same components for everyone; what differs is entitlement,
+decided by the route's access predicate. Two kinds of authority are kept
+apart on purpose. Authoring an offer is ordinary work inside the publishing
+organisation's own team — Nessie's first offers are published by an
+organisation Nessie operates, and its members author them as any team
+authors its agents. *Platform* acts are gated on the instance super-admin
+flag, which is a property of a user and "a separate user flag"
+(`docs/standards/organization-administration.md`), never on which
+organisation someone happens to be in. There is no "switch into a partner's
+Console": a super-admin's pages read programme data — partners, links,
+connections, reviews — through routes of their own, audited.
 
-Embedded appears in the Admin menu — the one `SidebarMenu` — only for an
-organisation that has an `EmbedPartner` row or is the publisher.
+There is no partner portal application, and no second implementation of any
+screen (D11). Embedded appears in the Admin menu — the one `SidebarMenu` —
+for an organisation that has an `EmbedPartner` row or publishes an offer.
 
 ## Information architecture
 
@@ -30,21 +40,24 @@ organisation that has an `EmbedPartner` row or is the publisher.
 ├── Connections              the partner's own systems
 │   ├── :connectionId        an API connection: sources, operations, tests, health
 │   └── :connectionId        a page connection: site map, flows, explore, health
-├── Merchants                every merchant, state, hires
+├── Merchants                every merchant: declared, linked, hires
 │   └── :tenantId            policy for this merchant, hires, health, events
-├── Install                  keys, origins, session tester, webhooks, event log
-├── Billing                  UOA-authored partner statement
-├── Settings                 brand, environments, roles
+├── Install                  keys, origins, the script, webhooks, event log
+├── Settings                 brand, environments
 │
-├── Offers          (staff)  every offer
+├── Offers       (publisher) the publishing organisation's offers
 │   └── :offerId             the offer editor
-├── Partners        (staff)  enrol, suspend, switch into
-└── Reviews         (staff)  connections and site maps waiting for a decision
+├── Partners   (super-admin) enrol, suspend
+└── Reviews    (super-admin) connections and site maps waiting for a decision
 ```
 
 Every page is a route, on the `split` layout and on `single` alike — a page
 that lives in component state disappears on a phone. Dialogs are for
 confirmation and capture only.
+
+There is no billing page. A merchant pays on its own account and the
+partner is not entitled to its bills; the partner's own organisation is
+billed in the ordinary admin.
 
 ## Overview
 
@@ -54,30 +67,33 @@ is left — and a different one for a partner who is: what needs me.
 ```
 ┌ Embedded ─────────────────────────────────────────────────────────────────┐
 │ Test environment                                    [ Switch to live ]    │
-│                                                      3 steps left         │
+│                                                      2 steps left         │
 │ Go live                                                                   │
 │  ✓ Origins registered            pos.example, staging.pos.example         │
-│  ✓ Signing key registered        2 keys                                   │
-│  ✓ Session endpoint answered     2 min ago                                │
-│  ○ Connect your system           An API or your web product   [ Connect ] │
+│  ✓ Script seen on your site      pos.example, 4 min ago                   │
 │  ○ List an employee              Nothing in your catalogue    [ Browse ]  │
-│  ○ Webhook endpoint              Not set                      [ Add ]     │
+│  ○ Connect your system           Needed by: Bookkeeper        [ Connect ] │
+│                                                                           │
+│ Optional                                                                  │
+│  · Declare your merchants        So owners link by signing in [ Import ]  │
+│  · Webhook endpoint              For your own badges and alerts  [ Add ]  │
 │                                                                           │
 │ Needs attention                                                           │
 │  ⚠ Expenses › "Record expense" is failing its check   since 09:12 [ Open ]│
 │  ⚠ 4 hires are waiting for their owner to confirm an update     [ See ]   │
 │                                                                           │
-│ This week         212 merchants · 264 hires · 3 held · 0 failed rollouts  │
+│ This week         212 linked · 264 hires · 3 held · 0 failed rollouts     │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
 
 Every row drives a decision: a checklist row opens the page that completes
-it; an attention row opens the thing that is wrong. The counts are the
+it; an attention row opens the thing that is wrong. A connection is on the
+checklist only when a listed employee needs one. The counts are the
 programme's size and the two numbers a partner acts on (held, failed). No
 token counts, no run timings — operational telemetry stays in Advanced, for
 the instance super-admin, as Rule zero's third check requires.
 
-## Offers and the offer editor (staff)
+## Offers and the offer editor (publisher)
 
 The offer list shows each offer's name, published revision, listings using
 it and hires on each revision. An offer opens in the editor: one page per
@@ -93,11 +109,11 @@ revision, a `TabBar` across the top, a persistent preview on the right.
 │ ▾ Files & attachments              4 of 4 on │ It will be able to         │
 │ ▾ Knowledge base                   7 of 9 on │  Read    sales, payments,  │
 │ ▾ Spreadsheets                    12 of 12 on│          refunds, expenses │
-│ ▸ Web & research                   2 of 3 on │  Read    the pages you     │
+│ ▸ Web & research     off · needs a host list │  Read    the pages you     │
 │ ▾ Browser                                    │          have open while   │
 │    Work the partner's pages       [ on  ]    │          it is working     │
 │    Cloud browser                  [ off ]    │  Change  expense           │
-│ ▸ Agent mailbox                    optional  │          categories        │
+│ ▸ Agent mailbox                      later ⓘ │          categories        │
 │ ▸ Schedules and triggers           on        │  Ask you first before      │
 │ ▸ Email & calendar        not in embedded ⓘ  │          creating or       │
 │ ▸ Executors               not in embedded ⓘ  │          deleting a record │
@@ -141,10 +157,9 @@ uses that control.
 
 ### Test
 
-**Test** stamps the draft into the offer's sandbox merchant in the test
+**Test** stamps the draft into the publisher's own test account in the test
 environment and opens a real sidebar beside a sample page — the partner's
-staging product, or the sandbox POS (see [delivery.md](delivery.md) →
-"Fixtures"). The author talks to the employee, watches it use tools, and
+staging product, or a sandbox POS (see [delivery.md](delivery.md)). The author talks to the employee, watches it use tools, and
 sees each approval.
 
 A revision also carries **cases**: a short task, the context it starts from,
@@ -178,7 +193,7 @@ The listings a partner's merchants can hire. A listing page has four parts:
 A listing whose required connection is missing or unreviewed cannot be
 listed, and says which connection and why.
 
-## Connections (partner; reviewed by staff)
+## Connections (partner; approved for live by Nessie)
 
 One row per system. The two kinds have their own pages.
 
@@ -204,37 +219,45 @@ One row per system. The two kinds have their own pages.
 
 **A page connection** ([site-learning.md](site-learning.md)): the site map as
 a tree of routes with their actions and flows, each flow's last verification,
-an Explore control that opens the partner's product with the sidebar in
-teach mode, and the review queue of proposed changes.
+an Explore control that opens the partner's product on its demonstration
+merchant with the sidebar on the explorer, and the review queue of proposed
+changes.
 
 Both kinds end in the same act: a person reads what the agent will be able
 to do to the partner's system and approves it. A partner approves for its
-own test environment; Nessie staff approve before the connection can be used
-in `live`, from Reviews.
+own test environment; the instance super-admin approves before the
+connection can be used in `live`, from Reviews.
 
 ## Merchants (partner)
 
 ```
-┌ Merchants                                      [ Import ]  Search…        │
+┌ Merchants                                 [ Declare ] [ Import ] Search…  │
 │  Reference    State        Hires             Attention        Last active │
-│  m_10422      Active       Bookkeeper        —                 2 h ago    │
-│  m_10423      Active       Bookkeeper, Stock ⚠ consent needed  1 d ago    │
-│  m_10424      Suspended    —                 Paused by you     12 d ago   │
+│  m_10422      Linked       Bookkeeper        —                 2 h ago    │
+│  m_10423      Linked       Bookkeeper, Stock ⚠ consent needed  1 d ago    │
+│  m_10424      Declared     —                 Owner has not signed in      │
+│  m_10425      Suspended    —                 Paused by you     12 d ago   │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
 
 The list is keyed by the partner's own reference, because that is the id the
-partner has in its hand when it opens this page. A merchant's page has:
+partner has in its hand when it opens this page. **Declare** and **Import**
+take a reference, a business name and the owner's email — the declaration
+that lets an owner link by signing in. The email is not shown again; the
+row says only that an owner was declared.
+
+A merchant's page has:
 
 - **Policy** — the partner's layer for this one merchant: tools switched
-  off, approvals tightened, the credit cap lowered, rollouts held. This is
-  where "configure any of those tools for the customers" is done for a single
-  customer.
+  off, approvals tightened, rollouts held. This is where "configure any of
+  those tools for the customers" is done for a single customer.
 - **Hires** — listing, revision, state, the reason for any attention.
 - **Connection** — whether this merchant's credential is present and
-  accepted; a Re-send control for partner-provisioned credentials.
+  accepted; Re-send for a provisioned credential; Confirm for a credential
+  change that is waiting.
 - **Events** — the webhook deliveries and inbound events for this merchant.
-- **Suspend / Offboard** — both behind a confirmation that says what stops.
+- **Suspend / Unlink** — both behind a confirmation that says what stops.
+  Neither touches the merchant's account.
 
 It shows nothing from inside the merchant's team
 ([tenancy-and-identity.md](tenancy-and-identity.md) → "What the partner's
@@ -244,54 +267,43 @@ staff can see").
 
 ```
 ┌ Install                                                    Test │ Live    │
-│ 1  Keys                                                                   │
-│    Publishable   npk1_test_8f2c…            [ Copy ]                      │
-│    Secret        nsk1_test_…  created 3 Oct, last used 2 min ago [ Roll ] │
-│    Signing keys  JWKS https://pos.example/.well-known/jwks.json  ✓ 2 keys │
-│                                                                           │
-│ 2  Where it runs                                                          │
+│ 1  Where it runs                                                          │
 │    https://pos.example      https://staging.pos.example       [ Add ]     │
 │                                                                           │
-│ 3  Your session endpoint                                                  │
-│    https://pos.example/api/nessie/session              [ Test it ]        │
-│    ✓ reachable  ✓ assertion signature  ✓ audience  ✗ origin               │
-│      The assertion named https://www.pos.example, which is not registered.│
-│                                                                           │
-│ 4  The script                                                             │
+│ 2  The script                                                             │
 │    <script async src="https://embed.nessie.works/v1/bridge.js"            │
 │            data-key="npk1_test_8f2c…"></script>              [ Copy ]     │
+│    Nessie.init({ merchant: '<your id for this business>' })               │
+│    ✓ seen on pos.example 4 min ago   ✗ refused on www.pos.example         │
+│      That origin is not registered.                          [ Add it ]   │
 │                                                                           │
-│ 5  Webhooks                                                               │
+│ 3  Server key (only for events, tasks, credentials, declaring merchants)  │
+│    nsk1_test_…  created 3 Oct, last used 2 min ago  [ Roll ] [ Restrict ] │
+│                                                                           │
+│ 4  Webhooks (optional)                                                    │
 │    https://pos.example/hooks/nessie   ✓ verified   14 events  [ Edit ]    │
 │    Recent deliveries  hire.created 200 · task.completed 200 · … [ Log ]   │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
 
-A secret key is shown once, at creation. The session tester calls the
-partner's endpoint the way the Bridge would and reports each check
-separately, because "it doesn't work" is the most expensive message in an
-integration. The delivery log shows each webhook's attempts and offers
-Replay.
+The first two steps are the whole of tier 0. Step 2 reports what the Bridge
+itself saw — where it loaded and where it was refused, with the reason —
+because "it doesn't work" is the most expensive message in an integration.
+A secret key is shown once, at creation. The delivery log shows each
+webhook's attempts and offers Replay.
 
-## Billing (partner)
+## Partners and Reviews (super-admin)
 
-A UOA-authored statement: what the partner owes for the period, by merchant
-and by hire, with downloads. It is the customer-billing surface for the
-partner's own organisation and follows every rule of
-`docs/standards/customer-billing.md` — no token counts, no provider cost, no
-number Nessie calculated. The model it renders is new on the UOA side
-([billing-and-metering.md](billing-and-metering.md) → U5).
-
-## Partners and Reviews (staff)
-
-**Partners** enrols a partner (organisation, key, environment), suspends
-one — which suspends its identity source in UOA and ends every session it
-vouched for — and lets staff switch into a partner's Console.
+**Partners** enrols a partner (its organisation, a key handle, the test
+environment), enables live when its checklist is complete, and suspends
+one — which stops its listings, events, tasks and connection everywhere and
+leaves every merchant's account alone.
 
 **Reviews** is the queue of connections and site-map changes waiting for a
 decision before `live`. Each item opens the same page the partner sees, with
-the differences since the last approved revision first. A review records who
-approved and against which hash.
+the differences since the last approved revision first, and for a site map,
+every action whose class is new or changed. A review records who approved
+and against which hash.
 
 ## Controls and states
 
@@ -313,10 +325,9 @@ approved and against which hash.
 
 | Standing on | Doorway | Opens |
 |---|---|---|
-| An ordinary agent's page (staff) | Publish as an offer | A draft revision built from that agent |
-| A hired agent's page, seen by the publisher's staff in a test merchant | Edit offer | The offer editor at its revision |
+| An ordinary agent's page, in a publishing organisation | Publish as an offer | A draft revision built from that agent |
+| A hired agent's page in the full product | "Managed by its hire" with what may be changed | The hire's settings |
 | Apps (`/admin/apps`) for a partner | "Connect your own system for your customers" | Connections → New |
-| Credits and billing for a partner | Embedded statement | Console → Billing |
 | An alert about a failing flow or a rejected credential | The alert's link | The connection's page at that operation or flow |
 
 ## Verification

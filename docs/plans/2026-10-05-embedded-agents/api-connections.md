@@ -66,13 +66,22 @@ ApiConnectionRevision                    immutable once approved
 ```
 
 **One catalogue.** The connection is also one `McpCatalogEntry` row — a new
-protocol value, `rest`, beside `http`, `sse` and `ws` — so that the App
-Store, instances, credentials, health and locking remain the only catalogue
-and the only instance machinery. The standard says the store "is a second
-face on `McpCatalogEntry`, never a second catalogue"; an API connection
-honours that at the cost of a model name that now says `Mcp` about something
-that is not MCP. A `rest` entry's "probe" reads its approved revision
-instead of calling `tools/list`.
+protocol value, `rest`, beside `http`, `sse` and `ws` — so that instances,
+credentials, health and locking remain the only instance machinery. The
+standard says the store "is a second face on `McpCatalogEntry`, never a
+second catalogue"; an API connection honours that at the cost of a model
+name that now says `Mcp` about something that is not MCP. A `rest` entry's
+"probe" reads its approved revision instead of calling `tools/list`.
+
+**Whose row it is needs a rule the catalogue does not have.** Every catalogue
+read is floored by `catalogTenancyWhere`: an entry is visible when it
+belongs to the caller's organisation or to the instance (`organizationId:
+null`). A row owned by the partner's organisation could never be
+instantiated by a merchant's; an ordinary instance-wide row would appear in
+every customer's App Store. So a partner's connection is a *managed*
+instance-wide entry, like the first-party integration rows: hidden from the
+store, and instantiable only by the hire service, only for an organisation
+linked to that partner through `EmbedTenant`.
 
 **One instance per merchant.** When a merchant hires an offer that needs the
 connection, stamping creates a team-scoped, managed `McpServerInstance` with
@@ -139,7 +148,7 @@ decides what an endpoint is for by matching words in its name.
 A system blueprint, `connection-designer`, in the pattern of the Agent
 Designer: reachable only from Console → Connections, in a conversation
 beside the review screen, acting with the live partner staff member's
-authority. Its tools exist for it alone:
+authority, in the partner's own organisation. Its tools exist for it alone:
 
 `api_source_ingest`, `api_source_probe`, `api_catalogue_read`,
 `api_operation_draft`, `api_operation_test`, `api_connection_present`.
@@ -189,8 +198,16 @@ An operation is data. No code is generated and none runs.
 
 - **Templates are substitutions, not expressions.** `{{input.*}}` from the
   model's validated arguments, `{{page.*}}` from the pagination loop,
-  `{{merchant.ref}}` and `{{member.sub}}` from the run — bound by the
-  dispatcher and never accepted from the model.
+  `{{merchant.ref}}` from the run — bound by the dispatcher and never
+  accepted from the model.
+- **A substitution cannot change which endpoint is called.** A value placed
+  in a path is one percent-encoded segment and is refused if it is empty,
+  is `.` or `..`, or holds a separator or a control character; a value in a
+  query is one encoded parameter; a value in a header may not hold a line
+  break. Every input that reaches a path carries a pattern, and validation
+  refuses an operation whose path input has none. The final URL is checked
+  against the operation's own method, host and path shape before it is
+  dialled.
 - **One request per operation**, plus its pagination. Composing two calls is
   the model's job; a step language would be a second place for behaviour to
   hide.
@@ -266,15 +283,17 @@ Nessie's JWKS:
 
 | Claim | Meaning |
 |---|---|
+| `iss`, `aud` | Nessie; this partner's API — a token for one partner is refused by another |
+| `connection` | Which connection |
 | `merchant` | The partner's own id for the merchant |
-| `member` | The partner's id for the person the run acts for |
+| `actor` | An opaque, stable id for the Nessie user the run acts for |
 | `hire`, `agent`, `run`, `tool_call` | Provenance |
 | `operation`, `args_sha256` | Which operation, bound to these exact arguments |
 | `exp`, `jti` | At most five minutes; single use |
 
-The partner authorises the call as that member at that merchant, with its
-own rules. No per-merchant secret exists to leak, and a partner's audit log
-can say which employee, for whom, did what.
+The partner authorises the call for that merchant, with its own rules. No
+per-merchant secret exists to leak or to be swapped, and a partner's audit
+log can say which employee, for which merchant, did what.
 
 **The mode that is refused by default** is one partner-wide credential with
 the merchant chosen by an argument. If a partner's API offers nothing else,
@@ -329,8 +348,11 @@ merchant page has Re-send — not the member's.
 
 ## Events
 
-The manifest's `events` section declares the types the partner will post,
-each with a payload schema and one sentence a routine author can read. A
+The manifest's `events` and `tasks` sections declare the types the partner
+will post, each with a payload schema, a wake limit per merchant and one
+sentence a routine author can read. They are the declarations partner
+events and tasks are checked against
+([partner-api.md](partner-api.md) → "Events in"). A
 partner whose product already emits webhooks in its own format can register
 a mapping — signature scheme, type field, a projection per type — so its
 existing webhooks become declared events without new code on its side. The

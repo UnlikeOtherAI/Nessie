@@ -1,58 +1,49 @@
 # Tenancy and identity
 
 Part of [Nessie Embedded](overview.md). This chapter answers "identify those
-clients by IDs": what a partner, a merchant and a member are in UOA and in
-Nessie, how a person the partner authenticated becomes someone a run can act
-for, and what a browser inside the partner's page is allowed to hold.
+clients by IDs": what a partner, a merchant and a member are, how the
+partner's id for a merchant is tied to a Nessie account, how a person signs
+in from inside someone else's product, and who a run acts for when nobody is
+there.
 
-The standing rule it works inside: UOA is the sole authority and durable store
-for human identity, profiles, organisation and team membership, and the
-organisation structure; Nessie persists a stable UOA reference and
-product-specific extension data, nothing else (`docs/brief.md` → "Current SSO
-identity invariant"; `docs/standards/team-model.md`).
+It follows Ondrej's decision of 2026-10-05 — merchants get a Nessie account
+as part of the implementation deal — and the standing rule that UOA is the
+sole authority and durable store for human identity, profiles, membership and
+the organisation structure, while Nessie persists a stable UOA reference and
+product-specific extension data (`docs/brief.md` → "Current SSO identity
+invariant"; `docs/standards/team-model.md`).
 
 ## The mapping
 
 | Programme | UOA | Nessie today | New in Nessie |
 |---|---|---|---|
 | Partner | One organisation for its staff | `Organization` bound by `externalOrgId` | `EmbedPartner` |
-| Partner as voucher | One identity source (new, U1) | — | A reference on `EmbedPartner` |
-| Merchant | One organisation, with its default team | `Organization` + `Team`, born in `materializeUoaTeam` | `EmbedTenant` |
-| Member | One user, flagged partner-vouched | `User.uoaSub`, membership projections | No new row, but a new member path — today's cannot create one ("The member in Nessie") |
-| Member's role | Organisation role: owner, admin or member | `OrganizationMember.role` projection | Nothing |
-| Who pays | A payer link (new, U3) or the merchant's own credit account | Nothing — "Customer billing stays in UOA" | Nothing |
+| Merchant | One organisation with its teams — an ordinary account | `Organization` + `Team`, born in `materializeUoaTeam` | `EmbedTenant`, the link |
+| Member | One user with a verified mailbox | `User.uoaSub`, membership projections | Nothing |
+| Member's role | Organisation role, as UOA says | `OrganizationMember.role` projection | Nothing |
+| Who pays | The merchant's own credit account and tariff | Nothing — "Customer billing stays in UOA" | Nothing |
 
-Two rows carry the weight. A merchant being a whole organisation is decision
-D2; a member being a UOA user is D3.
+Everything in the last column of the first two rows is enrolment and
+credentials. Nothing in it is a name, an email, a role or a price.
 
-## Why a merchant is an organisation
+## Why a merchant is its own account
 
 - **Every boundary already keys on it.** Team scope predicates
   (`packages/db/src/team-scope.ts`), the settings cascade, secrets, model
-  availability and audit are per organisation and team. A merchant that is one
-  gets all of them without a line of new enforcement — and the team model
+  availability and audit are per organisation and team. A merchant that is
+  one gets all of them without a line of new enforcement — and the team model
   forbids a second enforcement layer.
 - **Identification for billing is free.** Every paid Ledger call already
-  carries `organization_id`, `team_id` and `user_id` and is stored that way
-  (`LedgerEntry.billingOrganizationId` and siblings). UOA reads usage per
-  organisation. A merchant-as-organisation is therefore metered per merchant
-  with no partner dimension in Ledger and no local export.
-- **Nessie already creates organisations this way.** `createUoaOrganisation`
-  calls UOA in backend mode with `owner_user_id` and writes nothing locally;
-  the local rows appear when a session first switches in.
-- **The alternative has a ceiling and a privacy defect.** As teams of the
-  partner's organisation, merchants stop at UOA's hard cap of 1,000 teams, and
-  the partner's owners and admins would hold administrative standing inside
-  each merchant's team.
-
-A merchant organisation has exactly one team. Nothing in embedded offers a
-second; a merchant that wants departments has outgrown the sidebar and opens
-the full product ("Opening the full product", below).
+  carries `organization_id`, `team_id` and `user_id` and is stored that way.
+  A merchant's usage is therefore a separate ledger with no partner
+  dimension anywhere.
+- **Billing exists.** The organisation is a UOA billing customer the moment
+  it exists.
+- **It is the merchant's.** A business that leaves the partner keeps its
+  account, its employees' work and its history. A business that already
+  uses Nessie links the account it has.
 
 ## New rows
-
-All three hold product enrolment and credentials. None holds a name, an
-email, a role or a price.
 
 ```
 EmbedPartner
@@ -63,8 +54,6 @@ EmbedPartner
                       always available, and keys and tenants carry the
                       environment they belong to
   allowedOrigins[]    exact origins the Bridge may run on
-  assertionKeys       JWKS URL or registered public keys
-  identitySourceRef   UOA's id for this partner as a voucher (U1)
   brand               accent colour, launcher logo attachment id
 
 EmbedPartnerKey
@@ -73,278 +62,172 @@ EmbedPartnerKey
 
 EmbedTenant
   id, partnerId, environment
-  externalRef         the partner's own id for the merchant
-  organizationId      unique — a merchant belongs to one partner
-  teamId
-  status              provisioning | active | suspended | offboarding | ended
+  externalRef         the partner's own id for the merchant — opaque
+  status              declared | linked | suspended | unlinked
+  organizationId, teamId      set when linked
+  declaredOwnerDigest a keyed digest of the owner's email the partner
+                      declared; cleared at link; never the address
   policy              the partner's per-merchant layer (offers-and-hiring.md)
+  linkedByUserId, linkedAt
   @@unique([partnerId, environment, externalRef])
+  @@unique([partnerId, environment, organizationId])
 ```
 
 `externalRef` is a new kind of datum for Nessie: another company's handle for
-a tenant. `ProductTeamEnablement` is the nearest row in shape — one row per
-team per product — but its external ids are UOA's own. The reference is an
-opaque string Nessie never interprets. The merchant's display name is the
-UOA organisation's name; the partner supplies it at creation and UOA stores
-it.
+a tenant. Nessie never interprets it. An organisation may be linked to more
+than one partner — a business can use two products that both embed Nessie —
+so the organisation is unique per partner, not globally.
 
-## Partner-vouched members (request U1)
+## Linking
 
-What Nessie needs from UOA is one capability, stated as a contract and not as
-an internal design.
+Linking answers one question: *which Nessie account is the partner's
+merchant m_10422?* Getting it wrong sends one business's credential and
+events to another, so the rule is D4: it takes the merchant's owner asking
+from inside their own Nessie session, and the partner agreeing that the id
+is theirs. There are two ways to agree.
 
-**The call.** A registered product domain — `api.nessie.works` — may resolve
-`(identity source, external subject)` to a UOA user, creating it when absent.
+**Declared in advance — the implementation path.** As part of onboarding a
+merchant, the partner declares it: `PUT /api/partner/v1/merchants/{ref}`
+with the business's name and its owner's email, from its backend or by
+import in the Console. Nessie keeps a keyed digest of that email and nothing
+else. When someone opens the sidebar on a page that names `m_10422` and
+signs in to Nessie with a mailbox UOA verified, and the digest matches, the
+sidebar offers the link. Matching on email is sound here for the reason it
+would not be for a vouched identity: UOA proved the person controls that
+mailbox, and the partner said that mailbox owns that merchant.
 
-**What the user is.**
+**Confirmed live.** With no declaration, the owner presses Link in the
+sidebar; the Bridge hands the page a one-time link id; the partner's page
+passes it to the partner's backend, which knows who is signed in to *its*
+product on that page, and the backend confirms it against the merchant's id
+with its secret key. The link id is not a credential — it names a pending
+request and nothing can be done with it but confirm or let it lapse.
 
-- It has no password, no social link and no second factor. It can never sign
-  in on a UOA screen.
-- Its email, if the partner sent one, is stored as *asserted by the source*
-  and is never a verified address. It is **never** matched to an existing
-  account by email. Matching by email would let a partner — or anyone who
-  compromised one — mint a session as an existing Nessie customer.
-- It holds a domain role on the calling domain, so `owner_user_id` and token
-  exchange accept it, and a `tv` epoch, so revocation works as it does for
-  everyone.
-- It is flagged, so any surface can tell a partner-vouched person from one
-  who proved a mailbox.
-
-**What a source is.** One row per partner under the product domain, with a
-status. Suspending the source bumps the epoch of every user it vouched for —
-one switch ends a compromised partner's sessions.
-
-**What UOA's brief must say.** Today it says "Email is the canonical user
-identifier" and that only provider-verified emails are accepted. The amendment
-is narrow: a partner-vouched user is identified by its source and external
-subject, cannot authenticate to UOA itself, and exists only inside the
-organisations that source created. UOA already scopes users per domain when a
-domain asks for it (`user_scope: "per_domain"`, brief §22.12), which is the
-nearest existing precedent for an identity that is not global.
-
-**Membership is part of the same request.** The team model forbids a
-membership write relayed "with only a domain-hash bearer, because that would
-replace UOA's live authorization with a local membership decision"
-(`docs/standards/team-model.md`), and says of the one existing relay that
-"backend mode is not an option". A partner's word arriving at Nessie and
-being turned into a backend-mode membership write would be exactly that. So
-adding, re-roling and removing a vouched member are UOA's decisions under
-U1: UOA authorises *the source* to manage vouched members inside the
-organisations that source created, and Nessie's call names the source. This
-is the fifth owner decision in the overview.
-
-**Lifecycle.** Removing a member removes the membership in UOA and bumps the
-user's epoch. U1 has to state that the same source can add the same subject
-again later.
-
-*Rejected:* the partner registering as its own UOA domain and users being
-scoped to it. It doubles every partner's integration (UOA and Nessie), and
-token exchange from the partner's domain would make the partner, not Nessie,
-the party Ledger trusts.
-
-## Roles
-
-UOA's default organisation roles are owner, admin and member (a domain may
-configure others) and Nessie treats owner and admin alike
-(`docs/standards/organization-administration.md`). The partner therefore maps
-each of its own roles onto one of two:
-
-| Partner asserts | UOA role | In the sidebar |
-|---|---|---|
-| `owner` on the first member of a new merchant | owner | Hire, end, approve; billing where UOA says so |
-| `admin` | admin | The same |
-| `member` | member | Talk to hired agents, hand over files, answer confirmations addressed to them |
-
-The role in an assertion is a request to UOA, made under U1. What a session
-may do is then decided from UOA's answer, not
-from the assertion — a partner cannot make someone a billing manager by
-saying so; UOA computes that from state.
-
-A person at two merchants (a franchise owner) is one user with two
-memberships. A session names one merchant; changing merchant is a new session
-from the partner's backend, which is the embedded equivalent of a team switch
-and, like one, is the authorization.
-
-## The member in Nessie
-
-"Nessie stores no identity" is the goal; today's code cannot reach it for a
-vouched member, and one of its paths would be dangerous if reused.
-
-- **`User.email` is required and unique, and `displayName` is required**
-  (`api/prisma/schema.prisma`). A member with no email cannot have a row.
-- **A subject miss falls back to email.** `resolvePrincipalUser`
-  (`api/src/services/team-principal.ts`) looks a new subject up by email:
-  a row with another subject throws `UoaSubjectConflictError`, and a row
-  with none is *adopted*. For a verified mailbox that is sound. For an
-  email a partner merely asserted it is the takeover the UOA contract
-  forbids — a vouched member whose asserted address matched a local or
-  pre-subject row would become that account, and one whose address matched
-  an existing customer's would be locked out.
-- **Local rows are born from a UOA session.** `materializeUoaTeam` is fed by
-  the identity a UOA session rotation returns
-  (`api/src/services/uoa-team-switch.ts`), and that path runs
-  `attemptSystemAgentsBootstrap` unconditionally.
-
-So the member path is new code, small and specific:
-
-1. A vouched arm in principal resolution that looks up by `uoaSub` and
-   nothing else. It never reads or writes the email column for a flagged
-   subject.
-2. `User.email` becomes nullable, unique where present. A vouched row has
-   none. Its display name is the mirror every UOA-linked row carries today —
-   the documented migration gap — written from UOA's answer and nothing
-   more.
-3. An entry beside the session path, fed by U1's answer (subject, epoch,
-   organisation, team, role), that takes the same per-external-organisation
-   lock and births rows through the same function, and does not run the
-   system-agent bootstrap.
-
-Nothing here is a second identity store: the row holds a UOA subject and the
-existing mirror, and every membership fact is still UOA's.
-
-## Provisioning a merchant
-
-Merchants are created explicitly (`PUT /api/partner/v1/merchants/{ref}`) or on the
-first session minted for an unknown `externalRef` when the partner allows
-just-in-time creation. Either way the steps are the same and each is
-idempotent on `(partner, environment, externalRef)`.
+Either way the owner then sees one screen, in the frame:
 
 ```
-partner backend ── secret key + member assertion (role owner) ──► Nessie
-  1. verify key, assertion signature, audience, expiry, single-use jti
-  2. UOA  resolve (source, external subject)            → sub, tv        [U1]
-  3. UOA  POST /org/organisations  owner_user_id = sub  → org, defaultTeam
-                                   (backend mode, exists today)
-  4. Nessie  materializeUoaTeam under the per-external-org advisory lock
-             (the only place local Organization and Team rows are born)
-  5. Nessie  EmbedTenant { partner, externalRef, organization, team }
-  6. UOA  payer link, when the partner pays                              [U3]
+┌─ sidebar ────────────────────────────────────┐
+│ Link Okafor's Kitchen                        │
+│                                              │
+│ <partner> says you run this business:        │
+│   Okafor's Kitchen  ·  m_10422               │
+│                                              │
+│ Link it to   ◉ Okafor's Kitchen (your        │
+│                account)                      │
+│              ○ A new Nessie account          │
+│                                              │
+│ <partner> will be able to                    │
+│   offer you employees to hire                │
+│   send its events and this business's        │
+│   connection details to the ones you hire    │
+│ <partner> will not be able to                │
+│   read your conversations or documents       │
+│   hire, approve or pay for you               │
+│                                              │
+│            [ Not now ]   [ Link ]            │
+└──────────────────────────────────────────────┘
 ```
 
-Step 3 is rate limited per domain per hour in UOA today; a partner importing
-ten thousand merchants needs that limit raised or a bulk path (U7). Until
-then the import is a queued job that respects the limit and reports progress
-on the Console's Merchants page.
+Choosing a new account runs the existing owner flow — an organisation
+created in UOA with this person as owner, then materialised locally — and
+nothing else. Linking an account the person already has requires them to be
+its owner or an admin, by UOA's answer.
 
-Creating a merchant always needs an owner: UOA requires `owner_user_id`, so
-the call carries an assertion naming one, whether or not that person is
-present. An import is the same call per row, each naming the owner's
-external subject — the partner vouches for people who have not yet opened
-the sidebar, which is what vouching is.
+Unlinking is the owner's, from the sidebar or the full product, or a
+partner admin's, from the Console; it is never an API call. It pauses that
+partner's hires with the reason `partner_unlinked` and removes the
+merchant's connection instance and credential. It deletes nothing of the
+merchant's.
 
-A step that fails leaves the tenant in `provisioning` with the reason; the
-call is safe to repeat. No local organisation is ever written without UOA
-having proven the team — the same rule every other organisation follows.
+## Which account the sidebar opens
 
-## The embedded session
+The page names the merchant: `Nessie.init({ merchant: 'm_10422' })`. That is
+a hint, not a claim — a page can name any id it likes. The frame resolves it
+to the linked organisation and opens it only if the signed-in person is a
+member of that organisation. A person who is not sees who to ask. A page
+naming somebody else's merchant gets a person who is not a member of it, and
+nothing.
 
-**Minting.** The sidebar frame generates a key pair it cannot export and
-gives the page its thumbprint. The page asks the partner's backend for a
-session; the backend calls `POST /api/partner/v1/sessions` with its secret
-key, a member assertion and that thumbprint. Nessie resolves the member
-(U1), confirms service access with UOA, and returns a one-time **session
-code** bound to the thumbprint. The page hands the code to the frame, and
-the frame redeems it with a proof signed by its key. The access token
-exists only inside the frame and every request it makes carries a fresh
-proof from the same key, so a token copied out of a network log is useless.
+For a person who belongs to several linked accounts — an owner of three
+shops — the page's hint picks the one in front of them, and opening another
+is a team switch like any other: the switch is the authorization.
 
-The page therefore never holds a usable credential. What a script on the
-partner's origin can still do is ask the partner's backend for a session of
-its own, with its own key — it is, to the partner, the signed-in member.
-That is the limit of any design in which the partner vouches, and it is
-why decisions need more than a session ("Decisions", below).
+## Signing in inside the frame
 
-**The member assertion.** A JWT signed by a key the partner registered:
+The sidebar frame is a Nessie client on Nessie's origin. The first time a
+member opens it in a browser it says who it is, why it is asking, and
+offers UOA's sign-in.
 
-| Claim | Meaning |
-|---|---|
-| `iss` | The partner's key handle |
-| `aud` | The exact URL of the route being called — for a session, `https://api.nessie.works/api/partner/v1/sessions` |
-| `sub` | The partner's stable id for the person |
-| `merchant` | The partner's id for the merchant |
-| `role` | `owner`, `admin` or `member` |
-| `name`, `email`, `locale` | Optional display claims, relayed to UOA, never stored by Nessie |
-| `origin` | The origin the page is served from; must be one the partner registered |
-| `exp` | At most 60 seconds after `iat` |
-| `jti` | Single use; a replay is refused |
+- **The sign-in is UOA's, in a top-level window.** The frame opens UOA's
+  existing PKCE flow in a pop-up, so the person sees UOA's address and not a
+  form inside somebody else's page, and the result returns to the frame.
+- **The session stays for that browser on that site.** A frame on another
+  company's site is a third-party context: its cookies are partitioned to
+  that site, or blocked. Nessie keeps one refresh family per sign-in in a
+  cookie slot (`api/src/lib/refresh-cookie.ts`); the embed surface needs a
+  slot that is partitioned to the embedding site. That is one change in the
+  one helper, and it means a member signs in once per browser per partner
+  product — not once per visit.
+- **The session is an `embedded` session.** The same access JWT and
+  `AuthSession` row as any session, with `surface: "embedded"`, the bound
+  embedding origin, and the route allowlist below. Revocation by session, by
+  the user's `tokenVersion` and by UOA's epoch works unchanged.
+- **Service access is confirmed as at any sign-in**, through UOA's existing
+  seam, because this is a person using Nessie directly.
 
-This is `X-UOA-Subject-Assertion`'s shape pointed at Nessie, and the same
-reasoning: a short-lived signed statement, not a stored secret, names the
-person.
+A person who has never used Nessie creates their account in the same
+pop-up; that is the "account as part of the implementation deal" from the
+member's side, and it is UOA's existing sign-up.
 
-**The token.** An ordinary Nessie access JWT — `sub`, `sid`, `org`, `team`,
-`roles`, `tv` — with three additions: `surface: "embedded"`, the bound
-`origin`, and the thumbprint of the key that must prove possession. Its
-lifetime is ten minutes. There is no refresh cookie: when it nears expiry
-the frame asks the page, the page asks the partner's backend, and a new
-code is minted. An `AuthSession` row backs it, so revocation by
-`sid`, by the user's `tokenVersion` and by UOA's epoch all work unchanged.
+**Where the session is accepted.** Only on an explicit allowlist in
+`api/src/lib/global-auth-hook.ts`, the mechanism that confines a `nag1_`
+credential to `/mcp` and answers `AGENT_CREDENTIAL_OUT_OF_SCOPE` elsewhere:
 
-**Where it is accepted.** Only on an explicit allowlist in
-`api/src/lib/global-auth-hook.ts`, the mechanism that already confines a
-`nag1_` credential to `/mcp` and answers `AGENT_CREDENTIAL_OUT_OF_SCOPE`
-elsewhere:
-
-- `/api/embed/v1/*` — listings, hires, consent, the bridge channel, the
-  sidebar's own reads;
+- `/api/embed/v1/*` — linking, listings, hires, consent, the bridge channel,
+  the sidebar's own reads;
 - the conversation routes the sidebar needs and no others: a thread's
   messages and stream, the user event stream, uploads and attachments, an
   agent card's respond route, an approval's resolve route, starting a
   conversation with a hired agent;
-- connecting an app an offer lists as optional — a route that mirrors the
-  App Store's connect for those catalogue entries and no others;
+- creating an organisation, inviting a colleague, and switching team — the
+  existing routes, for the link screen and the Team tab;
+- connecting an app an offer lists as optional;
 - the billing reads and hosted actions UOA authorises for that person.
 
-Every other route answers `EMBEDDED_SESSION_OUT_OF_SCOPE`. An embedded
-session cannot create an agent, open a connector, read the App Store or reach
-any administration route. Inside the allowlist each route applies its
-ordinary access predicate as that user in that team; the allowlist narrows,
-it never grants.
+Every other route answers `EMBEDDED_SESSION_OUT_OF_SCOPE`. The frame is
+Nessie's own code and the session never leaves it, so the allowlist is
+defence in depth, not the boundary: a session living in a frame on another
+company's site should be able to do what the sidebar does and no more.
+Inside the allowlist each route applies its ordinary access predicate as
+that user in that team.
 
-**Decisions.** A session is enough to read and to talk. Agreeing to
-something — a hire's consent, an approval of a write or a destructive
-action, pausing or ending a hire — also needs a signature from a **decision
-key**: a second non-exportable key the frame creates the first time a
-member decides anything in a browser, held in the frame origin's storage
-for that site and registered against the member. A session minted by a
-script, or by anyone who lifted the partner's own session, has no such key
-and can decide nothing. Enrolling a key in a new browser is confirmed from
-a browser that already has one or by the partner's own step-up; the first
-enrolment for a member is the one moment that rests on the partner's
-vouching alone, and the hire screen is where it happens, in front of the
-person.
+## Roles and colleagues
 
-**What it is not.** It is not a paired credential (those name a human who
-approved a device), not a machine credential for an organisation (there is
-still none), and not a session a person can carry to `app.nessie.works`.
+Nothing is mapped. A member's role in their organisation is whatever UOA
+says — by default owner, admin or member — and Nessie treats owner and admin
+alike (`docs/standards/organization-administration.md`).
 
-**Service access.** Nessie confirms direct service access with UOA when it
-issues a session after SSO. An embedded session is a person using Nessie
-directly, so the confirmation is made — it is how UOA refuses a suspended
-merchant — but the tariff a merchant organisation sits on must not count its
-members as Nessie seats: the published Nessie price is per user, and an
-embedded merchant buys hires, not seats. Request U2 covers a confirmation
-that names the embedded surface and a tariff with no seat basis.
+| Role | In the sidebar |
+|---|---|
+| Owner or admin | Link, hire, pause, end, approve; invite colleagues; billing where UOA says so |
+| Member | Talk to hired agents, hand over files, answer confirmations addressed to them |
+
+An owner invites colleagues from the sidebar's Team tab by email, through
+UOA's existing invitation, relayed as that owner. The partner plays no part:
+who works at a business is the business's to say.
 
 ## The partner's own calls
 
-The secret key alone reads the partner's own product data — listings,
-`EmbedTenant`, `EmbedHire`, health — and posts events. Every call that
-changes something carries an assertion signed with the partner's signing
-key as well: a member assertion when it acts for a person, an operator
-assertion (naming someone on the partner's own staff) when it suspends a
-merchant, offboards one, replaces a credential or repoints a webhook. A
-leaked secret key therefore reads enrolment and nothing else.
+A partner's backend holds a secret key and calls `/api/partner/v1`. It acts
+as the partner: it can declare merchants, confirm a link, read the state of
+its merchants' hires, post events and tasks, and provision a merchant's
+credential for the partner's own system. It reaches `EmbedTenant`,
+`EmbedHire` and their health.
 
-A call with a member assertion runs as that user, through the same
-functions the sidebar's routes call. It should be said plainly what that
-means: **a partner's backend, holding both secrets, can act as any member
-of its own merchants** — read their conversations, send messages, hire —
-with nobody present. That is what vouching is; the agreement, the audit
-trail and the decision key bound it, and nothing pretends otherwise. What
-it cannot do is decide: approvals of writes and consent to protected access
-are made on Nessie's origin with a decision key, in every tier
-([partner-api.md](partner-api.md) → "Decisions").
+It reaches nothing inside a merchant's team. There is no route by which a
+partner reads a conversation, a document or a ticket, sends a message as a
+person, hires, approves or pays — and with no vouching there is no way to
+build one by accident ([partner-api.md](partner-api.md)).
 
 ## Unattended work
 
@@ -357,16 +240,16 @@ D9: it acts as the member who consented to the hire.
 - Every routine the hire creates carries that origin. Its runs have a
   `user_id`, so Ledger attribution completes and disclosure has a person to
   reason about.
-- When the origin stops being valid — the member was removed, their epoch
-  moved, their role dropped below what the hire needs — the trigger goes to
-  `needs_reauthorization`, the hire to "needs attention", and one alert goes
-  to the merchant's owners. Any owner or admin re-authorises by confirming
-  the hire; the new origin is theirs.
+- When the origin stops being valid — the member left the organisation,
+  their epoch moved, their role dropped below what the hire needs — the
+  trigger goes to `needs_reauthorization`, the hire to "needs attention",
+  and one alert goes to the merchant's owners. Any owner or admin
+  re-authorises by confirming the hire; the new origin is theirs.
 - "Identity is attribution, not a renewable financial authorization"
-  (`docs/plans/2026-10-04-token-billing-correctness.md`). Long unattended work
-  depends on the job-scoped renewal capability that plan already asks UOA
-  for (U6 here); until it exists, an unattended run is bounded by the
-  delegation's lifetime rules as every schedule is today.
+  (`docs/plans/2026-10-04-token-billing-correctness.md`). Long unattended
+  work depends on the job-scoped renewal capability that plan already asks
+  UOA for; until it exists, an unattended run is bounded as every schedule
+  is today.
 
 *Rejected:* the `clients.reply` shape, "as the agent, and never as a person".
 It is right for a stranger's inbound message. A hire is not a stranger's
@@ -377,69 +260,71 @@ agreed to pay for it.
 
 Partner staff are members of the partner's organisation only. The Console's
 Merchants pages read `EmbedTenant` and `EmbedHire` and their health —
-enrolment, which listings are hired, state, last activity time, the reason a
-hire needs attention. They never show a message, a document, a task title or
-a file name from inside a merchant's team, because those rows belong to
-another organisation and the partner holds no membership there.
+declared or linked, which listings are hired, state, last activity time, the
+reason a hire needs attention. They never show a message, a document, a task
+title or a file name from inside a merchant's team, because those rows
+belong to another organisation and the partner holds no membership there.
 
 Support that needs to look inside is a merchant's decision: a time-boxed,
-audited grant an owner gives from the sidebar. It is not in the first phases
-and is listed as an open question in [delivery.md](delivery.md).
+audited grant an owner gives. It is not in the first phases and is listed as
+an open question in [delivery.md](delivery.md).
 
-## Lean bootstrap
+## A whole account
 
-`attemptSystemAgentsBootstrap` provisions the Personal Assistant, the
-Librarian and the global agents at login, provisioning and team switch — and
-the team-switch path calls it unconditionally today. The member path above
-does not call it: none of those agents is
-reachable from the sidebar, and a programme with tens of thousands of
-merchants should not carry six idle agents per organisation. The approval
-rule that copies a card into an approver's Personal Assistant conversation
-has no such conversation to use here; embedded approvals need a placement
-rule of their own (see [offers-and-hiring.md](offers-and-hiring.md) →
-"Approvals").
+A merchant's account is an ordinary Nessie organisation (D22). The system
+agents are bootstrapped as for anyone; the member can open
+`app.nessie.works` and find the same employees, conversations and documents;
+an approver who cannot see a conversation gets the card in their Personal
+Assistant conversation as the approval rules already provide. The sidebar
+shows the hired employees and nothing else of the account, and offers "Open
+in Nessie" for the rest.
 
-## Opening the full product
+Hired agents are marked as such (`Agent.embedHireId`) and are managed by
+their hire; everything else in the account is the merchant's to use as any
+customer would.
 
-A merchant that wants the whole of Nessie signs in at `app.nessie.works`.
-That requires a real UOA identity: the member verifies a mailbox with UOA,
-and UOA links the partner-vouched user to the verified one as an explicit,
-user-driven step. The organisation is already theirs; the first full sign-in
-runs the ordinary bootstrap. This is a later phase and needs its own UOA
-contract; it is recorded so that nothing in the first phases forecloses it.
+## Considered and set aside: the partner vouching for people
 
-## The pilot path, with no UOA change
+The first draft had no sign-in: the partner's backend signed a short
+assertion naming a person, UOA created a credential-less user for it, and
+Nessie minted a session. It is recorded here because it will be proposed
+again — it is the lower-friction design — and because the reasons it fails
+are in the code.
 
-Until U1 exists, a design partner can run with identities UOA already
-understands:
+- **UOA's brief forbids the user.** "Email is the canonical user
+  identifier"; "Only provider-verified emails accepted". Every UOA user is
+  born from a verified mailbox or a social login, and token exchange cannot
+  introduce a person.
+- **The team model forbids the membership write.** A membership relayed
+  "with only a domain-hash bearer… would replace UOA's live authorization
+  with a local membership decision"; of the one relay that exists, "backend
+  mode is not an option" (`docs/standards/team-model.md`).
+- **Nessie's own user path would have been a takeover.** `User.email` is
+  required and unique, and `resolvePrincipalUser`
+  (`api/src/services/team-principal.ts`) adopts a pre-subject row by email
+  on a subject miss. An email a partner merely asserted would have claimed
+  that row.
+- **The session had to pass through the partner's page**, where any script
+  could take one, or ask the partner's backend for its own.
+- **The partner's backend could act as anyone.** Holding the keys that
+  vouch, it could read, send and hire as any member of any of its merchants
+  with nobody present.
 
-- The first time a member opens the sidebar in a browser, the frame asks for
-  an email and a code — UOA's existing hosted sign-in, opened from the frame.
-  In the pilot the frame is simply a Nessie web client on its own origin: it
-  holds Nessie's ordinary refresh for that browser, in storage partitioned
-  to the partner's site. (The "no refresh" rule above describes the vouched
-  path, where there is no sign-in to refresh.)
-- The member is an ordinary UOA user; the merchant's organisation is created
-  through the existing owner flow; colleagues join by UOA's existing email
-  invitation.
-- The partner's assertion still names the merchant, so the session opens on
-  the right organisation, but it vouches for nobody.
-
-This costs one verification per person per browser and stores no identity
-link in Nessie. It is honest for a pilot of tens of merchants and wrong for
-the product; it is replaced, not kept beside U1.
+If a partner's scale ever makes one sign-in per browser too much, the way
+back is through UOA — a real federation contract, with the partner as an
+identity provider UOA trusts — and not through Nessie.
 
 ## Standing rules, checked
 
 | Rule | How this chapter keeps it |
 |---|---|
-| UOA is the sole identity store; no local accounts or profile copies | Members are UOA users; Nessie stores `uoaSub`; display claims are relayed, not kept |
-| One UOA organisation is one `Organization`; no flattening, no second hierarchy | A merchant is its own organisation; `EmbedTenant` is enrolment, the payer link is UOA's |
-| Local rows are born only from a team UOA has proven | Step 4 reuses `materializeUoaTeam` |
-| Teams are wholly independent; no second enforcement layer | One team per merchant; the allowlist narrows routes and adds no data rule |
-| A credential is never an identity | The secret key identifies the partner; a person is named only by a fresh assertion |
-| No membership write on a domain bearer alone | Vouched membership is UOA's decision under U1; the call names the source |
-| Matching by email alone is the takeover vector | The vouched arm resolves by subject only and never touches the email column |
+| UOA is the sole identity store; no local accounts or profile copies | Members are ordinary UOA users; the declared owner's email is kept only as a keyed digest until the link, then cleared |
+| UOA owns invitations | Colleagues are invited through UOA's invitation, relayed as the owner; a declaration is a match target, not an invitation — nothing is sent on it |
+| One UOA organisation is one `Organization`; no flattening, no second hierarchy | A merchant is its own organisation; `EmbedTenant` is a link that gives the partner nothing inside it |
+| Local rows are born only from a team UOA has proven | Accounts are created and materialised by the existing owner flow |
+| Teams are wholly independent; no second enforcement layer | The link names one team; the allowlist narrows routes and adds no data rule |
+| A credential is never an identity | The partner's key identifies the partner; people sign in |
+| No membership write on a domain bearer alone | The partner writes no membership at all |
+| Matching by email alone is the takeover vector | The only email match is a UOA-verified mailbox against the partner's declaration, and it grants an offer to link, not an account |
 | The worker receives a serialized context, not a session token | Embedded runs are enqueued with the same `AuthorizedActionContext` |
-| Billing authority comes from UOA, never from a local role | The asserted role is a request; UOA's answer decides |
-| Direct-access confirmation only for a person signing in | It is made at session mint, for a person, and never for a routine |
+| Billing authority comes from UOA, never from a local role | Unchanged |

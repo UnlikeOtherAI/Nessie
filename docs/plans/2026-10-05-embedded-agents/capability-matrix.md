@@ -27,6 +27,13 @@ Three gates, in this order. None is new machinery.
    and the merchant can each switch off; none can add
    ([offers-and-hiring.md](offers-and-hiring.md) → "Four layers").
 
+So "configure any of our tools" has a precise meaning: any tool the
+programme has opened can be switched per offer, per partner and per
+merchant, in the Console. Whether a tool is opened at all is the first
+gate, and it is code, on purpose — the question it answers is "is this safe
+for an agent working for a business that did not build it?", and that
+should not be a setting.
+
 Status words used below:
 
 - **Core** — in the first offers.
@@ -46,10 +53,10 @@ The 21 categories of `TOOL_CATEGORIES`
 | `knowledge` | Read its know-how, write reports and notes (`kb_search`, `kb_page_read`, `kb_document_compose`, `kb_document_edit`) | Core | On by default; the agent's Documents home only. `kb_publish_request` keeps its approval | Reports arrive as messages with a file; a document reader in the sidebar is Later |
 | `files` | Read receipts, invoices, statements (`attachment_read`, `document_read`, `attachment_upload`) | Core | On by default | "Read files you send it" |
 | `spreadsheets` | Build a workbook — a VAT summary, a reconciliation (`sheet_*`) | Optional | On by default where the offer wants it | A download of the exported workbook; the in-sidebar viewer is Later |
-| `web` | Look something up (`web_search`, `web_fetch`) | Optional | Deny-mode switches. `http_fetch` is unavailable: it is a generic request tool whose credential is a model argument, and a hire reaches systems only through reviewed connections | "Search the web" when on; metered |
-| `browser` | Work a website | Later, in two parts | **The partner's pages** — the new page grant, phase 4 ([bridge.md](bridge.md)). **Cloud browser** — the existing explicit `browser_open` grant, phase 6, needs a browser connection the merchant does not have to bring | "Read the pages you have open while it is working with you"; "Use a browser in the cloud signed in as your business" |
+| `web` | Look something up (`web_search`, `web_fetch`) | Optional | Off for any hire that reads a partner's system unless the offer lists the hosts it may fetch from (`web.allowedHosts`), which the dispatcher enforces. `http_fetch` is unavailable: it is a generic request tool whose credential is a model argument, and a hire reaches systems only through reviewed connections | "Search the web" when on; metered |
+| `browser` | Work a website | In two parts | **The partner's pages** — the new page grant, phase 4, only in a member's own live conversation ([bridge.md](bridge.md)). **Cloud browser** — the existing explicit `browser_open` grant, later, needs a browser connection the merchant does not have to bring | "Read the pages you have open while it is working with you"; "Use a browser in the cloud signed in as your business" |
 | `email-calendar` | A person's own Google mail and calendar, a connected mailbox (`gmail_*`, `calendar_*`, `mailbox_*`) | Later | Explicit grants plus the person's Google consent and the send-approval machinery; needs the consent flow reachable from the sidebar | — |
-| `agent-mailbox` | Receive forwarded invoices at its own address; send with approval (`email_list`, `email_read`, `email_send`) | Optional | The offer declares a mailbox; `email_send` is explicit and structurally approval-gated | "Has its own address: bookkeeper@…"; "Asks before sending any email" |
+| `agent-mailbox` | Receive forwarded invoices at its own address | Later | Two things are missing today: no agent path reads an email attachment (`email_read` renders text bodies), and a reply built from hosted mail is withheld from every reader outside that mailbox's own thread — so a report fed by forwarded invoices would be unreadable where it is posted. Both are named work in `docs/standards/agent-email.md` and the disclosure standard | — |
 | `clients` | Answer the merchant's own customers | Not offered | Clients is its own surface with its own channels and rules; an embedded customer-service employee is a separate design | — |
 | `social` | Reply to public comments | Not offered | Same reason | — |
 | `calls` | Start a call or a meeting link | Not offered | Both builtins are Personal-Assistant-only | — |
@@ -57,11 +64,11 @@ The 21 categories of `TOOL_CATEGORIES`
 | `todos` | Work a checklist — month-end close (`todo_start`, `todo_step_update`) | Core | Needs `todosEnabled`, set from the offer. `todo_template_propose` is Optional | Checklist progress in the Work tab |
 | `projects` | Keep the task list a manager reads (`ticket_*`) | Later (phase 2) | Each hire has its own project (also its budget scope — see [billing-and-metering.md](billing-and-metering.md)); the Work tab is that project's default board, and the hire is bound to its channel so the project-delegated tools apply. Board administration tools stay unavailable | The Work tab |
 | `agents` | Delegate to its own specialists (`agent_specialist_delegate`, `delegate`, `spawn_subtask`) | Core for multi-agent offers | Specialist rosters come from the offer. The Designer's verbs, `agent_handoff` and `agent_peer_delegate` are unavailable | Assistants listed under the employee |
-| `apps` | The partner's system; the merchant's accounting package | Core | Partner-system tools are registry rows granted at hire ([api-connections.md](api-connections.md)). App Store apps are Optional: the agent offers `app_connect_request`, the member connects in a popup, the tools are granted from the consent. `connector_*` setup verbs are Personal-Assistant-only and stay so | "Read sales, payments…"; a connect card for Xero |
+| `apps` | The partner's system; the merchant's accounting package | Core | Partner-system tools are registry rows granted at hire ([api-connections.md](api-connections.md)). App Store apps an offer lists are Optional: the agent offers `app_connect_request`, an owner or admin connects in a pop-up from a card that lists the tools the employee will get, and those grants are written as that person, then. `connector_*` setup verbs are Personal-Assistant-only and stay so | "Read sales, payments…"; a connect card for Xero |
 | `executors` | Run things on a person's computer | Not offered | A merchant has paired no machine and the sidebar is not where one is paired | — |
-| `dashboards` | Build and keep a live dashboard | Later (phase 6) | Needs the dashboard rendered in the sidebar or placed in the partner's page | — |
+| `dashboards` | Build and keep a live dashboard | Later | Needs the dashboard rendered in the sidebar or placed in the partner's page | — |
 | `workflows` | Install and run workflow templates | Not offered | An offer ships routines and checklists; workflow templates are organisation-local and have no merchant surface | — |
-| `team` | People and team administration | Not offered | Membership is the partner's and UOA's | — |
+| `team` | People and team administration | Not offered | Who works at a business is the business's to say: an owner invites colleagues from the sidebar's Team tab, through UOA | — |
 
 ## Platform capabilities that are not tool categories
 
@@ -81,9 +88,9 @@ The 21 categories of `TOOL_CATEGORIES`
 | Scheduled and event triggers | Routines | Core | Offer → Routines |
 | Document triggers | Wake when a document changes | Later | Needs documents a merchant edits |
 | Ticket triggers | Wake when a ticket moves | Later (with the Work tab) | Offer → Routines |
-| Inbound webhook triggers | — | Not offered | Partners post events to `/api/partner/v1/events` instead, which fire `event` routines |
-| Internal events | Catalogue events with trust and confinement | Reused | Partner events enter as a declared namespace ([partner-api.md](partner-api.md)) |
-| Alerts | Durable `UserAlert` rows and push | Core, re-routed | The launcher's count and the partner's webhooks; Nessie's own push reaches no device a member has |
+| Inbound webhook triggers | — | Not offered | Partners post declared events and tasks to `/api/partner/v1` instead |
+| Partner events and tasks | A declared, limited, confined wake from the partner's system | Core (phase 3) | A new event source, beside Nessie's open and catalogue events ([partner-api.md](partner-api.md) → "Events in") |
+| Alerts | Durable `UserAlert` rows and push | Core | The launcher's count; the partner's `attention.changed` webhook for its own badge; Nessie's own alerts for a member who also uses the full product |
 | Task sets (batch jobs) | "Process these 400 receipts" | Later | A natural second offer feature; needs a sidebar surface for a batch |
 | DeepWater research | Agreed research briefs | Later | The explicit bundle plus team enablement per merchant |
 | Voice | Talk to the employee | Later | `voiceName` and `speakingStyle` exist on the agent; calling is Personal-Assistant-only today |
@@ -99,8 +106,9 @@ The 21 categories of `TOOL_CATEGORIES`
 |---|---|---|---|
 | `page_observe`, `page_act`, `page_fill`, `page_extract` | `browser` | Explicit; one key, `page_observe`, covers the four | [bridge.md](bridge.md) |
 | `site_map_read`, `site_map_propose` | `browser` | Follows the page grant; `site_map_propose` writes a draft only | [site-learning.md](site-learning.md) |
+| `site_map_draft_write`, `site_map_present` | `browser` | Held only by the explorer, in a demonstration account | [site-learning.md](site-learning.md) |
 | One row per reviewed API operation | `apps` | Explicit, fingerprint-bound, granted at hire | [api-connections.md](api-connections.md) |
-| The discovery agent's tools (`api_source_ingest`, `api_operation_test`, …) | `apps` | Held only by the discovery blueprint, in the Console | [api-connections.md](api-connections.md) |
+| The discovery agent's tools (`api_source_ingest`, `api_source_probe`, `api_catalogue_read`, `api_operation_draft`, `api_operation_test`, `api_connection_present`) | `apps` | Held only by the discovery blueprint, in the Console | [api-connections.md](api-connections.md) |
 
 Each declares its category and its `embedded` value like every other
 builtin, and each read feeds the `ConsumedSourceSink` in the change that adds
@@ -112,6 +120,7 @@ publishes to everyone (`docs/standards/disclosure-boundaries.md`).
 The first offer — a bookkeeper — needs only this: conversation and cards,
 files, its know-how documents, a spreadsheet to hand back, a checklist,
 routines, approvals, and the partner's system through one reviewed
-connection. Everything in that list exists in Nessie today except the
+connection. Seven of the twenty-one categories are not opened, and each row
+above says why. Everything in that list exists in Nessie today except the
 connection and the surface the member talks through. That is the honest size
 of the first phases: the agent is not the new part.

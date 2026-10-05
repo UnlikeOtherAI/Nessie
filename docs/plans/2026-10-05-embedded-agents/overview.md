@@ -1,25 +1,25 @@
 # Nessie Embedded — agents as employees inside a partner's product
 
 Status: design, 2026-10-05. Nothing in this plan is built. It is the contract
-the implementation phases will build to, and it names four decisions that are
-Ondrej's to make before any code is written (see "Decisions that are not mine
-to make"). Every claim about what exists today was read from the code or from
-the sibling repositories on 2026-10-05 and carries its path.
+the implementation phases will build to. Every claim about what exists today
+was read from the code or from the sibling repositories on 2026-10-05 and
+carries its path; an independent review sampled the claims and its findings
+are folded in.
 
 ## Table of contents
 
 | File | Concern |
 |---|---|
 | [product-and-journeys.md](product-and-journeys.md) | Who the actors are, the three integration tiers, every journey from partner sign-up to a merchant ending a hire, the sidebar's screens, and where each capability lives (Rule zero) |
-| [tenancy-and-identity.md](tenancy-and-identity.md) | Partner, merchant and member mapped onto UOA organisations, teams and users; partner-vouched identity; the embedded session; who unattended work acts for |
+| [tenancy-and-identity.md](tenancy-and-identity.md) | A merchant as an ordinary Nessie account; linking it to the partner's own id; signing in inside the sidebar; who unattended work acts for |
 | [offers-and-hiring.md](offers-and-hiring.md) | The Offer: a versioned agent definition; the four configuration layers and their locks; hiring as consent to an exact access list; stamping; rollout |
 | [console.md](console.md) | The configuration interface at `/admin/embedded`: its information architecture, every screen, the offer editor, the test bench |
 | [capability-matrix.md](capability-matrix.md) | Every tool category and platform capability Nessie has, whether a hired agent may hold it, how it is switched in the offer editor and what the merchant sees |
-| [partner-api.md](partner-api.md) | The server-to-server API, authentication, events in, signed webhooks out, the headless path, environments, SDKs |
+| [partner-api.md](partner-api.md) | The server-to-server API, authentication, events in, tasks, signed webhooks out, environments, SDKs |
 | [api-connections.md](api-connections.md) | Connecting a system that has an API: self-discovery from a specification, a collection, documentation or probing; generated tools; review; credentials per merchant; drift |
 | [bridge.md](bridge.md) | Connecting a system that has no API: the script, the sidebar frame, the in-page agent, the closed verb grammar as a third browser transport, safety on the page |
 | [site-learning.md](site-learning.md) | How an agent learns a web product once and reuses it for every merchant: the site map, exploration, verification, review, health |
-| [billing-and-metering.md](billing-and-metering.md) | Identifying who pays: the commercial unit, partner-pays and merchant-pays, admission, what UOA and Ledger must gain, what Nessie must never store |
+| [billing-and-metering.md](billing-and-metering.md) | Identifying who pays: the merchant's own account, the deal's tariff, caps, what Nessie must never store, what would be needed for a partner to pay instead |
 | [security-and-compliance.md](security-and-compliance.md) | Threat model, prompt injection through pages and APIs, consent, disclosure, audit, data protection roles, limits for finance work |
 | [delivery.md](delivery.md) | Dependencies on other plans and repositories, phases with exit criteria, verification, standards to write, risks, open questions |
 
@@ -46,6 +46,39 @@ identify the customer (tenancy-and-identity), and bill (billing-and-metering).
 customers — a business, or a sole trader, that hires an agent. A **member** is
 a person at that merchant using the partner's product.
 
+## Decided on 2026-10-05: merchants get a Nessie account
+
+The first draft of this plan had the partner *vouch* for its customers'
+people, so nobody would ever see a Nessie sign-in. That needed a new kind of
+user in UOA, a payer that spans organisations, and a session handed through
+the partner's page — and the review showed the last of those could not be
+made safe.
+
+Ondrej's decision replaces it: **each merchant gets a Nessie account as part
+of the implementation deal.** This plan reads that as: every merchant is an
+ordinary Nessie organisation with ordinary members who sign in to Nessie —
+inside the sidebar, once per browser — and whose billing is the account's
+own. If the intended meaning was instead one account for the partner, with
+its customers inside it, the identity and billing chapters change and the
+rest stands; that alternative is weighed under D2.
+
+What the decision buys:
+
+- **Identity needs nothing new.** Members are UOA users with verified
+  mailboxes. No amendment to UOA's brief, no new user kind, no local
+  identity.
+- **Billing needs nothing new.** A merchant organisation is a UOA billing
+  customer like any other: its tariff, its credits, its statements.
+- **The integration gets smaller.** With no session to hand over, tier 0 is
+  one script tag and no backend work at all.
+- **The hardest security problem disappears.** No credential ever passes
+  through the partner's page, and the partner's backend can never act as one
+  of its customers' people.
+
+What it costs: a member signs in to Nessie once in each browser, and the
+partner and the merchant link the two accounts once
+([tenancy-and-identity.md](tenancy-and-identity.md) → "Linking").
+
 ## The shape in one paragraph
 
 A partner signs an agreement, gets a row in Nessie and a section of the admin
@@ -54,34 +87,33 @@ Bookkeeper, each a versioned package of instructions, know-how documents,
 tools, routines, approval rules and limits that Nessie's own people author —
 connects its own system once (by pointing discovery at its API, or by letting
 an agent learn its web product through the sidebar), and pastes one script tag
-and one backend endpoint into its product. From then on each merchant is a
-UOA organisation with one team, created by Nessie on demand; each member is a
-UOA user the partner vouches for; and a merchant who presses Hire reads the
-exact list of what that employee will be able to do, agrees, and gets its own
-copy of the agent stamped into its team through the creation and grant
-functions the admin already uses. The member talks to the agent in a sidebar
-that is an iframe on Nessie's origin; the agent works through generated API
-tools where the partner has an API, and through a small in-page script that
-speaks the existing closed browser grammar — observe, click, type, press,
-scroll, navigate, by node id — where it does not. Every run is attributed to
-the merchant's own organisation and to a real person, so Ledger meters it and
-UOA bills it with no new dimension: who pays is a link inside UOA, and Nessie
-stores no price.
+into its product. Each merchant has its own Nessie account, set up as part of
+the deal and linked to the partner's id for that merchant. A member opens the
+sidebar — an iframe on Nessie's origin — signs in to Nessie there once, and
+sees the employees their business can hire. Pressing Hire shows the exact list
+of what that employee will be able to do; agreeing stamps the merchant's own
+copy of the agent into its team through the creation and grant functions the
+admin already uses. The agent works through generated API tools where the
+partner has an API, and through a small in-page script that speaks the
+existing closed browser grammar — observe, click, type, press, scroll,
+navigate, by node id — where it does not. Every run is attributed to the
+merchant's organisation and to a real person, so Ledger meters it and UOA
+bills it on the merchant's own account, and Nessie stores no price.
 
 ## The system in one picture
 
 ```
  Partner's product, in the member's browser          Partner's backend
 ┌─────────────────────────────────────────────┐    ┌──────────────────────────┐
-│ host page (partner's origin)                │    │ secret key + signing key │
-│ ┌──────────────┐  MessageChannel  ┌───────┐ │    │  mint session            │
-│ │ page agent   │◄────────────────►│sidebar│ │    │  upsert merchant, member │
-│ │ observes and │                  │frame  │ │    │  send events             │
+│ host page (partner's origin)                │    │ secret key               │
+│ ┌──────────────┐  MessageChannel  ┌───────┐ │    │  declare merchants       │
+│ │ page agent   │◄────────────────►│sidebar│ │    │  send events, tasks      │
+│ │ observes and │                  │frame  │ │    │  provision credentials   │
 │ │ acts on DOM, │                  │Nessie │ │    │  ◄ signed webhooks       │
-│ │ no network   │                  │origin │ │    └────────────┬─────────────┘
+│ │ no credential│                  │origin │ │    └────────────┬─────────────┘
 │ └──────────────┘                  └───┬───┘ │                 │
 └───────────────────────────────────────┼─────┘                 │
-                 embedded session bearer│      secret key + member assertion
+          the member's own Nessie session│          acts as the partner only
                                         ▼                       ▼
                     ┌────────────────────────────────────────────────┐
                     │ Nessie API   /api/embed/v1      /api/partner/v1 │
@@ -90,51 +122,40 @@ stores no price.
                            │               │                 │
                           UOA           Ledger        partner's API
                   people, organisations, metered      generated tools,
-                  payer, credits         execution    pinned egress
+                  billing, credits       execution    pinned egress
 ```
 
 ## What exists and what is new
 
 | Need | Reused as it is | New |
 |---|---|---|
-| A tenant per merchant | `Organization.externalOrgId` 1:1 with a UOA organisation; `createUoaOrganisation` in backend mode (`packages/team-admin/src/uoa-org-provisioning.ts`) | `EmbedPartner`, `EmbedTenant` (product enrolment only) |
-| A person the partner vouches for | `User.uoaSub`, subject assertions, RFC 8693 exchange | UOA: partner-vouched subjects (request U1) |
-| A browser session without UOA's login screen | The access JWT, `AuthSession`, the per-credential route allowlist in `api/src/lib/global-auth-hook.ts` | The `embedded` session surface and its mint route |
+| A tenant per merchant | An ordinary organisation and team, created by its owner as every organisation is | `EmbedPartner`, `EmbedTenant` (the link to the partner's id) |
+| A person | A UOA user; UOA's sign-in; UOA's invitations | Signing in from a frame on another site (a partitioned session slot) |
+| A session for the sidebar | The access JWT, `AuthSession`, the per-credential route allowlist in `api/src/lib/global-auth-hook.ts` | The `embedded` session surface |
 | A hireable agent definition | The agent package manifest designed in `docs/plans/2026-09-17-agent-package-portability/`; `createAgentRecord`; `writeCanonicalAgentCore`; the explicit-grant writers | `EmbedOffer`, revisions, listings, `EmbedHire`, layered locks, rollout |
 | Tools from an API | `ToolRegistryEntry`, review states, fingerprinted grants, `tool_catalog`, `safeFetch`, the unfinished `http` transport (`worker/src/run/tool-http.ts`) | Discovery (ingest, plan, test, revise), the declarative connector, dispatch of `http` rows |
 | Working a page | The closed verb grammar (`ExecutorBrowserActArgumentsSchema`), accessibility-tree observation, the browser grant model | The Bridge script, the page transport, the site map |
 | Chat, cards, approvals | `POST /api/threads/:threadId/messages`, thread and user SSE streams, agent cards, approval cards | A chat-surface package extracted from the admin; the sidebar frame |
-| Paying | Ledger attribution, UOA credits, credit budgets, recurring add-ons, statements | UOA: payer link, hire as a unit, partner statement (requests U3–U5) |
-| Telling the partner | Nothing — Nessie has no outbound webhooks and no machine credential that acts for an organisation | `/api/partner/v1`, signed webhooks |
+| Paying | Everything: the merchant's tariff, credits, budgets, statements and Stripe lifecycle in UOA; Ledger attribution | Nothing for the merchant-pays model. A partner paying instead is later work in UOA |
+| Telling the partner | Nothing — Nessie has no outbound webhooks and no machine credential | `/api/partner/v1`, signed webhooks, partner events |
 
-## Decisions that are not mine to make
+## Still Ondrej's to decide
 
-Global instructions require that a design which touches UOA-owned identity or
-structure stops and says so. Four things here do.
-
-1. **Partner-vouched identity amends UOA's brief.** UOA states "Email is the
-   canonical user identifier" and accepts "Only provider-verified emails"
-   (`UnlikeOtherAuthenticator/Docs/brief.md:39,561`). A member whom the
-   partner authenticated has no mailbox UOA verified. This plan proposes a new
-   kind of UOA user for exactly this case (D3, request U1) and a pilot path
-   that needs no UOA change. It does **not** propose any local user store in
-   Nessie; that alternative is rejected below.
-2. **The partner → merchant edge.** UOA owns the organisation structure and
-   has no concept of one organisation standing over others. This plan keeps
-   that true: the edge is two things, neither of which is hierarchy — a
-   product enrolment in Nessie ("this organisation is a merchant of partner
-   P", the `ProductTeamEnablement` precedent) and a payer link in UOA (D2,
-   D18). If Ondrej reads the enrolment as a second copy of org structure, it
-   moves into UOA whole and Nessie reads it through the API.
-3. **Cross-organisation billing is new UOA work.** Payer scopes today are one
-   organisation or one team; nothing lets a partner pay for other
-   organisations, and nothing bills a per-hire unit. Requests U3–U5 are
-   proposals to the UOA side, not designs of its internals.
-4. **The Terms and the licence forbid the business as written.** The draft
-   Terms prohibit a customer to "resell or rebrand Nessie Cloud, or use it as
-   the backend of a competing product" (`web/src/pages/terms.tsx:62`). A
-   partner programme is a separate agreement that carves this out; it is a
-   legal document, listed in delivery as a prerequisite.
+1. **The partner agreement.** The draft Terms prohibit a customer to "resell
+   or rebrand Nessie Cloud, or use it as the backend of a competing product"
+   (`web/src/pages/terms.tsx:62`). The implementation deal is the carve-out;
+   it is a legal document and a prerequisite.
+2. **What the deal's tariff charges for.** Nessie's published price is per
+   user. A merchant's five staff who only read a report would each be a
+   seat under the standard tariff. The deal needs a tariff that says what an
+   embedded merchant pays for — recommended: the hires and their work, not
+   seats ([billing-and-metering.md](billing-and-metering.md)).
+3. **The partner → merchant link is enrolment, not structure.** UOA owns the
+   organisation structure and has no concept of one organisation standing
+   over others. This plan keeps that true: `EmbedTenant` says "this
+   organisation is the Nessie account of partner P's merchant m", and gives
+   the partner nothing inside it. If Ondrej reads that as a second copy of
+   org structure, it moves into UOA and Nessie reads it through the API.
 
 ## Decisions
 
@@ -144,65 +165,67 @@ shapes.
 ### D1. Three parties, one product surface, no fork
 
 Embedded is a surface of the one Nessie: the same agents, runs, tools, grants,
-approvals, audit and disclosure rules, reached through a sidebar and an API
-and no longer only through the admin. A hired agent is an ordinary `Agent`
-row in the merchant's team.
+approvals, audit and disclosure rules, reached through a sidebar and no
+longer only through the admin. A hired agent is an ordinary `Agent` row in
+the merchant's team.
 
 *Rejected:* a separate "lite" runtime or a white-label deployment per partner.
 Either one forks the grant, disclosure and billing rules that took a year to
 get right, and Rule zero's fourth check forbids a second implementation of the
 same surface.
 
-### D2. A merchant is a UOA organisation with one team; the partner is another
+### D2. A merchant is an ordinary Nessie account; the partner is another
 
-Isolation, the settings cascade, the payer scope and Ledger's attribution all
-key on organisation and team already, so a merchant that is its own
-organisation is identified and metered with no new dimension anywhere. Nessie
-already creates organisations in UOA backend mode with a named owner.
+Each merchant is its own UOA organisation with its own members, created the
+way every organisation is. Isolation, the settings cascade, the payer and
+Ledger's attribution all key on organisation and team already, so a merchant
+is identified, metered and billed with no new dimension anywhere.
 
-*Rejected:* a merchant as a team inside the partner's organisation — UOA caps
-an organisation at 1,000 teams (`config-org-features.schema.ts:63`), the
-partner's owners and admins would be administrators inside every merchant's
-team, and organisation-wide billing responsibility is all-or-nothing.
-*Rejected:* a Nessie-local sub-tenant under one shared organisation — it is
-the "flattening" the identity invariant names as a violation.
+*Rejected:* one account for the partner with merchants as teams inside it —
+UOA caps an organisation at 1,000 teams (`config-org-features.schema.ts:63`),
+the partner's owners and admins would be administrators inside every
+merchant's team, and the merchants' people would still need identities.
+Its one attraction is real: the partner would simply pay for everything,
+through the organisation-wide billing responsibility that exists. A partner
+that wants to pay is served instead by D20's later option. *Rejected:* a
+Nessie-local sub-tenant under one shared organisation — the "flattening" the
+identity invariant names as a violation.
 
-### D3. A member is a UOA user the partner vouches for
+### D3. A member is an ordinary UOA user who signs in inside the sidebar
 
-The partner proves who is asking with a signed assertion; Nessie asks UOA to
-resolve `(identity source, external subject)` to a user, creating it when it
-is absent. That user has no password and no trusted email, is never matched to
-an existing account by email, and carries the `tv` epoch and domain role that
-subject assertions, token exchange and Ledger delegation already require.
-Nessie keeps only `User.uoaSub`, as it does today.
+The sidebar frame is a Nessie client on Nessie's origin. A member signs in
+there with UOA's own sign-in, once per browser, and the frame holds the
+session. Colleagues join through UOA's existing invitations.
 
-*Rejected:* local users or a guest table in Nessie (a second identity
-authority). *Rejected:* runs that act as the agent with no person, the
-`clients.reply` shape — `completeLedgerAttribution` throws
-`LEDGER_ATTRIBUTION_REQUIRED` without a `user_id`, approvals need an approver,
-and disclosure needs a reader. *Rejected as the target, kept as the pilot:*
-making every member sign in through UOA's own screen.
+*Rejected:* the partner vouching for people. It needed a user kind UOA's
+brief forbids ("Email is the canonical user identifier"), a membership write
+on a partner's word that the team model forbids, and it made the partner's
+backend able to act as any of its customers' people. *Rejected:* runs that
+act as the agent with no person — `completeLedgerAttribution` throws
+`LEDGER_ATTRIBUTION_REQUIRED` without a `user_id`, approvals need an
+approver, and disclosure needs a reader.
 
-### D4. The partner proves itself twice; the browser holds only a session
+### D4. The two accounts are linked once, and both sides must agree
 
-Server calls carry the partner's secret key and, when they act for a person, a
-member assertion signed with the partner's own key — the estate's pattern
-(app key plus signed assertion, as DeepCRM and Ledger authenticate Nessie).
-The browser receives a short-lived embedded session minted by the partner's
-backend; the secret key never reaches a page.
+`EmbedTenant` binds the partner's id for a merchant to one Nessie
+organisation. It is created only when the merchant's owner asks from inside
+their Nessie session *and* the partner confirms that id belongs to that
+business — by having declared the owner's email in advance, which UOA then
+verified, or by confirming the link from its backend.
 
-*Rejected:* a key in the script tag (anyone can read it), cookies (third-party
-cookies are partitioned or blocked inside an iframe), and a bearer secret
-alone (a leaked key would impersonate any member with no short-lived proof).
+*Rejected:* trusting the id the page passes. A page can say anything; an
+organisation linked to the wrong id would receive another merchant's
+credential and events.
 
-### D5. The embedded session is a Nessie session of a new surface, not a new auth system
+### D5. The sidebar's session is a Nessie session of a new surface, held only in the frame
 
 It is minted by the same session service, has an `AuthSession` row and the
-same claims, and is accepted only on an explicit route allowlist — the way a
-`nag1_` credential is accepted only on `/mcp`.
+same claims, carries `surface: "embedded"`, and is accepted only on an
+explicit route allowlist — the way a `nag1_` credential is accepted only on
+`/mcp`. It never leaves the frame.
 
-*Rejected:* a parallel token format with its own middleware. There must be one
-canonical session source.
+*Rejected:* a parallel token format, and the admin's full session reused in
+a frame on someone else's site.
 
 ### D6. An offer is a versioned agent package with an envelope
 
@@ -216,13 +239,13 @@ redeploy, their rows are `systemManaged` and immutable, and they stamp one per
 organisation. *Rejected:* `cloneAgentRecord` — same organisation only, and
 shallow. *Rejected:* a second definition format beside the package manifest.
 
-### D7. Four layers, resolved like scoped settings, with locks a person can see
+### D7. Four layers, with locks a person can see; access only ever narrows
 
 Offer revision → partner listing → the partner's policy for one merchant → the
-merchant's own choices. The most specific value wins and resolution stops at
-the first layer marked locked, which comes back with the answer so a control
-is greyed and says who decided — the `ScopedSetting` contract, applied to
-agent definitions.
+merchant's own choices. For a field that is a choice — a name, a routine's
+hour — the most specific unlocked layer wins, and a lock comes back with the
+answer so a control is greyed and says who decided. For a field that is
+access — a tool, an approval rule, a cap — a lower layer can only subtract.
 
 *Rejected:* free editing of the stamped agent (a rollout could never be
 reasoned about) and a fully frozen agent (a merchant cannot even set the hour
@@ -234,10 +257,10 @@ The hire screen lists what the employee will read, what it will change and
 when it will ask first, generated from the pinned revision. Agreement by an
 owner or admin is recorded against that revision's hash and is the authority
 under which protected tools are granted, through the existing explicit-grant
-writer. A revision that widens access needs a new consent before it applies.
+writer, as that person. A revision that widens access needs a new consent.
 
-*Rejected:* grants written by the partner on the merchant's behalf with no
-merchant decision, and a terms-of-service checkbox standing in for the list.
+*Rejected:* grants written by the partner on the merchant's behalf, and a
+terms-of-service checkbox standing in for the list.
 
 ### D9. Unattended work acts as the person who hired
 
@@ -261,22 +284,26 @@ next deploy.
 
 ### D11. The configuration interface is one section of the admin
 
-`/admin/embedded` is the home for Nessie's own staff and for a partner's
-staff: the same screens, scoped by entitlement. It is built from the admin's
-existing primitives and its navigation framework.
+`/admin/embedded` is the home for a partner's staff and, for the platform
+acts — enrolling a partner, authoring offers, approving a connection for
+live — for Nessie's own. Platform acts are gated on the instance super-admin
+flag, not on membership of some organisation.
 
-*Rejected:* a separate partner portal application.
+*Rejected:* a separate partner portal application, and authority derived
+from which organisation someone happens to belong to.
 
-### D12. Server-to-server is a versioned REST API with signed webhooks
+### D12. The partner's API acts as the partner and as nobody else
 
-`/api/partner/v1` covers merchants, members, sessions, listings, hires, tasks,
-messages, events, credentials and usage; every write is idempotent; outbound
-webhooks are signed, retried and replayable. A partner that wants its own
-interface uses the API alone.
+`/api/partner/v1`, authenticated by a secret key, lets a partner declare
+merchants, confirm links, post events and tasks, provision credentials and
+read the state of hires. It cannot read a conversation, send a message as a
+person, approve or hire. Outbound webhooks are signed, retried, replayable
+and carry pointers, not content.
 
-*Rejected:* webhook triggers as the integration surface (fire-and-forget, the
-result lands in a Nessie channel nobody at the partner can read) and widening
-the `/mcp` server, whose scopes deliberately exclude chat, runs and agents.
+*Rejected:* letting a partner's backend act for its customers' people;
+webhook triggers as the integration surface (fire-and-forget into a channel
+nobody at the partner can read); widening the `/mcp` server, whose scopes
+deliberately exclude chat, runs and agents.
 
 ### D13. A system with an API becomes a declarative connector, reviewed before any merchant uses it
 
@@ -294,8 +321,8 @@ partner.
 
 Reads are tested against credentials the partner supplies; a write is called
 only against an environment the partner declares to be a sandbox. Every
-operation carries a class the reviewer confirmed, and an unclassified one is
-explicit and asks first.
+operation carries a class the reviewer confirmed, and an unclassified one
+does not validate.
 
 *Rejected:* inferring a class from a name or a verb alone — the categories
 standard forbids prefix inference, and `POST /search` is a read.
@@ -303,102 +330,131 @@ standard forbids prefix inference, and `POST /search` is a read.
 ### D15. One connection, per-merchant credentials the merchant never pastes
 
 The partner provisions each merchant's credential through the API, or accepts
-calls signed by Nessie that name the merchant and the member. A merchant
-typing an API key into a card is the last resort.
+calls signed by Nessie that name the merchant. A merchant typing an API key
+into a card is the last resort.
 
 *Rejected:* one partner-wide credential used for every merchant — a prompt
 injection in one tenant would be one argument away from another tenant's data.
 
-### D16. The Bridge is a loader, a frame and an in-page agent, with the token in the frame alone
+### D16. The Bridge is a loader, a frame and an in-page agent, and the page holds no credential
 
-The sidebar is an iframe on Nessie's origin: it holds the session and talks to
-the API. The page agent is a script in the partner's page: it reads and acts
-on the DOM and makes no network calls. They speak over a `MessageChannel`
-after an origin-checked handshake.
+The sidebar is an iframe on Nessie's origin: the member signs in there, it
+holds the session and talks to the API. The page agent is a script in the
+partner's page: it reads and acts on the DOM, holds nothing, and never calls
+Nessie. They speak over a `MessageChannel` after an origin-checked handshake.
+No token, code or key ever crosses to the page.
 
-*Rejected:* one script doing everything in the page (any script on the page
-could read the session), an iframe alone (it cannot touch the page), a browser
-extension as the primary route (nobody installs one to try a feature), and
-proxying the partner's site through Nessie.
+*Rejected:* one script doing everything in the page, a session handed to the
+frame through the page (any script on the page could take one), an iframe
+alone (it cannot touch the page), a browser extension as the primary route,
+and proxying the partner's site through Nessie.
 
-### D17. The page is a third transport of the browser grammar
+### D17. The page is a third transport of the browser grammar, used only while its person is there
 
 The model sees node ids from an accessibility-shaped observation and the same
 five actions the cloud browser and the executor accept. It never supplies a
-selector, a coordinate or a script. The page transport has its own explicit
-grant key, as the cloud and executor transports each have.
+selector, a coordinate or a script. Page tools are admitted only in a run
+whose requester is live, in that member's own conversation, and commands go
+only to that member's own page.
 
-*Rejected:* giving the model `document.querySelector` or free JavaScript — the
-closed grammar is what makes a page action reviewable.
+*Rejected:* giving the model `document.querySelector` or free JavaScript, and
+a routine acting through whichever tab happens to be open.
 
-### D18. A site is learned once per partner, as structure, and reviewed
+### D18. A site is learned once per partner, as structure, corroborated and reviewed
 
 The site map holds routes, landmarks, actions, forms and flows — never a
-merchant's data. It is versioned at the partner, checked by a non-model
-identifier filter, reviewed by a person before any merchant's agent relies on
-it, and corrected by what running agents observe.
+merchant's data. A change proposed from a merchant's run must be seen at
+several merchants and match the demonstration account before a person
+reviews it.
 
 *Rejected:* storing selectors as the truth (they rot on the next deploy), a
 map per merchant (the same product learned ten thousand times) and automatic
 promotion of anything one tenant's agent saw.
 
-### D19. On the page, the sidebar is the only place a decision is made
+### D19. Decisions are made on Nessie's origin, in every tier
 
-A write that needs agreement, and every destructive action, parks the run on
-an approval card rendered in the frame. Nothing the page script draws can
-approve anything.
+Consent to a hire, approval of a write, and every destructive action are
+rendered by the sidebar frame and pressed there. Nothing the page draws, and
+nothing the partner's backend sends, can approve anything.
 
-*Rejected:* an in-page confirm dialog — the page is the untrusted side.
+*Rejected:* an in-page confirm dialog and an approval route in the partner
+API — the party integrating must not be the party able to say the customer
+agreed.
 
-### D20. Billing stays in UOA; Nessie asks one question
+### D20. Billing is the merchant's own account in UOA; Nessie stores no price
 
-A hire stores an opaque reference to a UOA-owned plan and nothing commercial.
-Before a hire starts or a paid run is admitted Nessie asks UOA whether it is
-funded; who pays is resolved inside UOA. Partner and merchant billing screens
-render UOA-authored models.
+A merchant organisation is a UOA billing customer under the deal's tariff. A
+hire stores an opaque reference to a UOA-owned plan and nothing commercial.
+Paid work is admitted the way all paid work is: Ledger reserves against the
+payer through UOA and fails closed.
 
-*Rejected:* rating, markup, balances or invoices in Nessie, and a usage export
-built from Nessie's local telemetry.
+*Rejected:* rating, markup, balances or invoices in Nessie; a usage export
+built from Nessie's telemetry. *Deferred:* a partner paying for its
+merchants. It needs a payer that spans organisations, which UOA does not
+have; it is specified as later work and is not needed to launch.
 
 ### D21. Work that needs the page waits for the page
 
 When a task needs a page and nobody has it open, the run parks with a reason
-the sidebar and the partner's webhook both state. A cloud browser driven from
-the same site map is the unattended transport, later, and only where a
-merchant grants it.
+the sidebar and the partner's webhook both state, and continues when that
+member opens the page and presses Continue. A cloud browser driven from the
+same site map is the unattended transport, later, under its own consent.
 
 *Rejected:* failing the task, and a hidden browser acting with a member's
 login.
 
-### D22. An embedded tenant is bootstrapped lean
+### D22. A merchant's account is a whole Nessie account
 
-A merchant organisation gets no Personal Assistant, Librarian or global agents
-until someone signs in to the full product. Opening the full product is an
-explicit step that verifies a mailbox with UOA.
+Nothing about it is cut down. Its members can open the full product at any
+time and find the same employees, conversations and documents there; the
+sidebar is one way in.
 
-*Rejected:* running the full system-agent bootstrap for tens of thousands of
-organisations whose members can reach none of it.
+*Rejected:* a restricted "embedded-only" organisation kind — a second shape
+of tenant that every access rule would have to learn about.
+
+### D23. A partner's events and tasks are their own confined source
+
+An event or a task posted by the partner wakes a hire as the member who
+hired, limited per merchant, with only the tools that routine names in the
+reviewed offer. Its payload is data.
+
+*Rejected:* Nessie's open events (no confinement, no limit, and an
+organisation admin must publish them) and its untrusted catalogue events
+(confined so tightly that no connector tool is built at all).
 
 ## The ten most important decisions
 
-1. A merchant is its own UOA organisation; identification and metering need no new dimension (D2).
-2. A member is a UOA user the partner vouches for; Nessie stores no identity (D3).
-3. The partner's secret stays on its server; the browser holds a short-lived session accepted on an allowlist (D4, D5).
-4. An offer is a versioned agent package; four layers resolve with visible locks (D6, D7).
+1. A merchant is an ordinary Nessie account; identification, metering and billing need no new dimension (D2, D20).
+2. A member signs in to Nessie inside the sidebar; the partner vouches for nobody and can act as nobody (D3, D12).
+3. The two accounts are linked once, with both sides agreeing (D4).
+4. An offer is a versioned agent package; four layers resolve with visible locks and access only narrows (D6, D7).
 5. Hiring is consent to an exact access list, and that consent is the grant authority (D8).
 6. Unattended work acts as the person who hired, and stops loudly when they cannot stand behind it (D9).
 7. An API becomes declarative tools after discovery and a human review; no generated code runs (D13, D14).
-8. The session lives in Nessie's frame; the in-page script has DOM access and no network (D16).
-9. The page speaks the existing closed grammar, and a site is learned once per partner as reviewed structure (D17, D18).
-10. Billing stays in UOA; Nessie asks whether a hire is funded and stores no price (D20).
+8. The session lives in Nessie's frame; the in-page script has DOM access and no credential (D16).
+9. The page speaks the existing closed grammar, only while its person is there, and a site is learned once per partner as reviewed structure (D17, D18).
+10. Every decision is made on Nessie's origin (D19).
+
+## Limits, stated up front
+
+- **"Configure any of our tools" means any tool the programme has opened.**
+  Whether a builtin can be held by a hired agent at all is declared on the
+  tool, in code, by design; the Console switches what is opened, per offer,
+  per partner and per merchant. A third of today's categories are not opened
+  ([capability-matrix.md](capability-matrix.md)).
+- **A system with neither an API nor a web page has no route.** A native
+  till application is reachable only through whatever its back office
+  exposes.
+- **One sign-in per browser.** That is the price of the partner vouching for
+  nobody.
 
 ## Glossary
 
 - **Partner** — the company whose product embeds Nessie. One UOA organisation
   for its staff, one `EmbedPartner` row.
-- **Merchant** — a customer of the partner. One UOA organisation with one
-  team, one `EmbedTenant` row naming the partner's own id for it.
-- **Member** — a person at a merchant, vouched for by the partner. A UOA user.
+- **Merchant** — a customer of the partner, with its own Nessie account: one
+  UOA organisation, linked by an `EmbedTenant` row to the partner's id for it.
+- **Member** — a person at a merchant. An ordinary UOA user.
 - **Offer** — a hireable agent definition. **Revision** — one immutable
   version of it.
 - **Listing** — a partner's decision to make an offer hireable by its
@@ -411,17 +467,14 @@ organisations whose members can reach none of it.
 - **System connection** — the partner's own system as the agent reaches it: an
   **API connection** or a **page connection** (the Bridge plus a site map).
 - **Site map** — the reviewed description of a web product's structure.
-- **Identity source** — the UOA record that names a partner as the voucher for
-  a set of external subjects.
 
 ## Phases (detail in delivery.md)
 
 | Phase | Outcome |
 |---|---|
-| 0 | The four owner decisions; the partner agreement; the UOA and Ledger requests accepted or replaced |
-| 1 | One design partner, one offer checked into the repository, the sidebar as chat only, sessions, a hand-written connection in the final manifest format, the pilot identity and commercial paths |
-| 2 | Offers as data: editor, revisions, listings, layers, rollout; the Console; partner-vouched identity |
-| 3 | API connections: discovery, review, drift, per-merchant credentials; the full partner API, events in, webhooks out |
+| 0 | The partner agreement and the deal's tariff; contracts and schemas |
+| 1 | One design partner, one offer checked into the repository, the sidebar with sign-in, linking, chat and hiring, a hand-written connection in the final manifest format with per-merchant credentials |
+| 2 | Offers as data: editor, revisions, listings, layers, rollout; the Console |
+| 3 | API connections: discovery, review, drift; partner events and tasks; webhooks out |
 | 4 | The page transport and site maps |
-| 5 | Billing as a product in UOA: payer link, hire unit, partner statement, merchant checkout in the sidebar |
-| 6 | Unattended cloud browser from the site map, dashboards in the sidebar, public SDK packages, partner-authored offers |
+| 5 | Later: unattended cloud browser from the site map, dashboards in the sidebar, public SDK packages, partner-authored offers, a partner paying for its merchants |
