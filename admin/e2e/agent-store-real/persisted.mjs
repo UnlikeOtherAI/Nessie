@@ -82,7 +82,7 @@ export const runRecalls = async (prisma, model, scope, ownerToken, installer, ag
   const startedAt = new Date()
   await installer.page.goto(`${ADMIN_URL}/channels/${channel.id}`, { waitUntil: 'domcontentloaded' })
   await installer.page.getByRole('button', { exact: true, name: 'Join' }).click()
-  await submitMentionedRequest(installer.page, agentId, 'Installed Handover', 'How should I hand work over?')
+  await submitMentionedRequest(installer.page, agentId, 'Installed', 'How should I hand work over?')
   const runId = await eventually(async () => {
     const run = await prisma.run.findFirst({ orderBy: { createdAt: 'desc' },
       where: { agentId, createdAt: { gte: startedAt }, threadId: channel.defaultThreadId } })
