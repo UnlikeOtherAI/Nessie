@@ -4,7 +4,8 @@ import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createMockRunInference, parseScenario } from '@nessie/mock-llm'
-import { CFO_SLUG, globalAgentHomeKey } from '@nessie/schemas'
+import { globalAgentHomeKey } from '@nessie/schemas'
+import { CFO_SLUG } from '@nessie/team-admin'
 import { callXeroTool } from '@nessie/xero-connect'
 
 import {
