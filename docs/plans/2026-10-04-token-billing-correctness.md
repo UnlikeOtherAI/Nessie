@@ -4,7 +4,7 @@
 
 This repair follows the 2026-10-04 source review. Ledger owns provider usage,
 provider cost and receipt completeness. UOA owns commercial terms, credits,
-statements, subscriptions and Stripe settlement. Nessie and Water retain
+statements, subscriptions and Stripe settlement. Nessie, Water and Deep Test retain
 operational observations and relay UOA-authored customer billing. A 30% markup
 means `provider cost × 1.30`, applied once in UOA with exact decimal arithmetic.
 Personal subscriptions, BYOK and offline execution do not acquire hosted charges.
@@ -15,9 +15,17 @@ needs durable identity and attribution independent of caller retry identity.
 Immutable financial history must remain auditable; corrections use explicit
 lineage and adjustments rather than rewriting charged records.
 
+UOA issues and serves legal invoices through one API consumed by Nessie,
+Deepwater and Deep Test. A legal invoice contains actual charges, rather than
+an explanation of how the work used models or credits. Every successful prepaid
+purchase, including each automatic recharge, gets its own invoice. Monthly
+history lists those actual charge invoices; it does not combine purchases into
+a synthetic invoice or charge prepaid consumption again. Opening and closing
+pool balances and usage appear in a separate credits-only breakdown.
+
 ## Acceptance register
 
-The requirements below are tracked across the four integration branches.
+The requirements below are tracked across the five repository integration branches.
 Each implementation includes its repository documentation and focused regression
 tests. Database, browser, CI, merge, deployment and live-provider evidence are
 reported separately.
@@ -43,6 +51,16 @@ reported separately.
 | N1 | Nessie | Cache-inclusive input is normalized consistently for budgets, cache writes count, DeepSeek cache fields survive, and terminal stream buffers/error observations are truthful. |
 | W1 | Water | Hosted paid calls cannot succeed with missing usage; receipts preserve complete attribution and unresolved status through research paths. |
 | W2 | Water | Embedding usage survives response parsing and batch allocation without estimated or duplicated tokens. Research/local observations preserve cache, reasoning and total dimensions without creating a second billing authority. |
+| C1 | UOA / Nessie / Water / Deep Test | Every customer DTO, screen and download shows credits, customer charges and seats; raw tokens, provider cost, markup and multipliers remain private. Operators configure an exact percentage; 30% consumes credits at 1.30 times raw cost in UOA only. |
+| C2 | UOA / Ledger | Prepaid team/organisation pools reserve a provable maximum before every paid attempt and settle exact receipt cost once. Insufficient funds or unknown bounds prevent provider dispatch; unresolved attempts retain reservations. |
+| B1 | UOA / Ledger | Customer limits are actual credit budgets over organisation, team, product-native project and captured run scope. Enforced ancestor limits atomically include spent credits and concurrent outstanding holds before paid dispatch, for prepaid and pay-as-you-go execution alike. Unknown coverage or bounds cannot become zero or permit overspending. |
+| B2 | Nessie / Water / Deep Test | Replace customer token-limit controls with authoritative credit-budget controls and status. Capture project/run and original UOA scope before dispatch; do not convert token estimates to credits or infer billing scope from ambient UI state. Technical execution caps and provider pricing remain private operator controls. |
+| B3 | UOA / Ledger | Idempotent immutable receipt settlement records actual rated credits, including activity before a policy is created. Policy edits, deletion, expiry, process restart and retries cannot reset spend or release unresolved holds. Warnings remain nonblocking; degraded execution must still fit enforced ancestor budgets. |
+| S1 | UOA | Flat monthly or per-seat subscriptions apply to a team or organisation independently of prepaid usage. Per-seat tariffs select automatic/fixed seats and full-month/prorated charging; new automatic plans default to proration. |
+| S2 | UOA | Automatic seats follow unique human membership intervals. Fixed subscriptions bill purchased capacity and enforce active/pending capacity in every membership/invitation writer, including concurrent and automatic grants. Exact interval arithmetic, month boundaries, capacity revisions and immutable corrections are covered by database regressions. |
+| I1 | UOA | Immutable monthly cycle snapshots expose credits-only balances and usage/seat details in a separate breakdown. Legal invoices contain actual charges only. Raw provider dimensions remain in private evidence. Open previews and unresolved liabilities cannot become final invoices; late corrections retain explicit lineage. |
+| I2 | Nessie / Water / Deep Test | A reachable Billing cycles page lists months and permits authorized invoice and detailed breakdown downloads from UOA. Exact scope/manager permissions are rechecked; no local commercial math, arbitrary download proxy or other-team disclosure. Desktop/mobile headless tests inspect the downloaded document contents. |
+| I3 | UOA / Nessie / Water / Deep Test | The shared UOA invoice list/detail/download API exposes actual persisted charge invoices by month. Each successful manual top-up or automatic recharge payment produces one legal invoice; duplicate delivery/restart cannot produce another, and failed payment cannot produce a paid invoice. Two distinct recharge payments yield two invoices. Prepaid consumption is never invoiced again. |
 
 ## Verification and integration
 
@@ -57,6 +75,69 @@ reconciliation report before execution.
 The earlier proposed decreasing-total watermark scenario is excluded: immutable
 nonnegative Ledger totals under fixed terms cannot follow that scenario. This
 does not remove the real need for versioned terms and external replay safety.
+
+## Monthly billing extension progress
+
+Customer privacy foundations are integrated in Nessie, Water and Deep Test.
+The integrated canonical package is 5.0.0 (statement protocols 5.0.0 and 6.0.0),
+with billing cycles 3.0.0, exact credits 2.0.0 and credit budgets 1.0.0. The
+customer contracts exclude raw provider usage and pricing. Organisation subscription
+cycles and selected-team usage cycles are distinct, so a shared monthly fee is
+never copied into every team. The contract explicitly distinguishes monthly
+totals from per-seat unit prices, automatic from fixed seats, full-month from
+prorated charging, and prepaid from pay-as-you-go usage. The three cycle pages
+use this credits-only package and have passed focused navigation/download checks.
+Their new credit-budget controls and final complete browser audit remain pending.
+No incompatible producer cutover is ready.
+
+UOA prepaid admission has eight PostgreSQL regressions, including real RSA
+delegation verification, epoch/membership revocation, revocation between
+admission steps, runtime-key revocation, exact cumulative credit rounding and
+concurrent exhaustion. Twelve integrated PostgreSQL tests pass across prepaid
+admission and authoritative seat evidence, including invitation races and
+membership moves between teams and organisations. Exact seat quotes, observed
+source activation, immutable cycle storage and the operator capacity doorway
+are integrated. Actual subscription collection, final invoice production and
+customer cycle pages remain in implementation.
+
+Six additional PostgreSQL checks verify admission and the final privileged
+seat-function schema configuration. The migration explicitly orders
+`pg_catalog`, the trusted application schema and `pg_temp`, preventing a
+temporary table from redirecting a security-definer seat write. Replacing a
+function must preserve these settings.
+
+Ledger's reservation/outbox foundation has focused database regressions,
+including admission cancellation fencing and matching persisted receipt
+lineage before a credit release. All eight focused recovery tests pass.
+Provider-enforced text embedding bounds are integrated for OpenAI and supported
+non-truncating Jina text models; their eight focused checks pass. Image,
+multimodal, router and additive charges without a proven maximum remain held.
+This is a tracked coverage gap, not completion of C2.
+
+Finite renewal grants, Ledger's encrypted delivery outbox, Water's encrypted
+restart carrier and cancellation revocation are integrated. Their focused
+database suites pass 31 Ledger and 34 Water checks on separate disposable
+databases. The repaired broader Ledger suite reports 1,616 passed, zero failed and one
+skipped test. Those grant-authorized fixtures do not weaken production
+financial admission. This result precedes the additional credit-budget work;
+the final integrated suite must be retained again before delivery.
+
+Nessie now preserves physical and delegation-root run admission metadata in
+its immutable `RunBillingOrigin` row, captured in the queue transaction. All
+698 runtime checks pass with the dedicated migrated PostgreSQL database,
+including rollback, replay, queue retention and signed origin claims. Product
+scope registration before paid dispatch remains a separate integration task.
+
+UOA's actual invoice capture and durable payment/void reconciliation queue are
+integrated. Twelve focused PostgreSQL checks cover original legal PDF identity,
+immutable payment and void revisions, concurrent queue claims and scope access.
+Twenty PostgreSQL checks additionally prove cycle credit evidence: settled
+pay-as-you-go usage reports rated credits even without a wallet debit, while
+prepaid consumption requires its terminal reservation and debit lineage.
+Pending coverage does not become zero; opening/closing pool balances remain
+pending until their boundary evidence is available. Multi-line allocation,
+actual subscription collection, closed-month production and late adjustments
+remain implementation requirements.
 
 ## Observed environment
 
@@ -101,6 +182,42 @@ UOA and Ledger financial integration remains under verification, including
 month-effective tariffs, persisted concurrent credit/Stripe settlement,
 provider actual-cost recovery and immutable receipt corrections. No historical
 production charge, tariff, credit or invoice has been changed.
+
+## Delayed research billing authority plan
+
+Ledger compute now requires fresh UOA authority before each physical provider
+attempt. A delayed Water job cannot satisfy that by re-signing stored identity:
+identity is attribution, not a renewable financial authorization. The following
+design is implemented in the integrated grant/carrier tranche; the broader
+fixture regression gate and subsequent credit-budget enforcement must pass
+before cutover.
+
+1. At the original authenticated launch or planner turn, UOA verifies the fresh
+   Ledger-audience delegation and the product-bound machine credential. It
+   freezes the original subject, organisation, team, authentication epoch,
+   originating product and invocation lineage, Ledger job and reserved Water
+   UUID. No expired assertion or current user-row lookup may supply a missing
+   original epoch. Issuance and retry are scoped and idempotent.
+2. UOA issues a finite, job-scoped renewal capability for the fixed Water
+   recipient and Ledger compute audience. Its secret is opaque, stored as a
+   digest in UOA and encrypted in Water; neither a raw human refresh token nor
+   an expired delegation is persisted in Ledger. The capability cannot widen
+   the workspace, recipient, originating identity or allowed purpose.
+3. Before every paid attempt, Water obtains fresh UOA authority under that
+   capability. UOA checks the original epoch against current revocation,
+   source and recipient policy, and current membership. Ledger compares the
+   renewed authority with the original immutable job identity and checks the
+   active job/turn again before dispatch. Its UOA credit reservation repeats
+   current financial authority checks at the effect boundary.
+4. Cancellation revokes the renewal capability and independently fences
+   provider dispatch in Ledger; lost cancellation delivery cannot authorize
+   another attempt. Expired, revoked and pre-migration jobs wait for explicit
+   owner reauthorization. Restart retains encrypted authority and immutable
+   lineage without copying UOA identity or membership into a product store.
+5. Regression proof covers fresh launch, restart, renewal, cancellation races,
+   epoch and membership revocation, wrong workspace/product/job, and absence of
+   provider egress on every refused path. This is a machine-only lifecycle
+   capability; customer billing pages continue to use current manager access.
 
 ## Voice metering decision
 

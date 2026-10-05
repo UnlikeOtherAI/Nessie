@@ -60,16 +60,12 @@ test('Announcements is visible to the instance super-admin only', () => {
   assert.equal(isAdminNavItemVisible(announcements, viewer({ isSuperAdmin: true })), true)
 })
 
-test('org-scoped operational surfaces retain their owner doorway', () => {
-  // The neighbouring items read org-filtered data, so they are deliberately
-  // NOT swept into the instance role along with System health.
+test('organisation controls stay owner-scoped while private metering is instance-only', () => {
   for (const path of [
     '/admin/usage',
     '/admin/security',
     '/admin/advanced/tools',
     '/admin/advanced/access-rules',
-    '/admin/advanced/pricing',
-    '/admin/advanced/telemetry',
   ]) {
     assert.equal(
       isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })),
@@ -81,6 +77,10 @@ test('org-scoped operational surfaces retain their owner doorway', () => {
       false,
       `${path} is organisation-scoped, so superAdmin alone must not open it`,
     )
+  }
+  for (const path of ['/admin/advanced/pricing', '/admin/advanced/telemetry']) {
+    assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })), false, path)
+    assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isSuperAdmin: true })), true, path)
   }
 })
 

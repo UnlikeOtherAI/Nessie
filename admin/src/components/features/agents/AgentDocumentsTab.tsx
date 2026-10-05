@@ -42,7 +42,7 @@ const AgentDocumentsTeam = ({
   core,
 }: {
   agentId: string
-  core?: { estimatedTokens: number; state: 'active' | 'oversized'; tokenBudget?: number }
+  core?: { state: 'active' | 'oversized' }
 }) => {
   const { t } = useTranslation('agents')
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -65,7 +65,7 @@ const AgentDocumentsTeam = ({
         <Notice className="flex flex-wrap items-center gap-2" size="sm" tone="warning">
           <span>
             {core?.state === 'oversized'
-              ? t('documents.overTokenLimit', { estimated: core.estimatedTokens, limit: core.tokenBudget })
+              ? t('documents.overTokenLimit')
               : t('documents.guidance')}
           </span>
           {!selectedSpace.canWrite ? <Pill tone="warning">{t('documents.readOnly')}</Pill> : null}

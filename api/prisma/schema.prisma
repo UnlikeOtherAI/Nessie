@@ -3640,6 +3640,9 @@ model Agent {
   // only by the deployment backstop. `effort` no longer implies spend caps —
   // see docs/plans/2026-08-05-run-budgets-context-and-research-routing.md.
   runLimits                      Json?                           @map("run_limits")
+  /// Customer-selected default financial ceiling for each newly admitted run.
+  /// Frozen into the held queue intent at admission; technical runLimits stay private.
+  defaultRunCreditCap            Decimal?                        @map("default_run_credit_cap") @db.Decimal(20, 6)
   todosEnabled                   Boolean                         @default(false) @map("todos_enabled")
   /// Whether this agent keeps what it learns in the memory service
   /// (remember.ninja). Off by default; the agent page's Save authority
@@ -4570,6 +4573,22 @@ model AgentHandoffRequest {
   @@map("agent_handoff_requests")
 }
 
+/// Immutable admission attribution for commercial run budgets. Stable UOA
+/// references only; identity, membership and pricing remain UOA-owned.
+model RunBillingOrigin {
+  runId          String   @id @map("run_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  uoaOrgId       String   @map("uoa_org_id")
+  uoaTeamId      String   @map("uoa_team_id")
+  ownerSubject   String   @map("owner_subject")
+  admittedAt     DateTime @map("admitted_at")
+  budgetRunId    String   @map("budget_run_id") @db.Uuid
+
+  @@map("run_billing_origins")
+}
+
 // Durable work-state saved when a run stops at a policy ceiling (explicit run
 // limit, backstop, org-budget block). `note` is model-written UNTRUSTED
 // narrative — injected into follow-up runs as clearly-labeled notes, never as
@@ -4805,6 +4824,8 @@ model RunThreadPendingMessage {
   // run/task ids are injected); the drain re-injects fresh ids for the
   // follow-up run it creates.
   actorContext      Json                  @map("actor_context") @db.JsonB
+  creditBudgetIntent Json?                 @map("credit_budget_intent") @db.JsonB
+  creditBudgetAuthorizerContext Json?         @map("credit_budget_authorizer_context") @db.JsonB
   // Trigger provenance of a pended trigger fire (null for chat/mailbox
   // pends). When the LATEST pending row carries it, the drain copies it onto
   // the batched follow-up run so trigger delivery dedupe and audit keep their

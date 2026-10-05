@@ -142,8 +142,8 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
     </fieldset>
     <RunLimitsFieldset
       disabled={readOnly}
-      onChange={form.actions.setRunLimit}
-      value={form.state.runLimits}
+      onChange={form.actions.setDefaultRunCreditCap}
+      value={form.state.defaultRunCreditCap}
     />
     <AgentVoiceField
       disabled={readOnly}

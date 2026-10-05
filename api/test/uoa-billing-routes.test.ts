@@ -114,6 +114,56 @@ test('active team members can request shared credits and add-on status', async (
   }
 })
 
+test('a listed open-cycle preview ID reaches billing authority without admitting arbitrary IDs', async () => {
+  const app = makeApp('owner')
+  try {
+    const preview = await app.inject({ method: 'GET',
+      url: '/api/billing/cycles/detail?cycle_id=preview%3A2026-10%3Ateam' })
+    assert.notEqual(preview.statusCode, 400)
+    const forged = await app.inject({ method: 'GET',
+      url: '/api/billing/cycles/detail?cycle_id=preview%3A2026-13%3Ateam' })
+    assert.equal(forged.statusCode, 400)
+  } finally {
+    await app.close()
+  }
+})
+
+test('invoice routes accept a bounded legal credit-note ID and reject caller-supplied authority', async () => {
+  const app = makeApp('owner')
+  try {
+    const detail = await app.inject({ method: 'GET',
+      url: '/api/billing/invoices/detail?invoice_id=credit_note%3Aactual-id&charge_month=2026-10' })
+    assert.notEqual(detail.statusCode, 400)
+    for (const url of [
+      '/api/billing/invoices?charge_month=2026-10&organisation_id=other',
+      '/api/billing/invoices/detail?invoice_id=../../other',
+    ]) {
+      const response = await app.inject({ method: 'GET', url })
+      assert.equal(response.statusCode, 400, url)
+    }
+    const download = await app.inject({ method: 'POST',
+      url: '/api/billing/invoices/download',
+      payload: { invoice_id: 'credit_note:actual-id', document_id: 'document_1',
+        path: 'https://other.example/invoice.pdf' } })
+    assert.equal(download.statusCode, 400)
+  } finally {
+    await app.close()
+  }
+})
+
+test('held-run budget reauthorisation accepts only a bounded native run ID', async () => {
+  const app = makeApp('owner')
+  try {
+    for (const runId of ['preview:2026-10:team', 'not-a-run']) {
+      const response = await app.inject({ method: 'POST', payload: {},
+        url: `/api/billing/credit-budgets/held-runs/${encodeURIComponent(runId)}/retry` })
+      assert.equal(response.statusCode, 400, runId)
+    }
+  } finally {
+    await app.close()
+  }
+})
+
 test('funding mutations defer manager authority to UOA', async () => {
   const app = makeApp('member')
   try {

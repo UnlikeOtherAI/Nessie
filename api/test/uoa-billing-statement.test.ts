@@ -4,6 +4,7 @@ import {
   verify as verifyBytes,
 } from 'node:crypto'
 import test from 'node:test'
+import { billingCycleDetailV2ConformanceFixture } from '@unlikeotherai/billing-statement-protocol'
 
 import {
   NESSIE_UOA_BILLING_APP_KEY_ENV,
@@ -25,6 +26,27 @@ import {
   statement,
   subjectBody,
 } from './uoa-billing-statement-fixtures.js'
+
+const privateBillingKeys = new Set([
+  'billable_units', 'cost_totals', 'costs', 'markup', 'markup_bps',
+  'markup_display', 'markup_percent', 'provider_cost', 'provider_costs',
+  'rated_charge', 'tariff_id', 'usage_multiplier_bps', 'raw_units',
+  'usage_unit', 'calls', 'share', 'connected_service_usage',
+  'cache_write_5m', 'cache_write_1h', 'reasoning', 'modalities',
+]);
+
+function assertNoPrivateBillingFields(value: unknown, path = 'statement'): void {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => assertNoPrivateBillingFields(item, `${path}[${index}]`));
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      assert.equal(privateBillingKeys.has(key), false, `${path}.${key} is private`);
+      assertNoPrivateBillingFields(child, `${path}.${key}`);
+    }
+  }
+}
 
 const decodeJwtPart = (value: string): Record<string, unknown> =>
   JSON.parse(Buffer.from(value, 'base64url').toString('utf8')) as Record<
@@ -60,6 +82,8 @@ test('binds billing to the signed team despite different last-seen link metadata
   )
 
   assert.equal(result.statement_id, 'bst_nessie_july')
+  assertNoPrivateBillingFields(result)
+  assertNoPrivateBillingFields(billingCycleDetailV2ConformanceFixture)
   assert.equal(requestUrl, 'https://1.1.1.1/billing/v2/customer-statement')
   assert.equal(
     requestHeaders.get('x-uoa-app-key'),
@@ -285,6 +309,36 @@ test('renders cancellation choices from UOA and sends only opaque confirmation',
   })
 })
 
+test('fixed-seat checkout requires selected quantity and keeps UOA unit quote', async () => {
+  const fixed = structuredClone(statement)
+  fixed.plan.monthly_subscription.charge_basis = 'per_seat'
+  fixed.plan.monthly_subscription.seat_policy = 'fixed'
+  fixed.plan.monthly_subscription.seat_timing = 'prorated'
+  fixed.plan.monthly_subscription.amount_role = 'per_seat_unit'
+  const quote = structuredClone(checkoutTariff)
+  quote.monthly_subscription.charge_basis = 'per_seat'
+  quote.monthly_subscription.seat_policy = 'fixed'
+  quote.monthly_subscription.seat_timing = 'prorated'
+  quote.monthly_subscription.amount_role = 'per_seat_unit'
+  const sent: unknown[] = []
+  const deps = { env, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = new URL(input.toString()).pathname
+    sent.push(JSON.parse(String(init?.body)) as unknown)
+    return new Response(JSON.stringify(path.endsWith('customer-statement') ? fixed : {
+      checkout_session_id: 'cs_test_fixed', checkout_url: 'https://checkout.stripe.com/c/pay/fixed',
+      expires_at: '2026-07-20T20:00:00.000Z', tariff: quote,
+    }))
+  }) as typeof fetch }
+  await assert.rejects(executeUoaBillingHostedAction(prisma() as never,
+    actorContext as never, 'upgrade', deps), { code: 'UOA_BILLING_ACTION_INVALID' })
+  assert.equal(sent.length, 1)
+  await executeUoaBillingHostedAction(prisma() as never,
+    actorContext as never, 'upgrade', deps, 12)
+  assert.deepEqual(sent.at(-1), { ...actionBody, fixed_seat_quantity: 12 })
+  await assert.rejects(executeUoaBillingHostedAction(prisma() as never,
+    actorContext as never, 'upgrade', deps, 0), { code: 'UOA_BILLING_ACTION_INVALID' })
+})
+
 test('rejects path drift, team drift, and cross-tenant statements', async () => {
   await assert.rejects(
     executeUoaBillingHostedAction(
@@ -338,10 +392,10 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
       && error.code === 'UOA_BILLING_CONTEXT_MISMATCH',
   )
 
-  const {
-    uoaIdentity: _discardedUoaIdentity,
-    ...legacyActionContext
-  } = actorContext.actionContext
+  const legacyActionContext = {
+    correlationId: actorContext.actionContext.correlationId,
+    requestId: actorContext.actionContext.requestId,
+  }
   await assert.rejects(
     getUoaBillingStatement(
       prisma() as never,
@@ -398,7 +452,7 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
   )
 })
 
-test('rejects period, tariff, portfolio product, and exact snapshot drift', async () => {
+test('rejects period, private billing fields, portfolio product, and exact snapshot drift', async () => {
   const snapshot = statement.pinned_inputs.ledger_snapshots[0]
   const invalidStatements = [
     {
@@ -412,22 +466,19 @@ test('rejects period, tariff, portfolio product, and exact snapshot drift', asyn
       ...statement,
       plan: {
         ...statement.plan,
-        tariff_id: 'tariff_other',
+        markup_bps: 2000,
       },
     },
     {
       ...statement,
       plan: {
         ...statement.plan,
-        version: statement.plan.version + 1,
+        provider_cost: { amount: '1', currency: 'USD', display: '$1' },
       },
     },
     {
       ...statement,
-      connected_service_usage: {
-        ...statement.connected_service_usage,
-        statement_product: 'deepwater',
-      },
+      connected_service_usage: { statement_product: 'deepwater' },
     },
     {
       ...statement,

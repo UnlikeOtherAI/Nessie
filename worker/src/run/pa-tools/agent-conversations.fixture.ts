@@ -99,7 +99,8 @@ export const makeFixture = (options: FixtureOptions = {}) => {
         return 1
       },
       // `loadLastMessageAtByChannel`, when the default-room path is taken.
-      $queryRaw: async () => [],
+      $queryRaw: async (query: { sql: string }) => query.sql.includes('default_run_credit_cap')
+        ? [{ default_run_credit_cap: null }] : [],
       agent: {
         // `startAgentConversation` now runs inside the transaction, so its
         // tenant lookup and its "can this person see this agent at all" count

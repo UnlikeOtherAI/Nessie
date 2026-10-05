@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+
+const proofDir = process.env.NESSIE_CREDIT_BUDGET_PROOF_DIR
+  ?? '/Users/dictator/Documents/Codex/2026-10-04/token-billing-proof/nessie/credit-budgets'
+const budget = {
+  policy_id: 'credit-budget-team', version: 2,
+  scope_type: 'team', scope_id: ids.team, period: 'monthly', mode: 'enforce',
+  limit_credits: '1000.25', warn_threshold_percent: 80,
+  block_humans_when_over: true, degrade_model: null, degrade_provider: null,
+  spent_credits: '350.125', held_credits: '25.5', remaining_credits: '624.625',
+  percent_used: 37.56, evidence_complete: true,
+  effective_window_start: '2026-10-01T00:00:00.000Z',
+  effective_window_end: '2026-11-01T00:00:00.000Z',
+}
+const list = { schema_version: 1, product: 'nessie', organization_id: ids.org,
+  team_id: ids.team, budgets: [budget] }
+const capability = { canManageBilling: true, canReadStatement: true,
+  scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user } }
+
+const server = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  browser = await launchBrowser()
+  await mkdir(proofDir, { recursive: true })
+  for (const viewport of [
+    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'mobile', width: 390, height: 844 },
+  ]) {
+    for (const [palette, theme] of [['light', 'daylight'], ['dark', 'midnight']]) {
+      const context = await browser.newContext({ viewport, locale: 'en-GB' })
+      await context.addInitScript((value) => {
+        localStorage.setItem('nessie.admin.token', 'sidebar-menus-fixture')
+        localStorage.setItem('nessie.theme.choice', value)
+      }, theme)
+      const shell = createSidebarMenuFixtures()
+      const writes = []
+      await context.route('**/api/**', async (route) => {
+        const path = new URL(route.request().url()).pathname
+        if (path === '/api/billing/capability') return route.fulfill({ json: { data: capability } })
+        if (path === '/api/billing/credit-budgets') {
+          if (route.request().method() === 'PUT') writes.push(route.request().postDataJSON())
+          return route.fulfill({ json: { data: list } })
+        }
+        if (path === '/api/billing/credit-budgets/held-runs') return route.fulfill({ json: {
+          data: { runs: [{ run_id: ids.exec, enqueued_at: '2026-10-05T09:00:00.000Z',
+            limit_credits: '12', status: 'needs_reauthorization',
+            conversation: { channel_id: ids.general, thread_id: ids.designReview,
+              title: 'Draft the customer reply' } }, {
+            run_id: ids.leadership, enqueued_at: '2026-10-05T08:00:00.000Z',
+            limit_credits: '8', status: 'needs_reauthorization', conversation: null,
+          }] },
+        } })
+        if (path === '/api/storage/quotas') return route.fulfill({ json: { data: { quotas: [
+          { scopeType: 'team', scopeId: ids.team, name: 'Selected team',
+            limitBytes: '10737418240', usedBytes: '2147483648' },
+        ] } } })
+        return shell.respond(route)
+      })
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto(`${ADMIN_URL}/admin/usage`)
+      await page.getByRole('heading', { name: 'Credit budgets' }).waitFor()
+      await page.getByText('1000.25 credits').waitFor()
+      await page.getByText('624.625 remaining').waitFor()
+      await page.getByRole('heading', { name: 'Storage quotas' }).waitFor()
+      await page.getByText('Draft the customer reply').waitFor()
+      assert.match(await page.getByRole('link', { name: 'Open conversation' }).getAttribute('href'),
+        /\/channels\/[^/]+\/threads\/[^/]+/u)
+      assert.equal(await page.getByRole('button', { name: 'Try again' }).count(), 1)
+      assert.equal(await page.getByRole('option', { name: /Warn only|fallback model/iu }).count(), 0)
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      const visible = await page.locator('body').innerText()
+      assert.doesNotMatch(visible, /tokens|provider.cost|markup|estimated dollars/iu)
+      assert.deepEqual(errors, [])
+      await page.screenshot({ fullPage: true,
+        path: resolve(proofDir, `${viewport.name}-${palette}.png`) })
+      await writeFile(resolve(proofDir, `${viewport.name}-${palette}-content.txt`), visible)
+      await page.getByText('Draft the customer reply').scrollIntoViewIfNeeded()
+      await page.screenshot({ path: resolve(proofDir,
+        `${viewport.name}-${palette}-held.png`) })
+      await page.getByRole('heading', { name: 'Storage quotas' }).scrollIntoViewIfNeeded()
+      await page.screenshot({ path: resolve(proofDir,
+        `${viewport.name}-${palette}-storage.png`) })
+      if (viewport.name === 'desktop' && palette === 'light') {
+        await page.getByLabel('Scope', { exact: true }).selectOption('project')
+        await page.getByLabel('Project', { exact: true }).selectOption(ids.delivery)
+        await page.getByLabel('Credit limit').fill('700.5')
+        await page.getByRole('button', { name: 'Save budget' }).click()
+        assert.equal(writes.length, 1)
+        assert.equal(writes[0].scope_type, 'project')
+        assert.equal(writes[0].scope_id, ids.delivery)
+        assert.equal(writes[0].limit_credits, '700.5')
+        assert.equal(Object.hasOwn(writes[0], 'block_humans_when_over'), false)
+      }
+      await context.close()
+    }
+  }
+  console.log(`Nessie credit budget visual proof: ${proofDir}`)
+} finally {
+  await browser?.close()
+  await stopProcess(server)
+}

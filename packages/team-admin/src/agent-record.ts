@@ -291,6 +291,7 @@ export const mapAgentRecord = (agent: {
     | 'waiting_input'
   systemPrompt: string | null
   runLimits?: unknown
+  defaultRunCreditCap?: { toString(): string } | null
   todosEnabled: boolean
   voiceName?: string | null
   speakingStyle?: string | null
@@ -349,7 +350,7 @@ export const mapAgentRecord = (agent: {
     modelSubscriptionId: agent.modelSubscriptionId ?? undefined,
     localInferenceBindingId: agent.localInferenceBindingId ?? undefined,
     effort: agent.effort,
-    runLimits: readAgentRunLimits(agent.runLimits) ?? undefined,
+    defaultRunCreditCap: agent.defaultRunCreditCap?.toString() ?? null,
     todosEnabled: agent.todosEnabled,
     // Read back through the curated list: a row written before a voice was
     // retired (or hand-edited) reads as "no choice" and falls back to the

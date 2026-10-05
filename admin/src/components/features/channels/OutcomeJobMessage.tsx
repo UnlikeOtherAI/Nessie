@@ -29,17 +29,9 @@ const JobLink = ({ href, children }: { href: string | undefined; children: React
   return <span>{children}</span>
 }
 
-const money = (amountCents: number, currency: string, language: string): string => {
-  try {
-    return new Intl.NumberFormat(language, { style: 'currency', currency }).format(amountCents / 100)
-  } catch {
-    return `${currency} ${(amountCents / 100).toFixed(2)}`
-  }
-}
-
 /** One viewer-scoped job detail body, reused in the originating chat and Sub-agents. */
 export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGraph?: boolean }) => {
-  const { i18n, t } = useTranslation('specialistTeams')
+  const { t } = useTranslation('specialistTeams')
   const query = useOutcomeJob(id)
   const graph = useOutcomeJobGraph(showGraph ? id : null)
   const conversation = useConversation(query.data?.originThreadId)
@@ -54,15 +46,6 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
   const originHref = conversation.data
     ? `/channels/${encodeURIComponent(conversation.data.channel.id)}/threads/${encodeURIComponent(conversation.data.id)}`
     : null
-  const estimate = job?.setup?.proposal.estimate
-  const budget = job?.setup?.proposal.budget
-  const budgetParts = budget ? [
-    budget.maxCostCents === undefined ? null : t('outcome.budgetMoney', {
-      amount: money(budget.maxCostCents, budget.currency, i18n.language),
-    }),
-    budget.maxTokens === undefined ? null : t('outcome.budgetTokens', { count: budget.maxTokens }),
-    budget.maxToolCalls === undefined ? null : t('outcome.budgetCalls', { count: budget.maxToolCalls }),
-  ].filter((part): part is string => part !== null) : []
   const waitingAccess = job?.accessBlocks.filter((block) =>
     block.status === 'waiting' || block.status === 'ready' || block.status === 'resuming') ?? []
   return <QueryState query={query} loadingLabel={t('outcome.loading')} errorLabel={t('outcome.unavailable')}>
@@ -77,13 +60,6 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
         {job.setup ? <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3">
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[color:var(--tx2)]">
             <span>{t('outcome.setup', { status: t(`outcome.setupStatus.${job.setup.status}`) })}</span>
-            {budgetParts.map((part) => <span key={part}>{part}</span>)}
-            {estimate ? <span>{t('outcome.estimate', {
-              amount: money(estimate.amountCents, estimate.currency, i18n.language),
-              unit: estimate.unit,
-              source: estimate.source,
-              date: new Date(estimate.asOf).toLocaleDateString(i18n.language),
-            })}</span> : null}
           </div>
           <p className="text-xs text-[color:var(--tx2)]">{t('outcome.specialists', { count: job.setup.proposal.members.length })} · {job.setup.proposal.scope.allowedActions.join(', ') || t('outcome.noActions')} · {t('outcome.audience', { kind: t(`outcome.audience${job.setup.proposal.scope.audience.kind === 'private' ? 'Private' : 'Project'}`) })}</p>
           {job.setup.proposal.deliverables.length ? <div className="text-xs"><h4 className="font-medium">{t('outcome.deliverables')}</h4>
@@ -94,15 +70,6 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
                 provider: profile.provider, model: profile.model, revision: profile.revisionId.slice(0, 8),
               })}
               {profile.guidance ? <p className="text-[color:var(--tx2)]">{profile.guidance}</p> : null}
-              {profile.estimatedUnitCost !== undefined && profile.costUnit && profile.costSource
-                ? <p className="text-[color:var(--tx2)]">{t('outcome.profileCost', {
-                  amount: `${profile.pricingCurrency ?? budget?.currency ?? 'USD'} ${profile.estimatedUnitCost}`,
-                  unit: profile.costUnit, source: profile.costSource,
-                })}</p>
-                : <p className="text-[color:var(--tx2)]">{t('outcome.profileNoPrice')}</p>}
-              {profile.pricingAsOf ? <p className="text-[color:var(--tx2)]">{t('outcome.profilePricingDate', {
-                date: new Date(profile.pricingAsOf).toLocaleDateString(i18n.language),
-              })}</p> : null}
             </li>)}</ul></div> : null}
           {job.setup.status !== 'approved' ? <p className="text-xs text-[color:var(--tx2)]">{t('outcome.review')}</p> : null}
           {job.setup.status !== 'approved' && originHref ? <JobLink href={originHref}>{t('outcome.changeInConversation')}</JobLink> : null}

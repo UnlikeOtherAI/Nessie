@@ -699,4 +699,13 @@ export default [
       'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
     },
   },
+  {
+    // UOA's conformance tests are vendored byte-for-byte; their regex fixtures
+    // and intentional rest omissions follow the upstream test style.
+    files: ['packages/billing-statement-protocol/tests/**/*.ts'],
+    rules: {
+      'max-len': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', ignoreRestSiblings: true }],
+    },
+  },
 ]

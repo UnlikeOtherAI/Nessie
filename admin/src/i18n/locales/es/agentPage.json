@@ -78,7 +78,7 @@
       "activity": "Sus conversaciones, la ejecución actual y las ejecuciones fallidas.",
       "instructions": "Sus instrucciones, su forma de comunicarse y sus documentos.",
       "schedule": "Todo lo que despierta a este agente: horarios, intervalos, columnas del tablero y vigilancias de documentos.",
-      "settings": "Su nombre, rol, modelo, esfuerzo, límites de ejecución, voz, propiedad y tareas pendientes.",
+      "settings": "Su nombre, rol, modelo, esfuerzo, presupuestos de créditos, voz, propiedad y tareas pendientes.",
       "subAgents": "examinar la estructura de especialistas; continuar en el chat para diseñar y guardar un equipo",
       "todos": "Crea, revisa y administra las tareas y plantillas reutilizables de este agente."
     },
@@ -155,7 +155,7 @@
     "documents": "sus documentos",
     "documentsDescription": "Todo su espacio de documentos, AGENTS.md y personality.md entre ellos. Un documento se puede compartir de forma más estrecha que el agente.",
     "noDocumentAccess": "Puede ver este agente, pero no sus instrucciones ni documentos.",
-    "overTokenLimit": "Estas instrucciones tratan sobre los tokens {{estimated}}, por encima del límite de tokens {{limit}}. Acórtelos antes de que el agente pueda comenzar o reanudar el trabajo.",
+    "overTokenLimit": "Estas instrucciones son demasiado largas para este modelo. Acórtalas antes de iniciar o reanudar el trabajo.",
     "todosOff": "Las tareas pendientes están canceladas para este agente.",
     "turnOnTodos": "Actívalos en Configuración",
     "openTodos": "Abrir tareas"

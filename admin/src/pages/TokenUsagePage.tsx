@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { UoaBillingCreditsPanel } from '../components/features/billing/UoaBillingCreditsPanel'
 import { UoaBillingRecurringAddonsPanel } from '../components/features/billing/UoaBillingRecurringAddonsPanel'
 import {
@@ -117,6 +118,14 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
                 onViewStatement={canReadStatement ? () => setView('statement') : undefined}
               />
               {canReadStatement && <UoaBillingPlanSummary />}
+              {canReadStatement && (
+                <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
+                  to="/admin/billing/cycles">{t('cycles.view')}</Link>
+              )}
+              {canReadStatement && (
+                <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
+                  to="/admin/billing/invoices">{t('invoices.view')}</Link>
+              )}
               <UoaBillingRecurringAddonsPanel />
             </>
           ) : (

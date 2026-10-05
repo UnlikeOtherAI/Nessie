@@ -124,7 +124,7 @@
     "empty": "(Vide)",
     "spaceUnavailable": "Cet espace documentaire n’est pas disponible.",
     "loading": "Chargement des documents…",
-    "overTokenLimit": "Les instructions principales sont estimées à {{estimated}} jetons, au-dessus de la limite de {{limit}}. Raccourcissez-les avant que l’agent puisse démarrer ou reprendre une exécution.",
+    "overTokenLimit": "Les instructions principales sont trop longues pour ce modèle. Raccourcissez-les avant de démarrer ou de reprendre l’agent.",
     "guidance": "Les fichiers AGENTS.md et personality.md publiés influencent chaque nouvelle exécution. Les documents peuvent avoir un accès plus restreint que cet agent. N’y stockez pas de secrets.",
     "readOnly": "Lecture seule",
     "loadFailed": "Impossible de charger les documents de cet agent.",
@@ -363,39 +363,11 @@
       "configureTitle": "Définissez vous-même toutes les options de l’agent"
     },
     "runLimits": {
-      "title": "Limites d’exécution",
-      "description": "Plafonds facultatifs pour une exécution. Laissez un champ vide pour ne pas définir de limite — le garde-fou du déploiement reste actif.",
-      "noLimit": "Aucune limite",
-      "fields": {
-        "maxTokens": {
-          "label": "Nombre maximal de jetons",
-          "hint": "Nombre total de jetons que l’exécution peut consommer."
-        },
-        "maxToolCalls": {
-          "label": "Nombre maximal d’appels d’outil",
-          "hint": "Nombre total d’appels d’outil pendant l’exécution."
-        },
-        "maxIterations": {
-          "label": "Nombre maximal d’étapes de raisonnement",
-          "hint": "Cycles de réflexion et d’action avant l’arrêt de l’exécution."
-        },
-        "maxDurationMinutes": {
-          "label": "Durée maximale (minutes)",
-          "hint": "Durée réelle maximale de l’exécution."
-        },
-        "maxCostCents": {
-          "label": "Coût maximal (centimes)",
-          "hint": "Plafond de dépenses par exécution, en centimes."
-        }
-      },
-      "pageLimits": {
-        "description": "Facultatif. Laissez un champ vide pour ne définir aucune limite propre à cet agent ; les limites de l’organisation restent applicables.",
-        "more": "Plus de limites",
-        "cost": {
-          "label": "Arrêter une tâche après (dollars de coût estimé)",
-          "hint": "La tâche s’arrête lorsque son coût estimé atteint ce montant en dollars."
-        }
-      }
+      "creditTitle": "Budget de crédits par exécution par défaut",
+      "creditLabel": "Crédits par exécution",
+      "creditHelp": "Chaque nouvelle exécution attend que ce budget de crédits soit appliqué. Une limite inférieure choisie au lancement s’applique aussi.",
+      "creditInvalid": "Saisissez un montant de crédits positif ou nul avec six décimales au maximum.",
+      "noLimit": "—"
     },
     "speech": {
       "title": "Voix et style",
@@ -444,7 +416,7 @@
         "description": "Consultez cet agent et les commandes d’équipe auxquelles vous avez accès."
       },
       "edit": {
-        "description": "Configurez l’identité, le modèle, les instructions et les limites d’exécution de cet agent.",
+        "description": "Configurez l’identité, le modèle, les instructions et les budgets de crédits de cet agent.",
         "action": "modifier la configuration de l’agent"
       },
       "activity": {

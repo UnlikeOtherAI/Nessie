@@ -60,6 +60,21 @@ export type UoaBillingClientDeps = {
 }
 
 export type UoaBillingClient = {
+  registerNativeScope: (scope: {
+    product: 'nessie'
+    organization_id: string
+    team_id: string
+    scope_type: 'project' | 'run'
+    scope_id: string
+    created_at: string
+    owner_sub: string | null
+  }) => Promise<void>
+  requestJson: (
+    method: 'GET' | 'PUT' | 'DELETE',
+    path: string,
+    body?: Readonly<Record<string, unknown>>,
+    query?: Readonly<Record<string, string>>,
+  ) => Promise<unknown>
   post: (
     path: string,
     body: Readonly<Record<string, unknown>>,
@@ -68,6 +83,10 @@ export type UoaBillingClient = {
     path: string,
     body: Readonly<Record<string, unknown>>,
   ) => Promise<void>
+  postDocument: (
+    path: string,
+    body: Readonly<Record<string, unknown>>,
+  ) => Promise<{ bytes: Buffer; contentType: 'application/pdf' | 'text/csv' }>
   subject: UoaBillingSubject
 }
 
@@ -88,6 +107,7 @@ export class UoaBillingError extends Error {
       | 'UOA_BILLING_CONTEXT_MISMATCH'
       | 'UOA_BILLING_FORBIDDEN'
       | 'UOA_BILLING_REAUTH_REQUIRED'
+      | 'UOA_BILLING_RUN_NOT_FOUND'
       | 'UOA_BILLING_RESPONSE_INVALID'
       | 'UOA_BILLING_SSO_REQUIRED'
       | 'UOA_BILLING_UNCONFIGURED'
@@ -213,6 +233,7 @@ const signBillingActor = (
   audience: string,
   nowSeconds: number,
   jti: string,
+  nativeScope?: Readonly<Record<string, unknown>>,
 ): string => {
   const header = encodeJson({
     alg: 'RS256',
@@ -230,6 +251,7 @@ const signBillingActor = (
     iat: nowSeconds,
     exp: nowSeconds + BILLING_ACTOR_TTL_SECONDS,
     jti,
+    ...(nativeScope ? { native_scope: nativeScope } : {}),
   })
   const signingInput = `${header}.${payload}`
   const signature = signBytes(
@@ -289,10 +311,15 @@ const requestBilling = async (
   path: string,
   body: Readonly<Record<string, unknown>>,
   deps: UoaBillingClientDeps,
+  accept: 'json' | 'document' = 'json',
+  method: 'POST' | 'GET' | 'PUT' | 'DELETE' = 'POST',
+  query?: Readonly<Record<string, string>>,
+  nativeScope?: Readonly<Record<string, unknown>>,
 ): Promise<Response> => {
   // Validate the path first: the assertion's audience is exactly the
   // endpoint this request hits, and a rejected action must never be signed.
   const url = billingUrl(settings, path)
+  if (query) url.search = new URLSearchParams(query).toString()
   const nowSeconds = deps.now?.() ?? Math.floor(Date.now() / 1000)
   const actor = signBillingActor(
     settings,
@@ -300,15 +327,16 @@ const requestBilling = async (
     `${settings.baseUrl}${path}`,
     nowSeconds,
     deps.randomId?.() ?? randomUUID(),
+    nativeScope,
   )
   let response: Response
   try {
     response = await safeFetch(
       url,
       {
-        method: 'POST',
+        method,
         headers: {
-          Accept: 'application/json',
+          Accept: accept === 'document' ? 'application/pdf, text/csv' : 'application/json',
           'Cache-Control': 'no-store',
           'Content-Type': 'application/json',
           'X-UOA-Actor': actor,
@@ -317,7 +345,7 @@ const requestBilling = async (
             [BILLING_CREDITS_PROTOCOL_HEADER]: BILLING_CREDITS_PROTOCOL_VERSION,
           } : {}),
         },
-        body: JSON.stringify(body),
+        ...(method === 'GET' ? {} : { body: JSON.stringify(body) }),
       },
       {
         fetchImpl: deps.fetchImpl,
@@ -366,8 +394,63 @@ const clientForSubject = (
   deps: UoaBillingClientDeps,
 ): UoaBillingClient => ({
   subject,
+  registerNativeScope: async (scope) => {
+    const path = '/billing/v1/credit-budgets/scopes'
+    const response = await requestBilling(settings, subject, path, scope, deps,
+      'json', 'POST', undefined, scope)
+    const value = await readJson(response) as Record<string, unknown>
+    if (response.status !== 201 || value.status !== 'registered'
+      || value.scope_type !== scope.scope_type || value.scope_id !== scope.scope_id
+      || value.created_at !== scope.created_at) {
+      invalidUoaBillingResponse('an invalid native budget scope registration')
+    }
+  },
+  requestJson: async (method, path, body = {}, query) =>
+    readJson(await requestBilling(settings, subject, path, body, deps,
+      'json', method, query)),
   post: async (path, body) =>
     readJson(await requestBilling(settings, subject, path, body, deps)),
+  postDocument: async (path, body) => {
+    const response = await requestBilling(settings, subject, path, body, deps, 'document')
+    const contentType = response.headers.get('content-type')?.split(';')[0]?.trim()
+    const cacheControl = response.headers.get('cache-control')?.toLowerCase() ?? ''
+    const maxBytes = 20 * 1_024 * 1_024
+    const advertisedLength = Number(response.headers.get('content-length'))
+    if (response.status !== 200 || !cacheControl.includes('no-store')
+      || (contentType !== 'application/pdf' && contentType !== 'text/csv')
+      || (Number.isFinite(advertisedLength) && advertisedLength > maxBytes)) {
+      await response.body?.cancel()
+      return invalidUoaBillingResponse('invalid document metadata')
+    }
+    const chunks: Buffer[] = []
+    let length = 0
+    if (!response.body) return invalidUoaBillingResponse('an empty document')
+    const reader = response.body.getReader()
+    try {
+      let part = await reader.read()
+      while (!part.done) {
+        const chunk = Buffer.from(part.value)
+        length += chunk.length
+        if (length > maxBytes) {
+          await reader.cancel()
+          return invalidUoaBillingResponse('an oversized document')
+        }
+        chunks.push(chunk)
+        part = await reader.read()
+      }
+    } catch {
+      await reader.cancel()
+      return invalidUoaBillingResponse('an incomplete document')
+    } finally {
+      reader.releaseLock()
+    }
+    const bytes = Buffer.concat(chunks)
+    if (bytes.length === 0 || (contentType === 'application/pdf'
+      && !bytes.subarray(0, 5).equals(Buffer.from('%PDF-')))) {
+      return invalidUoaBillingResponse('an invalid document')
+    }
+    return { bytes, contentType }
+  },
   postNoContent: async (path, body) => {
     const response = await requestBilling(settings, subject, path, body, deps)
     const cacheDirectives = response.headers

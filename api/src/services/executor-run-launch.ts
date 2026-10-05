@@ -16,6 +16,7 @@ import {
   withDelegatedSystemDmIdentity,
   type AuthorizedActionContext,
   type ImplementedExecutorOperationKey,
+  type RunCreditBudgetIntent,
 } from '@nessie/schemas'
 
 import { mapMessageRecord } from './message-read-model.js'
@@ -56,6 +57,7 @@ export const launchExecutorRun = async (
     candidateHandle: string
     content: string
     operationKeys: ImplementedExecutorOperationKey[]
+    creditBudgetIntent?: RunCreditBudgetIntent
     threadId: string
   },
 ): Promise<ExecutorRunLaunchResult> => {
@@ -185,6 +187,10 @@ export const launchExecutorRun = async (
         ),
         agentId: parseAgentId(agent.id),
         interactive: true,
+        ...(input.creditBudgetIntent ? {
+          creditBudgetIntent: input.creditBudgetIntent,
+          creditBudgetAuthorizerContext: actorContext,
+        } : {}),
         messageId: message.id,
         runId: parseRunId(run.id),
         taskId: parseTaskId(task.id),

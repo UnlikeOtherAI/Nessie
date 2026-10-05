@@ -148,6 +148,7 @@ export const useLaunchExecutorRun = () => {
       candidateHandle: string
       content: string
       operationKeys: ImplementedExecutorOperationKey[]
+      creditBudgetIntent?: { limitCredits: string }
       threadId: string
     }) => ExecutorRunLaunchResponseSchema.parse(
       await apiClient.post(`/api/threads/${input.threadId}/executor-runs`, {
@@ -155,6 +156,7 @@ export const useLaunchExecutorRun = () => {
         candidateHandle: input.candidateHandle,
         content: input.content,
         operationKeys: input.operationKeys,
+        ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
       }),
     ),
     onSuccess: (_result, input) => {

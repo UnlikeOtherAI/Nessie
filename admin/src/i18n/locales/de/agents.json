@@ -124,7 +124,7 @@
     "empty": "(Leer)",
     "spaceUnavailable": "Dieser Dokumentbereich ist nicht verfügbar.",
     "loading": "Dokumente werden geladen…",
-    "overTokenLimit": "Die Kernanweisungen umfassen schätzungsweise {{estimated}} Tokens und liegen damit über dem Limit von {{limit}}. Kürze sie, bevor der Agent einen Durchlauf startet oder fortsetzt.",
+    "overTokenLimit": "Die Kernanweisungen sind für dieses Modell zu lang. Kürze sie, bevor der Agent startet oder fortfährt.",
     "guidance": "Veröffentlichte AGENTS.md und personality.md prägen jeden neuen Durchlauf. Dokumente können engeren Zugriff haben als dieser Agent. Speichere hier keine Geheimnisse.",
     "readOnly": "Schreibgeschützt",
     "loadFailed": "Die Dokumente dieses Agenten konnten nicht geladen werden.",
@@ -363,39 +363,11 @@
       "configureTitle": "Lege alle Optionen selbst fest"
     },
     "runLimits": {
-      "title": "Durchlauflimits",
-      "description": "Optionale Grenzen pro Durchlauf. Ein leeres Feld bedeutet kein ausdrückliches Limit — die Bereitstellungsgrenze gilt weiterhin.",
-      "noLimit": "Kein Limit",
-      "fields": {
-        "maxTokens": {
-          "label": "Max. Tokens",
-          "hint": "Gesamtzahl der Tokens, die der Durchlauf verbrauchen darf."
-        },
-        "maxToolCalls": {
-          "label": "Max. Tool-Aufrufe",
-          "hint": "Tool-Aufrufe insgesamt pro Durchlauf."
-        },
-        "maxIterations": {
-          "label": "Max. Denkschritte",
-          "hint": "Denk-/Aktionszyklen vor dem Ende des Durchlaufs."
-        },
-        "maxDurationMinutes": {
-          "label": "Max. Dauer (Minuten)",
-          "hint": "Maximale Echtzeitdauer des Durchlaufs."
-        },
-        "maxCostCents": {
-          "label": "Max. Kosten (Cent)",
-          "hint": "Ausgabenlimit pro Durchlauf in Cent."
-        }
-      },
-      "pageLimits": {
-        "description": "Optional. Lassen Sie ein Feld leer, wenn für diesen Agenten kein eigenes Limit gelten soll. Die Limits der Organisation gelten weiterhin.",
-        "more": "Weitere Limits",
-        "cost": {
-          "label": "Aufgabe stoppen nach (Dollar geschätzter Kosten)",
-          "hint": "Die Aufgabe wird gestoppt, sobald die geschätzten Kosten diesen Dollarbetrag erreichen."
-        }
-      }
+      "creditTitle": "Standard-Kreditbudget pro Lauf",
+      "creditLabel": "Kredite pro Lauf",
+      "creditHelp": "Jeder neue Lauf dieses Agenten wartet, bis dieses Kreditbudget durchgesetzt wird. Ein niedrigeres Limit beim Start gilt weiterhin.",
+      "creditInvalid": "Geben Sie einen nicht negativen Kreditbetrag mit höchstens sechs Dezimalstellen ein.",
+      "noLimit": "—"
     },
     "speech": {
       "title": "Stimme und Ausdruck",

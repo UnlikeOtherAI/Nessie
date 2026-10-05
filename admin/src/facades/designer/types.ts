@@ -1,6 +1,5 @@
 import type { Dispatch } from 'react'
 import type { AgentModelOption } from '../../lib/api-client'
-import type { RunLimitsField, RunLimitsFormState } from './run-limits'
 
 /**
  * The Agent Designer form's contract.
@@ -33,9 +32,8 @@ export type AgentFormState = {
   name: string
   provider: string
   role: string
-  // Optional explicit per-run caps; blank fields mean "governed by the
-  // deployment backstop". Separate from `effort`, which is reasoning depth only.
-  runLimits: RunLimitsFormState
+  /** Exact UOA-enforced default per-run credit cap; blank leaves it unset. */
+  defaultRunCreditCap: string
   /**
    * How this agent talks to people. The stored value is the *text*, never the
    * preset that seeded it — see `AGENT_SPEAKING_STYLE_PRESETS`. Empty = none.
@@ -61,7 +59,7 @@ export type AgentDesignerAction =
   | { name: string; type: 'set_name' }
   | { prompt: string; type: 'set_system_prompt' }
   | { role: string; type: 'set_role' }
-  | { field: RunLimitsField; type: 'set_run_limit'; value: string }
+  | { type: 'set_default_run_credit_cap'; value: string }
   | { enabled: boolean; type: 'set_todos_enabled' }
   | { style: string; type: 'set_speaking_style' }
   | { type: 'set_voice_name'; voiceName: string }
@@ -79,7 +77,7 @@ export type AgentDesignerActions = {
   setModelSelection: (option: AgentModelOption) => void
   setName: (name: string) => void
   setRole: (role: string) => void
-  setRunLimit: (field: RunLimitsField, value: string) => void
+  setDefaultRunCreditCap: (value: string) => void
   setSpeakingStyle: (style: string) => void
   setSystemPrompt: (prompt: string) => void
   setTodosEnabled: (enabled: boolean) => void
