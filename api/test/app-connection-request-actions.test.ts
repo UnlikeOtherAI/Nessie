@@ -174,3 +174,12 @@ test('a card cannot connect an app that became unavailable after it was offered'
   assert.equal(connectCalls, 0)
   assert.deepEqual(state.updates, [])
 })
+
+test('a fixed OAuth app without a client keeps its instance and asks on the secure card', async () => {
+  const state = makePrisma(true)
+  const result = await beginAppConnectionRequest(state.prisma, actorContext, requestId, appId,
+    {} as AppConnectContext, (async () => ({ app: {} as never,
+      outcome: { connectionId, status: 'needs_client' as const } })) as never)
+  assert.deepEqual(result, { status: 'needs_client' })
+  assert.deepEqual(state.updates.at(-1), { connectionBackend: 'mcp', mcpInstanceId: connectionId, status: 'needs_client' })
+})

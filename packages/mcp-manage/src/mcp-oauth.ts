@@ -1,3 +1,4 @@
+import { resolveFixedOAuthClient } from './fixed-oauth-client.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
   AuthorizedActionContext,
@@ -24,7 +25,6 @@ import {
 } from './oauth-discovery.js'
 import {
   resolveOAuthClientStrategy,
-  findOperatorOAuthClient,
   type OAuthClientResolutionConfig,
   type OAuthClientStrategy,
 } from './oauth-client-resolution.js'
@@ -367,21 +367,10 @@ export const startOAuth = async (
       mapOAuthSecurityError(error)
     }
 
-    const overrides = instance.transportConfig as Record<string, unknown>
-    const ownRef = typeof overrides['oauthClientRef'] === 'string' ? overrides['oauthClientRef'] : null
-    const ownRaw = ownRef && input.secretResolver ? await input.secretResolver.resolve(ownRef) : null
-    const own = ownRaw ? JSON.parse(ownRaw) as { clientId: string; clientSecret: string } : null
-    const issuer = new URL(parsed.tokenUrl).origin
-    const operator = parsed.clientSource === 'operator_or_instance'
-      ? findOperatorOAuthClient(input.clientResolution?.operatorClients, issuer) : null
-    const clientId = own?.clientId ?? parsed.clientId ?? operator?.clientId
-    const clientSecret = own?.clientSecret ?? parsed.clientSecret ?? operator?.clientSecret
-    if (!clientId) throw new McpOAuthError('oauth_needs_client', 'This app needs your own OAuth client.')
-    const clientSecretRef = clientSecret && input.secretStore
-      ? await input.secretStore.put({ accessToken: clientSecret }) : undefined
-    if (clientSecret && !clientSecretRef && !parsed.clientId) {
-      throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED, 'No encrypted client secret store is available.')
-    }
+    const { clientId, clientSecretRef } = await resolveFixedOAuthClient({
+      config: parsed, tokenUrl: parsed.tokenUrl, transportConfig: instance.transportConfig,
+      clientResolution: input.clientResolution, secretStore: input.secretStore, secretResolver: input.secretResolver,
+    })
 
     const pkce = generatePkcePair()
     const resource = parsed.resourceIndicator === false ? undefined : staticResourceIndicator(instance, catalogEntry)

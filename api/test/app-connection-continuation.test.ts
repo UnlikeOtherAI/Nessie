@@ -1,3 +1,4 @@
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
@@ -12,8 +13,11 @@ const seedRequest = async (prisma: PrismaClient, expired = false) => {
   const request = await prisma.agentAppConnectionRequest.create({ data: {
     id: randomUUID(), organizationId: seed.organization.id, threadId: seed.thread.id,
     messageId: seed.cardMessage.id, originRunId: seed.run.id, originTriggerMessageId: seed.trigger.id,
-    agentId: seed.agent.id, requestedByUserId: seed.user.id, candidateCatalogEntryIds: [],
-    consentSnapshot: {}, status: expired ? 'offered' : 'failed', failureCode: 'oauth_access_denied',
+    agentId: seed.agent.id, requestedByUserId: seed.user.id, candidateCatalogEntryIds: ['00000000-0000-4000-8000-000000000001'],
+    consentSnapshot: { agent: { id: seed.agent.id, name: seed.agent.name }, candidates: [{
+      catalogEntryId: '00000000-0000-4000-8000-000000000001', authMethod: 'oauth2', capabilityCount: 1,
+      displayName: 'Xero', iconUrl: null, shortDescription: 'Draft bookkeeping', trustLevel: 'verified',
+    }], scope: { label: 'Only you', scopeId: seed.user.id, scopeType: 'user' } }, status: expired ? 'offered' : 'failed', failureCode: 'oauth_access_denied',
     offerCooldownUntil: new Date(), expiresAt: new Date(Date.now() + (expired ? -60_000 : 60_000)),
     resumeState: { wait: true, actorContext: seed.actorContext, interactive: true, messageId: seed.trigger.id } as never,
   } })
@@ -40,6 +44,8 @@ databaseTest('racing failed callbacks resume one parked request and consume one 
   assert.equal(reached, 2)
   const saved = await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })
   assert.ok(saved.continuationRunId)
+  assert.match((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: seed.run.id } })).note,
+    /Connection result:.*oauth_access_denied/)
   assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 1)
   assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: seed.run.id } })).consumedByRunId,
     saved.continuationRunId)
@@ -51,7 +57,8 @@ databaseTest('completion before suspension remains recoverable on the next maint
   t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
   await prisma.run.update({ where: { id: seed.run.id }, data: { status: 'running' } })
   await settleAppConnectionRequest(prisma, request.id)
-  assert.equal((await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })).continuationRunId, null)
+  const untouched = await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })
+  assert.equal(untouched.continuationRunId, null)
   await prisma.run.update({ where: { id: seed.run.id }, data: { status: 'waiting_input' } })
   await settleAppConnectionRequest(prisma, request.id)
   assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 1)
@@ -61,8 +68,55 @@ databaseTest('an expired app request ends its parked run and never starts a cont
   const prisma = prismaForRaces()
   const { seed, request } = await seedRequest(prisma, true)
   t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
-  await settleAppConnectionRequest(prisma, request.id)
+  await settleAppConnectionRequest(prisma, request.id, { prisma,
+    buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
+    realtimeHub: { publishWs: async () => undefined } as never,
+  })
   assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: seed.run.id } })).status, 'failed')
   assert.equal((await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })).status, 'expired')
   assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 0)
+})
+
+databaseTest('usable Xero grants read and draft only to its requesting agent', async (t) => {
+  const prisma = prismaForRaces()
+  const { seed, request } = await seedRequest(prisma)
+  t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
+  const catalog = await prisma.mcpCatalogEntry.create({ data: {
+    organizationId: seed.organization.id, name: `xero-${request.id}`, label: 'Xero', description: '',
+    protocol: 'http', authMethod: 'oauth2', authConfig: { method: 'oauth2' },
+    defaultTransportConfig: { transport: 'first_party', provider: 'xero' }, createdBy: seed.user.id,
+  } })
+  const instance = await prisma.mcpServerInstance.create({ data: {
+    catalogEntryId: catalog.id, organizationId: seed.organization.id, scopeType: 'user', scopeId: seed.user.id,
+    installedBy: seed.user.id, lifecycleState: 'active', requiresExplicitToolGrant: true,
+    transportConfig: { tenant: { id: '00000000-0000-4000-8000-00000000000f', name: 'Demo Company' } },
+  } })
+  const tools = await Promise.all(['organisation_get', 'bill_draft_create', 'execute'].map((name, index) => prisma.toolRegistryEntry.create({
+    data: { organizationId: seed.organization.id, scopeKey: instance.id, toolId: `mcp:${instance.id}:${name}`,
+      mcpInstanceId: instance.id, label: name, description: name, overview: name, handlerKind: 'mcp',
+      source: 'mcp_remote', transport: 'mcp', transportConfig: { toolName: name },
+      metadata: { firstParty: { provider: 'xero', effect: ['read', 'draft', 'execute'][index] }, requiresExplicitGrant: true },
+    },
+  })))
+  await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: {
+    status: 'connecting', mcpInstanceId: instance.id, connectionBackend: 'mcp', failureCode: null,
+  } })
+  await settleAppConnectionRequest(prisma, request.id)
+  const grants = await prisma.toolGrant.findMany({ where: { toolId: { in: tools.map((tool) => tool.id) } } })
+  assert.deepEqual(grants.map((grant) => grant.toolId).sort(), tools.slice(0, 2).map((tool) => tool.id).sort())
+  assert.ok(grants.every((grant) => grant.agentId === seed.agent.id && grant.state === 'allowed'))
+  assert.match((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: seed.run.id } })).note, /Demo Company/)
+})
+
+databaseTest('a callback cannot resume under a different person from the card owner', async (t) => {
+  const prisma = prismaForRaces()
+  const { seed, request } = await seedRequest(prisma)
+  t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
+  await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: { resumeState: {
+    wait: true, interactive: true, messageId: seed.trigger.id,
+    actorContext: { ...seed.actorContext, actor: { ...seed.actorContext.actor, actorId: randomUUID() } },
+  } as never } })
+  await settleAppConnectionRequest(prisma, request.id)
+  assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 0)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: seed.run.id } })).status, 'waiting_input')
 })

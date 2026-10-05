@@ -180,7 +180,7 @@ export type CompleteOAuthResult = {
  * would fork that one writer.
  */
 const probeStoredCredential = async (
-  input: Pick<CompleteOAuthInput, 'prisma' | 'secretResolver' | 'managerFactory'>,
+  input: Pick<CompleteOAuthInput, 'prisma' | 'secretResolver' | 'managerFactory' | 'xeroHttp'>,
   target: { organizationId: string; instanceId: string; probeUserId: string;
     credentialRef: string; transportUrl?: string },
 ): Promise<void> => {
@@ -189,6 +189,7 @@ const probeStoredCredential = async (
       probeUserId: target.probeUserId,
       secretResolver: input.secretResolver,
       managerFactory: input.managerFactory,
+      firstPartyHttp: input.xeroHttp,
       expectedCredentialRef: target.credentialRef,
       expectedTransportUrl: target.transportUrl,
     })
@@ -346,7 +347,8 @@ export const completeOAuth = async (
   } catch (error) {
     await input.prisma.agentAppConnectionRequest.updateMany({
       where: { mcpInstanceId: instance.id, status: 'connecting' },
-      data: { status: 'failed', failureCode: error instanceof McpOAuthError ? error.code : 'CONNECTION_FAILED' },
+      data: { status: 'failed', failureCode: error instanceof McpOAuthError && error.code === 'oauth_invalid_client'
+        ? 'oauth_invalid_client' : 'CONNECTION_FAILED' },
     })
     throw error
   }
