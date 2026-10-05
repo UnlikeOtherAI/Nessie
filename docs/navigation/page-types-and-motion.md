@@ -97,7 +97,7 @@ shrinks.
 | host | param | values |
 | --- | --- | --- |
 | a conversation (`useChannelTab`) | `tab` | `messages` · `files` · `agent` · `to-dos` · `triggers` · `automations` · `agents` (as the conversation offers) |
-| Agent Store (`AgentStorePage`) | `tab` | `browse` · `yours` |
+| Agent Store (`AgentStorePage`) | `view` | `browse` · `yours` |
 | an agent listing (`AgentListingPage`) | `tab` | `about` · `inside` · `checks` · `versions` · `manage` (as authority allows) |
 | an app (`AppDetailPage`) | `tab` | `about` · `connect` · `accounts` · `agents` · `manage` (as the app offers: Accounts once an account is connected, Manage for an organisation's administrators) |
 | a computer (`ExecutorDetailPage`) | `tab` | `overview` · `agents` · `sharing` · `sessions` · `activity` |
