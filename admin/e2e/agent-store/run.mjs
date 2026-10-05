@@ -2,6 +2,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { openContext, prepare, VIEWPORTS } from './helpers.mjs'
 import { doorwaySteps } from './steps-doorways.mjs'
+import { fitSteps } from './steps-fit.mjs'
 import { installSteps } from './steps-install.mjs'
 import { listingSteps } from './steps-listing.mjs'
 import { publishSteps } from './steps-publish.mjs'
@@ -28,6 +29,7 @@ const steps = [
   ['publish', publishSteps],
   ['review', reviewSteps],
   ['doorways', doorwaySteps],
+  ['fit', fitSteps],
 ].filter(([name]) => !only || only.includes(name))
 
 const admin = await startAdmin()
@@ -38,7 +40,7 @@ try {
     const context = await openContext(browser, viewport)
     for (const [name, run] of steps) {
       console.log(`agent-store: ${name} at ${viewport.name}`)
-      await run(context, viewport)
+      await run(context, viewport, browser)
     }
     await context.close()
   }

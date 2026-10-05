@@ -147,7 +147,7 @@ export const PublishFindingRow = ({ actions, finding, text }: PublishFindingRowP
               : t('publish.keptBySomeone', { date: dates.date(kept.keptAt) })}
             {actions ? (
               <button
-                className="text-[color:var(--lnk)] underline"
+                className="admin-button admin-button-compact admin-button-secondary"
                 data-testid="publish-finding-undo"
                 disabled={actions.busy}
                 onClick={() => actions.onDecide(false)}

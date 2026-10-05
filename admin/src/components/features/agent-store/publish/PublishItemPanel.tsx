@@ -15,8 +15,7 @@ import { PublishDiff } from './PublishDiff'
 import { PublishFindingRow } from './PublishFindingRow'
 import { itemRevision, orderFindings, publishItemMark, removedTotal } from './publish-view'
 
-const SHOWS = ['prepared', 'changes'] as const
-type Show = (typeof SHOWS)[number]
+type Show = 'prepared' | 'changes'
 
 type PublishItemPanelProps = {
   /** False once the version has been sent or published: the text is read, not changed. */
@@ -81,6 +80,7 @@ export const PublishItemPanel = ({
             ]}
             onChange={onShowChange}
             role="radiogroup"
+            touchTarget
             value={show}
           />
         ) : null}

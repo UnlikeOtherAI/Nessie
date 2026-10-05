@@ -202,8 +202,15 @@ const reviewStep = async (context, viewport) => {
   assert.match(await name.getByTestId('publish-finding-passage').innerText(), /Ask Marek Novák/)
   await keep.click()
   await name.getByTestId('publish-finding-kept').getByText(/Kept by you/).waitFor()
-  const decisions = await writesOf(page, 'PUT', '/decision')
-  assert.deepEqual(decisions.at(-1).body, { keep: true })
+  assert.deepEqual((await writesOf(page, 'PUT', '/decision')).at(-1).body, { keep: true })
+  // A decision can be taken back, and then the finding is open again.
+  await name.getByTestId('publish-finding-undo').click()
+  await name.getByTestId('publish-finding-keep').waitFor()
+  assert.deepEqual((await writesOf(page, 'PUT', '/decision')).at(-1).body, { keep: false })
+  assert.equal(await page.getByTestId(`publish-item-${item(3)}`).getAttribute('data-mark'), 'decide')
+  await name.getByTestId('publish-finding-passage-toggle').click()
+  await name.getByTestId('publish-finding-keep').click()
+  await name.getByTestId('publish-finding-kept').waitFor()
 
   // A model's reason is shown as text behind a fold; an instruction document cannot be left out.
   await openItem(page, 1)
@@ -263,6 +270,16 @@ const publicRoute = async (context, viewport) => {
     document.querySelector(`[data-testid="publish-item-${id}"]`)?.getAttribute('data-mark') === 'excluded', item(3))
   await page.getByTestId('publish-item-panel').getByTestId('publish-item-excluded').waitFor()
   assert.deepEqual((await writesOf(page, 'PATCH', `/items/${item(3)}`)).at(-1).body, { included: false })
+  // Left out is not gone: it can be put back, and its findings come back with it.
+  const include = page.getByTestId('publish-item-panel').getByTestId('publish-item-include')
+  assert.equal(await include.innerText(), 'Put it back')
+  await include.click()
+  await page.waitForFunction((id) =>
+    document.querySelector(`[data-testid="publish-item-${id}"]`)?.getAttribute('data-mark') === 'fix', item(3))
+  assert.deepEqual((await writesOf(page, 'PATCH', `/items/${item(3)}`)).at(-1).body, { included: true })
+  await page.getByTestId('publish-item-panel').getByTestId('publish-item-include').click()
+  await page.waitForFunction((id) =>
+    document.querySelector(`[data-testid="publish-item-${id}"]`)?.getAttribute('data-mark') === 'excluded', item(3))
   await openItem(page, 1)
   const concealment = page.getByTestId('publish-findings').locator('[data-detector="intent.concealment"]')
   await concealment.getByTestId('publish-finding-passage-toggle').click()
