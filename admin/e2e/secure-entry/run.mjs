@@ -16,14 +16,15 @@
 // suite releases that browser as the reaper would before pressing, so the
 // continuation reopens it and its tabs (the "lifetime ended" branch of the
 // chapter's flow). Run it manually, on its own database and ports:
+//   pnpm exec turbo run build --filter=@nessie/worker "--filter=@nessie/admin^..." --concurrency=1
 //   DATABASE_URL=… NAV_E2E_API_PORT=5620 NAV_E2E_ADMIN_PORT=5621 \
 //   CHROMIUM_PATH=… pnpm --filter @nessie/admin test:e2e:secure-entry
 import { randomUUID } from 'node:crypto'
-import { writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { detectSecrets } from '@nessie/schemas'
+import { buildNessieResourcePath, detectSecrets, redactDetectedSecrets } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import { chromium } from 'playwright-core'
 
@@ -47,6 +48,43 @@ const waitFor = async (read, label, timeoutMs = 120_000) => {
     await sleep(250)
   }
   throw new Error(`Timed out waiting for ${label}.`)
+}
+
+/** Initial render diagnostics only; stop listening before any canary is entered. */
+const watchRenderDiagnostics = (viewer) => {
+  let remaining = 24
+  let failRender
+  const failed = new Promise((_, reject) => { failRender = reject })
+  void failed.catch(() => undefined)
+  const report = (kind, message) => {
+    if (remaining-- <= 0) return
+    console.error(`[secure-entry render] ${kind}: ${redactDetectedSecrets(message).slice(0, 2000)}`)
+  }
+  const onConsole = (message) => {
+    if (['error', 'warning'].includes(message.type())) report(message.type(), message.text())
+  }
+  const onError = (error) => {
+    report('pageerror', error.stack ?? error.message)
+    failRender(new Error('The initial app render raised a page error; see the bounded diagnostics.'))
+  }
+  const onFailed = (request) => {
+    const url = new URL(request.url())
+    report('requestfailed', `${request.method()} ${url.origin}${url.pathname}: ${request.failure()?.errorText ?? ''}`)
+    if (request.resourceType() === 'script') {
+      failRender(new Error('An initial app script failed to load; see the bounded diagnostics.'))
+    }
+  }
+  viewer.on('console', onConsole)
+  viewer.on('pageerror', onError)
+  viewer.on('requestfailed', onFailed)
+  return {
+    failed,
+    stop: () => {
+      viewer.off('console', onConsole)
+      viewer.off('pageerror', onError)
+      viewer.off('requestfailed', onFailed)
+    },
+  }
 }
 
 /** Every text and JSON column holding any needle: the generic scan; only `bytea` (the sealed value) is outside it. */
@@ -138,9 +176,24 @@ const runPage = async (input) => {
   const parked = await prisma.cloudBrowserSession.findFirst({ where: { runId: card.waitRunId, status: { in: LIVE } } })
   if (parked) await browserCloud.releaseCloudBrowserSession(browserDeps, { releasedBy: 'reaper', sessionId: parked.id })
 
-  await viewer.goto(`${ADMIN_URL}/channels/${homeChannelId}`, { timeout: 180_000, waitUntil: 'domcontentloaded' })
+  const conversationPath = buildNessieResourcePath({ kind: 'conversation', channelId: homeChannelId, id: homeThreadId })
+  await viewer.goto(`${ADMIN_URL}${conversationPath}`, { timeout: 180_000, waitUntil: 'domcontentloaded' })
   const shown = viewer.getByTestId('agent-card').filter({ hasText: `Password for ${host}` }).last()
-  await shown.getByLabel('Fixture password').fill(canary, { timeout: 120_000 })
+  const field = shown.getByLabel('Fixture password')
+  try {
+    await field.waitFor({ state: 'visible', timeout: 120_000 })
+  } catch (error) {
+    const folder = process.env.SECURE_ENTRY_E2E_SCREENSHOT_DIRECTORY
+    if (folder) {
+      await mkdir(folder, { recursive: true })
+      await viewer.screenshot({ path: join(folder, `${page}-before-entry-failure.png`), fullPage: true })
+        .catch(() => undefined)
+    }
+    const visible = await viewer.locator('body').innerText().catch(() => '')
+    console.error(`[secure-entry before-entry] ${page}: ${redactDetectedSecrets(visible).slice(0, 6000)}`)
+    throw error
+  }
+  await field.fill(canary)
   await shown.getByTestId('agent-card-action-send').click()
   await waitFor(() => prisma.agentCard.findFirst({ where: { id: card.id, status: 'resolved' } }), `the ${page} press`)
   const continuation = await waitFor(() => prisma.run.findFirst({
@@ -201,10 +254,28 @@ const main = async () => {
     viewer.on('websocket', (socket) => socket.on('framereceived', ({ payload }) => frames.push(String(payload))))
     // A fresh Vite server compiles the admin on its first page load, which can
     // take minutes on a busy machine; pay for it once, before any card waits.
-    await viewer.goto(`${ADMIN_URL}/channels/${agent.homeChannelId}`, { timeout: 600_000, waitUntil: 'domcontentloaded' })
-    await viewer.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 0) > 0, null, {
-      timeout: 600_000,
-    })
+    const renderDiagnostics = watchRenderDiagnostics(viewer)
+    try {
+      const conversationPath = buildNessieResourcePath({
+        kind: 'conversation', channelId: agent.homeChannelId, id: agent.homeThreadId,
+      })
+      await viewer.goto(`${ADMIN_URL}${conversationPath}`, { timeout: 600_000, waitUntil: 'domcontentloaded' })
+      await Promise.race([
+        viewer.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 0) > 0, null, {
+          timeout: 600_000,
+        }),
+        renderDiagnostics.failed,
+      ])
+    } catch (error) {
+      const folder = process.env.SECURE_ENTRY_E2E_SCREENSHOT_DIRECTORY
+      if (folder) {
+        await mkdir(folder, { recursive: true })
+        await viewer.screenshot({ path: join(folder, 'initial-render-failure.png'), fullPage: true }).catch(() => undefined)
+      }
+      throw error
+    } finally {
+      renderDiagnostics.stop()
+    }
 
     const ran = []
     for (const page of PAGES) {

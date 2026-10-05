@@ -44,6 +44,9 @@ approved.
 | Core worker tests | 87 passed, 0 failed, 0 skipped | `baa328832` |
 | Core API and worker gate | API 56/56 and worker 87/87; 0 failed, 0 skipped; 37 Turbo tasks passed | `e4f19b90f` |
 | Working composer fixture | Desktop and phone hint/reset checks passed | `baa328832` |
+| Focused CI regression repairs | API 27/27, runtime 11/11, admin 2/2, worker 1/1; 0 failures/skips; 41 Turbo tasks passed | `761fe3b0b` |
+| Browser observation-loop gate | Worker 23/23, 0 failures/skips; scoped lint and worker rebuild passed | `c02487a57` |
+| Real-stack secure-entry canary | Four pages passed; 97 mock requests and 361 frames scanned, no leaks; exit 0 | `c02487a57` |
 
 The package command was `pnpm exec turbo run test --filter=@nessie/mcp-manage
 --filter=@nessie/xero-connect --concurrency=1`, with a dedicated migrated database
@@ -65,10 +68,11 @@ takeover. The seven skipped cases require live Browserbase.
 ## Outstanding verification
 
 Required GitHub checks must pass on the final PR revision; their live state is
-reported by the PR. The secure-entry canary is blocked as recorded below.
+reported by the PR. The local secure-entry canary passed as recorded below;
+live Browserbase and Xero/provider verification remain unobserved.
 CI found a missing link to this chapter after the local lint pass; the overview
-now includes that link. Integration is not approved for deployment while the
-canary verification or the full-mode scope decision remains outstanding.
+now includes that link. The canary gate is closed; final CI and the full-mode
+scope decision remain outstanding before merge.
 Real-model behavior and live Xero/Browserbase acceptance are not established by
 the local fixtures or scripted loop tests.
 
@@ -82,7 +86,13 @@ also proved persisted receipt evidence and a scripted CFO loop saving and
 reusing its rulebook, draft and purchase register across conversations. That
 scripted loop does not establish real-model or CFO-prompt behavior.
 
-## Browser commands and blocked canary
+The full CI run identified outdated attachment fakes and setup, spreadsheet and
+navigation expectations. Corrected fixtures preserve the disclosure and selected-
+team checks, including an explicit foreign-team mailbox refusal. The focused
+`test:finance-ci-repair` command in the verification chapter passed all affected
+cases; full CI must still confirm the final integrated revision.
+
+## Browser commands and passing canary
 
 The full bounded gate used `pnpm exec turbo run test:finance-browser --no-daemon
 --filter=@nessie/browser-cloud --filter=@nessie/runtime --filter=@nessie/worker
@@ -95,20 +105,60 @@ passed script, popup, iframe and redirect interception before request delivery
 and permitted human takeover. The first popup assertion failure supplies the
 observed red result before the fence correction.
 
-On `56ac438c7`, `pnpm exec turbo run build --filter=@nessie/worker --no-daemon
---concurrency=1` exited 0 before `pnpm --filter @nessie/admin
-test:e2e:secure-entry` was attempted on ports 5504/5505. The canary command exited
-1 during API startup, before any canary case or screenshot: the installed
-`@deep/agent` package lacks `dist/index.js`, which the embedded worker imports.
-Its documented installed build, `pnpm --dir node_modules/@deep/agent run build`,
-also exited 1: `node ../../scripts/build-package.mjs -p tsconfig.json` resolves
-to missing `node_modules/scripts/build-package.mjs`. No upstream dependency
-repair or loader workaround was added. Canary containment remains unverified.
+The clean-checkout canary prerequisite includes the worker and frontend
+closure: `pnpm exec turbo run build --filter=@nessie/worker
+"--filter=@nessie/admin^..." --no-daemon --concurrency=1`. The admin stays on
+Vite hot reload. The initial missing Deep package artifact was restored by the
+repository's documented scripts-enabled frozen install, warming pnpm 9.12.0
+and using an isolated ignored store; no dependency version or upstream source
+changed. A separate first-render failure identified missing client-core build
+artifacts, resolved by the frontend closure.
 
-Logs remain in the browser worktree on Minis under
-`C:/Users/ondre/Projects/Nessie/.worktrees/finance-sol-browser/.nessie/`:
-`browser-tests.log`, `browser-cdp-green.log`, `browser-lint.log`,
-`browser-canary-build.log`, `browser-canary.log` and `browser-deep-build.log`.
-These are disposable worktree artifacts; retain them separately before cleanup
-if needed. The browser tranche produced no screenshots; the existing card and
-run-control fixture screenshots are reported above.
+On `6287045b1`, the focused admin replay gate exited 0 (two passed, no failures
+or skips), and scoped canary ESLint exited 0. The harness now opens its seeded
+conversation through the canonical resource link rather than the agent's
+conversation picker. Recorded provider input proved the resolved card's
+canonical fill-id note arrived intact before a repeated current-turn
+instruction; the mock selector was corrected and its regression also prevents
+reuse of an earlier page's fill on a newer page.
+
+On integrated `c02487a57`, the root-owned observation-loop correction was
+verified through `pnpm exec turbo run test:finance-ci-repair
+--filter=@nessie/worker --no-daemon --concurrency=1`: 23 passed, no failures or
+skips, exit 0. Scoped loop and canary lint exited 0. The required worker build
+closure exited 0 with 32 successful tasks, and the admin replay gate passed
+both cases again.
+
+The real-stack canary `pnpm --filter @nessie/admin test:e2e:secure-entry`
+**passed**, exit 0, on Minis ports 5504/5505 with the fresh dedicated migrated
+`finance_sol_browser_canary_20261005e` database. Plain, show, mirror and GET
+cases each completed their continuation and the suite's independent CDP read
+confirmed the value was in the page. Both the text-input and other-origin
+refusal assertions passed. Every case had zero canary occurrences in captured
+mock-model requests, realtime frames, server output and scanned text/JSON
+columns; the suite scanned 97 requests and 361 frames. This establishes the
+local real-stack canary, including expired-session reopen, with actual Chrome
+and a mock model. It does not establish a live Browserbase/provider session or
+containment of arbitrary page transformations beyond the exact-match scrub.
+The earlier observation refusal supplies the red execution result.
+
+Logs and the pre-entry picker screenshot are preserved outside the checkout at
+`C:/Users/ondre/Projects/nessie-evidence/finance-sol-browser-20261005`.
+`canary-replay-4363ca4d4.json` records the stale-selector failure;
+`canary-replay-6287045b1.json` records the observation refusal (individual dump
+bodies are capped, so later requests may be truncated). The focused gate and
+actual Chrome fence logs remain `browser-tests.log` and
+`browser-cdp-green.log`. Screenshot `plain-before-entry-picker-7ea384ca8.png`
+was captured before credential entry. No live Browserbase/provider proof is
+claimed.
+
+The final green artifacts are `canary-green-c02487a57.log`,
+`loop-repair-tests-c02487a57.log`, `loop-repair-lint-c02487a57.log`,
+`worker-build-c02487a57.log` and `mock-replay-tests-c02487a57.log` in that durable
+evidence directory. The green canary replay dump is
+`canary-replay-integrated-loop.json`; the dump's per-request cap does not limit
+the in-memory request scan used for the assertions.
+
+The browser tranche changed no product prompts; approved prompt changes were
+owned and integrated by the root agent. The unresolved full-mode decision above
+remains unchanged.
