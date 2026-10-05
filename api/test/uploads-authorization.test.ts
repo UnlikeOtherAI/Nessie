@@ -129,7 +129,13 @@ const makeApp = (
       findFirst: async ({ where }: { where: Parameters<typeof messageMatchesAccessWhere>[1] }) =>
         messages.find((message) =>
           messageMatchesAccessWhere(message, where, threads, channels),
-        ) ? { id: privateMessageId, thread: { channel: { dashboardId: null } } } : null,
+        ) ? {
+          id: privateMessageId,
+          agentId: null,
+          basisScopes: [],
+          disclosureSources: [],
+          thread: { channel: { id: privateChannelId, dashboardId: null } },
+        } : null,
     },
     connectorUsageEvent: {
       create: async ({ data }: { data: unknown }) => {
