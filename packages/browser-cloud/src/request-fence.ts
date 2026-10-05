@@ -60,7 +60,8 @@ export const installRequestFence = async (
     }, { sessionId })
   }
   cdp.onProtocolEvent((event) => {
-    if (event.method === 'Target.attachedToTarget' && event.sessionId && installed.has(event.sessionId)) {
+    if (event.method === 'Target.attachedToTarget'
+      && (event.sessionId === null || installed.has(event.sessionId))) {
       const child = event.params.sessionId
       if (typeof child === 'string') {
         void install(child).then(() => cdp.call('Runtime.runIfWaitingForDebugger', {}, { sessionId: child }))
@@ -101,4 +102,10 @@ export const installRequestFence = async (
     })
   })
   await install(pageSessionId)
+  // The connect URL belongs to this session's provider browser. Browser-level
+  // attachment pauses popup navigation before its first request; page-level
+  // attachment alone covers frames/workers but misses opener-created pages.
+  await cdp.call('Target.setAutoAttach', {
+    autoAttach: true, waitForDebuggerOnStart: true, flatten: true,
+  }, { sessionId: null })
 }
