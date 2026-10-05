@@ -1,110 +1,112 @@
 {
   "mode": {
-    "ariaLabel": "How much of the setup to show",
-    "simple": "Simple",
-    "advanced": "Advanced",
-    "simpleHelp": "The few choices that matter most. Everything else keeps its current setting.",
-    "advancedHelp": "Every setting for this agent."
+    "ariaLabel": "Cuánto de la configuración mostrar",
+    "simple": "Sencilla",
+    "advanced": "Avanzada",
+    "simpleHelp": "Las pocas opciones que más importan. Todo lo demás conserva su ajuste actual.",
+    "advancedHelp": "Todos los ajustes de este agente."
   },
   "newAgent": {
-    "ariaLabel": "How to set up the agent",
-    "simple": "Simple",
-    "simpleTitle": "Answer a few questions and let Nessie pick the rest",
-    "advanced": "Advanced",
-    "advancedTitle": "Set every agent option yourself",
-    "assistant": "Assistant",
-    "assistantTitle": "Describe the agent in a conversation with the Agent Designer"
+    "ariaLabel": "Cómo configurar el agente",
+    "simple": "Sencilla",
+    "simpleTitle": "Responde unas pocas preguntas y deja que Nessie elija el resto",
+    "advanced": "Avanzada",
+    "advancedTitle": "Define tú mismo todas las opciones del agente",
+    "assistant": "Asistente",
+    "assistantTitle": "Describe el agente en una conversación con el Diseñador de agentes"
   },
   "simple": {
     "what": {
-      "title": "What should it do?",
-      "label": "In your own words",
-      "help": "Say what the agent is for and how it should go about it. This becomes its instructions, and you can refine them later.",
-      "placeholder": "For example: answer customers' questions about delivery times, and hand over to a person when an order has gone missing."
+      "title": "¿Qué debe hacer?",
+      "label": "Con tus propias palabras",
+      "help": "Explica para qué sirve el agente y cómo debe trabajar. Esto se convierte en sus instrucciones, que podrás afinar más adelante.",
+      "placeholder": "Por ejemplo: responde las preguntas de los clientes sobre plazos de entrega y pasa el caso a una persona cuando un pedido se haya perdido."
     },
     "suggest": {
-      "action": "Suggest a setup",
-      "running": "Setting it up…",
-      "stop": "Stop",
-      "help": "The Agent Designer fills in the rest from your description. Uses credits."
+      "action": "Sugerir una configuración",
+      "running": "Configurando…",
+      "stop": "Detener",
+      "help": "El Diseñador de agentes completa el resto a partir de tu descripción. Consume créditos."
     },
     "name": {
-      "title": "Name and role"
+      "title": "Nombre y rol"
     },
     "audience": {
-      "title": "Who can use it?"
+      "title": "¿Quién puede usarlo?"
     },
-    "more": "Reasoning effort, run limits, voice, individual tools and to-dos keep their defaults.",
-    "openAdvanced": "Open Advanced"
+    "more": "El esfuerzo de razonamiento, los límites de ejecución, la voz, las herramientas individuales y las tareas mantienen sus valores predeterminados.",
+    "openAdvanced": "Abrir Avanzada"
   },
   "settings": {
-    "more": "Its instructions are on Instructions and its tools on Access. Reasoning effort, run limits, voice, to-dos, ownership and deleting are in Advanced."
+    "more": "Sus instrucciones están en Instrucciones y sus herramientas en Acceso. El esfuerzo de razonamiento, los límites de ejecución, la voz, las tareas, la propiedad y la eliminación están en Avanzada."
   },
   "capability": {
-    "title": "How capable should it be?",
-    "description": "A more capable choice thinks harder and costs more for the same work.",
-    "loading": "Loading the choices…",
-    "suggested": "Suggested",
-    "custom": "Custom",
-    "customHelp": "Chosen in Advanced. Pick a choice here to replace it.",
-    "openAdvanced": "Open Advanced",
+    "title": "¿Qué capacidad debe tener?",
+    "description": "Una opción con más capacidad razona más a fondo y cuesta más por el mismo trabajo.",
+    "loading": "Cargando las opciones…",
+    "suggested": "Sugerida",
+    "custom": "Personalizado",
+    "customHelp": "Elegido en Avanzada. Elige aquí una opción para sustituirlo.",
+    "openAdvanced": "Abrir Avanzada",
     "estimate": {
-      "both": "{{credits}} credits ≈ {{replies}} or {{tasks}}",
-      "replies": "{{credits}} credits ≈ {{replies}}",
-      "tasks": "{{credits}} credits ≈ {{tasks}}",
-      "replyCount_one": "{{formatted}} reply",
-      "replyCount_other": "{{formatted}} replies",
-      "taskCount_one": "{{formatted}} longer task",
-      "taskCount_other": "{{formatted}} longer tasks"
+      "both": "{{credits}} créditos ≈ {{replies}} o {{tasks}}",
+      "replies": "{{credits}} créditos ≈ {{replies}}",
+      "tasks": "{{credits}} créditos ≈ {{tasks}}",
+      "replyCount_one": "{{formatted}} respuesta",
+      "replyCount_many": "{{formatted}} respuestas",
+      "replyCount_other": "{{formatted}} respuestas",
+      "taskCount_one": "{{formatted}} tarea más larga",
+      "taskCount_many": "{{formatted}} tareas más largas",
+      "taskCount_other": "{{formatted}} tareas más largas"
     },
-    "estimateNote": "Estimates for typical work, set by whoever runs this Nessie. What an agent actually uses depends on the work.",
-    "noLevels": "No model levels have been set up yet, so the full model list is shown.",
-    "setDefaults": "Set default model levels",
-    "setInModels": "Set them in AI models"
+    "estimateNote": "Estimaciones para un trabajo típico, definidas por quien gestiona esta instancia de Nessie. Lo que un agente consume realmente depende del trabajo.",
+    "noLevels": "Todavía no se han configurado niveles de modelo, así que se muestra la lista completa de modelos.",
+    "setDefaults": "Definir los niveles de modelo predeterminados",
+    "setInModels": "Defínelos en Modelos de IA"
   },
   "web": {
-    "title": "Does it need the web?",
-    "label": "Search and read public web pages",
-    "onHelp": "It can look things up and open pages on the public web.",
-    "offHelp": "It works only from what it is given and what it can reach in Nessie.",
-    "mixed": "Some web tools are off. Each one is on the Access tab.",
-    "saved": "Saved.",
-    "saveFailed": "Web access could not be changed. Nothing was saved."
+    "title": "¿Necesita la web?",
+    "label": "Buscar y leer páginas web públicas",
+    "onHelp": "Puede buscar información y abrir páginas en la web pública.",
+    "offHelp": "Trabaja solo con lo que se le da y con lo que puede alcanzar en Nessie.",
+    "mixed": "Algunas herramientas web están desactivadas. Cada una está en la pestaña Acceso.",
+    "saved": "Guardado.",
+    "saveFailed": "No se pudo cambiar el acceso a la web. No se ha guardado nada."
   },
   "levels": {
-    "organisationSource": "Levels for this organisation",
-    "useInstallation": "Use the installation's defaults",
-    "useOwnOrganisation": "Set this organisation's own",
-    "inheritedInstallationOn_one": "Uses the installation's default level, and the model picker offers only that.",
-    "inheritedInstallationOn_other": "Uses the installation's {{count}} default levels, and the model picker offers only those.",
-    "inheritedInstallationOff_one": "Simple agent setup offers the installation's default level. The model picker still lists every model.",
-    "inheritedInstallationOff_other": "Simple agent setup offers the installation's {{count}} default levels. The model picker still lists every model.",
-    "inheritedInstallationNone": "The installation has no default levels.",
-    "lockedByInstallation": "Whoever runs this Nessie has set the levels for every organisation, so they cannot be changed here.",
-    "setByInstallation": "Set by installation",
-    "lockedByInstallationChip": "Locked by installation"
+    "organisationSource": "Niveles para esta organización",
+    "useInstallation": "Usar los niveles predeterminados de la instancia",
+    "useOwnOrganisation": "Definir los de esta organización",
+    "inheritedInstallationOn_one": "Usa el nivel predeterminado de la instancia, y el selector de modelos solo ofrece ese.",
+    "inheritedInstallationOn_other": "Usa los {{count}} niveles predeterminados de la instancia, y el selector de modelos solo ofrece esos.",
+    "inheritedInstallationOff_one": "La configuración sencilla de agentes ofrece el nivel predeterminado de la instancia. El selector de modelos sigue mostrando todos los modelos.",
+    "inheritedInstallationOff_other": "La configuración sencilla de agentes ofrece los {{count}} niveles predeterminados de la instancia. El selector de modelos sigue mostrando todos los modelos.",
+    "inheritedInstallationNone": "La instancia no tiene niveles predeterminados.",
+    "lockedByInstallation": "Quien gestiona esta instancia de Nessie ha definido los niveles para todas las organizaciones, así que no se pueden cambiar aquí.",
+    "setByInstallation": "Definido por la instancia",
+    "lockedByInstallationChip": "Bloqueado por la instancia"
   },
   "installation": {
-    "eyebrow": "Advanced",
-    "title": "Default model levels",
-    "description": "The levels every organisation on this Nessie starts from, lowest cost to most capable. Simple agent setup offers them by name; an organisation or a team can set its own unless you lock them. For each level, say what a set amount of credits buys so people can choose with the cost in mind.",
-    "estimateLead": "{{credits}} credits ≈",
-    "replies": "replies",
-    "tasks": "longer tasks",
-    "repliesFor": "Replies the credits buy on {{name}}",
-    "tasksFor": "Longer tasks the credits buy on {{name}}",
-    "reference": "Estimates are for this many credits",
-    "referenceHelp": "One amount for every level, so the choices compare like for like.",
-    "referenceInvalid": "Enter a whole number of credits between 100 and 10,000,000.",
-    "restrict": "Offer only these in the model picker",
-    "restrictDetail": "On: the full model picker lists the levels in place of every model. Off: it lists every model, and Simple setup still offers the levels.",
-    "lock": "Organisations can't set their own levels",
-    "lockDetail": "Every organisation and team uses these. Otherwise an owner or admin can set their own.",
-    "save": "Save levels",
-    "saved": "Default model levels saved.",
-    "saveFailed": "The levels could not be saved. Nothing was changed.",
-    "estimateInvalid": "An estimate is a whole number above zero, or blank.",
-    "loading": "Loading the default model levels…",
-    "loadFailed": "The default model levels could not be loaded."
+    "eyebrow": "Avanzado",
+    "title": "Niveles de modelo predeterminados",
+    "description": "Los niveles de los que parte cada organización de esta instancia de Nessie, del más económico al más potente. La configuración sencilla de agentes los ofrece por su nombre; una organización o un equipo puede definir los suyos, a menos que los bloquees. Para cada nivel, indica qué se obtiene con una cantidad fija de créditos, para que las personas puedan elegir teniendo en cuenta el coste.",
+    "estimateLead": "{{credits}} créditos ≈",
+    "replies": "respuestas",
+    "tasks": "tareas más largas",
+    "repliesFor": "Respuestas que se obtienen con los créditos en {{name}}",
+    "tasksFor": "Tareas más largas que se obtienen con los créditos en {{name}}",
+    "reference": "Las estimaciones son para esta cantidad de créditos",
+    "referenceHelp": "Una sola cantidad para todos los niveles, para comparar las opciones en igualdad de condiciones.",
+    "referenceInvalid": "Introduce un número entero de créditos entre 100 y 10.000.000.",
+    "restrict": "Ofrecer solo estos en el selector de modelos",
+    "restrictDetail": "Activado: el selector de modelos completo muestra los niveles en lugar de todos los modelos. Desactivado: muestra todos los modelos, y la configuración sencilla sigue ofreciendo los niveles.",
+    "lock": "Las organizaciones no pueden definir sus propios niveles",
+    "lockDetail": "Todas las organizaciones y equipos usan estos. Si no, un propietario o administrador puede definir los suyos.",
+    "save": "Guardar niveles",
+    "saved": "Niveles de modelo predeterminados guardados.",
+    "saveFailed": "No se pudieron guardar los niveles. No se ha cambiado nada.",
+    "estimateInvalid": "Una estimación es un número entero mayor que cero, o se deja en blanco.",
+    "loading": "Cargando los niveles de modelo predeterminados…",
+    "loadFailed": "No se pudieron cargar los niveles de modelo predeterminados."
   }
 }
