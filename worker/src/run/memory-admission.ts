@@ -5,6 +5,7 @@ import {
   rememberContentHash,
   rememberRequestHash,
   RememberRequestError,
+  thoughtRecordId,
   type RememberPerson,
 } from '@nessie/memory'
 import type { RememberCohort, RememberRole, UoaSessionIdentity } from '@nessie/schemas'
@@ -125,7 +126,7 @@ export const admissionFor = (
       cohort,
       epoch: 1,
       // The same memory admitted again is the same admission.
-      idempotencyKey: `nessie-thought:${thought.id}`,
+      idempotencyKey: thoughtRecordId(thought.id),
       proposal: {
         applicability: about ? `About ${about}.` : 'When it is relevant.',
         ...(cardSlot ? { cardSlot } : {}),
@@ -134,7 +135,7 @@ export const admissionFor = (
         expectedRevisionId: null,
         manifest: null,
         markdown: thought.content,
-        recordId: `nessie-thought:${thought.id}`,
+        recordId: thoughtRecordId(thought.id),
         revalidateAfter: null,
         risk: 'read_only',
         role,
