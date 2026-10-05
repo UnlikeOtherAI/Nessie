@@ -44,6 +44,7 @@ import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolApprovalSuspension } from './tool-batch.js'
 import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
+import { mcpToolFinancialEffect, type McpToolFinancialEffect } from './execute/financial-boundary.js'
 
 export type McpToolPolicy = Record<string, boolean> | null
 
@@ -64,6 +65,11 @@ export type McpToolEntry = {
   scopeId: string
   /** Present on DeepCRM's entries: its group and access class, or a Task follow-up. */
   deepCrm?: DeepCrmEntryFacts
+  /**
+   * What a drafts-only run may do through it, from the stored descriptor
+   * (`mcpToolFinancialEffect`); absent or null and such a run is refused it.
+   */
+  financialEffect?: McpToolFinancialEffect | null
 }
 
 export type McpToolset = {
@@ -212,7 +218,9 @@ export const buildMcpToolset = async (
       entries.push({ registryEntryId: row.id, originalToolName, exposedName, title: row.label,
         description: row.description, inputSchema: stringRecord(row.inputSchema), instanceId: row.mcpInstanceId,
         connectorLabel: row.mcpInstance.catalogEntry.label, scopeType: row.mcpInstance.scopeType,
-        scopeId: row.mcpInstance.scopeId, deepCrm: facts })
+        scopeId: row.mcpInstance.scopeId, deepCrm: facts,
+        financialEffect: mcpToolFinancialEffect({ catalogEntry: row.mcpInstance.catalogEntry, metadata: row.metadata }),
+      })
       transportByExposedName.set(exposedName, { registryEntryId: row.id,
         fingerprint: descriptorFingerprint(row, originalToolName), deepWater: false,
         deepCrmTeamId: row.mcpInstance.scopeId, originalToolName, instanceId: row.mcpInstanceId,
@@ -281,6 +289,7 @@ export const buildMcpToolset = async (
       connectorLabel: row.mcpInstance.catalogEntry.label,
       scopeType: row.mcpInstance.scopeType,
       scopeId: row.mcpInstance.scopeId,
+      financialEffect: mcpToolFinancialEffect({ catalogEntry: row.mcpInstance.catalogEntry, metadata: row.metadata }),
     })
     transportByExposedName.set(exposedName, {
       registryEntryId: row.id,

@@ -59,6 +59,7 @@ import {
   runForeignToolsets as runClientsReplyForeignToolsets,
 } from './clients-reply-setup.js'
 import { confinedInternalEventRun, internalEventEntryOfRun, runForeignToolsets } from './internal-event-run-setup.js'
+import { draftsOnlyExecutorToolset, isDraftsOnlyRun } from './financial-boundary.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import {
   browserLoginRequestPromptTools,
@@ -119,6 +120,8 @@ export const prepareRunExecution = async (
   // one is confined (`internal-event-run-setup.ts`).
   const internalEvent = internalEventEntryOfRun(payload.actorContext)
   const confined = confinedInternalEventRun(payload.actorContext)
+  // A drafts-only run is offered no builtin and no machine the boundary refuses (`financial-boundary.ts`).
+  const draftsOnly = isDraftsOnlyRun(context)
 
   // No run is offered the public-comment tools without a channel in its
   // reach: a comment's wake its own, a person's the channels they manage.
@@ -194,6 +197,7 @@ export const prepareRunExecution = async (
         clientsReply,
         internalEvent,
         socialReach,
+        draftsOnly,
       }),
     },
   )
@@ -233,7 +237,9 @@ export const prepareRunExecution = async (
         deepWaterHandoffGuard: input.deepWaterHandoffGuard,
         toolPolicy,
       }),
-      executor: () => prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
+      executor: async () => draftsOnly
+        ? draftsOnlyExecutorToolset()
+        : prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
     }),
     todoScope && (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
       ? loadAgentTodoPromptFacts(deps.prisma, {

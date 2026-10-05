@@ -6,6 +6,7 @@ import {
   assertGenericAgentToolPolicyInput,
   mergeGenericAgentToolPolicy,
 } from './agent-tool-policy-core.js'
+import { writeAgentFinancialBoundary } from './agent-financial-boundary.js'
 import { ensureDefaultThread, loadTeamProjectScope } from './channel-records.js'
 import {
   listGlobalAgentBlueprints,
@@ -125,7 +126,7 @@ export const ensureGlobalAgent = async (
         },
         select: { id: true },
       })
-      return parseAgentId(agent.id)
+      return withBlueprintBoundary(tx, blueprint, agent.id)
     }
 
     // Vendor config passes the same protected-key gate as user input: a
@@ -140,9 +141,26 @@ export const ensureGlobalAgent = async (
       },
       select: { id: true },
     })
-    return parseAgentId(agent.id)
+    return withBlueprintBoundary(tx, blueprint, agent.id)
   }
   return '$transaction' in prisma ? prisma.$transaction(ensure) : ensure(prisma)
+}
+
+/**
+ * A blueprint's drafts-only boundary, re-asserted at every boot through the
+ * one writer (docs/standards/financial-boundary.md). A blueprint that names
+ * none writes nothing: the row keeps the database default when it is created,
+ * and an existing `drafts_only` row is never written back to `none`.
+ */
+const withBlueprintBoundary = async (
+  tx: Prisma.TransactionClient,
+  blueprint: GlobalAgentBlueprint,
+  agentId: string,
+): Promise<string> => {
+  if (blueprint.financialBoundary === 'drafts_only') {
+    await writeAgentFinancialBoundary(tx, { agentId, boundary: 'drafts_only' })
+  }
+  return parseAgentId(agentId)
 }
 
 /**
