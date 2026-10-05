@@ -77,7 +77,7 @@ export type CrashCheckpointTarget = {
  * reachable only by the executor that holds the run.
  */
 export const persistCrashCheckpoint = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   target: CrashCheckpointTarget,
   executorToken: string,
   state: LoopResumeState,
@@ -234,6 +234,15 @@ export type CrashCheckpointWriter = {
    * worker dies now.
    */
   write: (state: LoopResumeState) => Promise<boolean>
+  /**
+   * The same fenced write inside the caller's transaction, for a change that
+   * must become durable with this state or not at all: the waiting messages a
+   * run takes mid-run (`run-steering.ts`) are deleted in the transaction that
+   * writes the transcript holding them. Not error-swallowing — the caller's
+   * transaction decides — and false whenever `write` would be, so the caller
+   * rolls its change back.
+   */
+  writeWithin: (tx: Prisma.TransactionClient, state: LoopResumeState) => Promise<boolean>
 }
 
 /**
@@ -285,5 +294,7 @@ export const createCrashCheckpointWriter = (
         return false
       }
     },
+    writeWithin: async (tx, state) =>
+      executorToken !== null && await persistCrashCheckpoint(tx, target, executorToken, state) > 0,
   }
 }
