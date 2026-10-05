@@ -4,7 +4,7 @@ import test from 'node:test'
 import { admissionFor } from '../src/run/memory-admission.js'
 
 const input = {
-  agentId: 'agent', askerUserId: 'installer', runId: 'run',
+  agentId: 'agent', askerUserId: 'installer', runId: 'run', teamId: 'team',
   identity: { organizationId: 'org', teamId: 'team', subject: 'subject', tokenVersion: null },
 }
 const thought = {
