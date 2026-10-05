@@ -424,8 +424,10 @@ export const registerMcpOAuthRoutes = (
         code: query.code,
         callbackUrl,
       })
+      await prisma.agentAppConnectionRequest.updateMany({ where: { mcpInstanceId: completed.instanceId,
+        requestedByUserId: consumed.record?.actorId, status: 'connecting' }, data: { status: 'awaiting_grant' } })
       const requests = await prisma.agentAppConnectionRequest.findMany({
-        where: { mcpInstanceId: completed.instanceId }, select: { id: true },
+        where: { mcpInstanceId: completed.instanceId, requestedByUserId: consumed.record?.actorId }, select: { id: true },
       })
       for (const row of requests) {
         await settleAppConnectionRequest(prisma, row.id)
