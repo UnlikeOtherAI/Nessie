@@ -38,7 +38,10 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId) => {
 export const invisible = async (slug, token, itemId) => {
   for (const suffix of ['', '/items', `/items/${itemId}`, '/avatar', '/install-plan', '/install']) {
     const result = await request(`/api/agent-store/listings/${slug}${suffix}`, {
-      ...(suffix === '/install' ? { body: {}, method: 'POST' } : {}), token,
+      ...(suffix === '/install' ? { body: { apps: [], include: { checklists: true,
+        documents: true, learned: true, schedules: true }, model: 'store-installed',
+      modelSubscriptionId: null, name: 'Forbidden install', provider: 'openai', tools: [], visibility: 'shared' },
+      method: 'POST' } : {}), token,
     })
     assert.equal(result.status, 404, `${suffix}: ${JSON.stringify(result.body)}`)
   }
