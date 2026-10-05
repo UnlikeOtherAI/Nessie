@@ -73,7 +73,7 @@ export const settleAppConnectionRequest = async (
         include: { mcpInstance: { select: { lifecycleState: true, transportConfig: true } } },
       })
       if (current.originRunId !== request.originRunId || current.requestedByUserId !== request.requestedByUserId
-        || current.continuationRunId || ['cancelled', 'superseded', 'expired'].includes(current.status)) return
+        || current.continuationRunId || ['cancelled', 'superseded'].includes(current.status)) return
       if (current.expiresAt > new Date() && current.status !== 'failed'
         && !['connecting', 'awaiting_grant', 'ready'].includes(current.status)) return
       if (current.expiresAt <= new Date() && !realtime) return
