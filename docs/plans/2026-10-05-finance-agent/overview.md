@@ -9,8 +9,12 @@ exist. This work extends their blocks, destinations and continuation behavior;
 it does not introduce a second card system. The owner also reports an existing
 Xero MCP connection. The source inventory below does not establish what is
 configured in a running installation, and must not be used as authority to
-replace that connection. The CFO prompt is held for owner review and is not
-approved for deployment.
+replace that connection. The owner approved prompt revisions requiring a
+drafts/full choice, prior research of applicable local rules from trustworthy
+(preferably government) sources, and independent adversarial subagent review of
+all agent-driven calculations. The research and review wording is implemented.
+The scope of full mode is awaiting clarification; the current CFO still has an
+enforced drafts-only boundary, so the revised experience is not ready to merge.
 
 ## Table of contents
 
@@ -22,6 +26,7 @@ approved for deployment.
 | [xero-evidence-and-cfo.md](xero-evidence-and-cfo.md) | Xero as a first-party catalogue app and its connect ladder, saving and reading PDF evidence, the CFO blueprint and its prompt |
 | [ui.md](ui.md) | Every admin surface to the row: anatomy, states, copy, test ids, and the fixture suite |
 | [waves-and-verification.md](waves-and-verification.md) | Who builds what on which paths, every verification case, the live proof, and the adjudication log |
+| [integration-verification.md](integration-verification.md) | Observed integration checks, proof limits and the remaining mode decision |
 
 ## Objective
 

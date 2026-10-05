@@ -33,6 +33,7 @@ import { registerUploadRoutes } from '../src/routes/uploads.js'
 
 const organizationId = '00000000-0000-4000-8000-0000000005a0'
 const projectId = '00000000-0000-4000-8000-0000000005a1'
+const channelId = '00000000-0000-4000-8000-0000000005b1'
 const memberId = '00000000-0000-4000-8000-0000000005aa'
 const outsiderId = '00000000-0000-4000-8000-0000000005ab'
 const messageId = '00000000-0000-4000-8000-0000000005b2'
@@ -127,7 +128,13 @@ const makeApp = (options: {
         const asks = where.thread.channel.OR.some(
           (clause) => clause.members?.some.userId === memberId,
         )
-        return asks ? { id: messageId, thread: { channel: { dashboardId: null } } } : null
+        return asks ? {
+          id: messageId,
+          agentId: null,
+          basisScopes: [],
+          disclosureSources: [],
+          thread: { channel: { id: channelId, dashboardId: null } },
+        } : null
       },
     },
     connectorUsageEvent: {
