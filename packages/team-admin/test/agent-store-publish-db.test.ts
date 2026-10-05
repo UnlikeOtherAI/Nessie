@@ -103,21 +103,27 @@ const seedMemories = async (prisma: PrismaClient, seed: PublisherSeed) => {
   }
 }
 
+/**
+ * The team's active checklist and an archived one. A person's own checklist
+ * cannot exist on an ordinary agent at all — the database keeps a principal
+ * to the built-in agents (`assert_agent_todo_principal_scope`) — so an archived
+ * checklist stands for "not one that travels".
+ */
 const seedChecklistsAndSchedules = async (prisma: PrismaClient, seed: PublisherSeed) => {
   const steps = [{ instructions: 'Find it.', key: 'find', title: 'Find the order' }]
-  const template = (principalUserId: string | null) => prisma.agentTodoTemplate.create({
+  const template = (status: 'active' | 'archived') => prisma.agentTodoTemplate.create({
     data: {
-      agentId: seed.agents.steward.id, authorType: 'user', name: principalUserId ? 'Mine' : 'Refund run', organizationId: seed.organization.id,
-      principalUserId, status: 'active', steps, teamId: seed.teamA.id,
+      agentId: seed.agents.steward.id, authorType: 'user', name: status === 'active' ? 'Refund run' : 'Old run',
+      organizationId: seed.organization.id, status, steps, teamId: seed.teamA.id,
     },
   })
   const trigger = (type: 'scheduled' | 'webhook', config: Record<string, unknown>) => prisma.agentTrigger.create({
     data: { agentId: seed.agents.steward.id, config, name: `${type} one`, type },
   })
   return {
-    personal: await template(seed.owner.id),
+    archived: await template('archived'),
     schedule: await trigger('scheduled', { cron: '0 9 * * 1', prompt: 'Review open refunds.' }),
-    team: await template(null),
+    team: await template('active'),
     webhook: await trigger('webhook', { prompt: 'On a webhook.' }),
   }
 }
@@ -198,7 +204,7 @@ dbTest('the inventory offers this agent’s lessons and text documents, and coun
       assert.equal(documentOf(documents.privately.id)?.refusal, 'private_source')
       assert.equal(documentOf(documents.file.id)?.refusal, 'not_text')
       assert.deepEqual([inventory.staying.privateDocuments, inventory.staying.files], [1, 1])
-      assert.deepEqual(inventory.checklists.map((checklist) => checklist.id), [lists.team.id], 'one person’s checklist stays')
+      assert.deepEqual(inventory.checklists.map((checklist) => checklist.id), [lists.team.id], 'an archived checklist stays')
       const scheduleOf = (id: string) => inventory.schedules.find((schedule) => schedule.id === id)
       assert.deepEqual([scheduleOf(lists.schedule.id)?.selectable, scheduleOf(lists.schedule.id)?.cron], [true, '0 9 * * 1'])
       assert.equal(scheduleOf(lists.webhook.id)?.refusal, 'bound_here')
@@ -226,7 +232,7 @@ dbTest('a draft refuses every tick the inventory would not offer, by name', asyn
         [{ documentIds: [documents.file.id] }, 'documents', documents.file.id],
         [{ memoryIds: [memories.otherAgents.id] }, 'memories', memories.otherAgents.id],
         [{ memoryIds: [memories.hidden.id] }, 'memories', memories.hidden.id],
-        [{ checklistIds: [lists.personal.id] }, 'checklists', lists.personal.id],
+        [{ checklistIds: [lists.archived.id] }, 'checklists', lists.archived.id],
         [{ scheduleIds: [lists.webhook.id] }, 'schedules', lists.webhook.id],
       ]
       for (const [selection, field, id] of cases) {
