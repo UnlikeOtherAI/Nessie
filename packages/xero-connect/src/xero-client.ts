@@ -215,7 +215,12 @@ export const sendXeroRequest = async (session: XeroSession, input: XeroSendInput
     try {
       response = await pinnedFetch(
         input.url,
-        { method: input.method, headers, body: text ?? input.file?.bytes, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
+        {
+          method: input.method,
+          headers,
+          body: text ?? input.file?.bytes,
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        },
         { resolveHost: session.http.resolveHost, fetchImpl: session.http.fetchImpl },
       )
     } catch {

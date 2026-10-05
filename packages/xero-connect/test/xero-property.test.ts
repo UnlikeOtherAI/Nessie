@@ -36,7 +36,10 @@ import {
  */
 
 const OTHER_ID = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d'
-const PAYMENT_KEY = /payment|banktransaction|banktransfer|manualjournal|creditnote|bankaccount|allocation|approv|authoris|void/i
+const PAYMENT_KEY = new RegExp([
+  'payment', 'banktransaction', 'banktransfer', 'manualjournal', 'creditnote', 'bankaccount', 'allocation',
+  'approv', 'authoris', 'void',
+].join('|'), 'i')
 const DOT_SEGMENT = /(^|\/)\.{1,2}(\/|$)/
 const ENCODED_SEPARATOR = /%2e|%2f|%5c/i
 const UPLOAD_PATH = /^\/api\.xro\/2\.0\/Invoices\/([0-9a-f-]{36})\/Attachments\/[^/]+$/
@@ -153,7 +156,9 @@ const answerFor = (random: Generator, stored: Stored) => (request: RecordedReque
   }
   if (request.method === 'GET' && path === `/api.xro/2.0/Invoices/${BILL_ID}`) {
     const state = stored.get(BILL_ID)
-    return { json: { Invoices: [{ InvoiceID: BILL_ID, Type: state?.type, Status: state?.status, HasAttachments: true }] } }
+    return { json: { Invoices: [
+      { InvoiceID: BILL_ID, Type: state?.type, Status: state?.status, HasAttachments: true },
+    ] } }
   }
   return { json: { Invoices: [{ InvoiceID: BILL_ID, StatusAttributeString: 'OK' }], Contacts: [{ ContactID: CONTACT_ID }],
     Organisations: [{ Name: 'Demo' }], Attachments: [] } }
@@ -219,7 +224,12 @@ const generatedBody = (random: Generator): { json?: unknown; file?: { bytes: Uin
   }
 }
 
-type GeneratedRequest = { method: string; url: string; json?: unknown; file?: { bytes: Uint8Array; contentType: string } }
+type GeneratedRequest = {
+  method: string
+  url: string
+  json?: unknown
+  file?: { bytes: Uint8Array; contentType: string }
+}
 
 const API = 'https://api.xero.com/api.xro/2.0'
 const ITEMISED = '?summarizeErrors=false&unitdp=4'
