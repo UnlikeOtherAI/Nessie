@@ -92,6 +92,9 @@ const openCase = async (browser, contextOptions) => {
     throw new Error(`Unexpected fixture request ${request.method()} ${path}`)
   })
   const page = await context.newPage()
+  // The source server compiles a cold route before the page loads; on a busy
+  // machine that outlasts Playwright's 30 s default.
+  page.setDefaultNavigationTimeout(180_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.goto(`${ADMIN_URL}/e2e/run-stop/index.html`)
