@@ -1386,6 +1386,9 @@ importers:
       '@nessie/spreadsheet':
         specifier: workspace:*
         version: link:../packages/spreadsheet
+      '@nessie/xero-connect':
+        specifier: workspace:*
+        version: link:../packages/xero-connect
       '@types/pdf-parse':
         specifier: ^1.1.5
         version: 1.1.5
