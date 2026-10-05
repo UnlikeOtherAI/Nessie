@@ -8,6 +8,7 @@ import {
   withActionContext,
   withDelegatedSystemDmIdentity,
   type AuthorizedActionContext,
+  type FinancialBoundary,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 
@@ -54,6 +55,12 @@ export type GlobalAgentBriefInput = {
   /** The brief itself. Server-authored or person-authored; never model-signed. */
   content: string
   destinationChannelId: string
+  /**
+   * Set when another run hands over (`agent_handoff`): the boundary the
+   * receiving run is created with (`inheritedRunFinancialBoundary`). Absent
+   * for a person's own hand-over.
+   */
+  financialBoundary?: FinancialBoundary
   /** Distinguishes a redelivery of the same request from a fresh one. */
   idempotencyKey: string
   metadata: Prisma.InputJsonValue
@@ -76,6 +83,7 @@ export type GlobalAgentBriefQueue = {
       pending: {
         actorContext: AuthorizedActionContext
         channelId: string
+        financialBoundary?: FinancialBoundary
         interactive: boolean
         messageId: string
       }
@@ -130,6 +138,7 @@ export const deliverGlobalAgentBrief = async (
     pending: {
       actorContext: requesterActorContext,
       channelId: input.destinationChannelId,
+      ...(input.financialBoundary ? { financialBoundary: input.financialBoundary } : {}),
       interactive: true,
       messageId: brief.id,
     },
@@ -142,6 +151,7 @@ export const deliverGlobalAgentBrief = async (
   const run = await tx.run.create({
     data: {
       agentId: input.agentId,
+      financialBoundary: input.financialBoundary ?? null,
       replyPlacement: 'channel',
       status: 'pending',
       threadId: input.threadId,

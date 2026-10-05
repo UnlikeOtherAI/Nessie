@@ -7,6 +7,7 @@ import {
   AgentSpeakingStyleSchema,
   AgentVisibilitySchema,
   ChannelIdSchema,
+  FinancialBoundarySchema,
   PersonalAssistantConfigSummarySchema,
   PersonalAssistantStateResponseSchema,
   ThreadIdSchema,
@@ -99,6 +100,15 @@ export const UpdateAgentBodySchema = z.object({
   voiceName: VoiceNameSchema.nullish(),
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
 }).strict()
+
+/**
+ * `PUT /api/agents/:agentId/financial-boundary`. The admin sends exactly
+ * `SetAgentFinancialBoundaryBodySchema` (`{ boundary: 'drafts_only' }`). The
+ * route also names `none`, so that an attempt to turn the boundary off is
+ * answered by its one writer — `409 FINANCIAL_BOUNDARY_PERMANENT` — rather
+ * than by a bare validation error that would not say why.
+ */
+export const AgentFinancialBoundaryBodySchema = z.object({ boundary: FinancialBoundarySchema }).strict()
 
 export const UpdateAgentAvatarBodySchema = z.object({
   avatarAttachmentId: z.string().uuid().nullable(),

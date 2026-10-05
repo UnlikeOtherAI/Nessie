@@ -81,6 +81,9 @@ type ToolDeniedOutputReason =
   | 'internal_event_confined'
   // The agent's Browser grant was switched off after its run started.
   | 'browser_grant_revoked'
+  // A drafts-only run reaching for a tool, request or connector outside the
+  // boundary (`financial-boundary.ts`). Never an approval request.
+  | 'financial_boundary'
 
 export const buildToolActorContext = (
   actorContext: AuthorizedActionContext,
@@ -215,6 +218,7 @@ export const emitWorkerAuditEvent = async (
       | 'executor.command.run.dispatched'
       | 'agent.deleted'
       | 'agent.unbound'
+      | 'boundary.denied'
       | 'trigger.deleted'
       | 'trigger.updated'
       | 'policy.evaluated'

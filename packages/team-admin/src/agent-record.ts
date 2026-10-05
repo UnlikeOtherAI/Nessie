@@ -11,6 +11,7 @@ import type {
   AgentOwnerState,
   AgentRecord,
   AgentRunLimits,
+  FinancialBoundary,
   VoiceName,
 } from '@nessie/schemas'
 import {
@@ -275,6 +276,7 @@ export const mapAgentRecord = (agent: {
   localInferenceBindingId?: string | null
   effort: AgentEffort
   agentKind: 'personal_assistant' | 'shared'
+  financialBoundary: FinancialBoundary
   systemManaged: boolean
   systemSlug?: string | null
   visibility: 'private' | 'team'
@@ -359,6 +361,7 @@ export const mapAgentRecord = (agent: {
     voiceName: readAgentVoiceName(agent.voiceName),
     speakingStyle: agent.speakingStyle?.trim() ? agent.speakingStyle : null,
     browserEnabled: agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID),
+    financialBoundary: agent.financialBoundary,
     toolPolicy: toToolPolicyRecord(agent.toolPolicy),
     avatarAttachmentId: agent.avatarAttachmentId ?? undefined,
     avatarBackgroundColor: readAgentAvatarBackgroundColor(agent.avatarBackgroundColor),

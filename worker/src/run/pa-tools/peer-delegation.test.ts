@@ -96,8 +96,14 @@ test('peer delegation preserves known and unknown private-source authors for the
     },
     prisma: {
       message: { findUnique: async () => ({ metadata: null }) },
-      agent: { findFirst: async () => ({ id: PEER, name: 'Coordinator' }) },
+      agent: {
+        findFirst: async () => ({ id: PEER, name: 'Coordinator' }),
+        // The peer's own boundary, which the brief carries beside the sender's.
+        findUnique: async () => ({ financialBoundary: 'none' }),
+      },
       agentBinding: { count: async () => 1 },
+      // The sending run's boundary (`inheritedRunFinancialBoundary`).
+      run: { findUnique: async () => ({ financialBoundary: null, agent: { financialBoundary: 'none' } }) },
       agentMailboxMessage: {
         create: async ({ data }: { data: {
           basis: unknown
