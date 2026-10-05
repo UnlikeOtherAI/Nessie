@@ -837,6 +837,7 @@ enum AgentAppConnectionBackend {
 enum AgentAppConnectionRequestStatus {
   offered
   connecting
+  needs_client
   needs_secret
   selecting_resources
   awaiting_scope_upgrade
