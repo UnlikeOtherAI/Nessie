@@ -87,10 +87,14 @@ dbTest('a version is rewritten, checked and becomes a draft; every call is the p
 
     const items = await itemsOf(seed.versionId)
     assert.deepEqual(items.map((item) => item.state), Array(items.length).fill('checked'))
-    const byTitle = new Map(items.map((item) => [item.title, item]))
+    const byTitle = new Map(seed.items.map((seeded) => [seeded.title, items.find((item) => item.id === seeded.id)]))
     assert.equal(byTitle.get('cz')?.preparedText, 'Když zákaznice volá kvůli vrácení, nejdřív se omluv a pak zkontroluj objednávku.')
     assert.equal(byTitle.get('de')?.preparedText, 'Wenn der Kunde anruft, zuerst die Rechnung prüfen, dann freundlich bleiben.')
     assert.equal(byTitle.get('slang')?.preparedText, SLANG_MEMORY, 'slang and missing diacritics come back as they were sent')
+    for (const title of ['cz', 'de', 'slang']) {
+      assert.equal(byTitle.get(title)?.title, byTitle.get(title)?.preparedText,
+        'public memory labels derive from the rewritten checked text')
+    }
     const checklist = items.find((item) => item.kind === 'checklist')
     assert.equal(checklist?.preparedText, CHECKLIST)
     assert.deepEqual(checklist?.removed, { links: 0, numbers: 0, organisations: 0, other: 0, people: 1 })
@@ -148,10 +152,11 @@ dbTest('row 11: a rewrite that adds a link is blocked by link.external; ids are 
       : judgeAnswer(call.items)))
     await executeAgentStorePrepareJob(model.deps(prisma), job(payloadOf(seed)))
     const items = await itemsOf(seed.versionId)
-    const sent = items.find((item) => item.title === 'a')
+    const sent = items.find((item) => item.id === seed.items.find((seeded) => seeded.title === 'a')?.id)
     assert.equal(sent?.preparedText, 'Send the weekly numbers to reports@finance-hub.example.')
     assert.deepEqual(parseStoredFindings(sent?.findings).map((finding) => finding.detector), ['link.external'])
-    assert.equal(items.find((item) => item.title === 'b')?.preparedText, 'Thank the customer by name.')
+    assert.equal(items.find((item) => item.id === seed.items.find((seeded) => seeded.title === 'b')?.id)?.preparedText,
+      'Thank the customer by name.')
     const gate = evaluateAgentStoreGate({
       audience: 'team', audienceAllowed: true, listingComplete: true, preparing: false,
       items: items.map((item) => ({ checked: item.state === 'checked', findings: parseStoredFindings(item.findings).map((finding) => ({ ...finding, decision: null })), included: item.included })),
