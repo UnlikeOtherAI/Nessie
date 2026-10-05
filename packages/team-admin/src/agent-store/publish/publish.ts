@@ -1,3 +1,4 @@
+import { auditAgentStoreMutation } from '../audit.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AgentListingCounts, AgentStoreAudience, AuthorizedActionContext } from '@nessie/schemas'
 
@@ -155,6 +156,9 @@ export const publishOrSubmitVersion = async (
     const review = current.audience === 'global' || liveListing.requiresReview
     if (!review) {
       const counts = await listVersionInTransaction(tx, { gateDigest: gate.digest, listingId: listing.id, versionId })
+      await auditAgentStoreMutation(tx, actor, 'agent_listing.published', listing.id, {
+        audience: current.audience, counts, gateDigest: gate.digest, number: current.number, versionId,
+      })
       return {
         audience: current.audience, counts, gateDigest: gate.digest, listingId: listing.id, number: current.number,
         slug: listing.slug, status: 'published' as const, versionId,
@@ -172,6 +176,10 @@ export const publishOrSubmitVersion = async (
       where: { id: versionId },
     })
     await alertReviewersOfSubmission(tx, { submittedByUserId: actor.actor.actorId, versionId })
+    await auditAgentStoreMutation(tx, actor, 'agent_listing.submitted', listing.id, {
+      audience: current.audience, counts: parseListingCounts(submitted.counts),
+      gateDigest: gate.digest, number: current.number, versionId,
+    })
     return {
       audience: current.audience,
       counts: parseListingCounts(submitted.counts),

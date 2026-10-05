@@ -27,9 +27,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
 import { actorAndParams, handle } from './agent-store.js'
-import { requestIds } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -64,18 +62,6 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
     if (!body) return reply
     return handle(reply, async () => {
       const draft = await createDraftVersion(prisma, store, input.actor, input.params.agentId, body)
-      await emitAuditEvent(prisma, {
-        action: 'agent_listing.draft_created',
-        actorContext: input.actor,
-        metadata: {
-          agentId: input.params.agentId, audience: draft.audience, counts: draft.counts, number: draft.number,
-          versionId: draft.versionId,
-        },
-        outcome: 'success',
-        resourceId: draft.listingId,
-        resourceType: 'agent_listing',
-        ...requestIds(request),
-      })
       return reply.code(201).send(createApiResponse(AgentStoreDraftResultSchema.parse(draft)))
     })
   })
@@ -116,18 +102,6 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
     if (!input) return reply
     return handle(reply, async () => {
       const outcome = await publishOrSubmitVersion(prisma, store, input.actor, input.params.versionId)
-      await emitAuditEvent(prisma, {
-        action: outcome.status === 'published' ? 'agent_listing.published' : 'agent_listing.submitted',
-        actorContext: input.actor,
-        metadata: {
-          audience: outcome.audience, counts: outcome.counts, gateDigest: outcome.gateDigest, number: outcome.number,
-          versionId: outcome.versionId,
-        },
-        outcome: 'success',
-        resourceId: outcome.listingId,
-        resourceType: 'agent_listing',
-        ...requestIds(request),
-      })
       return createApiResponse(AgentStorePublishResultSchema.parse(outcome))
     })
   })
@@ -137,15 +111,6 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
     if (!input) return reply
     return handle(reply, async () => {
       const taken = await takeBackVersion(prisma, store, input.actor, input.params.versionId)
-      await emitAuditEvent(prisma, {
-        action: 'agent_listing.taken_back',
-        actorContext: input.actor,
-        metadata: { audience: taken.detail.audience, number: taken.detail.number, versionId: taken.detail.id },
-        outcome: 'success',
-        resourceId: taken.listingId,
-        resourceType: 'agent_listing',
-        ...requestIds(request),
-      })
       return detail(taken.detail)
     })
   })
