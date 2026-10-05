@@ -32,8 +32,10 @@ export const agentStoreKeys = {
   origin: (agentId?: string) => [...agentStoreRoot, 'origin', agentId ?? null] as const,
   inventory: (agentId?: string) => [...agentStoreRoot, 'inventory', agentId ?? null] as const,
   version: (versionId?: string) => [...agentStoreRoot, 'version', versionId ?? null] as const,
-  versionItem: (versionId?: string, itemId?: string) =>
-    [...agentStoreRoot, 'version-item', versionId ?? null, itemId ?? null] as const,
+  // `revision` is the item's state as the version read reports it, so an item
+  // that was re-checked is re-read rather than served from before the check.
+  versionItem: (versionId?: string, itemId?: string, revision?: string) =>
+    [...agentStoreRoot, 'version-item', versionId ?? null, itemId ?? null, revision ?? null] as const,
   // The review queue and its submissions are a super-admin's; they still
   // refresh with the family, so an approval reaches the store's own reads.
   review: (status: string, offset: number) => [...agentStoreRoot, 'review', status, offset] as const,

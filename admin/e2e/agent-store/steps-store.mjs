@@ -46,7 +46,7 @@ export const storeSteps = async (context, viewport) => {
   await page.getByTestId('agent-listing-card-ticket-triage').getByTestId('listing-trust-organization').waitFor()
   // A trust mark says what stands behind the listing, on demand.
   await refund.getByTestId('listing-trust-reviewed').hover()
-  await page.getByText('Not a guarantee — read its instructions.', { exact: false }).first().waitFor()
+  await refund.getByText('Not a guarantee — read its instructions.', { exact: false }).waitFor()
   await shoot(page, viewport, 'store-shelves')
 
   // "Show all" opens the shelf in place.

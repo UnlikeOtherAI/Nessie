@@ -1,5 +1,4 @@
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../primitives/icons'
 
 /** The select's value for "no category narrowing" — never a real category. */
 export const ALL_CATEGORIES_VALUE = '__all__'
@@ -40,11 +39,9 @@ export const CatalogueCategorySelect = <TCategory extends string>({
   testIdPrefix,
 }: CatalogueCategorySelectProps<TCategory>) => (
   <div className="relative w-full text-sm lg:w-auto" data-testid={`${testIdPrefix}-category-select-wrap`}>
-    <FontAwesomeIcon
-      aria-hidden
-      className="pointer-events-none absolute right-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[color:var(--tx3)]"
-      icon={faChevronDown}
-    />
+    <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[color:var(--tx3)]">
+      <Icon name="chevronDown" size="xs" />
+    </span>
     <select
       aria-label={ariaLabel}
       className={[

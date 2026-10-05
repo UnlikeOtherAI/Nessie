@@ -1,5 +1,4 @@
-import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../primitives/icons'
 
 type CatalogueSearchInputProps = {
   ariaLabel: string
@@ -26,10 +25,9 @@ export const CatalogueSearchInput = ({
   value,
 }: CatalogueSearchInputProps) => (
   <div className="relative flex-1 text-sm">
-    <FontAwesomeIcon
-      className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[color:var(--tx3)]"
-      icon={faMagnifyingGlass}
-    />
+    <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[color:var(--tx3)]">
+      <Icon name="search" size="sm" />
+    </span>
     <input
       aria-label={ariaLabel}
       className={[
@@ -56,7 +54,7 @@ export const CatalogueSearchInput = ({
         onClick={() => onChange('')}
         type="button"
       >
-        <FontAwesomeIcon className="h-3 w-3" icon={faXmark} />
+        <Icon name="x" size="sm" />
       </button>
     ) : null}
   </div>

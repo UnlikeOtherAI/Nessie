@@ -61,6 +61,7 @@
               "icon": {
                 "enum": [
                   "accessRules",
+                  "agentStore",
                   "aiModels",
                   "announcements",
                   "appearance",
@@ -169,6 +170,7 @@
                   "shapes",
                   "share",
                   "shieldAlert",
+                  "shieldCheck",
                   "sliders",
                   "smile",
                   "spreadsheet",
@@ -264,6 +266,7 @@
               "icon": {
                 "enum": [
                   "accessRules",
+                  "agentStore",
                   "aiModels",
                   "announcements",
                   "appearance",
@@ -372,6 +375,7 @@
                   "shapes",
                   "share",
                   "shieldAlert",
+                  "shieldCheck",
                   "sliders",
                   "smile",
                   "spreadsheet",
@@ -471,6 +475,7 @@
               "icon": {
                 "enum": [
                   "accessRules",
+                  "agentStore",
                   "aiModels",
                   "announcements",
                   "appearance",
@@ -579,6 +584,7 @@
                   "shapes",
                   "share",
                   "shieldAlert",
+                  "shieldCheck",
                   "sliders",
                   "smile",
                   "spreadsheet",
@@ -654,6 +660,7 @@
                         "icon": {
                           "enum": [
                             "accessRules",
+                            "agentStore",
                             "aiModels",
                             "announcements",
                             "appearance",
@@ -762,6 +769,7 @@
                             "shapes",
                             "share",
                             "shieldAlert",
+                            "shieldCheck",
                             "sliders",
                             "smile",
                             "spreadsheet",
@@ -904,6 +912,7 @@
               "icon": {
                 "enum": [
                   "accessRules",
+                  "agentStore",
                   "aiModels",
                   "announcements",
                   "appearance",
@@ -1012,6 +1021,7 @@
                   "shapes",
                   "share",
                   "shieldAlert",
+                  "shieldCheck",
                   "sliders",
                   "smile",
                   "spreadsheet",
