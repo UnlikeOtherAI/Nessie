@@ -2,6 +2,7 @@ import type { AgentStoreAudience, AgentStoreInventory } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreateAgentStoreDraft } from '../../../../facades/agent-store/publish-hooks'
+import { describeRepeatingSchedule } from '../../../../lib/schedule-words'
 import { Checkbox } from '../../../primitives/Checkbox'
 import { Switch } from '../../../primitives/Switch'
 import { ChoiceGroup, type ChoiceOption } from '../../../shared/ChoiceGroup'
@@ -91,9 +92,10 @@ export const PublishChooseStep = ({ agentId, agentName, audiences, inventory, on
     title: entry.name,
   })), [inventory.checklists, t])
   const scheduleRows = useMemo<TravelRow[]>(() => inventory.schedules.map((entry) => ({
+    // In words, as the agent's own Schedule tab says it — never the expression.
     detail: entry.intervalMinutes !== null
       ? t('publish.everyMinutes', { count: entry.intervalMinutes })
-      : entry.cron,
+      : entry.cron ? describeRepeatingSchedule(entry.cron) : null,
     id: entry.id,
     refusal: entry.selectable ? null : t('publish.refusalBoundHere'),
     title: entry.name,

@@ -234,7 +234,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     fillsViewport: true,
     depth: 2,
     identityOf: (match) => `agent-store-submission:${match[1]}`,
-    intent: { state: ['tab', 'group'] },
+    intent: { state: ['tab', 'group', 'item'] },
     keyScope: () => 'agent-store-submission',
     parentOf: toAgentStoreReview,
     pattern: /^\/admin\/advanced\/agent-store-review\/([^/]+)$/,

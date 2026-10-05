@@ -12,6 +12,8 @@ import {
 type ListingItemListProps<TItem extends AgentListingItemSummary> = {
   /** Opens on this group, scrolled into view. */
   initialGroup?: AgentStoreItemGroup | null
+  /** Opens on this item, its text showing and scrolled into view — where a kept finding leads. */
+  initialItemId?: string | null
   items: readonly TItem[]
   /** Called the first time an item's row is opened, so a reviewer's reading can be counted. */
   onOpened?: (item: TItem) => void
@@ -31,13 +33,16 @@ const SECTION_ORDER: Record<LearnedSection, number> = { examples: 1, lessons: 2,
  */
 export const ListingItemList = <TItem extends AgentListingItemSummary>({
   initialGroup = null,
+  initialItemId = null,
   items,
   onOpened,
   renderBody,
   renderMark,
 }: ListingItemListProps<TItem>) => {
   const { t } = useTranslation('agentStore')
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set())
+  const [open, setOpen] = useState<ReadonlySet<string>>(
+    () => new Set(initialItemId && items.some((item) => item.id === initialItemId) ? [initialItemId] : []),
+  )
   const groups = groupItems(items)
   const groupLabel: Record<AgentStoreItemGroup, string> = {
     checklists: t('listing.groupChecklists'),
@@ -82,7 +87,12 @@ export const ListingItemList = <TItem extends AgentListingItemSummary>({
     const expanded = open.has(item.id)
     const subtitle = detail(item)
     return (
-      <li data-item-kind={item.kind} data-testid={`listing-item-${item.id}`} key={item.id}>
+      <li
+        data-item-kind={item.kind}
+        data-testid={`listing-item-${item.id}`}
+        key={item.id}
+        ref={item.id === initialItemId ? (node) => node?.scrollIntoView({ block: 'start' }) : undefined}
+      >
         <button
           aria-expanded={expanded}
           className={[

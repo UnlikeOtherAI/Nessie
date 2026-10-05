@@ -116,6 +116,13 @@ export const listingSteps = async (context, viewport) => {
   await kept.getByText('Handle a refund — A name from the publisher\'s organisation.', { exact: true }).waitFor()
   assert.equal((await kept.innerText()).includes('“'), false)
   await shoot(team, viewport, 'listing-checks-team')
+  // A kept finding leads to the item it is in, opened to its text.
+  await kept.getByRole('button', { name: 'Handle a refund' }).click()
+  const keptItem = team.getByTestId('listing-item-c0000000-0000-4000-8000-000000000003')
+  await keptItem.getByTestId('listing-item-text').waitFor()
+  assert.equal(await keptItem.getByTestId('listing-item-toggle').getAttribute('aria-expanded'), 'true')
+  assert.match(await address(team), /tab=inside/)
+  assert.match(await address(team), /item=c0000000-0000-4000-8000-000000000003/)
   await team.close()
 
   // Manage, listed: its state, the way to a new version, and withdrawing.
