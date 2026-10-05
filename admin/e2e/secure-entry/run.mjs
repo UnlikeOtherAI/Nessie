@@ -24,7 +24,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { detectSecrets, redactDetectedSecrets } from '@nessie/schemas'
+import { buildNessieResourcePath, detectSecrets, redactDetectedSecrets } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import { chromium } from 'playwright-core'
 
@@ -176,7 +176,8 @@ const runPage = async (input) => {
   const parked = await prisma.cloudBrowserSession.findFirst({ where: { runId: card.waitRunId, status: { in: LIVE } } })
   if (parked) await browserCloud.releaseCloudBrowserSession(browserDeps, { releasedBy: 'reaper', sessionId: parked.id })
 
-  await viewer.goto(`${ADMIN_URL}/channels/${homeChannelId}`, { timeout: 180_000, waitUntil: 'domcontentloaded' })
+  const conversationPath = buildNessieResourcePath({ kind: 'conversation', channelId: homeChannelId, id: homeThreadId })
+  await viewer.goto(`${ADMIN_URL}${conversationPath}`, { timeout: 180_000, waitUntil: 'domcontentloaded' })
   const shown = viewer.getByTestId('agent-card').filter({ hasText: `Password for ${host}` }).last()
   const field = shown.getByLabel('Fixture password')
   try {
@@ -255,7 +256,10 @@ const main = async () => {
     // take minutes on a busy machine; pay for it once, before any card waits.
     const renderDiagnostics = watchRenderDiagnostics(viewer)
     try {
-      await viewer.goto(`${ADMIN_URL}/channels/${agent.homeChannelId}`, { timeout: 600_000, waitUntil: 'domcontentloaded' })
+      const conversationPath = buildNessieResourcePath({
+        kind: 'conversation', channelId: agent.homeChannelId, id: agent.homeThreadId,
+      })
+      await viewer.goto(`${ADMIN_URL}${conversationPath}`, { timeout: 600_000, waitUntil: 'domcontentloaded' })
       await Promise.race([
         viewer.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 0) > 0, null, {
           timeout: 600_000,
