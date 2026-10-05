@@ -67,7 +67,9 @@ export const settleAppConnectionRequest = async (
         agentId: live.agentId, actorUserId: live.requestedByUserId, actorTeamId: teamId, enabled: true,
         organizationId: live.organizationId, toolRegistryEntryIds: tools.map((tool) => tool.id),
       })
-      const granted = await getAppConnectionRequestPresenter(tx as unknown as PrismaClient, state.data.actorContext, requestId)
+      const granted = await getAppConnectionRequestPresenter(
+        tx as unknown as PrismaClient, state.data.actorContext, requestId,
+      )
       if (granted?.status === 'ready') {
         await tx.agentAppConnectionRequest.update({ where: { id: requestId }, data: { status: 'ready' } })
       }

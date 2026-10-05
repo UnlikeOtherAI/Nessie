@@ -344,8 +344,7 @@ export const registerMcpOAuthRoutes = (
     if (query.error !== undefined) {
       // Never echo `query.error` or `query.error_description` back to the
       // client — both are attacker-controllable via the upstream provider URL.
-      // Collapse to the RFC 6749 §4.1.2.1 enumeration; log the raw values
-      // server-side for diagnosis.
+      // Collapse to the RFC 6749 §4.1.2.1 enumeration. Provider text is never logged.
       const sanitized = sanitizeOAuthErrorCode(query.error)
       const failureCode = query.error === 'access_denied' ? 'oauth_access_denied'
         : query.error === 'unauthorized_client' && /redirect/i.test(query.error_description ?? '')
@@ -427,7 +426,8 @@ export const registerMcpOAuthRoutes = (
       await prisma.agentAppConnectionRequest.updateMany({ where: { mcpInstanceId: completed.instanceId,
         requestedByUserId: consumed.record?.actorId, status: 'connecting' }, data: { status: 'awaiting_grant' } })
       const requests = await prisma.agentAppConnectionRequest.findMany({
-        where: { mcpInstanceId: completed.instanceId, requestedByUserId: consumed.record?.actorId }, select: { id: true },
+        where: { mcpInstanceId: completed.instanceId, requestedByUserId: consumed.record?.actorId },
+        select: { id: true },
       })
       for (const row of requests) {
         await settleAppConnectionRequest(prisma, row.id)

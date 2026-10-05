@@ -19,7 +19,8 @@ const seedRequest = async (prisma: PrismaClient, expired = false) => {
       catalogEntryId: '00000000-0000-4000-8000-000000000001', authMethod: 'oauth2', capabilityCount: 1,
       displayName: 'Xero', iconUrl: null, shortDescription: 'Draft bookkeeping', trustLevel: 'verified',
     }], scope: { label: 'Only you', scopeId: seed.user.id, scopeType: 'user' } }, status: expired ? 'offered' : 'failed', failureCode: 'oauth_access_denied',
-    offerCooldownUntil: new Date(), expiresAt: new Date(Date.now() + (expired ? -60_000 : 60_000)),
+    offerCooldownUntil: new Date(),
+    expiresAt: new Date(Date.now() + (expired ? -60_000 : 60_000)),
     resumeState: { wait: true, actorContext: seed.actorContext, interactive: true, messageId: seed.trigger.id } as never,
   } })
   return { seed, request }
