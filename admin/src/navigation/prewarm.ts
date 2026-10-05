@@ -24,6 +24,7 @@ import { useCallback, useRef } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiClient, ChannelRecord } from '../lib/api-client'
 import { agentKeys } from '../facades/agents/keys'
+import { agentStoreKeys } from '../facades/agent-store/keys'
 import { appKeys } from '../facades/apps/keys'
 import { channelKeys } from '../facades/channels/keys'
 import { dashboardKeys } from '../facades/dashboards/keys'
@@ -32,6 +33,7 @@ import { knowledgeKeys } from '../facades/knowledge/keys'
 import { projectKeys } from '../facades/projects/keys'
 import { useApiClient } from '../providers/ApiClientProvider'
 import { fetchAgentDocuments, fetchAgentStatus } from '../facades/agents/queries'
+import { fetchAgentListing } from '../facades/agent-store/hooks'
 import { fetchApp } from '../facades/apps/hooks'
 import { fetchBoardTasks, fetchProjectBoards } from '../facades/boards/hooks'
 import { taskKeys } from '../facades/tasks/keys'
@@ -190,6 +192,12 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
     pattern: /^\/admin\/apps\/([^/]+)$/,
     run: (slug, context) => {
       prefetch(context, appKeys.detail(slug), () => fetchApp(context.apiClient, slug))
+    },
+  },
+  {
+    pattern: /^\/admin\/agent-store\/([^/]+)$/,
+    run: (slug, context) => {
+      prefetch(context, agentStoreKeys.detail(slug), () => fetchAgentListing(context.apiClient, slug))
     },
   },
 ]

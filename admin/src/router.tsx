@@ -16,6 +16,8 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
 import {
   AgentDetailPage,
+  AgentListingPage,
+  AgentStorePage,
   AgentCommunicationPage,
   AgentCommunicationHistoryPage,
   AgentTodoDetailPage,
@@ -364,6 +366,8 @@ export const router = createBrowserRouter([
       { path: '/admin/agents/:agentId/communications', element: lazyElement(AgentCommunicationHistoryPage, 'feed') },
       { path: '/admin/agents/:agentId/communications/:communicationId', element: lazyElement(AgentCommunicationPage, 'feed') },
       { path: '/admin/agents/:agentId/mailbox', element: lazyElement(AgentMailboxPage, 'feed') },
+      { path: '/admin/agent-store', element: lazyElement(AgentStorePage, 'board') },
+      { path: '/admin/agent-store/:slug', element: lazyElement(AgentListingPage, 'detail') },
       { path: '/admin/apps', element: lazyElement(AppsPage, 'board') },
       { path: '/admin/apps/:slug', element: lazyElement(AppDetailPage, 'detail') },
       { path: '/admin/apps/integrations/:slug', element: lazyElement(IntegrationPage, 'detail') },

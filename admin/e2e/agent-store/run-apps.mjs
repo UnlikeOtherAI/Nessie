@@ -54,7 +54,8 @@ const compare = async (left, right) => {
     }
   }
   assert.deepEqual(differences, [], `Apps changed between "${left}" and "${right}"`)
-  console.log(`agent-store apps: "${left}" and "${right}" are identical in ${viewports.length * states.length} captures`)
+  const captures = viewports.length * states.length
+  console.log(`agent-store apps: "${left}" and "${right}" are identical in ${captures} captures`)
 }
 
 const comparison = process.env.AGENT_STORE_APPS_COMPARE?.trim()

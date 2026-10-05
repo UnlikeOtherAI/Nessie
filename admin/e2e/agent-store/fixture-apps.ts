@@ -55,9 +55,13 @@ const productivity = named('productivity', 'Planner', 3, 201)
 
 communication[0] = { ...communication[0]!, featured: true, featuredOrder: 1, trustLevel: 'nessie' }
 communication[1] = { ...communication[1]!, connectionCount: 1, state: 'connected' }
-development[0] = { ...development[0]!, connectionCount: 2, featured: true, featuredOrder: 2, state: 'multiple_accounts' }
+development[0] = {
+  ...development[0]!, connectionCount: 2, featured: true, featuredOrder: 2, state: 'multiple_accounts',
+}
 development[1] = { ...development[1]!, connectionCount: 1, state: 'auth_expired' }
-productivity[0] = { ...productivity[0]!, distribution: 'builtin', featured: true, featuredOrder: 3, trustLevel: 'nessie' }
+productivity[0] = {
+  ...productivity[0]!, distribution: 'builtin', featured: true, featuredOrder: 3, trustLevel: 'nessie',
+}
 
 const ALL: AppSummaryRecord[] = [...communication, ...development, ...productivity]
 const ORDER: AppCategory[] = ['communication', 'development', 'productivity']

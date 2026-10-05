@@ -50,7 +50,8 @@ test('a shelf pages after two rows, and a zero-column measurement still shows so
 })
 
 test('the card tile carries no raw colour and its action sits above the stretched link', () => {
-  for (const value of [CATALOGUE_CARD_CLASS, CATALOGUE_CARD_LINK_CLASS, ...Object.values(CATALOGUE_CARD_ACTION_CLASS)]) {
+  const classes = [CATALOGUE_CARD_CLASS, CATALOGUE_CARD_LINK_CLASS, ...Object.values(CATALOGUE_CARD_ACTION_CLASS)]
+  for (const value of classes) {
     assert.equal(/#[0-9a-f]{3,8}\b/i.test(value), false, value)
   }
   // The link is stretched over the tile; the tile must be its positioning context.
