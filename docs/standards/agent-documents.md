@@ -147,3 +147,12 @@ An Agent Store install supplies `import` and `unverified_import` for both
 canonical instruction files, with the installer as author and an empty
 conversation disclosure basis. The ordinary migration and edit callers retain
 their existing provenance defaults.
+
+Core migration and edit transactions bind every staged attachment to its owning
+page through `Attachment.knowledgePageId`. Store document imports bind the
+staged file immediately after creating its page, before publication; a binding
+failure follows the install's cleanup path. Both writers accept only an unbound
+attachment or one already bound to that same page, inside the same organisation.
+Downloads use the existing document authorization route; the generic attachment
+route does not grant access to knowledge files. Ordinary upload routes continue
+to own their existing binding step.
