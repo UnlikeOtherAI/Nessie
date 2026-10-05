@@ -126,6 +126,23 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   await mkdir(screenshots, { recursive: true })
+  if (process.argv.includes('--composer-only')) {
+    for (const [name, viewport] of [['desktop', { width: 1100, height: 900 }],
+      ['phone', { width: 390, height: 844 }]]) {
+      const fixture = await openCase(browser, { viewport })
+      const composer = fixture.page.getByRole('region', { name: 'Working composer' })
+      const editor = composer.getByRole('textbox')
+      assert.equal(await editor.getAttribute('data-placeholder'),
+        'Message CTO — it reads this at its next step')
+      await composer.screenshot({ path: resolve(screenshots, `working-composer-${name}.png`) })
+      await fixture.page.evaluate((id) => window.__runStopFixture.streamDone(id), RUN_CHANNEL)
+      await composer.locator('[role="textbox"][data-placeholder="Message CTO"]').waitFor()
+      assert.equal(await editor.getAttribute('data-placeholder'), 'Message CTO')
+      assert.deepEqual(fixture.errors, [])
+      await fixture.context.close()
+    }
+    console.log(`Working composer proofs passed; screenshots: ${screenshots}`)
+  } else {
   await verifyReactionFeedback(browser)
   await verifyMessageActions(browser)
 
@@ -348,6 +365,7 @@ try {
   await phone.context.close()
 
   console.log(`Run stop proofs passed; screenshots: ${screenshots}`)
+  }
 } finally {
   await browser.close()
   await stopProcess(admin)
