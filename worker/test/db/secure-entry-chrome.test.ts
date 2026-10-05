@@ -241,8 +241,20 @@ test('the four canary pages: entered into the page, absent from everything a mod
   }
   const fieldValue = (origin: string, path: string, id = 'password') =>
     readPage(chrome.endpoint, `${origin}/${path}`, `document.getElementById('${id}').value`)
+  /**
+   * One page's subtest. Its browser is closed however it ends, so each page is
+   * measured on its own: with the scrub off, every page that leaks fails at its
+   * own assertion rather than the first leak failing the rest at browser_open.
+   */
+  const onPage = (name: string, body: () => Promise<void>) => t.test(name, async () => {
+    try {
+      await body()
+    } finally {
+      await cloudBrowserTool(BROWSER_CLOSE_TOOL_ID, {}, context).catch(() => undefined)
+    }
+  })
 
-  await t.test('plain: a text input and another origin take nothing; the password field takes it once', async () => {
+  await onPage('plain: a text input and another origin take nothing; the password field takes it once', async () => {
     const { canary, entry, observed } = await askAndAnswer('plain')
     const intoText = await call(BROWSER_SECRET_FILL_TOOL_ID, {
       fillId: entry.id, nodeId: nodeIdFor(observed, 'textbox', 'Username'),
@@ -278,7 +290,7 @@ test('the four canary pages: entered into the page, absent from everything a mod
     assert.equal(await prisma.browserSecretFill.count({ where: { id: entry.id } }), 0, 'gone with its session')
   })
 
-  await t.test('show: the field turned to text shows the value to the page, never to the model', async () => {
+  await onPage('show: the field turned to text shows the value to the page, never to the model', async () => {
     const { canary, entry, observed } = await askAndAnswer('show')
     const filled = await call(BROWSER_SECRET_FILL_TOOL_ID, { fillId: entry.id, nodeId: nodeIdFor(observed, 'textbox', 'Password') })
     assert.equal(filled.success, true, filled.output)
@@ -292,7 +304,7 @@ test('the four canary pages: entered into the page, absent from everything a mod
     await call(BROWSER_CLOSE_TOOL_ID, {})
   })
 
-  await t.test('mirror: what the page copies into its text and title is masked', async () => {
+  await onPage('mirror: what the page copies into its text and title is masked', async () => {
     const { canary, entry, observed } = await askAndAnswer('mirror')
     const filled = await call(BROWSER_SECRET_FILL_TOOL_ID, { fillId: entry.id, nodeId: nodeIdFor(observed, 'textbox', 'Password') })
     assert.equal(filled.success, true, filled.output)
@@ -308,7 +320,7 @@ test('the four canary pages: entered into the page, absent from everything a mod
     await call(BROWSER_CLOSE_TOOL_ID, {})
   })
 
-  await t.test('get: the address carrying the value is masked, and is saved masked', async () => {
+  await onPage('get: the address carrying the value is masked, and is saved masked', async () => {
     const { canary, entry, observed } = await askAndAnswer('get')
     const filled = await call(BROWSER_SECRET_FILL_TOOL_ID, { fillId: entry.id, nodeId: nodeIdFor(observed, 'textbox', 'Password') })
     assert.equal(filled.success, true, filled.output)
