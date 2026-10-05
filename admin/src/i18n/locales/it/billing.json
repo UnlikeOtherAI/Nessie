@@ -295,6 +295,7 @@
     "tax": "Imposta {{amount}}",
     "unconfirmed": "Non confermato",
     "totalPaid": "Totale pagato sulla fattura {{amount}}",
+    "refunded": "Rimborsato {{amount}}",
     "outstanding": "Da pagare {{amount}}",
     "charges": "Addebiti effettivi",
     "creditsPurchased": "Crediti acquistati {{amount}}",

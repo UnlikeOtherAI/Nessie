@@ -295,6 +295,7 @@
     "tax": "Steuer {{amount}}",
     "unconfirmed": "Unbestätigt",
     "totalPaid": "Für die gesamte Rechnung bezahlt {{amount}}",
+    "refunded": "Erstattet {{amount}}",
     "outstanding": "Offen {{amount}}",
     "charges": "Tatsächliche Belastungen",
     "creditsPurchased": "Gekaufte Guthabenpunkte {{amount}}",

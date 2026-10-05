@@ -295,6 +295,7 @@
     "tax": "Tax {{amount}}",
     "unconfirmed": "Unconfirmed",
     "totalPaid": "Full invoice paid {{amount}}",
+    "refunded": "Refunded {{amount}}",
     "outstanding": "Outstanding {{amount}}",
     "charges": "Actual charges",
     "creditsPurchased": "Credits purchased {{amount}}",
