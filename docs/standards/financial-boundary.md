@@ -191,3 +191,10 @@ Only the exact `reads` answer permits the gesture; uncertainty, malformed
 output or inference failure refuses it. The reviewer prompt in
 `worker/src/run/execute/browser-boundary-reviewer.ts` was approved on
 2026-10-05; further prompt edits require consultation with the owner.
+
+Organisation administrators can add domains through the existing scoped-setting
+API using `browser.draftsOnlyBlockedSites` at organisation scope. Its value is
+an array of at most 200 lower-case domain names. The shared write service
+rejects clearing, removing prior entries, and writing at team or personal scope;
+there is no generic scoped-setting deletion route. Every intercepted request
+reads current additions, so a live browser honors additions without reopening.
