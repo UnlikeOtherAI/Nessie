@@ -1,3 +1,7 @@
+import { getAppConnectionRequestPresenter } from './app-connection-request-presenter.js'
+import { drainPendingThreadMessagesBestEffort } from '@nessie/db'
+import { announceEndedRun, type CardSweepDeps } from './agent-card-sweep.js'
+import type { EndedCardRun } from './agent-card-expiry.js'
 import { z } from 'zod'
 import { endRunWaitingOnExpiredCard } from './agent-card-expiry.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -6,7 +10,7 @@ import { resumeSuspendedRun, ResumeRollback } from './run-resume-core.js'
 import { readFirstPartyTenant, setAgentExplicitToolAccessEntries } from '@nessie/mcp-manage'
 
 /** The completion sweep also recovers a callback that won before the worker parked. */
-export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId: string): Promise<void> => {
+export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId: string, realtime?: CardSweepDeps): Promise<void> => {
   const request = await prisma.agentAppConnectionRequest.findUnique({ where: { id: requestId },
     include: { agent: { select: { teamId: true } }, mcpInstance: { include: { toolRegistryEntries: { where: { enabled: true, status: 'active' } } } } } })
   if (!request || request.continuationRunId) return
@@ -20,9 +24,14 @@ export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId
   const expired = request.expiresAt <= new Date()
   const connected = !expired && request.mcpInstance?.lifecycleState === 'active'
     && ['connecting', 'awaiting_grant', 'ready'].includes(request.status)
+  if (state.success && !expired
+    && !(await getAppConnectionRequestPresenter(prisma, state.data.actorContext, requestId))) return
   const teamId = state.success ? state.data.actorContext.tenant.teamId : null
   if (connected && teamId) {
-    const tools = request.mcpInstance!.toolRegistryEntries
+    const tools = request.mcpInstance!.toolRegistryEntries.filter((tool) => {
+      const metadata = tool.metadata as { firstParty?: { effect?: string } } | null
+      return metadata?.firstParty?.effect === 'read' || metadata?.firstParty?.effect === 'draft'
+    })
     if (tools.length) await setAgentExplicitToolAccessEntries(prisma, {
       agentId: request.agentId, actorUserId: request.requestedByUserId,
       actorTeamId: teamId, enabled: true,
@@ -32,6 +41,8 @@ export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId
   if (connected) await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: { in: ['connecting', 'awaiting_grant'] } }, data: { status: 'ready' } })
   if (!state.success || !state.data.wait) return
   if (!connected && !expired && request.status !== 'failed') return
+  if (expired && !realtime) return
+  let ended: EndedCardRun | null = null
   try {
     await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-continuation:${requestId}`}, 0))`
@@ -41,15 +52,16 @@ export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId
       if (run?.status !== 'waiting_input') return
       if (expired && !connected) {
         await tx.agentAppConnectionRequest.update({ where: { id: requestId }, data: { status: 'expired', completedAt: new Date() } })
-        await endRunWaitingOnExpiredCard(tx, { id: requestId, organizationId: request.organizationId,
+        ended = await endRunWaitingOnExpiredCard(tx, { id: requestId, organizationId: request.organizationId,
           spec: { title: 'Connect the app' }, waitRunId: request.originRunId })
         return
       }
       const detail = connected ? `Connected to ${readFirstPartyTenant(request.mcpInstance?.transportConfig)?.name ?? 'the app'}.`
         : `Connection failed: ${request.failureCode ?? 'CONNECTION_FAILED'}.`
-      // Server-written context; no token or own-client secret can enter this line.
-      await tx.message.create({ data: { threadId: request.threadId,
-        role: 'system', content: detail, metadata: { appConnectionRequestId: requestId } } })
+      const checkpoint = await tx.runCheckpoint.findUniqueOrThrow({ where: { runId: request.originRunId } })
+      await tx.runCheckpoint.update({ where: { runId: request.originRunId }, data: {
+        note: `${checkpoint.note}\nConnection result: ${JSON.stringify({ detail, appConnectionRequestId: requestId })}`,
+      } })
       const continuation = await resumeSuspendedRun(tx, {
         eventPayload: { appConnectionRequestId: requestId }, interactive: state.data.interactive,
         organizationId: request.organizationId, queueKeyPrefix: 'run:app-connect',
@@ -65,14 +77,24 @@ export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId
   } catch (error) {
     if (!(error instanceof ResumeRollback)) throw error
   }
+  if (ended && realtime) {
+    const completed = ended as EndedCardRun
+    await drainPendingThreadMessagesBestEffort(prisma, {
+      agentId: completed.agentId, threadId: completed.threadId,
+      ...(completed.principalUserId ? { principalUserId: completed.principalUserId } : {}),
+    })
+    const thread = await prisma.thread.findUniqueOrThrow({ where: { id: request.threadId } })
+    await announceEndedRun(realtime, { id: requestId, organizationId: request.organizationId,
+      threadId: request.threadId, channelId: thread.channelId, messageId: request.messageId, status: 'expired' }, completed)
+  }
 }
 
-export const sweepAppConnectionContinuations = async (prisma: PrismaClient): Promise<void> => {
+export const sweepAppConnectionContinuations = async (prisma: PrismaClient, realtime?: CardSweepDeps): Promise<void> => {
   const requests = await prisma.agentAppConnectionRequest.findMany({
     where: { continuationRunId: null, OR: [
       { resumeState: { not: Prisma.DbNull }, originRun: { status: 'waiting_input' } },
       { status: { in: ['connecting', 'awaiting_grant'] }, mcpInstance: { lifecycleState: 'active' } },
     ] }, select: { id: true }, take: 200,
   })
-  for (const request of requests) await settleAppConnectionRequest(prisma, request.id)
+  for (const request of requests) await settleAppConnectionRequest(prisma, request.id, realtime)
 }
