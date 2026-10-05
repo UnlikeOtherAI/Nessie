@@ -421,6 +421,8 @@ export type AgentInstallResult = z.infer<typeof AgentInstallResultSchema>
  * added from the store.
  */
 export const AgentStoreOriginSchema = z.object({
+  /** Only the original installer who still owns this agent may retry learned-memory loading. */
+  canLoadLearned: z.boolean(),
   /** Null when the listing is no longer visible to the reader. */
   listing: z.object({ slug: NonEmptyStringSchema, name: NonEmptyStringSchema }).nullable(),
   version: z.number().int().positive(),

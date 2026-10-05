@@ -29,6 +29,9 @@ export const readAgentStoreOrigin = async (
   const install = await prisma.agentListingInstall.findUnique({
     select: {
       listingId: true,
+      installedByUserId: true,
+      organizationId: true,
+      teamId: true,
       includeLearned: true,
       version: { select: { config: true, id: true, number: true } },
     },
@@ -61,7 +64,16 @@ export const readAgentStoreOrigin = async (
   const reachedKeys = new Set(reached.map((app) => app.catalogueKey))
   const heldGrants = new Set(held)
   const newer = listing?.publishedVersion?.number ?? null
+  const canLoadLearned = actor.actor.actorType === 'user'
+    && install.installedByUserId === actor.actor.actorId
+    && install.organizationId === actor.tenant.organizationId
+    && install.teamId === agent.teamId
+    && await prisma.agent.count({ where: {
+      id: agent.id, deletedAt: null, organizationId: actor.tenant.organizationId,
+      teamId: agent.teamId, ownerUserId: actor.actor.actorId,
+    } }) === 1
   return {
+    canLoadLearned,
     learned: { filed, total },
     listing: listing ? { name: listing.name, slug: listing.slug } : null,
     newerVersion: newer !== null && newer > install.version.number ? newer : null,
