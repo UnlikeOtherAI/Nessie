@@ -120,7 +120,10 @@ const normaliseChecklist = (value: ChecklistItemValue): ChecklistItemValue => {
   }
 }
 
-/** Throws `AGENT_STORE_ITEM_SHAPE` for a checklist with no name, no step, an untitled step or one over the writer's limits. */
+/**
+ * Throws `AGENT_STORE_ITEM_SHAPE` for a checklist with no name, no step, an
+ * untitled step, or one past the checklist writer's limits.
+ */
 export const formatChecklistItemText = (value: ChecklistItemValue): string => {
   const checklist = normaliseChecklist(value)
   if (!fitsChecklistWriter(checklist)) throw shapeError('checklist')
