@@ -112,12 +112,25 @@ canonical fill-id note arrived intact before a repeated current-turn
 instruction; the mock selector was corrected and its regression also prevents
 reuse of an earlier page's fill on a newer page.
 
-The real-stack canary on ports 5504/5505 remains **unverified**. It submitted
-the first card and resumed, observed the text-field refusal, then failed:
-`browser_observe` was subject to the cumulative identical-call rule and refused
-the third observation despite intervening navigation. The browser therefore
-remained on the other-origin page before any successful password fill. This is
-an observed execution blocker, not proof of containment.
+On integrated `c02487a57`, the root-owned observation-loop correction was
+verified through `pnpm exec turbo run test:finance-ci-repair
+--filter=@nessie/worker --no-daemon --concurrency=1`: 23 passed, no failures or
+skips, exit 0. Scoped loop and canary lint exited 0. The required worker build
+closure exited 0 with 32 successful tasks, and the admin replay gate passed
+both cases again.
+
+The real-stack canary `pnpm --filter @nessie/admin test:e2e:secure-entry`
+**passed**, exit 0, on Minis ports 5504/5505 with the fresh dedicated migrated
+`finance_sol_browser_canary_20261005e` database. Plain, show, mirror and GET
+cases each completed their continuation and the suite's independent CDP read
+confirmed the value was in the page. Both the text-input and other-origin
+refusal assertions passed. Every case had zero canary occurrences in captured
+mock-model requests, realtime frames, server output and scanned text/JSON
+columns; the suite scanned 97 requests and 361 frames. This establishes the
+local real-stack canary, including expired-session reopen, with actual Chrome
+and a mock model. It does not establish a live Browserbase/provider session or
+containment of arbitrary page transformations beyond the exact-match scrub.
+The earlier observation refusal supplies the red execution result.
 
 Logs and the pre-entry picker screenshot are preserved outside the checkout at
 `C:/Users/ondre/Projects/nessie-evidence/finance-sol-browser-20261005`.
@@ -129,3 +142,10 @@ actual Chrome fence logs remain `browser-tests.log` and
 was captured before credential entry. No live Browserbase/provider proof is
 claimed.
 
+
+The final green artifacts are `canary-green-c02487a57.log`,
+`loop-repair-tests-c02487a57.log`, `loop-repair-lint-c02487a57.log`,
+`worker-build-c02487a57.log` and `mock-replay-tests-c02487a57.log` in that durable
+evidence directory. The green canary replay dump is
+`canary-replay-integrated-loop.json`; the dump's per-request cap does not limit
+the in-memory request scan used for the assertions.
