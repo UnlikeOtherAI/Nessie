@@ -41,6 +41,8 @@ test('a scan answers "no text layer" rather than nothing', () => {
   ])
   const long = renderPdfPages({ pageCount: 73, pages: Array.from({ length: 40 }, () => '') })
   assert.match(long[0] ?? '', /^content=\(no text layer: pages 1–40 of 73 hold no text/)
+  const single = renderPdfPages({ pageCount: 1, pages: [''] })
+  assert.match(single[0] ?? '', /^content=\(no text layer: its 1 page holds no text/)
 })
 
 test('a page without text among pages with text is marked, not dropped', () => {
