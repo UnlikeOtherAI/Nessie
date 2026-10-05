@@ -6,6 +6,12 @@ import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { TabBar } from '../../primitives/TabBar'
 import { MessageMarkdown } from './MessageMarkdown'
+import {
+  AgentCardChoice,
+  choiceAnswerText,
+  type AgentCardChoiceAnswer,
+  type AgentCardChoiceBlock,
+} from './AgentCardChoice'
 import { AgentCardDiagramBlock } from './AgentCardDiagram'
 
 /**
@@ -72,7 +78,21 @@ export const AgentCardProse = ({ className, markdown }: {
   </div>
 )
 
-export type AgentCardFieldValue = string | number | boolean
+/** A field's answer; a multiple choice holds its chosen option values. */
+export type AgentCardFieldValue = string | number | boolean | string[]
+
+/** One choice's answer, read out of the card's values and own answers. */
+export const choiceAnswerOf = (
+  block: AgentCardChoiceBlock,
+  values: Record<string, AgentCardFieldValue>,
+  ownAnswers: Record<string, string>,
+): AgentCardChoiceAnswer => {
+  const value = values[block.key]
+  return {
+    ownAnswer: ownAnswers[block.key] ?? '',
+    values: Array.isArray(value) ? value : typeof value === 'string' && value ? [value] : [],
+  }
+}
 
 /**
  * A short, preselected option set is clearer as the shared compact choice
@@ -204,8 +224,12 @@ const CardStaticBlock = ({ block }: {
 export const AgentCardBlocks = ({
   blocks,
   disabled,
+  onChoiceChange,
+  onQuickAnswer,
   onValueChange,
+  ownAnswers,
   providedSecretKeys,
+  quickChoiceKey,
   secrets,
   settled,
   onSecretChange,
@@ -213,8 +237,15 @@ export const AgentCardBlocks = ({
 }: {
   blocks: PresentedAgentCardBlock[]
   disabled: boolean
+  onChoiceChange: (block: AgentCardChoiceBlock, answer: AgentCardChoiceAnswer) => void
+  /** Answers the card from an option press or a sent own answer. */
+  onQuickAnswer: (block: AgentCardChoiceBlock, answer: AgentCardChoiceAnswer) => void
   onSecretChange: (key: string, value: string) => void
   onValueChange: (key: string, value: AgentCardFieldValue) => void
+  /** Key → the person's own words for a choice. */
+  ownAnswers: Record<string, string>
+  /** The one choice whose options answer the card; null for a form. */
+  quickChoiceKey: string | null
   /** Keys of secrets that were supplied, for a settled card. */
   providedSecretKeys: string[]
   secrets: Record<string, string>
@@ -238,6 +269,32 @@ export const AgentCardBlocks = ({
         || block.type === 'link'
       ) {
         return <CardStaticBlock block={block} key={`${block.type}-${index}`} />
+      }
+      if (block.type === 'choice') {
+        const answer = choiceAnswerOf(block, values, ownAnswers)
+        if (settled) {
+          // The question with what was answered under it. A question is too
+          // long for the label column the other settled rows use.
+          const answered = choiceAnswerText(block, answer)
+          return (
+            <div className="agent-card-choice-answer" key={block.key}>
+              <span>{block.label}</span>
+              {answered ? <span>{answered}</span> : null}
+            </div>
+          )
+        }
+        const quick = quickChoiceKey === block.key
+        return (
+          <AgentCardChoice
+            answer={answer}
+            block={block}
+            disabled={disabled}
+            key={block.key}
+            onChange={(next) => onChoiceChange(block, next)}
+            {...(quick ? { onQuickAnswer: (next: AgentCardChoiceAnswer) => onQuickAnswer(block, next) } : {})}
+            quick={quick}
+          />
+        )
       }
       if (settled && (block.type === 'input' || block.type === 'secret')) {
         return (
