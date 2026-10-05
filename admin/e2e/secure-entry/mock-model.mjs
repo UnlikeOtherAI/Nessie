@@ -119,14 +119,20 @@ const FILL_ID = /fill id ([0-9a-f-]{36})/gu
 const lastMatch = (pattern, text) => [...text.matchAll(pattern)].at(-1) ?? null
 
 /** The next main turn: load the browser tools, take the next scripted step, or say it is done. */
-const decideMain = (body) => {
+export const decideMain = (body) => {
   const messages = Array.isArray(body.messages) ? body.messages : []
   // The conversation holds every earlier page's instruction and card note: the
   // newest instruction is this run's page, and only a note after it is its fill.
-  const instructionIndex = messages.findLastIndex((message) =>
+  const latestInstructionIndex = messages.findLastIndex((message) =>
     message.role === 'user' && lastMatch(INSTRUCTION, textOf(message)) !== null)
-  if (instructionIndex < 0) return { text: 'Nothing to do here.' }
-  const [, page, url, other] = lastMatch(INSTRUCTION, textOf(messages[instructionIndex]))
+  if (latestInstructionIndex < 0) return { text: 'Nothing to do here.' }
+  const instruction = lastMatch(INSTRUCTION, textOf(messages[latestInstructionIndex]))
+  // The current-turn context repeats the initiating text after the resolved
+  // card's note. Anchor to its conversation occurrence, retaining the newest
+  // scenario while allowing the canonical card note between the two copies.
+  const instructionIndex = messages.findIndex((message) =>
+    message.role === 'user' && lastMatch(INSTRUCTION, textOf(message))?.[0] === instruction[0])
+  const [, page, url, other] = instruction
   const noteIndex = messages.findLastIndex((message, index) =>
     index > instructionIndex && lastMatch(FILL_ID, textOf(message)) !== null)
   const fillId = noteIndex >= 0 ? lastMatch(FILL_ID, textOf(messages[noteIndex]))[1] : null

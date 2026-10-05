@@ -89,6 +89,7 @@
     "test:e2e:deepcrm-tools": "node e2e/deepcrm-tools/run.mjs",
     "test:e2e:deepcrm-tools-real": "node --import tsx e2e/deepcrm-tools-real/run.mjs",
     "verify:spreadsheet-lazy": "node e2e/spreadsheet-shell/lazy-chunk.mjs",
+    "test:finance-browser": "node --test e2e/secure-entry/mock-model.test.mjs",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/working-agent-composer.test.ts",
     "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
     "test:billing-statement": "node --test --import tsx test/billing-cycle-pagination.test.ts test/executor-coding-agents.test.ts test/agent-designer-draft-restore.test.ts",
