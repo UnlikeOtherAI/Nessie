@@ -412,6 +412,23 @@ That standard also covers the instance-level endpoint for separately installed D
   overriding and locked out, and the picker offering choices by name with the
   model in small type. The rules are in
   [`docs/standards/inference-model-availability.md`](docs/standards/inference-model-availability.md).
+- **Agent setup coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:agent-setup`. A pure fixture suite
+  (`NESSIE_AGENT_SETUP_E2E_FIXTURE`) over the real New agent, an agent's
+  Settings tab, Default model levels and AI models' levels, at 1280 and
+  390 px in en-GB, reading what each screen posts off the fixture: New agent
+  landing on Simple (Advanced for a person who last used it) and the
+  preference written once per change and never for Assistant; the level
+  cards cheapest first with what credits buy at today's prices, an unpriced
+  level and no conversion; Create posting the chosen level and the web answer
+  as tool policy; Suggest a setup's `quickSetup` request, the form it fills,
+  Suggested, Stop and a credit refusal; the model field, or the "none
+  available" sentence, without usable levels; Settings' Custom card and its
+  save, the web switch's one ordinary write, mixed and refused, and no switch
+  for a built-in agent or a reader; the installation's preview lines and its
+  one `PUT`, and an organisation inheriting with `value: null` or locked out.
+  The contract is
+  [`docs/plans/2026-10-05-agent-setup-modes.md`](docs/plans/2026-10-05-agent-setup-modes.md).
 - **DeepWater research coverage:** run
   `pnpm --filter @nessie/admin test:e2e:research-brief`. A pure fixture suite
   (`NESSIE_RESEARCH_BRIEF_E2E_FIXTURE`) over the real brief dialog, research

@@ -10210,6 +10210,25 @@ model ScopedSetting {
   @@map("scoped_settings")
 }
 
+/// One row per installation-wide setting. No tenant column: read by every
+/// organisation's resolver, written only by the instance operator.
+///
+/// It sits above the `ScopedSetting` cascade rather than in it, because every
+/// `ScopedSetting` row carries an organisation and the installation has none.
+/// The one key today is `inference.modelTiers` — the default model levels every
+/// organisation starts from (docs/plans/2026-10-05-agent-setup-modes.md); a
+/// `locked` row ends the walk there, as a lock does at any level.
+model InstallationSetting {
+  key             String   @id
+  value           Json?
+  locked          Boolean  @default(false)
+  updatedByUserId String   @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("installation_settings")
+}
+
 /// A single owner-controlled processor.  It contains no UOA profile data and
 /// no endpoint URL: the endpoint is a local-machine concern, never a server
 /// dial target.  `inventory` is a bounded last observation, not authority.

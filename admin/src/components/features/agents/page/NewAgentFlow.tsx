@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -6,7 +6,7 @@ import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { AgentAvatarDraftPanel } from '../AgentAvatarDraftPanel'
-import { AgentCreationModeTabs, CREATION_MODE_VALUES } from '../designer/AgentCreationModeTabs'
+import { AgentCreationModeTabs, CREATION_MODE_VALUES, type CreationMode } from '../designer/AgentCreationModeTabs'
 import { DesignerAssistantDock } from '../designer/DesignerAssistantDock'
 import { DesignerChat } from '../designer/DesignerChat'
 import { NewAgentTools } from './AgentAccessTab'
@@ -21,7 +21,9 @@ import {
 import { newAgentAssistantContext } from './agent-page-tabs'
 import { useAgentConfigForm } from './useAgentConfigForm'
 import { useAgentDesignAssistant } from './useAgentDesignAssistant'
-import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
+import { useAgentSetupModeSetting, useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
+import { SimpleAgentSetup } from '../setup/SimpleAgentSetup'
+import { useQuickSetup } from '../setup/useQuickSetup'
 
 type NewAgentFlowProps = {
   /** Leaves the flow for wherever the person came from. */
@@ -33,22 +35,40 @@ type NewAgentFlowProps = {
 /**
  * New agent, at `/admin/agents/new`: the agent page before there is an agent.
  *
- * Create is prompt-first — the Design Assistant asks what the agent is for and
- * fills the draft in. Configure is the same draft as the page's own fields, in
- * the order a new agent needs them: who it is, what runs it, what it is told,
- * and what it may use. Both stay mounted over one form, so moving between them
- * never loses a word; Create agent saves it, and the new agent's page opens on
- * the very tabs these fields live on afterwards.
+ * Simple asks what the agent is for, how capable it must be, whether it needs
+ * the web and who may use it. Advanced is the same draft as the page's own
+ * fields, in the order a new agent needs them: who it is, what runs it, what
+ * it is told, and what it may use. Assistant is prompt-first — the Design
+ * Assistant asks what the agent is for and fills the draft in. All three are
+ * one form and one conversation held here, so moving between them never loses
+ * a word; Create agent saves it, and the new agent's page opens on the very
+ * tabs these fields live on afterwards.
+ *
+ * The tab a person lands on is the setup they last used, and choosing Simple
+ * or Advanced records it (docs/plans/2026-10-05-agent-setup-modes.md).
  */
 export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   const { t } = useTranslation('agentPage')
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const [mode, selectMode] = useTabParam('mode', CREATION_MODE_VALUES, 'create')
+  const setupMode = useAgentSetupModeSetting()
+  const [mode, selectTab] = useTabParam(
+    'mode', CREATION_MODE_VALUES, setupMode.mode === 'advanced' ? 'configure' : 'simple',
+  )
+  const { setMode: rememberSetupMode } = setupMode
+  const selectMode = (next: CreationMode) => {
+    if (next !== 'create') rememberSetupMode(next === 'configure' ? 'advanced' : 'simple')
+    selectTab(next)
+  }
   const form = useAgentConfigForm({})
   // No tab to switch to: in Create the conversation stays on screen while the
   // draft fills in behind it, which is what Configure then reviews.
   const pageContext = newAgentAssistantContext(t)
-  const assistant = useAgentDesignAssistant({ form, pageContext })
+  // Which tools the Design Assistant has called, so Simple marks a level
+  // Suggested only when the assistant chose one.
+  const designerCalls = useRef<string[]>([])
+  const onToolCallSeen = useCallback((name: string) => { designerCalls.current.push(name) }, [])
+  const assistant = useAgentDesignAssistant({ form, onToolCallSeen, pageContext })
+  const quickSetup = useQuickSetup(assistant.chat, form, designerCalls)
   const [dockOpen, setDockOpen] = useState(true)
 
   const create = () => {
@@ -66,7 +86,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
       onSelect: create,
       primary: true,
       priority: 100,
-      ...(form.blocker && mode === 'configure' ? { title: form.blocker } : {}),
+      ...(form.blocker && mode !== 'create' ? { title: form.blocker } : {}),
     },
   ]
 
@@ -103,7 +123,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
       />
       {/* The manual form explains missing fields; the prompt-first mode asks
           for the work instead. Save errors remain visible in either mode. */}
-      {(mode === 'configure' && form.blocker) || form.saveError ? (
+      {(mode !== 'create' && form.blocker) || form.saveError ? (
         <p
           className={[
             'flex-shrink-0 border-b border-[color:var(--sep)] bg-[color:var(--overlay-weak)]',
@@ -124,10 +144,26 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
       >
         {chat(true)}
       </div>
+      {/* The two form panels share the field ids the assistant's reveal looks
+          up, so only the one on screen is mounted; the form itself lives above. */}
+      {mode === 'simple' ? (
+        <div
+          aria-labelledby="agent-creation-mode-tab-simple"
+          className="flex min-h-0 flex-1 flex-col"
+          id="agent-creation-mode-tabpanel-simple"
+          role="tabpanel"
+        >
+          <SimpleAgentSetup
+            form={form}
+            onOpenAdvanced={() => selectMode('configure')}
+            quickSetup={quickSetup}
+          />
+        </div>
+      ) : null}
+      {mode === 'configure' ? (
       <div
         aria-labelledby="agent-creation-mode-tab-configure"
         className="flex min-h-0 flex-1 flex-col lg:flex-row"
-        hidden={mode !== 'configure'}
         id="agent-creation-mode-tabpanel-configure"
         role="tabpanel"
       >
@@ -165,6 +201,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
           {chat(false, () => setDockOpen(false))}
         </DesignerAssistantDock>
       </div>
+      ) : null}
     </div>
   )
 }

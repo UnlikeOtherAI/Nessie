@@ -66,6 +66,7 @@ const orgValue: ModelTiersValue = { enabled: true, tiers: [...tiers.slice(0, 3),
 const settingsFor = (scenarioName: string): Settings => {
   if (scenarioName === 'team' || scenarioName === 'locked') {
     return {
+      above: { setAtScope: 'organization', value: { enabled: true, tiers } },
       catalogueError: null,
       choices,
       own: { locked: false, value: null },
@@ -80,6 +81,8 @@ const settingsFor = (scenarioName: string): Settings => {
   }
   const own = scenarioName === 'empty' ? null : orgValue
   return {
+    // No installation defaults: the organisation's ladder is the top of the cascade here.
+    above: { setAtScope: null, value: null },
     catalogueError: null,
     choices,
     own: { locked: false, value: own },
