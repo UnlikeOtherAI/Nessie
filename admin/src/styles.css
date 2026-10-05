@@ -5391,6 +5391,14 @@ button.reaction-pill-active:focus-visible {
   background: currentColor;
 }
 
+/* Pause: two bars on the same 8px mark as Stop's square. */
+.admin-run-pause-glyph {
+  width: 8px;
+  height: 8px;
+  border-right: 3px solid currentColor;
+  border-left: 3px solid currentColor;
+}
+
 .admin-run-stop-button:not([aria-disabled="true"]):hover .admin-run-stop-frame {
   border-color: var(--border-strong);
   background: var(--overlay);
