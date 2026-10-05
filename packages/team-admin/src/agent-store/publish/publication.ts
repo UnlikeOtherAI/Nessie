@@ -198,16 +198,16 @@ export const listPublishableAgents = async (
     where: { sourceAgentId: { in: agents.map((agent) => agent.id) } },
   })
   const listingOf = new Map(listings.map((listing) => [listing.sourceAgentId, listing]))
-  const rows = []
+  const rows: AgentStorePublishableAgentsResponse['agents'] = []
   for (const agent of agents) {
     const standing = await publishStanding(prisma, deps, actor, agent, entitlements)
     const listing = listingOf.get(agent.id)
     const manages = standing.manages && listing?.teamId === viewer.teamId
-    const shown = listing && (manages || listing.status === 'listed')
+    const shown = listing !== undefined && (manages || listing.status === 'listed') ? listing : null
     rows.push({
       agentId: agent.id,
-      listingAudience: shown ? listing.audience : null,
-      listingStatus: shown ? listing.status : null,
+      listingAudience: shown?.audience ?? null,
+      listingStatus: shown?.status ?? null,
       name: agent.name,
       notPublishableReason: standing.reason,
       openVersionStatus: manages ? listing?.versions[0]?.status ?? null : null,
@@ -250,7 +250,7 @@ export const listMyListings = async (
     },
     where: agentListingManageCandidatesWhere(agentStoreViewerOf(actor)),
   })
-  const listings = []
+  const listings: AgentStoreMineResponse['listings'] = []
   for (const listing of candidates) {
     const authority = await resolveListingManageAuthority(prisma, deps, actor, listing)
     if (!authority.manages) continue
