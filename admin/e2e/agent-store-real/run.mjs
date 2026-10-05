@@ -7,7 +7,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, databaseUrl } from '../navigation/lib/config.mjs'
 import { seedTeam } from '../navigation/lib/seed.mjs'
 import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
-import { call, eventually } from './http.mjs'
+import { call, eventually, request } from './http.mjs'
 import { openModel } from './model.mjs'
 import { invisible, runRecalls, verifyInstall } from './persisted.mjs'
 import { person, sourceAgent, switchTo, tenancy } from './seed.mjs'
@@ -66,6 +66,11 @@ try {
   people.push(installer)
   const installedId = await install(installer, teamPublished.slug, 'Installed Handover')
   const memoryId = await verifyInstall(prisma, installedId, scope, colleague.id, teamPublished.versionId)
+  for (const path of [`/api/agents/${installedId}`, `/api/agents/${installedId}/store`,
+    `/api/agent-store/versions/${teamPublished.versionId}`]) {
+    assert.equal((await request(path, { token: siblingToken })).status, 404,
+      `an owner standing in the sibling team cannot read ${path}`)
+  }
   const runId = await runRecalls(prisma, model, scope, ownerToken, colleague.token, installedId)
   const memoriesAfter = await prisma.thought.count({ where: { ownerId: installedId,
     metadata: { path: ['memory_origin'], equals: 'agent_store_install' } } })
