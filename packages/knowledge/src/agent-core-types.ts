@@ -59,4 +59,3 @@ export type AgentCoreDocumentUpdateInput = {
 export type AgentCoreDocumentUpdateResult =
   | { kind: 'updated'; pageIds: string[] }
   | { kind: 'stale' }
-
