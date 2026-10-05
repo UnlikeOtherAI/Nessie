@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict'
+import { Readable } from 'node:stream'
+import { randomUUID } from 'node:crypto'
+import { createRunAttachmentLoader } from '../../src/run/first-party-attachments.js'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { seedSpreadsheetRun } from './spreadsheet-fixture.js'
+import { runDatabaseTest } from './support.js'
+
+runDatabaseTest('first-party receipts admit saved owner files, refuse foreign owners and refresh membership', async (t) => {
+  const f = await seedSpreadsheetRun('receipt-access')
+  t.after(f.cleanup)
+  const bytes = Buffer.from('receipt')
+  const attachment = await f.prisma.attachment.create({ data: {
+    organizationId: f.organizationId, uploaderId: f.userId, filename: 'receipt.pdf',
+    mime: 'application/pdf', sizeBytes: bytes.length, storageKey: `receipt-${randomUUID()}`,
+  } })
+  const sink = createConsumedSourceSink()
+  let reads = 0
+  const load = createRunAttachmentLoader(f.prisma, {
+    organizationId: f.context.channel.organizationId, channelId: f.context.channel.id,
+    owningTeamId: f.teamId, actorContext: f.context.actorContext, consumedSources: sink,
+  }, { openStream: async () => { reads += 1; return { stream: Readable.from(bytes), attachment } } })
+  const result = await load(attachment.id, { maxBytes: 1024 })
+  assert.equal(result.kind, 'file')
+  if (result.kind === 'file') assert.deepEqual(result.file.bytes, bytes)
+  assert.equal(reads, 1)
+  await f.prisma.attachment.update({ where: { id: attachment.id }, data: { uploaderId: randomUUID() } })
+  assert.deepEqual(await load(attachment.id, { maxBytes: 1024 }), { kind: 'refused', reason: 'not_found' })
+  assert.equal(reads, 1)
+  await f.prisma.attachment.update({ where: { id: attachment.id }, data: { uploaderId: f.userId } })
+  await f.prisma.organizationMember.update({
+    where: { organizationId_userId: { organizationId: f.organizationId, userId: f.userId } },
+    data: { deactivatedAt: new Date() },
+  })
+  assert.deepEqual(await load(attachment.id, { maxBytes: 1024 }), { kind: 'refused', reason: 'not_found' })
+  assert.equal(reads, 1, 'no bytes opened after requester access is revoked')
+})
+
+runDatabaseTest('first-party receipts inherit private message provenance and refuse another team', async (t) => {
+  const f = await seedSpreadsheetRun('receipt-private')
+  t.after(f.cleanup)
+  const channel = await f.prisma.channel.update({
+    where: { id: f.context.channel.id }, data: { visibility: 'private' },
+  })
+  await f.prisma.channelMember.create({ data: { channelId: channel.id, userId: f.userId } })
+  const message = await f.prisma.message.findFirstOrThrow({ where: { threadId: f.context.run.threadId } })
+  const attachment = await f.prisma.attachment.create({ data: {
+    organizationId: f.organizationId, uploaderId: f.userId, messageId: message.id, filename: 'receipt.pdf',
+    mime: 'application/pdf', sizeBytes: 7, storageKey: `receipt-${randomUUID()}`,
+  } })
+  const sink = createConsumedSourceSink()
+  const scope = { organizationId: f.context.channel.organizationId, channelId: channel.id,
+    owningTeamId: f.teamId, actorContext: f.context.actorContext, consumedSources: sink }
+  const files = { openStream: async () => ({ stream: Readable.from(Buffer.from('receipt')), attachment }) }
+  assert.equal((await createRunAttachmentLoader(f.prisma, scope, files)(attachment.id, { maxBytes: 1024 })).kind, 'file')
+  assert.ok(sink.scopes().some((entry) => entry.scopeType === 'channel' && entry.scopeId === channel.id))
+  const otherTeam = randomUUID()
+  const actorContext = { ...scope.actorContext, tenant: { ...scope.actorContext.tenant, teamId: otherTeam } }
+  assert.deepEqual(await createRunAttachmentLoader(f.prisma, {
+    ...scope, owningTeamId: otherTeam, actorContext: actorContext as typeof scope.actorContext,
+  }, files)(attachment.id, { maxBytes: 1024 }), { kind: 'refused', reason: 'not_found' })
+})

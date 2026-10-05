@@ -626,3 +626,5 @@ The CFO and its drafts-only bookkeeping workflow use the existing global-agent
 homes, cards, browser grants and Xero connection. See
 [the finance plan](docs/plans/2026-10-05-finance-agent/overview.md) and
 [global agents](docs/standards/global-agents.md#cfo).
+
+Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](docs/plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
