@@ -178,7 +178,21 @@ const runPage = async (input) => {
 
   await viewer.goto(`${ADMIN_URL}/channels/${homeChannelId}`, { timeout: 180_000, waitUntil: 'domcontentloaded' })
   const shown = viewer.getByTestId('agent-card').filter({ hasText: `Password for ${host}` }).last()
-  await shown.getByLabel('Fixture password').fill(canary, { timeout: 120_000 })
+  const field = shown.getByLabel('Fixture password')
+  try {
+    await field.waitFor({ state: 'visible', timeout: 120_000 })
+  } catch (error) {
+    const folder = process.env.SECURE_ENTRY_E2E_SCREENSHOT_DIRECTORY
+    if (folder) {
+      await mkdir(folder, { recursive: true })
+      await viewer.screenshot({ path: join(folder, `${page}-before-entry-failure.png`), fullPage: true })
+        .catch(() => undefined)
+    }
+    const visible = await viewer.locator('body').innerText().catch(() => '')
+    console.error(`[secure-entry before-entry] ${page}: ${redactDetectedSecrets(visible).slice(0, 6000)}`)
+    throw error
+  }
+  await field.fill(canary)
   await shown.getByTestId('agent-card-action-send').click()
   await waitFor(() => prisma.agentCard.findFirst({ where: { id: card.id, status: 'resolved' } }), `the ${page} press`)
   const continuation = await waitFor(() => prisma.run.findFirst({
