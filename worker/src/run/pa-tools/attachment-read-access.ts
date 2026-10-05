@@ -25,10 +25,14 @@ import { recordProjectRead } from './ticket-context.js'
  * about, and reads only files linked to messages in its own conversation.
  */
 
+export type AttachmentReadContext = Pick<
+  BuiltinToolRuntimeContext, 'prisma' | 'actorContext' | 'channel' | 'consumedSources'
+>
+
 const NOT_FOUND = 'Attachment not found.'
 
 const recordMessageRead = async (
-  context: BuiltinToolRuntimeContext,
+  context: AttachmentReadContext,
   messageWhere: Prisma.MessageWhereInput,
 ): Promise<boolean> => {
   const message = await context.prisma.message.findFirst({
@@ -49,7 +53,7 @@ const recordMessageRead = async (
   return true
 }
 
-const isDashboardSource = async (context: BuiltinToolRuntimeContext, attachmentId: string): Promise<boolean> => {
+const isDashboardSource = async (context: AttachmentReadContext, attachmentId: string): Promise<boolean> => {
   const [datasets, materials] = await Promise.all([
     context.prisma.dashboardDataset.count({ where: { attachmentId } }),
     context.prisma.dashboardSourceMaterial.count({ where: { originalAttachmentId: attachmentId } }),
@@ -59,7 +63,7 @@ const isDashboardSource = async (context: BuiltinToolRuntimeContext, attachmentI
 
 /** Stamp what the person's read of a file they may open brings into the run. */
 const recordReadFor = async (
-  context: BuiltinToolRuntimeContext,
+  context: AttachmentReadContext,
   attachment: Attachment,
   member: ActingMember,
 ): Promise<void> => {
@@ -114,7 +118,7 @@ const recordReadFor = async (
  * organisation, and record its provenance; throw a refusal otherwise.
  */
 export const admitAttachmentRead = async (
-  context: BuiltinToolRuntimeContext,
+  context: AttachmentReadContext,
   attachment: Attachment,
 ): Promise<void> => {
   if (!resolveEffectiveUserId(context)) {

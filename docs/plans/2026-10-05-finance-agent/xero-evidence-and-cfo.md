@@ -399,3 +399,8 @@ the whole plan.
 - `Idempotency-Key` on `PUT Invoices` behaves as documented for a batch.
 - An uncertified Xero app's 25-organisation cap is acceptable for a managed
   client until certification.
+
+First-party receipt loading uses the same `admitAttachmentRead` admission as
+`attachment_read`, including fresh requester membership, the selected team
+and saved-file ownership. It carries the file's message/email/project/private
+provenance into the run before any provider receives its bytes.

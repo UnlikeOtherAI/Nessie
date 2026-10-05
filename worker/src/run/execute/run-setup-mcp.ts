@@ -84,6 +84,7 @@ export const buildRunMcpToolset = (
     },
     firstParty: {
       loadAttachment: createRunAttachmentLoader(deps.prisma, {
+        consumedSources: context.consumedSources,
         organizationId: context.channel.organizationId,
         channelId: context.channel.id,
         owningTeamId: context.channel.owningTeamId ?? null,
