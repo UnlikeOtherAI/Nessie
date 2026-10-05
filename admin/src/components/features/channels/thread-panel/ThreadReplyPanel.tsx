@@ -349,6 +349,7 @@ export const ThreadReplyPanel = ({
                   placeholder={activeChannel.type === 'dm' && !activeChannel.isGroupDm
                     && !isExternalAgentConversation && channelUsers.length === 1
                     && channelUsers[0]?.id === meUserId && pendingMessages.length === 1
+                    && [...agentMap.values()].filter((agent) => agent.channelIds.includes(activeChannel.id)).length === 1
                     && agentMap.get(pendingMessages[0]!.agentId)
                     ? t('channels.messageWorkingAgent', {
                         recipient: agentMap.get(pendingMessages[0]!.agentId)!.name,

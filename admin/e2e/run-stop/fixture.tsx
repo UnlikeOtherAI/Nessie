@@ -8,6 +8,8 @@ import { AgentIdentityBlock } from '../../src/components/features/agents/AgentId
 import { ChannelLiveStreamTail } from '../../src/components/features/channels/ChannelLiveStreamTail'
 import { AgentLivenessHint } from '../../src/components/features/channels/AgentLivenessHint'
 import { useAgentLivenessHint } from '../../src/components/features/channels/useAgentLivenessHint'
+import { ToastProvider } from '../../src/providers/ToastProvider'
+import { RunStopContinue } from '../../src/components/features/channels/RunStopContinue'
 import { ThinkingBubble } from '../../src/components/features/channels/ThinkingBubble'
 import type { AgentIdentity } from '../../src/components/shared/agent-identity'
 import { agentKeys } from '../../src/facades/agents/keys'
@@ -182,6 +184,14 @@ const Fixture = () => {
         />
       </section>
 
+      <section aria-label="Paused run" className="px-5">
+        <p>Paused. Continue, or reply to carry on.</p>
+        <RunStopContinue metadata={{ runStop: {
+          runId: RUN_THREAD, stopReason: 'paused',
+          checkpointId: '00000000-0000-4000-8000-0000000000c1', continuable: true,
+        } }} />
+      </section>
+
       <LivenessFixture />
 
       <section aria-label="Agent page" className="flex items-start gap-3 px-5">
@@ -208,7 +218,7 @@ createRoot(root).render(
     <ApiClientProvider client={client}>
       <BrowserRouter>
         <LocalBackProvider>
-          <Fixture />
+          <ToastProvider><Fixture /></ToastProvider>
         </LocalBackProvider>
       </BrowserRouter>
     </ApiClientProvider>
