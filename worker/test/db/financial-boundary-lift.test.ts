@@ -158,20 +158,30 @@ runDatabaseTest('standing consent set to proceed is read after the boundary has 
   }), 0, 'standing consent never ran: no allowed-by-rule receipt')
 })
 
-runDatabaseTest('a refused call opens no approval, and a resumed approval proof does not lift it', async (t) => {
+/** A rule that asks a person before `http_fetch` runs: what would open an approval. */
+const requireApproval = (prisma: PrismaClient, s: BoundarySeed) => prisma.policyRule.create({ data: {
+  action: 'invoke', conditions: { requiresApproval: true }, createdBy: s.ownerId, effect: 'allow',
+  organizationId: s.organizationId, priority: 0, resourceType: 'tool', scope: 'tool', scopeId: 'http_fetch',
+  bindings: { create: [{ actorId: '*', actorType: 'role' }] },
+} })
+
+runDatabaseTest('a refused call never opens an approval for a person to press', async (t) => {
   const prisma = new PrismaClient()
   t.after(() => prisma.$disconnect())
   const s = await seedBoundary(prisma, t, { draftsOnly: true })
-  await prisma.policyRule.create({ data: {
-    action: 'invoke', conditions: { requiresApproval: true }, createdBy: s.ownerId, effect: 'allow',
-    organizationId: s.organizationId, priority: 0, resourceType: 'tool', scope: 'tool', scopeId: 'http_fetch',
-    bindings: { create: [{ actorId: '*', actorType: 'role' }] },
-  } })
+  await requireApproval(prisma, s)
+  const run = await runFor(prisma, s)
+  const decision = await authorize(prisma, s, await contextFor(prisma, s, run.id), 'http_fetch', POST_CHARGE,
+    authFor(s, run.messageId, ['http_fetch']))
+  await assertRefused(prisma, decision, run.id, 'pay.example.test')
+})
 
+runDatabaseTest('a resumed approval proof for the same call does not lift it', async (t) => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+  const s = await seedBoundary(prisma, t, { draftsOnly: true })
+  await requireApproval(prisma, s)
   const suspended = await runFor(prisma, s)
-  const first = await authorize(prisma, s, await contextFor(prisma, s, suspended.id), 'http_fetch', POST_CHARGE,
-    authFor(s, suspended.messageId, ['http_fetch']))
-  await assertRefused(prisma, first, suspended.id, 'pay.example.test')
 
   // An approval decided for this exact call — as if pressed before the agent
   // was made drafts only — and the continuation that carries its proof.
