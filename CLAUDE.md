@@ -481,8 +481,12 @@ That standard also covers the instance-level endpoint for separately installed D
   order; a single choice in a form as a radio group whose own answer and
   options exclude each other; a refused press keeping the form; the settled
   states, *Answered in chat* and *Closed — answered in chat* among them; and
-  the to-do card's counted steps with the unreached ones folded. The surfaces
-  are specified in
+  the to-do card's counted steps with the unreached ones folded. Its second
+  page (`boundary.html`) is the drafts-only boundary: a confined agent's Money
+  section as a locked statement with no control, an editor turning it on
+  through one confirmation and exactly one write, no section for a reader of an
+  unconfined agent, and a refusal's notice per reason with nothing to press.
+  The surfaces are specified in
   [`docs/plans/2026-10-05-finance-agent/ui.md`](docs/plans/2026-10-05-finance-agent/ui.md).
 - **Overlay layer coverage:** run
   `pnpm --filter @nessie/admin test:e2e:overlay-layer`. A pure fixture suite

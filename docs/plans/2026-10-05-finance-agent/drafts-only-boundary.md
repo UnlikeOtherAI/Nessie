@@ -161,15 +161,20 @@ also requires `https:`; today any URL passes.
   and target.
 
 ```ts
-// packages/schemas/src/boundary-notice.ts
+// packages/schemas/src/financial-boundary.ts
 export const BoundaryNoticeSchema = z.object({
   schemaVersion: z.literal(1),
   boundary: z.literal('drafts_only'),
   reason: z.enum(['payment_page', 'blocked_site', 'write_tool', 'write_request', 'risky_action']),
   /** A host or a tool's label. Never arguments. */
   target: z.string().min(1).max(120),
+  /** The agent that was refused, as the notice names it. */
+  agentName: z.string().min(1).max(120),
 }).strict()
 ```
+
+The same module holds `FinancialBoundarySchema`, `stricterFinancialBoundary`
+(what a child run inherits) and `SetAgentFinancialBoundaryBodySchema`.
 
 - **In the audit log,** `boundary.denied`, hash-chained, with the run, agent,
   layer, reason and target.

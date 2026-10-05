@@ -12,6 +12,7 @@ import { AgentCardMessage } from './AgentCardMessage'
 import { OutcomeJobMessage, readOutcomeJobId } from './OutcomeJobMessage'
 import { AgentHandoffDoorway } from './AgentHandoffDoorway'
 import { AllowedByRuleCard } from './AllowedByRuleCard'
+import { BoundaryNotice } from './BoundaryNotice'
 import { AppSetupCard } from './AppSetupCard'
 import { CommsConnectCard } from './CommsConnectCard'
 import { ConversationCard } from './ConversationCard'
@@ -228,6 +229,7 @@ export const ChannelMessageBody = ({
       ) : null}
       {!isEditingMessage ? <GoogleScopeRequestCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <AllowedByRuleCard metadata={message.metadata} /> : null}
+      {!isEditingMessage ? <BoundaryNotice metadata={message.metadata} /> : null}
       {!isEditingMessage ? <AppSetupCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <RunStopContinue metadata={message.metadata} /> : null}
       {!isEditingMessage ? <RunRestart metadata={message.metadata} /> : null}

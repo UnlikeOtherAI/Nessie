@@ -20,6 +20,7 @@ import { AgentBrowserPanel } from '../../browser-cloud/AgentBrowserPanel'
 import { AgentAvailableTools } from '../AgentAvailableTools'
 import { AgentEmailSection } from '../AgentEmailSection'
 import { ToolPicker } from '../designer/ToolPicker'
+import { AgentMoneyBoundary } from './AgentMoneyBoundary'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -107,7 +108,8 @@ type AgentAccessTabProps = {
 }
 
 /**
- * Access: everything this agent may use, one kind per section — the tools and
+ * Access: everything this agent may use, one kind per section — first what it
+ * may never do with money, when it is drafts only; then the tools and
  * apps it may call (grouped by category, every group closed at rest), its
  * cloud browser, its email address, and where the grants that live on another
  * object are made: a computer's own Agents tab, an app's Agents with access,
@@ -124,6 +126,7 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
   return (
     <PageBody>
       {builtIn && !hasCapabilityGrants ? <BuiltInAgentNote /> : null}
+      <AgentMoneyBoundary agent={agent} canTurnOn={canEdit && !builtIn} />
       <Section
         // "Why can't it reach …?" answered step by step, with the page that fixes each.
         actions={(

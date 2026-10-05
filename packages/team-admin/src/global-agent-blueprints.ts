@@ -1,7 +1,12 @@
 import { AGENT_DESIGNER_PROMPT } from './agent-designer-prompt.js'
 import { DELIVERY_MANAGER_PROMPT } from './delivery-manager-prompt.js'
 import { PROJECT_MANAGER_PROMPT } from './project-manager-prompt.js'
-import { AGENT_DESIGNER_SLUG, type AgentEffort, type AgentRunLimits } from '@nessie/schemas'
+import {
+  AGENT_DESIGNER_SLUG,
+  type AgentEffort,
+  type AgentRunLimits,
+  type FinancialBoundary,
+} from '@nessie/schemas'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 
 /**
@@ -64,6 +69,12 @@ export type GlobalAgentBlueprint = {
   model?: string | null
   effort: AgentEffort
   runLimits?: AgentRunLimits
+  /**
+   * `drafts_only` for an agent that works with money. Written onto the row at
+   * every boot by `ensureGlobalAgent`; nothing else can write it back to
+   * `none` (docs/standards/financial-boundary.md).
+   */
+  financialBoundary?: FinancialBoundary
   /** v1: DM-homed only. The run-start assertion reads this. */
   home: 'per_user_dm'
   /**
