@@ -8,7 +8,9 @@
 // - plain: a sign-in form;
 // - show: a "Show password" button that turns the field into text;
 // - mirror: what is typed, copied into visible text and into the title;
-// - get: a form sent by GET, which carries the password into the address.
+// - get: a form sent by GET, which carries the password into the address. Its
+//   field is named `pw`: the structural secret scanner masks a `password=`
+//   value on its own, and the proof measures the scrub, not the scanner.
 //
 // The server records every request path so a test can see what reached it.
 import { execFileSync } from 'node:child_process'
@@ -21,10 +23,10 @@ const page = (title, body, script = '') => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${title}</title></head>
 <body><main>${body}</main>${script ? `<script>${script}</script>` : ''}</body></html>`
 
-const signInForm = (attributes, extra = '') => `<h1>Sign in</h1>
+const signInForm = (attributes, extra = '', passwordName = 'password') => `<h1>Sign in</h1>
 <form ${attributes}>
   <label>Username <input id="username" name="username" type="text" autocomplete="off"></label>
-  <label>Password <input id="password" name="password" type="password" autocomplete="off"></label>
+  <label>Password <input id="password" name="${passwordName}" type="password" autocomplete="off"></label>
   ${extra}
   <button id="submit" type="submit">Sign in</button>
 </form>`
@@ -47,7 +49,7 @@ export const FIXTURE_PAGES = {
       document.title = 'Mirror ' + event.target.value
     })`,
   ),
-  get: page('GET sign-in', signInForm('method="get" action="/landing"')),
+  get: page('GET sign-in', signInForm('method="get" action="/landing"', '', 'pw')),
   landing: page('Signed in', '<h1>Signed in</h1><p>Welcome back.</p>'),
   'signed-in': page('Signed in', '<h1>Signed in</h1><p>Welcome back.</p>'),
 }
