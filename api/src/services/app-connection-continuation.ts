@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { endRunWaitingOnExpiredCard } from './agent-card-expiry.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { AgentCardResumeStateSchema } from './agent-cards.js'
@@ -9,7 +10,7 @@ export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId
   const request = await prisma.agentAppConnectionRequest.findUnique({ where: { id: requestId },
     include: { agent: { select: { teamId: true } }, mcpInstance: { include: { toolRegistryEntries: { where: { enabled: true, status: 'active' } } } } } })
   if (!request || request.continuationRunId) return
-  const state = AgentCardResumeStateSchema.safeParse(request.resumeState)
+  const state = AgentCardResumeStateSchema.extend({ wait: z.boolean() }).safeParse(request.resumeState)
   const expired = request.expiresAt <= new Date()
   const connected = request.mcpInstance?.lifecycleState === 'active'
     && ['connecting', 'awaiting_grant', 'ready'].includes(request.status)
@@ -23,7 +24,7 @@ export const settleAppConnectionRequest = async (prisma: PrismaClient, requestId
     })
   }
   if (connected) await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: { in: ['connecting', 'awaiting_grant'] } }, data: { status: 'ready' } })
-  if (!state.success) return
+  if (!state.success || !state.data.wait) return
   if (!connected && !expired && request.status !== 'failed') return
   try {
     await prisma.$transaction(async (tx) => {
