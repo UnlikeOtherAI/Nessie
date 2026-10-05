@@ -88,8 +88,10 @@ const record = (value: unknown): Record<string, unknown> =>
  * `first_party` transport. Decided from the entry's ownership and transport,
  * never from a name.
  */
-export const isFirstPartyConnector = (entry: { defaultTransportConfig: unknown; organizationId: string | null }): boolean =>
-  entry.organizationId === null && record(entry.defaultTransportConfig).transport === 'first_party'
+export const isFirstPartyConnector = (entry: {
+  defaultTransportConfig: unknown
+  organizationId: string | null
+}): boolean => entry.organizationId === null && record(entry.defaultTransportConfig).transport === 'first_party'
 
 /**
  * A connector tool's class for a drafts-only run, from its stored descriptor:
@@ -155,6 +157,19 @@ const httpFetchRefusal = (args: Record<string, unknown>, label: string): Financi
   return refusal('write_request', requestHost(args.url) ?? label)
 }
 
+type ConnectorTool = Pick<McpToolEntry, 'connectorLabel' | 'exposedName' | 'financialEffect' | 'title'>
+
+/** A connector tool as a person reads it: its title, and the app it belongs to. */
+const connectorToolLabel = (tool: ConnectorTool): string =>
+  tool.connectorLabel ? `${tool.title} (${tool.connectorLabel})` : tool.title
+
+/**
+ * What a notice names when the call is neither a builtin nor one of the run's
+ * connector tools — a machine's tool, a local program, a name nobody offered.
+ * Never the raw name: a notice prints its target to a person verbatim.
+ */
+const UNLISTED_TOOL_LABEL = 'an unlisted tool'
+
 /**
  * Why a drafts-only run may not make this call, or null. A builtin by its
  * category and `moneyEffect`, `http_fetch` by its method, a connector tool by
@@ -165,7 +180,7 @@ const httpFetchRefusal = (args: Record<string, unknown>, label: string): Financi
 export const financialBoundaryRefusal = (input: {
   args: Record<string, unknown>
   context: { run: { financialBoundary?: FinancialBoundary } }
-  mcpEntries?: readonly Pick<McpToolEntry, 'exposedName' | 'financialEffect' | 'title'>[]
+  mcpEntries?: readonly ConnectorTool[]
   toolName: string
 }): FinancialBoundaryRefusal | null => {
   if (!isDraftsOnlyRun(input.context) || input.toolName === TOOL_CATALOG_NAME) return null
@@ -176,7 +191,7 @@ export const financialBoundaryRefusal = (input: {
   }
   const connectorTool = input.mcpEntries?.find((entry) => entry.exposedName === input.toolName)
   if (connectorTool?.financialEffect) return null
-  return refusal('write_tool', connectorTool?.title || input.toolName)
+  return refusal('write_tool', connectorTool ? connectorToolLabel(connectorTool) : UNLISTED_TOOL_LABEL)
 }
 
 /**
