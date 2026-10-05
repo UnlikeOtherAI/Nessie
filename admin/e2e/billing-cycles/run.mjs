@@ -103,6 +103,8 @@ try {
     await page.getByText(/Paid US\$20/u).waitFor()
     const visible = await page.locator('body').innerText()
     assert.doesNotMatch(visible, /provider.cost|markup|tariff_id|tokens|cache.write|reasoning/iu)
+    assert.doesNotMatch(visible, /T00:00:00\.000Z/u)
+    assert.match(visible, /Jul 2026|July 2026/u)
     assert.match(visible, /Outstanding US\$0/u)
     assert.match(visible, /Credits consumed 13000/u)
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme)
@@ -130,6 +132,7 @@ try {
     await page.getByRole('button', { name: 'View cycle' }).first().click()
     await page.getByText('2026-07 · Voided').waitFor()
     await page.getByText(/No current amount due for this voided cycle/u).waitFor()
+    assert.equal(await page.getByText('No documents are available yet.').count(), 0)
     await page.screenshot({ fullPage: true,
       path: resolve(proofDir, `${viewport.name}-${label}-voided.png`) })
     await context.close()
