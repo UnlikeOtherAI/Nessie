@@ -16,6 +16,7 @@ import { AgentStorePage } from '../../src/pages/AgentStorePage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
 import { requestUrl } from '../support/request-url'
 import { AGENT_NEW } from './fixture-data'
 import { fixtureClient } from './fixture-server'
@@ -76,6 +77,15 @@ const framed = (body: ReactNode) => (
   </LocalBackProvider>
 )
 
+/**
+ * The app mounts its screens inside the shell, once the session has named whose
+ * content this tab shows. A toast is fenced to that content, so one mounted
+ * before it exists would drop everything pushed to it; the fixture has no
+ * shell, so it waits the same way.
+ */
+const WhenSignedIn = ({ children }: { children: ReactNode }) =>
+  (useTeamContentContext().key === null ? null : <>{children}</>)
+
 const entry = scenario === 'apps' ? '/apps-fixture' : params.get('at') ?? '/admin/agent-store'
 
 const router = createMemoryRouter([
@@ -117,10 +127,12 @@ createRoot(root).render(
     <AuthSessionProvider>
       <ApiClientProvider client={fixtureClient}>
         <AgentIdentityProvider>
-          {/* Above the routes, as in the app: a toast outlives the navigation that follows it. */}
-          <ToastProvider>
-            <RouterProvider router={router} />
-          </ToastProvider>
+          <WhenSignedIn>
+            {/* Above the routes, as in the app: a toast outlives the navigation that follows it. */}
+            <ToastProvider>
+              <RouterProvider router={router} />
+            </ToastProvider>
+          </WhenSignedIn>
         </AgentIdentityProvider>
       </ApiClientProvider>
     </AuthSessionProvider>
