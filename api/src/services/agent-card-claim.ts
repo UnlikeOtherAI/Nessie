@@ -20,7 +20,7 @@ import { resumeSuspendedRun } from './run-resume-core.js'
 export const claimOpenAgentCard = async (
   tx: Prisma.TransactionClient,
   card: { expiresAt: Date | null; id: string },
-  data: Prisma.AgentCardUpdateManyMutationInput,
+  data: Prisma.AgentCardUncheckedUpdateManyInput,
 ): Promise<boolean> => {
   const claimed = await tx.agentCard.updateMany({
     data,
