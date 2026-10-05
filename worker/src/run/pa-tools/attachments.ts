@@ -1,10 +1,14 @@
 import { Readable } from 'node:stream'
 
+import { classifyUpload } from '@nessie/knowledge'
 import { attributionFromActorContext, collectStream } from '@nessie/runtime'
+import { KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildVisibleChannelWhere, resolveRunTeamId } from './access.js'
+import { readPdfContent } from './attachment-pdf.js'
+import { admitAttachmentRead } from './attachment-read-access.js'
 import { recordMessageChannelRead } from './message-search-basis.js'
 import { clampLimit, formatSection, truncate } from './tool-output.js'
 
@@ -154,6 +158,11 @@ export const runAttachmentListTool = async (
   }
 }
 
+/**
+ * Read a stored file the run may read (`admitAttachmentRead`): its details,
+ * and its text where it has any — a small text file inlined, a PDF page by
+ * page. Images and other files answer with their details, as they always did.
+ */
 export const runAttachmentReadTool = async (
   context: BuiltinToolRuntimeContext,
   input: { id?: string },
@@ -168,43 +177,9 @@ export const runAttachmentReadTool = async (
     throw new Error('Attachment not found.')
   }
 
-  // Authorize like attachment_list: only message-linked blobs the caller can see
-  // via their visible channels are readable. KB / avatar / unlinked blobs are not
-  // served through this message-oriented tool (KB reads need space-access checks).
-  const readerId =
-    context.actorContext.actor.actorType === 'user'
-      ? context.actorContext.actor.actorId
-      : context.actorContext.actionContext.effectiveUserId ?? null
-  if (!attachment.messageId) {
-    throw new Error('Attachment not found.')
-  }
-  const visibleChannel = readerId
-    ? buildVisibleChannelWhere(attachment.organizationId, readerId, resolveRunTeamId(context))
-    // As in attachment_list: an autonomous run is bounded by its own channel.
-    : { id: context.channel.id, organizationId: attachment.organizationId }
-  const visibleMessage = await context.prisma.message.findFirst({
-    where: { id: attachment.messageId, thread: { channel: visibleChannel } },
-    select: {
-      id: true,
-      basisScopes: { select: { scopeId: true, scopeType: true } },
-      thread: { select: { channel: { select: { id: true, visibility: true } } } },
-    },
-  })
-  if (!visibleMessage) {
-    throw new Error('Attachment not found.')
-  }
-
-  // A text attachment is inlined into the run's context below, and even the
-  // metadata-only branch names a file. Both are provenance: the channel it was
-  // posted in, plus whatever basis the carrying message already had.
-  recordMessageChannelRead(context, [visibleMessage.thread.channel])
-  context.consumedSources?.addAll(visibleMessage.basisScopes)
-  if (context.consumedSources) {
-    markUnknownPrivateConversationChannels(
-      context.consumedSources,
-      [visibleMessage.thread.channel],
-    )
-  }
+  // Even the metadata-only answers below name a file, so the read is admitted
+  // — and its provenance stamped on the run — before anything is returned.
+  await admitAttachmentRead(context, attachment)
 
   const metadataLines = [
     `id=${attachment.id}`,
@@ -213,19 +188,37 @@ export const runAttachmentReadTool = async (
     `kind=${attachment.kind}`,
     `sizeBytes=${attachment.sizeBytes}`,
   ]
-
-  if (
-    !isTextLikeMime(attachment.mime) ||
-    Number(attachment.sizeBytes) > ATTACHMENT_READ_MAX_TEXT_BYTES
-  ) {
-    return {
+  const answer = (contentLines: string[], downloadedBytes?: number): ToolExecutionResult => {
+    const result: ToolExecutionResult = {
       inputSummary: `id=${id}`,
-      outputPreview: [
-        ...metadataLines,
-        'content=(binary or too large to inline; metadata only)',
-      ].join('\n'),
+      outputPreview: [...metadataLines, ...contentLines].join('\n'),
       toolName: 'attachment_read',
     }
+    if (downloadedBytes !== undefined) {
+      result.connectorUsage = {
+        connectorType: 'storage',
+        target: 'attachment',
+        operation: 'download',
+        calls: 1,
+        units: downloadedBytes,
+        unitType: 'bytes',
+        metadata: { attachmentId: attachment.id, source: 'worker.attachment_read' },
+      }
+    }
+    return result
+  }
+
+  // The same classification Knowledge extracts uploads by: a type or a name.
+  const isPdf = classifyUpload(attachment.filename, attachment.mime) === 'pdf'
+  if (isPdf && Number(attachment.sizeBytes) > KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES) {
+    return answer([
+      `content=(this PDF is too large to read here: PDFs are read up to ${KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES} `
+      + 'bytes. Ask the person for a smaller copy.)',
+    ])
+  }
+  if (!isPdf && (!isTextLikeMime(attachment.mime)
+    || Number(attachment.sizeBytes) > ATTACHMENT_READ_MAX_TEXT_BYTES)) {
+    return answer(['content=(binary or too large to inline; metadata only)'])
   }
 
   const opened = await fileServiceFor(context.prisma).openStream(
@@ -233,30 +226,11 @@ export const runAttachmentReadTool = async (
     context.channel.organizationId,
   )
   if (!opened) {
-    return {
-      inputSummary: `id=${id}`,
-      outputPreview: [...metadataLines, 'content=(stored bytes missing)'].join('\n'),
-      toolName: 'attachment_read',
-    }
+    return answer(['content=(stored bytes missing)'])
   }
   const bytes = await collectStream(opened.stream)
-
-  return {
-    connectorUsage: {
-      connectorType: 'storage',
-      target: 'attachment',
-      operation: 'download',
-      calls: 1,
-      units: bytes.byteLength,
-      unitType: 'bytes',
-      metadata: { attachmentId: attachment.id, source: 'worker.attachment_read' },
-    },
-    inputSummary: `id=${id}`,
-    outputPreview: [
-      ...metadataLines,
-      'content:',
-      truncate(bytes.toString('utf8'), 8000),
-    ].join('\n'),
-    toolName: 'attachment_read',
+  if (isPdf) {
+    return answer(await readPdfContent(bytes), bytes.byteLength)
   }
+  return answer(['content:', truncate(bytes.toString('utf8'), 8000)], bytes.byteLength)
 }

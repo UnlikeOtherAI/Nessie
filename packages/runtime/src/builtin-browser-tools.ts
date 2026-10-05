@@ -251,9 +251,11 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Download From Browser',
     summary: 'Save a file from the open browser into this team.',
     description:
-      'Download the file a link or image node points at, and save it as an '
-      + 'attachment you can send. Address it by the nodeId from the most recent '
-      + 'browser_observe, exactly as with click.',
+      'Download the file a link or image node points at, and save it as a file '
+      + 'the person you act for owns: read it with attachment_read, or send it '
+      + 'with send_message attachmentIds. A file over 25 MiB is not saved. '
+      + 'Address it by the nodeId from the most recent browser_observe, exactly '
+      + 'as with click.',
     parameters: {
       type: 'object',
       properties: {
