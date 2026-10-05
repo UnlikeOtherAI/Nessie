@@ -723,13 +723,15 @@
     "blueprints": {
       "agentDesigner": "Agenten-Designer",
       "dashboardDesigner": "Dashboard-Designer",
-      "deliveryManager": "Umsetzungsmanager"
+      "deliveryManager": "Umsetzungsmanager",
+      "cfo": "CFO"
     },
     "roles": {
       "personalAssistant": "Assistent",
       "agentDesigner": "Agenten-Designer",
       "dashboardDesigner": "Dashboard-Designer",
-      "deliveryManager": "Umsetzungsmanager"
+      "deliveryManager": "Umsetzungsmanager",
+      "cfo": "Buchhaltung und Finanzen"
     }
   },
   "overhaul": {
