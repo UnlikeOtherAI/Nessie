@@ -54,10 +54,10 @@ export const installRequestFence = async (
   const install = async (sessionId: string): Promise<void> => {
     if (installed.has(sessionId)) return
     await cdp.call('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] }, { sessionId })
+    installed.add(sessionId)
     await cdp.call('Target.setAutoAttach', {
       autoAttach: true, waitForDebuggerOnStart: true, flatten: true,
     }, { sessionId })
-    installed.add(sessionId)
   }
   cdp.onProtocolEvent((event) => {
     if (event.method === 'Target.attachedToTarget' && event.sessionId && installed.has(event.sessionId)) {

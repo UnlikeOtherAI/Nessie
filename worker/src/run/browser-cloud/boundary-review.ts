@@ -24,3 +24,18 @@ export const reviewBrowserAction = async (
     }) === 'reads'
   } catch { return false }
 }
+
+/** Exact bounded facts only: an identically labelled button on a new page is a new decision. */
+export const cacheBrowserBoundaryReviewer = (reviewer: BrowserBoundaryReviewer | undefined): BrowserBoundaryReviewer => {
+  const verdicts = new Map<string, Promise<'reads' | 'could_commit'>>()
+  return async (page) => {
+    if (!reviewer) return 'could_commit'
+    const key = JSON.stringify(page)
+    let verdict = verdicts.get(key)
+    if (!verdict) {
+      verdict = reviewer(page).catch(() => 'could_commit' as const)
+      verdicts.set(key, verdict)
+    }
+    return verdict
+  }
+}
