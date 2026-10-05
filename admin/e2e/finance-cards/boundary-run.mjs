@@ -34,9 +34,10 @@ export const runBoundaryChecks = async ({ browser, shot }) => {
 
   // Confined: a statement, a lock, and nothing to switch.
   const confined = page.getByTestId('money-confined')
+  await confined.getByRole('heading', { name: 'Money', exact: true }).waitFor()
   assert.equal(
-    await text(confined),
-    'Money Drafts only This agent can prepare bills and records. It can never approve, pay, buy or send '
+    await text(confined.getByTestId('agent-money-boundary')),
+    'Drafts only This agent can prepare bills and records. It can never approve, pay, buy or send '
     + 'money, and nothing it starts can either. This cannot be turned off.',
   )
   assert.equal(await confined.getByRole('switch').count(), 0, 'a confined agent has no control to turn it off')
