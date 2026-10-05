@@ -121,7 +121,10 @@ Removing a person from a source removes its memories from their view.
   never more, and pressing Forget again finishes it; the other order could
   leave the service saying "forgotten" while recall still served the text,
   with no record left to lead back to the thought. Only a thought of the
-  person's organisation and team that was handed to the service is retired,
+  person's organisation and team that was handed to the service is retired:
+  shared records retire only that agent's thought; personal records retire
+  only a thought learned for that person, including a card slot learned by
+  another agent. Malformed thought identifiers retire no local thought,
   and only after the check below allows the forget; a memory whose thought is
   already gone, or that names none, is forgotten in the service alone. Copies
   already said in a conversation stay there; nothing follows a legitimate
@@ -281,7 +284,3 @@ thought would and never reaches another team; admission sends scope keys and
 the card slot behind a fence, and a failed one is retried by the next run;
 recall proceeds when the service is slow; and without the connection or with
 the switch off nothing changes.
-
-Forget follows a record back only to a thought admitted by that agent in the
-selected team and organisation; a record naming another agent’s thought cannot
-retire it. Invalid thought record identifiers are treated as external records.
