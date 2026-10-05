@@ -29,6 +29,9 @@ export const useQuickSetup = (chat: QuickSetupChat, form: AgentConfigForm) => {
   const [note, setNote] = useState<string | null>(null)
   const [suggested, setSuggested] = useState<Pick<AgentModelOption, 'model' | 'provider'> | null>(null)
   const sawStreaming = useRef(false)
+  // A run the person stopped suggested nothing: whatever level is selected
+  // then is theirs or the default, and its words so far are not a summary.
+  const stopped = useRef(false)
 
   const { error, messages, send, stop, streaming } = chat
   const { selectedModel } = form
@@ -46,7 +49,7 @@ export const useQuickSetup = (chat: QuickSetupChat, form: AgentConfigForm) => {
     if (!sawStreaming.current) return
     sawStreaming.current = false
     setRunning(false)
-    if (error) return
+    if (error || stopped.current) return
     const last = messages[messages.length - 1]
     setNote(last?.role === 'assistant' && last.content.trim() ? last.content.trim() : null)
     setSuggested(selectedModel ? { model: selectedModel.model, provider: selectedModel.provider } : null)
@@ -54,6 +57,7 @@ export const useQuickSetup = (chat: QuickSetupChat, form: AgentConfigForm) => {
 
   const suggest = useCallback(() => {
     if (!description.trim() || streaming) return
+    stopped.current = false
     setNote(null)
     setOwnsError(true)
     setRunning(true)
@@ -64,12 +68,17 @@ export const useQuickSetup = (chat: QuickSetupChat, form: AgentConfigForm) => {
     })
   }, [description, levels, send, streaming])
 
+  const stopRun = useCallback(() => {
+    stopped.current = true
+    stop()
+  }, [stop])
+
   return {
     canSuggest: Boolean(description.trim()) && !streaming,
     error: ownsError ? error : null,
     note,
     running: running && streaming,
-    stop,
+    stop: stopRun,
     suggest,
     suggested,
   }
