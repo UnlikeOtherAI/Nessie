@@ -122,13 +122,17 @@ dbTest('an added agent is the installer’s, on their choices, with what the lis
         const core = await prisma.knowledgePage.findMany({
           where: { space: { ownerAgentId: agent.id }, documentRole: { in: ['identity', 'working_rules'] } },
           select: { id: true, publishedVersion: { select: { origin: true, trust: true,
-            attachment: { select: { knowledgePageId: true } } } } },
+            attachmentId: true } } },
         })
         assert.equal(core.length, 2)
         assert.ok(core.every((page) => page.publishedVersion?.origin === 'import'
           && page.publishedVersion.trust === 'unverified_import'), 'canonical instructions carry import provenance')
-        assert.ok(core.every((page) => page.publishedVersion?.attachment?.knowledgePageId === page.id),
-          'canonical file downloads authorize through their own document')
+        for (const page of core) {
+          const file = await prisma.attachment.findUniqueOrThrow({
+            where: { id: page.publishedVersion?.attachmentId ?? '' },
+          })
+          assert.equal(file.knowledgePageId, page.id, 'canonical file downloads authorize through their own document')
+        }
 
         const triggers = await prisma.agentTrigger.findMany({ where: { agentId: agent.id } })
         assert.deepEqual(triggers.map((trigger) => [trigger.type, trigger.status, trigger.enabled]), [['scheduled', 'paused', false]],
@@ -137,12 +141,14 @@ dbTest('an added agent is the installer’s, on their choices, with what the lis
         assert.deepEqual(templates.map((template) => [template.name, template.status, template.principalUserId]),
           [['Refund run', 'active', null]])
         const pages = await prisma.knowledgePage.findMany({
-          include: { publishedVersion: { include: { basisScopes: true, disclosureSources: true,
-            attachment: { select: { knowledgePageId: true } } } } },
+          include: { publishedVersion: { include: { basisScopes: true, disclosureSources: true } } },
           where: { kind: 'file', space: { ownerAgentId: agent.id }, title: 'Refund steps' },
         })
         assert.equal(pages.length, 1)
-        assert.equal(pages[0]?.publishedVersion?.attachment?.knowledgePageId, pages[0]?.id,
+        const documentFile = await prisma.attachment.findUniqueOrThrow({
+          where: { id: pages[0]?.publishedVersion?.attachmentId ?? '' },
+        })
+        assert.equal(documentFile.knowledgePageId, pages[0]?.id,
           'imported file downloads authorize through their own document')
         assert.deepEqual([pages[0]?.status, pages[0]?.documentRole, pages[0]?.publishedVersion?.origin,
           pages[0]?.publishedVersion?.basisScopes.length, pages[0]?.publishedVersion?.disclosureSources.length],
