@@ -321,6 +321,19 @@ dbTest('a memory whose thought is gone, or that names none, is forgotten; anothe
     assert.equal(afterElsewhere.statusCode, 200, afterElsewhere.body)
     assert.equal(stub.forgotten.has(elsewhere.recordId), true)
 
+    // A misnamed record cannot retire a different agent's learned thought in the same team.
+    const otherAgentThought = await fileLearnedThought(pool, f, f.a, 'Another agent owns this procedure.')
+    await pool.query(
+      `UPDATE thoughts SET metadata = metadata || $2::jsonb WHERE id = $1`,
+      [otherAgentThought, JSON.stringify({ remember_agent_id: randomUUID() })],
+    )
+    const otherAgentMemory = stub.add(revisionOf({
+      cohort: shared(f.a, f.agentId), recordId: `nessie-thought:${otherAgentThought}`,
+      scopeKeys: [`channel:${f.a.room.id}`],
+    }))
+    assert.equal((await forget(f.ana, otherAgentMemory.revisionId)).statusCode, 200)
+    assert.equal((await thoughtRow(pool, otherAgentThought))?.deleted_at, null)
+
     // A service that names Team B's thought in a Team A memory: the team is the data boundary.
     const teamBThought = await fileLearnedThought(pool, f, f.b, 'Team B deploys on Mondays.')
     const misnamed = stub.add(revisionOf({

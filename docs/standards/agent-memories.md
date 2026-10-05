@@ -281,3 +281,7 @@ thought would and never reaches another team; admission sends scope keys and
 the card slot behind a fence, and a failed one is retried by the next run;
 recall proceeds when the service is slow; and without the connection or with
 the switch off nothing changes.
+
+Forget follows a record back only to a thought admitted by that agent in the
+selected team and organisation; a record naming another agent’s thought cannot
+retire it. Invalid thought record identifiers are treated as external records.

@@ -433,7 +433,7 @@ export const forgetAgentMemory = async (
     throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot forget this memory.')
   }
   await forgetThoughtOfRecord(
-    { organizationId: viewer.organizationId, recordId: revision.recordId, teamId: viewer.teamId },
+    { agentId, organizationId: viewer.organizationId, recordId: revision.recordId, teamId: viewer.teamId },
     deps.pool,
   )
   await requireClient(deps).human('forget', { recordId: revision.recordId }, person(viewer, agentId, memoryForgetGrant()))
