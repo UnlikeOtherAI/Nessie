@@ -185,15 +185,17 @@ const scan = (id: string, item: Stored): AgentStoreFindingDetail[] => {
       const begin = hit.index ?? 0
       const findingId = `${id.slice(-4)}-${entry.detector}-${begin}-${item.prepared.length}`
       const keptAt = item.kept.get(findingId)
+      const requirement = agentStoreDetectorRequirement(entry.detector, state.audience)
       findings.push({
-        decision: keptAt ? { byViewer: true, keptAt } : null,
+        // As the service reports it: a kept finding that must now be fixed is not "kept".
+        decision: keptAt && requirement === 'decide' ? { byViewer: true, keptAt } : null,
         detector: entry.detector,
         end: begin + hit[0].length,
         id: findingId,
         line: item.prepared.slice(0, begin).split('\n').length,
         match: entry.match,
         rationale: entry.reason,
-        requirement: agentStoreDetectorRequirement(entry.detector, state.audience),
+        requirement,
         start: begin,
       })
     }
