@@ -321,6 +321,13 @@ dbTest('a memory whose thought is gone, or that names none, is forgotten; anothe
     assert.equal(afterElsewhere.statusCode, 200, afterElsewhere.body)
     assert.equal(stub.forgotten.has(elsewhere.recordId), true)
 
+    const malformed = stub.add(revisionOf({
+      cohort: shared(f.a, f.agentId), recordId: `nessie-thought:${'f'.repeat(36)}`,
+      scopeKeys: [`channel:${f.a.room.id}`],
+    }))
+    const afterMalformed = await forget(f.ana, malformed.revisionId)
+    assert.equal(afterMalformed.statusCode, 200, afterMalformed.body)
+
     // A misnamed record cannot retire a different agent's learned thought in the same team.
     const otherAgentThought = await fileLearnedThought(pool, f, f.a, 'Another agent owns this procedure.')
     await pool.query(
