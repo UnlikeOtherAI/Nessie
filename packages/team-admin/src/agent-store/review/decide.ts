@@ -1,3 +1,4 @@
+import { auditAgentStoreMutation } from '../audit.js'
 import type { PrismaClient } from '@prisma/client'
 import type {
   AgentStoreAudience,
@@ -105,6 +106,9 @@ export const decideSubmission = async (
         id: versionId,
         submittedByUserId: version.submittedByUserId,
       },
+    })
+    await auditAgentStoreMutation(tx, actor, `agent_listing.${ALERT_REASON[body.decision]}`, version.listing.id, {
+      audience: version.audience, number: version.number, versionId,
     })
     return {
       audience: version.audience,
