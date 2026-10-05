@@ -23,7 +23,10 @@ const stateKeys = {
 } as const
 
 export const BillingCyclesPage = () => {
-  const { t } = useTranslation('billing')
+  const { t, i18n } = useTranslation('billing')
+  const utcDate = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(value))
   const api = useApiClient()
   const { token } = useAuthSession()
   const teamContext = useTeamContentContext()
@@ -156,7 +159,7 @@ export const BillingCyclesPage = () => {
               <div className="border-b border-[color:var(--bd)] pb-5">
                 <h2 className="text-xl font-semibold">{cycle.period.month} · {t(`cycles.${stateKeys[cycle.state]}`)}</h2>
                 {cycle.state === 'voided' && <p className="mt-1 text-sm text-[color:var(--tx2)]">{t('cycles.voidedNoDue')}</p>}
-                <p className="mt-1 text-sm text-[color:var(--tx2)]">{t(`cycles.${cycle.scope.cycle_scope}`)} · {cycle.period.starts_at} — {cycle.period.ends_at}</p>
+                <p className="mt-1 text-sm text-[color:var(--tx2)]">{t(`cycles.${cycle.scope.cycle_scope}`)} · {utcDate(cycle.period.starts_at)} — {utcDate(cycle.period.ends_at)} UTC</p>
                 {cycle.totals.map((total) => (
                   <p className="mt-3 text-sm" key={total.currency}>{t('cycles.totals', {
                     subscription: total.subscription.display, usage: total.usage_charge.display,
@@ -180,7 +183,7 @@ export const BillingCyclesPage = () => {
                           policy: t(line.seat_policy === 'fixed' ? 'cycles.fixedSeats' : 'cycles.automaticSeats'),
                           timing: t(line.seat_timing === 'prorated' ? 'cycles.prorated' : 'cycles.fullMonth') })
                         : t('cycles.flatTerms', { price: line.unit_price.display })}</p>
-                      {line.intervals.map((interval) => <p className="text-[color:var(--tx2)]" key={interval.starts_at}>{t('cycles.interval', { quantity: interval.quantity, start: interval.starts_at, end: interval.ends_at })}</p>)}
+                      {line.intervals.map((interval) => <p className="text-[color:var(--tx2)]" key={interval.starts_at}>{t('cycles.interval', { quantity: interval.quantity, start: utcDate(interval.starts_at), end: utcDate(interval.ends_at) })} UTC</p>)}
                     </div>
                   ))}
                 </section>
@@ -200,7 +203,7 @@ export const BillingCyclesPage = () => {
                 {cycle.credits.opening_balance !== null && ` · ${t('cycles.openingBalance', { amount: cycle.credits.opening_balance })}`}
                 {cycle.credits.closing_balance !== null && ` · ${t('cycles.closingBalance', { amount: cycle.credits.closing_balance })}`}
               </p>
-              <section>
+              {(cycle.documents.length > 0 || cycle.state !== 'voided') && <section>
                 <h3 className="font-semibold">{t('cycles.documents')}</h3>
                 {cycle.documents.length === 0 && <p className="mt-2 text-sm text-[color:var(--tx2)]">{t('cycles.noDocuments')}</p>}
                 {cycle.documents.map((item) => (
@@ -215,7 +218,7 @@ export const BillingCyclesPage = () => {
                   </div>
                 ))}
                 {downloadError && <p className="mt-2 text-[color:var(--error)]" role="alert">{t('cycles.downloadError')}</p>}
-              </section>
+              </section>}
               {cycle.adjustments.length > 0 && <p className="text-sm">{t('cycles.adjustments')}: {cycle.adjustments.map((item) => item.customer_amount.display).join(' · ')}</p>}
             </div>
           ) : null}
