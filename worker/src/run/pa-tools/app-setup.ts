@@ -33,6 +33,7 @@ const OFFER_EXPIRY_MS = 30 * 60_000
 export const SUPERSEDABLE_APP_CONNECTION_REQUEST_STATUSES = [
   'offered',
   'needs_secret',
+  'needs_client',
   'selecting_resources',
   'awaiting_scope_upgrade',
 ] as const
@@ -221,7 +222,7 @@ export const runAppConnectRequestTool = async (
       select: { id: true, offerCooldownUntil: true },
     })
     if (activeRequest && activeRequest.offerCooldownUntil > now) {
-      return { kind: 'existing' as const }
+      return { kind: 'existing' as const, requestId: activeRequest.id }
     }
     if (activeRequest) {
       await tx.agentAppConnectionRequest.update({
@@ -259,6 +260,11 @@ export const runAppConnectRequestTool = async (
         offerCooldownUntil: new Date(now.getTime() + OFFER_COOLDOWN_MS),
         organizationId: context.channel.organizationId,
         originRunId: context.run.id,
+        ...(args.wait ? { resumeState: {
+          actorContext: context.actorContext,
+          interactive: context.run.interactive ?? false,
+          messageId: context.run.messageId,
+        } as Prisma.InputJsonValue } : {}),
         originTriggerMessageId: context.run.messageId,
         requestedByUserId: userId,
         scopeId: userId,
@@ -266,7 +272,7 @@ export const runAppConnectRequestTool = async (
         threadId: context.run.threadId,
       },
     })
-    return { kind: 'created' as const, message }
+    return { kind: 'created' as const, message, requestId }
   })
 
   if (result.kind === 'created') {
@@ -288,6 +294,7 @@ export const runAppConnectRequestTool = async (
 
   const output = AppConnectRequestToolOutputSchema.parse({ status: 'offered' })
   return {
+    ...(args.wait ? { pendingInput: { appConnectionRequestId: result.requestId } } : {}),
     inputSummary: `candidates=${args.candidateCatalogEntryIds.length}`,
     outputPreview: JSON.stringify(output),
     toolName: 'app_connect_request',
