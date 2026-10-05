@@ -1,3 +1,4 @@
+import { browserBoundaryGuard, ensureBrowserBoundaryFence } from './boundary-fence.js'
 import {
   agentBrowserLoginStatus,
   attachedPageChannel,
@@ -227,6 +228,9 @@ const runOpen = async (
     if (!cdp) {
       return abandon('The browser could not be reached after opening.')
     }
+    if (!await ensureBrowserBoundaryFence(deps, context, cdp, opened.sessionId)) {
+      return abandon('The drafts-only browser fence could not be installed. A person must do this themselves.')
+    }
     try {
       if (agentBrowser?.hasLogins) {
         // Read once, before the first page: which origins this browser can act
@@ -257,7 +261,11 @@ const runOpen = async (
         await restoreBrowserTabs(cdp, reopened, (index, targetId) => {
           const handle = reopened[index]?.handle
           if (handle) placed.push({ handle, targetId })
-        })
+        }, context.runContext?.run.financialBoundary === 'drafts_only' ? async () => {
+          if (!await ensureBrowserBoundaryFence(deps, context, cdp, opened.sessionId)) {
+            throw new Error('The drafts-only browser fence could not be installed.')
+          }
+        } : undefined)
         await recordTabHandles(deps.prisma, {
           placed,
           selectedTargetId: placed[0]?.targetId ?? null,
@@ -420,7 +428,8 @@ export const cloudBrowserTool = (
     (deps ? scrubVerbOutput(deps, context, text) : Promise.resolve(text))
   const settle = async (): Promise<AgenticToolResult> => {
     try {
-      const outcome = deps ? await verb(deps, context, args) : unavailable
+      const boundary = deps ? await browserBoundaryGuard(deps, context, toolName, args) : null
+      const outcome = boundary ?? (deps ? await verb(deps, context, args) : unavailable)
       return {
         inputSummary,
         output: truncateToolResult(await scrub(outcome.output)),

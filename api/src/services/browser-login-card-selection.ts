@@ -12,13 +12,14 @@ import { loadReadableCard, readBrowserSignIn, type LoadedAgentCard } from './age
  */
 export const findSignInCardsForSession = async (
   prisma: PrismaClient,
-  input: { agentBrowserId: string; organizationId: string; teamId: string; userId: string },
+  input: { agentBrowserId: string; organizationId: string; teamId: string; userId: string; agentId?: string | null },
 ): Promise<LoadedAgentCard[]> => {
   const candidates = await prisma.agentCard.findMany({
     select: { id: true },
     where: {
       organizationId: input.organizationId,
       status: 'open',
+      ...(input.agentId ? { agentId: input.agentId } : {}),
       waitRunId: { not: null },
       respondentUserIds: { has: input.userId },
       browserLogin: { path: ['agentBrowserId'], equals: input.agentBrowserId },

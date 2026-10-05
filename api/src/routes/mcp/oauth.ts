@@ -1,3 +1,4 @@
+import { settleAppConnectionRequest } from '../../services/app-connection-continuation.js'
 import { createHash } from 'node:crypto'
 
 import {
@@ -343,14 +344,24 @@ export const registerMcpOAuthRoutes = (
       // Collapse to the RFC 6749 §4.1.2.1 enumeration; log the raw values
       // server-side for diagnosis.
       const sanitized = sanitizeOAuthErrorCode(query.error)
-      app.log.warn(
-        {
-          rawError: query.error,
-          rawErrorDescription: query.error_description,
-          sanitizedError: sanitized,
-        },
-        'OAuth provider returned error on callback',
-      )
+      const failureCode = query.error === 'access_denied' ? 'oauth_access_denied'
+        : query.error === 'unauthorized_client' && /redirect/i.test(query.error_description ?? '')
+          ? 'oauth_redirect_mismatch' : sanitized
+      if (query.state) {
+        const state = await stateStore.take(query.state)
+        if (state) {
+          const requests = await prisma.agentAppConnectionRequest.findMany({
+            where: { mcpInstanceId: state.instanceId, requestedByUserId: state.actorId, status: 'connecting' },
+            select: { id: true },
+          })
+          await prisma.agentAppConnectionRequest.updateMany({
+            where: { id: { in: requests.map((row) => row.id) } },
+            data: { status: 'failed', failureCode },
+          })
+          for (const row of requests) await settleAppConnectionRequest(prisma, row.id)
+        }
+      }
+      app.log.warn({ sanitizedError: sanitized }, 'OAuth provider returned error on callback')
       // A browser lands here when the person declines the consent screen, so
       // it gets the same constant page as success — carrying `ok: false` and
       // the sanitized code, which is what lets the opener show "Connection
@@ -394,7 +405,7 @@ export const registerMcpOAuthRoutes = (
       throw error
     }
     try {
-      await completeOAuth({
+      const completed = await completeOAuth({
         prisma,
         store: stateStore,
         secretStore: oauthSecretStore,
@@ -403,6 +414,10 @@ export const registerMcpOAuthRoutes = (
         code: query.code,
         callbackUrl,
       })
+      const requests = await prisma.agentAppConnectionRequest.findMany({
+        where: { mcpInstanceId: completed.instanceId, status: { in: ['connecting', 'awaiting_grant'] } }, select: { id: true },
+      })
+      for (const row of requests) await settleAppConnectionRequest(prisma, row.id)
       // The redirect lands in a bare browser tab — answer with a human page,
       // not JSON.
       const page = buildOAuthCallbackPage({ ok: true }, resolveAdminOrigin(config))

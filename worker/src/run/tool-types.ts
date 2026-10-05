@@ -1,3 +1,4 @@
+import type { BrowserBoundaryReviewer } from './browser-cloud/boundary-review.js'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import type { CloudBrowserDeps } from '@nessie/browser-cloud'
@@ -25,7 +26,7 @@ export type ToolExecutionUsage = Omit<ConnectorUsage, 'latencyMs' | 'success'>
  * A tool that opened a durable human-input wait after dispatch: an answerable
  * card or a job access block. Both keep the same run checkpoint until resumed.
  */
-export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
+export type AgentCardSuspension = { cardId: string } | { accessBlockId: string } | { appConnectionRequestId: string }
 
 export type ToolExecutionResult = {
   connectorUsage?: ToolExecutionUsage
@@ -132,6 +133,7 @@ export type BuiltinToolRuntimeContext = {
    * absent means the deployment has no cloud browsing and the tools say so.
    */
   cloudBrowser?: CloudBrowserDeps
+  browserBoundaryReviewer?: BrowserBoundaryReviewer
   /**
    * Visibility and stewardship, which decide whether this agent's durable
    * browser may live on its owner's personal Browserbase account or must use

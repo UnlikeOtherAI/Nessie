@@ -861,9 +861,9 @@ Facts not restated there:
   observation's node names and values before their 256-byte bound, and in the
   verb's whole result where `cloudBrowserTool` settles it (address, title, tab
   lists, a download's file name, an error), so a new verb cannot forget it. A
-  value shorter than four characters is entered but not scrubbed: replacing
-  every short match would deface the page's text without protecting a value
-  that short. Independently of the scrub, an observation withholds the value
+  short password or PIN receives the same exact-match protection; page text
+  may become less readable when it contains many short matches. Independently
+  of the scrub, an observation withholds the value
   of every node whose DOM element is a password input, whatever Chrome reports;
   a saved tab's address and title are scrubbed before they are kept; the
   session's origin gate persists the page's origin, never its address; and

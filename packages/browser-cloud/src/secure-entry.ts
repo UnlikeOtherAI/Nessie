@@ -27,13 +27,8 @@ import { LIVE_SESSION_STATUSES } from './session-foundation.js'
 /** What a filled value reads as wherever a model would otherwise see it. */
 export const SECURE_ENTRY_MASK = '[secure entry]'
 
-/**
- * The scrub replaces every exact occurrence, so a short value would deface
- * unrelated page text — every "a" or "12" on the page — without protecting
- * anything a guess could not reach. Values shorter than this are entered but
- * not scrubbed; a password field's own value is withheld whatever its length.
- */
-export const SECURE_ENTRY_MIN_SCRUB_LENGTH = 4
+/** Every nonempty submitted value is protected, including short PINs. */
+export const SECURE_ENTRY_MIN_SCRUB_LENGTH = 1
 
 /** A secure entry lives as long as the card that asked for it. */
 export const SECURE_ENTRY_TTL_MS = 15 * 60 * 1000
