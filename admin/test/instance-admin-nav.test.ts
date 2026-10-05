@@ -60,6 +60,14 @@ test('Announcements is visible to the instance super-admin only', () => {
   assert.equal(isAdminNavItemVisible(announcements, viewer({ isSuperAdmin: true })), true)
 })
 
+test('Default model levels is the installation\'s, so only its operator sees it', () => {
+  const levels = navItem('/admin/advanced/model-levels')
+  assert.equal(isAdminNavItemVisible(levels, viewer()), false)
+  assert.equal(isAdminNavItemVisible(levels, viewer({ isOwner: true })), false)
+  assert.equal(isAdminNavItemVisible(levels, viewer({ canManageOrganization: true, isAdmin: true })), false)
+  assert.equal(isAdminNavItemVisible(levels, viewer({ isSuperAdmin: true })), true)
+})
+
 test('organisation controls stay owner-scoped while private metering is instance-only', () => {
   for (const path of [
     '/admin/usage',
@@ -91,6 +99,7 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
       ['/admin/advanced/tools', 'Tool registry'],
       ['/admin/advanced/access-rules', 'Access rules'],
       ['/admin/advanced/pricing', 'Model pricing'],
+      ['/admin/advanced/model-levels', 'Default model levels'],
       ['/admin/advanced/telemetry', 'Telemetry'],
       ['/admin/advanced/announcements', 'Announcements'],
       ['/admin/advanced/health', 'System health'],
