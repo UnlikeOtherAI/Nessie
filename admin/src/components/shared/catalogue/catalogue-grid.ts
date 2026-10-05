@@ -69,7 +69,7 @@ export const useCatalogueShelfPageSize = (): number => {
 /**
  * A card's tile and the link that makes the whole tile one tab stop. The link
  * is stretched over the tile, so a card's footer action stays its own control
- * above it (`relative z-10`) — an anchor inside an anchor is not valid markup.
+ * above it (`relative`, one layer up) — an anchor inside an anchor is not valid markup.
  */
 export const CATALOGUE_CARD_CLASS = [
   'relative flex h-full flex-col gap-3 p-4',

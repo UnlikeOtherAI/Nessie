@@ -68,7 +68,7 @@ export const AgentListingCard = ({ listing, query = '' }: AgentListingCardProps)
             <span className="truncate text-[11px] leading-4 text-[color:var(--tx3)]">{listing.role}</span>
           ) : null}
         </div>
-        <span className="relative z-10 -mr-1 -mt-1 shrink-0">
+        <span className="relative z-[var(--layer-stack)] -mr-1 -mt-1 shrink-0">
           <ListingTrustMark form="mark" trust={listingTrust(listing.audience)} />
         </span>
       </div>
@@ -101,7 +101,7 @@ export const AgentListingCard = ({ listing, query = '' }: AgentListingCardProps)
         </div>
         {listing.installedHere ? (
           <Link
-            className={`${CATALOGUE_CARD_ACTION_CLASS.secondary} relative z-10`}
+            className={`${CATALOGUE_CARD_ACTION_CLASS.secondary} relative z-[var(--layer-stack)]`}
             data-testid="agent-listing-card-action"
             to={href}
           >
@@ -111,7 +111,7 @@ export const AgentListingCard = ({ listing, query = '' }: AgentListingCardProps)
           // Adding stays on this page: the dialog is the listing's own, so
           // pressing it never leaves the shelf.
           <button
-            className={`${CATALOGUE_CARD_ACTION_CLASS.primary} relative z-10`}
+            className={`${CATALOGUE_CARD_ACTION_CLASS.primary} relative z-[var(--layer-stack)]`}
             data-testid="agent-listing-card-action"
             onClick={() => setInstallOpen(true)}
             type="button"

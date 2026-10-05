@@ -46,6 +46,7 @@ export const AppsToolbar = ({
       />
     )}
     filterTestId="apps-filter"
+    layerClass="z-20"
     search={(
       <CatalogueSearchInput
         ariaLabel={appText('catalogue.search')}

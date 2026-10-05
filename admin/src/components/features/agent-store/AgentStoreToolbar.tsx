@@ -71,6 +71,7 @@ export const AgentStoreToolbar = ({
         />
       )}
       filterTestId="agent-store-audience"
+      layerClass="z-[var(--layer-card)]"
       search={(
         <CatalogueSearchInput
           ariaLabel={t('store.search')}
