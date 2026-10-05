@@ -181,10 +181,13 @@ the decision, and why — so nobody re-litigates a settled point.
   `CATALOGUE_CARD_ACTION_CLASS` give both cards the same tile.
 - **Two more pieces were shared than the plan listed:** the category select
   and the search highlight, which had no App-specific half.
-- **The comparison keeps a frame once the next one is identical.** The first
-  frame of a cold page differed by a level or two on glyph edges between two
-  runs of the same code; React 19's generated ids (`_r_N_`) are normalised
-  with the older form.
+- **The comparison holds markup to equality and pictures to "nothing moved".**
+  Two loads of the same code differed by a few dozen anti-aliased pixels, a
+  level or two each, even on settled frames. So the markup must be identical
+  (React's generated ids normalised), a frame is kept once the next one is the
+  same picture, and a pair of pictures passes while fewer than one pixel in
+  five thousand differs and none by more than 48 levels — a line of text one
+  pixel lower fails both limits.
 - **An agent's store read carries its origin.** The plan had a separate
   `GET /api/agents/:agentId/store-origin`. The agent page asks "can I publish
   this?" and "where did it come from?" every time it opens, so both are one

@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { diffPng } from './png-diff.mjs'
 
 /**
  * The App Store's All apps tier, captured so its shared shelf, grid and
@@ -16,10 +17,12 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  *   AGENT_STORE_APPS_LABEL=after   node e2e/agent-store/run-apps.mjs
  *   AGENT_STORE_APPS_COMPARE=before:after node e2e/agent-store/run-apps.mjs
  *
- * A capture is, per viewport and per state, a full-page picture and the
- * catalogue's markup. The comparison holds the markup to exact equality —
- * same elements, same classes, same words — which with one stylesheet is the
- * same pixels; the pictures are there to be looked at, and are compared too.
+ * A capture is, per viewport and per state, a picture and the catalogue's
+ * markup. The comparison holds the markup to exact equality — same elements,
+ * same classes, same words. The pictures are held to "nothing moved": two
+ * loads of one page differ by a few dozen anti-aliased pixels, a level or two
+ * each, so a pair passes while fewer than one pixel in five thousand differs
+ * and none by more than 48 levels. A line of text one pixel lower fails both.
  * The one intended difference is left out of both: the search field's
  * magnifier and cross and the category select's chevron, which now come from
  * the icon library as everything under components/shared must.
@@ -43,8 +46,13 @@ const file = (label, viewport, state, extension) =>
 // which a refactor may change without changing anything a person can see.
 const normalise = (markup) => markup.replace(/:r[0-9a-z]+:|_r_[0-9a-z]+_/g, ':id:')
 
+// What two loads of the same page can differ by without anything having moved.
+const MAX_DIFFERING_SHARE = 1 / 5000
+const MAX_CHANNEL_DISTANCE = 48
+
 const compare = async (left, right) => {
   const differences = []
+  let noise = 0
   for (const viewport of viewports) {
     for (const state of states) {
       const [before, after] = await Promise.all([
@@ -56,12 +64,22 @@ const compare = async (left, right) => {
         readFile(file(left, viewport.name, state, 'png')),
         readFile(file(right, viewport.name, state, 'png')),
       ])
-      if (!beforePicture.equals(afterPicture)) differences.push(`${viewport.name}/${state}: picture differs`)
+      const picture = diffPng(beforePicture, afterPicture)
+      if (!picture.sameSize) differences.push(`${viewport.name}/${state}: the pictures are different sizes`)
+      else if (picture.differing > picture.total * MAX_DIFFERING_SHARE || picture.largest > MAX_CHANNEL_DISTANCE) {
+        differences.push(
+          `${viewport.name}/${state}: ${picture.differing} pixels differ, by up to ${picture.largest} levels`,
+        )
+      }
+      noise = Math.max(noise, picture.differing)
     }
   }
   assert.deepEqual(differences, [], `Apps changed between "${left}" and "${right}"`)
   const captures = viewports.length * states.length
-  console.log(`agent-store apps: "${left}" and "${right}" are identical in ${captures} captures`)
+  console.log(
+    `agent-store apps: "${left}" and "${right}" match in ${captures} captures`
+      + ` (identical markup; at most ${noise} anti-aliased pixels apart)`,
+  )
 }
 
 const comparison = process.env.AGENT_STORE_APPS_COMPARE?.trim()
