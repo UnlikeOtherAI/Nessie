@@ -178,7 +178,8 @@ runDatabaseTest('a refused call opens no approval, and a resumed approval proof 
   const proof = `proof-${suspended.id}`
   const approval = await prisma.approvalRequest.create({ data: {
     action: APPROVAL_ACTIONS.toolInvoke, agentId: s.agentId, argsHash: hashJsonValue(POST_CHARGE),
-    channelId: s.homeId, continuationToken: proof, organizationId: s.organizationId,
+    channelId: s.homeId, continuationToken: proof, expiresAt: new Date(Date.now() + 3_600_000),
+    organizationId: s.organizationId,
     reason: 'Approved before the agent was made drafts only.', requesterId: s.agentId, runId: suspended.id,
     status: 'approved', toolCallId: 'call-http_fetch', toolName: 'http_fetch',
   } })
