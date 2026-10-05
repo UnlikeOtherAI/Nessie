@@ -352,3 +352,15 @@ export { reorderEpicInColumn, type EpicColumnOrderError } from './epic-column-or
 export * from './project-directory.js'
 
 export * from './agent-store/checks/stored-findings.js'
+
+export * from './agent-store/checks/identifiers.js'
+export * from './agent-store/checks/judge.js'
+export * from './agent-store/checks/model-calls.js'
+export * from './agent-store/checks/prompts.js'
+export * from './agent-store/checks/rewrite.js'
+export * from './agent-store/checks/settle.js'
+export * from './agent-store/checks/structural.js'
+export * from './agent-store/checks/structural-characters.js'
+export * from './agent-store/checks/structural-links.js'
+export * from './agent-store/checks/structural-markup.js'
+export * from './agent-store/checks/text-fold.js'
