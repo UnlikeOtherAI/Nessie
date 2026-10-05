@@ -312,6 +312,49 @@ key) and the Advanced pattern in `admin-organization-surfaces.ts`.
 | 3 | Opus | the six other locales; admin unit tests; the fixture suite `test:e2e:agent-setup` (1280 and 390 px) and repairs to suites the new landing tab or the organisation source choice move; read-cache fixture |
 | 4 | Opus | standards (`inference-model-availability.md`, `scoped-settings.md`), `AGENTS.md` / `CLAUDE.md` lines, real-stack walk |
 
+## As built — wave 0
+
+Looked at on Minis at 1280 and 390 px: `admin/e2e/agent-setup/shots.mjs` walks
+every screen below over the fixture and reports any page error or read the
+fixture did not answer. Admin typecheck and lint pass.
+
+| Piece | Where |
+|---|---|
+| Level cards, their options and estimate wording | `admin/src/components/features/agents/setup/CapabilityChoice.tsx`, `capability-options.ts`, `CapabilitySection.tsx` |
+| Web question as tool policy | `setup/web-access.ts`, `WebAccessSwitch.tsx`, `useAgentWebAccess.ts` (existing agent; uses `ordinaryToolOptions` from `facades/designer/tool-catalog.ts`, shared with the Access tab) |
+| Suggest a setup | `setup/useQuickSetup.ts`; `facades/designer/hooks.ts` `send(message, { quickSetup, availableModels })` |
+| New agent | `page/NewAgentFlow.tsx`, `setup/SimpleAgentSetup.tsx`, `designer/AgentCreationModeTabs.tsx` |
+| Settings tab | `page/AgentSettingsTab.tsx`, `setup/SimpleAgentSettings.tsx`, `setup/AgentSetupModeSwitch.tsx` |
+| Form | `page/useAgentConfigForm.ts`: `capabilityChoices`, `hasModelLadder`, `modelLadderSettled`, `referenceCredits`; the leading model prefers the ladder |
+| Preference | `facades/auth/hooks.ts` `useAgentSetupModeSetting` |
+| Installation | `pages/admin/ModelLevelsPage.tsx`, `features/model-tiers/InstallationModelLevels.tsx`, `installation-tiers-draft.ts`; `ModelTierLadder` `renderExtra` |
+| Organisation inherits | `features/model-tiers/ModelTiersSettings.tsx`, `model-tiers-draft.ts` (`canInherit`, `inheritedValue`); team chips in `pages/settings/team/TeamOverridesPage.tsx` |
+| Facade | `facades/inference-models/model-tiers.ts` `useInstallationModelTiers`, `useSaveInstallationModelTiers` |
+| Copy | namespace `agentSetup` — `en-GB` is written; the other six hold the English text until wave 3. `shell.json` `modelLevels` is translated in all seven |
+| Fixture | `admin/e2e/agent-setup/` (`NESSIE_AGENT_SETUP_E2E_FIXTURE`): `fixture.tsx` documents `?scenario=`, `fixture-data.ts` `?levels=`; writes, Designer requests and unanswered reads are on `window.__agentSetupFixture` |
+
+Test ids: `agent-capability`, `agent-capability-level-<n>`,
+`agent-capability-estimate`, `agent-capability-custom`,
+`agent-capability-doorway`, `agent-web-access`, `agent-suggest-setup`,
+`agent-suggest-note`, `agent-open-advanced`, `agent-setup-mode`,
+`agent-setup-mode-simple`, `agent-setup-mode-advanced`,
+`installation-model-levels`, `installation-model-levels-level-<n>`. New
+agent's tabs are `agent-creation-mode-tab-simple|configure|create`.
+
+Deviations from the sections above, all deliberate:
+
+- The estimate copy is built from counted parts (`replyCount`, `taskCount`)
+  so each language pluralises its own nouns.
+- The Custom card also appears when levels exist but none is usable here and
+  the agent already has a model, under the "none available" sentence.
+- New agent, Simple, has no avatar panel: an avatar is generated on create, as
+  it is when Advanced's panel is left blank.
+
+Known to be red until the later waves land: the API's construction sites of
+`EffectiveModelTiers` and `ModelTiersSettings` (wave 1), the catalogue lint
+for six locales and the admin tests that list creation modes, Advanced nav
+items and their icons (wave 3).
+
 ## Verification
 
 Fixture suite cases (wave 3), each at both widths unless said:
