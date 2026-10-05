@@ -1,0 +1,101 @@
+import type { PrismaClient } from '@prisma/client'
+import { STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
+import { recordSendDecision, resolveStandingConsentForToolCall } from '@nessie/team-admin'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { RunContext } from './types.js'
+import type { ToolAuthorizationContext } from './tool-authorization-contract.js'
+import type { evaluateToolInvokePolicy } from './policy.js'
+import { postAllowedByRuleCard } from './tool-approval-requests.js'
+import { judgeSendBoundary } from './send-boundary-judge.js'
+
+/** Resolve family gates and standing consent without mixing them with tool dispatch. */
+export const applyToolStandingConsent = async (input: {
+  prisma: PrismaClient; context: RunContext; toolActorContext: AuthorizedActionContext
+  auth: ToolAuthorizationContext; toolName: string; args: Record<string, unknown>
+  rawPolicyDecision: Awaited<ReturnType<typeof evaluateToolInvokePolicy>>
+  verifiedApprovalId: string | undefined
+}) => {
+  const { prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId } = input
+  let boundaryReason: string | null = null
+  let gmailDraftSendStandingAuthorized = false
+  let structuralApprover: string | null = null
+  let structuralContext: Record<string, unknown> | null = null
+  const policyDecision = await (async () => {
+    if (
+      !rawPolicyDecision.allowed
+      || !STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(toolName)
+      || verifiedApprovalId !== undefined
+    ) {
+      return rawPolicyDecision
+    }
+    // A family that owns its own escalation answers first and is final for its
+    // tools; standing consent is the send-as-you path and does not apply there.
+    const familyDecision = auth.structuralGate
+      ? await auth.structuralGate({ args, toolName })
+      : null
+    if (familyDecision) {
+      if (!familyDecision.escalate) return rawPolicyDecision
+      boundaryReason = familyDecision.reason ?? null
+      structuralApprover = familyDecision.requiredApproverUserId ?? null
+      structuralContext = familyDecision.contextExtra ?? null
+      return {
+        ...rawPolicyDecision,
+        allowed: false as const,
+        approvalActionType: undefined as string | undefined,
+        policyRuleId: undefined as string | undefined,
+        reason: 'approval_required' as const,
+      }
+    }
+
+    const consent = await resolveStandingConsentForToolCall(prisma, {
+      toolName,
+      args,
+      organizationId: context.channel.organizationId,
+      agentId: context.agent.id,
+      requestingUserId: toolActorContext.actionContext.effectiveUserId ?? null,
+      interactive: auth.resumeState?.interactive ?? false,
+    })
+    // Keep the full denied shape: spreading an *allowed* decision would drop
+    // `approvalActionType`, which the approval row and its card read.
+    const escalate = () => ({
+      ...rawPolicyDecision,
+      allowed: false as const,
+      approvalActionType: undefined as string | undefined,
+      policyRuleId: undefined as string | undefined,
+      reason: 'approval_required' as const,
+    })
+    if (consent.outcome === 'ask') return escalate()
+    if (consent.outcome === 'proceed') {
+      gmailDraftSendStandingAuthorized = toolName === 'gmail_draft_send'
+      await postAllowedByRuleCard(prisma, context, toolActorContext, { toolName })
+      return rawPolicyDecision
+    }
+
+    // A `judged` grant is consent to DECIDE, not consent to send. One bounded
+    // utility call weighs the action against the owner's own written boundary,
+    // and fails closed to asking — the inverse of the watch-status gate,
+    // because a miss there costs a redundant message and a miss here sends an
+    // email nobody approved.
+    const verdict = await judgeSendBoundary({
+      args,
+      boundary: consent.boundary,
+      runUtility: auth.runUtility,
+      toolName,
+    })
+    await recordSendDecision(
+      prisma,
+      consent.grantId,
+      verdict.verdict === 'proceed' ? 'decided' : 'asked',
+    ).catch(() => undefined)
+    if (verdict.verdict === 'proceed') {
+      gmailDraftSendStandingAuthorized = toolName === 'gmail_draft_send'
+      await postAllowedByRuleCard(prisma, context, toolActorContext, { toolName })
+      return rawPolicyDecision
+    }
+    // Shown on the approval card: the person should see why they were asked.
+    boundaryReason = verdict.reason
+    return escalate()
+  })()
+
+  return { policyDecision, boundaryReason, gmailDraftSendStandingAuthorized, structuralApprover, structuralContext }
+}
