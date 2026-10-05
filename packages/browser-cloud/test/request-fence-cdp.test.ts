@@ -37,15 +37,15 @@ test('real Chrome fences redirect, script request and popup; human control bypas
       '--disable-popup-blocking', 'about:blank'], { stdio: 'ignore', windowsHide: true })
     t.after(async () => {
       await new Promise<void>((resolve) => server.close(() => resolve()))
-      if (process.platform === 'win32' && child.pid && child.exitCode === null) {
+      if (process.platform === 'win32' && child.pid && (child.exitCode === null && child.signalCode === null)) {
         try {
           execFileSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], { stdio: 'ignore' })
         } catch (error) {
           // The OS may exit before Node receives the child's exit event.
           await pause(500)
-          if (child.exitCode === null) throw error
+          if ((child.exitCode === null && child.signalCode === null)) throw error
         }
-      } else if (child.exitCode === null) child.kill('SIGKILL')
+      } else if ((child.exitCode === null && child.signalCode === null)) child.kill('SIGKILL')
       await pause(500)
       rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     })
