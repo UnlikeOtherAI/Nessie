@@ -364,3 +364,28 @@ dbTest('a member with edit authority in the agent\'s own team still deletes it',
     assert.equal(await prisma.agentBinding.count({ where: { agentId: teamOwnedAgentId } }), 0)
   })
 })
+
+
+dbTest('a team move after preflight prevents deletion and capability revocation', async () => {
+  await withDb(async (prisma) => {
+    const transaction = prisma.$transaction.bind(prisma)
+    let moved = false
+    // Move at the transaction boundary: the preflight already authorized Team A.
+    const original = prisma.$transaction
+    prisma.$transaction = (async (...args: unknown[]) => {
+      if (!moved) {
+        moved = true
+        await prisma.agent.update({ where: { id: agentId }, data: { teamId: otherTeamId } })
+      }
+      return Reflect.apply(transaction, prisma, args)
+    }) as typeof prisma.$transaction
+    try {
+      assert.deepEqual(await deleteAgent(prisma, actorIn(adminUserId, teamId), agentId), { kind: 'not_found' })
+      assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).deletedAt, null)
+      assert.equal(await prisma.agentBinding.count({ where: { agentId } }), 1)
+      assert.equal(await prisma.agentTrigger.count({ where: { agentId } }), 1)
+    } finally {
+      prisma.$transaction = original
+    }
+  })
+})
