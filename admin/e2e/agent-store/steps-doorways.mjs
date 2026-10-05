@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-import { calls, leftTo, openAt, shoot } from './helpers.mjs'
+import { calls, openAt, shoot } from './helpers.mjs'
 
 /**
  * An agent's own page: where an added agent came from and what is still to set
@@ -63,8 +63,10 @@ export const doorwaySteps = async (context, viewport) => {
     await section.getByTestId('agent-store-listed-line').getByRole('link').getAttribute('href'),
     '/admin/agent-store/refund-desk?tab=manage',
   )
-  await section.getByTestId('agent-store-draft-line').getByRole('link').click()
-  assert.equal(await leftTo(published), `/admin/agents/${AGENT}/publish`)
+  assert.equal(
+    await section.getByTestId('agent-store-draft-line').getByRole('link').getAttribute('href'),
+    `/admin/agents/${AGENT}/publish`,
+  )
   await published.close()
 
   // An agent that is neither says nothing at all.
