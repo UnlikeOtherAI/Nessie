@@ -14,8 +14,6 @@ import type {
 const AGENT_ID = '88888888-8888-4888-8888-888888888888'
 const THREAD_ID = '55555555-5555-4555-8555-555555555555'
 const ORG_ID = '00000000-0000-4000-8000-000000000001'
-// The record schemas brand their ids; a fixture's are plain strings.
-const branded = <Id extends string>(value: string): Id => value as Id
 
 let serial = 0
 const id = (): string => {
@@ -174,12 +172,13 @@ const step = (
 
 export const runningTodo: AgentTodoRecord = {
   activeRunId: null,
-  agentId: branded(AGENT_ID),
+  // The record schemas brand their ids; a fixture's are plain strings.
+  agentId: AGENT_ID as AgentTodoRecord['agentId'],
   completedAt: null,
   createdAt: '2026-10-05T12:00:00.000Z',
   createdByUserId: null,
   id: TODO_ID,
-  organizationId: branded(ORG_ID),
+  organizationId: ORG_ID as AgentTodoRecord['organizationId'],
   status: 'running',
   steps: [
     step(0, 'Sweep Gmail for receipts', 'completed', { progress: { done: 212, unit: 'found' } }),
@@ -202,7 +201,7 @@ export const runningTodo: AgentTodoRecord = {
   ],
   templateId: null,
   templateVersion: null,
-  threadId: branded(THREAD_ID),
+  threadId: THREAD_ID as AgentTodoRecord['threadId'],
   title: 'VAT catch-up 2023–25',
   triggerId: null,
   updatedAt: '2026-10-05T12:45:00.000Z',
