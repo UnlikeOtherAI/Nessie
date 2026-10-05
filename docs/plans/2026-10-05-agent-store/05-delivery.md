@@ -215,8 +215,13 @@ the decision, and why — so nobody re-litigates a settled point.
 - **Two icon names were added to `@nessie/screen-bar`** (`agentStore`,
   `shieldCheck`), because every name in the admin's icon registry must be one
   a native bar can draw. Their Material glyph names (`store`,
-  `verified-user`) were chosen from the long-standing set and have not been
-  seen on a device.
+  `verified-user`) are in the shipped glyph map, which
+  `mobile/src/lib/screen-bar-icons.test.ts` holds every name to; neither has
+  been looked at on a device.
+- **A public version waiting for its reviewer says so.** The hero's mark
+  followed the audience alone, so a submission's preview read "Public ·
+  Reviewed" before anybody had read it. A listing read in full says
+  "Reviewed" only when its checks carry a review date (`listingDetailTrust`).
 
 ### Wave 1a — tables (`agent-store/w1a-tables`, `e76e5a149`, `fa06009cd`)
 
