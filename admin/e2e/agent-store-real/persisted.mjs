@@ -8,8 +8,8 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id } })
   assert.deepEqual([agent.ownerUserId, agent.teamId, agent.organizationId, agent.model, agent.provider],
     [ownerId, scope.teamId, scope.organizationId, 'store-installed', 'openai'])
-  assert.equal(agent.systemPrompt, INSTRUCTIONS)
-  assert.equal(agent.speakingStyle, RULES)
+  assert.equal(agent.systemPrompt, null, 'the canonical documents own instructions')
+  assert.equal(agent.speakingStyle, null, 'the canonical documents own working rules')
   const origin = await prisma.agentListingInstall.findUniqueOrThrow({ where: { agentId: id } })
   assert.equal(origin.versionId, versionId)
   const home = await prisma.knowledgeSpace.findFirstOrThrow({ where: { ownerAgentId: id } })
@@ -17,6 +17,7 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
     include: { basisScopes: true, disclosureSources: true },
   } }, where: { spaceId: home.id, deletedAt: null } })
   assert.equal(pages.filter((page) => page.coreDocumentFor !== null).length, 2)
+  const coreTexts = []
   for (const page of pages.filter((row) => row.coreDocumentFor !== null)) {
     const version = page.publishedVersion
     assert.ok(version?.attachmentId, 'core instructions are stored as real Markdown artifacts')
@@ -28,8 +29,10 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
       { headers: { authorization: `Bearer ${token}` } })
     assert.equal(response.status, 200)
     const text = await response.text()
-    assert.ok([INSTRUCTIONS, RULES].includes(text), 'downloaded core bytes match the published instructions')
+    coreTexts.push(text)
   }
+  assert.deepEqual(coreTexts.sort(), [INSTRUCTIONS, RULES].sort(),
+    'downloaded canonical core bytes match both published instruction documents')
   const document = pages.find((page) => page.title === 'Handover method')
   assert.ok(document?.publishedVersion)
   assert.equal(document.publishedVersion.origin, 'import')
