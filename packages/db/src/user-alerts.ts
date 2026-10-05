@@ -419,6 +419,37 @@ export const visibleUserAlertWhere = (input: {
       },
     },
     {
+      // The Agent Store (docs/plans/2026-10-05-agent-store/03-architecture.md
+      // → "Alerts and audit"). A public submission waiting is every
+      // super-admin's while it waits: the first decision stops it surfacing on
+      // every reviewer's bell, and somebody who is no longer a super-admin
+      // keeps no doorway into the queue. A reviewer's decision or a removal is
+      // for the people behind the listing, in the listing's own team — a
+      // draft and a manager's view are that team's content. Deleting the
+      // listing deletes its versions and, by cascade, the row.
+      kind: 'agent_store',
+      OR: [
+        {
+          metadata: { path: ['reason'], equals: 'submitted' },
+          user: { superAdmin: true },
+          agentListingVersion: { is: { status: 'in_review' } },
+        },
+        {
+          NOT: { metadata: { path: ['reason'], equals: 'submitted' } },
+          agentListingVersion: {
+            is: {
+              listing: {
+                is: {
+                  organizationId: input.organizationId,
+                  ...(input.teamId ? { teamId: input.teamId } : {}),
+                },
+              },
+            },
+          },
+        },
+      ],
+    },
+    {
       // Customer billing is a UOA authority. These rows remain visible only
       // to their recipient in the exact team currently selected.
       kind: { in: ['billing_attention', 'billing_funding_request'] },
