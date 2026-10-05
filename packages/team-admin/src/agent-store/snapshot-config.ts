@@ -63,3 +63,19 @@ export const AgentSnapshotConfigSchema = z.object({
 }).strict()
 
 export type AgentSnapshotConfig = z.infer<typeof AgentSnapshotConfigSchema>
+
+/** Every configuration string offered publicly joins the listing's checked text. */
+export const snapshotDeclarationText = (config: unknown): string => {
+  const fields: string[] = []
+  const visit = (value: unknown, path: string): void => {
+    if (typeof value === 'string') fields.push(`${path}: ${value}`)
+    else if (Array.isArray(value)) value.forEach((item, index) => visit(item, `${path}[${index}]`))
+    else if (value !== null && typeof value === 'object') {
+      for (const [key, child] of Object.entries(value)) visit(child, path ? `${path}.${key}` : key)
+    }
+  }
+  // Literal strings, rather than JSON escapes: control characters in names
+  // must reach the code-point detectors exactly as the UI will receive them.
+  visit(AgentSnapshotConfigSchema.parse(config), '')
+  return `## Configuration\n\n${fields.join('\n')}`
+}

@@ -80,7 +80,7 @@ const cohortOf = (
 /** The admission request for one filed memory: its sources by `scopeKey`, its card slot, its exact text. */
 export const admissionFor = (
   thought: WaitingThought,
-  input: { agentId: string; askerUserId: string; identity: UoaSessionIdentity; runId: string },
+  input: { agentId: string; askerUserId: string; identity: UoaSessionIdentity; runId: string; teamId: string },
 ): {
   body: Record<string, unknown>
   cohort: RememberCohort
@@ -91,7 +91,7 @@ export const admissionFor = (
   const role = ROLE_FOR_KIND[String(thought.metadata['kind'] ?? 'knowledge')] ?? 'knowledge'
   const messageIds = stringList(thought.metadata['source_message_ids'])
   const threadId = typeof thought.metadata['source_thread_id'] === 'string' ? thought.metadata['source_thread_id'] : thought.id
-  if (!cohort || thought.team_id !== input.identity.teamId) return null
+  if (!cohort || thought.team_id !== input.teamId) return null
   const store = thought.metadata['store']
   const seed = thought.metadata['memory_origin'] === 'agent_store_install'
     && store !== null && typeof store === 'object' && !Array.isArray(store)

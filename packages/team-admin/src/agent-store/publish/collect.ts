@@ -15,6 +15,7 @@ import {
 import { resolveAgentPublishAuthority, type AgentStoreDeps } from '../authority.js'
 import { formatChecklistItemText, formatListingItemText, formatScheduleItemText } from '../checks/item-text.js'
 import { preparedTextDigest } from '../checks/stored-findings.js'
+import { snapshotDeclarationText } from '../snapshot-config.js'
 import { AgentStoreError } from '../errors.js'
 import { buildSnapshotConfig, SNAPSHOT_AGENT_SELECT } from './agent-facts.js'
 import { loadPublishSources, type PublishSources } from './inventory.js'
@@ -136,6 +137,7 @@ const collectItems = async (
 /** Limits are refused by name, never trimmed (02-preparation-and-checks.md → "1 — Collect"). */
 const checkLimits = (items: readonly ItemDraft[], listingText: string): void => {
   if (items.length + 1 > AGENT_STORE_LIMITS.items) throw overLimit('items')
+  if (listingText.length > AGENT_STORE_LIMITS.itemChars) throw overLimit('itemChars', 'Listing and configuration')
   let total = listingText.length
   for (const item of items) {
     if (item.sourceText.length > AGENT_STORE_LIMITS.itemChars) throw overLimit('itemChars', item.title)
@@ -186,13 +188,14 @@ export const createDraftVersion = async (
     )
   }
   checkSelection(sources, body.selection)
+  const agent = await prisma.agent.findUniqueOrThrow({ select: SNAPSHOT_AGENT_SELECT, where: { id: sources.agent.id } })
+  const config = await buildSnapshotConfig(prisma, agent, sources.agent)
   const words = { description: body.listing.description, name: body.listing.name, role: body.listing.role,
-    summary: body.listing.summary, changeNote: body.listing.changeNote ?? null }
+    summary: body.listing.summary, changeNote: body.listing.changeNote ?? null,
+    declarations: snapshotDeclarationText(config) }
   const listingText = formatListingItemText(words)
   const items = await collectItems(deps, actor, sources, body.selection)
   checkLimits(items, listingText)
-  const agent = await prisma.agent.findUniqueOrThrow({ select: SNAPSHOT_AGENT_SELECT, where: { id: sources.agent.id } })
-  const config = await buildSnapshotConfig(prisma, agent, sources.agent)
   const attribution = attributionFromActorContext(actor, { agentId: agent.id, systemComponent: 'agent-store' })
   const folderLabels = new Map<string, string>()
   const neutralFolder = (path: string | null): string | null => {
