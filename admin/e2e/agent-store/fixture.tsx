@@ -72,9 +72,7 @@ const LeftTo = () => {
 
 const framed = (body: ReactNode) => (
   <LocalBackProvider>
-    <ToastProvider>
-      <div className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]" data-ready="true">{body}</div>
-    </ToastProvider>
+    <div className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]" data-ready="true">{body}</div>
   </LocalBackProvider>
 )
 
@@ -119,7 +117,10 @@ createRoot(root).render(
     <AuthSessionProvider>
       <ApiClientProvider client={fixtureClient}>
         <AgentIdentityProvider>
-          <RouterProvider router={router} />
+          {/* Above the routes, as in the app: a toast outlives the navigation that follows it. */}
+          <ToastProvider>
+            <RouterProvider router={router} />
+          </ToastProvider>
         </AgentIdentityProvider>
       </ApiClientProvider>
     </AuthSessionProvider>
