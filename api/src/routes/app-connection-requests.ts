@@ -1,4 +1,5 @@
-import { AppConnectionRequestSecretSchema, BeginAppConnectionRequestSchema } from '@nessie/schemas'
+import { submitAppConnectionClient, selectAppConnectionResource } from '../services/app-connection-client-actions.js'
+import { AppConnectionRequestClientSchema, AppConnectionRequestResourceSchema, AppConnectionRequestSecretSchema, BeginAppConnectionRequestSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -44,6 +45,36 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(presenter)
   })
 
+  for (const action of ['client', 'resource'] as const) {
+    app.post(`/api/agent-app-connection-requests/:id/${action}`, async (request, reply) => {
+      const actorContext = requireActorContext(request, reply)
+      if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+      if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
+      const params = parseInput(RequestParamsSchema, request.params, reply, 'id')
+      if (!params) return reply
+      const context = buildAppConnectContext(request, reply, actorContext, deps)
+      if (!context) return reply
+      try {
+        if (action === 'client') {
+          const body = parseInput(AppConnectionRequestClientSchema, request.body, reply)
+          if (!body) return reply
+          return createApiResponse(await submitAppConnectionClient(prisma, context, params.id, body))
+        }
+        const body = parseInput(AppConnectionRequestResourceSchema, request.body, reply)
+        if (!body) return reply
+        await selectAppConnectionResource(prisma, context, params.id, body.resourceId)
+        return createApiResponse({ selected: true })
+      } catch (error) {
+        if (error instanceof AppConnectionRequestActionError) {
+          sendApiError(reply, 409, error.code, error.message)
+          return reply
+        }
+        if (sendAppsConnectError(reply, error)) return reply
+        throw error
+      }
+    })
+  }
+
   for (const action of ['secret', 'resume'] as const) {
     app.post(`/api/agent-app-connection-requests/:id/${action}`, async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
@@ -51,7 +82,7 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
       if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
       const params = parseInput(RequestParamsSchema, request.params, reply, 'id')
       if (!params) return reply
-      const secret = action === 'secret' ? parseInput(AppConnectionRequestSecretSchema, request.body, reply) : null
+      const secret = action === 'secret' ? parseInput(AppConnectionRequestClientSchema, AppConnectionRequestResourceSchema, AppConnectionRequestSecretSchema, request.body, reply) : null
       if (action === 'secret' && !secret) return reply
       const context = buildAppConnectContext(request, reply, actorContext, deps)
       if (!context) return reply

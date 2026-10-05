@@ -19,6 +19,7 @@ export type AppConnectOutcome =
   | { status: 'connected'; connectionId: string }
   | { status: 'authorize'; connectionId: string; authorizationUrl: string }
   | { status: 'needs_secret'; connectionId: string }
+  | { status: 'needs_client'; connectionId: string }
 
 /** Dependencies shared by connect, reconnect, and custom-server connection. */
 export type AppConnectContext = {
@@ -26,6 +27,7 @@ export type AppConnectContext = {
   prisma: PrismaClient
   actorContext: AuthorizedActionContext
   oauth: {
+    clientResolution?: import('../oauth-client-resolution.js').OAuthClientResolutionConfig
     callbackUrl: string
     stateStore?: OAuthStateStore
     secretStore?: SecretStore
