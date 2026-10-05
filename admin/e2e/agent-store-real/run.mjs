@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { tmpdir } from 'node:os'
 import { PrismaClient } from '@prisma/client'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, REPO_ROOT, databaseUrl } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, databaseUrl } from '../navigation/lib/config.mjs'
 import { seedTeam } from '../navigation/lib/seed.mjs'
 import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 import { call, eventually } from './http.mjs'
@@ -12,7 +13,8 @@ import { invisible, runRecalls, verifyInstall } from './persisted.mjs'
 import { person, sourceAgent, switchTo, tenancy } from './seed.mjs'
 import { approve, install, openPerson, publish } from './walk.mjs'
 
-const SHOTS = resolve(REPO_ROOT, 'e2e', 'screenshots', 'agent-store-real')
+const SHOTS = resolve(process.env.AGENT_STORE_REAL_ARTIFACTS_DIR ?? tmpdir(),
+  `agent-store-real-${Date.now()}`)
 const url = databaseUrl()
 if (!url) throw new Error('agent-store-real requires DATABASE_URL: a fresh migrated throwaway local database')
 if (process.env.NAV_E2E_HEADED === '1') throw new Error('agent-store-real runs headless')
@@ -90,6 +92,7 @@ try {
     teamVersionId: teamPublished.versionId, publicVersionId: publicSubmission.versionId }
   evidence.status = 'passed'
   console.log('agent-store-real: row 30 passed; sibling-team and other-org negative reads passed')
+  console.log(`agent-store-real: evidence ${SHOTS}`)
 } catch (error) {
   evidence.status = 'failed'
   evidence.error = String(error)
