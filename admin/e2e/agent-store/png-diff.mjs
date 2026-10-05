@@ -71,17 +71,22 @@ export const decodePng = (file) => {
 }
 
 /**
- * The pixels that differ between two pictures of the same size: how many, and
- * the largest difference in any one channel. `sameSize` false means they
- * cannot be compared at all.
+ * The pixels that differ between two pictures of the same size: how many, how
+ * many of those differ strongly (by more than `STRONG_DISTANCE` levels in a
+ * channel), and the largest difference. `sameSize` false means they cannot be
+ * compared at all.
  */
+export const STRONG_DISTANCE = 64
+
 export const diffPng = (before, after) => {
   const left = decodePng(before)
   const right = decodePng(after)
   if (left.width !== right.width || left.height !== right.height) {
-    return { differing: left.width * left.height, largest: 255, sameSize: false, total: left.width * left.height }
+    const all = left.width * left.height
+    return { differing: all, largest: 255, sameSize: false, strong: all, total: all }
   }
   let differing = 0
+  let strong = 0
   let largest = 0
   for (let row = 0; row < left.height; row += 1) {
     const one = left.rows[row]
@@ -95,9 +100,10 @@ export const diffPng = (before, after) => {
       }
       if (distance > 0) {
         differing += 1
+        if (distance > STRONG_DISTANCE) strong += 1
         largest = Math.max(largest, distance)
       }
     }
   }
-  return { differing, largest, sameSize: true, total: left.width * left.height }
+  return { differing, largest, sameSize: true, strong, total: left.width * left.height }
 }

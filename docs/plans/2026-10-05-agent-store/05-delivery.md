@@ -185,9 +185,11 @@ the decision, and why — so nobody re-litigates a settled point.
   Two loads of the same code differed by a few dozen anti-aliased pixels, a
   level or two each, even on settled frames. So the markup must be identical
   (React's generated ids normalised), a frame is kept once the next one is the
-  same picture, and a pair of pictures passes while fewer than one pixel in
-  five thousand differs and none by more than 48 levels — a line of text one
-  pixel lower fails both limits.
+  same picture, captures use software rendering without sub-pixel text, and a
+  pair of pictures passes while fewer than one pixel in five hundred differs
+  at all and fewer than one in forty thousand differs strongly (by more than
+  64 levels) — the noise moves from run to run and stays faint, where a line
+  of text one pixel lower changes thousands of pixels by a hundred levels.
 - **An agent's store read carries its origin.** The plan had a separate
   `GET /api/agents/:agentId/store-origin`. The agent page asks "can I publish
   this?" and "where did it come from?" every time it opens, so both are one
