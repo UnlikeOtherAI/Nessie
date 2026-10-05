@@ -44,6 +44,17 @@ const list = { ...billingCustomerInvoicesListV1ConformanceFixture, subject,
   invoices: billingCustomerInvoicesListV1ConformanceFixture.invoices.map((invoice) => ({
     ...invoice, scope: { ...invoice.scope, organisation_id: ids.org, team_id: ids.team },
   })) }
+const refunded = (amount, amountMinor) => ({ ...detail.totals.refunded_amount,
+  amount, amount_minor: amountMinor, display: `US$${amount}` })
+const partialRefund = { ...detail, invoice_id: `${detail.invoice_id}_partial`,
+  status: 'partially_refunded', totals: { ...detail.totals, refunded_amount: refunded('10', '1000') } }
+const fullRefund = { ...detail, invoice_id: `${detail.invoice_id}_full`,
+  status: 'refunded', totals: { ...detail.totals, refunded_amount: refunded('50', '5000') } }
+const refundList = { ...list, invoices: [
+  ...list.invoices,
+  ...[partialRefund, fullRefund].map((invoice) => ({ ...list.invoices[0],
+    invoice_id: invoice.invoice_id, status: invoice.status, totals: invoice.totals })),
+] }
 const noteList = { ...list, charge_month: creditNote.charge_month, next_cursor: null,
   invoices: [{ invoice_id: creditNote.invoice_id, kind: creditNote.kind,
     status: creditNote.status, number: creditNote.number,
@@ -85,13 +96,15 @@ try {
           apiRequests.push({ method: route.request().method(), path,
             query: Object.fromEntries(url.searchParams) })
           return route.fulfill({ json: { data: url.searchParams.get('charge_month') === creditNote.charge_month
-            ? noteList : list } })
+            ? noteList : refundList } })
         }
         if (path === '/api/billing/invoices/detail') {
           apiRequests.push({ method: route.request().method(), path,
             query: Object.fromEntries(url.searchParams) })
-          return route.fulfill({ json: { data: url.searchParams.get('invoice_id') === creditNote.invoice_id
-            ? creditNote : detail } })
+          const invoiceId = url.searchParams.get('invoice_id')
+          return route.fulfill({ json: { data: invoiceId === creditNote.invoice_id
+            ? creditNote : invoiceId === partialRefund.invoice_id ? partialRefund
+              : invoiceId === fullRefund.invoice_id ? fullRefund : detail } })
         }
         if (path === '/api/billing/invoices/download') {
           const body = route.request().postDataJSON()
@@ -136,6 +149,17 @@ try {
       assert.match((await readFile(file)).toString(), /^%PDF-/u)
       assert.deepEqual(apiRequests.at(-1), { method: 'POST', path: '/api/billing/invoices/download',
         body: { invoice_id: detail.invoice_id, document_id: detail.document.document_id } })
+      await page.getByRole('button', { name: 'All invoices' }).click()
+      await page.getByRole('button', { name: 'View invoice' }).nth(2).click()
+      await page.getByText('Partially refunded').waitFor()
+      await page.getByText('Refunded US$10').waitFor()
+      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-partial-refund.png`),
+        fullPage: true })
+      await page.getByRole('button', { name: 'All invoices' }).click()
+      await page.getByRole('button', { name: 'View invoice' }).nth(3).click()
+      await page.getByText('Refunded US$50').waitFor()
+      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-full-refund.png`),
+        fullPage: true })
       await page.getByRole('button', { name: 'All invoices' }).click()
       await page.locator('input[type="month"]').fill(creditNote.charge_month)
       await page.getByRole('button', { name: 'View credit note' }).click()
