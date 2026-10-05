@@ -119,7 +119,8 @@ export const ListingItemList = <TItem extends AgentListingItemSummary>({
   }
 
   return (
-    <div className="grid gap-8">
+    // One column that may shrink: a title is cut to the screen, it never widens it.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
       {groups.map(({ group, items: groupRows }) => (
         <section
           data-testid={`listing-group-${group}`}
@@ -132,7 +133,7 @@ export const ListingItemList = <TItem extends AgentListingItemSummary>({
             <span className="text-xs font-normal text-[color:var(--tx3)]">({groupRows.length})</span>
           </h3>
           {group === 'learned' ? (
-            <div className="grid gap-4">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
               {LEARNED_SECTIONS
                 .map((section) => ({ rows: groupRows.filter((item) => learnedSection(item) === section), section }))
                 .filter((entry) => entry.rows.length > 0)

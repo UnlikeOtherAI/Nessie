@@ -1,5 +1,6 @@
 import { ApiClientProvider } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import i18n from 'i18next'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
@@ -122,6 +123,9 @@ if (!(root instanceof HTMLElement)) throw new Error('Agent Store fixture root is
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
 await initializeLocalization()
+// The app's LocalizationProvider keeps the document's language in step; the
+// fixture has none, so it stamps the language the browser's locale chose.
+document.documentElement.lang = i18n.language
 createRoot(root).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>

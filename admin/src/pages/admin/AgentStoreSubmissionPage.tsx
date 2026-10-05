@@ -186,6 +186,7 @@ export const AgentStoreSubmissionPage = () => {
             />
             <div
               aria-labelledby={`agent-store-submission-tab-${tab}`}
+              className="min-w-0"
               data-testid={`agent-store-submission-panel-${tab}`}
               id={`agent-store-submission-tabpanel-${tab}`}
               role="tabpanel"

@@ -137,6 +137,7 @@ export const AgentListingPage = () => {
             />
             <div
               aria-labelledby={`agent-listing-tab-${tab}`}
+              className="min-w-0"
               data-testid={`agent-listing-panel-${tab}`}
               id={`agent-listing-tabpanel-${tab}`}
               role="tabpanel"
