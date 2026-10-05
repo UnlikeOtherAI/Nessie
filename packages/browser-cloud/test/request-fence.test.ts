@@ -48,3 +48,22 @@ test('Fetch fails agent payment requests and lets human-controlled requests proc
   assert.equal(calls.at(-1)?.method, 'Fetch.continueRequest')
   assert.equal(denied.length, 1)
 })
+
+test('a policy read failure rejects the paused request before closing its target', async () => {
+  let listener: Parameters<RequestFenceClient['onProtocolEvent']>[0] | undefined
+  const calls: string[] = []
+  const client = {
+    pageTargetId: () => 'target', attachToTarget: async () => 'page',
+    onProtocolEvent: (callback: typeof listener) => { listener = callback; return () => undefined },
+    call: async (method: string) => { calls.push(method); return {} },
+  } as unknown as RequestFenceClient
+  await installRequestFence(client, {
+    humanControls: async () => { throw new Error('database unavailable') }, denied: async () => undefined,
+  })
+  listener!({ method: 'Fetch.requestPaused', sessionId: 'page', params: {
+    requestId: 'request', resourceType: 'XHR', request: { url: 'https://shop.example/checkout' },
+  } })
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(calls.slice(-2), ['Fetch.failRequest', 'Target.closeTarget'])
+  assert.equal(calls.includes('Fetch.continueRequest'), false)
+})
