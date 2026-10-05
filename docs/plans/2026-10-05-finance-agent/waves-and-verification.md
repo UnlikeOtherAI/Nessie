@@ -56,7 +56,8 @@ Branch `claude/finance-answer-cards`.
 Cases:
 
 - A1 A `single` choice with three options and no other field answers on one
-  press; the body is exactly `{actionKey, values: {k: v}}`.
+  press; the body carries `actionKey` and `values: {k: v}` and no
+  `ownAnswers`.
 - A2 The own answer sends `{actionKey, ownAnswers: {k: text}}` and no value.
 - A3 A `multiple` choice posts an array; submitting with nothing chosen is
   refused beside the form.
