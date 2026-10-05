@@ -54,5 +54,7 @@ export const selectAppConnectionResource = async (prisma: PrismaClient, context:
     probeUserId: context.actorContext.actor.actorId, secretResolver: context.secretResolver,
     managerFactory: context.managerFactory,
   })
+  await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: 'connecting' },
+    data: { status: 'awaiting_grant' } })
   await settleAppConnectionRequest(prisma, requestId)
 }

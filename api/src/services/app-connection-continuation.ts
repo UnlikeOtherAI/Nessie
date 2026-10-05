@@ -21,8 +21,8 @@ export const settleAppConnectionRequest = async (
     } } },
   })
   if (!request || request.continuationRunId) return
-  if (request.mcpInstance?.lifecycleState === 'error' && request.status === 'connecting') {
-    await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: 'connecting' },
+  if (request.mcpInstance?.lifecycleState === 'error' && ['connecting', 'awaiting_grant'].includes(request.status)) {
+    await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: { in: ['connecting', 'awaiting_grant'] } },
       data: { status: 'failed', failureCode: 'CONNECTION_FAILED' } })
     request.status = 'failed'
     request.failureCode = 'CONNECTION_FAILED'
@@ -30,22 +30,26 @@ export const settleAppConnectionRequest = async (
   const state = AgentCardResumeStateSchema.extend({ wait: z.boolean() }).safeParse(request.resumeState)
   const expired = request.expiresAt <= new Date()
   let connected = !expired && request.mcpInstance?.lifecycleState === 'active'
-    && ['connecting', 'awaiting_grant', 'ready'].includes(request.status)
+    && ['awaiting_grant', 'ready'].includes(request.status)
   const card = state.success && !expired
     ? await getAppConnectionRequestPresenter(prisma, state.data.actorContext, requestId) : null
   if (state.success && !expired && !card) return
   const xero = firstPartyProviderOf(request.mcpInstance?.catalogEntry.defaultTransportConfig) === 'xero'
   if (!xero) connected = connected && card?.status === 'ready'
   const teamId = state.success ? state.data.actorContext.tenant.teamId : null
-  if (connected && xero && teamId) {
+  if (connected && xero && teamId && state.success) {
     await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${request.requestedByUserId}:${requestId}`}, 0))`
       await tx.$queryRaw`SELECT id FROM agent_app_connection_requests WHERE id = ${requestId}::uuid FOR UPDATE`
       const live = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId },
-        include: { mcpInstance: { include: { toolRegistryEntries: true } } },
+        include: { mcpInstance: { include: { toolRegistryEntries: true,
+          catalogEntry: { select: { defaultTransportConfig: true } },
+        } } },
       })
-      if (live.expiresAt <= new Date() || !['connecting', 'awaiting_grant', 'ready'].includes(live.status)
-        || live.mcpInstance?.lifecycleState !== 'active' || live.originRunId !== request.originRunId) return
+      if (live.expiresAt <= new Date() || !['awaiting_grant', 'ready'].includes(live.status)
+        || live.mcpInstance?.lifecycleState !== 'active' || live.originRunId !== request.originRunId
+        || live.mcpInstanceId !== request.mcpInstanceId
+        || firstPartyProviderOf(live.mcpInstance.catalogEntry.defaultTransportConfig) !== 'xero') return
       const names = new Set(firstPartyToolDescriptors('xero').map((tool) => tool.name))
       const tools = live.mcpInstance.toolRegistryEntries.filter((tool) => {
         const metadata = tool.metadata as { firstParty?: { provider?: string; effect?: string } } | null
@@ -54,11 +58,21 @@ export const settleAppConnectionRequest = async (
           && names.has(config.toolName ?? '')
           && (metadata.firstParty.effect === 'read' || metadata.firstParty.effect === 'draft')
       })
-      if (tools.length) await setAgentExplicitToolAccessEntries(prisma, {
+      if (tools.length !== names.size) {
+        await tx.agentAppConnectionRequest.update({ where: { id: requestId },
+          data: { status: 'failed', failureCode: 'CONNECTION_FAILED' } })
+        return
+      }
+      await setAgentExplicitToolAccessEntries(prisma, {
         agentId: live.agentId, actorUserId: live.requestedByUserId, actorTeamId: teamId, enabled: true,
         organizationId: live.organizationId, toolRegistryEntryIds: tools.map((tool) => tool.id),
       })
-      await tx.agentAppConnectionRequest.update({ where: { id: requestId }, data: { status: 'ready' } })
+      const granted = await getAppConnectionRequestPresenter(
+        tx as unknown as PrismaClient, state.data.actorContext, requestId,
+      )
+      if (granted?.status === 'ready') {
+        await tx.agentAppConnectionRequest.update({ where: { id: requestId }, data: { status: 'ready' } })
+      }
     })
   }
   if (realtime) await announceAppConnectionRequest(realtime, requestId)
@@ -75,10 +89,10 @@ export const settleAppConnectionRequest = async (
       if (current.originRunId !== request.originRunId || current.requestedByUserId !== request.requestedByUserId
         || current.continuationRunId || ['cancelled', 'superseded'].includes(current.status)) return
       if (current.expiresAt > new Date() && current.status !== 'failed'
-        && !['connecting', 'awaiting_grant', 'ready'].includes(current.status)) return
+        && !['awaiting_grant', 'ready'].includes(current.status)) return
       if (current.expiresAt <= new Date() && !realtime) return
       const stillConnected = connected && current.mcpInstance?.lifecycleState === 'active' && current.expiresAt > new Date()
-        && ['connecting', 'awaiting_grant', 'ready'].includes(current.status)
+        && ['awaiting_grant', 'ready'].includes(current.status)
       if (!stillConnected && current.status !== 'failed' && current.expiresAt > new Date()) return
       const run = await tx.run.findUnique({ where: { id: request.originRunId }, select: { status: true } })
       if (run?.status !== 'waiting_input') return
@@ -89,7 +103,7 @@ export const settleAppConnectionRequest = async (
         return
       }
       const detail = stillConnected ? `Connected to ${readFirstPartyTenant(current.mcpInstance?.transportConfig)?.name ?? 'the app'}.`
-        : `Connection failed: ${request.failureCode ?? 'CONNECTION_FAILED'}.`
+        : `Connection failed: ${current.failureCode ?? 'CONNECTION_FAILED'}.`
       const checkpoint = await tx.runCheckpoint.findUniqueOrThrow({ where: { runId: request.originRunId } })
       await tx.runCheckpoint.update({ where: { runId: request.originRunId }, data: {
         note: `${checkpoint.note}\nConnection result: ${JSON.stringify({ detail, appConnectionRequestId: requestId })}`,
