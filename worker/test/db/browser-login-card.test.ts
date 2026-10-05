@@ -237,6 +237,7 @@ runDatabaseTest('the sign-in card names the owner’s personal session and is wr
   assert.deepEqual(card.browserLogin, {
     agentBrowserId: store.id,
     mode: 'session',
+    sites: [],
     service: 'Example',
     session: 'personal',
   })
