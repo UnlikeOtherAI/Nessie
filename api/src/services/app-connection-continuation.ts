@@ -22,7 +22,7 @@ export const settleAppConnectionRequest = async (
   })
   if (!request || request.continuationRunId) return
   if (request.mcpInstance?.lifecycleState === 'error' && ['connecting', 'awaiting_grant'].includes(request.status)) {
-    await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: 'connecting' },
+    await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: { in: ['connecting', 'awaiting_grant'] } },
       data: { status: 'failed', failureCode: 'CONNECTION_FAILED' } })
     request.status = 'failed'
     request.failureCode = 'CONNECTION_FAILED'
