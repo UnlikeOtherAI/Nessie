@@ -4,7 +4,7 @@ import { reconnectAppConnection, testInstance, writeFirstPartyTenant, type AppCo
 import { AppConnectionRequestActionError, APP_CONNECTION_REQUEST_ACTION_ERROR_CODES } from './app-connection-request-actions.js'
 import { getAppConnectionRequestPresenter } from './app-connection-request-presenter.js'
 
-const refuse = (): never => {
+const refuse: () => never = () => {
   throw new AppConnectionRequestActionError(APP_CONNECTION_REQUEST_ACTION_ERROR_CODES.NOT_READY,
     'This connection is no longer waiting for this action.')
 }
