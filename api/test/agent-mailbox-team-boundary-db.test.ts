@@ -6,6 +6,8 @@ import Fastify, { type LightMyRequestResponse } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
+import { updateAgentMailbox } from '@nessie/team-admin'
+
 import { registerAgentMailboxRoutes } from '../src/routes/agent-mailbox.js'
 
 /**
@@ -98,6 +100,11 @@ for (const role of ['admin', 'owner'] as const) {
       const change = { sendPolicy: 'auto' }
       sameAsMissing(await call('PATCH', fixture.agent.id, change), await call('PATCH', randomUUID(), change), 'change')
       sameAsMissing(await call('DELETE', fixture.agent.id), await call('DELETE', randomUUID()), 'retire')
+      const mailbox = await prisma.agentMailbox.findUniqueOrThrow({ where: { agentId: fixture.agent.id } })
+      assert.equal(await updateAgentMailbox(prisma, {
+        mailboxId: mailbox.id, organizationId: fixture.organizationId,
+        sendPolicy: 'auto', teamId: fixture.b.team.id,
+      }), null, 'the shared service refuses before mutating a sibling team mailbox')
       const untouched = await prisma.agentMailbox.findUniqueOrThrow({
         select: { retiredAt: true, sendPolicy: true },
         where: { agentId: fixture.agent.id },
