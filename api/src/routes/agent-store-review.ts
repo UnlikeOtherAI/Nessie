@@ -19,7 +19,6 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { actorAndParams, handle } from './agent-store.js'
-import { requestIds } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
 import { sendAttachmentDownload } from './uploads.js'
 

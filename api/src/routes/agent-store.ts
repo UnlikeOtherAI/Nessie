@@ -50,7 +50,7 @@ import {
   sendAgentModelSelectionError,
   sendProtectedPolicyError,
 } from './agent-route-errors.js'
-import { createKnowledgeAccess, requestIds } from './knowledge-base-access.js'
+import { createKnowledgeAccess } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
 import { sendAttachmentDownload } from './uploads.js'
 
