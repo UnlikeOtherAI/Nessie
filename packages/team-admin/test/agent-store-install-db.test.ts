@@ -117,6 +117,14 @@ dbTest('an added agent is the installer’s, on their choices, with what the lis
         assert.ok(agent.avatarAttachmentId && agent.avatarAttachmentId !== pictureId, 'the picture is copied, not shared')
         const copy = await prisma.attachment.findUniqueOrThrow({ where: { id: agent.avatarAttachmentId ?? '' } })
         assert.equal(copy.organizationId, seed.otherOrganization.id)
+        assert.equal(copy.filename, 'agent-picture', 'no original attachment filename travels')
+        const core = await prisma.knowledgePage.findMany({
+          where: { space: { ownerAgentId: agent.id }, documentRole: { in: ['identity', 'working_rules'] } },
+          select: { publishedVersion: { select: { origin: true, trust: true } } },
+        })
+        assert.equal(core.length, 2)
+        assert.ok(core.every((page) => page.publishedVersion?.origin === 'import'
+          && page.publishedVersion.trust === 'unverified_import'), 'canonical instructions carry import provenance')
 
         const triggers = await prisma.agentTrigger.findMany({ where: { agentId: agent.id } })
         assert.deepEqual(triggers.map((trigger) => [trigger.type, trigger.status, trigger.enabled]), [['scheduled', 'paused', false]],
@@ -142,6 +150,7 @@ dbTest('an added agent is the installer’s, on their choices, with what the lis
         assert.equal(await prisma.run.count({ where: { agentId: agent.id } }), 0)
         assert.equal(JSON.stringify(agent).includes(seed.agents.steward.id), false)
         const install = await prisma.agentListingInstall.findUniqueOrThrow({ where: { agentId: agent.id } })
+        assert.equal(install.includeLearned, true, 'the installer’s learned-memory choice persists')
         assert.deepEqual([install.listingId, install.teamId], [listing.id, seed.otherTeam.id])
         assert.equal((await prisma.agentListing.findUniqueOrThrow({ where: { id: listing.id } })).installCount, 1)
       } finally {
