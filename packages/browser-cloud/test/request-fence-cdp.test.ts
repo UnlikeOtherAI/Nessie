@@ -21,6 +21,7 @@ test('real Chrome fences redirect, script request and popup; human control bypas
       'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost',
       '-keyout', key, '-out', cert,
     ], { stdio: 'ignore' })
+    let fixtureCdp: RequestFenceClient | undefined
     const received: string[] = []
     const server = createServer({ key: readFileSync(key), cert: readFileSync(cert) }, (request, reply) => {
       received.push(request.url ?? '')
@@ -36,6 +37,10 @@ test('real Chrome fences redirect, script request and popup; human control bypas
       `--user-data-dir=${join(folder, 'profile')}`, '--ignore-certificate-errors', '--no-first-run',
       '--disable-popup-blocking', 'about:blank'], { stdio: 'ignore', windowsHide: true })
     t.after(async () => {
+      await fixtureCdp?.call('Browser.close', {}, { sessionId: null }).catch(() => undefined)
+      for (let retry = 0; retry < 30 && child.exitCode === null && child.signalCode === null; retry += 1) {
+        await pause(100)
+      }
       await new Promise<void>((resolve) => server.close(() => resolve()))
       if (process.platform === 'win32' && child.pid && (child.exitCode === null && child.signalCode === null)) {
         try {
@@ -59,6 +64,7 @@ test('real Chrome fences redirect, script request and popup; human control bypas
     })
     assert.ok(provider?.connect)
     const cdp = await provider.connect(endpoint)
+    fixtureCdp = cdp as RequestFenceClient
     t.after(() => cdp.close())
     await cdp.attachToPage()
     let human = false
