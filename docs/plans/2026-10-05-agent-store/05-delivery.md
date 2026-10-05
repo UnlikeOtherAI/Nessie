@@ -5,16 +5,18 @@ each piece is proven, which standards change, and what is still open.
 
 ## Who builds what
 
-- **Fable** (the session that wrote this plan): the plan; the wire contract in
-  `@nessie/schemas`; **every admin screen** — the shared catalogue extraction,
-  the store, a listing, the add dialog, the publish flow, the review pair, the
-  agent page's doorways, the catalogue in seven languages, the fixture suite;
-  integration of every branch; adjudication of every deviation and review
-  finding.
-- **Opus agents**: everything else, in the waves below, each from a brief that
-  names its paths, the contract's exported names and its gates. The plan wins
-  over a brief; the code wins over the plan — and the deviation is reported,
-  then written into this chapter.
+The initial Claude implementation supplied the plan, contract, tables, screens,
+translations and two server branches. Codex now integrates the MVP with Sol
+coding three coherent areas: server/checks and memory seeding, real-stack browser
+verification and UI wiring, and independent review/repair of the two side fixes.
+Each works in an exclusive worktree and pushes scoped commits; the orchestrator
+reviews and integrates them before updating the feature PR. The two confirmed
+side fixes retain separate PRs, as requested in the handoff.
+
+The feature remains one integrated server-and-screens delivery through #1123.
+No successful fixture run substitutes for the real-stack test below. Final gate
+results belong in this log with their tested revision; unfinished checks stay
+unfinished.
 
 ## Waves
 
@@ -228,7 +230,8 @@ the decision, and why — so nobody re-litigates a settled point.
 
 ### Wave 1a — tables (`agent-store/w1a-tables`, `e76e5a149`, `fa06009cd`)
 
-As the wave reported them; the branch is pushed and not yet reviewed or merged.
+The tables are integrated into the feature branch; final feature delivery is
+subject to the verification checklist above.
 
 - **Refusals carry `statusCode`, one per code**, like the package's other coded
   errors, and map through `sendApiError`.
