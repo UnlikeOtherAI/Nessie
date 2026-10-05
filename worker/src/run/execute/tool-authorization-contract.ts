@@ -93,4 +93,3 @@ export type ToolAuthorizationHooks = {
   // (the delegate sub-agent) keep their previous recording behaviour exactly.
   emitAudit?: ToolAuthorizationAuditEmitter
 }
-
