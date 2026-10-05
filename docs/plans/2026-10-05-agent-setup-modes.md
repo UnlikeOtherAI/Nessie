@@ -38,14 +38,21 @@ the code and this disagree, the code wins and the deviation is reported.
    *model picker* is restricted to the levels. Simple setup uses the ladder
    whenever one resolves, so the effective read gains `ladder` beside `tiers`
    rather than changing what `tiers` means.
-6. **What credits buy is the operator's statement, not arithmetic.** Each
-   installation level may carry an estimate — "1,000 credits ≈ 400 replies or
-   30 longer tasks" — typed by the operator, who alone knows what a model
-   costs here. Nessie never derives it from tokens, provider prices, markup or
-   money ([customer-billing.md](../standards/customer-billing.md)); it stores
-   two integers and a reference amount, and prints them. Estimates follow the
-   **model**: an organisation or team level on a model the installation's
-   ladder also names shows that estimate, any other model shows none.
+6. **What credits buy is worked out from today's prices, never typed.**
+   Ondrej, 2026-10-05: prices move all the time, so nobody maintains
+   estimates. The server computes "10,000 credits ≈ 2,400 replies or 100
+   longer tasks" when it is asked, from the price the model service (Ledger)
+   publishes for the model in the same catalogue the picker reads. Every
+   level gets one, whichever scope chose its model. The installation's setup
+   holds only what no price list carries: the amount of credits to state it
+   for, and how many credits a US dollar of model cost consumes here.
+   This is a deliberate, narrow exception to "Nessie never converts tokens,
+   provider cost or money into credits"
+   ([customer-billing.md](../standards/customer-billing.md)): a rounded,
+   labelled display estimate, never a charge, a limit, a balance or a
+   statement line, and no price, rate or token count reaches a customer's
+   browser. The conversion duplicates one commercial term UOA owns; a
+   UOA-authored rate should replace the typed number when UOA offers one.
 7. **"What it is" decides the rest, and the model decides that.** Simple's
    **Suggest a setup** hands the description to the Design Assistant, which
    fills the same form through its existing tools — name, role, instructions,
@@ -65,10 +72,21 @@ the code and this disagree, the code wins and the deviation is reported.
 
 ```ts
 export const ModelTierEstimateSchema = z.object({
-  replies: z.number().int().positive().max(10_000_000).nullable(),
-  tasks: z.number().int().positive().max(10_000_000).nullable(),
+  replies: z.number().int().positive().max(1_000_000_000).nullable(),
+  tasks: z.number().int().positive().max(1_000_000_000).nullable(),
 })
 export const MODEL_TIER_REFERENCE_CREDITS_DEFAULT = 1000   // MIN 100, MAX 10_000_000
+export const MODEL_TIER_REFERENCE_WORKLOADS = {
+  reply: { inputTokens: 8_000, outputTokens: 600 },
+  task: { inputTokens: 200_000, outputTokens: 10_000 },
+}
+// Pure; the one place the arithmetic lives. Two significant figures, rounded
+// down; null without a conversion, with either rate unpublished, or at $0.
+export const estimateModelTierYield: (input: {
+  creditsPerUsd: number | null
+  price: { inputPerMillion: number | null; outputPerMillion: number | null } | null
+  referenceCredits: number
+}) => ModelTierEstimate | null
 
 export const EffectiveModelTierSchema = ModelTierSchema.extend({
   estimate: ModelTierEstimateSchema.nullable(),
@@ -86,17 +104,16 @@ export const ModelTierSourceScopeSchema = z.enum(['installation', 'organization'
 //   above: { value: ModelTiersValue | null, setAtScope: ModelTierSourceScope | null }
 // — what this level would use with no row of its own.
 
-export const InstallationModelTierSchema = ModelTierSchema.extend({
-  estimate: ModelTierEstimateSchema.nullable(),
-})
 export const InstallationModelTiersValueSchema = z.object({
   enabled: z.boolean(),
-  tiers: z.array(InstallationModelTierSchema).max(5),
+  tiers: z.array(ModelTierSchema).max(5),                 // no estimate is stored
   referenceCredits: z.number().int().min(100).max(10_000_000),
+  creditsPerUsd: z.number().int().min(1).max(1_000_000).nullable(),  // null: no estimates
 })
 export const InstallationModelTiersSettingsSchema = z.object({
   value: InstallationModelTiersValueSchema.nullable(),
   locked: z.boolean(),
+  preview: z.array(EffectiveModelTierSchema),             // saved tiers, estimated now
   choices: z.array(ModelTierChoiceSchema).nullable(),
   catalogueError: z.object({ code: z.string(), message: z.string() }).nullable(),
 })
@@ -133,6 +150,7 @@ model InstallationSetting {
 
 The one key is `MODEL_TIERS_SETTING_KEY` (`inference.modelTiers`), its value an
 `InstallationModelTiersValue`. No generic installation-settings route is added.
+No price and no estimate is ever stored, here or anywhere.
 
 ### Resolution — `packages/team-admin/src/model-tiers.ts`
 
@@ -146,11 +164,23 @@ The one key is `MODEL_TIERS_SETTING_KEY` (`inference.modelTiers`), its value an
 - `EffectiveModelTiers.ladder`: the value in force's tiers, sorted, whether or
   not `enabled`. Still **not** filtered by availability — the client
   intersects with its own filtered options, as the picker does.
-- `ladder[n].estimate`: the installation tier with the **same
-  `(provider, model)`**, its `estimate`; else null. Independent of which scope
-  set the ladder.
+- `ladder[n].estimate`: `estimateModelTierYield` over the installation's
+  `creditsPerUsd` and `referenceCredits` and the model's price from
+  `listLedgerModelServicePrices`
+  (`packages/team-admin/src/ledger-agent-model-catalog.ts`) — the published
+  US dollar token prices of the catalogue the picker already reads. Computed
+  for every entry, whichever scope set the ladder. Null when the installation
+  has no value or a null `creditsPerUsd`, when the model has no published
+  price, and for every entry when the price list cannot be read: a failed
+  price read never fails the levels read, it only leaves the estimates out.
+  The price list may be held in process for up to 60 seconds and is never
+  persisted. A pricing profile an organisation typed for its own telemetry
+  is not consulted: the estimate is what the model service charges.
 - `referenceCredits`: the installation's, when at least one `ladder` entry has
   a non-null estimate; else null.
+- An installation value with no tiers is not a ladder — the walk goes on as
+  if it had none, and `above.value` is null — but its two numbers still give
+  an organisation's own levels their estimates.
 - `ModelTiersSettings.above`: the walk's answer with this scope's own row left
   out. At a team under an organisation row it is the organisation's; at an
   organisation it is the installation's (`setAtScope: 'installation'`) or
@@ -175,6 +205,10 @@ Changes to the existing `PUT …/settings`:
 - Under an installation lock, an organisation **or** team write that carries a
   value is refused `409 SETTING_LOCKED_ABOVE`; clearing (`value: null`) passes.
 
+`GET …/installation` answers `preview`: the saved tiers through the same
+estimate as `ladder`, so the page shows what people are shown; empty with no
+value. `PUT` answers the same, recomputed.
+
 `PUT …/installation` refusals: `403` without `superAdmin`;
 `MODEL_TIERS_DUPLICATE_LEVEL`, `MODEL_TIERS_DUPLICATE_MODEL`,
 `MODEL_TIERS_EMPTY` as for a scope; `MODEL_TIER_MODEL_UNAVAILABLE` when a pair
@@ -183,7 +217,7 @@ that switched the pair off is simply not offered that level), with the
 unchanged-level pass; `503` with Ledger's code when the catalogue cannot be
 read; the settings read still answers then, `choices: null`.
 A write emits `inference.model_tiers.installation_updated` — enabled, tier
-count, how many tiers carry an estimate, locked; no model names, no figures.
+count, whether a conversion is set, locked; no model names, no figures.
 
 `PATCH /api/auth/me/preferences` accepts `agentSetupMode`.
 
@@ -256,9 +290,8 @@ side by side (`repeat(auto-fit, minmax(13rem, 1fr))`), stacked below.
 - The estimate line is printed only for a level that has one; with both
   figures "≈ R replies or T longer tasks", with one, that one. Numbers use the
   active locale's grouping.
-- Under the group, when any card has an estimate: "Estimates for typical work,
-  set by whoever runs this Nessie. What an agent actually uses depends on the
-  work."
+- Under the group, when any card has an estimate: "Estimates for typical work
+  at today's model prices. What an agent actually uses depends on the work."
 - **Custom** card, last, only when the selection is not a level: the model's
   own name (a plan's funding label as the picker words it), "Set in Advanced",
   selected, and choosing a level replaces it.
@@ -293,14 +326,23 @@ Simple:
 `router-lazy-pages.ts`, `router.tsx`, `admin-nav-items.tsx` (+ its translation
 key) and the Advanced pattern in `admin-organization-surfaces.ts`.
 
-- The ladder editor of AI models (`ModelTierLadder`), each level with a third
-  line: `≈ [ 400 ] replies   [ 30 ] longer tasks` — two whole-number inputs,
-  blank meaning unsaid, disabled until the level has a model.
-- **Estimates are for** `[ 1,000 ]` **credits** — one number for the ladder.
+- The ladder editor of AI models (`ModelTierLadder`). Under each level that
+  has a model, one read-only line from `preview`: "Shown to people now:
+  10,000 credits ≈ 2,400 replies or 100 longer tasks"; "The estimate appears
+  once this is saved." for a model changed and not yet saved; "No price is
+  published for this model, so people see no estimate."; nothing when no
+  conversion is set.
+- **Show what this many credits buy** `[ 1000 ]` and **Credits used per US$1
+  of model cost** `[ 1300 ]`, side by side from `md`. The second may be
+  blank — this Nessie does not charge credits — and then no estimate is shown
+  anywhere. Its help says 1,000 credits are US$1, so 1,300 is cost plus 30%,
+  and that it must match the tariff in UnlikeOtherAI.
 - **Offer only these in the model picker** — the `enabled` default.
 - **Organisations can't set their own levels** — the lock.
-- One Save for all of it; Discard; the catalogue-unreadable notice as on AI
-  models. A saved level whose model Ledger withdrew is flagged on its row.
+- One Save for all of it — the value is sent even with no level, since the
+  two numbers stand on their own; Discard; the catalogue-unreadable notice as
+  on AI models. A saved level whose model Ledger withdrew is flagged on its
+  row.
 
 ## Who builds what
 
@@ -327,7 +369,8 @@ fixture did not answer. Admin typecheck and lint pass.
 | Settings tab | `page/AgentSettingsTab.tsx`, `setup/SimpleAgentSettings.tsx`, `setup/AgentSetupModeSwitch.tsx` |
 | Form | `page/useAgentConfigForm.ts`: `capabilityChoices`, `hasModelLadder`, `modelLadderSettled`, `referenceCredits`; the leading model prefers the ladder |
 | Preference | `facades/auth/hooks.ts` `useAgentSetupModeSetting` |
-| Installation | `pages/admin/ModelLevelsPage.tsx`, `features/model-tiers/InstallationModelLevels.tsx`, `installation-tiers-draft.ts`; `ModelTierLadder` `renderExtra` |
+| Installation | `pages/admin/ModelLevelsPage.tsx`, `features/model-tiers/InstallationModelLevels.tsx`, `installation-tiers-draft.ts`; `ModelTierLadder` `renderExtra`; the preview line `installation-model-levels-preview-<n>` |
+| Estimate wording | `features/model-tiers/estimate-copy.ts`, shared by the cards and the setup page |
 | Organisation inherits | `features/model-tiers/ModelTiersSettings.tsx`, `model-tiers-draft.ts` (`canInherit`, `inheritedValue`); team chips in `pages/settings/team/TeamOverridesPage.tsx` |
 | Facade | `facades/inference-models/model-tiers.ts` `useInstallationModelTiers`, `useSaveInstallationModelTiers` |
 | Copy | namespace `agentSetup` — `en-GB` is written; the other six hold the English text until wave 3. `shell.json` `modelLevels` is translated in all seven |
@@ -362,8 +405,9 @@ Fixture suite cases (wave 3), each at both widths unless said:
 1. New agent lands on Simple; with the preference `advanced`, on Advanced;
    switching writes the preference once per change and never for Assistant.
 2. Three levels with estimates: cards in level order, the estimate line per
-   card, the footnote; a level with one figure prints one; a level with none
-   prints no line.
+   card, the footnote; a level with one figure prints one; a level whose model
+   has no published price prints no line; an installation with no conversion
+   (`levels=bare`) prints none and no footnote.
 3. Choosing a card posts that level's `(provider, model)` on Create; the web
    switch off posts `web_search`, `web_fetch`, `http_fetch` as `false` and on
    posts none of them.
@@ -378,8 +422,11 @@ Fixture suite cases (wave 3), each at both widths unless said:
 7. Settings' web switch: one `PUT` with only ordinary keys; a refused write
    puts the switch back and says so.
 8. A built-in agent and a reader: no switch, today's tab.
-9. Default model levels: five rows, estimates disabled without a model, one
-   `PUT` with the whole value, `locked`, and blank estimates as null; not the
+9. Default model levels: five rows, the preview line under each saved level,
+   "appears once this is saved" after its model is changed, one `PUT` with
+   the whole value (`referenceCredits`, `creditsPerUsd` — blank as null —
+   `enabled`, `tiers` without estimates) and `locked`, the answer's new
+   preview drawn, a conversion out of range refused on its field; not the
    operator: the gate's sentence.
 10. AI models, organisation: with an installation ladder the source choice
     appears, "use the installation's" shows it read-only and Save sends
@@ -387,7 +434,16 @@ Fixture suite cases (wave 3), each at both widths unless said:
     the installation locked it.
 
 API and database (wave 1): the cascade at each of the six row combinations,
-both locks, estimates following a model onto another scope's level,
-`referenceCredits` null without estimates, each refusal code, the audit row,
-tenant isolation of organisation rows, and one test shown failing with the
-resolver's installation step removed.
+both locks, an estimate on an organisation's and a team's own level from the
+installation's two numbers, estimates null with no installation value, with a
+null conversion, for an unpriced model and when the price read fails (the
+levels still answered), `referenceCredits` null without estimates, `preview`,
+each refusal code, the audit row, tenant isolation of organisation rows, and
+one test shown failing with the resolver's installation step removed.
+`estimateModelTierYield` itself is unit-tested in `@nessie/schemas`: the
+worked figures below, rounding down to two significant figures, less than one
+as null, a free model as null.
+
+Worked figures at 1,300 credits per dollar and 10,000 reference credits:
+$0.05/$0.40 per million → 12,000 replies, 540 tasks; $0.25/$2 → 2,400 and
+100; $3/$15 → 230 and 10; $15/$75 → 46 and 2.
