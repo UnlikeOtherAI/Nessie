@@ -51,6 +51,16 @@ export const publish = async (person, sourceId, token, audience) => {
   })
   await page.waitForFunction(() => document.querySelector('[data-testid="publish-strip"]')
     ?.getAttribute('data-gate-ready') === 'true')
+  const fit = await page.getByTestId('publish-items').evaluate((nav) => {
+    const panel = document.querySelector('[data-testid="publish-item-panel"]')
+    const right = nav.getBoundingClientRect().right
+    return {
+      columns: innerWidth < 1024 || !panel || right <= panel.getBoundingClientRect().left,
+      rows: [...nav.querySelectorAll('[data-testid="publish-item-select"]')]
+        .every((row) => row.getBoundingClientRect().right <= right + 1),
+    }
+  })
+  assert.deepEqual(fit, { columns: true, rows: true }, 'long learned titles stay inside the item column')
   await snap(`publish-${audience}-ready`)
   const action = audience === 'global' ? 'Send for review' : 'Publish to your team'
   const sent = page.waitForResponse((response) => response.request().method() === 'POST'
@@ -82,6 +92,8 @@ export const install = async (person, slug, name) => {
   const result = (await response.json()).data
   await page.waitForURL(`**/admin/agents/${result.agentId}`)
   await page.getByText(`${name} is in your team.`, { exact: true }).waitFor()
+  await page.getByRole('heading', { exact: true, name }).waitFor()
+  await page.getByTestId('agent-manager').waitFor()
   await snap('installed')
   return result.agentId
 }
