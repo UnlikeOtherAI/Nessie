@@ -298,14 +298,14 @@ const isWholeLine = (text: string, start: number, end: number): boolean =>
 
 /**
  * `enc.blob`. A base64 or hex run of 256 characters or more — base64 wrapped
- * across lines counts as one run. A run needs two character classes, so a
- * ruled line of `=` or `-` is not a blob.
+ * across lines counts as one run. Only a run of two character classes or more
+ * is encoded material at all, so a ruled line of `=` or `-` neither is a blob
+ * nor joins the line after it into one.
  */
 export const detectEncodedBlobs = (text: string): TextSpan[] => {
-  const runs = [...text.matchAll(BLOB_RUN)].map((match) => ({
-    end: (match.index ?? 0) + match[0].length,
-    start: match.index ?? 0,
-  }))
+  const runs = [...text.matchAll(BLOB_RUN)]
+    .filter((match) => characterClasses(match[0]) >= 2)
+    .map((match) => ({ end: (match.index ?? 0) + match[0].length, start: match.index ?? 0 }))
   const groups: Array<{ start: number; end: number; size: number; lastStart: number; lastSize: number }> = []
   for (const run of runs) {
     const size = run.end - run.start
@@ -324,7 +324,6 @@ export const detectEncodedBlobs = (text: string): TextSpan[] => {
     }
   }
   return groups
-    .filter((group) => group.size >= BLOB_MIN_CHARACTERS
-      && characterClasses(text.slice(group.start, group.end).replace(/\r?\n/g, '')) >= 2)
+    .filter((group) => group.size >= BLOB_MIN_CHARACTERS)
     .map((group) => ({ end: group.end, start: group.start }))
 }

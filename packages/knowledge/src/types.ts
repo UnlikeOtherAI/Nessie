@@ -425,6 +425,8 @@ export type AgentCoreMigrationDraft = {
 }
 
 export type AgentCoreMigrationInput = {
+  origin?: KnowledgeDocumentOrigin
+  trust?: KnowledgeDocumentTrust
   agentId: string
   authorId: string
   authorType: KnowledgeAuthorType
@@ -454,6 +456,8 @@ export type AgentCoreDocumentUpdateDraft = {
  * them together.
  */
 export type AgentCoreDocumentUpdateInput = {
+  origin?: KnowledgeDocumentOrigin
+  trust?: KnowledgeDocumentTrust
   agentId: string
   authorId: string
   authorType: KnowledgeAuthorType

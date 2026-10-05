@@ -17,6 +17,8 @@ import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract
 import type { KnowledgeProvider } from './types.js'
 import type {
   KnowledgeAuthorType,
+  KnowledgeDocumentOrigin,
+  KnowledgeDocumentTrust,
   KnowledgePageVersionBasisScope,
   KnowledgePageVersionDisclosureSource,
 } from './types.js'
@@ -94,6 +96,9 @@ export type CanonicalAgentCore = {
 }
 
 export type EnsureCanonicalAgentCoreInput = {
+  /** Provenance of newly provisioned files, e.g. a published store copy. */
+  origin?: KnowledgeDocumentOrigin
+  trust?: KnowledgeDocumentTrust
   agentId: string
   attribution: LedgerAttribution
   authorId: string
@@ -238,6 +243,8 @@ export const ensureCanonicalAgentCore = async (
             authorId: input.authorId,
             authorType: input.authorType,
             drafts: staged,
+            ...(input.origin ? { origin: input.origin } : {}),
+            ...(input.trust ? { trust: input.trust } : {}),
             organizationId: input.organizationId,
             projectId,
             spaceId: home.spaceId,
@@ -247,6 +254,8 @@ export const ensureCanonicalAgentCore = async (
             authorId: input.authorId,
             authorType: input.authorType,
             drafts: staged,
+            ...(input.origin ? { origin: input.origin } : {}),
+            ...(input.trust ? { trust: input.trust } : {}),
             organizationId: input.organizationId,
             projectId,
             spaceId: home.spaceId,

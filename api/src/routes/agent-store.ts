@@ -14,6 +14,7 @@ import {
   AgentStoreListResponseSchema,
   AgentStoreMineResponseSchema,
   AgentStorePublicationSchema,
+  AgentStoreOriginSchema,
   AgentStorePublishableAgentsResponseSchema,
   AgentStoreRemoveBodySchema,
   type AuthorizedActionContext,
@@ -41,6 +42,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { seedAgentStoreMemories } from '../services/agent-store-seeding.js'
 import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
 import { resolveMemoryReadableScopeKeys } from '../services/memory-gate.js'
 import {
@@ -263,6 +265,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
       // person, as `POST /api/agents` arranges through its viewer.
       enterKnowledgeInferenceActorContext(input.actor)
       const installed = await installAgentListing(prisma, store, input.actor, input.params.slug, body)
+      await seedAgentStoreMemories(deps, input.actor, installed.agentId).catch(() => undefined)
       await emitAuditEvent(prisma, {
         action: 'agent_listing.installed',
         actorContext: input.actor,
@@ -347,6 +350,16 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     return createApiResponse(
       AgentStorePublishableAgentsResponseSchema.parse(await listPublishableAgents(prisma, store, actor)),
     )
+  })
+
+  app.post('/api/agents/:agentId/store/load-learned', async (request, reply) => {
+    const input = actorAndParams(deps, request, reply, AgentParamsSchema)
+    if (!input) return reply
+    return handle(reply, async () => {
+      await seedAgentStoreMemories(deps, input.actor, input.params.agentId)
+      const publication = await getAgentStorePublication(prisma, store, input.actor, input.params.agentId)
+      return createApiResponse(AgentStoreOriginSchema.parse(publication.origin))
+    })
   })
 
   app.get('/api/agents/:agentId/store', async (request, reply) => {

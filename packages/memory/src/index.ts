@@ -31,6 +31,7 @@ export {
 } from './consolidation-candidates.js'
 export {
   DUPLICATE_SIMILARITY,
+  filingForKind,
   mentionsPrivateSource,
   privateSourceIdentifiers,
   SUPERSEDE_SIMILARITY,
