@@ -47,6 +47,8 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
   await f.prisma.agent.update({ where: { id: f.agentId }, data: { systemSlug: CFO_SLUG, systemManaged: true } })
   await f.prisma.channel.update({ where: { id: f.context.channel.id },
     data: { dmKey, systemChannelType: 'system_agent', type: 'dm', visibility: 'private' } })
+  await f.prisma.knowledgeSpace.update({ where: { id: f.spaceId },
+    data: { visibility: 'private', userId: f.userId, createdBy: f.userId } })
   const consumedSources = createConsumedSourceSink()
   const actorContext = {
     ...f.context.actorContext,
