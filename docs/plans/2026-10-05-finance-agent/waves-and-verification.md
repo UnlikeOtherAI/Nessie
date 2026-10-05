@@ -216,7 +216,7 @@ twice.
 ## Integrated core regression command
 
 With `DATABASE_URL` and the deterministic hosted test encryption ring exported,
-run `pnpm exec turbo run test:finance-core --concurrency=2` for answer-card
+run `pnpm exec turbo run test:finance-core --concurrency=1` for answer-card
 presses, typed replies, expiry, steering, Pause/Continue checkpoints, PDF
 reading and CFO home/blueprint checks. Turbo builds dependencies first and
 orders the API’s focused task after the worker’s to protect the database.
