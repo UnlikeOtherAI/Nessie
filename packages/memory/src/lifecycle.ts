@@ -250,7 +250,7 @@ export const forgetThoughtOfRecord = async (
        ${THOUGHT_TEAM_JOINS_SQL}
        WHERE th.id = $1::uuid AND th.organization_id = $2::uuid AND th.deleted_at IS NULL
          AND th.metadata->>'remember_admission' IS NOT NULL
-         AND (($5::text IS NULL AND th.metadata->>'remember_agent_id' = $4)
+         AND (($5::text IS NULL AND th.audience_type <> 'user' AND th.metadata->>'remember_agent_id' = $4)
            OR (th.audience_type = 'user' AND th.audience_id::text = $5
              AND th.metadata->>'remember_asker_id' = $5))
          AND ${thoughtInTeamSql(3)}
