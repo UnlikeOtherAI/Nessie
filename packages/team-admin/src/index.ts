@@ -355,3 +355,54 @@ export { reorderEpicInColumn, type EpicColumnOrderError } from './epic-column-or
 export * from './project-directory.js'
 
 export * from './agent-store/checks/stored-findings.js'
+
+// The Agent Store: catalogue, publishing, review, adding an agent, alerts.
+export {
+  AGENT_STORE_PAGE_LIMIT,
+  AGENT_STORE_PAGE_LIMIT_MAX,
+  AGENT_STORE_SEARCH_LIMIT,
+  AGENT_STORE_SHELF_LIMIT,
+  listAgentListings,
+} from './agent-store/catalogue/list.js'
+export { searchAgentListings } from './agent-store/catalogue/search.js'
+export {
+  getAgentListing,
+  listListingItems,
+  readListingItemText,
+  resolveListingAvatar,
+} from './agent-store/catalogue/detail.js'
+export {
+  getAgentStorePublication,
+  listMyListings,
+  listPublishableAgents,
+} from './agent-store/publish/publication.js'
+export { buildPublishInventory } from './agent-store/publish/inventory.js'
+export { createDraftVersion, type DraftCreated } from './agent-store/publish/collect.js'
+export { getVersionDetail, readVersionItem } from './agent-store/publish/version-read.js'
+export {
+  decideFinding,
+  discardVersion,
+  patchItem,
+  patchVersion,
+  prepareVersionAgain,
+  takeBackVersion,
+} from './agent-store/publish/version.js'
+export { publishOrSubmitVersion, type PublishOutcome } from './agent-store/publish/publish.js'
+export { removeListing, withdrawListing, type ListingTakenDown } from './agent-store/publish/withdraw.js'
+export { AGENT_STORE_INSTALL_MEMORY_ORIGIN, readAgentStoreOrigin } from './agent-store/publish/origin.js'
+export { decideSubmission, type SubmissionDecided } from './agent-store/review/decide.js'
+export {
+  getSubmission,
+  listSubmissions,
+  readSubmissionItem,
+  resolveSubmissionAvatar,
+  REVIEW_DECIDED_LIMIT,
+  REVIEW_WAITING_LIMIT,
+} from './agent-store/review/queue.js'
+export { buildInstallPlan } from './agent-store/install/plan.js'
+export { installAgentListing, type AgentInstalled } from './agent-store/install/apply.js'
+export {
+  agentStoreAlertEventKey,
+  alertPeopleBehindListing,
+  alertReviewersOfSubmission,
+} from './agent-store/alerts.js'

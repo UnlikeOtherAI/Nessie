@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { visibleUserAlertWhere } from '@nessie/db'
 import {
+  AgentStoreAlertReasonSchema,
   buildPage,
   decodeKeysetCursor,
   resolvePageLimit,
@@ -45,6 +46,7 @@ const alertInclude = {
     },
   },
   productTeamEnablement: { select: { team: { select: { name: true } } } },
+  agentListingVersion: { select: { id: true, number: true, listing: { select: { name: true, slug: true } } } },
 } satisfies Prisma.UserAlertInclude
 
 type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
@@ -112,6 +114,24 @@ const clientsAttentionSummary = (alert: AlertWithRelations): UserAlertRecord['cl
   }
 }
 
+const AgentStoreAlertMetadataSchema = z.object({ reason: AgentStoreAlertReasonSchema })
+
+// What an agent_store row says: why it was written, read from its own
+// metadata, and which listing by its current name and address, read from the
+// version it points at. A reviewer is never named.
+const agentStoreSummary = (alert: AlertWithRelations): UserAlertRecord['agentStore'] => {
+  const parsed = AgentStoreAlertMetadataSchema.safeParse(alert.metadata)
+  const version = alert.agentListingVersion
+  if (!parsed.success || !version) return null
+  return {
+    listingName: version.listing.name,
+    reason: parsed.data.reason,
+    slug: version.listing.slug,
+    versionId: version.id,
+    versionNumber: version.number,
+  }
+}
+
 /** The names of the budgets a page of alerts reports, read once per page. */
 const budgetScopeNamesFor = async (
   prisma: PrismaClient,
@@ -161,6 +181,7 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
   ...(alert.kind === 'billing_attention' || alert.kind === 'billing_funding_request'
     ? { billingTeamId: alert.billingTeamId, billingAttention: billingAttentionKind(alert) }
     : {}),
+  ...(alert.kind === 'agent_store' ? { agentStore: agentStoreSummary(alert) } : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,
   actorAgentId: alert.actorAgentId,
