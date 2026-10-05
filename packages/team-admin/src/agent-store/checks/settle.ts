@@ -16,6 +16,7 @@ import {
   type StoredAgentStoreFinding,
 } from './stored-findings.js'
 import type { StructuralFinding } from './structural.js'
+import { preparedItemTitle } from './item-text.js'
 
 /**
  * Step 6 of preparing a version, settling (docs/plans/2026-10-05-agent-store/
@@ -117,11 +118,13 @@ export const writeAgentStoreRewrite = async (
   input: { versionId: string; itemId: string; text: string; removed: AgentStoreRemoved },
 ): Promise<boolean> => {
   const digest = preparedTextDigest(input.text)
+  const title = preparedItemTitle('document', input.text)
   const rows = await prisma.$queryRaw<Array<{ written: number }>>(Prisma.sql`
     WITH version AS (${preparableVersion(input.versionId)}),
     item AS (
       UPDATE agent_listing_items
       SET prepared_text = ${input.text}, prepared_digest = ${digest}, removed = ${JSON.stringify(input.removed)}::jsonb,
+          title = CASE WHEN kind IN ('identity', 'working_rules') THEN title ELSE ${title} END,
           findings = '[]'::jsonb, state = 'checking', updated_at = now()
       WHERE id = ${input.itemId}::uuid AND version_id IN (SELECT id FROM version) AND state = 'pending'
       RETURNING id

@@ -89,7 +89,9 @@ export const registerAgentStoreReviewRoutes = (app: FastifyInstance, deps: Route
         sendApiError(reply, 404, 'AGENT_STORE_VERSION_NOT_FOUND', 'This submission has no picture')
         return reply
       }
-      return sendAttachmentDownload(request, reply, download, {
+      return sendAttachmentDownload(request, reply, {
+        ...download, attachment: { ...download.attachment, filename: 'agent-picture' },
+      }, {
         attribution: attributionFromActorContext(input.actor),
         prisma,
         source: 'api.agent_store.review_avatar',

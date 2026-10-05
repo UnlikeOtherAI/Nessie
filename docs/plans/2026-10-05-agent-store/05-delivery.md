@@ -279,3 +279,22 @@ inside the same transaction as the state change. This replaces the original
 route-owned audit plan: direct service callers must produce the same trail,
 and an audit write failure must not leave an unaudited publication. Audit
 metadata contains identifiers, audiences, counts and digests, never item text.
+
+### Public metadata is checked text
+
+- **Item titles are derived from prepared text.** A document's source heading
+  joins its body before rewriting; each rewritten or edited item's public
+  label comes from its prepared first nonempty line. The two canonical file
+  names remain fixed. No original memory, checklist or schedule label bypasses
+  the checked text.
+- **Folders preserve hierarchy through neutral labels.** Source folder paths
+  are mapped to `Folder 1`, `Folder 2`, etc. within the publication, preserving
+  common parents without publishing their original names. This deliberately
+  replaces the plan's original folder names, which were outside the scan.
+- **Public change notes join the listing item's checked text.** Changing one
+  rechecks the item just like changing its summary. Stable listing addresses
+  use an opaque random slug; repairing a listing name cannot leave its old
+  private name in a public URL.
+- **Pictures use a neutral filename.** The publication attachment, catalogue
+  download and installed copy carry `agent-picture`, including signed URL
+  download responses, so Content-Disposition does not expose the source name.
