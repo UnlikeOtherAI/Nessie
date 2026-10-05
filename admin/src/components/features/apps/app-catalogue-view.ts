@@ -5,6 +5,10 @@ import type {
   AppSummaryRecord,
 } from '@nessie/schemas'
 import { appText } from '../../../i18n/apps'
+import {
+  ALL_CATEGORIES_VALUE,
+  type CatalogueCategoryOption,
+} from '../../shared/catalogue/CatalogueCategorySelect'
 
 /**
  * How the catalogue arranges itself: which apps a section holds, how much of it
@@ -101,53 +105,6 @@ export const appFilterOptions = (
     label: APP_FILTER_LABELS[value],
     value,
   }))
-
-// ─── Grid geometry ──────────────────────────────────────────────────────────
-
-/**
- * The grid's column ladder, stated once. `appGridColumns` below reports the
- * same ladder as a number so "show the first two rows" is computed from the
- * layout that actually rendered; the two must change together.
- *
- * Four columns at desktop, five only past 110rem — five dense columns any
- * earlier reads as a spreadsheet rather than a shelf.
- */
-export const APP_GRID_CLASS = [
-  'grid gap-4 grid-cols-1',
-  'min-[28rem]:grid-cols-2',
-  'md:grid-cols-3',
-  'xl:grid-cols-4',
-  'min-[110rem]:grid-cols-5',
-].join(' ')
-
-/** The two widths the named breakpoint scale cannot express. */
-export const APP_GRID_TWO_COLUMN_QUERY = '(min-width: 28rem)'
-export const APP_GRID_FIVE_COLUMN_QUERY = '(min-width: 110rem)'
-
-export type AppGridBreakpointMatches = {
-  /** ≥28rem, where a card still gets ~10rem of width in two columns. */
-  twoColumns: boolean
-  /** ≥48rem (md). */
-  threeColumns: boolean
-  /** ≥80rem (xl). */
-  fourColumns: boolean
-  /** ≥110rem. */
-  fiveColumns: boolean
-}
-
-export const appGridColumns = (matches: AppGridBreakpointMatches): number => {
-  if (matches.fiveColumns) return 5
-  if (matches.fourColumns) return 4
-  if (matches.threeColumns) return 3
-  if (matches.twoColumns) return 2
-  return 1
-}
-
-/** Two rows is enough of a category to judge it; more is a wall. */
-export const SECTION_PAGE_ROWS = 2
-
-export const sectionPageSize = (columns: number): number =>
-  Math.max(1, columns) * SECTION_PAGE_ROWS
 
 // ─── Category sections ──────────────────────────────────────────────────────
 
@@ -250,15 +207,7 @@ export const visibleShelves = (
 
 // ─── Category dropdown ─────────────────────────────────────────────────────
 
-/** The select's value for "no category narrowing" — never a real category. */
-export const ALL_CATEGORIES_VALUE = '__all__'
-
-export type AppCategoryOption = {
-  /** The label with its count spelled out: "Finance (640)". */
-  label: string
-  /** A category, or ALL_CATEGORIES_VALUE for the "All" first option. */
-  value: AppCategory | typeof ALL_CATEGORIES_VALUE
-}
+export type AppCategoryOption = CatalogueCategoryOption<AppCategory>
 
 /**
  * The options of the category dropdown: "All categories" first, then one option

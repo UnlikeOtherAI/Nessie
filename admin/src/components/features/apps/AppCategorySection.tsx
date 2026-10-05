@@ -1,7 +1,7 @@
 import { useAppShelfPages } from '../../../facades/apps/hooks'
+import { CatalogueShelf } from '../../shared/catalogue/CatalogueShelf'
 import { AppCard } from './AppCard'
 import {
-  APP_GRID_CLASS,
   sectionOffersShowAll,
   sectionRemainingLabel,
   sectionToggleLabel,
@@ -74,62 +74,34 @@ export const AppCategorySection = ({
   const key = shelfKey(section)
 
   return (
-    <section
-      // The sticky bar sits over the top of the page, and it is taller on
-      // phone where the filter row stacks under the search field.
-      className={standalone ? 'mt-6' : 'mt-10 scroll-mt-32 lg:scroll-mt-20'}
-      data-testid={`app-category-section-${key}`}
+    <CatalogueShelf
+      errorMessage={open && pages.isError ? appText('catalogue.loadShelfError', { category: section.label }) : null}
+      errorTestId={`app-category-error-${key}`}
+      heading={standalone ? null : {
+        label: section.label,
+        toggle: sectionOffersShowAll(section, pageSize)
+          ? {
+            label: sectionToggleLabel(section, expanded),
+            onToggle: onToggleExpanded,
+            testId: `app-category-toggle-${key}`,
+          }
+          : null,
+        total: section.total,
+      }}
       id={appCategorySectionId(key)}
+      loadMore={open && pages.hasNextPage ? {
+        disabled: pages.isFetchingNextPage,
+        label: pages.isFetchingNextPage
+          ? appText('catalogue.loading')
+          : sectionRemainingLabel(visible.length, section.total),
+        onLoadMore: () => void pages.fetchNextPage(),
+        testId: `app-category-load-more-${key}`,
+      } : null}
+      testId={`app-category-section-${key}`}
     >
-      {standalone ? null : (
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="flex items-baseline gap-2 text-base font-semibold text-[color:var(--tx)]">
-            {section.label}
-            <span className="text-sm font-normal text-[color:var(--tx3)]">
-              ({section.total})
-            </span>
-          </h2>
-          {sectionOffersShowAll(section, pageSize) ? (
-            <button
-              className="text-[color:var(--accent)] hover:text-[color:var(--accent-hover)]"
-              data-testid={`app-category-toggle-${key}`}
-              onClick={onToggleExpanded}
-              type="button"
-            >
-              <span className="text-xs font-medium">{sectionToggleLabel(section, expanded)}</span>
-            </button>
-          ) : null}
-        </div>
-      )}
-      <div className={APP_GRID_CLASS}>
-        {visible.map((app) => (
-          <AppCard app={app} key={app.id} />
-        ))}
-      </div>
-      {open && pages.hasNextPage ? (
-        <div className="mt-4 flex justify-center">
-          <button
-            className="admin-button admin-button-secondary"
-            data-testid={`app-category-load-more-${key}`}
-            disabled={pages.isFetchingNextPage}
-            onClick={() => void pages.fetchNextPage()}
-            type="button"
-          >
-            {pages.isFetchingNextPage
-              ? appText('catalogue.loading')
-              : sectionRemainingLabel(visible.length, section.total)}
-          </button>
-        </div>
-      ) : null}
-      {open && pages.isError ? (
-        <p
-          className="mt-4 text-center text-sm text-[color:var(--danger-text)]"
-          data-testid={`app-category-error-${key}`}
-          role="alert"
-        >
-          {appText('catalogue.loadShelfError', { category: section.label })}
-        </p>
-      ) : null}
-    </section>
+      {visible.map((app) => (
+        <AppCard app={app} key={app.id} />
+      ))}
+    </CatalogueShelf>
   )
 }
