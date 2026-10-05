@@ -36,9 +36,9 @@ the server's decision, sent as `browserLogin.doorway`:
   names. An agent's tabs in a shared room are not theirs to drive, and that
   rule is not relaxed.
 
-The run still releases its browser before it parks. A browser nobody is
-driving bills, and release is fused to the run's status. The person's press
-reopens it; a card that waits a day costs nothing.
+`browser_login_request` releases the run's browsers itself before it parks,
+as it does today (`login-request.ts`), and the person's press reopens them.
+A sign-in card that waits a day costs nothing.
 
 ### `browser_login_request`
 
@@ -126,6 +126,27 @@ never claims one per site.
 | The worker restarts while the run is parked | Nothing is running; the press starts the continuation as usual. |
 | The site signs the agent out again later | The agent posts a new card. Each is independent. |
 
+## A continuation keeps its browser
+
+Found while reading for this plan, and a prerequisite for everything below.
+A run finds its browsers by its own id (`findLiveSessionsForRun`). A run that
+parks — on a card, or on an approval — is not terminal, so nothing releases
+its browser; and the press starts a **new** run (`continuationOfRunId`) that
+no session row names. Nothing in `@nessie/browser-cloud`, the worker's browser
+verbs or `run-resume-core.ts` reads `continuationOfRunId`. The continuation
+is told "No browser is open", and the browser it left bills until its
+lifetime ends.
+
+**Rule.** `resumeSuspendedRun` moves the parked run's live
+`cloud_browser_sessions` rows to the continuation in the transaction that
+creates it. A session whose lifetime ended while the run was parked is
+released there instead, with its tabs captured, so `browser_open` brings them
+back. One database test pins both: park on a card with a browser open, press
+inside the lifetime and after it, and observe from the continuation.
+
+This is what lets an agent ask a choice question in the middle of an order
+history and carry on from the same page.
+
 ## Secure entry into a page
 
 For a password re-prompt, where taking over the whole browser is more than
@@ -146,7 +167,7 @@ agent          worker                      API                     person
   │                                         seal value → browser_secret_fills
   │                                         resume
   │ continuation: "provided for https://www.amazon.co.uk — fill id …"
-  │ browser_open, browser_observe
+  │ (browser still open → same page; lifetime ended → browser_open, observe)
   │ browser_secret_fill(fillId, tab, nodeId)
   ├──────────────▶ re-verify origin and node
   │                decrypt, Input.insertText, mark consumed
@@ -257,15 +278,23 @@ Any failed check before step 4 returns a sentence naming which, increments
 A page can put a password where an observation reads it: a "show password"
 control turns the field into text, and some pages mirror what is typed.
 
+What a model can read from a browser is small and closed: the page channel
+is an allow-list of eleven CDP commands (`PAGE_COMMANDS`), no verb returns an
+image, HTML or page text, and an observation is the address, the title, the
+tab list and at most 200 accessibility nodes of 256 bytes each. That leaves
+four places a value can surface — a node's `value` or `name`, the address,
+the title, a tab's address — and one indirect one, a downloaded file.
+
 - `observeBrowser` drops `value` for every node whose DOM element is a
-  password input, whatever Chrome reports for it.
+  password input. Today it passes through whatever Chrome reports.
 - For a session with a consumed fill, every model-visible string a browser
-  verb returns — AX names and values, the URL, the title, tab lists, a
+  verb returns — node names and values, the address, the title, tab lists, a
   download's file name — has each exact occurrence of a filled value replaced
   with `[secure entry]`. One function, `scrubSecureEntries(sessionId, text)`,
-  called where the tool result is assembled, so a new verb cannot forget it.
-- While a tab's document still holds a filled field, a screenshot of that tab
-  is not given to the model. It returns when the tab navigates.
+  called where the tool result is assembled (`renderObservation` and its
+  siblings), so a new verb cannot forget it.
+- `browser_download` refuses on a tab whose document holds a filled field,
+  until that tab navigates.
 
 The scrub is exact-match. A page that transforms the value before showing it
 defeats it; that is risk 2 in the overview and the canary suite measures it.
@@ -309,7 +338,8 @@ adds one behind a flag that production builds reject.
 
 ## What a person can reach (Rule zero)
 
-- **Home:** the conversation's Browser tool, unchanged.
+- **Home:** the conversation's Browser tool (`/channels/:channelId/tools/browser`,
+  `ChatToolDock` → `AgentScreenPanel`), unchanged.
 - **Doorways:** the sign-in card's *Open computer*; the secure-entry card in
   the conversation where the agent asked.
 - No settings page, no new grant. Both follow the browser grant on the
@@ -321,3 +351,21 @@ adds one behind a flag that production builds reject.
 card's doorway and state), the browser plan's step 6 as-built notes,
 `docs/standards/disclosure-boundaries.md` (a filled value is never a source),
 and `docs/standards/personal-assistant-tools.md` for the two new verbs.
+
+## Seams
+
+| What | Where |
+| --- | --- |
+| The sign-in tool and its release before parking | `worker/src/run/browser-cloud/login-request.ts` (`requestBrowserLogin`, :92-99) |
+| The one door for cards, with its `browserLogin` step | `worker/src/run/pa-tools/agent-card-post.ts` (`postAgentCard`) |
+| Done's check | `api/src/services/agent-card-response.ts` (`assertBrowserSignInDone`, ~:196) |
+| Cards pressed when a browser is closed | `api/src/services/browser-login-card-selection.ts` (`findSignInCardsForSession`) |
+| Who may drive | `packages/browser-cloud/src/session-control.ts` (`userMayClaimCloudBrowserSessionControl`, `isPrivateBrowserHome`) |
+| The presenter | `api/src/services/agent-cards.ts` (`presentAgentCard`, :132-229) |
+| A person resumes an agent's browser | `POST /api/threads/:threadId/agents/:agentId/browser/resume`; ends with `DELETE /api/browser-sessions/:sessionId` |
+| Resume of a parked run | `api/src/services/run-resume-core.ts` (:169-216) |
+| The secret destinations | `api/src/services/agent-card-secret-placement.ts` (`resolveAgentCardSecretPlacements` :113-337 — a new kind goes **before** the connector fall-through — and `storeAgentCardSecrets` :340-470) |
+| The page channel and typing | `packages/browser-cloud/src/target-page.ts` (`PAGE_COMMANDS`), `browser-actions.ts` (`observeBrowser` :95, `type` = `DOM.focus` + one `Input.insertText` :163-166, `renderObservation` :211-227) |
+| The session lock | `withCloudBrowserSessionControlLock` (`session-control.ts`) |
+| Where a session is released | `packages/browser-cloud/src/session-release.ts` (`releaseCloudBrowserSession` :152-212) |
+| The connector key ring, for sealing | `packages/mcp-manage/src/mcp-oauth-secret-store.ts` (`createPgSecretStore`) |

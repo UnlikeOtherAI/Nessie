@@ -74,7 +74,7 @@ Choose any that apply                                    ← hint, 11px, --tx3
 | Refused | The server's sentence in `.agent-card-error`, the form still open. |
 | Not a respondent | Options visible and disabled; footer reads *Waiting for `<names>`*. |
 | Answered by a press | Question above, answer below: the chosen labels joined by commas; an own answer in quotation marks. |
-| Answered in chat | The pill reads **Answered in chat**; no value row; footer *`<name>` · `<time>`*. |
+| Answered in chat (`chatAnswer`) | The pill reads **Answered in chat**; no value row; footer *`<name>` · `<time>`*. A card words cannot answer reads **Closed — answered in chat**. |
 | Expired, cancelled | Question only, with the existing status pill. |
 
 Test ids: `agent-card-choice-<key>`, `agent-card-choice-option-<key>-<value>`,
@@ -271,10 +271,13 @@ VAT catch-up 2023–25                                        [Running]
 In a conversation whose only person is the reader and whose agent has a run
 in progress:
 
-- The composer's placeholder becomes *"Message `<agent>` — it will read this
-  at its next step"*.
-- The working marker gains **Pause**. A paused run shows the existing
-  stop/continue card with **Resume**.
+- The composer's placeholder becomes *"Message `<agent>` — it reads this at
+  its next step"*.
+- The thinking bubble (`ThinkingBubble.tsx`) gains **Pause** before its
+  **Stop** (`RunPauseButton`, a sibling of `RunStopButton`). While the pause
+  is pending it reads *Pausing…*.
+- A paused run's notice carries the existing **Continue** button
+  (`RunStopContinue`) and reads *"Paused. Continue, or reply to carry on."*
 
 Seams and rules in [answer-cards-and-steering.md](answer-cards-and-steering.md).
 

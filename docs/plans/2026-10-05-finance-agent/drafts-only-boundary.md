@@ -94,9 +94,13 @@ resumed. For a drafts-only run:
 | Executor-fronted MCP, Kelpie, the executor's own browser | Refused: they are `executors`. |
 | Browser Cloud verb | Allowed, under layer 3. |
 
-A refusal returns to the model as a tool result that names the boundary and
-says a person must do the action themselves. It is not an approval request
-and cannot become one.
+A refusal returns to the model as the existing `tool_denied` result
+(`toolDeniedResult`) with a new reason, `financial_boundary`, and a message
+that names the boundary and says a person must do the action themselves. It
+is not an approval request and cannot become one. The same decision removes
+the refused tools from the list the model is shown
+(`resolveWithheldRunToolIds`), so it rarely tries; the dispatch check is what
+holds when it does.
 
 ## Layer 3 — the browser (fenced, tripwired, reviewed; not provable)
 
@@ -127,8 +131,12 @@ their own browser.
    for the run per origin, role and name, so paging through forty order
    pages asks once.
 
-A browser the fence could not be installed on — `Fetch.enable` failed — is
-not driven: the verb refuses.
+The `Fetch` domain is not used anywhere in the repository today. It is
+enabled on the session's own connection when a drafts-only run opens or
+inherits a browser — outside the model's page channel, whose eleven-command
+allow-list (`PAGE_COMMANDS`) does not change. A browser the fence could not
+be installed on is not driven: the verb refuses. A drafts-only `navigate`
+also requires `https:`; today any URL passes.
 
 ## What cannot lift it
 
@@ -199,3 +207,23 @@ export const BoundaryNoticeSchema = z.object({
   shared browser has given no agent a boundary it lacks, but has given every
   agent on that store a signed-in bank; the sign-in card's session line says
   who shares a login for that reason.
+
+## Seams
+
+| What | Where |
+| --- | --- |
+| The confinement chain | `worker/src/run/execute/tool-authorization.ts` :218-239 — `ticketWorkStandingRefusal ?? clientsReplyRunRefusal ?? internalEventRunRefusal`, each a pure `string \| null`; it already reads `context.agent.systemSlug` at :308 |
+| A confinement by category, to copy | `worker/src/run/execute/clients-reply-setup.ts` :24-52 (`CLIENTS_REPLY_RUN_TOOL_CATEGORIES`, `clientsReplyRunHolds`) |
+| Tools withheld from the model's list | `resolveWithheldRunToolIds`, `worker/src/run/execute/run-tool-admission.ts` :119-157; `runForeignToolsets` for MCP and executor stubs |
+| The refusal result and its reasons | `toolDeniedResult` and `ToolDeniedOutputReason`, `worker/src/run/execute/policy.ts` :64-83, :333-355 |
+| The audit row for a refusal | `auditDenial`, `tool-authorization.ts` :146-168 (`policy.evaluated`, outcome `denied`, a `source`) |
+| A server-written receipt in the conversation, to copy | `postAllowedByRuleCard`, `worker/src/run/execute/tool-approval-requests.ts` :71-94; drawn by `AllowedByRuleCard.tsx` |
+| Agent columns only system code writes | `api/prisma/schema.prisma` (`systemSlug`, `agentKind`, `systemManaged` …); `UpdateAgentBodySchema` is `.strict()` (`api/src/contracts/agents.ts` :66-101) and `updateAgentRecord` rewrites system fields from the stored row (`packages/team-admin/src/agent-update.ts` :92-309) |
+| The blueprint writer | `ensureGlobalAgent`, `packages/team-admin/src/global-agent-bootstrap.ts` |
+| Where continuations and delegations create runs | `api/src/services/run-resume-core.ts` :198, :245; `worker/src/run/execute/continuation.ts` :116, :177; `worker/src/run/delegate.ts`; `worker/src/run/subtask-tools.ts`; the peer and specialist delegation tools |
+| MCP exposure and the per-call recheck | `worker/src/run/mcp-toolset.ts` :186-200, :355-362; annotations in `mcpToolDescriptorAnnotations` |
+| `http_fetch` | `packages/runtime/src/builtin-tools-sandboxed.ts` |
+| The browser's write classifier and signed-in set | `worker/src/run/browser-cloud/origin-gate.ts` (`isWrite` :142-147, `OriginGateState` :24-35, stored in `cloud_browser_sessions.origin_gate`) |
+| The browser approval hook, to sit beside | `worker/src/run/browser-cloud/act-approval-gate.ts` (`buildBrowserActApprovalHook`), wired at `worker/src/run/execute/agent-loop.ts` :208 |
+| The independent reviewer's precedent | `conditions.reviewMode: 'auto'` in `packages/team-admin/src/policy-check.ts` |
+| Navigation arguments | `ExecutorBrowserActArgumentsSchema`, `packages/schemas/src/executor.ts` :249-293 |
