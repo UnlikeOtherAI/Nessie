@@ -182,14 +182,15 @@ the decision, and why — so nobody re-litigates a settled point.
 - **Two more pieces were shared than the plan listed:** the category select
   and the search highlight, which had no App-specific half.
 - **The comparison holds markup to equality and pictures to "nothing moved".**
-  Two loads of the same code differed by a few dozen anti-aliased pixels, a
-  level or two each, even on settled frames. So the markup must be identical
-  (React's generated ids normalised), a frame is kept once the next one is the
-  same picture, captures use software rendering without sub-pixel text, and a
-  pair of pictures passes while fewer than one pixel in five hundred differs
+  The markup of all ten captures is identical (React's generated ids
+  normalised). The pictures are not byte-identical: the widest pair differs in
+  314 of 1.15 million pixels, on icon and glyph edges, none by more than 44
+  levels of 255 — nothing a person can see, and not a shift, which changes
+  thousands of pixels by a hundred levels. So a frame is kept once the next
+  one is the same picture, captures use software rendering without sub-pixel
+  text, and a pair passes while fewer than one pixel in five hundred differs
   at all and fewer than one in forty thousand differs strongly (by more than
-  64 levels) — the noise moves from run to run and stays faint, where a line
-  of text one pixel lower changes thousands of pixels by a hundred levels.
+  64 levels).
 - **An agent's store read carries its origin.** The plan had a separate
   `GET /api/agents/:agentId/store-origin`. The agent page asks "can I publish
   this?" and "where did it come from?" every time it opens, so both are one
