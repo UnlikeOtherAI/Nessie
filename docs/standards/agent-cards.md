@@ -495,13 +495,13 @@ this standard, not an exception to it.
   The connection only supplies Browserbase credentials. It is never an
   implicit per-agent browser grant; the existing explicit grant remains a
   separate owner-side decision for each named agent.
-- **A plain `input` block is not a credential field, and nor is a choice's
-  own answer.** Its value is written to `resolutionValues` (an own answer to
+- **A plain `input` block is not a credential field, and neither is a
+  choice's own answer.** Both are written to the row (`resolutionValues`,
   `resolutionOwnAnswers`), to the response message, to realtime and into the
-  agent's next context, so a credential typed into one is refused at the press
-  with `SECRET_INTERCEPTED` — the same interception the composer and message
-  routes use. An agent that needs a credential uses a `secret` block or gets
-  nothing.
+  agent's next context, so a credential typed into either is refused at the
+  press with `SECRET_INTERCEPTED` — the same interception the composer and
+  message routes use. An agent that needs a credential uses a `secret` block or
+  gets nothing.
 - **A scrubbed message says so, and memory forgets with it.** The rewrite sets
   `editedAt` and publishes `message.updated`, because viewers holding the thread
   open would otherwise keep rendering the plaintext, and a silent edit of
