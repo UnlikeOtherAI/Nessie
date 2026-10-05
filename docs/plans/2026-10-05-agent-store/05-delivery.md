@@ -318,3 +318,10 @@ page writer fails. It never detaches a Documents home into orphan team content.
 The original failure and any cleanup failure are both preserved. A process
 crash can still interrupt setup before compensation; installation is not claimed
 atomic. Supporting an outer transaction across those provider writes is deferred.
+
+- **Tool choices are the complete offer.** Enabled ordinary builtin defaults
+  appear among the source's offers; anything left unticked is switched off on
+  the installed agent. A selected connected app enables only its declared
+  stable tool ids in the installing registry, with destination-only operations
+  and unrelated default-on apps explicitly disabled. Protected allow-mode
+  operations remain absent until granted separately through Access.

@@ -39,17 +39,18 @@ const BUILTIN_BY_ID = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, t
 
 /**
  * The builtin tools the agent had switched on, protected keys stripped exactly
- * as a clone strips them. A tool on by default needs no carrying: the added
- * agent starts with the same defaults.
+ * as a clone strips them. Default-on tools are offered too, so leaving one
+ * unticked at install is an explicit opt-out rather than silent extra access.
  */
 export const agentToolsSwitchedOn = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   toolPolicy: unknown,
 ): Promise<AgentInstallTool[]> => {
   const policy = await stripProtectedExplicitToolPolicy(prisma, toolPolicy)
-  return Object.entries(policy).flatMap(([key, on]) => {
-    const tool = on ? BUILTIN_BY_ID.get(key) : undefined
-    return tool ? [{ id: tool.id, name: tool.label }] : []
+  return BUILTIN_TOOL_DEFINITIONS.flatMap((tool) => {
+    if (tool.requiresExplicitGrant) return []
+    const enabled = tool.projectDelegatedOnly ? policy[tool.id] === true : policy[tool.id] !== false
+    return enabled ? [{ id: tool.id, name: tool.label }] : []
   })
 }
 
