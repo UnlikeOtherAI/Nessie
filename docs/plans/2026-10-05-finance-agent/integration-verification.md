@@ -44,6 +44,7 @@ approved.
 | Core worker tests | 87 passed, 0 failed, 0 skipped | `baa328832` |
 | Core API and worker gate | API 56/56 and worker 87/87; 0 failed, 0 skipped; 37 Turbo tasks passed | `e4f19b90f` |
 | Working composer fixture | Desktop and phone hint/reset checks passed | `baa328832` |
+| Real-stack secure-entry canary | Four pages passed; 97 mock requests and 361 frames scanned, no leaks; exit 0 | `c02487a57` |
 
 The package command was `pnpm exec turbo run test --filter=@nessie/mcp-manage
 --filter=@nessie/xero-connect --concurrency=1`, with a dedicated migrated database
@@ -65,7 +66,8 @@ takeover. The seven skipped cases require live Browserbase.
 ## Outstanding verification
 
 Required GitHub checks must pass on the final PR revision; their live state is
-reported by the PR. The secure-entry canary is blocked as recorded below.
+reported by the PR. The local secure-entry canary passed as recorded below;
+live Browserbase and Xero/provider verification remain unobserved.
 CI found a missing link to this chapter after the local lint pass; the overview
 now includes that link. Integration is not approved for deployment while the
 canary verification or the full-mode scope decision remains outstanding.
@@ -149,3 +151,7 @@ The final green artifacts are `canary-green-c02487a57.log`,
 evidence directory. The green canary replay dump is
 `canary-replay-integrated-loop.json`; the dump's per-request cap does not limit
 the in-memory request scan used for the assertions.
+
+The browser tranche changed no product prompts; approved prompt changes were
+owned and integrated by the root agent. The unresolved full-mode decision above
+remains unchanged.
