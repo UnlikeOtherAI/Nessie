@@ -108,7 +108,7 @@ databaseTest('usable Xero grants read and draft only to its requesting agent', a
     metadata: { firstParty: { provider: 'xero', effect: 'execute' } },
   } })
   await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: {
-    status: 'connecting', mcpInstanceId: instance.id, connectionBackend: 'mcp', failureCode: null,
+    status: 'awaiting_grant', mcpInstanceId: instance.id, connectionBackend: 'mcp', failureCode: null,
   } })
   await settleAppConnectionRequest(prisma, request.id)
   const grants = await prisma.toolGrant.findMany({ where: { toolId: { in: tools.map((tool) => tool.id) } } })
