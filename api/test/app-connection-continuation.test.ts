@@ -91,11 +91,11 @@ databaseTest('usable Xero grants read and draft only to its requesting agent', a
     installedBy: seed.user.id, lifecycleState: 'active', requiresExplicitToolGrant: true,
     transportConfig: { tenant: { id: '00000000-0000-4000-8000-00000000000f', name: 'Demo Company' } },
   } })
-  const tools = await Promise.all(['read', 'draft', 'execute'].map((effect) => prisma.toolRegistryEntry.create({
-    data: { organizationId: seed.organization.id, scopeKey: instance.id, toolId: `mcp:${instance.id}:${effect}`,
-      mcpInstanceId: instance.id, label: effect, description: effect, overview: effect, handlerKind: 'mcp',
-      source: 'mcp_remote', transport: 'mcp', transportConfig: { toolName: effect },
-      metadata: { firstParty: { provider: 'xero', effect }, requiresExplicitGrant: true },
+  const tools = await Promise.all(['organisation_get', 'bill_draft_create', 'execute'].map((name, index) => prisma.toolRegistryEntry.create({
+    data: { organizationId: seed.organization.id, scopeKey: instance.id, toolId: `mcp:${instance.id}:${name}`,
+      mcpInstanceId: instance.id, label: name, description: name, overview: name, handlerKind: 'mcp',
+      source: 'mcp_remote', transport: 'mcp', transportConfig: { toolName: name },
+      metadata: { firstParty: { provider: 'xero', effect: ['read', 'draft', 'execute'][index] }, requiresExplicitGrant: true },
     },
   })))
   await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: {
@@ -106,4 +106,17 @@ databaseTest('usable Xero grants read and draft only to its requesting agent', a
   assert.deepEqual(grants.map((grant) => grant.toolId).sort(), tools.slice(0, 2).map((tool) => tool.id).sort())
   assert.ok(grants.every((grant) => grant.agentId === seed.agent.id && grant.state === 'allowed'))
   assert.match((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: seed.run.id } })).note, /Demo Company/)
+})
+
+databaseTest('a callback cannot resume under a different person from the card owner', async (t) => {
+  const prisma = prismaForRaces()
+  const { seed, request } = await seedRequest(prisma)
+  t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
+  await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: { resumeState: {
+    wait: true, interactive: true, messageId: seed.trigger.id,
+    actorContext: { ...seed.actorContext, actor: { ...seed.actorContext.actor, actorId: randomUUID() } },
+  } as never } })
+  await settleAppConnectionRequest(prisma, request.id)
+  assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 0)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: seed.run.id } })).status, 'waiting_input')
 })
