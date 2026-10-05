@@ -1,7 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { ToolCallAttachment, UoaSessionIdentity } from '@nessie/schemas'
-
-import { canReadRunExecutorImages } from './attachments.js'
+import { canReadRunExecutorImages } from '@nessie/dashboard'
 
 /** Who is reading the calls: the same three facts the attachment routes ask. */
 export type ToolCallAttachmentViewer = {

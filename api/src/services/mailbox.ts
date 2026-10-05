@@ -6,10 +6,10 @@ import {
   parseThreadId,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
+import { buildDisclosureReadableThreadWhere } from '@nessie/team-admin'
 import type { MailboxMessageRecord } from '../contracts/plans-mailbox.js'
 import { parseOptional } from './contract-helpers.js'
 import { canReadMailboxMessage } from './mailbox-read-access.js'
-import { buildDisclosureReadableThreadWhere } from './agent-read-primitives.js'
 
 export const MAILBOX_ERROR_CODES = {
   THREAD_NOT_FOUND: 'MAILBOX_THREAD_NOT_FOUND',

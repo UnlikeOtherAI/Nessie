@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { GoogleResponseTooLargeError, type GmailMessageDetail } from '@nessie/comms-google'
 import { parseOrganizationId } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import {
+  runGmailAttachmentSaveTool,
   runGmailLabelsListTool,
   runGmailOrganiseTool,
 } from './gmail-organise-tools.js'
@@ -199,4 +201,115 @@ test('preserves a Gmail provider failure instead of reporting success', async ()
     }),
     /Google rejected labels/,
   )
+})
+
+// Saving an attachment. What it stores is pinned against real rows in
+// `test/db/attachment-evidence.test.ts`; these are the refusals that stop it
+// before anything reaches storage.
+
+const receiptMessage = (attachments: GmailMessageDetail['attachments']): GmailMessageDetail => ({
+  attachments,
+  body: 'Thanks for your order.',
+  cc: [],
+  from: 'shop@example.com',
+  messageId: 'message-1',
+  receivedAt: '2026-10-01T09:00:00.000Z',
+  subject: 'Your receipt',
+  threadId: 'thread-1',
+  to: ['person@example.com'],
+})
+
+test('refuses an attachment over 25 MiB from its listed size, before fetching a byte', async () => {
+  const { consumed, context } = makeContext()
+  const capabilities: string[] = []
+  let fetched = false
+
+  await assert.rejects(
+    runGmailAttachmentSaveTool(context, { attachmentId: 'att-big', messageId: 'message-1' }, {
+      credentialFor: async (_context, capabilityId) => {
+        capabilities.push(capabilityId)
+        return credential as never
+      },
+      getGmailAttachment: async () => {
+        fetched = true
+        return Buffer.alloc(0)
+      },
+      getGmailMessage: async () => receiptMessage([{
+        attachmentId: 'att-big', filename: 'scan.pdf', mimeType: 'application/pdf', sizeBytes: 30 * 1024 * 1024,
+      }]),
+    }),
+    /That attachment is 31457280 bytes; a file saved from mail may be at most 26214400 bytes \(25 MiB\)/,
+  )
+  assert.equal(fetched, false)
+  assert.deepEqual(capabilities, ['gmail.read'])
+  // A read of the mailbox: its owner is stamped before anything was fetched.
+  assert.deepEqual(consumed, [{ scopeId: USER, scopeType: 'user' }])
+})
+
+test('asks Gmail for at most 25 MiB, and says so when the response outgrows it', async () => {
+  const { context } = makeContext()
+  let askedFor: number | undefined
+
+  await assert.rejects(
+    runGmailAttachmentSaveTool(context, { attachmentId: 'att-reminted', messageId: 'message-1' }, {
+      credentialFor: async () => credential as never,
+      getGmailAttachment: async (_fetch, token, input) => {
+        assert.equal(token, 'access-token')
+        askedFor = input.maxBytes
+        throw new GoogleResponseTooLargeError('attachments.get', input.maxBytes ?? 0)
+      },
+      getGmailMessage: async () => receiptMessage([{
+        attachmentId: 'att-listed', filename: 'scan.pdf', mimeType: 'application/pdf', sizeBytes: 40 * 1024 * 1024,
+      }]),
+    }),
+    /That attachment is larger than 25 MiB; a file saved from mail may be at most 26214400 bytes/,
+  )
+  assert.equal(askedFor, 25 * 1024 * 1024)
+})
+
+test('an id the listing does not hold is matched by size, and refused when no listed file has it', async () => {
+  const { context } = makeContext()
+
+  await assert.rejects(
+    runGmailAttachmentSaveTool(context, { attachmentId: 'att-reminted', messageId: 'message-1' }, {
+      credentialFor: async () => credential as never,
+      getGmailAttachment: async () => Buffer.from('twelve bytes'),
+      getGmailMessage: async () => receiptMessage([{
+        attachmentId: 'att-listed', filename: 'receipt.pdf', mimeType: 'application/pdf', sizeBytes: 999,
+      }]),
+    }),
+    /That attachment id is not a file this message lists/,
+  )
+})
+
+test('two different files of the same size are not guessed between', async () => {
+  const { context } = makeContext()
+
+  await assert.rejects(
+    runGmailAttachmentSaveTool(context, { attachmentId: 'att-reminted', messageId: 'message-1' }, {
+      credentialFor: async () => credential as never,
+      getGmailAttachment: async () => Buffer.from('twelve bytes'),
+      getGmailMessage: async () => receiptMessage([
+        { attachmentId: 'att-a', filename: 'receipt.pdf', mimeType: 'application/pdf', sizeBytes: 12 },
+        { attachmentId: 'att-b', filename: 'invoice.pdf', mimeType: 'application/pdf', sizeBytes: 12 },
+      ]),
+    }),
+    /This message lists 2 different files of exactly that size, so which one this is cannot be told/,
+  )
+})
+
+test('saving needs a person whose mailbox it is', async () => {
+  const { context } = makeContext({}, null)
+  let called = false
+
+  await assert.rejects(
+    runGmailAttachmentSaveTool(context, { attachmentId: 'att-1', messageId: 'message-1' }, {
+      credentialFor: async () => {
+        called = true
+        return credential as never
+      },
+    }),
+    /only reach your Google account when a person asks/i,
+  )
+  assert.equal(called, false)
 })

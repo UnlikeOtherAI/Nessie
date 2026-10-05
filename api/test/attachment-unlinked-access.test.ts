@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-
-import { canAccessAttachment } from '../src/services/attachments.js'
+import { canAccessAttachment } from '@nessie/dashboard'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const uploaderId = '00000000-0000-4000-8000-000000000002'

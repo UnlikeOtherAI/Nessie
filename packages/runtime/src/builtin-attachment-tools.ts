@@ -48,11 +48,15 @@ export const ATTACHMENT_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const ATTACHMENT_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'attachment_read',
   category: 'files',
-  summary: 'Read attachment metadata and small text-file content.',
+  summary: 'Read a stored file: its details, a text file\'s text, a PDF\'s text by page.',
   label: 'Read Attachment',
   description:
-    'Return metadata for an attachment, plus the decoded text content for ' +
-    'small text-like files. Binary or oversized files return metadata only.',
+    'Read a stored file the person you act for may open: one sent in a ' +
+    'conversation, a ticket\'s file, a download from browser_download or a ' +
+    'mail attachment saved with gmail_attachment_save. Returns its details; ' +
+    'the text of a small text file; and a PDF\'s text page by page, up to 40 ' +
+    'pages, saying where it stopped — or that the PDF has no text layer (a ' +
+    'scan), which a person must read. Images and other files return details only.',
   parameters: {
     type: 'object',
     properties: {
