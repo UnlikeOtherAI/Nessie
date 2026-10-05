@@ -241,11 +241,14 @@ const withMemories = async (
 }
 
 const DEPLOYS = 'Deploys go out on Thursdays, after the release checklist.'
+const STANDUPS = 'Stand-ups are at nine.'
 
 dbTest('forgetting a learned memory takes the thought it was admitted from out of the agent\'s recall, for everyone', async () => {
   await withMemories(async ({ f, forget, pool, prisma, stub }) => {
     const thoughtId = await fileLearnedThought(pool, f, f.a, DEPLOYS)
-    assert.deepEqual(await admitAsAna(prisma, pool, f, stub), { admitted: 1, failed: 0, skipped: 0 })
+    // Another memory learned in the same room, which nobody forgets.
+    const standUpsId = await fileLearnedThought(pool, f, f.a, STANDUPS)
+    assert.deepEqual(await admitAsAna(prisma, pool, f, stub), { admitted: 2, failed: 0, skipped: 0 })
     const admitted = await thoughtRow(pool, thoughtId)
     const memory = stub.revisions.find((revision) => revision.revisionId === admitted?.metadata['remember_revision_id'])
     assert.ok(memory, 'the thought is marked with the revision it was admitted as')
@@ -263,9 +266,13 @@ dbTest('forgetting a learned memory takes the thought it was admitted from out o
     assert.equal(forgotten.statusCode, 200, forgotten.body)
     assert.equal(stub.forgotten.has(memory.recordId), true, 'the memory service forgot the record')
     for (const userId of [f.ana, f.ben]) {
-      assert.ok(!(await recalledFor(prisma, pool, f, userId, stub)).includes(DEPLOYS),
+      const recalled = await recalledFor(prisma, pool, f, userId, stub)
+      assert.ok(!recalled.includes(DEPLOYS),
         'the agent no longer recalls a forgotten memory through the thought it was admitted from')
+      assert.ok(recalled.includes(STANDUPS), 'only the thought behind that memory is forgotten')
     }
+    assert.equal((await thoughtRow(pool, standUpsId))?.metadata['remember_admission'], 'admitted')
+    assert.equal(stub.forgotten.has(`nessie-thought:${standUpsId}`), false)
   })
 })
 
