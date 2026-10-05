@@ -203,7 +203,9 @@ Changes to the existing `PUT …/settings`:
   (it then uses the installation's). `locked` may still be sent with it: a
   lock may carry no value.
 - Under an installation lock, an organisation **or** team write that carries a
-  value is refused `409 SETTING_LOCKED_ABOVE`; clearing (`value: null`) passes.
+  value is refused `409 SETTING_LOCKED_ABOVE`; clearing (`value: null`) passes
+  — except a team's under an organisation lock, which stays refused as it
+  always was.
 
 `GET …/installation` answers `preview`: the saved tiers through the same
 estimate as `ladder`, so the page shows what people are shown; empty with no
@@ -216,8 +218,8 @@ is not a live Ledger pair (no organisation filter applies — an organisation
 that switched the pair off is simply not offered that level), with the
 unchanged-level pass; `503` with Ledger's code when the catalogue cannot be
 read; the settings read still answers then, `choices: null`.
-A write emits `inference.model_tiers.installation_updated` — enabled, tier
-count, whether a conversion is set, locked; no model names, no figures.
+A write emits `inference.model_tiers.installation_updated` — `enabled`,
+`tierCount`, `conversionSet`, `locked`; no model names, no figures.
 
 `PATCH /api/auth/me/preferences` accepts `agentSetupMode`.
 
@@ -401,6 +403,22 @@ Deviations from the sections above, all deliberate:
   no fixture level produces either now that the figures are computed.
 - New agent, Simple, has no avatar panel: an avatar is generated on create, as
   it is when Advanced's panel is left blank.
+
+As built — the server (wave 1 and 2): the walk is
+`packages/team-admin/src/model-tiers-cascade.ts`, composed in front of
+`resolveScopedSetting` rather than as a second ordering; estimates and the
+60-second in-process price hold are `model-tier-estimates.ts`; the
+installation's read and write are `model-tiers-installation.ts`. An
+installation value with no levels saves without a catalogue check. The quick
+setup directive also tells the Design Assistant to change no other tool. The
+generic `GET /api/settings/scoped` still reads only organisation and team
+rows. `assertNoPricing` in `api/test/model-tiers-routes-postgres.test.ts`
+pins that no answer to a non-operator carries a price, a rate or a token
+figure.
+
+Not run by the server wave: the full API suite (the model-tier, Designer,
+preference, catalogue and scoped-settings files ran against Postgres), worker
+tests, and anything against a real Ledger price list.
 
 Not run by the admin wave: the navigation, sidebar-menus and
 sales-ui-verification suites (the last two were edited or judged unaffected,
