@@ -10,7 +10,7 @@ import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '
 import { call, eventually, request } from './http.mjs'
 import { openModel } from './model.mjs'
 import { invisible, runRecalls, verifyInstall } from './persisted.mjs'
-import { person, sourceAgent, switchTo, tenancy } from './seed.mjs'
+import { bootstrapPolicies, person, sourceAgent, switchTo, tenancy } from './seed.mjs'
 import { approve, install, openPerson, publish } from './walk.mjs'
 
 const SHOTS = resolve(process.env.AGENT_STORE_REAL_ARTIFACTS_DIR ?? tmpdir(),
@@ -54,6 +54,7 @@ try {
   const otherOrg = await prisma.organization.create({ data: { name: 'Other evaluation organisation' } })
   const otherScope = await tenancy(prisma, otherOrg.id, 'Other evaluation team')
   const outsider = await person(prisma, otherScope, 'owner', 'Store outsider')
+  await bootstrapPolicies(prisma, otherScope.organizationId, outsider.id)
   const source = await sourceAgent(prisma, scope, ownerToken)
   const publisher = await openPerson(browser, ownerToken, SHOTS, 'owner')
   people.push(publisher)

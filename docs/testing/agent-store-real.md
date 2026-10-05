@@ -83,3 +83,8 @@ radio is checked; the accessible radio itself is visually hidden by the shared p
 Public preparation flags the fixture model name's shared word with actor names.
 The publisher opens both expected configuration passages and explicitly keeps
 those findings through the real UI before the public gate can become ready.
+
+The destination organisation receives the production bootstrap's canonical
+default policies through `seedDefaultPolicies`. The harness loads that TypeScript
+helper with the workspace's `tsx` loader. This models normal organisation setup
+and retains the real knowledge policy check; no custom allow rule is added.
