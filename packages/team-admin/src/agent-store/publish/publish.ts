@@ -27,7 +27,10 @@ export type PublishOutcome = {
   versionId: string
 }
 
-/** The original texts, where they came from, and the ticks: the publisher's alone, gone once the version leaves them. */
+/**
+ * The original texts, where they came from, and the ticks: the publisher's
+ * alone, gone once the version leaves them.
+ */
 export const clearOriginals = async (tx: Prisma.TransactionClient, versionId: string): Promise<void> => {
   await tx.agentListingItem.updateMany({ data: { sourceRef: Prisma.DbNull, sourceText: null }, where: { versionId } })
   await tx.agentListingVersion.update({ data: { selection: Prisma.DbNull }, where: { id: versionId } })
@@ -72,7 +75,12 @@ export const listVersionInTransaction = async (
       selection: Prisma.DbNull,
       status: 'published',
       ...(input.review
-        ? { reviewDecision: 'approve', reviewNote: null, reviewedAt: now, reviewedByUserId: input.review.reviewedByUserId }
+        ? {
+          reviewDecision: 'approve',
+          reviewNote: null,
+          reviewedAt: now,
+          reviewedByUserId: input.review.reviewedByUserId,
+        }
         : {}),
     },
     select: {
@@ -148,7 +156,12 @@ export const publishOrSubmitVersion = async (
     }
     await clearOriginals(tx, versionId)
     const submitted = await tx.agentListingVersion.update({
-      data: { gateDigest: gate.digest, status: 'in_review', submittedAt: new Date(), submittedByUserId: actor.actor.actorId },
+      data: {
+        gateDigest: gate.digest,
+        status: 'in_review',
+        submittedAt: new Date(),
+        submittedByUserId: actor.actor.actorId,
+      },
       select: { counts: true },
       where: { id: versionId },
     })

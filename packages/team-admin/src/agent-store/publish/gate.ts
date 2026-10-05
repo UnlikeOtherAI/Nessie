@@ -87,7 +87,10 @@ export const loadGateRows = async (db: Db, versionId: string) => {
  * its status: an edit, a decision, a publish and a reviewer's decision on one
  * version happen one after another, never interleaved.
  */
-export const lockVersion = async (tx: Prisma.TransactionClient, versionId: string): Promise<AgentListingVersionStatus> => {
+export const lockVersion = async (
+  tx: Prisma.TransactionClient,
+  versionId: string,
+): Promise<AgentListingVersionStatus> => {
   const rows = await tx.$queryRaw<Array<{ status: AgentListingVersionStatus }>>(Prisma.sql`
     SELECT v."status"::text AS status FROM "agent_listing_versions" v WHERE v."id" = ${versionId}::uuid FOR UPDATE
   `)
@@ -97,7 +100,10 @@ export const lockVersion = async (tx: Prisma.TransactionClient, versionId: strin
 }
 
 /** The lock, and a refusal unless the version still accepts edits. */
-export const lockEditableVersion = async (tx: Prisma.TransactionClient, versionId: string): Promise<AgentListingVersionStatus> => {
+export const lockEditableVersion = async (
+  tx: Prisma.TransactionClient,
+  versionId: string,
+): Promise<AgentListingVersionStatus> => {
   const status = await lockVersion(tx, versionId)
   if (!isEditableAgentListingVersion(status)) throw versionNotEditable({ status })
   return status

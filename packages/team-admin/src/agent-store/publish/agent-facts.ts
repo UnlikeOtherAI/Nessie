@@ -99,7 +99,9 @@ export const agentGrantNeeds = async (
 export type ReachedApp = { catalogueKey: string; name: string; toolIds: string[] }
 
 /** The registry rows of a connected app an agent could be lent: an active connection of its team or organisation. */
-export const appToolRowsWhere = (input: { organizationId: string; teamId: string }): Prisma.ToolRegistryEntryWhereInput => ({
+export const appToolRowsWhere = (
+  input: { organizationId: string; teamId: string },
+): Prisma.ToolRegistryEntryWhereInput => ({
   handlerKind: { not: 'builtin' },
   mcpInstance: {
     is: {
@@ -125,7 +127,10 @@ export const APP_TOOL_ROW_SELECT = {
 
 export type AppToolRow = Prisma.ToolRegistryEntryGetPayload<{ select: typeof APP_TOOL_ROW_SELECT }>
 
-/** Whether a policy switches an app's tool on: an explicit `true` for an allow-mode row, anything but `false` otherwise. */
+/**
+ * Whether a policy switches an app's tool on: an explicit `true` for an
+ * allow-mode row, anything but `false` otherwise.
+ */
 export const appToolEnabled = (row: Pick<AppToolRow, 'id' | 'metadata' | 'scopeKey'>, policy: PolicyRecord): boolean =>
   mcpToolPolicyDefault(row.metadata, row.scopeKey).allowMode ? policy[row.id] === true : policy[row.id] !== false
 
@@ -148,7 +153,8 @@ export const agentReachedApps = async (
   for (const row of rows) {
     const entry = row.mcpInstance?.catalogEntry
     if (!entry?.slug || !appToolEnabled(row, policy)) continue
-    const app = apps.get(entry.slug) ?? { catalogueKey: entry.slug, name: entry.displayName ?? entry.label, toolIds: [] }
+    const app = apps.get(entry.slug)
+      ?? { catalogueKey: entry.slug, name: entry.displayName ?? entry.label, toolIds: [] }
     if (!app.toolIds.includes(row.toolId)) app.toolIds.push(row.toolId)
     apps.set(entry.slug, app)
   }
@@ -164,7 +170,13 @@ export const agentReachedApps = async (
  */
 export const agentModelHint = async (
   prisma: PrismaClient,
-  agent: { model: string | null; modelSubscriptionId: string | null; organizationId: string; provider: string | null; teamId: string },
+  agent: {
+    model: string | null
+    modelSubscriptionId: string | null
+    organizationId: string
+    provider: string | null
+    teamId: string
+  },
 ): Promise<AgentListingModelHint | null> => {
   const provider = agent.provider?.trim()
   const model = agent.model?.trim()

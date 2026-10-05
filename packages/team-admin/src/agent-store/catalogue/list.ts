@@ -47,7 +47,10 @@ const countCategories = async (
   where: Prisma.AgentListingWhereInput,
 ): Promise<AgentStoreCategoryCount[]> => {
   const groups = await prisma.agentListing.groupBy({ by: ['category'], where, _count: { _all: true } })
-  return toCategoryCounts(new Map(groups.map((group) => [AgentStoreCategorySchema.parse(group.category), group._count._all])))
+  return toCategoryCounts(new Map(groups.map((group) => [
+    AgentStoreCategorySchema.parse(group.category),
+    group._count._all,
+  ])))
 }
 
 /** Visible to this reader per audience, before any narrowing: the strip's own counts. */
@@ -105,7 +108,12 @@ const loadCategoryPage = async (
 const loadSearchPage = async (
   prisma: PrismaClient,
   where: Prisma.AgentListingWhereInput,
-  input: { actor: AuthorizedActionContext; audience: AgentStoreAudience | null; category?: AgentStoreCategory; text: string },
+  input: {
+    actor: AuthorizedActionContext
+    audience: AgentStoreAudience | null
+    category?: AgentStoreCategory
+    text: string
+  },
 ): Promise<Page> => {
   const found = await searchAgentListings(prisma, {
     audience: input.audience,
@@ -140,7 +148,9 @@ export const listAgentListings = async (
   const [audienceCounts, page] = await Promise.all([
     countAudiences(prisma, visible),
     text.length > 0
-      ? loadSearchPage(prisma, narrowed, { actor, audience, ...(query.category ? { category: query.category } : {}), text })
+      ? loadSearchPage(prisma, narrowed, {
+        actor, audience, ...(query.category ? { category: query.category } : {}), text,
+      })
       : query.category
         ? loadCategoryPage(prisma, narrowed, query.category, query)
         : loadShelves(prisma, narrowed),

@@ -143,7 +143,9 @@ export const buildPublishInventory = async (
     ? existing.lastAudience
     : 'team'
   return {
-    checklists: sources.checklists.map((checklist) => ({ id: checklist.id, name: checklist.name, steps: checklist.steps.length })),
+    checklists: sources.checklists.map((checklist) => ({
+      id: checklist.id, name: checklist.name, steps: checklist.steps.length,
+    })),
     documents: sources.documents.map((document) => ({
       defaultOn: document.defaultOn,
       folder: document.folder,

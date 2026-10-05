@@ -89,7 +89,9 @@ const buildToolPolicy = async (
   if (leftOff.length > 0) {
     const rows = await prisma.toolRegistryEntry.findMany({
       select: APP_TOOL_ROW_SELECT,
-      where: { AND: [appToolRowsWhere(place), { mcpInstance: { is: { catalogEntry: { is: { slug: { in: leftOff } } } } } }] },
+      where: {
+        AND: [appToolRowsWhere(place), { mcpInstance: { is: { catalogEntry: { is: { slug: { in: leftOff } } } } } }],
+      },
     })
     for (const row of rows) {
       if (!mcpToolPolicyDefault(row.metadata, row.scopeKey).allowMode) policy[row.id] = false
@@ -142,7 +144,9 @@ const writeDocuments = async (context: InstallContext, documents: readonly Insta
   const projectId = await resolveAgentDocumentProjectId(prisma, {
     agentId: agent.id, organizationId: place.organizationId, preferredProjectId: actor.tenant.projectId ?? null,
   })
-  const home = await ensureAgentDocsSpace(prisma, { agentId: agent.id, agentName: agent.name, organizationId: place.organizationId, projectId })
+  const home = await ensureAgentDocsSpace(prisma, {
+    agentId: agent.id, agentName: agent.name, organizationId: place.organizationId, projectId,
+  })
   const scope = { organizationId: place.organizationId, projectId, spaceId: home.spaceId }
   const author = { authorId: userId, authorType: 'user' as const, createdBy: userId }
   const folders = new Map<string, string>()
@@ -152,7 +156,9 @@ const writeDocuments = async (context: InstallContext, documents: readonly Insta
     for (const name of path?.split('/').filter((part) => part.trim() !== '') ?? []) {
       at = at === '' ? name : `${at}/${name}`
       const known = folders.get(at)
-      parent = known ?? (await deps.knowledge.createPage({ ...scope, ...author, kind: 'folder', parentPageId: parent, title: name })).id
+      parent = known ?? (await deps.knowledge.createPage({
+        ...scope, ...author, kind: 'folder', parentPageId: parent, title: name,
+      })).id
       folders.set(at, parent)
     }
     return parent
@@ -226,7 +232,11 @@ const writeSchedules = async (
     if (!schedule || !timing.success) throw new Error('A published schedule no longer has its shape')
     const type = timing.data.type
     const config = timing.data.type === 'scheduled'
-      ? { cron: timing.data.cron, prompt: schedule.prompt, ...(timing.data.timezone ? { timezone: timing.data.timezone } : {}) }
+      ? {
+        cron: timing.data.cron,
+        prompt: schedule.prompt,
+        ...(timing.data.timezone ? { timezone: timing.data.timezone } : {}),
+      }
       : { interval_minutes: timing.data.intervalMinutes, prompt: schedule.prompt }
     if (agent.homeChannelId) {
       const created = await createAgentTrigger(prisma, agent.id, {
@@ -277,14 +287,18 @@ export const installAgentListing = async (
   const place = { organizationId: viewer.organizationId, teamId: viewer.teamId }
   const items = await prisma.agentListingItem.findMany({
     orderBy: { position: 'asc' },
-    select: { documentRole: true, folder: true, id: true, kind: true, preparedText: true, structure: true, title: true },
+    select: {
+      documentRole: true, folder: true, id: true, kind: true, preparedText: true, structure: true, title: true,
+    },
     where: { included: true, versionId: version.id },
   })
   const ofKind = (kind: string, wanted: boolean) => (wanted ? items.filter((item) => item.kind === kind) : [])
   const documents = ofKind('document', body.include.documents)
   const checklists = ofKind('checklist', body.include.checklists)
   const schedules = ofKind('schedule', body.include.schedules)
-  const capture = captureScheduledLaunchOrigin({ actorContext: actor, ledgerSigningConfigured: deps.ledgerSigningConfigured })
+  const capture = captureScheduledLaunchOrigin({
+    actorContext: actor, ledgerSigningConfigured: deps.ledgerSigningConfigured,
+  })
   if (schedules.length > 0 && capture.kind !== 'captured') throw installRefused('schedules_need_a_signed_in_session')
   const apps = await deps.resolveAppNeeds(actor, version.config.apps)
   const toolPolicy = await buildToolPolicy(prisma, place, version.config, apps, body)
@@ -327,7 +341,12 @@ export const installAgentListing = async (
     throw error
   })
   const context: InstallContext = {
-    actor, agent: { homeChannelId: agent.homeChannelId ?? null, id: agent.id, name: agent.name }, attribution, deps, place, prisma,
+    actor,
+    agent: { homeChannelId: agent.homeChannelId ?? null, id: agent.id, name: agent.name },
+    attribution,
+    deps,
+    place,
+    prisma,
   }
   try {
     await ensureCanonicalAgentCore(prisma, deps.knowledge, deps.files, {

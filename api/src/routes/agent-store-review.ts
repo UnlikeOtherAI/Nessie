@@ -89,7 +89,9 @@ export const registerAgentStoreReviewRoutes = (app: FastifyInstance, deps: Route
     if (!input) return reply
     return handle(reply, async () => {
       const picture = await resolveSubmissionAvatar(prisma, input.actor, input.params.versionId)
-      const download = picture ? await deps.fileService.openDownload(picture.attachmentId, picture.organizationId) : null
+      const download = picture
+        ? await deps.fileService.openDownload(picture.attachmentId, picture.organizationId)
+        : null
       if (!download) {
         sendApiError(reply, 404, 'AGENT_STORE_VERSION_NOT_FOUND', 'This submission has no picture')
         return reply

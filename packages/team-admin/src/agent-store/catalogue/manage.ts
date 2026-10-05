@@ -82,7 +82,13 @@ export const buildListingManage = async (
     installCount: facts.installCount,
     lastDecision: lastDecisionOf(review, facts),
     openVersion: open
-      ? { audience: open.audience, id: open.id, number: open.number, status: open.status, updatedAt: open.updatedAt.toISOString() }
+      ? {
+        audience: open.audience,
+        id: open.id,
+        number: open.number,
+        status: open.status,
+        updatedAt: open.updatedAt.toISOString(),
+      }
       : null,
     sourceAgentId: authority.sourceAgentAlive ? facts.sourceAgentId : null,
   }

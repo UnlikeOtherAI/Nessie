@@ -136,7 +136,9 @@ export const readVersionItem = async (
       select: { ...FINDING_ITEM_SELECT, preparedText: true, sourceText: true },
       where: { id: itemId, versionId: version.id },
     }),
-    prisma.agentListingFindingDecision.findMany({ select: FINDING_DECISION_SELECT, where: { itemId, versionId: version.id } }),
+    prisma.agentListingFindingDecision.findMany({
+      select: FINDING_DECISION_SELECT, where: { itemId, versionId: version.id },
+    }),
   ])
   if (!item) throw new AgentStoreError('AGENT_STORE_ITEM_NOT_FOUND', 'Item not found')
   return {

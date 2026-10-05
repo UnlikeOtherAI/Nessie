@@ -114,7 +114,9 @@ export const getAgentStorePublication = async (
   agentId: string,
 ): Promise<AgentStorePublication> => {
   const agent = actor.actor.actorType === 'user'
-    ? await prisma.agent.findFirst({ select: AGENT_SELECT, where: { AND: [entitledAgentsWhere(actor), { id: agentId }] } })
+    ? await prisma.agent.findFirst({
+      select: AGENT_SELECT, where: { AND: [entitledAgentsWhere(actor), { id: agentId }] },
+    })
     : null
   if (!agent) throw new AgentStoreError(AGENT_STORE_AGENT_NOT_FOUND, 'Agent not found')
   const viewer = agentStoreViewerOf(actor)
@@ -257,9 +259,10 @@ export const listMyListings = async (
     const latest = listing.versions[0] ?? null
     const open = latest && (OPEN_VERSION_STATUSES as readonly string[]).includes(latest.status) ? latest : null
     const gate = open ? await gateCountsOf(prisma, open) : null
+    const reviewersWord = latest && (latest.status === 'changes_requested' || latest.status === 'rejected')
     const note = listing.status === 'removed'
       ? firstWords(listing.removalReason)
-      : latest && (latest.status === 'changes_requested' || latest.status === 'rejected') ? firstWords(latest.reviewNote) : null
+      : reviewersWord ? firstWords(latest.reviewNote) : null
     listings.push({
       agentId: authority.sourceAgentAlive ? listing.sourceAgentId : null,
       audience: listing.audience,

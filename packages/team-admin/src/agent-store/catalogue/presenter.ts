@@ -153,7 +153,9 @@ export const presentSubmissionListing = (input: {
   name: input.version.name,
   needs: { apps: input.apps, grants: input.config.grants },
   publishedAt: input.version.publishedAt ? input.version.publishedAt.toISOString() : null,
-  publisherName: input.version.showPublisher && input.version.audience === 'global' ? input.listing.organizationName : null,
+  publisherName: input.version.showPublisher && input.version.audience === 'global'
+    ? input.listing.organizationName
+    : null,
   role: input.version.role,
   slug: input.listing.slug,
   status: input.listing.status,
