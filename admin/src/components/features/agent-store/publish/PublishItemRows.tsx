@@ -58,11 +58,11 @@ export const PublishItemRows = ({ items, onSelect, renderInline, selectedId }: P
     // Its own height, at the top: beside a taller panel the groups must not spread to fill the row.
     <nav
       aria-label={t('publish.itemsLabel')}
-      className="grid content-start gap-5 self-start"
+      className="grid min-w-0 content-start gap-5 self-start"
       data-testid="publish-items"
     >
       {groupPublishItems(items).map(({ group, items: rows }) => (
-        <section data-testid={`publish-items-${group}`} key={group}>
+        <section className="min-w-0" data-testid={`publish-items-${group}`} key={group}>
           <h3 className="mb-1 text-xs font-medium text-[color:var(--tx3)]">{groupLabel[group]}</h3>
           <ul className="divide-y divide-[color:var(--sep)] border-y border-[color:var(--sep)]">
             {rows.map((item) => {
@@ -75,7 +75,7 @@ export const PublishItemRows = ({ items, onSelect, renderInline, selectedId }: P
                   <button
                     aria-current={selected ? 'true' : undefined}
                     className={[
-                      'flex w-full items-center gap-2 px-2 py-2 text-left text-sm transition-colors',
+                      'flex min-w-0 w-full items-center gap-2 px-2 py-2 text-left text-sm transition-colors',
                       'pointer-coarse:min-h-11',
                       selected ? 'bg-[color:var(--accent-soft)]' : 'hover:bg-[color:var(--overlay-weak)]',
                     ].join(' ')}

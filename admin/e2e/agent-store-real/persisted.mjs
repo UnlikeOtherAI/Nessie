@@ -26,7 +26,7 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
       ['import', 'unverified_import', 'user', ownerId])
     assert.equal(version.basisScopes.length, 0)
     assert.equal(version.disclosureSources.length, 0)
-    const response = await fetch(`${API_URL}/api/attachments/${version.attachmentId}`,
+    const response = await fetch(`${API_URL}/api/knowledge-base/attachments/${version.attachmentId}/download`,
       { headers: { authorization: `Bearer ${token}` } })
     assert.equal(response.status, 200)
     const text = await response.text()

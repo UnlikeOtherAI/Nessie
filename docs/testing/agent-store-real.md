@@ -46,6 +46,12 @@ the answer sentence alone is never proof of recall. Team-only reads return
 404 for a sibling team, including the organisation owner standing there, and
 for another organisation across every listing read/install doorway.
 
+The long learned-procedure title must stay within the publisher's item column;
+the browser measures the column and row bounds before saving its screenshot.
+Installed-agent screenshots wait for the loaded heading and manager information.
+Canonical instruction bytes are downloaded through the knowledge attachment
+route, matching the document surface's authorization path.
+
 Screenshots and `result.json` are written to a unique directory under
 `AGENT_STORE_REAL_ARTIFACTS_DIR` (the OS temporary directory by default),
 outside the worktree. The suite prints its path. The JSON contains durable listing,
