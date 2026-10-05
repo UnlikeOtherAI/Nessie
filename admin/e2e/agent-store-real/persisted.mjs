@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import { call, eventually, request } from './http.mjs'
+import { INSTRUCTIONS, PROCEDURE, RULES } from './seed.mjs'
+
+export const verifyInstall = async (prisma, id, scope, ownerId, versionId) => {
+  const agent = await prisma.agent.findUniqueOrThrow({ where: { id } })
+  assert.deepEqual([agent.ownerUserId, agent.teamId, agent.organizationId, agent.model, agent.provider],
+    [ownerId, scope.teamId, scope.organizationId, 'store-installed', 'openai'])
+  assert.equal(agent.systemPrompt, INSTRUCTIONS)
+  assert.equal(agent.speakingStyle, RULES)
+  const origin = await prisma.agentListingInstall.findUniqueOrThrow({ where: { agentId: id } })
+  assert.equal(origin.versionId, versionId)
+  const home = await prisma.knowledgeSpace.findFirstOrThrow({ where: { ownerAgentId: id } })
+  const pages = await prisma.knowledgePage.findMany({ include: { publishedVersion: {
+    include: { basisScopes: true, disclosureSources: true },
+  } }, where: { spaceId: home.id, deletedAt: null } })
+  assert.equal(pages.filter((page) => page.coreDocumentFor !== null).length, 2)
+  const document = pages.find((page) => page.title === 'Handover method')
+  assert.ok(document?.publishedVersion)
+  assert.equal(document.publishedVersion.origin, 'import')
+  assert.equal(document.publishedVersion.basisScopes.length, 0)
+  assert.equal(document.publishedVersion.disclosureSources.length, 0)
+  const schedules = await prisma.agentTrigger.findMany({ where: { agentId: id } })
+  assert.equal(schedules.length, 1)
+  assert.deepEqual([schedules[0].enabled, schedules[0].status], [false, 'paused'])
+  const memories = await prisma.thought.findMany({ where: { ownerId: id, deletedAt: null } })
+  assert.equal(memories.length, 1)
+  assert.equal(memories[0].content, PROCEDURE)
+  assert.deepEqual([memories[0].teamId, memories[0].organizationId, memories[0].privateToAgentId],
+    [scope.teamId, scope.organizationId, id])
+  assert.equal(memories[0].metadata.memory_origin, 'agent_store_install')
+  assert.equal(await prisma.agentBinding.count({ where: { agentId: id } }), 0)
+  assert.equal(await prisma.run.count({ where: { agentId: id } }), 0)
+  assert.equal(await prisma.toolGrant.count({ where: { agentId: id } }), 0)
+  return memories[0].id
+}
+
+export const invisible = async (slug, token, itemId) => {
+  for (const suffix of ['', '/items', `/items/${itemId}`, '/avatar', '/install-plan', '/install']) {
+    const result = await request(`/api/agent-store/listings/${slug}${suffix}`, {
+      ...(suffix === '/install' ? { body: {}, method: 'POST' } : {}), token,
+    })
+    assert.equal(result.status, 404, `${suffix}: ${JSON.stringify(result.body)}`)
+  }
+}
+
+// The answer text alone is no recall evidence: the actual inference request
+// must contain the seeded procedure and the durable run must finish.
+export const runRecalls = async (prisma, model, scope, ownerToken, installerToken, agentId) => {
+  const channel = await call('/api/channels', { body: { label: 'Handover acceptance',
+    projectId: scope.projectId, teamId: scope.teamId, visibility: 'public' }, method: 'POST', token: ownerToken })
+  await call(`/api/agents/${agentId}/bindings`, { body: { channelId: channel.id },
+    method: 'POST', token: ownerToken })
+  const before = model.calls.length
+  await call(`/api/threads/${channel.defaultThreadId}/messages`, { body: {
+    agentMentions: [{ agentId, type: 'agent' }],
+    content: '@Installed Handover How should I hand work over?',
+  }, method: 'POST', token: installerToken })
+  return eventually(async () => {
+    const run = await prisma.run.findFirst({ orderBy: { createdAt: 'desc' }, where: { agentId } })
+    assert.ok(run, 'the addressed agent started a durable run')
+    assert.equal(run.status, 'completed', `run ${run.id}: ${run.status} ${run.errorMessage ?? ''}`)
+    const inference = model.calls.slice(before).filter((entry) => entry.body.model === 'store-installed')
+    assert.ok(inference.some((entry) => JSON.stringify(entry.body.messages).includes(PROCEDURE)),
+      'the real worker inference request recalls the seeded procedure')
+    return run.id
+  }, 120_000)
+}

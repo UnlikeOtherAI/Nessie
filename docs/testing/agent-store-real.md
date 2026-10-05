@@ -1,0 +1,46 @@
+# Agent Store real-stack evaluation
+
+`pnpm --filter @nessie/admin test:e2e:agent-store-real` exercises verification
+row 30 of [the delivery plan](../plans/2026-10-05-agent-store/05-delivery.md).
+It starts this checkout's API with the embedded worker and its Vite admin,
+then drives headless Chromium against the actual publishing, install and
+review screens. No frontend request is intercepted.
+
+Supply `DATABASE_URL` pointing at a **fresh, migrated throwaway local
+database**. The suite refuses a database containing any users and never
+deletes existing state. Durable uploads must live outside the worktree, as
+[local state](../standards/local-state.md) requires. Leave the database in
+place until its recorded IDs have been inspected.
+
+Build the worker and its dependencies through Turbo first, following the
+[testing standard](../standards/testing.md). On Minis use at most two Turbo
+tasks at once. Install Chromium separately; `CHROMIUM_PATH` may name an
+existing installation. Choose a free, fixed pair with `NESSIE_API_PORT` and
+`NESSIE_ADMIN_PORT`. The evaluation refuses to adopt servers already answering
+on that pair. It stops only the servers it started.
+
+The prerequisite seed creates local identities and a second organisation in
+the throwaway database, a document, a learned procedure and a disabled
+schedule. These are test data on a local install with no IdP. All store
+operations cross the actual HTTP routes and worker queue. Only model inference
+and embeddings are deterministic HTTP doubles. The model catalogue provides
+two distinct available models; the installer chooses its own model in the
+real picker.
+
+The browser publishes to the team, installs as a second member at 390 px,
+submits a new public version as an owner, opens both instruction documents as
+a super-admin before approving, and installs as another organisation at
+1280 px. Independent database reads verify ownership, selected team, chosen
+model, instruction content, imported documents with empty disclosure bases,
+paused schedules and seeded memories. The run assertion requires a completed
+durable run **and the seeded procedure in the worker's actual model request**;
+the answer sentence alone is never proof of recall. Team-only reads return
+404 for a sibling team, including the organisation owner standing there, and
+for another organisation across every listing read/install doorway.
+
+Screenshots and `result.json` are written to
+`e2e/screenshots/agent-store-real/`. The JSON contains durable listing,
+version, agent, thought and run identifiers on success; on failure it records
+the error and screenshots of the open screens. This proves the local stack
+with deterministic inference. It does not prove live-provider reasoning,
+UOA authentication or a production deployment.
