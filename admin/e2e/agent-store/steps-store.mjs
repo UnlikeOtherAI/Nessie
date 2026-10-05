@@ -57,12 +57,11 @@ export const storeSteps = async (context, viewport) => {
 
   // The audience strip narrows on the server, and its counts are the server's.
   const audience = page.getByTestId('agent-store-audience')
-  const team = desktop
-    ? audience.getByRole('radio', { name: /Team/ })
-    : audience.getByRole('radio', { name: /Team/ })
+  const team = audience.getByRole('radio', { name: /Team/ })
   await team.click()
+  // The narrowed answer replaces the cards it was asked over, so wait for one to leave.
+  await page.getByTestId('agent-listing-card-refund-desk').waitFor({ state: 'detached' })
   await page.getByTestId('agent-listing-card-returns-helper').waitFor()
-  assert.equal(await page.getByTestId('agent-listing-card-refund-desk').count(), 0)
   assert.match(await address(page), /audience=team/)
   await shoot(page, viewport, 'store-team')
   await audience.getByRole('radio', { name: /^All/ }).click()

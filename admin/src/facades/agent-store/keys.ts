@@ -27,9 +27,8 @@ export const agentStoreKeys = {
   installPlan: (slug?: string) => [...agentStoreRoot, 'install-plan', slug ?? null] as const,
   mine: [...agentStoreRoot, 'mine'] as const,
   publishableAgents: [...agentStoreRoot, 'publishable-agents'] as const,
-  // One agent's place in the store, where it came from, and what of it could travel.
+  // One agent's relation to the store (publishing and origin), and what of it could travel.
   publication: (agentId?: string) => [...agentStoreRoot, 'publication', agentId ?? null] as const,
-  origin: (agentId?: string) => [...agentStoreRoot, 'origin', agentId ?? null] as const,
   inventory: (agentId?: string) => [...agentStoreRoot, 'inventory', agentId ?? null] as const,
   version: (versionId?: string) => [...agentStoreRoot, 'version', versionId ?? null] as const,
   // `revision` is the item's state as the version read reports it, so an item
@@ -38,7 +37,7 @@ export const agentStoreKeys = {
     [...agentStoreRoot, 'version-item', versionId ?? null, itemId ?? null, revision ?? null] as const,
   // The review queue and its submissions are a super-admin's; they still
   // refresh with the family, so an approval reaches the store's own reads.
-  review: (status: string, offset: number) => [...agentStoreRoot, 'review', status, offset] as const,
+  review: (status: string) => [...agentStoreRoot, 'review', status] as const,
   submission: (versionId?: string) => [...agentStoreRoot, 'submission', versionId ?? null] as const,
   submissionItem: (versionId?: string, itemId?: string) =>
     [...agentStoreRoot, 'submission-item', versionId ?? null, itemId ?? null] as const,

@@ -18,21 +18,14 @@ import { agentStoreKeys } from './keys'
 const submissionPath = (versionId: string | undefined): string =>
   `/api/agent-store/review/${encodeURIComponent(versionId ?? '')}`
 
-export const useAgentStoreReviewQueue = (
-  input: { offset: number; status: AgentStoreReviewStatus },
-  enabled: boolean,
-) => {
+export const useAgentStoreReviewQueue = (status: AgentStoreReviewStatus, enabled: boolean) => {
   const apiClient = useApiClient()
 
   return useQuery<AgentStoreReviewListResponse>({
     enabled,
     placeholderData: keepPreviousData,
-    queryKey: agentStoreKeys.review(input.status, input.offset),
-    queryFn: () => {
-      const params = new URLSearchParams({ status: input.status })
-      if (input.offset > 0) params.set('offset', String(input.offset))
-      return apiClient.get(`/api/agent-store/review?${params.toString()}`)
-    },
+    queryKey: agentStoreKeys.review(status),
+    queryFn: () => apiClient.get(`/api/agent-store/review?status=${status}`),
   })
 }
 

@@ -55,3 +55,51 @@ export const address = (page) =>
     const { location } = window.__agentStoreRouter.state
     return `${location.pathname}${location.search}`
   })
+
+/**
+ * Presses a page-header action by its label. A narrow header folds what does
+ * not fit behind "More page actions", so the action is looked for there when
+ * it is not on the bar.
+ */
+export const pressHeaderAction = async (page, name) => {
+  const onBar = page.getByRole('button', { exact: true, name })
+  if (await onBar.first().isVisible().catch(() => false)) {
+    await onBar.first().click()
+    return
+  }
+  await page.getByRole('button', { name: 'More page actions' }).click()
+  await page.getByRole('menuitem', { exact: true, name }).click()
+}
+
+/** A header action as it is offered: on the bar, or behind the fold. */
+export const headerAction = async (page, name) => {
+  const onBar = page.getByRole('button', { exact: true, name })
+  if (await onBar.first().isVisible().catch(() => false)) return onBar.first()
+  await page.getByRole('button', { name: 'More page actions' }).click()
+  return page.getByRole('menuitem', { exact: true, name })
+}
+
+/** The publish flow's stub server state, as the page holds it. */
+export const publishState = (page) =>
+  page.evaluate(() => ({
+    audience: window.__agentStorePublish.audience,
+    drafts: window.__agentStorePublish.drafts,
+    status: window.__agentStorePublish.status,
+  }))
+
+/** The decisions a reviewer posted, as the stub server recorded them. */
+export const reviewDecisions = (page) => page.evaluate(() => window.__agentStoreReview.decisions)
+
+/**
+ * Chooses a tab by its label. A strip that does not fit collapses to a
+ * dropdown showing the current tab, so the choice is made there instead.
+ */
+export const openTab = async (page, label, names, name) => {
+  const tabs = page.getByRole('tablist', { name: label })
+  if (await tabs.count()) {
+    await tabs.getByRole('tab', { name }).click()
+    return
+  }
+  await page.getByRole('button', { name: new RegExp(names.join('|')) }).first().click()
+  await page.getByRole('option', { name }).click()
+}

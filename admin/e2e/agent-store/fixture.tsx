@@ -4,15 +4,20 @@ import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 
+import { AgentStoreSection } from '../../src/components/features/agent-store/AgentStoreSection'
 import { AppsCatalogue } from '../../src/components/features/apps/AppsCatalogue'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { AgentStoreReviewPage } from '../../src/pages/admin/AgentStoreReviewPage'
+import { AgentStoreSubmissionPage } from '../../src/pages/admin/AgentStoreSubmissionPage'
 import { AgentListingPage } from '../../src/pages/AgentListingPage'
+import { AgentPublishPage } from '../../src/pages/AgentPublishPage'
 import { AgentStorePage } from '../../src/pages/AgentStorePage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { requestUrl } from '../support/request-url'
+import { AGENT_NEW } from './fixture-data'
 import { fixtureClient } from './fixture-server'
 import '../../src/styles.css'
 
@@ -25,7 +30,8 @@ import '../../src/styles.css'
  * `window.__agentStore.calls` for the runner. `?at=` is the address to open;
  * `?scenario=apps` is the App Store's All apps tier, which shares its shelf,
  * grid and toolbar with the Agent Store and is photographed before and after
- * that extraction.
+ * that extraction. The publish flow's and the review's servers have their
+ * own moods (`fixture-publish.ts`, `fixture-review.ts`).
  */
 
 const params = new URLSearchParams(location.search)
@@ -89,6 +95,16 @@ const router = createMemoryRouter([
   },
   { element: framed(<AgentStorePage />), path: '/admin/agent-store' },
   { element: framed(<AgentListingPage />), path: '/admin/agent-store/:slug' },
+  { element: framed(<AgentPublishPage />), path: '/admin/agents/:agentId/publish' },
+  { element: framed(<AgentStoreReviewPage />), path: '/admin/advanced/agent-store-review' },
+  { element: framed(<AgentStoreSubmissionPage />), path: '/admin/advanced/agent-store-review/:versionId' },
+  // The agent page's own section, alone: the page around it is not the store's to test.
+  {
+    element: framed(
+      <div className="p-6" data-testid="agent-section-host"><AgentStoreSection agentId={AGENT_NEW} /></div>,
+    ),
+    path: '/fixture/agent-section',
+  },
   { element: framed(<LeftTo />), path: '*' },
 ], { initialEntries: [entry] })
 Object.assign(window, { __agentStoreRouter: router })

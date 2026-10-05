@@ -1,6 +1,11 @@
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { openContext, prepare, VIEWPORTS } from './helpers.mjs'
+import { doorwaySteps } from './steps-doorways.mjs'
+import { installSteps } from './steps-install.mjs'
+import { listingSteps } from './steps-listing.mjs'
+import { publishSteps } from './steps-publish.mjs'
+import { reviewSteps } from './steps-review.mjs'
 import { storeSteps } from './steps-store.mjs'
 
 /**
@@ -18,6 +23,11 @@ import { storeSteps } from './steps-store.mjs'
 const only = process.env.AGENT_STORE_STEPS?.split(',').map((step) => step.trim()).filter(Boolean)
 const steps = [
   ['store', storeSteps],
+  ['listing', listingSteps],
+  ['install', installSteps],
+  ['publish', publishSteps],
+  ['review', reviewSteps],
+  ['doorways', doorwaySteps],
 ].filter(([name]) => !only || only.includes(name))
 
 const admin = await startAdmin()

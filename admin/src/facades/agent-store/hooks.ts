@@ -180,18 +180,6 @@ export const useInstallAgentListing = (slug: string) => {
   })
 }
 
-/** Where an agent came from; null for an agent nobody added from the store. */
-export const useAgentStoreOrigin = (agentId: string | undefined, enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentStoreOrigin>({
-    enabled: enabled && Boolean(agentId),
-    placeholderData: keepPreviousData,
-    queryKey: agentStoreKeys.origin(agentId),
-    queryFn: () => apiClient.get(`/api/agents/${encodeURIComponent(agentId ?? '')}/store-origin`),
-  })
-}
-
 /** Files the learned memories that were not loaded when the agent was added. */
 export const useLoadLearnedMemories = (agentId: string) => {
   const apiClient = useApiClient()
@@ -199,7 +187,7 @@ export const useLoadLearnedMemories = (agentId: string) => {
 
   return useMutation({
     mutationFn: () =>
-      apiClient.post<AgentStoreOrigin>(`/api/agents/${encodeURIComponent(agentId)}/store-origin/load-learned`, {}),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: agentStoreKeys.origin(agentId) }),
+      apiClient.post<AgentStoreOrigin>(`/api/agents/${encodeURIComponent(agentId)}/store/load-learned`, {}),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: agentStoreKeys.publication(agentId) }),
   })
 }
