@@ -9,6 +9,7 @@ import {
   parseChecklistItemText,
   parseScheduleItemText,
   preparedItemTitle,
+  snapshotDeclarationText,
   type ChecklistItemValue,
 } from '../src/index.js'
 
@@ -211,4 +212,15 @@ test('public item labels use prepared text and change notes join the checked lis
     changeNote: 'Added contact ops@acme.test',
   })
   assert.ok(text.includes('ops@acme.test'), 'the check receives public version notes too')
+})
+
+test('public configuration names and keys join the checked listing text', () => {
+  const declaration = snapshotDeclarationText({
+    effort: 'medium', todosEnabled: false, voiceName: null, avatarBackgroundColor: null,
+    model: { provider: 'openai', model: 'model', displayName: 'Private Label', tierLevel: null },
+    apps: [{ catalogueKey: 'custom-app', name: 'ops@acme.test', toolIds: ['internal_tool'] }],
+    tools: [], grants: [], worksWithTeam: false,
+  })
+  const text = formatListingItemText({ name: 'Agent', role: '', summary: '', description: '', declarations: declaration })
+  for (const value of ['Private Label', 'ops@acme.test', 'custom-app', 'internal_tool']) assert.ok(text.includes(value))
 })

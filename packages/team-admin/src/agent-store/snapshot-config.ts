@@ -63,3 +63,7 @@ export const AgentSnapshotConfigSchema = z.object({
 }).strict()
 
 export type AgentSnapshotConfig = z.infer<typeof AgentSnapshotConfigSchema>
+
+/** Every configuration string offered publicly joins the listing's checked text. */
+export const snapshotDeclarationText = (config: unknown): string =>
+  `## Configuration\n\n${JSON.stringify(AgentSnapshotConfigSchema.parse(config), null, 2)}`
