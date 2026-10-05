@@ -6263,6 +6263,8 @@ model AgentListingInstall {
   teamId            String   @map("team_id") @db.Uuid
   agentId           String   @unique @map("agent_id") @db.Uuid
   installedByUserId String   @map("installed_by_user_id") @db.Uuid
+  /// Whether the installer chose to load published learned memories.
+  includeLearned    Boolean  @default(false) @map("include_learned")
   createdAt         DateTime @default(now()) @map("created_at")
 
   listing      AgentListing        @relation(fields: [listingId], references: [id], onDelete: NoAction)
