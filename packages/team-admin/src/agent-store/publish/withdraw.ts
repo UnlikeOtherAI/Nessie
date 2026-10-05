@@ -18,6 +18,8 @@ import { agentListingVisibleWhere, agentStoreViewerOf } from '../visibility.js'
 
 export type ListingTakenDown = {
   audience: AgentStoreAudience | null
+  /** False when the listing was already down: a repeated press changes nothing and records nothing. */
+  changed: boolean
   listingId: string
   publishedVersionId: string | null
   slug: string
@@ -43,17 +45,28 @@ export const withdrawListing = async (
   if (!listing) throw listingNotFound()
   const authority = await resolveListingManageAuthority(prisma, deps, actor, listing)
   if (!authority.canWithdraw) throw listingNotFound()
-  if (listing.status !== 'listed') {
-    return { audience: null, listingId: listing.id, publishedVersionId: listing.publishedVersionId, slug, status: listing.status }
-  }
+  const unchanged = async (): Promise<ListingTakenDown> => ({
+    audience: null,
+    changed: false,
+    listingId: listing.id,
+    publishedVersionId: listing.publishedVersionId,
+    slug,
+    status: (await prisma.agentListing.findUniqueOrThrow({ select: { status: true }, where: { id: listing.id } })).status,
+  })
+  if (listing.status !== 'listed') return unchanged()
   const withdrawn = await prisma.agentListing.updateMany({
     data: { audience: null, status: 'withdrawn', withdrawnAt: new Date(), withdrawnByUserId: actor.actor.actorId },
     where: { id: listing.id, status: 'listed' },
   })
-  const status = withdrawn.count > 0
-    ? 'withdrawn'
-    : (await prisma.agentListing.findUniqueOrThrow({ select: { status: true }, where: { id: listing.id } })).status
-  return { audience: listing.audience, listingId: listing.id, publishedVersionId: listing.publishedVersionId, slug, status }
+  if (withdrawn.count === 0) return unchanged()
+  return {
+    audience: listing.audience,
+    changed: true,
+    listingId: listing.id,
+    publishedVersionId: listing.publishedVersionId,
+    slug,
+    status: 'withdrawn',
+  }
 }
 
 /**
@@ -90,6 +103,8 @@ export const removeListing = async (
     })
     if (removed.count === 0) throw listingNotFound()
     await alertPeopleBehindListing(tx, { listing, reason: 'removed', version: publishedVersion })
-    return { audience: 'global', listingId: listing.id, publishedVersionId: publishedVersion.id, slug, status: 'removed' }
+    return {
+      audience: 'global', changed: true, listingId: listing.id, publishedVersionId: publishedVersion.id, slug, status: 'removed',
+    }
   })
 }

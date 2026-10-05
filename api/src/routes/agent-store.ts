@@ -41,6 +41,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
 import { resolveMemoryReadableScopeKeys } from '../services/memory-gate.js'
 import {
   sendAgentManagementError,
@@ -252,9 +253,9 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     const body = parseInput(AgentInstallBodySchema, request.body, reply)
     if (!body) return reply
     try {
-      // As `POST /api/agents` does: the knowledge writes that follow attribute
-      // their inference to this person.
-      await createKnowledgeAccess(deps).buildViewer(input.actor)
+      // The knowledge writes that follow attribute their inference to this
+      // person, as `POST /api/agents` arranges through its viewer.
+      enterKnowledgeInferenceActorContext(input.actor)
       const installed = await installAgentListing(prisma, store, input.actor, input.params.slug, body)
       await emitAuditEvent(prisma, {
         action: 'agent_listing.installed',
@@ -290,15 +291,17 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     if (!input) return reply
     return handle(reply, async () => {
       const taken = await withdrawListing(prisma, store, input.actor, input.params.slug)
-      await emitAuditEvent(prisma, {
-        action: 'agent_listing.withdrawn',
-        actorContext: input.actor,
-        metadata: { audience: taken.audience, publishedVersionId: taken.publishedVersionId, status: taken.status },
-        outcome: 'success',
-        resourceId: taken.listingId,
-        resourceType: 'agent_listing',
-        ...requestIds(request),
-      })
+      if (taken.changed) {
+        await emitAuditEvent(prisma, {
+          action: 'agent_listing.withdrawn',
+          actorContext: input.actor,
+          metadata: { audience: taken.audience, publishedVersionId: taken.publishedVersionId },
+          outcome: 'success',
+          resourceId: taken.listingId,
+          resourceType: 'agent_listing',
+          ...requestIds(request),
+        })
+      }
       return reply.code(204).send()
     })
   })
