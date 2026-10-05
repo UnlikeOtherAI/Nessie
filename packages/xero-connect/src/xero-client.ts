@@ -122,7 +122,7 @@ const ATTACHMENT_WRITE = /^\/api\.xro\/2\.0\/Invoices\/([^/]+)\/Attachments\/[^/
 
 /** The existing invoices a write names: the one an upload goes to, or every InvoiceID a change carries. */
 const invoicesNamedBy = (method: string, url: string, body: unknown): string[] => {
-  if (method !== 'PUT' && method !== 'POST') return []
+  if ((method !== 'PUT' && method !== 'POST') || !isAccountingUrl(url)) return []
   let path: string
   try {
     path = new URL(url).pathname

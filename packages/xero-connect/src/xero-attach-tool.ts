@@ -21,18 +21,18 @@ const megabytes = (bytes: number): string => `${(bytes / 1_000_000).toFixed(1)} 
 /** A plain file name Xero and the allow-list both accept, keeping the stored file's extension. */
 export const attachmentFileName = (requested: string | undefined, stored: string): string => {
   const storedExtension = EXTENSION.exec(stored)?.[0] ?? ''
-  let name = (requested ?? stored)
+  const base = (requested ?? stored)
     .normalize('NFC')
     .replace(/[^A-Za-z0-9 ._()-]/g, '_')
     .replace(/_{2,}/g, '_')
-    .trim()
-    .replace(/^\.+/, '')
+    .replace(/^[\s.]+|\s+$/g, '')
+  let name = base.length > 0 ? base : 'attachment'
   if (!EXTENSION.test(name)) name = `${name}${storedExtension}`
   if (name.length > MAX_NAME_LENGTH) {
     const extension = EXTENSION.exec(name)?.[0] ?? ''
     name = `${name.slice(0, MAX_NAME_LENGTH - extension.length)}${extension}`
   }
-  return name.replace(/^\.+/, '').length > 0 ? name : `attachment${storedExtension}`
+  return name
 }
 
 const refusedFile = (reason: 'not_found' | 'too_large' | 'unreadable', sizeBytes?: number): XeroToolResult => {
