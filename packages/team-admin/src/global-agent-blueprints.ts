@@ -1,3 +1,4 @@
+import { CFO_PROMPT } from './cfo-prompt.js'
 import { AGENT_DESIGNER_PROMPT } from './agent-designer-prompt.js'
 import { DELIVERY_MANAGER_PROMPT } from './delivery-manager-prompt.js'
 import { PROJECT_MANAGER_PROMPT } from './project-manager-prompt.js'
@@ -96,6 +97,7 @@ export { AGENT_DESIGNER_SLUG }
 export const DASHBOARD_DESIGNER_SLUG = 'dashboard-designer'
 export const DELIVERY_MANAGER_SLUG = 'delivery-manager'
 export const PROJECT_MANAGER_SLUG = 'project-manager'
+export const CFO_SLUG = 'cfo'
 
 /**
  * The Personal-Assistant-only verbs whose handlers refuse every face but the
@@ -382,11 +384,35 @@ export const PROJECT_MANAGER_BLUEPRINT: GlobalAgentBlueprint = {
   avatarBackgroundColor: '#587161',
 }
 
+export const CFO_BLUEPRINT: GlobalAgentBlueprint = {
+  slug: CFO_SLUG,
+  name: 'CFO',
+  role: 'bookkeeping and finance',
+  handoffSummary: 'rebuilding and keeping a company’s books from its real records, up to drafts a person approves',
+  buildSystemPrompt: () => CFO_PROMPT,
+  financialBoundary: 'drafts_only',
+  toolPolicy: Object.fromEntries(BUILTIN_TOOL_DEFINITIONS
+    .filter((tool) => ['executors', 'workflows'].includes(tool.category) && !tool.requiresExplicitGrant)
+    .map((tool) => [tool.id, false])),
+  identityToolIds: [],
+  provider: null,
+  model: null,
+  effort: 'high',
+  runLimits: {
+    maxWallclockMs: 7_200_000, maxToolCalls: 4000, maxIterations: 2000,
+    maxTokens: 4_000_000, maxCostCents: 4000,
+  },
+  home: 'per_user_dm',
+  allowsSelfTriggers: false,
+  avatarBackgroundColor: '#3d5a80',
+}
+
 const BLUEPRINTS: readonly GlobalAgentBlueprint[] = [
   AGENT_DESIGNER_BLUEPRINT,
   DASHBOARD_DESIGNER_BLUEPRINT,
   DELIVERY_MANAGER_BLUEPRINT,
   PROJECT_MANAGER_BLUEPRINT,
+  CFO_BLUEPRINT,
 ]
 
 export const GLOBAL_AGENT_BLUEPRINTS: ReadonlyMap<string, GlobalAgentBlueprint> =
