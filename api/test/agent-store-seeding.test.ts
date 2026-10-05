@@ -15,7 +15,9 @@ const actor = AuthorizedActionContextSchema.parse({
   actionContext: { requestId: 'request' }, actor: { actorId: installer, actorType: 'user' },
   tenant: { organizationId: organization, teamId: team },
 })
-const harness = (options: { included?: boolean; private?: boolean; missing?: boolean; filed?: string[] } = {}) => {
+const harness = (options: {
+  included?: boolean; private?: boolean; missing?: boolean; homeMissing?: boolean; filed?: string[]
+} = {}) => {
   const captures: Record<string, unknown>[] = []
   const where: unknown[] = []
   const deps = {
@@ -27,7 +29,7 @@ const harness = (options: { included?: boolean; private?: boolean; missing?: boo
       agent: { findFirst: async () => ({ visibility: options.private ? 'private' : 'team' }) },
       channel: { findFirst: async (query: unknown) => {
         where.push(query)
-        return { id: 'private-home' }
+        return options.homeMissing ? null : { id: 'private-home' }
       } },
       agentListingItem: { findMany: async () => [
         { id: 'one', preparedText: 'Check the total.', memoryKind: 'procedure' },
@@ -75,6 +77,14 @@ test('private memory lives in the new home and a missing installer record refuse
   assert.equal(fixture.captures[0]?.['audienceId'], 'private-home')
   assert.equal(fixture.captures[0]?.['channelId'], 'private-home')
   assert.equal(fixture.captures[0]?.['visibility'], 'channel')
+  assert.deepEqual(fixture.where[0], {
+    select: { id: true },
+    where: { dmKey: `agent:${organization}:${installer}:agent`, deletedAt: null,
+      organizationId: organization, teamId: team, type: 'dm', visibility: 'private' },
+  })
+  const missingHome = harness({ private: true, homeMissing: true })
+  await seedAgentStoreMemories(missingHome.deps, actor, 'agent')
+  assert.equal(missingHome.captures.length, 0, 'a missing private home never broadens memory audience')
   const denied = harness({ missing: true })
   await assert.rejects(seedAgentStoreMemories(denied.deps, actor, 'agent'), { code: 'AGENT_NOT_FOUND' })
   assert.equal(denied.captures.length, 0)
