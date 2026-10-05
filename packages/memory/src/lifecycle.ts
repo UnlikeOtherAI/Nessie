@@ -229,12 +229,12 @@ export const forgetMessageThoughts = async (
  * one row whatever audience it was kept for, so retiring it reaches everyone.
  *
  * Only a thought of the person's organisation and selected team that was
- * handed to the memory service is retired; whether they may forget the memory
+ * handed to the memory service by this agent is retired; whether they may forget the memory
  * at all is decided before this is called. A record that names no thought, or
  * whose thought is already gone, retires nothing. Returns how many were.
  */
 export const forgetThoughtOfRecord = async (
-  input: { organizationId: string; recordId: string; teamId: string },
+  input: { agentId: string; organizationId: string; recordId: string; teamId: string },
   db: Pick<Pool, 'query'>,
 ): Promise<number> => {
   const thoughtId = thoughtOfRecord(input.recordId)
@@ -249,9 +249,10 @@ export const forgetThoughtOfRecord = async (
        ${THOUGHT_TEAM_JOINS_SQL}
        WHERE th.id = $1::uuid AND th.organization_id = $2::uuid AND th.deleted_at IS NULL
          AND th.metadata->>'remember_admission' IS NOT NULL
+         AND th.metadata->>'remember_agent_id' = $4
          AND ${thoughtInTeamSql(3)}
      )`,
-    [thoughtId, input.organizationId, input.teamId],
+    [thoughtId, input.organizationId, input.teamId, input.agentId],
   )
   return result.rowCount ?? 0
 }

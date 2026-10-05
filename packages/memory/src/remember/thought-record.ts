@@ -4,7 +4,7 @@
  * admission"). Admission names the record, learned recall places what the
  * service finds by it, and Forget follows it back to the thought.
  */
-const THOUGHT_RECORD = /^nessie-thought:([0-9a-f-]{36})$/u
+const THOUGHT_RECORD = /^nessie-thought:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u
 
 /** The record a thought is admitted as, which is also its admission's idempotency key. */
 export const thoughtRecordId = (thoughtId: string): string => `nessie-thought:${thoughtId}`
