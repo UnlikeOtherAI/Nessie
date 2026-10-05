@@ -201,3 +201,13 @@ reported as unverified, regardless of the package's other passing tests.
 request-fence gate. Run it through Turbo with the database and browser variables
 above exported. It builds the dependency closure and orders the API leg after
 the worker leg on the same database; it does not replace the full CI test gate.
+
+The real-stack secure-entry canary starts the hot-reload admin. On a clean
+checkout, first build its frontend dependencies and the embedded worker with
+`pnpm exec turbo run build --filter=@nessie/worker "--filter=@nessie/admin^..."
+--concurrency=1`; the dependency selector excludes the production admin bundle.
+Then run `pnpm --filter @nessie/admin test:e2e:secure-entry` with a dedicated
+migrated database, this worktree's API/admin ports and `CHROMIUM_PATH`. Initial
+page errors and failed scripts stop the runner with bounded, redacted diagnostics
+before any credential entry. `SECURE_ENTRY_E2E_SCREENSHOT_DIRECTORY` optionally
+preserves the initial-render failure image outside the checkout.
