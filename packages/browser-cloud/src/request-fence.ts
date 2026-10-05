@@ -78,7 +78,10 @@ export const installRequestFence = async (
     const sessionId = event.sessionId
     const requestId = event.params.requestId
     const request = event.params.request as { url?: unknown } | undefined
-    if (typeof requestId !== 'string' || typeof request?.url !== 'string') { cdp.close(); return }
+    if (typeof requestId !== 'string' || typeof request?.url !== 'string') {
+      void cdp.call('Target.closeTarget', { targetId }, { sessionId: null }).catch(() => undefined)
+      return
+    }
     const address = request.url
     void (async () => {
       const reason = await input.humanControls() ? null
