@@ -50,7 +50,8 @@ The long learned-procedure title must stay within the publisher's item column;
 the browser measures the column and row bounds before saving its screenshot.
 Installed-agent screenshots wait for the loaded heading and manager information.
 Canonical instruction bytes are downloaded through the knowledge attachment
-route, matching the document surface's authorization path.
+route, matching the document surface's authorization path. The additional
+handover document must also download successfully with its full published content.
 
 Screenshots and `result.json` are written to a unique directory under
 `AGENT_STORE_REAL_ARTIFACTS_DIR` (the OS temporary directory by default),
