@@ -94,6 +94,7 @@ export const runRecalls = async (prisma, model, scope, ownerToken, installer, ag
       'the real worker inference request recalls the seeded procedure')
     return run.id
   }, 120_000)
+  await installer.page.getByTestId('reply-summary').click()
   await installer.page.getByText(RUN_ANSWER,
     { exact: true }).waitFor()
   await installer.snap(`recalled-${runId}`)
