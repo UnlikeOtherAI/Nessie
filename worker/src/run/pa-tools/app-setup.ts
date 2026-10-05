@@ -222,6 +222,11 @@ export const runAppConnectRequestTool = async (
       select: { id: true, offerCooldownUntil: true },
     })
     if (activeRequest && activeRequest.offerCooldownUntil > now) {
+      if (args.wait) await tx.agentAppConnectionRequest.update({ where: { id: activeRequest.id }, data: {
+        originRunId: context.run.id, originTriggerMessageId: context.run.messageId,
+        resumeState: { wait: true, actorContext: context.actorContext,
+          interactive: context.run.interactive ?? false, messageId: context.run.messageId } as Prisma.InputJsonValue,
+      } })
       return { kind: 'existing' as const, requestId: activeRequest.id }
     }
     if (activeRequest) {
