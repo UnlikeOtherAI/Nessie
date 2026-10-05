@@ -55,7 +55,14 @@ export type ChecklistItemValue = {
 
 export type ScheduleItemValue = { name: string; prompt: string }
 
-export type ListingItemValue = { name: string; role: string; summary: string; description: string; changeNote?: string | null; declarations?: string | null }
+export type ListingItemValue = {
+  name: string
+  role: string
+  summary: string
+  description: string
+  changeNote?: string | null
+  declarations?: string | null
+}
 
 const STEP_HEADING = /^## /
 /** A line a parser would read as a step heading, or as an escaped one. */

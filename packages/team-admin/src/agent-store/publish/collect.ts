@@ -191,7 +191,8 @@ export const createDraftVersion = async (
   const agent = await prisma.agent.findUniqueOrThrow({ select: SNAPSHOT_AGENT_SELECT, where: { id: sources.agent.id } })
   const config = await buildSnapshotConfig(prisma, agent, sources.agent)
   const words = { description: body.listing.description, name: body.listing.name, role: body.listing.role,
-    summary: body.listing.summary, changeNote: body.listing.changeNote ?? null, declarations: snapshotDeclarationText(config) }
+    summary: body.listing.summary, changeNote: body.listing.changeNote ?? null,
+    declarations: snapshotDeclarationText(config) }
   const listingText = formatListingItemText(words)
   const items = await collectItems(deps, actor, sources, body.selection)
   checkLimits(items, listingText)
