@@ -171,6 +171,8 @@ export const BillingInvoicesPage = () => {
             <p>{t('invoices.tax', { amount: invoice.totals.tax?.display ?? t('invoices.unconfirmed') })}</p>
             {invoice.kind !== 'credit_note' && <>
               <p>{t('invoices.totalPaid', { amount: invoice.totals.total_paid.display })}</p>
+              {BigInt(invoice.totals.refunded_amount.amount_minor) > 0n &&
+                <p>{t('invoices.refunded', { amount: invoice.totals.refunded_amount.display })}</p>}
               <p>{t('invoices.outstanding', { amount: invoice.totals.outstanding.display })}</p>
             </>}
           </div>

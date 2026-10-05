@@ -295,6 +295,7 @@
     "tax": "Daň {{amount}}",
     "unconfirmed": "Nepotvrzeno",
     "totalPaid": "Celkem zaplaceno na faktuře {{amount}}",
+    "refunded": "Vráceno {{amount}}",
     "outstanding": "Zbývá uhradit {{amount}}",
     "charges": "Skutečné poplatky",
     "creditsPurchased": "Zakoupené kredity {{amount}}",
