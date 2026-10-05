@@ -1,14 +1,19 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import type { ModelConfig } from '@nessie/config'
+import { agentInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
+import type { KnowledgeProvider } from '@nessie/knowledge'
+import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import {
   isAgentAccessibleToActor,
   resolveAgentEditAuthority,
   resolveLiveEntitlements,
   type AgentEditActor,
+  type FileService,
   type LiveEntitlements,
 } from '@nessie/runtime'
 import {
   isAdminActor,
+  type AgentListingAppNeed,
   type AgentStoreAudience,
   type AgentStoreNotPublishableReason,
   type AuthorizedActionContext,
@@ -39,6 +44,55 @@ import { AGENT_STORE_AGENT_NOT_FOUND, AgentStoreError } from './errors.js'
  */
 export type AgentStoreAuthorityDeps = {
   canReadAgentDocumentsHome: (actor: AuthorizedActionContext, agentId: string) => Promise<boolean>
+}
+
+/** What `assertAgentModelSelection` needs to read the catalogue, exactly as `POST /api/agents` passes it. */
+export type AgentStoreModelCatalogueAccess = {
+  config: Pick<ModelConfig, 'apiKey' | 'baseUrl'>
+  ledgerPublicUrl?: string
+  requestHeaders: Record<string, string>
+  subscriptionSecrets?: SubscriptionSecretStore | null
+}
+
+/** An app a version declares, before it is resolved for a team. */
+export type AgentStoreDeclaredApp = { catalogueKey: string; name: string }
+
+/**
+ * Everything the store's services need that lives in the API, wired once at
+ * route registration and passed down. Each function takes the actor it acts
+ * for and keeps nothing between calls, so any instance answers alike.
+ */
+export type AgentStoreDeps = AgentStoreAuthorityDeps & {
+  files: FileService
+  knowledge: KnowledgeProvider
+  /**
+   * The agent's two instruction documents, read as the actor through the clone
+   * route's seam (the space and each version's disclosure basis). Throws
+   * `AGENT_STORE_NOT_PUBLISHABLE` (`not_yours_to_edit`) when the actor may not
+   * read them.
+   */
+  readAgentCore: (
+    actor: AuthorizedActionContext,
+    agentId: string,
+  ) => Promise<{ identity: string; workingRules: string }>
+  /**
+   * Of these memories, the ones the actor may read: their audience and every
+   * private conversation they were learned in lie in the places the actor may
+   * open (the one memory gate, `resolveMemoryReadableScopeKeys`).
+   */
+  readableMemoryIds: (
+    actor: AuthorizedActionContext,
+    agentId: string,
+    thoughtIds: readonly string[],
+  ) => Promise<ReadonlySet<string>>
+  /** Declared apps resolved for the actor's selected team through the App Store's own reads. */
+  resolveAppNeeds: (
+    actor: AuthorizedActionContext,
+    apps: readonly AgentStoreDeclaredApp[],
+  ) => Promise<AgentListingAppNeed[]>
+  modelCatalogue: (actor: AuthorizedActionContext) => Promise<AgentStoreModelCatalogueAccess>
+  /** Whether this deployment signs Ledger calls: a schedule then needs the session's UOA identity. */
+  ledgerSigningConfigured: boolean
 }
 
 /** The agent fields publishability depends on — what the agent is, never who asks. */
@@ -157,6 +211,27 @@ export const resolveAgentPublishAuthority = async (
   if (!edit.canEdit) throw notPublishable('not_yours_to_edit')
   if (!(await deps.canReadAgentDocumentsHome(actor, agent.id))) throw notPublishable('not_yours_to_edit')
   return { agent, audiences: publishAudiencesFor(actor) }
+}
+
+/**
+ * Whether the actor may create an agent in their selected team — the gate
+ * `POST /api/agents` has: a person's session in a real team. Adding a listing
+ * is creating an agent, so it takes no more and no less.
+ */
+export const mayCreateAgentsInSelectedTeam = (actor: AuthorizedActionContext): boolean =>
+  actor.actor.actorType === 'user' && isSelectedTeam(actor.tenant.teamId)
+
+/**
+ * `User.superAdmin`, re-read on every call: a reviewer's standing is a flag on
+ * the person, never an organisation role, a setting or a grant (invariant 8).
+ */
+export const isAgentStoreReviewer = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  actor: AuthorizedActionContext,
+): Promise<boolean> => {
+  if (actor.actor.actorType !== 'user') return false
+  const user = await prisma.user.findUnique({ select: { superAdmin: true }, where: { id: actor.actor.actorId } })
+  return user?.superAdmin === true
 }
 
 /** The listing fields its management depends on. */

@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
-import { NO_SELECTED_TEAM_ID } from '@nessie/db'
-import type { AgentStoreAudience } from '@nessie/schemas'
+import { NO_SELECTED_TEAM_ID, selectedTeamIdOf } from '@nessie/db'
+import type { AgentStoreAudience, AuthorizedActionContext } from '@nessie/schemas'
 
 /**
  * Who sees a listing — the one rule (docs/plans/2026-10-05-agent-store/
@@ -32,6 +32,13 @@ export type AgentStoreViewer = {
   teamId: string
   userId: string
 }
+
+/** The viewer a request stands as: its organisation, its selected team (never a requested one) and its person. */
+export const agentStoreViewerOf = (actor: AuthorizedActionContext): AgentStoreViewer => ({
+  organizationId: actor.tenant.organizationId,
+  teamId: selectedTeamIdOf(actor.tenant),
+  userId: actor.actor.actorId,
+})
 
 /** The listing columns an arm pins to the viewer. */
 type PinnedColumn = 'organizationId' | 'teamId'
@@ -76,6 +83,18 @@ export const agentListingVisibleWhere = (viewer: AgentStoreViewer): Prisma.Agent
     { status: VISIBLE_AGENT_LISTING_STATUS },
     { OR: agentListingAudienceArms(viewer).map((arm) => ({ audience: arm.audience, ...arm.pins })) },
   ],
+})
+
+/**
+ * The listings a viewer might manage: those published from their selected
+ * team of their organisation, whatever their status — a draft and a manager's
+ * view are that team's content (03-architecture.md, invariant 10). This only
+ * bounds the candidates; whether the viewer manages one is decided per row by
+ * `resolveListingManageAuthority`, live, and a row it refuses is dropped.
+ */
+export const agentListingManageCandidatesWhere = (viewer: AgentStoreViewer): Prisma.AgentListingWhereInput => ({
+  organizationId: pinned(viewer.organizationId),
+  teamId: pinned(viewer.teamId),
 })
 
 const IDENTIFIER = /^[a-z_][a-z0-9_]*$/

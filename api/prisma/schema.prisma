@@ -3004,6 +3004,11 @@ enum UserAlertKind {
   billing_attention
   /// A UOA-authorised funding request delivered to its exact recipients.
   billing_funding_request
+  /// The Agent Store: a reviewer's decision on a listing, or its removal, for
+  /// the people behind it; a public submission waiting, for every super-admin.
+  /// Written and read in the same deploy: no push or realtime frame carries
+  /// it, and an older replica's visibility predicate has no arm for it.
+  agent_store
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -3042,6 +3047,9 @@ model UserAlert {
   productTeamEnablementId   String?                  @map("product_team_enablement_id") @db.Uuid
   /// Exact customer-billing team; these rows never cross the selected-team boundary.
   billingTeamId             String?                  @map("billing_team_id") @db.Uuid
+  /// The listing version an `agent_store` row is about: the submission waiting
+  /// for review, or the version a reviewer decided or a removal took down.
+  agentListingVersionId     String?                  @map("agent_listing_version_id") @db.Uuid
   // A source-event generation key. New attention rows must carry one; legacy
   // mention rows predate this field and remain NULL.
   eventKey                  String?                  @map("event_key")
@@ -3078,6 +3086,9 @@ model UserAlert {
   commsConversation         CommsConversation?       @relation(fields: [commsConversationId], references: [id], onDelete: Cascade)
   productTeamEnablement     ProductTeamEnablement?   @relation("ProductTeamEnablementAlert", fields: [productTeamEnablementId], references: [id], onDelete: Cascade)
   billingTeam               Team?                    @relation("BillingTeamAlert", fields: [billingTeamId], references: [id], onDelete: Cascade)
+  // Revalidated on every bell read; deleting the listing (its organisation)
+  // deletes the version and with it the row.
+  agentListingVersion       AgentListingVersion?     @relation("AgentStoreAlert", fields: [agentListingVersionId], references: [id], onDelete: Cascade)
   actorUser                 User?                    @relation("UserAlertActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
 
@@ -3096,6 +3107,7 @@ model UserAlert {
   @@index([localInferenceBindingId])
   @@index([productTeamEnablementId])
   @@index([billingTeamId, userId, kind])
+  @@index([agentListingVersionId])
   @@map("user_alerts")
 }
 
@@ -6114,7 +6126,10 @@ model AgentListing {
 
 /// One immutable prepared copy of the agent once published: its configuration
 /// (`AgentSnapshotConfig`) and its items. Numbers are assigned on creation and
-/// never reused.
+/// never reused. At most one version of a listing is open and at most one is
+/// `published` — two partial unique indexes in the migrations, which `@@unique`
+/// cannot express; publishing supersedes the old version before it marks the
+/// new one.
 model AgentListingVersion {
   id                 String                    @id @default(uuid()) @db.Uuid
   listingId          String                    @map("listing_id") @db.Uuid
@@ -6162,6 +6177,7 @@ model AgentListingVersion {
   items            AgentListingItem[]
   decisions        AgentListingFindingDecision[]
   installs         AgentListingInstall[]
+  alerts           UserAlert[]                   @relation("AgentStoreAlert")
 
   @@unique([listingId, number])
   @@index([status, submittedAt])
