@@ -633,6 +633,12 @@ when one changes, the same turn updates it, not this section.
   as the presser.
   Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
   before writing code here.
+- **Xero is Nessie's own connector and drafts only by construction.** A
+  first-party catalogue app whose tools run in-process behind one sender that
+  asks a request allow-list first; it requests no payment scope, and no code
+  path in it approves, voids, emails or pays.
+  Read [`docs/standards/xero.md`](docs/standards/xero.md)
+  before writing code here.
 - **HubSpot ↔ DeepCRM sync** lives in Your settings with a Clients CRM
   doorway; reviewed transfers act as the current person and email history
   stays in DeepCRM activities. Read [HubSpot sync](docs/hubspot-sync.md) and

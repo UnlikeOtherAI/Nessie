@@ -226,6 +226,7 @@ const loadFirstPartyCatalogEntry = async (
   if (
     !transport.success
     || transport.data.transport === 'stdio'
+    || transport.data.transport === 'first_party'
     || new URL(transport.data.url).origin !== DEEPSIGNAL_MCP_ORIGIN
   ) {
     throw new ExternalAgentActivationError(
