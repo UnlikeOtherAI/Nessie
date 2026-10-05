@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { ADMIN_URL, API_URL } from '../navigation/lib/config.mjs'
 import { submitMentionedRequest } from '../disclosure/fixture.mjs'
 import { call, eventually, request } from './http.mjs'
+import { RUN_ANSWER } from './model.mjs'
 import { DOCUMENT, INSTRUCTIONS, PROCEDURE, RULES } from './seed.mjs'
 
 export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token) => {
@@ -93,7 +94,7 @@ export const runRecalls = async (prisma, model, scope, ownerToken, installer, ag
       'the real worker inference request recalls the seeded procedure')
     return run.id
   }, 120_000)
-  await installer.page.getByText('I will follow the procedure available in my recalled memories.',
+  await installer.page.getByText(RUN_ANSWER,
     { exact: true }).waitFor()
   await installer.snap(`recalled-${runId}`)
   return runId

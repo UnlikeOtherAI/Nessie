@@ -70,3 +70,9 @@ procedure; it contains no authentication headers. The bundle also retains the
 evaluation's API and admin server logs for failure diagnosis. This proves the local stack
 with deterministic inference. It does not prove live-provider reasoning,
 UOA authentication or a production deployment.
+
+The inference double supplies the completion review's required boolean and reason;
+the worker must still complete both durable runs and receive the seeded procedure
+in its actual model request. The answer states that procedure rather than promising
+a later action. Origin fixtures also verify that other readers see partial loading
+status without the installer-only Load rest action.
