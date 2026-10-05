@@ -369,6 +369,16 @@ dbTest('personal Forget retires an own card-slot thought across agents, but cann
     assert.equal((await forget(f.ana, misnamed.revisionId)).statusCode, 200)
     assert.equal((await thoughtRow(pool, sharedId))?.deleted_at, null, 'personal authority cannot retire shared state')
 
+    const otherPersonId = await fileLearnedThought(pool, f, f.a, 'Ben prefers short answers.')
+    await pool.query(`UPDATE thoughts SET audience_type = 'user', audience_id = $2 WHERE id = $1`,
+      [otherPersonId, f.ben])
+    const misnamedShared = stub.add(revisionOf({
+      cohort: shared(f.a, f.agentId), recordId: `nessie-thought:${otherPersonId}`,
+      scopeKeys: [`channel:${f.a.room.id}`],
+    }))
+    assert.equal((await forget(f.ana, misnamedShared.revisionId)).statusCode, 200)
+    assert.equal((await thoughtRow(pool, otherPersonId))?.deleted_at, null, 'shared authority cannot retire personal state')
+
     const ownId = await fileLearnedThought(pool, f, f.a, 'Call me Ana.')
     await pool.query(
       `UPDATE thoughts SET audience_type = 'user', audience_id = $2, metadata = metadata || $3::jsonb WHERE id = $1`,
