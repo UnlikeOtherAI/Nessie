@@ -23,7 +23,7 @@ import { useAgentConfigForm } from './useAgentConfigForm'
 import { useAgentDesignAssistant } from './useAgentDesignAssistant'
 import { useAgentSetupModeSetting, useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { SimpleAgentSetup } from '../setup/SimpleAgentSetup'
-import { useQuickSetup } from '../setup/useQuickSetup'
+import { useQuickSetup, type DesignerToolCallSeen } from '../setup/useQuickSetup'
 
 type NewAgentFlowProps = {
   /** Leaves the flow for wherever the person came from. */
@@ -63,10 +63,12 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   // No tab to switch to: in Create the conversation stays on screen while the
   // draft fills in behind it, which is what Configure then reviews.
   const pageContext = newAgentAssistantContext(t)
-  // Which tools the Design Assistant has called, so Simple marks a level
-  // Suggested only when the assistant chose one.
-  const designerCalls = useRef<string[]>([])
-  const onToolCallSeen = useCallback((name: string) => { designerCalls.current.push(name) }, [])
+  // What the Design Assistant has called, so Simple marks as Suggested the
+  // level the assistant named — not whichever happens to be selected.
+  const designerCalls = useRef<DesignerToolCallSeen[]>([])
+  const onToolCallSeen = useCallback((name: string, args: Record<string, unknown>) => {
+    designerCalls.current.push({ args, name })
+  }, [])
   const assistant = useAgentDesignAssistant({ form, onToolCallSeen, pageContext })
   const quickSetup = useQuickSetup(assistant.chat, form, designerCalls)
   const [dockOpen, setDockOpen] = useState(true)

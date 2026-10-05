@@ -48,6 +48,9 @@ export const ModelTiersValueSchema = z.object({
 })
 export type ModelTiersValue = z.infer<typeof ModelTiersValueSchema>
 
+/** The most an estimate says. Past this the figure has stopped meaning anything to a person. */
+export const MODEL_TIER_ESTIMATE_MAX = 1_000_000_000
+
 /**
  * What a reference amount of credits buys on one model, worked out when it is
  * asked for: so many typical replies, so many longer tasks. Nobody types
@@ -60,8 +63,8 @@ export type ModelTiersValue = z.infer<typeof ModelTiersValueSchema>
  * statement line. Those stay UOA's (docs/standards/customer-billing.md).
  */
 export const ModelTierEstimateSchema = z.object({
-  replies: z.number().int().positive().max(1_000_000_000).nullable(),
-  tasks: z.number().int().positive().max(1_000_000_000).nullable(),
+  replies: z.number().int().positive().max(MODEL_TIER_ESTIMATE_MAX).nullable(),
+  tasks: z.number().int().positive().max(MODEL_TIER_ESTIMATE_MAX).nullable(),
 })
 export type ModelTierEstimate = z.infer<typeof ModelTierEstimateSchema>
 
@@ -218,6 +221,7 @@ export type InstallationModelTiersSettings = z.infer<typeof InstallationModelTie
 export const WriteInstallationModelTiersBodySchema = z.object({
   /** null removes the installation's defaults. */
   value: InstallationModelTiersValueSchema.nullable(),
+  /** Left out, the stored lock stands. */
   locked: z.boolean().optional(),
 })
 export type WriteInstallationModelTiersBody = z.infer<typeof WriteInstallationModelTiersBodySchema>
@@ -285,11 +289,14 @@ export const sortModelTiers = (tiers: readonly ModelTier[]): ModelTier[] =>
 export type ModelTierTokenPrice = { inputPerMillion: number | null; outputPerMillion: number | null }
 
 // Two significant figures, rounded down: a figure that reads as the estimate
-// it is, and never promises more than the arithmetic gave.
+// it is, and never promises more than the arithmetic gave. It stops at the
+// most the schema carries — a large reference amount over a very cheap model
+// is legal, and an answer the route's own parse refused would take the levels
+// read down for everybody.
 const roundedDown = (value: number): number | null => {
   if (!Number.isFinite(value) || value < 1) return null
   const magnitude = 10 ** Math.max(0, Math.floor(Math.log10(value)) - 1)
-  return Math.floor(value / magnitude) * magnitude
+  return Math.min(Math.floor(value / magnitude) * magnitude, MODEL_TIER_ESTIMATE_MAX)
 }
 
 /**

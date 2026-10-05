@@ -6,7 +6,8 @@ import { createDesignerToolCatalog } from '../src/services/designer-tool-catalog
 
 import {
   buildDesignerSystemPrompt,
-  DESIGNER_QUICK_SETUP_DIRECTIVE,
+  designerQuickSetupDirective,
+  quickSetupWebToolKeys,
   DESIGNER_TOOLS,
   type DesignerChatInput,
 } from '../src/services/designer-prompt.js'
@@ -183,23 +184,51 @@ test('the current designer page limits the assistant to controls a person can re
  * nothing in the message can switch it on.
  */
 test('the quick-setup directive is added only when the client says it is in Simple setup', () => {
+  const directive = designerQuickSetupDirective(quickSetupWebToolKeys(catalogue))
   const plain = prompt()
-  assert.equal(plain.includes(DESIGNER_QUICK_SETUP_DIRECTIVE), false)
+  assert.equal(plain.includes(directive), false)
   assert.doesNotMatch(plain, /Simple setup/)
-  assert.equal(prompt({ quickSetup: false }).includes(DESIGNER_QUICK_SETUP_DIRECTIVE), false)
+  assert.equal(prompt({ quickSetup: false }).includes(directive), false)
 
   const quick = prompt({ quickSetup: true })
-  assert.ok(quick.endsWith(DESIGNER_QUICK_SETUP_DIRECTIVE), 'the directive closes this turn’s instructions')
+  assert.ok(quick.endsWith(directive), 'the directive closes this turn’s instructions')
   assert.ok(quick.startsWith(plain), 'everything else is the ordinary prompt, unchanged')
 })
 
+/**
+ * The web question is the catalogue's own `web` category, as the admin's
+ * switch reads it. A hand-kept list here would drift the day a web tool is
+ * added or renamed, with the browser suite still green.
+ */
+test('the web tools the directive names are the catalogue\u2019s ordinary web builtins', () => {
+  const entry = (key: string, group: string, extra: Partial<AgentToolCatalog['togglable'][number]> = {}) => ({
+    allowMode: false, defaultEnabled: true, group, key, kind: 'builtin' as const, label: key, summary: key, ...extra,
+  })
+  const keys = quickSetupWebToolKeys({
+    connectorCount: 0,
+    restricted: [],
+    togglable: [
+      entry('web_search', 'Web & research'),
+      entry('page_reader', 'Web & research'),
+      // An explicit-grant web tool is somebody's deliberate decision, not the switch's.
+      entry('deep_research', 'Web & research', { allowMode: true, defaultEnabled: false }),
+      entry('kb_search', 'Knowledge base'),
+      entry('crawler', 'Web & research', { kind: 'connector' }),
+    ],
+  })
+  assert.deepEqual(keys, ['page_reader', 'web_search'])
+  assert.match(designerQuickSetupDirective(keys).replace(/\s+/g, ' '), /exactly these tools: page_reader, web_search\./)
+  assert.match(designerQuickSetupDirective([]), /offers no web tools to switch\. Change no tool\./)
+})
+
 test('the quick-setup directive asks for the whole draft, the cheapest capable model and the web question', () => {
-  const directive = DESIGNER_QUICK_SETUP_DIRECTIVE.replace(/\s+/g, ' ')
+  const directive = designerQuickSetupDirective(['http_fetch', 'web_fetch', 'web_search']).replace(/\s+/g, ' ')
   assert.match(directive, /without asking a question unless the description is unusable/)
   assert.match(directive, /Set a short name and a role, and write the agent's instructions/)
   assert.match(directive, /lowest offered model that can do the work/)
   assert.match(directive, /cheapest first/)
-  assert.match(directive, /web_search, web_fetch and http_fetch on only if the work needs public or current information/)
+  assert.match(directive, /exactly these tools: http_fetch, web_fetch, web_search\./)
+  assert.match(directive, /all of them on only if the work needs public or current information/)
   assert.match(directive, /Change no other tool/)
   assert.match(directive, /at most two sentences what you chose and why/)
 })

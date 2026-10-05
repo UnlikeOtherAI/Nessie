@@ -424,6 +424,49 @@ Not run by the admin wave: the navigation, sidebar-menus and
 sales-ui-verification suites (the last two were edited or judged unaffected,
 not executed), and the six translated languages at real control widths.
 
+## Review — kimix, 2026-10-05
+
+Two read-only reviews of the merged change (server and security; admin UI).
+Each finding was checked against the code before it was ruled on.
+
+Accepted and fixed:
+
+- **An estimate could exceed the schema's maximum**, and every route parses
+  its answer, so a legal setup — a large reference amount, a small conversion,
+  a very cheap model — failed the levels read for everybody.
+  `estimateModelTierYield` now stops at `MODEL_TIER_ESTIMATE_MAX`.
+- **An installation write that left `locked` out unlocked every
+  organisation.** An omitted lock now keeps the stored one.
+- **A later Designer error on the Assistant tab was shown in Simple** as a
+  refused suggestion: the control owns an error only when its own run ended
+  in it.
+- **"Suggested" marked the form's selection at the end of the run**, which is
+  the person's card if they picked one meanwhile, and the preselected one if
+  the assistant named a pair outside the catalogue. It is now the pair the
+  assistant's own `set_model` named (`suggestedModelPair`).
+- **The quick-setup directive named `web_search`, `web_fetch` and
+  `http_fetch` by hand**, a second definition of the web switch that would
+  drift from the first. It is built from the catalogue's `web` category
+  (`quickSetupWebToolKeys`).
+- **Typing in the description during a run was lost** to the restore on Stop
+  or refusal. The field is read-only while the assistant writes into it.
+
+Rejected, with the reason:
+
+- *The price hold is fetched with the first caller's headers and shared by
+  every organisation.* Ledger publishes one price list per deployment key;
+  were it ever to price by identity, the hold must be keyed by it.
+- *A new API replica before the migration fails the levels read.* True of
+  every additive table; deploy applies migrations before it rolls the API.
+- *The default tab could flip if the preference arrived late.* The session
+  is read before any page renders; no trigger could be constructed.
+- *"Saved." under the web switch never clears.* It is what the control last
+  did, as the admin's other save confirmations are.
+
+Noted, not this change's: a non-admin steward's generic tool-policy `PUT`
+drops stored deny-mode connector keys, on the Access tab and so on the web
+switch alike.
+
 ## Verification
 
 Fixture suite cases (wave 3), each at both widths unless said:

@@ -650,6 +650,12 @@ dbTest('an installation lock refuses an organisation’s or a team’s ladder; c
     const locked = await call(operator, 'PUT', INSTALLATION, { locked: true, value: defaults })
     assert.equal(locked.status, 200)
     assert.equal(locked.body.data.locked, true)
+    // A write that names no lock keeps the one that stands: changing the
+    // levels must never unlock every organisation as a side effect.
+    const kept = await call(operator, 'PUT', INSTALLATION, { value: defaults })
+    assert.equal(kept.status, 200)
+    assert.equal(kept.body.data.locked, true)
+    assert.equal((await call(operator, 'GET', INSTALLATION)).body.data.locked, true)
 
     const projected = ladder(tier(1, OPENAI, 'gpt-5-nano'))
     for (const url of [orgSettings, teamSettings(designId)]) {

@@ -3,6 +3,7 @@ import {
   type AgentToolCatalog,
 } from '@nessie/team-admin'
 import type { GlobalAgentExecutorFacts } from '@nessie/executor-manage'
+import { findToolCategory } from '@nessie/schemas'
 import type { z } from 'zod'
 
 import type { DesignerChatBodySchema } from '../contracts/designer.js'/**
@@ -202,13 +203,28 @@ export type DesignerPromptInput = {
 }
 
 /**
+ * The tools Simple setup's one web switch stands for: the `web` category's
+ * ordinary builtins — on unless the policy says `false` — read from the same
+ * catalogue the admin draws the switch from (`web-access.ts`). Never a
+ * hand-kept list: a web tool added or renamed must move the switch and this
+ * directive together.
+ */
+export const quickSetupWebToolKeys = (catalogue: AgentToolCatalog): string[] => {
+  const webGroup = findToolCategory('web')?.label
+  return catalogue.togglable
+    .filter((entry) => entry.kind === 'builtin' && !entry.allowMode && entry.group === webGroup)
+    .map((entry) => entry.key)
+    .sort()
+}
+
+/**
  * The one directive Simple setup adds. The models it may choose from arrive
  * as the levels, cheapest first, so "the lowest that can do the work" is the
- * earliest capable entry. Web access is the `web` category's ordinary
- * builtins and nothing else; every other control stays as the person left it,
- * because Simple asks only these questions.
+ * earliest capable entry. Web access is the web tools above and nothing else;
+ * every other control stays as the person left it, because Simple asks only
+ * these questions.
  */
-export const DESIGNER_QUICK_SETUP_DIRECTIVE = [
+export const designerQuickSetupDirective = (webToolKeys: readonly string[]): string => [
   'Simple setup, for this turn:',
   '- The person is in Simple setup and has described the agent in their',
   '  message. Fill in the draft from that description now, without asking a',
@@ -218,9 +234,13 @@ export const DESIGNER_QUICK_SETUP_DIRECTIVE = [
   '  selected: the lowest offered model that can do the work. The',
   '  available-models guide lists the offered models cheapest first, so take',
   '  the earliest entry capable of this work.',
-  '- Switch web_search, web_fetch and http_fetch on only if the work needs',
-  '  public or current information from the web, and off otherwise. Change no',
-  '  other tool.',
+  ...(webToolKeys.length > 0
+    ? [
+      `- Web access is exactly these tools: ${webToolKeys.join(', ')}. Switch all`,
+      '  of them on only if the work needs public or current information from',
+      '  the web, and all of them off otherwise. Change no other tool.',
+    ]
+    : ['- This organisation offers no web tools to switch. Change no tool.']),
   '- Then say in at most two sentences what you chose and why.',
 ].join('\n')
 
@@ -318,6 +338,6 @@ export const buildDesignerSystemPrompt = (
     '- The person can move this conversation into a full chat with you at any',
     '  time with "Continue in chat", which carries the current draft over.',
     '- You are filling in the form in front of the person; never say an agent has been created or changed before save.',
-    ...(input.quickSetup ? ['', DESIGNER_QUICK_SETUP_DIRECTIVE] : []),
+    ...(input.quickSetup ? ['', designerQuickSetupDirective(quickSetupWebToolKeys(input.catalogue))] : []),
   ].join('\n')
 }

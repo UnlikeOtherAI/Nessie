@@ -76,26 +76,26 @@ export const readInstallationModelTierSettings = async (
  *
  * `locked` ends every organisation's walk here: organisations, and so their
  * teams, may not set their own levels while it holds. A lock may carry no
- * value.
+ * value. Left out, the stored lock stands: a write that only changes the
+ * levels must never unlock every organisation as a side effect.
  */
 export const writeInstallationModelTierSettings = async (
   prisma: InstallationSettingWriter,
   input: InstallationSources & {
-    locked: boolean
+    locked?: boolean | undefined
     updatedByUserId: string
     value: InstallationModelTiersValue | null
   },
 ): Promise<InstallationModelTiersSettings> => {
   let stored: InstallationModelTiersValue | null = null
   let choices: ModelTierChoicesRead | null = null
+  const previous = await readInstallationModelTiers(prisma)
+  const locked = input.locked ?? previous?.locked ?? false
   if (input.value !== null) {
     const structure = findModelTiersStructureProblem(input.value)
     if (structure) throw new ModelTiersError(structure.code, structure.message, structure.level)
     if (input.value.tiers.length > 0) {
-      const [previous, selectable] = await Promise.all([
-        readInstallationModelTiers(prisma),
-        readModelTierCatalogue(input.catalogue),
-      ])
+      const selectable = await readModelTierCatalogue(input.catalogue)
       const unavailable = findUnavailableModelTier(input.value, { previous: previous?.value ?? null, selectable })
       if (unavailable) {
         throw new ModelTiersError(
@@ -115,7 +115,7 @@ export const writeInstallationModelTierSettings = async (
   }
 
   const data = {
-    locked: input.locked,
+    locked,
     updatedByUserId: input.updatedByUserId,
     value: stored === null ? Prisma.DbNull : stored,
   }
@@ -130,5 +130,5 @@ export const writeInstallationModelTierSettings = async (
     choices ?? readModelTierChoices(() => readModelTierCatalogue(input.catalogue)),
     previewOf(stored, input.prices),
   ])
-  return { ...answeredChoices, locked: input.locked, preview, value: stored }
+  return { ...answeredChoices, locked, preview, value: stored }
 }

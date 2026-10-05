@@ -217,11 +217,11 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
     const body = parseInput(WriteInstallationModelTiersBodySchema, request.body, reply)
     if (!body) return reply
 
-    const locked = body.locked ?? false
     try {
+      // An omitted lock keeps the stored one; the write answers with what stands.
       const settings = await writeInstallationModelTierSettings(prisma, {
         catalogue: catalogueFor(actorContext),
-        locked,
+        locked: body.locked,
         prices: pricesFor(actorContext),
         updatedByUserId: actorContext.actor.actorId,
         value: body.value,
@@ -235,7 +235,7 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
         metadata: {
           conversionSet: settings.value?.creditsPerUsd != null,
           enabled: settings.value?.enabled ?? false,
-          locked,
+          locked: settings.locked,
           tierCount: settings.value?.tiers.length ?? 0,
         },
         outcome: 'success',

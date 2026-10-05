@@ -46,6 +46,8 @@ export const SimpleAgentSetup = ({ form, onOpenAdvanced, quickSetup }: SimpleAge
               className={form.state.streamingField === 'systemPrompt' ? STREAMING_HIGHLIGHT_CLASS : ''}
               onChange={(event) => form.actions.setSystemPrompt(event.target.value)}
               placeholder={t('simple.what.placeholder')}
+              // The assistant is writing here; what is typed meanwhile would be lost to it.
+              readOnly={quickSetup.running}
               rows={5}
               value={form.state.systemPrompt}
             />

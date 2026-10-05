@@ -5,6 +5,7 @@ import {
   capabilityOptions,
   hasAnyEstimate,
   selectedCapability,
+  suggestedModelPair,
 } from '../src/components/features/agents/setup/capability-options.js'
 import type { EffectiveModelTier } from '../src/facades/inference-models/model-tiers.js'
 import type { AgentModelOption } from '../src/lib/api-client.js'
@@ -103,4 +104,26 @@ test('the footnote is owed only when some card prints an estimate', () => {
   const blank = [tier(1, 'gpt-5-nano', 'openai', { replies: null, tasks: null })]
   assert.equal(hasAnyEstimate(capabilityOptions(blank, [nano])), false)
   assert.equal(hasAnyEstimate([]), false)
+})
+
+test('Suggested is the model the assistant named, never the one that happens to be selected', () => {
+  const options = [nano, mini, sonnet]
+  const call = (name: string, args: Record<string, unknown>) => ({ args, name })
+  assert.equal(suggestedModelPair([], options), null, 'a run that chose no model suggests none')
+  assert.equal(suggestedModelPair([call('set_name', { name: 'Helper' })], options), null)
+  assert.deepEqual(
+    suggestedModelPair([call('set_model', { model: 'gpt-5-mini', provider: 'openai' })], options),
+    { model: 'gpt-5-mini', provider: 'openai' },
+  )
+  // It changed its mind: the last choice stands.
+  assert.deepEqual(
+    suggestedModelPair([
+      call('set_model', { model: 'gpt-5-nano', provider: 'openai' }),
+      call('set_model', { model: 'claude-sonnet-5', provider: 'anthropic' }),
+    ], options),
+    { model: 'claude-sonnet-5', provider: 'anthropic' },
+  )
+  // A pair the form could not take was ignored by the form, so nothing was suggested.
+  assert.equal(suggestedModelPair([call('set_model', { model: 'made-up', provider: 'openai' })], options), null)
+  assert.equal(suggestedModelPair([call('set_model', {})], options), null)
 })

@@ -54,6 +54,28 @@ export const selectedCapability = (
     ? choices.find((choice) => samePair(choice.option, selected)) ?? null
     : null
 
+/** A tool call the Design Assistant completed, as the page records it. */
+export type DesignerToolCallSeen = { args: Record<string, unknown>; name: string }
+
+/**
+ * The model the Design Assistant chose in a run: the pair its last
+ * `set_model` named, when that pair is one the form could actually take.
+ *
+ * Read from the call rather than from the form's selection at the end of the
+ * run — a person may pick another card while the closing words are still
+ * arriving, and a pair outside the catalogue is ignored by the form, so in
+ * both cases the selection is not what the assistant suggested.
+ */
+export const suggestedModelPair = (
+  calls: readonly DesignerToolCallSeen[],
+  options: readonly AgentModelOption[],
+): ModelPair | null => {
+  const chosen = [...calls].reverse().find((call) => call.name === 'set_model')
+  if (!chosen) return null
+  const pair = { model: String(chosen.args.model ?? ''), provider: String(chosen.args.provider ?? '') }
+  return options.some((option) => samePair(option, pair)) ? pair : null
+}
+
 /** Whether any card would print an estimate, which is when the footnote is owed. */
 export const hasAnyEstimate = (choices: readonly CapabilityOption[]): boolean =>
   choices.some((choice) => estimateShape(choice.tier.estimate) !== null)

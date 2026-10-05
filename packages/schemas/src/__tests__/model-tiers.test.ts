@@ -3,7 +3,9 @@ import test from 'node:test'
 
 import { AgentModelOptionSchema } from '../agent-model-catalog.js'
 import {
+  EffectiveModelTierSchema,
   estimateModelTierYield,
+  MODEL_TIER_ESTIMATE_MAX,
   findModelTiersStructureProblem,
   MODEL_TIERS_ERROR_CODES,
   ModelTierChoiceSchema,
@@ -144,4 +146,20 @@ test('the estimate is null without a conversion, a published rate, or a cost', (
   assert.equal(estimateModelTierYield({
     creditsPerUsd: null, price: { inputPerMillion: 0.25, outputPerMillion: 2 }, referenceCredits: 10_000,
   }), null)
+})
+
+test('an estimate stops at the most the schema carries, so a legal setup can never fail the read', () => {
+  // The largest reference amount, the smallest conversion and a very cheap
+  // model: the arithmetic alone gives billions of replies.
+  const estimate = estimateModelTierYield({
+    creditsPerUsd: 1,
+    price: { inputPerMillion: 0.01, outputPerMillion: 0.01 },
+    referenceCredits: 10_000_000,
+  })
+  assert.deepEqual(estimate, { replies: MODEL_TIER_ESTIMATE_MAX, tasks: MODEL_TIER_ESTIMATE_MAX })
+  assert.equal(
+    EffectiveModelTierSchema.safeParse({ ...tier(1, 'gpt-5-nano'), estimate }).success,
+    true,
+    'what the function returns always parses',
+  )
 })
