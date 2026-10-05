@@ -48,7 +48,10 @@ const previewOf = (
 ): Promise<EffectiveModelTier[]> =>
   value ? estimateModelTiers(value.tiers, value, prices) : Promise.resolve([])
 
-/** The installation's row, its preview, and every live Ledger pair a level may map to (`choices: null` when unreadable). */
+/**
+ * The installation's row, its preview, and every live Ledger pair a level may
+ * map to (`choices: null` when unreadable).
+ */
 export const readInstallationModelTierSettings = async (
   prisma: InstallationSettingWriter,
   input: InstallationSources,
