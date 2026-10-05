@@ -125,13 +125,15 @@ try {
     await field.click()
     const options = picker.getByRole('listbox').getByRole('option')
     const names = (await options.allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim())
-    assert.deepEqual(names.slice(0, 4), [
+    // A person's own plan leads, as the picker has ordered it since plans
+    // could fund shared agents; the choices follow, cheapest first.
+    assert.ok(names[0]?.startsWith('GPT-5 (ChatGPT Plus)'), 'a linked plan still lists, first')
+    assert.deepEqual(names.slice(1, 5), [
       'Basic GPT-5 nano · OpenAI',
       'Standard GPT-5 mini · OpenAI',
       'Deep work Claude Sonnet 5 · Anthropic',
       'Premium Claude Opus 5 · Anthropic',
     ])
-    assert.ok(names.some((name) => name.startsWith('GPT-5 (ChatGPT Plus)')), 'a linked plan still lists')
     assert.ok(!names.some((name) => name.startsWith('Gemini') || name.startsWith('Kimi')), 'the catalogue is hidden')
     await shoot(picker, `${viewport.name}-picker-open`)
     await picker.getByRole('listbox').getByText('Premium', { exact: true }).click()
