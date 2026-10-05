@@ -139,6 +139,11 @@ export const UserPreferencesSchema = z.object({
   // it follows the person into every organisation they belong to.
   // docs/plans/2026-09-29-navigation-style-preference.md
   navigationStyle: z.enum(['classic', 'tree']).optional(),
+  // Which agent setup a person last used: `simple` asks a few questions and
+  // picks the rest, `advanced` shows every option. Absent reads as `simple`.
+  // Account-level, like `navigationStyle`: it is how a person likes to work,
+  // not a fact about an agent. docs/plans/2026-10-05-agent-setup-modes.md
+  agentSetupMode: z.enum(['simple', 'advanced']).optional(),
 })
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>
 

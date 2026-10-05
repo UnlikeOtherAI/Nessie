@@ -175,6 +175,7 @@
         "toolRegistry": "Registro degli strumenti",
         "accessRules": "Regole di accesso",
         "modelPricing": "Prezzi dei modelli",
+        "modelLevels": "Livelli di modello predefiniti",
         "telemetry": "Telemetria",
         "announcements": "Annunci",
         "systemHealth": "Stato del sistema",

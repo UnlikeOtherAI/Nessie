@@ -2,9 +2,12 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useMutation } from '../../providers/useContentMutation'
 import {
   EffectiveModelTiersSchema,
+  InstallationModelTiersSettingsSchema,
   ModelTiersSettingsSchema,
   type EffectiveModelTiers,
+  type InstallationModelTiersSettings,
   type ModelTiersSettings,
+  type WriteInstallationModelTiersBody,
   type WriteModelTiersSettingsBody,
 } from '@nessie/schemas'
 
@@ -23,14 +26,25 @@ import { inferenceModelKeys } from './keys'
  */
 
 export {
+  MODEL_TIER_CREDITS_PER_USD_MAX,
+  MODEL_TIER_CREDITS_PER_USD_MIN,
   MODEL_TIER_LEVELS,
+  MODEL_TIER_REFERENCE_CREDITS_DEFAULT,
+  MODEL_TIER_REFERENCE_CREDITS_MAX,
+  MODEL_TIER_REFERENCE_CREDITS_MIN,
+  type EffectiveModelTier,
   type EffectiveModelTiers,
+  type InstallationModelTiersSettings,
+  type InstallationModelTiersValue,
   type ModelTier,
   type ModelTierChoice,
+  type ModelTierEstimate,
   type ModelTierLevel,
   type ModelTierScope,
+  type ModelTierSourceScope,
   type ModelTiersSettings,
   type ModelTiersValue,
+  type WriteInstallationModelTiersBody,
   type WriteModelTiersSettingsBody,
 } from '@nessie/schemas'
 
@@ -112,6 +126,48 @@ export const useSaveModelTierSettings = () => {
         inferenceModelKeys.modelTierSettings(body.scope, body.teamId),
         settings,
       )
+      void queryClient.invalidateQueries({ queryKey: inferenceModelKeys.modelTiers })
+    },
+  })
+}
+
+const INSTALLATION_PATH = '/api/inference/model-tiers/installation'
+
+/**
+ * The installation's setup (`GET /api/inference/model-tiers/installation`):
+ * the default levels every organisation starts from, what an estimate is
+ * stated in, and — as `preview` — what people are being shown at today's
+ * prices. Instance operator only, so `enabled` lets the page ask only when
+ * the viewer is one.
+ */
+export const useInstallationModelTiers = (enabled = true) => {
+  const apiClient = useApiClient()
+  return useQuery<InstallationModelTiersSettings>({
+    enabled,
+    queryFn: () => apiClient.get(INSTALLATION_PATH, InstallationModelTiersSettingsSchema),
+    queryKey: inferenceModelKeys.installationModelTiers,
+  })
+}
+
+/**
+ * Save the installation's defaults, or remove them with `value: null`. It
+ * invalidates everything under the levels' prefix: every organisation that
+ * has no ladder of its own, and every estimate, reads from this value.
+ */
+export const useSaveInstallationModelTiers = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (body: WriteInstallationModelTiersBody) =>
+      apiClient.put<InstallationModelTiersSettings>(
+        INSTALLATION_PATH,
+        body,
+        undefined,
+        InstallationModelTiersSettingsSchema,
+      ),
+    onSuccess: (settings) => {
+      queryClient.setQueryData(inferenceModelKeys.installationModelTiers, settings)
       void queryClient.invalidateQueries({ queryKey: inferenceModelKeys.modelTiers })
     },
   })

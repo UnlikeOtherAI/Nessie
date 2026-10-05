@@ -16,6 +16,8 @@ type AgentDesignAssistantInput = {
   /** The agent being edited; absent while creating one. */
   agentId?: string
   form: AgentConfigForm
+  /** Told the name of each tool call as it completes, whoever then applies it. */
+  onToolCallSeen?: (name: string) => void
   pageContext: DesignerPageContext
   /** Shows the tab that holds a control before the assistant changes it. */
   showTab?: (tab: AgentPageTab) => void
@@ -41,6 +43,7 @@ const afterTabRenders = (reveal: () => void): void => {
 export const useAgentDesignAssistant = ({
   agentId,
   form,
+  onToolCallSeen,
   pageContext,
   showTab,
 }: AgentDesignAssistantInput) => {
@@ -55,9 +58,10 @@ export const useAgentDesignAssistant = ({
   }, [showTab])
 
   const onToolCall = useCallback((name: string, args: Record<string, unknown>) => {
+    onToolCallSeen?.(name)
     if (agentId && panel && isAssistantToolToggle(name)) return panel.dispatchToolCall(name, args)
     return false
-  }, [agentId, panel])
+  }, [agentId, onToolCallSeen, panel])
 
   const draft = useDesignerChatDraft(agentId ?? 'new')
   const chat = useDesignerChat(form.state, form.actions, form.choosableModels, {

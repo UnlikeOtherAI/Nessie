@@ -1,0 +1,113 @@
+{
+  "mode": {
+    "ariaLabel": "How much of the setup to show",
+    "simple": "Simple",
+    "advanced": "Advanced",
+    "simpleHelp": "The few choices that matter most. Everything else keeps its current setting.",
+    "advancedHelp": "Every setting for this agent."
+  },
+  "newAgent": {
+    "ariaLabel": "How to set up the agent",
+    "simple": "Simple",
+    "simpleTitle": "Answer a few questions and let Nessie pick the rest",
+    "advanced": "Advanced",
+    "advancedTitle": "Set every agent option yourself",
+    "assistant": "Assistant",
+    "assistantTitle": "Describe the agent in a conversation with the Agent Designer"
+  },
+  "simple": {
+    "what": {
+      "title": "What should it do?",
+      "label": "In your own words",
+      "help": "Say what the agent is for and how it should go about it. This becomes its instructions, and you can refine them later.",
+      "placeholder": "For example: answer customers' questions about delivery times, and hand over to a person when an order has gone missing."
+    },
+    "suggest": {
+      "action": "Suggest a setup",
+      "running": "Setting it up…",
+      "stop": "Stop",
+      "help": "The Agent Designer fills in the rest from your description. Uses credits."
+    },
+    "name": {
+      "title": "Name and role"
+    },
+    "audience": {
+      "title": "Who can use it?"
+    },
+    "more": "Reasoning effort, run limits, voice, individual tools and to-dos keep their defaults.",
+    "openAdvanced": "Open Advanced"
+  },
+  "settings": {
+    "more": "Its instructions are on Instructions and its tools on Access. Reasoning effort, run limits, voice, to-dos, ownership and deleting are in Advanced."
+  },
+  "capability": {
+    "title": "How capable should it be?",
+    "description": "A more capable choice thinks harder and costs more for the same work.",
+    "loading": "Loading the choices…",
+    "suggested": "Suggested",
+    "custom": "Custom",
+    "customHelp": "Chosen in Advanced. Pick a choice here to replace it.",
+    "openAdvanced": "Open Advanced",
+    "estimate": {
+      "both": "{{credits}} credits ≈ {{replies}} or {{tasks}}",
+      "replies": "{{credits}} credits ≈ {{replies}}",
+      "tasks": "{{credits}} credits ≈ {{tasks}}",
+      "replyCount_one": "{{formatted}} reply",
+      "replyCount_many": "{{formatted}} replies",
+      "replyCount_other": "{{formatted}} replies",
+      "taskCount_one": "{{formatted}} longer task",
+      "taskCount_many": "{{formatted}} longer tasks",
+      "taskCount_other": "{{formatted}} longer tasks"
+    },
+    "estimateNote": "Estimates for typical work at today's model prices. What an agent actually uses depends on the work.",
+    "noLevels": "No model levels have been set up yet, so the full model list is shown.",
+    "setDefaults": "Set default model levels",
+    "setInModels": "Set them in AI models"
+  },
+  "web": {
+    "title": "Does it need the web?",
+    "label": "Search and read public web pages",
+    "onHelp": "It can look things up and open pages on the public web.",
+    "offHelp": "It works only from what it is given and what it can reach in Nessie.",
+    "mixed": "Some web tools are off. Each one is on the Access tab.",
+    "saved": "Saved.",
+    "saveFailed": "Web access could not be changed. Nothing was saved."
+  },
+  "levels": {
+    "organisationSource": "Levels for this organisation",
+    "useInstallation": "Use the installation's defaults",
+    "useOwnOrganisation": "Set this organisation's own",
+    "inheritedInstallationOn_one": "Uses the installation's default level, and the model picker offers only that.",
+    "inheritedInstallationOn_other": "Uses the installation's {{count}} default levels, and the model picker offers only those.",
+    "inheritedInstallationOff_one": "Simple agent setup offers the installation's default level. The model picker still lists every model.",
+    "inheritedInstallationOff_other": "Simple agent setup offers the installation's {{count}} default levels. The model picker still lists every model.",
+    "inheritedInstallationNone": "The installation has no default levels.",
+    "lockedByInstallation": "Whoever runs this Nessie has set the levels for every organisation, so they cannot be changed here.",
+    "setByInstallation": "Set by installation",
+    "lockedByInstallationChip": "Locked by installation"
+  },
+  "installation": {
+    "eyebrow": "Advanced",
+    "title": "Default model levels",
+    "description": "The model levels every organisation on this Nessie starts from, lowest cost to most capable. Simple agent setup offers them by name; an organisation or a team can choose other models unless you lock them. What credits buy on each level is worked out from today's model prices, so it stays current by itself.",
+    "reference": "Show what this many credits buy",
+    "referenceHelp": "One amount for every level, so the choices compare like for like.",
+    "referenceInvalid": "Enter a whole number of credits between 100 and 10,000,000.",
+    "restrict": "Offer only these in the model picker",
+    "restrictDetail": "On: the full model picker lists the levels in place of every model. Off: it lists every model, and Simple setup still offers the levels.",
+    "lock": "Organisations can't set their own levels",
+    "lockDetail": "Every organisation and team uses these. Otherwise an owner or admin can set their own.",
+    "save": "Save levels",
+    "saved": "Default model levels saved.",
+    "saveFailed": "The levels could not be saved. Nothing was changed.",
+    "loading": "Loading the default model levels…",
+    "loadFailed": "The default model levels could not be loaded.",
+    "rate": "Credits used per US$1 of model cost",
+    "rateHelp": "1,000 credits are US$1, so 1,300 is model cost plus 30%. Keep it the same as the tariff in UnlikeOtherAI. Leave it blank if this Nessie does not charge credits; no estimates are shown then.",
+    "ratePlaceholder": "For example 1300",
+    "rateInvalid": "Enter a whole number between 1 and 1,000,000, or leave it blank.",
+    "previewNow": "Shown to people now: {{estimate}}",
+    "previewAfterSave": "The estimate appears once this is saved.",
+    "previewNoPrice": "No price is published for this model, so people see no estimate."
+  }
+}
