@@ -33,7 +33,7 @@ export const publish = async (person, sourceId, token, audience) => {
   await page.getByTestId('publish-step-choose').waitFor()
   if (audience === 'global') {
     const publicRadio = page.getByTestId('publish-audience').getByRole('radio', { name: /Public/ })
-    await page.getByTestId('publish-audience').locator('label').filter({ has: publicRadio }).click()
+    await page.getByTestId('publish-audience').locator('label').filter({ has: page.getByRole('radio', { name: /Public/ }) }).click()
     assert.equal(await publicRadio.isChecked(), true)
     await page.getByLabel('What changed').fill('The handover method is ready for other organisations.')
   }
