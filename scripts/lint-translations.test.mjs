@@ -56,6 +56,18 @@ test('requires the Czech few form for pluralized strings', async (t) => {
   assert.ok(errors.some((error) => error.includes('cs/accountMenu.json: missing Czech few form items_few')));
 });
 
+test('accepts i18next plural base calls only when both English forms exist', async (t) => {
+  const paths = await fixture(t, {
+    catalogs: { default: { items_one: '{{count}} item', items_other: '{{count}} items' } },
+    source: "const { t } = useTranslation('accountMenu'); t('items', { count: 2 });",
+  });
+  assert.deepEqual(await checkTranslations(paths.i18n, paths.sourceRoot), []);
+  const english = join(paths.i18n, 'locales/en-GB/accountMenu.json');
+  await writeFile(english, JSON.stringify({ items_one: '{{count}} item' }));
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some((error) => error.includes('missing translation key accountMenu.items')));
+});
+
 test('allows a Czech-only few form in the completeness check', async (t) => {
   const base = { greeting: 'Hello {{name}}', items_one: '{{count}} item', items_other: '{{count}} items' };
   const paths = await fixture(t, {
