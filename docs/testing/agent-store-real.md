@@ -44,6 +44,7 @@ outside the worktree. The suite prints its path. The JSON contains durable listi
 version, agent, thought and run identifiers on success; on failure it records
 the error and screenshots of the open screens. `model-calls.json` records
 the deterministic model's request bodies, including the actual recalled
-procedure; it contains no authentication headers. This proves the local stack
+procedure; it contains no authentication headers. The bundle also retains the
+evaluation's API and admin server logs for failure diagnosis. This proves the local stack
 with deterministic inference. It does not prove live-provider reasoning,
 UOA authentication or a production deployment.
