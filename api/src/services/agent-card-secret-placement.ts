@@ -38,6 +38,13 @@ import {
   setSourceCredential,
   type CredentialStore,
 } from '@nessie/dashboard'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import {
+  BrowserFieldPlacementError,
+  resolveBrowserFieldPlacement,
+  storeBrowserFieldSecrets,
+  type BrowserFieldPlacement,
+} from './agent-card-browser-field.js'
 
 type ConnectorPlacement = {
   authConfig: unknown
@@ -75,6 +82,8 @@ const MIN_REDACTABLE_SECRET_LENGTH = 12
 
 export type AgentCardSecretPlacements = {
   browserbaseConnection: PreparedBrowserbaseCardConnection[]
+  /** Passwords for a page, sealed for the worker's fill (`agent-card-browser-field.ts`). */
+  browserField: BrowserFieldPlacement[]
   connector: ConnectorPlacement[]
   dashboardSource: DashboardSourcePlacement[]
   mcpAccess: Awaited<ReturnType<typeof resolveMcpUserAccess>> | null
@@ -124,6 +133,7 @@ export const resolveAgentCardSecretPlacements = async (
   },
 ): Promise<AgentCardSecretPlacements> => {
   const browserbaseConnection: PreparedBrowserbaseCardConnection[] = []
+  const browserField: BrowserFieldPlacement[] = []
   let mcpAccess: Awaited<ReturnType<typeof resolveMcpUserAccess>> | null = null
   const connector: ConnectorPlacement[] = []
   const dashboardSource: DashboardSourcePlacement[] = []
@@ -271,6 +281,25 @@ export const resolveAgentCardSecretPlacements = async (
         continue
       }
 
+      // Before the connector fall-through, which would read any other kind as
+      // an instance id.
+      if (block.destination.kind === 'browser_field') {
+        try {
+          browserField.push(await resolveBrowserFieldPlacement(prisma, {
+            destination: block.destination,
+            key: block.key,
+            organizationId: input.organizationId,
+            value,
+          }))
+        } catch (error) {
+          if (error instanceof BrowserFieldPlacementError) {
+            throw new AgentCardSecretPlacementError(error.httpStatus, error.code, error.message)
+          }
+          throw error
+        }
+        continue
+      }
+
       const instance = await getInstance(
         prisma,
         input.organizationId,
@@ -326,7 +355,7 @@ export const resolveAgentCardSecretPlacements = async (
       })
     }
 
-    return { browserbaseConnection, connector, dashboardSource, mcpAccess, vault }
+    return { browserbaseConnection, browserField, connector, dashboardSource, mcpAccess, vault }
   } catch (error) {
     // A card may carry several secret blocks, and a vault write already
     // happened for every one resolved before the refusal. Without this, a
@@ -341,7 +370,11 @@ export const storeAgentCardSecrets = async (
   tx: Prisma.TransactionClient,
   input: {
     browserCloud: Pick<BrowserbaseCardSecretDeps, 'storeSecret'>
+    /** The card pressed: a page password's entry belongs to it and its agent. */
+    card: { agentId: string; id: string }
     dashboardCredentials: CredentialStore
+    /** The deployment ring a page password is sealed under. */
+    encryptionKeyRing: EncryptionKeyRingInput
     mcpSecretStore: SecretStore
     organizationId: string
     placements: AgentCardSecretPlacements
@@ -350,6 +383,14 @@ export const storeAgentCardSecrets = async (
   },
 ): Promise<Record<string, unknown>> => {
   const outcomes: Record<string, unknown> = {}
+
+  Object.assign(outcomes, await storeBrowserFieldSecrets(tx, {
+    card: input.card,
+    encryptionKeyRing: input.encryptionKeyRing,
+    organizationId: input.organizationId,
+    placements: input.placements.browserField,
+    userId: input.userId,
+  }))
 
   for (const placement of input.placements.browserbaseConnection) {
     // Persist only after the card's conditional claim has won.

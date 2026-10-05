@@ -318,7 +318,9 @@ export const respondToAgentCard = async (
         browserCloud: {
           storeSecret: storeBrowserConnectionSecret(deps),
         },
+        card: { agentId: prepared.card.agentId, id: prepared.card.id },
         dashboardCredentials: deps.dashboardCredentials,
+        encryptionKeyRing: deps.encryptionKeyRing,
         mcpSecretStore: deps.mcpSecretStore,
         organizationId: prepared.card.organizationId,
         placements: prepared.secretPlacements,
