@@ -3,7 +3,7 @@ import { Readable } from 'node:stream'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { attributionFromActorContext, BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
-import type { AgentInstallBody } from '@nessie/schemas'
+import { privateAgentHomeKey, type AgentInstallBody } from '@nessie/schemas'
 
 import {
   AgentStoreError,
@@ -255,7 +255,10 @@ dbTest('failed document publication removes the new home, pages and every staged
               failedAgentId = page.space.ownerAgentId ?? ''
               failedSpaceId = page.spaceId
               const agent = await prisma.agent.findUniqueOrThrow({ where: { id: failedAgentId } })
-              failedHomeId = agent.homeChannelId
+              failedHomeId = (await prisma.channel.findUniqueOrThrow({ where: {
+                dmKey: privateAgentHomeKey({ agentId: agent.id, organizationId: seed.otherOrganization.id,
+                  ownerUserId: seed.stranger.id }),
+              } })).id
               throw new Error('Injected publication failure after document creation')
             },
           },
@@ -314,7 +317,10 @@ dbTest('final install audit failure removes documents, checklists, schedules and
                         if (input.data.action !== 'agent_listing.installed') return log.create(input)
                         failedAgentId = (input.data.metadata as { agentId: string }).agentId
                         const agent = await prisma.agent.findUniqueOrThrow({ where: { id: failedAgentId } })
-                        failedHomeId = agent.homeChannelId
+                        failedHomeId = (await prisma.channel.findUniqueOrThrow({ where: {
+                          dmKey: privateAgentHomeKey({ agentId: agent.id, organizationId: seed.otherOrganization.id,
+                            ownerUserId: seed.stranger.id }),
+                        } })).id
                         const space = await prisma.knowledgeSpace.findFirstOrThrow({ where: { ownerAgentId: failedAgentId } })
                         failedSpaceId = space.id
                         assert.equal(await prisma.agentTodoTemplate.count({ where: { agentId: failedAgentId } }), 1)
