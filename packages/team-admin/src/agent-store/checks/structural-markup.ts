@@ -22,8 +22,8 @@ export const fencedCodeBlocks = (text: string): FencedBlock[] => {
     const lineEnd = offset + line.length
     const bare = line.endsWith('\r') ? line.slice(0, -1) : line
     if (open) {
-      const closing = CLOSING_FENCE.exec(bare)
-      if (closing?.[1]?.startsWith(open.fence.charAt(0)) && closing[1].length >= open.fence.length) {
+      const closing = CLOSING_FENCE.exec(bare)?.[1]
+      if (closing !== undefined && closing.startsWith(open.fence.charAt(0)) && closing.length >= open.fence.length) {
         blocks.push({ end: lineEnd, info: open.info, start: open.start })
         open = null
       }
