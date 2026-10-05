@@ -46,4 +46,3 @@ export const signBillingActor = (
   ).toString('base64url')
   return `${signingInput}.${signature}`
 }
-
