@@ -1,6 +1,7 @@
 import type { Surface } from './page-types'
 import {
   toAdmin,
+  toAgentStore,
   toAgents,
   toApps,
   toAutomations,
@@ -129,6 +130,33 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     root: adminRoot,
     section: 'admin',
     type: 'detail',
+  },
+
+  // ── Agent Store ──────────────────────────────────────────────────────────
+  {
+    // Browse and Yours are `?view=`; Browse keeps its `?audience=`. Not under
+    // `/admin/agents/`, so the menu lights Agent Store rather than Agents.
+    fillsViewport: true,
+    depth: 1,
+    intent: { state: ['view', 'audience'] },
+    parentOf: toAdmin,
+    pattern: /^\/admin\/agent-store$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // One listing. `?add=true` opens the add dialog once and is consumed.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `agent-listing:${match[1]}`,
+    keyScope: () => 'agent-listing',
+    intent: { consume: ['add'], state: ['tab', 'group'] },
+    parentOf: toAgentStore,
+    pattern: /^\/admin\/agent-store\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
   },
 
   // ── Apps ─────────────────────────────────────────────────────────────────

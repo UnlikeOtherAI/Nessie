@@ -20,9 +20,9 @@ import {
   appKindPill,
   type AppCardStatusTone,
 } from './app-card-presentation'
-import { highlightSegments } from './app-search'
 import { showsTrustBadgeOnCard } from './app-trust'
 import { appText } from '../../../i18n/apps'
+import { CatalogueHighlight } from '../../shared/catalogue/CatalogueHighlight'
 import {
   CATALOGUE_CARD_ACTION_CLASS,
   CATALOGUE_CARD_CLASS,
@@ -118,23 +118,6 @@ const AppCardStatusIndicator = ({
   </HoverHint>
 )
 
-const HighlightedText = ({ query, text }: { query: string; text: string }) => (
-  <>
-    {highlightSegments(text, query).map((segment, index) =>
-      segment.match ? (
-        <mark
-          className="rounded-sm bg-[color:var(--accent-soft)] px-0.5 text-[color:var(--thinking)]"
-          key={`${index}-${segment.text}`}
-        >
-          {segment.text}
-        </mark>
-      ) : (
-        <span key={`${index}-${segment.text}`}>{segment.text}</span>
-      ),
-    )}
-  </>
-)
-
 export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }: AppCardProps) => {
   const [connectOpen, setConnectOpen] = useState(false)
   const prewarm = usePrewarm()
@@ -176,7 +159,7 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
             to={appDetailHref(app)}
             {...prewarmRowHandlers(prewarm, appDetailHref(app))}
           >
-            <HighlightedText query={query} text={app.displayName} />
+            <CatalogueHighlight query={query} text={app.displayName} />
           </Link>
           {/* Two lines, not one: sharing a row with the badges left the
               category truncated to "Project Manag…" on a grid tile, and a
@@ -210,7 +193,7 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
       </div>
 
       <p className="line-clamp-2 min-h-[2.5rem] text-sm leading-5 text-[color:var(--tx2)]">
-        <HighlightedText query={query} text={app.shortDescription} />
+        <CatalogueHighlight query={query} text={app.shortDescription} />
       </p>
 
       {provenance ? (

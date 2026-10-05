@@ -66,6 +66,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'Agents',
     items: [
       { path: '/admin/agents', label: 'Agents', leading: { icon: 'person' } },
+      { path: '/admin/agent-store', label: 'Agent Store', leading: { icon: 'agentStore' } },
       { path: '/admin/apps', label: 'Apps', leading: { icon: 'apps' } },
       { path: '/admin/computers', label: 'Computers', leading: { icon: 'computer' } },
       { path: '/admin/automations', label: 'Automations', leading: { icon: 'automations' } },
@@ -215,6 +216,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/comms/saved-replies': 'savedReplies',
   '/comms/crm-settings': 'customerRecords',
   '/admin/agents': 'agents',
+  '/admin/agent-store': 'agentStore',
   '/admin/apps': 'apps',
   '/admin/computers': 'computers',
   '/admin/automations': 'automations',

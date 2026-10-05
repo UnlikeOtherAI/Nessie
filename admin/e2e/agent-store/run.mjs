@@ -1,0 +1,39 @@
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { openContext, prepare, VIEWPORTS } from './helpers.mjs'
+import { storeSteps } from './steps-store.mjs'
+
+/**
+ * The Agent Store's screens, in the real components over a stubbed API
+ * (docs/plans/2026-10-05-agent-store/04-ui.md; the cases are rows 23–29 of
+ * 05-delivery.md → Verification).
+ *
+ * What a settled screenshot alone cannot show is asserted in each step file:
+ * what a card says from true counts, that narrowing happens on the server,
+ * what each doorway posts, and that a control a person may not use stays on
+ * screen with the reason. At 1280 and 390 px. Pure fixture: no API, no
+ * database.
+ */
+
+const only = process.env.AGENT_STORE_STEPS?.split(',').map((step) => step.trim()).filter(Boolean)
+const steps = [
+  ['store', storeSteps],
+].filter(([name]) => !only || only.includes(name))
+
+const admin = await startAdmin()
+const browser = await launchBrowser()
+try {
+  await prepare()
+  for (const viewport of VIEWPORTS) {
+    const context = await openContext(browser, viewport)
+    for (const [name, run] of steps) {
+      console.log(`agent-store: ${name} at ${viewport.name}`)
+      await run(context, viewport)
+    }
+    await context.close()
+  }
+  console.log('agent-store: all steps passed')
+} finally {
+  await browser.close()
+  await stopProcess(admin)
+}

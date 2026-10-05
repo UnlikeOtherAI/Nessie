@@ -1,43 +1,37 @@
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientProvider } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 
 import { AppsCatalogue } from '../../src/components/features/apps/AppsCatalogue'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { AgentListingPage } from '../../src/pages/AgentListingPage'
+import { AgentStorePage } from '../../src/pages/AgentStorePage'
+import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { ToastProvider } from '../../src/providers/ToastProvider'
 import { requestUrl } from '../support/request-url'
-import { answerApps } from './fixture-apps'
+import { fixtureClient } from './fixture-server'
 import '../../src/styles.css'
 
 /**
  * The Agent Store's screens over a stubbed API
  * (docs/plans/2026-10-05-agent-store/04-ui.md).
  *
- * The real components render; only the transport is fake. `?scenario=` picks
- * the screen. `apps` is the App Store's All apps tier, which shares its shelf,
+ * The real pages render at their real addresses in a memory router; only the
+ * transport is fake (`fixture-server.ts`), and every write lands on
+ * `window.__agentStore.calls` for the runner. `?at=` is the address to open;
+ * `?scenario=apps` is the App Store's All apps tier, which shares its shelf,
  * grid and toolbar with the Agent Store and is photographed before and after
  * that extraction.
  */
 
 const params = new URLSearchParams(location.search)
-const scenario = params.get('scenario') ?? 'apps'
-
-const get = async (path: string): Promise<unknown> => {
-  const url = new URL(path, location.origin)
-  if (url.pathname === '/api/apps') return answerApps(url.searchParams)
-  throw new Error(`The fixture has no answer for GET ${path}`)
-}
-
-const client = {
-  delete: async () => ({ ok: true }),
-  get,
-  getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
-  patch: async () => ({ ok: true }),
-  post: async () => ({ ok: true }),
-  put: async () => ({ ok: true }),
-} as unknown as ApiClient
+const scenario = params.get('scenario') ?? 'store'
+const superAdmin = params.get('superAdmin') === '1'
+const role = params.get('role') ?? 'member'
 
 window.localStorage.setItem('nessie.admin.token', 'agent-store-e2e')
 window.fetch = async (input) => {
@@ -56,40 +50,61 @@ window.fetch = async (input) => {
         displayName: 'Fixture member',
         email: 'fixture@example.test',
         id: '70000000-0000-4000-8000-000000000003',
-        roleIds: ['member'],
-        superAdmin: false,
+        roleIds: [role],
+        superAdmin,
       },
     } })
   }
   return Response.json({ data: [] })
 }
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-
-const Scenario = (): ReactNode => {
-  if (scenario === 'apps') {
-    return (
-      <div className="flex h-screen flex-col" data-testid="apps-fixture-root">
-        <AppsCatalogue onAddCustomApp={() => undefined} />
-      </div>
-    )
-  }
-  throw new Error(`Unknown scenario "${scenario}"`)
+/** A doorway followed out of the screens under test lands here, and says where it went. */
+const LeftTo = () => {
+  const location = useLocation()
+  return <p data-testid="left-to">{`${location.pathname}${location.search}`}</p>
 }
+
+const framed = (body: ReactNode) => (
+  <LocalBackProvider>
+    <ToastProvider>
+      <div className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]" data-ready="true">{body}</div>
+    </ToastProvider>
+  </LocalBackProvider>
+)
+
+const entry = scenario === 'apps' ? '/apps-fixture' : params.get('at') ?? '/admin/agent-store'
+
+const router = createMemoryRouter([
+  {
+    // The same ancestors the baseline capture was taken under, so the
+    // comparison measures the catalogue and nothing around it.
+    element: (
+      <main className="min-h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
+        <div className="flex h-screen flex-col" data-testid="apps-fixture-root">
+          <AppsCatalogue onAddCustomApp={() => undefined} />
+        </div>
+      </main>
+    ),
+    path: '/apps-fixture',
+  },
+  { element: framed(<AgentStorePage />), path: '/admin/agent-store' },
+  { element: framed(<AgentListingPage />), path: '/admin/agent-store/:slug' },
+  { element: framed(<LeftTo />), path: '*' },
+], { initialEntries: [entry] })
+Object.assign(window, { __agentStoreRouter: router })
 
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Agent Store fixture root is missing.')
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
 await initializeLocalization()
 createRoot(root).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
-      <ApiClientProvider client={client}>
-        <BrowserRouter>
-          <main className="min-h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
-            <Scenario />
-          </main>
-        </BrowserRouter>
+      <ApiClientProvider client={fixtureClient}>
+        <AgentIdentityProvider>
+          <RouterProvider router={router} />
+        </AgentIdentityProvider>
       </ApiClientProvider>
     </AuthSessionProvider>
   </QueryClientProvider>,
