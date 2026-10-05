@@ -92,7 +92,7 @@ The offer extension carries what a product needs on top:
       { "key": "lead", "package": "#", "shownAs": "employee" },
       { "key": "vat", "package": "packages/vat.json", "shownAs": "assistant" }
     ],
-    "surfaces": { "sidebar": true, "api": true, "mailbox": "optional" },
+    "surfaces": { "sidebar": true, "api": true },
     "connections": [
       { "key": "partner-system", "kind": "system", "required": true,
         "needs": { "read": ["sales", "payments", "expenses"], "write": ["expense-category"] } },
@@ -101,7 +101,8 @@ The offer extension carries what a product needs on top:
     "routines": [
       { "key": "nightly-close", "trigger": "scheduled", "cron": "30 23 * * 1-5",
         "timezone": "merchant", "merchantMayChange": ["time", "days"] },
-      { "key": "day-closed", "trigger": "event", "event": "partner.day_closed" }
+      { "key": "day-closed", "trigger": "partner_event", "type": "day_closed",
+        "tools": ["partner-system:read", "documents", "report"] }
     ],
     "approvals": {
       "record.create": "ask", "record.delete": "always_ask",
@@ -109,6 +110,7 @@ The offer extension carries what a product needs on top:
       "merchantMayRelax": ["record.create"]
     },
     "model": { "tier": 3, "tierRange": [2, 4] },
+    "web": { "allowedHosts": [] },
     "limits": { "runCreditCapCeiling": true },
     "memory": false
   }
@@ -126,12 +128,22 @@ Three things about it:
   structural gates that always ask (`STRUCTURALLY_APPROVAL_GATED_TOOL_IDS`).
   Its vocabulary is closed: `allowed`, `ask`, `always_ask`. `always_ask`
   cannot be relaxed by any layer.
-- **`model.tier` is a level on the five-level ladder**
-  (`packages/schemas/src/model-tiers.ts`), not a model name. The ladder is the
-  merchant organisation's `inference.modelTiers` setting, written from the
-  programme's defaults when the tenant is provisioned and locked there. An
-  offer therefore survives a model being retired: the ladder changes, the
-  offer does not.
+- **`model.tier` is a level, not a model name, and resolving it is new
+  work.** Nessie's five-level ladder (`packages/schemas/src/model-tiers.ts`)
+  is "presentation, not authorization": it decides what a picker offers, and
+  an agent keeps whatever model it was saved with. So a tier cannot simply
+  be stored on a hired agent and left to follow a setting. Instead the
+  programme keeps its own ladder — tier to provider and model — beside the
+  offers; stamping resolves the offer's tier through it, validates the
+  result with `assertAgentModelSelection`, and writes a real provider and
+  model on the agent. Changing the programme's ladder is a rollout like any
+  other change: hires are re-stamped in stages. An offer survives a model
+  being retired because the ladder is edited once, not because anything
+  resolves at run time.
+- **`web.allowedHosts`** is the only way a hire that reads a partner's
+  system may also fetch from the web; empty means the web tools are off
+  ([security-and-compliance.md](security-and-compliance.md) → "Prompt
+  injection").
 
 ## Multi-agent offers
 
@@ -168,7 +180,11 @@ Two rules make the table safe:
 
 1. **A lower layer only ever narrows access.** Switching a tool off, asking
    more often, lowering a cap. Anything that widens — a new tool, a relaxed
-   `always_ask` — is a new revision and a new consent.
+   `always_ask` — is a new revision and a new consent. This is the
+   difference from a plain scoped setting, where the most specific value
+   simply wins: for fields that are a *choice* — a name, a routine's hour —
+   the most specific unlocked layer wins; for fields that are *access*, a
+   layer can only subtract.
 2. **A lock comes back with the answer.** `resolveHireDefinition(revision,
    listing, tenantPolicy, hire)` returns each field with the layer that
    decided it, so the sidebar and the Console grey a control and say "Set by
@@ -207,10 +223,14 @@ The hire screen's list ([product-and-journeys.md](product-and-journeys.md) →
   limits.
 
 Its normalised form is hashed (`accessHash`). Consent records that hash, the
-revision, the member, the time, the locale and the version of the surrounding
-copy. A tier 2 partner collecting consent in its own screen must send the
-same hash back; the API refuses a hire whose hash does not match the
-revision it names.
+revision, the member, the time, the locale, the version of the surrounding
+copy, and the decision-key signature over all of it.
+
+**Where consent is given** is always a Nessie origin — the sidebar, or the
+`decision_url` a headless partner opens — never a screen the partner drew
+and never an API field ([partner-api.md](partner-api.md) → "Decisions").
+The party that integrates must not be the party able to say the customer
+agreed.
 
 **Who may consent** is an owner or admin of the merchant organisation, by
 UOA's answer.
@@ -218,13 +238,28 @@ UOA's answer.
 **Consent is the grant authority, and needs no new one.** An organisation
 owner or admin is already who the agent's Access tab lets grant protected
 tools. Stamping writes those grants *as the consenting member*, inside their
-ordinary authority. Nothing is granted by the partner, by the publisher or by
-a system identity.
+ordinary authority. Nothing is granted by the partner or by the publisher.
+
+Two later moments write grants and each has a stated authority:
+
+- **An optional app connected after the hire.** Its tools do not exist at
+  consent, and a grant is bound to a descriptor fingerprint, so nothing
+  could have been granted in advance. Connecting is itself a decision by an
+  owner or admin, on a card that lists the tools the employee will get;
+  those grants are written as that person, then.
+- **A rollout.** Re-pinning a grant whose tool kept its name and class is
+  the hire service carrying an existing consent forward, the managed
+  re-projection DeepCRM's tools already use; it is recorded as that and is
+  not a new grant. Anything the consent did not cover waits for one.
 
 ## Stamping
 
-One service, `stampHire`, in `@nessie/team-admin`, called by the sidebar's
-route and by the API alike. Every step is one of the existing writers, every
+One service, `stampHire`, in `@nessie/team-admin`, called once consent is
+recorded. It is a second caller of the package plan's applier, and that
+plan must be amended to say so: its invariants "one importer" and "an
+update never touches grants" were written for a person importing a file
+through the Agent Designer. A hire is a different authority — a recorded
+consent — over the same writers. Every step is one of the existing writers, every
 step is idempotent on the hire's reserved ids, and a failed step leaves the
 hire in `provisioning` with a reason.
 
@@ -241,9 +276,8 @@ hire in `provisioning` with a reason.
 | 8. Grant protected tools, as the consenting member | `setAgentExplicitToolAccessEntries` | Fingerprint-bound |
 | 9. Wire specialists | `AgentSpecialist` writers | Acyclic, one root budget |
 | 10. Create checklists | `AgentTodoTemplate` | Published state |
-| 11. Create routines with the captured origin, paused | `createAgentTrigger` | Resumed at step 13 |
-| 12. Create the mailbox, if the offer has one | Agent mailbox service | Send policy `approval` |
-| 13. Mark active, resume routines, open the first conversation | Hire service | Emits `hire.created` |
+| 11. Create routines with the captured origin, paused | `createAgentTrigger`; the partner-event writer | Resumed at step 12 |
+| 12. Mark active, resume routines, open the first conversation | Hire service | Emits `hire.created` |
 
 ## Who may change a hired agent
 
@@ -260,20 +294,34 @@ bootstrap.
 
 ## Approvals
 
-Nothing about approvals is new; the offer only chooses when one is asked.
+The offer chooses when an approval is asked. Two things about embedded need
+rules the existing machinery does not have.
 
 - A gated action parks the run and writes an approval card into the
   conversation it came from (`packages/team-admin/src/approval-card.ts`).
 - A confirmation is answered by the member the run acts for; an approval by
-  an owner or admin.
-- For unattended work the card lands in the hire's work thread. Hired agents
-  are team-visible, so every owner and admin can open that thread; the
-  launcher's count and the Work tab link to it. There is still no list of
-  approvals.
-- A card expires as approvals do; an expired request fails its action and
-  the report says so.
-- The partner hears `approval.requested` and `approval.resolved` and may
-  resolve one through the API only with a member assertion — as that person.
+  an owner or admin, with their decision key.
+- The partner hears `approval.requested` and `approval.resolved`; it can
+  show that something waits and open the `decision_url`, and it cannot
+  approve.
+
+**Placement.** Today, an approver who cannot see the conversation gets a
+copy of the card in their Personal Assistant home. A lean tenant has no
+such home. So when a staff member's own conversation needs an owner's
+approval, the card is placed in that conversation *and* in the hire's work
+thread, which owners and admins can open. This is one new placement arm in
+`approval-card.ts`, taken only for hire-managed agents.
+
+**Expiry.** A request a run is parked on expires after thirty minutes
+(`APPROVAL_EXPIRY_SUSPENDED_RUN_MS`) — right for an agent waiting in a busy
+channel, fatal for a 23:30 routine whose owner is asleep. A hire's
+unattended approvals take their expiry from the routine: by default the
+start of the next working day plus a grace period, capped by the programme.
+An expired request fails its action and the report says so; the routine's
+next run starts clean and does not replay it.
+
+There is still no list of approvals. The launcher's count and the Work tab
+link into the conversations that hold them.
 
 A standing answer ("don't ask again for stock purchases from this supplier")
 is the `SendAuthorizationGrant` idea — a mode and a boundary — generalised.
@@ -286,8 +334,12 @@ A routine is an `AgentTrigger` the hire owns.
 | Kind | Trigger type | Fires |
 |---|---|---|
 | Schedule | `scheduled` | Cron in the merchant's timezone, as the consenting member |
-| Partner event | `event` | A partner-declared event posted to `/api/partner/v1/events` |
-| Mail | The mailbox's own delivery wake | Something arrives at the hire's address |
+| Partner event | A new kind ([partner-api.md](partner-api.md) → "Events in") | A declared event from the partner, confined to the tools the routine names |
+
+A routine fed by mail arriving at the hire's own address is Later: no agent
+path reads an email attachment yet, and a reply built from hosted mail is
+withheld from every reader outside that mailbox's own thread
+([capability-matrix.md](capability-matrix.md) → `agent-mailbox`).
 
 The merchant edits what the offer marks editable, from the Work tab. A
 routine whose dependency is unhealthy — a rejected credential, a suspect
@@ -297,7 +349,7 @@ standard's recovery rule.
 ## Hire states
 
 ```
- pending_consent ──► pending_payment ──► provisioning ──► active ◄──► paused
+ pending_consent ──► awaiting_funding ──► provisioning ──► active ◄──► paused
                           │                   │              │
                           ▼                   ▼              ▼
                        cancelled            failed     needs_attention
@@ -306,6 +358,9 @@ standard's recovery rule.
                                                                 reconnect, confirm)
  active | paused | needs_attention ──► ending ──► ended
 ```
+
+`awaiting_funding` means only "UOA has not yet said yes"; it is not a copy
+of a payment's state, and nothing about why is stored.
 
 `needs_attention` always carries one of a closed set of reasons, each with a
 remedy the sidebar names: `reauthorization_required`, `consent_required`,
@@ -356,8 +411,9 @@ merchant reference — never by anything from inside the merchant.
   empty disclosure basis only, as the package plan specifies — and opens it
   as a draft revision. This is how domain experts build an employee by using
   one first.
-- **Never from a system blueprint.** The package plan's rule stands: nothing
-  turns a code blueprint into a package.
+- **Not from a system blueprint, yet.** The package plan allows blueprint →
+  package "one-way and later", and never the reverse; this plan does not
+  bring it forward.
 
 ## What is deliberately not here
 
