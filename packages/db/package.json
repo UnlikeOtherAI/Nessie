@@ -12,6 +12,7 @@
   "scripts": {
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
+    "test:finance-core": "node --test --test-concurrency=1 --import tsx test/thread-steering.test.ts",
     "test": "node --test --import tsx test/**/*.test.ts",
     "test:run-credit-cap": "node --test --import tsx test/run-credit-budget-admission.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
