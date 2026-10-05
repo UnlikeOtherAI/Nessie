@@ -55,7 +55,12 @@ export const PublishItemRows = ({ items, onSelect, renderInline, selectedId }: P
   }
 
   return (
-    <nav aria-label={t('publish.itemsLabel')} className="grid gap-5" data-testid="publish-items">
+    // Its own height, at the top: beside a taller panel the groups must not spread to fill the row.
+    <nav
+      aria-label={t('publish.itemsLabel')}
+      className="grid content-start gap-5 self-start"
+      data-testid="publish-items"
+    >
       {groupPublishItems(items).map(({ group, items: rows }) => (
         <section data-testid={`publish-items-${group}`} key={group}>
           <h3 className="mb-1 text-xs font-medium text-[color:var(--tx3)]">{groupLabel[group]}</h3>
