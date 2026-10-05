@@ -26,7 +26,9 @@ export const reviewBrowserAction = async (
 }
 
 /** Exact bounded facts only: an identically labelled button on a new page is a new decision. */
-export const cacheBrowserBoundaryReviewer = (reviewer: BrowserBoundaryReviewer | undefined): BrowserBoundaryReviewer => {
+export const cacheBrowserBoundaryReviewer = (
+  reviewer: BrowserBoundaryReviewer | undefined,
+): BrowserBoundaryReviewer => {
   const verdicts = new Map<string, Promise<'reads' | 'could_commit'>>()
   return async (page) => {
     if (!reviewer) return 'could_commit'
