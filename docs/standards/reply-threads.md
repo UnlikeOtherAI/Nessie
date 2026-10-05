@@ -263,7 +263,7 @@ a slow answer never pulls the reader back from somewhere they went since.
 
 Reply threads keep an exchange from interrupting the other people in a room. A
 **single-person room** — a DM whose only member is the person talking
-(`isSinglePersonRoom` in `worker/src/run/orchestrate-one-on-one.ts`:
+(`isSinglePersonRoom` in `packages/runtime/src/one-on-one-room.ts`:
 `channel.type === 'dm'` and one `channel_members` row), which covers the
 Personal Assistant's DM, a global agent's home, a private agent's home, a
 shared agent's per-person DM and every conversation inside them — has nobody to

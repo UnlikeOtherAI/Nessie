@@ -15,10 +15,12 @@ import {
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import {
+  isAgentCardChatAnswer,
   presentAgentCardBlocks,
   renderAgentCardResponseText,
   validateAgentCardSubmission,
   AgentCardValueError,
+  type AgentCardValue,
 } from '@nessie/team-admin'
 
 import { toInputJson } from '../db/prisma-json.js'
@@ -79,7 +81,9 @@ export const loadReadableCard = async (
       },
       messageId: true,
       organizationId: true,
+      resolutionOwnAnswers: true,
       resolutionValues: true,
+      responseMessageId: true,
       browserLogin: true,
       modelReplacement: true,
       resumeState: true,
@@ -228,8 +232,13 @@ export const presentAgentCard = async (
     secretLabels[block.key] = instance?.catalogEntry?.displayName ?? 'the connector'
   }
 
-  const values = (card.resolutionValues ?? {}) as Record<string, string | number | boolean>
+  const values = (card.resolutionValues ?? {}) as Record<string, AgentCardValue>
+  const ownAnswers = (card.resolutionOwnAnswers ?? {}) as Record<string, string>
   const secretOutcomes = (card.secretOutcomes ?? {}) as Record<string, unknown>
+  // Answered in words rather than by a press: no action, so no resolution.
+  const chatAnswer = isAgentCardChatAnswer({ ...card, status })
+    ? { at: (card.resolvedAt ?? new Date()).toISOString(), byName: card.resolvedBy?.displayName ?? null }
+    : null
 
   return {
     action,
@@ -250,6 +259,7 @@ export const presentAgentCard = async (
       })()
       : null,
     cardId: card.id,
+    chatAnswer,
     expiresAt: card.expiresAt?.toISOString() ?? null,
     ...(spec.message === undefined ? {} : { message: spec.message }),
     messageId: card.messageId,
@@ -263,6 +273,7 @@ export const presentAgentCard = async (
             at: (card.resolvedAt ?? new Date()).toISOString(),
             byName: card.resolvedBy?.displayName ?? null,
             byUserId: card.resolvedBy?.id ?? null,
+            ownAnswers,
             secrets: Object.fromEntries(
               Object.keys(secretOutcomes).map((key) => [key, 'provided' as const]),
             ),
@@ -319,13 +330,15 @@ export { AgentCardValueError }
  */
 export const buildResponseContent = (input: {
   actionKey: string
+  ownAnswers: Record<string, string>
   secretKeys: string[]
   spec: AgentCardSpec
-  values: Record<string, string | number | boolean>
+  values: Record<string, AgentCardValue>
 }): string =>
   renderAgentCardResponseText({
     actionLabel:
       input.spec.actions.find((action) => action.key === input.actionKey)?.label ?? input.actionKey,
+    ownAnswers: input.ownAnswers,
     secretKeys: input.secretKeys,
     spec: input.spec,
     values: input.values,
@@ -347,6 +360,7 @@ export const buildResponseMetadata = (input: {
 
 export const validateSubmission = (input: {
   actionKey: string
+  ownAnswers: Record<string, string>
   secrets: Record<string, string>
   spec: AgentCardSpec
   values: Record<string, unknown>

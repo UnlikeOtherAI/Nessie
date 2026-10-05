@@ -53,7 +53,7 @@ import { publishMessageNew } from '../services/message-delivery.js'
 import { applyExecutorAccessChangeEffects, applyRejectedExecutorAccessChangeEffects } from '@nessie/team-admin'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
-import { announceClosedExecutorReviewCards } from '../services/agent-card-executor-review.js'
+import { announceClosedAgentCards } from '../services/agent-card-closed-announce.js'
 import { requireFreshExecutorVerification } from './executor-fresh-verification.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import { registerExecutorCodingSessionRoutes } from './executor-coding-sessions.js'
@@ -299,7 +299,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
         metadata: { executorId: result.executorId },
       })
       await notifyExecutorStatus(deps, request.log, result.executorId, actorContext.tenant.organizationId)
-      await announceClosedExecutorReviewCards(deps, result.closedReviewCards)
+      await announceClosedAgentCards(deps, result.closedReviewCards)
       return createApiResponse({ rejected: true })
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -470,7 +470,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
         metadata: { executorId: result.executorId },
       })
       await notifyExecutorStatus(deps, request.log, result.executorId, actorContext.tenant.organizationId)
-      await announceClosedExecutorReviewCards(deps, result.closedReviewCards)
+      await announceClosedAgentCards(deps, result.closedReviewCards)
       // A pause, revoke, narrowed grant or review may have ended leases; each
       // holder hears about their own, and nobody else learns who held one.
       await notifyExecutorLeaseChanges(deps, request.log, result.endedLeases)

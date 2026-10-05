@@ -3,6 +3,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 
 import { parseAgentId, parseChannelId, parseOrganizationId, parseRunId } from '@nessie/schemas'
 import { createApiResponse, sendApiError } from '../lib/api.js'
+import { announceClosedAgentCards } from '../services/agent-card-closed-announce.js'
 import {
   continueRun,
   type NotContinuableDetail,
@@ -102,6 +103,8 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
             event: 'run.updated',
           },
         )
+        // The card the run waited on was cancelled with it; its room is told.
+        await announceClosedAgentCards(deps, result.closedCards)
         return createApiResponse({ status: 'cancelled' })
       case 'cancel_requested':
         reply.code(202)

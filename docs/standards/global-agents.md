@@ -642,12 +642,14 @@ validated personal execution origin. The To-dos tab in each private conversation
 reuses the same instance, template editor and progress-card surfaces.
 
 
-Model-authored private standalone checklist titles/steps and step notes use the
-same intrinsic owner/home source predicate as personal templates. This prevents
-foreign-source text from becoming an owner-stamped fact on a later run. Existing
-same-principal template/to-do claims and status updates without a note remain
-available after other reads. The step-update schema has no title/instruction
-editing or other free-text write surface.
+Model-authored private standalone checklist titles/steps, step notes and a
+step's progress `unit` use the same intrinsic owner/home source predicate as
+personal templates. This prevents foreign-source text from becoming an
+owner-stamped fact on a later run. Existing same-principal template/to-do
+claims, status updates and progress counts (`done`, `total`, `failed` — a
+structural fact, not words) without a note or unit remain available after
+other reads. The step-update schema has no title/instruction editing or other
+free-text write surface.
 
 When a private home run is offered any checklist write tool, automatic thought
 recall admits only that same intrinsic owner/home lineage, including its

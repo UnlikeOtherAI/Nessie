@@ -4448,6 +4448,13 @@ model AgentCard {
   /// Submitted input values only. A secret's value is never here, and never
   /// anywhere else — see `secretOutcomes`.
   resolutionValues  Json?           @map("resolution_values")
+  /// `{ [choiceKey]: text }` — a person's own words for a choice that allows
+  /// them, kept apart from `resolutionValues` so they are never taken for an
+  /// option's value.
+  resolutionOwnAnswers Json?        @map("resolution_own_answers")
+  /// The person's message that answered the card: the press's response, or —
+  /// with no `resolvedActionKey` — their own chat message, which answered or
+  /// closed a waiting card in a one-on-one room.
   responseMessageId String?         @unique @map("response_message_id") @db.Uuid
   /// `{ [fieldKey]: { kind, instanceId, placement } }` — the fact that a secret
   /// was stored and where it landed. Never a reference, never a value.
@@ -5285,6 +5292,9 @@ model AgentTodoStep {
   instructions       String
   status             AgentTodoStepStatus @default(pending)
   note               String?
+  /// `AgentTodoStepProgress` — `{ done, total?, failed?, unit? }`, written by
+  /// `todo_step_update`; null until a run counts the step's work.
+  progress           Json?
   updatedByActorType AgentTodoActorType? @map("updated_by_actor_type")
   updatedByActorId   String?             @map("updated_by_actor_id") @db.Uuid
   completedAt        DateTime?           @map("completed_at")
