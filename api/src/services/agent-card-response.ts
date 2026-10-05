@@ -1,4 +1,4 @@
-import { browserSignInProgress } from './browser-sign-in-progress.js'
+import { browserSignInProof } from './browser-sign-in-progress.js'
 import { isAdminActor } from '@nessie/schemas'
 import { ExecutorError } from '@nessie/executor-manage'
 import { Prisma } from '@prisma/client'
@@ -210,17 +210,17 @@ const assertBrowserSignInDone = async (
 ): Promise<void> => {
   const signIn = readBrowserSignIn(card.browserLogin);
   if (!signIn) return;
-  const progress = await browserSignInProgress(deps.prisma, {
+  const progress = await browserSignInProof(deps.prisma, {
     agentBrowserId: signIn.agentBrowserId, agentId: card.agentId, userId, createdAt: card.createdAt,
   });
-  if (progress === 'waiting') {
+  if (!progress.signedIn) {
     throw new AgentCardResponseError(
       409,
       "BROWSER_SIGN_IN_MISSING",
       `Sign in first: open your browser on the ${signIn.session} session, take the controls and sign in, then press Done.`,
     );
   }
-  if (progress === 'open') {
+  if (progress.state === 'open') {
     throw new AgentCardResponseError(
       409,
       "BROWSER_SIGN_IN_STILL_OPEN",

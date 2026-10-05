@@ -64,7 +64,13 @@ export const installRequestFence = async (
       const child = event.params.sessionId
       if (typeof child === 'string') {
         void install(child).then(() => cdp.call('Runtime.runIfWaitingForDebugger', {}, { sessionId: child }))
-          .catch(() => cdp.close())
+          .catch(async () => {
+            const info = event.params.targetInfo as { targetId?: unknown } | undefined
+            if (typeof info?.targetId === 'string') {
+              await cdp.call('Target.closeTarget', { targetId: info.targetId }, { sessionId: null })
+                .catch(() => undefined)
+            }
+          })
       }
       return
     }
@@ -83,7 +89,13 @@ export const installRequestFence = async (
         requestId, ...(reason ? { errorReason: 'BlockedByClient' } : {}),
       }, { sessionId })
       if (reason) await input.denied(reason, new URL(address).hostname)
-    })().catch(() => cdp.close())
+    })().catch(async () => {
+      // Disconnecting Fetch would release the paused request. Reject it and
+      // close the owned target instead, so a policy-store outage cannot pay.
+      await cdp.call('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }, { sessionId })
+        .catch(() => undefined)
+      await cdp.call('Target.closeTarget', { targetId }, { sessionId: null }).catch(() => undefined)
+    })
   })
   await install(pageSessionId)
 }
