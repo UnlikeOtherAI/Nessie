@@ -724,13 +724,15 @@
     "blueprints": {
       "agentDesigner": "Návrhář agentů",
       "dashboardDesigner": "Návrhář řídicích panelů",
-      "deliveryManager": "Manažer realizace"
+      "deliveryManager": "Manažer realizace",
+      "cfo": "CFO"
     },
     "roles": {
       "personalAssistant": "Asistent",
       "agentDesigner": "Návrhář agentů",
       "dashboardDesigner": "Návrhář řídicích panelů",
-      "deliveryManager": "Manažer realizace"
+      "deliveryManager": "Manažer realizace",
+      "cfo": "Účetnictví a finance"
     }
   },
   "overhaul": {

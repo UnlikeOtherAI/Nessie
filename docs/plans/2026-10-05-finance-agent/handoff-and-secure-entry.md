@@ -369,3 +369,25 @@ and `docs/standards/personal-assistant-tools.md` for the two new verbs.
 | The session lock | `withCloudBrowserSessionControlLock` (`session-control.ts`) |
 | Where a session is released | `packages/browser-cloud/src/session-release.ts` (`releaseCloudBrowserSession` :152-212) |
 | The connector key ring, for sealing | `packages/mcp-manage/src/mcp-oauth-secret-store.ts` (`createPgSecretStore`) |
+
+## Integration status — Sol handoff completion
+
+Sign-in cards now resolve `sites` against the caller's owned live tab handles
+before releasing the browser. The presenter computes the private-home doorway
+and the current control/hand-back state at read time. Direct browsers and this
+card agent's person-resumed browsers both keep Done blocked until closed;
+hand-back of a resumed browser presses only that agent's cards on its store.
+Continuations atomically inherit unexpired active/allocating sessions. Expired
+sessions remain assigned to the parked run until the continuation worker
+captures/releases them before tool setup, as detailed below. H7 remains pending
+its database and browser acceptance proof.
+
+The continuation worker now captures/releases the parked run's expired leftover
+sessions before tool setup. Live sessions have already moved atomically in the
+API transaction, so this cleanup cannot close an inherited live browser.
+Release has a purpose-specific capability read that allows expiry for capture,
+while the driving lookup continues to reject expired capabilities. This is a
+small timing deviation from the chapter: provider I/O occurs at continuation
+execution, outside the database claim transaction, rather than holding that
+transaction open across provider I/O. A provider that already ended the browser
+cannot supply a final capture; the per-action saved tabs remain the restore source.

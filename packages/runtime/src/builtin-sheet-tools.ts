@@ -350,7 +350,8 @@ export const SHEET_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {
     'Create a spreadsheet in a knowledge space — the same place `kb_document_compose` '
     + 'writes a document. Seed it with `sheets`, or import an .xlsx/.csv message '
     + 'attachment with `fromAttachmentId` (the workbook is parsed in the background '
-    + 'and the page is openable straight away).',
+    + 'and the page is openable straight away). In your private home conversation, '
+    + 'omit spaceId to use the requesting person’s My Docs in the current team.',
   parameters: {
     type: 'object',
     properties: {
@@ -374,7 +375,7 @@ export const SHEET_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {
         description: 'An .xlsx or .csv attachment to import instead of seeding rows',
       },
     },
-    required: ['spaceId', 'title'],
+    required: ['title'],
   },
   safe: false,
 }

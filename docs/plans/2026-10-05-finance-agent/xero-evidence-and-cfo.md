@@ -399,3 +399,19 @@ the whole plan.
 - `Idempotency-Key` on `PUT Invoices` behaves as documented for a batch.
 - An uncertified Xero app's 25-organisation cap is acceptable for a managed
   client until certification.
+
+First-party receipt loading uses the same `admitAttachmentRead` admission as
+`attachment_read`, including fresh requester membership, the selected team
+and saved-file ownership. It carries the file's message/email/project/private
+provenance into the run before any provider receives its bytes.
+
+Receipt metadata is admitted before tool authorization, so the existing
+private-conversation external write gate sees its source before dispatch opens
+bytes. Linked message files also obey the existing disclosure-basis predicate,
+and mailbox files must belong to the selected team.
+
+Connection cards receive `app.connection.updated` through the shared activity
+WebSocket on the requesting person's lane. The event carries only the opaque
+request id; the presenter rechecks current team and ownership on every read.
+Reconnect invalidates open connection cards, including results received while
+the socket was away. OAuth progress does not use a polling timer.

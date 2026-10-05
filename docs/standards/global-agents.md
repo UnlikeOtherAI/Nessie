@@ -669,3 +669,19 @@ workflows, agent instructions, tools and project bindings through the normal
 identity-delegated operations. Opening the chat is not authorization to change
 configuration. Its saved rules and execution model are specified in
 [ticket workflows](ticket-work.md); machine grants remain in Computers.
+
+## CFO
+
+The `cfo` global blueprint is available through the ordinary Agents directory
+and each person's team-scoped Direct messages home. It is permanently
+`drafts_only`; its Access tab exposes the existing browser grant and locked
+Money row. Connecting Xero grants only the requesting agent through the
+connection card. No browser or connector access is granted at bootstrap.
+
+The bookkeeping method lives in `packages/team-admin/src/cfo-prompt.ts` and
+uses the person's My Docs rulebook and purchase register as durable progress.
+`sheet_create` may omit `spaceId` only in the requesting person's own private
+home, resolving My Docs in the run's selected team before the normal write
+gate. In other conversations an explicit destination is required. CFO uses
+the organisation's model with high effort and the limits specified in the
+[finance plan](../plans/2026-10-05-finance-agent/xero-evidence-and-cfo.md).

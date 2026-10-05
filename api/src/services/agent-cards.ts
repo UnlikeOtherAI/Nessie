@@ -1,3 +1,5 @@
+import { isPrivateBrowserHome } from '@nessie/browser-cloud'
+import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { applyReplyBookkeeping, canUserReadDisclosureBasis } from '@nessie/runtime'
 import { z } from 'zod'
@@ -256,15 +258,21 @@ export const presentAgentCard = async (
     blocks: presentAgentCardBlocks(spec, secretLabels).map((block) =>
       (block.type === 'secret' ? { ...block, delivery: secretDelivery[block.key] ?? 'store' } : block)),
     browserLogin: action === 'respond'
-      ? (() => {
+      ? await (async () => {
         const signIn = readBrowserSignIn(card.browserLogin)
-        return signIn
-          ? {
-            mode: signIn.mode,
-            service: signIn.service,
-            session: signIn.session,
-          }
-          : null
+        if (!signIn) return null
+        const here = await isPrivateBrowserHome(prisma, {
+          agentId: card.agentId, organizationId: card.organizationId, threadId: card.threadId, userId: viewerUserId,
+        })
+        return {
+          mode: signIn.mode, service: signIn.service, session: signIn.session,
+          sites: signIn.sites ?? [], doorway: here ? 'here' as const : 'self' as const,
+          channelId: here ? card.channelId : null,
+          state: await browserSignInProgress(prisma, {
+            agentBrowserId: signIn.agentBrowserId, agentId: card.agentId,
+            userId: viewerUserId, createdAt: card.createdAt,
+          }),
+        }
       })()
       : null,
     cardId: card.id,
