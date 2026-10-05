@@ -272,6 +272,14 @@ As the wave reported them; the branch is pushed and not yet reviewed or merged.
   removal review requirement under its row lock, so a concurrent moderator
   removal cannot be bypassed with an earlier authority snapshot.
 
+### Service-owned audit
+
+Store mutations write their audit entries through `writeAuditEntryInTransaction`
+inside the same transaction as the state change. This replaces the original
+route-owned audit plan: direct service callers must produce the same trail,
+and an audit write failure must not leave an unaudited publication. Audit
+metadata contains identifiers, audiences, counts and digests, never item text.
+
 ### Public metadata is checked text
 
 - **Item titles are derived from prepared text.** A document's source heading

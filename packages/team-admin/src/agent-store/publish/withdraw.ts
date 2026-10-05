@@ -1,3 +1,4 @@
+import { auditAgentStoreMutation } from '../audit.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AgentListingStatus, AgentStoreAudience, AuthorizedActionContext } from '@nessie/schemas'
 
@@ -56,11 +57,18 @@ export const withdrawListing = async (
     })).status,
   })
   if (listing.status !== 'listed') return unchanged()
-  const withdrawn = await prisma.agentListing.updateMany({
-    data: { audience: null, status: 'withdrawn', withdrawnAt: new Date(), withdrawnByUserId: actor.actor.actorId },
-    where: { id: listing.id, status: 'listed' },
+  const changed = await prisma.$transaction(async (tx) => {
+    const withdrawn = await tx.agentListing.updateMany({
+      data: { audience: null, status: 'withdrawn', withdrawnAt: new Date(), withdrawnByUserId: actor.actor.actorId },
+      where: { id: listing.id, status: 'listed' },
+    })
+    if (withdrawn.count === 0) return false
+    await auditAgentStoreMutation(tx, actor, 'agent_listing.withdrawn', listing.id, {
+      audience: listing.audience, publishedVersionId: listing.publishedVersionId,
+    })
+    return true
   })
-  if (withdrawn.count === 0) return unchanged()
+  if (!changed) return unchanged()
   return {
     audience: listing.audience,
     changed: true,
@@ -108,6 +116,9 @@ export const removeListing = async (
     })
     if (removed.count === 0) throw listingNotFound()
     await alertPeopleBehindListing(tx, { listing, reason: 'removed', version: publishedVersion })
+    await auditAgentStoreMutation(tx, actor, 'agent_listing.removed', listing.id, {
+      audience: listing.audience, publishedVersionId: publishedVersion.id,
+    })
     return {
       audience: 'global',
       changed: true,

@@ -41,7 +41,6 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
-import { emitAuditEvent } from '../services/audit.js'
 import { seedAgentStoreMemories } from '../services/agent-store-seeding.js'
 import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
 import { resolveMemoryReadableScopeKeys } from '../services/memory-gate.js'
@@ -59,7 +58,7 @@ import { sendAttachmentDownload } from './uploads.js'
  * The Agent Store's catalogue, adding an agent, and an agent's own store read
  * (docs/plans/2026-10-05-agent-store/03-architecture.md → "Routes"). Thin:
  * authenticate, parse with the contract's schema, call one function, map an
- * `AgentStoreError` to its status, emit the audit event. The selected team is
+ * `AgentStoreError` to its status. Services own their transactional audit. The selected team is
  * the session's (`tenant.teamId`), never a body or query value.
  */
 
@@ -268,26 +267,6 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
       enterKnowledgeInferenceActorContext(input.actor)
       const installed = await installAgentListing(prisma, store, input.actor, input.params.slug, body)
       await seedAgentStoreMemories(deps, input.actor, installed.agentId).catch(() => undefined)
-      await emitAuditEvent(prisma, {
-        action: 'agent_listing.installed',
-        actorContext: input.actor,
-        metadata: { agentId: installed.agentId, versionId: installed.versionId, versionNumber: installed.versionNumber,
-          written: installed.written },
-        outcome: 'success',
-        resourceId: installed.listingId,
-        resourceType: 'agent_listing',
-        ...requestIds(request),
-      })
-      await emitAuditEvent(prisma, {
-        action: 'agent.created',
-        actorContext: input.actor,
-        metadata: {
-          listingId: installed.listingId, ownerUserId: input.actor.actor.actorId, versionId: installed.versionId,
-        },
-        outcome: 'success',
-        resourceId: installed.agentId,
-        resourceType: 'agent',
-      })
       return reply.code(201).send(createApiResponse(AgentInstallResultSchema.parse(installed)))
     } catch (error) {
       if (sendAgentStoreError(reply, error)) return reply
@@ -303,18 +282,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     const input = actorAndParams(deps, request, reply, SlugParamsSchema)
     if (!input) return reply
     return handle(reply, async () => {
-      const taken = await withdrawListing(prisma, store, input.actor, input.params.slug)
-      if (taken.changed) {
-        await emitAuditEvent(prisma, {
-          action: 'agent_listing.withdrawn',
-          actorContext: input.actor,
-          metadata: { audience: taken.audience, publishedVersionId: taken.publishedVersionId },
-          outcome: 'success',
-          resourceId: taken.listingId,
-          resourceType: 'agent_listing',
-          ...requestIds(request),
-        })
-      }
+      await withdrawListing(prisma, store, input.actor, input.params.slug)
       return reply.code(204).send()
     })
   })
@@ -326,16 +294,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     const body = parseInput(AgentStoreRemoveBodySchema, request.body, reply)
     if (!body) return reply
     return handle(reply, async () => {
-      const taken = await removeListing(prisma, input.actor, input.params.slug, body.reason)
-      await emitAuditEvent(prisma, {
-        action: 'agent_listing.removed',
-        actorContext: input.actor,
-        metadata: { audience: taken.audience, publishedVersionId: taken.publishedVersionId },
-        outcome: 'success',
-        resourceId: taken.listingId,
-        resourceType: 'agent_listing',
-        ...requestIds(request),
-      })
+      await removeListing(prisma, input.actor, input.params.slug, body.reason)
       return reply.code(204).send()
     })
   })
