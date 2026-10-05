@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createMockRunInference, parseScenario } from '@nessie/mock-llm'
 import { callXeroTool } from '@nessie/xero-connect'
 
@@ -32,7 +35,10 @@ const choice = {
 
 runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its register across conversations', async (t) => {
   const f = await seedSpreadsheetRun('cfo-method')
-  t.after(f.cleanup)
+  const storage = join(tmpdir(), `nessie-cfo-method-${randomUUID()}`)
+  process.env.NESSIE_STORAGE_PROVIDER = 'filesystem'
+  process.env.NESSIE_STORAGE_LOCAL_PATH = storage
+  t.after(async () => { await f.cleanup(); await rm(storage, { recursive: true, force: true }) })
   await f.prisma.teamMember.create({ data: { teamId: f.teamId, userId: f.userId } })
   await f.prisma.channelMember.create({ data: { channelId: f.context.channel.id, userId: f.userId } })
   const consumedSources = createConsumedSourceSink()
@@ -43,12 +49,15 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
   }
   const runContext = {
     agent: { id: f.agentId, name: 'CFO fixture', agentKind: 'shared', systemManaged: false,
-      systemPrompt: null, parentAgentId: null, executionMode: 'inference', effort: 'medium', model: null, provider: null },
+      systemPrompt: null, parentAgentId: null, executionMode: 'inference', effort: 'medium',
+      model: null, provider: null },
     boundAgentIds: [f.agentId], channel: { ...f.context.channel, owningTeamId: f.teamId, dmKey: null },
-    consumedSources, run: { id: f.runId, threadId: f.context.run.threadId, createdAt: new Date(), replyPlacement: null },
+    consumedSources,
+    run: { id: f.runId, threadId: f.context.run.threadId, createdAt: new Date(), replyPlacement: null },
     task: { id: randomUUID() },
   } as RunContext
   const context = { ...f.context, actorContext, consumedSources, runContext,
+    realtimeTransport: { ...f.context.realtimeTransport, publishWs: async () => undefined },
     channel: { ...f.context.channel, owningTeamId: f.teamId } }
   const rulebook = answerOf<{ pageId: string }>(await executeBuiltinTool('sheet_create', {
     spaceId: f.spaceId, title: 'Finance rulebook',
@@ -133,7 +142,8 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
       runInference: createMockRunInference(parseScenario({ name: 'cfo-method-fixture', turns,
         defaults: { latencyMs: 0, model: 'mock-model' } })),
       callbacks: { onBudgetExhausted: async () => undefined, onIterationStart: async () => undefined,
-        onTextDelta: async () => undefined, onToolCallEnd: async () => undefined, onToolCallStart: async () => undefined },
+        onTextDelta: async () => undefined, onToolCallEnd: async () => undefined,
+        onToolCallStart: async () => undefined },
     })
     assert.equal(result.exhaustedBudget, null)
   }
