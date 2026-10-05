@@ -29,8 +29,23 @@ type PdfParse = (
 
 const pdfParse = require('pdf-parse') as PdfParse
 
+/**
+ * pdf.js reads a document's inner streams from the bytes' whole backing
+ * `ArrayBuffer` (its `makeSubStream` takes `bytes.buffer`), ignoring where the
+ * view starts in it. Node hands out small Buffers — anything under 4 KiB that
+ * `Buffer.concat` or `Buffer.from` makes — as views into one shared pool, so a
+ * small PDF would be read out of another file's bytes. pdf.js gets bytes that
+ * own their buffer.
+ */
+const ownedBytes = (bytes: Buffer): Buffer => {
+  if (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength) return bytes
+  const owned = Buffer.alloc(bytes.byteLength)
+  bytes.copy(owned)
+  return owned
+}
+
 /** The whole document's text, pages joined — what Knowledge indexes. */
-export const parsePdfText = (buffer: Buffer): Promise<{ text: string }> => pdfParse(buffer)
+export const parsePdfText = (buffer: Buffer): Promise<{ text: string }> => pdfParse(ownedBytes(buffer))
 
 /**
  * One page's text, assembled exactly as pdf-parse's own renderer assembles it
@@ -65,7 +80,7 @@ export type PdfPages = {
  */
 export const readPdfPages = async (buffer: Buffer, maxPages: number): Promise<PdfPages> => {
   const rendered = new Map<number, string>()
-  const parsed = await pdfParse(buffer, {
+  const parsed = await pdfParse(ownedBytes(buffer), {
     max: maxPages,
     pagerender: async (page) => {
       const text = await renderPageText(page)

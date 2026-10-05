@@ -35,8 +35,8 @@ export const renderPdfPages = (
       ? `its ${pagesWord(pdf.pageCount)}`
       : `${firstPages(read)} of ${pdf.pageCount}`
     return [
-      `content=(no text layer: ${where} hold no text — this PDF is a scan or pictures of pages, `
-      + 'so nothing here can be read as text. Flag it for a person to read.)',
+      `content=(no text layer: ${where} ${read === 1 ? 'holds' : 'hold'} no text — this PDF is a scan or `
+      + 'pictures of pages, so nothing here can be read as text. Flag it for a person to read.)',
     ]
   }
 

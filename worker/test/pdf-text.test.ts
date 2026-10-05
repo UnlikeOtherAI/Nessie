@@ -28,6 +28,21 @@ test('a page with no text layer reads as empty, beside pages that have text', as
   assert.deepEqual(pdf.pages, ['', 'Signed copy', ''])
 })
 
+test('a PDF held in a view part-way into a larger buffer reads as itself', async () => {
+  // Node pools every Buffer under 4 KiB into one shared slab, so a small
+  // stored file arrives as exactly this: a view that does not start at its
+  // buffer's first byte. Another document sits in front of it here.
+  const decoy = buildPdf(['Somebody else entirely'])
+  const pdf = buildPdf(['Receipt 77', 'Paid in full'])
+  const slab = Buffer.alloc(decoy.length + pdf.length)
+  decoy.copy(slab)
+  pdf.copy(slab, decoy.length)
+  const view = slab.subarray(decoy.length)
+
+  assert.deepEqual(await readPdfPages(view, 40), { pageCount: 2, pages: ['Receipt 77', 'Paid in full'] })
+  assert.equal((await parsePdfText(view)).text, '\n\nReceipt 77\n\nPaid in full')
+})
+
 test('the whole-document text Knowledge indexes is unchanged by the per-page reader', async () => {
   const parsed = await parsePdfText(buildPdf(['First page', 'Second page']))
   assert.equal(parsed.text, '\n\nFirst page\n\nSecond page')
