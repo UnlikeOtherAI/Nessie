@@ -15,6 +15,7 @@ import type { AgentRecord } from '../../../../lib/api-client'
 import { agentStatusSentence } from '../../../../lib/status-sentences'
 import { Notice } from '../../../primitives/Notice'
 import { PageBody, Section } from '../../../shared/PageBody'
+import { AgentStoreSection } from '../../agent-store/AgentStoreSection'
 import { ModelTierLabel } from '../../model-tiers/ModelTierLabel'
 import { AgentAvailability } from '../AgentAvailability'
 import { agentOwnershipLabel } from '../AgentOwnershipState'
@@ -244,6 +245,8 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
           ) : null}
         </div>
       </Section>
+
+      {builtIn ? null : <AgentStoreSection agentId={agent.id} />}
 
       <Section title={t('about.recentActivity')}>
         <p className="text-sm text-[color:var(--tx2)]">

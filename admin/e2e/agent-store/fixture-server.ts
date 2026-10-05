@@ -5,9 +5,12 @@ import type {
   AgentStoreAudienceFilter,
   AgentStoreCategory,
   AgentStoreListResponse,
+  AgentStorePublication,
 } from '@nessie/schemas'
 
 import { answerApps } from './fixture-apps'
+import { answerPublishGet, answerPublishWrite } from './fixture-publish'
+import { answerReviewGet, answerReviewWrite } from './fixture-review'
 import {
   AGENT_NEW,
   CATEGORY_ORDER,
@@ -138,9 +141,44 @@ const answerDetail = (slug: string): AgentListingDetail => {
   })
 }
 
+/** An agent somebody added from the store, on its own About tab: `?origin=` is how far its set-up got. */
+const addedAgentStore = (): AgentStorePublication => {
+  const origin = params.get('origin') ?? 'pending'
+  const loaded = fixtureState.calls.some((call) => call.path.endsWith('/store/load-learned'))
+  return {
+    audiences: ['team', 'organization'],
+    listing: origin === 'published'
+      ? { audience: 'team', name: 'Refund Desk', slug: 'refund-desk', status: 'listed', version: 2 }
+      : null,
+    notPublishableReason: null,
+    openVersion: origin === 'published'
+      ? { id: 'e0000000-0000-4000-8000-000000000001', number: 3, status: 'draft' }
+      : null,
+    origin: origin === 'none' || origin === 'published' ? null : {
+      learned: { filed: loaded ? 6 : 4, total: 6 },
+      listing: origin === 'gone' ? null : { name: 'Refund Desk', slug: 'refund-desk' },
+      newerVersion: origin === 'gone' ? null : 3,
+      pending: origin === 'settled'
+        ? { apps: [], grants: [], pausedSchedules: 0 }
+        : {
+          apps: [{ appSlug: 'zendesk', catalogueKey: 'zendesk', name: 'Zendesk', state: 'connectable' }],
+          grants: ['mailbox'],
+          pausedSchedules: 1,
+        },
+      version: 2,
+    },
+    publishable: true,
+  }
+}
+
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   const segments = url.pathname.split('/').filter(Boolean)
+  if (url.pathname === `/api/agents/${AGENT_NEW}/store`) return addedAgentStore()
+  const published = answerPublishGet(url.pathname)
+  if (published !== null) return published
+  const reviewed = answerReviewGet(url.pathname, url.searchParams)
+  if (reviewed !== null) return reviewed
   if (url.pathname === '/api/apps') return answerApps(url.searchParams)
   if (url.pathname === '/api/agents/models') return MODEL_OPTIONS
   if (url.pathname === '/api/inference/model-tiers') return MODEL_TIERS
@@ -163,6 +201,13 @@ const get = async (path: string): Promise<unknown> => {
 
 const write = (method: string) => async (path: string, body?: unknown): Promise<unknown> => {
   fixtureState.calls.push({ body: body ?? null, method, path })
+  if (method === 'POST' && path === `/api/agents/${AGENT_NEW}/store/load-learned`) {
+    return addedAgentStore().origin
+  }
+  const published = answerPublishWrite(method, path, body)
+  if (published !== undefined) return published
+  const reviewed = answerReviewWrite(method, path, body)
+  if (reviewed !== undefined) return reviewed
   if (method === 'POST' && path === '/api/agent-store/listings/refund-desk/install') {
     if (fixtureState.failInstall) {
       throw new ApiClientError('Choice invalid', 'AGENT_STORE_INSTALL_CHOICE_INVALID', 409)

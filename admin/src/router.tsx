@@ -17,7 +17,10 @@ import { RouteErrorPage } from './pages/RouteErrorPage'
 import {
   AgentDetailPage,
   AgentListingPage,
+  AgentPublishPage,
   AgentStorePage,
+  AgentStoreReviewPage,
+  AgentStoreSubmissionPage,
   AgentCommunicationPage,
   AgentCommunicationHistoryPage,
   AgentTodoDetailPage,
@@ -362,6 +365,7 @@ export const router = createBrowserRouter([
       { path: '/admin/agents/new', element: lazyElement(NewAgentPage, 'detail') },
       { path: '/admin/agents/:agentId/todos/:todoId', element: lazyElement(AgentTodoDetailPage, 'detail') },
       { path: '/admin/agents/:agentId/todo-templates/:templateId', element: lazyElement(AgentTodoDetailPage, 'detail') },
+      { path: '/admin/agents/:agentId/publish', element: lazyElement(AgentPublishPage, 'detail') },
       { path: '/admin/agents/:agentId', element: lazyElement(AgentDetailPage, 'detail') },
       { path: '/admin/agents/:agentId/communications', element: lazyElement(AgentCommunicationHistoryPage, 'feed') },
       { path: '/admin/agents/:agentId/communications/:communicationId', element: lazyElement(AgentCommunicationPage, 'feed') },
@@ -427,6 +431,11 @@ export const router = createBrowserRouter([
       { path: '/admin/advanced/pricing', element: lazyElement(ModelPricingPage, 'detail') },
       { path: '/admin/advanced/telemetry', element: lazyElement(TelemetryPage, 'detail') },
       { path: '/admin/advanced/health', element: lazyElement(OpsHealthPage, 'detail') },
+      { path: '/admin/advanced/agent-store-review', element: lazyElement(AgentStoreReviewPage, 'list') },
+      {
+        path: '/admin/advanced/agent-store-review/:versionId',
+        element: lazyElement(AgentStoreSubmissionPage, 'detail'),
+      },
       { path: '/admin/advanced/push', element: lazyElement(PushCredentialsPage, 'list') },
       { path: '/admin/advanced/debug', element: lazyElement(SessionDebugPage, 'detail') },
 

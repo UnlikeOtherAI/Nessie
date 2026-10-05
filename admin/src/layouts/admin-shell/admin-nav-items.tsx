@@ -192,6 +192,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         leading: { icon: 'health' },
       },
       {
+        // Public Agent Store submissions waiting for a decision.
+        // `GET /api/agent-store/review` requires `User.superAdmin`.
+        path: '/admin/advanced/agent-store-review',
+        label: 'Agent Store review',
+        visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
+        leading: { icon: 'shieldCheck' },
+      },
+      {
         path: '/admin/advanced/push',
         label: 'Mobile push setup',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
@@ -236,6 +244,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/advanced/telemetry': 'telemetry',
   '/admin/advanced/announcements': 'announcements',
   '/admin/advanced/health': 'systemHealth',
+  '/admin/advanced/agent-store-review': 'agentStoreReview',
   '/admin/advanced/push': 'mobilePush',
   '/admin/advanced/debug': 'sessionDebug',
 }
