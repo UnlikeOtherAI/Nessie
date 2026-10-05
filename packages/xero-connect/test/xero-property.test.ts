@@ -289,8 +289,46 @@ const generatedRequest = (random: Generator): { request: GeneratedRequest; hosti
   return random.chance(0.5) ? { request: perturb(random, request), hostile: true } : { request, hostile: false }
 }
 
+/** Every value of a key, case-insensitively, wherever it sits. */
+const valuesOf = (value: unknown, key: string): string[] => {
+  if (Array.isArray(value)) return value.flatMap((item) => valuesOf(item, key))
+  if (!value || typeof value !== 'object') return []
+  return Object.entries(value).flatMap(([name, child]) =>
+    [...(name.toLowerCase() === key ? [String(child)] : []), ...valuesOf(child, key)])
+}
+
+/**
+ * Every forbidden request that reached the wire, counted by kind with one
+ * example each, so a failure shows the whole range of what got through.
+ */
+const forbiddenOnTheWire = () => {
+  const byKind = new Map<string, { count: number; example: string }>()
+  return {
+    add: (request: RecordedRequest, stored: Stored, label: string) => {
+      let where = request.url
+      try {
+        const url = new URL(request.url)
+        where = `${url.host}${url.pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '{id}')}`
+      } catch { /* the raw address is the kind */ }
+      const statuses = [...new Set(valuesOf(request.json, 'status'))].join(',')
+      const types = [...new Set(valuesOf(request.json, 'type'))].join(',')
+      const kind = `${request.method} ${where} status=[${statuses}] type=[${types}]`
+      const seen = byKind.get(kind)
+      byKind.set(kind, { count: (seen?.count ?? 0) + 1, example: seen?.example
+        ?? `${label}: ${request.url} ${JSON.stringify(request.json ?? null)} stored ${JSON.stringify([...stored])}` })
+    },
+    assertNone: () => {
+      if (byKind.size === 0) return
+      const total = [...byKind.values()].reduce((sum, { count }) => sum + count, 0)
+      assert.fail(`${total} requests the property forbids reached the wire, by kind:\n${[...byKind]
+        .map(([kind, { count, example }]) => `  ${count} × ${kind}\n      e.g. ${example}`).join('\n')}`)
+    },
+  }
+}
+
 test('whatever the sender is handed, only permitted requests reach the wire', async () => {
   const random = generator(0x5eed_4a)
+  const forbidden = forbiddenOnTheWire()
   let delivered = 0
   let deliveredWrites = 0
   let hostile = 0
@@ -307,13 +345,12 @@ test('whatever the sender is handed, only permitted requests reach the wire', as
       if (!(error instanceof XeroRequestRefusedError)) throw error
     }
     for (const request of double.requests) {
-      assert.ok(permitted(request, stored),
-        `case ${index}: ${request.method} ${request.url} ${JSON.stringify(request.json ?? null)} `
-        + `with stored ${JSON.stringify([...stored])}`)
+      if (!permitted(request, stored)) forbidden.add(request, stored, `case ${index}`)
       delivered += 1
       if (request.method !== 'GET') deliveredWrites += 1
     }
   }
+  forbidden.assertNone()
   // Not vacuous: hostile requests were generated, and permitted writes still got through.
   assert.ok(hostile > 1500, `only ${hostile} hostile requests were generated`)
   assert.ok(deliveredWrites > 40, `only ${deliveredWrites} writes were delivered`)
@@ -357,6 +394,7 @@ const loaderFor = (random: Generator): XeroAttachmentLoader => async () => ({
 
 test('whatever a model hands a tool, only permitted requests reach the wire', async () => {
   const random = generator(0xb111_5)
+  const forbidden = forbiddenOnTheWire()
   let refusedInputs = 0
   let deliveredWrites = 0
   for (let index = 0; index < 3000; index += 1) {
@@ -379,8 +417,7 @@ test('whatever a model hands a tool, only permitted requests reach the wire', as
       if (!isXeroAuthError(error)) throw error
     }
     for (const request of double.requests) {
-      assert.ok(permitted(request, stored),
-        `case ${index} (${tool}, ${mutation}): ${request.method} ${request.url} ${JSON.stringify(request.json ?? null)}`)
+      if (!permitted(request, stored)) forbidden.add(request, stored, `case ${index} (${tool}, ${mutation})`)
       if (request.method !== 'GET') deliveredWrites += 1
     }
     const idWasMutated = mutation === 'hostile_id' && JSON.stringify(args) !== JSON.stringify(base)
@@ -390,6 +427,7 @@ test('whatever a model hands a tool, only permitted requests reach the wire', as
       refusedInputs += 1
     }
   }
+  forbidden.assertNone()
   assert.ok(refusedInputs > 1000, `only ${refusedInputs} mutated inputs were generated`)
   assert.ok(deliveredWrites > 100, `only ${deliveredWrites} writes were delivered`)
 })
