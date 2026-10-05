@@ -14,7 +14,7 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
   const origin = await prisma.agentListingInstall.findUniqueOrThrow({ where: { agentId: id } })
   assert.equal(origin.versionId, versionId)
   const home = await prisma.knowledgeSpace.findFirstOrThrow({ where: { ownerAgentId: id } })
-  const pages = await prisma.knowledgePage.findMany({ include: { publishedVersion: {
+  const pages = await prisma.knowledgePage.findMany({ include: { coreDocumentFor: true, publishedVersion: {
     include: { basisScopes: true, disclosureSources: true },
   } }, where: { spaceId: home.id, deletedAt: null } })
   assert.equal(pages.filter((page) => page.coreDocumentFor !== null).length, 2)
