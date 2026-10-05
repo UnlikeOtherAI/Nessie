@@ -200,12 +200,14 @@ test('the four canary pages: entered into the page, absent from everything a mod
     return result
   }
   const observeUntil = async (accept: (output: string) => boolean, label: string): Promise<string> => {
+    let last = ''
     for (let attempt = 0; attempt < 60; attempt += 1) {
       const observed = await call(BROWSER_OBSERVE_TOOL_ID, {})
+      last = observed.output
       if (observed.success && accept(observed.output)) return observed.output
       await sleep(250)
     }
-    throw new Error(`The page never showed ${label}.`)
+    throw new Error(`The page never showed ${label}. The page server saw: ${pages.requests().join(', ')}.\n${last}`)
   }
   const passwordField = (output: string) => /· textbox · Password/u.test(output)
 
