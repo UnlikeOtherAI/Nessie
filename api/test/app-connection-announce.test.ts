@@ -41,8 +41,8 @@ test('connection wire schema rejects credentials or provider state in its payloa
 })
 
 test('a removed connection request produces no notification', async () => {
-  const prisma = { agentAppConnectionRequest: { findUnique: async () => null } }
-    as unknown as AppConnectionAnnounceDeps['prisma']
+  const prisma = { agentAppConnectionRequest: { findUnique: async () => null } } as unknown as
+    AppConnectionAnnounceDeps['prisma']
   await announceAppConnectionRequest({ prisma, realtimeHub: {
     publishWs: async () => { assert.fail('removed request must not publish') },
   } }, randomUUID())

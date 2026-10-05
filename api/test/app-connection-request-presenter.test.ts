@@ -90,6 +90,7 @@ test('the card presenter gives its requester only the safe, immutable app choice
     detail: null,
     expiresAt: requestRow.expiresAt.toISOString(),
     failureCode: null,
+    resources: [],
     requestId,
     scope: { label: 'Only you', scopeType: 'user' },
     selectedCatalogEntryId: null,
