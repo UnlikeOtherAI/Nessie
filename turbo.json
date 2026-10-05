@@ -110,7 +110,8 @@
       "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
-      "env": ["DATABASE_URL", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "@nessie/api#test:finance-core": {
       "dependsOn": ["^build", "@nessie/worker#test:finance-core"]
@@ -119,14 +120,14 @@
       "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
-      "env": ["DATABASE_URL", "CHROMIUM_PATH", "OPENSSL_PATH",
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE", "CHROMIUM_PATH", "OPENSSL_PATH",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "@nessie/api#test:finance-browser": {
       "dependsOn": ["^build", "@nessie/worker#test:finance-browser"],
       "cache": false,
       "outputs": [],
-      "env": ["DATABASE_URL", "CHROMIUM_PATH", "OPENSSL_PATH",
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE", "CHROMIUM_PATH", "OPENSSL_PATH",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "test:checklists": {
