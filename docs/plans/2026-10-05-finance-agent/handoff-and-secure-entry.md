@@ -369,3 +369,15 @@ and `docs/standards/personal-assistant-tools.md` for the two new verbs.
 | The session lock | `withCloudBrowserSessionControlLock` (`session-control.ts`) |
 | Where a session is released | `packages/browser-cloud/src/session-release.ts` (`releaseCloudBrowserSession` :152-212) |
 | The connector key ring, for sealing | `packages/mcp-manage/src/mcp-oauth-secret-store.ts` (`createPgSecretStore`) |
+
+## Integration status — Sol handoff completion
+
+Sign-in cards now resolve `sites` against the caller's owned live tab handles
+before releasing the browser. The presenter computes the private-home doorway
+and the current control/hand-back state at read time. Direct browsers and this
+card agent's person-resumed browsers both keep Done blocked until closed;
+hand-back of a resumed browser presses only that agent's cards on its store.
+Continuations atomically inherit unexpired active/allocating sessions. Expired
+sessions currently remain assigned to the parked run for the existing reaper to
+capture and release; immediate expiry capture during continuation is still an
+acceptance gap, and must not be reported as H7 proved.

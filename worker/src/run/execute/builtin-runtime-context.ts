@@ -1,3 +1,4 @@
+import type { BrowserBoundaryReviewer } from '../browser-cloud/boundary-review.js'
 import { parseOrganizationId, type RunExecuteJobPayload } from '@nessie/schemas'
 import { executeBuiltinTool } from '../tools.js'
 import { summarizeToolInput } from '../tool-util.js'
@@ -19,6 +20,7 @@ type BuiltinRuntimeContextInput = {
   payload: RunExecuteJobPayload
   context: RunContext
   resolvedBuiltinToolIds: ReadonlySet<string>
+  browserBoundaryReviewer?: BrowserBoundaryReviewer
 }
 
 /**
@@ -32,6 +34,7 @@ export const createBuiltinToolExecutor = ({
   payload,
   context,
   resolvedBuiltinToolIds,
+  browserBoundaryReviewer,
 }: BuiltinRuntimeContextInput) => {
   const buildContext = (
     toolActorContext: ToolActorContext,
@@ -59,6 +62,7 @@ export const createBuiltinToolExecutor = ({
         'private' | 'team',
     },
     cloudBrowser: deps.cloudBrowser,
+    browserBoundaryReviewer,
     subscriptionSecrets: deps.subscriptionSecrets,
     consumedSources: context.consumedSources,
     documentStream: deps.documentStream,
