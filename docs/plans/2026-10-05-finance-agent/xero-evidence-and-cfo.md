@@ -404,3 +404,8 @@ First-party receipt loading uses the same `admitAttachmentRead` admission as
 `attachment_read`, including fresh requester membership, the selected team
 and saved-file ownership. It carries the file's message/email/project/private
 provenance into the run before any provider receives its bytes.
+
+Receipt metadata is admitted before tool authorization, so the existing
+private-conversation external write gate sees its source before dispatch opens
+bytes. Linked message files also obey the existing disclosure-basis predicate,
+and mailbox files must belong to the selected team.

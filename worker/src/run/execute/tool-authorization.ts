@@ -5,6 +5,7 @@ import {
   parseEmailAccountToolArgs,
   STRUCTURALLY_APPROVAL_GATED_TOOL_IDS,
 } from '@nessie/runtime'
+import { admitRunAttachmentRead } from '../first-party-attachments.js'
 import {
   recordSendDecision,
   resolveStandingConsentForToolCall,
@@ -237,6 +238,17 @@ export const authorizeToolExecution = async (
         : clientsRefusal ? 'clients_reply_gate' : 'internal_event_gate',
     }, reason)
     return { decision: 'deny', result: toolDeniedResult(toolName, args, { message: confinedRefusal, reason }) }
+  }
+
+  // Receipt metadata is admitted before the existing external-content gate;
+  // opening bytes only at dispatch would stamp private provenance too late.
+  const fileTool = auth.mcpEntries?.find((entry) => entry.exposedName === toolName)
+  if (fileTool?.originalToolName === 'bill_attach' && typeof args.attachmentId === 'string') {
+    await admitRunAttachmentRead(prisma, {
+      organizationId: context.channel.organizationId, channelId: context.channel.id,
+      owningTeamId: context.channel.owningTeamId ?? null, actorContext: toolActorContext,
+      consumedSources: context.consumedSources,
+    }, args.attachmentId)
   }
 
   const isUnregisteredName = auth.unregisteredToolNames?.has(toolName) ?? false
