@@ -109,6 +109,9 @@ try {
 } finally {
   await writeFile(resolve(SHOTS, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`)
   await writeFile(resolve(SHOTS, 'model-calls.json'), `${JSON.stringify(model.calls, null, 2)}\n`)
+  for (const server of [api, admin].filter(Boolean)) {
+    await writeFile(resolve(SHOTS, `${server.label}.log`), server.output())
+  }
   for (const entry of people) await entry.context.close().catch(() => undefined)
   if (browser) await browser.close()
   await stopProcess(admin)
