@@ -13,6 +13,7 @@ test('blocked domains use label boundaries; HTTPS is mandatory for documents', (
 test('payment API and checkout paths are refused even for background requests', () => {
   assert.equal(draftsOnlyRequestRefusal('https://api.stripe.com/v1/charges', false), 'payment_page')
   assert.equal(draftsOnlyRequestRefusal('https://shop.example/checkout', false), 'payment_page')
+  assert.equal(draftsOnlyRequestRefusal('https://shop.example/%63heckout', false), 'payment_page')
   assert.equal(draftsOnlyRequestRefusal('https://shop.example/orders/123', false), null)
 })
 
