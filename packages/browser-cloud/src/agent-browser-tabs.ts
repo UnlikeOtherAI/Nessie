@@ -1,6 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
 
 import { connectCdp, type CdpClient } from './cdp-client.js'
+import { loadSecureEntryScrub } from './secure-entry.js'
 import { loadSessionCapability } from './session-capability.js'
 import { newTabHandle, ownedPages } from './tab-handles.js'
 
@@ -295,10 +297,22 @@ export const restoreBrowserTabs = async (
  *
  * Only the owner's pages are captured (`ownedPages`): the browser is shared,
  * and every other owner's tabs stay theirs.
+ *
+ * A saved address and title pass the session's secure-entry scrub first: a
+ * page that put an entered password in its address (a form sent by GET) would
+ * otherwise keep it in this table, and a later browser — whose session holds
+ * no entry to scrub by — would open it straight back into a model's view. A
+ * scrub that cannot be read saves nothing.
  */
 export const captureSessionTabs = async (
-  prisma: Pick<PrismaClient, 'cloudBrowserSession' | '$transaction'>,
-  input: { sessionId: string; cdp: CdpClient; withScreenshots?: boolean },
+  prisma: Pick<PrismaClient, 'browserSecretFill' | 'cloudBrowserSession' | '$transaction'>,
+  input: {
+    sessionId: string
+    cdp: CdpClient
+    /** Needed only when the session holds a secure entry; without it such a capture saves nothing. */
+    encryptionSecret: EncryptionKeyRingInput | undefined
+    withScreenshots?: boolean
+  },
 ): Promise<boolean> => {
   const session = await prisma.cloudBrowserSession.findUnique({
     where: { id: input.sessionId },
@@ -317,8 +331,17 @@ export const captureSessionTabs = async (
       return owned ? snapshotBrowserTabs(input.cdp, owned.pages, { withScreenshots: input.withScreenshots }) : null
     })(), CAPTURE_TIMEOUT_MS)
     if (captured === null) return false
+    const scrub = await loadSecureEntryScrub(prisma, {
+      encryptionSecret: input.encryptionSecret,
+      sessionIds: [input.sessionId],
+    })
     // Each tab keeps the handle the owner knew it by.
-    await persistAgentBrowserTabs(prisma, { organizationId, agentBrowserId, owner, tabs: captured })
+    await persistAgentBrowserTabs(prisma, {
+      organizationId,
+      agentBrowserId,
+      owner,
+      tabs: captured.map((tab) => ({ ...tab, title: scrub(tab.title), url: scrub(tab.url) })),
+    })
     return true
   } catch {
     return false
@@ -335,10 +358,11 @@ export const captureSessionTabs = async (
  * hung dial in front of a release would keep the browser billing.
  */
 export const captureTabsAtConnectUrl = async (
-  prisma: Pick<PrismaClient, 'cloudBrowserSession' | '$transaction'>,
+  prisma: Pick<PrismaClient, 'browserSecretFill' | 'cloudBrowserSession' | '$transaction'>,
   input: {
     sessionId: string
     connectUrl: string
+    encryptionSecret: EncryptionKeyRingInput
     connect?: (connectUrl: string) => Promise<CdpClient>
   },
 ): Promise<boolean> => {
@@ -348,7 +372,9 @@ export const captureTabsAtConnectUrl = async (
       cdp = await (input.connect ?? connectCdp)(input.connectUrl)
       // No page attach: the capture attaches to each of the owner's pages in
       // turn, and a default attach would land on whichever page is first.
-      return captureSessionTabs(prisma, { cdp, sessionId: input.sessionId })
+      return captureSessionTabs(prisma, {
+        cdp, encryptionSecret: input.encryptionSecret, sessionId: input.sessionId,
+      })
     })(), CAPTURE_TIMEOUT_MS)
     return captured === true
   } catch {
@@ -365,10 +391,10 @@ export const captureTabsAtConnectUrl = async (
  * a person hands the controls back, which is "I'm done" on a resumed session.
  */
 export const captureUndrivenSessionTabs = async (
-  prisma: Pick<PrismaClient, 'cloudBrowserSession' | '$transaction'>,
+  prisma: Pick<PrismaClient, 'browserSecretFill' | 'cloudBrowserSession' | '$transaction'>,
   input: {
     sessionId: string
-    encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
+    encryptionSecret: EncryptionKeyRingInput
     connect?: (connectUrl: string) => Promise<CdpClient>
   },
 ): Promise<boolean> => {
@@ -386,6 +412,7 @@ export const captureUndrivenSessionTabs = async (
   return captureTabsAtConnectUrl(prisma, {
     sessionId: input.sessionId,
     connectUrl: capability.connectUrl,
+    encryptionSecret: input.encryptionSecret,
     connect: input.connect,
   })
 }

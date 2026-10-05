@@ -1,8 +1,16 @@
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
+import { isPasswordInputNode } from './secure-entry-field.js'
 
 /** Page commands used by the closed observation/action grammar. */
 export type BrowserPageClient = {
   call: (method: string, params?: Record<string, unknown>) => Promise<Record<string, unknown>>
+  /**
+   * Whether a node is an `<input type="password">`, read from the DOM agent.
+   * A yes or a no, never the element: it lets an observation withhold a
+   * password field's value whatever Chrome reports for it, without widening
+   * what the channel itself can read.
+   */
+  isPasswordField: (backendNodeId: number) => Promise<boolean>
 }
 
 type TargetTransport = {
@@ -47,6 +55,16 @@ export const createBrowserPageClient = (
         ))
       }
       return transport.call(method, params, { sessionId })
+    },
+    isPasswordField: async (backendNodeId) => {
+      try {
+        const described = await transport.call('DOM.describeNode', { backendNodeId }, { sessionId })
+        const node = described.node
+        return isPasswordInputNode(node && typeof node === 'object' ? node : {})
+      } catch {
+        // A node that cannot be described any more is withheld, not shown.
+        return true
+      }
     },
   }
 }
