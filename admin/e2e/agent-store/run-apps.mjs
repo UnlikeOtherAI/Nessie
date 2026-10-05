@@ -41,7 +41,7 @@ const file = (label, viewport, state, extension) =>
 
 // React's generated ids depend on how many components asked for one before,
 // which a refactor may change without changing anything a person can see.
-const normalise = (markup) => markup.replace(/:r[0-9a-z]+:/g, ':id:')
+const normalise = (markup) => markup.replace(/:r[0-9a-z]+:|_r_[0-9a-z]+_/g, ':id:')
 
 const compare = async (left, right) => {
   const differences = []
@@ -100,11 +100,19 @@ try {
       // The toolbar's three marks moved to the icon library with the shared
       // toolbar — the one intended change — so the bar is masked in the picture
       // and its marks are left out of the markup. Everything else is compared.
-      await page.screenshot({
-        fullPage: true,
-        mask: [page.getByTestId('apps-toolbar')],
-        path: file(label, viewport.name, state, 'png'),
-      })
+      const picture = { fullPage: true, mask: [page.getByTestId('apps-toolbar')] }
+      // A frame is kept once the one after it is the same picture: the first
+      // frame of a cold page can still be mid-raster, a level or two off on a
+      // glyph's edge, and two captures of that would differ with nothing moved.
+      let frame = await page.screenshot(picture)
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        await page.waitForTimeout(200)
+        const next = await page.screenshot(picture)
+        const settled = next.equals(frame)
+        frame = next
+        if (settled) break
+      }
+      await writeFile(file(label, viewport.name, state, 'png'), frame)
       const markup = await page.getByTestId('apps-fixture-root').evaluate((node) => {
         const copy = node.cloneNode(true)
         for (const mark of copy.querySelectorAll('[data-testid="apps-toolbar"] svg')) {
