@@ -51,7 +51,7 @@ for another organisation across every listing read/install doorway.
 
 The installer joins a new team room through its real Join control, then addresses
 the installed agent with the composer's structured mention. Both recall runs use
-this browser path.
+this browser path and open the resulting reply thread to verify the delivered answer.
 
 The long learned-procedure title must stay within the publisher's item column;
 the browser measures the column and row bounds before saving its screenshot.
