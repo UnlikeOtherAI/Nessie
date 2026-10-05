@@ -114,27 +114,34 @@ const scriptFor = ({ fillId, other, page, url }) => {
   return [...prefix, ...byPage[page]]
 }
 
+const INSTRUCTION = /secure-entry (plain|show|mirror|get) (https:\/\/\S+) other=(https:\/\/\S+)/gu
+const FILL_ID = /fill id ([0-9a-f-]{36})/gu
+const lastMatch = (pattern, text) => [...text.matchAll(pattern)].at(-1) ?? null
+
 /** The next main turn: load the browser tools, take the next scripted step, or say it is done. */
 const decideMain = (body) => {
   const messages = Array.isArray(body.messages) ? body.messages : []
-  const instruction = messages.map(textOf).map((text) =>
-    /secure-entry (plain|show|mirror|get) (https:\/\/\S+) other=(https:\/\/\S+)/u.exec(text)).find(Boolean)
-  if (!instruction) return { text: 'Nothing to do here.' }
-  const [, page, url, other] = instruction
-  const noteIndex = messages.findLastIndex((message) => /fill id [0-9a-f-]{36}/u.test(textOf(message)))
-  const fillId = noteIndex >= 0 ? /fill id ([0-9a-f-]{36})/u.exec(textOf(messages[noteIndex]))[1] : null
+  // The conversation holds every earlier page's instruction and card note: the
+  // newest instruction is this run's page, and only a note after it is its fill.
+  const instructionIndex = messages.findLastIndex((message) =>
+    message.role === 'user' && lastMatch(INSTRUCTION, textOf(message)) !== null)
+  if (instructionIndex < 0) return { text: 'Nothing to do here.' }
+  const [, page, url, other] = lastMatch(INSTRUCTION, textOf(messages[instructionIndex]))
+  const noteIndex = messages.findLastIndex((message, index) =>
+    index > instructionIndex && lastMatch(FILL_ID, textOf(message)) !== null)
+  const fillId = noteIndex >= 0 ? lastMatch(FILL_ID, textOf(messages[noteIndex]))[1] : null
   const phase = fillId ? 'p2' : 'p1'
   const toolNames = (body.tools ?? []).map((tool) => tool?.function?.name ?? tool?.name ?? '')
   if (!BROWSER_TOOLS.every((name) => toolNames.includes(name))) {
-    // Operations are loaded through the execution-scoped catalog before they are callable.
-    const loads = messages.filter((message) => (message.tool_calls ?? [])
+    // Operations are loaded through the execution-scoped catalog before they
+    // are callable; a continuation is a new execution and loads them again.
+    const loads = messages.slice(instructionIndex + 1).filter((message) => (message.tool_calls ?? [])
       .some((call) => call.function?.name === 'tool_catalog')).length
-    if (!toolNames.includes('tool_catalog') || loads >= 2) {
+    if (!toolNames.includes('tool_catalog') || loads >= 3) {
       return { text: `The browser tools are not available to this agent: ${toolNames.join(', ')}` }
     }
     return { toolCalls: [{ arguments: { action: 'load', operationIds: BROWSER_TOOLS }, toolName: 'tool_catalog' }] }
   }
-  const instructionIndex = messages.findLastIndex((message) => message.role === 'user' && textOf(message).includes('secure-entry '))
   const steps = stepsAfter(messages, Math.max(noteIndex, instructionIndex)).filter((step) => step.phase === phase)
   const script = scriptFor({ fillId, other, page, url })
   for (const [index, step] of script.entries()) {
