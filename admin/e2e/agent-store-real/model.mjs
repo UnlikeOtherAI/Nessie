@@ -32,7 +32,7 @@ export const openModel = async () => {
       ? JSON.stringify({ items: input.items.map((item) => input.agent
         ? { findings: [], id: item.id }
         : { id: item.id, removed: { links: 0, numbers: 0, organisations: 0, other: 0, people: 0 }, text: item.text }) })
-      : 'I will follow the procedure available in my recalled memories.'
+      : body.response_format ? '{}' : 'I will follow the procedure available in my recalled memories.'
     const envelope = { choices: [{ finish_reason: 'stop', index: 0,
       message: { content: answer, role: 'assistant' } }], id: `store-model-${calls.length}`,
     model: body.model, object: 'chat.completion', usage: { completion_tokens: 30, prompt_tokens: 80, total_tokens: 110 } }

@@ -3,7 +3,8 @@ import { resolve } from 'node:path'
 
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
-export const SCREENSHOTS = resolve(REPO_ROOT, 'e2e/screenshots/agent-store')
+export const SCREENSHOTS = process.env.AGENT_STORE_SHOTS_DIR?.trim()
+  || resolve(REPO_ROOT, 'e2e/screenshots/agent-store')
 
 export const VIEWPORTS = [
   { height: 900, name: 'desktop', width: 1280 },

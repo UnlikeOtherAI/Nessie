@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { API_URL } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, API_URL } from '../navigation/lib/config.mjs'
+import { submitMentionedRequest } from '../disclosure/fixture.mjs'
 import { call, eventually, request } from './http.mjs'
 import { INSTRUCTIONS, PROCEDURE, RULES } from './seed.mjs'
 
@@ -58,7 +59,7 @@ export const invisible = async (slug, token, itemId) => {
     const result = await request(`/api/agent-store/listings/${slug}${suffix}`, {
       ...(suffix === '/install' ? { body: { apps: [], include: { checklists: true,
         documents: true, learned: true, schedules: true }, model: 'store-installed',
-      modelSubscriptionId: null, name: 'Forbidden install', provider: 'openai', tools: [], visibility: 'shared' },
+      modelSubscriptionId: null, name: 'Forbidden install', provider: 'openai', tools: [], visibility: 'team' },
       method: 'POST' } : {}), token,
     })
     assert.equal(result.status, 404, `${suffix}: ${JSON.stringify(result.body)}`)
@@ -67,18 +68,16 @@ export const invisible = async (slug, token, itemId) => {
 
 // The answer text alone is no recall evidence: the actual inference request
 // must contain the seeded procedure and the durable run must finish.
-export const runRecalls = async (prisma, model, scope, ownerToken, installerToken, agentId) => {
+export const runRecalls = async (prisma, model, scope, ownerToken, installer, agentId) => {
   const channel = await call('/api/channels', { body: { label: `Handover acceptance ${randomUUID().slice(0, 8)}`,
     projectId: scope.projectId, teamId: scope.teamId, visibility: 'public' }, method: 'POST', token: ownerToken })
   await call(`/api/agents/${agentId}/bindings`, { body: { channelId: channel.id },
     method: 'POST', token: ownerToken })
   const before = model.calls.length
   const startedAt = new Date()
-  await call(`/api/threads/${channel.defaultThreadId}/messages`, { body: {
-    agentMentions: [{ agentId, type: 'agent' }],
-    content: '@Installed Handover How should I hand work over?',
-  }, method: 'POST', token: installerToken })
-  return eventually(async () => {
+  await installer.page.goto(`${ADMIN_URL}/channels/${channel.id}`, { waitUntil: 'domcontentloaded' })
+  await submitMentionedRequest(installer.page, agentId, 'Installed Handover', 'How should I hand work over?')
+  const runId = await eventually(async () => {
     const run = await prisma.run.findFirst({ orderBy: { createdAt: 'desc' },
       where: { agentId, createdAt: { gte: startedAt }, threadId: channel.defaultThreadId } })
     assert.ok(run, 'the addressed agent started a durable run')
@@ -88,4 +87,8 @@ export const runRecalls = async (prisma, model, scope, ownerToken, installerToke
       'the real worker inference request recalls the seeded procedure')
     return run.id
   }, 120_000)
+  await installer.page.getByText('I will follow the procedure available in my recalled memories.',
+    { exact: true }).waitFor()
+  await installer.snap(`recalled-${runId}`)
+  return runId
 }

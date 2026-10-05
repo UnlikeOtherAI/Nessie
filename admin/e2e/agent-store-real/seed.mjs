@@ -34,7 +34,7 @@ export const tenancy = async (prisma, organizationId, label) => {
 
 export const sourceAgent = async (prisma, scope, ownerToken) => {
   const agent = await call('/api/agents', { body: { model: 'store-source', name: 'Work Handover',
-    provider: 'openai', speakingStyle: RULES, systemPrompt: INSTRUCTIONS, visibility: 'shared' },
+    provider: 'openai', speakingStyle: RULES, systemPrompt: INSTRUCTIONS, visibility: 'team' },
   method: 'POST', token: ownerToken })
   // Inventory provisions the canonical instructions through the real API.
   await call(`/api/agents/${agent.id}/store/inventory`, { token: ownerToken })
