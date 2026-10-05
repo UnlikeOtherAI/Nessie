@@ -1,4 +1,4 @@
-import { seedDefaultPolicies } from '../../../../api/src/services/policy-seed.ts'
+import { seedDefaultPolicies } from '../../../api/src/services/policy-seed.ts'
 import assert from 'node:assert/strict'
 import { createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto'
 import { call } from './http.mjs'
