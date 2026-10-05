@@ -424,11 +424,17 @@ export const loadConversation = async (
   // Exclude internal `system`-role messages (e.g. a PA scheduled kickoff
   // prompt) so they never leak into the model's conversation window. The
   // current run still receives its prompt directly via payload.messageId.
+  // A reply thread's window also holds the main-chat message that answered one
+  // of its cards: a typed reply to a waiting card stays where the person wrote
+  // it, and the run that card resumes must still read it.
+  const replyThread = input.rootMessageId
+    ? [{ id: input.rootMessageId }, { rootMessageId: input.rootMessageId }]
+    : []
   const where = {
     threadId: input.threadId,
     role: { not: 'system' as const },
     ...(input.rootMessageId
-      ? { OR: [{ id: input.rootMessageId }, { rootMessageId: input.rootMessageId }] }
+      ? { OR: [...replyThread, { agentCardResponses: { some: { message: { OR: replyThread } } } }] }
       : {}),
     ...(input.ticketWorkAgentId ? { AND: [ticketWorkConversationWhere(input.ticketWorkAgentId)] } : {}),
   }

@@ -24,9 +24,15 @@ export const CARD_POST_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'with a caption, a small form — with buttons the person presses. Build the body from '
     + 'blocks: text (markdown), fields (label/value pairs), diagram (a proposed operating plan), '
     + 'image (an attachment id you can already reach, never a URL), link (https), input (text, textarea, number, select, '
-    + 'checkbox, date) and secret (a masked field whose value goes straight to the encrypted '
-    + 'credential store and is never shown to you or recorded in the conversation — you learn '
-    + 'only that it was provided). Give each action a short label such as Allow, OK, Send or '
+    + 'checkbox, date), choice (a question with listed answers) and secret (a masked field whose value goes straight '
+    + 'to the encrypted credential store and is never shown to you or recorded in the conversation — you learn '
+    + 'only that it was provided). Use a choice for any question with listed answers: mode "single" for one '
+    + 'answer, "multiple" for any number; two to twelve options; leave allowOwnAnswer on so the person can type '
+    + 'an answer you did not list; put the option you recommend first and say why in its description. Ask one '
+    + 'question per card unless the answers depend on each other, and set wait:true when your work cannot go on '
+    + 'without the answer. The answer comes back with the labels the person chose and each option\'s value; in a '
+    + 'one-on-one conversation the person may instead answer in a chat message, by letter or in their own words. '
+    + 'Give each action a short label such as Allow, OK, Send or '
     + 'Cancel, and set submits:false on the ones that dismiss without reading the inputs. '
     + 'An internal href may instead set collectsValues:true with submits:false to claim a '
     + 'non-secret partial form and continue it in the same app; that never submits the decision. '
@@ -38,7 +44,8 @@ export const CARD_POST_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'Set respondents to choose who may press ("requester" — the person who asked, the '
     + 'default; "thread" — anyone in the conversation; or specific userIds). Set wait:true to '
     + 'pause here until somebody presses, instead of finishing your turn and being brought '
-    + 'back when they do. Set expiresIn (seconds) if the card should stop accepting answers. '
+    + 'back when they do. Set expiresIn (seconds) if the card should stop accepting answers; a '
+    + 'card you wait on that expires ends your run there. '
     + 'When an agent\'s actual work needs a cloud browser but Browserbase is not connected, '
     + 'it can explain the account setup and ask through the browserbase_connection secret '
     + 'destination; that connection is separate from the owner-granted browser access for a '
@@ -95,6 +102,11 @@ export const CARD_POST_TOOL_DEFINITION: BuiltinToolDefinition = {
               + '{"type":"link","href":"https://…","label":"…"}; '
               + '{"type":"input","key":"environment","label":"Environment","input":"select",'
               + '"options":[{"value":"prod","label":"Production"}],"required":true}; '
+              + '{"type":"choice","key":"expenses","label":"Which are business expenses?","mode":"multiple",'
+              + '"options":[{"value":"drill","label":"Makita drill — £189.00","description":"Bought for the '
+              + 'workshop, so most likely business"},{"value":"hose","label":"Garden hose — £24.99"}]} '
+              + '(2–12 options with unique values; a choice is always answered when its card is submitted, and '
+              + 'allowOwnAnswer:false only when an answer outside the list would be meaningless); '
               + '{"type":"secret","key":"api_key","label":"API key",'
               + '"destination":{"kind":"connector_credential","instanceId":"<uuid>"}}; '
               + '{"type":"secret","key":"api_key","label":"API key",'
@@ -149,8 +161,9 @@ export const CARD_POST_TOOL_DEFINITION: BuiltinToolDefinition = {
       wait: {
         type: 'boolean',
         description:
-          'Pause this run until somebody presses a button, then continue with their answer. '
-          + 'Leave unset to finish your turn now and be woken by the press instead.',
+          'Pause this run until somebody answers, then continue with their answer — a press, or in a '
+          + 'one-on-one conversation their chat message instead. Leave unset to finish your turn now and '
+          + 'be woken by the press instead.',
       },
       expiresIn: {
         type: 'integer',
@@ -167,7 +180,7 @@ export const CARD_POST_TOOL_DEFINITION: BuiltinToolDefinition = {
           + 'words — runs the call exactly as prepared, through the same permission checks as '
           + 'if you called it, without asking you first, and marks the answer ✅ when it '
           + 'succeeds. If it fails or needs approval you are woken to handle it. Only for plain '
-          + 'buttons (no href) on a card with no input or secret fields, and never with wait. '
+          + 'buttons (no href) on a card with no input, choice or secret fields, and never with wait. '
           + 'Leave a button out when its answer needs your judgement, such as "something else".',
       },
     },

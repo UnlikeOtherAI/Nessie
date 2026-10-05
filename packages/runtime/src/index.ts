@@ -30,6 +30,7 @@ export {
 } from './decision-questions.js'
 export * from './channel-decisions.js'
 export * from './one-on-one-decisions.js'
+export * from './one-on-one-room.js'
 export * from './engagement-decisions.js'
 export * from './run-decisions.js'
 export * from './deepcrm-mcp-identity.js'

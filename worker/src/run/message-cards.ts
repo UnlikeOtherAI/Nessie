@@ -4,7 +4,7 @@ import {
   PreparedCardActionsSchema,
   PreparedCardExecutionSchema,
 } from '@nessie/schemas'
-import { buildAgentCardStateNote } from '@nessie/team-admin'
+import { buildAgentCardStateNote, isAgentCardChatAnswer, type AgentCardValue } from '@nessie/team-admin'
 
 /**
  * Cards in the model's context.
@@ -29,11 +29,13 @@ export const loadMessageCardNotes = async (
       messageId: true,
       preparedActions: true,
       preparedExecution: true,
+      resolutionOwnAnswers: true,
       resolutionValues: true,
       resolvedActionKey: true,
       resolvedAt: true,
       resolvedBy: { select: { displayName: true } },
       respondentUserIds: true,
+      responseMessageId: true,
       secretOutcomes: true,
       spec: true,
       status: true,
@@ -63,14 +65,18 @@ export const loadMessageCardNotes = async (
     // rather than guessed at: a wrong note is worse than none.
     if (!spec.success) continue
 
-    const values = (card.resolutionValues ?? {}) as Record<string, string | number | boolean>
+    const values = (card.resolutionValues ?? {}) as Record<string, AgentCardValue>
     const prepared = PreparedCardActionsSchema.safeParse(card.preparedActions)
     const execution = PreparedCardExecutionSchema.safeParse(card.preparedExecution)
     const secretOutcomes = (card.secretOutcomes ?? {}) as Record<string, unknown>
     notes.set(
       card.messageId,
       buildAgentCardStateNote({
+        // Answered or closed by the person's own chat message: the note says
+        // which, so a closed secret card never reads as a secret given.
+        answeredInChat: isAgentCardChatAnswer(card),
         expiresAt: card.expiresAt,
+        ownAnswers: (card.resolutionOwnAnswers ?? {}) as Record<string, string>,
         resolutionValues: values,
         resolvedActionKey: card.resolvedActionKey,
         resolvedAtLabel: card.resolvedAt?.toISOString() ?? null,

@@ -33,6 +33,7 @@ import {
 } from './announcement-audience.js'
 import { findPendingAgentInvites, resolveAgentMentionsForSend,
   type ChannelAgent } from './message-agent-mentions.js'
+import { answerWaitingCardInChat, type ChatAnsweredCard } from './agent-card-chat-answer.js'
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
 
 // ─── Message creation: a person's send ─────────────────────────────────────
@@ -95,6 +96,10 @@ export type CreateThreadMessageResult =
       // the client can show the new name without a re-read. Additive: absent on
       // every other send.
       conversationTitle?: string
+      // Set only when this top-level message answered the room agent's
+      // waiting card and resumed its run (`agent-card-chat-answer.ts`): the
+      // run is already its answer, so nothing else may wake an agent for it.
+      answeredCard?: ChatAnsweredCard
     }
   | {
       kind: 'thread_not_found'
@@ -332,6 +337,7 @@ export const createThreadMessage = async (
   let alertedUserIds: string[] = []
   let broadcastMessage: MessageWithReactions | undefined
   let conversationTitle: string | undefined
+  let answeredCard: ChatAnsweredCard | undefined
   let replyRoot: { rootMessageId: string; metadata: ReplyRootMetadata } | undefined
 
   if (input.rootMessageId) {
@@ -541,9 +547,14 @@ export const createThreadMessage = async (
         thread: { agentId: thread.agentId, title: thread.title },
         threadId: input.threadId,
       })
+      const answered = await answerWaitingCardInChat(tx, {
+        channel: thread.channel, channelAgents: resolvedChannelAgents,
+        messageId: created.id, threadId: input.threadId, userId: input.userId,
+      })
       return {
         message: created,
         alertedUserIds: alerted,
+        answered,
         conversationTitle: namedTitle,
         raced: null,
       }
@@ -553,6 +564,7 @@ export const createThreadMessage = async (
         if (won) {
           return {
             alertedUserIds: [] as string[],
+            answered: null,
             conversationTitle: undefined,
             message: won,
             raced: won,
@@ -567,6 +579,7 @@ export const createThreadMessage = async (
     message = txResult.message
     alertedUserIds = txResult.alertedUserIds
     conversationTitle = txResult.conversationTitle
+    answeredCard = txResult.answered ?? undefined
   }
 
   const pendingAgentInvites = await findPendingAgentInvites(prisma, {
@@ -587,5 +600,6 @@ export const createThreadMessage = async (
     ...(replyRoot ? { replyRoot } : {}),
     ...(broadcastMessage ? { broadcastMessage } : {}),
     ...(conversationTitle ? { conversationTitle } : {}),
+    ...(answeredCard ? { answeredCard } : {}),
   }
 }

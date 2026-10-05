@@ -78,6 +78,7 @@ export const registerAgentCardRoutes = (
           actionKey: body.actionKey,
           actorContext,
           card,
+          ownAnswers: body.ownAnswers,
           secrets: body.secrets,
           values: body.values,
         },
