@@ -123,8 +123,9 @@ Removing a person from a source removes its memories from their view.
   with no record left to lead back to the thought. Only a thought of the
   person's organisation and team that was handed to the service is retired:
   shared records retire only that agent's thought; personal records retire
-  only a thought learned for that person, including a card slot learned by
-  another agent. Malformed thought identifiers retire no local thought,
+  only a thought learned for that person in the same agent cohort. A string
+  card slot belongs to the global personal cohort and may have been learned
+  by another agent; other personal thoughts remain bound to their learning agent. Malformed thought identifiers retire no local thought,
   and only after the check below allows the forget; a memory whose thought is
   already gone, or that names none, is forgotten in the service alone. Copies
   already said in a conversation stay there; nothing follows a legitimate
