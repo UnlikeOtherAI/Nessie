@@ -107,7 +107,10 @@ export const connectCdp = async (
         if (typeof method !== 'string' || !params || typeof params !== 'object') return
         const eventParams = params as Record<string, unknown>
         for (const listener of protocolListeners) {
-          try { listener({ method, params: eventParams, sessionId: typeof message.sessionId === 'string' ? message.sessionId : null }) }
+          try {
+            listener({ method, params: eventParams,
+              sessionId: typeof message.sessionId === 'string' ? message.sessionId : null })
+          }
           catch { socket.close() }
         }
         const rawTarget = eventParams.targetInfo
