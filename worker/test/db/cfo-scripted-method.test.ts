@@ -4,6 +4,7 @@ import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createMockRunInference, parseScenario } from '@nessie/mock-llm'
+import { CFO_SLUG, globalAgentHomeKey } from '@nessie/schemas'
 import { callXeroTool } from '@nessie/xero-connect'
 
 import {
@@ -41,6 +42,11 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
   t.after(async () => { await f.cleanup(); await rm(storage, { recursive: true, force: true }) })
   await f.prisma.teamMember.create({ data: { teamId: f.teamId, userId: f.userId } })
   await f.prisma.channelMember.create({ data: { channelId: f.context.channel.id, userId: f.userId } })
+  const dmKey = globalAgentHomeKey({ organizationId: f.organizationId, teamId: f.teamId,
+    userId: f.userId, slug: CFO_SLUG })
+  await f.prisma.agent.update({ where: { id: f.agentId }, data: { systemSlug: CFO_SLUG, systemManaged: true } })
+  await f.prisma.channel.update({ where: { id: f.context.channel.id },
+    data: { dmKey, systemChannelType: 'system_agent', type: 'dm', visibility: 'private' } })
   const consumedSources = createConsumedSourceSink()
   const actorContext = {
     ...f.context.actorContext,
@@ -48,17 +54,17 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
     actionContext: { ...f.context.actorContext.actionContext, effectiveUserId: f.userId },
   }
   const runContext = {
-    agent: { id: f.agentId, name: 'CFO fixture', agentKind: 'shared', systemManaged: false,
+    agent: { id: f.agentId, name: 'CFO fixture', agentKind: 'shared', systemManaged: true, systemSlug: CFO_SLUG,
       systemPrompt: null, parentAgentId: null, executionMode: 'inference', effort: 'medium',
       model: null, provider: null },
-    boundAgentIds: [f.agentId], channel: { ...f.context.channel, owningTeamId: f.teamId, dmKey: null },
+    boundAgentIds: [f.agentId], channel: { ...f.context.channel, owningTeamId: f.teamId, dmKey, systemChannelType: 'system_agent' },
     consumedSources,
     run: { id: f.runId, threadId: f.context.run.threadId, createdAt: new Date(), replyPlacement: null },
     task: { id: randomUUID() },
   } as RunContext
   const context = { ...f.context, actorContext, consumedSources, runContext,
     realtimeTransport: { ...f.context.realtimeTransport, publishWs: async () => undefined },
-    channel: { ...f.context.channel, owningTeamId: f.teamId } }
+    channel: { ...f.context.channel, owningTeamId: f.teamId, systemChannelType: 'system_agent' } }
   const rulebook = answerOf<{ pageId: string }>(await executeBuiltinTool('sheet_create', {
     spaceId: f.spaceId, title: 'Finance rulebook',
     sheets: [{ name: 'Rules', rows: [['Currency', 'GBP'], ['Evidence', 'Required'], ['Unknown account', 'Ask']] }],
@@ -134,18 +140,30 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
   const turn = (toolName: string, args: Record<string, unknown>) => ({
     text: '', toolCalls: [{ toolName, toolCallId: randomUUID(), arguments: args }],
   })
-  const run = async (turns: unknown[], text: string, threadId = context.run.threadId) => {
+  const run = async (turns: unknown[], text: string, threadId = context.run.threadId, checkPersistence = false) => {
     context.run.threadId = threadId
     runContext.run.threadId = threadId
+    const inference = createMockRunInference(parseScenario({ name: 'cfo-method-fixture', turns,
+      defaults: { latencyMs: 0, model: 'mock-model' } }))
+    let persistenceObserved = false
     const result = await runAgenticLoop({
       budget, initialMessages: [{ role: 'user', content: text }], tools: [], executeTool: execute,
-      runInference: createMockRunInference(parseScenario({ name: 'cfo-method-fixture', turns,
-        defaults: { latencyMs: 0, model: 'mock-model' } })),
+      runInference: async (messages, tools) => {
+        const transcript = JSON.stringify(messages)
+        if (checkPersistence && transcript.includes('Drafted')) {
+          assert.ok(transcript.includes(BILL_ID), 'the register bill reaches the model')
+          assert.ok(transcript.includes(attachmentId), 'the register evidence reaches the model')
+          assert.ok(transcript.includes('429'), 'the saved account rule reaches the model')
+          persistenceObserved = true
+        }
+        return inference(messages, tools)
+      },
       callbacks: { onBudgetExhausted: async () => undefined, onIterationStart: async () => undefined,
         onTextDelta: async () => undefined, onToolCallEnd: async () => undefined,
         onToolCallStart: async () => undefined },
     })
     assert.equal(result.exhaustedBudget, null)
+    if (checkPersistence) assert.equal(persistenceObserved, true, 'persisted reads must reach inference')
   }
   await run([
     turn('sheet_read_range', { pageId: rulebook, sheet: 'Rules', range: 'A1:B3' }),
@@ -159,6 +177,7 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
   const cards = await f.prisma.agentCard.findMany({ where: { agentId: f.agentId } })
   assert.equal(cards.length, 1, 'exactly one card for the one unknown')
   await run([
+    turn('sheet_write_range', { pageId: rulebook, sheet: 'Rules', range: 'A4', rows: [['Drill account', '429']] }),
     turn('xero_bill_draft_create', { bills: [{ sourceKey: 'gmail:mail-receipt:mail-part', contactId: CONTACT_ID,
       date: '2026-09-30', reference: 'INV-1042', currency: 'GBP', amountsIncludeTax: true,
       lines: [{ description: 'Makita drill', unitAmount: 42, accountCode: '429' }] }] }),
@@ -176,10 +195,10 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
   const second = await f.prisma.thread.create({ data: { channelId: context.channel.id } })
   const writesBefore = xero.requests.filter((request) => request.method === 'PUT').length
   await run([
-    turn('sheet_read_range', { pageId: rulebook, sheet: 'Rules', range: 'A1:B3' }),
+    turn('sheet_read_range', { pageId: rulebook, sheet: 'Rules', range: 'A1:B4' }),
     turn('sheet_read_range', { pageId: register, sheet: 'Purchases', range: 'A1:E2' }),
     { text: 'This receipt is already Drafted; no duplicate work.' },
-  ], 'Reconcile the same receipt again.', second.id)
+  ], 'Reconcile the same receipt again.', second.id, true)
   assert.equal(xero.requests.filter((request) => request.method === 'PUT').length, writesBefore)
   assert.equal(await f.prisma.agentCard.count({ where: { agentId: f.agentId } }), 1)
   const saved = await f.prisma.attachment.findUniqueOrThrow({ where: { id: attachmentId } })
