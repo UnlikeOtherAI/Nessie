@@ -57,14 +57,15 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
     agent: { id: f.agentId, name: 'CFO fixture', agentKind: 'shared', systemManaged: true, systemSlug: CFO_SLUG,
       systemPrompt: null, parentAgentId: null, executionMode: 'inference', effort: 'medium',
       model: null, provider: null },
-    boundAgentIds: [f.agentId], channel: { ...f.context.channel, owningTeamId: f.teamId, dmKey, systemChannelType: 'system_agent' },
+    boundAgentIds: [f.agentId],
+    channel: { ...f.context.channel, owningTeamId: f.teamId, dmKey, systemChannelType: 'system_agent' },
     consumedSources,
     run: { id: f.runId, threadId: f.context.run.threadId, createdAt: new Date(), replyPlacement: null },
     task: { id: randomUUID() },
   } as RunContext
   const context = { ...f.context, actorContext, consumedSources, runContext,
     realtimeTransport: { ...f.context.realtimeTransport, publishWs: async () => undefined },
-    channel: { ...f.context.channel, owningTeamId: f.teamId, systemChannelType: 'system_agent' } }
+    channel: { ...f.context.channel, owningTeamId: f.teamId, systemChannelType: 'system_agent' as const } }
   const rulebook = answerOf<{ pageId: string }>(await executeBuiltinTool('sheet_create', {
     spaceId: f.spaceId, title: 'Finance rulebook',
     sheets: [{ name: 'Rules', rows: [['Currency', 'GBP'], ['Evidence', 'Required'], ['Unknown account', 'Ask']] }],
@@ -93,7 +94,8 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
     }
     if (path.includes('/Attachments/') && request.method === 'PUT') {
       assert.equal(drafted, true)
-      assert.deepEqual(request.body, receipt)
+      assert.ok(request.body instanceof Uint8Array)
+      assert.deepEqual(Buffer.from(request.body), Buffer.from(receipt))
       attached = true
       return { json: { Attachments: [{ FileName: 'receipt.pdf', AttachmentID: ATTACHMENT_ID }] } }
     }
