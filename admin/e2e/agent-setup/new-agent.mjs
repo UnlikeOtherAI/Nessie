@@ -189,6 +189,7 @@ const suggest = async (harness) => {
 
   const slow = await harness.open('scenario=new&designer=slow')
   await describe(slow)
+  const roleBefore = await slow.locator('#agent-role').inputValue()
   await slow.getByTestId('agent-suggest-setup').click()
   await slow.getByText('Setting it up…', { exact: true }).waitFor()
   await expectEventually(() => slow.locator('#agent-name').inputValue(), 'Delivery Helper', 'the run had started')
@@ -200,7 +201,7 @@ const suggest = async (harness) => {
   assert.deepEqual((await levelCards(slow)).map((card) => card.suggested), [false, false, false],
     'a stopped run suggests no level')
   assert.equal(await slow.locator('#agent-system-prompt').inputValue(), DESCRIPTION, 'the description is untouched')
-  assert.equal(await slow.locator('#agent-role').inputValue(), '', 'nothing more arrives after Stop')
+  assert.equal(await slow.locator('#agent-role').inputValue(), roleBefore, 'nothing more arrives after Stop')
   assert.equal(await slow.getByTestId('agent-suggest-setup').isDisabled(), false, 'it can be asked again')
   await harness.close(slow)
 
