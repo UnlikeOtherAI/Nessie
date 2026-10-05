@@ -18,7 +18,9 @@ not the home's audience: the resolver keeps an existing home's project, then
 prefers the agent's creation project, then an invisible channel root. The
 oldest live project is only a pre-root legacy/test fallback. It never uses the
 caller's ambient project. Because that envelope can be a channel root, the
-home is in its agent's team, not its project's
+home is in its agent's team, not its project's. The provisioner writes the
+live agent's `teamId` explicitly so its core and imported pages inherit the
+team even when the storage root has no team
 (`knowledgeSpaceInTeamWhere`): with another team selected it is absent, to its
 explicit members and to the agent's own steward alike. A spawned child uses its
 parent's home; it never receives a second copy. The Personal Assistant and
