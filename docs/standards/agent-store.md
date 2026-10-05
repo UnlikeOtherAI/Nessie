@@ -123,7 +123,9 @@ items are filed under the new agent through the ordinary thought writer, with
 Shared agents use their team audience; private agents use their home conversation.
 Retries are idempotent per installed agent and publication item, including when
 two published items have identical text. A partial failure leaves a usable agent
-and a truthful loaded count with a retry action.
+and a truthful loaded count with a retry action. The origin contract exposes
+`canLoadLearned`; the action is offered only to the original installer who
+still owns the agent in the selected team, matching the retry service authority.
 
 Memory admission uses the published item as artifact evidence and the existing
 `learn` authorization. It creates no alternate recall permission. Recall still

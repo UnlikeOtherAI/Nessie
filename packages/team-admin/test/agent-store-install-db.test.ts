@@ -11,6 +11,7 @@ import {
   installAgentListing,
   withdrawListing,
 } from '../src/index.js'
+import { readAgentStoreOrigin } from '../src/agent-store/publish/origin.js'
 import {
   agentStoreTestDeps,
   createPreparedItem,
@@ -157,6 +158,16 @@ dbTest('an added agent is the installer’s, on their choices, with what the lis
         assert.equal(JSON.stringify(agent).includes(seed.agents.steward.id), false)
         const install = await prisma.agentListingInstall.findUniqueOrThrow({ where: { agentId: agent.id } })
         assert.equal(install.includeLearned, true, 'the installer’s learned-memory choice persists')
+        const originAgent = { id: agent.id, organizationId: seed.otherOrganization.id,
+          teamId: seed.otherTeam.id, toolPolicy: agent.toolPolicy }
+        assert.equal((await readAgentStoreOrigin(prisma, deps, asStranger, originAgent))?.canLoadLearned, true)
+        const otherReader = seed.actor(seed.owner.id, 'owner', seed.otherTeam.id, seed.otherOrganization.id)
+        assert.equal((await readAgentStoreOrigin(prisma, deps, otherReader, originAgent))?.canLoadLearned, false,
+          'a reader who did not install it cannot load memories')
+        await prisma.agent.update({ data: { ownerUserId: null }, where: { id: agent.id } })
+        assert.equal((await readAgentStoreOrigin(prisma, deps, asStranger, originAgent))?.canLoadLearned, false,
+          'the original installer must still own the agent')
+
         assert.deepEqual([install.listingId, install.teamId], [listing.id, seed.otherTeam.id])
         assert.equal((await prisma.agentListing.findUniqueOrThrow({ where: { id: listing.id } })).installCount, 1)
       } finally {
