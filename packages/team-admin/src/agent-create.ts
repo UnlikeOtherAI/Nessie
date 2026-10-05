@@ -111,6 +111,7 @@ export type CreateAgentRecordInput = {
   avatarAttachmentId?: string
   avatarBackgroundColor?: AgentAvatarBackgroundColor
   effort?: AgentEffort
+  defaultRunCreditCap?: string | null
   model?: string
   /** Which linked personal subscription this agent spends, if any. */
   modelSubscriptionId?: string | null
@@ -249,6 +250,9 @@ export const createAgentRecord = async (
     avatarBackgroundColor: input.avatarBackgroundColor ?? randomAgentAvatarBackgroundColor(),
     delegationMode: 'none',
     effort: input.effort ?? 'medium',
+    defaultRunCreditCap: input.defaultRunCreditCap === undefined
+      ? undefined : input.defaultRunCreditCap === null
+        ? null : new Prisma.Decimal(input.defaultRunCreditCap),
     model: input.model,
     modelSubscriptionId: input.modelSubscriptionId ?? null,
     name: input.name,

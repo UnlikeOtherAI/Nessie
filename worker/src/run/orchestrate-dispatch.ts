@@ -24,7 +24,8 @@ export const dispatchOrchestratorDecisions = async (
   decisions: OrchestratorDecision[],
   policyAuthorizer: AuthorizedActionContext | null = null,
 ): Promise<void> => {
-  const { actorContext, channelAgents, channelId, content, messageId, role, threadId } = payload
+  const { actorContext, channelAgents, channelId, content, messageId, role, threadId,
+    creditBudgetIntent } = payload
   const channelOnly = isSingleAgentSystemDm(channel.systemChannelType)
     || (channel.visibility !== undefined && channel.visibility !== 'public')
   const scopes =
@@ -109,6 +110,8 @@ export const dispatchOrchestratorDecisions = async (
           threadId,
           pending: {
             actorContext: runActorContext,
+            ...(creditBudgetIntent ? { creditBudgetIntent,
+              creditBudgetAuthorizerContext: actorContext } : {}),
             channelId,
             // Same rule as the run payload below: a live human chat turn is
             // interactive, an agent-authored trigger is automation.
@@ -165,6 +168,8 @@ export const dispatchOrchestratorDecisions = async (
               taskId: parseTaskId(createdTask.id),
               threadId: parseThreadId(createdRun.threadId),
             }),
+            ...(creditBudgetIntent ? { creditBudgetIntent,
+              creditBudgetAuthorizerContext: actorContext } : {}),
             agentId: parseAgentId(createdRun.agentId),
             ...(candidate.principalUserId
               ? { principalUserId: candidate.principalUserId }

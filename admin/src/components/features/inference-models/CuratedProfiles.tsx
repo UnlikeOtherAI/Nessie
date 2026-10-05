@@ -17,11 +17,6 @@ const initialDraft = (profile?: CuratedProfile, starter?: { label: string; guida
   guidance: profile?.guidance ?? starter?.guidance ?? '',
   intendedUses: profile?.intendedUses ?? '',
   limitations: profile?.limitations ?? '',
-  costSource: profile?.costSource ?? '',
-  costUnit: profile?.costUnit ?? '',
-  pricingCurrency: profile?.pricingCurrency ?? '',
-  pricingAsOf: profile?.pricingAsOf ?? '',
-  ...(profile?.estimatedUnitCost === undefined ? {} : { estimatedUnitCost: profile.estimatedUnitCost }),
   latencyExpectation: profile?.latencyExpectation ?? '',
   dataHandling: profile?.dataHandling ?? '',
   provider: profile?.routeGraph.stages[0]?.provider ?? '',
@@ -145,19 +140,6 @@ export const CuratedProfiles = ({ models }: { models: DeploymentModelRecord[] })
         <label className="grid gap-1 text-sm">{t('curatedProfiles.limitations')}<input className="admin-input" value={editor.draft.limitations}
           onChange={(event) => update('limitations', event.target.value)} /></label>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1 text-sm">{t('curatedProfiles.costSource')}<input className="admin-input" value={editor.draft.costSource}
-            onChange={(event) => update('costSource', event.target.value)} /></label>
-          <label className="grid gap-1 text-sm">{t('curatedProfiles.costUnit')}<input className="admin-input" placeholder={t('curatedProfiles.costUnitExample')} value={editor.draft.costUnit}
-            onChange={(event) => update('costUnit', event.target.value)} /></label>
-          <label className="grid gap-1 text-sm">{t('curatedProfiles.pricingCurrency')}<input className="admin-input"
-            maxLength={12} placeholder="USD" value={editor.draft.pricingCurrency}
-            onChange={(event) => update('pricingCurrency', event.target.value)} /></label>
-          <label className="grid gap-1 text-sm">{t('curatedProfiles.pricingAsOf')}<input className="admin-input"
-            type="date" value={editor.draft.pricingAsOf.slice(0, 10)}
-            onChange={(event) => update('pricingAsOf', event.target.value
-              ? new Date(`${event.target.value}T00:00:00.000Z`).toISOString() : '')} /></label>
-          <label className="grid gap-1 text-sm">{t('curatedProfiles.estimatedUnitCost')}<input className="admin-input" min="0" step="any" type="number"
-            value={editor.draft.estimatedUnitCost ?? ''} onChange={(event) => update('estimatedUnitCost', event.target.value === '' ? undefined : Number(event.target.value))} /></label>
           <label className="grid gap-1 text-sm">{t('curatedProfiles.latency')}<input className="admin-input" value={editor.draft.latencyExpectation}
             onChange={(event) => update('latencyExpectation', event.target.value)} /></label>
         </div>

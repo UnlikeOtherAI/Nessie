@@ -32,6 +32,7 @@ import { useComposerAttachments } from '../components/features/channels/useCompo
 import { NO_MENTION_INVITE } from '../components/features/channels/useMentionInviteGate'
 import { useSecretCapture } from '../components/features/channels/useSecretCapture'
 import { useAuthSession } from '../providers/AuthSessionProvider'
+import { useUoaBillingCapability } from '../facades/billing/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 
 const getRecipientName = (
@@ -66,6 +67,9 @@ export const ChannelConversationComposePage = () => {
   const { data: allAgents = [] } = useAgents({ scope: 'all' })
   const startConversation = useStartChannelConversation()
   const sendMessage = useSendMessageToThread()
+  const billingCapability = useUoaBillingCapability()
+  const canSetCreditCap = Boolean(billingCapability.data?.scope?.userId)
+  const [creditCap, setCreditCap] = useState('')
   // A credential in the first message is stopped for the vault as in every
   // composer. There is no room yet, so the capture offers Personal only: the
   // room the send creates is stored in the team's own project whoever it
@@ -178,6 +182,16 @@ export const ChannelConversationComposePage = () => {
         addressInputRef.current?.focus()
         return
       }
+      if (creditCap && !canSetCreditCap) {
+        restoreText(content)
+        setError(t('composer.creditCapSendRenewal'))
+        return
+      }
+      if (creditCap && !/^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/.test(creditCap)) {
+        restoreText(content)
+        setError(t('composer.creditCapInvalid'))
+        return
+      }
       setError(null)
       // Before the conversation is started, not only before the message, so a
       // discarded credential leaves no conversation behind. Its words are not
@@ -200,6 +214,7 @@ export const ChannelConversationComposePage = () => {
             .map((recipient) => recipient.id),
         })
         await sendMessage.mutateAsync({
+          ...(creditCap ? { creditBudgetIntent: { limitCredits: creditCap } } : {}),
           ...(agentMentions.length > 0 ? { agentMentions } : {}),
           ...(attachmentIds.length > 0 ? { attachmentIds } : {}),
           content,
@@ -208,6 +223,7 @@ export const ChannelConversationComposePage = () => {
         mentionRef.current?.clear()
         setMessage('')
         attachments.clearStaged()
+        setCreditCap('')
         // The thread this message was written in, not the bare room: an agent
         // DM's bare address is its session home, which does not show it.
         void navigate(`/channels/${channel.id}/threads/${channel.defaultThreadId}`, { replace: true })
@@ -218,7 +234,8 @@ export const ChannelConversationComposePage = () => {
         sending.current = false
       }
     },
-    [attachments, interceptSecret, navigate, recipients, restoreText, sendMessage, startConversation, t],
+    [attachments, canSetCreditCap, creditCap, interceptSecret, navigate, recipients,
+      restoreText, sendMessage, startConversation, t],
   )
 
   // Saved to the vault: the masked text starts the conversation like any
@@ -312,6 +329,9 @@ export const ChannelConversationComposePage = () => {
                   brings its own gutter within the shell's visible viewport. */}
               <div className="mt-auto flex-shrink-0">
                 <ChannelComposer
+                  creditCap={creditCap}
+                  canSetCreditCap={canSetCreditCap}
+                  onCreditCapChange={setCreditCap}
                   attachments={attachments}
                   isSendPending={isPending}
                   mentionEntities={mentionEntities}

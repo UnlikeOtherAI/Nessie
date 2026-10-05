@@ -82,7 +82,7 @@ export type GlobalAgentBriefQueue = {
     },
   ) => Promise<'claimed' | 'pended' | 'duplicate'>
   enqueueRunExecution: (
-    prisma: Pick<PrismaClient, '$executeRaw'>,
+    prisma: Pick<PrismaClient, '$executeRaw' | '$queryRaw'>,
     payload: RunExecuteJobPayload,
     idempotencyKey?: string,
   ) => Promise<boolean>

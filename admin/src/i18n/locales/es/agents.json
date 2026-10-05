@@ -124,7 +124,7 @@
     "empty": "(Vacío)",
     "spaceUnavailable": "Este espacio de documentos no está disponible.",
     "loading": "Cargando documentos…",
-    "overTokenLimit": "Se estima que las instrucciones principales tienen {{estimated}} tokens, por encima del límite de {{limit}}. Acórtalas antes de que el agente pueda iniciar o reanudar una ejecución.",
+    "overTokenLimit": "Las instrucciones principales son demasiado largas para este modelo. Acórtalas antes de iniciar o reanudar el agente.",
     "guidance": "Los archivos publicados AGENTS.md y personality.md determinan cada nueva ejecución. Los documentos pueden tener un acceso más limitado que el agente. No guardes secretos aquí.",
     "readOnly": "Solo lectura",
     "loadFailed": "No se pudieron cargar los documentos de este agente.",
@@ -363,39 +363,11 @@
       "configureTitle": "Establece tú todas las opciones del agente"
     },
     "runLimits": {
-      "title": "Límites de ejecución",
-      "description": "Límites opcionales para una ejecución. Deja el campo vacío para no fijar un límite explícito; el límite de respaldo del despliegue sigue vigente.",
-      "noLimit": "Sin límite",
-      "fields": {
-        "maxTokens": {
-          "label": "Máximo de tokens",
-          "hint": "Total de tokens que puede consumir la ejecución."
-        },
-        "maxToolCalls": {
-          "label": "Máximo de llamadas a herramientas",
-          "hint": "Total de llamadas a herramientas durante la ejecución."
-        },
-        "maxIterations": {
-          "label": "Máximos pasos de razonamiento",
-          "hint": "Ciclos de razonamiento y acción antes de que se detenga."
-        },
-        "maxDurationMinutes": {
-          "label": "Duración máxima (minutos)",
-          "hint": "Duración máxima de la ejecución en tiempo real."
-        },
-        "maxCostCents": {
-          "label": "Coste máximo (céntimos)",
-          "hint": "Límite de gasto por ejecución, en céntimos."
-        }
-      },
-      "pageLimits": {
-        "description": "Opcional. Deja un campo en blanco para que este agente no tenga un límite propio; se siguen aplicando los límites de la organización.",
-        "more": "Más límites",
-        "cost": {
-          "label": "Detener una tarea después de (dólares de coste estimado)",
-          "hint": "La tarea se detiene cuando el coste estimado alcanza esta cantidad de dólares."
-        }
-      }
+      "creditTitle": "Presupuesto de créditos predeterminado por ejecución",
+      "creditLabel": "Créditos por ejecución",
+      "creditHelp": "Cada ejecución nueva espera hasta que se aplique este presupuesto de créditos. También se aplica un límite menor elegido al iniciarla.",
+      "creditInvalid": "Introduce un importe no negativo con hasta seis decimales.",
+      "noLimit": "—"
     },
     "speech": {
       "title": "Voz y estilo",
@@ -444,7 +416,7 @@
         "description": "Consulta este agente y los controles del equipo a los que tienes acceso."
       },
       "edit": {
-        "description": "Configura la identidad, el modelo, las instrucciones y los límites de ejecución de este agente.",
+        "description": "Configura la identidad, el modelo, las instrucciones y los presupuestos de créditos de este agente.",
         "action": "editar la configuración del agente"
       },
       "activity": {

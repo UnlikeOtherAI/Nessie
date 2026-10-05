@@ -366,6 +366,7 @@ const roomFixture = (options: {
   const modelCalls: string[] = []
   const runs: Array<{ replyPlacement: string | null }> = []
   const tx = {
+    $queryRaw: async () => [{ default_run_credit_cap: null }],
     $executeRaw: async () => 1,
     run: {
       findFirst: async () => null,

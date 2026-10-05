@@ -5,6 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { LedgerAttribution } from './ledger.js'
 import { completeLedgerAttribution } from './ledger-attribution.js'
 import { UoaDelegatedIdentityError, exchangeUoaDelegation } from './uoa-delegation-exchange.js'
+import { loadRunBillingOrigin } from './run-billing-origin.js'
 
 const NESSIE_PRODUCT = 'nessie'
 const DEFAULT_AUTH_BASE_URL = 'https://authentication.unlikeotherai.com'
@@ -194,6 +195,7 @@ const buildNessieContext = (
   audience: string,
   nowSeconds: number,
   options: UoaDelegatedIdentityHeadersOptions,
+  runBillingOrigin: Record<string, string>,
 ): string =>
   signWithUoaConfigKey(settings, {
     iss: `https://${settings.sourceDomain}`,
@@ -209,6 +211,7 @@ const buildNessieContext = (
     thread_id: attribution.threadId ?? null,
     task_id: attribution.taskId ?? null,
     run_id: attribution.runId ?? null,
+    ...runBillingOrigin,
     agent_id: attribution.agentId ?? null,
     agent_kind: attribution.agentKind ?? null,
     system_component: attribution.systemComponent ?? null,
@@ -324,10 +327,15 @@ const delegationCacheKey = (
   ].join(':')
 
 export const createUoaDelegatedIdentityService = (input: {
-  prisma: UoaIdentityPrisma
+  prisma: UoaIdentityPrisma & Pick<PrismaClient, '$queryRaw'>
   settings: UoaDelegatedIdentitySettings
   fetchImpl?: typeof fetch
   now?: () => number
+  registerNativeRunScopes?: (
+    attribution: LedgerAttribution,
+    identity: UoaProductIdentity,
+    origin: Record<string, string>,
+  ) => Promise<void>
 }): UoaDelegatedIdentityService => {
   const fetchImpl = input.fetchImpl ?? fetch
   const now = input.now ?? Date.now
@@ -409,6 +417,9 @@ export const createUoaDelegatedIdentityService = (input: {
             uoaTokenVersion: identity.tokenVersion,
           }
         : null
+      const runBillingOrigin = identity && options.delegationScope === 'ai.invoke'
+        ? await loadRunBillingOrigin(input.prisma, completeAttribution, identity.subject)
+        : {}
       const headers: Record<string, string> = {
         'X-Nessie-Context': buildNessieContext(
           input.settings,
@@ -417,6 +428,7 @@ export const createUoaDelegatedIdentityService = (input: {
           audience,
           nowSeconds,
           options,
+          runBillingOrigin,
         ),
       }
       if (identity) {
@@ -427,6 +439,11 @@ export const createUoaDelegatedIdentityService = (input: {
           audience,
           nowSeconds,
         )
+        if (options.delegationScope === 'ai.invoke'
+          && completeAttribution.runId && runBillingOrigin.run_started_at) {
+          await input.registerNativeRunScopes?.(
+            completeAttribution, identity, runBillingOrigin)
+        }
       }
       return headers
     },

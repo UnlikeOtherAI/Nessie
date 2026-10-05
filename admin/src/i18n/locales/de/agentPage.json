@@ -78,7 +78,7 @@
       "activity": "Seine Unterhaltungen, der aktuelle Lauf und fehlgeschlagene Läufe.",
       "instructions": "Seine Anweisungen, seine Kommunikation und seine Dokumente.",
       "schedule": "Alles, was diesen Agenten weckt: Zeitpläne, Intervalle, Tafelspalten und Dokumentenüberwachungen.",
-      "settings": "Sein Name, seine Rolle, sein Modell, sein Aufwand, seine Lauflimits, seine Stimme, sein Eigentum und seine Aufgaben.",
+      "settings": "Sein Name, seine Rolle, sein Modell, sein Aufwand, seine Guthabenbudgets, seine Stimme, sein Eigentum und seine Aufgaben.",
       "subAgents": "die Spezialistenstruktur prüfen; zum Entwerfen und Speichern eines Teams im Chat fortfahren",
       "todos": "Erstellen, prüfen und verwalten Sie die Aufgaben und wiederverwendbaren Vorlagen dieses Agenten."
     },
@@ -155,7 +155,7 @@
     "documents": "Seine Dokumente",
     "documentsDescription": "Sein gesamter Dokumentbereich, darunter AGENTS.md und personality.md. Ein Dokument kann enger geteilt werden als der Agent.",
     "noDocumentAccess": "Sie können diesen Agenten sehen, nicht jedoch seine Anweisungen oder Dokumente.",
-    "overTokenLimit": "Diese Anweisungen beziehen sich auf etwa {{estimated}}-Token und liegen über dem {{limit}}-Token-Limit. Kürzen Sie sie, bevor der Agent mit der Arbeit beginnen oder sie wieder aufnehmen kann.",
+    "overTokenLimit": "Diese Anweisungen sind für dieses Modell zu lang. Kürzen Sie sie, bevor der Agent startet oder fortfährt.",
     "todosOff": "Aufgaben sind für diesen Agenten deaktiviert.",
     "turnOnTodos": "Aktivieren Sie sie in den Einstellungen",
     "openTodos": "To-dos öffnen"

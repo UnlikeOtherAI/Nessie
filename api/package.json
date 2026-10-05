@@ -11,6 +11,8 @@
     "lint": "eslint src --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",
+    "test:run-credit-cap": "node --test --test-concurrency=1 --import tsx test/agent-run-limits.test.ts test/agent-documents-route.test.ts test/held-run-credit-budgets.test.ts test/outcome-job-customer-projection.test.ts test/outcome-job-routes.test.ts",
+    "test:billing-statement": "node --test --test-concurrency=1 --import tsx test/uoa-billing-protocol.test.ts test/uoa-billing-statement.test.ts test/uoa-billing-cycles.test.ts test/uoa-billing-invoices.test.ts test/uoa-credit-budgets.test.ts test/held-run-credit-budgets.test.ts test/uoa-billing-routes.test.ts test/file-usage-summary.test.ts test/inference-profile-revisions.test.ts",
     "test:debug-login": "node --test --import tsx test/auth-debug-login.test.ts test/auth-logout-account-slot.test.ts test/auth-logout-exact-session.test.ts test/auth-logout-origin.test.ts test/auth-logout-revocation-cache.test.ts",
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/agent-model-subscription-selection.test.ts test/agent-model-replacement-card.test.ts test/agent-edit-authority.test.ts test/agent-model-options-team-scope.test.ts test/accounts-routes.test.ts test/access-check.test.ts test/agent-funding-attribution.test.ts",
     "prisma:generate": "prisma generate --schema prisma/schema.prisma",

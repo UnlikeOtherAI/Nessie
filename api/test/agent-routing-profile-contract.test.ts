@@ -26,19 +26,18 @@ test('the agent create contract does not advertise routingProfileId', () => {
   )
 })
 
-test('a create body carrying routingProfileId parses without it', () => {
+test('a create body carrying routingProfileId is rejected', () => {
   const parsed = CreateAgentBodySchema.safeParse({
     name: 'Router',
     routingProfileId: randomUUID(),
   })
-  assert.equal(parsed.success, true)
-  assert.equal(
-    parsed.success ? Object.hasOwn(parsed.data, 'routingProfileId') : true,
-    false,
-  )
+  assert.equal(parsed.success, false)
+  if (!parsed.success) {
+    assert.deepEqual(parsed.error.issues.map((issue) => issue.code), ['unrecognized_keys'])
+  }
 })
 
-test('the agent update contract likewise carries no routingProfileId', () => {
+test('the agent update contract likewise rejects routingProfileId', () => {
   assert.equal(
     Object.keys(UpdateAgentBodySchema.shape).includes('routingProfileId'),
     false,
@@ -47,11 +46,10 @@ test('the agent update contract likewise carries no routingProfileId', () => {
     name: 'Router',
     routingProfileId: randomUUID(),
   })
-  assert.equal(parsed.success, true)
-  assert.equal(
-    parsed.success ? Object.hasOwn(parsed.data, 'routingProfileId') : true,
-    false,
-  )
+  assert.equal(parsed.success, false)
+  if (!parsed.success) {
+    assert.deepEqual(parsed.error.issues.map((issue) => issue.code), ['unrecognized_keys'])
+  }
 })
 
 test('the agent record contract does not promise a routing profile either', () => {

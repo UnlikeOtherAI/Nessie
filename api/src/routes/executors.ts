@@ -47,6 +47,8 @@ import { resolveOptionalPublicOrigin } from '../lib/public-origin.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { executorPairingAudit } from '../services/executor-pairing-audit.js'
 import { launchExecutorRun } from '../services/executor-run-launch.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
+import { assertRunCreditBudgetAuthorizer } from '../services/run-credit-budget-authorization.js'
 import { publishMessageNew } from '../services/message-delivery.js'
 import { applyExecutorAccessChangeEffects, applyRejectedExecutorAccessChangeEffects } from '@nessie/team-admin'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
@@ -202,6 +204,17 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!requireUserActor(actorContext, reply)) return reply
     const body = parseInput(ExecutorRunLaunchBodySchema, request.body, reply)
     if (!body) return reply
+    if (body.creditBudgetIntent) {
+      try {
+        await assertRunCreditBudgetAuthorizer(prisma, actorContext)
+      } catch (error) {
+        if (error instanceof UoaBillingError) {
+          sendApiError(reply, error.statusCode, error.code, error.message)
+          return reply
+        }
+        throw error
+      }
+    }
     const { threadId } = request.params as { threadId: string }
     try {
       const launched = await launchExecutorRun(prisma, actorContext, { ...body, threadId })
