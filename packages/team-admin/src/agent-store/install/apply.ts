@@ -1,3 +1,4 @@
+import { auditAgentStoreMutation } from '../audit.js'
 import { Readable } from 'node:stream'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -376,6 +377,13 @@ export const installAgentListing = async (
         },
       })
       await tx.agentListing.update({ data: { installCount: { increment: 1 } }, where: { id: listing.id } })
+      await auditAgentStoreMutation(tx, actor, 'agent_listing.installed', listing.id, {
+        agentId: agent.id, versionId: version.id, versionNumber: version.number,
+        written: { checklists: checklists.length, documents: documents.length, schedules: schedules.length },
+      })
+      await auditAgentStoreMutation(tx, actor, 'agent.created', agent.id, {
+        listingId: listing.id, ownerUserId: actor.actor.actorId, versionId: version.id,
+      })
     })
   } catch (error) {
     // Nothing half-added is left behind: the agent's own delete revokes

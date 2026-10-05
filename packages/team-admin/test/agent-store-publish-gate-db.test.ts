@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 import {
   AgentStoreError,
@@ -124,6 +124,12 @@ dbTest('publishing clears every original in the same transaction, supersedes the
 
       const outcome = await publishOrSubmitVersion(prisma, deps, asOwner, version.id)
       assert.equal(outcome.status, 'published')
+      const audit = await prisma.auditLog.findMany({
+        where: { action: 'agent_listing.published', organizationId: seed.organization.id, resourceId: listing.id },
+      })
+      assert.equal(audit.length, 1, 'the service writes the audit without an HTTP route')
+      assert.equal(audit[0]?.actorId, seed.owner.id)
+      assert.equal(audit[0]?.teamId, seed.teamA.id)
       const items = await prisma.agentListingItem.findMany({ where: { versionId: version.id } })
       assert.equal(items.some((item) => item.id === left.id), false, 'an excluded item is deleted')
       assert.ok(items.some((item) => item.id === kept.id))
@@ -140,6 +146,45 @@ dbTest('publishing clears every original in the same transaction, supersedes the
       await assert.rejects(patchItem(prisma, deps, asOwner, version.id, kept.id, { preparedText: 'Changed.' }),
         (error: unknown) => error instanceof AgentStoreError && error.code === 'AGENT_STORE_VERSION_NOT_EDITABLE',
         'a published version’s items never change')
+    } finally {
+      await cleanup()
+    }
+  })
+})
+
+dbTest('an audit failure rolls back publication and keeps the source available to its manager', async () => {
+  await withPublisher('publish-audit-rollback', async (prisma, seed) => {
+    const { cleanup, deps } = agentStoreTestDeps(prisma)
+    try {
+      const { listing, version } = await seedDraft(prisma, seed)
+      const item = await createPreparedItem(prisma, {
+        kind: 'document', position: 3, sourceText: 'Original private source.', text: 'Prepared text.', versionId: version.id,
+      })
+      const failedAudit = new Proxy(prisma, {
+        get(target, property) {
+          if (property !== '$transaction') return Reflect.get(target, property)
+          return (run: (tx: Prisma.TransactionClient) => Promise<unknown>) =>
+            target.$transaction((tx) => run(new Proxy(tx, {
+              get(transaction, key) {
+                if (key !== 'auditLog') return Reflect.get(transaction, key)
+                return new Proxy(transaction.auditLog, {
+                  get(log, operation) {
+                    if (operation === 'create') return () => { throw new Error('audit unavailable') }
+                    return Reflect.get(log, operation)
+                  },
+                })
+              },
+            })))
+        },
+      })
+      await assert.rejects(
+        publishOrSubmitVersion(failedAudit, deps, seed.actor(seed.owner.id, 'member', seed.teamA.id), version.id),
+        /audit unavailable/,
+      )
+      assert.equal((await prisma.agentListingVersion.findUniqueOrThrow({ where: { id: version.id } })).status, 'draft')
+      assert.equal((await prisma.agentListing.findUniqueOrThrow({ where: { id: listing.id } })).publishedVersionId, null)
+      assert.equal((await prisma.agentListingItem.findUniqueOrThrow({ where: { id: item.id } })).sourceText,
+        'Original private source.')
     } finally {
       await cleanup()
     }
