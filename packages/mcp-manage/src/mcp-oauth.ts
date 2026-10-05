@@ -24,6 +24,7 @@ import {
 } from './oauth-discovery.js'
 import {
   resolveOAuthClientStrategy,
+  findOperatorOAuthClient,
   type OAuthClientResolutionConfig,
   type OAuthClientStrategy,
 } from './oauth-client-resolution.js'
@@ -290,6 +291,7 @@ export type StartOAuthInput = {
    * exactly what every existing caller already gets.
    */
   clientResolution?: OAuthClientResolutionConfig
+  secretResolver?: import('./secret-resolver.js').SecretResolver
 }
 
 export type StartOAuthResult = {
@@ -363,31 +365,34 @@ export const startOAuth = async (
 
   const token = generateState()
 
-  if (hasStaticOAuthConfig(parsed)) {
+  if (parsed.authorizationUrl && parsed.tokenUrl) {
     try {
       await assertMcpAuthUrlsSafe(parsed, { resolveHost: input.resolveHost })
     } catch (error) {
       mapOAuthSecurityError(error)
     }
 
-    // Tier 1 of the one preference order: a client registered for this app by
-    // a human, so no discovered mechanism can outrank it.
-    const strategy = resolveOAuthClientStrategy({
-      preRegistered: { clientId: parsed.clientId, clientSecret: parsed.clientSecret },
-      config: input.clientResolution,
-    })
-    if (strategy.source !== 'pre_registered') {
-      throw new McpOAuthError(
-        MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED,
-        'Static OAuth client could not be resolved for this catalog entry',
-      )
+    const overrides = instance.transportConfig as Record<string, unknown>
+    const ownRef = typeof overrides['oauthClientRef'] === 'string' ? overrides['oauthClientRef'] : null
+    const ownRaw = ownRef && input.secretResolver ? await input.secretResolver.resolve(ownRef) : null
+    const own = ownRaw ? JSON.parse(ownRaw) as { clientId: string; clientSecret: string } : null
+    const issuer = new URL(parsed.tokenUrl).origin
+    const operator = parsed.clientSource === 'operator_or_instance'
+      ? findOperatorOAuthClient(input.clientResolution?.operatorClients, issuer) : null
+    const clientId = own?.clientId ?? parsed.clientId ?? operator?.clientId
+    const clientSecret = own?.clientSecret ?? parsed.clientSecret ?? operator?.clientSecret
+    if (!clientId) throw new McpOAuthError('oauth_needs_client', 'This app needs your own OAuth client.')
+    const clientSecretRef = clientSecret && input.secretStore
+      ? await input.secretStore.put({ accessToken: clientSecret }) : undefined
+    if (clientSecret && !clientSecretRef) {
+      throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED, 'No encrypted client secret store is available.')
     }
 
     // PKCE (RFC 7636) is not optional here just because the client was
     // pre-registered: without it a stolen authorization code is redeemable by
     // anyone who reaches the token endpoint.
     const pkce = generatePkcePair()
-    const resource = staticResourceIndicator(instance, catalogEntry)
+    const resource = parsed.resourceIndicator === false ? undefined : staticResourceIndicator(instance, catalogEntry)
     const transport = resolveInstanceTransport(instance, catalogEntry)
     const transportUrl = transport.transport === 'http' || transport.transport === 'sse'
       ? transport.url : undefined
@@ -398,6 +403,9 @@ export const startOAuth = async (
       actorId: actorContext.actor.actorId,
       expiresAt: Date.now() + STATE_TTL_MS,
       mode: 'static',
+      clientId,
+      clientSecretRef,
+      tokenEndpoint: parsed.tokenUrl,
       redirectUri: callbackUrl,
       codeVerifier: pkce.verifier,
       ...(resource ? { resource } : {}),
@@ -407,7 +415,7 @@ export const startOAuth = async (
     // Per RFC 6749 §4.1.1 the authorization request MUST carry `client_id`.
     const authUrl = new URL(parsed.authorizationUrl)
     authUrl.searchParams.set('response_type', 'code')
-    authUrl.searchParams.set('client_id', strategy.clientId)
+    authUrl.searchParams.set('client_id', clientId)
     authUrl.searchParams.set('state', token)
     authUrl.searchParams.set('redirect_uri', callbackUrl)
     authUrl.searchParams.set('code_challenge', pkce.challenge)

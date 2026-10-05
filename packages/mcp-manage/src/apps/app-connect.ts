@@ -12,7 +12,7 @@ import {
 } from '../mcp-instances.js'
 import { resolveInstanceTransport } from '../mcp-instance-probe.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
-import { startOAuth } from '../mcp-oauth.js'
+import { McpOAuthError, startOAuth } from '../mcp-oauth.js'
 import { discoverMcpEndpoint } from '../discovery.js'
 
 import { captureConnectionCapabilities } from './app-capabilities.js'
@@ -230,6 +230,8 @@ export const runConnectHandshake = async (
     if (step === 'oauth') {
       const flow = await startOAuth({
         prisma: ctx.prisma,
+        secretResolver: ctx.secretResolver,
+        clientResolution: ctx.oauth.clientResolution,
         store: ctx.oauth.stateStore,
         secretStore: ctx.oauth.secretStore,
         instanceId: instance.id,
@@ -259,6 +261,9 @@ export const runConnectHandshake = async (
     await captureConnectionCapabilities(ctx, instance)
     return { status: 'connected', connectionId: instance.id }
   } catch (error) {
+    if (error instanceof McpOAuthError && error.code === 'oauth_needs_client') {
+      return { status: 'needs_client', connectionId: instance.id }
+    }
     // Before calling it unreachable, ask the server what it wants. A 401
     // carrying RFC 9728 metadata is a working server stating its terms.
     if (

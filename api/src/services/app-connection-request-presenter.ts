@@ -104,6 +104,7 @@ export const getAppConnectionRequestPresenter = async (
       mcpInstance: {
         select: {
           lifecycleState: true,
+          transportConfig: true,
           scopeType: true,
           scopeId: true,
           toolRegistryEntries: {
@@ -212,7 +213,7 @@ export const getAppConnectionRequestPresenter = async (
     ? request.recoveryResumedAt ? 'none' : recoveryState.recovered
       ? status === 'ready' && recoveryState.recovery.pausedRoutineCount > 0 ? 'resume' : 'none'
       : status === 'connecting' || status === 'needs_secret' ? 'none' : 'reconnect'
-    : status === 'offered' ? 'begin' : 'none'
+    : status === 'offered' ? 'begin' : status === 'failed' ? 'reconnect' : 'none'
 
   return AppSetupCardPresenterSchema.parse({
     action,
@@ -222,6 +223,9 @@ export const getAppConnectionRequestPresenter = async (
     expiresAt: request.expiresAt.toISOString(),
     failureCode: status === 'failed' ? request.failureCode ?? 'CONNECTION_FAILED' : request.failureCode,
     ...(recoveryState ? { recovery: recoveryState.recovery } : {}),
+    resources: (Array.isArray(record(request.mcpInstance?.transportConfig).resources)
+      ? record(request.mcpInstance?.transportConfig).resources as { id: string; name: string }[] : [])
+      .map((resource) => ({ id: resource.id, label: resource.name })),
     requestId: request.id,
     scope: {
       label: snapshot.data.scope.label,
