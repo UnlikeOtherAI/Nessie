@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { API_URL } from '../navigation/lib/config.mjs'
 import { call, eventually, request } from './http.mjs'
 import { INSTRUCTIONS, PROCEDURE, RULES } from './seed.mjs'
@@ -64,17 +65,19 @@ export const invisible = async (slug, token, itemId) => {
 // The answer text alone is no recall evidence: the actual inference request
 // must contain the seeded procedure and the durable run must finish.
 export const runRecalls = async (prisma, model, scope, ownerToken, installerToken, agentId) => {
-  const channel = await call('/api/channels', { body: { label: 'Handover acceptance',
+  const channel = await call('/api/channels', { body: { label: `Handover acceptance ${randomUUID().slice(0, 8)}`,
     projectId: scope.projectId, teamId: scope.teamId, visibility: 'public' }, method: 'POST', token: ownerToken })
   await call(`/api/agents/${agentId}/bindings`, { body: { channelId: channel.id },
     method: 'POST', token: ownerToken })
   const before = model.calls.length
+  const startedAt = new Date()
   await call(`/api/threads/${channel.defaultThreadId}/messages`, { body: {
     agentMentions: [{ agentId, type: 'agent' }],
     content: '@Installed Handover How should I hand work over?',
   }, method: 'POST', token: installerToken })
   return eventually(async () => {
-    const run = await prisma.run.findFirst({ orderBy: { createdAt: 'desc' }, where: { agentId } })
+    const run = await prisma.run.findFirst({ orderBy: { createdAt: 'desc' },
+      where: { agentId, createdAt: { gte: startedAt }, threadId: channel.defaultThreadId } })
     assert.ok(run, 'the addressed agent started a durable run')
     assert.equal(run.status, 'completed', `run ${run.id}: ${run.status} ${run.errorMessage ?? ''}`)
     const inference = model.calls.slice(before).filter((entry) => entry.body.model === 'store-installed')

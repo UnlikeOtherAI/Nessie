@@ -73,9 +73,11 @@ try {
       `an owner standing in the sibling team cannot read ${path}`)
   }
   const runId = await runRecalls(prisma, model, scope, ownerToken, colleague.token, installedId)
+  await call(`/api/agents/${installedId}/store/load-learned`, { body: {}, method: 'POST', token: colleague.token })
+  const secondRunId = await runRecalls(prisma, model, scope, ownerToken, colleague.token, installedId)
   const memoriesAfter = await prisma.thought.count({ where: { ownerId: installedId,
     metadata: { path: ['memory_origin'], equals: 'agent_store_install' } } })
-  assert.equal(memoriesAfter, 1, 'the first run does not file an install seed twice')
+  assert.equal(memoriesAfter, 1, 'retry and the second run do not file an install seed twice')
   const publicSubmission = await publish(publisher, source.id, ownerToken, 'global')
   await invisible(publicSubmission.slug, outsider.token, items.items[0].id)
   const reviewPerson = await openPerson(browser, reviewer.token, SHOTS, 'reviewer')
@@ -94,7 +96,7 @@ try {
   assert.equal((await prisma.agentListingVersion.findUniqueOrThrow({ where: { id: publicSubmission.versionId } }))
     .status, 'published')
   for (const entry of people) assert.deepEqual(entry.errors, [], 'no browser page errors')
-  evidence.persisted = { installedId, listingId: listing.id, memoryId, otherAgentId, runId,
+  evidence.persisted = { installedId, listingId: listing.id, memoryId, otherAgentId, runId, secondRunId,
     teamVersionId: teamPublished.versionId, publicVersionId: publicSubmission.versionId }
   evidence.status = 'passed'
   console.log('agent-store-real: row 30 passed; sibling-team and other-org negative reads passed')
