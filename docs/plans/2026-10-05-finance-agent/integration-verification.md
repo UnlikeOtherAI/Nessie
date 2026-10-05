@@ -16,8 +16,15 @@ The owner reports an existing Xero MCP connection. Repository source inspection
 does not establish its runtime configuration or compatibility with the proposed
 first-party adapter. No existing live connection has been replaced or verified.
 
-The CFO prompt remains held for owner review. The independent browser reviewer
-text was separately approved; that approval does not approve the CFO prompt.
+The owner approved the CFO prompt subject to three requirements: ask for
+drafts or full mode, research applicable local legal requirements first using
+trustworthy sources (preferably government), and require an independent internal
+adversarial subagent to double-check every agent-driven calculation. The latter
+two requirements are now in the prompt and its canonical plan. Full mode remains
+undefined pending the owner's scope decision; the current implementation still
+enforces drafts-only. Merge is authorized once these requirements and the
+verification gates are satisfied. The browser reviewer text was separately
+approved.
 
 ## Completed checks
 
@@ -61,7 +68,7 @@ Required GitHub checks must pass on the final PR revision; their live state is
 reported by the PR. The secure-entry canary is blocked as recorded below.
 CI found a missing link to this chapter after the local lint pass; the overview
 now includes that link. Integration is not approved for deployment while the
-canary blocker or the CFO prompt review hold remains.
+canary verification or the full-mode scope decision remains outstanding.
 Real-model behavior and live Xero/Browserbase acceptance are not established by
 the local fixtures or scripted loop tests.
 
