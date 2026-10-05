@@ -46,6 +46,7 @@ const dbStub = [
   '}',
   `export * from ${JSON.stringify(new URL('../../packages/db/src/team-scope.ts', import.meta.url).href)}`,
   'export const agentInSelectedTeamWhere = () => ({})',
+  'export const agentWorkingInTeamWhere = () => ({})',
   'export const buildAgentVisibilityWhere = () => {',
   '  throw new Error("agent visibility is not used by cors-origin.test.ts")',
   '}',
