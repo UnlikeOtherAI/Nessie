@@ -42,7 +42,7 @@
     "people": "Ressources humaines",
     "research": "Recherche",
     "writing": "Rédaction",
-    "personal": "Personnel",
+    "personal": "Usage personnel",
     "other": "Autre"
   },
   "card": {
@@ -460,7 +460,7 @@
     "excludedLine": "Cet élément est exclu.",
     "listedToast": "{{name}} est référencé.",
     "sentToast": "{{name}} a été envoyé pour examen.",
-    "waitingBody": "Envoyé pour examen le {{date}}. Vous recevrez une notification quand le personnel de Nessie aura pris sa décision.",
+    "waitingBody": "Envoyé pour examen le {{date}}. Vous serez informé quand le personnel de Nessie aura pris sa décision.",
     "openListing": "Ouvrir la fiche",
     "takeBack": "Annuler l’envoi",
     "takeBackError": "Impossible d’annuler l’envoi.",
