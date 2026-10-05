@@ -138,7 +138,7 @@ const runPage = async (input) => {
   const parked = await prisma.cloudBrowserSession.findFirst({ where: { runId: card.waitRunId, status: { in: LIVE } } })
   if (parked) await browserCloud.releaseCloudBrowserSession(browserDeps, { releasedBy: 'reaper', sessionId: parked.id })
 
-  await viewer.goto(`${ADMIN_URL}/channels/${homeChannelId}`, { waitUntil: 'domcontentloaded' })
+  await viewer.goto(`${ADMIN_URL}/channels/${homeChannelId}`, { timeout: 180_000, waitUntil: 'domcontentloaded' })
   const shown = viewer.getByTestId('agent-card').filter({ hasText: `Password for ${host}` }).last()
   await shown.getByLabel('Fixture password').fill(canary, { timeout: 120_000 })
   await shown.getByTestId('agent-card-action-send').click()
@@ -199,6 +199,12 @@ const main = async () => {
     viewer.setDefaultTimeout(60_000)
     const frames = []
     viewer.on('websocket', (socket) => socket.on('framereceived', ({ payload }) => frames.push(String(payload))))
+    // A fresh Vite server compiles the admin on its first page load, which can
+    // take minutes on a busy machine; pay for it once, before any card waits.
+    await viewer.goto(`${ADMIN_URL}/channels/${agent.homeChannelId}`, { timeout: 600_000, waitUntil: 'domcontentloaded' })
+    await viewer.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 0) > 0, null, {
+      timeout: 600_000,
+    })
 
     const ran = []
     for (const page of PAGES) {
