@@ -16,6 +16,7 @@ import {
 } from '@nessie/schemas'
 import { enqueueOrchestrateDecide } from '@nessie/db'
 
+import { announceClosedAgentCards } from './agent-card-closed-announce.js'
 import type { CreateThreadMessageResult } from './message-create.js'
 
 /**
@@ -322,6 +323,14 @@ export const deliverCreatedMessage = async (
   // The work record's job was enqueued with the message itself
   // (`createThreadMessage`'s `ticketWorkSteer`); nothing else wakes an agent here.
   if (input.ticketWorkThread) return
+
+  // The message answered the room agent's waiting card and resumed its run in
+  // the send's own transaction. That run is its answer: orchestrating it too
+  // would queue a second reply (`resolveCardResponseDecisions` reads the card).
+  if (result.answeredCard) {
+    await announceClosedAgentCards(deps, [result.answeredCard])
+    return
+  }
 
   if (result.channelAgents.length > 0) {
     // A single-member system DM — the Personal Assistant's, or a global

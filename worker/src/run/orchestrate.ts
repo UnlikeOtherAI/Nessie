@@ -4,6 +4,8 @@ import {
   checkBudget,
   decideAgentEngagement,
   isCreditsExhaustedError,
+  isOneOnOneAgentRoom,
+  isSinglePersonRoom,
   DecisionInputLimitError,
   resolveMentionedAgentDecisions,
   type OrchestratorDecision,
@@ -22,12 +24,7 @@ import type { PrismaClient } from '@prisma/client'
 import { dispatchOrchestratorDecisions } from './orchestrate-dispatch.js'
 import { isDelegatedSystemDmChannelType } from './delegated-identity.js'
 import { loadOrchestrationContext } from './orchestrate-context.js'
-import {
-  answerInMainChat,
-  decideOneOnOneTurn,
-  isOneOnOneAgentRoom,
-  isSinglePersonRoom,
-} from './orchestrate-one-on-one.js'
+import { answerInMainChat, decideOneOnOneTurn } from './orchestrate-one-on-one.js'
 import { evaluateChannelPolicy } from './orchestrate-policy.js'
 import { postOrchestrationNotice } from './orchestration-notice.js'
 import {

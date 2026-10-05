@@ -3,6 +3,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   type AgentTodoActorType,
   type AgentTodoRecord,
+  type AgentTodoStepProgress,
   type AgentTodoStepStatus,
 } from '@nessie/schemas'
 
@@ -41,6 +42,8 @@ export const updateAgentTodoStep = async (
     actor: { id: string; type: AgentTodoActorType }
     agentId: string
     note?: string | null
+    /** The step's counts; absent leaves what was recorded. Validated by the caller's schema. */
+    progress?: AgentTodoStepProgress
     organizationId: string
     /** Required for worker writes, so ownership is checked under the step lock. */
     requiredLiveRunId?: string
@@ -106,6 +109,7 @@ export const updateAgentTodoStep = async (
     const data = {
       completedAt,
       ...(input.note !== undefined ? { note: input.note } : {}),
+      ...(input.progress !== undefined ? { progress: input.progress as Prisma.InputJsonValue } : {}),
       status: input.status,
       updatedByActorId: input.actor.id,
       updatedByActorType: input.actor.type,

@@ -15,6 +15,7 @@ import {
 import { agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, isThreadRunSlotBusy, selectedTeamIdOf } from '@nessie/db'
 import { buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
 import { resolveRunReplayContext } from './run-policy-replay.js'
+import type { ClosedAgentCard } from './agent-card-closed-announce.js'
 import { cancelAgentCardsForRun } from './agent-card-sweep.js'
 import { expirePendingToolApprovalsForRun } from './approval-resume.js'
 import {
@@ -157,8 +158,9 @@ export type CancelRunResult =
   | { kind: 'handoff_managed'; productSlug: string }
   | { kind: 'already_terminal'; status: RunStatus }
   // A queued or approval-suspended run: flipped straight to `cancelled`; it never
-  // executes. `channelId`/`agentId` let the route publish realtime.
-  | { kind: 'cancelled'; agentId: string; channelId: string }
+  // executes. `channelId`/`agentId` let the route publish realtime, and
+  // `closedCards` are the cards the run was waiting on, cancelled with it.
+  | { kind: 'cancelled'; agentId: string; channelId: string; closedCards: ClosedAgentCard[] }
   // A running run: the cooperative flag is set; the worker terminalizes it.
   | { kind: 'cancel_requested'; agentId: string; channelId: string }
 
@@ -205,7 +207,7 @@ export const requestRunCancellation = async (
   })
   if (immediate.count === 1) {
     await expirePendingToolApprovalsForRun(prisma, run.id)
-    await cancelAgentCardsForRun(prisma, run.id)
+    const closedCards = await cancelAgentCardsForRun(prisma, run.id)
     await prisma.task.updateMany({ where: { runId: run.id }, data: { status: 'cancelled' } })
     const task = await prisma.task.findFirst({ where: { runId: run.id }, select: { id: true } })
     if (task) {
@@ -222,7 +224,7 @@ export const requestRunCancellation = async (
         },
       })
     }
-    return { kind: 'cancelled', agentId: run.agentId, channelId: run.channelId }
+    return { kind: 'cancelled', agentId: run.agentId, channelId: run.channelId, closedCards }
   }
 
   // Running: set the cooperative cancel flag; the agentic loop observes it and

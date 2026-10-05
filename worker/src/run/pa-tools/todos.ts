@@ -5,6 +5,7 @@ import {
   AGENT_TODO_APPROVAL_EXPIRY_MS,
   AGENT_TODO_MAX_STEPS,
   AGENT_TODO_STEP_NOTE_MAX,
+  AgentTodoStepProgressSchema,
   AgentTodoStepStatusSchema,
   AgentTodoTemplateRecordSchema,
   AgentTodoTemplateProposalInputSchema,
@@ -65,10 +66,30 @@ const parseTodoStartInput = (input: Record<string, unknown>) => {
 
 const TodoStepUpdateInputSchema = z.object({
   note: z.string().max(AGENT_TODO_STEP_NOTE_MAX).optional(),
+  progress: AgentTodoStepProgressSchema.optional(),
   status: AgentTodoStepStatusSchema,
   stepKey: AgentTodoTemplateStepKeySchema,
   todoId: z.string().uuid(),
-}).strict()
+}).strict().superRefine((value, issue) => {
+  const total = value.progress?.total
+  if (total === undefined || !value.progress) return
+  if (value.progress.done > total || (value.progress.failed ?? 0) > total) {
+    issue.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: `progress counts more than its total: done and failed must each be at most ${total}.`,
+      path: ['progress'],
+    })
+  }
+})
+
+const parseTodoStepUpdateInput = (input: Record<string, unknown>) => {
+  const parsed = TodoStepUpdateInputSchema.safeParse(input)
+  if (parsed.success) return parsed.data
+  const issue = parsed.error.issues[0]
+  throw new Error(issue
+    ? `${issue.path.length > 0 ? `${issue.path.join('.')}: ` : ''}${issue.message}`
+    : 'That step update is not valid.')
+}
 
 const checklistOutput = (todo: Awaited<ReturnType<typeof startAgentTodoForRun>>): string =>
   JSON.stringify(todo, null, 2)
@@ -238,15 +259,18 @@ export const runTodoStepUpdateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = TodoStepUpdateInputSchema.parse(input)
+  const args = parseTodoStepUpdateInput(input)
   const scope = todoScopeForTool(context)
-  if (args.note !== undefined) assertPrivateTodoTextSources(context, scope)
+  // A count is a structural fact about the work, so it is recorded whatever
+  // the run has read; what is counted (`unit`) is words, refused with the note.
+  if (args.note !== undefined || args.progress?.unit !== undefined) assertPrivateTodoTextSources(context, scope)
   const todo = await updateAgentTodoStep(context.prisma, {
     ...scope,
     actor: { id: context.agentId, type: 'agent' },
     agentId: context.agentId,
     key: args.stepKey,
     ...(args.note !== undefined ? { note: args.note } : {}),
+    ...(args.progress !== undefined ? { progress: args.progress } : {}),
     organizationId: String(context.channel.organizationId),
     requiredLiveRunId: context.run.id,
     status: args.status,

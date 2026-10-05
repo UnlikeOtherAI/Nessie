@@ -119,19 +119,20 @@ const MAX_PREPARED_ARGUMENT_BYTES = 16_000
 /**
  * A prepared call runs when its button is pressed, without the model reading
  * anything first, so it may only stand for a decision the press makes whole:
- * a plain button (not a doorway), on a card with nothing to fill in (entered
- * values could never reach the prepared arguments), posted by a run that
- * finishes its turn rather than waiting on the answer (a waiting run is
- * resumed to carry on its own work). Refused here, where the agent can still
- * fix it, rather than at the press.
+ * a plain button (not a doorway), on a card with nothing to fill in or choose
+ * (entered values and chosen answers could never reach the prepared
+ * arguments), posted by a run that finishes its turn rather than waiting on
+ * the answer (a waiting run is resumed to carry on its own work). Refused
+ * here, where the agent can still fix it, rather than at the press.
  */
 const assertPreparedActions = (input: CardPostToolInput): void => {
   const prepared = Object.entries(input.prepared ?? {})
   if (prepared.length === 0) return
   if (input.wait) throw new Error('A card with prepared buttons cannot also wait: drop wait or prepared.')
-  if (input.card.blocks.some((block) => block.type === 'input' || block.type === 'secret')) {
-    throw new Error('Prepared buttons need a card with no input or secret fields: '
-      + 'what the person types could never reach the prepared arguments.')
+  if (input.card.blocks.some((block) =>
+    block.type === 'input' || block.type === 'choice' || block.type === 'secret')) {
+    throw new Error('Prepared buttons need a card with no input, choice or secret fields: '
+      + 'what the person types or chooses could never reach the prepared arguments.')
   }
   for (const [key, call] of prepared) {
     const action = input.card.actions.find((candidate) => candidate.key === key)

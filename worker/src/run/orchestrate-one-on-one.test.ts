@@ -4,12 +4,7 @@ import test from 'node:test'
 import type { DecisionAnswer, DecisionModelClient, DecisionQuestion } from '@nessie/runtime'
 
 import { executeOrchestrateDecideJob, type OrchestrateDecideDeps } from './orchestrate.js'
-import {
-  answerInMainChat,
-  decideOneOnOneTurn,
-  isOneOnOneAgentRoom,
-  isSinglePersonRoom,
-} from './orchestrate-one-on-one.js'
+import { answerInMainChat, decideOneOnOneTurn } from './orchestrate-one-on-one.js'
 
 /**
  * One-on-one rooms (docs/standards/reply-threads.md → "One-on-one rooms").
@@ -142,22 +137,6 @@ const decide = (
   channel: { organizationId: ORGANIZATION_ID, visibility: 'private' },
   payload: payload(content),
   trigger: trigger(overrides),
-})
-
-test('a room with one person and one agent is one-on-one; anything else is not', () => {
-  const dm = { memberCount: 1, systemChannelType: null, type: 'dm' }
-  assert.equal(isOneOnOneAgentRoom(dm, [agent]), true)
-  assert.equal(isOneOnOneAgentRoom({ ...dm, systemChannelType: 'personal_assistant' }, [agent]), true)
-  // Two agents: the message is not structurally addressed to either.
-  assert.equal(isOneOnOneAgentRoom(dm, [agent, { ...agent, id: OTHER_AGENT_ID }]), false)
-  // A person-to-person DM and a one-member channel both have somebody else in or near them.
-  assert.equal(isOneOnOneAgentRoom({ ...dm, memberCount: 2 }, [agent]), false)
-  assert.equal(isOneOnOneAgentRoom({ ...dm, type: 'standard' }, [agent]), false)
-  // An external agent's every turn is proxied to its own product.
-  assert.equal(isOneOnOneAgentRoom({ ...dm, systemChannelType: 'external_agent' }, [agent]), false)
-  // Placement only asks who is in the room.
-  assert.equal(isSinglePersonRoom({ memberCount: 1, type: 'dm' }), true)
-  assert.equal(isSinglePersonRoom({ memberCount: 3, type: 'dm' }), false)
 })
 
 test('the fallback answers every reply in the main chat and leaves reactions alone', () => {
