@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { CFO_BLUEPRINT, CFO_SLUG, getGlobalAgentBlueprint } from '../src/global-agent-blueprints.js'
+import { mutateAgentToolPolicy } from '../src/agent-tool-policy.js'
 import { ensureGlobalAgent } from '../src/global-agent-bootstrap.js'
 
 test('CFO uses normal grants and confines its bookkeeping runs', () => {
@@ -33,6 +34,14 @@ dbTest('CFO bootstrap persists one confined agent with the specified run limits'
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id } })
   assert.equal(agent.systemSlug, 'cfo')
   assert.equal(agent.financialBoundary, 'drafts_only')
+  const granted = await mutateAgentToolPolicy(prisma, {
+    agentId: id, organizationId: organization.id,
+    update: (policy) => ({ ...policy, browser_open: true }),
+  })
+  assert.equal(granted.toolPolicy.browser_open, true, 'the normal grant writer accepts CFO')
+  await ensureGlobalAgent(prisma, CFO_BLUEPRINT, organization.id)
+  const reloaded = await prisma.agent.findUniqueOrThrow({ where: { id } })
+  assert.equal((reloaded.toolPolicy as Record<string, boolean>).browser_open, true, 'bootstrap preserves grants')
   assert.deepEqual(agent.runLimits, CFO_BLUEPRINT.runLimits)
   assert.equal(await prisma.agent.count({
     where: { organizationId: organization.id, systemSlug: 'cfo' },
