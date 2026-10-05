@@ -179,10 +179,11 @@ try {
   const closed = page.getByTestId('no-own-answer')
   assert.equal(await closed.locator('.agent-card-choice-own').count(), 0)
 
-  // A refused press keeps the form and says why beside it.
+  // A refused press keeps the form and says so beside it, in the reader's
+  // own language rather than the server's sentence.
   const refused = page.getByTestId('refused')
   await refused.getByRole('button', { name: /Business/ }).click()
-  await refused.getByText('Choose an answer for "How should I treat purchases from Screwfix?".').waitFor()
+  await refused.getByText('Could not complete this action. Check the details and try again.').waitFor()
   assert.equal(await refused.locator('.agent-card-choice-option').count(), 3, 'the options are still there to press')
   assert.equal(await refused.getByRole('button', { name: /Business/ }).isEnabled(), true)
 
