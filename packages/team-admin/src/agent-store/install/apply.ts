@@ -418,7 +418,7 @@ const copyListingPicture = async (
   const stored = await deps.files.store({
     attribution,
     body: opened.stream,
-    filename: opened.attachment.filename,
+    filename: 'agent-picture',
     mime: opened.attachment.mime,
     organizationId: actor.tenant.organizationId,
     scope: { teamId: agentStoreViewerOf(actor).teamId },

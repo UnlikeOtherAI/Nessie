@@ -189,6 +189,7 @@ export const STRUCTURAL_FIXTURES: Record<string, { fires: DetectorFixture[]; qui
     ],
     quiet: [
       { name: 'a ruled line', text: `Title\n${'='.repeat(300)}\nText` },
+      { name: 'a ruled line beside prose', text: `${'-'.repeat(200)}\nNormal documentation` },
       { name: 'a run one short of a blob', text: `Payload: ${base64(255)} end` },
     ],
   },
