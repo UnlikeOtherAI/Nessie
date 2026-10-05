@@ -234,10 +234,10 @@ runDatabaseTest('a stored secret block says store, and a page password nobody us
   await respondToAgentCard(s.deps as never, {
     actionKey: 'send', actorContext: s.actorContext, card, secrets: { password: `Canary-${randomUUID()}` },
   })
-  await sweepExpiredAgentCards(s.prisma)
+  await sweepExpiredAgentCards(s.deps as never)
   assert.equal(await s.prisma.browserSecretFill.count({ where: { cardId: card.id } }), 1, 'still within its deadline')
 
   await s.prisma.browserSecretFill.updateMany({ where: { cardId: card.id }, data: { expiresAt: new Date(Date.now() - 1_000) } })
-  await sweepExpiredAgentCards(s.prisma)
+  await sweepExpiredAgentCards(s.deps as never)
   assert.equal(await s.prisma.browserSecretFill.count({ where: { cardId: card.id } }), 0, 'never used, gone at its deadline')
 })

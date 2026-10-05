@@ -346,7 +346,14 @@ export const ThreadReplyPanel = ({
                   mentionEntities={mentionEntities}
                   mentionRef={mentionRef}
                   message={message}
-                  placeholder={t('thread.replyPlaceholder')}
+                  placeholder={activeChannel.type === 'dm' && !activeChannel.isGroupDm
+                    && !isExternalAgentConversation && channelUsers.length === 1
+                    && channelUsers[0]?.id === meUserId && pendingMessages.length === 1
+                    && [...agentMap.values()].filter((agent) => agent.channelIds.includes(activeChannel.id)).length === 1
+                    && agentMap.get(pendingMessages[0]!.agentId)
+                    ? t('channels.messageWorkingAgent', {
+                        recipient: agentMap.get(pendingMessages[0]!.agentId)!.name,
+                      }) : t('thread.replyPlaceholder')}
                   onChangeMessage={setMessage}
                   onInsertAtSign={() => mentionRef.current?.insertAtSign()}
                   onInsertEmoji={insertEmoji}

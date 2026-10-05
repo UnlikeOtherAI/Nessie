@@ -209,15 +209,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   const titleFavorite = useChannelTitleFavorite({ activeChannel, personalAssistantAgent })
   const callEligible =
     !isPersonalAssistantConversation && channelUsers.length >= 2
-  // In a conversation the message reaches exactly one agent — that is what a
-  // conversation is — so the placeholder names it rather than the room.
-  const composePlaceholder = inConversation && conversationThreadAgent
-    ? t('channels.messageRecipient', { recipient: conversationThreadAgent.name })
-    : isPersonalAssistantConversation
-      ? t('channels.messagePersonalAssistant')
-      : activeChannel?.type === 'dm'
-        ? t('channels.messageRecipient', { recipient: activeChannel.label })
-        : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') })
+
 
   const {
     activeCall,
@@ -280,6 +272,24 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     threadId,
     visibleActiveTab,
   })
+  // In a conversation the message reaches exactly one agent — that is what a
+  // conversation is — so the placeholder names it rather than the room.
+  const idleComposePlaceholder = inConversation && conversationThreadAgent
+    ? t('channels.messageRecipient', { recipient: conversationThreadAgent.name })
+    : isPersonalAssistantConversation
+      ? t('channels.messagePersonalAssistant')
+      : activeChannel?.type === 'dm'
+        ? t('channels.messageRecipient', { recipient: activeChannel.label })
+        : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') })
+  const steeringAgent = activeChannel?.type === 'dm'
+    && !isExternalAgentActiveChannel && !activeChannel.isGroupDm
+    && channelUsers.length === 1 && channelUsers[0]?.id === me?.user.id
+    && boundAgents.length === 1
+    ? boundAgents[0] : null
+  const composePlaceholder = steeringAgent && messageSurface.pendingMessages.some(
+    (entry) => entry.agentId === steeringAgent.id && entry.rootMessageId === null,
+  ) ? t('channels.messageWorkingAgent', { recipient: steeringAgent.name }) : idleComposePlaceholder
+
   // A conversation's Details: the pushed screen on `single`, a sheet on
   // `split`, and the header's two doorways into it.
   const details = useConversationDetails({
