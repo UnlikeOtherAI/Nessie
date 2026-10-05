@@ -181,3 +181,17 @@ input has a status, type, payment or approval field: the builder
 | Provider table, projection, probe, tenant | `packages/mcp-manage/src/first-party-providers.ts`, `first-party-tenant.ts` |
 | In-process dispatch and the file loader | `worker/src/run/mcp-first-party.ts`, `mcp-toolset.ts`, `first-party-attachments.ts` |
 | Proof | `packages/xero-connect/test/xero-property.test.ts` (generated requests and tool inputs against the property), `xero-request-policy.test.ts` (the forbidden table), `xero-tools.test.ts`; `packages/mcp-manage/test/first-party.test.ts`; `worker/src/run/mcp-first-party.test.ts`, `worker/test/xero-first-party-recovery.test.ts`; `api/test/seed-connectors.test.ts` |
+
+The connection ladder resolves fixed OAuth endpoints with the instance's own
+sealed client before the operator's issuer client. The instance stores only
+`oauthClientRef` beside its chosen tenant; client material stays in the encrypted
+connector store. The OAuth state pins the client and endpoint selected at start,
+and Xero omits the resource indicator. Several authorised organisations leave
+the card waiting for a selection from the server-recorded connection list.
+
+App connection requests store server-authored resume state separately from their
+message pointer. A waiting run parks through the shared card suspension core.
+The API maintenance sweep recovers completion before suspension, grants only the
+requesting agent through the explicit grant writer, and claims one continuation
+in the same transaction as the shared run resume core. Expired requests end the
+waiting run through the existing expiry core.

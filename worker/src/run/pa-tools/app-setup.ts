@@ -260,11 +260,12 @@ export const runAppConnectRequestTool = async (
         offerCooldownUntil: new Date(now.getTime() + OFFER_COOLDOWN_MS),
         organizationId: context.channel.organizationId,
         originRunId: context.run.id,
-        ...(args.wait ? { resumeState: {
+        resumeState: {
+          wait: args.wait ?? false,
           actorContext: context.actorContext,
           interactive: context.run.interactive ?? false,
           messageId: context.run.messageId,
-        } as Prisma.InputJsonValue } : {}),
+        } as Prisma.InputJsonValue,
         originTriggerMessageId: context.run.messageId,
         requestedByUserId: userId,
         scopeId: userId,

@@ -139,7 +139,9 @@ export const beginAppConnectionRequest = async (
     const recovery = presenter.recovery ? await prisma.agentAppConnectionRequest.findUnique({
       where: { id: requestId }, select: { mcpInstanceId: true, recoveryCredentialRef: true },
     }) : null
-    const saved = await prisma.agentAppConnectionRequest.findUnique({ where: { id: requestId }, select: { mcpInstanceId: true } })
+    const saved = presenter.action === 'reconnect' ? await prisma.agentAppConnectionRequest.findUnique({
+      where: { id: requestId }, select: { mcpInstanceId: true },
+    }) : recovery
     const outcome = (recovery?.recoveryCredentialRef || presenter.action === 'reconnect') && saved?.mcpInstanceId
       ? await reconnectAppConnection(context, saved.mcpInstanceId)
       : (await runConnect(context, { identifier: catalogEntryId,

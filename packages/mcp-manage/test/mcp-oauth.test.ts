@@ -1125,3 +1125,55 @@ test('McpServerAuthConfigSchema discriminated union accepts dynamic oauth2 confi
   })
   assert.equal(parsed.method, 'oauth2')
 })
+
+test('fixed endpoints without a client ask for an own app instead of discovery', async () => {
+  const { prisma } = makePrismaStub({ catalogEntry: { ...oauthCatalogEntry,
+    authConfig: { method: 'oauth2', authorizationUrl: 'https://login.xero.com/identity/connect/authorize',
+      tokenUrl: 'https://identity.xero.com/connect/token', scopes: [],
+      clientSource: 'operator_or_instance', resourceIndicator: false },
+    defaultTransportConfig: { transport: 'first_party', provider: 'xero' },
+  } })
+  await assert.rejects(startOAuth({ prisma, actorContext, instanceId: baseInstance.id,
+    callbackUrl: 'https://nessie.example/callback', resolveHost: publicResolver }),
+  (error: unknown) => error instanceof McpOAuthError && error.code === 'oauth_needs_client')
+})
+
+test('instance client outranks operator and is referenced sealed in one-shot state', async () => {
+  const store = createInMemoryStateStore()
+  const { prisma } = makePrismaStub({ instance: { ...baseInstance, transportConfig: { oauthClientRef: 'sealed-own' } },
+    catalogEntry: { ...oauthCatalogEntry,
+      authConfig: { method: 'oauth2', authorizationUrl: 'https://login.xero.com/identity/connect/authorize',
+        tokenUrl: 'https://identity.xero.com/connect/token', scopes: ['accounting.invoices'],
+        clientSource: 'operator_or_instance', resourceIndicator: false },
+      defaultTransportConfig: { transport: 'first_party', provider: 'xero' },
+    } })
+  const written: unknown[] = []
+  const result = await startOAuth({ prisma, actorContext, instanceId: baseInstance.id,
+    callbackUrl: 'https://nessie.example/callback', store, resolveHost: publicResolver,
+    secretResolver: { resolve: async () => JSON.stringify({ clientId: 'own-app', clientSecret: 'own-secret' }) },
+    secretStore: { put: async (secret) => { written.push(secret); return 'sealed-client' } },
+    clientResolution: { operatorClients: [{ issuer: 'https://identity.xero.com', clientId: 'operator-app' }] },
+  })
+  const url = new URL(result.authorizationUrl)
+  assert.equal(url.searchParams.get('client_id'), 'own-app')
+  assert.equal(url.searchParams.has('resource'), false)
+  assert.equal(url.searchParams.has('client_secret'), false)
+  const state = await store.take(result.state)
+  assert.equal(state?.clientSecretRef, 'sealed-client')
+  assert.equal(state?.resource, undefined)
+  assert.equal(JSON.stringify(state).includes('own-secret'), false)
+  assert.deepEqual(written, [{ accessToken: 'own-secret' }])
+})
+
+test('operator client is available to fixed endpoint entries with no catalogue client', async () => {
+  const { prisma } = makePrismaStub({ catalogEntry: { ...oauthCatalogEntry,
+    authConfig: { method: 'oauth2', authorizationUrl: 'https://login.xero.com/identity/connect/authorize',
+      tokenUrl: 'https://identity.xero.com/connect/token', scopes: [], clientSource: 'operator_or_instance' },
+    defaultTransportConfig: { transport: 'first_party', provider: 'xero' },
+  } })
+  const flow = await startOAuth({ prisma, actorContext, instanceId: baseInstance.id,
+    callbackUrl: 'https://nessie.example/callback', resolveHost: publicResolver,
+    clientResolution: { operatorClients: [{ issuer: 'https://identity.xero.com', clientId: 'operator-app' }] },
+  })
+  assert.equal(new URL(flow.authorizationUrl).searchParams.get('client_id'), 'operator-app')
+})

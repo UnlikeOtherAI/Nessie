@@ -62,11 +62,6 @@ export * from './mcp-oauth-state.js'
  *   `oauth-client-resolution.ts` (pre-registered → client-ID metadata document
  *   → RFC 7591 registration → operator-supplied).
  *
- * Both modes run authorization-code **with PKCE (S256)** and the RFC 8707
- * `resource` indicator. Static mode had neither until the App Store connect
- * flow; a pre-registered client is not a reason to redeem a stolen code
- * without proof of possession.
- *
  * State is one-shot and Postgres-backed (`mcp_oauth_states`) so a flow minted
  * by one process (e.g. the worker's personal assistant) can be completed by
  * another (the API callback). Tokens are stored refreshable: the secret
@@ -384,13 +379,10 @@ export const startOAuth = async (
     if (!clientId) throw new McpOAuthError('oauth_needs_client', 'This app needs your own OAuth client.')
     const clientSecretRef = clientSecret && input.secretStore
       ? await input.secretStore.put({ accessToken: clientSecret }) : undefined
-    if (clientSecret && !clientSecretRef) {
+    if (clientSecret && !clientSecretRef && !parsed.clientId) {
       throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED, 'No encrypted client secret store is available.')
     }
 
-    // PKCE (RFC 7636) is not optional here just because the client was
-    // pre-registered: without it a stolen authorization code is redeemable by
-    // anyone who reaches the token endpoint.
     const pkce = generatePkcePair()
     const resource = parsed.resourceIndicator === false ? undefined : staticResourceIndicator(instance, catalogEntry)
     const transport = resolveInstanceTransport(instance, catalogEntry)
@@ -403,9 +395,7 @@ export const startOAuth = async (
       actorId: actorContext.actor.actorId,
       expiresAt: Date.now() + STATE_TTL_MS,
       mode: 'static',
-      clientId,
-      clientSecretRef,
-      tokenEndpoint: parsed.tokenUrl,
+      ...(!parsed.clientId || clientSecretRef ? { clientId, clientSecretRef, tokenEndpoint: parsed.tokenUrl } : {}),
       redirectUri: callbackUrl,
       codeVerifier: pkce.verifier,
       ...(resource ? { resource } : {}),
@@ -420,9 +410,6 @@ export const startOAuth = async (
     authUrl.searchParams.set('redirect_uri', callbackUrl)
     authUrl.searchParams.set('code_challenge', pkce.challenge)
     authUrl.searchParams.set('code_challenge_method', 'S256')
-    // RFC 8707: bind the token to this MCP server. An authorization server
-    // that has never heard of the parameter MUST ignore it (RFC 6749 §3.1),
-    // so this is safe against the vendors that predate the indicator.
     if (resource) {
       authUrl.searchParams.set('resource', resource)
     }
