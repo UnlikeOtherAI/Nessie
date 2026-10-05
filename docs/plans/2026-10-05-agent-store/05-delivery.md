@@ -306,3 +306,15 @@ metadata contains identifiers, audiences, counts and digests, never item text.
   from the stored immutable configuration. Findings refer to the exact text
   the item viewer reads. A blocked declaration must be corrected at its source
   and prepared as a new draft; the current publish form does not edit it.
+
+### Install failure cleanup
+
+The existing knowledge and file writers commit through their own provider
+transactions. MVP installation therefore performs bounded compensation rather
+than the planned single final transaction: a request failure hard-removes only
+the new agent's Documents homes/pages, new private home and agent together,
+then deletes every tracked staged attachment, including one stored before a
+page writer fails. It never detaches a Documents home into orphan team content.
+The original failure and any cleanup failure are both preserved. A process
+crash can still interrupt setup before compensation; installation is not claimed
+atomic. Supporting an outer transaction across those provider writes is deferred.

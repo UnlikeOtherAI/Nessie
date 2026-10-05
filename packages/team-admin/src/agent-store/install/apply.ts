@@ -18,7 +18,6 @@ import {
 import { z } from 'zod'
 
 import { createAgentRecord } from '../../agent-create.js'
-import { deleteAgent } from '../../agent-delete.js'
 import { assertAgentModelSelection } from '../../agent-model-selection.js'
 import { createAgentTodoTemplate } from '../../agent-todo-templates.js'
 import { AgentToolPolicyError, assertGenericAgentToolPolicyInput } from '../../agent-tool-policy-core.js'
@@ -32,6 +31,7 @@ import { APP_TOOL_ROW_SELECT, appToolRowsWhere } from '../publish/agent-facts.js
 import type { AgentSnapshotConfig } from '../snapshot-config.js'
 import { agentStoreViewerOf } from '../visibility.js'
 import { loadListedVersion } from './plan.js'
+import { removeUnfinishedAgentInstall } from './cleanup.js'
 
 /**
  * Adding an agent from a listing (docs/plans/2026-10-05-agent-store/
@@ -44,7 +44,9 @@ import { loadListedVersion } from './plan.js'
  * documents through the provisioner every new agent crosses, exactly as
  * `POST /api/agents` does; neither joins an outer transaction, so the steps
  * run in order and a failure after the agent exists deletes it again. The
- * install row is written last, with the listing's count.
+ * install row is written last, with the listing's count. Failed setup hard
+ * removes only this new agent's pages, home and staged files; provider writes
+ * commit separately, so this is compensation rather than atomic provisioning.
  */
 
 const choiceInvalid = (details: Record<string, string[]>): AgentStoreError =>
@@ -314,7 +316,17 @@ export const installAgentListing = async (
     teamId: place.teamId,
   })
   const attribution = attributionFromActorContext(actor, { systemComponent: 'agent-store' })
+  const stagedAttachments = new Set<string>()
+  const trackedFiles: typeof deps.files = {
+    ...deps.files,
+    store: async (...args) => {
+      const stored = await deps.files.store(...args)
+      stagedAttachments.add(stored.attachment.id)
+      return stored
+    },
+  }
   const picture = await copyListingPicture(prisma, deps, actor, listing.id, attribution)
+  if (picture) stagedAttachments.add(picture)
   const color = AgentAvatarBackgroundColorSchema.safeParse(version.config.avatarBackgroundColor)
   const agent = await createAgentRecord(prisma, {
     ...(picture ? { avatarAttachmentId: picture } : {}),
@@ -338,19 +350,25 @@ export const installAgentListing = async (
     visibility: body.visibility,
     voiceName: version.config.voiceName,
   }).catch(async (error: unknown) => {
-    if (picture) await deps.files.delete(picture, place.organizationId, attribution).catch(() => false)
+    if (picture) {
+      try {
+        await deps.files.delete(picture, place.organizationId, attribution)
+      } catch (cleanupError) {
+        throw new AggregateError([error, cleanupError], 'Agent creation failed and its staged picture could not be removed')
+      }
+    }
     throw error
   })
   const context: InstallContext = {
     actor,
     agent: { homeChannelId: agent.homeChannelId ?? null, id: agent.id, name: agent.name },
     attribution,
-    deps,
+    deps: { ...deps, files: trackedFiles },
     place,
     prisma,
   }
   try {
-    await ensureCanonicalAgentCore(prisma, deps.knowledge, deps.files, {
+    await ensureCanonicalAgentCore(prisma, deps.knowledge, trackedFiles, {
       agentId: agent.id,
       attribution,
       authorId: actor.actor.actorId,
@@ -386,9 +404,14 @@ export const installAgentListing = async (
       })
     })
   } catch (error) {
-    // Nothing half-added is left behind: the agent's own delete revokes
-    // everything it was given so far.
-    await deleteAgent(prisma, actor, agent.id).catch(() => undefined)
+    try {
+      await removeUnfinishedAgentInstall(prisma, trackedFiles, {
+        agentId: agent.id, attachmentIds: [...stagedAttachments], attribution,
+        homeChannelId: agent.homeChannelId ?? null, ...place,
+      })
+    } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], 'Agent setup failed and its cleanup also failed')
+    }
     throw error
   }
   return {
