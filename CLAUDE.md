@@ -378,6 +378,10 @@ That standard also covers the instance-level endpoint for separately installed D
   the agent page's tool execution log, the original in the attachment viewer
   (over the dialog in the blocking layer), at 1280 and 390 px. The rules are in
   [`docs/standards/executor-local-mcp.md`](docs/standards/executor-local-mcp.md).
+- **Agent Store real-stack coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:agent-store-real` against its dedicated
+  database; see [the test guide](docs/testing/agent-store-real.md) and
+  [Agent Store invariants](docs/standards/agent-store.md).
 - **Agent Store coverage:** run
   `pnpm --filter @nessie/admin test:e2e:agent-store`. A pure fixture suite
   (`NESSIE_AGENT_STORE_E2E_FIXTURE`) over the real store, a listing, the add

@@ -1,5 +1,9 @@
 # Agent packages — export, transfer, and import through the Agent Designer
 
+The [Agent Store](../../standards/agent-store.md) now owns the prepared content
+model and checks. This plan retains portable files, signatures and the Agent
+Designer drop; those are outside the store MVP.
+
 **Status: design, not built.** Written 2026-09-17 against the code as it stands on
 `main` (`52aef2240`). Every "today" statement below was checked against the schema,
 the clone route, the blueprint registry and the Designer's tools; every "would"
