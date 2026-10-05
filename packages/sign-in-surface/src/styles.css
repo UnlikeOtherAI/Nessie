@@ -619,154 +619,27 @@
   pointer-events: none;
 }
 
-.signin-slide {
+.signin-scene {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: 56px 48px 210px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 700ms var(--easing-standard, ease);
+  padding: 48px 44px 220px;
+  animation: signin-scene-enter 700ms var(--easing-standard, ease) both;
 }
 
-.signin-slide[data-active] {
-  opacity: 1;
-  pointer-events: auto;
+/* The scripted window, as large as the panel allows above the caption; its
+   ratio is 820 by 600, so the height decides the width on a short screen. */
+.signin-scene > .n-win-fit {
+  max-width: min(820px, calc((100svh - 400px) * 820 / 600));
 }
 
-@keyframes signin-slide-enter {
+@keyframes signin-scene-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px) scale(0.985);
   }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.signin-slide-card {
-  width: 100%;
-  max-width: 560px;
-  margin: 0 auto;
-  overflow: hidden;
-  border-radius: 20px;
-  background: var(--signin-stage-card, #ffffff);
-  box-shadow: var(--shadow-float, 0 20px 60px var(--scrim-strong));
-  color: var(--signin-stage-card-fg, #0b172a);
-  text-align: left;
-  animation: signin-slide-enter 800ms var(--easing-standard, ease) both;
-}
-
-/* The thread card is white in every theme, so everything drawn on it takes
-   its colour from the card rather than from the host's text tokens: a dark
-   theme's pale `--tx` on white was unreadable. */
-.signin-slide-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 18px;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.signin-slide-hash {
-  color: color-mix(in srgb, currentColor 55%, transparent);
-  font-weight: 500;
-}
-
-.signin-slide-members {
-  margin-left: auto;
-  color: color-mix(in srgb, currentColor 55%, transparent);
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.signin-slide-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 18px;
-}
-
-.signin-msg {
-  display: flex;
-  gap: 12px;
-}
-
-.signin-msg-tile {
-  display: grid;
-  flex: 0 0 34px;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, currentColor 7%, transparent);
-  color: inherit;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.signin-msg-tile-agent {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.signin-msg-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.signin-msg-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 13px;
-}
-
-.signin-msg-name {
-  font-weight: 600;
-}
-
-.signin-msg-agent {
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.signin-msg-time {
-  color: color-mix(in srgb, currentColor 55%, transparent);
-  font-size: 11px;
-}
-
-.signin-msg-text {
-  margin-top: 2px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
-.signin-msg-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, currentColor 7%, transparent);
-  color: color-mix(in srgb, currentColor 78%, transparent);
-  font-size: 12px;
 }
 
 .signin-showcase-foot {
@@ -917,8 +790,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .signin-slide,
-  .signin-slide-card,
+  .signin-scene,
   .signin-dot,
   .signin-cta,
   .signin-app,
