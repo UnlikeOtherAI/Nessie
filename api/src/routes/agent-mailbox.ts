@@ -116,6 +116,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
         domainId: body.domainId ?? null,
         localPart: body.localPart,
         organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId ?? null,
       })
       await emitAuditEvent(prisma, {
         action: 'email.mailbox.created',
@@ -155,6 +156,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     const existing = await loadAgentMailbox(prisma, {
       agentId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
     })
     if (!existing) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
 
@@ -163,6 +165,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
       mailboxId: existing.id,
       organizationId: actorContext.tenant.organizationId,
       sendPolicy: body.sendPolicy,
+      teamId: actorContext.tenant.teamId ?? null,
     })
     if (!updated) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
 
@@ -187,12 +190,14 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     const existing = await loadAgentMailbox(prisma, {
       agentId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
     })
     if (!existing) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
 
     const retired = await retireAgentMailbox(prisma, {
       mailboxId: existing.id,
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
     })
     if (!retired) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
 

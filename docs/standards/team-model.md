@@ -241,7 +241,7 @@ Agents, knowledge, disclosure and memory compose the same fragments:
   writers take the actor's team with the actor), triggers, run lists,
   execution environments, the agents a mention summons, the model "In use"
   counts — through `agentInTeamWhere` or, where a system agent may appear,
-  `agentWorkingInTeamWhere`. The Personal Assistant and global agents are
+  `agentWorkingInTeamWhere`. Deletion, avatar and mailbox mutations check that predicate atomically. The Personal Assistant and global agents are
   organisation rows (code-owned blueprints); their homes, the conversations in
   them and what is learned there are per team (below).
 - **Knowledge.** A space is in its project's team, and an agent's documents

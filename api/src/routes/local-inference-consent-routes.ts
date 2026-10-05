@@ -1,6 +1,8 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
+import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { assertAgentEditAuthority } from '@nessie/team-admin'
 
 import {
@@ -38,16 +40,26 @@ export const registerLocalInferenceConsentRoutes = (
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
+  // The agent is found inside the team the person stands in, before its edit
+  // authority is asked: another team's agent is not found, exactly as a
+  // missing one (docs/standards/team-model.md → "The team is the data boundary").
+  const loadAgent = (actor: AuthorizedActionContext, agentId: string) => prisma.agent.findFirst({
+    where: {
+      id: agentId,
+      organizationId: actor.tenant.organizationId,
+      deletedAt: null,
+      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor.tenant))],
+    },
+    select: { id: true, organizationId: true, ownerUserId: true, systemManaged: true, visibility: true },
+  })
+
   app.post('/api/agents/:agentId/local-inference/prepare', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const params = parseInput(AgentIdParamsSchema, request.params, reply, 'params')
     const body = parseInput(PrepareLocalInferenceBindingBodySchema, request.body, reply)
     if (!params || !body) return reply
-    const agent = await prisma.agent.findFirst({
-      where: { id: params.agentId, organizationId: actor.tenant.organizationId, deletedAt: null },
-      select: { id: true, organizationId: true, ownerUserId: true, systemManaged: true, visibility: true },
-    })
+    const agent = await loadAgent(actor, params.agentId)
     if (!agent) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Agent not found.')
       return reply
@@ -114,10 +126,7 @@ export const registerLocalInferenceConsentRoutes = (
     if (!actor || !requireUserActor(actor, reply)) return reply
     const params = parseInput(BindingStatusParamsSchema, request.params, reply, 'params')
     if (!params) return reply
-    const agent = await prisma.agent.findFirst({
-      where: { id: params.agentId, organizationId: actor.tenant.organizationId, deletedAt: null },
-      select: { id: true, organizationId: true, ownerUserId: true, systemManaged: true, visibility: true },
-    })
+    const agent = await loadAgent(actor, params.agentId)
     if (!agent) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Agent not found.')
       return reply

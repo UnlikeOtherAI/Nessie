@@ -38,6 +38,7 @@ const makeAgent = (avatarAttachmentId: string | null) => ({
   bindings: [],
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   delegationMode: 'none' as const,
+  deletedAt: null,
   id: agentId,
   messages: [],
   model: null,
@@ -60,15 +61,24 @@ const makeAgent = (avatarAttachmentId: string | null) => ({
   visibility: 'team' as const,
 })
 
-const makeApp = (attachments: AttachmentRow[]) => {
+type AvatarWhere = { AND?: AvatarWhere[]; OR?: AvatarWhere[]; [key: string]: unknown }
+
+const matchesAgent = (where: AvatarWhere, row: ReturnType<typeof makeAgent>): boolean =>
+  Object.entries(where).every(([key, value]) => {
+    if (key === 'AND') return (value as AvatarWhere[]).every((part) => matchesAgent(part, row))
+    if (key === 'OR') return (value as AvatarWhere[]).some((part) => matchesAgent(part, row))
+    return row[key as keyof typeof row] === value
+  })
+
+const makeApp = (attachments: AttachmentRow[], selectedTeamId = teamId) => {
   let savedAvatarAttachmentId: string | null = null
   const prisma = {
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
     agent: {
-      findUnique: async ({ where, select }: { where: { id: string }; select?: Record<string, true> }) => {
-        if (where.id !== agentId) return null
+      findUnique: async ({ where, select }: { where: AvatarWhere; select?: Record<string, true> }) => {
         const row = makeAgent(savedAvatarAttachmentId)
+        if (!matchesAgent(where, row)) return null
         // A `select` is honoured field by field. The avatar service reads the
         // whole edit-authority shape (organization, steward, visibility), not
         // just `systemManaged`, and a fake that answered the old narrow select
@@ -78,8 +88,8 @@ const makeApp = (attachments: AttachmentRow[]) => {
           Object.keys(select).map((key) => [key, row[key as keyof typeof row]]),
         )
       },
-      update: async ({ data, where }: { data: { avatarAttachmentId: string | null }; where: { id: string } }) => {
-        assert.equal(where.id, agentId)
+      update: async ({ data, where }: { data: { avatarAttachmentId: string | null }; where: AvatarWhere }) => {
+        assert.ok(matchesAgent(where, makeAgent(savedAvatarAttachmentId)), 'the fake honours the mutation predicate')
         savedAvatarAttachmentId = data.avatarAttachmentId
         return makeAgent(savedAvatarAttachmentId)
       },
@@ -122,7 +132,7 @@ const makeApp = (attachments: AttachmentRow[]) => {
     getChannelIfMember: async () => null,
     isAgentAccessibleToActor: async (_context: AuthorizedActionContext, id: string) => id === agentId,
     prisma,
-    requireActorContext: () => actorContext,
+    requireActorContext: () => ({ ...actorContext, tenant: { ...actorContext.tenant, teamId: selectedTeamId } }),
     requireOrgAdmin: () => true,
   } as unknown as Parameters<typeof registerAgentRoutes>[1])
 
@@ -187,6 +197,20 @@ test('PATCH /api/agents/:agentId/avatar rejects attachments outside the organiza
     })
 
     assert.equal(response.statusCode, 404)
+    assert.equal(getSavedAvatar(), null)
+  } finally {
+    await app.close()
+  }
+})
+
+
+test('the avatar service finds no agent when the selected team differs', async () => {
+  const { app, getSavedAvatar } = makeApp([], '00000000-0000-4000-8000-000000000088')
+  try {
+    const response = await app.inject({
+      method: 'PATCH', url: `/api/agents/${agentId}/avatar`, payload: { avatarAttachmentId: null },
+    })
+    assert.equal(response.statusCode, 404, response.body)
     assert.equal(getSavedAvatar(), null)
   } finally {
     await app.close()
