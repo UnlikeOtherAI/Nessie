@@ -65,7 +65,8 @@ try {
   const installer = await openPerson(browser, colleague.token, SHOTS, 'member', 390)
   people.push(installer)
   const installedId = await install(installer, teamPublished.slug, 'Installed Handover')
-  const memoryId = await verifyInstall(prisma, installedId, scope, colleague.id, teamPublished.versionId)
+  const memoryId = await verifyInstall(prisma, installedId, scope, colleague.id, teamPublished.versionId,
+    colleague.token)
   for (const path of [`/api/agents/${installedId}`, `/api/agents/${installedId}/store`,
     `/api/agent-store/versions/${teamPublished.versionId}`]) {
     assert.equal((await request(path, { token: siblingToken })).status, 404,
@@ -88,7 +89,7 @@ try {
   const otherPerson = await openPerson(browser, outsider.token, SHOTS, 'other-org')
   people.push(otherPerson)
   const otherAgentId = await install(otherPerson, publicSubmission.slug, 'Other Handover')
-  await verifyInstall(prisma, otherAgentId, otherScope, outsider.id, publicSubmission.versionId)
+  await verifyInstall(prisma, otherAgentId, otherScope, outsider.id, publicSubmission.versionId, outsider.token)
   assert.notEqual(installedId, otherAgentId)
   assert.equal((await prisma.agentListingVersion.findUniqueOrThrow({ where: { id: publicSubmission.versionId } }))
     .status, 'published')
