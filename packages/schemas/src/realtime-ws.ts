@@ -1,4 +1,5 @@
 import { ExecutorStatusChangedSchema, type ExecutorStatusChanged } from './executor-realtime.js'
+import { AppConnectionUpdatedEventSchema } from './app-connection-request.js'
 import { z } from 'zod'
 
 import {
@@ -401,8 +402,6 @@ export const CardUpdatedEventSchema = z.object({
   status: z.enum(['resolved', 'expired', 'cancelled']),
 })
 export type CardUpdatedEvent = z.infer<typeof CardUpdatedEventSchema>
-
-export const AppConnectionUpdatedEventSchema = z.object({ requestId: z.string().uuid() }).strict()
 
 // User alerts (#246): additive kinds per the #225 realtime registry.
 export const AlertCreatedEventSchema = z.object({

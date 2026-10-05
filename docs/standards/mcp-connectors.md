@@ -209,3 +209,11 @@ never from a name: `annotations.readOnlyHint === true` is a read, and a
 first-party connector's registry row `metadata["works.nessie/effect"]` of `read`
 or `draft` is allowed; every other connector tool is refused for that run
 (`McpToolEntry.financialEffect`; [the drafts-only boundary](financial-boundary.md)).
+
+Fixed-endpoint OAuth entries may resolve a sealed instance client or an
+operator issuer client when `clientSource` is `operator_or_instance`; a missing
+client returns `needs_client` on the conversation card. Xero's organisation
+selection and waiting-run continuation use the same connector lifecycle and
+explicit tool-grant writers; see [Xero](xero.md). Connection-card changes publish
+`app.connection.updated` after commit on the requesting person's WebSocket
+lane, and its presenter rechecks current access before exposing any action.

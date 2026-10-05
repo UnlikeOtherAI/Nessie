@@ -360,7 +360,8 @@ export const startOAuth = async (
 
   const token = generateState()
 
-  if (parsed.authorizationUrl && parsed.tokenUrl) {
+  if (parsed.authorizationUrl && parsed.tokenUrl
+    && (parsed.clientId || parsed.clientSource === 'operator_or_instance')) {
     try {
       await assertMcpAuthUrlsSafe(parsed, { resolveHost: input.resolveHost })
     } catch (error) {
