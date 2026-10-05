@@ -16,7 +16,7 @@ runDatabaseTest('first-party receipts admit saved owner files, refuse foreign ow
   const bytes = Buffer.from('receipt')
   const attachment = await f.prisma.attachment.create({ data: {
     organizationId: f.organizationId, uploaderId: f.userId, filename: 'receipt.pdf',
-    mime: 'application/pdf', sizeBytes: bytes.length, storageKey: `receipt-${randomUUID()}`,
+    kind: 'document', mime: 'application/pdf', sizeBytes: bytes.length, storageKey: `receipt-${randomUUID()}`,
   } })
   const sink = createConsumedSourceSink()
   let reads = 0
@@ -53,7 +53,7 @@ runDatabaseTest('first-party receipts inherit private message provenance and ref
   const message = await f.prisma.message.findFirstOrThrow({ where: { threadId: f.context.run.threadId } })
   const attachment = await f.prisma.attachment.create({ data: {
     organizationId: f.organizationId, uploaderId: f.userId, messageId: message.id, filename: 'receipt.pdf',
-    mime: 'application/pdf', sizeBytes: 7, storageKey: `receipt-${randomUUID()}`,
+    kind: 'document', mime: 'application/pdf', sizeBytes: 7, storageKey: `receipt-${randomUUID()}`,
   } })
   const sink = createConsumedSourceSink()
   const scope = { organizationId: f.context.channel.organizationId, channelId: channel.id,
