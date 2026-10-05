@@ -1,3 +1,4 @@
+import { auditAgentStoreMutation } from '../audit.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
@@ -247,13 +248,18 @@ export const takeBackVersion = async (
   versionId: string,
 ): Promise<{ detail: AgentStoreVersionDetail; listingId: string }> => {
   const managed = await loadManagedVersion(prisma, deps, actor, versionId)
-  const taken = await prisma.agentListingVersion.updateMany({
-    data: { gateDigest: null, status: 'draft', submittedAt: null, submittedByUserId: null },
-    where: { id: versionId, status: 'in_review' },
+  await prisma.$transaction(async (tx) => {
+    const taken = await tx.agentListingVersion.updateMany({
+      data: { gateDigest: null, status: 'draft', submittedAt: null, submittedByUserId: null },
+      where: { id: versionId, status: 'in_review' },
+    })
+    if (taken.count === 0) {
+      throw new AgentStoreError('AGENT_STORE_ALREADY_DECIDED', 'This version is no longer waiting for review.')
+    }
+    await auditAgentStoreMutation(tx, actor, 'agent_listing.taken_back', managed.listing.id, {
+      audience: managed.version.audience, number: managed.version.number, versionId,
+    })
   })
-  if (taken.count === 0) {
-    throw new AgentStoreError('AGENT_STORE_ALREADY_DECIDED', 'This version is no longer waiting for review.')
-  }
   return { detail: await reread(prisma, deps, actor, versionId), listingId: managed.listing.id }
 }
 

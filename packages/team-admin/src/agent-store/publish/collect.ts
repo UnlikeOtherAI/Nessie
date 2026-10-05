@@ -1,3 +1,4 @@
+import { auditAgentStoreMutation } from '../audit.js'
 import { randomBytes } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -274,6 +275,9 @@ export const createDraftVersion = async (
         id: version.id,
         organizationId: sources.agent.organizationId,
         teamId: sources.agent.teamId,
+      })
+      await auditAgentStoreMutation(tx, actor, 'agent_listing.draft_created', listingId, {
+        agentId, audience: body.audience, counts, number: sources.nextVersion, versionId: version.id,
       })
       return { audience: body.audience, counts, listingId, number: sources.nextVersion, versionId: version.id }
     })
