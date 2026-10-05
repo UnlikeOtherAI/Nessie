@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 
 import type { DesignerChatError, DesignerSendOptions } from '../../../../facades/designer/hooks'
 import type { AgentModelOption } from '../../../../lib/api-client'
@@ -21,8 +21,18 @@ type QuickSetupChat = {
  * It is the page's one conversation, so the exchange is also there on the
  * Assistant tab. What this adds is what Simple shows of it: that a run is
  * going, the level it settled on, and its closing words.
+ *
+ * `toolCalls` is the page's record of the tools the Design Assistant has
+ * called, cleared here when a run starts: a level is Suggested only when the
+ * assistant actually chose one, never because one happened to be selected.
+ * The description is the person's own words in the field the assistant
+ * rewrites, so a run that is stopped or refused puts them back.
  */
-export const useQuickSetup = (chat: QuickSetupChat, form: AgentConfigForm) => {
+export const useQuickSetup = (
+  chat: QuickSetupChat,
+  form: AgentConfigForm,
+  toolCalls: RefObject<string[]>,
+) => {
   const [running, setRunning] = useState(false)
   // Whether the last send from this control is the one the chat's error is about.
   const [ownsError, setOwnsError] = useState(false)
@@ -32,9 +42,11 @@ export const useQuickSetup = (chat: QuickSetupChat, form: AgentConfigForm) => {
   // A run the person stopped suggested nothing: whatever level is selected
   // then is theirs or the default, and its words so far are not a summary.
   const stopped = useRef(false)
+  const described = useRef('')
 
   const { error, messages, send, stop, streaming } = chat
   const { selectedModel } = form
+  const { setSystemPrompt } = form.actions
   const description = form.state.systemPrompt
   const levels = form.capabilityChoices
 
@@ -49,15 +61,25 @@ export const useQuickSetup = (chat: QuickSetupChat, form: AgentConfigForm) => {
     if (!sawStreaming.current) return
     sawStreaming.current = false
     setRunning(false)
-    if (error || stopped.current) return
+    if (stopped.current) return
+    if (error) {
+      // The assistant clears the field before it writes; a refusal must not
+      // cost the person what they typed.
+      setSystemPrompt(described.current)
+      return
+    }
     const last = messages[messages.length - 1]
     setNote(last?.role === 'assistant' && last.content.trim() ? last.content.trim() : null)
-    setSuggested(selectedModel ? { model: selectedModel.model, provider: selectedModel.provider } : null)
-  }, [error, messages, running, selectedModel, streaming])
+    setSuggested(selectedModel && toolCalls.current.includes('set_model')
+      ? { model: selectedModel.model, provider: selectedModel.provider }
+      : null)
+  }, [error, messages, running, selectedModel, setSystemPrompt, streaming, toolCalls])
 
   const suggest = useCallback(() => {
     if (!description.trim() || streaming) return
     stopped.current = false
+    described.current = description
+    toolCalls.current = []
     setNote(null)
     setOwnsError(true)
     setRunning(true)
@@ -66,12 +88,13 @@ export const useQuickSetup = (chat: QuickSetupChat, form: AgentConfigForm) => {
       // With levels set, the assistant chooses among them, cheapest first.
       ...(levels.length > 0 ? { availableModels: levels.map((level) => level.option) } : {}),
     })
-  }, [description, levels, send, streaming])
+  }, [description, levels, send, streaming, toolCalls])
 
   const stopRun = useCallback(() => {
     stopped.current = true
     stop()
-  }, [stop])
+    setSystemPrompt(described.current)
+  }, [setSystemPrompt, stop])
 
   return {
     canSuggest: Boolean(description.trim()) && !streaming,

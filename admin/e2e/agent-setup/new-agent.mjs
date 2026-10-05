@@ -244,6 +244,10 @@ const withoutLevels = async (harness) => {
   await unusable.getByText('None of your organisation\'s model choices can be used right now. Ask an administrator.')
     .waitFor({ timeout: SETTLE_MS })
   assert.equal(await unusable.locator('[data-testid^="agent-capability-level-"]').count(), 0)
+  // With no card to offer, the ordinary model field stands in — never a
+  // Custom card for a model the person did not choose.
+  await unusable.locator('#agent-model').waitFor({ timeout: SETTLE_MS })
+  assert.equal(await unusable.getByTestId('agent-capability-custom').count(), 0)
   await harness.shoot(unusable, 'new-simple-levels-unusable')
   await harness.close(unusable)
 }

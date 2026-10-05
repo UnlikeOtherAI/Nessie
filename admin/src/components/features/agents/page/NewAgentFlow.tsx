@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -63,8 +63,12 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   // No tab to switch to: in Create the conversation stays on screen while the
   // draft fills in behind it, which is what Configure then reviews.
   const pageContext = newAgentAssistantContext(t)
-  const assistant = useAgentDesignAssistant({ form, pageContext })
-  const quickSetup = useQuickSetup(assistant.chat, form)
+  // Which tools the Design Assistant has called, so Simple marks a level
+  // Suggested only when the assistant chose one.
+  const designerCalls = useRef<string[]>([])
+  const onToolCallSeen = useCallback((name: string) => { designerCalls.current.push(name) }, [])
+  const assistant = useAgentDesignAssistant({ form, onToolCallSeen, pageContext })
+  const quickSetup = useQuickSetup(assistant.chat, form, designerCalls)
   const [dockOpen, setDockOpen] = useState(true)
 
   const create = () => {

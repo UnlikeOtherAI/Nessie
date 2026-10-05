@@ -40,10 +40,10 @@ const LevelsDoorway = () => {
 
 /**
  * The body of "How capable should it be?" in every state Simple setup can be
- * in: the level cards; the one sentence when levels are set but none of their
- * models may be used here; and, on a Nessie where nobody has set levels yet,
- * the ordinary model field — a question with no answers is worse than the
- * control it stands in for.
+ * in: the level cards; and, where there is no card to offer — nobody has set
+ * levels yet, or none of their models may be used here, which is said — the
+ * ordinary model field. A question with no answers is worse than the control
+ * it stands in for.
  */
 export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = null }: CapabilitySectionProps) => {
   const { t } = useTranslation('agentSetup')
@@ -56,9 +56,12 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
     return <p className="text-sm text-[color:var(--tx3)]" role="status">{t('capability.loading')}</p>
   }
 
-  if (!form.hasModelLadder) {
+  if (form.capabilityChoices.length === 0) {
     return (
       <div className="grid gap-3">
+        {form.hasModelLadder ? (
+          <Notice size="sm" tone="warning">{tiersT('picker.noneAvailable')}</Notice>
+        ) : null}
         <AgentModelField
           agentId={agentId}
           disabled={false}
@@ -73,28 +76,23 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
           streaming={form.state.streamingField === 'model'}
           tiers={form.modelTiers}
         />
-        <LevelsDoorway />
+        {form.hasModelLadder ? null : <LevelsDoorway />}
       </div>
     )
   }
 
   return (
     <div className="grid gap-3">
-      {form.capabilityChoices.length === 0 ? (
-        <Notice size="sm" tone="warning">{tiersT('picker.noneAvailable')}</Notice>
-      ) : null}
-      {form.capabilityChoices.length > 0 || form.selectedModel ? (
-        <CapabilityChoice
-          choices={form.capabilityChoices}
-          highlighted={form.state.streamingField === 'model'}
-          label={t('capability.title')}
-          onOpenAdvanced={onOpenAdvanced}
-          onSelect={form.onModelSelect}
-          referenceCredits={form.referenceCredits}
-          selected={form.selectedModel}
-          suggested={suggested}
-        />
-      ) : null}
+      <CapabilityChoice
+        choices={form.capabilityChoices}
+        highlighted={form.state.streamingField === 'model'}
+        label={t('capability.title')}
+        onOpenAdvanced={onOpenAdvanced}
+        onSelect={form.onModelSelect}
+        referenceCredits={form.referenceCredits}
+        selected={form.selectedModel}
+        suggested={suggested}
+      />
       {modelError}
     </div>
   )

@@ -296,7 +296,7 @@ side by side (`repeat(auto-fit, minmax(13rem, 1fr))`), stacked below.
   own name (a plan's funding label as the picker words it), "Set in Advanced",
   selected, and choosing a level replaces it.
 - Levels that resolve but none of whose models may be used here: the picker's
-  existing "none available" sentence instead of cards.
+  existing "none available" sentence, then the ordinary `AgentModelField`.
 - No ladder at all: the ordinary `AgentModelField` in this section's place.
 
 A new agent starts on the lowest offered level (`useAgentConfigForm`'s leading
@@ -356,9 +356,10 @@ key) and the Advanced pattern in `admin-organization-surfaces.ts`.
 
 ## As built — wave 0
 
-Looked at on Minis at 1280 and 390 px: `admin/e2e/agent-setup/shots.mjs` walks
-every screen below over the fixture and reports any page error or read the
-fixture did not answer. Admin typecheck and lint pass.
+Looked at on Minis at 1280 and 390 px. The fixture suite
+(`pnpm --filter @nessie/admin test:e2e:agent-setup`: `run.mjs` over
+`harness.mjs`, `new-agent.mjs`, `settings.mjs`, `levels.mjs`) asserts
+Verification cases 1–10 and photographs every screen.
 
 | Piece | Where |
 |---|---|
@@ -373,7 +374,7 @@ fixture did not answer. Admin typecheck and lint pass.
 | Estimate wording | `features/model-tiers/estimate-copy.ts`, shared by the cards and the setup page |
 | Organisation inherits | `features/model-tiers/ModelTiersSettings.tsx`, `model-tiers-draft.ts` (`canInherit`, `inheritedValue`); team chips in `pages/settings/team/TeamOverridesPage.tsx` |
 | Facade | `facades/inference-models/model-tiers.ts` `useInstallationModelTiers`, `useSaveInstallationModelTiers` |
-| Copy | namespace `agentSetup` — `en-GB` is written; the other six hold the English text until wave 3. `shell.json` `modelLevels` is translated in all seven |
+| Copy | namespace `agentSetup`, translated in all seven languages; counted nouns carry each language's plural forms. `shell.json` `modelLevels` likewise |
 | Fixture | `admin/e2e/agent-setup/` (`NESSIE_AGENT_SETUP_E2E_FIXTURE`): `fixture.tsx` documents `?scenario=`, `fixture-data.ts` `?levels=`; writes, Designer requests and unanswered reads are on `window.__agentSetupFixture` |
 
 Test ids: `agent-capability`, `agent-capability-level-<n>`,
@@ -388,15 +389,22 @@ Deviations from the sections above, all deliberate:
 
 - The estimate copy is built from counted parts (`replyCount`, `taskCount`)
   so each language pluralises its own nouns.
-- The Custom card also appears when levels exist but none is usable here and
-  the agent already has a model, under the "none available" sentence.
+- The Custom card appears only beside real cards. Where no level is usable
+  the model field stands in, so a new agent never reads as "chosen in
+  Advanced" for a model nobody chose.
+- A level is marked Suggested only when the Design Assistant called
+  `set_model` in that run (`NewAgentFlow` records its tool calls for
+  `useQuickSetup`), and a run that is stopped or refused puts the person's
+  description back in the field the assistant had begun to rewrite.
+- "A level with one figure prints one" is pinned by `estimate-copy`'s unit
+  test, and the setup page's "No price is published" line is not exercised:
+  no fixture level produces either now that the figures are computed.
 - New agent, Simple, has no avatar panel: an avatar is generated on create, as
   it is when Advanced's panel is left blank.
 
-Known to be red until the later waves land: the API's construction sites of
-`EffectiveModelTiers` and `ModelTiersSettings` (wave 1), the catalogue lint
-for six locales and the admin tests that list creation modes, Advanced nav
-items and their icons (wave 3).
+Not run by the admin wave: the navigation, sidebar-menus and
+sales-ui-verification suites (the last two were edited or judged unaffected,
+not executed), and the six translated languages at real control widths.
 
 ## Verification
 
