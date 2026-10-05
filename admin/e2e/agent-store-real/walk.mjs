@@ -35,8 +35,8 @@ export const publish = async (person, sourceId, token, audience) => {
     await page.getByTestId('publish-audience').getByRole('radio', { name: /Public/ }).check()
     await page.getByLabel('What changed').fill('The handover method is ready for other organisations.')
   }
-  await page.getByLabel('Summary', { exact: true }).fill('Helps finish work and prepare a clear handover.')
-  await page.getByLabel('Description', { exact: true }).fill('A careful assistant with a repeatable handover procedure.')
+  await page.getByLabel('Summary').fill('Helps finish work and prepare a clear handover.')
+  await page.getByLabel('Description').fill('A careful assistant with a repeatable handover procedure.')
   const prepared = page.waitForResponse((response) => response.request().method() === 'POST'
     && response.url().endsWith(`/api/agents/${sourceId}/store/versions`))
   await (await headerAction(page, 'Prepare for publishing')).click()
@@ -68,7 +68,7 @@ export const install = async (person, slug, name) => {
   await page.goto(`${ADMIN_URL}/admin/agent-store/${slug}`, { waitUntil: 'domcontentloaded' })
   await page.getByTestId('agent-listing-add').click()
   const form = page.getByTestId('install-listing-form')
-  await form.getByLabel('Name', { exact: true }).fill(name)
+  await form.getByLabel('Name').fill(name)
   const model = form.getByTestId('install-model').getByRole('combobox')
   await model.click()
   await page.getByRole('listbox').getByText('store-installed', { exact: true }).click()
