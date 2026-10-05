@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
+  MODEL_TIER_LEVELS,
   useInstallationModelTiers,
   useSaveInstallationModelTiers,
   type InstallationModelTiersSettings,
@@ -14,66 +15,44 @@ import { Input } from '../../shared/FormControls'
 import { FormError, FormSuccess } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { QueryState } from '../../shared/QueryState'
+import { estimateLine } from './estimate-copy'
 import {
   draftFromInstallation,
   installationDraftProblem,
   installationDraftWrite,
   sameInstallationDraft,
   type InstallationDraft,
-  type InstallationLevelDraft,
 } from './installation-tiers-draft'
+import { samePair } from './model-tiers-draft'
 import { ModelTierLadder } from './ModelTierLadder'
+import type { Translate } from './tier-copy'
 
 /**
- * One level's estimate: what the reference amount of credits buys on it, as
- * the operator says it — so many replies, so many longer tasks. Blank is
- * unsaid. There is nothing to estimate on a level with no model.
+ * What people are being shown for one level, under its row: the estimate the
+ * server worked out for the saved model at today's prices. A model that was
+ * just changed has no figure until it is saved; a saved one without a figure
+ * says which of the two reasons it is.
  */
-const EstimateFields = ({ credits, draft, name, onChange }: {
-  credits: string
-  draft: InstallationLevelDraft
-  name: string
-  onChange: (next: Partial<InstallationLevelDraft>) => void
-}) => {
-  const { t } = useTranslation('agentSetup')
-  const disabled = draft.pair === null
-  // A figure and its word stay together when the row wraps, and the field is
-  // as wide as the number it holds rather than the row.
-  const figure = (
-    value: string,
-    label: string,
-    word: string,
-    onType: (typed: string) => void,
-  ) => (
-    <span className="inline-flex items-center gap-2">
-      <Input
-        aria-label={label}
-        disabled={disabled}
-        inputMode="numeric"
-        onChange={(event) => onType(event.target.value)}
-        placeholder="—"
-        size="compact"
-        style={{ width: '5.5rem' }}
-        value={value}
-      />
-      <span>{word}</span>
-    </span>
-  )
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[color:var(--tx2)]">
-      <span>{t('installation.estimateLead', { credits })}</span>
-      {figure(draft.replies, t('installation.repliesFor', { name }), t('installation.replies'),
-        (replies) => onChange({ replies }))}
-      {figure(draft.tasks, t('installation.tasksFor', { name }), t('installation.tasks'),
-        (tasks) => onChange({ tasks }))}
-    </div>
-  )
+const levelPreview = (
+  settings: InstallationModelTiersSettings,
+  draft: InstallationDraft,
+  index: number,
+  t: Translate,
+  language: string,
+): string | null => {
+  const pair = draft.levels[index]?.pair
+  if (!pair) return null
+  const saved = settings.preview.find((tier) => tier.level === MODEL_TIER_LEVELS[index])
+  if (!saved || !samePair(saved, pair)) return t('installation.previewAfterSave')
+  if (settings.value?.creditsPerUsd == null) return null
+  const line = estimateLine(saved.estimate, settings.value.referenceCredits, t, language)
+  return line ? t('installation.previewNow', { estimate: line }) : t('installation.previewNoPrice')
 }
 
 /**
- * The editor once the defaults have loaded. Like a scope's ladder it is saved
- * as one decision: the levels, what credits buy on each, the amount that is
- * stated for, whether the picker offers only these, and the lock.
+ * The editor once the setup has loaded. Like a scope's ladder it is saved as
+ * one decision: the levels, the two numbers an estimate is stated in, whether
+ * the picker offers only these, and the lock.
  */
 const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
   const { i18n, t } = useTranslation('agentSetup')
@@ -86,18 +65,11 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
   const draft = edited ?? saved
   const dirty = edited !== null && !sameInstallationDraft(edited, saved)
   const problem = installationDraftProblem(draft)
-  const reference = Number(draft.referenceCredits.trim())
-  const credits = Number.isFinite(reference) && reference > 0
-    ? new Intl.NumberFormat(i18n.language).format(reference)
-    : draft.referenceCredits
 
   const update = (next: Partial<InstallationDraft>) => {
     setSuccess(null)
     setEdited({ ...draft, ...next })
   }
-  const updateLevel = (index: number, next: Partial<InstallationLevelDraft>) => update({
-    levels: draft.levels.map((level, at) => at === index ? { ...level, ...next } : level),
-  })
 
   const onSave = () => {
     setError(null)
@@ -123,33 +95,49 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
         choices={settings.choices}
         idPrefix="installation-model-levels"
         levels={draft.levels}
-        onChange={(index, next) => updateLevel(index, next)}
-        renderExtra={({ index, name }) => {
-          const level = draft.levels[index]
-          return level ? (
-            <EstimateFields
-              credits={credits}
-              draft={level}
-              name={name}
-              onChange={(next) => updateLevel(index, next)}
-            />
+        onChange={(index, next) => update({
+          levels: draft.levels.map((level, at) => at === index ? next : level),
+        })}
+        renderExtra={({ index, level }) => {
+          const preview = levelPreview(settings, draft, index, t, i18n.language)
+          return preview ? (
+            <p
+              className="text-xs leading-5 text-[color:var(--tx2)]"
+              data-testid={`installation-model-levels-preview-${level}`}
+            >
+              {preview}
+            </p>
           ) : null
         }}
       />
 
-      <FormField
-        className="max-w-xs"
-        {...(problem === 'reference' ? { error: t('installation.referenceInvalid') } : {})}
-        help={t('installation.referenceHelp')}
-        label={t('installation.reference')}
-      >
-        <Input
-          inputMode="numeric"
-          onChange={(event) => update({ referenceCredits: event.target.value })}
-          size="compact"
-          value={draft.referenceCredits}
-        />
-      </FormField>
+      <div className="grid gap-5 md:grid-cols-2">
+        <FormField
+          {...(problem === 'reference' ? { error: t('installation.referenceInvalid') } : {})}
+          help={t('installation.referenceHelp')}
+          label={t('installation.reference')}
+        >
+          <Input
+            inputMode="numeric"
+            onChange={(event) => update({ referenceCredits: event.target.value })}
+            size="compact"
+            value={draft.referenceCredits}
+          />
+        </FormField>
+        <FormField
+          {...(problem === 'rate' ? { error: t('installation.rateInvalid') } : {})}
+          help={t('installation.rateHelp')}
+          label={t('installation.rate')}
+        >
+          <Input
+            inputMode="numeric"
+            onChange={(event) => update({ creditsPerUsd: event.target.value })}
+            placeholder={t('installation.ratePlaceholder')}
+            size="compact"
+            value={draft.creditsPerUsd}
+          />
+        </FormField>
+      </div>
 
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -196,9 +184,6 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
         {problem === 'needsOne' ? (
           <span className="text-xs text-[color:var(--tx3)]">{tiersT('settings.needsOne')}</span>
         ) : null}
-        {problem === 'estimate' ? (
-          <span className="text-xs text-[color:var(--danger-text)]" role="alert">{t('installation.estimateInvalid')}</span>
-        ) : null}
       </div>
       <FormError>{error}</FormError>
       <FormSuccess>{success}</FormSuccess>
@@ -207,10 +192,11 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
 }
 
 /**
- * The installation's default model levels: what every organisation starts
- * from, and what a stated amount of credits buys on each
+ * The installation's setup: the default model levels every organisation
+ * starts from, and what an estimate of their cost is stated in
  * (docs/plans/2026-10-05-agent-setup-modes.md → "Advanced › Default model
- * levels"). Instance operator only; the page gates it.
+ * levels"). The estimates themselves are the server's, from today's prices;
+ * this page only shows them. Instance operator only; the page gates it.
  */
 export const InstallationModelLevels = () => {
   const { t } = useTranslation('agentSetup')

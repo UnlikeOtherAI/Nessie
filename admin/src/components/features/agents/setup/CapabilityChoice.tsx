@@ -4,15 +4,11 @@ import { useTranslation } from 'react-i18next'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { Pill } from '../../../primitives/Pill'
 import { CostMeter } from '../../model-tiers/CostMeter'
+import { estimateLine } from '../../model-tiers/estimate-copy'
 import { tierDescription, tierName } from '../../model-tiers/tier-copy'
 import { modelOptionLabel } from '../designer/model-options'
 import { STREAMING_HIGHLIGHT_CLASS } from '../designer/streaming-highlight'
-import {
-  estimateShape,
-  hasAnyEstimate,
-  selectedCapability,
-  type CapabilityOption,
-} from './capability-options'
+import { hasAnyEstimate, selectedCapability, type CapabilityOption } from './capability-options'
 
 type CapabilityChoiceProps = {
   choices: readonly CapabilityOption[]
@@ -62,8 +58,8 @@ const RadioMark = ({ selected }: { selected: boolean }) => (
  * "How capable should it be?" — the levels in force as cards, cheapest first.
  *
  * Each card says what the level is for, what a stated amount of credits buys
- * on it when the installation's operator has said, and — in small type, the
- * one thing a simple choice must never hide — the model it runs on. A
+ * on it at today's model prices, and — in small type, the one thing a simple
+ * choice must never hide — the model it runs on. A
  * selection that is not a level (a person's own plan, a model picked in
  * Advanced) is shown as Custom rather than as nothing chosen.
  */
@@ -83,18 +79,6 @@ export const CapabilityChoice = ({
   const name = useId()
   const current = selectedCapability(choices, selected)
   const custom = selected !== null && current === null
-  const number = new Intl.NumberFormat(i18n.language)
-
-  const estimateLine = (choice: CapabilityOption): string | null => {
-    const shape = estimateShape(choice.tier.estimate)
-    if (!shape || referenceCredits === null) return null
-    const { replies, tasks } = choice.tier.estimate ?? { replies: null, tasks: null }
-    return t(`capability.estimate.${shape}`, {
-      credits: number.format(referenceCredits),
-      replies: replies === null ? '' : t('capability.estimate.replyCount', { count: replies, formatted: number.format(replies) }),
-      tasks: tasks === null ? '' : t('capability.estimate.taskCount', { count: tasks, formatted: number.format(tasks) }),
-    })
-  }
 
   return (
     <fieldset
@@ -110,7 +94,7 @@ export const CapabilityChoice = ({
           const isSelected = current === choice
           const isSuggested = suggested !== null
             && suggested.provider === choice.option.provider && suggested.model === choice.option.model
-          const estimate = estimateLine(choice)
+          const estimate = estimateLine(choice.tier.estimate, referenceCredits, t, i18n.language)
           return (
             <label
               className={cardClass(isSelected, disabled)}

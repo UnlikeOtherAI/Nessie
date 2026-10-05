@@ -16,7 +16,8 @@ import { AgentModelOptionFieldsSchema } from './agent-model-catalog.js'
  * Plan: docs/plans/2026-09-28-simple-model-choices.md. Rule:
  * docs/standards/inference-model-availability.md → "Simple model choices".
  * The installation's defaults, the always-resolved ladder and the credit
- * estimates Simple agent setup shows: docs/plans/2026-10-05-agent-setup-modes.md.
+ * estimates Simple agent setup shows, computed from today's published prices:
+ * docs/plans/2026-10-05-agent-setup-modes.md.
  */
 
 /** Fixed levels, so the 1–5 cost cue stays meaningful and the default names translatable. */
@@ -48,15 +49,19 @@ export const ModelTiersValueSchema = z.object({
 export type ModelTiersValue = z.infer<typeof ModelTiersValueSchema>
 
 /**
- * What the installation's operator says a reference amount of credits buys on
- * one level: so many typical replies, so many longer tasks. An authored
- * expectation, never arithmetic over tokens, provider prices or money — those
- * stay UOA's and Ledger's (docs/standards/customer-billing.md). Either figure
- * may be left unsaid.
+ * What a reference amount of credits buys on one model, worked out when it is
+ * asked for: so many typical replies, so many longer tasks. Nobody types
+ * these. The server computes them from the price the model service publishes
+ * for the model today, so they move when prices do
+ * (`estimateModelTierYield`). A figure is null when it cannot be said — no
+ * published price, or less than one.
+ *
+ * It is a display estimate and nothing else: never a charge, a limit or a
+ * statement line. Those stay UOA's (docs/standards/customer-billing.md).
  */
 export const ModelTierEstimateSchema = z.object({
-  replies: z.number().int().positive().max(10_000_000).nullable(),
-  tasks: z.number().int().positive().max(10_000_000).nullable(),
+  replies: z.number().int().positive().max(1_000_000_000).nullable(),
+  tasks: z.number().int().positive().max(1_000_000_000).nullable(),
 })
 export type ModelTierEstimate = z.infer<typeof ModelTierEstimateSchema>
 
@@ -65,9 +70,29 @@ export const MODEL_TIER_REFERENCE_CREDITS_DEFAULT = 1000
 export const MODEL_TIER_REFERENCE_CREDITS_MIN = 100
 export const MODEL_TIER_REFERENCE_CREDITS_MAX = 10_000_000
 
+/**
+ * How many credits one US dollar of model cost consumes on this installation:
+ * UOA's fixed 1,000 credits to the dollar times the tariff's markup, so 1,300
+ * at the default 30%. The operator states it once on the setup page; it is a
+ * commercial term, which changes rarely, where prices change all the time.
+ */
+export const MODEL_TIER_CREDITS_PER_USD_MIN = 1
+export const MODEL_TIER_CREDITS_PER_USD_MAX = 1_000_000
+
+/**
+ * What "a typical reply" and "a longer task" mean in tokens. Fixed, so the
+ * levels compare like for like: a reply is one turn with its instructions,
+ * tools and recent history; a longer task is a piece of multi-step work —
+ * research and a written result — of some twenty turns.
+ */
+export const MODEL_TIER_REFERENCE_WORKLOADS = {
+  reply: { inputTokens: 8_000, outputTokens: 600 },
+  task: { inputTokens: 200_000, outputTokens: 10_000 },
+} as const
+
 /** A level as a person choosing one sees it: the level, and what credits buy on it. */
 export const EffectiveModelTierSchema = ModelTierSchema.extend({
-  /** The operator's estimate for this level's model; null when none was stated. */
+  /** Computed from today's published price; null when the price is unknown. */
   estimate: ModelTierEstimateSchema.nullable(),
 })
 export type EffectiveModelTier = z.infer<typeof EffectiveModelTierSchema>
@@ -78,7 +103,8 @@ export type EffectiveModelTier = z.infer<typeof EffectiveModelTierSchema>
  * `enabled` and `tiers` are the model picker's: `tiers` is empty when simple
  * choices are off, and sorted by level. `ladder` is the levels in force
  * whether or not the picker is restricted to them — installation, then
- * organisation, then team — which is what Simple agent setup offers. It is
+ * organisation, then team — which is what Simple agent setup offers, each
+ * with its estimate at today's prices whichever scope chose its model. It is
  * empty only when no scope has set a level. `referenceCredits` is the amount
  * every estimate on the ladder is stated for, null when the ladder carries
  * none. Both default, so an answer from before they existed still parses.
@@ -148,36 +174,41 @@ export const WriteModelTiersSettingsBodySchema = z.object({
 export type WriteModelTiersSettingsBody = z.infer<typeof WriteModelTiersSettingsBodySchema>
 
 /**
- * The installation's default levels: what every organisation starts from,
- * set by the instance operator on Advanced › Default model levels.
- *
- * A level here also carries the operator's estimate of what
- * `referenceCredits` buys on it. Estimates follow the model, not the level:
- * an organisation or team that maps a level to a model the installation's
- * ladder also names shows that model's estimate, and any other model shows
- * none — only the operator knows what a model costs here.
+ * The installation's setup: the default levels every organisation starts
+ * from, and the two things an estimate needs that no price list carries —
+ * the amount of credits to state it for, and how many credits a dollar of
+ * model cost consumes here. Set by the instance operator on Advanced ›
+ * Default model levels. It holds no price and no estimate.
  */
-export const InstallationModelTierSchema = ModelTierSchema.extend({
-  estimate: ModelTierEstimateSchema.nullable(),
-})
-export type InstallationModelTier = z.infer<typeof InstallationModelTierSchema>
-
 export const InstallationModelTiersValueSchema = z.object({
   /** The default for "the model picker offers only the levels". */
   enabled: z.boolean(),
-  tiers: z.array(InstallationModelTierSchema).max(5),
+  tiers: z.array(ModelTierSchema).max(5),
   referenceCredits: z.number().int()
     .min(MODEL_TIER_REFERENCE_CREDITS_MIN)
     .max(MODEL_TIER_REFERENCE_CREDITS_MAX),
+  /**
+   * Credits consumed per US dollar of model cost; null on an installation
+   * that does not charge credits, which then shows no estimates anywhere.
+   */
+  creditsPerUsd: z.number().int()
+    .min(MODEL_TIER_CREDITS_PER_USD_MIN)
+    .max(MODEL_TIER_CREDITS_PER_USD_MAX)
+    .nullable(),
 })
 export type InstallationModelTiersValue = z.infer<typeof InstallationModelTiersValueSchema>
 
 /** `GET` / `PUT /api/inference/model-tiers/installation` — instance operator only. */
 export const InstallationModelTiersSettingsSchema = z.object({
-  /** null until the operator has saved a ladder. */
+  /** null until the operator has saved a setup. */
   value: InstallationModelTiersValueSchema.nullable(),
   /** Organisations (and so their teams) may not set their own levels. */
   locked: z.boolean(),
+  /**
+   * The saved levels with what the saved amount of credits buys on each at
+   * today's prices — what people are being shown now. Empty until saved.
+   */
+  preview: z.array(EffectiveModelTierSchema),
   /** Every live Ledger pair, unfiltered by any organisation; null when unreadable. */
   choices: z.array(ModelTierChoiceSchema).nullable(),
   catalogueError: z.object({ code: z.string(), message: z.string() }).nullable(),
@@ -249,3 +280,40 @@ export const findModelTiersStructureProblem = (
 /** A ladder with its levels in order, which is how every reader wants it. */
 export const sortModelTiers = (tiers: readonly ModelTier[]): ModelTier[] =>
   [...tiers].sort((a, b) => a.level - b.level)
+
+/** A published token price in US dollars per million tokens; null is unpublished. */
+export type ModelTierTokenPrice = { inputPerMillion: number | null; outputPerMillion: number | null }
+
+// Two significant figures, rounded down: a figure that reads as the estimate
+// it is, and never promises more than the arithmetic gave.
+const roundedDown = (value: number): number | null => {
+  if (!Number.isFinite(value) || value < 1) return null
+  const magnitude = 10 ** Math.max(0, Math.floor(Math.log10(value)) - 1)
+  return Math.floor(value / magnitude) * magnitude
+}
+
+/**
+ * What `referenceCredits` buys on a model priced at `price`, in typical
+ * replies and longer tasks ({@link MODEL_TIER_REFERENCE_WORKLOADS}).
+ *
+ * Null when it cannot honestly be said: no conversion (`creditsPerUsd` null),
+ * a price with either rate unpublished, or a model that costs nothing — a
+ * free model has no credits-per-reply to divide by.
+ */
+export const estimateModelTierYield = (input: {
+  creditsPerUsd: number | null
+  price: ModelTierTokenPrice | null
+  referenceCredits: number
+}): ModelTierEstimate | null => {
+  const { creditsPerUsd, price, referenceCredits } = input
+  if (creditsPerUsd === null || !price) return null
+  const { inputPerMillion, outputPerMillion } = price
+  if (inputPerMillion === null || outputPerMillion === null) return null
+  const count = (workload: { inputTokens: number; outputTokens: number }): number | null => {
+    const usd = (workload.inputTokens * inputPerMillion + workload.outputTokens * outputPerMillion) / 1_000_000
+    return usd > 0 ? roundedDown(referenceCredits / (usd * creditsPerUsd)) : null
+  }
+  const replies = count(MODEL_TIER_REFERENCE_WORKLOADS.reply)
+  const tasks = count(MODEL_TIER_REFERENCE_WORKLOADS.task)
+  return replies === null && tasks === null ? null : { replies, tasks }
+}

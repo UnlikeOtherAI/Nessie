@@ -26,13 +26,14 @@ import { inferenceModelKeys } from './keys'
  */
 
 export {
+  MODEL_TIER_CREDITS_PER_USD_MAX,
+  MODEL_TIER_CREDITS_PER_USD_MIN,
   MODEL_TIER_LEVELS,
   MODEL_TIER_REFERENCE_CREDITS_DEFAULT,
   MODEL_TIER_REFERENCE_CREDITS_MAX,
   MODEL_TIER_REFERENCE_CREDITS_MIN,
   type EffectiveModelTier,
   type EffectiveModelTiers,
-  type InstallationModelTier,
   type InstallationModelTiersSettings,
   type InstallationModelTiersValue,
   type ModelTier,
@@ -133,10 +134,11 @@ export const useSaveModelTierSettings = () => {
 const INSTALLATION_PATH = '/api/inference/model-tiers/installation'
 
 /**
- * The installation's default levels (`GET /api/inference/model-tiers/installation`):
- * what every organisation starts from, with the operator's estimate of what
- * credits buy on each. Instance operator only, so `enabled` lets the page ask
- * only when the viewer is one.
+ * The installation's setup (`GET /api/inference/model-tiers/installation`):
+ * the default levels every organisation starts from, what an estimate is
+ * stated in, and — as `preview` — what people are being shown at today's
+ * prices. Instance operator only, so `enabled` lets the page ask only when
+ * the viewer is one.
  */
 export const useInstallationModelTiers = (enabled = true) => {
   const apiClient = useApiClient()

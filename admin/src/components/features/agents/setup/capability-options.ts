@@ -1,6 +1,7 @@
-import type { EffectiveModelTier, ModelTierEstimate } from '../../../../facades/inference-models/model-tiers'
+import type { EffectiveModelTier } from '../../../../facades/inference-models/model-tiers'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { modelOptionSource } from '../designer/model-options'
+import { estimateShape } from '../../model-tiers/estimate-copy'
 
 /**
  * Simple setup's "How capable should it be?": the levels in force, as the
@@ -52,19 +53,6 @@ export const selectedCapability = (
   selected && modelOptionSource(selected) === 'ledger'
     ? choices.find((choice) => samePair(choice.option, selected)) ?? null
     : null
-
-/**
- * Which sentence an estimate is: both figures, one, or none worth a line.
- * The catalogue has one key per shape so each language orders it itself.
- */
-export type EstimateShape = 'both' | 'replies' | 'tasks'
-
-export const estimateShape = (estimate: ModelTierEstimate | null): EstimateShape | null => {
-  if (!estimate) return null
-  if (estimate.replies !== null && estimate.tasks !== null) return 'both'
-  if (estimate.replies !== null) return 'replies'
-  return estimate.tasks !== null ? 'tasks' : null
-}
 
 /** Whether any card would print an estimate, which is when the footnote is owed. */
 export const hasAnyEstimate = (choices: readonly CapabilityOption[]): boolean =>
