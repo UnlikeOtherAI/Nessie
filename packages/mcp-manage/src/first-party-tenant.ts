@@ -60,7 +60,9 @@ export const writeFirstPartyTenant = async (
   }
   await db.mcpServerInstance.update({
     where: { id: input.instanceId },
-    data: { transportConfig: { ...(record(instance.transportConfig) as Record<string, Prisma.InputJsonValue>), [TENANT_KEY]: tenant } },
+    data: { transportConfig: {
+      ...(record(instance.transportConfig) as Record<string, Prisma.InputJsonValue>), [TENANT_KEY]: tenant,
+    } },
   })
   return tenant
 }

@@ -451,6 +451,10 @@ export const completeOAuth = async (
     credentialRef,
     transportUrl: record.transportUrl,
   })
+  if (firstPartyProviderOf(catalog?.defaultTransportConfig)) await input.prisma.agentAppConnectionRequest.updateMany({
+    where: { mcpInstanceId: record.instanceId, requestedByUserId: record.actorId, status: 'connecting' },
+    data: { status: 'awaiting_grant' },
+  })
   return { instanceId: record.instanceId }
 }
 
