@@ -169,6 +169,37 @@ test('PATCH /api/auth/me/preferences stores the navigation style beside the othe
   await app.close()
 })
 
+test('PATCH /api/auth/me/preferences stores the agent setup mode beside the other preferences', async () => {
+  const { app, state } = makeApp({ theme: 'forest', navigationStyle: 'tree', pushEnabled: false })
+
+  const advanced = await app.inject({
+    method: 'PATCH',
+    url: '/api/auth/me/preferences',
+    payload: { agentSetupMode: 'advanced' },
+  })
+  assert.equal(advanced.statusCode, 200)
+  assert.deepEqual(state.stored, {
+    agentSetupMode: 'advanced', navigationStyle: 'tree', pushEnabled: false, theme: 'forest',
+  })
+  assert.equal(advanced.json().data.user.preferences.agentSetupMode, 'advanced')
+
+  // Switching back keeps every other key, and an unrelated save keeps the mode.
+  await app.inject({ method: 'PATCH', url: '/api/auth/me/preferences', payload: { agentSetupMode: 'simple' } })
+  await app.inject({ method: 'PATCH', url: '/api/auth/me/preferences', payload: { fontScale: 'small' } })
+  assert.deepEqual(state.stored, {
+    agentSetupMode: 'simple', fontScale: 'small', navigationStyle: 'tree', pushEnabled: false, theme: 'forest',
+  })
+
+  const unknown = await app.inject({
+    method: 'PATCH',
+    url: '/api/auth/me/preferences',
+    payload: { agentSetupMode: 'assistant' },
+  })
+  assert.equal(unknown.statusCode, 400)
+  assert.equal((state.stored as { agentSetupMode?: string }).agentSetupMode, 'simple')
+  await app.close()
+})
+
 test('PATCH /api/auth/me/preferences refuses a navigation style it does not know', async () => {
   const { app, state } = makeApp({ navigationStyle: 'tree' })
 

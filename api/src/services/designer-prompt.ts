@@ -190,9 +190,39 @@ export type DesignerPromptInput = {
   availableModels: DesignerChatInput['availableModels']
   organizationId: string
   pageContext?: DesignerChatInput['pageContext']
+  /**
+   * Simple setup's "Suggest a setup", as the client says it is — a mode the
+   * screen is in, never read out of the message (`AGENTS.md` → "Natural-language
+   * intent is model-judged"). It adds one directive to this turn's
+   * instructions; the conversation itself is unchanged.
+   */
+  quickSetup?: boolean
   /** True when the deployment can actually reach the Ledger search route. */
   webSearchAvailable: boolean
 }
+
+/**
+ * The one directive Simple setup adds. The models it may choose from arrive
+ * as the levels, cheapest first, so "the lowest that can do the work" is the
+ * earliest capable entry. Web access is the `web` category's ordinary
+ * builtins and nothing else; every other control stays as the person left it,
+ * because Simple asks only these questions.
+ */
+export const DESIGNER_QUICK_SETUP_DIRECTIVE = [
+  'Simple setup, for this turn:',
+  '- The person is in Simple setup and has described the agent in their',
+  '  message. Fill in the draft from that description now, without asking a',
+  '  question unless the description is unusable.',
+  '- Set a short name and a role, and write the agent\'s instructions.',
+  '- Choose the model yourself with set_model, even if one is already',
+  '  selected: the lowest offered model that can do the work. The',
+  '  available-models guide lists the offered models cheapest first, so take',
+  '  the earliest entry capable of this work.',
+  '- Switch web_search, web_fetch and http_fetch on only if the work needs',
+  '  public or current information from the web, and off otherwise. Change no',
+  '  other tool.',
+  '- Then say in at most two sentences what you chose and why.',
+].join('\n')
 
 export const buildDesignerSystemPrompt = (
   input: DesignerPromptInput,
@@ -288,5 +318,6 @@ export const buildDesignerSystemPrompt = (
     '- The person can move this conversation into a full chat with you at any',
     '  time with "Continue in chat", which carries the current draft over.',
     '- You are filling in the form in front of the person; never say an agent has been created or changed before save.',
+    ...(input.quickSetup ? ['', DESIGNER_QUICK_SETUP_DIRECTIVE] : []),
   ].join('\n')
 }
