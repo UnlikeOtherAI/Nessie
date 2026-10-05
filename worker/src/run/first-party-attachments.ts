@@ -1,7 +1,7 @@
 import { collectStream, type FileService } from '@nessie/runtime'
 import type { FirstPartyAttachmentLoader } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { fileServiceFor } from './file-service.js'
 import { admitAttachmentRead, type AttachmentReadContext } from './pa-tools/attachment-read-access.js'
@@ -13,7 +13,7 @@ import { admitAttachmentRead, type AttachmentReadContext } from './pa-tools/atta
  */
 
 type RunFileScope = {
-  organizationId: AuthorizedActionContext['tenant']['organizationId']
+  organizationId: string
   /** The run's own channel: an autonomous run with no person reads only files posted there. */
   channelId: string
   owningTeamId: string | null
@@ -22,14 +22,16 @@ type RunFileScope = {
 }
 
 /** Shared admission keeps saved files and message files under the same live access rules. */
-const findRunReadableAttachment = async (prisma: PrismaClient, scope: RunFileScope, attachmentId: string) => {
+export const admitRunAttachmentRead = async (prisma: PrismaClient, scope: RunFileScope, attachmentId: string) => {
   const attachment = await prisma.attachment.findFirst({
     where: { id: attachmentId, organizationId: scope.organizationId },
   })
   if (!attachment) return null
   const context: AttachmentReadContext = {
     prisma, actorContext: scope.actorContext, consumedSources: scope.consumedSources,
-    channel: { id: scope.channelId, organizationId: scope.organizationId, owningTeamId: scope.owningTeamId },
+    channel: {
+      id: scope.channelId, organizationId: parseOrganizationId(scope.organizationId), owningTeamId: scope.owningTeamId,
+    },
   }
   try {
     await admitAttachmentRead(context, attachment)
@@ -46,7 +48,7 @@ export const createRunAttachmentLoader = (
   },
 ): FirstPartyAttachmentLoader =>
   async (attachmentId, { maxBytes }) => {
-    const attachment = await findRunReadableAttachment(prisma, scope, attachmentId)
+    const attachment = await admitRunAttachmentRead(prisma, scope, attachmentId)
     if (!attachment) return { kind: 'refused', reason: 'not_found' }
     const sizeBytes = Number(attachment.sizeBytes)
     // Refused from the row, before a byte is read.

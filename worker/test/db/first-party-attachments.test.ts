@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import { randomUUID } from 'node:crypto'
-import { createRunAttachmentLoader } from '../../src/run/first-party-attachments.js'
+import { blocksPrivateConversationWrite } from '../../src/run/execute/private-conversation-write-gate.js'
+import { admitRunAttachmentRead, createRunAttachmentLoader } from '../../src/run/first-party-attachments.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { seedSpreadsheetRun } from './spreadsheet-fixture.js'
 import { runDatabaseTest } from './support.js'
@@ -9,6 +10,9 @@ import { runDatabaseTest } from './support.js'
 runDatabaseTest('first-party receipts admit saved owner files, refuse foreign owners and refresh membership', async (t) => {
   const f = await seedSpreadsheetRun('receipt-access')
   t.after(f.cleanup)
+  f.context.actorContext = { ...f.context.actorContext,
+    actor: { actorType: 'user', actorId: f.userId, roles: ['owner'] },
+  }
   const bytes = Buffer.from('receipt')
   const attachment = await f.prisma.attachment.create({ data: {
     organizationId: f.organizationId, uploaderId: f.userId, filename: 'receipt.pdf',
@@ -39,6 +43,9 @@ runDatabaseTest('first-party receipts admit saved owner files, refuse foreign ow
 runDatabaseTest('first-party receipts inherit private message provenance and refuse another team', async (t) => {
   const f = await seedSpreadsheetRun('receipt-private')
   t.after(f.cleanup)
+  f.context.actorContext = { ...f.context.actorContext,
+    actor: { actorType: 'user', actorId: f.userId, roles: ['owner'] },
+  }
   const channel = await f.prisma.channel.update({
     where: { id: f.context.channel.id }, data: { visibility: 'private' },
   })
@@ -53,7 +60,18 @@ runDatabaseTest('first-party receipts inherit private message provenance and ref
     owningTeamId: f.teamId, actorContext: f.context.actorContext, consumedSources: sink }
   const files = { openStream: async () => ({ stream: Readable.from(Buffer.from('receipt')), attachment }) }
   assert.equal((await createRunAttachmentLoader(f.prisma, scope, files)(attachment.id, { maxBytes: 1024 })).kind, 'file')
-  assert.ok(sink.scopes().some((entry) => entry.scopeType === 'channel' && entry.scopeId === channel.id))
+  assert.ok(sink.list().some((entry) => entry.scopeType === 'channel' && entry.scopeId === channel.id))
+  assert.ok(sink.privateConversationSources().length > 0)
+  assert.equal(blocksPrivateConversationWrite({
+    context: { consumedSources: sink, agent: { agentKind: 'shared' } } as never,
+    isExternal: true, toolName: 'xero_bill_attach',
+  }), true, 'existing external gate closes private receipt exports')
+  await f.prisma.messageBasisScope.create({ data: {
+    organizationId: f.organizationId, messageId: message.id, scopeType: 'user', scopeId: randomUUID(),
+  } })
+  assert.equal(await admitRunAttachmentRead(f.prisma, scope, attachment.id), null,
+    'channel membership does not reveal a message carrying unavailable private source')
+  await f.prisma.messageBasisScope.deleteMany({ where: { messageId: message.id } })
   const otherTeam = randomUUID()
   const actorContext = { ...scope.actorContext, tenant: { ...scope.actorContext.tenant, teamId: otherTeam } }
   assert.deepEqual(await createRunAttachmentLoader(f.prisma, {
