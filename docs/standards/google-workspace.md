@@ -94,3 +94,19 @@ file is the rule**.
   state-accurate: a held draft, an Undo, a final delivery, and an ambiguous
   provider outcome are separate records; an audit outage never changes the
   mail state. Details: `CLAUDE.md` → the Google bullets.
+- **An attachment is read or saved as the mailbox's owner, and only saving
+  keeps a file.** `gmail_attachment_read` returns an attachment's text and
+  stores nothing; a PDF or any other binary answers with its size.
+  `gmail_attachment_save` takes the same `gmail.read` capability and explicit
+  grant and no approval — it reads the mailbox, it sends nothing — and is not
+  `safe`, because it stores a file. It stores the bytes through the one
+  `FileService` as the owner's pending upload, named and typed from the
+  message's own listing, and answers `attachment id=…` for `attachment_read`
+  (a PDF reads as text, page by page) and `send_message attachmentIds`
+  ([file storage](file-storage.md)). The owner's `user` scope is stamped before
+  a byte is fetched, as for every Gmail read. An attachment over 25 MiB is
+  refused in words, and the fetch stops streaming at that bound. Gmail can mint
+  a fresh attachment id each time it lists a message, so an id missing from the
+  fresh listing still fetches the bytes and is matched to the one listed
+  attachment of exactly that size; different files of the same size are
+  refused rather than guessed between.
