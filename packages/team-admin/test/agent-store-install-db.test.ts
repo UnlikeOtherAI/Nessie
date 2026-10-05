@@ -98,6 +98,10 @@ dbTest('an added agent is the installer’s, on their choices, with what the lis
       const { cleanup, deps } = agentStoreTestDeps(prisma, { modelCatalogue: async () => ledger.access })
       try {
         const { listing, pictureId } = await seedListing(prisma, seed, deps)
+        const storageProject = await prisma.project.create({ data: {
+          name: 'Destination storage root', organizationId: seed.otherOrganization.id, channelRoot: true,
+        } })
+        assert.equal(storageProject.teamId, null, 'the storage envelope does not supply the agent audience')
         const asStranger = seed.actor(seed.stranger.id, 'owner', seed.otherTeam.id, seed.otherOrganization.id)
         const plan = await buildInstallPlan(prisma, deps, asStranger, listing.slug)
         assert.deepEqual(plan.model, MODEL, 'the recommendation resolved for this team')
@@ -121,10 +125,14 @@ dbTest('an added agent is the installer’s, on their choices, with what the lis
         assert.equal(copy.filename, 'agent-picture', 'no original attachment filename travels')
         const core = await prisma.knowledgePage.findMany({
           where: { space: { ownerAgentId: agent.id }, documentRole: { in: ['identity', 'working_rules'] } },
-          select: { id: true, publishedVersion: { select: { origin: true, trust: true,
+          select: { id: true, teamId: true, publishedVersion: { select: { origin: true, trust: true,
             attachmentId: true } } },
         })
         assert.equal(core.length, 2)
+        const documentHome = await prisma.knowledgeSpace.findFirstOrThrow({ where: { ownerAgentId: agent.id } })
+        assert.equal(documentHome.projectId, storageProject.id)
+        assert.equal(documentHome.teamId, seed.otherTeam.id, 'the home inherits the agent team, not the storage project')
+        assert.ok(core.every((page) => page.teamId === seed.otherTeam.id), 'core downloads retain the selected team')
         assert.ok(core.every((page) => page.publishedVersion?.origin === 'import'
           && page.publishedVersion.trust === 'unverified_import'), 'canonical instructions carry import provenance')
         for (const page of core) {
@@ -145,6 +153,7 @@ dbTest('an added agent is the installer’s, on their choices, with what the lis
           where: { kind: 'file', space: { ownerAgentId: agent.id }, title: 'Refund steps' },
         })
         assert.equal(pages.length, 1)
+        assert.equal(pages[0]?.teamId, seed.otherTeam.id, 'imported documents retain the selected team')
         const documentFile = await prisma.attachment.findUniqueOrThrow({
           where: { id: pages[0]?.publishedVersion?.attachmentId ?? '' },
         })
