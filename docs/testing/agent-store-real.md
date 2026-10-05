@@ -9,7 +9,8 @@ includes database rollback checks; it complements the browser evaluation and
 the required CI checks.
 Also run the same task with `--filter=@nessie/knowledge` when changing canonical
 instruction writers: it covers document integrity, stale two-file updates,
-foreign attachment bindings and successful replacement binding.
+foreign attachment bindings, successful replacement binding and document-home
+provisioning, including its legacy storage-root and concurrent creation cases.
 
 `pnpm --filter @nessie/admin test:e2e:agent-store-real` exercises verification
 row 30 of [the delivery plan](../plans/2026-10-05-agent-store/05-delivery.md).
@@ -83,3 +84,8 @@ radio is checked; the accessible radio itself is visually hidden by the shared p
 Public preparation flags the fixture model name's shared word with actor names.
 The publisher opens both expected configuration passages and explicitly keeps
 those findings through the real UI before the public gate can become ready.
+
+The destination organisation receives the production bootstrap's canonical
+default policies through `seedDefaultPolicies`. The harness loads that TypeScript
+helper with the workspace's `tsx` loader. This models normal organisation setup
+and retains the real knowledge policy check; no custom allow rule is added.
