@@ -387,7 +387,12 @@ the whole plan.
 - C4 A scripted-model run of the whole method against a scripted Xero and a
   fixture mailbox: rulebook read first, one choice card per unknown, counted
   steps, drafts with attachments, register rows `Drafted`, a second
-  conversation that repeats nothing.
+  conversation that repeats nothing. `worker/test/db/cfo-scripted-method.test.ts`
+  exercises this through the real agentic loop, stored spreadsheets and receipt
+  bytes, with a scripted mailbox and Xero HTTP transport. The person’s card
+  answer is supplied as the next conversation input; real press and resume
+  semantics are covered separately by the card API suites. This fixture does
+  not verify a full executor run or the CFO prompt’s model behaviour.
 - **Live L7** is the live proof in
   [waves-and-verification.md](waves-and-verification.md).
 
