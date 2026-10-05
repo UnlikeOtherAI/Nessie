@@ -61,7 +61,7 @@ export const findActiveThreadRun = async (
 /**
  * What a working run writes on its task when it takes messages that were
  * waiting for it (`claimSteeringMessages`, `thread-steering.ts`): the ids it
- * took, so its terminal cleanup can find their working markers.
+ * took, which the redelivery guard below and the run's terminal cleanup read.
  */
 export const RUN_STEERED_EVENT = 'run.steered'
 
