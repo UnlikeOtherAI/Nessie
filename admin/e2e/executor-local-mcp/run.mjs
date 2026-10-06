@@ -189,7 +189,8 @@ try {
   const page = await context.newPage()
   await mkdir(screenshots, { recursive: true })
   for (const testCase of cases) {
-    await page.goto(`${ADMIN_URL}/e2e/executor-local-mcp/index.html?scenario=${testCase.scenario}`)
+    // A cold Vite compile of the first scenario can outlast the default 30 s.
+    await page.goto(`${ADMIN_URL}/e2e/executor-local-mcp/index.html?scenario=${testCase.scenario}`, { timeout: 90_000 })
     // Readiness is the heading of the section under test, rather than the
     // executor's label: the label renders for every scenario whether or not
     // this panel mounted, so it would go green on a page that failed to
