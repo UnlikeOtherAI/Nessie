@@ -566,9 +566,11 @@ and how close requests work is in
 
 ## The executor page
 
-A person sees what is running on their machine, and ends it, under the coding
-bridge's status in the executor page's **Local apps** section (Sessions tab;
-`ExecutorLocalMcpPanel` → `ExecutorCodingSessions`). It reads
+A person sees what is running on their machine, and ends it, on the computer
+page's **Sessions** tab (`ComputerSessionsTab`, filled by
+`useComputerPageData`), beside the sessions they may watch; the coding
+bridge's own status stays in Overview's Local apps (`ExecutorLocalMcpPanel`).
+It reads
 `GET /api/executors/:executorId/coding-sessions`, answered only to the people
 who may manage the machine (404 for everyone else), as `{canClose, sessions}`:
 
@@ -592,11 +594,12 @@ who may manage the machine (404 for everyone else), as `{canClose, sessions}`:
   can; on a shared machine, which runs no session anyone drove, nobody has
   Close.
 
-Each row says its status in words — Starting, Working, Waiting for input,
-Interrupted, Failed or Closed — and why it stopped as a sentence ("the
-computer was turned off"), never the categorical value
-(`sessionStatusSentence` and `sessionReasonWords` in
-`admin/src/lib/status-sentences.ts`).
+Each row says its status in words — Working, Waiting for the agent,
+Finished, Stopped with an error or State unknown — and why it stopped as a
+sentence ("the computer was turned off"), never the categorical value
+(`sessionReasonWords` in `admin/src/lib/status-sentences.ts`). A session the
+reader may watch, but that the report no longer carries, is listed under
+Earlier as finished.
 
 Close posts `POST /api/executors/:executorId/coding-sessions/close {ownerKey,
 sessionId}`, the pair exactly as the list gave it. Anyone else who manages the
@@ -614,8 +617,8 @@ it is: a session that ended leaves, one that started arrives, each row's
 "updated … ago" counts from the latest read, and a closing row goes once a
 report no longer carries the session, which takes up to the report's
 two-minute refresh. A report whose bridge status has
-no `codingSessions` says "Open coding sessions have not been checked yet" and
-asks the API nothing.
+no `codingSessions` says the computer has not said yet which coding sessions
+are open, and asks the API for no list.
 
 ## What the bridge reports
 

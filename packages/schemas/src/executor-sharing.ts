@@ -13,6 +13,10 @@ export const ExecutorSharingUpdateSchema = z.object({
   teamId: z.string().uuid(), change: ExecutorSharingChangeSchema,
 }).strict()
 
+/** A computer's name as Nessie shows it; only someone who manages the computer may change it. */
+export const ExecutorRenameSchema = z.object({ label: z.string().trim().min(1).max(120) }).strict()
+export type ExecutorRename = z.infer<typeof ExecutorRenameSchema>
+
 export const ExecutorSharingViewSchema = z.object({
   executorId: z.string().uuid(),
   teamId: z.string().uuid(),
