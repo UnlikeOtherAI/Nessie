@@ -3,10 +3,9 @@
  *
  * A catalogue app whose tools are Nessie's code, dispatched in-process: the
  * manifest the registry projects, one handler per tool, the one function that
- * sends a request to Xero, and the request allow-list that function asks
- * first. It can read the books and create or change draft supplier bills,
- * their files and contacts; no code path in it approves, authorises, voids,
- * deletes, emails or pays anything.
+ * sends a request with credential destination and payload validity checks.
+ * Named draft handlers preserve their draft contract; the transport does not
+ * impose accounting policy on other operations.
  */
 
 export * from './xero-catalogue.js'

@@ -96,11 +96,12 @@ export const notADraftBill = (error: unknown): XeroToolResult | null => {
 export const billDraftUpdate = async (session: XeroSession, input: BillDraftUpdateInput): Promise<XeroToolResult> => {
   let outcome: XeroOutcome
   try {
-    // The sender reads the bill first and the allow-list refuses unless it is still a draft supplier bill.
+    // This explicitly draft-named tool reads the bill before changing it.
     outcome = await sendXeroRequest(session, {
       method: 'POST',
       url: xeroAccountingUrl('/Invoices', ITEMISED_AMOUNTS),
       json: { Invoices: [draftBillChange(input)] },
+      draftBillIds: [input.billId],
     })
   } catch (error) {
     const refused = notADraftBill(error)
