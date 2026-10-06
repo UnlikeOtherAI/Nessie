@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { ExecutorDetailContent } from '../../src/pages/ExecutorDetailPage'
 import { ProjectComputersSection } from '../../src/pages/project/settings/ProjectComputersSection'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import '../../src/styles.css'
 
@@ -12,6 +13,7 @@ const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } 
 const root = document.querySelector('#root')
 const projectView = new URLSearchParams(window.location.search).has('project')
 if (!(root instanceof HTMLElement)) throw new Error('Executor detail fixture root is missing.')
+await initializeLocalization()
 createRoot(root).render(
   <QueryClientProvider client={queries}>
     <ApiClientProvider client={client}>

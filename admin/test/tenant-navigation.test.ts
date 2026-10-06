@@ -224,6 +224,12 @@ test('OrgPortal leaves the portal host through the shared policy', () => {
   assert.match(portal, /currentHostServesApp: false/)
   assert.match(portal, /canonicalOrigin: signInOrigin/)
   assert.match(portal, /currentHostIsTenant: true/)
+  // The address is asked for as the session the switch produced. The render's
+  // own client is bound to the previous team and refuses to run after the
+  // switch, which read as "no address" and sent every pick to the canonical
+  // origin (seen on production, 2026-10-06).
+  assert.match(portal, /fetchTeamHostUrl\(createApiClient\(readCurrentToken\(\)\), team\.teamId\)/)
+  assert.doesNotMatch(portal, /useApiClient/)
 })
 
 test('TenantReturnHandoff never follows a tenant return in a native shell', () => {

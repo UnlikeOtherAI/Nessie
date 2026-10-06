@@ -253,7 +253,10 @@ That standard also covers the instance-level endpoint for separately installed D
   [`docs/navigation/native-shell.md`](docs/navigation/native-shell.md).
 - **Browser UI suites are manual local checks, outside GitHub Actions.**
   Use the existing `pnpm --filter @nessie/admin test:e2e:<suite>` commands.
-  No browser workflow is dispatched or required before merge.
+  No browser workflow is dispatched or required before merge. The admin's
+  component-rendering unit tests are likewise local: `test` runs only the
+  render-free files, `test:ui` the rest; see
+  [testing](docs/standards/testing.md#how-tests-are-invoked).
 - **CI delivery:** every CI run that builds the production images saves them
   (main for seven days, a branch for one) for gated promotion without
   rebuilding; [redeploying](docs/deployment/redeploying.md) defines the contract.
@@ -595,9 +598,9 @@ That standard also covers the instance-level endpoint for separately installed D
   lookups laid over it — so it needs the admin server only. At 1280 and 390 px
   it pins what an organisation's own address shows: its mark and a way in for
   nobody signed in, the app right there for somebody with one team (a deep
-  link included), the directory for somebody with several, and no app mounted
-  while the switch onto the team is still in flight, with what that switch
-  posts. The rules are in
+  link included), the directory for somebody with several and a team picked
+  from it opening at its own subdomain, and no app mounted while the switch
+  onto the team is still in flight, with what that switch posts. The rules are in
   [`docs/standards/team-hosts.md`](docs/standards/team-hosts.md) →
   "An organisation's address". The edge half is
   `bash infrastructure/edge/tenant-hosts-probe.sh` (Docker), to run before the

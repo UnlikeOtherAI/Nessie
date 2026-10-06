@@ -40,6 +40,8 @@ const makePrisma = () => {
 
   const client = {
     agent: { groupBy: async () => [] },
+    // No hosting-region rule here: every region allowed.
+    scopedSetting: { findMany: async () => [] },
     inferenceModel: {
       findMany: async () => [],
       upsert: async (input: Record<string, unknown>) => {
@@ -118,9 +120,12 @@ test('the live catalogue filters provider display names and partial model names 
     const body = response.json() as { data: Array<{ model: string; provider: string }>; meta: { total: number } }
     assert.deepEqual(body.data, [{
       agentCount: 0,
+      // No hosting-region rule and a US host: on, and the row says where it stands.
+      blockedByRegion: false,
       displayName: 'gpt-5-mini',
       enabled: true,
       hasLocalDecision: false,
+      hostingRegion: 'us',
       model: 'gpt-5-mini',
       provider: 'ledger-openai',
       providerDisplayName: 'OpenAI',

@@ -63,7 +63,8 @@
       "backBusinesses": "Zurück zu Unternehmen",
       "backRecords": "Zurück zu den Datensätzen",
       "backTodos": "Zurück zu den Aufgaben",
-      "backConversations": "Zurück zu den Unterhaltungen"
+      "backConversations": "Zurück zu den Unterhaltungen",
+      "backAiModels": "Zurück zu KI-Modelle"
     },
     "projectsRail": "Projekte",
     "helpAndFeedback": "Hilfe und Feedback"

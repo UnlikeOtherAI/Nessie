@@ -108,6 +108,7 @@ export const NativeIdentityAvatar = ({
         <Image
           accessible={false}
           onError={() => setFailedRasterUrl(source.uri)}
+          resizeMode={source.fit}
           source={{ uri: source.uri }}
           style={StyleSheet.absoluteFillObject}
         />
