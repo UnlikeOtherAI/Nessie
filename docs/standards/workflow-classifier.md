@@ -127,6 +127,15 @@ fails with a message that says so, and never falls back to a generative model.
 The same holds for a model error, a timeout, or an answer naming an option the
 step does not have.
 
+The call is attributed the way the workflow `web_search` step is: to the actor
+who started the run, in the installation's organisation and team, with the
+workflow run as the run and the step run as the call. Ledger signs every call
+as a person in a team. A run that a schedule, webhook or event trigger fired
+runs as the installation with no person attached, so its classify step fails
+and says the run carries no person; a run a person or an agent started —
+the designer's Test run, Start run, the Personal Assistant's `workflow_run` —
+classifies.
+
 The model is an external sink. The source and the question are redacted of the
 workflow's secret references before they leave, exactly as a message body or a
 transform document is. A source that resolves to a number, a boolean or
