@@ -123,9 +123,17 @@ Pipeline mode, editable in Custom mode).
 Escape and Back close it. Footer: **Test this step** · **Test to here** on
 the left, **Done** on the right (secondary; it only closes).
 
-Three columns at ≥ `lg`: In (3/8) · Step (2/8) · Out (3/8), each with its
-own scroller. Below `lg`: a `TabBar` (In · Step · Out) under the title, one
-column.
+Three columns: In (3/8) · Step (2/8) · Out (3/8), each with its own vertical
+scroller. **A pane never scrolls sideways**: every flex and grid child of a
+pane carries `min-width: 0`, long values shorten with an ellipsis, Raw wraps
+its lines, and `overflow-x: hidden` on the pane is a guard against a defect,
+never the way a layout is made to fit. The three panes need a minimum of
+**360 px** (In), **300 px** (Step) and **360 px** (Out) of content width —
+1,020 px in all. When the dialog cannot give them that, the panes become one
+column under a `TabBar` (In · Step · Out) beneath the title. The switch is a
+measurement of the dialog's own width (a `ResizeObserver`, as `TabBar`'s
+collapse is), never a viewport breakpoint; at `lg` and above the full dialog
+always has the room, so in practice every layout below `lg` gets the strip.
 
 ### C1. The In pane
 
@@ -240,10 +248,19 @@ A list of operation rows; each row is a card-less bordered row (no nesting):
    + Add a step
 ```
 
-The right column is the operation's live result summary (detail view only);
+The trailing text is the operation's live result summary (detail view only);
 clicking it shows that intermediate value in the Out pane with a line
 "After step 2 of 4". The final result is what the Out pane shows by default,
 headed "Preview — from the sample" to say it is not a run.
+
+**A row wraps; it never overflows.** The number and the operation name come
+first, its controls flow after them on the same line and wrap onto further
+lines as the column narrows, and the result summary sits on its own line
+under the controls — never squeezed to the right of them. A control that is
+still too wide shortens with an ellipsis (`min-width: 0`, `max-width: 100%`).
+The Step pane never scrolls sideways at any width, in the detail view or in
+the inspector's compact form, where a row is one line with the operation's
+arguments shortened after the name.
 
 **Add a step** opens a `Popover` menu grouped by what the current value is:
 

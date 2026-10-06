@@ -7,6 +7,37 @@ add, the contract changes, validation, tests and translation keys. Paths are
 from the repository root. Files already over or near the 500-line cap are
 split in the slice that touches them, never grown.
 
+> **Since this was written.** PR UnlikeOtherAI/Nessie#1133 (open on
+> 2026-10-06, branch `claude/workflows-interface-redesign-c36313`) redesigns
+> the designer: a pannable, zoomable canvas (`lib/workflow-designer/viewport.ts`,
+> `pages/workflow-designer/useWorkflowViewport.ts`, `WorkflowCanvasControls.tsx`),
+> compact 208 × 56 px cards, a step palette (`WorkflowStepPalette.tsx`,
+> `step-menu-items.ts`) in place of the toolbar, `WorkflowNodeConfigFields.tsx`
+> already extracted, the settings panel as a 336 px aside or a `Sheet`, a
+> `docs/standards/workflow-designer.md`, and an `admin/e2e/workflow-designer/`
+> fixture suite. What that changes in the references below, nothing else:
+>
+> - **S2.** The extraction of `NodeConfigFields` into
+>   `WorkflowNodeConfigFields.tsx` is done; reuse that file. The data strip was
+>   drawn for the 244 × 96 card's footer line; on a 56 px card it is the card's
+>   second line (status word and one fact) and the pin mark sits in the title
+>   line — `WorkflowCanvasNodeStrip.tsx` still applies, its height does not.
+>   Keyboard selection joins the redesigned `useWorkflowCanvasInteractions.ts`
+>   beside pan and zoom, and a strip click must not start a pan. "The 352 px
+>   inspector" reads as the 336 px aside, and "no inspector below `lg`" no
+>   longer holds: the settings `Sheet` exists there, so the Data section goes
+>   in the aside and the Sheet alike while the detail view stays the data
+>   surface. The browser fixture may extend `admin/e2e/workflow-designer/`
+>   rather than start `admin/e2e/workflow-data/`.
+> - **S3.** `WorkflowToolbar.tsx` is replaced by the palette; the Test run
+>   menu and Cancel test stay in `WorkflowDesignerHeader.tsx`, which the PR
+>   also touches — merge, do not move them to the palette.
+> - **S4.** `WorkflowConverterEditor compact` renders in the aside or Sheet;
+>   its full form in the detail view, unchanged.
+> - **Mockups.** Screens 1 and 7 show the pre-redesign canvas and inspector;
+>   the dialog screens (2–5) and the inspector states (6) are unaffected in
+>   substance.
+
 ## Table of Contents
 
 Read in order: S0 (prerequisite), S1 (store and executor), S2 (data views),
