@@ -14,35 +14,23 @@ const CAN_DO: ReadonlyArray<{ icon: IconName; text: string }> = [
 
 type ComputersHelpRailProps = {
   guideHref: string
-  onToggle: (open: boolean) => void
-  open: boolean
+  onClose: () => void
 }
 
 /**
  * The side column: what a computer is for, who decides what it may do, how it
- * connects, what the status words mean. Open by default and folded to one
- * button by the reader, because a person on their fifth computer does not
- * need it and a person on their first does.
+ * connects, what the status words mean. On a wide screen it slides in beside
+ * the content and pushes it; where the page cannot give up the width it slides
+ * over the content as a drawer. Closing it is remembered per page; the help
+ * icon at the right end of the tab-strip row brings it back.
  */
-export const ComputersHelpRail = ({ guideHref, onToggle, open }: ComputersHelpRailProps) => {
-  if (!open) {
-    return (
-      <aside className="lg:border-l lg:border-[color:var(--sep)] lg:pl-4">
-        <button aria-expanded={false} className="admin-button admin-button-secondary inline-flex items-center gap-1.5"
-          onClick={() => onToggle(true)} type="button">
-          <Icon name="circleHelp" size="sm" />
-          Help
-        </button>
-      </aside>
-    )
-  }
+export const ComputersHelpRail = ({ guideHref, onClose }: ComputersHelpRailProps) => {
   return (
-    <aside aria-labelledby="computers-help-heading"
-      className="grid content-start gap-6 lg:border-l lg:border-[color:var(--sep)] lg:pl-8">
+    <aside aria-labelledby="computers-help-heading" className="grid content-start gap-6">
       <div className="flex items-center justify-between gap-2">
         <SectionLabel as="h2" id="computers-help-heading" size="sm">Help</SectionLabel>
-        <button aria-expanded aria-label="Hide help" className="admin-button admin-button-secondary !px-2 !py-1"
-          onClick={() => onToggle(false)} type="button">
+        <button aria-label="Hide help" className="admin-button admin-button-secondary !px-2 !py-1" onClick={onClose}
+          type="button">
           <Icon name="x" size="sm" />
         </button>
       </div>

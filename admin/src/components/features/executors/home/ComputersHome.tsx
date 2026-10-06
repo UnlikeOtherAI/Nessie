@@ -17,6 +17,7 @@ export type HomeTab = (typeof HOME_TABS)[number]
 
 export type ComputersHomeProps = {
   data: ComputersHomeData
+  /** Open or closed to start; absent, open on a wide screen and closed where it would be a drawer. */
   initialHelpOpen?: boolean
   /** Where to land; a first-time reader lands on Install, everyone else on Computers. */
   initialTab?: HomeTab
@@ -41,12 +42,14 @@ export type ComputersHomeProps = {
  * did that. The help rail is open by default and folds to one button.
  */
 export const ComputersHome = ({
-  data, initialHelpOpen = true, initialTab, manifest, nessieAddress, now = Date.now(), onAddComputer,
+  data, initialHelpOpen, initialTab, manifest, nessieAddress, now = Date.now(), onAddComputer,
   onConnectThisComputer, onOpenComputer, onReviewDrafts, shell, teamName,
 }: ComputersHomeProps) => {
   const firstTime = isFirstTime(data)
   const [tab, setTab] = useState<HomeTab>(initialTab ?? (firstTime ? 'install' : 'computers'))
-  const [helpOpen, setHelpOpen] = useState(initialHelpOpen)
+  const [helpOpen, setHelpOpen] = useState(
+    initialHelpOpen ?? (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches),
+  )
   const actions: PageHeaderAction[] = [
     { icon: 'plus', id: 'add-computer', label: 'Add a computer', onSelect: onAddComputer, primary: true, priority: 100 },
   ]
@@ -67,15 +70,24 @@ export const ComputersHome = ({
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader actions={actions} title="Computers" />
       <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
-        {/* Below the header's rule, like every page: the sentence that says what this is, then the strip. */}
+        {/* Below the header's rule, like every page: the sentence that says what this is, then the strip,
+            with the help icon at the strip's right end once the rail is closed. */}
         <div className="mb-6 grid gap-3">
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
             Your own Macs, PCs and Linux machines that agents may work on, with Nessie Computer installed.
           </p>
-          {tabs}
+          <div className="flex items-center justify-between gap-3">
+            {tabs}
+            {helpOpen ? null : (
+              <button aria-label="Show help" className="admin-button admin-button-secondary !px-2.5" onClick={() => setHelpOpen(true)}
+                title="Help" type="button">
+                <Icon name="circleHelp" size="md" />
+              </button>
+            )}
+          </div>
         </div>
-        <div className={`grid gap-10 ${helpOpen ? 'lg:grid-cols-[minmax(0,1fr)_19rem]' : 'lg:grid-cols-[minmax(0,1fr)_auto]'}`}>
-          <div className="grid min-w-0 content-start gap-6">
+        <div className="flex items-start">
+          <div className="grid min-w-0 flex-1 content-start gap-6">
             {tab === 'install' ? (
               <InstallTab manifest={manifest} nessieAddress={nessieAddress} onAddComputer={onAddComputer}
                 onShowCommandLine={() => setTab('cli')} shell={shell}
@@ -128,7 +140,31 @@ export const ComputersHome = ({
               </>
             ) : null}
           </div>
-          <ComputersHelpRail guideHref={GUIDE_HREF} onToggle={setHelpOpen} open={helpOpen} />
+          {/* Wide screens: the rail slides in and pushes the content. */}
+          <div
+            aria-hidden={!helpOpen}
+            className={`hidden shrink-0 overflow-hidden transition-[width,margin] duration-300 ease-out lg:block ${
+              helpOpen ? 'ml-10 w-[19rem]' : 'ml-0 w-0'}`}
+          >
+            <div className="w-[19rem] border-l border-[color:var(--sep)] pl-8">
+              <ComputersHelpRail guideHref={GUIDE_HREF} onClose={() => setHelpOpen(false)} />
+            </div>
+          </div>
+        </div>
+        {/* Narrow screens: the same rail as a drawer over the content. */}
+        <div className={`fixed inset-0 z-[var(--layer-sheet)] lg:hidden ${helpOpen ? '' : 'pointer-events-none'}`}>
+          <div
+            aria-hidden
+            className={`absolute inset-0 bg-[color:var(--scrim)] transition-opacity duration-300 ${helpOpen ? 'opacity-100' : 'opacity-0'}`}
+            onClick={() => setHelpOpen(false)}
+          />
+          <div
+            aria-hidden={!helpOpen}
+            className={`absolute inset-y-0 right-0 w-[min(19rem,85vw)] overflow-y-auto bg-[color:var(--panel)] p-5 shadow-xl
+              transition-transform duration-300 ease-out ${helpOpen ? 'translate-x-0' : 'translate-x-full'}`}
+          >
+            <ComputersHelpRail guideHref={GUIDE_HREF} onClose={() => setHelpOpen(false)} />
+          </div>
         </div>
       </div>
     </div>

@@ -86,9 +86,18 @@ this file is about what goes on a screen and why.
   this page or types the example in.
 - Choosing people is one control everywhere, the one that addresses a message
   (`RecipientBar`): chips and an autocomplete, never a bespoke dropdown.
-- Help lives in a rail on the right, open by default and collapsible to one
-  "Help" button. It explains what the thing is for, who decides what, how it
-  connects, and what the status words mean. It never repeats the page.
+- Controls that share a row — inputs, selects, buttons, token fields — share
+  one height and one baseline, with their labels on one line above them. A
+  control whose helper text sits under it beside one without is misaligned:
+  put helper text below the whole row, or give every control the same shape.
+- Help lives in a rail on the right, open by default on a wide screen. It
+  slides in and out and pushes the content; where the page cannot give up the
+  width (below the `lg` breakpoint) the same rail slides over the content as a
+  drawer with a scrim. Closing it is remembered per page. When closed, a help
+  icon at the right end of the tab-strip row brings it back; that icon is the
+  only way to reopen it, so it is always there when the rail is closed. The
+  rail explains what the thing is for, who decides what, how it connects, and
+  what the status words mean. It never repeats the page.
 - Pages run edge to edge with the one `--page-gutter`; colours are tokens
   only; 44 px targets wherever a finger arrives. Details in the design-system
   standard.
