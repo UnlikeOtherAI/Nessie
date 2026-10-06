@@ -45,12 +45,12 @@
   ]
   if (choice === 'system') {
     document.documentElement.dataset.theme = systemTheme
-  } else if (applied === 'organization' && css) {
+  } else if ((applied === 'organization' || /^custom:[0-9a-f-]{36}$/.test(applied || '')) && css) {
     var style = document.createElement('style')
     style.id = 'nessie-organization-theme'
     style.textContent = css
     document.head.appendChild(style)
-    document.documentElement.dataset.theme = 'organization'
+    document.documentElement.dataset.theme = applied
   } else {
     document.documentElement.dataset.theme =
       applied && themes.indexOf(applied) >= 0 ? applied : 'nessie'

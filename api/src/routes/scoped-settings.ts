@@ -15,7 +15,7 @@ import {
   type SettingScope,
 } from '@nessie/runtime'
 
-import { MODEL_TIERS_SETTING_KEY } from '@nessie/schemas'
+import { MODEL_TIERS_SETTING_KEY, THEME_CATALOG_KEY } from '@nessie/schemas'
 
 import {
   ResolvedSettingListSchema,
@@ -34,6 +34,7 @@ import type { RouteDeps } from './types.js'
 const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // A level must name a model the scope may use, read from the live catalogue.
   [MODEL_TIERS_SETTING_KEY, 'PUT /api/inference/model-tiers/settings'],
+  [THEME_CATALOG_KEY, '/api/themes'],
 ])
 
 /**
@@ -178,6 +179,10 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
 
     const query = request.query as { keys?: string; scope?: string; teamId?: string; userId?: string }
     const keys = (query.keys ?? '').split(',').map((key) => key.trim()).filter(Boolean)
+    if (keys.includes(THEME_CATALOG_KEY)) {
+      sendApiError(reply, 403, 'RESERVED_SETTING', 'Read themes through /api/themes.')
+      return reply
+    }
     const scope = (query.scope ?? 'user') as SettingScope
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId

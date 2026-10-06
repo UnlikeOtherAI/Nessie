@@ -179,6 +179,10 @@
       "system": {
         "label": "System",
         "description": "Hell- oder Dunkelmodus des Betriebssystems verwenden."
+      },
+      "blckwhte": {
+        "label": "Schwarz-Weiß",
+        "description": "Weiße Flächen mit schwarzen und grauen Bedienelementen."
       }
     },
     "textSize": {
@@ -204,6 +208,30 @@
       "description": "Legt das Nessie-Symbol auf dem Home-Bildschirm dieses Telefons fest.",
       "dark": "Dunkel",
       "light": "Hell"
+    },
+    "custom": {
+      "upload": "Eigenes Design hochladen",
+      "zip": "ZIP-Datei",
+      "example": "Beispiel herunterladen",
+      "scope": "Verfügbar für",
+      "thisTeam": "Dieses Team",
+      "organization": "Organisation",
+      "makeDefault": "Als Standard festlegen",
+      "cancel": "Abbrechen",
+      "submit": "Hochladen",
+      "delete": "Löschen",
+      "deleteLabel": "{{name}} löschen",
+      "deleteTitle": "{{name}} löschen?",
+      "deleteConsequence": "Wer dieses Design verwendet, erhält den Teamstandard.",
+      "defaultFor": "Standard für",
+      "teamDefault": "Teamstandard",
+      "inherit": "Organisationsstandard",
+      "builtInDefault": "Nessie-Standard",
+      "useDefault": "Teamstandard verwenden",
+      "tooLarge": "Die ZIP-Datei muss kleiner als 128 KiB sein.",
+      "failed": "Das Design konnte nicht gespeichert werden.",
+      "reading": "Wird gelesen…",
+      "uploading": "Wird hochgeladen…"
     }
   },
   "statuses": {

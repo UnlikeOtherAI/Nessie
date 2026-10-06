@@ -179,6 +179,10 @@
       "system": {
         "label": "Système",
         "description": "Suivre le mode clair ou sombre de votre système."
+      },
+      "blckwhte": {
+        "label": "Noir et blanc",
+        "description": "Surfaces blanches avec commandes noires et grises."
       }
     },
     "textSize": {
@@ -204,6 +208,30 @@
       "description": "Définit l’icône Nessie sur l’écran d’accueil de ce téléphone.",
       "dark": "Sombre",
       "light": "Claire"
+    },
+    "custom": {
+      "upload": "Importer un thème personnalisé",
+      "zip": "Fichier ZIP",
+      "example": "Télécharger un exemple",
+      "scope": "Disponible pour",
+      "thisTeam": "Cette équipe",
+      "organization": "Organisation",
+      "makeDefault": "Définir par défaut",
+      "cancel": "Annuler",
+      "submit": "Importer",
+      "delete": "Supprimer",
+      "deleteLabel": "Supprimer {{name}}",
+      "deleteTitle": "Supprimer {{name}} ?",
+      "deleteConsequence": "Les utilisateurs de ce thème retrouveront le thème par défaut de leur équipe.",
+      "defaultFor": "Par défaut pour",
+      "teamDefault": "Thème par défaut de l’équipe",
+      "inherit": "Thème par défaut de l’organisation",
+      "builtInDefault": "Thème par défaut de Nessie",
+      "useDefault": "Utiliser le thème par défaut de l’équipe",
+      "tooLarge": "Le fichier ZIP doit faire moins de 128 Kio.",
+      "failed": "Impossible d’enregistrer le thème.",
+      "reading": "Lecture…",
+      "uploading": "Importation…"
     }
   },
   "statuses": {
