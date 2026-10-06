@@ -23,7 +23,9 @@ dbTest('finance migration removes confinement and preserves deliberate policy ch
     `)
     await client.query(await readFile(new URL(
       '../prisma/migrations/20261005190000_financial_boundary/migration.sql', import.meta.url), 'utf8'))
-    const policy = { executor_list: false, workflow_run: true, custom_tool: false, executor_standing_policy_prepare: false }
+    const policy = {
+      executor_list: false, workflow_run: true, custom_tool: false, executor_standing_policy_prepare: false,
+    }
     for (const [id, managed, slug] of [
       ['cfo', true, 'cfo'], ['custom-cfo', false, 'cfo'], ['other', true, 'cto'],
     ] as const) {
