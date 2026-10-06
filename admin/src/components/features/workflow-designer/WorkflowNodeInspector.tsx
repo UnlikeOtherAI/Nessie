@@ -101,7 +101,7 @@ export const WorkflowNodeInspector = ({
       className="flex h-full min-h-0 flex-col bg-[var(--surface-inverse)] text-[var(--ink)]"
       data-testid="workflow-step-settings"
     >
-      <header className="flex items-center justify-between gap-2 border-b border-[var(--line)] py-2 pl-4 pr-2">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] py-2 pl-4 pr-2">
         <h2 className="text-sm font-semibold" id={titleId}>
           {t('stepSettings')}
         </h2>
@@ -113,7 +113,7 @@ export const WorkflowNodeInspector = ({
         >
           <Icon name="x" size="md" />
         </button>
-      </header>
+      </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         <div className="grid gap-4">
