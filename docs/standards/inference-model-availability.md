@@ -279,6 +279,39 @@ and [2026-10-05-agent-setup-modes.md](../plans/2026-10-05-agent-setup-modes.md).
   the installation's default is on, the tier count, whether a conversion is
   set, and the lock — no model names and no figures.
 
+## Hosting regions
+
+An organisation whose rule is written by geography — "nothing hosted in
+China" — turns a region off once, on AI models, rather than switching models
+off one by one and watching for new ones. Three regions, Europe, the United
+States and China, each on or off; the setting is `inference.hostingRegions`
+(`MODEL_HOSTING_REGIONS_SETTING_KEY`, a list of the regions that are on; no
+row means all three), an organisation or team `ScopedSetting` written through
+the generic route, which validates the list.
+
+- **The region is the host's, never the maker's.** It is read off Ledger's
+  service id (`hostingRegionOf`, `@nessie/schemas/model-hosting-regions.ts`):
+  a Qwen served through OpenRouter stands where OpenRouter's computers stand.
+  Ledger publishes no region, so the map is Nessie's reading of each service;
+  a service it does not know has no region, is listed under none, and is
+  never switched off by this rule — the page says so in its help.
+- **A team narrows, never widens.** `loadAllowedHostingRegions` reads the
+  organisation's row and the team's and intersects them; under the
+  organisation's lock the team's row is ignored. The page shows a region the
+  organisation turned off as off and not pressable at a team.
+- **One predicate.** The regions ride on `ScopeDisabledModelPairs` and
+  `isModelPairSelectableAtScope`, so the picker, the simple choices and the
+  Agent Store's install plan refuse a blocked host exactly as they refuse a
+  switched-off pair; `assertAgentModelSelection` refuses it with
+  `AGENT_MODEL_HOSTING_REGION_BLOCKED` (an unchanged selection still passes);
+  the catalogue rows carry `hostingRegion` and `blockedByRegion`, and a blocked
+  row's `enabled` is false whatever its own switch says. Agents already on a
+  blocked model keep working, like any switched-off pair.
+- **On the page:** a "Hosted in" row of three pressable region names under
+  the Models description; turning one off asks first, because it takes every
+  model hosted there with it. Each row shows its region beside its provider
+  and, when blocked, "Not allowed here" with its switch disabled.
+
 ## The test button
 
 `POST /api/inference/models/test` sends `Hi` as the only message to one exact
@@ -315,10 +348,12 @@ carrying the provider's own words.
 
 | Screen | Element | Goes to |
 |---|---|---|
-| Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home |
+| Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home: three settings rows (Simple choices, Model profiles, AI on people's own computers) over the catalogue, with a help rail |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | `ModelUnavailableNotice`, owner-or-admin link | `/admin/models` |
 | A team's page (Admin → Teams → the team) | Overrides → "Models this team may use" and "AI on people's own computers" | `/admin/models?scope=team:<id>` — product-policy narrowing |
-| AI models, either scope | "Simple model choices", above the catalogue | home of the choices; a team uses its organisation's or sets its own, an organisation the installation's when it has levels |
+| AI models, either scope | the "Simple choices" row, stating the choices in force and whether people may still pick by name | `/admin/models/choices?scope=…` — home of the choices; a team uses its organisation's or sets its own, an organisation the installation's when it has levels; Save appears only when the scope has something of its own to save |
+| AI models, organisation | the "Model profiles" row, counting what is offered, waiting for approval and hidden | `/admin/models/profiles` — the organisation's named models for kinds of work, with approval |
+| AI models, either scope | the "AI on people's own computers" row: what it does, then Off / On for everyone / On for the team, with its switch and the organisation's lock for every team | the policy itself (`LocalInferenceEnablement` key), shown to the organisation-administration standing only |
 | Advanced sidebar, instance operator only | "Default model levels" | `/admin/advanced/model-levels` — home of the installation's levels, reference amount, credits per dollar and lock |
 | New agent (Simple) and an agent's Settings (Simple) | one card per `ladder` level, with what credits buy on it | picks a level; "Suggest a setup" has the Design Assistant choose one |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | with choices on: the choices by name, a cost meter, the model in small type | picks a choice |
@@ -326,12 +361,17 @@ carrying the provider's own words.
 | A team's page → Overrides | "Simple model choices" row with inheritance chips | `/admin/models?scope=team:<id>` |
 
 **One page, a scope switch.** `/admin/models` is the organisation's catalogue
-and every team's narrowing of it, chosen by `?scope=organisation|team:<id>`
-(the Organisation pages' switch, [scoped-settings.md](scoped-settings.md)).
-The scopes follow the routes' gates, not the session's team: the organisation
-is offered to its owners and admins (`GET /api/inference/model-catalog` is `requireOrgAdmin`)
-and every team of the organisation to any owner or admin (the team routes are
-`requireOrgAdmin`). An admin therefore sees the organisation listed disabled,
+and the narrowing of it by the team the person is working in, chosen by
+`?scope=organisation|team:<id>` (the Organisation pages' switch,
+[scoped-settings.md](scoped-settings.md)). The switch offers the organisation
+and the **current team only** — teams are wholly independent, so another team's
+narrowing is not this screen's business ([team model](team-model.md)) — plus a
+team the address already names, so a team page's Overrides doorway still opens
+(`currentTeamScopes`, `useModelsScope`). Its two pages, Simple choices and
+Model profiles, resolve the scope the same way. The scopes follow the routes'
+gates, not the session's team: the organisation is offered to its owners and
+admins (`GET /api/inference/model-catalog` is `requireOrgAdmin`) and a team to
+any owner or admin (the team routes are `requireOrgAdmin`). An admin therefore sees the organisation listed disabled,
 with the reason, and lands on a team — which is written into the address, so a
 toggle never targets a scope the address does not name. Test is the owner's at
 either scope, so a team admin sees it disabled, saying who may send one. Each
@@ -351,7 +391,14 @@ refusal.
 Registered in `admin/src/router-lazy-pages.ts`, `admin/src/router.tsx`,
 `admin/src/layouts/admin-shell/admin-nav-items.tsx` and
 `admin/src/navigation/admin-organization-surfaces.ts` — all four, each
-enforced by its own admin test.
+enforced by its own admin test. The two pages are registered in the first
+two and the last, one step in from AI models (`toModels`); their Back returns
+to the scope they came from, which the registry cannot know, so the screen owns
+it (`flowOwnsBack`). The screens are drawn from a view model
+(`models-home-model.ts`) that `ModelsScopeHome` fills from the facades and
+`admin/e2e/models-home` fills with mock data, so the pictures the design was
+approved on are of the shipped components; the design rules they follow are
+in [design-system.md](design-system.md) → "The help rail".
 
 Organization decisions continue to use `inference_providers` and
 `inference_models`. Team decisions are persisted by the immutable
