@@ -21,6 +21,10 @@ import {
  * this table, not a production caller.
  */
 
+// Fixture construction and evaluation must share one day even if the suite crosses midnight.
+const POLICY_TEST_NOW = Date.UTC(2026, 9, 5, 23, 59, 59)
+const POLICY_TEST_DAY = new Date(POLICY_TEST_NOW).getUTCDay()
+
 const USER_ID = 'u-actor'
 const AGENT_ID = 'a-agent'
 const ORG_ID = 'o-org'
@@ -427,7 +431,7 @@ const cases: Case[] = [
             startHour: 0,
             endHour: 24,
             // Tomorrow only: today can never be in this window.
-            daysOfWeek: [(new Date().getUTCDay() + 1) % 7],
+            daysOfWeek: [(POLICY_TEST_DAY + 1) % 7],
           },
         },
         effect: 'allow',
@@ -456,11 +460,13 @@ const expectDecision = (actual: PolicyDecision, expected: Expectation): void => 
 }
 
 for (const c of cases) {
-  test(`API configuration — ${c.name}`, () => {
+  test(`API configuration — ${c.name}`, (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: POLICY_TEST_NOW })
     expectDecision(resolveDecision(c.rules.map((r) => ({ ...r })), chain(), c.options), c.api)
   })
 
-  test(`worker configuration — ${c.name}`, () => {
+  test(`worker configuration — ${c.name}`, (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: POLICY_TEST_NOW })
     expectDecision(
       resolveDecision(
         c.rules.map((r) => ({ ...r })),
@@ -473,7 +479,8 @@ for (const c of cases) {
 }
 
 // Time-window sanity: a window that definitely contains "now" matches.
-test('valid timeWindow containing now matches', () => {
+test('valid timeWindow containing now matches', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: POLICY_TEST_NOW })
   const now = new Date()
   const tw = {
     startHour: now.getUTCHours(),
