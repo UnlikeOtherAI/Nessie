@@ -39,9 +39,9 @@ export const WorkflowToolbar = ({ onMenuItemClick, toolbarActions }: WorkflowToo
       }] : []),
     ],
     kind: 'menu',
-    label: t(action.key === 'trigger' ? 'triggers' : action.key === 'tools' ? 'tools' : action.key === 'transform' ? 'transform' : 'agents'),
+    label: t(action.key === 'trigger' ? 'triggers' : action.key === 'tools' ? 'tools' : action.key === 'transform' ? 'transform' : action.key === 'classifier' ? 'classifier' : 'agents'),
     priority: 100 - index,
-    title: t(action.key === 'trigger' ? 'allTriggers' : action.key === 'tools' ? 'allTools' : action.key === 'transform' ? 'deterministicConverter' : 'topLevelAgents'),
+    title: t(action.key === 'trigger' ? 'allTriggers' : action.key === 'tools' ? 'allTools' : action.key === 'transform' ? 'deterministicConverter' : action.key === 'classifier' ? 'classify.toolbarSection' : 'topLevelAgents'),
   }))
 
   return <ResponsivePageHeader {...pageHeaderRenderProps(actions, navigate)} title={t('addWorkflowNode')} titleTone="section" />

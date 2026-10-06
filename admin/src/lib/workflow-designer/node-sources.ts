@@ -1,3 +1,5 @@
+import { WORKFLOW_CLASSIFY_STEP_TYPE } from '@nessie/schemas'
+
 import { WORKFLOW_TRIGGER_TYPE_LABELS } from './constants'
 import i18n from '../../i18n/i18n'
 import { isRecord } from './json'
@@ -12,8 +14,14 @@ export const getDefaultWorkflowTriggerConfig = (
   type: triggerType,
 })
 
+const RUNTIME_STEP_TYPES: Partial<Record<WorkflowCanvasNodeType, string>> = {
+  agent: 'agent_task',
+  classifier: WORKFLOW_CLASSIFY_STEP_TYPE,
+  tool: 'tool_call',
+}
+
 export const getWorkflowRuntimeStepType = (nodeType: WorkflowCanvasNodeType): string =>
-  nodeType === 'agent' ? 'agent_task' : nodeType === 'tool' ? 'tool_call' : nodeType
+  RUNTIME_STEP_TYPES[nodeType] ?? nodeType
 
 export const getWorkflowCanvasNodeType = (stepType: string): WorkflowCanvasNodeType | null => {
   if (stepType === 'agent' || stepType === 'agent_task') {
@@ -28,6 +36,10 @@ export const getWorkflowCanvasNodeType = (stepType: string): WorkflowCanvasNodeT
   // tool, so the tool allow-list mirror stays untouched.
   if (stepType === 'transform') {
     return 'transform'
+  }
+
+  if (stepType === WORKFLOW_CLASSIFY_STEP_TYPE) {
+    return 'classifier'
   }
 
   if (stepType === 'trigger') {

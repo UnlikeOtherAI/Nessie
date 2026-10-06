@@ -2,22 +2,25 @@ import { useTranslation } from 'react-i18next'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import {
   faBolt,
+  faCodeBranch,
   faRobot,
   faScrewdriverWrench,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   CANVAS_NODE_HANDLE_Y,
-  CANVAS_NODE_HEIGHT,
   CANVAS_NODE_WIDTH,
   nodeThemes,
 } from '../../../lib/workflow-designer/constants'
+import { readClassifierKind } from '../../../lib/workflow-designer/classifier'
+import { getNodeHeight } from '../../../lib/workflow-designer/geometry'
 import type {
   WorkflowCanvasNode as WorkflowCanvasNodeType,
   WorkflowConnection,
   WorkflowHoveredHandle,
 } from '../../../lib/workflow-designer/types'
 import type { WorkflowStepRunRecord } from '../../../lib/api-client'
+import { classifierStoppedOutcomeLabels, WorkflowClassifierPorts } from './WorkflowClassifierPorts'
 
 // Live run-state colours as semantic tokens, so they theme along with the
 // rest of the app (see constants.ts for the node-type palette).
@@ -46,6 +49,7 @@ type WorkflowCanvasNodeProps = {
     event: ReactPointerEvent<HTMLButtonElement>,
     nodeId: string,
     startHandleKind: 'input' | 'output',
+    port?: string,
   ) => void
   readOnly?: boolean
 }
@@ -81,6 +85,8 @@ export const WorkflowCanvasNode = ({
     invalidDraftTarget?.nodeId === node.id &&
     invalidDraftTarget.kind === 'output'
   const isSelected = selectedNodeId === node.id
+  const isClassifier = node.type === 'classifier'
+  const stoppedOutcomes = isClassifier ? classifierStoppedOutcomeLabels(node) : []
 
   return (
     <div
@@ -90,11 +96,13 @@ export const WorkflowCanvasNode = ({
         isSelected ? 'ring-2 ring-[var(--accent-hover)] ring-offset-2 ring-offset-[var(--surface-inverse)]' : '',
         isDragging ? 'z-30' : '',
       ].join(' ')}
+      data-workflow-card={node.id}
+      data-workflow-card-type={node.type}
       onPointerDown={readOnly ? undefined : (event) => onNodePointerDown(event, node.id)}
       style={{
         backgroundColor: theme.fill,
         borderColor: theme.border,
-        height: CANVAS_NODE_HEIGHT,
+        height: getNodeHeight(node),
         left: node.x,
         top: node.y,
         userSelect: 'none',
@@ -129,7 +137,7 @@ export const WorkflowCanvasNode = ({
         />
       ) : null}
 
-      {!readOnly ? <button
+      {!readOnly && !isClassifier ? <button
         aria-label={t('connectFrom', { node: node.label })}
         className="absolute -right-2 h-4 w-4 rounded-full border-2 bg-[var(--surface-inverse)] transition-all hover:bg-current"
         data-workflow-handle-kind="output"
@@ -155,6 +163,18 @@ export const WorkflowCanvasNode = ({
         type="button"
       /> : null}
 
+      {isClassifier ? (
+        <WorkflowClassifierPorts
+          connections={connections}
+          hoveredHandle={hoveredHandle}
+          invalidDraftTarget={invalidDraftTarget}
+          node={node}
+          onConnectionStart={onConnectionStart}
+          readOnly={readOnly}
+          stepRun={stepRun}
+        />
+      ) : null}
+
       <div className="flex h-full flex-col px-4 py-3">
         <div className="flex items-start gap-3">
           <div
@@ -171,7 +191,9 @@ export const WorkflowCanvasNode = ({
                   ? faBolt
                   : node.type === 'tool'
                     ? faScrewdriverWrench
-                    : faRobot
+                    : isClassifier
+                      ? faCodeBranch
+                      : faRobot
               }
             />
           </div>
@@ -190,7 +212,11 @@ export const WorkflowCanvasNode = ({
               >
                 {t(node.type)}
               </span>
-              {node.meta ? (
+              {isClassifier ? (
+                <span className="truncate text-[10px] text-[var(--muted)]">
+                  {t(`classify.kindMeta.${readClassifierKind(node.config)}`)}
+                </span>
+              ) : node.meta ? (
                 <span className="truncate text-[10px] text-[var(--muted)]">
                   {node.meta === 'safe' || node.meta === 'restricted' ? t(node.meta) : node.type === 'trigger' ? t(`triggerType.${node.meta}`, { defaultValue: node.meta }) : node.type === 'transform' ? t('transformMeta') : node.meta}
                 </span>
@@ -215,8 +241,14 @@ export const WorkflowCanvasNode = ({
               {t(`stepStatus.${stepRun.status}`, { defaultValue: stepRun.status })}
               {stepRun.errorMessage ? ` ${t('seeInspector')}` : ''}
             </span>
+          ) : stoppedOutcomes.length > 0 ? (
+            <span className="block truncate">
+              {t('classify.stopsOn', { outcomes: stoppedOutcomes.join(', ') })}
+            </span>
           ) : readOnly ? (
             t('readonlyStep')
+          ) : isClassifier ? (
+            <span className="block truncate">{t('classify.cardHint')}</span>
           ) : (
             t('dragToPosition')
           )}

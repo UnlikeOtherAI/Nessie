@@ -8,6 +8,7 @@ import {
 import { isRecord } from './json'
 import type {
   WorkflowCanvasNode,
+  WorkflowCanvasNodeType,
   WorkflowConnection,
   WorkflowDesignerDraft,
 } from './types'
@@ -15,6 +16,13 @@ import type {
 // Unowned legacy drafts stay untouched; never import them into the next team.
 export const workflowDraftStorageKey = (workflowTemplateId?: string, context = readTeamContentContext()) =>
   scopedContentStorageKey(`${WORKFLOW_DESIGNER_DRAFT_STORAGE_KEY}.${workflowTemplateId ?? 'new'}`, context)
+
+const CANVAS_NODE_TYPES: readonly WorkflowCanvasNodeType[] = [
+  'agent', 'classifier', 'tool', 'transform', 'trigger',
+]
+
+const isCanvasNodeType = (value: unknown): value is WorkflowCanvasNodeType =>
+  CANVAS_NODE_TYPES.includes(value as WorkflowCanvasNodeType)
 
 export const loadWorkflowDraft = (
   workflowTemplateId?: string,
@@ -43,7 +51,7 @@ export const loadWorkflowDraft = (
           }
 
           const type = entry.type
-          if (type !== 'agent' && type !== 'tool' && type !== 'trigger') {
+          if (!isCanvasNodeType(type)) {
             return []
           }
 
@@ -88,6 +96,7 @@ export const loadWorkflowDraft = (
             {
               id: entry.id,
               fromNodeId: entry.fromNodeId,
+              ...(typeof entry.fromPort === 'string' ? { fromPort: entry.fromPort } : {}),
               toNodeId: entry.toNodeId,
             } satisfies WorkflowConnection,
           ]

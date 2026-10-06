@@ -13,6 +13,7 @@ import type {
   WorkflowStepSamplesRecord,
 } from '../../../lib/api-client'
 import { Notice } from '../../primitives/Notice'
+import { WorkflowClassifierFields } from './WorkflowClassifierFields'
 import { WorkflowSamplePicker } from './WorkflowSamplePicker'
 
 /**
@@ -185,6 +186,10 @@ const NodeConfigFields = ({
     )
   }
 
+  if (node.type === 'classifier') {
+    return <WorkflowClassifierFields config={config} onConfigPatch={onConfigPatch} />
+  }
+
   if (node.type === 'transform') {
     // W17: expression + optional source. The sample picker below renders
     // the upstream tree and live preview — the §5 shape awareness.
@@ -298,7 +303,7 @@ export const WorkflowNodeInspector = ({
               />
             </label>
 
-            <label className="grid gap-1.5">
+            {selectedNode.type === 'classifier' ? null : <label className="grid gap-1.5">
               <span className={fieldLabelClass}>
                 {selectedNode.type === 'agent'
                   ? t('agent')
@@ -327,7 +332,7 @@ export const WorkflowNodeInspector = ({
                   </option>
                 ))}
               </select>
-            </label>
+            </label>}
 
             <NodeConfigFields
               channels={channels}
