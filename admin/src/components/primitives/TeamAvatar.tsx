@@ -1,20 +1,10 @@
-import { useAuthedObjectUrlFromPath } from '../../lib/uploads'
+import { useTeamAvatarUrl, type TeamAvatarSource } from '../../facades/team/avatar'
+export { TEAM_AVATAR_PATH, teamAvatarPath } from '../../facades/team/avatar'
 import { IdentityTile } from './IdentityTile'
 import { identityInitials } from '../../lib/identity-shape'
 
-// The company picture UnlikeOtherAI holds for a team. The relay needs a
-// bearer token, so it is fetched as an object URL rather than dropped into an
-// <img src> (see lib/uploads).
-export const TEAM_AVATAR_PATH = '/api/team/avatar'
-
-export const teamAvatarPath = (teamId?: string | null): string | null => {
-  if (teamId === null) return null
-  return teamId ? `/api/teams/${encodeURIComponent(teamId)}/avatar` : TEAM_AVATAR_PATH
-}
-
-type TeamAvatarProps = {
-  // Falls back to these initials while loading, on failure, and for a team
-  // with no UnlikeOtherAI counterpart (the relay answers 404).
+type TeamAvatarProps = TeamAvatarSource & {
+  // Initials are the final fallback when neither UOA nor the theme supplies an image.
   label: string
   token: string | null
   // Rendered edge length in pixels.
@@ -40,9 +30,9 @@ type TeamAvatarProps = {
 }
 
 /**
- * A team's picture. Prefers Nessie's authenticated relay, then UOA's
- * public directory image, and finally team initials; the tile is the
- * shared `IdentityTile`, so it matches a person and an agent at the same size.
+ * UOA uploaded/provider pictures override the selected theme's team logo.
+ * Generated UOA pictures yield to that logo; without one, the existing
+ * directory/relay image and initials apply. IdentityTile owns the rendering.
  */
 export const TeamAvatar = ({
   label,
@@ -53,30 +43,9 @@ export const TeamAvatar = ({
   imageUrl,
   directoryImageFirst = false,
   teamId,
+  themeLogo,
 }: TeamAvatarProps) => {
-  const useDirectoryImage = directoryImageFirst && Boolean(imageUrl) && revision === 0
-  const path = useDirectoryImage ? null : teamAvatarPath(teamId)
-  const relayedUrl = useAuthedObjectUrlFromPath(
-    path && revision > 0 ? `${path}?v=${revision}` : path,
-    token,
-  )
-  // Most surfaces prefer the membership-scoped relay, which lets an avatar
-  // changed in Nessie be cache-busted immediately. The shell instead keeps
-  // the directory URL used by both its picker and the native chrome until an
-  // in-session upload bumps revision; that avoids changing the identity image
-  // merely because its team became selected.
-  //
-  // That public URL is passed through UNCHANGED, and deliberately so: UOA parses
-  // this route's query with `.strict()` and allows only `style` and `size`
-  // (API/src/routes/avatar/public-team.ts, API/src/routes/avatar/shared.ts), so
-  // appending a `v=` cache-buster makes the request throw and the tile falls all
-  // the way back to initials — trading a stale picture for no picture. The lane
-  // is therefore left to `max-age=300` revalidation, which is also why the
-  // native chrome revalidates with `If-None-Match` instead
-  // (mobile/src/lib/native-avatar-source.ts).
-  const url = useDirectoryImage
-    ? imageUrl ?? relayedUrl ?? null
-    : relayedUrl ?? imageUrl ?? null
+  const url = useTeamAvatarUrl({ token, revision, imageUrl, directoryImageFirst, teamId, themeLogo })
 
   return (
     <IdentityTile
@@ -85,6 +54,7 @@ export const TeamAvatar = ({
       color="var(--tx)"
       fallback={{ kind: 'initials', text: identityInitials(label, 'W') }}
       imageUrl={url}
+      fit={themeLogo && url?.startsWith('data:image/png;base64,') ? 'contain' : 'cover'}
       label={label}
       size={size}
     />

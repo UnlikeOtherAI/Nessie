@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient, Prisma } from '@prisma/client'
 import {
-  THEME_CATALOG_KEY, ThemeCatalogSchema, CUSTOM_THEME_LIMIT,
-  type ThemeSettings, type ThemeChoice, type CustomThemeManifest, type AuthorizedActionContext,
+  THEME_CATALOG_KEY, ThemeCatalogSchema, CUSTOM_THEME_LIMIT, CUSTOM_THEME_CATALOG_MAX_BYTES,
+  type ThemeSettings, type ThemeChoice, type CustomThemeUpload, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { emitAuditEvent } from './audit.js'
 
@@ -31,7 +31,7 @@ export const readThemeSettings = async (
     canManageOrganization: permissions.canManageOrganization, canManageTeam: permissions.canManageTeam }
 }
 export type ThemeMutation =
-  | { kind: 'upload'; scope: Scope; manifest: CustomThemeManifest; makeDefault: boolean }
+  | ({ kind: 'upload'; scope: Scope; makeDefault: boolean } & CustomThemeUpload)
   | { kind: 'default'; scope: Scope; value: ThemeChoice | null }
   | { kind: 'delete'; scope: Scope; id: string }
 
@@ -47,7 +47,8 @@ export const mutateThemes = async (prisma: PrismaClient, actorContext: Authorize
     if (mutation.kind === 'upload') {
       if (catalog.themes.length >= CUSTOM_THEME_LIMIT) throw new ThemeCatalogError(400, 'Delete a theme before uploading another (20 per scope).')
       const id = randomUUID()
-      catalog.themes.push({ id, manifest: mutation.manifest, scope: mutation.scope })
+      catalog.themes.push({ id, manifest: mutation.manifest, scope: mutation.scope,
+        ...(mutation.logos ? { logos: mutation.logos } : {}) })
       resourceId = id
       if (mutation.makeDefault) catalog.default = `custom:${id}`
     } else if (mutation.kind === 'default') {
@@ -76,7 +77,9 @@ export const mutateThemes = async (prisma: PrismaClient, actorContext: Authorize
         }
       }
     }
-    if (Buffer.byteLength(JSON.stringify(catalog)) > 256 * 1024) throw new ThemeCatalogError(400, 'This scope has reached its 256 KiB theme limit.')
+    if (Buffer.byteLength(JSON.stringify(catalog)) > CUSTOM_THEME_CATALOG_MAX_BYTES) {
+      throw new ThemeCatalogError(400, 'This scope has reached its 3 MiB theme limit.')
+    }
     const data = { value: catalog, updatedByUserId: actorContext.actor.actorId }
     if (row) await db.scopedSetting.update({ where: { id: row.id }, data })
     else await db.scopedSetting.create({ data: { ...data, organizationId, teamId: targetTeam,

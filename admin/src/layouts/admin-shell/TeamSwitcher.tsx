@@ -17,6 +17,7 @@ import { isReactNativeWebView } from '../../lib/native-shell'
 import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
+import { useTeamAvatarUrl } from '../../facades/team/avatar'
 import { CreateTeamDialog } from './CreateTeamDialog'
 import { TeamMenu } from './TeamMenu'
 import { useTeamSelect } from './useTeamSelect'
@@ -50,7 +51,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const { data: providers = [] } = useAuthProviders()
   const { data: organization } = useCurrentOrganization()
   const avatarRevision = useTeamAvatarRevision()
-  const { signInTheme } = useTheme()
+  const { signInTheme, brand } = useTheme()
   const acceptInvitation = useAcceptTeamInvitation()
   const buttonRef = useRef<HTMLButtonElement>(null)
   const nativeAnchorRef = useRef<HTMLDivElement>(null)
@@ -77,6 +78,9 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const active = ownTeams.find(
     (team) => team.active || team.teamId === activeTeamId,
   )
+  const nativeAvatarUrl = useTeamAvatarUrl({ enabled: variant === 'native-bridge', token,
+    imageUrl: active?.avatarImageUrl, directoryImageFirst: true, revision: avatarRevision,
+    themeLogo: brand?.logos?.team })
   const anchorRef = variant === 'native-bridge' ? nativeAnchorRef : buttonRef
   const ssoProviderId =
     providers.find((provider) => provider.enabled && provider.type !== 'local-bootstrap')?.providerId ??
@@ -179,7 +183,8 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     if (variant !== 'native-bridge' || !isReactNativeWebView()) return
     const bridge = (window as NativeTeamWindow).ReactNativeWebView
     const name = active?.label ?? null
-    const avatarImageUrl = active?.avatarImageUrl ?? null
+    const avatarImageUrl = nativeAvatarUrl?.startsWith('data:image/png;base64,')
+      ? nativeAvatarUrl : active?.avatarImageUrl ?? null
     // An upload keeps the avatar's URL, so the revision is what tells the native
     // chrome to reload the picture instead of keeping its cached copy.
     bridge?.postMessage(JSON.stringify({
@@ -189,7 +194,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       teamAvatarRevision: avatarRevision,
     }))
 
-  }, [active?.avatarImageUrl, active?.label, avatarRevision, variant])
+  }, [active?.avatarImageUrl, active?.label, avatarRevision, nativeAvatarUrl, variant])
 
   // The switcher is the rail's single team identity control, including
   // when there is currently only one team.
@@ -220,6 +225,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
               cache.
             */}
             <TeamAvatar
+              themeLogo={brand?.logos?.team}
               directoryImageFirst
               imageUrl={active?.avatarImageUrl}
               label={active?.label ?? t('teams.team')}
@@ -256,6 +262,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
           type="button"
         >
           <TeamAvatar
+            themeLogo={brand?.logos?.team}
             directoryImageFirst
             imageUrl={active?.avatarImageUrl}
             label={active?.label ?? t('teams.team')}
