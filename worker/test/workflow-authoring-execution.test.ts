@@ -25,9 +25,12 @@ const workflowRunId = randomUUID()
 const createContext = (): {
   auditActions: string[]
   context: BuiltinToolRuntimeContext
+  /** Every graph a template write stored, in order. */
+  storedGraphs: unknown[]
 } => {
   const now = new Date('2026-09-04T09:00:00.000Z')
   const auditActions: string[] = []
+  const storedGraphs: unknown[] = []
   const prisma = {
     organizationMember: {
       findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
@@ -35,11 +38,10 @@ const createContext = (): {
     executionEnvironmentTemplate: { count: async () => 0 },
     workflowTemplate: {
       count: async () => 0,
-      create: async ({ data }: { data: { name: string } }) => ({
-        id: workflowTemplateId,
-        name: data.name,
-        version: 1,
-      }),
+      create: async ({ data }: { data: { graphJson: unknown; name: string } }) => {
+        storedGraphs.push(data.graphJson)
+        return { id: workflowTemplateId, name: data.name, version: 1 }
+      },
       findFirst: async () => ({
         bindingSchema: {},
         graphJson: { steps: [{ id: 'read', type: 'tool_call', input: { toolName: 'state_get' } }] },
@@ -48,7 +50,10 @@ const createContext = (): {
         version: 2,
       }),
       findMany: async () => [],
-      updateMany: async () => ({ count: 1 }),
+      updateMany: async ({ data }: { data: { graphJson: unknown } }) => {
+        storedGraphs.push(data.graphJson)
+        return { count: 1 }
+      },
       update: async ({ data }: { data: { name: string } }) => ({
         id: workflowTemplateId,
         name: data.name,
@@ -129,6 +134,7 @@ const createContext = (): {
 
   return {
     auditActions,
+    storedGraphs,
     context: {
       actorContext: {
         actionContext: {},
@@ -186,6 +192,36 @@ test('an owner agent can create, update, install, and schedule a workflow', asyn
     'workflow.installation.installed',
     'workflow.trigger.created',
   ])
+})
+
+test('a classifier and the steps on its paths are stored as the assistant wrote them', async () => {
+  const { context, storedGraphs } = createContext()
+  const classify = {
+    id: 'triage',
+    input: { instructions: 'Je to stížnost? (i kdyz je s preklepy)', kind: 'yes_no', stopOutcomes: ['no'] },
+    type: 'classify',
+  }
+  const onYes = {
+    branch: { outcome: 'yes', step: 'triage' },
+    id: 'notify',
+    input: { key: 'complaints', toolName: 'state_get' },
+    type: 'tool_call',
+  }
+  const graph = { steps: [classify, onYes] }
+
+  await runWorkflowCreateTool(context, { graph, name: 'Complaints' })
+  await runWorkflowUpdateTool(context, { expectedVersion: 1, graph, name: 'Complaints', workflowTemplateId })
+  assert.deepEqual(storedGraphs, [graph, graph])
+
+  // A malformed marker is refused by the shared validator, which names the step.
+  await assert.rejects(
+    runWorkflowCreateTool(context, {
+      graph: { steps: [classify, { ...onYes, branch: { step: 'triage' } }] },
+      name: 'Complaints',
+    }),
+    /Step "notify" has an invalid branch/,
+  )
+  assert.equal(storedGraphs.length, 2)
 })
 
 test('an entitled agent can start and inspect a workflow run', async () => {
