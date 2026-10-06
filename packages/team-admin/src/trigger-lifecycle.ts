@@ -5,6 +5,7 @@ import {
   isInternalEventTriggerConfig,
   type AgentTriggerRecord,
   type AgentTriggerStatus,
+  type ScheduledTriggerLaunchOrigin,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { updateInternalEventTrigger } from './trigger-internal-event-write.js'
@@ -20,6 +21,7 @@ import { mergeTicketConfigPatch, resolveTicketChangedTrigger, ticketChangedConfi
 import { acquireAgentTodoAgentLock } from './agent-todo-lock.js'
 import { ensureWebhookConfig, extractWebhookApiKey, isJsonRecord, mapTriggerRecord, normalizeNextRunAt, resolveExecutionTarget, TRIGGER_ADMIN_AUDIENCE } from './trigger-core.js'
 import { validateTodoTemplateTriggerConfig } from './trigger-create.js'
+import { resolveWorkflowTriggerLaunchIdentity } from './workflow-trigger-create.js'
 import type { StandingPolicyActor } from '@nessie/executor-manage'
 import {
   applyTriggerEditToStandingPolicyInTransaction,
@@ -99,7 +101,16 @@ export type AgentTriggerUpdateResult = AgentTriggerRecord & { machineAccess?: St
  * cause, and the editor, for the checks that ask what that person may read (a
  * document trigger's space).
  */
-export type AgentTriggerWriteOptions = { actor?: StandingPolicyActor; editor?: AgentTriggerEditor }
+export type AgentTriggerWriteOptions = {
+  actor?: StandingPolicyActor
+  editor?: AgentTriggerEditor
+  /**
+   * The saver's live identity (`captureScheduledLaunchOrigin`). Stamped only on
+   * a workflow trigger that names nobody yet — one created before triggers
+   * kept an origin — and never over an origin a trigger already has.
+   */
+  launchOrigin?: ScheduledTriggerLaunchOrigin
+}
 
 type AgentTriggerUpdateInput = {
   config?: Record<string, unknown>
@@ -258,7 +269,7 @@ export const updateAgentTrigger = async (
     select: {
       agent: { select: { agentKind: true } },
       agentId: true, config: true, enabled: true, eventName: true, id: true, scopeRef: true, targetChannelId: true,
-      targetThreadId: true, type: true,
+      targetThreadId: true, type: true, workflowInstallationId: true,
     },
   })
   if (!existing) return null
@@ -294,13 +305,27 @@ export const updateAgentTrigger = async (
       teamId: await personalAssistantTriggerTeamId(prisma, scope.organizationId, existing) ?? '',
     }))) return null
   const status = input.status ?? (input.enabled === undefined ? undefined : input.enabled ? 'active' : 'paused')
-  const config = input.config === undefined
+  const mergedConfig = input.config === undefined
     ? existing.config
     : mergeTriggerConfigPreservingIdentity(existing.config, input.config)
+  // A workflow trigger that names nobody takes the identity of the person
+  // saving it; one that already names somebody keeps them (`workflow-trigger-create.ts`).
+  const launchIdentity = existing.workflowInstallationId
+    ? await resolveWorkflowTriggerLaunchIdentity(prisma, {
+        config: isJsonRecord(mergedConfig) ? mergedConfig : {},
+        launchOrigin: options.launchOrigin,
+        organizationId: scope.organizationId,
+      })
+    : {}
+  const capturesIdentity = Object.keys(launchIdentity).length > 0
+  const config = capturesIdentity
+    ? { ...(isJsonRecord(mergedConfig) ? mergedConfig : {}), ...launchIdentity }
+    : mergedConfig
   const normalizedConfig = existing.type === 'webhook' ? ensureWebhookConfig(config) : config
   if (existing.type === 'scheduled' && input.config !== undefined && !parseScheduledCronConfig(normalizedConfig)) return null
   if (existing.type === 'interval' && input.config !== undefined && !parseIntervalMinutes(normalizedConfig)) return null
-  const shouldPersistConfig = existing.type === 'webhook' ? input.config !== undefined || !extractWebhookApiKey(existing.config) : input.config !== undefined
+  const shouldPersistConfig = capturesIdentity
+    || (existing.type === 'webhook' ? input.config !== undefined || !extractWebhookApiKey(existing.config) : input.config !== undefined)
   const recompute = input.nextRunAt === undefined && input.config !== undefined
   const nextRunAt = existing.type === 'scheduled' || existing.type === 'interval' ? input.nextRunAt === undefined ? recompute ? normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, type: existing.type }) : undefined : input.nextRunAt === null ? null : normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, nextRunAt: input.nextRunAt, type: existing.type }) : input.nextRunAt === undefined ? undefined : input.nextRunAt === null ? null : new Date(input.nextRunAt)
   const write = (tx: PrismaClient | Prisma.TransactionClient) => tx.agentTrigger.update({ where: { id: existing.id }, data: { name: input.name === undefined ? undefined : input.name, description: input.description === undefined ? undefined : input.description, enabled: status === 'paused' ? false : input.enabled, status, config: shouldPersistConfig ? normalizedConfig as Prisma.InputJsonValue : undefined, ...(targetChanged ? { targetChannelId: target.channelId, targetThreadId: target.threadId } : {}), nextRunAt } })

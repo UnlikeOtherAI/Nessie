@@ -1,8 +1,10 @@
 import type { Prisma } from '@prisma/client'
+import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import {
   auditWorkflowMutation,
   canActorReadWorkflowRun,
   canActorStartWorkflowRun,
+  captureScheduledLaunchOrigin,
   createWorkflowTrigger,
   createWorkflowTemplateForActor,
   installWorkflowTemplateForActor,
@@ -23,6 +25,10 @@ import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import { requireOrganizationAdminMember, resolveActingMember } from './access.js'
 import { resolveOperatorAwareMember } from './project-operator.js'
+
+// Read once at startup, as the trigger routes read it: whether this
+// deployment signs Ledger calls is never a per-call decision.
+const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
 const WorkflowGraphSchema = z.object({
   steps: z.array(z.object({
@@ -236,8 +242,15 @@ export const runWorkflowTriggerCreateTool = async (
   })
   if (!installation) throw new Error('Workflow installation not found.')
 
+  // The live requester's launch origin, captured as the route captures it,
+  // for the steps of a fired run that Ledger signs as a person.
+  const captured = captureScheduledLaunchOrigin({
+    actorContext: member.actorContext,
+    ledgerSigningConfigured,
+  })
   const trigger = await createWorkflowTrigger(context.prisma, installation.id, args, {
     authorUserId: member.userId,
+    ...(captured.kind === 'captured' ? { launchOrigin: captured.launchOrigin } : {}),
   })
   if (!trigger) {
     throw new Error('Trigger configuration is invalid. Check the schedule or interval settings.')

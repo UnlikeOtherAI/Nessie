@@ -1,7 +1,10 @@
 const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   // Who set the trigger up, for every type. Authorship only: it grants
   // nothing, and no fire path reads it as the identity a run acts as. That
-  // identity is `createdByUserId` with `launchOrigin`, a schedule's alone.
+  // identity is `createdByUserId` with `launchOrigin`: a schedule's and a
+  // Personal Assistant trigger's. A workflow trigger stores the pair too, but
+  // only for whom its run's Ledger-signed steps are attributed to — a workflow
+  // fire acts as its installation (`workflow-trigger-create.ts`).
   'authorUserId',
   'createdByUserId',
   'createdViaTool',

@@ -1,3 +1,4 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { parseUserId, type AuthorizedActionContext } from '@nessie/schemas'
 
 import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
@@ -61,4 +62,26 @@ export const captureScheduledLaunchOrigin = (input: {
       userId: parseUserId(actorContext.actor.actorId),
     } as ScheduledTriggerLaunchOrigin,
   }
+}
+
+/**
+ * Whether the captured person stands where the origin says: a member of that
+ * team, inside that organisation and, when one was captured, that project.
+ * Every trigger that stores a launch origin asks this before writing it, so a
+ * fire never inherits a team its creator was not in.
+ */
+export const isLaunchOriginTeamMember = async (
+  prisma: Pick<PrismaClient | Prisma.TransactionClient, 'team'>,
+  launchOrigin: ScheduledTriggerLaunchOrigin,
+): Promise<boolean> => {
+  const team = await prisma.team.findFirst({
+    where: {
+      id: launchOrigin.teamId,
+      ...(launchOrigin.projectId ? { projectId: launchOrigin.projectId } : {}),
+      members: { some: { userId: launchOrigin.userId } },
+      project: { organizationId: launchOrigin.organizationId },
+    },
+    select: { id: true },
+  })
+  return team !== null
 }

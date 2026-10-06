@@ -289,11 +289,15 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       // read (a document trigger's space); the actor, for the machine-access
       // transitions an edit can cause.
       const uoaIdentity = actorContext.actionContext.uoaIdentity
+      // The saver's launch origin: a workflow trigger that names nobody takes
+      // it. No trigger that already has one, and no agent trigger, is touched.
+      const captured = captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured })
       updated = await updateSharedAgentTrigger(prisma, scope, body, {
         actor: { requestId: actorContext.actionContext.requestId, userId: actorContext.actor.actorId },
         ...(actorContext.actor.actorType === 'user'
           ? { editor: { userId: actorContext.actor.actorId, ...(uoaIdentity ? { uoaIdentity } : {}) } }
           : {}),
+        ...(captured.kind === 'captured' ? { launchOrigin: captured.launchOrigin } : {}),
       })
     } catch (error) {
       if (sendTriggerConfigRefusal(reply, error)) return reply

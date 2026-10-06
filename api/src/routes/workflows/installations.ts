@@ -1,5 +1,7 @@
+import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import {
   auditWorkflowMutation,
+  captureScheduledLaunchOrigin,
   WorkflowRunOverlapError,
   workflowTriggerTypeRefusal,
 } from '@nessie/team-admin'
@@ -38,6 +40,10 @@ import {
   workflowInstallationEntitlementFilter,
 } from '../../services/workflow-entitlement.js'
 import type { RouteDeps } from '../types.js'
+
+// Read once at startup, as the agent-trigger routes read it: whether this
+// deployment signs Ledger calls is never a per-request decision.
+const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
 /** W19: pause/resume/uninstall and install are org admin-or-owner actions. */
 const requireWorkflowAdmin = (
@@ -429,8 +435,12 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
     }
 
   // Who set it up, recorded as an agent trigger records it; it grants nothing.
+  // Their launch origin is captured as a schedule's is, for the steps of a
+  // fired run that Ledger signs as a person.
+  const captured = captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured })
   const trigger = await createWorkflowTrigger(prisma, installationId, body, {
     ...(actorContext.actor.actorType === 'user' ? { authorUserId: actorContext.actor.actorId } : {}),
+    ...(captured.kind === 'captured' ? { launchOrigin: captured.launchOrigin } : {}),
   })
   if (!trigger) {
     sendApiError(reply, 400, 'TRIGGER_INVALID', 'Trigger configuration is invalid')

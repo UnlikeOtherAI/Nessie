@@ -19,6 +19,7 @@ import {
 } from './trigger-core.js'
 import { stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
+import { isLaunchOriginTeamMember } from './trigger-launch-origin.js'
 import { DOCUMENT_TRIGGER_NEEDS_A_PERSON, resolveDocumentChangedTrigger } from './trigger-document-config.js'
 import { createInternalEventTrigger } from './trigger-internal-event-write.js'
 import { resolveTicketChangedTrigger } from './trigger-ticket-config.js'
@@ -211,18 +212,7 @@ export const createAgentTrigger = async (
     if (agent.organizationId !== launchOrigin.organizationId) {
       return null
     }
-    const launchTeam = await prisma.team.findFirst({
-      where: {
-        id: launchOrigin.teamId,
-        ...(launchOrigin.projectId
-          ? { projectId: launchOrigin.projectId }
-          : {}),
-        members: { some: { userId: launchOrigin.userId } },
-        project: { organizationId: launchOrigin.organizationId },
-      },
-      select: { id: true },
-    })
-    if (!launchTeam) {
+    if (!await isLaunchOriginTeamMember(prisma, launchOrigin)) {
       return null
     }
   }
