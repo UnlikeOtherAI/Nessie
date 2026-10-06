@@ -38,7 +38,9 @@ dbTest('each listed computer says how its reader reaches it, naming only what th
 
     // A team administrator outside a protected project manages the machine
     // without being able to read which project it is shared with.
-    await prisma.executorPrivateAssignment.deleteMany({ where: { executorId: world.executorId, userId: world.holderId } })
+    await prisma.executorPrivateAssignment.deleteMany({
+      where: { executorId: world.executorId, userId: world.holderId },
+    })
     await prisma.project.update({ where: { id: world.projectId }, data: { visibility: 'protected' } })
     assert.deepEqual(await access(world.holderId), {
       kind: 'project', projects: [{ projectId: world.projectId, name: null }],

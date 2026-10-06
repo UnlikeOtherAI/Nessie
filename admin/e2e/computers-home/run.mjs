@@ -75,10 +75,15 @@ try {
     await page.keyboard.type('87654321')
     await dialog.getByRole('button', { name: 'Connect', exact: true }).click()
     await dialog.getByText('did not work', { exact: false }).waitFor()
-    await dialog.getByRole('textbox').first().click()
+    // A clicked box keeps its character, so the second code goes in after Backspace clears the boxes.
+    await dialog.getByRole('textbox').last().click()
+    for (let index = 0; index < 9; index += 1) await page.keyboard.press('Backspace')
     await page.keyboard.type('01234567')
     await dialog.getByRole('button', { name: 'Connect', exact: true }).click()
-    await dialog.getByText('Computer connected', { exact: true }).waitFor()
+    await dialog.getByText('Computer connected', { exact: true }).waitFor().catch(async (error) => {
+      await page.screenshot({ path: resolve(output, `flow-failure-${width}.png`) })
+      throw error
+    })
     assert.deepEqual(errors, [])
     await context.close()
   }
