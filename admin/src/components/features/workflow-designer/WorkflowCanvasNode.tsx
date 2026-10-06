@@ -5,6 +5,7 @@ import {
   CANVAS_NODE_WIDTH,
   nodeThemes,
 } from '../../../lib/workflow-designer/constants'
+import { getWorkflowNodeDetail } from '../../../lib/workflow-designer/node-sources'
 import type {
   WorkflowCanvasNode as WorkflowCanvasNodeType,
   WorkflowConnection,
@@ -24,13 +25,18 @@ const STEP_RUN_COLORS: Record<WorkflowStepRunRecord['status'], string> = {
   skipped: 'var(--muted)',
 }
 
+/** Where the "+" that adds the next step sits, right of an open output. */
+const ADD_AFTER_OFFSET = 30
+
 /**
  * One step on the canvas (docs/standards/workflow-designer.md → "A step"):
  * its kind's icon in its kind's colour, its name, and one line of detail
- * only when it says something the name does not — an agent's role, a tool
- * that needs approval, or what the step did in the last test run. A trigger
- * has a rounded leading edge and no input, because nothing runs before it.
- * Hovering or selecting a step shows its one action, Remove.
+ * only when it says something the name does not — which agent or tool does
+ * the work, a tool that is restricted, or what the step did in the last test
+ * run (`getWorkflowNodeDetail`). A trigger has a rounded leading edge and no
+ * input, because nothing runs before it. An output nothing leaves carries a
+ * "+" that adds the next step after it; hovering or selecting a step shows its
+ * one action, Remove.
  */
 
 type WorkflowCanvasNodeProps = {
@@ -50,8 +56,14 @@ type WorkflowCanvasNodeProps = {
     nodeId: string,
     startHandleKind: 'input' | 'output',
   ) => void
+  /** The "+" on an open output: opens the step menu beside it. */
+  onAddAfter?: (nodeId: string, element: HTMLElement) => void
   onRemove?: (nodeId: string) => void
   readOnly?: boolean
+  /** The agent's or tool's own name, for the detail line. */
+  sourceLabel?: string
+  /** The viewport's zoom, so screen-sized controls can undo it. */
+  zoom?: number
 }
 
 export const WorkflowCanvasNode = ({
@@ -64,8 +76,11 @@ export const WorkflowCanvasNode = ({
   isDragging,
   onNodePointerDown,
   onConnectionStart,
+  onAddAfter,
   onRemove,
   readOnly = false,
+  sourceLabel,
+  zoom = 1,
 }: WorkflowCanvasNodeProps) => {
   const { t } = useTranslation('workflows')
   const theme = nodeThemes[node.type]
@@ -87,15 +102,9 @@ export const WorkflowCanvasNode = ({
     invalidDraftTarget?.nodeId === node.id &&
     invalidDraftTarget.kind === 'output'
   const isSelected = selectedNodeId === node.id
-
-  // The detail line, only when it adds to the name.
-  const metaDetail = (() => {
-    if (!node.meta) return undefined
-    if (node.type === 'tool') return node.meta === 'restricted' ? t('restricted') : undefined
-    if (node.type === 'transform') return undefined
-    const text = isTrigger ? t(`triggerType.${node.meta}`, { defaultValue: node.meta }) : node.meta
-    return text === node.label ? undefined : text
-  })()
+  const metaDetail = getWorkflowNodeDetail(node, sourceLabel)
+  // Screen-sized controls undo the world's zoom so they stay the same size.
+  const unscaled = `scale(${1 / zoom})`
 
   const handleClass = (hovered: boolean) =>
     [
@@ -130,7 +139,7 @@ export const WorkflowCanvasNode = ({
         >
           <button
             aria-label={t('removeStep')}
-            className="workflow-node-action inline-flex items-center justify-center rounded text-[var(--muted)] hover:bg-[var(--surface-inverse-2)] hover:text-[var(--danger-text)]"
+            className="workflow-node-action inline-flex items-center justify-center rounded text-[var(--ink)] hover:bg-[var(--surface-inverse-2)] hover:text-[var(--danger)]"
             onClick={() => onRemove(node.id)}
             title={t('removeStep')}
             type="button"
@@ -197,6 +206,7 @@ export const WorkflowCanvasNode = ({
           data-workflow-handle-kind="input"
           data-workflow-node-id={node.id}
           onPointerDown={(event) => onConnectionStart(event, node.id, 'input')}
+          title={t('connectInto', { node: node.label })}
           type="button"
         >
           <span
@@ -219,6 +229,7 @@ export const WorkflowCanvasNode = ({
           data-workflow-handle-kind="output"
           data-workflow-node-id={node.id}
           onPointerDown={(event) => onConnectionStart(event, node.id, 'output')}
+          title={t('connectFrom', { node: node.label })}
           type="button"
         >
           <span
@@ -233,6 +244,32 @@ export const WorkflowCanvasNode = ({
             }}
           />
         </button>
+      ) : null}
+
+      {!readOnly && onAddAfter && !hasOutgoingConnection ? (
+        <>
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 border-t border-dashed border-[var(--border-strong)]"
+            style={{ left: CANVAS_NODE_WIDTH + 6, width: ADD_AFTER_OFFSET - 6 }}
+          />
+          <button
+            aria-label={t('addStepAfter', { node: node.label })}
+            className="workflow-node-action absolute top-1/2 inline-flex items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--surface-inverse)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            data-workflow-node-add={node.id}
+            onClick={(event) => onAddAfter(node.id, event.currentTarget)}
+            onPointerDown={(event) => event.stopPropagation()}
+            style={{
+              left: CANVAS_NODE_WIDTH + ADD_AFTER_OFFSET,
+              transform: `translateY(-50%) ${unscaled}`,
+              transformOrigin: 'left center',
+            }}
+            title={t('addStepAfter', { node: node.label })}
+            type="button"
+          >
+            <Icon name="plus" size="sm" />
+          </button>
+        </>
       ) : null}
     </div>
   )

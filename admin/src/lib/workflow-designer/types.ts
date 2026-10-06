@@ -4,6 +4,8 @@ export type WorkflowCanvasNodeType = 'agent' | 'tool' | 'transform' | 'trigger'
 
 /** One row of the Add step menu: a step to place, or a doorway to make a new source. */
 export type StepMenuItem = {
+  /** The line under the row's label: what a tool does, an agent's role. */
+  detail?: string
   icon: ScreenBarIcon
   key: string
   label: string
@@ -17,6 +19,7 @@ export type StepMenuItem = {
 export type StepMenuGroup = {
   createItem?: StepMenuItem
   emptyLabel: string
+  icon: ScreenBarIcon
   items: StepMenuItem[]
   key: string
   label: string

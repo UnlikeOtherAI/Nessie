@@ -420,8 +420,10 @@ That standard also covers the instance-level endpoint for separately installed D
   `1`, the zoom cluster and its 44 px targets under a finger, a step dragged
   at 51% moving the pointer's distance divided by the zoom and autosave
   writing that position, settings beside the canvas on a click and in a sheet
-  on a tap, Add step from the header and from the empty canvas, and Delete
-  asking first then autosaving the shorter chain. The rules are in
+  on a tap, a step added from the left palette, from a right-click (landing
+  at the pointer) and from a step's "+" (placed after it and connected), a
+  step's own right-click menu, and Delete asking first then autosaving the
+  shorter chain. The rules are in
   [`docs/standards/workflow-designer.md`](docs/standards/workflow-designer.md).
 - **Simple model choices coverage:** run
   `pnpm --filter @nessie/admin test:e2e:model-tiers`. A pure fixture suite

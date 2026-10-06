@@ -8,6 +8,7 @@ import {
   fitViewport,
   IDENTITY_VIEWPORT,
   insertionPoint,
+  panToShowNode,
   panViewport,
   resetViewportZoom,
   screenToWorld,
@@ -291,6 +292,12 @@ export const useWorkflowViewport = ({
     event.preventDefault()
   }
 
+  /** The least pan that brings a step into view — what selecting one does. */
+  const ensureNodeVisible = useCallback(
+    (node: WorkflowCanvasNode) => update((current) => panToShowNode(current, node, canvasSize())),
+    [canvasSize, update],
+  )
+
   /** Where a new step lands: the middle of the view, in world coordinates. */
   const getInsertionPoint = useCallback(
     (offset: number) => insertionPoint(viewportRef.current, canvasSize(), offset),
@@ -313,6 +320,7 @@ export const useWorkflowViewport = ({
       onPointerUp: handlePointerEnd,
       tabIndex: 0,
     },
+    ensureNodeVisible,
     fit,
     getInsertionPoint,
     isPanning,

@@ -26,6 +26,9 @@ import type {
   WorkflowConnection,
 } from '../../lib/workflow-designer/types'
 
+/** Where a new step goes, and the step it follows when it was added from one's "+". */
+export type StepPlacement = { afterNodeId?: string; x: number; y: number }
+
 type UseWorkflowDesignerStateInput = {
   /** Where the next step lands — the middle of the view, stepped by `offset`. */
   getInsertionPoint: (offset: number) => CanvasPoint
@@ -89,12 +92,13 @@ export const useWorkflowDesignerState = ({
         .sort((left, right) => left.label.localeCompare(right.label))
         .map((tool) => ({
           config: getWorkflowNodeInitialConfig('tool', tool),
+          description: tool.description,
           label: getWorkflowNodeLabel('tool', tool),
-          meta: tool.safe === false ? t('restricted') : t('safe'),
+          meta: tool.safe === false ? 'restricted' : 'safe',
           nodeType: 'tool' as const,
           sourceId: tool.id,
         })),
-    [t, tools],
+    [tools],
   )
 
   // W17: one transform source — the step type itself, like the trigger
@@ -164,14 +168,27 @@ export const useWorkflowDesignerState = ({
   }, [selectedNode, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
 
   // The Add step menu: the triggers, the tools, the converter and the
-  // agents, each a group of rows. A row places that step; the one doorway
-  // out is New agent, which comes back here with a return address.
+  // agents, each a group of rows. A row places that step and says under its
+  // name what the step does — a tool's description, an agent's role; the one
+  // doorway out is New agent, which comes back here with a return address.
   const stepMenuGroups = useMemo<StepMenuGroup[]>(() => {
     const rows = (
-      sources: Array<{ label: string; meta?: string; nodeType: WorkflowCanvasNode['type']; sourceId: string }>,
+      sources: Array<{
+        description?: string
+        label: string
+        meta?: string
+        nodeType: WorkflowCanvasNode['type']
+        sourceId: string
+      }>,
       icon: StepMenuItem['icon'],
     ): StepMenuItem[] =>
       sources.map((source) => ({
+        detail:
+          source.nodeType === 'tool'
+            ? [source.description, source.meta === 'restricted' ? t('restricted') : undefined]
+              .filter(Boolean)
+              .join(' · ') || undefined
+            : source.meta,
         icon,
         key: source.sourceId,
         label: source.label,
@@ -181,18 +198,21 @@ export const useWorkflowDesignerState = ({
     return [
       {
         emptyLabel: '',
+        icon: 'zap',
         items: rows(triggerNodeSources, 'zap'),
         key: 'trigger',
         label: t('triggers'),
       },
       {
         emptyLabel: t('noTools'),
+        icon: 'tools',
         items: rows(toolNodeSources, 'tools'),
         key: 'tools',
         label: t('tools'),
       },
       {
         emptyLabel: '',
+        icon: 'arrowRightLeft',
         items: rows(transformNodeSources, 'arrowRightLeft'),
         key: 'transform',
         label: t('transform'),
@@ -206,6 +226,7 @@ export const useWorkflowDesignerState = ({
           to: '/admin/agents/new',
         },
         emptyLabel: t('noAgents'),
+        icon: 'bot',
         items: rows(topLevelAgentSources, 'bot'),
         key: 'agents',
         label: t('agents'),
@@ -213,19 +234,42 @@ export const useWorkflowDesignerState = ({
     ]
   }, [returnTo, t, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
 
-  const addNodeFromItem = (item: StepMenuItem) => {
+  // Each step's agent's or tool's own name, for the line under its name on
+  // the canvas when the step was named for what it does.
+  const sourceLabels = useMemo(() => {
+    const labels = new Map<string, string>()
+    for (const node of nodes) {
+      if (node.type !== 'agent' && node.type !== 'tool') continue
+      const source = sourcesFor(node.type).find((entry) => entry.sourceId === node.sourceId)
+      if (source) labels.set(node.id, source.label)
+    }
+    return labels
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sourcesFor reads the two memoised lists named here.
+  }, [nodes, topLevelAgentSources, toolNodeSources])
+
+  /**
+   * Places a step. Without a placement it lands in the middle of the view,
+   * stepped so successive additions never stack; with one it lands exactly
+   * there — where the person right-clicked, or one column after the step
+   * whose "+" they pressed, connected to it.
+   */
+  const addNodeFromItem = (item: StepMenuItem, placement?: StepPlacement) => {
     if (!item.nodeType) {
       return
     }
 
     const nodeType = item.nodeType
     const source = sourcesFor(nodeType).find((entry) => entry.sourceId === item.key)
-    const offset = nextInsertOffsetRef.current
-    nextInsertOffsetRef.current =
-      (nextInsertOffsetRef.current + CANVAS_NODE_INSERT_OFFSET) %
-      (CANVAS_NODE_INSERT_OFFSET * CANVAS_NODE_INSERT_STEPS)
-
-    const insertionPoint = getInsertionPoint(offset)
+    let position: CanvasPoint
+    if (placement) {
+      position = { x: placement.x, y: placement.y }
+    } else {
+      const offset = nextInsertOffsetRef.current
+      nextInsertOffsetRef.current =
+        (nextInsertOffsetRef.current + CANVAS_NODE_INSERT_OFFSET) %
+        (CANVAS_NODE_INSERT_OFFSET * CANVAS_NODE_INSERT_STEPS)
+      position = getInsertionPoint(offset)
+    }
     const nodeId = crypto.randomUUID()
 
     setNodes((currentNodes) => [
@@ -237,10 +281,18 @@ export const useWorkflowDesignerState = ({
         meta: source?.meta ?? item.meta,
         sourceId: item.key,
         type: nodeType,
-        x: insertionPoint.x,
-        y: insertionPoint.y,
+        x: position.x,
+        y: position.y,
       },
     ])
+    const afterNodeId = placement?.afterNodeId
+    if (afterNodeId) {
+      setConnections((currentConnections) =>
+        currentConnections.some((connection) => connection.fromNodeId === afterNodeId)
+          ? currentConnections
+          : [...currentConnections, { fromNodeId: afterNodeId, id: crypto.randomUUID(), toNodeId: nodeId }],
+      )
+    }
     setSelectedNodeId(nodeId)
   }
 
@@ -379,6 +431,7 @@ export const useWorkflowDesignerState = ({
     toolNodeSources,
     selectedNodeSource,
     selectedNodeSourceOptions,
+    sourceLabels,
     stepMenuGroups,
     addNodeFromItem,
     removeNode,

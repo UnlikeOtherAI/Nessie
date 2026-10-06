@@ -12,6 +12,7 @@ import {
   insertionPoint,
   MAX_ZOOM,
   MIN_ZOOM,
+  panToShowNode,
   panViewport,
   resetViewportZoom,
   screenToWorld,
@@ -107,9 +108,27 @@ test('fit shows every step, centred, and never enlarges a small workflow', () =>
   assert.deepEqual(fitViewport([], size), IDENTITY_VIEWPORT)
 })
 
-test('fit never goes below the minimum zoom', () => {
-  const huge = fitViewport([node('a', 0, 0), node('b', 100_000, 0)], size)
+test('fit never goes below the minimum zoom, and then starts at the beginning', () => {
+  const huge = fitViewport([node('a', 300, 0), node('b', 100_000, 0)], size)
   assert.equal(huge.zoom, MIN_ZOOM)
+  // The left end — where the trigger is — sits at the padding, not off screen.
+  assert.equal(worldToScreen(huge, { x: 300, y: 0 }).x, 48)
+})
+
+test('selecting a step pans the least that brings it into view', () => {
+  const viewport = { x: 0, y: 0, zoom: 1 }
+  // Already inside: unchanged, the same object.
+  const inside = node('a', 100, 100)
+  assert.equal(panToShowNode(viewport, inside, size), viewport)
+  // Hidden under a panel that took the right 336 px: pan left by the overlap plus padding.
+  const narrow = { height: 600, width: 664 }
+  const covered = node('b', 600, 100)
+  const shown = panToShowNode(viewport, covered, narrow)
+  assert.equal(shown.x, 664 - 24 - (600 + CANVAS_NODE_WIDTH))
+  assert.equal(shown.y, 0)
+  // Above the top edge: pan down.
+  const above = node('c', 100, -200)
+  assert.equal(panToShowNode(viewport, above, size).y, 224)
 })
 
 test('reset returns to 1:1 around the middle of the canvas', () => {

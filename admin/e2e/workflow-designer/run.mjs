@@ -36,6 +36,8 @@ const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/workflow-designer')
 const shots = []
 const shoot = async (page, name) => {
   const path = resolve(screenshots, `${name}.png`)
+  // Menus and sheets slide in; the picture is of the settled screen.
+  await page.waitForTimeout(450)
   await page.screenshot({ path })
   shots.push(path)
 }
@@ -224,8 +226,22 @@ try {
     assert.equal(await page.getByTestId('workflow-step-settings').count(), 0, 'a drag opens nothing')
 
     // A click on a step opens its settings; a click on the background closes them.
+    // The last step sits under where the settings open, so selecting it pans it into view.
+    await page.getByRole('button', { name: 'Show every step' }).click()
+    const lastNode = page.locator('[data-workflow-node-id="tell"]:not([data-workflow-handle-kind])')
+    await lastNode.locator('[data-workflow-node-card]').click()
+    await page.getByTestId('workflow-step-settings').waitFor()
+    const narrowed = await page.getByTestId('workflow-canvas').boundingBox()
+    const lastBox = await lastNode.boundingBox()
+    assert.ok(lastBox.x + lastBox.width <= narrowed.x + narrowed.width, 'the selected step is kept in view')
+    await page.mouse.click(narrowed.x + 40, narrowed.y + narrowed.height - 120)
+    await page.getByTestId('workflow-step-settings').waitFor({ state: 'hidden' })
     await page.getByRole('button', { name: 'Show every step' }).click()
     const fetchNode = page.locator('[data-workflow-node-id="fetch"]:not([data-workflow-handle-kind])')
+    assert.ok(
+      (await fetchNode.textContent())?.includes('Fetch a web page'),
+      'a step named for what it does says which tool does it',
+    )
     await fetchNode.locator('[data-workflow-node-card]').click()
     const settings = page.getByTestId('workflow-step-settings')
     await settings.waitFor()
@@ -289,17 +305,27 @@ try {
     )
     assert.deepEqual(saved.triggers[0].targetNodeIds, ['fetch'])
 
-    // Add step from the header lands in the middle of the view, selected. The
-    // middle is the canvas's at the moment of adding, before the settings open
+    // Adding a step, three ways. The palette on the left opens that kind's
+    // steps in a flyout, and the chosen one lands in the middle of the view —
+    // the canvas's middle at the moment of adding, before the settings open
     // beside it; successive additions step 28 units apart, so "the middle" is
     // within that stepping of the exact centre.
+    const count = (expected) => page.waitForFunction(
+      (n) => document.querySelectorAll('[data-workflow-node-id]:not([data-workflow-handle-kind])').length === n,
+      expected,
+    )
+    const known = new Set(['start', 'fetch', 'pick', 'changed'])
+    const newest = async () => Object.entries(await nodePositions(page)).find(([id]) => !known.has(id))
     const canvasBefore = await page.getByTestId('workflow-canvas').boundingBox()
-    await page.getByRole('button', { name: 'Add step' }).click()
-    await page.getByRole('menuitem', { name: /Fetch a web page/ }).click()
-    await page.waitForFunction(() => document.querySelectorAll('[data-workflow-node-id]:not([data-workflow-handle-kind])').length === 5)
+    await page.locator('[data-workflow-palette="tools"]').click()
+    const menu = page.getByRole('menu')
+    await menu.waitFor()
+    await shoot(page, 'desktop-palette-tools')
+    await menu.getByRole('menuitem', { name: /Fetch a web page/ }).click()
+    await count(5)
     await settings.waitFor()
     assert.equal(await settings.getByLabel('Name').inputValue(), 'Fetch a web page')
-    const added = Object.entries(await nodePositions(page)).find(([id]) => !['start', 'fetch', 'pick', 'changed'].includes(id))
+    const added = await newest()
     const view = await readViewport(page)
     const centerWorld = {
       x: (canvasBefore.width / 2 - view.x) / view.zoom,
@@ -308,6 +334,55 @@ try {
     const offset = { x: added[1].x + 104 - centerWorld.x, y: added[1].y + 28 - centerWorld.y }
     assert.ok(offset.x >= -1 && offset.x <= 5 * 28 + 1, `the new step is at the middle of the view, stepped: ${offset.x}`)
     assert.ok(Math.abs(offset.x - offset.y) < 1, 'stepped equally on both axes')
+    known.add(added[0])
+
+    // A right-click on the background: the kinds of step, then that kind's
+    // steps, and the chosen one lands where the pointer was.
+    const pointer = { x: canvasBefore.x + 300, y: canvasBefore.y + 600 }
+    await page.mouse.click(pointer.x, pointer.y, { button: 'right' })
+    await menu.waitFor()
+    await shoot(page, 'desktop-context-menu')
+    await menu.getByRole('menuitem', { name: /^Agents/ }).click()
+    await menu.getByRole('menuitem', { name: /Release Scout/ }).waitFor()
+    await shoot(page, 'desktop-context-menu-agents')
+    await menu.getByRole('menuitem', { name: /Release Scout/ }).click()
+    await count(6)
+    const placed = await newest()
+    const viewNow = await readViewport(page)
+    const pointerWorld = {
+      x: (pointer.x - canvasBefore.x - viewNow.x) / viewNow.zoom,
+      y: (pointer.y - canvasBefore.y - viewNow.y) / viewNow.zoom,
+    }
+    assert.ok(Math.abs(placed[1].x - pointerWorld.x) < 2, `the step lands where the pointer was: ${placed[1].x} vs ${pointerWorld.x}`)
+    assert.ok(Math.abs(placed[1].y + 28 - pointerWorld.y) < 2, 'centred on the pointer vertically')
+    known.add(placed[0])
+
+    // The "+" on an open output: no trigger is offered, since nothing runs
+    // before one, and the chosen step is placed one column after and connected.
+    const openEnd = (await nodePositions(page)).changed
+    const connectionsBefore = await page.locator('[data-workflow-connection]').count()
+    await page.locator('[data-workflow-node-add="changed"]').click()
+    await menu.waitFor()
+    assert.equal(await menu.getByRole('menuitem', { name: /^Triggers/ }).count(), 0, 'no trigger after a step')
+    await shoot(page, 'desktop-add-after')
+    await menu.getByRole('menuitem', { name: /^Tools/ }).click()
+    await menu.getByRole('menuitem', { name: /Detect a change/ }).click()
+    await count(7)
+    const after = await newest()
+    assert.equal(after[1].x, openEnd.x + 208 + 96, 'one column after the step')
+    assert.equal(after[1].y, openEnd.y, 'on the same row')
+    assert.equal(await page.locator('[data-workflow-connection]').count(), connectionsBefore + 1, 'connected to it')
+    assert.equal(await page.locator('[data-workflow-node-add="changed"]').count(), 0, 'its output is no longer open')
+
+    // A right-click on a step: its own actions.
+    const stepCard = page.locator('[data-workflow-node-id="pick"]:not([data-workflow-handle-kind]) [data-workflow-node-card]')
+    await stepCard.click({ button: 'right' })
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Open step settings' }).waitFor()
+    await shoot(page, 'desktop-step-menu')
+    await menu.getByRole('menuitem', { name: 'Remove step' }).click()
+    await page.getByRole('dialog').getByText('Remove “Pick latest version”?').waitFor()
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
     assert.deepEqual(errors, [])
     await page.close()
   }
@@ -337,14 +412,14 @@ try {
     await page.close()
   }
 
-  // An empty canvas offers Add step right there.
+  // An empty canvas says to start with a trigger, and the palette is right there.
   {
     const { errors, page } = await open(desktop, 'empty', 0)
     await page.getByText('No steps yet').waitFor()
     await shoot(page, 'desktop-empty')
-    await page.getByTestId('workflow-empty-add-step').click()
+    await page.locator('[data-workflow-palette="trigger"]').click()
     await page.getByRole('menu').waitFor()
-    await shoot(page, 'desktop-empty-menu')
+    await shoot(page, 'desktop-empty-palette')
     await page.getByRole('menuitem', { name: 'Scheduled trigger' }).click()
     await page.waitForFunction(() => document.querySelectorAll('[data-workflow-node-id]:not([data-workflow-handle-kind])').length === 1)
     assert.equal(await page.getByText('No steps yet').count(), 0)
@@ -363,15 +438,27 @@ try {
     const level = await page.getByTestId('workflow-zoom-level').boundingBox()
     assert.ok(level.height >= 44, `controls are ${level.height} px tall under a finger`)
     await shoot(page, 'phone-saved')
-    // At the 40% floor the chain is wider than the phone; the middle step is on screen.
-    const pickNode = page.locator('[data-workflow-node-id="pick"]:not([data-workflow-handle-kind])')
-    await pickNode.locator('[data-workflow-node-card]').tap()
+    // At the 40% floor the chain is wider than the phone, so the view starts
+    // at the beginning: the trigger and the first steps are on screen.
+    const canvas = await page.getByTestId('workflow-canvas').boundingBox()
+    const first = await page.locator('[data-workflow-node-id="start"]:not([data-workflow-handle-kind])').boundingBox()
+    assert.ok(first.x >= canvas.x && first.x + first.width <= canvas.x + canvas.width, 'the trigger is on screen')
+    const fetchNode = page.locator('[data-workflow-node-id="fetch"]:not([data-workflow-handle-kind])')
+    await fetchNode.locator('[data-workflow-node-card]').tap()
     const sheet = page.getByRole('dialog', { name: 'Step settings' })
     await sheet.waitFor()
-    assert.equal(await sheet.getByLabel('Name').inputValue(), 'Pick latest version')
+    assert.equal(await sheet.getByLabel('Name').inputValue(), 'Fetch releases page')
     await shoot(page, 'phone-saved-settings')
     await sheet.getByRole('button', { name: 'Close step settings' }).click()
     await sheet.waitFor({ state: 'hidden' })
+
+    // The palette on a phone: the flyout is a bottom sheet of that kind's steps.
+    await page.locator('[data-workflow-palette="tools"]').tap()
+    const menu = page.getByRole('menu')
+    await menu.waitFor()
+    await shoot(page, 'phone-palette-tools')
+    await menu.getByRole('menuitem', { name: /Detect a change/ }).tap()
+    await page.waitForFunction(() => document.querySelectorAll('[data-workflow-node-id]:not([data-workflow-handle-kind])').length === 6)
     assert.deepEqual(errors, [])
     await page.close()
   }

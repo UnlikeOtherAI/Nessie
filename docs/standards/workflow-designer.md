@@ -133,16 +133,31 @@ is about the picture a person works in.
 
 ## Adding and removing a step
 
-- **Add step** is one menu action in the designer's header
-  (`buildStepMenu` in `WorkflowDesignerHeader.tsx`): every trigger kind, every
-  tool the runner can execute (`WORKFLOW_TOOL_NODE_IDS`), the converter and
-  every top-level agent, in four groups under one button, each row placing
-  that step in the middle of the view and selecting it. **New agent** is the
-  one doorway out and comes back with a return address. The empty canvas
-  renders the **same menu** from a button in the middle of the floor
-  (`WorkflowCanvasEmptyState.tsx`, through `PageHeaderActionMenu`), so the
-  first step never means hunting for a control. This replaced a second header
-  bar of four menus whose "New trigger" and "New tool" rows did nothing.
+- A step is added **where the work is**, never from the header. There is one
+  menu — the shared `ContextMenu`, with the kinds of step as its first level
+  and that kind's steps as its second (`step-menu-items.ts`:
+  `buildStepMenuItems`, `buildStepGroupItems`) — and three doorways to it:
+  - **the palette** on the canvas's left edge (`WorkflowStepPalette.tsx`): a
+    tile per kind — Triggers, Tools, Transform, Agents — in the colour its
+    steps wear, with its name under it. Pressing one opens a flyout of that
+    kind's steps beside it, and the chosen step lands in the middle of the
+    view, selected. It is the persistent, labelled doorway a first-time person
+    sees; the empty canvas's words point at it;
+  - **a right-click or long press on the background**: the menu at the
+    pointer, first the kinds, then the steps; the chosen step lands at the
+    pointer. A right-click or long press **on a step** opens the step's own
+    actions instead — Open step settings, Remove step;
+  - **the "+" on a step's open output** (`data-workflow-node-add`): the same
+    menu without Triggers, since nothing runs before one; the chosen step is
+    placed one column after the step and connected to it. It stays the same
+    size at every zoom.
+  Every tool row says what the tool does (`ToolDescriptor.description`), and
+  an agent row its role. **New agent** is the one doorway out and comes back
+  with a return address. The submenu is a drill-in, not a fly-out, so the
+  same list reads the same way in the bottom sheet a phone shows; ArrowRight
+  opens a kind and ArrowLeft or Back returns. This replaced a second header
+  bar of four menus whose "New trigger" and "New tool" rows did nothing, and
+  a header "Add step" menu that opened nowhere near where the step went.
 - **Remove** asks first — the canvas has no undo and autosave would persist
   the loss within a second — through `ConfirmDialog`, from the step's hover
   bar, the panel's foot, or Delete/Backspace while a step is selected and no
@@ -164,10 +179,12 @@ pinching, a background drag panning without touching the selection, the
 keyboard's `-`, `0` and `1`, each control of the cluster, 44 px controls under
 a finger, a step dragged at 51% moving the pointer's distance divided by the
 zoom and that position being what autosave writes, a click opening the
-settings beside the canvas and a tap opening them in a sheet, Add step from the
-header and from the empty canvas landing in the middle of the view, and Delete
-asking first, then removing the step with its connection and autosaving the
-shorter chain. `?scenario=preview` draws the chat's compact card and opened
+settings beside the canvas and a tap opening them in a sheet, a step added from
+the palette landing in the middle of the view, from a right-click landing at
+the pointer, and from a step's "+" landing one column after it and connected
+with no trigger offered, a step's own menu on right-click, and Delete asking
+first, then removing the step with its connection and autosaving the shorter
+chain. `?scenario=preview` draws the chat's compact card and opened
 diagram over the same renderer. The unit tests are
 `admin/test/workflow-viewport.test.ts` (the viewport's arithmetic) and
 `admin/test/workflow-designer-structure.test.ts` (parsing, layout and the

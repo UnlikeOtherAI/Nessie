@@ -76,12 +76,16 @@ export const WorkflowNodeInspector = ({
   const theme = nodeThemes[node.type]
   const config = typeof node.config === 'object' && node.config ? node.config : {}
   const kind = t(node.type)
+  // "safe" is the ordinary case and says nothing; restricted does.
   const detail =
-    nodeSource?.meta && nodeSource.meta !== node.label
-      ? node.type === 'tool' && ['safe', 'restricted'].includes(nodeSource.meta)
-        ? t(nodeSource.meta)
+    nodeSource?.meta && nodeSource.meta !== node.label && nodeSource.meta !== 'safe'
+      ? node.type === 'tool' && nodeSource.meta === 'restricted'
+        ? t('restricted')
         : nodeSource.meta
       : undefined
+  // A choice with one option is no choice: the converter has one source.
+  const offersSource = nodeSourceOptions.length > 1
+    || !nodeSourceOptions.some((source) => source.sourceId === node.sourceId)
   const sourceLabel =
     node.type === 'agent'
       ? t('agent')
@@ -136,7 +140,7 @@ export const WorkflowNodeInspector = ({
             />
           </div>
 
-          <div className="grid gap-1.5">
+          {offersSource ? <div className="grid gap-1.5">
             <label className={settingsLabelClass} htmlFor={sourceId}>{sourceLabel}</label>
             <select
               className={settingsInputClass}
@@ -158,7 +162,7 @@ export const WorkflowNodeInspector = ({
                 </option>
               ))}
             </select>
-          </div>
+          </div> : null}
 
           <WorkflowNodeConfigFields
             channels={channels}
@@ -235,7 +239,7 @@ export const WorkflowNodeInspector = ({
 
       <footer className="border-t border-[var(--line)] px-4 py-3">
         <button
-          className="inline-flex h-9 items-center gap-2 rounded-md px-2.5 text-sm font-medium text-[var(--danger-text)] hover:bg-[var(--surface-inverse-2)]"
+          className="inline-flex h-9 items-center gap-2 rounded-md px-2.5 text-sm font-medium text-[var(--danger)] hover:bg-[var(--surface-inverse-2)]"
           onClick={onRemove}
           type="button"
         >

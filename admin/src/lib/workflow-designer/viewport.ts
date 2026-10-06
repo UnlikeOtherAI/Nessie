@@ -110,7 +110,9 @@ export const getNodesBounds = (nodes: WorkflowCanvasNode[]): NodesBounds | null 
 /**
  * Show every step at once: the largest zoom at which they all fit with
  * `padding` around them, centred — but never larger than life, so a workflow
- * of two steps is not blown up to fill a wide screen.
+ * of two steps is not blown up to fill a wide screen. When even the floor
+ * cannot show it all, the view starts at the beginning — the left end, where
+ * the trigger is — so a person reads from the start and pans right.
  */
 export const fitViewport = (
   nodes: WorkflowCanvasNode[],
@@ -125,12 +127,13 @@ export const fitViewport = (
     height: Math.max(1, size.height - padding * 2),
     width: Math.max(1, size.width - padding * 2),
   }
-  const zoom = Math.min(
-    1,
-    clampZoom(Math.min(available.width / bounds.width, available.height / bounds.height)),
-  )
+  const needed = Math.min(available.width / bounds.width, available.height / bounds.height)
+  const zoom = Math.min(1, clampZoom(needed))
+  const fitsWidth = bounds.width * zoom <= available.width
   return {
-    x: (size.width - bounds.width * zoom) / 2 - bounds.minX * zoom,
+    x: fitsWidth
+      ? (size.width - bounds.width * zoom) / 2 - bounds.minX * zoom
+      : padding - bounds.minX * zoom,
     y: (size.height - bounds.height * zoom) / 2 - bounds.minY * zoom,
     zoom,
   }
@@ -164,3 +167,28 @@ export const insertionPoint = (
 }
 
 export const zoomPercent = (zoom: number): number => Math.round(zoom * 100)
+
+/**
+ * The smallest pan that brings a step inside the canvas with `padding` around
+ * it, or the viewport unchanged when it already is — what selecting a step
+ * does once its settings have taken part of the canvas.
+ */
+export const panToShowNode = (
+  viewport: WorkflowViewport,
+  node: WorkflowCanvasNode,
+  size: CanvasSize,
+  padding = FIT_PADDING / 2,
+): WorkflowViewport => {
+  const topLeft = worldToScreen(viewport, { x: node.x, y: node.y })
+  const bottomRight = worldToScreen(viewport, {
+    x: node.x + CANVAS_NODE_WIDTH,
+    y: node.y + CANVAS_NODE_HEIGHT,
+  })
+  let dx = 0
+  let dy = 0
+  if (topLeft.x < padding) dx = padding - topLeft.x
+  else if (bottomRight.x > size.width - padding) dx = size.width - padding - bottomRight.x
+  if (topLeft.y < padding) dy = padding - topLeft.y
+  else if (bottomRight.y > size.height - padding) dy = size.height - padding - bottomRight.y
+  return dx === 0 && dy === 0 ? viewport : panViewport(viewport, dx, dy)
+}
