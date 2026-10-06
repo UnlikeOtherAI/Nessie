@@ -216,7 +216,9 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(phoneCreationOptions, /action: 'ticket'/)
   assert.match(creation, /onCreateTicket\?\.\(\)/)
   // Team identity and revisions travel through one canonical message.
-  assert.match(teamSwitcher, /const avatarImageUrl = active\?\.avatarImageUrl \?\? null/)
+  assert.match(teamSwitcher,
+    /const avatarImageUrl = nativeAvatarUrl\?\.startsWith\('data:image\/png;base64,'\)\s*\? nativeAvatarUrl/)
+  assert.match(teamSwitcher, /\? nativeAvatarUrl : active\?\.avatarImageUrl \?\? null/)
   assert.match(
     teamSwitcher,
     /type: 'nessie:team',\s+teamAvatarUrl: avatarImageUrl,\s+teamAvatarRevision: avatarRevision,/,

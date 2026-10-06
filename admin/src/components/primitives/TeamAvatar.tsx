@@ -1,5 +1,5 @@
-import { useTeamAvatarUrl, type TeamAvatarSource } from '../../facades/team/avatar'
-export { TEAM_AVATAR_PATH, teamAvatarPath } from '../../facades/team/avatar'
+import { useTeamAvatarUrl, type TeamAvatarSource } from '../../lib/team-avatar'
+export { TEAM_AVATAR_PATH, teamAvatarPath } from '../../lib/team-avatar'
 import { IdentityTile } from './IdentityTile'
 import { identityInitials } from '../../lib/identity-shape'
 
