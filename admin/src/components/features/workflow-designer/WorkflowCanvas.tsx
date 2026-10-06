@@ -48,6 +48,7 @@ type WorkflowCanvasProps = {
     event: ReactPointerEvent<HTMLButtonElement>,
     nodeId: string,
     startHandleKind: 'input' | 'output',
+    port?: string,
   ) => void
   onConnectionDelete: (connectionId: string) => void
   /** Uses the exact graph renderer without any editing affordances. */
@@ -81,6 +82,7 @@ export const WorkflowCanvas = ({
     <div
       ref={canvasRef}
       className={[canvasClass, className].filter(Boolean).join(' ')}
+      data-workflow-canvas=""
       onPointerDown={(event) => {
         if (!readOnly && event.currentTarget === event.target) {
           onClearSelection()

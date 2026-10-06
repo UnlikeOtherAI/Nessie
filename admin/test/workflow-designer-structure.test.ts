@@ -80,7 +80,7 @@ test('W11: a single forward chain is accepted', () => {
   )
 })
 
-test('W11: analysis requires exactly one connected chain', () => {
+test('W11: analysis requires exactly one connected tree', () => {
   const a = node('a')
   const b = node('b')
   const c = node('c')
@@ -91,8 +91,8 @@ test('W11: analysis requires exactly one connected chain', () => {
     connection('a', 'b'),
     connection('b', 'c'),
   ])
-  assert.equal(chain.kind, 'chain')
-  if (chain.kind === 'chain') {
+  assert.equal(chain.kind, 'tree')
+  if (chain.kind === 'tree') {
     assert.deepEqual(chain.orderedNodes.map((entry) => entry.id), ['a', 'b', 'c'])
   }
 

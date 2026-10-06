@@ -19,12 +19,17 @@ export const CANVAS_PADDING = 24
 export const CANVAS_NODE_WIDTH = 244
 export const CANVAS_NODE_HEIGHT = 96
 export const CANVAS_NODE_HANDLE_Y = CANVAS_NODE_HEIGHT / 2
+// A classifier card is its header, one row per path out — each row carries
+// that outcome's connector — and a footer naming the outcomes that stop.
+export const CANVAS_CLASSIFIER_HEADER_HEIGHT = 64
+export const CANVAS_CLASSIFIER_PORT_ROW_HEIGHT = 28
+export const CANVAS_CLASSIFIER_FOOTER_HEIGHT = 32
 export const CANVAS_NODE_INSERT_OFFSET = 28
 export const CANVAS_NODE_INSERT_STEPS = 6
 export const DEFAULT_WORKFLOW_NAME = 'Untitled workflow'
 export const WORKFLOW_DESIGNER_DRAFT_STORAGE_KEY = 'nessie.admin.workflow-designer.draft'
 
-// Each node type maps to one semantic token (accent/info/success/warning) and
+// Each node type maps to one semantic token (accent/info/success/warning/thinking) and
 // is tinted onto the canvas's `--surface-inverse` via color-mix so the badge
 // and fill stay legible on the light "whiteboard" surface in every theme,
 // including dark ones where `--surface-inverse` stays light by design.
@@ -42,6 +47,15 @@ export const nodeThemes: Record<
     border: 'var(--accent)',
     fill: 'color-mix(in srgb, var(--accent) 4%, var(--surface-inverse))',
     label: 'Agent',
+  },
+  // `--thinking` is a pale tint in the dark themes, where it is drawn on a dark
+  // surface. On the whiteboard it is deepened with the ink colour so the
+  // border, badge and outcome pills stay legible there too.
+  classifier: {
+    badgeBackground: 'color-mix(in srgb, var(--thinking) 18%, var(--surface-inverse))',
+    border: 'color-mix(in srgb, var(--thinking) 68%, var(--ink))',
+    fill: 'color-mix(in srgb, var(--thinking) 5%, var(--surface-inverse))',
+    label: 'Classifier',
   },
   tool: {
     badgeBackground: 'color-mix(in srgb, var(--info) 16%, var(--surface-inverse))',
@@ -71,6 +85,7 @@ export const nodeThemes: Record<
 export const WORKFLOW_EXECUTABLE_STEP_TYPES = new Set([
   'agent',
   'agent_task',
+  'classify',
   'environment_launch',
   'message_send',
   'tool',
