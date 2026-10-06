@@ -133,5 +133,20 @@
     "finishError": "Impossible de terminer le travail.",
     "stopError": "Impossible d’arrêter le travail.",
     "jobOnlyHint": "Ouvrez un travail depuis sa conversation d’origine pour consulter cette équipe."
+  },
+  "goal": {
+    "pause": "Suspendre",
+    "resume": "Reprendre",
+    "stop": "Arrêter",
+    "failed": "Échec de l’action",
+    "state": {
+      "active": "Actif",
+      "waiting": "En attente",
+      "paused": "Suspendu",
+      "blocked": "Bloqué",
+      "budget_limited": "Budget atteint",
+      "complete": "Terminé",
+      "cancelled": "Annulé"
+    }
   }
 }

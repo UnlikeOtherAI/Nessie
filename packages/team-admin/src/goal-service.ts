@@ -8,6 +8,7 @@ import { createOutcomeJob, OutcomeJobError } from './outcome-job-authority.js'
 import { admitGoalRevision, loadGoalAssignment, requireGoalOwner } from './goal-assignment.js'
 import { completionProblems, goalView, parseGoalMetadata } from './goal-policy.js'
 import { initialGoalBudget } from './goal-budget.js'
+import { enqueueGoalDispatch } from './goal-dispatch-events.js'
 import { stopOutcomeJob } from './outcome-job-lifecycle.js'
 
 export const lockGoal = (tx: Prisma.TransactionClient, owner: GoalOwner) =>
@@ -113,6 +114,9 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     } else if (input.action === 'complete') {
       await validateEvidence(tx, owner, threadId, input.evidence ?? [])
       goal.evidence = input.evidence ?? []
+      if (goal.evidence.some((e) => !goal.revisions.at(-1)!.spec.criteria.some((c) => c.id === e.criterionId))) {
+        throw new OutcomeJobError('GOAL_CRITERION_UNKNOWN', 'Evidence names an unknown criterion', 400)
+      }
       const unresolvedRuns = await tx.run.count({ where: { goalOwnerKind: owner.kind, goalOwnerId: owner.id,
         status: { in: ['waiting_input', 'waiting_approval', 'pending'] } } })
       const blocks = owner.kind === 'outcome_job' ? await tx.outcomeJobAccessBlock.count({ where: {
@@ -122,7 +126,11 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       if (problems.length) throw new OutcomeJobError('GOAL_CRITERIA_UNMET', problems.join('; '), 409)
       status = owner.kind === 'outcome_job' ? 'completed' : 'done'
     }
+    if (input.action === 'resume' || input.action === 'amend') goal.cursor += 1
     await writeGoalMetadata(tx, owner, goal, goal.revisions.at(-1)!.revision, status)
+    if (input.action === 'resume' || input.action === 'amend') await enqueueGoalDispatch(tx, {
+      owner, metadata: goal, actorContext: context, sourceRunId: goal.settledRunIds.at(-1) ?? goal.budgetRootRunId,
+    })
     if (input.action === 'stop' || input.action === 'pause') {
       const now = new Date()
       await tx.run.updateMany({ where: { goalOwnerKind: owner.kind, goalOwnerId: owner.id,

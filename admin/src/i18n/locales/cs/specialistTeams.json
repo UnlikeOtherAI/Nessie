@@ -134,5 +134,20 @@
     "stopError": "Úlohu se nepodařilo zastavit.",
     "specialists_few": "{{count}} nastavení specialisté",
     "jobOnlyHint": "Otevřete úlohu z původní konverzace a prohlédněte si tento pracovní tým."
+  },
+  "goal": {
+    "pause": "Pozastavit",
+    "resume": "Pokračovat",
+    "stop": "Zastavit",
+    "failed": "Akce cíle selhala",
+    "state": {
+      "active": "Aktivní",
+      "waiting": "Čeká",
+      "paused": "Pozastaveno",
+      "blocked": "Blokováno",
+      "budget_limited": "Limit rozpočtu",
+      "complete": "Dokončeno",
+      "cancelled": "Zrušeno"
+    }
   }
 }
