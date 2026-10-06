@@ -9,7 +9,7 @@
  * first sign-in copied it onto the account.
  */
 
-export type Theme =
+export type BuiltInTheme =
   | 'organization'
   | 'nessie'
   | 'nebula'
@@ -24,13 +24,14 @@ export type Theme =
   | 'sandstone'
   | 'contrast'
   | 'system'
+export type Theme = BuiltInTheme | `custom:${string}` | 'team-default'
 
 /**
  * The two themes a sign-in page may paint. The IdP is handed a concrete
  * palette, never `system` (which is a question, not an answer) and never
  * `organization` (which the IdP cannot resolve).
  */
-export type SignInTheme = Exclude<Theme, 'organization' | 'system'>
+export type SignInTheme = Exclude<BuiltInTheme, 'organization' | 'system'>
 
 export const THEME_IDS: readonly Theme[] = [
   'organization', 'nessie', 'nebula', 'midnight', 'daylight', 'blckwhte', 'forest', 'ocean',
@@ -51,7 +52,8 @@ export const ORGANIZATION_THEME_STYLE_ID = 'nessie-organization-theme'
 const themeIds = new Set<string>(THEME_IDS)
 
 export const isTheme = (value: string | null): value is Theme =>
-  value !== null && themeIds.has(value)
+  value !== null && (themeIds.has(value) || value === 'team-default'
+    || /^custom:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value))
 
 const read = (key: string): string | null => {
   if (typeof window === 'undefined') return null

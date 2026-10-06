@@ -9,6 +9,7 @@ import {
   UserIdSchema,
 } from './ids.js'
 import { OrganizationThemeSchema } from './organization-theme.js'
+import { ThemeChoiceSchema } from './custom-theme.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 
 export const AuthProviderResponseTypeSchema = z.enum([
@@ -114,22 +115,7 @@ export const UserPreferencesSchema = z.object({
   // follows the person into every organisation they belong to. It resolves to
   // the built-in default (Nessie) in one that has no palette.
   // docs/plans/2026-09-05-organisation-custom-theme.md §5.1
-  theme: z.enum([
-    'organization',
-    'nessie',
-    'nebula',
-    'midnight',
-    'daylight',
-    'blckwhte',
-    'forest',
-    'ocean',
-    'sunset',
-    'rose',
-    'graphite',
-    'sandstone',
-    'contrast',
-    'system',
-  ]).optional(),
+  theme: ThemeChoiceSchema.optional(),
   fontScale: z.enum(['small', 'medium', 'large']).optional(),
   // Where an agent's conversations and a documents hierarchy are listed.
   // `classic` keeps them in the page: a conversations column beside an agent

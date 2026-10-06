@@ -1,6 +1,11 @@
 # Organisation custom theme
 
-**Date:** 2026-09-05 · **Status:** design, ready to build
+**Date:** 2026-09-05 · **Status:** implemented seed palette; extended by [custom themes](../custom-themes.md).
+
+The ZIP theme catalog now supports team and organisation scope, explicit
+defaults and safe typography, radii, gutter and motion tokens. The restrictions
+below describe the older seed editor, not the upload contract. Its existing
+organisation palette remains selectable and editable.
 
 An organisation administrator authors a **colour scheme** in the business's
 colours. It appears beside the ten built-in themes as one more card, labelled

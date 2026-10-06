@@ -83,6 +83,7 @@ export const useUpdateOrganizationTheme = () => {
       apiClient.patch<OrganizationSummary>('/api/organizations/current', { theme }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: organizationKeys.current })
+      void queryClient.invalidateQueries({ queryKey: ['theme-settings'] })
     },
   })
 }
