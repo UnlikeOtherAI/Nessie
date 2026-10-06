@@ -4,6 +4,7 @@ import {
   AGENT_PAIRING_SETTING_KEY,
   BROWSER_HOMEPAGE_SETTING_KEY,
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
+  MODEL_HOSTING_REGIONS_SETTING_KEY,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -41,6 +42,8 @@ export const SETTING_KEYS = {
   // This browser-safe contract is the exact key the API recognizes for the
   // registered, administrator-authored local-inference decision.
   localInferenceEnabled: LOCAL_INFERENCE_ENABLED_SETTING_KEY,
+  /** The hosting regions whose models a scope allows (Admin › AI models). */
+  modelHostingRegions: MODEL_HOSTING_REGIONS_SETTING_KEY,
 } as const
 
 export const useScopedSettings = (

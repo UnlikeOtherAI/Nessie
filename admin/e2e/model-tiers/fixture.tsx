@@ -5,9 +5,12 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 
 import { AgentModelField } from '../../src/components/features/agents/designer/AgentModelField'
+import { ModelChoicesScreen } from '../../src/components/features/inference-models/home/ModelChoicesScreen'
+import type { ModelsScope } from '../../src/components/features/inference-models/home/models-home-model'
 import { AgentModelChip } from '../../src/components/features/model-tiers/AgentModelChip'
+import { draftWrite, type TiersDraft } from '../../src/components/features/model-tiers/model-tiers-draft'
 import { ModelTierLabel } from '../../src/components/features/model-tiers/ModelTierLabel'
-import { ModelTiersSettings } from '../../src/components/features/model-tiers/ModelTiersSettings'
+import { Notice } from '../../src/components/primitives/Notice'
 import type {
   ModelTier,
   ModelTierChoice,
@@ -17,15 +20,17 @@ import type {
 } from '../../src/facades/inference-models/model-tiers'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentModelOption } from '../../src/lib/api-client'
+import { toChoicesSettings } from '../../src/pages/admin/choices-settings'
 import '../../src/styles.css'
 
 /**
  * Simple model choices over a stubbed API
  * (docs/plans/2026-09-28-simple-model-choices.md).
  *
- * The real `ModelTiersSettings`, `AgentModelField`, `ModelTierLabel` and
- * `AgentModelChip` render; only the transport is fake, and every write lands
- * on `window.__modelTiersFixture.writes` for the runner. `?scenario=` picks:
+ * The real `ModelChoicesScreen` (over `toChoicesSettings`, exactly as the
+ * route feeds it), `AgentModelField`, `ModelTierLabel` and `AgentModelChip`
+ * render; only the transport is fake, and every write lands on
+ * `window.__modelTiersFixture.writes` for the runner. `?scenario=` picks:
  * `organisation` (the owner's ladder, one level on a model switched off
  * since), `team` (a team using its organisation's choices), `locked` (a team
  * whose organisation locked them), `empty` (an organisation with nothing set
@@ -39,6 +44,7 @@ const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'organisation'
 const TEAM_ID = '70000000-0000-4000-8000-000000000001'
 const AGENT_ID = '70000000-0000-4000-8000-000000000002'
+const TEAM: ModelsScope = { kind: 'team', teamId: TEAM_ID, teamName: 'Product' }
 
 const choice = (provider: string, providerDisplayName: string, model: string, displayName: string): ModelTierChoice =>
   ({ displayName, model, provider, providerDisplayName })
@@ -187,10 +193,37 @@ const LabelsScenario = () => (
   </div>
 )
 
+/** The Simple choices page as its route feeds it, over the fake transport. */
+const ChoicesScenario = () => {
+  const [settings, setSettings] = useState(fixture.settings)
+  const [saved, setSaved] = useState(false)
+  const team = settings.scope === 'team'
+  const onSave = (draft: TiersDraft) => {
+    void put('/api/inference/model-tiers/settings', draftWrite(draft, settings.scope, team ? TEAM_ID : undefined))
+      .then((next) => {
+        setSettings(next as Settings)
+        setSaved(true)
+      })
+  }
+  return (
+    <div className="flex h-screen flex-col" data-testid={`model-tiers-${settings.scope}`}>
+      <ModelChoicesScreen
+        key={JSON.stringify(settings.own)}
+        initialHelpOpen={false}
+        notice={saved ? <Notice role="status" size="sm" tone="success">Simple model choices saved.</Notice> : null}
+        onBack={() => undefined}
+        onSave={onSave}
+        scope={team ? TEAM : { kind: 'organisation' }}
+        settings={toChoicesSettings(settings)}
+      />
+    </div>
+  )
+}
+
 const Scenario = () => {
   if (scenario === 'picker') return <PickerScenario />
   if (scenario === 'labels') return <LabelsScenario />
-  return <ModelTiersSettings {...(fixture.settings.scope === 'team' ? { teamId: TEAM_ID } : {})} />
+  return <ChoicesScenario />
 }
 
 await initializeLocalization()
@@ -198,7 +231,7 @@ createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}>
       <MemoryRouter>
-        <main className="min-h-screen bg-[color:var(--main)] p-6 text-[color:var(--tx)]">
+        <main className="min-h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
           <Scenario />
         </main>
       </MemoryRouter>

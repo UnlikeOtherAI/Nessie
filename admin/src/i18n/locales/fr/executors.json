@@ -72,7 +72,8 @@
     },
     "tickets_one": "{{count}} ticket traité ici",
     "tickets_other": "{{count}} tickets traités ici",
-    "tickets_few": "{{count}} tickets traités ici"
+    "tickets_few": "{{count}} tickets traités ici",
+    "tickets_zero": "Aucun ticket traité ici"
   },
   "list": {
     "scopeShared": "Partagé",

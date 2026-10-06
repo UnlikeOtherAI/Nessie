@@ -72,7 +72,8 @@
     },
     "tickets_one": "{{count}} ticket working here",
     "tickets_other": "{{count}} tickets working here",
-    "tickets_few": "{{count}} tickets working here"
+    "tickets_few": "{{count}} tickets working here",
+    "tickets_zero": "No tickets working here"
   },
   "list": {
     "scopeShared": "Shared",

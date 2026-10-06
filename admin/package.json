@@ -85,6 +85,7 @@
     "test:e2e:tool-screenshots": "node e2e/tool-screenshots/run.mjs",
     "test:e2e:research-brief": "node e2e/research-brief/run.mjs",
     "test:e2e:model-tiers": "node e2e/model-tiers/run.mjs",
+    "test:e2e:models-home": "node e2e/models-home/run.mjs",
     "test:e2e:agent-setup": "node e2e/agent-setup/run.mjs",
     "test:e2e:research-brief-real": "node e2e/research-brief/real-stack.mjs",
     "test:e2e:deepcrm-tools": "node e2e/deepcrm-tools/run.mjs",
@@ -95,7 +96,8 @@
     "verify:spreadsheet-lazy": "node e2e/spreadsheet-shell/lazy-chunk.mjs",
     "test:finance-browser": "node --test e2e/secure-entry/mock-model.test.mjs",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/working-agent-composer.test.ts",
-    "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
+    "test": "node scripts/run-tests.mjs unit \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
+    "test:ui": "node scripts/run-tests.mjs ui \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
     "test:billing-statement": "node --test --import tsx test/billing-cycle-pagination.test.ts test/executor-coding-agents.test.ts test/agent-designer-draft-restore.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "shots": "node e2e/marketing-shots/run.mjs",
@@ -126,7 +128,7 @@
     "test:e2e:billing-recovery": "node e2e/billing-recovery/run.mjs",
     "test:e2e:billing-attention": "node e2e/billing-attention/run.mjs",
     "test:e2e:working-composer": "node e2e/run-stop/run.mjs --composer-only",
-    "test:custom-themes": "node --test --import tsx test/custom-theme-resolution.test.ts test/query-key-invariants.test.ts",
+    "test:custom-themes": "node --test --import tsx test/custom-theme-resolution.test.ts test/query-key-invariants.test.ts test/team-avatar-shell.test.ts test/team-avatar-revision.test.ts test/avatar-navigation.test.ts test/native-touch-navigation.test.ts test/topbar-desktop-chrome.test.ts",
     "test:e2e:custom-themes": "node e2e/custom-themes/run.mjs"
   },
   "dependencies": {

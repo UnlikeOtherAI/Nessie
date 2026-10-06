@@ -70,7 +70,9 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
   }
   const codingSession = { sessionId, ownerKey: `sha256:${'c'.repeat(64)}`, title: 'Fix the login redirect',
     status: 'working', agent: 'claude', root: 'projects', updatedAt: timestamp, closing: false, ownerAgentName: 'Scout' }
-  const context = await browser.newContext({ hasTouch: width === 390, viewport: { width, height: 900 } })
+  const context = await browser.newContext({
+    locale: 'en-GB', hasTouch: width === 390, viewport: { width, height: 900 },
+  })
   await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     const method = route.request().method()
