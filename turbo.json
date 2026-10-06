@@ -91,12 +91,18 @@
     "test": {
       "dependsOn": ["^build"],
       "outputs": [],
-      // Test results are not a pure function of the hashed inputs: the
-      // Postgres-backed suites read a database Turbo cannot hash. Replaying a
-      // cached pass over a database that has since been reset, re-migrated or
-      // pointed elsewhere is a false green on exactly the coverage `env` below
-      // exists to restore, so these tasks always run.
-      "cache": false,
+      // A pass is replayed only where its inputs are everything it read. CI
+      // gives every run a new database migrated from `api/prisma`, so there a
+      // suite's result is a function of its package, the packages it depends
+      // on, these variables and the migrations — which is what the hash below
+      // covers, and an unchanged package is not tested again. On a developer
+      // machine the database outlives the run: it may have been reset,
+      // re-migrated or pointed elsewhere, and a replayed pass over it would be
+      // a false green. The root `pnpm test` and scripts/ci-tests.mjs therefore
+      // add `--force` outside CI, and CI's nightly run forces every task so a
+      // suite that reads a file its hash does not cover cannot stay green
+      // unseen (docs/standards/testing.md → "Turbo's cache in CI").
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**"],
       // Turbo runs in strict env mode, so a variable the task does not declare
       // is removed from its environment. Without this every Postgres-backed
       // suite hits its `process.env.DATABASE_URL ? test : test.skip` gate and
