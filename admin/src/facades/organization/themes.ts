@@ -1,7 +1,10 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { ThemeSettingsSchema, CustomThemeManifestSchema, type ThemeChoice } from '@nessie/schemas'
+import { adminQueryClient } from '../../providers/QueryProvider'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useMutation } from '../../providers/useContentMutation'
 
 const key = (userId?: string, organizationId?: string, teamId?: string) =>
@@ -9,13 +12,21 @@ const key = (userId?: string, organizationId?: string, teamId?: string) =>
 export const useThemeSettings = () => {
   const api = useApiClient()
   const { me, sessionState } = useAuthSession()
-  return useQuery({ queryKey: key(me?.user.id, me?.context.organizationId, me?.context.teamId),
+  const context = useTeamContentContext()
+  const queryKey = useMemo(() => key(me?.user.id, me?.context.organizationId, me?.context.teamId),
+    [me?.user.id, me?.context.organizationId, me?.context.teamId])
+  useEffect(() => {
+    const retire = () => { void adminQueryClient.cancelQueries({ queryKey, exact: true }) }
+    context.signal.addEventListener('abort', retire, { once: true })
+    return () => context.signal.removeEventListener('abort', retire)
+  }, [context, queryKey])
+  return useQuery({ queryKey,
     enabled: sessionState === 'authenticated' && !!me?.context.teamId,
-    queryFn: async () => ThemeSettingsSchema.parse(await api.get('/api/themes')) })
+    queryFn: async () => ThemeSettingsSchema.parse(await api.get('/api/themes')) }, adminQueryClient)
 }
 export const useThemeOperations = () => {
   const api = useApiClient()
-  const queries = useQueryClient()
+  const queries = adminQueryClient
   const invalidate = () => { void queries.invalidateQueries({ queryKey: ['theme-settings'] }) }
   const upload = useMutation({ mutationFn: (input: { archive: string; scope: 'team' | 'organization'; makeDefault: boolean }) =>
     api.post('/api/themes', input), onSuccess: invalidate })
