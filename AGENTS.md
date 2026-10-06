@@ -477,6 +477,14 @@ when one changes, the same turn updates it, not this section.
   from Configure Board Settings; one written workflow guides every ticket type,
   and existing Computers grants govern machine access. Read
   [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md) before changing these paths.
+- **The workflow designer.** Steps keep world coordinates and one bounded
+  viewport (40%–200%) moves the canvas — wheel pans, Ctrl + wheel and a pinch
+  zoom around the pointer, a background drag pans, fit never enlarges — with a
+  step's settings beside the canvas or in a sheet, one grouped step menu
+  reached from the left palette, a right-click or a step's "+", and a Remove
+  that asks first. Read
+  [`docs/standards/workflow-designer.md`](docs/standards/workflow-designer.md)
+  before changing the canvas, a step or its settings.
 - **Document triggers.** Every canonical version write announces itself inside
   the save (`onVersionCreated`); a watched save opens one quiet window per
   (trigger, page), whose review carries metadata only — the agent reads the

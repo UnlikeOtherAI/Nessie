@@ -1,0 +1,136 @@
+import type { ApiClient } from '@nessie/client-core'
+
+import type { WorkflowTemplateRecord } from '../../src/lib/api-client'
+import {
+  agents,
+  channels,
+  ORG,
+  PROJECT,
+  savedStepSamples,
+  TEAM,
+  TEMPLATE_IDS,
+  templates,
+  tools,
+  USER,
+} from './fixture-data'
+
+/**
+ * The workflow designer fixture's server: the API client's answers and the
+ * session. Every write lands on `window.__workflowDesignerFixture.writes` for
+ * the runner, and a read nothing here answers is listed on `unanswered`
+ * rather than left to fail silently. A save answers with the next version of
+ * the template, as the API does, so autosave and Save settle the way they do
+ * against a real server.
+ */
+
+type Recorded = { body: unknown; method: string; path: string }
+
+const state = {
+  templates: structuredClone(templates) as Record<string, WorkflowTemplateRecord>,
+  unanswered: [] as string[],
+  writes: [] as Recorded[],
+}
+Object.assign(window, { __workflowDesignerFixture: state })
+
+const me = () => ({
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' as const },
+  context: { bootstrapMode: false, organizationId: ORG, projectId: PROJECT, teamId: TEAM },
+  session: { issuedAt: new Date(Date.now() - 60_000).toISOString(), sessionId: 'workflow-designer-e2e' },
+  user: {
+    displayName: 'Ondrej Rafaj',
+    email: 'ondrej@example.test',
+    id: USER,
+    preferences: {},
+    roleIds: ['owner'],
+    superAdmin: true,
+  },
+})
+
+const templateFromPath = (pathname: string): WorkflowTemplateRecord | undefined => {
+  const match = /^\/api\/workflows\/([^/]+)(?:\/(.*))?$/.exec(pathname)
+  return match ? state.templates[match[1]!] : undefined
+}
+
+const get = async (path: string): Promise<unknown> => {
+  const url = new URL(path, location.origin)
+  switch (url.pathname) {
+    case '/api/auth/me': return me()
+    case '/api/agents': return agents
+    case '/api/channels': return channels
+    case '/api/tools': return tools
+    case '/api/mcp/tools': return []
+    case '/api/workflows': return Object.values(state.templates)
+    case '/api/workflow-installations': return []
+    case '/api/personal-assistant': return null
+    case '/api/organizations/current': return {
+      administration: { status: 'allowed' },
+      id: ORG,
+      logoAttachmentId: null,
+      name: 'Kilo Mayo',
+      nameManagedExternally: false,
+      role: 'owner',
+      stripImageMetadata: false,
+    }
+    default: {
+      if (url.pathname === `/api/workflows/${TEMPLATE_IDS.saved}/step-samples`) return savedStepSamples
+      if (url.pathname.endsWith('/step-samples')) throw Object.assign(new Error('No samples yet'), { status: 404 })
+      const template = templateFromPath(url.pathname)
+      if (template) return template
+      state.unanswered.push(`GET ${path}`)
+      return []
+    }
+  }
+}
+
+const write = (method: string) => async (path: string, body: unknown): Promise<unknown> => {
+  state.writes.push({ body, method, path })
+  const url = new URL(path, location.origin)
+  if (url.pathname === '/api/workflows' && method === 'POST') {
+    const input = body as Pick<WorkflowTemplateRecord, 'graph' | 'name' | 'triggers'>
+    const created: WorkflowTemplateRecord = {
+      ...state.templates[TEMPLATE_IDS.saved]!,
+      ...input,
+      id: '61000000-0000-4000-8000-00000000000a',
+      version: 1,
+    }
+    state.templates[created.id] = created
+    return created
+  }
+  const template = templateFromPath(url.pathname)
+  if (template && (method === 'PUT' || method === 'PATCH')) {
+    const input = body as Partial<WorkflowTemplateRecord>
+    const next = { ...template, ...input, version: template.version + 1 }
+    state.templates[template.id] = next
+    return next
+  }
+  return { ok: true }
+}
+
+export const client = {
+  delete: async () => ({ ok: true }),
+  get,
+  getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+  patch: write('PATCH'),
+  post: write('POST'),
+  put: write('PUT'),
+} as unknown as ApiClient
+
+/** The session read, which the app fetches without the API client. */
+export const installSession = () => {
+  try {
+    window.localStorage.clear()
+    window.localStorage.setItem('nessie.admin.token', 'workflow-designer-e2e')
+  } catch {
+    // A fixture without storage still renders.
+  }
+  const passThrough = window.fetch.bind(window)
+  window.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    const path = new URL(url, window.location.origin).pathname
+    if (path === '/api/auth/me') return Response.json({ data: me() })
+    if (path === '/api/events/stream') {
+      return new Response(new ReadableStream<Uint8Array>(), { headers: { 'content-type': 'text/event-stream' } })
+    }
+    return passThrough(input, init)
+  }
+}

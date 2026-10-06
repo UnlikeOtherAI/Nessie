@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -7,6 +8,8 @@ import type { LucideIcon } from 'lucide-react'
 import { useViewport } from '../../hooks/useViewport'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { shortcutLabel } from '../../lib/platform'
+import { Icon, type IconName } from '../primitives/icons'
+import type { PopoverPlacement } from './placePopover'
 import { Popover } from './Popover'
 import { Sheet } from './Sheet'
 import type { ContextMenuAnchor } from './useContextMenu'
@@ -27,6 +30,12 @@ import type { ContextMenuAnchor } from './useContextMenu'
  * deliberately leave out: a menu is the one popover role that takes focus, so
  * focus moves to the first enabled item on open, rolls with ↑/↓, Home/End and
  * type-ahead, and returns to the row on close.
+ *
+ * A `submenu` row holds a second level. It opens in place — the panel's rows
+ * are replaced by the submenu's, under a Back row and the submenu's own
+ * heading — rather than as a fly-out, so the same list reads the same way in
+ * the bottom sheet a phone shows and under a finger that cannot hover.
+ * ArrowRight opens one, ArrowLeft or Back returns.
  */
 
 export type ContextMenuItem =
@@ -34,7 +43,11 @@ export type ContextMenuItem =
       kind: 'item'
       id: string
       label: string
+      /** A line under the label — what a choice does, when the label alone does not say. */
+      detail?: string
       icon?: IconDefinition
+      /** A mark from the one icon library, preferred over the two drawings below. */
+      iconName?: IconName
       outlineIcon?: LucideIcon
       shortcut?: string
       disabled?: boolean
@@ -50,8 +63,10 @@ export type ContextMenuItem =
   | { kind: 'separator' }
   // A non-interactive caption — the access read-out line.
   | { kind: 'heading'; label: string }
+  // A second level, opened in place.
+  | { kind: 'submenu'; id: string; label: string; detail?: string; iconName?: IconName; items: ContextMenuItem[] }
 
-type ActionItem = Extract<ContextMenuItem, { kind: 'item' } | { kind: 'radio' }>
+type ActionItem = Extract<ContextMenuItem, { kind: 'item' } | { kind: 'radio' } | { kind: 'submenu' }>
 
 type ContextMenuProps = {
   // null = closed.
@@ -69,6 +84,8 @@ type ContextMenuProps = {
   // A menu opened over a Dialog sits above it and closes first. Nothing does
   // this today; the seam exists so the answer is not a literal z-index.
   layer?: 'popover' | 'modal'
+  /** Where the panel hangs off an element anchor; a pointer anchor always opens below. */
+  placement?: PopoverPlacement
 }
 
 const PANEL_CLASS =
@@ -82,10 +99,13 @@ const SHEET_CLASS =
   'max-h-[70vh] overflow-y-auto rounded-t-[var(--radius-lg)] border-t border-[color:var(--sep)]'
   + ' bg-[color:var(--panel)] py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]'
 
-const isAction = (item: ContextMenuItem): item is ActionItem =>
-  item.kind === 'item' || item.kind === 'radio'
+/** The row that leaves an open submenu; never one of the caller's ids. */
+const BACK_ID = '__context-menu-back'
 
-const isEnabled = (item: ActionItem): boolean => item.kind === 'radio' || !item.disabled
+const isAction = (item: ContextMenuItem): item is ActionItem =>
+  item.kind === 'item' || item.kind === 'radio' || item.kind === 'submenu'
+
+const isEnabled = (item: ActionItem): boolean => item.kind !== 'item' || !item.disabled
 
 // Hover and focus paint is withheld in JS rather than with a `:not(...)`
 // guard on a CSS rule. The admin's unlayered `button { font: inherit }` reset
@@ -128,12 +148,32 @@ export const ContextMenu = ({
   returnFocusRef,
   fallbackFocusRef,
   layer = 'popover',
+  placement = 'bottom-start',
 }: ContextMenuProps) => {
+  const { t } = useTranslation('common')
   const layout = useNavigationLayout()
   const { capabilities: { coarsePointer } } = useViewport()
   const open = anchor !== null
 
-  const actions = useMemo(() => items.filter(isAction), [items])
+  // The open submenu, if any; the panel shows its rows under a Back row.
+  const [openSubmenuId, setOpenSubmenuId] = useState<string | null>(null)
+  const submenu = useMemo(
+    () => items.find((item): item is Extract<ContextMenuItem, { kind: 'submenu' }> =>
+      item.kind === 'submenu' && item.id === openSubmenuId),
+    [items, openSubmenuId],
+  )
+  const visible = useMemo<ContextMenuItem[]>(
+    () => submenu
+      ? [
+        { iconName: 'arrowLeft', id: BACK_ID, kind: 'item', label: t('back'), onSelect: () => undefined },
+        { kind: 'heading', label: submenu.label },
+        ...submenu.items,
+      ]
+      : items,
+    [items, submenu, t],
+  )
+
+  const actions = useMemo(() => visible.filter(isAction), [visible])
   const firstEnabledId = actions.find(isEnabled)?.id ?? actions[0]?.id ?? null
   const firstEnabledIdRef = useRef(firstEnabledId)
   firstEnabledIdRef.current = firstEnabledId
@@ -189,7 +229,19 @@ export const ContextMenu = ({
 
   useEffect(() => {
     if (open) setActiveId(firstEnabledIdRef.current)
+    // Every opening starts at the top level.
+    if (!open) setOpenSubmenuId(null)
   }, [open])
+
+  // Entering or leaving a submenu lands focus on its first row.
+  const levelKey = openSubmenuId
+  useEffect(() => {
+    if (!open) return undefined
+    const first = firstEnabledIdRef.current
+    setActiveId(first)
+    const timer = window.setTimeout(() => focusItem(first), 0)
+    return () => window.clearTimeout(timer)
+  }, [focusItem, levelKey, open])
 
   // On `single` the Sheet traps focus and restores it on close (useModalA11y,
   // through useOverlay), so this owns focus on the popover path only and hands
@@ -208,6 +260,14 @@ export const ContextMenu = ({
 
   const activate = useCallback(
     (item: ActionItem) => {
+      if (item.kind === 'submenu') {
+        setOpenSubmenuId(item.id)
+        return
+      }
+      if (item.kind === 'item' && item.id === BACK_ID) {
+        setOpenSubmenuId(null)
+        return
+      }
       if (item.kind === 'item' && item.disabled) return
       // Closed first, so the focus restore below runs before whatever the item
       // opens takes focus for itself — React runs a commit's cleanups before
@@ -238,6 +298,20 @@ export const ContextMenu = ({
           return moveTo(0)
         case 'End':
           return moveTo(ids.length - 1)
+        case 'ArrowRight': {
+          const active = actions[current]
+          if (active?.kind === 'submenu') {
+            event.preventDefault()
+            setOpenSubmenuId(active.id)
+          }
+          return
+        }
+        case 'ArrowLeft':
+          if (openSubmenuId) {
+            event.preventDefault()
+            setOpenSubmenuId(null)
+          }
+          return
         case 'Tab':
           // A menu is not a tab stop: Tab closes it and gives the row back.
           event.preventDefault()
@@ -264,7 +338,7 @@ export const ContextMenu = ({
       setActiveId(match.id)
       focusItem(match.id)
     },
-    [actions, focusItem, onClose],
+    [actions, focusItem, onClose, openSubmenuId],
   )
 
   const showShortcuts = layout === 'split' && !coarsePointer
@@ -285,14 +359,17 @@ export const ContextMenu = ({
       )
     }
     const disabled = item.kind === 'item' && item.disabled === true
-    const icon = item.kind === 'radio' ? (item.checked ? faCheck : undefined) : item.icon
+    const icon = item.kind === 'radio' ? (item.checked ? faCheck : undefined) : item.kind === 'item' ? item.icon : undefined
     const OutlineIcon = item.kind === 'item' ? item.outlineIcon : undefined
+    const iconName = item.kind === 'item' || item.kind === 'submenu' ? item.iconName : undefined
+    const detail = item.kind === 'item' || item.kind === 'submenu' ? item.detail : undefined
     return (
       <button
         aria-checked={item.kind === 'radio' ? item.checked : undefined}
         // Never the `disabled` attribute: a keyboard user has to be able to
         // land on it to hear why it is unavailable.
         aria-disabled={disabled ? true : undefined}
+        aria-haspopup={item.kind === 'submenu' ? 'menu' : undefined}
         className={itemClass({ coarsePointer, destructive: item.kind === 'item' && item.destructive === true, disabled })}
         key={item.id}
         onClick={() => activate(item)}
@@ -307,22 +384,34 @@ export const ContextMenu = ({
         type="button"
       >
         <span className={`w-4 shrink-0 ${subtleClass(disabled)}`}>
-          {OutlineIcon
-            ? <OutlineIcon aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-            : icon ? <FontAwesomeIcon className="h-4 w-4" fixedWidth icon={icon} /> : null}
+          {iconName
+            ? <Icon name={iconName} size="sm" />
+            : OutlineIcon
+              ? <OutlineIcon aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+              : icon ? <FontAwesomeIcon className="h-4 w-4" fixedWidth icon={icon} /> : null}
         </span>
-        {item.leading ? <span className="-ml-1 flex shrink-0 items-center">{item.leading}</span> : null}
-        <span className="min-w-0 flex-1 truncate text-sm">{item.label}</span>
+        {item.kind !== 'submenu' && item.leading
+          ? <span className="-ml-1 flex shrink-0 items-center">{item.leading}</span>
+          : null}
+        <span className="min-w-0 flex-1 py-1.5">
+          <span className="block truncate text-sm">{item.label}</span>
+          {detail ? <span className={`block truncate text-xs ${subtleClass(disabled)}`}>{detail}</span> : null}
+        </span>
         {item.kind === 'item' && item.shortcut && showShortcuts ? (
           <span className={`shrink-0 text-xs ${subtleClass(disabled)}`}>
             {shortcutLabel(item.shortcut)}
+          </span>
+        ) : null}
+        {item.kind === 'submenu' ? (
+          <span className={`shrink-0 ${subtleClass(false)}`}>
+            <Icon name="chevronRight" size="sm" />
           </span>
         ) : null}
       </button>
     )
   }
 
-  const body = items.map(renderItem)
+  const body = visible.map(renderItem)
 
   if (layout === 'single') {
     return (
@@ -360,7 +449,7 @@ export const ContextMenu = ({
       onClose={onClose}
       onKeyDown={onKeyDown}
       open={open}
-      placement="bottom-start"
+      placement={placedAnchor?.kind === 'point' ? 'bottom-start' : placement}
       role="menu"
     >
       {body}
