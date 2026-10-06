@@ -173,6 +173,12 @@ export const OrganizationPage = lazy(() =>
 export const ModelsPage = lazy(() =>
   import('./pages/admin/ModelsPage').then((m) => ({ default: m.ModelsPage })),
 )
+export const ModelChoicesPage = lazy(() =>
+  import('./pages/admin/ModelChoicesPage').then((m) => ({ default: m.ModelChoicesPage })),
+)
+export const ModelProfilesPage = lazy(() =>
+  import('./pages/admin/ModelProfilesPage').then((m) => ({ default: m.ModelProfilesPage })),
+)
 export const IntegrationPage = lazy(() =>
   import('./pages/admin/integrations/IntegrationPage').then((m) => ({ default: m.IntegrationPage })),
 )

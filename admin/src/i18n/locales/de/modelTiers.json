@@ -61,7 +61,9 @@
     "saved": "Einfache Modellauswahl gespeichert.",
     "saveFailed": "Die Optionen konnten nicht gespeichert werden. Es wurde nichts geändert.",
     "loading": "Einfache Modellauswahl wird geladen…",
-    "loadFailed": "Die einfache Modellauswahl konnte nicht geladen werden."
+    "loadFailed": "Die einfache Modellauswahl konnte nicht geladen werden.",
+    "modelUnavailableNamed": "{{model}} ist ausgeschaltet oder wird hier nicht mehr angeboten, daher sehen die Leute {{name}} nicht. Wählen Sie ein anderes Modell oder entfernen Sie die Stufe.",
+    "modelUnavailableReadOnly": "{{model}} ist ausgeschaltet oder wird hier nicht mehr angeboten, daher sehen die Leute {{name}} nicht, bis die Stufe verschoben wird."
   },
   "overrides": {
     "title": "Einfache Modellauswahl",

@@ -153,7 +153,7 @@ export const ModelTierLadder = ({ choices, idPrefix, levels, onChange, renderExt
                 className={`col-span-2 text-xs text-[color:var(--warning-text)] md:order-4 md:col-span-3 ${METER_INDENT}`}
                 role="status"
               >
-                {t('settings.modelUnavailable')}
+                {t(readOnly ? 'settings.modelUnavailableReadOnly' : 'settings.modelUnavailableNamed', { model: value?.displayName ?? '', name })}
               </p>
             ) : null}
             {extra ? (

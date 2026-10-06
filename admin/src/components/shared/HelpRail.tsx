@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useViewport } from '../../hooks/useViewport'
 import { Icon } from '../primitives/icons'
 import { SectionLabel } from '../primitives/SectionLabel'
 
 /**
- * The help rail of an admin page (skills/ui-design/SKILL.md § 4).
+ * The help rail of an admin page (skills/ui-design/SKILL.md § 4, and
+ * docs/standards/design-system.md → "The help rail").
  *
  * On a wide screen it stands beside the content, open by default, and pushes
  * the content when it slides in and out. Below the `lg` breakpoint the page
@@ -63,18 +65,21 @@ type HelpRailProps = {
 }
 
 /** The rail itself: a "Help" heading with its close button, then the sections. */
-export const HelpRail = ({ children, id, onClose }: HelpRailProps) => (
-  <aside aria-labelledby={id} className="grid content-start gap-6" data-testid="help-rail">
-    <div className="flex items-center justify-between gap-2">
-      <SectionLabel as="h2" id={id} size="sm">Help</SectionLabel>
-      <button aria-label="Hide help" className="admin-button admin-button-secondary !px-2 !py-1" onClick={onClose}
-        type="button">
-        <Icon name="x" size="sm" />
-      </button>
-    </div>
-    {children}
-  </aside>
-)
+export const HelpRail = ({ children, id, onClose }: HelpRailProps) => {
+  const { t } = useTranslation('common')
+  return (
+    <aside aria-labelledby={id} className="grid content-start gap-6" data-testid="help-rail">
+      <div className="flex items-center justify-between gap-2">
+        <SectionLabel as="h2" id={id} size="sm">{t('helpRail.title')}</SectionLabel>
+        <button aria-label={t('helpRail.hide')} className="admin-button admin-button-secondary !px-2 !py-1"
+          onClick={onClose} type="button">
+          <Icon name="x" size="sm" />
+        </button>
+      </div>
+      {children}
+    </aside>
+  )
+}
 
 /** One titled passage of a rail. */
 export const HelpRailSection = ({ children, title }: { children: ReactNode; title: string }) => (
@@ -99,21 +104,27 @@ export const HelpRailTerms = ({ terms }: { terms: ReadonlyArray<{ meaning: strin
 )
 
 /** The rail's closing link to the written guide. */
-export const HelpRailGuideLink = ({ href }: { href: string }) => (
-  <a className="inline-flex items-center gap-1.5 text-sm text-[color:var(--lnk)] hover:underline" href={href}
-    rel="noreferrer" target="_blank">
-    Read the full guide
-    <Icon name="arrowUpRight" size="sm" />
-  </a>
-)
+export const HelpRailGuideLink = ({ href }: { href: string }) => {
+  const { t } = useTranslation('common')
+  return (
+    <a className="inline-flex items-center gap-1.5 text-sm text-[color:var(--lnk)] hover:underline" href={href}
+      rel="noreferrer" target="_blank">
+      {t('helpRail.guide')}
+      <Icon name="arrowUpRight" size="sm" />
+    </a>
+  )
+}
 
 /** The only way to reopen a closed rail: drawn at the right end of the tab-strip row. */
-export const HelpButton = ({ onClick }: { onClick: () => void }) => (
-  <button aria-label="Show help" className="admin-button admin-button-secondary !px-2.5" onClick={onClick}
-    title="Help" type="button">
-    <Icon name="circleHelp" size="md" />
-  </button>
-)
+export const HelpButton = ({ onClick }: { onClick: () => void }) => {
+  const { t } = useTranslation('common')
+  return (
+    <button aria-label={t('helpRail.show')} className="admin-button admin-button-secondary !px-2.5" onClick={onClick}
+      title={t('helpRail.title')} type="button">
+      <Icon name="circleHelp" size="md" />
+    </button>
+  )
+}
 
 type HelpRailLayoutProps = {
   children: ReactNode

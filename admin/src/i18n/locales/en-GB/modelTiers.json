@@ -61,7 +61,9 @@
     "saved": "Simple model choices saved.",
     "saveFailed": "The choices could not be saved. Nothing was changed.",
     "loading": "Loading simple model choices…",
-    "loadFailed": "Simple model choices could not be loaded."
+    "loadFailed": "Simple model choices could not be loaded.",
+    "modelUnavailableNamed": "{{model}} is switched off or no longer offered here, so people are not shown {{name}}. Choose another model or remove it.",
+    "modelUnavailableReadOnly": "{{model}} is switched off or no longer offered here, so people are not shown {{name}} until it is moved."
   },
   "overrides": {
     "title": "Simple model choices",

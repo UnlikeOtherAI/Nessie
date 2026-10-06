@@ -4,13 +4,13 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 const source = readFileSync(
-  join(process.cwd(), 'src', 'components', 'features', 'inference-models', 'ModelAvailabilitySettings.tsx'),
+  join(process.cwd(), 'src', 'components', 'features', 'inference-models', 'home', 'ModelsScopeHome.tsx'),
   'utf8',
 )
 const copy = JSON.parse(readFileSync(
-  join(process.cwd(), 'src', 'i18n', 'locales', 'en-GB', 'settingsConnections.json'),
+  join(process.cwd(), 'src', 'i18n', 'locales', 'en-GB', 'aiModels.json'),
   'utf8',
-)) as { models: { bulkDialogBody: string } }
+)) as { models: { bulk: { body_other: string } } }
 
 test('deployment model filters are server-side URL state', () => {
   assert.match(source, /searchParams\.get\('model'\)/)
@@ -24,16 +24,17 @@ test('deployment model filters are server-side URL state', () => {
 test('the shared surface uses team-scoped catalogue controls when given a team', () => {
   assert.match(source, /useSetDeploymentModelsEnabled\(teamId\)/)
   assert.match(source, /useSetDeploymentModelEnabled\(teamId\)/)
-  // One page in the Organisation group at either scope; the switch names which.
-  assert.match(source, /eyebrow=\{t\('models\.organisation'\)\}/)
-  assert.doesNotMatch(source, /Every model this deployment can run, as the model service/)
+  // The three settings rows read the same facades their pages edit: no second copy of a decision.
+  assert.match(source, /useModelTierSettings\(settingScope, teamId\)/)
+  assert.match(source, /useCuratedProfiles\(scope\.kind === 'organisation'\)/)
 })
 
 test('each scope carries its own-computers policy, and Test says who may send one', () => {
-  assert.match(source, /<LocalInferenceEnablement scope=\{teamId \? 'team' : 'organization'\}/)
   // The policy is an administrator-authored key: shown to that standing only,
-  // read through the one hook the team page's Overrides row reads too.
+  // read through the one hook the team page's Overrides row reads too, and
+  // not even asked for without the standing.
   assert.match(source, /const status = useOrganizationAdministration\(\)/)
+  assert.match(source, /status === 'allowed' \? \[SETTING_KEYS\.localInferenceEnabled\] : \[\]/)
   assert.match(source, /if \(status !== 'allowed'\)/)
   assert.doesNotMatch(source, /administration\.status/)
   assert.match(source, /testUnavailableReason/)
@@ -70,13 +71,20 @@ test('the administration standing is the server’s one answer, local installs i
 test('bulk availability acts on the filtered catalogue rather than shown rows', () => {
   assert.match(source, /useSetDeploymentModelsEnabled\(teamId\)/)
   assert.match(source, /setBulkEnabled\.mutate\(\s*\{ \.\.\.filters, enabled \}/)
-  assert.match(source, /t\('models\.bulkDialogBody'/)
-  assert.match(copy.models.bulkDialogBody, /across the full catalogue/)
-  assert.match(copy.models.bulkDialogBody, /not only the rows on this page/)
+  assert.match(source, /t\('models\.bulk\.body'/)
+  assert.match(copy.models.bulk.body_other, /across the full catalogue/)
+  assert.match(copy.models.bulk.body_other, /not only the rows on this page/)
   assert.doesNotMatch(source, /catalog\.items\.map\([^)]*setEnabled/)
 })
 
 test('bulk controls wait for the visible filter to be the applied filter', () => {
+  const home = readFileSync(
+    join(process.cwd(), 'src', 'components', 'features', 'inference-models', 'home', 'ModelsHome.tsx'),
+    'utf8',
+  )
   assert.match(source, /const filtersSettled = modelFilter === debouncedModelFilter/)
-  assert.match(source, /disabled=\{!filtersSettled \|\| !matchingCount/)
+  // The count — and with it the bulk buttons — is withheld until the applied filter is the visible one.
+  assert.match(source, /total: filtersSettled \? catalog\.total : undefined/)
+  // Acting on every matching model is offered only once a filter names them.
+  assert.match(home, /filtersActive && catalogue\.total \? \(/)
 })

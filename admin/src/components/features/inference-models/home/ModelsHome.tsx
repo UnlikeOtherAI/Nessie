@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Checkbox } from '../../../primitives/Checkbox'
 import { Icon, type IconName } from '../../../primitives/icons'
@@ -19,6 +20,7 @@ import {
   ownComputersSentence,
   profilesSentence,
   rowId,
+  testSentence,
   type CatalogueRow,
   type ModelsHomeData,
 } from './models-home-model'
@@ -29,6 +31,8 @@ export type ModelsHomeProps = {
   data: ModelsHomeData
   /** Open or closed to start; absent, the page's remembered choice, else open on a wide screen. */
   initialHelpOpen?: boolean
+  /** What the last action said — a save, a refusal — above the rows. */
+  notice?: ReactNode
   onBulk: (enabled: boolean) => void
   onFilterChange: (key: 'model' | 'provider', value: string) => void
   onOwnComputersChange: (enabled: boolean) => void
@@ -67,33 +71,6 @@ const RowSentence = ({ children }: { children: string }) => (
 )
 
 /**
- * A test's answer, as a status line above the table named by its model. In the
- * row that produced it a provider's verbatim refusal wrapped the Model cell to
- * a dozen lines beside the rail; here it reads in full while the row keeps a
- * small mark beside its Test button.
- */
-const TestResult = ({ row }: { row: CatalogueRow }) => {
-  const test = row.test
-  if (!test || test.kind === 'testing') return null
-  return (
-    <Notice role="status" size="sm" tone={test.ok ? 'success' : 'danger'}>
-      <span className="font-medium">{row.displayName}</span>
-      {test.ok ? ` answered in ${test.latencyMs} ms` : ' did not answer'} — {test.message}
-    </Notice>
-  )
-}
-
-const TestMark = ({ row }: { row: CatalogueRow }) => {
-  const test = row.test
-  if (!test || test.kind === 'testing') return null
-  return (
-    <span className={`block text-[10px] leading-4 ${test.ok ? 'text-[color:var(--tx3)]' : 'text-[color:var(--danger-text)]'}`}>
-      {test.ok ? `✓ ${test.latencyMs} ms` : '✕ failed'}
-    </span>
-  )
-}
-
-/**
  * Admin › AI models: one screen for one scope — the organisation, or the team
  * the person is working in. The things that are set once sit on three rows at
  * the top: Simple choices and Model profiles each open their own page; AI on
@@ -105,6 +82,7 @@ export const ModelsHome = ({
   choicesHref,
   data,
   initialHelpOpen,
+  notice,
   onBulk,
   onFilterChange,
   onOwnComputersChange,
@@ -118,6 +96,8 @@ export const ModelsHome = ({
   scopeStrip,
   testUnavailableReason,
 }: ModelsHomeProps) => {
+  const { t } = useTranslation('aiModels')
+  const { t: pagesT } = useTranslation('operations')
   const help = useHelpRail('admin-models', initialHelpOpen)
   const { catalogue, choices, filters, ownComputers, profiles, scope } = data
   const team = scope.kind === 'team'
@@ -125,13 +105,29 @@ export const ModelsHome = ({
   const filtersActive = Boolean(filters.model.trim() || filters.provider.trim())
   const count = catalogue.total === undefined
     ? undefined
-    : filtersActive
-      ? `${catalogue.total} matching`
-      : `${catalogue.total} ${catalogue.total === 1 ? 'model' : 'models'}`
+    : t(filtersActive ? 'models.matching' : 'models.count', { count: catalogue.total })
+  const results = catalogue.rows.flatMap((row) => row.test?.kind === 'result' ? [{ row, test: row.test }] : [])
+
+  const inUse = (row: CatalogueRow, className: string) => {
+    const sentence = inUseSentence(row, t)
+    return sentence ? (
+      <button
+        className={[
+          'text-left text-xs hover:underline',
+          row.enabled ? 'text-[color:var(--lnk)]' : 'font-medium text-[color:var(--warning-text)]',
+          className,
+        ].join(' ')}
+        onClick={() => onShowAgents(row)}
+        type="button"
+      >
+        {sentence}
+      </button>
+    ) : null
+  }
 
   const columns: DataTableColumn<CatalogueRow>[] = [
     {
-      header: 'Model',
+      header: t('models.table.model'),
       key: 'model',
       render: (row) => (
         <div className="min-w-0">
@@ -139,55 +135,30 @@ export const ModelsHome = ({
           <div className="break-words text-sm font-medium text-[color:var(--tx)]">{row.displayName}</div>
           <div className="truncate font-mono text-xs text-[color:var(--tx3)]" title={row.model}>{row.model}</div>
           {/* On a phone the two folded columns read here, under the name. */}
-          <div className="mt-0.5 text-xs text-[color:var(--tx3)] sm:hidden">
-            {row.providerDisplayName}
-            {inUseSentence(row) ? (
-              <>
-                {' · '}
-                <button
-                  className={row.enabled ? 'text-[color:var(--lnk)] hover:underline' : 'font-medium text-[color:var(--warning-text)] hover:underline'}
-                  onClick={() => onShowAgents(row)}
-                  type="button"
-                >
-                  {inUseSentence(row)}
-                </button>
-              </>
-            ) : null}
+          <div className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-[color:var(--tx3)] sm:hidden">
+            <span>{row.providerDisplayName}</span>
+            {inUse(row, '')}
           </div>
         </div>
       ),
     },
     {
-      header: 'Provider',
+      header: t('models.table.provider'),
       key: 'provider',
       render: (row) => <span className="text-xs text-[color:var(--tx2)]">{row.providerDisplayName}</span>,
       secondary: true,
       width: '8rem',
     },
     {
-      header: 'In use',
+      header: t('models.table.inUse'),
       key: 'inUse',
       // Nothing is drawn for zero: the column reads as the rows that need care before a switch is flipped.
-      render: (row) => {
-        const sentence = inUseSentence(row)
-        return sentence ? (
-          <button
-            className={[
-              'text-left text-xs hover:underline',
-              row.enabled ? 'text-[color:var(--lnk)]' : 'font-medium text-[color:var(--warning-text)]',
-            ].join(' ')}
-            onClick={() => onShowAgents(row)}
-            type="button"
-          >
-            {sentence}
-          </button>
-        ) : null
-      },
+      render: (row) => inUse(row, ''),
       secondary: true,
       width: '9rem',
     },
     {
-      header: 'Test',
+      header: t('models.table.test'),
       key: 'test',
       render: (row) => (
         <div className="grid justify-items-start gap-0.5">
@@ -198,24 +169,28 @@ export const ModelsHome = ({
             title={testUnavailableReason}
             type="button"
           >
-            {row.test?.kind === 'testing' ? 'Testing…' : 'Test'}
+            {row.test?.kind === 'testing' ? t('models.testing') : t('models.table.test')}
           </button>
-          <TestMark row={row} />
+          {row.test?.kind === 'result' ? (
+            <span className={`block text-xs leading-4 ${row.test.ok ? 'text-[color:var(--tx3)]' : 'text-[color:var(--danger-text)]'}`}>
+              {t(row.test.ok ? 'models.markWorks' : 'models.markFailed')}
+            </span>
+          ) : null}
         </div>
       ),
-      width: '5.5rem',
+      width: '6.5rem',
     },
     {
-      header: 'Available',
-      key: 'available',
+      header: t('models.table.on'),
+      key: 'on',
       render: (row) => (
         <Switch
           checked={row.enabled}
-          label={row.enabled ? `Switch off ${row.displayName}` : `Switch on ${row.displayName}`}
+          label={t(row.enabled ? 'models.switchOff' : 'models.switchOn', { model: row.displayName })}
           onChange={(next) => onToggle(row, next)}
         />
       ),
-      width: '6rem',
+      width: '5rem',
     },
   ]
 
@@ -223,13 +198,13 @@ export const ModelsHome = ({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader leading={<PageIcon name="aiModels" />} title="AI models" />
+      <ScreenHeader leading={<PageIcon name="aiModels" />} title={pagesT('adminPages.models')} />
       <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
         {/* Below the header's rule, like every page: the sentence that says what this is, then the strip,
             with the help icon at the strip's right end once the rail is closed. */}
         <div className="mb-6 grid gap-3">
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-            Which AI models agents here may run on, and the simple choices and profiles people pick from.
+            {team ? t('intro.team', { team: scope.teamName }) : t('intro.organisation')}
           </p>
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">{scopeStrip}</div>
@@ -237,46 +212,47 @@ export const ModelsHome = ({
           </div>
         </div>
         <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} rail={rail} wide={help.wide}>
+          {notice}
+
           {/* Set once, revisited rarely: each row says where it stands and opens its own page. */}
-          <RowList label="Settings">
+          <RowList label={t('rows.label')}>
             <Row
               href={choicesHref}
               leading={<RowIcon name="sliders" />}
-              title="Simple choices"
+              title={t('rows.choices.title')}
               trailing={<Chevron />}
             >
-              <RowSentence>{choicesSentence(choices, scope)}</RowSentence>
+              <RowSentence>{choicesSentence(choices, scope, t)}</RowSentence>
             </Row>
             {profiles ? (
               <Row
                 href={profilesHref}
                 leading={<RowIcon name="bookmark" />}
-                title="Model profiles"
+                title={t('rows.profiles.title')}
                 trailing={<Chevron />}
               >
-                <RowSentence>{profilesSentence(profiles)}</RowSentence>
+                <RowSentence>{profilesSentence(profiles, t)}</RowSentence>
               </Row>
             ) : null}
             <Row
               className={ownComputers.standing === 'allowed' ? undefined : 'opacity-60'}
               leading={<RowIcon name="computer" />}
-              title="AI on people’s own computers"
+              title={t('rows.ownComputers.title')}
               trailing={ownComputers.standing === 'allowed' ? (
                 <Switch
                   checked={ownComputers.enabled}
-                  label={ownComputers.enabled
-                    ? 'Stop people using AI on their own computers'
-                    : 'Let people use AI on their own computers'}
+                  disabled={!ownComputers.canEdit}
+                  label={t(ownComputers.enabled ? 'rows.ownComputers.turnOff' : 'rows.ownComputers.turnOn')}
                   onChange={onOwnComputersChange}
                 />
               ) : null}
             >
-              <RowSentence>{ownComputersSentence(ownComputers, scope)}</RowSentence>
+              <RowSentence>{ownComputersSentence(ownComputers, scope, t)}</RowSentence>
               {ownComputers.standing === 'allowed' && !team ? (
                 <span className="mt-2 block">
                   <Checkbox
                     checked={ownComputers.lockedForTeams}
-                    label="Teams can’t change this"
+                    label={t('rows.ownComputers.lock')}
                     onChange={onOwnComputersLockChange}
                   />
                 </span>
@@ -285,66 +261,69 @@ export const ModelsHome = ({
           </RowList>
 
           <Section
-            description={team
-              ? 'The models the organisation allows. Switch off the ones this team should not use; what the organisation turned off is not listed here.'
-              : 'Every model this Nessie can run is on until you switch it off. A model that is off is hidden from new agents and from pickers; agents already on it keep running.'}
-            title="Models"
+            description={team ? t('models.intro.team') : t('models.intro.organisation')}
+            title={t('models.title')}
           >
             <ListToolbar
               count={count}
               search={{
-                label: 'Find a model',
+                label: t('models.find'),
                 onChange: (value) => onFilterChange('model', value),
-                placeholder: 'Find a model…',
+                placeholder: t('models.findPlaceholder'),
                 value: filters.model,
               }}
             >
-              <div className="w-full max-w-[12rem]">
+              <div className="w-full sm:max-w-[12rem]">
                 <Input
-                  aria-label="Filter by provider"
+                  aria-label={t('models.provider')}
                   onChange={(event) => onFilterChange('provider', event.target.value)}
-                  placeholder="Provider…"
+                  placeholder={t('models.providerPlaceholder')}
                   type="search"
                   value={filters.provider}
                 />
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  className="admin-button admin-button-secondary admin-button-compact"
-                  disabled={!catalogue.total}
-                  onClick={() => onBulk(true)}
-                  type="button"
-                >
-                  {filtersActive ? 'Switch on all matching' : 'Switch on all'}
-                </button>
-                <button
-                  className="admin-button admin-button-danger admin-button-compact"
-                  disabled={!catalogue.total}
-                  onClick={() => onBulk(false)}
-                  type="button"
-                >
-                  {filtersActive ? 'Switch off all matching' : 'Switch off all'}
-                </button>
-              </div>
+              {/* Acting on every matching model is offered only once a filter names them. */}
+              {filtersActive && catalogue.total ? (
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    className="admin-button admin-button-secondary admin-button-compact"
+                    onClick={() => onBulk(true)}
+                    type="button"
+                  >
+                    {t('models.switchOnThese', { count: catalogue.total })}
+                  </button>
+                  <button
+                    className="admin-button admin-button-danger admin-button-compact"
+                    onClick={() => onBulk(false)}
+                    type="button"
+                  >
+                    {t('models.switchOffThese', { count: catalogue.total })}
+                  </button>
+                </div>
+              ) : null}
             </ListToolbar>
             {testUnavailableReason ? (
               <p className="text-xs text-[color:var(--tx3)]">{testUnavailableReason}</p>
             ) : null}
-            {catalogue.rows.filter((row) => row.test?.kind === 'result').map((row) => (
-              <TestResult key={rowId(row)} row={row} />
+            {/* A test's answer reads here in full, named by its model; a provider's verbatim refusal
+                wrapped the Model cell to a dozen lines beside the rail. The row keeps a short mark. */}
+            {results.map(({ row, test }) => (
+              <Notice key={rowId(row)} role="status" size="sm" tone={test.ok ? 'success' : 'danger'}>
+                {testSentence(row, test, t)}
+              </Notice>
             ))}
             {catalogue.error ? (
-              <p className="text-sm text-[color:var(--danger-text)]" role="alert">{catalogue.error}</p>
+              <Notice role="alert" size="sm" tone="danger">{catalogue.error}</Notice>
             ) : null}
             <DataTable
               columns={columns}
               empty={
                 <p className="rounded-xl border border-[color:var(--sep)] px-4 py-12 text-center text-sm text-[color:var(--tx3)]">
-                  {filtersActive ? 'No model matches.' : 'This Nessie offers no chat models yet.'}
+                  {filtersActive ? t('models.noMatches') : t('models.noModels')}
                 </p>
               }
               expandable={false}
-              label="Models"
+              label={t('models.table.label')}
               layout="fixed"
               loading={catalogue.loading}
               rowKey={rowId}
@@ -355,9 +334,10 @@ export const ModelsHome = ({
       </div>
       <PageFooter>
         <PaginationFooter
-          canNext={catalogue.page + 1 < catalogue.pageCount}
-          canPrevious={catalogue.page > 0}
-          label="Models"
+          canNext={catalogue.canNext}
+          canPrevious={catalogue.canPrevious}
+          hideWhenSinglePage
+          label={catalogue.label}
           onPageChange={onPageChange}
           onPageSizeChange={onPageSizeChange}
           page={catalogue.page}
