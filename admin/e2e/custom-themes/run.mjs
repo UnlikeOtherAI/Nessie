@@ -106,7 +106,7 @@ try {
   assert.deepEqual(errors, [])
   console.log('Custom themes: upload validation, default, selection, reload, reduced motion, phone, dismissal and deletion passed.')
 } catch (error) {
-  if (page) { await page.screenshot({path:resolve(out,'failure.png')}); console.error(await page.locator('fieldset').first().innerText()) }
+  if (page) await page.screenshot({path:resolve(out,'failure.png')})
   throw error
 } finally {
   await context?.close(); await browser.close(); await stopProcess(admin); await stopProcess(api)
