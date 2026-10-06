@@ -253,18 +253,17 @@ Seams and rules in [answer-cards-and-steering.md](answer-cards-and-steering.md).
 
 `admin/e2e/finance-cards/` — a pure fixture suite
 (`NESSIE_FINANCE_CARDS_E2E_FIXTURE`, script `test:e2e:finance-cards`) over the
-real `AgentCardMessage`, `TodoProgressCard`, `BoundaryNotice`, the Access
-tab's Money section and `AppSetupCardView`, at 1280 and 390 px, in `en-GB`
-and German. One script, three pages, each added by the slice that owns its
+real `AgentCardMessage`, `TodoProgressCard` and `AppSetupCardView`, at 1280
+and 390 px, in `en-GB` and German. One script, two pages, each added by its
 surface: `index.html` (cards, the to-do card, the sign-in card, the secure
-field and the hand-off hook), `boundary.html` and `connect.html`. Pause is
+field and the hand-off hook) and `connect.html`. Pause is
 pinned where Stop already is, in `admin/e2e/run-stop`. It pins: chips against rows; a quick answer posting
 exactly `{actionKey, values}` on one press; a form posting an array for a
 multiple choice; the own answer excluding a selection; Tab and arrow order;
 every state in the tables above; the sign-in card in each `state` and both
 doorways; the hand-off bar; the secure field's two deliveries and that the
 typed value is in the posted body and nowhere in the DOM after the press; the
-boundary notice per reason; and the progress card before and after.
+progress card before and after.
 
 It runs before the server work exists and stays as the surface's regression
 suite. Real-stack and live cases are in
