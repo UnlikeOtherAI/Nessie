@@ -32,7 +32,7 @@ const SCREENS = [
   { headline: 'What it does', name: 'automation-overview', query: 'page=automation&id=morning-summary' },
   { headline: 'What happened', name: 'automation-history', query: 'page=automation&id=morning-summary&tab=history' },
   { headline: 'It has stopped', name: 'automation-stopped', query: 'page=automation&id=nightly-digest' },
-  { headline: 'Work on computers', name: 'automation-tickets', query: 'page=automation&id=ticket-work' },
+  { headline: 'Coding on a computer', name: 'automation-tickets', query: 'page=automation&id=ticket-work' },
   { headline: 'could not be done', name: 'list-job-items', query: 'page=list-job' },
   { headline: 'How it works', name: 'list-job-setup', query: 'page=list-job&tab=setup' },
   { headline: 'What starts it', name: 'workflow-steps', query: 'page=workflow' },
