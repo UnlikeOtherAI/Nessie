@@ -93,12 +93,19 @@ const executorRow = {
   lastSeenAt: new Date('2026-09-18T08:00:00.000Z'),
   machineKeyFingerprint: null,
   organizationId,
+  // What a list read includes so the row can say how its reader reaches it.
+  pairingOwner: { displayName: 'Ondrej', id: userId },
+  pairingOwnerUserId: userId,
   platformFacts: null,
   profiles: ['workspace_sandbox'],
+  privateAssignments: [],
+  project: null,
+  projectAccess: [],
   projectId: null,
   scopeKind: 'organization' as const,
   status: 'online' as const,
   statusDetail: null,
+  teamAccess: null,
   updatedAt: new Date('2026-09-18T08:00:00.000Z'),
 }
 
