@@ -53,3 +53,52 @@ export const tenantTeamOrigin = ({
   soleInOrganisation
     ? `https://${orgSlug}.${baseDomain}`
     : `https://${teamSlug}.${orgSlug}.${baseDomain}`
+
+/**
+ * The path form: `<org>.<base>/<team>`, which replaces the hostname form above
+ * (docs/plans/2026-10-06-team-paths.md). Both are answered while the move is in
+ * flight; the hostname form goes when the admin has stopped asking for it.
+ *
+ * A certificate wildcard covers one label, so a team that is a hostname needs
+ * a certificate of its own and a team that is a path segment needs none. On an
+ * organisation's address the first segment is always the team, which is why a
+ * team called `projects` cannot collide with the Projects screen.
+ */
+
+/**
+ * Team slugs that cannot be a first path segment, because the admin's own
+ * static server answers there before the app is asked: `assets` (the bundle),
+ * `healthz`, `licenses`, and `api` (the dev proxy). Every other static file
+ * has a dot in its name, which a slug cannot contain — keep it that way, or
+ * add the new name here.
+ *
+ * Such a team has no path address and opens on the canonical origin, exactly
+ * as a team with no address already does.
+ */
+const UNADDRESSABLE_TEAM_SLUGS: ReadonlySet<string> = new Set([
+  'api',
+  'assets',
+  'healthz',
+  'licenses',
+])
+
+export const isPathAddressableTeamSlug = (teamSlug: string): boolean =>
+  !UNADDRESSABLE_TEAM_SLUGS.has(teamSlug)
+
+/**
+ * A team's address in path form, or null for a slug that cannot be a segment.
+ *
+ * The same for everybody and for the life of the team: it does not depend on
+ * how many teams the reader has in the organisation, so it does not change
+ * when the organisation gains a second one.
+ */
+export const tenantTeamPathUrl = ({
+  baseDomain,
+  orgSlug,
+  teamSlug,
+}: {
+  baseDomain: string
+  orgSlug: string
+  teamSlug: string
+}): string | null =>
+  isPathAddressableTeamSlug(teamSlug) ? `https://${orgSlug}.${baseDomain}/${teamSlug}` : null

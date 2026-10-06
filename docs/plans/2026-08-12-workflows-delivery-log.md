@@ -279,3 +279,36 @@ restricted rather than receiving the workflow definition.
 Focused tests exercise all trigger timing/delivery variants and an agent
 create → install → interval-trigger lifecycle; the admin preview tests cover a
 new agent-authored sequence and a designer-authored edge.
+
+### Section I — the classifier step (merged)
+
+A `classify` step asks a decision model one typed question — pick one option,
+yes or no, or a 0–100 score — and each outcome is a path. It is not named after
+that model anywhere, so the model can be replaced. The contract is one file,
+`packages/schemas/src/workflow-classifier.ts`, which the designer's
+connectors, the validator's branch rules and the worker's answer resolution all
+read, and its standard is
+[docs/standards/workflow-classifier.md](../standards/workflow-classifier.md).
+
+- **Runtime.** A step on a path carries a step-level `branch`. The executor
+  stays a single forward pass over the flat list: a step whose classifier chose
+  another outcome, or never ran, is marked `skipped` and the run continues,
+  exactly as a falsy `when:` guard behaves. The step asks through Ledger on
+  the installation's existing decision-model path and fails — never falls back
+  to a generative model — when that model cannot answer.
+- **Validation.** A classifier ends the path it is on, a branch names an
+  earlier classifier and one of its continuing outcomes, and a step may bind
+  only steps on its own path, so a graph the worker cannot run is a save error.
+- **Designer.** The classifier is a tile of the step palette. Its card lists
+  its outcomes under its name, a connector and a "+" to each. The canvas
+  accepts a tree — one connection per outcome connector, still one incoming
+  connection per step — and saves it depth-first.
+  A workflow with a classifier is reopened from its branches, never from saved
+  layout, and one with no layout is drawn as its tree. Two round-trip losses
+  went with it: a step wired into the middle of a loaded workflow used to save
+  at the end, and a step-level `when:` guard used to be dropped by any designer
+  save.
+- **Verification.** `pnpm --filter @nessie/admin test:e2e:workflow-classifier`
+  drives the real designer over a stubbed API: the three answer types, dragging
+  from each outcome, the posted graph, a test run's taken outcome, an
+  agent-authored tree and the read-only preview.

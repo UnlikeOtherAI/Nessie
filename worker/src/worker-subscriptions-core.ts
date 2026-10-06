@@ -704,6 +704,7 @@ subscribe(
     const payload = WorkflowRunExecuteJobPayloadSchema.parse(job.payload)
     await executeWorkflowRun({
       actorContext: payload.actorContext,
+      classifier: decisionClient,
       ledgerIdentity,
       prisma,
       workflowRunId: payload.workflowRunId,

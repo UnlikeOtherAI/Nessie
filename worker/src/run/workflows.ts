@@ -1,7 +1,14 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { WORKFLOW_STEP_SUSPEND_DEADLINE_MS } from '@nessie/db'
+import { readWorkflowStepBranch, type WorkflowStepBranch } from '@nessie/schemas'
 
 type WorkflowStepDefinition = {
+  /**
+   * The classifier outcome this step runs on; absent on the main path. `null`
+   * is a marker that was stored but does not parse — kept rather than dropped,
+   * so the executor fails that step instead of running it on every path.
+   */
+  branch?: WorkflowStepBranch | null
   id: string
   input?: Record<string, unknown>
   title?: string
@@ -264,6 +271,9 @@ export const loadWorkflowGraph = async (
           return null
         }
         return {
+          ...(record['branch'] === undefined
+            ? {}
+            : { branch: readWorkflowStepBranch(record['branch']) ?? null }),
           id: record['id'],
           type: record['type'],
           title: typeof record['title'] === 'string' ? record['title'] : undefined,
@@ -383,6 +393,25 @@ export const heartbeatWorkflowStepLease = async (
     },
     data: { leaseExpiresAt: new Date(Date.now() + leaseMs) },
   })
+}
+
+/**
+ * Heartbeats a step's lease while it is worked in-process, until the returned
+ * function is called. A legitimately long call is then never reclaimed, while
+ * a crashed worker stops heartbeating and the reaper takes the step by its
+ * expired lease.
+ */
+export const startWorkflowStepLeaseHeartbeat = (
+  prisma: PrismaLike,
+  input: { ownerId: string; stepRunId: string },
+): (() => void) => {
+  const heartbeat = setInterval(() => {
+    void heartbeatWorkflowStepLease(prisma, input).catch((error) => {
+      console.error('[worker.workflow-step-lease] heartbeat failed', error)
+    })
+  }, WORKFLOW_STEP_LEASE_HEARTBEAT_MS)
+  heartbeat.unref()
+  return () => clearInterval(heartbeat)
 }
 
 export const markWorkflowStepRunStarted = async (

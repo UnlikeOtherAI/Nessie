@@ -80,7 +80,7 @@ test('W11: a single forward chain is accepted', () => {
   )
 })
 
-test('W11: analysis requires exactly one connected chain', () => {
+test('W11: analysis requires exactly one connected tree', () => {
   const a = node('a')
   const b = node('b')
   const c = node('c')
@@ -91,8 +91,8 @@ test('W11: analysis requires exactly one connected chain', () => {
     connection('a', 'b'),
     connection('b', 'c'),
   ])
-  assert.equal(chain.kind, 'chain')
-  if (chain.kind === 'chain') {
+  assert.equal(chain.kind, 'tree')
+  if (chain.kind === 'tree') {
     assert.deepEqual(chain.orderedNodes.map((entry) => entry.id), ['a', 'b', 'c'])
   }
 
@@ -139,7 +139,6 @@ test('W10: parseWorkflowTemplate preserves unrenderable steps verbatim', () => {
       ],
     },
     [],
-    null,
   )
 
   // The environment_launch step never became a canvas node...
@@ -182,7 +181,6 @@ test('W10: canvas round-trip keeps input keys the inspector does not edit', () =
       ],
     },
     [],
-    null,
   )
   const graph = buildWorkflowGraph(
     parsed.nodes,
@@ -233,4 +231,56 @@ test('W13: trigger nodes save as labelled markers — no schedule config round-t
   assert.deepEqual(triggers[0]?.config, {})
   assert.equal(triggers[0]?.type, 'scheduled')
   assert.deepEqual(triggers[0]?.targetNodeIds, ['a'])
+})
+
+test('a sequence saved without canvas edges loads as the chain the runner executes', () => {
+  // The Personal Assistant writes a flat sequence: no positions, no edges.
+  const parsed = parseWorkflowTemplate(
+    {
+      steps: [
+        { id: 'fetch', input: { toolName: 'web_fetch', url: 'https://example.com' }, title: 'Fetch', type: 'tool_call' },
+        { id: 'changed', input: { key: 'k', toolName: 'change_detect' }, title: 'Changed?', type: 'tool_call' },
+        { id: 'tell', input: { agentId: 'a', channelId: 'c', prompt: 'Say so' }, title: 'Tell', type: 'agent_task' },
+      ],
+    },
+    [{ id: 'hourly', targetNodeIds: ['fetch'], type: 'interval' }],
+  )
+
+  // Each step one column right of the one before, on one row; the trigger
+  // one column left of the step it starts.
+  const byId = new Map(parsed.nodes.map((node) => [node.id, node]))
+  assert.ok(byId.get('fetch')!.x < byId.get('changed')!.x)
+  assert.ok(byId.get('changed')!.x < byId.get('tell')!.x)
+  assert.equal(byId.get('fetch')!.y, byId.get('tell')!.y)
+  assert.ok(byId.get('hourly')!.x < byId.get('fetch')!.x)
+  assert.equal(byId.get('hourly')!.y, byId.get('fetch')!.y)
+
+  // The saved sequence is drawn, and it is exactly one chain.
+  assert.deepEqual(
+    parsed.connections.map((connection) => [connection.fromNodeId, connection.toNodeId]).sort(),
+    [['changed', 'tell'], ['fetch', 'changed'], ['hourly', 'fetch']],
+  )
+  const structure = analyzeWorkflowCanvasStructure(
+    parsed.nodes.filter((node) => node.type !== 'trigger'),
+    parsed.connections.filter((connection) => connection.fromNodeId !== 'hourly'),
+  )
+  assert.equal(structure.kind, 'tree')
+
+  // A step the author did connect keeps its edge and gets no implicit one.
+  const mixed = parseWorkflowTemplate(
+    {
+      steps: [
+        { id: 'a', input: { toolName: 'state_get', workflowDesigner: { outgoingNodeIds: ['c'], position: { x: 0, y: 0 } } }, type: 'tool_call' },
+        { id: 'b', input: { toolName: 'state_get' }, type: 'tool_call' },
+        { id: 'c', input: { toolName: 'state_put', workflowDesigner: { outgoingNodeIds: [], position: { x: 600, y: 0 } } }, type: 'tool_call' },
+      ],
+    },
+    [],
+  )
+  assert.deepEqual(
+    mixed.connections.map((connection) => [connection.fromNodeId, connection.toNodeId]).sort(),
+    [['a', 'c']],
+  )
+  // ...and the step without a position follows the one before it.
+  assert.equal(mixed.nodes.find((node) => node.id === 'b')!.x > 0, true)
 })
