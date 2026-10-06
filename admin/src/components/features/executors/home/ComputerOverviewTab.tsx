@@ -45,8 +45,8 @@ export const ComputerOverviewTab = ({ computer, mine, now, onShowTab, teamName }
       <div className="grid content-start gap-8">
         <Section title="Right now">
           <p className="text-sm text-[color:var(--tx2)]">
-            <strong className="text-[color:var(--tx)]">{presence.label}.</strong> {presence.title} Last seen{' '}
-            {lastSeen(computer.lastSeenAt, now)}.
+            <strong className="text-[color:var(--tx)]">{presence.label}.</strong> {presence.title}
+            {computer.presence === 'online' ? '' : ` Last seen ${lastSeen(computer.lastSeenAt, now)}.`}
           </p>
           <p className="text-sm text-[color:var(--tx2)]">
             {computer.running === 0 ? 'No session is running on it.'

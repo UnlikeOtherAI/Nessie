@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pill } from '../../../primitives/Pill'
 import { TabBar } from '../../../primitives/TabBar'
+import type { UserRecord } from '../../../../lib/api-client'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { OsGlyph } from './computer-glyphs'
@@ -20,8 +21,8 @@ export type ComputerPageProps = {
   initialTab?: ComputerTab
   now?: number
   onBack: () => void
-  people: string[]
   teamName: string
+  users: UserRecord[]
 }
 
 /**
@@ -31,7 +32,7 @@ export type ComputerPageProps = {
  * what waits for the person. The lifecycle lives in the Computer menu, named
  * as actions a person would say: Turn off, Disconnect, Remove.
  */
-export const ComputerPage = ({ computer, initialTab = 'overview', now = Date.now(), onBack, people, teamName }: ComputerPageProps) => {
+export const ComputerPage = ({ computer, initialTab = 'overview', now = Date.now(), onBack, teamName, users }: ComputerPageProps) => {
   const [tab, setTab] = useState<ComputerTab>(initialTab)
   const presence = PRESENCE[computer.presence]
   const mine = computer.access.kind === 'yours'
@@ -62,7 +63,8 @@ export const ComputerPage = ({ computer, initialTab = 'overview', now = Date.now
           <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx3)]">
             <Pill height="control" title={presence.title} tone={presence.tone} uppercase={false}>{presence.label}</Pill>
             <span>
-              {OS_LABELS[computer.os]} · last seen {lastSeen(computer.lastSeenAt, now)}
+              {OS_LABELS[computer.os]}
+              {computer.presence === 'online' ? '' : ` · last seen ${lastSeen(computer.lastSeenAt, now)}`}
               {' · '}{accessLabel(computer.access, teamName)}
             </span>
           </div>
@@ -87,7 +89,7 @@ export const ComputerPage = ({ computer, initialTab = 'overview', now = Date.now
       <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
         {tab === 'overview' ? <ComputerOverviewTab computer={computer} mine={mine} now={now} onShowTab={setTab} teamName={teamName} /> : null}
         {tab === 'agents' ? <ComputerAgentsTab computer={computer} mine={mine} /> : null}
-        {tab === 'people' ? <ComputerSharingTab computer={computer} mine={mine} people={people} teamName={teamName} /> : null}
+        {tab === 'people' ? <ComputerSharingTab computer={computer} mine={mine} teamName={teamName} users={users} /> : null}
         {tab === 'sessions' ? <ComputerSessionsTab computer={computer} mine={mine} now={now} /> : null}
         {tab === 'activity' ? <ComputerActivityTab computer={computer} mine={mine} now={now} /> : null}
       </div>

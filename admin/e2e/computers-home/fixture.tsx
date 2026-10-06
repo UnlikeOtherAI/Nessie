@@ -11,6 +11,7 @@ import { ComputersHome, type HomeTab } from '../../src/components/features/execu
 import type {
   ComputerDetail, ComputerOs, ComputerSummary, ComputersHomeData, ComputersShell, DownloadsManifest,
 } from '../../src/components/features/executors/home/computers-home-model'
+import type { UserRecord } from '../../src/lib/api-client'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import '../../src/styles.css'
@@ -24,7 +25,7 @@ import '../../src/styles.css'
  *   os=mac|windows|linux|none   the browser's own platform
  *   desktop=1             read inside Nessie Desktop on a Windows PC
  *   drafts=N              folder edits waiting for approval
- *   add=1&step=1..5&connect=checking|waiting|connected|declined|expired&how=1
+ *   add=1&step=1..5&connect=checking|connected&how=1&code=bad
  *   page=computer&tab=overview|agents|people|sessions|activity&access=yours|team
  *   theme=<id>            a built-in theme; the product default, nessie, when absent
  */
@@ -33,6 +34,15 @@ const NOW = Date.parse('2026-10-06T12:00:00.000Z')
 const minutesAgo = (minutes: number): string => new Date(NOW - minutes * 60_000).toISOString()
 const TEAM = 'Product'
 const PEOPLE = ['Marek Novák', 'Jana Dvořáková', 'Tom Hale', 'Petra Černá']
+const USERS: UserRecord[] = PEOPLE.map((name, index) => ({
+  channelIds: [],
+  createdAt: '2026-01-01T00:00:00.000Z',
+  displayName: name,
+  email: `${name.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').replace(/ /g, '.')}@example.com`,
+  id: `aaaaaaaa-0000-4000-8000-00000000000${index + 1}`,
+  role: 'member',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+}))
 
 const yours: ComputerSummary[] = [
   { access: { kind: 'yours' }, agents: ['CTO', 'Scout'], id: 'studio-mac', lastSeenAt: minutesAgo(2), name: 'Studio Mac',
@@ -149,8 +159,8 @@ const Fixture = () => {
       </div>
       <main className="flex min-h-screen min-w-0 flex-1 flex-col">
         {page === 'computer' ? (
-          <ComputerPage computer={computer} initialTab={computerTab} now={NOW} onBack={() => undefined} people={PEOPLE}
-            teamName={TEAM} />
+          <ComputerPage computer={computer} initialTab={computerTab} now={NOW} onBack={() => undefined} teamName={TEAM}
+            users={USERS} />
         ) : (
           <ComputersHome
             data={data}
@@ -168,6 +178,7 @@ const Fixture = () => {
           />
         )}
         <AddComputerDialog
+          initialCodeFailed={params.get('code') === 'bad'}
           initialConnect={connect}
           initialShowInstall={params.get('how') === '1'}
           initialStep={step}
@@ -176,10 +187,11 @@ const Fixture = () => {
           onClose={() => setAdding(false)}
           onFinished={() => setAdding(false)}
           open={adding}
-          people={PEOPLE}
-          preview={{ machineName: shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac', os: shell.kind === 'desktop' ? 'windows' : 'macos' }}
           shell={shell}
           teamName={TEAM}
+          users={USERS}
+          verified={{ allowed: studioMac.allowed, machineName: shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac',
+            os: shell.kind === 'desktop' ? 'windows' : 'macos' }}
         />
       </main>
     </div>
