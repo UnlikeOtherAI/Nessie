@@ -147,6 +147,7 @@
       "budget_limited": "Budget atteint",
       "complete": "Terminé",
       "cancelled": "Annulé"
-    }
+    },
+    "runTicket": "Exécuter comme objectif"
   }
 }

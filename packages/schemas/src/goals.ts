@@ -24,6 +24,7 @@ export const GoalSpecSchema = z.object({
 export type GoalSpec = z.infer<typeof GoalSpecSchema>
 export const GoalSourceSchema = z.object({
   sourceRunId: z.string().uuid(), sourceMessageId: z.string().uuid(),
+  sourceTaskId: z.string().uuid().optional(), sourceTaskRevision: z.string().optional(),
   basis: z.array(z.object({ scopeType: z.string(), scopeId: z.string() }).strict()),
   privateSources: z.array(z.object({ sourceAuthorUserId: z.string().uuid(), sourceChannelId: z.string().uuid() }).strict()),
 }).strict()

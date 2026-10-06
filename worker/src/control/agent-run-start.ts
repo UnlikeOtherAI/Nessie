@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
 
 import {
+  GoalMetadataSchema,
   parseAgentId,
   parseChannelId,
   parseOrganizationId,
@@ -107,9 +108,15 @@ export const startAgentRun = async (
     triggerDeliveryId?: string
   },
 ): Promise<{ runId: string; taskId: string }> => {
+  const goalWork = input.actorContext.actionContext.ticketWorkId
+    ? await tx.agentTicketWork.findUnique({ where: { id: input.actorContext.actionContext.ticketWorkId },
+        select: { id: true, goalRevision: true, goalMetadata: true } }) : null
+  const goal = goalWork?.goalMetadata ? GoalMetadataSchema.parse(goalWork.goalMetadata) : null
   const run = await tx.run.create({
     data: {
       agentId: input.agentId,
+      ...(goal && goalWork ? { goalOwnerKind: 'ticket_work', goalOwnerId: goalWork.id,
+        goalRevision: goalWork.goalRevision, goalBudgetRootRunId: goal.budgetRootRunId } : {}),
       ...(input.principalUserId ? { principalUserId: input.principalUserId } : {}),
       // A fire is a standalone contribution to the room, not an answer owed to
       // whoever last spoke. Stamped structurally from the fact that nobody

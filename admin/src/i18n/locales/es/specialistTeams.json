@@ -147,6 +147,7 @@
       "budget_limited": "Límite de presupuesto",
       "complete": "Completado",
       "cancelled": "Cancelado"
-    }
+    },
+    "runTicket": "Ejecutar como objetivo"
   }
 }

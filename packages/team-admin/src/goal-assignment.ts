@@ -5,8 +5,8 @@ import { type AuthorizedActionContext, type GoalOwner, GoalRevisionSchema, isAdm
 import { requireOutcomeJob, OutcomeJobError } from './outcome-job-authority.js'
 import { parseGoalMetadata } from './goal-policy.js'
 import { resolveSpecialistViewer } from './agent-specialist-access.js'
-import { isTaskAccessibleToUser } from './task-access.js'
-import { canMemberEditProjectBoards } from './resource-authority.js'
+import { findAccessibleTask, isTaskAccessibleToUser } from './task-access.js'
+import { canModifyProject } from './resource-authority.js'
 
 export const goalHash = (bytes: string): string => createHash('sha256').update(bytes, 'utf8').digest('hex')
 export const requireGoalOwner = async (prisma: PrismaClient, context: AuthorizedActionContext, owner: GoalOwner,
@@ -14,6 +14,18 @@ export const requireGoalOwner = async (prisma: PrismaClient, context: Authorized
   if (owner.kind === 'outcome_job') {
     const { job, viewer } = await requireOutcomeJob(prisma, context, owner.id)
     return { row: job, viewer, threadId: job.originThreadId, agentId: job.leadAgentId }
+  }
+  if (context.actor.actorType === 'agent') {
+    const work = await prisma.agentTicketWork.findFirst({ where: { id: owner.id,
+      organizationId: context.tenant.organizationId, agentId: context.actor.actorId,
+      threadId: context.actionContext.threadId } })
+    const teamId = context.tenant.teamId
+    if (!work || !teamId || context.actionContext.ticketWorkId !== work.id || !await findAccessibleTask(prisma, {
+      organizationId: work.organizationId, teamId, userId: null, isOrganizationAdmin: false,
+      agentId: work.agentId, unattended: true, origin: { kind: 'agent', agentId: work.agentId, runId: context.actionContext.correlationId ?? work.id },
+    }, work.taskId)) throw new OutcomeJobError('GOAL_NOT_FOUND', 'Goal not found', 404)
+    return { row: work, viewer: { organizationId: work.organizationId, userId: null, teamId },
+      threadId: work.threadId, agentId: work.agentId }
   }
   if (context.actor.actorType !== 'user') throw new OutcomeJobError('GOAL_ACTOR_REQUIRED', 'A live actor is required')
   const resolved = await resolveSpecialistViewer(prisma, context)
@@ -23,7 +35,7 @@ export const requireGoalOwner = async (prisma: PrismaClient, context: Authorized
     id: owner.id, organizationId: context.tenant.organizationId,
   } })
   if (!work || !await isTaskAccessibleToUser(prisma, viewer, work.taskId)
-    || edit && !await canMemberEditProjectBoards(prisma, { ...viewer, projectId: work.projectId })) {
+    || edit && !await canModifyProject(prisma, viewer, work.projectId)) {
     throw new OutcomeJobError('GOAL_NOT_FOUND', 'Goal not found', 404)
   }
   return { row: work, viewer, threadId: work.threadId, agentId: work.agentId }
@@ -43,6 +55,13 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
     throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'The admitted assignment hash does not match', 409)
   }
   const lineage = revision.sourceLineage
+  if (viewer.userId === null) {
+    if (!lineage.sourceTaskId || lineage.basis.some((b) => b.scopeType !== 'project' || b.scopeId !== row.projectId)
+      || lineage.privateSources.length) throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'Ticket source is outside this actor’s authority', 403)
+    return { owner, revision: revision.revision, bytes: revision.bytes, sha256: revision.sha256,
+      sourceMessageId: lineage.sourceMessageId, sourceRunId: lineage.sourceRunId,
+      sourceLineage: lineage, budgetRootRunId: metadata.budgetRootRunId, criteria: revision.spec.criteria }
+  }
   if (!await canUserReadRunDerivedRecord(prisma, {
     organizationId: row.organizationId, userId: viewer.userId,
     uoaIdentity: context.actionContext.uoaIdentity, runId: lineage.sourceRunId,

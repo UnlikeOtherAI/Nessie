@@ -147,6 +147,7 @@
       "budget_limited": "Budgetlimit",
       "complete": "Abgeschlossen",
       "cancelled": "Abgebrochen"
-    }
+    },
+    "runTicket": "Als Ziel starten"
   }
 }
