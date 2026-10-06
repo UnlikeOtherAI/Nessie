@@ -1,5 +1,5 @@
 import type { ChannelSystemType, Prisma } from '@prisma/client'
-import { claimThreadRunOrPend, enqueueRunExecution, inheritedRunFinancialBoundary } from '@nessie/db'
+import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
 import {
   AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId,
   withActionContext, withDelegatedSystemDmIdentity,
@@ -84,14 +84,10 @@ export const wakeConversationAgent = async (
       agentCredentialId: context.actorContext.actionContext.agentCredentialId,
     },
   }), { systemChannelType: destination.systemChannelType })
-  // The run this wake starts is the sending run's child (docs/standards/financial-boundary.md).
-  const financialBoundary = await inheritedRunFinancialBoundary(tx, {
-    agentId: input.agentId, parentRunId: context.run.id,
-  })
   const claim = await claimThreadRunOrPend(tx, {
     agentId: input.agentId, threadId: input.threadId,
     pending: {
-      actorContext, channelId: destination.id, financialBoundary, interactive: false, messageId: input.messageId,
+      actorContext, channelId: destination.id, interactive: false, messageId: input.messageId,
     },
   })
   if (claim !== 'claimed') return claim
@@ -100,7 +96,7 @@ export const wakeConversationAgent = async (
       && destination.members[0]?.userId === member.userId)
   const run = await tx.run.create({
     data: {
-      agentId: input.agentId, financialBoundary, threadId: input.threadId, triggerMessageId: input.messageId,
+      agentId: input.agentId, threadId: input.threadId, triggerMessageId: input.messageId,
       status: 'pending', replyPlacement: soleReader ? 'channel' : 'thread',
     }, select: { id: true },
   })

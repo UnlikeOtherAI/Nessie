@@ -246,7 +246,6 @@ export const AuditActionSchema = z.enum([
   'agent.created',
   'agent.owner_changed',
   // An agent made drafts only, or a refused attempt to turn that off.
-  'agent.financial_boundary.set',
   'agent.updated',
   'agent.retired',
   'agent.restored',
@@ -356,8 +355,6 @@ export const AuditActionSchema = z.enum([
   'policy.updated',
   'policy.deleted',
   'policy.evaluated',
-  // A drafts-only run refused a tool, a request or a browser action
-  // (docs/standards/financial-boundary.md): run, agent, layer, reason and
   // target — a host or a tool's label, never arguments.
   'boundary.denied',
   'kb.space.created',

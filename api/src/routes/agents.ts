@@ -68,7 +68,6 @@ import {
 import type { RouteDeps } from './types.js'
 import { registerAgentDeleteRoutes } from './agent-delete.js'
 import { registerAgentDocumentRoutes } from './agent-documents.js'
-import { registerAgentFinancialBoundaryRoutes } from './agent-financial-boundary.js'
 import { registerAgentSpecialistRoutes } from './agent-specialists.js'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
@@ -127,7 +126,6 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
 
   registerAgentDocumentRoutes(app, deps)
   registerAgentDeleteRoutes(app, deps)
-  registerAgentFinancialBoundaryRoutes(app, deps)
   registerAgentSpecialistRoutes(app, deps)
 
   // This is intentionally a count-only owner surface. The Members tree needs

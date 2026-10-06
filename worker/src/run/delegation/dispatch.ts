@@ -9,7 +9,7 @@ import {
 import {
   AuthorizedActionContextSchema, globalAgentHomeKey, parseAgentId, parseRunId, parseTaskId, parseThreadId,
 } from '@nessie/schemas'
-import { channelRoomTeamId, inheritedRunFinancialBoundary } from '@nessie/db'
+import { channelRoomTeamId } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
 import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
@@ -220,9 +220,6 @@ export const startDelegationRun = async (
   }) : null
   const run = await tx.run.create({ data: {
     agentId: record.targetAgentId, delegationRootRunId: record.rootRunId,
-    financialBoundary: await inheritedRunFinancialBoundary(tx, {
-      agentId: record.targetAgentId, parentRunId: record.parentRunId,
-    }),
     outcomeJobId: record.outcomeJobId,
     outcomeProfileRevisionId: route?.revisionId ?? null,
     outcomeModelProvider: route?.provider ?? null,

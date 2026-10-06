@@ -577,17 +577,6 @@
       "secretNotProvided": "Nicht angegeben",
       "theAgent": "Der Agent"
     },
-    "boundaryNotice": {
-      "title": "Von der Nur-Entwürfe-Grenze gestoppt",
-      "limit": "Er kann Entwürfe vorbereiten. Er kann niemals freigeben, bezahlen oder kaufen.",
-      "reason": {
-        "payment_page": "{{agent}} wollte eine Zahlungsseite auf {{target}} öffnen.",
-        "blocked_site": "{{agent}} wollte {{target}} öffnen, was er nicht verwenden darf.",
-        "write_tool": "{{agent}} wollte {{target}} verwenden, womit sich Geld oder Datensätze ändern lassen.",
-        "write_request": "{{agent}} wollte Daten an {{target}} senden.",
-        "risky_action": "{{agent}} wollte auf {{target}} eine Aktion ausführen, die kaufen, bezahlen oder freigeben könnte."
-      }
-    },
     "documentTarget": {
       "aria": "Speicherort dieses Dokuments ändern",
       "moving": "Wird verschoben…",

@@ -38,7 +38,6 @@ import { fileServiceFor } from '../file-service.js'
 import { createToolImageInference } from './tool-image-inference.js'
 import type { RunInference } from './run-inference.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
-import { createBrowserBoundaryReviewer } from './browser-boundary-reviewer.js'
 import { createToolProgressDescriber } from './tool-progress.js'
 import { createToolEffectLedger, externalDispatchPredicate } from './tool-effect-ledger.js'
 import {
@@ -139,7 +138,6 @@ export const runExecutionAgentLoop = async (
   const delegateGate = createDelegateGate()
 
   const builtinToolExecutor = createBuiltinToolExecutor({
-    browserBoundaryReviewer: createBrowserBoundaryReviewer(input.inference, input.invocationSink),
     resolvedBuiltinToolIds: input.resolvedToolIds,
     context,
     deps,

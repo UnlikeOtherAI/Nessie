@@ -19,7 +19,6 @@ import {
 } from './ids.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 import { AgentSpeakingStyleSchema } from './agent-speech.js'
-import { FinancialBoundarySchema } from './financial-boundary.js'
 import { VoiceNameSchema } from './voice.js'
 import { ChannelDecisionPolicySchema } from './channel-decisions.js'
 import { RunCreditLimitSchema } from './jobs.js'
@@ -447,11 +446,6 @@ export const AgentRecordSchema = z.object({
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
   /** Server-decided browser capability; never inferred from a connection. */
   browserEnabled: z.boolean().optional(),
-  /**
-   * `drafts_only` when this agent may never approve, pay or buy. Absent from a
-   * server that predates the boundary, which means `none`.
-   */
-  financialBoundary: FinancialBoundarySchema.optional(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
   avatarAttachmentId: z.string().uuid().nullish(),
   avatarBackgroundColor: AgentAvatarBackgroundColorSchema.optional(),

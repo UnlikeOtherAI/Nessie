@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import type { AuthorizedActionContext, FinancialBoundary, RunCreditBudgetIntent } from '@nessie/schemas'
+import type { AuthorizedActionContext, RunCreditBudgetIntent } from '@nessie/schemas'
 
 // A single transaction lock governs both the admission and drain sides.
 // Statuses that count as "a run is in flight for this (agent, thread)".
@@ -109,9 +109,7 @@ export const claimThreadRunOrPend = async (
       creditBudgetIntent?: RunCreditBudgetIntent
       creditBudgetAuthorizerContext?: AuthorizedActionContext
       channelId: string
-      // Set when another run started this one: the boundary its run would
       // have been created with, which the drain carries onto the follow-up.
-      financialBoundary?: FinancialBoundary
       interactive: boolean
       // The mailbox delivery this pend stands for, so the drain can link the
       // follow-up run to the step the mail was sent for.
@@ -175,7 +173,6 @@ export const claimThreadRunOrPend = async (
       threadId: input.threadId,
       messageId: input.pending.messageId,
       channelId: input.pending.channelId,
-      financialBoundary: input.pending.financialBoundary ?? null,
       interactive: input.pending.interactive,
       mailboxMessageId: input.pending.mailboxMessageId ?? null,
       promptOverride: input.pending.promptOverride ?? null,

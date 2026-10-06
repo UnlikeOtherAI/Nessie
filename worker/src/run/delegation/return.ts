@@ -1,6 +1,6 @@
 import type { AgentDelegation, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
-import { channelRoomTeamId, inheritedRunFinancialBoundary } from '@nessie/db'
+import { channelRoomTeamId } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy } from '../thread-serialization.js'
 import { delegationBudgetState, MAX_COORDINATOR_RETURNS } from './budget.js'
@@ -118,7 +118,6 @@ export const returnDelegationResults = async (
     })
     const run = await tx.run.create({ data: {
       agentId: parent.agentId, continuationOfRunId: parent.id,
-      financialBoundary: await inheritedRunFinancialBoundary(tx, { agentId: parent.agentId, parentRunId: parent.id }),
       delegationRootRunId: source.rootRunId, delegationDepth: parent.delegationDepth,
       outcomeJobId: source.outcomeJobId,
       outcomeProfileRevisionId: parent.outcomeProfileRevisionId,

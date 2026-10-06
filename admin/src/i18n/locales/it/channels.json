@@ -577,17 +577,6 @@
       "secretNotProvided": "Non fornito",
       "theAgent": "L’agente"
     },
-    "boundaryNotice": {
-      "title": "Fermato dal limite «solo bozze»",
-      "limit": "Può preparare bozze. Non può mai approvare, pagare o acquistare.",
-      "reason": {
-        "payment_page": "{{agent}} ha provato ad aprire una pagina di pagamento su {{target}}.",
-        "blocked_site": "{{agent}} ha provato ad aprire {{target}}, che non può usare.",
-        "write_tool": "{{agent}} ha provato a usare {{target}}, che può modificare denaro o registrazioni.",
-        "write_request": "{{agent}} ha provato a inviare dati a {{target}}.",
-        "risky_action": "{{agent}} ha provato su {{target}} un’azione che potrebbe acquistare, pagare o approvare."
-      }
-    },
     "documentTarget": {
       "aria": "Cambia dove viene salvato il documento",
       "moving": "Spostamento…",
