@@ -5,7 +5,7 @@ import { FIRST_PARTY_TOOL_EFFECT_META_KEY, type FirstPartyToolEffect } from '@ne
  * tool registry exactly as a probed connector's are, so each is granted per
  * agent against a fingerprint of this descriptor and a changed descriptor is
  * granted again. `_meta[FIRST_PARTY_TOOL_EFFECT_META_KEY]` classifies each
- * tool `read` or `draft` for the drafts-only boundary; a read tool also says
+ * tool `read` or `draft` as descriptive metadata; a read tool also says
  * `readOnlyHint: true`, and a draft tool says `false`, so the class is part of
  * what a grant pins.
  *

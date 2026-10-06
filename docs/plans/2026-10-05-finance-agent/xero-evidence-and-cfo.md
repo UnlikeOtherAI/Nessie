@@ -17,13 +17,13 @@ the agent that puts them together.
   spreadsheets (`sheet_*`).
 - Global agent blueprints.
 
-## What is missing
+## Source gaps identified before implementation
 
-1. **No accounting connector.** The public Xero MCP server is a local process
-   with no attachment upload; cloud-side stdio is disabled here by rule.
+1. **No first-party accounting adapter in the inspected source.** The owner
+   already has a Xero MCP connection; this adapter adds an attachment path
+   without replacing that existing connection.
 2. **Every connector tool is a network call.** Nothing dispatches a catalogue
-   app's tool in-process, so there is nowhere to put a request allow-list
-   Nessie owns.
+   app's tool in-process; the first-party transport supplies that path.
 3. **A static OAuth client is plain JSON on the catalogue row**, and an
    operator client from the environment is read only on the dynamic path.
    A person's own API app has no home.
@@ -178,7 +178,7 @@ Branch `claude/finance-xero`. Needs slice 3 merged.
 | Wave | Owner | Paths |
 | --- | --- | --- |
 | 4.0 contract | Fable | `packages/schemas/src/mcp.ts` (the transport arm, the two OAuth fields), `app-connection-request.ts` (`needs_client`, failure codes, `wait`) |
-| 4.A connector | Opus | `packages/xero-connect/**` (new: manifest, client, allow-list, handlers, tests); `api/src/db/seed-connectors.ts`; `worker/src/run/mcp-toolset.ts` and the probe/test branches for `first_party`; the shared attachment predicate |
+| 4.A connector | Opus | `packages/xero-connect/**` (new: manifest, client, transport validation, handlers, tests); `api/src/db/seed-connectors.ts`; `worker/src/run/mcp-toolset.ts` and the probe/test branches for `first_party`; the shared attachment predicate |
 | 4.B connect ladder | Opus | `packages/mcp-manage/src/mcp-oauth.ts`, `mcp-oauth-completion.ts`, `instance-secret.ts`, `oauth-client-resolution.ts`, `apps/app-connect.ts`; `api/src/services/app-connection-request-*.ts`, `api/src/lib/oauth-client-config.ts`; `worker/src/run/pa-tools/app-setup.ts`, the suspension variant; tests; `docs/standards/mcp-connectors.md`, `app-store.md`, `docs/standards/xero.md` (new) |
 | 4.UI surface | Fable | `AppSetupCard.tsx`, locales, the fixture suite |
 
@@ -198,7 +198,8 @@ Branch `claude/finance-xero`. Needs slice 3 merged.
 - X8 `bill_draft_create` twice with one `sourceKey` creates one bill.
 - X9 `bill_attach` refuses a file the person cannot read and one over the
   provider's size limit.
-- X10 The boundary's connector proof (property test and forbidden-path table).
+- X10 Non-draft transport writes succeed; wrong credential targets and missing
+  tenants are refused. Named draft updates preserve their draft contract.
 - **Live L4.** Against the Xero demo company: connect; list accounts; create
   one draft bill with a PDF attached; open it in Xero — `DRAFT`, attachment
   present.

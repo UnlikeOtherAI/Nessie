@@ -1,12 +1,11 @@
-import { sendXeroRequest, xeroAccountingUrl, type XeroOutcome, type XeroSession } from './xero-client.js'
+import { sendXeroRequest, xeroAccountingUrl, type XeroSession } from './xero-client.js'
 import type { BillAttachInput } from './xero-inputs.js'
 import { XERO_ATTACHMENT_MAX_BYTES } from './xero-request-policy.js'
 import { amount, listOf, text } from './xero-responses.js'
 import { failure, outcomeFailure, respond, type XeroToolContext, type XeroToolResult } from './xero-tool-results.js'
-import { notADraftBill } from './xero-write-tools.js'
 
 /**
- * `bill_attach`: one stored file onto one draft supplier bill. The bytes come
+ * `bill_attach`: one stored file onto one supplier bill. The bytes come
  * from the loader the worker supplies, for the person the run acts for, and
  * go to Xero and nowhere else — never into a model's context. A file already
  * attached under the same name and size is reported, not uploaded twice, so a
@@ -18,7 +17,7 @@ const EXTENSION = /\.[A-Za-z0-9]{1,8}$/
 
 const megabytes = (bytes: number): string => `${(bytes / 1_000_000).toFixed(1)} MB`
 
-/** A plain file name Xero and the allow-list both accept, keeping the stored file's extension. */
+/** A plain file name Xero accepts, keeping the stored file's extension. */
 export const attachmentFileName = (requested: string | undefined, stored: string): string => {
   const storedExtension = EXTENSION.exec(stored)?.[0] ?? ''
   const base = (requested ?? stored)
@@ -81,23 +80,16 @@ const upload = async (
   bytes: Uint8Array,
   mime: string,
 ): Promise<XeroToolResult> => {
-  let outcome: XeroOutcome
-  try {
-    // PUT creates a file under a name the bill does not yet hold.
-    outcome = await sendXeroRequest(session, {
-      method: 'PUT',
-      url: xeroAccountingUrl(`/Invoices/${billId}/Attachments/${encodeURIComponent(fileName)}`),
-      file: { bytes, contentType: mime },
-    })
-  } catch (error) {
-    const refused = notADraftBill(error)
-    if (refused) return refused
-    throw error
-  }
+  // PUT creates a file under a name the bill does not yet hold.
+  const outcome = await sendXeroRequest(session, {
+    method: 'PUT',
+    url: xeroAccountingUrl(`/Invoices/${billId}/Attachments/${encodeURIComponent(fileName)}`),
+    file: { bytes, contentType: mime },
+  })
   if (outcome.kind !== 'ok') return outcomeFailure(outcome)
   const attachment = listOf(outcome.data, 'Attachments').find((candidate) => candidate.FileName === fileName)
   return respond(session, {
     attached: { billId, attachmentId: text(attachment?.AttachmentID), fileName, sizeBytes: bytes.byteLength },
-    note: 'The bill is still a DRAFT: nothing was approved, sent or paid.',
+    note: 'The file was attached. This operation did not change the bill status or make a payment.',
   })
 }
