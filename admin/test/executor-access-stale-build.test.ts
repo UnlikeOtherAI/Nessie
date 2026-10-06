@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import { ApiClientError, createApiClient } from '@nessie/client-core'
 
 import { ExecutorAccessViewWithLocalMcpSchema } from '../src/facades/executors/local-mcp.js'
-import { accessErrorLabel } from '../src/components/features/executors/ExecutorDetailPanels.js'
+import { accessErrorKey } from '../src/components/features/executors/home/computer-page-data.js'
 
 /**
  * The failure this pins actually happened, on a real machine, and it was
@@ -14,9 +15,9 @@ import { accessErrorLabel } from '../src/components/features/executors/ExecutorD
  * it carries its own copy of this bundle and has no way to learn it is stale.
  * The API is deployed continuously. When the control plane began projecting
  * `workspaceFolders` on each descriptor revision, that frozen bundle's strict
- * schema refused the whole access view, the query failed, and
- * `ExecutorDetailPanels` — which took the *data* rather than the query —
- * rendered the refusal as a fact: "private=unknown, project=none,
+ * schema refused the whole access view, the query failed, and the old
+ * detail panels — which took the *data* rather than the query — rendered
+ * the refusal as a fact: "private=unknown, project=none,
  * organization=none", with every management form silently absent because
  * `canManage` reads `false` on `undefined`.
  *
@@ -102,6 +103,11 @@ test('the payload that broke the frozen build parses here, so the screen renders
     restore()
   }
 })
+
+const sentences = JSON.parse(readFileSync(
+  new URL('../src/i18n/locales/en-GB/computerPage.json', import.meta.url), 'utf8',
+)) as Record<string, string>
+const accessErrorLabel = (error: unknown): string => sentences[accessErrorKey(error)] ?? ''
 
 test('the stale-build refusal names the remedy Retry cannot reach', () => {
   const label = accessErrorLabel(new ApiClientError('bad', 'INVALID_RESPONSE', 200))
