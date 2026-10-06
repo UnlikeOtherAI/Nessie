@@ -11,18 +11,38 @@ const member = {
   canManageOrganization: false, isUoaSession: false,
 }
 
-test('Personal sits between Agents and Organisation and shares the account-menu catalog', () => {
-  assert.deepEqual(ADMIN_NAV.map(({ id }) => id), ['agents', 'clients', 'personal', 'organisation', 'advanced'])
-  const personal = ADMIN_NAV.find(({ id }) => id === 'personal')!
-  assert.deepEqual(personal.items.map(({ path }) => path),
-    SETTINGS_NAV.map(({ path }) => personalSettingsPath(path, '/admin/personal/profile')))
-  for (const item of personal.items) {
+test('personal destinations live under their content and share the account-menu catalog', () => {
+  const items = ADMIN_NAV.flatMap((group) => group.items)
+  const personalPaths = SETTINGS_NAV.map(({ path }) => personalSettingsPath(path, '/admin/personal/profile'))
+  assert.deepEqual(
+    items.filter(({ path }) => personalPaths.includes(path)).map(({ path }) => path).sort(),
+    personalPaths.slice().sort(),
+  )
+  for (const path of personalPaths) {
+    const item = items.find((candidate) => candidate.path === path)!
+    assert.equal(item.scopeHint, 'personal')
     assert.equal(isAdminNavItemVisible(item, member), !item.path.endsWith('/usage'))
     assert.equal(isAdminNavItemVisible(item, { ...member, billingAvailable: true }), true)
     assert.equal(surfaceRootPath(item.path), '/admin')
     assert.equal(surfaceParent(item.path)?.pathname, '/admin')
     assert.equal(activeNavSection(item.path), 'admin')
   }
+})
+
+test('all existing Admin destinations appear once in the new content groups', () => {
+  const personalPaths = SETTINGS_NAV.map(({ path }) => personalSettingsPath(path, '/admin/personal/profile'))
+  const existingAdminPaths = [
+    '/admin/agents', '/admin/apps', '/admin/computers', '/admin/automations',
+    '/admin/overview', '/admin/people', '/admin/teams', '/admin/organisation',
+    '/admin/models', '/admin/connections', '/admin/keys', '/admin/usage', '/admin/billing',
+    '/admin/security', '/admin/advanced/tools', '/admin/advanced/access-rules',
+    '/admin/advanced/pricing', '/admin/advanced/telemetry', '/admin/advanced/announcements',
+    '/admin/advanced/health', '/admin/advanced/push', '/admin/advanced/debug',
+    '/comms/accounts', '/comms/saved-replies', '/comms/crm-settings',
+  ]
+  const paths = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.path))
+  assert.equal(new Set(paths).size, paths.length, 'every destination has one menu doorway')
+  assert.deepEqual(paths.slice().sort(), [...personalPaths, ...existingAdminPaths].sort())
 })
 
 test('nested personal pages preserve their sidebar through links, cold starts and Back', () => {

@@ -64,21 +64,32 @@ const row = (model: SidebarMenuModel, groupId: string, path: string): SidebarMen
   return found
 }
 
-test('Admin lists the groups the reader may see, under the ids they were always found by', () => {
+test('Admin lists content groups and keeps the active group open', () => {
   const model = admin()
 
   assert.equal(model.id, 'admin')
   assert.equal(model.frame, 'aside')
-  assert.deepEqual(model.groups.map((held) => held.id), ['agents', 'clients', 'personal', 'organisation', 'advanced'])
-  assert.deepEqual(model.groups.map((held) => held.domId), [
-    'admin-nav-agents', 'admin-nav-clients', 'admin-nav-personal', 'admin-nav-organisation', 'admin-nav-advanced',
+  assert.deepEqual(model.groups.map((held) => held.id), [
+    'agents', 'computers', 'billing', 'security', 'keys', 'connections',
+    'preferences', 'people', 'models', 'usage', 'clients', 'advanced',
   ])
   assert.deepEqual(
     model.groups.map((held) => held.header?.label),
-    ['Agents', 'Clients', 'Personal', 'Organisation', 'Advanced'],
+    ['Agents', 'Computers', 'Billing', 'Security', 'Access keys', 'Apps and connections',
+      'Preferences', 'People', 'AI models', 'Usage and limits', 'Client tools', 'Advanced'],
   )
-  // A member opens Admin and sees what is everyone's.
-  assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), ['agents', 'clients', 'personal'])
+  assert.equal(group(model, 'agents').header?.startsCollapsed, false)
+  assert.equal(group(model, 'computers').header?.startsCollapsed, true)
+  assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), [
+    'agents', 'computers', 'security', 'keys', 'connections', 'preferences', 'clients',
+  ])
+  assert.equal(row(model, 'computers', '/admin/personal/computers').hint, 'Personal')
+  assert.equal(row(model, 'computers', '/admin/computers').hint, 'Team')
+  assert.equal(row(model, 'keys', '/admin/keys').hint, 'Team · organisation')
+  assert.equal(row(model, 'people', '/admin/people').hint, undefined)
+  assert.equal(row(model, 'people', '/admin/teams').hint, undefined)
+  assert.equal(row(model, 'people', '/admin/organisation').hint, undefined)
+  assert.equal(row(model, 'models', '/admin/models').hint, undefined)
 })
 
 test('a page is a link with its name and its mark from the library', () => {
@@ -88,8 +99,6 @@ test('a page is a link with its name and its mark from the library', () => {
     rows(group(model, 'agents')).map((held) => [held.label, held.to, held.leading]),
     [
       ['Agents', '/admin/agents', { icon: 'person' }],
-      ['Apps', '/admin/apps', { icon: 'apps' }],
-      ['Computers', '/admin/computers', { icon: 'computer' }],
       ['Automations', '/admin/automations', { icon: 'automations' }],
     ],
   )
@@ -123,14 +132,15 @@ test('Automations says how many workflow runs failed, and nothing else carries a
   assert.deepEqual(alerts, ['/admin/automations'])
 })
 
-test('Advanced starts folded, except for a reader who arrives on one of its pages', () => {
+test('content sections start folded except for the section containing the current page', () => {
   assert.equal(group(admin(), 'advanced').header?.startsCollapsed, true)
   assert.equal(
     group(admin({ pathname: '/admin/advanced/tools' }), 'advanced').header?.startsCollapsed,
     false,
   )
-  for (const id of ['agents', 'clients', 'personal', 'organisation']) {
-    assert.equal(group(admin(), id).header?.startsCollapsed, false, id)
+  for (const id of ['agents', 'computers', 'billing', 'security', 'keys', 'connections', 'preferences', 'people', 'models', 'usage', 'clients']) {
+    const active = id === 'agents'
+    assert.equal(group(admin(), id).header?.startsCollapsed, !active, id)
   }
 })
 
