@@ -116,7 +116,7 @@ Focused verification: `DATABASE_URL=… pnpm exec turbo run test:custom-themes
 --concurrency=2`. The browser flow uses `pnpm --filter @nessie/admin
 test:e2e:custom-themes` with this worktree's ports and a dedicated migrated
 database. It covers upload errors, upload/default/select/reload/delete,
-keyboard dismissal, long names and a 390px viewport. It also uploads both
+keyboard dismissal, long names and a 390px viewport. It also uploads all
 [brand examples](examples/themes/README.md), captures their Channels screens
 and checks shell/phone branding and upload/remove avatar precedence. Themes,
 channels and messages use the real local API; only the external UOA avatar
