@@ -2,10 +2,12 @@ import type { ModelConfig } from '@nessie/config'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, PaginationDirection, PaginationMeta } from '@nessie/schemas'
 import type { AgentModelOption } from '@nessie/schemas'
+import { hostingRegionOf, isHostingRegionAllowed } from '@nessie/schemas'
 import {
   listLedgerAgentModels,
   MODEL_PAIR_SEPARATOR,
   modelPairKey,
+  loadAllowedHostingRegions,
 } from '@nessie/team-admin'
 
 import type {
@@ -145,7 +147,7 @@ export const listDeploymentModelCatalog = async (
   prisma: PrismaClient,
   input: DeploymentModelCatalogInput,
 ): Promise<DeploymentModelCatalogPage> => {
-  const [catalogue, decisions, pins] = await Promise.all([
+  const [catalogue, decisions, pins, regions] = await Promise.all([
     listLedgerAgentModels({
       config: input.config,
       ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
@@ -153,6 +155,8 @@ export const listDeploymentModelCatalog = async (
     }),
     loadLocalDecisions(prisma, input.organizationId),
     loadAgentPinCounts(prisma, input.organizationId, input.teamId),
+    // The organisation's own regions: this is its catalogue, whichever team the reader is in.
+    loadAllowedHostingRegions(prisma, input.organizationId, null),
   ])
 
   const filteredCatalogue = filterDeploymentModelCatalogue(catalogue, input)
@@ -170,12 +174,15 @@ export const listDeploymentModelCatalog = async (
   const data = slice.map((option) => {
     const key = modelPairKey(option.provider, option.model)
     const decision = decisions.get(key)
+    const blockedByRegion = !isHostingRegionAllowed(regions, option.provider)
     return {
       agentCount: pins.get(key) ?? 0,
+      blockedByRegion,
       ...(option.description ? { description: option.description } : {}),
       displayName: option.displayName,
-      enabled: decision ?? true,
+      enabled: !blockedByRegion && (decision ?? true),
       hasLocalDecision: decision !== undefined,
+      hostingRegion: hostingRegionOf(option.provider),
       model: option.model,
       provider: option.provider,
       providerDisplayName: option.providerDisplayName,
@@ -373,13 +380,19 @@ export const setDeploymentModelEnabled = async (
   const organizationId = actorContext.tenant.organizationId
   await writeDeploymentModelDecisions(prisma, actorContext, [option], input.enabled)
 
-  const pins = await loadAgentPinCounts(prisma, organizationId, selectedTeamIdOf(actorContext.tenant))
+  const [pins, regions] = await Promise.all([
+    loadAgentPinCounts(prisma, organizationId, selectedTeamIdOf(actorContext.tenant)),
+    loadAllowedHostingRegions(prisma, organizationId, null),
+  ])
+  const blockedByRegion = !isHostingRegionAllowed(regions, option.provider)
   return {
     agentCount: pins.get(modelPairKey(option.provider, option.model)) ?? 0,
+    blockedByRegion,
     ...(option.description ? { description: option.description } : {}),
     displayName: option.displayName,
-    enabled: input.enabled,
+    enabled: !blockedByRegion && input.enabled,
     hasLocalDecision: true,
+    hostingRegion: hostingRegionOf(option.provider),
     model: option.model,
     provider: option.provider,
     providerDisplayName: option.providerDisplayName,

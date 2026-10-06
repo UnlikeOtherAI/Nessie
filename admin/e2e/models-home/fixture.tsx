@@ -16,6 +16,7 @@ import type {
 } from '../../src/components/features/inference-models/home/models-home-model'
 import { rowId } from '../../src/components/features/inference-models/home/models-home-model'
 import type { LevelDraft } from '../../src/components/features/model-tiers/model-tiers-draft'
+import { hostingRegionOf, MODEL_HOSTING_REGIONS, type ModelHostingRegion } from '@nessie/schemas'
 import { TabBar } from '../../src/components/primitives/TabBar'
 import type { ModelTierChoice } from '../../src/facades/inference-models/model-tiers'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -34,13 +35,15 @@ import '../../src/styles.css'
  *   editor=new|<profile id>   the profiles page with its editor open
  *   test=ok|failed|testing    a test on the second row
  *   standing=allowed|forbidden|checking|unavailable   who may set AI on people's own computers
+ *   regions=eu,us             the hosting regions that are on; absent, all three
  *   theme=<id>                a built-in theme; the product default, nessie, when absent
  */
 
 const TEAM: ModelsScope = { kind: 'team', teamId: '70000000-0000-4000-8000-000000000001', teamName: 'Product' }
 const ORGANISATION: ModelsScope = { kind: 'organisation' }
 
-type Seed = Omit<CatalogueRow, 'enabled' | 'agentCount'> & { agents: number; off?: 'organisation' | 'team'; teamAgents?: number }
+type Seed = Omit<CatalogueRow, 'agentCount' | 'blockedByRegion' | 'enabled' | 'hostingRegion'>
+  & { agents: number; off?: 'organisation' | 'team'; teamAgents?: number }
 
 const seed = (
   provider: string, providerDisplayName: string, model: string, displayName: string, agents: number,
@@ -64,18 +67,25 @@ const CATALOGUE: Seed[] = [
   seed('amazon', 'Amazon', 'nova-pro', 'Nova Pro', 0),
 ]
 
-const rowsFor = (scope: ModelsScope, first: boolean): CatalogueRow[] =>
+const rowsFor = (scope: ModelsScope, first: boolean, regions: ModelHostingRegion[]): CatalogueRow[] =>
   CATALOGUE
     // A team never learns about a pair the organisation switched off.
     .filter((entry) => first || scope.kind === 'organisation' || entry.off !== 'organisation')
-    .map((entry) => ({
-      agentCount: scope.kind === 'team' ? entry.teamAgents ?? 0 : entry.agents,
-      displayName: entry.displayName,
-      enabled: first ? true : scope.kind === 'organisation' ? entry.off !== 'organisation' : entry.off === undefined,
-      model: entry.model,
-      provider: entry.provider,
-      providerDisplayName: entry.providerDisplayName,
-    }))
+    .map((entry) => {
+      const hostingRegion = hostingRegionOf(entry.provider)
+      const blockedByRegion = hostingRegion !== null && !regions.includes(hostingRegion)
+      const own = first ? true : scope.kind === 'organisation' ? entry.off !== 'organisation' : entry.off === undefined
+      return {
+        agentCount: scope.kind === 'team' ? entry.teamAgents ?? 0 : entry.agents,
+        blockedByRegion,
+        displayName: entry.displayName,
+        enabled: own && !blockedByRegion,
+        hostingRegion,
+        model: entry.model,
+        provider: entry.provider,
+        providerDisplayName: entry.providerDisplayName,
+      }
+    })
 
 const choicesOf = (rows: CatalogueRow[]): ModelTierChoice[] =>
   rows.filter((row) => row.enabled).map(({ displayName, model, provider, providerDisplayName }) =>
@@ -177,16 +187,20 @@ const Fixture = () => {
   const help = params.get('help')
   const initialHelpOpen = help === '0' ? false : help === '1' ? true : undefined
   const test = params.get('test')
+  const regionsParam = params.get('regions')
+  const [regions, setRegions] = useState<ModelHostingRegion[]>(() => regionsParam === null
+    ? [...MODEL_HOSTING_REGIONS]
+    : MODEL_HOSTING_REGIONS.filter((region) => regionsParam.split(',').includes(region)))
 
-  const [rows, setRows] = useState<CatalogueRow[]>(() => rowsFor(scope, first))
+  const [rows, setRows] = useState<CatalogueRow[]>(() => rowsFor(scope, first, regions))
   const [filters, setFilters] = useState({ model: '', provider: '' })
   const [policy, setPolicy] = useState<OwnComputersPolicy>(() => ownComputers(first, params.get('standing')))
   // The address is the only input that changes these.
   const standing = params.get('standing')
   useEffect(() => {
-    setRows(rowsFor(scope, first))
+    setRows(rowsFor(scope, first, regions))
     setPolicy(ownComputers(first, standing))
-  }, [first, scope, standing])
+  }, [first, regions, scope, standing])
   useEffect(() => {
     if (!test) return
     setRows((current) => current.map((row, index) => index !== 1 ? row : {
@@ -213,7 +227,7 @@ const Fixture = () => {
     (!filters.model.trim() || `${row.displayName} ${row.model}`.toLowerCase().includes(filters.model.trim().toLowerCase()))
     && (!filters.provider.trim() || `${row.provider} ${row.providerDisplayName}`.toLowerCase().includes(filters.provider.trim().toLowerCase())))
 
-  const allChoices = choicesOf(rowsFor(ORGANISATION, first))
+  const allChoices = choicesOf(rowsFor(ORGANISATION, first, regions))
 
   const data: ModelsHomeData = {
     catalogue: {
@@ -222,6 +236,7 @@ const Fixture = () => {
     },
     choices: choicesSummary(first),
     filters,
+    hosting: { allowed: regions, canEdit: true, organisationAllowed: scope.kind === 'team' ? [...MODEL_HOSTING_REGIONS] : null },
     ownComputers: policy,
     ...(scope.kind === 'organisation' ? { profiles: profilesSummary(first) } : {}),
     scope,
@@ -265,6 +280,7 @@ const Fixture = () => {
       onBulk={(enabled) => setRows((current) => current.map((row) =>
         visible.some((match) => rowId(match) === rowId(row)) ? { ...row, enabled } : row))}
       onFilterChange={(key, value) => setFilters((current) => ({ ...current, [key]: value }))}
+      onHostingChange={setRegions}
       onOwnComputersChange={(enabled) => setPolicy((current) =>
         current.standing === 'allowed' ? { ...current, enabled, setAt: scope.kind === 'team' ? 'team' : 'organisation' } : current)}
       onOwnComputersLockChange={(lockedForTeams) => setPolicy((current) =>

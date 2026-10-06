@@ -25,6 +25,8 @@ const SCREENS = [
   { headline: 'works. It replied', name: 'home-org-test-ok', query: 'state=some&test=ok' },
   { headline: 'didn’t reply', name: 'home-org-test-failed', query: 'state=some&test=failed' },
   { headline: 'Only an organisation administrator', name: 'home-org-policy-forbidden', query: 'state=some&standing=forbidden' },
+  // "Not allowed here" is written twice per row (one copy for each width), so the strip's own label is waited for.
+  { headline: 'Hosted in', name: 'home-org-regions', query: 'state=some&regions=eu,us' },
   { headline: 'the organisation allows', name: 'home-team-some', query: 'scope=team&state=some' },
   { headline: 'the organisation allows', name: 'home-team-first', query: 'scope=team&state=first' },
   { headline: 'Show only these choices', name: 'choices-org-own', query: 'page=choices&state=some' },

@@ -119,7 +119,11 @@
       "inUse": "In use",
       "inUseMeaning": "how many agents use it now. Press the number to see them, and move them first.",
       "test": "Test",
-      "testMeaning": "sends one short “Hi” to the model and shows its reply. It uses a few credits."
+      "testMeaning": "sends one short “Hi” to the model and shows its reply. It uses a few credits.",
+      "hosting": "Where models are hosted",
+      "hostingText": "Each model runs on its provider’s computers, in Europe, the United States or China. Turn a region off and every model hosted there is switched off here, including ones added later; agents already using one keep working until moved. A host Nessie does not know is listed under no region and is never switched off by this.",
+      "hostingWord": "Not allowed here",
+      "hostingMeaning": "the model’s host is in a region that is off; turn the region back on to use it."
     },
     "choices": {
       "what": "What a choice is",
@@ -257,5 +261,23 @@
     "loading": "Loading profiles…",
     "loadFailed": "Profiles could not be loaded.",
     "refused": "Only organisation owners and admins manage model profiles."
+  },
+  "regions": {
+    "eu": "Europe",
+    "us": "United States",
+    "cn": "China"
+  },
+  "hosting": {
+    "label": "Hosted in",
+    "allow": "Allow models hosted in {{region}}",
+    "disallow": "Switch off models hosted in {{region}}",
+    "offForOrganisation": "Off for the whole organisation",
+    "blocked": "Not allowed here",
+    "blockedSwitch": "Off: models hosted in {{region}} are not allowed here",
+    "confirmTitle": "Switch off every model hosted in {{region}}?",
+    "confirmBody": "Every model hosted in {{region}} is switched off here, including ones added later. Agents already using one keep working until they are moved.",
+    "confirm": "Switch off",
+    "saved": "Hosting regions saved.",
+    "saveFailed": "Hosting regions could not be saved."
   }
 }

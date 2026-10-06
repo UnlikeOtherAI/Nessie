@@ -2,53 +2,18 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
-import {
-  ModelChoicesScreen,
-  type ChoicesSettings,
-} from '../../components/features/inference-models/home/ModelChoicesScreen'
-import {
-  canInherit,
-  draftFromSettings,
-  draftWrite,
-  inheritedValue,
-  levelsFrom,
-  type TiersDraft,
-} from '../../components/features/model-tiers/model-tiers-draft'
+import { ModelChoicesScreen } from '../../components/features/inference-models/home/ModelChoicesScreen'
+import { draftWrite, type TiersDraft } from '../../components/features/model-tiers/model-tiers-draft'
 import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
 import { Notice } from '../../components/primitives/Notice'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { formErrorMessage } from '../../facades/forms/form-errors'
-import {
-  useModelTierSettings,
-  useSaveModelTierSettings,
-  type ModelTiersSettings,
-} from '../../facades/inference-models/model-tiers'
+import { useModelTierSettings, useSaveModelTierSettings } from '../../facades/inference-models/model-tiers'
 import type { ModelsScope } from '../../components/features/inference-models/home/models-home-model'
 import type { AdminScope } from '../../lib/admin-scope'
+import { toChoicesSettings } from './choices-settings'
 import { modelsHomePath, useModelsScope } from './useModelsScope'
-
-/** The settings answer in the screen's words: what to edit, what is inherited, what is locked. */
-export const toChoicesSettings = (settings: ModelTiersSettings): ChoicesSettings => {
-  const inherited = inheritedValue(settings)
-  const aboveScope = settings.above.setAtScope ?? (settings.scope === 'team' ? 'organization' : 'installation')
-  const lockedAt = settings.resolved.lockedAtScope
-  return {
-    above: canInherit(settings)
-      ? {
-        enabled: inherited?.enabled ?? false,
-        levels: levelsFrom(inherited),
-        source: aboveScope === 'installation' ? 'installation' : aboveScope === 'team' ? 'team' : 'organisation',
-      }
-      : null,
-    choices: settings.choices,
-    draft: draftFromSettings(settings),
-    lockedAbove: lockedAt === 'installation'
-      ? 'installation'
-      : settings.scope === 'team' && lockedAt === 'organization' ? 'organisation' : null,
-    lockedLevels: levelsFrom(settings.resolved.value),
-  }
-}
 
 type EditorProps = { modelsScope: ModelsScope; scope: AdminScope; scopeValue: string }
 
@@ -121,7 +86,7 @@ export const ModelChoicesPage = () => {
     )
   }
   return (
-    <Editor
+    <ModelChoicesEditor
       key={resolution.option.value}
       modelsScope={scopeOf(resolution.scope)}
       scope={resolution.scope}

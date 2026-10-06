@@ -119,7 +119,11 @@
       "inUse": "In uso",
       "inUseMeaning": "quanti agenti lo usano adesso. Premi il numero per vederli e spostarli per primi.",
       "test": "Prova",
-      "testMeaning": "invia al modello un breve “Ciao” e mostra la sua risposta. Consuma qualche credito."
+      "testMeaning": "invia al modello un breve “Ciao” e mostra la sua risposta. Consuma qualche credito.",
+      "hosting": "Dove sono ospitati i modelli",
+      "hostingText": "Ogni modello gira sui computer del suo fornitore, in Europa, negli Stati Uniti o in Cina. Spegni una regione e ogni modello lì ospitato viene spento qui, compresi quelli aggiunti in seguito; gli agenti che già ne usano uno continuano a funzionare finché non vengono spostati. Un host che Nessie non conosce non sta in nessuna regione e questa regola non lo spegne mai.",
+      "hostingWord": "Non consentito qui",
+      "hostingMeaning": "l’host del modello è in una regione spenta; riaccendi la regione per usarlo."
     },
     "choices": {
       "what": "Cos’è una scelta",
@@ -257,5 +261,23 @@
     "loading": "Caricamento dei profili…",
     "loadFailed": "Non è stato possibile caricare i profili.",
     "refused": "Solo i proprietari e gli amministratori dell’organizzazione gestiscono i profili dei modelli."
+  },
+  "regions": {
+    "eu": "Europa",
+    "us": "Stati Uniti",
+    "cn": "Cina"
+  },
+  "hosting": {
+    "label": "Ospitato in",
+    "allow": "Consenti i modelli ospitati in {{region}}",
+    "disallow": "Spegni i modelli ospitati in {{region}}",
+    "offForOrganisation": "Spento per tutta l’organizzazione",
+    "blocked": "Non consentito qui",
+    "blockedSwitch": "Spento: i modelli ospitati in {{region}} non sono consentiti qui",
+    "confirmTitle": "Spegnere ogni modello ospitato in {{region}}?",
+    "confirmBody": "Ogni modello ospitato in {{region}} viene spento qui, compresi quelli aggiunti in seguito. Gli agenti che già ne usano uno continuano a funzionare finché non vengono spostati.",
+    "confirm": "Spegni",
+    "saved": "Regioni di hosting salvate.",
+    "saveFailed": "Non è stato possibile salvare le regioni di hosting."
   }
 }

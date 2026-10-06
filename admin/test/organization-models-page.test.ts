@@ -35,8 +35,13 @@ test('each scope carries its own-computers policy, and Test says who may send on
   // not even asked for without the standing.
   assert.match(source, /const status = useOrganizationAdministration\(\)/)
   assert.match(source, /status === 'allowed' \? \[SETTING_KEYS\.localInferenceEnabled\] : \[\]/)
-  assert.match(source, /if \(status !== 'allowed'\)/)
+  const read = readFileSync(
+    join(process.cwd(), 'src', 'components', 'features', 'inference-models', 'home', 'models-home-read.ts'),
+    'utf8',
+  )
+  assert.match(read, /if \(status !== 'allowed'\)/)
   assert.doesNotMatch(source, /administration\.status/)
+  assert.doesNotMatch(read, /administration\.status/)
   assert.match(source, /testUnavailableReason/)
 })
 

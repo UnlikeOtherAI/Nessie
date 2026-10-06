@@ -279,6 +279,39 @@ and [2026-10-05-agent-setup-modes.md](../plans/2026-10-05-agent-setup-modes.md).
   the installation's default is on, the tier count, whether a conversion is
   set, and the lock — no model names and no figures.
 
+## Hosting regions
+
+An organisation whose rule is written by geography — "nothing hosted in
+China" — turns a region off once, on AI models, rather than switching models
+off one by one and watching for new ones. Three regions, Europe, the United
+States and China, each on or off; the setting is `inference.hostingRegions`
+(`MODEL_HOSTING_REGIONS_SETTING_KEY`, a list of the regions that are on; no
+row means all three), an organisation or team `ScopedSetting` written through
+the generic route, which validates the list.
+
+- **The region is the host's, never the maker's.** It is read off Ledger's
+  service id (`hostingRegionOf`, `@nessie/schemas/model-hosting-regions.ts`):
+  a Qwen served through OpenRouter stands where OpenRouter's computers stand.
+  Ledger publishes no region, so the map is Nessie's reading of each service;
+  a service it does not know has no region, is listed under none, and is
+  never switched off by this rule — the page says so in its help.
+- **A team narrows, never widens.** `loadAllowedHostingRegions` reads the
+  organisation's row and the team's and intersects them; under the
+  organisation's lock the team's row is ignored. The page shows a region the
+  organisation turned off as off and not pressable at a team.
+- **One predicate.** The regions ride on `ScopeDisabledModelPairs` and
+  `isModelPairSelectableAtScope`, so the picker, the simple choices and the
+  Agent Store's install plan refuse a blocked host exactly as they refuse a
+  switched-off pair; `assertAgentModelSelection` refuses it with
+  `AGENT_MODEL_HOSTING_REGION_BLOCKED` (an unchanged selection still passes);
+  the catalogue rows carry `hostingRegion` and `blockedByRegion`, and a blocked
+  row's `enabled` is false whatever its own switch says. Agents already on a
+  blocked model keep working, like any switched-off pair.
+- **On the page:** a "Hosted in" row of three pressable region names under
+  the Models description; turning one off asks first, because it takes every
+  model hosted there with it. Each row shows its region beside its provider
+  and, when blocked, "Not allowed here" with its switch disabled.
+
 ## The test button
 
 `POST /api/inference/models/test` sends `Hi` as the only message to one exact

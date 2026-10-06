@@ -131,7 +131,11 @@
       "inUse": "Používá se",
       "inUseMeaning": "kolik agentů ho právě používá. Stiskněte číslo, uvidíte je a přesunete je jako první.",
       "test": "Test",
-      "testMeaning": "pošle modelu jedno krátké „Ahoj“ a ukáže odpověď. Spotřebuje pár kreditů."
+      "testMeaning": "pošle modelu jedno krátké „Ahoj“ a ukáže odpověď. Spotřebuje pár kreditů.",
+      "hosting": "Kde jsou modely hostovány",
+      "hostingText": "Každý model běží na počítačích svého poskytovatele v Evropě, ve Spojených státech nebo v Číně. Vypněte region a každý model tam hostovaný se zde vypne, včetně těch přidaných později; agenti, kteří některý už používají, pracují dál, dokud nebudou přesunuti. Hostitel, kterého Nessie nezná, nepatří do žádného regionu a toto pravidlo ho nikdy nevypne.",
+      "hostingWord": "Zde není povoleno",
+      "hostingMeaning": "hostitel modelu je v regionu, který je vypnutý; zapněte region, abyste ho mohli používat."
     },
     "choices": {
       "what": "Co je volba",
@@ -272,5 +276,23 @@
     "loading": "Načítání profilů…",
     "loadFailed": "Profily se nepodařilo načíst.",
     "refused": "Profily modelů spravují jen vlastníci a správci organizace."
+  },
+  "regions": {
+    "eu": "Evropa",
+    "us": "Spojené státy",
+    "cn": "Čína"
+  },
+  "hosting": {
+    "label": "Hostováno v",
+    "allow": "Povolit modely hostované v regionu {{region}}",
+    "disallow": "Vypnout modely hostované v regionu {{region}}",
+    "offForOrganisation": "Vypnuto pro celou organizaci",
+    "blocked": "Zde není povoleno",
+    "blockedSwitch": "Vypnuto: modely hostované v regionu {{region}} zde nejsou povoleny",
+    "confirmTitle": "Vypnout každý model hostovaný v regionu {{region}}?",
+    "confirmBody": "Každý model hostovaný v regionu {{region}} se zde vypne, včetně těch přidaných později. Agenti, kteří některý už používají, pracují dál, dokud nebudou přesunuti.",
+    "confirm": "Vypnout",
+    "saved": "Regiony hostování uloženy.",
+    "saveFailed": "Regiony hostování se nepodařilo uložit."
   }
 }

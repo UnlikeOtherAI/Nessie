@@ -1,3 +1,4 @@
+import { allowedHostingRegions, MODEL_HOSTING_REGIONS, type ModelHostingRegion } from '@nessie/schemas'
 import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
@@ -10,34 +11,22 @@ import {
   useTestDeploymentModel,
   type DeploymentModelRecord,
 } from '../../../../facades/inference-models/hooks'
-import { useModelTierSettings, type ModelTiersSettings } from '../../../../facades/inference-models/model-tiers'
-import { useCuratedProfiles, type CuratedProfile } from '../../../../facades/inference-profiles/hooks'
-import { useOrganizationAdministration, type OrganizationAdministrationStatus } from '../../../../facades/organization/hooks'
+import { useModelTierSettings } from '../../../../facades/inference-models/model-tiers'
+import { useCuratedProfiles } from '../../../../facades/inference-profiles/hooks'
+import { useOrganizationAdministration } from '../../../../facades/organization/hooks'
 import {
   SETTING_KEYS,
   settingFor,
   useScopedSettings,
   useWriteScopedSetting,
-  type ResolvedSetting,
 } from '../../../../facades/settings/hooks'
 import { useDebouncedValue } from '../../../../hooks/useDebouncedValue'
 import { Notice } from '../../../primitives/Notice'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
-import { localInferenceEnablementState } from '../../local-inference/local-inference-enablement-state'
-import { tierName } from '../../model-tiers/tier-copy'
 import { ModelAgentsDialog } from '../ModelAgentsDialog'
 import { ModelsHome } from './ModelsHome'
-import {
-  rowId,
-  type CatalogueRow,
-  type ChoicesSource,
-  type ChoicesSummary,
-  type ModelTest,
-  type ModelsHomeData,
-  type ModelsScope,
-  type OwnComputersPolicy,
-  type ProfilesSummary,
-} from './models-home-model'
+import { choicesSummaryOf, ownComputersOf, profilesSummaryOf } from './models-home-read'
+import { rowId, type CatalogueRow, type ModelTest, type ModelsHomeData, type ModelsScope } from './models-home-model'
 
 type ModelsScopeHomeProps = {
   scope: ModelsScope
@@ -55,62 +44,6 @@ type ModelsScopeHomeProps = {
 }
 
 type Message = { text: string; tone: 'danger' | 'success' }
-
-const sourceOf = (scope: ModelTiersSettings['resolved']['setAtScope']): ChoicesSource =>
-  scope === 'installation' ? 'installation' : scope === 'team' ? 'team' : 'organisation'
-
-/** The Simple choices row, from the same read its page edits. */
-export const choicesSummaryOf = (
-  settings: ModelTiersSettings | undefined,
-  loading: boolean,
-  t: (key: string) => string,
-): ChoicesSummary => {
-  if (!settings) return loading ? { kind: 'loading' } : { kind: 'none' }
-  const value = settings.resolved.value
-  if (!value || value.tiers.length === 0) return { kind: 'none' }
-  return {
-    kind: value.enabled ? 'only' : 'any',
-    locked: settings.resolved.lockedAtScope !== null,
-    names: [...value.tiers].sort((left, right) => left.level - right.level).map((tier) => tierName(tier, t)),
-    source: sourceOf(settings.resolved.setAtScope),
-  }
-}
-
-/** The Model profiles row: what people can pick, what waits for approval, what is hidden. */
-export const profilesSummaryOf = (profiles: CuratedProfile[] | undefined, loading: boolean): ProfilesSummary => {
-  if (!profiles) return loading ? { loading: true } : { hidden: 0, offered: 0, waiting: 0 }
-  return {
-    hidden: profiles.filter((profile) => profile.lifecycleStatus === 'approved' && !profile.enabled).length,
-    offered: profiles.filter((profile) => profile.lifecycleStatus === 'approved' && profile.enabled).length,
-    waiting: profiles.filter((profile) => profile.lifecycleStatus === 'draft').length,
-  }
-}
-
-/**
- * AI on people's own computers, at the scope on screen. Reading or writing it
- * needs the organisation-administration standing (the API's check for this
- * administrator-authored key): the sign-in provider's capability on a bound
- * organisation, the local owner or admin role on an unbound install. Owner or
- * admin alone is not it on a bound organisation — so the control is shown to
- * that standing, read from the server's one answer, and anybody else is told
- * who holds it.
- */
-export const ownComputersOf = (
-  status: OrganizationAdministrationStatus | undefined,
-  setting: ResolvedSetting | undefined,
-): OwnComputersPolicy => {
-  if (status !== 'allowed') {
-    return { standing: status === undefined ? 'checking' : status === 'unavailable' ? 'unavailable' : 'forbidden' }
-  }
-  const state = localInferenceEnablementState(setting)
-  return {
-    canEdit: state.canEdit,
-    enabled: state.enabled,
-    lockedForTeams: state.lockedHere,
-    setAt: state.setAtScope === 'organization' ? 'organisation' : state.setAtScope === 'team' ? 'team' : null,
-    standing: 'allowed',
-  }
-}
 
 /**
  * Admin › AI models at one scope, wired: the catalogue is Ledger's live list
@@ -156,6 +89,38 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
   const policy = useScopedSettings(settingScope, status === 'allowed' ? [SETTING_KEYS.localInferenceEnabled] : [], teamId ?? null)
   const writePolicy = useWriteScopedSetting()
   const policySetting = settingFor(policy.data, SETTING_KEYS.localInferenceEnabled)
+  // Where models may be hosted: this scope's list, and at a team the organisation's own, which the team only narrows.
+  const hostingOwn = useScopedSettings(settingScope, [SETTING_KEYS.modelHostingRegions], teamId ?? null)
+  const hostingAbove = useScopedSettings('organization', teamId ? [SETTING_KEYS.modelHostingRegions] : [])
+  const writeHosting = useWriteScopedSetting()
+  const hostingSetting = settingFor(hostingOwn.data, SETTING_KEYS.modelHostingRegions)
+  const organisationAllowed = teamId
+    ? [...allowedHostingRegions(settingFor(hostingAbove.data, SETTING_KEYS.modelHostingRegions)?.value ?? null)]
+    : null
+  const allowedHere = [...allowedHostingRegions(hostingSetting?.value ?? null)]
+  const hostingAllowed = MODEL_HOSTING_REGIONS.filter((region) =>
+    allowedHere.includes(region) && (organisationAllowed === null || organisationAllowed.includes(region)))
+  // A switch-off waits for a confirm: it takes every model hosted there with it.
+  const [hostingPending, setHostingPending] = useState<ModelHostingRegion[] | null>(null)
+  const writeHostingRegions = (allowed: ModelHostingRegion[]) => {
+    setMessage(null)
+    writeHosting.mutate(
+      {
+        key: SETTING_KEYS.modelHostingRegions,
+        locked: hostingSetting?.lockedHere ?? false,
+        scope: settingScope,
+        teamId: teamId ?? null,
+        value: allowed,
+      },
+      {
+        onError: (error) => setMessage({ text: formErrorMessage(error, t('hosting.saveFailed')), tone: 'danger' }),
+        onSuccess: () => setMessage({ text: t('hosting.saved'), tone: 'success' }),
+      },
+    )
+  }
+  const hostingTurningOff = hostingPending
+    ? MODEL_HOSTING_REGIONS.filter((region) => hostingAllowed.includes(region) && !hostingPending.includes(region))
+    : []
 
   const setFilter = useCallback((key: 'model' | 'provider', value: string) => {
     setSearchParams((current) => {
@@ -177,8 +142,10 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
     const test = tests[rowId(record)]
     return {
       agentCount: record.agentCount,
+      blockedByRegion: record.blockedByRegion,
       displayName: record.displayName,
       enabled: record.enabled,
+      hostingRegion: record.hostingRegion,
       model: record.model,
       provider: record.provider,
       providerDisplayName: record.providerDisplayName,
@@ -269,6 +236,11 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
     },
     choices: choicesSummaryOf(tiers.data, tiers.isLoading, tiersT),
     filters: { model: modelFilter, provider: providerFilter },
+    hosting: {
+      allowed: hostingAllowed,
+      canEdit: hostingOwn.data !== undefined && (hostingSetting?.canEdit ?? true) && !writeHosting.isPending,
+      organisationAllowed,
+    },
     ownComputers,
     ...(scope.kind === 'organisation' ? { profiles: profilesSummaryOf(profiles.data, profiles.isLoading) } : {}),
     scope,
@@ -285,6 +257,10 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
         onBulk={(enabled) => setBulkAction(enabled)}
         onFilterChange={setFilter}
         onOwnComputersChange={(enabled) => writeOwnComputers(enabled, lockedForTeams)}
+        onHostingChange={(allowed) => {
+          if (allowed.length < hostingAllowed.length) setHostingPending(allowed)
+          else writeHostingRegions(allowed)
+        }}
         onOwnComputersLockChange={(locked) => writeOwnComputers(ownEnabled, locked)}
         onPageChange={catalog.onPageChange}
         onPageSizeChange={catalog.onPageSizeChange}
@@ -294,6 +270,19 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
         profilesHref="/admin/models/profiles"
         scopeStrip={scopeStrip}
         {...(testUnavailableReason ? { testUnavailableReason } : {})}
+      />
+      <ConfirmDialog
+        body={<p>{t('hosting.confirmBody', { region: hostingTurningOff.map((region) => t(`regions.${region}`)).join(', ') })}</p>}
+        confirmLabel={t('hosting.confirm')}
+        destructive
+        onCancel={() => setHostingPending(null)}
+        onConfirm={() => {
+          if (hostingPending) writeHostingRegions(hostingPending)
+          setHostingPending(null)
+        }}
+        open={hostingPending !== null}
+        pending={writeHosting.isPending}
+        title={t('hosting.confirmTitle', { region: hostingTurningOff.map((region) => t(`regions.${region}`)).join(', ') })}
       />
       <ConfirmDialog
         body={<p>{t('models.bulk.body', { count: catalog.total ?? 0 })}</p>}

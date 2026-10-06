@@ -119,7 +119,11 @@
       "inUse": "En uso",
       "inUseMeaning": "cuántos agentes lo usan ahora. Pulsa el número para verlos y moverlos primero.",
       "test": "Probar",
-      "testMeaning": "envía al modelo un breve «Hola» y muestra su respuesta. Gasta unos pocos créditos."
+      "testMeaning": "envía al modelo un breve «Hola» y muestra su respuesta. Gasta unos pocos créditos.",
+      "hosting": "Dónde se alojan los modelos",
+      "hostingText": "Cada modelo se ejecuta en los ordenadores de su proveedor, en Europa, Estados Unidos o China. Desactiva una región y todos los modelos alojados allí se desactivan aquí, incluidos los añadidos más tarde; los agentes que ya usan uno siguen funcionando hasta que se muevan. Un anfitrión que Nessie no conoce no pertenece a ninguna región y esta regla nunca lo desactiva.",
+      "hostingWord": "No permitido aquí",
+      "hostingMeaning": "el anfitrión del modelo está en una región desactivada; vuelve a activar la región para usarlo."
     },
     "choices": {
       "what": "Qué es una opción",
@@ -257,5 +261,23 @@
     "loading": "Cargando perfiles…",
     "loadFailed": "No se pudieron cargar los perfiles.",
     "refused": "Solo los propietarios y los administradores de la organización gestionan los perfiles de modelos."
+  },
+  "regions": {
+    "eu": "Europa",
+    "us": "Estados Unidos",
+    "cn": "China"
+  },
+  "hosting": {
+    "label": "Alojado en",
+    "allow": "Permitir los modelos alojados en {{region}}",
+    "disallow": "Desactivar los modelos alojados en {{region}}",
+    "offForOrganisation": "Desactivado para toda la organización",
+    "blocked": "No permitido aquí",
+    "blockedSwitch": "Desactivado: los modelos alojados en {{region}} no están permitidos aquí",
+    "confirmTitle": "¿Desactivar todos los modelos alojados en {{region}}?",
+    "confirmBody": "Todos los modelos alojados en {{region}} se desactivan aquí, incluidos los añadidos más tarde. Los agentes que ya usan uno siguen funcionando hasta que se muevan.",
+    "confirm": "Desactivar",
+    "saved": "Regiones de alojamiento guardadas.",
+    "saveFailed": "No se pudieron guardar las regiones de alojamiento."
   }
 }

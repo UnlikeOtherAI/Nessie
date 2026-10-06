@@ -1,3 +1,4 @@
+import { MODEL_HOSTING_REGIONS, type ModelHostingRegion } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -19,6 +20,7 @@ import {
   inUseSentence,
   ownComputersSentence,
   profilesSentence,
+  regionName,
   rowId,
   testSentence,
   type CatalogueRow,
@@ -35,6 +37,8 @@ export type ModelsHomeProps = {
   notice?: ReactNode
   onBulk: (enabled: boolean) => void
   onFilterChange: (key: 'model' | 'provider', value: string) => void
+  /** The regions to allow after a press on one of the three; the caller confirms a switch-off. */
+  onHostingChange: (allowed: ModelHostingRegion[]) => void
   onOwnComputersChange: (enabled: boolean) => void
   onOwnComputersLockChange: (locked: boolean) => void
   onPageChange: (page: number) => void
@@ -85,6 +89,7 @@ export const ModelsHome = ({
   notice,
   onBulk,
   onFilterChange,
+  onHostingChange,
   onOwnComputersChange,
   onOwnComputersLockChange,
   onPageChange,
@@ -99,7 +104,27 @@ export const ModelsHome = ({
   const { t } = useTranslation('aiModels')
   const { t: pagesT } = useTranslation('operations')
   const help = useHelpRail('admin-models', initialHelpOpen)
-  const { catalogue, choices, filters, ownComputers, profiles, scope } = data
+  const { catalogue, choices, filters, hosting, ownComputers, profiles, scope } = data
+
+  /** Where a row's host stands, and whether that is why it is off. */
+  const hostNote = (row: CatalogueRow) => (
+    <span className="text-xs text-[color:var(--tx3)]">
+      {row.hostingRegion ? regionName(row.hostingRegion, t) : null}
+      {row.blockedByRegion ? (
+        <>
+          {row.hostingRegion ? ' · ' : ''}
+          <span className="font-medium text-[color:var(--warning-text)]">{t('hosting.blocked')}</span>
+        </>
+      ) : null}
+    </span>
+  )
+
+  const toggleRegion = (region: ModelHostingRegion) => {
+    const allowed = hosting.allowed.includes(region)
+      ? hosting.allowed.filter((entry) => entry !== region)
+      : [...hosting.allowed, region]
+    onHostingChange(MODEL_HOSTING_REGIONS.filter((entry) => allowed.includes(entry)))
+  }
   const team = scope.kind === 'team'
   const testing = catalogue.rows.some((row) => row.test?.kind === 'testing')
   const filtersActive = Boolean(filters.model.trim() || filters.provider.trim())
@@ -137,6 +162,7 @@ export const ModelsHome = ({
           {/* On a phone the two folded columns read here, under the name. */}
           <div className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-[color:var(--tx3)] sm:hidden">
             <span>{row.providerDisplayName}</span>
+            {hostNote(row)}
             {inUse(row, '')}
           </div>
         </div>
@@ -145,9 +171,14 @@ export const ModelsHome = ({
     {
       header: t('models.table.provider'),
       key: 'provider',
-      render: (row) => <span className="text-xs text-[color:var(--tx2)]">{row.providerDisplayName}</span>,
+      render: (row) => (
+        <div className="grid gap-0.5">
+          <span className="text-xs text-[color:var(--tx2)]">{row.providerDisplayName}</span>
+          {hostNote(row)}
+        </div>
+      ),
       secondary: true,
-      width: '8rem',
+      width: '10rem',
     },
     {
       header: t('models.table.inUse'),
@@ -184,11 +215,17 @@ export const ModelsHome = ({
       header: t('models.table.on'),
       key: 'on',
       render: (row) => (
-        <Switch
-          checked={row.enabled}
-          label={t(row.enabled ? 'models.switchOff' : 'models.switchOn', { model: row.displayName })}
-          onChange={(next) => onToggle(row, next)}
-        />
+        // A row off by region cannot be switched on here; the region can.
+        <span title={row.blockedByRegion && row.hostingRegion
+          ? t('hosting.blockedSwitch', { region: regionName(row.hostingRegion, t) })
+          : undefined}>
+          <Switch
+            checked={row.enabled}
+            disabled={row.blockedByRegion}
+            label={t(row.enabled ? 'models.switchOff' : 'models.switchOn', { model: row.displayName })}
+            onChange={(next) => onToggle(row, next)}
+          />
+        </span>
       ),
       width: '5rem',
     },
@@ -264,6 +301,34 @@ export const ModelsHome = ({
             description={team ? t('models.intro.team') : t('models.intro.organisation')}
             title={t('models.title')}
           >
+            {/* Where models may be hosted: three regions, on or off. A team can only narrow the
+                organisation's list, so a region the organisation turned off stays off here. */}
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('hosting.label')}>
+              <span className="text-xs font-medium text-[color:var(--tx2)]">{t('hosting.label')}</span>
+              {MODEL_HOSTING_REGIONS.map((region) => {
+                const on = hosting.allowed.includes(region)
+                const offAbove = hosting.organisationAllowed !== null && !hosting.organisationAllowed.includes(region)
+                return (
+                  <button
+                    aria-pressed={on}
+                    className={[
+                      'admin-button admin-button-compact',
+                      on ? 'admin-button-primary' : 'admin-button-secondary',
+                      offAbove ? 'opacity-60' : '',
+                    ].filter(Boolean).join(' ')}
+                    disabled={!hosting.canEdit || offAbove}
+                    key={region}
+                    onClick={() => toggleRegion(region)}
+                    title={offAbove
+                      ? t('hosting.offForOrganisation')
+                      : t(on ? 'hosting.disallow' : 'hosting.allow', { region: regionName(region, t) })}
+                    type="button"
+                  >
+                    {regionName(region, t)}
+                  </button>
+                )
+              })}
+            </div>
             <ListToolbar
               count={count}
               search={{
