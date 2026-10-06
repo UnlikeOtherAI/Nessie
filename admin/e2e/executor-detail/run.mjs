@@ -179,7 +179,7 @@ try {
     assert.equal(await selectedTab(page, SECTIONS), 'Overview', 'a computer opens on its Overview')
     const body = await page.locator('main').innerText()
     assert.match(body, /Folders agents may read[\s\S]*projects/)
-    assert.match(body, /Programs agents may run[\s\S]*git {2}· {2}node/)
+    assert.match(body, /Programs agents may run[\s\S]*git\s*·\s*node/)
     assert.doesNotMatch(body, /old-folder|_/, 'only the report in force, and no status or operation by its name')
     // Its local apps' own status is on Overview too, beside what is allowed there.
     assert.match(body, /Local apps[\s\S]*Install Kelpie on this computer to use it\./i)
