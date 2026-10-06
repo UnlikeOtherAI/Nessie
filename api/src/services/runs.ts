@@ -13,7 +13,7 @@ import {
 } from '@nessie/schemas'
 
 import {
-  agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, inheritedRunisThreadRunSlotBusy,
+  agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, isThreadRunSlotBusy,
   selectedTeamIdOf,
 } from '@nessie/db'
 import { buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
@@ -362,7 +362,6 @@ export const restartRun = async (
     const newRun = await tx.run.create({
       data: {
         agentId: run.agentId,
-        // A restart replays the original's input, so it keeps its boundary.
         principalUserId: run.principalUserId,
         status: 'pending',
         threadId: run.threadId,
