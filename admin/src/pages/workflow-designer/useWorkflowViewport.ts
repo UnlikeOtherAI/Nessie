@@ -17,7 +17,12 @@ import {
   zoomViewportAt,
   zoomViewportBy,
 } from '../../lib/workflow-designer/viewport'
-import type { CanvasPoint, CanvasSize, WorkflowViewport } from '../../lib/workflow-designer/viewport'
+import type {
+  CanvasPoint,
+  CanvasSize,
+  CanvasTool,
+  WorkflowViewport,
+} from '../../lib/workflow-designer/viewport'
 import type { WorkflowCanvasNode } from '../../lib/workflow-designer/types'
 
 /**
@@ -38,8 +43,6 @@ import type { WorkflowCanvasNode } from '../../lib/workflow-designer/types'
  * The wheel listener is attached natively: React registers `onWheel` as
  * passive, so its `preventDefault` could not stop the page zooming.
  */
-
-export type CanvasTool = 'pan' | 'select'
 
 type UseWorkflowViewportInput = {
   canvasRef: RefObject<HTMLDivElement | null>

@@ -412,15 +412,17 @@ That standard also covers the instance-level endpoint for separately installed D
 - **Workflow designer coverage:** run
   `pnpm --filter @nessie/admin test:e2e:workflow-designer`. A pure fixture
   suite (`NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE`) over the real designer page
-  and a stubbed API, at 1280 and 390 px: a saved workflow opening fitted with
+  and a stubbed API, at 1280, 768 and 390 px — a phone draws no designer, only
+  the sentence saying it needs a larger screen, and no doorway points at it
+  there: a saved workflow opening fitted with
   every step on screen, an agent-written sequence opening as a left-to-right
   chain with its trigger first, the wheel panning, Ctrl + wheel zooming around
   the pointer and stopping at 200% and 40%, two fingers pinching, the arrow
   and hand tools (`V`, `H`, Space held) deciding whether a drag pans, the keyboard's `-`, `0` and
   `1`, the zoom cluster and its 44 px targets under a finger, a step dragged
   at 51% moving the pointer's distance divided by the zoom and autosave
-  writing that position, settings beside the canvas on a click and in a sheet
-  on a tap, a step added from the left palette, from a right-click (landing
+  writing that position, settings beside the canvas on a click or a tap, a
+  step added from the left palette, from a right-click (landing
   at the pointer) and from a step's "+" (placed after it and connected), a
   step's own right-click menu, and Delete asking first then autosaving the
   shorter chain. The rules are in

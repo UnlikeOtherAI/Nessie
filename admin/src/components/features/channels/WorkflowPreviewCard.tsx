@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useWorkflowTemplate } from '../../../facades/workflows/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { Dialog } from '../../shared/Dialog'
+import { useWorkflowDesignerAvailable } from '../workflow-designer/designer-availability'
 import { WorkflowTemplatePreviewCanvas } from '../workflows/WorkflowTemplatePreviewCanvas'
 
 /**
@@ -21,6 +22,8 @@ export const WorkflowPreviewCard = ({
   const parsed = WorkflowPreviewMessageMetadataSchema.safeParse(metadata)
   const [open, setOpen] = useState(false)
   const isOrganizationAdmin = useIsOrganizationAdmin()
+  // The designer needs a wide screen; a phone's card offers no way into it.
+  const designerAvailable = useWorkflowDesignerAvailable()
   const template = useWorkflowTemplate(
     parsed.success ? parsed.data.workflowPreview.workflowTemplateId : undefined,
     isOrganizationAdmin,
@@ -56,13 +59,15 @@ export const WorkflowPreviewCard = ({
             </p>
             <p className="m-0 text-xs text-[color:var(--tx2)]">{t('child.workflow.title')}</p>
           </div>
-          <a
-            className="shrink-0 text-xs font-semibold text-[color:var(--thinking)] underline"
-            href={designerHref}
-            onClick={(event) => event.stopPropagation()}
-          >
-            {t('child.workflow.openInAdmin')}
-          </a>
+          {designerAvailable ? (
+            <a
+              className="shrink-0 text-xs font-semibold text-[color:var(--thinking)] underline"
+              href={designerHref}
+              onClick={(event) => event.stopPropagation()}
+            >
+              {t('child.workflow.openInAdmin')}
+            </a>
+          ) : null}
         </div>
         <button
           aria-label={t('child.workflow.openPreview', { name: template.data.name })}
@@ -87,12 +92,14 @@ export const WorkflowPreviewCard = ({
           <div className="min-h-0 flex-1 rounded-[var(--radius-md)] border border-[color:var(--line)]">
             <WorkflowTemplatePreviewCanvas template={template.data} />
           </div>
-          <a
-            className="w-fit text-sm font-semibold text-[color:var(--thinking)] underline"
-            href={designerHref}
-          >
-            {t('child.workflow.openWorkflowInAdmin')}
-          </a>
+          {designerAvailable ? (
+            <a
+              className="w-fit text-sm font-semibold text-[color:var(--thinking)] underline"
+              href={designerHref}
+            >
+              {t('child.workflow.openWorkflowInAdmin')}
+            </a>
+          ) : null}
         </div>
       </Dialog>
     </>
