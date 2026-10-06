@@ -69,10 +69,11 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'forest')
   await page.locator('fieldset label').filter({ has: page.getByText(name, { exact: true }) }).click()
   await page.waitForFunction((id) => document.documentElement.dataset.theme === id, applied)
+  await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() === 'rgb(37, 99, 235)')
   const css = await page.evaluate(() => { const s = getComputedStyle(document.documentElement); return {
     accent: s.getPropertyValue('--accent').trim(), radius: s.getPropertyValue('--radius-md').trim(),
   } })
-  assert.equal(css.accent, '#2563eb')
+  assert.equal(css.accent, 'rgb(37, 99, 235)')
   assert.equal(css.radius, '8px')
   await page.reload()
   await page.getByRole('radio', { name, exact: true }).waitFor({ state: 'attached' })
