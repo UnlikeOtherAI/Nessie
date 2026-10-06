@@ -37,7 +37,7 @@ const AllowedList = ({ action, icon, items, label, none }: AllowedListProps) => 
   </div>
 )
 
-const LINK = 'justify-self-start text-[color:var(--lnk)] hover:underline'
+const LINK = 'justify-self-start text-sm text-[color:var(--lnk)] hover:underline'
 
 /**
  * Overview: whether an agent can use it right now, what the owner allowed on

@@ -128,6 +128,7 @@ const teamMachine: ComputerDetail = {
   history: null,
   inUse: null,
   lifecycle: [],
+  models: null,
   running: 0,
   sessions: studioMac.sessions.filter((session) => session.id !== 's1')
     .map((session) => ({ ...session, agent: null, canClose: false })),
