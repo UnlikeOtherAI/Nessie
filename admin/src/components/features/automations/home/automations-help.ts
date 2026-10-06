@@ -1,4 +1,4 @@
-import type { HelpRailContent, HelpRailSection } from '../../../shared/help-rail-model'
+import type { HelpRailContent } from '../../../shared/help-rail-model'
 import { STEP_KINDS } from './automations-home-model'
 
 // What each Automations screen's help rail says. Each section answers a
