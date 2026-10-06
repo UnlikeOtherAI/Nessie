@@ -1,0 +1,46 @@
+name: Purge Artifacts
+
+# Actions storage is billed by what is held, and retention's shortest setting
+# is a day — longer than a day's production images fit in the plan. This
+# deletes every artifact nothing can use any more and keeps the ones Deploy may
+# still promote. The policy and its reasons are in scripts/purge-artifacts.mjs
+# and docs/deployment/redeploying.md → "Artifact storage".
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Report what would be deleted and delete nothing
+        type: boolean
+        default: true
+
+concurrency:
+  group: purge-artifacts
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  purge:
+    name: Purge unused artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The policy always comes from main, as the deploy gate's does: a
+      # dispatch from a branch must not run that branch's idea of what to keep.
+      - name: Checkout purge policy
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: main
+          sparse-checkout: scripts/purge-artifacts.mjs
+          sparse-checkout-cone-mode: false
+
+      - name: Purge
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PURGE_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+        run: node scripts/purge-artifacts.mjs

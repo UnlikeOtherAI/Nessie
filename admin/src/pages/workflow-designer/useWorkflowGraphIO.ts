@@ -37,7 +37,6 @@ import type {
 } from '../../lib/workflow-designer/types'
 
 type UseWorkflowGraphIoInput = {
-  canvasRef: MutableRefObject<HTMLDivElement | null>
   nextInsertOffsetRef: MutableRefObject<number>
   isDraggingNode: boolean
   connections: WorkflowConnection[]
@@ -50,7 +49,6 @@ type UseWorkflowGraphIoInput = {
 }
 
 export const useWorkflowGraphIo = ({
-  canvasRef,
   nextInsertOffsetRef,
   isDraggingNode,
   connections,
@@ -183,7 +181,7 @@ export const useWorkflowGraphIo = ({
     setConnections(draft.connections)
     setNodes(draft.nodes)
     setWorkflowName(draft.workflowName)
-    setSelectedNodeId(draft.nodes[0]?.id ?? null)
+    setSelectedNodeId(null)
     nextInsertOffsetRef.current =
       (draft.nodes.length % CANVAS_NODE_INSERT_STEPS) * CANVAS_NODE_INSERT_OFFSET
     lastSavedWorkflowSignatureRef.current = null
@@ -214,7 +212,6 @@ export const useWorkflowGraphIo = ({
     const parsedWorkflow = parseWorkflowTemplate(
       workflowTemplate.graph,
       workflowTemplate.triggers,
-      canvasRef.current,
     )
     preservedStepsRef.current = parsedWorkflow.preservedSteps
     loadedStepOrderRef.current = parsedWorkflow.loadedStepOrder
@@ -224,7 +221,7 @@ export const useWorkflowGraphIo = ({
     setConnections(parsedWorkflow.connections)
     setNodes(parsedWorkflow.nodes)
     setWorkflowName(workflowTemplate.name)
-    setSelectedNodeId(parsedWorkflow.nodes[0]?.id ?? null)
+    setSelectedNodeId(null)
     nextInsertOffsetRef.current =
       (parsedWorkflow.nodes.length % CANVAS_NODE_INSERT_STEPS) *
       CANVAS_NODE_INSERT_OFFSET
@@ -237,7 +234,6 @@ export const useWorkflowGraphIo = ({
     clearWorkflowDraft(workflowTemplateId, contentContext)
   }, [
     contentContext,
-    canvasRef,
     nextInsertOffsetRef,
     setConnections,
     setNodes,

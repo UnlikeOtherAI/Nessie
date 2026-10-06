@@ -137,7 +137,8 @@ needs all three exact-SHA artifacts for each verified main revision. On a branch
 each matrix leg builds only when its image inputs changed; a required check for
 an unaffected image reports an explicit skip. Built images are exported with an
 exact-SHA tag and OCI revision label and saved as `production-image-{app,admin,web}`
-artifacts for 7 days on `main` or 1 day on a branch. A branch run can take the
+artifacts for 3 days on `main` or 1 day on a branch — a ceiling only;
+[the purge](#artifact-storage) deletes them much sooner. A branch run can take the
 identical-tree promotion path only when it saved **all three** images; otherwise
 Deploy waits for the full main CI run. Nothing from a branch is pushed to a
 registry. Only main refreshes the per-image `type=gha` build cache.
@@ -163,6 +164,45 @@ new revisions never rebuild silently when an artifact is unavailable.
 
 The `deploy` job then logs the host into GHCR with the run's own
 short-lived `GITHUB_TOKEN`, and `redeploy.sh` **pulls** those images.
+
+### Artifact storage
+
+The three images of one CI run are about 800 MB, every branch push and every
+merge saves them, and retention's shortest setting is a day — so retention
+alone held three times the plan's Actions storage (175 GB against 50 GB on
+2026-10-06, 80 GB of it main's seven days of images). `Purge Artifacts`
+(`.github/workflows/purge-artifacts.yml`, hourly, policy in
+`scripts/purge-artifacts.mjs`) deletes what nothing can use any more and
+reports what it kept, what it deleted and the bytes freed in its run summary.
+**Run workflow** defaults to a dry run.
+
+Because a missing artifact fails promotion rather than rebuilding, it never
+deletes:
+
+- the production images of the **five newest successful `main` CI runs** — the
+  gate promotes the newest verified commit, so the first of them is the one
+  Deploy downloads and the rest are margin;
+- a branch run's images while `main` holds a commit with that run's tree above
+  its newest own-verified commit — the runs the identical-tree route can pick;
+- a `main` image younger than 6 hours, whose run may still be going or be
+  rerun into a success, and a branch image younger than 2 hours, whose merge
+  may be about to land.
+
+Everything else goes: older production images, Docker build records after 3
+hours (their upload is switched off with `DOCKER_BUILD_RECORD_UPLOAD: false`),
+and desktop, release and every other artifact after 48 hours. A new
+`upload-artifact` step must set `retention-days`; `scripts/purge-artifacts.test.mjs`
+fails on one that does not.
+
+What this costs: a `main` commit older than those five runs can no longer be
+promoted from its artifacts. The gate never chooses one — it ships the newest
+verified commit and never rolls back — and rerunning CI for a SHA regenerates
+its images. A merge that lands more than two hours after its branch's CI
+finished waits for main's own CI instead of shipping on its push.
+
+The purge shares the repository's hourly `GITHUB_TOKEN` request budget with
+every other workflow, the deploy gate included, so one run deletes at most 500
+artifacts, largest first, and stops while 300 requests remain.
 
 This exists because building on the box was an outage. Each deploy ran a full
 monorepo install+compile for three images on a host shared with ~40 other apps:
