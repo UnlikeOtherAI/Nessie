@@ -54,7 +54,8 @@ export const ComputersTable = ({ computers, empty, now, onOpen, teamName }: Comp
                 <Pill height="control" title={presence.title} tone={presence.tone} uppercase={false}>{presence.label}</Pill>
               </span>
               <span className="whitespace-normal text-xs text-[color:var(--tx3)]">
-                {OS_LABELS[computer.os]} · last seen {lastSeen(computer.lastSeenAt, now)}
+                {OS_LABELS[computer.os]}
+                {computer.presence === 'online' ? '' : ` · last seen ${lastSeen(computer.lastSeenAt, now)}`}
                 <span className="sm:hidden"> · {accessLabel(computer.access, teamName)}</span>
               </span>
               <span className="whitespace-normal text-xs text-[color:var(--tx3)] sm:hidden">

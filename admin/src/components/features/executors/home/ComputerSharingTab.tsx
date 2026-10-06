@@ -1,21 +1,26 @@
 import { useState } from 'react'
+import type { Recipient } from '../../../../lib/channel-compose-recipients'
+import type { UserRecord } from '../../../../lib/api-client'
+import { RecipientBar } from '../../../shared/RecipientBar'
 import { Switch } from '../../../primitives/Switch'
 import { Section } from '../../../shared/PageBody'
 import type { ComputerDetail } from './computers-home-model'
 
-type ComputerSharingTabProps = { computer: ComputerDetail; mine: boolean; people: string[]; teamName: string }
+type ComputerSharingTabProps = { computer: ComputerDetail; mine: boolean; teamName: string; users: UserRecord[] }
 
 /**
  * Who can use it: the whole team with one switch, named people with Can use or
  * Admin, projects. Sharing with the team or a project also lets the team's
  * administrators manage the computer, and the page says so.
  */
-export const ComputerSharingTab = ({ computer, mine, people, teamName }: ComputerSharingTabProps) => {
+export const ComputerSharingTab = ({ computer, mine, teamName, users }: ComputerSharingTabProps) => {
   const [everyone, setEveryone] = useState(computer.sharing.everyoneInTeam)
   const [shared, setShared] = useState(computer.sharing.people)
   const [projects, setProjects] = useState(computer.sharing.projects)
-  const [person, setPerson] = useState('')
+  const [pending, setPending] = useState<Recipient[]>([])
   const [role, setRole] = useState<'admin' | 'use'>('use')
+  const nameOf = (id: string) => users.find((user) => user.id === id)?.displayName ?? id
+  const available = users.filter((user) => !shared.some((entry) => entry.name === user.displayName))
   return (
     <div className="grid gap-8">
       <Section
@@ -55,28 +60,27 @@ export const ComputerSharingTab = ({ computer, mine, people, teamName }: Compute
             ))}
           </ul>
           {mine ? (
-            <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
+            <form className="grid gap-3" onSubmit={(event) => {
               event.preventDefault()
-              if (person) setShared([...shared, { name: person, role }])
-              setPerson('')
+              if (pending.length) {
+                setShared([...shared, ...pending.map((recipient) => ({ name: nameOf(recipient.id), role }))])
+              }
+              setPending([])
             }}>
-              <label className="grid min-w-0 flex-1 gap-1 text-xs font-medium text-[color:var(--tx2)]">Person
-                <select className="admin-input" onChange={(event) => setPerson(event.target.value)} value={person}>
-                  <option value="">Choose a person</option>
-                  {people.filter((name) => !shared.some((entry) => entry.name === name)).map((name) => (
-                    <option key={name} value={name}>{name}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">Access
-                <select className="admin-input" onChange={(event) => setRole(event.target.value as 'admin' | 'use')} value={role}>
-                  <option value="use">Can use</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </label>
-              <button className="admin-button admin-button-primary" disabled={!person} type="submit">Add person</button>
+              <RecipientBar agents={[]} label="Add people" onChange={setPending} placeholder="Search people"
+                recipients={pending} token={null} users={available} />
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">Access
+                  <select className="admin-input" onChange={(event) => setRole(event.target.value as 'admin' | 'use')} value={role}>
+                    <option value="use">Can use</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </label>
+                <button className="admin-button admin-button-primary" disabled={!pending.length} type="submit">
+                  {pending.length > 1 ? `Add ${pending.length} people` : 'Add person'}
+                </button>
+              </div>
             </form>
-          ) : null}
         </div>
       </Section>
       <Section description="Members of these projects can use it for that project’s work." title="Projects">

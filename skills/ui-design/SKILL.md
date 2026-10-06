@@ -70,6 +70,17 @@ this file is about what goes on a screen and why.
 - A titled group of controls is a `Section` (no frame). A card is only for
   something that must read as one object. No nesting: a card never contains a
   card, a box never sits in a box.
+- A detail page's header carries the thing's own mark in the header's leading
+  slot — a person's or agent's avatar, a project's mark, a computer's OS logo —
+  on every detail page, never on some.
+- A status and a time never contradict: something that is Online has no
+  "last seen"; last seen appears only when it is not connected.
+- A picture of another app's screen is an example and must look like one: draw
+  it inside `ExampleScreen` (a tiny old-fashioned desktop with a green hill and
+  a blue bar), with the example's values blanked, so nobody mistakes it for
+  this page or types the example in.
+- Choosing people is one control everywhere, the one that addresses a message
+  (`RecipientBar`): chips and an autocomplete, never a bespoke dropdown.
 - Help lives in a rail on the right, open by default and collapsible to one
   "Help" button. It explains what the thing is for, who decides what, how it
   connects, and what the status words mean. It never repeats the page.
