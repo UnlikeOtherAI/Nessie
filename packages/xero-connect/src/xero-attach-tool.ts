@@ -83,8 +83,7 @@ const upload = async (
 ): Promise<XeroToolResult> => {
   let outcome: XeroOutcome
   try {
-    // PUT creates a file under a name the bill does not yet hold; the sender
-    // reads the bill first and the allow-list refuses unless it is a draft.
+    // PUT creates a file under a name the bill does not yet hold.
     outcome = await sendXeroRequest(session, {
       method: 'PUT',
       url: xeroAccountingUrl(`/Invoices/${billId}/Attachments/${encodeURIComponent(fileName)}`),
