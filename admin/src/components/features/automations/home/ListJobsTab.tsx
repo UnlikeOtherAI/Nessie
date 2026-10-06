@@ -37,7 +37,7 @@ const ListJobsTable = ({ jobs, onOpen }: { jobs: ListJobSummary[]; onOpen: (id: 
           </span>
         </span>
       ) },
-      { key: 'progress', header: 'Progress', secondary: true, width: '13rem', render: (job) => (
+      { key: 'progress', header: 'Progress', secondary: true, width: '11rem', render: (job) => (
         <span className="grid gap-1.5">
           <ProgressBar done={job.progress.done} label={`${job.name} progress`} total={job.progress.total} />
           <span className={job.progress.problems
@@ -46,7 +46,7 @@ const ListJobsTable = ({ jobs, onOpen }: { jobs: ListJobSummary[]; onOpen: (id: 
           </span>
         </span>
       ) },
-      { key: 'results', header: 'Answers go to', secondary: true, width: '15rem', render: (job) => (
+      { key: 'results', header: 'Answers go to', secondary: true, width: '12rem', render: (job) => (
         <span className="text-sm text-[color:var(--tx2)]">{job.resultsTo}</span>
       ) },
     ]}

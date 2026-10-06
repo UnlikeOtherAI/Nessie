@@ -48,10 +48,10 @@ const WorkflowsTable = ({ now, onOpen, workflows }: Omit<WorkflowsTabProps, 'onI
           </span>
         </span>
       ) },
-      { key: 'starts', header: 'Started by', secondary: true, width: '14rem', render: (workflow) => (
+      { key: 'starts', header: 'Started by', secondary: true, width: '12rem', render: (workflow) => (
         <span className="text-sm text-[color:var(--tx2)]">{startsText(workflow)}</span>
       ) },
-      { key: 'last', header: 'Last run', secondary: true, width: '10rem', render: (workflow) => (
+      { key: 'last', header: 'Last run', secondary: true, width: '9rem', render: (workflow) => (
         <span className="grid gap-0.5">
           <span className="text-sm text-[color:var(--tx2)]">{lastRunText(workflow, now)}</span>
           {workflow.failedThisWeek ? (

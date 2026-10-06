@@ -38,7 +38,7 @@ export const AutomationsTable = ({ automations, empty, now, onOpen }: Automation
           </span>
         </span>
       ) },
-      { key: 'doer', header: 'Who does it', secondary: true, width: '14rem', render: (automation) => (
+      { key: 'doer', header: 'Who does it', secondary: true, width: '12rem', render: (automation) => (
         <span className="grid gap-0.5">
           <span className="text-sm text-[color:var(--tx2)]">{doerText(automation.doer)}</span>
           <span className="text-xs text-[color:var(--tx3)]">
@@ -46,7 +46,7 @@ export const AutomationsTable = ({ automations, empty, now, onOpen }: Automation
           </span>
         </span>
       ) },
-      { key: 'last', header: 'Last run', secondary: true, width: '10rem', render: (automation) => (
+      { key: 'last', header: 'Last run', secondary: true, width: '9rem', render: (automation) => (
         <span className="grid gap-0.5">
           <span className={`text-sm ${automation.lastRun?.outcome === 'failed'
             ? 'text-[color:var(--danger-text)]' : 'text-[color:var(--tx2)]'}`}>
