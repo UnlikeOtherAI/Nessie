@@ -117,14 +117,26 @@ identical to a real one.
 
 ## In the designer
 
+**Add workflow node › Classifier** offers the three answer types, and each
+places a card already set up for it — a yes/no card starts as a gate, with
+`no` stopping.
+
 The card lists each continuing outcome with its own connector; a stopping
 outcome appears in the card's footer instead. A connector takes one connection
 and a step takes one incoming connection, so the canvas can only draw a tree.
 Saving writes the steps depth-first and derives each `branch` from the
 connectors; opening a workflow that has a classifier rebuilds every connection
-from `branch` and step order, never from saved layout data. After a test run
-the card marks the outcome that was taken.
+from `branch` and step order, never from saved layout data. One that carries
+no layout at all — an agent authored it — is drawn as its tree, inside the
+canvas. After a test run the card marks the outcome that was taken, with the
+value Jev gave it.
 
 The inspector sets the question, the answer type, what Jev reads, the outcomes
 and whether each continues or stops. Removing an outcome, or switching it to
-stop, removes the connection that left it.
+stop, removes the connection that left it. An author's outcome keeps its `id`
+when it is renamed, so a rename never detaches a path. The inspector offers a
+step the outputs of the steps on its own path only: a step on another outcome
+is skipped whenever this one runs, and binding it would fail the run.
+
+`pnpm --filter @nessie/admin test:e2e:workflow-classifier` drives the real
+designer over a stubbed API and is the browser evaluation for all of the above.
