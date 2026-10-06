@@ -45,7 +45,7 @@ const installApi = async (context, world) => context.route('**/api/**', async (r
   }
   if (path === '/api/executor-pairing/claim') {
     world.claims.push(body)
-    return respond({ executorId, pairingId, status: 'awaiting_confirmation' })
+    return respond({ executorId, pairingId, status: 'confirmed' })
   }
   if (path === `/api/executors/${executorId}`) return respond({
     authorizationRevision: 1, createdAt: stamp, id: executorId, label: 'MINIS', profiles: ['workspace_sandbox'],

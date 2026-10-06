@@ -133,6 +133,12 @@ const listPrisma = (platformFacts: unknown, pairingOwnerUserId = userId) => ({
       machineKeyFingerprint: null,
       organizationId,
       pairingOwnerUserId,
+      // The include a list read makes for the reader's viewerAccess.
+      pairingOwner: { id: pairingOwnerUserId, displayName: 'Owner' },
+      privateAssignments: [],
+      project: null,
+      projectAccess: [],
+      teamAccess: null,
       platformFacts,
       profiles: ['workspace_sandbox'],
       projectId: null,
@@ -184,6 +190,9 @@ test('the reader\'s own list says which machines they paired, and nothing else a
     actorContext,
   )
   assert.equal(shared.pairedByViewer, false)
-  // The owner's account is never named on the record; the flag is relative.
+  // The owner's account is never named on the record; the flag is relative,
+  // and a machine the whole organisation may use says so without a name.
   assert.equal('pairingOwnerUserId' in shared, false)
+  assert.deepEqual(mine.viewerAccess, { kind: 'owner' })
+  assert.deepEqual(shared.viewerAccess, { kind: 'team' })
 })
