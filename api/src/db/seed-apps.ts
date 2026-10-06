@@ -209,15 +209,14 @@ const APP_LISTINGS: AppListing[] = [
     slug: 'xero',
     displayName: 'Xero',
     shortDescription:
-      'Lets your agents read your Xero books and prepare draft supplier bills with the receipts '
-      + 'attached — a person still approves and pays.',
+      'Lets your agents read your Xero books, prepare draft supplier bills and attach receipts.',
     longDescription:
       'Connect Xero and an agent can read your organisation, chart of accounts, tax rates, contacts '
       + 'and bills, and prepare supplier bills as drafts with their receipts attached, so the books '
       + 'catch up without anyone retyping an invoice.\n\n'
-      + 'It can only ever draft. Nessie never asks Xero for permission to pay, and nothing it sends '
-      + 'can approve, void, email or pay a bill: each draft waits in Xero for a person to check, '
-      + 'approve and pay. Each agent holds only the Xero tools it has been given.',
+      + 'The named draft tools create and update drafts for review. Other accounting work needs '
+      + 'a capable connection or browser and the agreed working instructions; payments need your '
+      + 'explicit consent. Each agent holds only the Xero tools it has been given.',
     websiteUrl: 'https://www.xero.com',
     primaryCategory: 'finance',
     secondaryCategories: [],
