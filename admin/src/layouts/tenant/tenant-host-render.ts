@@ -13,6 +13,12 @@
  * The rule the branches encode: **on a team address, the app renders only when
  * the address has been verified and the session is on the team it names.**
  * Anything else is either still deciding, or a refusal.
+ *
+ * An organisation's address follows the same rule once it is known to be a
+ * team's. For somebody with exactly one team in the organisation,
+ * `/api/hosts/team` answers that hostname with it, and from there the two
+ * kinds of address are one case. With none or several it answers no team,
+ * which on an organisation's address is not a refusal: it is the portal.
  */
 
 export type TenantHostRender =
@@ -20,13 +26,13 @@ export type TenantHostRender =
   | 'resolving'
   /** A native shell is leaving this host; draw nothing on the way out. */
   | 'recovering'
-  /** An organisation's front door. */
+  /** An organisation's front door: its way in, or the teams this person has there. */
   | 'portal'
   /** A team address with nobody signed in: the tenant's branded way in. */
   | 'sign-in'
-  /** A team address this session cannot open, or cannot be shown to be able to. */
+  /** An address this session cannot open, or cannot be shown to be able to. */
   | 'unavailable'
-  /** A team address that has not finished agreeing with the session. */
+  /** An address that has not finished agreeing with the session. */
   | 'waiting'
   /** The ordinary app. */
   | 'app'
@@ -66,29 +72,47 @@ export const tenantHostRender = ({
   /** `/api/hosts/team` has answered, either way. */
   teamAnswered: boolean
   teamFailed: boolean
-  /** It answered with ids. */
+  /**
+   * It answered with ids: the team a team address names, or the only team
+   * this person has behind an organisation's address.
+   */
   teamKnown: boolean
 }): TenantHostRender => {
   if (recovering) return 'recovering'
   if (!hostResolved) return 'resolving'
-  if (hostKind === 'organisation') return 'portal'
-  if (hostKind !== 'team') return 'app'
+  if (hostKind === null) return 'app'
 
-  // Signed out on a team address: the tenant's own door, never the product's
-  // marketing page, which is what a customer's people used to get.
-  if (sessionState === 'unauthenticated') return 'sign-in'
-  // First-run setup owns the screen; a tenant's branding must not interrupt it.
-  if (sessionState === 'bootstrap') return 'app'
-  if (!signedIn) return 'waiting'
-
-  // A refused switch, or ids this deployment could not produce. `{team: null}`
-  // does not mean "no team here" — the hostname already resolved as a team, so
-  // it means UOA could not be reached or the team is no longer federated.
-  // Either way the address cannot be verified, and an address that cannot be
-  // verified must not be served.
-  if (switchState === 'failed' || teamFailed || (teamAnswered && !teamKnown)) {
-    return 'unavailable'
+  if (hostKind === 'organisation') {
+    // Nobody to open a team for: the organisation's own door, which carries
+    // its sign-in. First-run setup has no team to open either.
+    if (!signedIn || sessionState === 'unauthenticated' || sessionState === 'bootstrap') {
+      return 'portal'
+    }
+    // The portal is always a right answer on this hostname — it lists only
+    // what the session already holds — so a lookup that failed falls back to
+    // it rather than refusing an address that has somewhere to go.
+    if (teamFailed) return 'portal'
+    if (!teamAnswered) return 'waiting'
+    // None here, or several to choose between.
+    if (!teamKnown) return 'portal'
+  } else {
+    // Signed out on a team address: the tenant's own door, never the product's
+    // marketing page, which is what a customer's people used to get.
+    if (sessionState === 'unauthenticated') return 'sign-in'
+    // First-run setup owns the screen; a tenant's branding must not interrupt it.
+    if (sessionState === 'bootstrap') return 'app'
+    if (!signedIn) return 'waiting'
+    // Ids this deployment could not produce. `{team: null}` does not mean "no
+    // team here" — the hostname already resolved as a team, so it means UOA
+    // could not be reached or the team is no longer federated. Either way the
+    // address cannot be verified, and an address that cannot be verified must
+    // not be served.
+    if (teamFailed || (teamAnswered && !teamKnown)) return 'unavailable'
   }
+
+  // From here the hostname names one team, whichever kind it is. A refused
+  // switch leaves the session on its old team for good.
+  if (switchState === 'failed') return 'unavailable'
   if (switchState === 'switching' || switchNeeded || !teamAnswered) return 'waiting'
   // The session has to have answered too, or the routes below mount and fetch
   // in whatever team the previous page left behind.

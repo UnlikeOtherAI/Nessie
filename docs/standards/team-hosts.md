@@ -6,7 +6,7 @@ carries the one-line invariant and points here; **this file is the rule**.
 ## The shape
 
 ```text
-https://<organisation.slug>.<base domain>              the organisation portal
+https://<organisation.slug>.<base domain>              the organisation
                      e.g.  https://acme.nessie.works
 
 https://<team.slug>.<organisation.slug>.<base domain>  a team
@@ -16,7 +16,9 @@ https://<team.slug>.<organisation.slug>.<base domain>  a team
 **One label under the base domain is an organisation, two is a team.** Both are
 served by the same host-agnostic admin bundle, which resolves its own hostname
 and switches into that tenant; there is no per-tenant build and no per-tenant
-container.
+container. **Every API call from every one of them goes to the one API origin**
+(`https://api.nessie.works`): a tenant hostname serves the bundle and nothing
+else, so no tenant address ever carries an `/api`.
 
 Two labels, in that order, and the order is not cosmetic. **The organisation
 label is the tenant key; the team label is only meaningful relative to it.**
@@ -31,6 +33,66 @@ identify a team. Making them unique would mean machine-renaming every
 organisation's default team but one — the opposite of an address somebody chose.
 
 Two organisations may both own a `design` team. Neither can reach the other.
+
+## An organisation's address
+
+**An organisation with a single team is entered by its own name.** What
+`https://acme.nessie.works` shows depends on who opened it:
+
+| Who | What they get |
+|---|---|
+| Nobody signed in | Acme's mark and name, and a way in |
+| Somebody with **one** team in Acme | That team. The app opens right there, under Acme's address |
+| Somebody with **several** teams in Acme | The directory: Acme's mark and those teams, each entered at its own `<team>.acme.nessie.works` |
+| Somebody with no team in Acme | The portal, saying so |
+
+**"One team" is counted from the person's own directory, never from the
+organisation.** UOA does not say how many teams an organisation has, and must
+not: the label is guessable, and a tenant's internal structure is not public
+(`resolveUoaOrgHost` answers the organisation only, for that reason). For an
+organisation that really has one team the two counts are the same number, which
+is the case the rule exists for. In a larger organisation somebody who is in
+just one of its teams also gets that team at the organisation's address — there
+is nothing for them to choose between — while a colleague in two gets the
+directory.
+
+So a link on an organisation's address opens, for each reader, their own way
+into that organisation. **`<team>.<org>.<base>` is the address that names one
+team for everybody**, and it works for every team whatever its organisation's
+size; nothing redirects it.
+
+**The server decides, in one place** (`api/src/services/tenant-host-address.ts`),
+and three reads go through it so they cannot disagree:
+
+- `GET /api/hosts/team` answers an organisation's address with the caller's only
+  team there, or `{ team: null }` for none or several. That is membership by
+  construction — it can name nothing the caller is not already in — and
+  somebody outside the organisation gets, byte for byte, the answer a made-up
+  organisation gets.
+- `GET /api/hosts/address` gives a team that is the caller's only one in its
+  organisation the organisation's address. **The address a switch lands on is
+  therefore always one that opens the team it switched to**; build one from
+  labels anywhere else and that stops being true.
+- The landing's team links follow the same rule, counted across every sign-in
+  the browser holds: with two accounts in one organisation, its address would
+  open whichever account is current, not necessarily the one whose team was
+  clicked.
+
+On the client the organisation's address is then **a team address in every
+respect**. `TenantHostGate` asks `/api/hosts/team` for both kinds of hostname
+and runs the same switch; `tenant-host-render.ts` holds the app until the
+session is on that team and refuses a failed switch exactly as below. The one
+difference is deliberate: where a team address refuses, an organisation's has
+somewhere else to go. "No team named" and a failed lookup both render the
+portal, which lists only what the session already holds.
+
+**The answer holds for the life of the page.** Being added to a second team
+does not swap the app for the directory under somebody mid-task; the next load
+of the address shows the directory. That is also the one thing that changes an
+address somebody already has: once a person has two teams in an organisation,
+its address is their directory, and an older link to a channel on it shows the
+directory instead of the channel. Accepted — the alternative is guessing which
+of the two teams the link meant.
 
 ## UOA owns the labels; the product owns the domain
 
@@ -135,16 +197,18 @@ window or an older bundle can still land one — and on that host every IPC call
 is refused: on macOS the overlay title bar stops dragging the window, because
 `data-tauri-drag-region` works by invoking `start_dragging`. `TenantHostGate`
 therefore asks `nativeShellRecoveryHref` once the hostname resolves and
-`location.replace`s to the canonical origin: the same path from a team host,
-`/channels` from an organisation portal. It renders nothing and runs no team
+`location.replace`s to the canonical origin: the same path from a team host or
+from a route on an organisation's address, `/channels` from the portal's root. It renders nothing and runs no team
 switch meanwhile; the canonical origin opens on the session's current team.
 A stored tenant return is dropped rather than converted into an in-app switch:
 the ids behind a return address are not known without another lookup, and the
 signed-in canonical origin is already a complete place to land.
 
-**An organisation portal never navigates in-app.** `TenantHostGate` renders
-`OrgPortal` for an organisation hostname whatever the path, so `/channels` on
-that host reloads the portal instead of opening the team.
+**An organisation portal never navigates in-app.** While `TenantHostGate` is
+rendering `OrgPortal` it does so whatever the path, so `/channels` on that host
+reloads the portal instead of opening the team. (For somebody with one team
+there the gate never renders the portal — see "An organisation's address" — and
+that hostname serves the app like any team address.)
 
 **Known gap, browsers only:** accepting an invitation
 (`admin/src/facades/team/invitations.ts`) and creating a team
@@ -208,10 +272,11 @@ every preflight. That is safe only because control of any `*.nessie.works`
 origin requires control of the zone — and a name with no certificate cannot
 complete a TLS handshake, so no browser can ever originate from one.
 
-## The edge: DNS is free, team certificates are automatic
+## The edge: DNS is free, certificates are automatic
 
-Creating a team makes its address work with no edge change. Founding an
-organisation still needs one line, for a reason that cost an outage to learn.
+Founding an organisation or creating a team makes its address work with no
+edge change. Getting there cost an outage, and the configuration that makes it
+safe has one stanza that looks removable and is not.
 
 ### DNS needs nothing per tenant
 
@@ -225,56 +290,89 @@ organisation portal and every team address, for ever.
 Confirm before relying on it if the zone ever moves to another provider: this
 is provider behaviour, not a standard.
 
-### Teams are issued on demand; organisations are not
+### Both are issued on demand
 
-The tenant configuration is deliberately two blocks, and the split is a
-measured constraint rather than a preference.
+Two wildcard blocks, and nothing is listed in either:
 
 ```
-nessie-works.nessie.works,        # organisations: one line each
-kilomayo.nessie.works { ... }
+*.nessie.works {                  # organisations
+	tls { on_demand }
+	...
+}
 
-*.*.nessie.works {                # teams: nothing is listed
+*.*.nessie.works {                # teams
 	tls { on_demand }
 	...
 }
 ```
 
-**Creating a team makes its address work.** Nobody edits the edge. On the first
-TLS handshake for a name Caddy has not seen, it asks whether that tenant exists
-and issues over HTTP-01 if so. Measured on the live proxy: **2.95 s** for the
-first visit to a hostname with no certificate, **0.15 s** for the next one.
+**Founding an organisation or creating a team makes its address work.** Nobody
+edits the edge. On the first TLS handshake for a name Caddy has not seen, it
+asks whether that tenant exists and issues over HTTP-01 if so. Measured on the
+live proxy: **2.95 s** for the first visit to a hostname with no certificate,
+**0.15 s** for the next one.
 
-**Creating an organisation still needs a line here.** That is the part that
-cannot be automated, and the reason is worth reading before anyone tries again.
+A Caddy site-address wildcard matches exactly one label (measured:
+`*.nessie.works` matched `acme.nessie.works` and not
+`design.acme.nessie.works`; neither matched three labels), which is why there
+are two blocks rather than one.
 
-#### `*.nessie.works` with `on_demand` breaks the product's own hosts
+#### The product's own hosts must carry `tls force_automate { key_type p256 }`
 
-Do not add it. With such a block present, the handshake for `api.nessie.works`
-fails — `tlsv1 alert internal error` — even though `api` has its own site
-block, its own `tls` policy, and appears in Caddy's managed-certificate list.
-**This took the production API down for about two minutes on 2026-09-06.**
+`api`, `app`, `www` and every other hostname this product serves itself is one
+label, so `*.nessie.works` covers them too. Each of their site blocks carries
 
-It is not an ordering problem and not a missing policy. Against an isolated
-Caddy, all of these still failed:
+```
+tls force_automate {
+	key_type p256
+}
+```
 
-| Attempted fix | Result |
-|---|---|
-| Rely on the explicit `api.nessie.works` block winning | fails |
-| Give the named block its own `tls { issuer ... }` policy | fails |
-| Have the gate answer **yes** for `api.nessie.works` | fails |
+**Remove it and those hosts go down.** The handshake fails with `tlsv1 alert
+internal error`, even though each has its own site block. That is what **took
+the production API down for about two minutes on 2026-09-06**, when the
+wildcard was first added without it.
 
-A control with the wildcard block removed served `api.nessie.works` normally,
-so the wildcard is the cause: its automation policy captures its siblings.
+The cause, measured on the edge's Caddy version rather than assumed: since
+Caddy 2.10 a hostname that a wildcard site block covers is no longer managed on
+its own. It falls to the wildcard's on-demand policy, the gate is asked whether
+`api.nessie.works` is a tenant, correctly says no, and no certificate is
+served.
 
-`*.*.nessie.works` has no such problem, because **every hostname this product
-serves itself is one label** — `api`, `app`, `www`. A two-label wildcard cannot
-collide with any of them, and a Caddy site-address wildcard matches exactly one
-label (also measured: `*.nessie.works` matched `acme.nessie.works` and not
-`design.acme.nessie.works`; neither matched three labels).
+**Both halves are load-bearing, and each alone fails**:
 
-So organisation portals keep one line each. An organisation is founded far less
-often than a team is created, which is why this is the acceptable half.
+| The product's blocks carry | Reload | Cold start | Restart |
+|---|---|---|---|
+| nothing | fails | fails | fails |
+| a policy of their own (`tls { key_type p256 }`) | fails | fails | fails |
+| `tls force_automate` | **works** | fails | **fails** |
+| both | works | works | works |
+
+- The option (`key_type p256`, which is already the default and changes
+  nothing else) gives those hosts an automation policy of their own, listed
+  ahead of the wildcard's. Without one they are matched by the on-demand
+  policy.
+- `force_automate` makes Caddy manage them at all, now that a wildcard covers
+  them.
+
+**The third row is the trap.** With `force_automate` alone the hosts are
+managed under the on-demand policy. A reload keeps serving the certificate
+already in memory, so everything looks fine — until Caddy next restarts, and
+`api`, `app` and `www` all fail together. A check that only reloads cannot see
+it. The first attempts at this, recorded here before as proof that it "cannot
+be automated", each tried one half.
+
+Two rules follow:
+
+- **A new one-label hostname of ours** — a status page, a docs host — gets the
+  stanza in its site block **and** its label in `PRODUCT_RESERVED_LABELS`
+  (below), before it is used.
+- **Run `infrastructure/edge/tenant-hosts-probe.sh` before the edge's Caddy
+  moves.** The edge floats on `caddy:2-alpine`, and all of this is adapter
+  behaviour, not documented contract. The probe runs these blocks in a
+  throwaway Caddy through a cold start and a restart and fails if any of the
+  product's hosts is refused or is ever put to the gate;
+  `--without-own-policy` shows the outage on demand.
 
 #### The gate is `GET /api/hosts/tls-check`, and it is stricter than resolution
 
@@ -291,10 +389,11 @@ serious bug. Two reasons, either one sufficient:
   `nessie.works`, so a made-up team label that earned one would let anybody
   exhaust issuance **for every tenant at once**.
 
-So the gate verifies the team, answers `204` or a bare `404` and nothing else,
-and treats UOA being unreachable as no. Confirmed against production: real
-tenants `204`; `totally-made-up.nessie-works.nessie.works` `404` and no
-certificate minted for it.
+So the gate verifies the tenant the hostname names — the organisation for one
+label, the **team** for two — answers `204` or a bare `404` and nothing else,
+and treats UOA being unreachable as no. Confirmed against production, asked
+through the edge's own dispatcher: real organisations `204`; `api`, `app`,
+`www` and a made-up organisation `404`.
 
 #### The product's own hostnames are never tenants
 
@@ -368,9 +467,16 @@ version shipped without them:
 #### Known, and not closed: issuance rate
 
 `tls-check` stops *fake* names, but nothing bounds issuance for **real** ones.
-Someone able to create teams cheaply could mint enough certificates to exhaust
-Let's Encrypt's weekly allowance for the whole of `nessie.works` — a denial of
-service against every tenant, not only their own.
+Someone able to create teams cheaply — or found organisations, which any member
+may do — could mint enough certificates to exhaust Let's Encrypt's weekly
+allowance for the whole of `nessie.works`: a denial of service against every
+tenant, not only their own.
+
+A true wildcard certificate for `*.nessie.works` would take organisations out
+of that budget altogether, but it can only be issued over DNS-01, which stock
+`caddy:2-alpine` cannot do. That means a custom Caddy build on a proxy that
+fronts every other product on the host; it is the step to take when volume
+forces it, not before.
 
 It is unpatched because neither obvious fix is right alone: Caddy's
 `on_demand_tls` limiter is global and would throttle the other product sharing
@@ -388,7 +494,8 @@ in.** Signed out, both render the organisation's mark, its name, and the
 address, with a single sign-in action. Signed in, the portal lists **the teams
 that person belongs to, read from their own session** — never derived from the
 hostname, so a guessable address can never become a directory of a customer's
-internal structure. A team address never names its team to an anonymous
+internal structure. (With exactly one, there is no list to show and the address
+opens that team: "An organisation's address", above.) A team address never names its team to an anonymous
 visitor, which is why `/api/hosts/team` is authenticated while
 `/api/hosts/resolve` is public.
 

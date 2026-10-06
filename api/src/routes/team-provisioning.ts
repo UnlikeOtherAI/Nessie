@@ -25,7 +25,12 @@ import {
   withUoaRosterSubjectAssertion,
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
-import { actorHoldsUoaTeam } from '../services/tenant-host-team-access.js'
+import {
+  isSoleTeamInItsOrganisation,
+  soleTeamInOrganisation,
+  tenantTeamOrigin,
+} from '../services/tenant-host-address.js'
+import { actorHoldsUoaTeam, readActorUoaTeams } from '../services/tenant-host-team-access.js'
 import { materializeOrganizationWideTeam } from '../services/team-target.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
@@ -570,6 +575,14 @@ export const registerTeamProvisioningRoutes = (
    * is a disclosure gate (`services/tenant-host-team-access.ts`), which is why
    * it may read the bounded session directory rather than paying a live roster
    * call on every cold load of a tenant host.
+   *
+   * **An organisation's own address answers too, for somebody with exactly one
+   * team there.** `<org>.<base>` then *is* that team's address, and the
+   * directory of teams is only for a person with several to choose between.
+   * The count is the caller's own directory, never the organisation's: UOA
+   * does not say how many teams an organisation has, so this can name nothing
+   * the caller is not already in. With none or several it answers
+   * `{ team: null }`, which on that hostname means "show the portal".
    */
   app.get('/api/hosts/team', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -580,21 +593,35 @@ export const registerTeamProvisioningRoutes = (
     if (!query) return reply
 
     const parsed = parseTenantHost(query.host, teamHostBaseDomain)
-    if (!parsed || parsed.kind !== 'team') return createApiResponse({ team: null })
+    if (!parsed) return createApiResponse({ team: null })
+
+    const actor = {
+      identity: actorContext.actionContext.uoaIdentity,
+      organizationId: actorContext.tenant.organizationId,
+      userId: actorContext.actor.actorId,
+    }
 
     try {
+      if (parsed.kind === 'organisation') {
+        // Their own teams first: somebody with none cannot have a sole one, and
+        // that answer needs no round trip to UOA.
+        const teams = await readActorUoaTeams(prisma, actor, directoryDeps)
+        if (teams.length === 0) return createApiResponse({ team: null })
+        const organisation = await resolveUoaOrgHost({ orgSlug: parsed.orgSlug }, rosterDeps)
+        return createApiResponse({
+          team: organisation
+            ? soleTeamInOrganisation(teams, organisation.externalOrgId)
+            : null,
+        })
+      }
+
       const team = await resolveUoaTeamHost(
         { orgSlug: parsed.orgSlug, teamSlug: parsed.teamSlug },
         rosterDeps,
       )
       if (!team) return createApiResponse({ team: null })
 
-      const mayLearn = await actorHoldsUoaTeam(prisma, {
-        identity: actorContext.actionContext.uoaIdentity,
-        organizationId: actorContext.tenant.organizationId,
-        team,
-        userId: actorContext.actor.actorId,
-      }, directoryDeps)
+      const mayLearn = await actorHoldsUoaTeam(prisma, { ...actor, team }, directoryDeps)
       return createApiResponse({ team: mayLearn ? team : null })
     } catch (error) {
       if (error instanceof UoaRosterUnavailableError) {
@@ -615,6 +642,11 @@ export const registerTeamProvisioningRoutes = (
    * Answers `{ url: null }` rather than failing when this deployment does not
    * route tenants by hostname, so a caller can ask unconditionally and simply
    * get nothing back on an install that has not opted in.
+   *
+   * A team that is the caller's only one in its organisation lives at the
+   * organisation's own address (`services/tenant-host-address.ts`), which is
+   * the same rule `/api/hosts/team` answers that hostname by — so the address
+   * a switch lands on is always one that opens the team it switched to.
    */
   app.get('/api/hosts/address', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -628,10 +660,19 @@ export const registerTeamProvisioningRoutes = (
     try {
       if (query.teamId) {
         const address = await resolveUoaTeamAddress({ teamId: query.teamId }, rosterDeps)
+        if (!address) return createApiResponse({ url: null })
+        const teams = await readActorUoaTeams(prisma, {
+          identity: actorContext.actionContext.uoaIdentity,
+          organizationId: actorContext.tenant.organizationId,
+          userId: actorContext.actor.actorId,
+        }, directoryDeps)
         return createApiResponse({
-          url: address
-            ? `https://${address.teamSlug}.${address.orgSlug}.${teamHostBaseDomain}`
-            : null,
+          url: tenantTeamOrigin({
+            baseDomain: teamHostBaseDomain,
+            orgSlug: address.orgSlug,
+            soleInOrganisation: isSoleTeamInItsOrganisation(teams, query.teamId),
+            teamSlug: address.teamSlug,
+          }),
         })
       }
 

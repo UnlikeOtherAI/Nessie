@@ -20,7 +20,8 @@ import { TenantBrandFrame, TenantSignInButton, initialsOf } from './tenant-brand
  * - **Signed in** — the teams THIS PERSON belongs to inside that organisation,
  *   read from their own session. The list is never derived from the hostname,
  *   so a guessable address can never become a directory of a customer's
- *   internal structure.
+ *   internal structure. Somebody with exactly one team here does not see this
+ *   page at all: `TenantHostGate` opens that team at this address instead.
  *
  * Sign-in itself happens on the product's canonical origin: UOA matches
  * redirect URLs byte-for-byte and tenant hostnames are created at runtime, so

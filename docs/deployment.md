@@ -28,9 +28,6 @@ Cloudflare (DNS-only / grey-cloud, matching the other apps on the host).
 - **Deploy root on host:** `/srv/nessie` (rsync'd working tree + build context).
 - **Compose file:** `infrastructure/compose/docker-compose.prod.yml`.
 - **Env file (host only, not committed):** `/srv/nessie/infrastructure/compose/.env`.
-- **Legacy aliases during migration:** `https://nessie.unlikeotherai.com` still
-  serves the admin and `https://api.nessie.unlikeotherai.com` still serves the
-  API while clients move to the new domains.
 
 ## Chapters
 

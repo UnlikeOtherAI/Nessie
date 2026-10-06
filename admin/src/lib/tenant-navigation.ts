@@ -21,10 +21,12 @@ import { isReactNativeWebView } from './native-shell'
  *   not be completed.". The React Native WebView is pinned to the canonical
  *   origin the same way. The switch has already committed on the server, so
  *   staying on the current origin and navigating in-app is complete.
- * - **An organisation portal cannot navigate in-app.** `TenantHostGate` renders
- *   the portal for that hostname whatever the path, so `/channels` on the same
- *   host reloads the portal. It goes to the team's address, or failing that to
- *   the canonical origin.
+ * - **An organisation portal cannot navigate in-app.** While `TenantHostGate`
+ *   is rendering the portal it does so whatever the path, so `/channels` on
+ *   the same host reloads the portal. It goes to the team's address, or
+ *   failing that to the canonical origin. (For somebody with one team there
+ *   the gate never renders the portal: that hostname is their team's address,
+ *   and it serves the app like any other.)
  * - **No tenant host ever keeps a team that is not its own.** A team address
  *   serves the app, so staying there used to look like the cheap option — but
  *   the URL then names one team while the session is on another, a copied link
@@ -141,8 +143,10 @@ export const resolveTeamSwitchDestination = async ({
  * path nobody has guarded yet — and nothing brought it back. There every IPC
  * call is refused, so the macOS title bar stops dragging the window and the
  * deep-link bridge fails until the app is relaunched. A team host serves the
- * app, so the same route opens on the canonical origin; an organisation portal
- * has no route of its own, so it lands on the team landing.
+ * app, so the same route opens on the canonical origin. An organisation's
+ * address serves it too for somebody with one team there, so a route on it is
+ * kept the same way; its bare root is the portal, which has no route of its
+ * own, so that lands on the team landing.
  */
 export const nativeShellRecoveryHref = ({
   canonicalOrigin,
@@ -161,7 +165,7 @@ export const nativeShellRecoveryHref = ({
   const canonical = parseHost(canonicalOrigin)
   const current = parseHost(currentUrl)
   if (!canonical || !current || canonical.host === current.host) return null
-  const path = hostKind === 'team'
+  const path = hostKind === 'team' || current.pathname !== '/'
     ? `${current.pathname}${current.search}${current.hash}`
     : TEAM_LANDING_PATH
   return new URL(path, canonical.origin).href
