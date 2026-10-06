@@ -16,6 +16,7 @@ console.log('Custom themes admin ready.')
 const browser = await launchBrowser()
 console.log('Custom themes browser ready.')
 let context
+let page
 try {
   const bootstrapToken = readBootstrapToken(api)
   const token = bootstrapToken ? (await call('/api/auth/bootstrap', { method: 'POST', body: {
@@ -27,7 +28,7 @@ try {
   await call('/api/auth/me/preferences', { method:'PATCH', token, body:{theme:'team-default'} })
   context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
   await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), token)
-  const page = await context.newPage()
+  page = await context.newPage()
   page.setDefaultTimeout(30_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -56,7 +57,6 @@ try {
   await page.getByRole('button', { name: 'Upload', exact: true }).click()
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
   await page.screenshot({path:resolve(out,'03-after-upload.png')})
-  console.log(await page.locator('fieldset').innerText())
   await page.getByRole('radio', { name, exact: true }).waitFor({ state: 'attached' })
   await page.waitForFunction(() => document.documentElement.dataset.theme?.startsWith('custom:'))
   const applied = await page.evaluate(() => document.documentElement.dataset.theme)
@@ -104,6 +104,9 @@ try {
   await page.screenshot({ path: resolve(out, '06-deleted.png') })
   assert.deepEqual(errors, [])
   console.log('Custom themes: upload validation, default, selection, reload, reduced motion, phone, dismissal and deletion passed.')
+} catch (error) {
+  if (page) { await page.screenshot({path:resolve(out,'failure.png')}); console.error(await page.locator('fieldset').first().innerText()) }
+  throw error
 } finally {
   await context?.close(); await browser.close(); await stopProcess(admin); await stopProcess(api)
 }
