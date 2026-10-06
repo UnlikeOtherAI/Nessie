@@ -1,3 +1,4 @@
+import { GoalControls } from './GoalControls'
 import { Link } from 'react-router-dom'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -57,6 +58,7 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
           </div>
           <span className="text-xs font-medium text-[color:var(--tx2)]">{t(`outcome.status.${job.status}`)}</span>
         </div>
+        {job.goal ? <GoalControls goal={job.goal} /> : null}
         {job.setup ? <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3">
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[color:var(--tx2)]">
             <span>{t('outcome.setup', { status: t(`outcome.setupStatus.${job.setup.status}`) })}</span>
@@ -105,7 +107,7 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
           {job.canFinish ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={finish.isPending}
             onClick={() => { setActionError(null); finish.mutate(id, { onError: (error) => setActionError(formErrorMessage(error, t('outcome.finishError'))) }) }}
             type="button">{t(finish.isPending ? 'outcome.finishing' : 'outcome.finish')}</button> : null}
-          {job.canStop ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={stop.isPending}
+          {job.canStop && !job.goal ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={stop.isPending}
             onClick={() => { setActionError(null); stop.mutate(job.id, {
               onError: (error) => setActionError(formErrorMessage(error, t('outcome.stopError'))),
               onSuccess: () => void query.refetch(),

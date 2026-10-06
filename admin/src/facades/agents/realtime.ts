@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AgentStatusResponse } from '@nessie/schemas'
 import type { AgentRecord } from '../../lib/api-client'
+import { outcomeJobKeys } from '../outcome-jobs/keys'
 import { agentCardKeys } from '../agent-cards/keys'
 import { appConnectionRequestKeys } from '../app-connection-requests/keys'
 import { agentTodoKeys } from '../agent-todos/keys'
@@ -175,6 +176,7 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.event === 'run.updated') {
+      void queryClient.invalidateQueries({ queryKey: outcomeJobKeys.all })
       invalidateAgentCaches(message.data.agentId)
       return
     }
@@ -229,6 +231,9 @@ export const useAgentRealtime = (input: {
     // A conversation's title changed — the short name the model gave it, or a
     // rename elsewhere. Content-free: the header's record and the agent's
     // lists refetch it through their own entitled reads.
+    if (message.event === 'conversation.updated') {
+      void queryClient.invalidateQueries({ queryKey: outcomeJobKeys.all })
+    }
     if (message.event === 'conversation.updated') {
       void queryClient.invalidateQueries({ queryKey: threadKeys.conversation(message.data.threadId) })
       void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(message.data.agentId) })

@@ -80,7 +80,10 @@ export const settleGoalInference = async (prisma: PrismaClient, input: {
   const reservation = budget.reservations.find((r) => r.invocationId === input.invocationId)
   if (!reservation) throw new GoalBudgetError('GOAL_RESERVATION_MISSING', 'The invocation has no reservation')
   if (reservation.state === 'confirmed' || reservation.state === 'unused') return
-  if (input.status === 'confirmed') {
+  if (input.status === 'confirmed' && (input.inputTokens === undefined || input.outputTokens === undefined
+    || input.activeMs === undefined)) {
+    reservation.state = 'unknown'
+  } else if (input.status === 'confirmed') {
     const actual = Reservation.parse({ ...reservation, state: 'confirmed',
       tokens: (input.inputTokens ?? 0) + (input.outputTokens ?? 0),
       toolCalls: input.toolCalls ?? 0, activeMs: input.activeMs ?? 0 })

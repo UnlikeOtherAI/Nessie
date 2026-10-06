@@ -133,5 +133,20 @@
     "finishError": "Der Auftrag konnte nicht abgeschlossen werden.",
     "stopError": "Der Auftrag konnte nicht gestoppt werden.",
     "jobOnlyHint": "Öffnen Sie einen Auftrag aus seiner ursprünglichen Unterhaltung, um dieses Aufgabenteam zu prüfen."
+  },
+  "goal": {
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "stop": "Stoppen",
+    "failed": "Zielaktion fehlgeschlagen",
+    "state": {
+      "active": "Aktiv",
+      "waiting": "Wartend",
+      "paused": "Pausiert",
+      "blocked": "Blockiert",
+      "budget_limited": "Budgetlimit",
+      "complete": "Abgeschlossen",
+      "cancelled": "Abgebrochen"
+    }
   }
 }

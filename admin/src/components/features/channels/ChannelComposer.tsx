@@ -259,6 +259,9 @@ export const ChannelComposer = ({
             >
               #
             </button>
+            <button className={toolbarButtonClass} disabled={!canSend || composerLocked} type="button"
+              data-testid="set-goal" onClick={() => onSubmitText(t('composer.goalRequest', { objective: message }), [])}
+              title={t('composer.setGoal')} aria-label={t('composer.setGoal')}>{t('composer.setGoal')}</button>
             {researchButton ? (
               <button
                 aria-label={researchButton.title}

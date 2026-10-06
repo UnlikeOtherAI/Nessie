@@ -5,6 +5,7 @@ import {
 } from '@nessie/schemas'
 import { LedgerAttributionError } from '@nessie/runtime'
 
+import { settleGoalTurn } from '../outcome-jobs/goal-dispatch.js'
 import { enqueueRunMemoryConsolidation } from '../memory-consolidation.js'
 import { createMessageMentionAlerts } from '../mention-alerts.js'
 import { markDelegationStepFinished, markRunPlanFinished } from '../plans.js'
@@ -229,6 +230,7 @@ export const executeRunCompletionFollowup = async (
     ...(context.run.principalUserId ? { principalUserId: context.run.principalUserId } : {}),
     threadId: context.run.threadId,
   })
+  await settleGoalTurn(deps.prisma, payload.source, { toolCalls: payload.toolCallsUsed })
   if (delivery.kind === 'message') {
     await enqueueInteractiveReplyPush(deps, payload.source, context, {
       content: delivery.content,
