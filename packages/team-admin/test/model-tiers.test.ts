@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { ModelTier } from '@nessie/schemas'
 
 import {
+  ALL_HOSTING_REGIONS,
   isModelPairSelectableAtScope,
   modelPairKey,
 } from '../src/inference-model-availability.js'
@@ -55,6 +56,8 @@ test('moving an unavailable pair to another level is a change, and is refused', 
 
 test('a pair is selectable only when neither the organisation nor the team switched it off', () => {
   const disabled = {
+    // Every hosting region allowed: this case is about the two exception lists.
+    hostingRegions: ALL_HOSTING_REGIONS,
     organization: new Set([modelPairKey('anthropic', 'claude-opus')]),
     team: new Set([modelPairKey('ledger-openai', 'gpt-5-mini')]),
   }
