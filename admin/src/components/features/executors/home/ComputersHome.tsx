@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useTabParam } from '../../../../navigation/useTabParam'
+import { useScrollMemory } from '../../../../hooks/useScrollMemory'
 import { useViewport } from '../../../../hooks/useViewport'
 import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
@@ -9,7 +11,9 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { CommandLineTab } from './CommandLineTab'
 import { ComputersHelpRail } from './ComputersHelpRail'
 import { ComputersTable } from './ComputersTable'
-import { isFirstTime, type ComputersHomeData, type ComputersShell, type DownloadsManifest } from './computers-home-model'
+import {
+  publishedTerminalChannels, type ComputersHomeData, type ComputersShell, type DownloadsManifest,
+} from './computers-home-model'
 import { InstallTab } from './InstallTab'
 
 const GUIDE_HREF = 'https://nessie.works/docs/executors'
@@ -19,8 +23,11 @@ export type HomeTab = (typeof HOME_TABS)[number]
 
 export type ComputersHomeProps = {
   data: ComputersHomeData
+  /** The pager under the Computers tab's table; the page owns which page is shown. */
+  footer?: ReactNode
   /** Open or closed to start; absent, open on a wide screen and closed where it would be a drawer. */
   initialHelpOpen?: boolean
+  loading?: boolean
   manifest: DownloadsManifest
   /** The address Nessie Computer asks for when it is first opened. */
   nessieAddress: string
@@ -29,58 +36,66 @@ export type ComputersHomeProps = {
   onAddComputer: () => void
   onConnectThisComputer?: () => void
   onOpenComputer: (id: string) => void
+  onPrewarmComputer: (id: string) => void
   onReviewDrafts: () => void
+  /** Remembers how far the page was scrolled when a person comes back to it. */
+  scrollKey?: string
+  /** The cross-computer list of sessions the reader can open. */
+  sessionsHref?: string
   shell: ComputersShell
   teamName: string
+  title: string
 }
 
 /**
  * Admin › Computers as three tabs rather than one long page: Install (the
- * app, as the two desktops), Command line (the terminal), Computers (one
- * table). A person who has set nothing up lands on Install; a person who has
- * lands on Computers. Team machines never count as "set up" — someone else
- * did that. The help rail is open by default and folds to one button.
+ * app, as the two desktops), Command line (the terminal, while a terminal
+ * install is published), Computers (one table). A person who has set nothing
+ * up lands on Install; a person who has lands on Computers. Machines others
+ * shared never count as "set up" — someone else did that. The help rail is
+ * open by default and folds to one button.
  */
 export const ComputersHome = ({
-  data, initialHelpOpen, manifest, nessieAddress, now = Date.now(), onAddComputer,
-  onConnectThisComputer, onOpenComputer, onReviewDrafts, shell, teamName,
+  data, footer, initialHelpOpen, loading = false, manifest, nessieAddress, now = Date.now(), onAddComputer,
+  onConnectThisComputer, onOpenComputer, onPrewarmComputer, onReviewDrafts, scrollKey, sessionsHref, shell, teamName,
+  title,
 }: ComputersHomeProps) => {
-  const firstTime = isFirstTime(data)
-  const [tab, setTab] = useTabParam('tab', HOME_TABS, firstTime ? 'install' : 'computers')
+  const { t } = useTranslation('computersHome')
+  const hasTerminal = publishedTerminalChannels(manifest).length > 0
+  const tabs = hasTerminal ? HOME_TABS : HOME_TABS.filter((value) => value !== 'cli')
+  const [tab, setTab] = useTabParam('tab', tabs, data.firstTime ? 'install' : 'computers')
+  const scroll = useScrollMemory(scrollKey)
   // Open beside the content on a wide screen; closed where it would be a drawer over it.
   const wide = useViewport().atLeast.lg
   const [helpOpen, setHelpOpen] = useState(initialHelpOpen ?? wide)
   const actions: PageHeaderAction[] = [
-    { icon: 'plus', id: 'add-computer', label: 'Add a computer', onSelect: onAddComputer, primary: true, priority: 100 },
+    ...(sessionsHref ? [{ href: sessionsHref, id: 'sessions', kind: 'link' as const, label: t('sessions'), priority: 60 }] : []),
+    { icon: 'plus', id: 'add-computer', label: t('addComputer'), onSelect: onAddComputer, primary: true, priority: 100 },
   ]
-  const tabs = (
-    <TabBar
-      ariaLabel="Computers sections"
-      items={[
-        { label: 'Step 1 · Install', value: 'install' },
-        { label: 'Command line', value: 'cli' },
-        { count: data.computers.length, label: 'Computers', value: 'computers' },
-      ]}
-      onChange={setTab}
-      value={tab}
-    />
-  )
   const drafts = data.drafts
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader actions={actions} title="Computers" />
-      <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
+      <ScreenHeader actions={actions} title={title} />
+      <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5" onScroll={scroll.onScroll}
+        ref={scroll.ref}>
         {/* Below the header's rule, like every page: the sentence that says what this is, then the strip,
             with the help icon at the strip's right end once the rail is closed. */}
         <div className="mb-6 grid gap-3">
-          <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-            Your own Macs, PCs and Linux machines that agents may work on, with Nessie Computer installed.
-          </p>
+          <p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t('description')}</p>
           <div className="flex items-center justify-between gap-3">
-            {tabs}
+            <TabBar
+              ariaLabel={t('tabs.label')}
+              items={[
+                { label: t('tabs.install'), value: 'install' as const },
+                ...(hasTerminal ? [{ label: t('tabs.cli'), value: 'cli' as const }] : []),
+                { count: data.total, label: t('tabs.computers'), value: 'computers' as const },
+              ]}
+              onChange={setTab}
+              value={tab}
+            />
             {helpOpen ? null : (
-              <button aria-label="Show help" className="admin-button admin-button-secondary !px-2.5" onClick={() => setHelpOpen(true)}
-                title="Help" type="button">
+              <button aria-label={t('help.show')} className="admin-button admin-button-secondary !px-2.5"
+                onClick={() => setHelpOpen(true)} title={t('help.title')} type="button">
                 <Icon name="circleHelp" size="md" />
               </button>
             )}
@@ -103,13 +118,14 @@ export const ComputersHome = ({
                   <Notice role="status" tone="info">
                     <span className="flex flex-wrap items-center justify-between gap-3">
                       <span>
-                        {drafts.agent} edited copies of {drafts.count === 1 ? 'a folder' : `${drafts.count} folders`} on{' '}
-                        {drafts.computer}. Your real files are unchanged until you approve.
+                        {drafts.computer
+                          ? t('drafts.notice', { computer: drafts.computer, count: drafts.count })
+                          : t('drafts.noticeAnywhere', { count: drafts.count })}
                       </span>
                       <button className="admin-button admin-button-secondary inline-flex items-center gap-1.5"
                         onClick={onReviewDrafts} type="button">
                         <Icon name="eye" size="sm" />
-                        Review edits
+                        {t('drafts.review')}
                       </button>
                     </span>
                   </Notice>
@@ -118,23 +134,24 @@ export const ComputersHome = ({
                   computers={data.computers}
                   empty={
                     <p className="grid justify-items-center gap-3 py-12 text-center text-sm text-[color:var(--tx3)]">
-                      <span>No computers yet. Install Nessie Computer on a machine, then add it here.</span>
+                      <span>{t('empty.body')}</span>
                       <button className="admin-button admin-button-secondary" onClick={() => setTab('install')} type="button">
-                        Show me how
+                        {t('empty.action')}
                       </button>
                     </p>
                   }
+                  loading={loading}
                   now={now}
                   onOpen={onOpenComputer}
+                  onPrewarm={onPrewarmComputer}
                   teamName={teamName}
                 />
-                {firstTime && data.computers.length > 0 ? (
+                {data.firstTime && data.computers.length > 0 ? (
                   <p className="text-sm text-[color:var(--tx2)]">
-                    You can use all of these; other people set them up. To add a computer of your own, start with{' '}
+                    {t('othersSetUp')}{' '}
                     <button className="text-[color:var(--lnk)] hover:underline" onClick={() => setTab('install')} type="button">
-                      Step 1 · Install
+                      {t('tabs.install')}
                     </button>
-                    .
                   </p>
                 ) : null}
               </>
@@ -167,6 +184,7 @@ export const ComputersHome = ({
           </div>
         </div>
       </div>
+      {tab === 'computers' ? footer : null}
     </div>
   )
 }

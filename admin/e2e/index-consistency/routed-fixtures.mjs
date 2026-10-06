@@ -54,6 +54,7 @@ export const installRoutedIndexFixtures = async (context) => {
       id: uid(80), label: 'Available', emoji: '💼', activeNow: false, isActive: false, schedules: [],
     }])
     if (path === '/api/executor-workspace-reviews/mine') return json([])
+    if (path === '/api/executor-sessions') return json([], { total: 0, hasMore: false, nextCursor: null, prevCursor: null })
     if (path === '/api/workflow-installations' || path === '/api/workflows') return json([], {
       total: 0, hasMore: false, nextCursor: null, prevCursor: null,
     })

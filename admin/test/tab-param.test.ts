@@ -375,7 +375,8 @@ test('every tab host resolves its tab through the one hook', () => {
     // People, AI models, Company connections and Keys share the one switch.
     ['../src/components/features/settings/useAdminScope.tsx', 'scope'],
     ['../src/pages/admin/TeamPage.tsx', 'tab'],
-    ['../src/pages/ExecutorsPage.tsx', 'filter'],
+    ['../src/components/features/executors/home/ComputersHome.tsx', 'tab'],
+    ['../src/components/features/executors/home/InstallTerminal.tsx', 'system'],
     ['../src/pages/settings/ConnectionsPage.tsx', 'tab'],
     ['../src/pages/settings/SecretsPanel.tsx', 'status'],
     ['../src/components/features/agents/page/NewAgentFlow.tsx', 'mode'],

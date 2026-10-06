@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { OsGlyph } from './computer-glyphs'
@@ -7,22 +8,27 @@ import { useComputerWords } from './computer-presentation'
 type ComputersTableProps = {
   computers: ComputerSummary[]
   empty: React.ReactNode
+  loading?: boolean
   now: number
   onOpen: (id: string) => void
+  /** Warms the computer's page as a finger or pointer arrives on its row. */
+  onPrewarm: (id: string) => void
   teamName: string
 }
 
 /**
- * One table for every computer the reader may use. The Access column is what
- * used to be three groups: yours, shared by a person, the team's or a
- * project's. Status, agents and what is running sit beside the name so the
- * question "can an agent use it now?" is answered without opening the row.
+ * One table for every computer the reader may use, in the Computers home and
+ * a project's Settings › Computers alike. The Access column is what used to be
+ * three groups: yours, shared by a person, the team's or a project's. Status
+ * and what is running sit beside the name so "can it be used now?" is
+ * answered without opening the row.
  */
-export const ComputersTable = ({ computers, empty, now, onOpen, teamName }: ComputersTableProps) => {
+export const ComputersTable = ({ computers, empty, loading = false, now, onOpen, onPrewarm, teamName }: ComputersTableProps) => {
+  const { t } = useTranslation('computersHome')
   const words = useComputerWords()
   return <DataTable
     columns={[
-      { key: 'computer', header: 'Computer', render: (computer) => {
+      { key: 'computer', header: t('table.computer'), render: (computer) => {
         const presence = words.presence(computer.presence)
         return (
           <span className="flex min-w-0 items-center gap-3">
@@ -37,38 +43,31 @@ export const ComputersTable = ({ computers, empty, now, onOpen, teamName }: Comp
               </span>
               <span className="whitespace-normal text-xs text-[color:var(--tx3)]">
                 {words.os(computer.os)}
-                {computer.presence === 'online' ? '' : ` · last seen ${words.ago(computer.lastSeenAt, now)}`}
+                {computer.presence === 'online' ? ''
+                  : ` · ${t('table.lastSeen', { when: words.ago(computer.lastSeenAt, now) })}`}
                 <span className="sm:hidden"> · {words.access(computer.access, teamName)}</span>
-              </span>
-              <span className="whitespace-normal text-xs text-[color:var(--tx3)] sm:hidden">
-                {computer.agents.length ? `Agents: ${computer.agents.join(', ')}` : 'No agent yet'}
               </span>
             </span>
           </span>
         )
       } },
-      { key: 'access', header: 'Access', secondary: true, width: '9rem',
+      { key: 'access', header: t('table.access'), secondary: true, width: '11rem',
         render: (computer) => (
           <span className="whitespace-normal text-sm text-[color:var(--tx2)]">{words.access(computer.access, teamName)}</span>
         ) },
-      { key: 'agents', header: 'Agents', secondary: true, width: '9rem', render: (computer) => computer.agents.length ? (
-        <span className="whitespace-normal text-sm text-[color:var(--tx2)]">{computer.agents.join(', ')}</span>
-      ) : (
-        <span className={`whitespace-normal text-sm ${computer.access.kind === 'yours' ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx3)]'}`}>
-          {computer.access.kind === 'yours' ? 'None yet — open it to choose' : 'None'}
-        </span>
-      ) },
-      { key: 'running', header: 'Sessions', secondary: true, width: '5.5rem', align: 'right',
+      { key: 'running', header: t('table.sessions'), secondary: true, width: '6.5rem', align: 'right',
         render: (computer) => <span className="text-sm text-[color:var(--tx2)]">
-          {computer.running === 0 ? '—' : computer.running === 1 ? '1 running' : `${computer.running} running`}
+          {computer.running === 0 ? '—' : t('table.running', { count: computer.running })}
         </span> },
     ]}
     empty={empty}
     expandable={false}
-    label="Computers"
+    label={t('table.label')}
     layout="fixed"
+    loading={loading}
     onRowClick={(computer) => onOpen(computer.id)}
-    rowActionLabel={(computer) => `Open ${computer.name}`}
+    onRowPrewarm={(computer) => onPrewarm(computer.id)}
+    rowActionLabel={(computer) => t('table.open', { name: computer.name })}
     rowKey={(computer) => computer.id}
     rows={computers}
   />

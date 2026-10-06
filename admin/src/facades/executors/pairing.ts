@@ -5,7 +5,6 @@ import {
   ExecutorPairingClaimResponseSchema,
   ExecutorPairingOptionsSchema,
   ExecutorPairingPreviewSchema,
-  ExecutorRecordResponseSchema,
   type ExecutorPairingClaimRequest,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -44,18 +43,5 @@ export const useClaimExecutorPairing = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: executorKeys.all })
     },
-  })
-}
-
-export const useExecutorPairingStatus = (executorId: string | null) => {
-  const client = useApiClient()
-  return useQuery({
-    enabled: executorId !== null,
-    queryKey: executorKeys.pairingStatus(executorId),
-    // A previous machine's consent must never mark a fresh attempt as paired.
-    placeholderData: undefined,
-    queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorRecordResponseSchema),
-    refetchInterval: (query) => query.state.data?.status === 'pending_pairing' ? 3_000 : false,
-    retry: false,
   })
 }

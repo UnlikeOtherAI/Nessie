@@ -20,13 +20,35 @@ IDs; these are UOA team identifiers, not Nessie's internal team-row IDs.
 
 ## Find your machines
 
-**Your settings › Your computers** (`/settings/computers`, from the avatar
-menu's **Your settings**) lists the machines you paired under **Mine** and the
-ones shared with you under **Shared with me**, with **Pair a computer**.
-**Admin › Computers** (`/admin/computers`) lists every machine you may see.
+**Admin › Computers** (`/admin/computers`) and **Your settings › Your
+computers** (`/settings/computers`, from the avatar menu's **Your settings**)
+are one screen, the Computers home, with three tabs:
+
+- **Step 1 · Install** — what a computer is for and the Nessie Computer
+  downloads, drawn as the two desktops. A platform whose installer is not
+  published yet says "coming soon" and downloads nothing; what is published is
+  the one list in `admin/src/components/features/executors/home/computer-downloads.ts`.
+  Inside Nessie Desktop on Windows or Linux it leads with **Connect this
+  computer**.
+- **Command line** — the Homebrew, APT and DNF installs, shown only once one of
+  them is published.
+- **Computers** — one table of every computer you may use: its platform,
+  whether it is Online, Offline, Turned off, Disconnected or has a Problem (with
+  when it was last seen), how you reach it (**Yours**, **Shared by** its owner,
+  **Everyone in** the team, or **Project:** the project it is shared with — a
+  project you cannot open is not named), and how many sessions you can open are
+  running on it. A person who has set nothing up themselves lands on Install;
+  machines others shared do not count.
+
+The list reads `GET /api/executors?index=1`, whose rows carry `viewerAccess` —
+how the reader reaches each computer, decided by the server beside its
+visibility predicate. Folder edits waiting for your approval appear as one
+notice above the table, with **Review edits**. **Sessions** in the header opens
+the cross-computer sessions list. A help rail explains what agents can do, who
+decides, how a computer connects and what the status words mean.
 Each machine opens its own detail page, `/admin/computers/:executorId`, whose
-Back returns to wherever it was opened from.
-Pairing starts personal; use its Sharing tab to share it.
+Back returns to wherever it was opened from. A project's Settings › Computers
+shows the same table, filtered to that project.
 
 Presence arrives over the signed-in tab's shared WebSocket and updates the
 lists and machine detail together. A missed heartbeat expires after
@@ -45,11 +67,16 @@ folders (a `Nessie` folder in the home folder and the shared folder), which
 the Folders tab changes afterwards. The dialog displays eight digits, a
 fingerprint and the time remaining.
 
-In Nessie, open **Admin › Computers › Pair a computer** (or the same action on
-Your settings › Your computers) and enter those digits.
-Check the current team and the machine's fingerprint, then press **Pair
-machine**. Pairing starts with personal access; add agents and configure sharing
-on the machine's detail page. A project's **Computers** tab links to that page.
+In Nessie, press **Add a computer** on Admin › Computers (or Your settings ›
+Your computers). The dialog asks whether Nessie Computer is installed, shows
+where its code appears, and takes the eight digits. Nessie looks the code up
+and claims it for the current team as your own computer, under the name the
+machine gave itself; nobody is asked to compare a fingerprint. The dialog then
+tests the connection until the computer is heard from — after about a minute
+it says what to check and offers to keep waiting or open the computer — shows
+**Computer connected** with the folders and programs it lets agents use, and
+offers to share it with the whole team or named people. Add agents on the
+machine's page, where the dialog finishes.
 
 Return to Nessie Executor on the machine. It names the organisation and team
 that claimed the code. Confirm them to finish pairing and start the executor,
@@ -83,7 +110,7 @@ one account never grants another account access.
   managed daemons.
 - Windows tray: choose **Add team**, select the server and workspace, and
   claim the code from the intended account. Start and Stop act on one row.
-- Windows and Linux Desktop: **Computers → Pair a computer → Connect this
+- Windows and Linux Desktop: **Computers → Add a computer → Connect this
   computer** opens the native folder picker, reuses the normal account/team
   review, and confirms the destination in a native dialog. Mac Desktop opens
   the menu bar app, which owns its connections.
@@ -226,10 +253,15 @@ confirmation. The code is a lookup value, never a machine credential.
 UOA-bound organisation and team names are read from UOA; Nessie retains only
 stable references for the connection.
 
-`pnpm --filter @nessie/admin test:e2e:executor-pairing` runs the actual dialog
-headlessly against controlled responses on this worktree's development ports.
-It covers invalid and expired codes, leading zeroes, fingerprint confirmation,
-waiting for the machine, refusal, successful completion, a fresh reopen, and
-the project doorway on desktop and phone widths. Screenshots go to
-`e2e/screenshots/executor-pairing/`. This browser fixture proves the client
-flow; server tests independently cover cryptographic and transaction gates.
+`pnpm --filter @nessie/admin test:e2e:executor-pairing` runs the wired Add a
+computer dialog headlessly against controlled API answers on this worktree's
+development ports. It covers rate-limited and refused codes, the claim's exact
+body (current team, personal scope, the machine's own name, leading zeroes),
+the absence of any fingerprint, the wait until the computer is online, the slow
+and cancelled waits, what the computer shares, sharing with the whole team and
+a named person, a fresh reopen, and Nessie Desktop's Connect this computer on
+Windows and Linux, at desktop and phone widths. Screenshots go to
+`e2e/screenshots/executor-pairing/`. `test:e2e:computers-home` draws every
+state of the Computers home and the dialog over the fixture in
+`e2e/computers-home/`. These browser fixtures prove the client flow; server
+tests independently cover cryptographic and transaction gates.

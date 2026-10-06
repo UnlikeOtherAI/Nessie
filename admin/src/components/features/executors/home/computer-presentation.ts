@@ -2,7 +2,9 @@ import { useTranslation } from 'react-i18next'
 import type { PillTone } from '../../../primitives/Pill'
 import type { ComputerAccess, ComputerOs, ComputerPresence } from './computers-home-model'
 
-const PRESENCE_TONES: Record<ComputerPresence, PillTone> = { offline: 'muted', online: 'success', paused: 'warning' }
+const PRESENCE_TONES: Record<ComputerPresence, PillTone> = {
+  disconnected: 'muted', error: 'danger', offline: 'muted', online: 'success', paused: 'warning',
+}
 
 const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [['minute', 60], ['hour', 48], ['day', Infinity]]
 
@@ -15,7 +17,8 @@ export const useComputerWords = () => {
   const { t, i18n } = useTranslation('computersHome')
   const language = i18n.resolvedLanguage ?? i18n.language
   return {
-    os: (os: ComputerOs) => t(`os.${os}`),
+    /** The platform's everyday name; "Computer" before the machine has reported one. */
+    os: (os: ComputerOs | undefined) => (os ? t(`os.${os}`) : t('os.unknown')),
     presence: (presence: ComputerPresence) => ({
       label: t(`presence.${presence}.label`),
       title: t(`presence.${presence}.title`),

@@ -1,12 +1,17 @@
 // What the Computers screens draw. The shapes are deliberately the screens'
-// own — a row says what a person needs to decide (is it on, who may use it,
+// own — a row says what a person needs to decide (is it on, how they reach it,
 // what is running) rather than echoing the executor record — so the screens
-// can be drawn over mock data for approval before the facade that fills them
-// exists.
+// can be drawn over a fixture as well as over the API
+// (useComputersHomeData.ts maps one onto the other).
 
 export type ComputerOs = 'linux' | 'macos' | 'windows'
 
-export type ComputerPresence = 'offline' | 'online' | 'paused'
+/**
+ * Whether it can take work: connected now; not connected; turned off here in
+ * Nessie; disconnected from Nessie for good (someone ended the connection);
+ * or it reported a problem.
+ */
+export type ComputerPresence = 'disconnected' | 'error' | 'offline' | 'online' | 'paused'
 
 /** How the reader reaches a computer: they set it up, or someone let them use it. */
 export type ComputerAccess =
@@ -19,46 +24,52 @@ export type ComputerSummary = {
   access: ComputerAccess
   id: string
   name: string
-  os: ComputerOs
+  /** Absent until the computer reports its platform for the first time. */
+  os?: ComputerOs
   presence: ComputerPresence
   /** When it was last heard from; absent before its first report. */
   lastSeenAt?: string
-  /** The agents allowed to use it, by name. */
-  agents: string[]
-  /** Terminal or coding sessions open on it right now. */
+  /** Terminal or coding sessions the reader can open that are running on it now. */
   running: number
 }
 
 export type ComputersHomeData = {
+  /** The page of computers on screen. */
   computers: ComputerSummary[]
-  /** Folders an agent edited copies of, waiting for this reader to approve. */
-  drafts?: { agent: string; computer: string; count: number }
+  /** Every computer the reader may use, across pages. */
+  total: number
+  /** The reader has set nothing up themselves; machines others shared do not count. */
+  firstTime: boolean
+  /** Folder edits an agent made on a copy, waiting for this reader to approve. */
+  drafts?: { count: number; computer?: string }
 }
 
-/** The reader has set nothing up themselves; machines others shared do not count. */
-export const isFirstTime = (data: ComputersHomeData): boolean =>
-  !data.computers.some((computer) => computer.access.kind === 'yours')
-
+/** A published installer a stranger can download. */
 export type DownloadTarget = {
-  version: string
   url: string
-  requirement: string
-  size: string
 }
 
-/** Published with each release; the page reads it rather than carrying URLs. */
+/** What may be offered for download; a channel nobody can reach yet is absent. */
 export type DownloadsManifest = {
-  /** Absent while no signed build is published for that platform. */
   macos?: DownloadTarget
   windows?: DownloadTarget
-  homebrew: string[]
-  apt: string[]
-  dnf: string[]
+  homebrew?: string[]
+  apt?: string[]
+  dnf?: string[]
 }
 
-/** Where the page is being read from, which decides what "this computer" means. */
+export const TERMINAL_CHANNELS = ['homebrew', 'apt', 'dnf'] as const
+export type TerminalChannel = (typeof TERMINAL_CHANNELS)[number]
+
+/** The terminal installs that are published, in the order the strip offers them. */
+export const publishedTerminalChannels = (manifest: DownloadsManifest): TerminalChannel[] =>
+  TERMINAL_CHANNELS.filter((channel) => (manifest[channel]?.length ?? 0) > 0)
+
+/**
+ * Where the page is being read from, which decides what "this computer" means.
+ * `desktop` is Nessie Desktop on a platform where it can connect the computer
+ * it runs on itself.
+ */
 export type ComputersShell =
   | { kind: 'web'; visitorOs?: ComputerOs }
-  | { kind: 'desktop'; os: ComputerOs; machineName: string }
-
-export const OS_LABELS: Record<ComputerOs, string> = { linux: 'Linux', macos: 'Mac', windows: 'Windows PC' }
+  | { kind: 'desktop'; os: ComputerOs }

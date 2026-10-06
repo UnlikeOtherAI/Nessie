@@ -16,7 +16,6 @@
     "test:e2e:executor-companion": "node e2e/executor-companion/run.mjs",
     "test:e2e:executor-pairing": "node e2e/executor-pairing/run.mjs",
     "test:e2e:epics": "node e2e/project-usability/epics.mjs",
-    "test:e2e:executor-attention": "node e2e/executor-attention/run.mjs",
     "test:e2e:computers-home": "node e2e/computers-home/run.mjs",
     "test:e2e:executor-detail": "node e2e/executor-detail/run.mjs",
     "test:e2e:executor-run-launcher": "node e2e/executor-run-launcher/run.mjs",

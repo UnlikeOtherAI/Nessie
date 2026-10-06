@@ -14,20 +14,24 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 const output = resolve(REPO_ROOT, 'e2e/screenshots/computers-home')
 const SCREENS = [
   { headline: 'An agent in Nessie has no computer', name: 'home-install-first', query: 'state=first&os=mac' },
+  { headline: 'coming soon', name: 'home-install-live', query: 'state=first&os=windows&downloads=live' },
   { headline: 'from a terminal', name: 'home-cli', query: 'state=first&tab=cli' },
   { headline: 'other people set them up', name: 'home-computers-first', query: 'state=first&tab=computers' },
   { headline: 'Studio Mac', name: 'home-computers-some', query: 'state=some&drafts=2' },
   { headline: 'Studio Mac', name: 'home-computers-help-closed', query: 'state=some&help=0' },
   { headline: 'Studio Mac', name: 'home-computers-help-open', query: 'state=some&help=1' },
   { headline: 'Connect this computer', name: 'home-install-desktop', query: 'state=first&desktop=1' },
-  { headline: 'Have you installed', name: 'add-1-installed', query: 'state=first&add=1&step=1' },
-  { headline: 'Download for Mac', name: 'add-1-how', query: 'state=first&add=1&step=1&how=1' },
-  { headline: 'Get a code', name: 'add-2-get-code', query: 'state=first&add=1&step=2' },
-  { headline: 'Paste the code', name: 'add-3-paste-code', query: 'state=first&add=1&step=3' },
-  { headline: 'did not work', name: 'add-3-code-failed', query: 'state=first&add=1&step=3&code=bad' },
-  { headline: 'Connecting to', name: 'add-4-connecting', query: 'state=first&add=1&step=4&connect=checking' },
-  { headline: 'is connected', name: 'add-4-connected', query: 'state=first&add=1&step=4&connect=connected' },
-  { headline: 'Share Studio Mac', name: 'add-5-share', query: 'state=first&add=1&step=5' },
+  { headline: 'Have you installed', name: 'add-1-installed', query: 'state=first&add=1&step=installed' },
+  { headline: 'Download for Mac', name: 'add-1-how', query: 'state=first&add=1&step=installed&how=1' },
+  { headline: 'Get a code from', name: 'add-2-get-code', query: 'state=first&add=1&step=code' },
+  { headline: 'Enter the code here', name: 'add-3-enter-code', query: 'state=first&add=1&step=enter' },
+  { headline: 'did not work', name: 'add-3-code-failed', query: 'state=first&add=1&step=enter&code=bad' },
+  { headline: 'Testing the connection', name: 'add-4-testing', query: 'state=first&add=1&step=testing' },
+  { headline: 'has not answered yet', name: 'add-4-slow', query: 'state=first&add=1&step=testing&connect=slow' },
+  { headline: 'stopped the connection', name: 'add-4-cancelled',
+    query: 'state=first&add=1&step=testing&connect=cancelled' },
+  { headline: 'Computer connected', name: 'add-5-connected', query: 'state=first&add=1&step=connected&connect=online' },
+  { headline: 'Share Studio Mac', name: 'add-6-share', query: 'state=first&add=1&step=share&connect=online' },
   { headline: 'Set on Studio Mac', name: 'computer-overview', query: 'page=computer&tab=overview' },
   { headline: 'Agents that may use it', name: 'computer-agents', query: 'page=computer&tab=agents' },
   { headline: 'Who can use it', name: 'computer-people', query: 'page=computer&tab=people' },
@@ -53,6 +57,23 @@ try {
       await page.screenshot({ animations: 'disabled', fullPage: !screen.query.includes('add=1'),
         path: resolve(output, `${screen.name}-${width}.png`) })
     }
+    // A row opens its computer from the keyboard, and the flow moves itself on.
+    await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?state=some&help=0`, { timeout: 90_000 })
+    await page.getByRole('button', { name: 'Open Studio Mac', exact: true }).focus()
+    await page.keyboard.press('Enter')
+    assert.equal(await page.evaluate(() => window.openedComputer), 'studio-mac')
+    await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?state=first&add=1&connect=online`, { timeout: 90_000 })
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Yes, it is installed', exact: true }).click()
+    await dialog.getByRole('button', { name: 'I have the code', exact: true }).click()
+    await dialog.getByRole('textbox').first().click()
+    await page.keyboard.type('87654321')
+    await dialog.getByRole('button', { name: 'Connect', exact: true }).click()
+    await dialog.getByText('did not work', { exact: false }).waitFor()
+    await dialog.getByRole('textbox').first().click()
+    await page.keyboard.type('01234567')
+    await dialog.getByRole('button', { name: 'Connect', exact: true }).click()
+    await dialog.getByText('Computer connected', { exact: true }).waitFor()
     assert.deepEqual(errors, [])
     await context.close()
   }

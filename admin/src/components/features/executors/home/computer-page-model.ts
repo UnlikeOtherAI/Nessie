@@ -15,6 +15,8 @@ export type ComputerSession = {
 }
 
 export type ComputerDetail = ComputerSummary & {
+  /** The agents allowed to use it, by name. */
+  agents: string[]
   /** What the owner allowed in Nessie Computer on the machine; all empty before the first report. */
   allowed: { apps: string[]; folders: string[]; programs: string[]; websites: string[] }
   /** AI models the computer runs itself, if any. */
