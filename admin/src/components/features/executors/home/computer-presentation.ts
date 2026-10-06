@@ -18,7 +18,7 @@ export const useComputerWords = () => {
   const language = i18n.resolvedLanguage ?? i18n.language
   return {
     /** The platform's everyday name; "Computer" before the machine has reported one. */
-    os: (os: ComputerOs | undefined) => (os ? t(`os.${os}`) : t('os.unknown')),
+    os: (os: ComputerOs | null | undefined) => (os ? t(`os.${os}`) : t('os.unknown')),
     presence: (presence: ComputerPresence) => ({
       label: t(`presence.${presence}.label`),
       title: t(`presence.${presence}.title`),

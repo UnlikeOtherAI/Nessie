@@ -13,7 +13,7 @@ import { usePrewarm } from '../../../navigation/prewarm'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
 /** A computer's Sharing tab, where a project is added to its audience. */
-const sharingPath = (executorId: string): string => `/admin/computers/${executorId}?tab=sharing`
+const sharingPath = (executorId: string): string => `/admin/computers/${executorId}?tab=people`
 
 /**
  * "Share a computer" is a list of the machines the reader paired — the pairing

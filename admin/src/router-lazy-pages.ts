@@ -89,8 +89,8 @@ export const ExecutorSessionPage = lazy(() =>
 export const ExecutorSessionsPage = lazy(() =>
   import('./pages/ExecutorSessionsPage').then((m) => ({ default: m.ExecutorSessionsPage })),
 )
-export const ExecutorDetailPage = lazy(() =>
-  import('./pages/ExecutorDetailPage').then((m) => ({ default: m.ExecutorDetailPage })),
+export const ComputerDetailPage = lazy(() =>
+  import('./pages/ComputerDetailPage').then((m) => ({ default: m.ComputerDetailPage })),
 )
 export const ChannelConversationComposePage = lazy(() =>
   import('./pages/ChannelConversationComposePage').then((m) => ({

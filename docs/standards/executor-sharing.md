@@ -1,7 +1,7 @@
 # Executor sharing
 
 The executor detail page (a computer's page, `?tab=`) owns **Overview**,
-**Agents**, **Sharing**, **Sessions** and **Activity**. Its doorways are Admin › Computers, Your settings › Your computers and the
+**Agents**, **People**, **Sessions** and **Activity**. Its doorways are Admin › Computers, Your settings › Your computers and the
 project's Settings › Computers. Reuse these surfaces; do not add a review queue.
 
 Ticket workflows use those same assignments and operation grants. Each run can
@@ -19,9 +19,9 @@ The Computers list says how its reader reaches each connection — Yours,
 Shared by its owner (the only place the owner's name is disclosed, and only to
 a person that owner named), Everyone in the team, or the project it is shared
 with (named only to a reader who may open that project) — from the
-`viewerAccess` every list read carries. The detail header labels a connection
-Personal, or Shared when it has team or project sharing; the Sharing list names
-its exact audience.
+`viewerAccess` every list read carries. The detail page's status line says
+whose a computer is and how the reader reaches it; the People tab names its
+exact audience.
 
 **Agents** assigns or removes an eligible agent immediately. The server changes
 its assignment, operation grants and logical tool policy in one transaction.
@@ -48,7 +48,7 @@ access into a changed audience. The wake still acts as the agent with no
 effective user; this continuation authorizes only its executor tools. Explicit
 launch leases and unattended ticket policies retain their separate rules.
 
-**Sharing** (the tab formerly called Permissions):
+**People** (formerly Sharing, and before that Permissions):
 
 - A named person gets **Can use** or **Admin**. An administrator manages agents,
   sharing and the executor lifecycle. An ordinary user cannot administer it.
@@ -78,19 +78,20 @@ checks remain enforced. Replacing a report fences the previous runtime; changes
 to a separately authorized ticket policy's pinned terms suspend that policy.
 
 **Overview** says its status in a sentence, when it was last heard from, and
-what it offers — the active capability report in readable terms — with a note
-when it runs AI models of its own. **Sessions** shows its administrators Local
-apps (the coding sessions open there, with Close for the person who paired it)
-and everyone "Sessions you can open": the cross-machine Sessions page's list of
-terminals the reader owns or can view, scoped to this machine. **Activity**
-retains conversation leases (in use now), standing ticket access, Changes to
-review — the reader's own reviewed drafts from this computer, applied through
-the same password-confirmed promotion and shown to a reader who does not
-administer the machine too — and recent work.
+what its signed report in force allows — folders, programs and apps — with the
+AI models it runs and its local apps' last reported status. **Sessions** lists
+running and earlier sessions: everyone sees the ones they own or can view on
+this machine; its administrators see every session the computer reports, with
+Close for the person who paired it, and the conversation leases in use now
+(Apps in use). **Activity** keeps Waiting for your approval — the reader's own
+reviewed drafts from this computer, applied through the same password-confirmed
+promotion and shown to a reader who does not administer the machine too — and,
+for administrators, standing ticket access and recent work.
 A grant to use or manage an executor does not grant access to someone else's
 conversation or terminal contents. Existing session-sharing rules still apply.
 
-Pause, Resume, Disconnect and Delete remain in the header's Computer menu. Destructive
+Turn off (pause), Turn on, Disconnect and Remove stay in the header's Turn off
+or remove menu. Destructive
 lifecycle confirmations and separately authorized unattended ticket policies
 are distinct from the removed machine-permission review.
 
@@ -104,13 +105,15 @@ eligible people/projects. `PUT` on the same path takes `{teamId, change}`;
 list read (`?index=1`, the plain list and the project filter) adds
 `viewerAccess`: `owner`, `person` (with the owner's id and name), `team`, or
 `project` (each shared project, its name null when the reader may not open it).
+`PATCH /api/executors/:executorId` takes `{label}` from someone who manages the
+machine and audits the rename.
 
 The migration converts old project scopes into project shares and resolves old
 organisation sharing through the stored pairing-team reference. An unresolved
 organisation scope becomes personal, never a guessed team. Owners and granted
 agents retain their assignments. A legacy owner assignment that was downgraded
 to use regains administration under the ownership model. Previously disabled machine capabilities
-become a paused executor (it reads Turned off), which can be resumed from the Computer menu; pending
+become a paused executor (it reads Turned off), which can be turned on again from the Turn off or remove menu; pending
 capability reports become active. The retained protocol scope of these machines
 is `private`; it no longer means that a machine has no sharing entries.
 
@@ -128,6 +131,7 @@ the same existing session-access predicate and machine filter. Deterministic ord
 uses reported time, executor id and session id; the cursor carries that tuple.
 The complete entitled catalogue remains reachable beyond 200 rows.
 
-One Sessions table owns its scroll body and bottom pager in both the
-cross-machine page and an individual computer's Sessions tab. The latter keeps
-its local app controls above the entitled table in that same scroll body.
+One Sessions table owns its scroll body and bottom pager on the cross-machine
+page. An individual computer's Sessions tab reads the same paged list for that
+machine, pages it with the same footer when it has more than one page, and
+joins it to the machine's own report of what is open.

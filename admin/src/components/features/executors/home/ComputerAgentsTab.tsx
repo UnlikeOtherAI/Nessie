@@ -1,32 +1,34 @@
-import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Switch } from '../../../primitives/Switch'
 import { Section } from '../../../shared/PageBody'
 import { Row, RowList } from '../../../shared/RowList'
-import type { ComputerDetail } from './computer-page-model'
+import type { ComputerDetail, ComputerPageActions } from './computer-page-model'
+
+type ComputerAgentsTabProps = { actions: ComputerPageActions; computer: ComputerDetail; pending: boolean }
 
 /** Which agents may use this computer: one switch per agent, saved the moment it moves. */
-export const ComputerAgentsTab = ({ computer, mine }: { computer: ComputerDetail; mine: boolean }) => {
-  const [choices, setChoices] = useState(computer.agentChoices)
-  const toggle = (name: string, allowed: boolean) =>
-    setChoices(choices.map((choice) => (choice.name === name ? { ...choice, allowed } : choice)))
+export const ComputerAgentsTab = ({ actions, computer, pending }: ComputerAgentsTabProps) => {
+  const { t } = useTranslation('computerPage')
+  const choices = computer.agentChoices
   return (
     <Section
-      description={mine
-        ? `An agent you switch on can use ${computer.name} within what Nessie Computer allows there. Changes save at once.`
-        : `Only ${computer.name}’s administrators can change this.`}
-      title="Agents that may use it"
+      description={choices ? t('agents.description', { name: computer.name }) : t('agents.adminsOnly', { name: computer.name })}
+      title={t('agents.title')}
     >
-      <RowList label="Agents">
-        {choices.map((choice) => (
-          <Row
-            key={choice.name}
-            subtitle={choice.role}
-            title={choice.name}
-            trailing={<Switch checked={choice.allowed} disabled={!mine} label={`Let ${choice.name} use ${computer.name}`}
-              onChange={(allowed) => toggle(choice.name, allowed)} />}
-          />
-        ))}
-      </RowList>
+      {choices && choices.length ? (
+        <RowList label={t('agents.list')}>
+          {choices.map((choice) => (
+            <Row
+              key={choice.id}
+              subtitle={choice.role ?? undefined}
+              title={choice.name}
+              trailing={<Switch checked={choice.allowed} disabled={pending}
+                label={t('agents.allow', { agent: choice.name, name: computer.name })}
+                onChange={(allowed) => actions.onSetAgent(choice.id, allowed)} />}
+            />
+          ))}
+        </RowList>
+      ) : choices ? <p className="text-sm text-[color:var(--tx3)]">{t('agents.none')}</p> : null}
     </Section>
   )
 }

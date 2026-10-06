@@ -9,7 +9,9 @@ import {
 import { COMPUTER_DOWNLOADS } from '../../src/components/features/executors/home/computer-downloads'
 import { ComputerPage } from '../../src/components/features/executors/home/ComputerPage'
 import { ComputersHome } from '../../src/components/features/executors/home/ComputersHome'
-import type { ComputerDetail } from '../../src/components/features/executors/home/computer-page-model'
+import type {
+  ComputerAllowed, ComputerDetail, ComputerPageActions,
+} from '../../src/components/features/executors/home/computer-page-model'
 import type {
   ComputerOs, ComputerSummary, ComputersHomeData, ComputersShell, DownloadsManifest,
 } from '../../src/components/features/executors/home/computers-home-model'
@@ -66,43 +68,82 @@ const team: ComputerSummary[] = [
     name: 'Render box', os: 'windows', presence: 'paused', running: 0 },
 ]
 
+const allowedOnStudioMac: ComputerAllowed = {
+  apps: ['Claude Code', 'Kelpie'],
+  folders: ['nessie', 'website', 'shared'],
+  programs: ['git', 'pnpm', 'node', 'make'],
+}
+
 const studioMac: ComputerDetail = {
   ...yours[0]!,
   agents: ['CTO', 'Scout'],
   agentChoices: [
-    { allowed: true, name: 'CTO', role: 'Engineering lead' },
-    { allowed: true, name: 'Scout', role: 'Research' },
-    { allowed: false, name: 'Release bot', role: 'Builds and releases' },
-    { allowed: false, name: 'CFO', role: 'Finance' },
-    { allowed: false, name: 'Personal Assistant', role: 'Yours' },
+    { allowed: true, id: 'agent-cto', name: 'CTO', role: 'Engineering lead' },
+    { allowed: true, id: 'agent-scout', name: 'Scout', role: 'Research' },
+    { allowed: false, id: 'agent-release', name: 'Release bot', role: 'Builds and releases' },
+    { allowed: false, id: 'agent-cfo', name: 'CFO', role: 'Finance' },
+    { allowed: false, id: 'agent-pa', name: 'Personal Assistant', role: null },
   ],
-  allowed: {
-    apps: ['Google Chrome', 'Claude Code'],
-    folders: ['~/Nessie', '~/Projects/website', '/Users/Shared'],
-    programs: ['git', 'pnpm', 'node', 'make'],
-    websites: ['github.com', 'nessie.works'],
-  },
-  drafts: [
-    { agent: 'Scout', folders: 2, id: 'draft-1', reviewedAt: minutesAgo(35) },
-  ],
+  allowed: allowedOnStudioMac,
+  canCloseSessions: true,
+  canManage: true,
+  condition: null,
+  conditionDetail: null,
+  drafts: [{ files: 7, id: 'draft-1', reviewedAt: minutesAgo(35) }],
   history: [
-    { at: minutesAgo(4), text: 'CTO ran pnpm test in ~/Projects/website (passed)' },
-    { at: minutesAgo(35), text: 'Scout edited copies of 2 folders; waiting for your approval' },
-    { at: minutesAgo(60 * 5), text: 'You allowed Scout to use this computer' },
-    { at: minutesAgo(60 * 26), text: 'Connected to Nessie' },
+    { at: minutesAgo(4), channelId: 'channel-website', id: 'h1', state: 'stopped', work: 'coding' },
+    { at: minutesAgo(35), channelId: null, id: 'h2', state: 'attention', work: 'files' },
+    { at: minutesAgo(60 * 26), channelId: null, id: 'h3', state: 'failed', work: 'browser' },
   ],
-  inUse: [{ agent: 'Scout', conversation: '#sales', person: 'you', until: '14:30' }],
-  models: ['llama3.2 (Ollama)', 'nomic-embed (Ollama)'],
+  inUse: [{ agent: 'Scout', conversation: { href: '/channels/sales', label: '#sales' }, id: 'lease-1',
+    person: 'Ondrej Rafaj', until: '14:30' }],
+  lifecycle: ['pause', 'revoke', 'remove'],
+  models: ['llama3.2', 'nomic-embed-text'],
+  sessionsUnchecked: false,
   sessions: [
-    { agent: 'CTO', id: 's1', program: 'Claude Code', startedAt: minutesAgo(14), status: 'working',
-      title: 'Fix the checkout form validation', viewers: ['Marek Novák'] },
-    { agent: 'Scout', id: 's2', program: 'Terminal', startedAt: minutesAgo(60 * 3), status: 'done',
-      title: 'Export last month’s invoices', viewers: [] },
-    { agent: 'CTO', id: 's3', program: 'Codex', startedAt: minutesAgo(60 * 28), status: 'failed',
-      title: 'Upgrade dependencies', viewers: [] },
+    { agent: 'CTO', canClose: true, canOpen: true, closing: false, existing: false, id: 's1', program: 'Claude Code', reason: null,
+      status: 'working', ticket: { author: 'Ondrej Rafaj', href: '/projects/website/board?task=t1', title: 'Checkout form validation' },
+      title: 'Fix the checkout form validation', updatedAt: minutesAgo(1) },
+    { agent: 'Scout', canClose: false, canOpen: true, closing: false, existing: false, id: 's2', program: 'Terminal', reason: null,
+      status: 'done', ticket: null, title: 'Export last month’s invoices', updatedAt: minutesAgo(60 * 3) },
+    { agent: null, canClose: false, canOpen: true, closing: false, existing: false, id: 's3', program: 'Codex', reason: null,
+      status: 'failed', ticket: null, title: 'Upgrade dependencies', updatedAt: minutesAgo(60 * 28) },
   ],
-  sharing: { everyoneInTeam: false, owner: 'Ondrej Rafaj (you)', people: [{ name: 'Marek Novák', role: 'use' }],
-    projects: ['Website relaunch'] },
+  sharing: {
+    candidates: {
+      people: USERS.slice(1).map((user) => ({ id: user.id, name: user.displayName })),
+      projects: [{ id: 'project-mobile', name: 'Mobile app' }],
+    },
+    everyoneInTeam: false,
+    owner: 'Ondrej Rafaj',
+    people: [{ id: USERS[0]!.id, name: 'Marek Novák', role: 'use' }],
+    projects: [{ id: 'project-website', name: 'Website relaunch' }],
+  },
+}
+
+/** A colleague's machine the reader may use but not administer: what they are not shown stays null. */
+const teamMachine: ComputerDetail = {
+  ...studioMac,
+  access: { kind: 'team' },
+  agentChoices: null,
+  agents: [],
+  allowed: null,
+  canCloseSessions: null,
+  canManage: false,
+  history: null,
+  inUse: null,
+  lifecycle: [],
+  models: null,
+  running: 0,
+  sessions: studioMac.sessions.filter((session) => session.id !== 's1')
+    .map((session) => ({ ...session, agent: null, canClose: false })),
+  sharing: null,
+}
+
+const noActions: ComputerPageActions = {
+  onCloseSession: () => undefined, onEndUse: () => undefined, onLifecycle: () => undefined,
+  onManageModels: () => undefined, onOpenSession: () => undefined, onRename: () => undefined,
+  onReviewDraft: () => undefined, onSetAgent: () => undefined, onShare: () => undefined,
 }
 
 // Every channel as web/src/pages/executor-setup.tsx prints it, for pictures of
@@ -152,9 +193,7 @@ const Fixture = () => {
     state: (['slow', 'online', 'cancelled'] as const).find((value) => value === params.get('connect')) ?? 'waiting',
   }
   const page = params.get('page')
-  const computer: ComputerDetail = params.get('access') === 'team'
-    ? { ...studioMac, access: { kind: 'team' }, sharing: { ...studioMac.sharing, everyoneInTeam: true, owner: 'Marek Novák' } }
-    : studioMac
+  const computer = params.get('access') === 'team' ? teamMachine : studioMac
   return (
     <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row">
       <div className="hidden w-64 shrink-0 md:block md:min-h-screen md:self-stretch">
@@ -163,8 +202,8 @@ const Fixture = () => {
       </div>
       <main className="flex min-h-screen min-w-0 flex-1 flex-col">
         {page === 'computer' ? (
-          <ComputerPage computer={computer} now={NOW} onBack={() => undefined} teamName={TEAM}
-            users={USERS} />
+          <ComputerPage actions={noActions} computer={computer} now={NOW} onBack={() => undefined}
+            teamName={TEAM} users={USERS} />
         ) : (
           <ComputersHome
             data={data}

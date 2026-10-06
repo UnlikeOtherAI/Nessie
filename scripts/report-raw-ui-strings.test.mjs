@@ -4,8 +4,8 @@ import test from 'node:test';
 import { isLegacyExecutorUiFile, rawUiCandidates } from './report-raw-ui-strings.mjs';
 
 test('legacy computer copy exemptions name existing files rather than directories', () => {
-  assert.equal(isLegacyExecutorUiFile('components/features/executors/ExecutorCodingSessions.tsx'), true);
-  assert.equal(isLegacyExecutorUiFile('components\\features\\executors\\ExecutorCodingSessions.tsx'), true);
+  assert.equal(isLegacyExecutorUiFile('components/features/executors/ExecutorLocalMcpPanel.tsx'), true);
+  assert.equal(isLegacyExecutorUiFile('components\\features\\executors\\ExecutorLocalMcpPanel.tsx'), true);
   assert.equal(isLegacyExecutorUiFile('components/features/executors/NewComputerPanel.tsx'), false);
   assert.equal(isLegacyExecutorUiFile('pages/ExecutorNewPage.tsx'), false);
   assert.equal(isLegacyExecutorUiFile('pages/ConnectedMailPage.tsx'), false);

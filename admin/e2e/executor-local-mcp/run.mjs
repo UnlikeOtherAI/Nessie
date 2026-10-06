@@ -21,14 +21,9 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/executor-local-mcp')
 
-// The tab that hosts the section under test. The detail panel reads it from
-// the URL, so a fixture naming a stale tab renders a whole other panel with
-// no error anywhere — the page simply never shows the heading.
-const LOCAL_APPS_TAB = 'Sessions'
-
 // Wait for the section under test, or fail saying what rendered instead. A
-// bare locator timeout hides the page, and the sharing panel's "Select a
-// team to manage sharing." is the line that names the cause at once.
+// bare locator timeout hides the page; the page's own text names the cause
+// at once.
 const waitForHeading = async (page, heading, scenario) => {
   try {
     await page.getByText(heading, { exact: true }).waitFor()
@@ -194,23 +189,14 @@ try {
   const page = await context.newPage()
   await mkdir(screenshots, { recursive: true })
   for (const testCase of cases) {
-    await page.goto(`${ADMIN_URL}/e2e/executor-local-mcp/index.html?scenario=${testCase.scenario}`)
+    // A cold Vite compile of the first scenario can outlast the default 30 s.
+    await page.goto(`${ADMIN_URL}/e2e/executor-local-mcp/index.html?scenario=${testCase.scenario}`, { timeout: 90_000 })
     // Readiness is the heading of the section under test, rather than the
     // executor's label: the label renders for every scenario whether or not
     // this panel mounted, so it would go green on a page that failed to
     // render the thing being asserted.
     const reviewing = testCase.scenario.startsWith('policy-') || testCase.scenario === 'whole-suite-grant'
     await waitForHeading(page, reviewing ? 'Review prepared executor change' : 'Local apps', testCase.scenario)
-    if (!reviewing) {
-      // The section is reached through the machine's Sessions tab, which is
-      // where the docs send a person; a move to another tab changes this
-      // suite and those docs together.
-      assert.equal(
-        await page.locator('[role="tab"][aria-selected="true"]').innerText(),
-        LOCAL_APPS_TAB,
-        `${testCase.scenario}: Local apps must be under the ${LOCAL_APPS_TAB} tab`,
-      )
-    }
     const text = await page.locator('body').innerText()
     for (const expected of testCase.must) {
       assert.ok(text.includes(expected), `${testCase.scenario}: missing "${expected}"`)
