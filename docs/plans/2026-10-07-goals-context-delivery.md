@@ -1,0 +1,64 @@
+# Goals and context delivery evidence
+
+This record tracks implementation of the [reviewed plan](2026-10-07-goals-context-and-learning.md).
+It distinguishes source inspection, automated checks, live model evaluation and
+deployment. An unchecked item is not a completed capability.
+
+## Frozen baseline
+
+The pre-change Nessie source is `ed9d69b23797a889c2b2800fc1b542bae837857f`.
+Its worker pins deep.agent `9a746c62674ebd429658f7d5873fab714634e098`.
+The shared-core implementation starts from deep.agent
+`5b96cfa4236dd07c27f9f2dc653434ab6eb6518a`. The reviewed plan and its
+corrections are frozen at Nessie `7a91373235ee6278a1d38d9f9a7bd4d937441332`.
+
+The old-to-new deep.agent dependency diff spans 47 files. Nessie's only direct
+runtime import of `@deep/agent` is its compaction adapter. Therefore the shared
+library's newer window arithmetic, tool-set helper and learning helpers do not
+automatically change Nessie's runner. The concrete compatibility change is
+`CompactionSlice.kept`: the legacy-note adapter constructs that object and must
+be updated. The adopted pin must be verified through a clean external Git
+consumer, then through Nessie's actual dependency graph.
+
+Nessie's own `context-window.ts` retains its existing thresholds until deliberately
+changed. Its own emergency trimming and tool-image grouping also remain separate
+from the library. Test those consumer paths; a passing shared-core test is not
+proof of protected assignment retention in a resumed Nessie run.
+
+## Provider and cache audit
+
+These are verified source capabilities at the frozen Nessie revision, not measured
+cache-hit or billing results.
+
+| Route | Existing protocol/cache plumbing | Required comparison |
+| --- | --- | --- |
+| OpenAI, DeepSeek, OpenAI-compatible | Chat wire format; `prompt_cache_key`; reported cached/uncached usage splitting | Capture actual schema order and final serialized prefix; do not infer support solely from compatibility naming |
+| Kimi | Messages protocol; optional ephemeral markers; Anthropic-style and Kimi-style cache accounting | Cold/warm requests, marker placement and changing tool schemas on the actual Kimi endpoint |
+| Codex/Grok subscription | Existing subscription connectors and Responses serialization; provider usage where reported | Preserve account/model identity; count tokens/time/quota; unknown marginal money cost remains unknown |
+| Local inference | Existing separate executor/local inference path | Preserve admitted model and resource binding; measure actual prefix reuse and latency on the selected backend |
+| Native Claude | No registered native connector in this baseline | Optional later connector work; do not claim native deferred loading from Kimi's Messages compatibility |
+
+Relevant source: `packages/runtime/src/inference/connectors/registry.ts`,
+`prompt-cache.ts`, `connectors/openai-chat-protocol.ts`, `kimi-messages.ts`,
+`kimi-anthropic-protocol.ts` and `codex-responses-protocol.ts`.
+The cache-key helper sorts tool names for its routing key; it does not itself
+canonicalize the serialized schemas. A stable routing key is not evidence that
+the provider reused a prefix.
+
+## Verification ledger
+
+| Capability | Evidence recorded so far | Remaining delivery proof |
+| --- | --- | --- |
+| Protected context manifest and atomic managed edits | Shared-core source reviewed; Sol reports Windows lint/build/typecheck and 198 passing package tests, no skips, at `44256374597628cf7a31783cb501bb4d56a3dfe8` | Consumer adapter, durable restart, overflow, source revocation and image-group acceptance |
+| Immutable package installation | Parent clean Windows consumer install and export imports passed for integrated core `fd7ff0a2b99bc13aa4d749b09b1fb239d9e96c51`; verifier corrected for Windows `.cmd` launch and fresh fixtures | Final integrated revision and Nessie lockfile adoption |
+| Explicit goals and bounded continuation | Implementation in progress | Persisted owner state, dispatch races, root budget reservations, ticket actor mapping and reachable controls |
+| Tool descriptions and generic workers | Implementation in progress | Discovery quality, model inheritance, exact receipts, safe local/subscription execution and clarification resume |
+| Advanced context strategy | Implementation in progress | All create/edit/clone/export paths, saved values, headless UI and actual model edits |
+| Bounded context-policy evolution | Implementation in progress | Isolated train/dev/held-out evidence, finite proposal/evaluation spend, rejection and rollback |
+| Whole-task quality and economics | No real-model comparison completed | Paired trials with full usage, failures and learning cost; no savings claim is supported yet |
+
+No new capability is recorded as deployed. The plan's thirteen acceptance cases
+and additional review-driven cases remain the final audit checklist. Standard
+and Agent-managed comparisons must share the same upgraded dependency,
+directory, worker implementation, model, route and root allowance; retain the
+pre-upgrade baseline separately to expose the effect of the package change.
