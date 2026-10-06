@@ -81,7 +81,6 @@ type ToolDeniedOutputReason =
   | 'internal_event_confined'
   // The agent's Browser grant was switched off after its run started.
   | 'browser_grant_revoked'
-  | 'financial_boundary'
 
 export const buildToolActorContext = (
   actorContext: AuthorizedActionContext,

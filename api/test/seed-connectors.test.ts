@@ -114,7 +114,7 @@ test('a configured DeepCRM endpoint replaces the catalog URL and leaves the team
 })
 
 /**
- * Scopes a drafts-only Xero connection must never hold: anything that pays,
+ * Scopes outside the existing Xero connector catalog: anything that pays,
  * moves money, journals, runs payroll or reads bank feeds, and the broad
  * `accounting.transactions` scope that grants payments with invoices.
  * Written out here rather than imported, so the seed cannot quietly agree
