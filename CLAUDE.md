@@ -268,7 +268,7 @@ That standard also covers the instance-level endpoint for separately installed D
   render-free files, `test:ui` the rest; see
   [testing](docs/standards/testing.md#how-tests-are-invoked).
 - **CI delivery:** every CI run that builds the production images saves them
-  (main for seven days, a branch for one) for gated promotion without
+  (main for three days, a branch for one; the hourly purge deletes what Deploy can no longer use sooner) for gated promotion without
   rebuilding; [redeploying](docs/deployment/redeploying.md) defines the contract.
   CI splits the package suites into seven test legs on their own runners and
   databases through `scripts/ci-tests.mjs`, behind the required `Test` check.

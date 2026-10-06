@@ -223,7 +223,9 @@ jobs:
   # three because Deploy needs all three exact-SHA artifacts for each revision.
   # Only main refreshes the image cache; branch builds cannot evict it.
   #
-  # Branch runs save changed images for a day. When a branch built all three
+  # Branch runs save changed images for a day at most — the hourly purge
+  # (purge-artifacts.yml) deletes them after two hours unless main holds their
+  # tree unverified. When a branch built all three
   # and a merge lands its exact tree, Deploy promotes that run's images instead
   # of waiting for main to rebuild and retest the same tree
   # (docs/deployment/redeploying.md). Nothing from a branch is pushed to a
@@ -266,6 +268,8 @@ jobs:
       - name: Build ${{ matrix.name }} image
         if: steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
         uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           context: .
           file: ${{ matrix.dockerfile }}
@@ -290,7 +294,7 @@ jobs:
           if-no-files-found: error
           overwrite: true
           compression-level: 1
-          retention-days: ${{ github.ref == 'refs/heads/main' && 7 || 1 }}
+          retention-days: ${{ github.ref == 'refs/heads/main' && 3 || 1 }}
 
       # The job still reports success, which is what a required check needs.
       - name: Report skip
@@ -384,7 +388,7 @@ jobs:
       - name: Test deployment gate policy and root Turbo scope
         if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: >-
-          node --test scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs
+          node --test scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
           scripts/turbo-scoped.test.mjs
 
       # The macOS installer's plan: the refusals that keep an unsigned image from
