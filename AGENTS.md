@@ -405,12 +405,10 @@ when one changes, the same turn updates it, not this section.
   card in their own Personal Assistant one. Read
   [`docs/approval-gating-spec.md`](docs/approval-gating-spec.md) → "Core rules"
   before adding an approval kind or a surface that lists them.
-- **A drafts-only agent prepares; it never approves, pays, buys or sends
-  money.** The boundary is a one-way agent column, inherited by every run a
-  run starts and refused in code before grants, policy rules, standing consent
-  and approvals, so none of them can lift it. Read
-  [`docs/standards/financial-boundary.md`](docs/standards/financial-boundary.md)
-  before adding a tool category, a run creator or a connector class.
+- **Financial work follows editable guidance.** CFO asks drafts or full,
+  researches local rules and independently checks calculations. Authentication
+  is a human handoff; payments need human consent. Read
+  [financial guidance](docs/standards/financial-guidance.md).
 - **Disclosure boundaries — what an agent read decides who may read its answer.**
   Every read that enters a run's context feeds the `ConsumedSourceSink` in the
   same change; an empty basis means unrestricted, so a forgotten read fails
@@ -636,12 +634,9 @@ when one changes, the same turn updates it, not this section.
   as the presser.
   Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
   before writing code here.
-- **Xero is Nessie's own connector and drafts only by construction.** A
-  first-party catalogue app whose tools run in-process behind one sender that
-  asks a request allow-list first; it requests no payment scope, and no code
-  path in it approves, voids, emails or pays.
-  Read [`docs/standards/xero.md`](docs/standards/xero.md)
-  before writing code here.
+- **Xero is a first-party connector.** Named draft tools keep draft semantics;
+  the common sender validates credential targets and tenant scope without a
+  blanket financial-effect restriction. Read [Xero](docs/standards/xero.md).
 - **HubSpot ↔ DeepCRM sync** lives in Your settings with a Clients CRM
   doorway; reviewed transfers act as the current person and email history
   stays in DeepCRM activities. Read [HubSpot sync](docs/hubspot-sync.md) and
@@ -828,7 +823,7 @@ on dynamic discovery. See [personal checklist scope and catalog verification](do
 Board column emoji is optional in the existing column create/update tools and
 travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).
 
-The CFO and its drafts-only bookkeeping workflow use the existing global-agent
+The CFO and its selectable drafts or full bookkeeping workflow use the existing global-agent
 homes, cards, browser grants and Xero connection. See
 [the finance plan](docs/plans/2026-10-05-finance-agent/overview.md) and
 [global agents](docs/standards/global-agents.md#cfo).

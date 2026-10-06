@@ -3,7 +3,7 @@
 Authoritative standard for the Xero connector. `AGENTS.md` carries the
 one-line invariant and points here; **this file is the rule**. The design and
 its reasons are [the finance agent plan](../plans/2026-10-05-finance-agent/xero-evidence-and-cfo.md)
-(slice 4) and its [drafts-only boundary](../plans/2026-10-05-finance-agent/drafts-only-boundary.md)
+(slice 4) and its [drafts-only boundary](../plans/2026-10-05-finance-agent/financial-guidance.md)
 (layer 1); how a first-party connector sits among the others is
 [MCP connectors](mcp-connectors.md) → "First-party connectors".
 

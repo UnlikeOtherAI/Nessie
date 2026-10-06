@@ -171,44 +171,12 @@ CFO never sees it and it is not kept in this chat.
 - Settled: *`<label>`* → *Provided* or *Not provided* — translated, which
   today's English literals are not.
 
-## 4. Drafts-only boundary
+## 4. Financial guidance
 
-### On the agent's Access tab
-
-A first section, **Money**, in `AgentAccessTab.tsx`, drawn by
-`AgentMoneyBoundary.tsx`.
-
-- **On** (`agent.financialBoundary === 'drafts_only'`): a locked row.
-  *"Drafts only"* with a lock mark, and *"This agent can prepare bills and
-  records. It can never approve, pay, buy or send money, and nothing it
-  starts can either. This cannot be turned off."* No control.
-- **Off, and the viewer may edit the agent:** a switch, *"Drafts only"*, off,
-  with *"Turn this on for an agent that works with money. Once on, it stays
-  on for this agent."* Turning it on opens the shared `ConfirmDialog`:
-  *"Make `<agent>` drafts only? It will never be able to approve, pay, buy or
-  send money, and this cannot be undone for this agent."* — **Turn on**.
-- **Off, read only:** the section is absent.
-
-### In the conversation
-
-`BoundaryNotice.tsx`, rendered by `ChannelMessageBody` for
-`metadata.boundaryNotice`. A compact `ChatCardShell`, no actions.
-
-```
-🛡 Stopped by the drafts-only boundary
-   CFO tried to open a payment page on www.amazon.co.uk.
-   It can prepare drafts. It can never approve, pay or buy.
-```
-
-The second line is chosen by `reason`:
-
-| `reason` | Sentence |
-| --- | --- |
-| `payment_page` | *`<agent>` tried to open a payment page on `<target>`.* |
-| `blocked_site` | *`<agent>` tried to open `<target>`, which it may not use.* |
-| `write_tool` | *`<agent>` tried to use `<target>`, which can change money or records.* |
-| `write_request` | *`<agent>` tried to send data to `<target>`.* |
-| `risky_action` | *`<agent>` tried an action on `<target>` that could buy, pay or approve.* |
+There is no permanent Money switch, locked mode badge or boundary refusal
+notice. CFO asks drafts or full through the existing choice card. Payment
+consent uses the existing approval or choice card with concrete payment details.
+People change working instructions in conversation and the rulebook.
 
 ## 5. Connecting Xero
 

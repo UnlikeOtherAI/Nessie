@@ -388,7 +388,7 @@ export const CFO_BLUEPRINT: GlobalAgentBlueprint = {
   slug: CFO_SLUG,
   name: 'CFO',
   role: 'bookkeeping and finance',
-  handoffSummary: 'rebuilding and keeping a company’s books from its real records, up to drafts a person approves',
+  handoffSummary: 'rebuilding and keeping a company’s books from its real records in the agreed drafts or full mode',
   buildSystemPrompt: () => CFO_PROMPT,
   financialBoundary: 'drafts_only',
   toolPolicy: Object.fromEntries(BUILTIN_TOOL_DEFINITIONS

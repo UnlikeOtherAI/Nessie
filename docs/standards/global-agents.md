@@ -673,9 +673,9 @@ configuration. Its saved rules and execution model are specified in
 ## CFO
 
 The `cfo` global blueprint is available through the ordinary Agents directory
-and each person's team-scoped Direct messages home. It is permanently
-`drafts_only`; its Access tab exposes the existing browser grant and locked
-Money row. Connecting Xero grants only the requesting agent through the
+and each person's team-scoped Direct messages home. It asks for drafts or full
+bookkeeping and follows the person's editable rulebook. Its Access tab exposes
+the existing browser grant; there is no permanent financial mode or Money row. Connecting Xero grants only the requesting agent through the
 connection card. No browser or connector access is granted at bootstrap.
 
 The bookkeeping method lives in `packages/team-admin/src/cfo-prompt.ts` and

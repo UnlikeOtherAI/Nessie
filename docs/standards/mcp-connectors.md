@@ -204,11 +204,9 @@ it names an agent, falling back to the tool's own `organizationId` only for a
 role-scoped grant (`agentId: null`) — a grant naming another organisation's
 agent is invisible even when the tool row itself is in scope.
 
-A drafts-only run reads each connector tool's class from its stored descriptor,
-never from a name: `annotations.readOnlyHint === true` is a read, and a
-first-party connector's registry row `metadata["works.nessie/effect"]` of `read`
-or `draft` is allowed; every other connector tool is refused for that run
-(`McpToolEntry.financialEffect`; [the drafts-only boundary](financial-boundary.md)).
+Finance guidance does not impose a separate connector tool ban. Existing
+grants, credential scope and disclosure rules apply; see
+[financial guidance](financial-guidance.md).
 
 Fixed-endpoint OAuth entries may resolve a sealed instance client or an
 operator issuer client when `clientSource` is `operator_or_instance`; a missing

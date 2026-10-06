@@ -67,9 +67,5 @@ file is the rule**.
   `false` or `mixed`), ordered by DeepCRM's `order` and labelled by its
   `label`. No group name or order is written in Nessie, and still never a
   prefix. The rule in full is [DeepCRM](deepcrm.md).
-- **A new category is decided for the drafts-only boundary in the same change.**
-  `DRAFTS_ONLY_CATEGORY_DECISIONS` (`worker/src/run/execute/financial-boundary.ts`)
-  is a `Record` over every category, so a category added here does not compile
-  until someone decides whether a drafts-only run may hold its tools; one
-  missing at run time reads as refused. The rule is
-  [the drafts-only boundary](financial-boundary.md).
+- Finance does not introduce a second category allow-list. Existing tool grants
+  apply; see [financial guidance](financial-guidance.md).

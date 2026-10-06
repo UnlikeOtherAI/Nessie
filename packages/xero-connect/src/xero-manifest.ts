@@ -65,7 +65,7 @@ const BILL_FIELDS = {
   lines: { type: 'array', minItems: 1, maxItems: 100, items: BILL_LINE },
 }
 
-const DRAFT_NOTE = 'The result is a DRAFT in Xero: nothing is approved, sent or paid, and a person must do that in Xero.'
+const DRAFT_NOTE = 'The result is a DRAFT in Xero: this tool does not approve, send or pay it.'
 
 export const XERO_TOOL_DESCRIPTORS: readonly XeroToolDescriptor[] = [
   {
@@ -189,12 +189,12 @@ export const XERO_TOOL_DESCRIPTORS: readonly XeroToolDescriptor[] = [
   },
   {
     name: 'bill_attach',
-    title: 'Attach file to draft bill',
-    description: 'Attach a stored file, by its attachment id, to a supplier bill that is still a DRAFT, '
+    title: 'Attach file to bill',
+    description: 'Attach a stored file, by its attachment id, to a supplier bill, '
       + 'optionally under another file name. Files over 10 MB are refused. The file goes from storage '
       + 'straight to Xero; its contents are not returned here.',
     inputSchema: object({
-      billId: id('The draft bill.'),
+      billId: id('The supplier bill.'),
       attachmentId: id('The stored file\'s attachment id.'),
       fileName: { type: 'string', minLength: 1, maxLength: 200 },
     }, ['billId', 'attachmentId']),

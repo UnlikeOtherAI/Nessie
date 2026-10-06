@@ -4,13 +4,13 @@ This records observed results for the integrated continuation of the finance
 plan. All builds, tests and browser fixtures below ran on Minis. Source and
 integration work ran in separate Mac worktrees.
 
-## Scope and release hold
+## Scope and final verification
 
 Input cards, secure credential cards, browser takeover and spreadsheet documents
 already existed. This change extends those systems with choice inputs, typed
 answers to waiting cards, browser password delivery, counted progress, steering
-and Pause/Continue. It also adds the draft-only boundary and receipt evidence
-path described in this plan.
+and Pause/Continue. It also adds the receipt evidence path described in this plan. The owner
+subsequently replaced permanent financial restrictions with editable guidance.
 
 The owner reports an existing Xero MCP connection. Repository source inspection
 does not establish its runtime configuration or compatibility with the proposed
@@ -19,12 +19,15 @@ first-party adapter. No existing live connection has been replaced or verified.
 The owner approved the CFO prompt subject to three requirements: ask for
 drafts or full mode, research applicable local legal requirements first using
 trustworthy sources (preferably government), and require an independent internal
-adversarial subagent to double-check every agent-driven calculation. The latter
-two requirements are now in the prompt and its canonical plan. Full mode remains
-undefined pending the owner's scope decision; the current implementation still
-enforces drafts-only. Merge is authorized once these requirements and the
-verification gates are satisfied. The browser reviewer text was separately
-approved.
+adversarial subagent to double-check every agent-driven calculation. The owner clarified full mode as agreed accounting work with editable rules,
+no permanent finance enforcement, human authentication and explicit payment
+consent. These requirements are in the root-owned prompts. Merge is authorized
+once final verification gates pass.
+
+The checks below are historical evidence on their named revisions. Boundary
+and browser financial-fence checks describe code subsequently removed, and
+must not be represented as current behavior. Final removal verification is
+recorded separately when completed.
 
 ## Completed checks
 
@@ -50,8 +53,8 @@ approved.
 
 The package command was `pnpm exec turbo run test --filter=@nessie/mcp-manage
 --filter=@nessie/xero-connect --concurrency=1`, with a dedicated migrated database
-and test encryption configuration. Later integration changes did not alter the
-verified Xero/MCP source or its dependency source.
+and test encryption configuration. The Xero transport has since changed to remove blanket financial restrictions;
+its final focused checks are required separately.
 
 The headless UI commands were `pnpm --filter @nessie/admin
 test:e2e:finance-cards` and `pnpm --filter @nessie/admin test:e2e:run-stop`.
@@ -71,8 +74,8 @@ Required GitHub checks must pass on the final PR revision; their live state is
 reported by the PR. The local secure-entry canary passed as recorded below;
 live Browserbase and Xero/provider verification remain unobserved.
 CI found a missing link to this chapter after the local lint pass; the overview
-now includes that link. The canary gate is closed; final CI and the full-mode
-scope decision remain outstanding before merge.
+now includes that link. Final CI and regression checks on the revised implementation remain required
+before merge; the owner has resolved the mode decision.
 Real-model behavior and live Xero/Browserbase acceptance are not established by
 the local fixtures or scripted loop tests.
 
@@ -160,5 +163,5 @@ evidence directory. The green canary replay dump is
 the in-memory request scan used for the assertions.
 
 The browser tranche changed no product prompts; approved prompt changes were
-owned and integrated by the root agent. The unresolved full-mode decision above
-remains unchanged.
+owned and integrated by the root agent. The subsequent removal of financial restrictions requires a final regression
+check of the retained authentication and secure-entry flow.
