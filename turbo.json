@@ -65,6 +65,11 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:context-state": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
     "test:credit-budget": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],
