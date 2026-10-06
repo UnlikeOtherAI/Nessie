@@ -8,6 +8,7 @@ type GetTheAppProps = {
   /** First-time readers get the explanation; people with computers get the heading only. */
   firstTime: boolean
   manifest: DownloadsManifest
+  onAddComputer: () => void
   onConnectThisComputer?: () => void
   shell: ComputersShell
 }
@@ -17,7 +18,7 @@ type GetTheAppProps = {
  * everyone else, and — inside Nessie Desktop — the shortcut that skips both,
  * because that app already carries Nessie Computer.
  */
-export const GetTheApp = ({ firstTime, manifest, onConnectThisComputer, shell }: GetTheAppProps) => {
+export const GetTheApp = ({ firstTime, manifest, onAddComputer, onConnectThisComputer, shell }: GetTheAppProps) => {
   const visitorOs = shell.kind === 'web' ? shell.visitorOs : shell.os
   return (
     <section aria-labelledby="get-the-app-heading" className="grid gap-5">
@@ -75,6 +76,20 @@ export const GetTheApp = ({ firstTime, manifest, onConnectThisComputer, shell }:
           on that computer.
         </p>
         <InstallTerminal manifest={manifest} />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--sep)] pt-5">
+        <div className="grid gap-1">
+          <SectionLabel as="div" size="sm">{firstTime ? 'Step 2 · Connect it to Nessie' : 'Then connect it'}</SectionLabel>
+          <p className="max-w-xl text-sm text-[color:var(--tx2)]">
+            Open Nessie Computer on that machine and choose Add team. It shows an eight-digit code; press Add a computer
+            here and type the code in. Nessie then waits for you to confirm on the computer.
+          </p>
+        </div>
+        <button className="admin-button admin-button-primary inline-flex items-center gap-1.5" onClick={onAddComputer} type="button">
+          <Icon name="plus" size="sm" />
+          Add a computer
+        </button>
       </div>
     </section>
   )
