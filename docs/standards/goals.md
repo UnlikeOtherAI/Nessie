@@ -39,3 +39,29 @@ The accepted contract and runtime acceptance cases are in
 [the implementation plan](../plans/2026-10-07-goals-context-and-learning.md).
 Structural tests, rendered flows and real-model evaluations have separate proof
 requirements; source implementation alone does not prove provider economics.
+
+## Integration boundaries
+
+`create_goal`, `get_goal` and `update_goal` are the model-facing tool contract.
+The model can report completion/blockers/waits only; user controls and admitted
+source revisions own pause, resume, replacement and amendments. The API lives
+at `/api/goals/:kind/:id`; responses carry no financial telemetry. The existing
+conversation WebSocket update invalidates entitled Goal and OutcomeJob reads.
+The UI uses no polling for goal state. Existing non-goal ticket polling is
+outside this lifecycle change.
+
+`goal.dispatch` is an event on the existing Postgres queue, not a second queue.
+A durable completion follow-up settles the progress cursor and emits one wake.
+The dispatcher claims the existing thread slot, checks pending human input and
+committed suspension, inserts Run/Task/run.execute and advances the cursor in
+one transaction. Cursor/revision keys deduplicate replay. Paused/blocked work
+owns the unfinished thread until explicitly stopped or completed.
+
+Pre-inference callbacks return both `maxOutputTokens` and `maxActiveMs`; the
+inference adapter must enforce the former as a provider output bound and the
+latter as an abort deadline. Helpers use `child:true` to retain a small parent
+completion reserve. `reserveGoalToolCall` runs at the effect dispatch boundary
+and counts a tool call once by physical run/call identity. These are technical
+limits, never a promise of an exact dollar ceiling. Missing authoritative usage
+or provider overruns remain unknown liability, with the greater observed usage
+retained. A stopped invocation may settle but never renew its allowance.

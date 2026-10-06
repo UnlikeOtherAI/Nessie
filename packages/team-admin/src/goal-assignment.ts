@@ -29,6 +29,7 @@ export const requireGoalOwner = async (prisma: PrismaClient, context: Authorized
   }
   if (context.actor.actorType !== 'user') throw new OutcomeJobError('GOAL_ACTOR_REQUIRED', 'A live actor is required')
   const resolved = await resolveSpecialistViewer(prisma, context)
+  if (!resolved.teamId) throw new OutcomeJobError('GOAL_TEAM_REQUIRED', 'Select the ticket’s team', 403)
   const viewer = { ...resolved.actor, teamId: resolved.teamId,
     uoaMembershipVerified: resolved.entitlements.kind === 'uoa', isOrganizationAdmin: isAdminActor(context) }
   const work = await prisma.agentTicketWork.findFirst({ where: {
