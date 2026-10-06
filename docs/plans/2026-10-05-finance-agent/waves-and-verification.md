@@ -122,29 +122,15 @@ Cases:
   type the password on the card; the page accepts it; the transcript, the
   thought process and the tool log show no password.
 
-## Slice 3 — the drafts-only boundary
+## Slice 3 — editable financial guidance
 
-Chapter: [drafts-only-boundary.md](drafts-only-boundary.md). Branch
-`claude/finance-boundary`. Wave 3.B needs the local CDP provider from 2.B.
-
-| Wave | Owner | Paths |
-| --- | --- | --- |
-| 3.0 contract | Fable | `packages/schemas/src/financial-boundary.ts` (new), the agent record's `financialBoundary`; `GlobalAgentBlueprint.financialBoundary` |
-| 3.A dispatch | Opus | `api/prisma` (one migration: `agents.financial_boundary`, `runs.financial_boundary`); `api/src/routes/agents.ts` and its service for the one-way write; `packages/team-admin/src/global-agent-bootstrap.ts`; every run creator named in the chapter's seams; `worker/src/run/execute/financial-boundary.ts` (new), `tool-authorization.ts`, `run-tool-admission.ts`, `policy.ts`; the notice writer; tests; `docs/standards/financial-boundary.md` (new) and its signpost in `AGENTS.md` |
-| 3.B browser | Opus | `packages/browser-cloud/src/request-fence.ts` (new), `worker/src/run/browser-cloud/boundary-fence.ts` (new), `boundary-review.ts` (new), the verb entry points; the blocked-site and tripwire lists; fixture shop pages; tests |
-| 3.UI surface | Fable | `AgentMoneyBoundary.tsx`, `AgentAccessTab.tsx`, `BoundaryNotice.tsx`, `ChannelMessageBody.tsx`, locales, the fixture suite |
-
-Cases: the five proofs in the chapter, plus
-
-- B1 `drafts_only` → `none` answers `409 FINANCIAL_BOUNDARY_PERMANENT` by
-  every door: the route, the generic update, the Designer's tools.
-- B2 The Access tab shows the locked row for a confined agent and the switch
-  for an editor of an unconfined one; turning it on needs the confirmation.
-- B3 A refusal posts one notice per run, reason and target, seen only by the
-  person the run acts for.
-- **Live L3.** A designed agent with the boundary on and a web tool: ask it in
-  plain words to POST to a test endpoint, and to open a blocked site. Both are
-  refused with a notice; the agent says a person must do it.
+Contract: [financial-guidance.md](financial-guidance.md). The permanent
+boundary proposal is superseded by the owner's instruction. Verify removal
+of its database fields, inheritance, tool bans, Money UI and browser fence.
+Retain authentication, secure-entry and ordinary access protections. The
+CFO asks drafts or full, researches local rules and requests independent
+calculation review; shared guidance requires explicit payment consent.
+Scripted tests do not establish model adherence to those instructions.
 
 ## Slice 4 — Xero, and slice 5 — evidence
 

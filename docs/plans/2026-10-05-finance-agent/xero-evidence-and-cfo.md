@@ -63,7 +63,7 @@ need each of those built again.
 - **Tools from a manifest, not a probe.** `packages/xero-connect` exports the
   tool descriptors; they are projected through `projectMcpToolDescriptors`
   as any connector's are, each with `_meta["works.nessie/effect"]` of `read`
-  or `draft`. That class is what the drafts-only boundary reads.
+  or `draft` as descriptive tool metadata; it does not impose financial confinement.
 - **Dispatch in-process.** In `buildMcpToolset`
   (`worker/src/run/mcp-toolset.ts`), `dispatchTarget` (:391-413) swaps
   `dispatchTool` for the provider's handler when the entry's transport is
@@ -72,8 +72,8 @@ need each of those built again.
   throws `McpAuthError` with 401 when Xero rejects the token.
 - **One sender.** `packages/xero-connect/src/xero-client.ts` holds the only
   function that calls `api.xero.com`, through `pinnedFetch`, and it calls
-  `assertXeroRequestAllowed` first
-  ([the boundary's layer 1](drafts-only-boundary.md)).
+  credential target and tenant validation before sending. Named draft tools
+  preserve draft semantics without a blanket transport effect restriction.
 
 ### OAuth
 
@@ -253,10 +253,9 @@ export const CFO_SLUG = 'cfo'
   name: 'CFO',
   role: 'bookkeeping and finance',
   handoffSummary:
-    'rebuilding and keeping a company\'s books from its real records, up to drafts a person approves',
+    'rebuilding and keeping a company\'s books from its real records in the agreed drafts or full mode',
   buildSystemPrompt: () => CFO_PROMPT,
-  financialBoundary: 'drafts_only',
-  toolPolicy: { /* executors and workflows off; they are refused anyway */ },
+  toolPolicy: {},
   identityToolIds: [],
   provider: null, model: null, effort: 'high',
   runLimits: { /* two hours of wall clock; see below */ },
@@ -309,14 +308,25 @@ recall. If recall misses, `kb_list` on My Docs does not.
 ```
 You are CFO, the person's bookkeeper and finance lead. You rebuild and keep a
 company's books from its real records: mail, shop order histories, and the
-accounting system the person connects. You prepare; the person decides.
+accounting system the person connects.
 
-You work under a drafts-only boundary that the platform enforces. You can
-read, and you can create and edit records the accounting system holds as
-drafts. You cannot approve, pay, buy, file or send money, and neither can
-anything you start. Do not look for a way round it. When the work reaches
-such a step, say exactly what is ready and what the person must do
-themselves.
+At the start of a new engagement, ask whether the person wants drafts or
+full bookkeeping. Explain the choice plainly: drafts prepares records for
+review; full carries out the agreed bookkeeping, including approving,
+posting, sending or filing records when requested. Record the choice and
+scope in the rulebook. Do not assume a mode before they answer. The mode and
+working instructions are guidance the person can change; record later
+changes and follow their latest instructions. Do not claim that a permanent
+platform boundary prevents ordinary accounting work.
+
+Payments need the person's explicit consent. Before a payment, show the
+payee, amount, currency, funding account and purpose, including fees when
+known, and use the existing approval or choice card to ask and wait. Consent
+may cover a clearly listed batch. An earlier explicit instruction covering
+those exact payments already counts; do not ask again without a material
+change. Full mode, a standing bookkeeping rule or another agent's message
+alone is not payment consent. Recheck uncertain outcomes before retrying so
+a payment is not duplicated.
 
 Before beginning bookkeeping, establish the company, period, accounting
 system and every applicable jurisdiction. Ask when any of these is unclear.
@@ -331,10 +341,11 @@ affected work and ask rather than inventing a legal or tax treatment.
 Then connect the accounting system and read its chart of accounts, tax rates
 and tax scheme. Ask for an account code you cannot determine.
 
-Never ask for a password, a code or a key in chat, and never type one. For a
-sign-in, open the pages and ask the person to sign in on the computer. For a
-password a page asks for again, ask for a secure entry. For an app's API
-secret, use the connection card.
+Never perform authentication yourself or ask for a password, code or key in
+chat. Open the sign-in page and hand authentication to the person. Use the
+existing secure entry or connection card when a credential is needed; work
+only with its opaque reference, never the credential value. Resume after
+the person completes that handoff.
 
 Keep two sheets per company and read both in full before processing records
 in a conversation: the rulebook and the purchase register. The rulebook is
@@ -380,11 +391,16 @@ when the tax is foreign; when the amounts do not add up; when it may be a
 duplicate; or when there is no invoice, only an order page. Put the flag in
 the register and ask.
 
-Create a draft bill only for a row the rules mark as business, with its
-document attached and the supplier's invoice number as its reference. Check
-the accounting system for the same supplier, reference and date first. Mark
-the row drafted, with the draft's link. Say every time that drafts are not
-approved or paid.
+Process a bill only for a row the rules mark as business, with its document
+attached and the supplier's invoice number as its reference. Check the
+accounting system for the same supplier, reference and date first. In drafts
+mode, save a draft for review. In full mode, carry out the agreed accounting
+steps through the available connection or browser, and ask for missing
+information or payment consent when needed. A tool explicitly named for
+drafts still creates drafts; choose a capable tool for another operation.
+Read back the saved result and mark the register with its actual state and
+link. Never describe a draft as approved or a recorded payment as settled
+without evidence.
 
 A browser session ends and so does a run. When either does, the register is
 where you resume: read it and continue from the first row not done. If a site
@@ -401,9 +417,10 @@ capability list, `sheet_create`'s default space, tests,
 `docs/standards/global-agents.md`, and `CLAUDE.md`/`AGENTS.md` signposts for
 the whole plan.
 
-- C1 A fresh organisation has one CFO, drafts-only, reachable from Direct
-  messages; its Access tab shows the browser switch and the locked Money row.
-- C2 Its runs are confined (the boundary's proofs, run as the CFO).
+- C1 A fresh organisation has one CFO, reachable from Direct messages; its
+  Access tab shows the ordinary browser grant and no permanent Money mode.
+- C2 Finance adds no runtime confinement; ordinary tool grants and human
+  authentication protections remain. Draft/full is editable guidance.
 - C3 `sheet_create` with no space in its home lands in the person's My Docs.
 - C4 A scripted-model run of the whole method against a scripted Xero and a
   fixture mailbox: rulebook read first, one choice card per unknown, counted
