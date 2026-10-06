@@ -26,7 +26,7 @@ try {
   const previous = await call('/api/themes', { token })
   for (const theme of previous.themes) if (theme.manifest.name === name) await call(`/api/themes/${theme.id}?scope=${theme.scope}`, { method: 'DELETE', token })
   await call('/api/themes/default', { method:'PUT', token, body:{scope:'team',value:null} })
-  await call('/api/auth/me/preferences', { method:'PATCH', token, body:{theme:'team-default'} })
+  await call('/api/auth/me/preferences', { method:'PATCH', token, body:{theme:'team-default',focusModeEnabled:false} })
   context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
   await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), token)
   page = await context.newPage()

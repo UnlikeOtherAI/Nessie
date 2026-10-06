@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import AdmZip from 'adm-zip'
 import { exampleCustomTheme } from '@nessie/schemas'
@@ -39,4 +40,19 @@ test('forged expanded size cannot bypass bounded inflate', () => {
   bomb.writeUInt32LE(10, central + 24)
   bomb.writeUInt32LE(10, local + 22)
   assert.throws(() => readThemeArchive(bomb), /valid ZIP/)
+})
+
+
+test('delivered Skoda variants decode with white bodies and independent navigation', () => {
+  for (const file of ['skoda-auto', 'skoda-dark']) {
+    const theme = readThemeArchive(readFileSync(new URL(`../../docs/examples/themes/${file}.zip`, import.meta.url)))
+    assert.equal(theme.manifest.colors.main, '#ffffff')
+    assert.equal(theme.manifest.appearance, 'light')
+    assert.ok(theme.logos?.organization && theme.logos.team)
+    if (file === 'skoda-dark') {
+      assert.equal(theme.manifest.navigation?.appearance, 'dark')
+      assert.equal(theme.manifest.navigation?.colors.rail, '#00271d')
+      assert.equal(theme.manifest.navigation?.colors.sb, '#0e3a2f')
+    } else assert.equal(theme.manifest.navigation, undefined)
+  }
 })
