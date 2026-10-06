@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useCallback, useMemo, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useWorkflowDesignerAvailable } from '../components/features/workflow-designer/designer-availability'
 import type {
   WorkflowInstallationRecord,
   WorkflowRunRecord,
@@ -55,6 +56,8 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const isWorkflowAdmin =
     isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
+  // The visual designer needs a wide screen; a phone shows no way into it.
+  const designerAvailable = useWorkflowDesignerAvailable()
 
   const [searchParams, setSearchParams] = useSearchParams()
   const searchQuery = searchParams.get('search') ?? ''
@@ -218,6 +221,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   addColumn(
     'workflows',
     <WorkflowsListColumn
+      designerAvailable={designerAvailable}
       failedRunsCount={failedRuns.length}
       filteredTemplates={filteredTemplates}
       key="workflows"
@@ -256,6 +260,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
               },
             )
           }
+          canEdit={designerAvailable}
           onEdit={() =>
             void navigate(`${WORKFLOW_DESIGNER_PATH}/${selectedTemplate.id}`, {
               state: {
@@ -355,7 +360,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   return (
     <section className="flex h-full w-full min-h-0 flex-col">
       <ScreenHeader
-        actions={isWorkflowAdmin ? [{
+        actions={isWorkflowAdmin && designerAvailable ? [{
           id: 'new-workflow',
           label: t('newWorkflow'),
           onSelect: openNewWorkflow,

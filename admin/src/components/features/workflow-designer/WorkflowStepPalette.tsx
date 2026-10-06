@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { nodeThemes } from '../../../lib/workflow-designer/constants'
 import type { StepMenuGroup, WorkflowCanvasNodeType } from '../../../lib/workflow-designer/types'
-import type { CanvasTool } from '../../../pages/workflow-designer/useWorkflowViewport'
+import type { CanvasTool } from '../../../lib/workflow-designer/viewport'
 import { Icon, type IconName } from '../../primitives/icons'
 
 /**

@@ -191,6 +191,8 @@
   "openStepSettings": "Open step settings",
   "panTool": "Move around (H)",
   "selectTool": "Select (V)",
+  "designerNeedsLargerScreen": "The workflow designer needs a larger screen. Open this workflow on a tablet or a computer.",
+  "noWorkflowsSmallScreen": "No workflows yet. Build one on a tablet or a computer.",
   "runStatus": {
     "pending": "Pending",
     "running": "Running",

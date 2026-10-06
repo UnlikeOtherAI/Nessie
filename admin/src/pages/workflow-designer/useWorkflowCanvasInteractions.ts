@@ -26,8 +26,7 @@ import type { CanvasPoint, WorkflowViewport } from '../../lib/workflow-designer/
  * Dragging steps and drawing connections. Both happen in world coordinates:
  * a pointer's movement is divided by the zoom before it moves a step, and a
  * connection being drawn follows the pointer's world position, so the canvas
- * behaves the same at every zoom. A press on a step that never moved is a
- * tap, which the page uses to open the step's settings on a phone.
+ * behaves the same at every zoom.
  */
 
 type UseWorkflowCanvasInteractionsInput = {
@@ -36,7 +35,6 @@ type UseWorkflowCanvasInteractionsInput = {
   nodes: WorkflowCanvasNode[]
   setNodes: Dispatch<SetStateAction<WorkflowCanvasNode[]>>
   setSelectedNodeId: Dispatch<SetStateAction<string | null>>
-  onNodeTap?: (nodeId: string) => void
   /** The hand tool pans from anywhere, so a press on a step is not a drag then. */
   effectiveToolRef: MutableRefObject<'pan' | 'select'>
   /** The pointer's world position, read from the live viewport. */
@@ -62,7 +60,6 @@ export const useWorkflowCanvasInteractions = ({
   nodes,
   setNodes,
   setSelectedNodeId,
-  onNodeTap,
   effectiveToolRef,
   toWorld,
   viewportRef,
@@ -186,19 +183,18 @@ export const useWorkflowCanvasInteractions = ({
   }, [draftConnection, finishDraftConnection, hoveredHandle])
 
   useEffect(() => {
-    const stopNodeDrag = (pointerId?: number): WorkflowNodeDragState | null => {
+    const stopNodeDrag = (pointerId?: number) => {
       const dragState = dragStateRef.current
       if (!dragState) {
-        return null
+        return
       }
 
       if (typeof pointerId === 'number' && dragState.pointerId !== pointerId) {
-        return null
+        return
       }
 
       dragStateRef.current = null
       setIsDraggingNode(false)
-      return dragState
     }
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -252,10 +248,7 @@ export const useWorkflowCanvasInteractions = ({
     }
 
     const handlePointerUp = (event: PointerEvent) => {
-      const ended = stopNodeDrag(event.pointerId)
-      if (ended && !ended.moved) {
-        onNodeTap?.(ended.nodeId)
-      }
+      stopNodeDrag(event.pointerId)
 
       const target = event.target
       const releasedOverHandle =
@@ -290,7 +283,7 @@ export const useWorkflowCanvasInteractions = ({
       document.removeEventListener('pointercancel', handlePointerCancel)
       window.removeEventListener('blur', handleWindowBlur)
     }
-  }, [draftConnection, hoveredHandle, finishDraftConnection, onNodeTap, setNodes, toWorld, viewportRef])
+  }, [draftConnection, hoveredHandle, finishDraftConnection, setNodes, toWorld, viewportRef])
 
   const handleNodePointerDown = (
     event: ReactPointerEvent<HTMLDivElement>,
