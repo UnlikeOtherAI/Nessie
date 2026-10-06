@@ -20,8 +20,8 @@ export const lastSeen = (iso: string | undefined, now: number): string => {
 }
 
 export const accessLabel = (access: ComputerAccess, teamName: string): string =>
-  access.kind === 'yours' ? 'Yours' : access.kind === 'person' ? `Shared with you by ${access.by}`
-    : access.kind === 'team' ? `Everyone in ${teamName}, you included` : `Members of ${access.name}, you included`
+  access.kind === 'yours' ? 'Yours' : access.kind === 'person' ? `Shared by ${access.by}`
+    : access.kind === 'team' ? `Everyone in ${teamName}` : `Project: ${access.name}`
 
 type ComputersTableProps = {
   computers: ComputerSummary[]
@@ -53,11 +53,11 @@ export const ComputersTable = ({ computers, empty, now, onOpen, teamName }: Comp
                 <span className="truncate font-medium text-[color:var(--tx)]">{computer.name}</span>
                 <Pill height="control" title={presence.title} tone={presence.tone} uppercase={false}>{presence.label}</Pill>
               </span>
-              <span className="truncate text-xs text-[color:var(--tx3)]">
+              <span className="whitespace-normal text-xs text-[color:var(--tx3)]">
                 {OS_LABELS[computer.os]} · last seen {lastSeen(computer.lastSeenAt, now)}
                 <span className="sm:hidden"> · {accessLabel(computer.access, teamName)}</span>
               </span>
-              <span className="truncate text-xs text-[color:var(--tx3)] sm:hidden">
+              <span className="whitespace-normal text-xs text-[color:var(--tx3)] sm:hidden">
                 {computer.agents.length ? `Agents: ${computer.agents.join(', ')}` : 'No agent yet'}
               </span>
             </span>
@@ -65,11 +65,13 @@ export const ComputersTable = ({ computers, empty, now, onOpen, teamName }: Comp
         )
       } },
       { key: 'access', header: 'Access', secondary: true,
-        render: (computer) => <span className="text-sm text-[color:var(--tx2)]">{accessLabel(computer.access, teamName)}</span> },
+        render: (computer) => (
+          <span className="whitespace-normal text-sm text-[color:var(--tx2)]">{accessLabel(computer.access, teamName)}</span>
+        ) },
       { key: 'agents', header: 'Agents', secondary: true, render: (computer) => computer.agents.length ? (
-        <span className="text-sm text-[color:var(--tx2)]">{computer.agents.join(', ')}</span>
+        <span className="whitespace-normal text-sm text-[color:var(--tx2)]">{computer.agents.join(', ')}</span>
       ) : (
-        <span className={`text-sm ${computer.access.kind === 'yours' ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx3)]'}`}>
+        <span className={`whitespace-normal text-sm ${computer.access.kind === 'yours' ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx3)]'}`}>
           {computer.access.kind === 'yours' ? 'None yet — open it to choose' : 'None'}
         </span>
       ) },

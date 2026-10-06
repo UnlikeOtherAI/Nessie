@@ -121,7 +121,7 @@ export const ComputersHome = ({
                 />
                 {firstTime && data.computers.length > 0 ? (
                   <p className="text-sm text-[color:var(--tx2)]">
-                    These were set up by other people. To add a computer of your own, start with{' '}
+                    You can use all of these; other people set them up. To add a computer of your own, start with{' '}
                     <button className="text-[color:var(--lnk)] hover:underline" onClick={() => setTab('install')} type="button">
                       Step 1 · Install
                     </button>
