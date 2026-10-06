@@ -9,7 +9,6 @@ import {
 import type { ExecutorDescriptorRevisionView } from '../../../facades/executors/local-mcp'
 import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
-import { ExecutorCodingSessions } from './ExecutorCodingSessions'
 import { executorObservedAge } from './executor-presentation'
 
 /**
@@ -29,13 +28,12 @@ import { executorObservedAge } from './executor-presentation'
  * - `kelpieDevices: []` — Kelpie answered and no browser did: the remedy is
  *   to open Kelpie on a device, not to install it.
  *
- * The built-in coding bridge also lists the sessions open on the machine,
- * with Close for the person who paired it (`ExecutorCodingSessions`).
+ * The sessions the built-in coding bridge has open are listed on the
+ * computer's Sessions tab, with Close for the person who paired it.
  */
 
 export type ExecutorLocalMcpPanelProps = {
   descriptorRevisions?: readonly ExecutorDescriptorRevisionView[]
-  executorId: string
   localMcp?: ExecutorLocalMcpReport
 }
 
@@ -131,7 +129,7 @@ const KelpieInventory = ({ status }: { status: ExecutorLocalMcpStatus }) => {
   )
 }
 
-const ServerStatusBlock = ({ executorId, status }: { executorId: string; status: ExecutorLocalMcpStatus }) => (
+const ServerStatusBlock = ({ status }: { status: ExecutorLocalMcpStatus }) => (
   <div className="border-b border-[color:var(--sep)] py-3 text-sm">
     <div className="flex flex-wrap items-center gap-2">
       <span className="font-medium text-[color:var(--tx)]">{serverDisplayName(status.server)}</span>
@@ -142,13 +140,11 @@ const ServerStatusBlock = ({ executorId, status }: { executorId: string; status:
     </div>
     {!status.available ? <p className="mt-1 text-[color:var(--tx2)]">{unavailableCopy(status)}</p> : null}
     <KelpieInventory status={status} />
-    <ExecutorCodingSessions executorId={executorId} status={status} />
   </div>
 )
 
 export const ExecutorLocalMcpPanel = ({
   descriptorRevisions,
-  executorId,
   localMcp,
 }: ExecutorLocalMcpPanelProps) => {
   // Only the active revision's names carry a question worth asking — a
@@ -174,7 +170,7 @@ export const ExecutorLocalMcpPanel = ({
         </p>
       ) : null}
       {statuses.map((status) => (
-        <ServerStatusBlock executorId={executorId} key={status.server} status={status} />
+        <ServerStatusBlock key={status.server} status={status} />
       ))}
       {unreported.map((name) => (
         <div className="border-b border-[color:var(--sep)] py-3 text-sm" key={name}>

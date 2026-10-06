@@ -8,7 +8,7 @@ import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { RecipientBar } from '../../../shared/RecipientBar'
 import { NessieComputerIcon } from './computer-glyphs'
-import type { ComputerDetail } from './computer-page-model'
+import type { ComputerAllowed } from './computer-page-model'
 import { OS_LABELS, type ComputerOs, type ComputersShell, type DownloadsManifest } from './computers-home-model'
 import { CopyAddress } from './CopyAddress'
 import { MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
@@ -44,7 +44,7 @@ export type AddComputerDialogProps = {
   /** The people who could be given access, drawn by the same control that addresses a message. */
   users: UserRecord[]
   /** What the computer reported once the code was accepted: its name and what it shares. */
-  verified: { allowed: ComputerDetail['allowed']; machineName: string; os: ComputerOs }
+  verified: { allowed: ComputerAllowed; machineName: string; os: ComputerOs }
 }
 
 const StepStrip = ({ current }: { current: AddStep }) => (
@@ -235,7 +235,7 @@ const AddComputerFlow = ({
                 <ul className="grid gap-3 rounded-lg border border-[color:var(--sep)] p-4">
                   <AllowedLine items={verified.allowed.folders} label="Folders agents may read" />
                   <AllowedLine items={verified.allowed.programs} label="Programs agents may run" />
-                  <AllowedLine items={verified.allowed.websites} label="Websites agents may use" />
+                  <AllowedLine items={verified.allowed.apps} label="Apps agents may use" />
                 </ul>
                 <p className="text-xs text-[color:var(--tx3)]">Change these any time in Nessie Computer on {machine}; this page follows.</p>
               </>

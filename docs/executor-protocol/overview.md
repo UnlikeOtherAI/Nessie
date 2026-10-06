@@ -928,7 +928,7 @@ operations reject it. New nested paths must already have a safe host parent;
 this primitive does not create host directories.
 
 `team.promote` has no model-facing worker schema. Instead, **Your reviewed
-drafts** (also a computer's Changes to review) shows only reviews from runs the
+drafts** (also a computer's Waiting for your approval, on its Activity tab) shows only reviews from runs the
 current user originated. That person prepares a single-use continuation, then
 supplies a fresh password before confirmation. The server rechecks the exact
 acknowledged review result digest, manifest digest, originating run/user/agent,

@@ -1,105 +1,131 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Recipient } from '../../../../lib/channel-compose-recipients'
 import type { UserRecord } from '../../../../lib/api-client'
 import { RecipientBar } from '../../../shared/RecipientBar'
 import { Switch } from '../../../primitives/Switch'
 import { Section } from '../../../shared/PageBody'
-import type { ComputerDetail } from './computer-page-model'
+import type { ComputerDetail, ComputerPageActions } from './computer-page-model'
 
-type ComputerSharingTabProps = { computer: ComputerDetail; mine: boolean; teamName: string; users: UserRecord[] }
+type ComputerSharingTabProps = {
+  actions: ComputerPageActions
+  computer: ComputerDetail
+  pending: boolean
+  teamName: string
+  users: UserRecord[]
+}
+
+type Role = 'admin' | 'use'
 
 /**
  * Who can use it: the whole team with one switch, named people with Can use or
  * Admin, projects. Sharing with the team or a project also lets the team's
- * administrators manage the computer, and the page says so.
+ * administrators manage the computer, and the page says so. Every change
+ * applies at once.
  */
-export const ComputerSharingTab = ({ computer, mine, teamName, users }: ComputerSharingTabProps) => {
-  const [everyone, setEveryone] = useState(computer.sharing.everyoneInTeam)
-  const [shared, setShared] = useState(computer.sharing.people)
-  const [projects, setProjects] = useState(computer.sharing.projects)
-  const [pending, setPending] = useState<Recipient[]>([])
-  const [role, setRole] = useState<'admin' | 'use'>('use')
-  const nameOf = (id: string) => users.find((user) => user.id === id)?.displayName ?? id
-  const available = users.filter((user) => !shared.some((entry) => entry.name === user.displayName))
+export const ComputerSharingTab = ({ actions, computer, pending, teamName, users }: ComputerSharingTabProps) => {
+  const { t } = useTranslation('computerPage')
+  const [adding, setAdding] = useState<Recipient[]>([])
+  const [role, setRole] = useState<Role>('use')
+  const [project, setProject] = useState('')
+  const sharing = computer.sharing
+  if (!sharing) {
+    return <Section title={t('people.title')}><p className="text-sm text-[color:var(--tx2)]">{t('people.adminsOnly')}</p></Section>
+  }
+  const candidates = new Set(sharing.candidates.people.map((person) => person.id))
+  const available = users.filter((user) => candidates.has(user.id))
+  const roleSelect = (value: Role, label: string, onChange: (next: Role) => void) => (
+    <select aria-label={label} className="admin-input" disabled={pending}
+      onChange={(event) => onChange(event.target.value as Role)} value={value}>
+      <option value="use">{t('people.canUse')}</option>
+      <option value="admin">{t('people.admin')}</option>
+    </select>
+  )
   return (
     <div className="grid gap-8">
-      <Section
-        description="They can start any agent allowed on the Agents tab, for their own work. Letting the whole team or a project use it also lets the team’s administrators manage it."
-        title="Who can use it"
-      >
+      <Section description={t('people.description')} title={t('people.title')}>
         <div className="grid gap-4">
           <div className="flex items-center justify-between gap-3 rounded-lg border border-[color:var(--sep)] px-4 py-3">
             <span className="grid gap-0.5">
-              <span className="text-sm font-medium text-[color:var(--tx)]">Everyone in {teamName}</span>
-              <span className="text-xs text-[color:var(--tx3)]">Everyone who is in the team now or joins later.</span>
+              <span className="text-sm font-medium text-[color:var(--tx)]">{t('people.everyone', { team: teamName })}</span>
+              <span className="text-xs text-[color:var(--tx3)]">{t('people.everyoneHint')}</span>
             </span>
-            <Switch checked={everyone} disabled={!mine} label={`Everyone in ${teamName} can use ${computer.name}`} onChange={setEveryone} />
+            <Switch checked={sharing.everyoneInTeam} disabled={pending}
+              label={t('people.everyoneLabel', { name: computer.name, team: teamName })}
+              onChange={(enabled) => actions.onShare({ enabled, kind: 'team' })} />
           </div>
           <ul className="divide-y divide-[color:var(--sep)]">
-            <li className="flex items-center gap-3 py-3">
-              <span className="min-w-0 flex-1 text-sm text-[color:var(--tx)]">{computer.sharing.owner}</span>
-              <span className="text-xs text-[color:var(--tx3)]">Owner</span>
+            <li className="flex min-h-11 items-center gap-3 py-3">
+              <span className="min-w-0 flex-1 text-sm text-[color:var(--tx)]">{sharing.owner}</span>
+              <span className="text-xs text-[color:var(--tx3)]">{t('people.owner')}</span>
             </li>
-            {shared.map((entry) => (
-              <li className="flex items-center gap-3 py-3" key={entry.name}>
+            {sharing.people.map((entry) => (
+              <li className="flex items-center gap-3 py-3" key={entry.id}>
                 <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">{entry.name}</span>
                 <span className="w-28 shrink-0">
-                  <select aria-label={`Access for ${entry.name}`} className="admin-input" disabled={!mine}
-                    onChange={(event) => setShared(shared.map((other) => other.name === entry.name
-                      ? { ...other, role: event.target.value as 'admin' | 'use' } : other))}
-                    value={entry.role}>
-                    <option value="use">Can use</option>
-                    <option value="admin">Admin</option>
-                  </select>
+                  {roleSelect(entry.role, t('people.accessFor', { name: entry.name }),
+                    (next) => actions.onShare({ kind: 'person', role: next, userId: entry.id }))}
                 </span>
-                {mine ? (
-                  <button className="admin-button admin-button-secondary" onClick={() => setShared(shared.filter((other) => other !== entry))}
-                    type="button">Remove</button>
-                ) : null}
+                <button className="admin-button admin-button-secondary" disabled={pending}
+                  onClick={() => actions.onShare({ kind: 'person', role: null, userId: entry.id })} type="button">
+                  {t('people.remove')}
+                </button>
               </li>
             ))}
           </ul>
-          {mine ? (
+          {available.length ? (
             <form className="grid gap-3" onSubmit={(event) => {
               event.preventDefault()
-              if (pending.length) {
-                setShared([...shared, ...pending.map((recipient) => ({ name: nameOf(recipient.id), role }))])
-              }
-              setPending([])
+              for (const recipient of adding) actions.onShare({ kind: 'person', role, userId: recipient.id })
+              setAdding([])
             }}>
-              <RecipientBar agents={[]} label="Add people" onChange={setPending} placeholder="Search people"
-                recipients={pending} token={null} users={available} />
+              <RecipientBar agents={[]} label={t('people.add')} onChange={setAdding} placeholder={t('people.search')}
+                recipients={adding} token={null} users={available} />
               <div className="flex flex-wrap items-end gap-3">
-                <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">Access
-                  <select className="admin-input" onChange={(event) => setRole(event.target.value as 'admin' | 'use')} value={role}>
-                    <option value="use">Can use</option>
-                    <option value="admin">Admin</option>
-                  </select>
+                <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">{t('people.access')}
+                  {roleSelect(role, t('people.access'), setRole)}
                 </label>
-                <button className="admin-button admin-button-primary" disabled={!pending.length} type="submit">
-                  {pending.length > 1 ? `Add ${pending.length} people` : 'Add person'}
+                <button className="admin-button admin-button-primary" disabled={!adding.length || pending} type="submit">
+                  {t('people.addCount', { count: Math.max(1, adding.length) })}
                 </button>
               </div>
             </form>
           ) : null}
         </div>
       </Section>
-      <Section description="Members of these projects can use it for that project’s work." title="Projects">
-        {projects.length ? (
+      <Section description={t('projects.description')} title={t('projects.title')}>
+        {sharing.projects.length ? (
           <ul className="divide-y divide-[color:var(--sep)]">
-            {projects.map((name) => (
-              <li className="flex items-center gap-3 py-3" key={name}>
-                <span className="min-w-0 flex-1 text-sm text-[color:var(--tx)]">{name}</span>
-                <span className="text-xs text-[color:var(--tx3)]">Can use</span>
-                {mine ? (
-                  <button className="admin-button admin-button-secondary" onClick={() => setProjects(projects.filter((other) => other !== name))}
-                    type="button">Remove</button>
-                ) : null}
+            {sharing.projects.map((entry) => (
+              <li className="flex items-center gap-3 py-3" key={entry.id}>
+                <span className="min-w-0 flex-1 text-sm text-[color:var(--tx)]">{entry.name}</span>
+                <span className="text-xs text-[color:var(--tx3)]">{t('people.canUse')}</span>
+                <button className="admin-button admin-button-secondary" disabled={pending}
+                  onClick={() => actions.onShare({ enabled: false, kind: 'project', projectId: entry.id })} type="button">
+                  {t('people.remove')}
+                </button>
               </li>
             ))}
           </ul>
-        ) : <p className="text-sm text-[color:var(--tx3)]">No project yet.</p>}
-        {mine ? <button className="admin-button admin-button-secondary justify-self-start" type="button">Add a project</button> : null}
+        ) : <p className="text-sm text-[color:var(--tx3)]">{t('projects.none')}</p>}
+        {sharing.candidates.projects.length ? (
+          <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
+            event.preventDefault()
+            if (project) actions.onShare({ enabled: true, kind: 'project', projectId: project })
+            setProject('')
+          }}>
+            <label className="grid min-w-0 flex-1 gap-1 text-xs font-medium text-[color:var(--tx2)]">{t('projects.choose')}
+              <select className="admin-input" disabled={pending} onChange={(event) => setProject(event.target.value)}
+                value={project}>
+                <option value="">{t('projects.placeholder')}</option>
+                {sharing.candidates.projects.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+              </select>
+            </label>
+            <button className="admin-button admin-button-secondary" disabled={!project || pending} type="submit">
+              {t('projects.add')}
+            </button>
+          </form>
+        ) : null}
       </Section>
     </div>
   )

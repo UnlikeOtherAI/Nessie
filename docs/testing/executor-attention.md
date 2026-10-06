@@ -7,8 +7,8 @@ keyboard and touch activation still open machine detail.
 
 `pnpm --filter @nessie/admin test:e2e:executor-lease` renders the real
 composer, with the lease chip the launcher hook hands it, a reply panel's
-composer with the chip scoped to its root (`?view=reply&root=`), and the machine
-detail page's Activity tab, over runner-supplied API answers. It pins that the
+composer with the chip scoped to its root (`?view=reply&root=`), and the
+computer's own page on its Sessions tab, over runner-supplied API answers. It pins that the
 holder sees "Minis · local apps · until HH:MM · End" beside Run on a computer
 only once the composer opens (its at-rest height is the member's), that
 another member asking about the same thread sees nothing, that End posts for
@@ -17,26 +17,27 @@ launcher dialog carries the lease and its End, that a room's launch — which
 carries only in its own reply thread — puts no chip and no dot on the room's
 composer but a chip with a whole End in that reply panel's composer at desktop
 and phone width, and none in another reply thread's, and that the machine's
-*Local apps in use* list names agent, conversation, person and last use — or
+*Apps in use* list names agent, conversation, person and until when — or
 says it may not — with End on screen at phone width. Screenshots go to
 `e2e/screenshots/executor-lease/`. Who gets which answer is the API's job and
 is covered by `api/test/executor-lease-routes.test.ts`.
 
 `pnpm --filter @nessie/admin test:e2e:executor-coding-sessions` renders the
-real executor page on its Sessions tab, whose Local apps section lists the
-coding bridge's open sessions, over runner-supplied API answers. It pins that
-each row names the title, its status in words (Working, Waiting for input,
-Interrupted), why it stopped as a sentence rather than a categorical name, the
-coding agent, folder, the driving agent or
-"an agent you cannot see" and its last update; that the pairing owner's Close
-posts exactly that row's `{ownerKey, sessionId}`, reads "Closing…" at once
-and loses its button, and that the row goes without a reload once a later
-answer no longer carries it (the list is re-read every 20 s while a close
+real computer page on its Sessions tab, which lists the coding bridge's
+sessions running now and earlier, over runner-supplied API answers. It pins
+that each row names the title, its status in words (Working, Waiting for the
+agent, Finished), why it stopped as a sentence rather than a categorical name,
+the driving agent only when the reader may see it, the coding program and when
+it was last active; that the pairing owner's Close posts exactly that row's
+`{ownerKey, sessionId}`, reads "Closing…" at once and loses its button, and
+that the row leaves Running now without a reload once a later answer no longer
+carries it (the list is re-read every 20 s while a close
 waits); that another administrator sees the same list with no Close and the
 sentence saying who can; that at phone width every Close is on screen, and a
 Close refused because the session already left the report shows the refusal
-and drops the row; and that a bridge the daemon did not ask shows "Open
-coding sessions have not been checked yet" and asks nothing. A ticket's own
+and loses its Close; and that a bridge the daemon did not ask says the
+computer has not said yet which sessions are open, and reads no session
+list. A ticket's own
 session names its ticket as a link and "ticket work under Ondrej's standing
 access", or says only whose access it runs under when the reader cannot read
 the ticket's project. Screenshots go
