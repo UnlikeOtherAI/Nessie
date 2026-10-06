@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Icon } from '../../../primitives/icons'
 
 /** The address Nessie Computer asks for before it shows a code, copied in one press. */
 export const CopyAddress = ({ address }: { address: string }) => {
+  const { t } = useTranslation('computersHome')
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {
@@ -15,8 +17,8 @@ export const CopyAddress = ({ address }: { address: string }) => {
     <span className="inline-flex items-center gap-1.5 rounded-md border border-[color:var(--sep)] bg-[color:var(--panel)] py-0.5
       pl-2 pr-1 align-middle font-mono text-[13px] text-[color:var(--tx)]">
       {address}
-      <button aria-label={`Copy ${address}`} className="admin-button admin-button-secondary !px-1.5 !py-1" onClick={() => void copy()}
-        type="button">
+      <button aria-label={t('copyAddress', { address })} className="admin-button admin-button-secondary !px-1.5 !py-1"
+        onClick={() => void copy()} type="button">
         <Icon name={copied ? 'check' : 'copy'} size="sm" />
       </button>
     </span>

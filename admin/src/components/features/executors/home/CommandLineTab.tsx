@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ComputersShell, DownloadsManifest } from './computers-home-model'
 import { ConnectItRow } from './ConnectItRow'
 import { InstallTerminal } from './InstallTerminal'
@@ -11,18 +12,16 @@ type CommandLineTabProps = {
 
 /** The terminal install: Homebrew on a Mac, the signed APT and RPM repositories on Linux. */
 export const CommandLineTab = ({ manifest, nessieAddress, onAddComputer, shell }: CommandLineTabProps) => {
+  const { t } = useTranslation('computersHome')
   const visitorOs = shell.kind === 'web' ? shell.visitorOs : shell.os
   return (
     <div className="grid gap-6">
       <div className="grid max-w-2xl gap-1">
-        <p className="text-base text-[color:var(--tx)]">Install Nessie Computer from a terminal on that machine.</p>
-        <p className="text-sm text-[color:var(--tx2)]">
-          Pick the system, press Copy, and paste the lines into a terminal on the computer the agent should use.
-          Linux has no Homebrew build: its packages come signed from Nessie’s own repository.
-        </p>
+        <p className="text-base text-[color:var(--tx)]">{t('cli.lead')}</p>
+        <p className="text-sm text-[color:var(--tx2)]">{t('cli.body')}</p>
       </div>
       <InstallTerminal defaultShell={visitorOs === 'macos' ? 'homebrew' : 'apt'} manifest={manifest} />
-      <ConnectItRow heading="Then connect it" nessieAddress={nessieAddress} onAddComputer={onAddComputer} />
+      <ConnectItRow heading={t('connectRow.then')} nessieAddress={nessieAddress} onAddComputer={onAddComputer} />
     </div>
   )
 }

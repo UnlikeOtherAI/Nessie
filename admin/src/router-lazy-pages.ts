@@ -78,10 +78,10 @@ export const AgentStoreSubmissionPage = lazy(() =>
   import('./pages/admin/AgentStoreSubmissionPage').then((m) => ({ default: m.AgentStoreSubmissionPage })),
 )
 export const ComputersPage = lazy(() =>
-  import('./pages/ExecutorsPage').then((m) => ({ default: m.ComputersPage })),
+  import('./pages/ComputersPage').then((m) => ({ default: m.ComputersPage })),
 )
 export const YourComputersPage = lazy(() =>
-  import('./pages/ExecutorsPage').then((m) => ({ default: m.YourComputersPage })),
+  import('./pages/ComputersPage').then((m) => ({ default: m.YourComputersPage })),
 )
 export const ExecutorSessionPage = lazy(() =>
   import('./pages/ExecutorSessionPage').then((m) => ({ default: m.ExecutorSessionPage })),

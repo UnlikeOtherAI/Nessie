@@ -1,9 +1,10 @@
 # Executor inventory and session evaluations
 
-The permissions-review queue and badges are retired. The historical
-`test:e2e:executor-attention` command now verifies that the real sidebar and
-executor table render without review badges or attention requests, and that
-keyboard and touch activation still open machine detail.
+The permissions-review queue, its badges and the `test:e2e:executor-attention`
+suite are retired. `test:e2e:computers-home` draws the Computers table beside
+the real sidebar and checks that a row opens its computer from the keyboard;
+`test:e2e:executor-pairing` covers the wired Add a computer dialog
+([pairing](../executor-pairing.md#protocol-and-verification)).
 
 `pnpm --filter @nessie/admin test:e2e:executor-lease` renders the real
 composer, with the lease chip the launcher hook hands it, a reply panel's

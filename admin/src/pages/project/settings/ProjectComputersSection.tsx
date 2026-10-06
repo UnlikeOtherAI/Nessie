@@ -1,11 +1,16 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
-import { ExecutorsTable } from '../../../components/features/executors/ExecutorsTable'
+import { ComputersTable } from '../../../components/features/executors/home/ComputersTable'
+import { useComputerSummaries } from '../../../components/features/executors/home/useComputersHomeData'
 import { Popover } from '../../../components/overlays/Popover'
 import { Section } from '../../../components/shared/PageBody'
 import { QueryState } from '../../../components/shared/QueryState'
 import { useExecutors } from '../../../facades/executors/hooks'
+import { activeTeam } from '../../../lib/teams'
+import { computerPath } from '../../../navigation/computers'
+import { usePrewarm } from '../../../navigation/prewarm'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
 /** A computer's Sharing tab, where a project is added to its audience. */
 const sharingPath = (executorId: string): string => `/admin/computers/${executorId}?tab=sharing`
@@ -75,8 +80,12 @@ const ShareComputerMenu = () => {
  */
 export const ProjectComputersSection = ({ projectId }: { projectId: string }) => {
   const { t } = useTranslation('projects')
+  const { t: words } = useTranslation('computersHome')
+  const { me } = useAuthSession()
   const navigate = useNavigate()
+  const prewarm = usePrewarm()
   const executorsQuery = useExecutors(projectId)
+  const summaries = useComputerSummaries()
 
   return (
     <Section
@@ -90,11 +99,13 @@ export const ProjectComputersSection = ({ projectId }: { projectId: string }) =>
         query={executorsQuery}
       >
         {() => (
-          <ExecutorsTable
-            emptyMessage={t('projectSettings.computers.empty')}
-            executors={executorsQuery.data ?? []}
-            isLoading={false}
-            onOpen={(id) => void navigate(`/admin/computers/${id}`)}
+          <ComputersTable
+            computers={summaries(executorsQuery.data ?? [])}
+            empty={<p className="py-12 text-center text-sm text-[color:var(--tx3)]">{t('projectSettings.computers.empty')}</p>}
+            now={Date.now()}
+            onOpen={(id) => void navigate(computerPath(id))}
+            onPrewarm={(id) => prewarm(computerPath(id))}
+            teamName={activeTeam(me)?.label ?? words('team.yours')}
           />
         )}
       </QueryState>

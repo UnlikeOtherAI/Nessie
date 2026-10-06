@@ -4,8 +4,9 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation } from 'react-router-dom'
 import {
-  AddComputerDialog, type AddStep, type ConnectState,
+  ADD_STEPS, AddComputerDialog, type AddConnection,
 } from '../../src/components/features/executors/home/AddComputerDialog'
+import { COMPUTER_DOWNLOADS } from '../../src/components/features/executors/home/computer-downloads'
 import { ComputerPage } from '../../src/components/features/executors/home/ComputerPage'
 import { ComputersHome } from '../../src/components/features/executors/home/ComputersHome'
 import type { ComputerDetail } from '../../src/components/features/executors/home/computer-page-model'
@@ -18,15 +19,18 @@ import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import '../../src/styles.css'
 
 /**
- * The Computers screens over mock data, for approving the design before the
- * facade exists. Switches, all in the query string:
+ * The Computers screens over mock data, the same components the routed page
+ * fills from the API. Switches, all in the query string:
  *   state=first|some      first: nothing of the reader's own (team machines stay)
  *   tab=install|cli|computers   the home tab; absent, the state decides
  *   help=0|1              help rail closed or open; absent, open on a wide screen only
  *   os=mac|windows|linux|none   the browser's own platform
  *   desktop=1             read inside Nessie Desktop on a Windows PC
  *   drafts=N              folder edits waiting for approval
- *   add=1&step=1..5&connect=checking|connected&how=1&code=bad
+ *   downloads=live        what is really published today (computer-downloads.ts);
+ *                         absent, every channel as it will read once published
+ *   add=1&step=installed|code|enter|testing|connected|share
+ *        &connect=waiting|slow|online|cancelled&how=1&code=bad
  *   page=computer&tab=overview|agents|people|sessions|activity&access=yours|team
  *   theme=<id>            a built-in theme; the product default, nessie, when absent
  */
@@ -46,24 +50,25 @@ const USERS: UserRecord[] = PEOPLE.map((name, index) => ({
 }))
 
 const yours: ComputerSummary[] = [
-  { access: { kind: 'yours' }, agents: ['CTO', 'Scout'], id: 'studio-mac', lastSeenAt: minutesAgo(2), name: 'Studio Mac',
+  { access: { kind: 'yours' }, id: 'studio-mac', lastSeenAt: minutesAgo(2), name: 'Studio Mac',
     os: 'macos', presence: 'online', running: 1 },
-  { access: { kind: 'yours' }, agents: [], id: 'thinkpad', lastSeenAt: minutesAgo(60 * 24 * 3), name: 'Ondrej’s ThinkPad',
+  { access: { kind: 'yours' }, id: 'thinkpad', lastSeenAt: minutesAgo(60 * 24 * 3), name: 'Ondrej’s ThinkPad',
     os: 'linux', presence: 'offline', running: 0 },
 ]
 const sharedWithYou: ComputerSummary[] = [
-  { access: { by: 'Marek Novák', kind: 'person' }, agents: ['Scout'], id: 'marek-pc', lastSeenAt: minutesAgo(11),
+  { access: { by: 'Marek Novák', kind: 'person' }, id: 'marek-pc', lastSeenAt: minutesAgo(11),
     name: 'Marek’s PC', os: 'windows', presence: 'online', running: 0 },
 ]
 const team: ComputerSummary[] = [
-  { access: { kind: 'team' }, agents: ['CTO', 'Release bot'], id: 'build-server', lastSeenAt: minutesAgo(0),
+  { access: { kind: 'team' }, id: 'build-server', lastSeenAt: minutesAgo(0),
     name: 'Build server', os: 'linux', presence: 'online', running: 3 },
-  { access: { kind: 'project', name: 'Website relaunch' }, agents: [], id: 'render-box', lastSeenAt: minutesAgo(60 * 30),
+  { access: { kind: 'project', name: 'Website relaunch' }, id: 'render-box', lastSeenAt: minutesAgo(60 * 30),
     name: 'Render box', os: 'windows', presence: 'paused', running: 0 },
 ]
 
 const studioMac: ComputerDetail = {
   ...yours[0]!,
+  agents: ['CTO', 'Scout'],
   agentChoices: [
     { allowed: true, name: 'CTO', role: 'Engineering lead' },
     { allowed: true, name: 'Scout', role: 'Research' },
@@ -100,32 +105,25 @@ const studioMac: ComputerDetail = {
     projects: ['Website relaunch'] },
 }
 
-const manifest: DownloadsManifest = {
+// Every channel as web/src/pages/executor-setup.tsx prints it, for pictures of
+// the page once each is published; `downloads=live` draws what is published today.
+const published: DownloadsManifest = {
   apt: [
-    '# Debian 12+ and Ubuntu 22.04+',
-    'curl -fsSL https://packages.nessie.works/nessie-computer.asc | sudo tee /etc/apt/keyrings/nessie-computer.asc >/dev/null',
-    'echo "deb [signed-by=/etc/apt/keyrings/nessie-computer.asc] https://packages.nessie.works/apt stable main" '
-      + '| sudo tee /etc/apt/sources.list.d/nessie-computer.list >/dev/null',
-    'sudo apt-get update && sudo apt-get install nessie-computer',
-    '# it then prints an eight-digit code: enter it here with Add a computer',
-    'nessie-computer login --api nessie',
+    'sudo apt-get update',
+    'sudo apt-get install -y curl ca-certificates',
+    'sudo install -d -m 0755 /etc/apt/keyrings',
+    'curl -fsSL https://packages.nessie.works/nessie-executor.asc | sudo tee /etc/apt/keyrings/nessie-executor.asc >/dev/null',
+    'echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/nessie-executor.asc] https://packages.nessie.works/apt stable main" '
+      + '| sudo tee /etc/apt/sources.list.d/nessie-executor.list >/dev/null',
+    'sudo apt-get update',
+    'sudo apt-get install nessie-executor',
   ],
   dnf: [
-    '# Fedora, Rocky Linux 9+ and AlmaLinux 9+',
-    'sudo curl -fsSL https://packages.nessie.works/nessie-computer.repo -o /etc/yum.repos.d/nessie-computer.repo',
-    'sudo dnf install nessie-computer',
-    '# it then prints an eight-digit code: enter it here with Add a computer',
-    'nessie-computer login --api nessie',
+    'sudo curl -fsSL https://packages.nessie.works/nessie-executor.repo -o /etc/yum.repos.d/nessie-executor.repo',
+    'sudo dnf install nessie-executor',
   ],
-  homebrew: [
-    '# macOS 15+, Apple Silicon',
-    'brew install --cask unlikeotherai/tap/nessie-computer',
-    '# then open Nessie Computer from Applications and choose Add team',
-  ],
-  macos: { requirement: 'macOS 15 or later · Apple Silicon', size: '48 MB', url: '/downloads/Nessie-Computer-macOS.dmg',
-    version: '1.4.0' },
-  windows: { requirement: 'Windows 10 or 11 · 64-bit', size: '62 MB', url: '/downloads/Nessie-Computer-Windows.msi',
-    version: '1.4.0' },
+  homebrew: ['brew install unlikeotherai/tap/nessie-executor'],
+  windows: { url: 'https://github.com/UnlikeOtherAI/Nessie/releases/download/executor-edge/Nessie-Executor-Windows.msi' },
 }
 
 const OS_PARAM: Record<string, ComputerOs> = { linux: 'linux', mac: 'macos', windows: 'windows' }
@@ -136,16 +134,23 @@ const Fixture = () => {
   const first = params.get('state') === 'first'
   const os = OS_PARAM[params.get('os') ?? 'mac']
   const shell: ComputersShell = params.get('desktop') === '1'
-    ? { kind: 'desktop', machineName: 'MINIS', os: 'windows' }
+    ? { kind: 'desktop', os: 'windows' }
     : { kind: 'web', ...(os ? { visitorOs: os } : {}) }
   const drafts = Number(params.get('drafts') ?? 0)
+  const computers = first ? team : [...yours, ...sharedWithYou, ...team]
   const data: ComputersHomeData = {
-    computers: first ? team : [...yours, ...sharedWithYou, ...team],
-    ...(drafts > 0 ? { drafts: { agent: 'Scout', computer: 'Studio Mac', count: drafts } } : {}),
+    computers, firstTime: first, total: computers.length,
+    ...(drafts > 0 ? { drafts: { computer: 'Studio Mac', count: drafts } } : {}),
   }
+  const manifest = params.get('downloads') === 'live' ? COMPUTER_DOWNLOADS : published
   const [adding, setAdding] = useState(params.get('add') === '1')
-  const step = Number(params.get('step') ?? 1) as AddStep
-  const connect = (params.get('connect') ?? 'checking') as ConnectState
+  const step = ADD_STEPS.find((value) => value === params.get('step')) ?? 'installed'
+  const machine = shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac'
+  const connection: AddConnection = {
+    machineName: machine, os: shell.kind === 'desktop' ? 'windows' : 'macos',
+    shares: { folders: ['nessie', 'shared'], programs: ['git *', 'pnpm *', 'node *'] },
+    state: (['slow', 'online', 'cancelled'] as const).find((value) => value === params.get('connect')) ?? 'waiting',
+  }
   const page = params.get('page')
   const computer: ComputerDetail = params.get('access') === 'team'
     ? { ...studioMac, access: { kind: 'team' }, sharing: { ...studioMac.sharing, everyoneInTeam: true, owner: 'Marek Novák' } }
@@ -165,31 +170,36 @@ const Fixture = () => {
             data={data}
             {...(params.get('help') === '0' ? { initialHelpOpen: false } : params.get('help') === '1' ? { initialHelpOpen: true } : {})}
             manifest={manifest}
-            nessieAddress="app.nessie.works"
+            nessieAddress="https://api.nessie.works"
             now={NOW}
             onAddComputer={() => setAdding(true)}
             onConnectThisComputer={() => setAdding(true)}
-            onOpenComputer={() => undefined}
+            onOpenComputer={(id) => { (window as { openedComputer?: string }).openedComputer = id }}
+            onPrewarmComputer={() => undefined}
             onReviewDrafts={() => undefined}
+            sessionsHref="/admin/computers/sessions"
             shell={shell}
             teamName={TEAM}
+            title="Computers"
           />
         )}
         <AddComputerDialog
-          initialCodeFailed={params.get('code') === 'bad'}
-          initialConnect={connect}
+          connection={connection}
+          {...(params.get('code') === 'bad' ? { initialCodeRefusal: 'invalid' as const } : {})}
           initialShowInstall={params.get('how') === '1'}
           initialStep={step}
           manifest={manifest}
-          nessieAddress="app.nessie.works"
+          nessieAddress="https://api.nessie.works"
           onClose={() => setAdding(false)}
+          onConnectThisComputer={async () => ({ ok: true })}
           onFinished={() => setAdding(false)}
+          onKeepWaiting={() => undefined}
+          onShare={async () => true}
+          onSubmitCode={async (code) => (code === '01234567' ? { ok: true } : { ok: false, refusal: 'invalid' })}
           open={adding}
           shell={shell}
           teamName={TEAM}
           users={USERS}
-          verified={{ allowed: studioMac.allowed, machineName: shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac',
-            os: shell.kind === 'desktop' ? 'windows' : 'macos' }}
         />
       </main>
     </div>

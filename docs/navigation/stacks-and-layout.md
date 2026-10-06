@@ -311,7 +311,7 @@ registration (the stage's, or its own local-back owner for a Back-owning column
 `useLocalBack` and `PhoneNavigationButton` no longer reads the column context,
 because a retained column is no longer rendered at all; on `split` it keeps its
 multi-column track, now moved with `var(--nav-duration)`/`var(--nav-easing)`
-rather than a `transition-transform duration-300` utility. `ExecutorsPage`'s `ExecutorCreatePanel` (`executors:create`) and
+rather than a `transition-transform duration-300` utility.
 `DashboardDetailPage`'s `AddWidgetPanel` / `DashboardVersionsPanel`
 (`dashboard:add-widget`, `dashboard:versions`) are `NestedStage`s — a phone
 full screen, today's fixed-width side panel unchanged on `split`.

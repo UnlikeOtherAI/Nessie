@@ -15,8 +15,13 @@ An executor belongs to the person who paired it. Pairing uses the current team
 and starts personal; there is no organisation-wide grant or team selector in
 this flow. The pairing owner remains an administrator. A connection belongs to
 one team; distinct connections on a computer retain independent access.
-Inventory and the detail header label a connection Personal, or Shared when
-it has team or project sharing; the Sharing list names its exact audience.
+The Computers list says how its reader reaches each connection — Yours,
+Shared by its owner (the only place the owner's name is disclosed, and only to
+a person that owner named), Everyone in the team, or the project it is shared
+with (named only to a reader who may open that project) — from the
+`viewerAccess` every list read carries. The detail header labels a connection
+Personal, or Shared when it has team or project sharing; the Sharing list names
+its exact audience.
 
 **Agents** assigns or removes an eligible agent immediately. The server changes
 its assignment, operation grants and logical tool policy in one transaction.
@@ -95,7 +100,10 @@ are distinct from the removed machine-permission review.
 eligible people/projects. `PUT` on the same path takes `{teamId, change}`;
 `change.kind` is `person`, `project` or `team`. `PUT
 /api/executors/:executorId/agents` takes `{agentId, state}` and applies it directly.
-`GET /api/executors?projectId=` is the explicit project inventory filter.
+`GET /api/executors?projectId=` is the explicit project inventory filter. Every
+list read (`?index=1`, the plain list and the project filter) adds
+`viewerAccess`: `owner`, `person` (with the owner's id and name), `team`, or
+`project` (each shared project, its name null when the reader may not open it).
 
 The migration converts old project scopes into project shares and resolves old
 organisation sharing through the stored pairing-team reference. An unresolved

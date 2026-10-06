@@ -122,7 +122,7 @@ for the lease. A daemon Desktop started itself stays Desktop's to stop.
 In the menu bar app, choose **Add team**, choose the folder this Mac may read,
 and click **Get pairing code**. The app displays eight digits in large black
 text with a Copy button and countdown, followed by its name and fingerprint.
-In Nessie, open **Admin › Computers › Pair a computer** and enter those digits.
+In Nessie, open **Admin › Computers › Add a computer** and enter those digits.
 Check the current team and review the machine fingerprint.
 
 The Mac then names that organisation and team beside its machine fingerprint.
