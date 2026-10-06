@@ -184,7 +184,9 @@ const AddComputerFlow = ({
               <li className="flex gap-2"><span className="font-semibold text-[color:var(--tx)]">2.</span>
                 <span>Choose <strong className="text-[color:var(--tx)]">Add team</strong> — that is how the app joins your Nessie team.</span></li>
               <li className="flex gap-2"><span className="font-semibold text-[color:var(--tx)]">3.</span>
-                <span>When it asks for Nessie’s web address, enter <CopyAddress address={nessieAddress} />.</span></li>
+                <span>
+                  When it asks for Nessie’s web address, enter <CopyAddress address={nessieAddress} />.
+                </span></li>
               <li className="flex gap-2"><span className="font-semibold text-[color:var(--tx)]">4.</span>
                 <span>It shows an eight-digit code. Keep that window open and come back here.</span></li>
             </ol>
@@ -297,8 +299,8 @@ const AddComputerFlow = ({
               </div>
             </div>
             <p className="text-sm text-[color:var(--tx2)]">
-              Next: on its page, choose which agents may use it. The folders, programs and websites they may touch are set on
-              {' '}{machine} itself, in Nessie Computer.
+              Next: on its page, choose which agents may use it. The folders, programs and websites they may touch
+              are set on {machine} itself, in Nessie Computer.
             </p>
             <FormActions>
               {everyone || shared.length ? null : (
