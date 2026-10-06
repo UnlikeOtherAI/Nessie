@@ -189,6 +189,8 @@
   "removeStepBody": "Der Schritt wird mit seinen Verbindungen entfernt.",
   "addStepAfter": "Schritt nach „{{node}}“ hinzufügen",
   "openStepSettings": "Schritt-Einstellungen öffnen",
+  "panTool": "Verschieben (H)",
+  "selectTool": "Auswählen (V)",
   "runStatus": {
     "pending": "Ausstehend",
     "running": "Läuft",

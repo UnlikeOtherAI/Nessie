@@ -37,6 +37,8 @@ type UseWorkflowCanvasInteractionsInput = {
   setNodes: Dispatch<SetStateAction<WorkflowCanvasNode[]>>
   setSelectedNodeId: Dispatch<SetStateAction<string | null>>
   onNodeTap?: (nodeId: string) => void
+  /** The hand tool pans from anywhere, so a press on a step is not a drag then. */
+  effectiveToolRef: MutableRefObject<'pan' | 'select'>
   /** The pointer's world position, read from the live viewport. */
   toWorld: (clientX: number, clientY: number) => CanvasPoint
   viewportRef: MutableRefObject<WorkflowViewport>
@@ -61,6 +63,7 @@ export const useWorkflowCanvasInteractions = ({
   setNodes,
   setSelectedNodeId,
   onNodeTap,
+  effectiveToolRef,
   toWorld,
   viewportRef,
 }: UseWorkflowCanvasInteractionsInput) => {
@@ -296,14 +299,18 @@ export const useWorkflowCanvasInteractions = ({
     if (event.button !== 0) {
       return
     }
+    // Under the hand the press is the canvas's: it pans from the step.
+    if (effectiveToolRef.current === 'pan') {
+      return
+    }
 
     const node = nodes.find((candidate) => candidate.id === nodeId)
     if (!node) {
       return
     }
 
-    // The press bubbles on to the canvas: its pan ignores steps, and its
-    // long-press is how a step's own menu opens under a finger.
+    // The press bubbles on to the canvas: with the arrow its pan ignores
+    // steps, and its long-press is how a step's own menu opens under a finger.
     event.preventDefault()
     try {
       event.currentTarget.setPointerCapture(event.pointerId)

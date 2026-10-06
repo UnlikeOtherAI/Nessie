@@ -32,9 +32,16 @@ is about the picture a person works in.
     the pointer stays under it (`zoomViewportAt`). A trackpad pinch arrives in
     Chromium as exactly this and in Safari as gesture events, and both are
     handled; one mouse-wheel notch is one zoom step (`ZOOM_STEP`, ×1.25);
-  - a press on the background **pans while it drags**; a press that never
-    moved more than three pixels is a **click**, and a click on the background
-    clears the selection. A drag never changes what is selected;
+  - what a **press** does is decided by the **tool** at the top of the palette:
+    the **arrow** (Select, `V`, the default) leaves a press on a step to the
+    step — it selects and drags it — and a press on the background moves
+    nothing; the **hand** (Move around, `H`) pans from anywhere, step or
+    background, and grabs no step. Space held is the hand for as long as it is
+    held, and the middle button always pans. A press that never moved more
+    than three pixels is a **click**, and a click on the background clears the
+    selection with either tool. A finger on the background pans in either
+    tool, since a phone has no wheel; a finger on a step is the step's under
+    the arrow and the canvas's under the hand;
   - **two fingers** on the background pinch: the distance between them scales
     the zoom around their midpoint and their midpoint's movement pans;
   - with the canvas focused, `+`/`=` and `-` zoom one step around the centre,
@@ -137,9 +144,10 @@ is about the picture a person works in.
   menu — the shared `ContextMenu`, with the kinds of step as its first level
   and that kind's steps as its second (`step-menu-items.ts`:
   `buildStepMenuItems`, `buildStepGroupItems`) — and three doorways to it:
-  - **the palette** on the canvas's left edge (`WorkflowStepPalette.tsx`): a
-    tile per kind — Triggers, Tools, Transform, Agents — in the colour its
-    steps wear, with its name under it. Pressing one opens a flyout of that
+  - **the palette** on the canvas's left edge (`WorkflowStepPalette.tsx`):
+    first the two pointer tools, the arrow and the hand (above), then a tile
+    per kind — Triggers, Tools, Transform, Agents — in the colour its steps
+    wear, with its name under it. Pressing a kind opens a flyout of that
     kind's steps beside it, and the chosen step lands in the middle of the
     view, selected. It is the persistent, labelled doorway a first-time person
     sees; the empty canvas's words point at it;
@@ -175,8 +183,9 @@ It pins what a settled screenshot cannot show: a saved workflow opening fitted
 with every step on screen, an agent-written sequence opening as a chain with
 its trigger first, the wheel panning and Shift + wheel panning sideways, Ctrl +
 wheel zooming around the pointer and stopping at 200% and 40%, two fingers
-pinching, a background drag panning without touching the selection, the
-keyboard's `-`, `0` and `1`, each control of the cluster, 44 px controls under
+pinching, the arrow leaving a background drag alone and the hand panning from
+the background and from a step without grabbing it, `V`, `H` and Space held,
+the keyboard's `-`, `0` and `1`, each control of the cluster, 44 px controls under
 a finger, a step dragged at 51% moving the pointer's distance divided by the
 zoom and that position being what autosave writes, a click opening the
 settings beside the canvas and a tap opening them in a sheet, a step added from

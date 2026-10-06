@@ -189,6 +189,8 @@
   "removeStepBody": "The step and its connections are removed.",
   "addStepAfter": "Add a step after “{{node}}”",
   "openStepSettings": "Open step settings",
+  "panTool": "Move around (H)",
+  "selectTool": "Select (V)",
   "runStatus": {
     "pending": "Pending",
     "running": "Running",

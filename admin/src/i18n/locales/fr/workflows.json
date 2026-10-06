@@ -189,6 +189,8 @@
   "removeStepBody": "L’étape est retirée avec ses connexions.",
   "addStepAfter": "Ajouter une étape après « {{node}} »",
   "openStepSettings": "Ouvrir les réglages de l’étape",
+  "panTool": "Déplacer (H)",
+  "selectTool": "Sélectionner (V)",
   "runStatus": {
     "pending": "En attente",
     "running": "En cours",

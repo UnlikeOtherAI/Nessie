@@ -115,6 +115,7 @@ export const WorkflowDesignerPage = () => {
     setNodes: state.setNodes,
     setSelectedNodeId,
     onNodeTap: openSettings,
+    effectiveToolRef: viewport.effectiveToolRef,
     toWorld: viewport.toWorld,
     viewportRef: viewport.viewportRef,
   })
@@ -346,9 +347,12 @@ export const WorkflowDesignerPage = () => {
             <WorkflowStepPalette
               groups={state.stepMenuGroups}
               onOpen={(group, element) => openMenuFor(element, { group: group.key, kind: 'palette' })}
+              onToolChange={viewport.setTool}
               openGroup={contextMenu.anchor && menuTarget?.kind === 'palette' ? menuTarget.group : null}
+              tool={viewport.effectiveTool}
             />
           }
+          handTool={viewport.effectiveTool === 'pan'}
           hoveredHandle={canvas.hoveredHandle}
           hoveredConnectionId={canvas.hoveredConnectionId}
           setHoveredConnectionId={canvas.setHoveredConnectionId}

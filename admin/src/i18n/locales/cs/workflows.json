@@ -189,6 +189,8 @@
   "removeStepBody": "Krok se odebere i se svými spojeními.",
   "addStepAfter": "Přidat krok za „{{node}}“",
   "openStepSettings": "Otevřít nastavení kroku",
+  "panTool": "Posouvat (H)",
+  "selectTool": "Vybírat (V)",
   "runStatus": {
     "pending": "Čeká",
     "running": "Probíhá",
