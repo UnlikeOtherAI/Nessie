@@ -212,10 +212,9 @@ impl Connections {
                 Ok(ServiceResponse::Describe(user_runtime::run(
                     &["describe".into(), "--state-dir".into(), path], None)?))
             }
-            "pairingStart" | "pairingStatus" | "pairingConfirm" | "pairingCancel" => {
+            "pairingStart" | "pairingStatus" | "pairingCancel" => {
                 let cli = match command {
-                    "pairingStart" => "pairing-start", "pairingConfirm" => "pairing-confirm",
-                    "pairingCancel" => "pairing-cancel", _ => "pairing-status",
+                    "pairingStart" => "pairing-start", "pairingCancel" => "pairing-cancel", _ => "pairing-status",
                 };
                 let mut args = vec![cli.into(), "--json".into()];
                 if let Some(id) = id { args.extend(["--executor".into(), id.into()]); }
@@ -229,12 +228,11 @@ impl Connections {
                     // `Nessie` folder in the home directory and `%PUBLIC%`.
                     Some(serde_json::json!({}))
                 } else { None };
-                if command == "pairingConfirm" {
-                    args.extend(["--claim-digest".into(), request["claimDigest"].as_str().ok_or("Review the team first.")?.into()]);
-                }
                 let view = user_runtime::run(&args, input.as_ref())?;
-                // Pairing succeeded even if the network drops before the daemon can connect.
-                if command == "pairingConfirm" {
+                // The claim in Nessie completed the pairing: the status check of the
+                // open attempt that first reads `paired` starts its daemon. It is
+                // paired even if the network drops before the daemon can connect.
+                if command == "pairingStatus" && id.is_none() && view["status"] == "paired" {
                     if let Some(id) = view["executorId"].as_str() { let _ = self.start(id); }
                 }
                 Ok(ServiceResponse::Pairing(view))

@@ -27,6 +27,14 @@ try {
       window.enabled = false
       window.autoRestart = true
       window.chosen = ['/Users/person/Notes']
+      // The person enters the code in Nessie: the claim alone pairs, and the host starts the daemon.
+      window.claimInNessie = () => {
+        window.pairStatus = 'paired'
+        const executorId = `team-${window.paired.length}`
+        window.paired.push({ executorId, daemonStatus: 'running' })
+        window.policies[executorId] = { mode: 'all', allowlist: [], denylist: [] }
+        window.folders[executorId] = [{ name: 'nessie', path: '/Users/person/Nessie' }, { name: 'shared', path: '/Users/Shared' }]
+      }
       const invoke = async (command, args = {}) => {
         window.calls.push({ command, args })
         const id = args.executorId
@@ -49,18 +57,11 @@ try {
           window.pairStatus = 'waiting'
         }
         if (command === 'executor_pairing_cancel') window.pairStatus = 'cancelled'
-        if (command === 'executor_pairing_confirm') {
-          window.pairStatus = 'paired'
-          const executorId = `team-${window.paired.length}`
-          window.paired.push({ executorId, daemonStatus: 'running' })
-          window.policies[executorId] = { mode: 'all', allowlist: [], denylist: [] }
-          window.folders[executorId] = [{ name: 'nessie', path: '/Users/person/Nessie' }, { name: 'shared', path: '/Users/Shared' }]
-        }
         if (command.startsWith('executor_pairing_')) {
           const executorId = id ?? `team-${window.paired.length - 1}`
           return {
             status: id ? 'paired' : window.pairStatus, code: '01234567',
-            expiresAt: window.expiresAt ?? new Date(Date.now() + 590000).toISOString(), claimDigest: 'displayed-claim',
+            expiresAt: window.expiresAt ?? new Date(Date.now() + 590000).toISOString(),
             fingerprint: 'sha256:0123456789abcdef', machineName: 'My computer', executorId,
             organizationName: 'UnlikeOtherAI', teamName: executorId === 'team-1' ? 'Research' : 'Platform',
             apiBaseUrl: 'https://api.nessie.works',
@@ -138,33 +139,30 @@ try {
     await page.waitForFunction(() => !document.getElementById('pair-dialog').open)
     await page.getByRole('button', { name: 'Add team', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
-    await page.evaluate(() => { window.pairStatus = 'confirmation' })
-    await page.getByRole('button', { name: 'Connect', exact: true }).waitFor()
-    assert.match(await page.locator('#pairing-destination').textContent(), /UnlikeOtherAI \/ Platform on api\.nessie\.works/)
-    await page.screenshot({ path: join(output, `${host}-confirm.png`), fullPage: true })
-    // A code that runs out on the confirmation step offers a new code instead of a Connect that does nothing.
+    await page.waitForFunction(() => document.getElementById('pairing-code').textContent === '01234567')
+    // The computer asks nothing: the only way on is the claim in Nessie.
+    assert.equal(await page.getByRole('button', { name: 'Connect', exact: true }).count(), 0)
+    // A code that runs out offers a new code.
     await page.evaluate(() => { window.expiresAt = new Date(Date.now() - 1000).toISOString() })
     await page.getByRole('button', { name: 'Get new code' }).waitFor()
-    assert.equal(await page.getByRole('button', { name: 'Connect', exact: true }).isHidden(), true)
     assert.equal(await page.locator('#pairing-instruction').textContent(), 'This code has expired.')
-    // Checks carry on, so a Connect whose answer was lost still completes.
+    // Checks carry on, so a claim made just before expiry still completes.
     const checks = await page.evaluate(() => window.calls.filter((call) => call.command === 'executor_pairing_status').length)
     await page.waitForFunction((before) => window.calls.filter((call) => call.command === 'executor_pairing_status').length > before, checks)
     await page.evaluate(() => { window.expiresAt = undefined; window.pairStatus = 'waiting' })
     await page.getByRole('button', { name: 'Get new code' }).click()
     await page.waitForFunction(() => document.getElementById('pairing-code').textContent === '01234567')
-    await page.evaluate(() => { window.pairStatus = 'confirmation' })
-    await page.getByRole('button', { name: 'Connect', exact: true }).waitFor()
-    await page.getByRole('button', { name: 'Connect', exact: true }).click()
+    await page.evaluate(() => window.claimInNessie())
     await page.waitForSelector('.connection-row')
     assert.equal(await page.locator('#pair-dialog').evaluate((dialog) => dialog.open), false)
     await page.waitForFunction(() => window.calls.some((call) => call.command === 'executor_notify'))
-    assert.deepEqual((await lastCall(page, 'executor_notify')).args,
-      { title: 'Team added', body: 'This computer is paired with UnlikeOtherAI / Platform.' })
+    assert.deepEqual((await lastCall(page, 'executor_notify')).args, { title: 'Connected',
+      body: 'Connected to UnlikeOtherAI, Platform. If you didn’t expect this, remove the team in Teams.' })
+    assert.equal(await lastCall(page, 'executor_pairing_confirm'), undefined)
     await page.getByRole('button', { name: 'Add team', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
-    await page.evaluate(() => { window.pairStatus = 'confirmation' })
-    await page.getByRole('button', { name: 'Connect', exact: true }).click()
+    await page.waitForFunction(() => document.getElementById('pairing-code').textContent === '01234567')
+    await page.evaluate(() => window.claimInNessie())
     await page.waitForFunction(() => document.querySelectorAll('.connection-row').length === 2)
     assert.equal(await page.locator('#connection option').count(), 2)
     assert.equal(await page.locator('#running').isChecked(), true)
