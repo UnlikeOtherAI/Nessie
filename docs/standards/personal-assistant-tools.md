@@ -228,7 +228,20 @@ sets up new projects and flows for the person talking to it.
   setup too. One `WARNING` names each agent granted and says both; a second
   names each whose use narrows today (an enabled unattended trigger, or no
   project channel at all). `createWorkflowTrigger` records its creator
-  (`config.authorUserId`, authorship only), from the route and the tool.
+  (`config.authorUserId`, authorship only), from the route and the tool, and
+  stores that person's launch origin beside it — `createdByUserId` with
+  `launchOrigin`, captured from their live session by
+  `captureScheduledLaunchOrigin` exactly as a schedule's is. The origin is
+  read for one thing: a step of a trigger-fired workflow run that Ledger signs
+  as a person — a classifier, a workflow `web_search` — is attributed to and
+  signed as that person, in the workflow's team, rechecked against their
+  organisation and team membership each time such a step runs
+  (`resolveWorkflowLedgerActorContext`). It is not a grant: the run still acts
+  as its installation, the person is never placed on the run or its job, and
+  nothing the run may read or do changes. A trigger that names nobody — every
+  one created before capture — takes the origin of whoever next saves it
+  (`PUT /api/triggers/:id`); one that names somebody keeps them through every
+  edit. Nothing is ever derived from `authorUserId`.
 - **Disclosure.** Every operator write names something a wider audience reads,
   so a private-conversation source closes them all
   (`blocksPrivateConversationWrite`'s `operatorVerb`), and board, column, label

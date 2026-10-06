@@ -17,6 +17,7 @@ import {
   DECISION_QUESTION_MAX_BYTES,
   DecisionInputLimitError,
   LedgerAttributionError,
+  LedgerIdentityError,
   attributionFromActorContext,
   type ClassifierModelClient,
   type ClassifierState,
@@ -35,6 +36,7 @@ import {
 import { redactWorkflowSecretValues, validateWorkflowClassifierInput } from '@nessie/team-admin'
 
 import { markWorkflowStepRunStarted, startWorkflowStepLeaseHeartbeat } from '../run/workflows.js'
+import { resolveWorkflowLedgerActorContext } from './workflow-ledger-origin.js'
 
 // A workflow waits for its answer rather than racing a person's reply, so it
 // allows the model longer than a conversation does; still far inside the step
@@ -129,9 +131,12 @@ export const describeWorkflowClassifierFailure = (error: unknown): string => {
   }
   if (error instanceof WorkflowClassifierAnswerError) return error.message
   if (error instanceof LedgerAttributionError) {
-    // Ledger signs every call as a person in a team. A run a trigger started
-    // carries a service actor, so there is nobody to ask as.
-    return 'The decision model could not be asked: Ledger needs the person and team a run acts for, and this run does not carry both — a run a trigger started has no person.'
+    // Ledger signs every call as a person in a team. A run nobody started and
+    // no trigger lends a creator to has neither to give.
+    return 'The decision model could not be asked: Ledger needs the person and team a run acts for, and this run does not name both.'
+  }
+  if (error instanceof LedgerIdentityError && error.code === 'LEDGER_UOA_IDENTITY_REQUIRED') {
+    return 'The decision model could not be asked: the person this call is signed as has no UnlikeOtherAI sign-in that still verifies. They need to sign in through SSO again; if a trigger started this run, create the trigger again afterwards.'
   }
   return error instanceof Error && error.message
     ? `The decision model could not answer: ${error.message}`
@@ -170,6 +175,12 @@ export const runWorkflowClassifyStep = async (input: {
     }
   }
   if (!input.classifier) return { ok: false, summary: NO_DECISION_MODEL_SUMMARY }
+  // A run a trigger fired names nobody; the call is made for the trigger's creator.
+  const ledgerActor = await resolveWorkflowLedgerActorContext(input.prisma, {
+    actorContext: input.actorContext,
+    workflowRunId: input.workflowRunId,
+  })
+  if (!ledgerActor.ok) return { ok: false, summary: ledgerActor.summary }
 
   const leaseOwnerId = randomUUID()
   await markWorkflowStepRunStarted(input.prisma, {
@@ -192,7 +203,7 @@ export const runWorkflowClassifyStep = async (input: {
       }),
       timeoutMs: WORKFLOW_CLASSIFIER_TIMEOUT_MS,
       usage: buildWorkflowClassifierUsage({
-        actorContext: input.actorContext,
+        actorContext: ledgerActor.actorContext,
         stepRunId: input.stepRun.id,
         workflowRunId: input.workflowRunId,
       }),

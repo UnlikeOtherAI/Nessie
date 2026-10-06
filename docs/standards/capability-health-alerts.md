@@ -62,7 +62,10 @@ restated there:
   an owner taking over somebody else's schedule is a separate explicit act. It
   is the only recovery path: editing preserves the server-owned identity by
   design, resuming without repair re-arms into the same failure, and deletion
-  is refused once any delivery exists.
+  is refused once any delivery exists. Preserving is not the same as never
+  writing one: a workflow trigger that has no identity at all takes its
+  saver's on the next save, once, and keeps it from then on
+  ([personal-assistant-tools.md](personal-assistant-tools.md)).
 - **Nothing about a trigger's provenance leaves the server.** The record
   presenter strips `launchOrigin` / `createdByUserId` / `createdViaTool`, the
   webhook intake key is opt-in per audience (`TRIGGER_ADMIN_AUDIENCE`) so a

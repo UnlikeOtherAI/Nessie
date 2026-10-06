@@ -9,6 +9,7 @@ import {
   parseOrganizationId,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
+import { resolveWorkflowLedgerActorContext } from '../control/workflow-ledger-origin.js'
 import { createWorkflowChannelMessage } from '../control/workflow-message-send.js'
 import { collectWebFetchResult, collectWebSearchResults, coercePositiveInteger } from './content-tools.js'
 import { HttpFetchError } from './builtin-handlers/index.js'
@@ -67,6 +68,17 @@ export const executeWorkflowBuiltinTool = async (
         return workflowToolFailure(inputSummary, 'Workflow web_search requires query.')
       }
 
+      // A run a trigger fired names nobody; the search is made for, and signed
+      // as, the trigger's creator. Attribution only — the step still runs as
+      // the installation.
+      const ledgerActor = await resolveWorkflowLedgerActorContext(context.prisma, {
+        actorContext: context.actorContext,
+        workflowRunId: context.workflowRunId,
+      })
+      if (!ledgerActor.ok) {
+        return workflowToolFailure(inputSummary, ledgerActor.summary)
+      }
+
       const actionAgentId = context.actorContext.actionContext.agentId
       const actorAgentId =
         context.actorContext.actor.actorType === 'agent'
@@ -81,7 +93,7 @@ export const executeWorkflowBuiltinTool = async (
         query,
         coercePositiveInteger(args.page),
         {
-          attribution: attributionFromActorContext(context.actorContext, {
+          attribution: attributionFromActorContext(ledgerActor.actorContext, {
             agentId: attributedAgentId,
             agentKind: attributedAgentId ? 'shared' : 'system',
             runId: context.workflowRunId,

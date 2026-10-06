@@ -67,11 +67,14 @@ const fakeClassifier = (answer: Awaited<ReturnType<Classify>> | Error) => {
   return { calls, classifier }
 }
 
-// The step is started — and its lease heartbeated — through these two writes
-// and nothing else, so they are all this fake models.
+// The step is started — and its lease heartbeated — through two writes, and a
+// run nobody started is looked up once to see whether a trigger fired it. No
+// run here was, so that read finds none; trigger-fired runs are proved in
+// workflow-ledger-origin.test.ts and against Postgres.
 const fakePrisma = () => {
   const started: Array<{ data: Record<string, unknown>; where: { id: string } }> = []
   const prisma = {
+    workflowRun: { findUnique: async () => null },
     workflowStepRun: {
       update: async (args: { data: Record<string, unknown>; where: { id: string } }) => {
         started.push(args)
@@ -361,7 +364,7 @@ test('each failure of the call becomes a sentence a workflow author can act on',
   assert.equal(describeWorkflowClassifierFailure('not an error'), 'The decision model could not answer.')
 })
 
-test('a run no person started cannot be signed for Ledger, and the step says so', async () => {
+test('a run that names nobody, and that no trigger fired, cannot be signed for Ledger', async () => {
   // The real client: Ledger attribution is refused before anything is dialed.
   let dialed = false
   const classifier = createLedgerDecisionClient({
@@ -376,7 +379,7 @@ test('a run no person started cannot be signed for Ledger, and the step says so'
     },
   })
   const result = await runWorkflowClassifyStep({
-    // What a scheduled, webhook or event trigger starts a run as.
+    // A service actor with no trigger behind the run: nobody to sign as.
     actorContext: {
       ...actorContext,
       actor: { actorId: '77777777-7777-4777-8777-777777777777', actorType: 'service', roles: ['system'] },
@@ -393,7 +396,7 @@ test('a run no person started cannot be signed for Ledger, and the step says so'
   assert.deepEqual(result, {
     ok: false,
     summary:
-      'The decision model could not be asked: Ledger needs the person and team a run acts for, and this run does not carry both — a run a trigger started has no person.',
+      'The decision model could not be asked: Ledger needs the person and team a run acts for, and this run does not name both.',
   })
   assert.equal(dialed, false)
 })
