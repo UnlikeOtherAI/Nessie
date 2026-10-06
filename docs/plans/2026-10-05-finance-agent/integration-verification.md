@@ -9,8 +9,8 @@ integration work ran in separate Mac worktrees.
 Input cards, secure credential cards, browser takeover and spreadsheet documents
 already existed. This change extends those systems with choice inputs, typed
 answers to waiting cards, browser password delivery, counted progress, steering
-and Pause/Continue. It also adds the receipt evidence path described in this plan. The owner
-subsequently replaced permanent financial restrictions with editable guidance.
+and Pause/Continue. It also adds the receipt evidence path described in this
+plan. The owner replaced permanent financial restrictions with editable guidance.
 
 The owner reports an existing Xero MCP connection. Repository source inspection
 does not establish its runtime configuration or compatibility with the proposed
@@ -19,17 +19,64 @@ first-party adapter. No existing live connection has been replaced or verified.
 The owner approved the CFO prompt subject to three requirements: ask for
 drafts or full mode, research applicable local legal requirements first using
 trustworthy sources (preferably government), and require an independent internal
-adversarial subagent to double-check every agent-driven calculation. The owner clarified full mode as agreed accounting work with editable rules,
+adversarial subagent to double-check every agent-driven calculation. Full mode
+means agreed accounting work with editable rules,
 no permanent finance enforcement, human authentication and explicit payment
 consent. These requirements are in the root-owned prompts. Merge is authorized
 once final verification gates pass.
 
-The checks below are historical evidence on their named revisions. Boundary
-and browser financial-fence checks describe code subsequently removed, and
-must not be represented as current behavior. Final removal verification is
-recorded separately when completed.
+## Final local verification after financial confinement removal
 
-## Completed checks
+| Check | Observed result | Source revision |
+| --- | --- | --- |
+| Build, typecheck and lint closure | 119 tasks passed; migration, translation, test-glob and targeted fixture lint passed | `16d9e8642` |
+| Core database and team-admin | DB 2/2 and team-admin 13/13; no failures or skips | `16d9e8642` (DB), `e7562b2f1` (team-admin) |
+| Core worker and API | Worker 89/89 and API 80/80; no failures or skips | `e7562b2f1` |
+| Financial cleanup migration | Actual SQL upgrade removes four columns, enum and trigger; preserves true/unrelated values and other agents; all 29 historical automatic false keys accounted for | `e7562b2f1` |
+| Finance card fixture and touched API/fixture lint | Passed; 13 screenshots visually reviewed, including corrected catalog copy, own-app form below tile, phone width and cleared secret | `b5f79d8fb` |
+| Xero final lint, typecheck and tests | 12 tasks and 26 tests passed; no failures or skips | `150f6552a` |
+| Retained browser/authentication gate | Browser-cloud 126, worker 24, API 20 and replay 2 passed; seven live Browserbase experiments skipped; 41 Turbo tasks passed | `b232b496c` |
+| Browser worker/frontend closure and harness lint | 35 tasks passed; scoped lint passed | `b232b496c` |
+| Real-stack secure-entry canary | Plain/show/mirror/GET continuations completed and page values confirmed; zero leaks across 104 mock requests, 361 frames, server logs and database scans | `b232b496c` |
+| Actual CFO Access view | Tools, Browser grant and app/computer doorways verified; no Money section; top/lower screenshots visually reviewed | `f9a31c9a3` |
+
+Core gates used separate serial `pnpm exec turbo run test:finance-core`
+commands with `--filter=@nessie/db`, `--filter=@nessie/team-admin` and
+`--filter=@nessie/api`, `--concurrency=1 --no-daemon`, a dedicated migrated
+database and the test encryption configuration. The API task ran worker
+checks first. The SQL test executes both historical and removal migrations
+inside an isolated schema and rolls back; it does not mutate another fixture.
+
+Xero ran `pnpm exec turbo run lint typecheck test
+--filter=@nessie/xero-connect --concurrency=1`. The common sender's tests
+exercise non-draft writes without invoice preflight, while preserving credential
+target and tenant checks and the explicit draft-update contract. No live Xero
+request was made.
+
+The final browser gate used `test:finance-browser` through Turbo on the
+browser-cloud, worker, API and admin packages. The full-app command was
+`pnpm --filter @nessie/admin test:e2e:secure-entry`, on Minis ports 5504/5505
+with a fresh dedicated migrated database. It retained wrong-field and
+wrong-origin refusals, expired-session reopening and secret absence checks.
+Actual CFO Access was verified before any credential entry. A screenshot-only
+follow-up added the lower grant view and also exited successfully; the required
+canary proof above remains pinned to `b232b496c`.
+
+Browser logs and both CFO screenshots are preserved at
+`/Volumes/External/Projects/nessie-evidence/finance-sol-browser-final-20261006`
+and the corresponding `C:/Users/ondre/Projects/nessie-evidence/` folder on Minis.
+Core logs and the final finance-card screenshots are preserved at
+`/Volumes/External/Projects/nessie-evidence/finance-removal-b5f79d8fb`,
+mirrored under the Minis evidence directory. All owned servers were stopped.
+These are local real-stack checks with
+actual Chrome and scripted model responses; they do not establish live
+Browserbase/Xero behavior or real-model adherence to financial guidance.
+
+## Earlier integration evidence
+
+The checks below are historical evidence on their named revisions. Boundary
+and browser financial-fence checks describe code subsequently removed and
+must not be represented as current behavior.
 
 | Check | Observed result | Source revision |
 | --- | --- | --- |
@@ -53,8 +100,8 @@ recorded separately when completed.
 
 The package command was `pnpm exec turbo run test --filter=@nessie/mcp-manage
 --filter=@nessie/xero-connect --concurrency=1`, with a dedicated migrated database
-and test encryption configuration. The Xero transport has since changed to remove blanket financial restrictions;
-its final focused checks are required separately.
+and test encryption configuration. The final Xero transport checks above
+supersede the earlier financial-confinement tests.
 
 The headless UI commands were `pnpm --filter @nessie/admin
 test:e2e:finance-cards` and `pnpm --filter @nessie/admin test:e2e:run-stop`.
@@ -68,16 +115,15 @@ when a popup reached checkout, then passed after browser-level attachment was
 added. It checks script, popup, iframe and redirect interception and human
 takeover. The seven skipped cases require live Browserbase.
 
-## Outstanding verification
+## CI and provider limits
 
-Required GitHub checks must pass on the final PR revision; their live state is
-reported by the PR. The local secure-entry canary passed as recorded below;
-live Browserbase and Xero/provider verification remain unobserved.
-CI found a missing link to this chapter after the local lint pass; the overview
-now includes that link. Final CI and regression checks on the revised implementation remain required
-before merge; the owner has resolved the mode decision.
-Real-model behavior and live Xero/Browserbase acceptance are not established by
-the local fixtures or scripted loop tests.
+Required GitHub checks must pass on the final revision of
+[PR #1121](https://github.com/UnlikeOtherAI/Nessie/pull/1121) before merge;
+the PR records their live state. Local final checks are recorded above.
+Real-model behavior and live Xero/Browserbase acceptance are not established
+by fixtures or scripted loop tests. No existing live Xero connection was replaced.
+
+The remaining paragraphs describe earlier integration checks and their fixes.
 
 The final core gate ran `pnpm exec turbo run test:finance-core
 --filter=@nessie/api --concurrency=1` with the dedicated database and test key
@@ -163,5 +209,5 @@ evidence directory. The green canary replay dump is
 the in-memory request scan used for the assertions.
 
 The browser tranche changed no product prompts; approved prompt changes were
-owned and integrated by the root agent. The subsequent removal of financial restrictions requires a final regression
-check of the retained authentication and secure-entry flow.
+owned and integrated by the root agent. The final retained authentication and secure-entry regression is recorded
+above, after removal of financial restrictions.
