@@ -61,6 +61,7 @@ export default defineConfig(({ command, mode }) => {
   const includeToolScreenshotsFixture = env.NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE === '1'
   const includeResearchBriefFixture = env.NESSIE_RESEARCH_BRIEF_E2E_FIXTURE === '1'
   const includeModelTiersFixture = env.NESSIE_MODEL_TIERS_E2E_FIXTURE === '1'
+  const includeModelsHomeFixture = env.NESSIE_MODELS_HOME_E2E_FIXTURE === '1'
   const includeAgentSetupFixture = env.NESSIE_AGENT_SETUP_E2E_FIXTURE === '1'
   const includeDeepCrmToolsFixture = env.NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE === '1'
   const includeFinanceCardsFixture = env.NESSIE_FINANCE_CARDS_E2E_FIXTURE === '1'
@@ -150,6 +151,9 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeModelTiersFixture ? {
             modelTiers: resolve(__dirname, 'e2e/model-tiers/index.html'),
+          } : {}),
+          ...(includeModelsHomeFixture ? {
+            modelsHome: resolve(__dirname, 'e2e/models-home/index.html'),
           } : {}),
           ...(includeAgentSetupFixture ? {
             agentSetup: resolve(__dirname, 'e2e/agent-setup/index.html'),

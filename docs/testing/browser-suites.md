@@ -141,7 +141,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   [`docs/navigation/native-shell.md`](../navigation/native-shell.md).
 - **Browser UI suites are manual local checks, outside GitHub Actions.**
   Use the existing `pnpm --filter @nessie/admin test:e2e:<suite>` commands.
-  No browser workflow is dispatched or required before merge.
+  No browser workflow is dispatched or required before merge. The admin's
+  component-rendering unit tests are likewise local: `test` runs only the
+  render-free files, `test:ui` the rest; see
+  [testing](docs/standards/testing.md#how-tests-are-invoked).
 - **CI delivery:** every CI run that builds the production images saves them
   (main for seven days, a branch for one) for gated promotion without
   rebuilding; [redeploying](../deployment/redeploying.md) defines the contract.

@@ -38,6 +38,8 @@ const makePrisma = () => {
   let transactionOptions: unknown
   const client = {
     agent: { groupBy: async () => [] },
+    // No hosting-region rule here: every region allowed.
+    scopedSetting: { findMany: async () => [] },
     inferenceModel: {
       findMany: async () => [
         {

@@ -82,6 +82,7 @@
     "fastify": "^5.8.4",
     "geoip-country": "5.0.202609300220",
     "pg": "^8.16.3",
+    "pngjs": "7.0.0",
     "saxes": "6.0.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^3.25.76"
@@ -90,6 +91,7 @@
     "@types/adm-zip": "^0.5.8",
     "@types/geoip-country": "5.0.0",
     "@types/pg": "^8.15.5",
+    "@types/pngjs": "6.0.5",
     "nodemon": "^3.1.14",
     "prisma": "^6.17.1"
   }

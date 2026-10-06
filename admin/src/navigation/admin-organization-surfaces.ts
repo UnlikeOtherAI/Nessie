@@ -3,6 +3,7 @@ import {
   toAdmin,
   toAgentStoreReview,
   toCompanyConnections,
+  toModels,
   toOrganizationSecurity,
   toTeams,
   toToolRegistry,
@@ -75,6 +76,29 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     intent: { state: ['scope', 'status', 'model', 'modelProvider'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/(?:models|connections|keys)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // Simple choices, pushed from AI models at one scope: the ladder people
+    // pick from instead of model names. Back returns to the scope it came from.
+    fillsViewport: true,
+    depth: 2,
+    intent: { state: ['scope'] },
+    parentOf: toModels,
+    pattern: /^\/admin\/models\/choices$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // Model profiles, pushed from AI models: the organisation's named models
+    // for kinds of work, with their approval.
+    fillsViewport: true,
+    depth: 2,
+    parentOf: toModels,
+    pattern: /^\/admin\/models\/profiles$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',

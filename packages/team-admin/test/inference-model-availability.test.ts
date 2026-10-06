@@ -5,6 +5,8 @@ import type { PrismaClient } from '@prisma/client'
 
 import {
   isModelPairDisabled,
+  isModelPairSelectableAtScope,
+  loadAllowedHostingRegions,
   loadDisabledModelPairs,
   loadDisabledTeamModelPairs,
   loadTeamModelAvailabilityDecisions,
@@ -121,4 +123,42 @@ test('team decisions are scoped to one team and retain an explicit re-enable', a
     { enabled: false, teamId: 'team-1' },
     'the picker and validator only load explicit team disables',
   )
+})
+
+const regionsPrisma = (rows: { locked: boolean; scope: string; value: unknown }[]): Pick<PrismaClient, 'scopedSetting'> => ({
+  scopedSetting: { findMany: async () => rows },
+} as unknown as Pick<PrismaClient, 'scopedSetting'>)
+
+test('the hosting regions are the organisation’s list, narrowed by the team’s, all three when nothing is set', async () => {
+  assert.deepEqual([...await loadAllowedHostingRegions(regionsPrisma([]), 'org-1', null)].sort(), ['cn', 'eu', 'us'])
+  assert.deepEqual(
+    [...await loadAllowedHostingRegions(regionsPrisma([{ locked: false, scope: 'organization', value: ['eu', 'us'] }]), 'org-1', null)],
+    ['eu', 'us'],
+  )
+  // A team narrows; it never widens.
+  assert.deepEqual(
+    [...await loadAllowedHostingRegions(regionsPrisma([
+      { locked: false, scope: 'organization', value: ['eu', 'us'] },
+      { locked: false, scope: 'team', value: ['us', 'cn'] },
+    ]), 'org-1', 'team-1')],
+    ['us'],
+  )
+  // Under the organisation's lock the team's row is ignored.
+  assert.deepEqual(
+    [...await loadAllowedHostingRegions(regionsPrisma([
+      { locked: true, scope: 'organization', value: ['eu', 'us'] },
+      { locked: false, scope: 'team', value: ['us'] },
+    ]), 'org-1', 'team-1')],
+    ['eu', 'us'],
+  )
+})
+
+test('a pair hosted in a region that is off is not selectable; an unknown host is left to its switch', () => {
+  const scope = { hostingRegions: new Set(['eu', 'us'] as const), organization: new Set<string>(), team: new Set<string>() }
+  assert.equal(isModelPairSelectableAtScope(scope, 'openai', 'gpt-5'), true)
+  assert.equal(isModelPairSelectableAtScope(scope, 'deepseek', 'deepseek-v4'), false)
+  assert.equal(isModelPairSelectableAtScope(scope, 'local/ollama', 'llama3'), true)
+  // The exception lists still apply beside the regions.
+  const off = { ...scope, organization: new Set([modelPairKey('openai', 'gpt-5')]) }
+  assert.equal(isModelPairSelectableAtScope(off, 'openai', 'gpt-5'), false)
 })
