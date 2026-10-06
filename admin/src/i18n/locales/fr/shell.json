@@ -63,7 +63,8 @@
       "backBusinesses": "Retour aux entreprises",
       "backRecords": "Retour aux fiches",
       "backTodos": "Retour aux tâches",
-      "backConversations": "Retour aux conversations"
+      "backConversations": "Retour aux conversations",
+      "backAiModels": "Retour aux modèles d’IA"
     },
     "projectsRail": "Projets",
     "helpAndFeedback": "Aide et commentaires"

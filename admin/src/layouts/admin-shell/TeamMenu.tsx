@@ -7,6 +7,8 @@ import type { UoaPendingTeamInvite } from '@nessie/schemas'
 import type { PopoverPlacement } from '../../components/overlays/placePopover'
 import { Popover } from '../../components/overlays/Popover'
 import { TeamAvatar } from '../../components/primitives/TeamAvatar'
+import { ThemeLogo } from '../../components/primitives/ThemeLogo'
+import { useTheme } from '../../providers/ThemeProvider'
 import { OrganizationWideMarker } from '../../components/shared/OrganizationWideMarker'
 import { teamInvitationLabel } from '../../lib/team-invitation-label'
 import {
@@ -73,6 +75,7 @@ export const TeamMenu = ({
   onClose,
 }: TeamMenuProps) => {
   const { t } = useTranslation('shell')
+  const { brand } = useTheme()
   const orderedTeams = useMemo(
     () => orderTeamsWithActiveFirst(teams, activeTeamId),
     [activeTeamId, teams],
@@ -90,9 +93,9 @@ export const TeamMenu = ({
     >
       {/* SectionLabel cannot express tracking-[0.18em] at text-xs (xs is 0.2em, 2xs is 11px). */}
       <div className="flex items-center justify-between gap-3 px-2 py-1">
-        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--tx3)]">
+        {brand?.logos?.organization ? <ThemeLogo theme={brand} /> : <div className="text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--tx3)]">
           {t('teams.title')}
-        </div>
+        </div>}
         {ssoProviderId ? (
           <button
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold text-[color:var(--accent)] transition-colors hover:bg-[color:var(--overlay-weak)] disabled:opacity-60"
@@ -129,6 +132,7 @@ export const TeamMenu = ({
             type="button"
           >
             <TeamAvatar
+              themeLogo={isActive ? brand?.logos?.team : undefined}
               directoryImageFirst
               imageUrl={team.avatarImageUrl}
               label={team.label}

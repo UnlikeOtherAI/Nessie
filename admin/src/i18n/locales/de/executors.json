@@ -72,7 +72,8 @@
     },
     "tickets_one": "{{count}} Ticket wird hier bearbeitet",
     "tickets_other": "{{count}} Tickets werden hier bearbeitet",
-    "tickets_few": "{{count}} Tickets werden hier bearbeitet"
+    "tickets_few": "{{count}} Tickets werden hier bearbeitet",
+    "tickets_zero": "Hier wird kein Ticket bearbeitet"
   },
   "list": {
     "scopeShared": "Geteilter",

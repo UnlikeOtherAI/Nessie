@@ -289,5 +289,11 @@
     "thread": "Vlákno",
     "announcement": "Oznámení",
     "backToChannel": "Zpět na kanál"
+  },
+  "helpRail": {
+    "title": "Nápověda",
+    "hide": "Skrýt nápovědu",
+    "show": "Zobrazit nápovědu",
+    "guide": "Přečíst celý průvodce"
   }
 }

@@ -145,8 +145,9 @@ export const useAuthedObjectUrlFromPath = (
   path: string | null,
   token: string | null,
   mimeOverride?: string,
+  avatarOverrideOnly = false,
 ): string | null => {
-  const cacheKey = path ? blobCacheKey(path, mimeOverride) : null
+  const cacheKey = path ? blobCacheKey(path, avatarOverrideOnly ? `${mimeOverride ?? ''}:avatar-override` : mimeOverride) : null
   // The resolved URL carries the key it belongs to, so a key change reads as a
   // miss on the very render it happens rather than one effect later — that gap
   // is how an <img> ends up showing the previous path's bytes.
@@ -169,7 +170,12 @@ export const useAuthedObjectUrlFromPath = (
     const headers = new Headers()
     if (token) headers.set('authorization', `Bearer ${token}`)
     fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
-      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
+      .then((res) => {
+        if (!res.ok || (avatarOverrideOnly && res.headers.get('x-uoa-avatar-source') === 'generated')) {
+          throw new Error(String(res.status))
+        }
+        return res.blob()
+      })
       .then((blob) => {
         // A blob: URL inherits the admin origin, so the blob's MIME type drives
         // how an <iframe> renders it. The server echoes the upload's (attacker-
@@ -200,7 +206,7 @@ export const useAuthedObjectUrlFromPath = (
       if (held) releaseBlobUrl(cacheKey)
       setResolved(null)
     }
-  }, [cacheKey, path, token, mimeOverride])
+  }, [cacheKey, path, token, mimeOverride, avatarOverrideOnly])
   if (!cacheKey) return null
   if (resolved?.key === cacheKey) return resolved.url
   // A hit is available before the effect runs, so the first paint already has

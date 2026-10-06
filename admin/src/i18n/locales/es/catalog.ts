@@ -41,6 +41,7 @@ import agentSetup from './agentSetup.json'
 import agentStore from './agentStore.json'
 import computersHome from './computersHome.json'
 import computerPage from './computerPage.json'
+import aiModels from './aiModels.json'
 import executors from './executors.json'
 import statusSentences from './statusSentences.json'
 
@@ -88,6 +89,7 @@ export default {
   agentStore,
   computersHome,
   computerPage,
+  aiModels,
   executors,
   statusSentences,
 } satisfies Record<TranslationNamespace, unknown>
