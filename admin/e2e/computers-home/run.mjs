@@ -23,16 +23,16 @@ const SCREENS = [
   { headline: 'Download for Mac', name: 'add-1-how', query: 'state=first&add=1&step=1&how=1' },
   { headline: 'Get a code', name: 'add-2-get-code', query: 'state=first&add=1&step=2' },
   { headline: 'Type the code', name: 'add-3-enter-code', query: 'state=first&add=1&step=3' },
-  { headline: 'Connecting', name: 'add-4-checking', query: 'state=first&add=1&step=4&connect=checking' },
-  { headline: 'Now confirm on', name: 'add-4-waiting', query: 'state=first&add=1&step=4&connect=waiting' },
+  { headline: 'Looking for the computer', name: 'add-4-checking', query: 'state=first&add=1&step=4&connect=checking' },
+  { headline: 'asking to join', name: 'add-4-waiting', query: 'state=first&add=1&step=4&connect=waiting' },
   { headline: 'is connected', name: 'add-4-connected', query: 'state=first&add=1&step=4&connect=connected' },
   { headline: 'declined', name: 'add-4-declined', query: 'state=first&add=1&step=4&connect=declined' },
   { headline: 'Share Studio Mac', name: 'add-5-share', query: 'state=first&add=1&step=5' },
   { headline: 'Decided on the computer', name: 'computer-overview', query: 'page=computer&tab=overview' },
   { headline: 'Agents that may use it', name: 'computer-agents', query: 'page=computer&tab=agents' },
-  { headline: 'Who can use it', name: 'computer-sharing', query: 'page=computer&tab=sharing' },
+  { headline: 'Who can use it', name: 'computer-people', query: 'page=computer&tab=people' },
   { headline: 'Running now', name: 'computer-sessions', query: 'page=computer&tab=sessions' },
-  { headline: 'Waiting for your approval', name: 'computer-changes', query: 'page=computer&tab=changes' },
+  { headline: 'Waiting for your approval', name: 'computer-activity', query: 'page=computer&tab=activity' },
 ]
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })

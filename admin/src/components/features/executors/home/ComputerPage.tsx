@@ -5,14 +5,14 @@ import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { OsGlyph } from './computer-glyphs'
 import { ComputerAgentsTab } from './ComputerAgentsTab'
-import { ComputerChangesTab } from './ComputerChangesTab'
+import { ComputerActivityTab } from './ComputerActivityTab'
 import { ComputerOverviewTab } from './ComputerOverviewTab'
 import { ComputerSessionsTab } from './ComputerSessionsTab'
 import { ComputerSharingTab } from './ComputerSharingTab'
 import { OS_LABELS, type ComputerDetail } from './computers-home-model'
 import { accessLabel, lastSeen, PRESENCE } from './ComputersTable'
 
-export const COMPUTER_TABS = ['overview', 'agents', 'sharing', 'sessions', 'changes'] as const
+export const COMPUTER_TABS = ['overview', 'agents', 'people', 'sessions', 'activity'] as const
 export type ComputerTab = (typeof COMPUTER_TABS)[number]
 
 export type ComputerPageProps = {
@@ -35,9 +35,9 @@ export const ComputerPage = ({ computer, initialTab = 'overview', now = Date.now
   const [tab, setTab] = useState<ComputerTab>(initialTab)
   const presence = PRESENCE[computer.presence]
   const mine = computer.access.kind === 'yours'
-  const changes = computer.drafts.length + computer.inUse.length
+  const approvals = computer.drafts.length
   const actions: PageHeaderAction[] = [{
-    id: 'computer', kind: 'menu', label: 'Computer', priority: 20, items: [
+    id: 'computer', kind: 'menu', label: 'Turn off or remove', priority: 20, items: [
       computer.presence === 'paused'
         ? { id: 'resume', label: 'Turn on', onSelect: () => undefined }
         : { id: 'pause', label: 'Turn off for now', onSelect: () => undefined },
@@ -70,12 +70,13 @@ export const ComputerPage = ({ computer, initialTab = 'overview', now = Date.now
         tabs={
           <TabBar
             ariaLabel="Computer sections"
+            collapse="never"
             items={[
               { label: 'Overview', value: 'overview' },
               { count: computer.agents.length, label: 'Agents', value: 'agents' },
-              { label: 'Who can use it', value: 'sharing' },
+              { label: 'People', value: 'people' },
               { count: computer.running, label: 'Sessions', value: 'sessions' },
-              { count: changes, label: 'Changes', value: 'changes' },
+              { count: approvals, label: 'Activity', value: 'activity' },
             ]}
             onChange={setTab}
             value={tab}
@@ -86,9 +87,9 @@ export const ComputerPage = ({ computer, initialTab = 'overview', now = Date.now
       <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
         {tab === 'overview' ? <ComputerOverviewTab computer={computer} mine={mine} now={now} onShowTab={setTab} teamName={teamName} /> : null}
         {tab === 'agents' ? <ComputerAgentsTab computer={computer} mine={mine} /> : null}
-        {tab === 'sharing' ? <ComputerSharingTab computer={computer} mine={mine} people={people} teamName={teamName} /> : null}
-        {tab === 'sessions' ? <ComputerSessionsTab computer={computer} now={now} /> : null}
-        {tab === 'changes' ? <ComputerChangesTab computer={computer} mine={mine} now={now} /> : null}
+        {tab === 'people' ? <ComputerSharingTab computer={computer} mine={mine} people={people} teamName={teamName} /> : null}
+        {tab === 'sessions' ? <ComputerSessionsTab computer={computer} mine={mine} now={now} /> : null}
+        {tab === 'activity' ? <ComputerActivityTab computer={computer} mine={mine} now={now} /> : null}
       </div>
     </div>
   )

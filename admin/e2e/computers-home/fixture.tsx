@@ -25,7 +25,7 @@ import '../../src/styles.css'
  *   desktop=1             read inside Nessie Desktop on a Windows PC
  *   drafts=N              folder edits waiting for approval
  *   add=1&step=1..5&connect=checking|waiting|connected|declined|expired&how=1
- *   page=computer&tab=overview|agents|sharing|sessions|changes&access=yours|team
+ *   page=computer&tab=overview|agents|people|sessions|activity&access=yours|team
  *   theme=<id>            a built-in theme; the product default, nessie, when absent
  */
 
@@ -76,7 +76,7 @@ const studioMac: ComputerDetail = {
     { at: minutesAgo(60 * 26), text: 'Connected to Nessie' },
   ],
   inUse: [{ agent: 'Scout', conversation: '#sales', person: 'you', until: '14:30' }],
-  models: ['Ollama · llama3.2', 'Ollama · nomic-embed'],
+  models: ['llama3.2 (Ollama)', 'nomic-embed (Ollama)'],
   sessions: [
     { agent: 'CTO', id: 's1', program: 'Claude Code', startedAt: minutesAgo(14), status: 'working',
       title: 'Fix the checkout form validation', viewers: ['Marek Novák'] },

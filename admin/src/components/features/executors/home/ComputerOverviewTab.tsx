@@ -49,13 +49,17 @@ export const ComputerOverviewTab = ({ computer, mine, now, onShowTab, teamName }
             {lastSeen(computer.lastSeenAt, now)}.
           </p>
           <p className="text-sm text-[color:var(--tx2)]">
-            {computer.running === 0 ? 'Nothing is running on it.'
-              : computer.running === 1 ? 'One task is running on it.' : `${computer.running} tasks are running on it.`}{' '}
+            {computer.running === 0 ? 'No session is running on it.'
+              : computer.running === 1 ? 'One session is running on it.' : `${computer.running} sessions are running on it.`}{' '}
             <button className={link} onClick={() => onShowTab('sessions')} type="button">See sessions</button>
           </p>
         </Section>
-        <Section title="Decided here">
+        <Section description="Set in Nessie. Change it here." title="Set in Nessie">
           <ul className="grid gap-2 text-sm text-[color:var(--tx2)]">
+            <li>
+              <strong className="text-[color:var(--tx)]">Name:</strong> {computer.name}.{' '}
+              {mine ? <button className={link} type="button">Rename</button> : null}
+            </li>
             <li>
               <strong className="text-[color:var(--tx)]">Agents that may use it:</strong>{' '}
               {computer.agents.length ? computer.agents.join(', ') : 'none yet'}.{' '}
@@ -67,14 +71,14 @@ export const ComputerOverviewTab = ({ computer, mine, now, onShowTab, teamName }
                 : computer.sharing.people.length
                   ? `you and ${computer.sharing.people.map((entry) => entry.name).join(', ')}` : 'only you'}
               {computer.sharing.projects.length ? `, and project ${computer.sharing.projects.join(', ')}` : ''}.{' '}
-              {mine ? <button className={link} onClick={() => onShowTab('sharing')} type="button">Change</button> : null}
+              {mine ? <button className={link} onClick={() => onShowTab('people')} type="button">Change</button> : null}
             </li>
           </ul>
         </Section>
       </div>
       <Section
-        description={`Set in Nessie Computer on ${computer.name}, by whoever sits at it. Nessie only shows it.`}
-        title="Decided on the computer"
+        description={`Set on ${computer.name} itself, in Nessie Computer. You cannot change these from Nessie.`}
+        title={`Set on ${computer.name}`}
       >
         {nothingAllowed ? (
           <p className="text-sm text-[color:var(--tx2)]">
@@ -84,11 +88,11 @@ export const ComputerOverviewTab = ({ computer, mine, now, onShowTab, teamName }
         ) : (
           <div className="grid gap-4">
             <AllowedList icon="folder" items={computer.allowed.folders} label="Folders agents may read" none="No folders yet" />
-            <AllowedList icon="play" items={computer.allowed.programs} label="Programs agents may run" none="No programs yet" />
+            <AllowedList icon="play" items={computer.allowed.programs} label="Programs agents may run (command-line tools)" none="No programs yet" />
             <AllowedList icon="eye" items={computer.allowed.websites} label="Websites agents may use" none="No websites yet" />
-            <AllowedList icon="apps" items={computer.allowed.apps} label="Apps agents may use" none="No apps yet" />
+            <AllowedList icon="apps" items={computer.allowed.apps} label="Apps agents may use (with windows)" none="No apps yet" />
             {computer.models.length ? (
-              <AllowedList icon="aiModels" items={computer.models} label="AI models it runs itself" none="" />
+              <AllowedList icon="aiModels" items={computer.models} label="AI that runs on this computer" none="" />
             ) : null}
           </div>
         )}

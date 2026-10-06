@@ -18,24 +18,27 @@ export const ComputerSharingTab = ({ computer, mine, people, teamName }: Compute
   const [role, setRole] = useState<'admin' | 'use'>('use')
   return (
     <div className="grid gap-8">
-      <Section description="They can start agents on it for their own work. Their agents still only do what Nessie Computer allows." title="Who can use it">
+      <Section
+        description="They can start any agent allowed on the Agents tab, for their own work. Letting the whole team or a project use it also lets the team’s administrators manage it."
+        title="Who can use it"
+      >
         <div className="grid gap-4">
           <div className="flex items-center justify-between gap-3 rounded-lg border border-[color:var(--sep)] px-4 py-3">
             <span className="grid gap-0.5">
               <span className="text-sm font-medium text-[color:var(--tx)]">Everyone in {teamName}</span>
-              <span className="text-xs text-[color:var(--tx3)]">Also lets the team’s administrators manage this computer.</span>
+              <span className="text-xs text-[color:var(--tx3)]">Everyone who is in the team now or joins later.</span>
             </span>
             <Switch checked={everyone} disabled={!mine} label={`Everyone in ${teamName} can use ${computer.name}`} onChange={setEveryone} />
           </div>
           <ul className="divide-y divide-[color:var(--sep)]">
             <li className="flex items-center gap-3 py-3">
               <span className="min-w-0 flex-1 text-sm text-[color:var(--tx)]">{computer.sharing.owner}</span>
-              <span className="text-xs text-[color:var(--tx3)]">Set it up · Admin</span>
+              <span className="text-xs text-[color:var(--tx3)]">Owner</span>
             </li>
             {shared.map((entry) => (
-              <li className="flex flex-wrap items-center gap-3 py-3" key={entry.name}>
-                <span className="min-w-0 flex-1 text-sm text-[color:var(--tx)]">{entry.name}</span>
-                <select aria-label={`Access for ${entry.name}`} className="admin-input" disabled={!mine}
+              <li className="flex items-center gap-3 py-3" key={entry.name}>
+                <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">{entry.name}</span>
+                <select aria-label={`Access for ${entry.name}`} className="admin-input w-28 shrink-0" disabled={!mine}
                   onChange={(event) => setShared(shared.map((other) => other.name === entry.name
                     ? { ...other, role: event.target.value as 'admin' | 'use' } : other))}
                   value={entry.role}>

@@ -31,7 +31,7 @@ export const InstallTerminal = ({ initialShell = 'apt', manifest }: { initialShe
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <TabBar ariaLabel="Install with" items={SHELL_TABS} onChange={(next) => { setShell(next); setCopied(false) }}
+        <TabBar ariaLabel="Install with" collapse="never" items={SHELL_TABS} onChange={(next) => { setShell(next); setCopied(false) }}
           role="radiogroup" size="sm" value={shell} />
         <button className="admin-button admin-button-secondary inline-flex items-center gap-1.5" onClick={() => void copy()}
           type="button">
@@ -50,7 +50,7 @@ export const InstallTerminal = ({ initialShell = 'apt', manifest }: { initialShe
             Terminal — install Nessie Computer
           </span>
         </div>
-        <pre className="whitespace-pre-wrap break-all px-4 py-3 font-mono text-[12.5px] leading-6 text-[color:var(--terminal-fg)]">
+        <pre className="whitespace-pre-wrap break-words px-4 py-3 font-mono text-[12.5px] leading-6 text-[color:var(--terminal-fg)]">
           {lines.map((line, index) => (
             <span className="block" key={index}>
               {line.startsWith('#') ? (

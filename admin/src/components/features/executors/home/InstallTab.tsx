@@ -45,6 +45,7 @@ export const InstallTab = ({
         </div>
       ) : null}
 
+      {inDesktop ? null : (
       <div className="flex items-start gap-4">
         <span className="hidden shrink-0 sm:block"><NessieComputerIcon size={56} /></span>
         <div className="grid max-w-2xl gap-2 text-sm text-[color:var(--tx2)]">
@@ -63,17 +64,30 @@ export const InstallTab = ({
           </p>
         </div>
       </div>
+      )}
 
-      <p className="flex items-start gap-2 rounded-lg bg-[color:var(--overlay-weak)] px-3 py-2 text-sm text-[color:var(--tx2)]
-        sm:hidden">
+      <p className={`flex items-start gap-2 rounded-lg bg-[color:var(--overlay-weak)] px-3 py-2 text-sm text-[color:var(--tx2)]
+        sm:hidden ${inDesktop ? 'hidden' : ''}`}>
         <Icon className="mt-0.5 shrink-0 text-[color:var(--tx3)]" name="circleInfo" size="sm" />
         <span>On a phone? Do the install on the computer itself. Come back here afterwards to type in its code.</span>
       </p>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        <MacDownloadTile target={manifest.macos} thisComputer={visitorOs === 'macos'} />
-        <WindowsDownloadTile target={manifest.windows} thisComputer={visitorOs === 'windows'} />
-      </div>
+      {inDesktop ? (
+        <details className="grid gap-4">
+          <summary className="cursor-pointer list-none text-sm font-medium text-[color:var(--lnk)] hover:underline">
+            Install on another computer
+          </summary>
+          <div className="grid gap-6 pt-4 sm:grid-cols-2">
+            <MacDownloadTile target={manifest.macos} />
+            <WindowsDownloadTile target={manifest.windows} />
+          </div>
+        </details>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2">
+          <MacDownloadTile target={manifest.macos} thisComputer={visitorOs === 'macos'} />
+          <WindowsDownloadTile target={manifest.windows} thisComputer={visitorOs === 'windows'} />
+        </div>
+      )}
 
       <p className="text-sm text-[color:var(--tx2)]">
         Linux, or prefer a terminal?{' '}
