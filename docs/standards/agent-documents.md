@@ -18,7 +18,9 @@ not the home's audience: the resolver keeps an existing home's project, then
 prefers the agent's creation project, then an invisible channel root. The
 oldest live project is only a pre-root legacy/test fallback. It never uses the
 caller's ambient project. Because that envelope can be a channel root, the
-home is in its agent's team, not its project's
+home is in its agent's team, not its project's. The provisioner writes the
+live agent's `teamId` explicitly so its core and imported pages inherit the
+team even when the storage root has no team
 (`knowledgeSpaceInTeamWhere`): with another team selected it is absent, to its
 explicit members and to the agent's own steward alike. A spawned child uses its
 parent's home; it never receives a second copy. The Personal Assistant and
@@ -141,3 +143,18 @@ children.
 Specs and forward learning work:
 [agent documents](../plans/2026-08-31-agent-documents.md) and
 [agent documents and learning](../plans/2026-09-08-agent-documents-and-learning.md).
+
+Core provisioning accepts explicit origin and trust for newly created versions.
+An Agent Store install supplies `import` and `unverified_import` for both
+canonical instruction files, with the installer as author and an empty
+conversation disclosure basis. The ordinary migration and edit callers retain
+their existing provenance defaults.
+
+Core migration and edit transactions bind every staged attachment to its owning
+page through `Attachment.knowledgePageId`. Store document imports bind the
+staged file immediately after creating its page, before publication; a binding
+failure follows the install's cleanup path. Both writers accept only an unbound
+attachment or one already bound to that same page, inside the same organisation.
+Downloads use the existing document authorization route; the generic attachment
+route does not grant access to knowledge files. Ordinary upload routes continue
+to own their existing binding step.

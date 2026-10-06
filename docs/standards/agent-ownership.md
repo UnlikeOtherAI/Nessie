@@ -84,7 +84,14 @@ file is the rule**.
   `assertAgentFieldAuthority` (`@nessie/team-admin`
   `agent-edit-authority.ts`) replace `requireOrgAdmin` at `PUT /api/agents/:id` and
   both avatar routes, and are the one rule chat tools consume too, so routes and
-  the Agent Designer cannot disagree. A **private** agent is its live owner's
+  the Agent Designer cannot disagree. They decide ownership and the admin arm,
+  never the team: every agent write first finds the agent inside the selected
+  team — `isAgentAccessibleToActor` at the route, or `agentWorkingInTeamWhere`
+  composed into the write's own agent lookup (`deleteAgent`,
+  `updateAgentAvatar`, the mailbox writers, the local-model consent routes) —
+  so another team's agent answers as a missing one, to an admin and its
+  steward alike
+  ([team model](team-model.md#the-team-is-the-data-boundary)). A **private** agent is its live owner's
   alone (an org owner *or admin* cannot see it, so cannot edit it); a
   **person-owned** team agent takes its live owner plus organisation owners
   **and admins** (without that override a deactivated steward leaves an agent
@@ -119,7 +126,11 @@ file is the rule**.
   `docs/plans/2026-09-02-agent-designer-global-agent.md` → "Edit authority".
 
 - **Deleting an agent is a soft delete, and the revocation is the point.**
-  `DELETE /api/agents/:agentId` takes exactly the authority editing takes
+  `DELETE /api/agents/:agentId` and the assistant's `agent_delete` share
+  `deleteAgent`, which finds the agent inside the caller's selected team first:
+  another team's agent is a 404 exactly like a missing id, for an organisation
+  owner or admin and for its own steward, and nothing is revoked. Then it takes
+  exactly the authority editing takes
   (`resolveAgentEditAuthority`, so owner-or-admin for a person- or team-owned
   agent, the live owner alone for a private one, and `SYSTEM_AGENT_IMMUTABLE`
   for a `systemManaged` one). It stamps `Agent.deletedAt` and keeps the row,
@@ -151,3 +162,10 @@ file is the rule**.
   soft delete exists to preserve. Contract:
   `docs/plans/2026-09-16-project-and-channel-visibility.md` → "Agent delete
   contract".
+
+## Publishing an agent
+
+[Agent Store](agent-store.md) publication requires current edit authority and
+read access to the Documents home, within the selected team. Visibility alone
+is not authority to publish. Installing creates a new agent owned by the
+installer; ownership and authority of the source never travel.

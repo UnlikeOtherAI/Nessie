@@ -1,6 +1,7 @@
 import type { Surface } from './page-types'
 import {
   toAdmin,
+  toAgentStore,
   toAgents,
   toApps,
   toAutomations,
@@ -117,6 +118,20 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     type: 'nested',
   },
   {
+    // Publishing an agent to the Agent Store: a Flow over the agent's page.
+    // Which step shows is the server's; `item` and `show` are step 2's.
+    fillsViewport: true,
+    depth: 3,
+    identityOf: (match) => `agent-publish:${match[1]}`,
+    intent: { state: ['item', 'show'] },
+    keyScope: () => 'agent-publish',
+    parentOf: (match) => ({ label: 'Back to agent', pathname: `/admin/agents/${match[1]}` }),
+    pattern: /^\/admin\/agents\/([^/]+)\/publish$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'flow',
+  },
+  {
     // `new` is the creation flow above, never an agent id. The six tabs are
     // `?tab=`; the Instructions tab's document workspace keeps its own view.
     fillsViewport: true,
@@ -129,6 +144,33 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     root: adminRoot,
     section: 'admin',
     type: 'detail',
+  },
+
+  // ── Agent Store ──────────────────────────────────────────────────────────
+  {
+    // Browse and Yours are `?view=`; Browse keeps its `?audience=`. Not under
+    // `/admin/agents/`, so the menu lights Agent Store rather than Agents.
+    fillsViewport: true,
+    depth: 1,
+    intent: { state: ['view', 'audience'] },
+    parentOf: toAdmin,
+    pattern: /^\/admin\/agent-store$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // One listing. `?add=true` opens the add dialog once and is consumed.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `agent-listing:${match[1]}`,
+    keyScope: () => 'agent-listing',
+    intent: { consume: ['add'], state: ['tab', 'group', 'item'] },
+    parentOf: toAgentStore,
+    pattern: /^\/admin\/agent-store\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
   },
 
   // ── Apps ─────────────────────────────────────────────────────────────────

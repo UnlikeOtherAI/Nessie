@@ -258,7 +258,8 @@ worker/src/control/agent-store-prepare.ts  the job
 ```
 
 Routes are thin: authenticate, parse with the contract's schema, call one
-function, map `AgentStoreError` to its code, emit the audit event. The worker's
+function and map `AgentStoreError` to its code. The service writes its audit
+entry in the mutation transaction, so every caller receives the same trail. The worker's
 agent tools (later) call the same functions.
 
 ## Routes
@@ -571,7 +572,7 @@ function again (it skips items whose `store.itemId` is already filed).
   manager's alert is written in the publishing team; a super-admin's in the
   organisation and team of their own most recent session, since review is not
   any team's content. `@@unique([userId, eventKey])` makes both idempotent.
-- New `AuditActionSchema` actions, emitted by the routes: `agent_listing.`
+- New `AuditActionSchema` actions, written by the mutation services in their transactions: `agent_listing.`
   `draft_created`, `published`, `submitted`, `taken_back`, `approved`,
   `changes_requested`, `rejected`, `withdrawn`, `removed`, `installed`.
   Metadata is ids, the audience, counts and digests — never text.

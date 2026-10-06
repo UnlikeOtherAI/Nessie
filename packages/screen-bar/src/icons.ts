@@ -1,5 +1,6 @@
 export const SCREEN_BAR_ICONS = {
   accessRules: 'rule',
+  agentStore: 'store',
   aiModels: 'memory',
   announcements: 'campaign',
   appearance: 'palette',
@@ -108,6 +109,7 @@ export const SCREEN_BAR_ICONS = {
   shapes: 'category',
   share: 'share',
   shieldAlert: 'gpp-maybe',
+  shieldCheck: 'verified-user',
   sliders: 'tune',
   smile: 'mood',
   spreadsheet: 'table-chart',

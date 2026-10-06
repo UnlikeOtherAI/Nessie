@@ -28,6 +28,11 @@ export * from './model-tiers-cascade.js'
 export * from './model-tiers-installation.js'
 export * from './agent-read.js'
 export * from './agent-record.js'
+export * from './agent-store/authority.js'
+export * from './agent-store/checks/item-text.js'
+export * from './agent-store/errors.js'
+export * from './agent-store/snapshot-config.js'
+export * from './agent-store/visibility.js'
 export * from './agent-tool-catalog.js'
 export * from './deepcrm-catalogue.js'
 export * from './agent-update.js'
@@ -349,3 +354,67 @@ export { groupProjectTask, type TaskGroupingError } from './task-grouping.js'
 export { reorderEpicInColumn, type EpicColumnOrderError } from './epic-column-order.js'
 
 export * from './project-directory.js'
+
+export * from './agent-store/checks/stored-findings.js'
+
+// The Agent Store: catalogue, publishing, review, adding an agent, alerts.
+export {
+  AGENT_STORE_PAGE_LIMIT,
+  AGENT_STORE_PAGE_LIMIT_MAX,
+  AGENT_STORE_SEARCH_LIMIT,
+  AGENT_STORE_SHELF_LIMIT,
+  listAgentListings,
+} from './agent-store/catalogue/list.js'
+export { searchAgentListings } from './agent-store/catalogue/search.js'
+export {
+  getAgentListing,
+  listListingItems,
+  readListingItemText,
+  resolveListingAvatar,
+} from './agent-store/catalogue/detail.js'
+export {
+  getAgentStorePublication,
+  listMyListings,
+  listPublishableAgents,
+} from './agent-store/publish/publication.js'
+export { buildPublishInventory } from './agent-store/publish/inventory.js'
+export { createDraftVersion, type DraftCreated } from './agent-store/publish/collect.js'
+export { getVersionDetail, readVersionItem } from './agent-store/publish/version-read.js'
+export {
+  decideFinding,
+  discardVersion,
+  patchItem,
+  patchVersion,
+  prepareVersionAgain,
+  takeBackVersion,
+} from './agent-store/publish/version.js'
+export { publishOrSubmitVersion, type PublishOutcome } from './agent-store/publish/publish.js'
+export { removeListing, withdrawListing, type ListingTakenDown } from './agent-store/publish/withdraw.js'
+export { AGENT_STORE_INSTALL_MEMORY_ORIGIN, readAgentStoreOrigin } from './agent-store/publish/origin.js'
+export { decideSubmission, type SubmissionDecided } from './agent-store/review/decide.js'
+export {
+  getSubmission,
+  listSubmissions,
+  readSubmissionItem,
+  resolveSubmissionAvatar,
+  REVIEW_DECIDED_LIMIT,
+  REVIEW_WAITING_LIMIT,
+} from './agent-store/review/queue.js'
+export { buildInstallPlan } from './agent-store/install/plan.js'
+export { installAgentListing, type AgentInstalled } from './agent-store/install/apply.js'
+export {
+  agentStoreAlertEventKey,
+  alertPeopleBehindListing,
+  alertReviewersOfSubmission,
+} from './agent-store/alerts.js'
+export * from './agent-store/checks/identifiers.js'
+export * from './agent-store/checks/judge.js'
+export * from './agent-store/checks/model-calls.js'
+export * from './agent-store/checks/prompts.js'
+export * from './agent-store/checks/rewrite.js'
+export * from './agent-store/checks/settle.js'
+export * from './agent-store/checks/structural.js'
+export * from './agent-store/checks/structural-characters.js'
+export * from './agent-store/checks/structural-links.js'
+export * from './agent-store/checks/structural-markup.js'
+export * from './agent-store/checks/text-fold.js'

@@ -5,7 +5,7 @@ import { useFormFieldControl } from './FormField'
  * The three text controls, as components rather than as a class name.
  *
  * `.admin-input` was well adopted — and six surfaces still re-derived it by
- * hand (`AppSearchInput`, `AppCategorySelect`, `AddWidgetPanel`,
+ * hand (`CatalogueSearchInput`, `CatalogueCategorySelect`, `AddWidgetPanel`,
  * `MemberManagementPopup`'s search, the knowledge new-folder field,
  * `DashboardsPage`'s search), each landing on a different radius and losing
  * the focus ring. The class is also unlayered, so a call site that adds

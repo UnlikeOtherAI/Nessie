@@ -206,7 +206,7 @@ export const ensureAgentDocsSpace = async (
     const [agent, project] = await Promise.all([
       tx.agent.findFirst({
         where: { id: input.agentId, organizationId: input.organizationId },
-        select: { systemManaged: true },
+        select: { systemManaged: true, teamId: true },
       }),
       tx.project.findFirst({
         where: { id: input.projectId, organizationId: input.organizationId },
@@ -237,6 +237,7 @@ export const ensureAgentDocsSpace = async (
         // separate machine-only restriction and would prevent an entitled
         // human, subtask child, or explicitly granted agent from using this home.
         ownerAgentId: input.agentId,
+        teamId: agent.teamId,
         visibility: 'private',
         metadata: { agentDocs: true },
         createdBy: input.agentId,

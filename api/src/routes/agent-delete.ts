@@ -38,7 +38,8 @@ export const registerAgentDeleteRoutes = (app: FastifyInstance, deps: RouteDeps)
       // tell "this agent is Nessie's own" (`SYSTEM_AGENT_IMMUTABLE`) from "it is
       // somebody else's" without reading the sentence. The agent's existence is
       // already known to the caller — it was in their list — so there is
-      // nothing a 404 would protect.
+      // nothing a 404 would protect. That holds only inside the selected team:
+      // another team's agent never gets here, it is the 404 above.
       sendApiError(reply, 403, outcome.code, outcome.message)
       return reply
     }

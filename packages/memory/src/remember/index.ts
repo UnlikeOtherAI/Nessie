@@ -19,3 +19,4 @@ export {
   type RememberConnection,
 } from './connection.js'
 export { rememberCanonicalJson, rememberContentHash, rememberRequestHash } from './hash.js'
+export { thoughtOfRecord, thoughtRecordId } from './thought-record.js'
