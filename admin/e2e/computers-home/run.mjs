@@ -36,7 +36,9 @@ try {
     page.on('pageerror', (error) => errors.push(String(error)))
     for (const screen of SCREENS) {
       await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?${screen.query}`, { timeout: 90_000 })
-      await page.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
+      // The sidebar's Personal group also says "Your computers", folded, so look in the page or the dialog.
+      const surface = screen.query.includes('add=1') ? page.getByRole('dialog') : page.locator('main')
+      await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       await page.waitForTimeout(250)
       await page.screenshot({ animations: 'disabled', fullPage: !screen.query.includes('add=1'),
         path: resolve(output, `${screen.name}-${width}.png`) })
