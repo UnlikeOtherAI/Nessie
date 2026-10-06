@@ -4,6 +4,7 @@ import { ExecutorRecordResponseSchema } from '@nessie/schemas'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom'
 import { ExecutorsTable } from '../../src/components/features/executors/ExecutorsTable'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import '../../src/styles.css'
 
@@ -51,6 +52,7 @@ const Fixture = () => {
 
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Executor inventory fixture root is missing.')
+await initializeLocalization()
 createRoot(root).render(
   <QueryClientProvider client={queries}>
     <ApiClientProvider client={client}>

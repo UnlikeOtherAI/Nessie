@@ -72,7 +72,8 @@
     },
     "tickets_one": "{{count}} úkol právě běží",
     "tickets_few": "{{count}} úkoly právě běží",
-    "tickets_other": "{{count}} úkolů právě běží"
+    "tickets_other": "{{count}} úkolů právě běží",
+    "tickets_zero": "Žádný úkol tu právě neběží"
   },
   "list": {
     "title": "Počítače",
