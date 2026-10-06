@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { parse } from 'yaml'
-import { TEST_LEGS, legPackages, packageScript, runLeg, runTests, shardedScript, testPlan, validateDatabases } from './ci-tests.mjs'
+import { EXECUTOR_PACKAGES, TEST_LEGS, legPackages, legPassKey, packageScript, runLeg, runTests, shardedScript, testPlan, validateDatabases } from './ci-tests.mjs'
 
 const env = {
   DATABASE_URL: 'postgresql://user:password@localhost:5432/api_tests',
@@ -108,6 +108,7 @@ test('each leg draws its packages from its planned group; an out-of-scope leg ha
   assert.deepEqual(legPackages(plan, 'worker-unit'), ['@nessie/worker'])
   assert.deepEqual(legPackages(plan, 'worker-db'), ['@nessie/worker'])
   assert.deepEqual(legPackages(plan, 'other'), ['@nessie/runtime'])
+  assert.deepEqual(legPackages(plan, 'executors'), [])
   assert.deepEqual(legPackages(testPlan({ tasks: [] }), 'api'), [])
   assert.throws(() => legPackages(plan, 'desktop'), /Unknown CI test leg/)
 })
@@ -178,6 +179,68 @@ test('a leg with nothing in scope builds and runs nothing', async () => {
     run: unexpected, runScript: unexpected, scripts: () => ({}),
   })
   assert.equal(ran, false)
+})
+
+test('the executor packages run in their own leg and nowhere else', () => {
+  const task = (name) => ({ command: 'node --test', package: name, task: 'test' })
+  const plan = testPlan({ tasks: [...EXECUTOR_PACKAGES, '@nessie/runtime', '@nessie/api'].map(task) })
+  assert.deepEqual(legPackages(plan, 'executors'), EXECUTOR_PACKAGES)
+  assert.deepEqual(legPackages(plan, 'other'), ['@nessie/runtime'])
+  assert.deepEqual(plan.groups.find((group) => group.name === 'other').packages, [...EXECUTOR_PACKAGES, '@nessie/runtime'])
+})
+
+test('a script leg is keyed by what its suite reads, its script and its shard; a Turbo leg has no key', () => {
+  const keyed = (overrides = {}) => legPassKey({
+    graph: { tasks: [{ package: '@nessie/api', task: 'test', directory: 'api', hash: 'aaaa' }] },
+    leg: 'api',
+    packages: ['@nessie/api'],
+    scripts: () => ({ test: 'node --test test' }),
+    shard: '1/3',
+    ...overrides,
+  })
+  assert.match(keyed(), /^[0-9a-f]{64}$/)
+  assert.equal(keyed(), keyed())
+  assert.notEqual(keyed(), keyed({ shard: '2/3' }))
+  assert.notEqual(keyed(), keyed({ scripts: () => ({ test: 'node --test test other' }) }))
+  assert.notEqual(keyed(), keyed({ graph: { tasks: [{ package: '@nessie/api', task: 'test', directory: 'api', hash: 'bbbb' }] } }))
+  const worker = { tasks: [{ package: '@nessie/worker', task: 'test', directory: 'worker', hash: 'cccc' }] }
+  const scripts = () => ({ 'test:unit': 'node --test a', 'test:db': 'node --test a' })
+  assert.notEqual(
+    legPassKey({ graph: worker, leg: 'worker-unit', packages: ['@nessie/worker'], scripts }),
+    legPassKey({ graph: worker, leg: 'worker-db', packages: ['@nessie/worker'], scripts }),
+  )
+  assert.equal(keyed({ packages: [] }), '')
+  assert.equal(keyed({ graph: { tasks: [{ package: '@nessie/api', task: 'test', directory: 'api' }] } }), '')
+  assert.equal(legPassKey({ graph: { tasks: [] }, leg: 'other', packages: ['@nessie/runtime'], scripts: () => ({}) }), '')
+})
+
+// A replayed pass is sound only where the database is new every run, and only
+// while something still runs every suite for real.
+test('test passes are replayed in CI alone, and the nightly run replays none', async () => {
+  const ci = parse(await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'))
+  assert.ok(ci.on.schedule?.[0]?.cron)
+  assert.equal(ci.env.TURBO_FORCE, "${{ github.event_name == 'schedule' }}")
+  const steps = ci.jobs['test-legs'].steps
+  const lookup = steps.find((step) => step.id === 'passed')
+  assert.equal(lookup.with['lookup-only'], true)
+  assert.match(lookup.if, /github\.event_name != 'schedule'/)
+  assert.equal(lookup.with.key, steps.find((step) => String(step.uses).startsWith('actions/cache/save@')).with.key)
+  for (const name of ['Generate Prisma client', 'Apply database migrations', 'Run this leg']) {
+    assert.match(steps.find((step) => step.name === name).if, /steps\.passed\.outputs\.cache-hit != 'true'/, name)
+  }
+  for (const job of Object.values(ci.jobs)) {
+    for (const step of job.steps ?? []) {
+      assert.notEqual(step.with?.path, '.turbo/cache', 'no job saves its own archive of the Turbo cache')
+      if (String(step.uses).includes('caching-for-turbo')) assert.match(step.uses, /@[0-9a-f]{40}$/, 'pinned to a commit')
+    }
+  }
+  const turboJson = await readFile(new URL('../turbo.json', import.meta.url), 'utf8')
+  const testTask = turboJson.slice(turboJson.indexOf('"test": {'), turboJson.indexOf('"test:finance-core"'))
+  assert.doesNotMatch(testTask, /"cache": false/)
+  assert.match(testTask, /"\$TURBO_ROOT\$\/api\/prisma\/\*\*"/)
+  for (const file of ['turbo-scoped.mjs', 'ci-tests.mjs']) {
+    assert.match(await readFile(new URL(file, import.meta.url), 'utf8'), /!(process\.)?env\.CI \? \{ \.\.\.(process\.)?env, TURBO_FORCE: 'true' \}/, file)
+  }
 })
 
 // The matrix in ci.yml and TEST_LEGS must agree: every leg known, every

@@ -20,19 +20,21 @@ checks still apply to those forms; a single missing form does not satisfy the ke
 
 ## CI with isolated databases
 
-CI runs the package suites as seven legs of the `test-legs` job, each on its
+CI runs the package suites as eight legs of the `test-legs` job, each on its
 own runner with its own freshly migrated Postgres, and the required `Test`
 check passes only when every leg did. `CI_TEST_GROUP` selects a leg and
 `CI_TEST_SHARD` (`i/n`) splits it: the API suite in three shards, the worker's
-unit suite, its database suite in two shards, and every other package. A leg
+unit suite, its database suite in two shards, the executor packages
+(`@nessie/executor`, `@nessie/executor-manage`, `@nessie/mcp-manage`, the last
+eight minutes of the leg they used to share), and every other package. A leg
 reads the scoped Turbo test graph (including affected-package scope), stops at
 once when the scope left it nothing, builds only the closure its own tests
 need, then runs them: the API and worker suites through their own package
 scripts with Node's `--test-shard` inserted after `node --test` (a script of
 any other shape fails the leg rather than running unsplit), everything else
 through Turbo `--only`. The split replaced one runner that held every suite
-and took 25-31 minutes. Tests stay uncached. No build runs while tests import
-its output.
+and took 25-31 minutes. No build runs while tests import its output. What a
+leg skips because it already passed is in [Turbo's cache in CI](#turbos-cache-in-ci).
 
 The same runner works on Windows, macOS and Linux. After the Turbo build,
 trusted package scripts run in their package directory through the host's
@@ -115,6 +117,47 @@ resources and timed out while unrelated suites were starting.
 - `node --test` forks **one child process per test file** (~77 MB each), and Turbo runs up to 10 package tasks at once, so a whole-repo `pnpm test` over 295 test files can hold ~100 concurrent node processes — several GB, enough to push a developer machine into swap. Pure unit suites should therefore set `--experimental-test-isolation=none` (Node 22.8+, so it is safe on CI's Node 22) to run every file in a single process, as `@nessie/admin` does. Only use it where files share no process-level state — suites that touch Postgres or mutate module state need the default `process` isolation; cap those with `--test-concurrency` instead. `@nessie/worker`'s unit suite is the example: its 92 files mutate module state, so `test:unit` runs with `--test-concurrency=4` — unbounded it forks all of them at once (~110 MB of tsx-loaded import graph per child, several GB at peak) and under machine load the OS kills a child, which surfaces as a bare `'test failed'` with no assertion output.
 - A test file reported as failed with only `'test failed'` and no assertion output is node's message for a **child process that exited non-zero or was killed by a signal** — commonly the OS reclaiming memory, not a real test failure. Re-run with `--test-reporter=tap`, which prints that child's `exitCode`/`signal`.
 - **CI's Turbo compile steps run at `TURBO_CONCURRENCY=2`, like the test job.** Every compiler uses the bounded 5 GiB allowance in [build and release](build-and-release.md#lint-gates-and-generation-ordering). Every `tsc` that loads the generated Prisma client holds ~2.2 GB at peak, and a change that invalidates most of the Turbo cache (a schema, lockfile or `@nessie/schemas` change) starts a wave of them together. At Turbo's default of 10 that exceeds the runner's memory: the kernel kills one `tsc` (`Killed` in the log), pnpm prints a bare `Command failed.` for the rest, and the step reports only "The operation was canceled" with no TypeScript error. The same limit applies to the Type Check, Build and smoke-suite build steps. The API compiler itself has the package-specific 5 GiB heap allowance documented in [build and release](build-and-release.md#lint-gates-and-generation-ordering); keep it on both compilation and typechecking.
+
+## Turbo's cache in CI
+
+**What passed on the same inputs is not built or tested again.** Three
+mechanisms, all in `.github/workflows/ci.yml`:
+
+- **One cache per task, shared by every job.** The "Share Turbo's cache" step
+  (`rharkor/caching-for-turbo`, pinned to a commit) runs a local remote-cache
+  server backed by GitHub's Actions cache. A package one job has built, linted
+  or typechecked is restored in every other job and every later run the moment
+  that task finishes. Each job used to save one archive when it ended, keyed by
+  commit: under merge traffic the newest archive a 35-minute job could restore
+  was two merges old, so one `@nessie/schemas` change had every job compile the
+  workspace again — 17 of the "other packages" leg's 32 minutes on 2026-10-06.
+- **`test` is a cached task in CI.** Its hash is the package's files, the
+  packages it depends on, its declared environment and `api/prisma/**`
+  (`turbo.json`). CI migrates a new database on every run, so that is
+  everything a suite reads, and an unchanged package's pass is replayed. This
+  is why a push to `main`, which runs unfiltered, no longer re-tests packages
+  nobody touched.
+- **The API and worker legs** run a package script Turbo does not, so they are
+  skipped by the same hash with the script and shard added
+  (`scripts/ci-tests.mjs`: `legPassKey`), recorded as a `test-pass-<key>` cache
+  entry when the leg passes.
+
+Two guards keep a replayed pass honest:
+
+- **Never on a developer machine.** A local database outlives the run and may
+  have been reset, re-migrated or pointed elsewhere. The root `pnpm test` and
+  `scripts/ci-tests.mjs` set `TURBO_FORCE` outside CI; a bare
+  `turbo run test` does not, so do not use one to verify a database suite.
+- **A nightly run on `main` replays nothing** (`schedule`, `TURBO_FORCE`, no
+  pass lookup). A suite that reads a file outside its package — and outside
+  `api/prisma` — is not covered by its hash, and would otherwise stay green
+  until its own package changed. When a suite needs such a file, add it to the
+  task's `inputs`. Deploy ignores the nightly run: its gate takes `push` runs
+  only.
+
+A branch's cache entries are readable by that branch and written by it alone;
+`main`'s are readable by every branch. A merge therefore runs once more on
+`main` when its packages changed, and not after that.
 
 ## The shared database
 

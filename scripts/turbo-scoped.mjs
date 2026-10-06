@@ -44,6 +44,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
     // Compile tasks also stay bounded outside CI; tests and runtime processes retain their own policy.
     env: ['build', 'build:prepared', 'typecheck', 'typecheck:prepared'].includes(args[0])
       ? { ...process.env, TURBO_CONCURRENCY: process.env.TURBO_CONCURRENCY === '1' ? '1' : '2' }
+      // A test pass is replayed only in CI, where the database is new every run.
+      : args[0] === 'test' && !process.env.CI ? { ...process.env, TURBO_FORCE: 'true' }
       : process.env,
   });
   if (result.error) {
