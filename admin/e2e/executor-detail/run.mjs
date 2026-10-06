@@ -248,7 +248,7 @@ try {
     const running = page.getByRole('list', { name: 'Sessions running now' })
     await running.getByText('Fix the login redirect').waitFor()
     assert.match(await running.innerText(), /Working[\s\S]*Scout · Claude Code/)
-    await running.getByRole('button', { name: 'Close', exact: true }).click()
+    await running.getByRole('button', { name: 'Close Fix the login redirect' }).click()
     await running.getByText('Closing…').waitFor()
     assert.deepEqual(state.closed, [{ ownerKey: `sha256:${'c'.repeat(64)}`, sessionId }])
     await page.screenshot({ animations: 'disabled', path: resolve(output, `sessions-${width}.png`) })
