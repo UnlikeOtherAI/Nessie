@@ -35,7 +35,7 @@ export const WorkflowStepPalette = ({
     <div
       aria-label={t('addStep')}
       aria-orientation="vertical"
-      className="absolute left-3 top-3 z-30 flex flex-col gap-0.5 rounded-lg border border-[var(--line)] bg-[var(--surface-inverse)] p-0.5 shadow-[0_1px_2px_var(--scrim-weak)]"
+      className="absolute left-3 top-3 flex flex-col gap-0.5 rounded-lg border border-[var(--line)] bg-[var(--surface-inverse)] p-0.5 shadow-[0_1px_2px_var(--scrim-weak)]"
       data-workflow-canvas-control
       role="toolbar"
     >
