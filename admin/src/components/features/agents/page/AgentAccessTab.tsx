@@ -107,8 +107,7 @@ type AgentAccessTabProps = {
 }
 
 /**
- * Access: everything this agent may use, one kind per section — first what it
- * may never do with money, when it is drafts only; then the tools and
+ * Access: everything this agent may use, one kind per section — the tools and
  * apps it may call (grouped by category, every group closed at rest), its
  * cloud browser, its email address, and where the grants that live on another
  * object are made: a computer's own Agents tab, an app's Agents with access,

@@ -44,7 +44,7 @@ export type ToolAuthorizationContext = {
   liveRequester?: boolean
   /** The main loop's live view, including deferred MCP names loaded mid-run. */
   mcpToolNames?: ReadonlySet<string>
-  /** The run's connector tools, whose stored class the drafts-only boundary reads; absent refuses them. */
+  /** The connector tools available to this run. */
   mcpEntries?: readonly McpToolEntry[]
   /** The executor operations actually exposed for this run. */
   executorToolNames?: ReadonlySet<string>
