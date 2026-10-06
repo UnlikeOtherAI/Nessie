@@ -18,6 +18,7 @@ const SCREENS = [
   { headline: 'other people set them up', name: 'home-computers-first', query: 'state=first&tab=computers' },
   { headline: 'Studio Mac', name: 'home-computers-some', query: 'state=some&drafts=2' },
   { headline: 'Studio Mac', name: 'home-computers-help-closed', query: 'state=some&help=0' },
+  { headline: 'Studio Mac', name: 'home-computers-help-open', query: 'state=some&help=1' },
   { headline: 'Connect this computer', name: 'home-install-desktop', query: 'state=first&desktop=1' },
   { headline: 'Have you installed', name: 'add-1-installed', query: 'state=first&add=1&step=1' },
   { headline: 'Download for Mac', name: 'add-1-how', query: 'state=first&add=1&step=1&how=1' },

@@ -21,7 +21,7 @@ import '../../src/styles.css'
  * facade exists. Switches, all in the query string:
  *   state=first|some      first: nothing of the reader's own (team machines stay)
  *   tab=install|cli|computers   the home tab; absent, the state decides
- *   help=0                help rail folded
+ *   help=0|1              help rail closed or open; absent, open on a wide screen only
  *   os=mac|windows|linux|none   the browser's own platform
  *   desktop=1             read inside Nessie Desktop on a Windows PC
  *   drafts=N              folder edits waiting for approval
@@ -164,7 +164,7 @@ const Fixture = () => {
         ) : (
           <ComputersHome
             data={data}
-            initialHelpOpen={params.get('help') !== '0'}
+            {...(params.get('help') === '0' ? { initialHelpOpen: false } : params.get('help') === '1' ? { initialHelpOpen: true } : {})}
             {...(homeTab ? { initialTab: homeTab } : {})}
             manifest={manifest}
             nessieAddress="app.nessie.works"
