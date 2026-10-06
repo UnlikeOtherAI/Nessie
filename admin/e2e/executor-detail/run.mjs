@@ -280,7 +280,7 @@ try {
     assert.match(await standingRowOf(standingSection, 'Fix reported bugs').innerText(),
       /set up by Alex[\s\S]*Suspended[\s\S]*The trigger was edited, so it waits until Alex confirms again\./)
     assert.match(await standingRowOf(standingSection, 'Write release notes').innerText(),
-      /Awaiting confirmation[\s\S]*Nothing runs here until Alex confirms it\.[\s\S]*No tickets working here/)
+      /Awaiting confirmation[\s\S]*Nothing runs here until Alex confirms it\.[\s\S]*0 tickets working here/)
     assert.equal(await standingSection.getByRole('button', { name: /^End standing access for / }).count(), 3)
     const endLive = standingSection.getByRole('button', { name: 'End standing access for Pick up tickets' })
     await standingSection.scrollIntoViewIfNeeded()
@@ -292,9 +292,9 @@ try {
     const confirm = page.getByRole('dialog', { name: 'End standing access for “Pick up tickets”?' })
     await confirm.waitFor()
     const confirmText = await confirm.innerText()
-    assert.match(confirmText, /Ending it cancels this trigger’s tickets that are working or waiting, and closes/)
-    assert.match(confirmText, /their coding sessions on its machines\./)
-    assert.match(confirmText, /Ondrej has to set it up again before any of its tickets runs on a machine\./)
+    assert.match(confirmText,
+      /Ending this access cancels tickets that are working or waiting and closes their coding sessions/)
+    assert.match(confirmText, /Ondrej must set up access for “Pick up tickets” again before any tickets can run/)
     assert.deepEqual(state.ended, [], 'opening the confirmation ends nothing')
     await page.screenshot({ animations: 'disabled', path: resolve(output, `standing-access-end-${width}.png`) })
     await confirm.getByRole('button', { name: 'End standing access', exact: true }).click()
