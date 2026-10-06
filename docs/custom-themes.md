@@ -68,7 +68,8 @@ Removing an override restores the theme default. Other team rows retain their
 own UOA avatars. Switching theme, team or account and deletion retire the skin
 logos with the selected theme. Native team chrome accepts only the bounded PNG
 data URI produced from the same validated theme; overrides retain URL
-revalidation and revision refresh.
+revalidation and revision refresh. Native theme logos use contain sizing to
+preserve their proportions; uploaded/provider avatar images retain cover sizing.
 Web identity tiles and the native bridge reuse `admin/src/lib/team-avatar.ts`,
 backed by the existing authenticated blob hook; primitives import no facade.
 
