@@ -24,7 +24,7 @@ import { ensureOwnerOnlyStateDirectory } from './state-security.js'
 import { assertWorkspaceMayChange } from './workspace-retirement.js'
 
 export type PairingCodeView = {
-  status: 'idle' | 'waiting' | 'confirmation' | 'paired' | 'alreadyPaired' | 'expired' | 'cancelled'
+  status: 'idle' | 'waiting' | 'paired' | 'alreadyPaired' | 'expired' | 'cancelled'
   code?: string
   expiresAt?: string
   executorId?: string
@@ -33,7 +33,6 @@ export type PairingCodeView = {
   organizationName?: string
   teamName?: string | null
   apiBaseUrl?: string
-  claimDigest?: string
 }
 
 export const pairingSignature = (key: string, action: string, payload: Record<string, unknown>): string => sign(
@@ -197,36 +196,17 @@ export const createPairingCodeClient = (overrides: Partial<typeof pairingDepende
     }
     if (!pending.response) pending = await mint(directory, pending)
     await clearRetiredState(directory, pending)
+    // The person's claim in Nessie is the whole pairing: the poll that first
+    // reads `confirmed` saves this machine's connection, and nothing here asks.
     const result = await poll(pending)
     if (result.status === 'confirmed' && result.claim) await complete(directory, pending, result.claim)
     if (result.status === 'rejected') await clearPairingCode(directory)
     return {
-      status: result.status === 'awaiting_confirmation' ? 'confirmation'
-        : result.status === 'confirmed' ? 'paired' : result.status === 'rejected' ? 'cancelled' : result.status,
+      status: result.status === 'confirmed' ? 'paired' : result.status === 'rejected' ? 'cancelled' : result.status,
       code: pending.response?.code, expiresAt: result.expiresAt, fingerprint: result.fingerprint,
-      apiBaseUrl: pending.apiBaseUrl, claimDigest: result.claim?.claimDigest,
-      machineName: pending.request.machineName, ...(result.claim ? labels(result.claim) : {}),
+      apiBaseUrl: pending.apiBaseUrl, machineName: pending.request.machineName,
+      ...(result.claim ? labels(result.claim) : {}),
     }
-  }
-
-  const confirmPairingCode = async (directory: string, expectedClaimDigest: string): Promise<PairingCodeView> => {
-    const pending = await loadPairingCode(directory)
-    if (!pending) throw new Error('Start pairing this computer first.')
-    const current = await poll(pending)
-    if (current.status !== 'awaiting_confirmation' || !current.claim) {
-      throw new Error('Enter the code in Nessie before confirming on this computer.')
-    }
-    if (current.claim.claimDigest !== expectedClaimDigest) throw new Error('The pairing changed. Review it again before confirming.')
-    const payload = {
-      pairingId: current.pairingId, executorId: current.claim.executorId,
-      claimDigest: current.claim.claimDigest, timestamp: new Date().toISOString(),
-    }
-    const result = ExecutorPairingPollResponseSchema.parse(await postPairing(pending.apiBaseUrl, 'confirm', {
-      ...payload, signature: pairingSignature(pending.machinePrivateKey, 'confirm', payload),
-    }))
-    if (result.status !== 'confirmed' || !result.claim) throw new Error('Pairing was not confirmed. Please try again.')
-    await complete(directory, pending, result.claim)
-    return { status: 'paired', apiBaseUrl: pending.apiBaseUrl, fingerprint: result.fingerprint, ...labels(result.claim) }
   }
 
   const cancelPairingCode = async (directory: string): Promise<PairingCodeView> => {
@@ -252,11 +232,8 @@ export const createPairingCodeClient = (overrides: Partial<typeof pairingDepende
       locked(input.stateDir, () => startPairingCode(input))
     ),
     pairingCodeStatus: (directory: string) => locked(directory, () => pairingCodeStatus(directory)),
-    confirmPairingCode: (directory: string, digest: string) => (
-      locked(directory, () => confirmPairingCode(directory, digest))
-    ),
     cancelPairingCode: (directory: string) => locked(directory, () => cancelPairingCode(directory)),
   }
 }
 
-export const { startPairingCode, pairingCodeStatus, confirmPairingCode, cancelPairingCode } = createPairingCodeClient()
+export const { startPairingCode, pairingCodeStatus, cancelPairingCode } = createPairingCodeClient()

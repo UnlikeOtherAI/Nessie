@@ -8,7 +8,6 @@ import {
   confirmExecutorEnrollment,
   bindExecutorCandidate,
   createExecutor,
-  expireExecutorCodePairings,
   ExecutorError,
   getExecutorAccessChangeForUser,
   getExecutorAccessView,
@@ -45,7 +44,6 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveOptionalPublicOrigin } from '../lib/public-origin.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { executorPairingAudit } from '../services/executor-pairing-audit.js'
 import { launchExecutorRun } from '../services/executor-run-launch.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import { assertRunCreditBudgetAuthorizer } from '../services/run-credit-budget-authorization.js'
@@ -99,7 +97,6 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
   app.get('/api/executors', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    await expireExecutorCodePairings(prisma, actorContext.tenant.organizationId, executorPairingAudit)
     const query = parseInput(ExecutorListQuerySchema.merge(PaginationParamsSchema).extend({
       index: z.enum(['1']).optional(), ownership: z.enum(['mine', 'shared']).optional(),
     }), request.query, reply)
@@ -310,7 +307,6 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
   app.get('/api/executors/:executorId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    await expireExecutorCodePairings(prisma, actorContext.tenant.organizationId, executorPairingAudit)
     const { executorId } = request.params as { executorId: string }
     const found = await getExecutorForUser(prisma, actorContext, executorId)
     if (!found) {
