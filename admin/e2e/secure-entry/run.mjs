@@ -226,6 +226,8 @@ const verifyCfoAccess = async ({ prisma, token, viewer }) => {
   if (folder) {
     await mkdir(folder, { recursive: true })
     await viewer.screenshot({ path: join(folder, 'cfo-access.png'), fullPage: true })
+    await browserGrant.scrollIntoViewIfNeeded()
+    await viewer.screenshot({ path: join(folder, 'cfo-access-grants.png'), fullPage: true })
   }
   console.log('[secure-entry e2e] CFO Access: ordinary tools/computer doorways and editable browser grant, no Money section')
 }
