@@ -83,7 +83,7 @@ test('Deploy downloads from the selected trusted run, with no rebuild on artifac
   // Each built image is saved. Main always builds all three; a branch can
   // provide tree-verification artifacts only when all three inputs changed.
   assert.equal(upload.if, "steps.scope.outputs[format('image_{0}', matrix.name)] == '1'")
-  assert.equal(upload.with['retention-days'], "${{ github.ref == 'refs/heads/main' && 7 || 1 }}")
+  assert.equal(upload.with['retention-days'], "${{ github.ref == 'refs/heads/main' && 3 || 1 }}")
   assert.equal(upload.with.name, download.with.name)
   assert.equal(upload.with.overwrite, true) // full and failed-job reruns both work
   assert.equal(upload.with['if-no-files-found'], 'error')

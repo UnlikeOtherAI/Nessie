@@ -1,8 +1,11 @@
 import type { ScreenBarIcon } from '@nessie/screen-bar'
 
-export type WorkflowCanvasNodeType = 'agent' | 'tool' | 'transform' | 'trigger'
+export type WorkflowCanvasNodeType = 'agent' | 'classifier' | 'tool' | 'transform' | 'trigger'
 
-export type ToolbarMenuItem = {
+/** One row of the Add step menu: a step to place, or a doorway to make a new source. */
+export type StepMenuItem = {
+  /** The line under the row's label: what a tool does, an agent's role. */
+  detail?: string
   icon: ScreenBarIcon
   key: string
   label: string
@@ -12,14 +15,14 @@ export type ToolbarMenuItem = {
   to?: string
 }
 
-export type ToolbarAction = {
-  createItem?: ToolbarMenuItem
+/** One group of the Add step menu — the triggers, the tools, the converter, the agents. */
+export type StepMenuGroup = {
+  createItem?: StepMenuItem
   emptyLabel: string
   icon: ScreenBarIcon
-  items: ToolbarMenuItem[]
+  items: StepMenuItem[]
   key: string
   label: string
-  sectionLabel: string
 }
 
 export type WorkflowCanvasNode = {
@@ -33,23 +36,29 @@ export type WorkflowCanvasNode = {
   rawStepInput?: Record<string, unknown>
   sourceId: string
   type: WorkflowCanvasNodeType
+  // A step-level `when:` guard as loaded. The canvas does not edit it; it is
+  // carried so a load → save cycle keeps it.
+  when?: string
   x: number
   y: number
 }
 
 export type WorkflowConnection = {
   fromNodeId: string
+  // The classifier outcome this connection leaves by. Absent for every other
+  // node type, which has one connector.
+  fromPort?: string
   id: string
   toNodeId: string
 }
 
 export type WorkflowConnectionCandidate = {
   fromNodeId: string
+  fromPort?: string
   toNodeId: string
 }
 
 export type WorkflowConnectionLayout = {
-  color: string
   id: string
   midpoint: { x: number; y: number }
   path: string
@@ -59,6 +68,7 @@ export type WorkflowDraftConnection = {
   color: string
   startHandleKind: 'input' | 'output'
   startNodeId: string
+  startPort?: string
   startX: number
   startY: number
   x: number
@@ -68,6 +78,7 @@ export type WorkflowDraftConnection = {
 export type WorkflowHoveredHandle = {
   kind: 'input' | 'output'
   nodeId: string
+  port?: string
 }
 
 export type WorkflowDesignerDraft = {

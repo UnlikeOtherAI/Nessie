@@ -1,13 +1,13 @@
 import { readTeamContentContext, scopedContentStorageKey } from '../team-content-context'
 import i18n from '../../i18n/i18n'
 import {
-  CANVAS_PADDING,
   DEFAULT_WORKFLOW_NAME,
   WORKFLOW_DESIGNER_DRAFT_STORAGE_KEY,
 } from './constants'
 import { isRecord } from './json'
 import type {
   WorkflowCanvasNode,
+  WorkflowCanvasNodeType,
   WorkflowConnection,
   WorkflowDesignerDraft,
 } from './types'
@@ -15,6 +15,13 @@ import type {
 // Unowned legacy drafts stay untouched; never import them into the next team.
 export const workflowDraftStorageKey = (workflowTemplateId?: string, context = readTeamContentContext()) =>
   scopedContentStorageKey(`${WORKFLOW_DESIGNER_DRAFT_STORAGE_KEY}.${workflowTemplateId ?? 'new'}`, context)
+
+const CANVAS_NODE_TYPES: readonly WorkflowCanvasNodeType[] = [
+  'agent', 'classifier', 'tool', 'transform', 'trigger',
+]
+
+const isCanvasNodeType = (value: unknown): value is WorkflowCanvasNodeType =>
+  CANVAS_NODE_TYPES.includes(value as WorkflowCanvasNodeType)
 
 export const loadWorkflowDraft = (
   workflowTemplateId?: string,
@@ -43,7 +50,7 @@ export const loadWorkflowDraft = (
           }
 
           const type = entry.type
-          if (type !== 'agent' && type !== 'tool' && type !== 'trigger') {
+          if (!isCanvasNodeType(type)) {
             return []
           }
 
@@ -63,8 +70,8 @@ export const loadWorkflowDraft = (
                     ? entry.id
                     : crypto.randomUUID(),
               type,
-              x: typeof entry.x === 'number' ? entry.x : CANVAS_PADDING,
-              y: typeof entry.y === 'number' ? entry.y : CANVAS_PADDING,
+              x: typeof entry.x === 'number' ? entry.x : 0,
+              y: typeof entry.y === 'number' ? entry.y : 0,
             } satisfies WorkflowCanvasNode,
           ]
         })
@@ -88,6 +95,7 @@ export const loadWorkflowDraft = (
             {
               id: entry.id,
               fromNodeId: entry.fromNodeId,
+              ...(typeof entry.fromPort === 'string' ? { fromPort: entry.fromPort } : {}),
               toNodeId: entry.toNodeId,
             } satisfies WorkflowConnection,
           ]

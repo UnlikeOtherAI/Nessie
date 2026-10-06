@@ -31,6 +31,12 @@ They run locally on request, never in GitHub Actions; the rules are in
   in German and Czech, and asserts the posted connect completion body — the
   ticked accounts exactly — as well as the screen. The rules are in
   [`docs/standards/clients-meta-channels.md`](../standards/clients-meta-channels.md).
+- **Workflow classifier browser coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:workflow-classifier` manually. It drives
+  the real workflow designer over a stubbed API — the three answer types, a
+  drag from each outcome's connector, the posted graph and its branches, a test
+  run's taken outcome, an agent-authored tree and the read-only preview — and
+  writes its shots under `e2e/screenshots/workflow-classifier/`.
 - **Accounts browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:accounts` on this
   worktree's own ports (`NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT`). It seeds
@@ -146,7 +152,7 @@ They run locally on request, never in GitHub Actions; the rules are in
   render-free files, `test:ui` the rest; see
   [testing](docs/standards/testing.md#how-tests-are-invoked).
 - **CI delivery:** every CI run that builds the production images saves them
-  (main for seven days, a branch for one) for gated promotion without
+  (main for three days, a branch for one; the hourly purge deletes what Deploy can no longer use sooner) for gated promotion without
   rebuilding; [redeploying](../deployment/redeploying.md) defines the contract.
   CI splits the package suites into seven test legs on their own runners and
   databases through `scripts/ci-tests.mjs`, behind the required `Test` check.
@@ -300,6 +306,24 @@ They run locally on request, never in GitHub Actions; the rules are in
   to `components/shared/catalogue/`, which both stores render through. The
   rules are in
   [`docs/plans/2026-10-05-agent-store/`](../plans/2026-10-05-agent-store/overview.md).
+- **Workflow designer coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:workflow-designer`. A pure fixture
+  suite (`NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE`) over the real designer page
+  and a stubbed API, at 1280, 768 and 390 px — a phone draws no designer, only
+  the sentence saying it needs a larger screen, and no doorway points at it
+  there: a saved workflow opening fitted with
+  every step on screen, an agent-written sequence opening as a left-to-right
+  chain with its trigger first, the wheel panning, Ctrl + wheel zooming around
+  the pointer and stopping at 200% and 40%, two fingers pinching, the arrow
+  and hand tools (`V`, `H`, Space held) deciding whether a drag pans, the keyboard's `-`, `0` and
+  `1`, the zoom cluster and its 44 px targets under a finger, a step dragged
+  at 51% moving the pointer's distance divided by the zoom and autosave
+  writing that position, settings beside the canvas on a click or a tap, a
+  step added from the left palette, from a right-click (landing
+  at the pointer) and from a step's "+" (placed after it and connected), a
+  step's own right-click menu, and Delete asking first then autosaving the
+  shorter chain. The rules are in
+  [`docs/standards/workflow-designer.md`](../standards/workflow-designer.md).
 - **Simple model choices coverage:** run
   `pnpm --filter @nessie/admin test:e2e:model-tiers`. A pure fixture suite
   (`NESSIE_MODEL_TIERS_E2E_FIXTURE`) over the real AI models section, agent
