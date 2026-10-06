@@ -69,6 +69,8 @@ own UOA avatars. Switching theme, team or account and deletion retire the skin
 logos with the selected theme. Native team chrome accepts only the bounded PNG
 data URI produced from the same validated theme; overrides retain URL
 revalidation and revision refresh.
+Web identity tiles and the native bridge reuse `admin/src/lib/team-avatar.ts`,
+backed by the existing authenticated blob hook; primitives import no facade.
 
 Unknown properties are errors. Custom layouts, other assets, font files, URLs,
 HTML, JavaScript and arbitrary CSS are unsupported. Structural viewport,

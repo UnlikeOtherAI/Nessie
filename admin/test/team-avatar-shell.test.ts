@@ -15,7 +15,7 @@ test('the public UOA directory URL is never given a cache-buster', () => {
   // drops the tile to initials. Trading a stale picture for no picture is
   // worse than the defect, so this lane is left to max-age revalidation and
   // the active team is routed through the relay instead.
-  const source = readSource('../src/facades/team/avatar.ts')
+  const source = readSource('../src/lib/team-avatar.ts')
   assert.ok(
     source.includes('? imageUrl ?? relayed : relayed ?? imageUrl ?? null'),
     'the public directory URL must be passed through unchanged',
@@ -27,7 +27,7 @@ test('the public UOA directory URL is never given a cache-buster', () => {
 })
 
 test('the shell keeps the directory image used by the picker and native chrome', () => {
-  const avatar = readSource('../src/facades/team/avatar.ts')
+  const avatar = readSource('../src/lib/team-avatar.ts')
   const menu = readSource('../src/layouts/admin-shell/TeamMenu.tsx')
   const switcher = readSource('../src/layouts/admin-shell/TeamSwitcher.tsx')
 
