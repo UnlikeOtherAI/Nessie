@@ -173,7 +173,7 @@ try {
     const { context, errors, page, state } = await openContext(browser, width)
     const { unexpected } = state
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
-    await page.getByRole('heading', { name: 'Studio Mac' }).waitFor()
+    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
     // The page opens on Overview: the status in words and what the owner allowed on the machine.
     await page.getByRole('heading', { name: 'Set on Studio Mac' }).waitFor()
     assert.equal(await selectedTab(page, SECTIONS), 'Overview', 'a computer opens on its Overview')
@@ -191,7 +191,7 @@ try {
     await rename.getByLabel('Name').fill('Studio Mac mini')
     await rename.getByRole('button', { name: 'Save', exact: true }).click()
     await rename.waitFor({ state: 'detached' })
-    await page.getByRole('heading', { name: 'Studio Mac mini' }).waitFor()
+    await page.getByRole('heading', { name: 'Studio Mac mini', exact: true }).waitFor()
     assert.deepEqual(state.renamed, ['Studio Mac mini'])
     state.label = 'Studio Mac'
     await page.getByRole('button', { name: 'Rename', exact: true }).click()
@@ -316,7 +316,7 @@ try {
     await page.getByRole('row').filter({ hasText: 'Studio Mac' }).waitFor()
     await page.screenshot({ animations: 'disabled', path: resolve(output, `project-${width}.png`) })
     await page.getByRole('row').filter({ hasText: 'Studio Mac' }).click()
-    await page.getByRole('heading', { name: 'Studio Mac' }).waitFor()
+    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
     assert.deepEqual(errors, [])
     assert.deepEqual(unexpected, [])
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'No page overflow')
@@ -327,7 +327,7 @@ try {
   for (const width of [1280, 390]) {
     const { context, errors, page, state } = await openContext(browser, width, { policies: [] })
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
-    await page.getByRole('heading', { name: 'Studio Mac' }).waitFor()
+    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
     await clickTab(page, SECTIONS, 'Activity')
     const standingSection = page.getByRole('region', { name: 'Standing access' })
     const empty = standingSection.getByText('No trigger’s work runs on this machine.')
