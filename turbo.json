@@ -48,6 +48,11 @@
         "NESSIE_TASK_SETS_E2E_FIXTURE"
       ]
     },
+    "test:custom-themes": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
     "test:debug-login": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],

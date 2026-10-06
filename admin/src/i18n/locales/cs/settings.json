@@ -179,6 +179,10 @@
       "system": {
         "label": "Systém",
         "description": "Přizpůsobit světlému nebo tmavému režimu operačního systému."
+      },
+      "blckwhte": {
+        "label": "Černá a bílá",
+        "description": "Bílé plochy s černými a šedými ovládacími prvky."
       }
     },
     "textSize": {
@@ -204,6 +208,30 @@
       "description": "Nastaví ikonu Nessie na ploše tohoto telefonu.",
       "dark": "Tmavá",
       "light": "Světlá"
+    },
+    "custom": {
+      "upload": "Nahrát vlastní motiv",
+      "zip": "Soubor ZIP",
+      "example": "Stáhnout příklad",
+      "scope": "Dostupné pro",
+      "thisTeam": "Tento tým",
+      "organization": "Organizace",
+      "makeDefault": "Nastavit jako výchozí",
+      "cancel": "Zrušit",
+      "submit": "Nahrát",
+      "delete": "Smazat",
+      "deleteLabel": "Smazat {{name}}",
+      "deleteTitle": "Smazat {{name}}?",
+      "deleteConsequence": "Uživatelé tohoto motivu přejdou na výchozí motiv týmu.",
+      "defaultFor": "Výchozí pro",
+      "teamDefault": "Výchozí motiv týmu",
+      "inherit": "Výchozí motiv organizace",
+      "builtInDefault": "Výchozí motiv Nessie",
+      "useDefault": "Použít výchozí motiv týmu",
+      "tooLarge": "Soubor ZIP musí být menší než 128 KiB.",
+      "failed": "Motiv se nepodařilo uložit.",
+      "reading": "Načítání…",
+      "uploading": "Nahrávání…"
     }
   },
   "statuses": {

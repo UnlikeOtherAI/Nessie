@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { adminQueryClient } from '../../providers/QueryProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import type { OrganizationTheme } from '@nessie/schemas'
 import type { OrganizationSummary } from '../../lib/api-client'
-import { organizationKeys } from './keys'
+import { organizationKeys, themeSettingsKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
@@ -83,6 +84,8 @@ export const useUpdateOrganizationTheme = () => {
       apiClient.patch<OrganizationSummary>('/api/organizations/current', { theme }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: organizationKeys.current })
+      void adminQueryClient.invalidateQueries({ queryKey: themeSettingsKeys.all })
+      void adminQueryClient.invalidateQueries({ queryKey: organizationKeys.current })
     },
   })
 }

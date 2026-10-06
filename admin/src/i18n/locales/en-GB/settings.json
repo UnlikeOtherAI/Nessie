@@ -179,6 +179,10 @@
       "system": {
         "label": "System",
         "description": "Follow your OS light/dark setting."
+      },
+      "blckwhte": {
+        "label": "Black & White",
+        "description": "White surfaces with black and grey controls."
       }
     },
     "textSize": {
@@ -204,6 +208,30 @@
       "description": "Sets the Nessie icon on this phone's Home Screen.",
       "dark": "Dark",
       "light": "Light"
+    },
+    "custom": {
+      "upload": "Upload Custom Theme",
+      "zip": "ZIP file",
+      "example": "Download example",
+      "scope": "Available to",
+      "thisTeam": "This team",
+      "organization": "Organisation",
+      "makeDefault": "Make default",
+      "cancel": "Cancel",
+      "submit": "Upload",
+      "delete": "Delete",
+      "deleteLabel": "Delete {{name}}",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteConsequence": "Anyone using this theme will use their team default.",
+      "defaultFor": "Default for",
+      "teamDefault": "Team default",
+      "inherit": "Organisation default",
+      "builtInDefault": "Nessie default",
+      "useDefault": "Use team default",
+      "tooLarge": "The ZIP must be smaller than 128 KiB.",
+      "failed": "Could not save the theme.",
+      "reading": "Reading…",
+      "uploading": "Uploading…"
     }
   },
   "statuses": {
