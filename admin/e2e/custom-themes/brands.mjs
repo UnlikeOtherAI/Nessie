@@ -43,11 +43,12 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
   }
   await page.route('**/api/teams', directoryRoute)
   const previous = await call('/api/themes', { token })
-  for (const theme of previous.themes) if (['Škoda Auto', 'Digiteq Automotive'].includes(theme.manifest.name)) {
+  for (const theme of previous.themes) if (['Škoda Auto', 'Škoda Light', 'Škoda Dark', 'Digiteq Automotive'].includes(theme.manifest.name)) {
     await call(`/api/themes/${theme.id}?scope=${theme.scope}`, { token, method: 'DELETE' })
   }
   for (const [file, name, accent] of [
-    ['skoda-auto', 'Škoda Auto', 'rgb(14, 58, 47)'],
+    ['skoda-auto', 'Škoda Light', 'rgb(14, 58, 47)'],
+    ['skoda-dark', 'Škoda Dark', 'rgb(14, 58, 47)'],
     ['digiteq-automotive', 'Digiteq Automotive', 'rgb(171, 193, 237)'],
   ]) {
     await page.goto(`${ADMIN_URL}/settings/appearance`)
@@ -80,7 +81,39 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
       const switcher = desktop.getByRole('button', { name: 'Switch team', exact: true }).first()
       await switcher.locator('img').waitFor(); await switcher.locator('img').evaluate((image) => image.decode())
       assert.match(await switcher.locator('img').getAttribute('src'), /^data:image\/png;base64,/)
-      await desktop.screenshot({ path: resolve(REPO_ROOT, `docs/examples/themes/${file}-channels.png`) })
+      if (file.startsWith('skoda-')) {
+        const colors = await desktop.evaluate(() => {
+          const root = getComputedStyle(document.documentElement)
+          const nav = getComputedStyle(document.querySelector('.admin-topbar'))
+          const sidebar = getComputedStyle(document.querySelector('.resizable-sidebar > aside'))
+          const body = getComputedStyle(document.querySelector('#admin-shell-main'))
+          return { main: root.getPropertyValue('--main').trim(), text: root.getPropertyValue('--tx').trim(),
+            rail: nav.getPropertyValue('--rail').trim(), sidebar: nav.getPropertyValue('--sb').trim(),
+            navText: nav.getPropertyValue('--tx').trim(), scheme: nav.colorScheme,
+            bodyBackground: body.backgroundColor, sidebarBackground: sidebar.backgroundColor,
+            sidebarText: sidebar.color }
+        })
+        assert.equal(colors.main, 'rgb(255, 255, 255)')
+        assert.equal(colors.bodyBackground, 'rgb(255, 255, 255)')
+        if (file === 'skoda-dark') {
+          assert.equal(colors.rail, 'rgb(0, 39, 29)'); assert.equal(colors.sidebar, 'rgb(14, 58, 47)')
+          assert.equal(colors.navText, 'rgb(255, 255, 255)'); assert.equal(colors.scheme, 'dark')
+          assert.equal(colors.sidebarBackground, 'rgb(14, 58, 47)'); assert.equal(colors.sidebarText, 'rgb(255, 255, 255)')
+        } else assert.equal(colors.scheme, 'light')
+        await switcher.click()
+        const menu = desktop.getByRole('menu', { name: 'Teams', exact: true })
+        await menu.waitFor()
+        const menuText = await menu.evaluate((element) => getComputedStyle(element).getPropertyValue('--tx').trim())
+        assert.equal(menuText, colors.text, 'body portal retains surface text palette')
+        await desktop.keyboard.press('Escape')
+        await desktop.screenshot({ path: resolve(REPO_ROOT, `docs/examples/themes/${file}-channels.png`) })
+        await desktop.getByRole('button', { name: 'Turn on focus mode', exact: true }).filter({ visible: true }).click()
+        await desktop.waitForFunction(() => getComputedStyle(document.querySelector('.admin-topbar'))
+          .getPropertyValue('--rail').trim() === 'rgb(36, 36, 36)')
+        await desktop.getByRole('button', { name: 'Turn off focus mode', exact: true }).filter({ visible: true }).click()
+        await desktop.waitForFunction((rail) => getComputedStyle(document.querySelector('.admin-topbar'))
+          .getPropertyValue('--rail').trim() === rail, colors.rail)
+      }
       assert.deepEqual(errors, [])
     } finally { await desktopContext.close() }
     await page.setViewportSize({ width: 390, height: 844 })
@@ -115,6 +148,8 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
     await page.goto(`${ADMIN_URL}/settings/appearance`)
     await page.getByRole('group', { name: 'Admin theme', exact: true }).getByText('Forest', { exact: true }).click()
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'forest')
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.admin-topbar'))
+      .getPropertyValue('--rail').trim() === 'rgb(10, 22, 15)')
     assert.equal(await page.locator(`img[alt="${name}"]`).filter({ visible: true }).count() > 0, true)
     assert.equal(await page.locator('header').getByAltText(name, { exact: true }).count(), 0)
     await selectTheme(name)

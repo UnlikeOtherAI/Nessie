@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { customThemeColour, type UploadedTheme, type ThemeChoice } from '@nessie/schemas'
+import { customThemeNavigation, customThemeColour, type UploadedTheme, type ThemeChoice } from '@nessie/schemas'
 import { useCurrentOrganization } from '../../../facades/organization/hooks'
 import { useThemeSettings, useThemeOperations } from '../../../facades/organization/themes'
 import { useTheme } from '../../../providers/ThemeProvider'
@@ -82,7 +82,8 @@ export const ColoursPanel = () => {
     <div className="mt-4 grid gap-3 md:grid-cols-3">
       {themes.map((option) => {
         const selected = !followsDefault && selectedTheme === option.id
-        const swatch = option.custom ? (['rail', 'accent', 'tx'] as const).map((key) => customThemeColour(option.custom!.manifest.colors[key]))
+        const swatch = option.custom ? (['rail', 'accent', 'tx'] as const).map((key) =>
+          customThemeColour(customThemeNavigation(option.custom!.manifest).colors[key]))
           : option.id === 'organization' ? [organizationTheme?.tokens.rail, organizationTheme?.tokens.accent, organizationTheme?.tokens.tx]
             : THEME_SWATCHES[option.id as Exclude<BuiltInTheme, 'organization'>]
         const mayDelete = option.custom && (option.custom.scope === 'team' ? settings?.canManageTeam : settings?.canManageOrganization)

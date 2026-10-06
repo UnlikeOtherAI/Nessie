@@ -38,6 +38,14 @@ on overlay, soft-fill and border tokens as `{ "hex": "#rrggbb", "alpha": 0.0 }`.
 pairs, not a blanket guarantee for every composed translucent surface.
 Error messages identify the offending token and surface.
 
+Optional `navigation: { "appearance": "dark", "colors": { ... } }` supplies a
+second complete palette using the same token allowlist and contrast checks.
+The root palette continues to paint work surfaces and body-portalled overlays;
+navigation paints the shared header, rail, lists, navigational pages and native
+chrome probe. Omitted navigation uses the root palette. Focus mode overrides
+both through its existing neutral scopes. Theme preview artwork and swatches
+use navigation colours when supplied.
+
 Optional supported settings:
 
 | Object | Properties | Values |
