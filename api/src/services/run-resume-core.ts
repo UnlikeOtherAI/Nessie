@@ -219,6 +219,12 @@ export const resumeSuspendedRun = async (
     where: { consumedByRunId: null, id: checkpoint.id },
   })
   if (claimed.count !== 1) throw new ResumeRollback('already_resumed')
+  // Transfer the owner atomically with the continuation. Expired sessions stay
+  // on the parked run for the reaper to capture and release; they cannot be driven.
+  await tx.cloudBrowserSession.updateMany({
+    where: { runId: input.runId, status: { in: ['allocating', 'active'] }, expiresAt: { gt: new Date() } },
+    data: { runId: continuation.id },
+  })
   if (run.delegationInvocationId) {
     await tx.agentDelegation.update({
       where: { id: run.delegationInvocationId },

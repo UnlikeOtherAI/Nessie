@@ -95,3 +95,9 @@ creating files, moving code, reusing logic, or widening an existing service.
 - Keep docs next to architecture changes. If behavior, topology, ports,
   deployment, MCP surface, or workflow changes, update the corresponding
   document before committing.
+
+Tool authorization owns admission and dispatch decisions; its typed contract
+lives in `tool-authorization-contract.ts`, and family gates plus standing
+consent resolution live in `tool-standing-consent.ts`. Receipt metadata is
+admitted before the external write gate; storage bytes are opened only after
+authorized dispatch.

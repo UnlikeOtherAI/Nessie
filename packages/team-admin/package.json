@@ -12,6 +12,7 @@
   "scripts": {
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
+    "test:finance-core": "node --test --test-concurrency=1 --import tsx test/agent-card-choice.test.ts test/cfo-blueprint.test.ts",
     "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\"",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/global-agent-catalogue.test.ts test/agent-model-replacement-card.test.ts test/agent-model-funding-db.test.ts",

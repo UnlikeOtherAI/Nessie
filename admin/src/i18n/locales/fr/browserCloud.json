@@ -181,6 +181,11 @@
     "liveTakeControl": "Aperçu en direct. Prenez le contrôle pour utiliser le navigateur.",
     "agentBrowser": "Navigateur de {{agent}}"
   },
+  "handoff": {
+    "signInTo": "Connectez-vous à : {{sites}}",
+    "thenHandBack": "Quand vous avez terminé, rendez l’ordinateur à {{agent}}.",
+    "handBackTo": "Rendre à {{agent}}"
+  },
   "preview": {
     "closing": "Le navigateur se ferme.",
     "closesIn": "Fermeture dans {{time}}.",

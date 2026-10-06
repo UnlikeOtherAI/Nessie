@@ -21,6 +21,7 @@ import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { runSendMessageTool } from './message-delivery.js'
 import {
+  defaultSpreadsheetSpaceId,
   openSpreadsheetPage,
   openSpreadsheetSpace,
   spreadsheetActorFor,
@@ -179,7 +180,7 @@ export const runSheetCreateTool = async (
   context: BuiltinToolRuntimeContext,
   args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const spaceId = str(args.spaceId) ?? ''
+  const spaceId = str(args.spaceId) ?? await defaultSpreadsheetSpaceId(context)
   const title = str(args.title) ?? ''
   if (!title) throw new Error('title is required.')
   const space = await openSpreadsheetSpace(context, spaceId)

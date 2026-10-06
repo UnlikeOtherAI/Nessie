@@ -1,3 +1,4 @@
+import { prepareContinuationBrowserSessions } from '../browser-cloud/continuation-sessions.js'
 import { privateTodoRecallScopeForTools, stampAgentTodoRead } from './agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
 import type { RunExecutionSetup } from './run-setup-contract.js'
@@ -42,7 +43,7 @@ import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
 import { prepareRunExecutorToolset } from './run-setup-executor.js'
 import { viewerSatisfiesBasis } from '@nessie/runtime'
 import { resolveLiveEntitlements } from '@nessie/runtime'
-import { resolveDisclosureViewer } from './disclosure-viewer.js'
+import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { loadToolSelection } from './tool-registry.js'
 import {
@@ -86,6 +87,7 @@ export const prepareRunExecution = async (
     prompt: string
   },
 ): Promise<RunExecutionSetup> => {
+  await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
   const { allowedBuiltinIds: allowedToolIds, selectedOperationIds } =
     await loadToolSelection(deps.prisma, context)
 
@@ -233,7 +235,7 @@ export const prepareRunExecution = async (
         deepWaterHandoffGuard: input.deepWaterHandoffGuard,
         toolPolicy,
       }),
-      executor: () => prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
+      executor: async () => prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
     }),
     todoScope && (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
       ? loadAgentTodoPromptFacts(deps.prisma, {
@@ -405,18 +407,7 @@ export const prepareRunExecution = async (
   // own turn — reading as that person, not as someone they act for — what
   // enters from here on is what their request fetched, and a reply built only
   // on it is them sharing it with the room (rule 4, `roomShareOf`).
-  if (
-    liveRequester
-    && viewer.kind === 'user'
-    && viewer.userId === payload.actorContext.actor.actorId
-    && !context.run.delegationInvocationId
-  ) {
-    context.consumedSources.openRequestedReads({
-      messageId: payload.messageId,
-      scopeKeys: new Set(viewer.scopes.map((scope) => `${scope.scopeType}:${scope.scopeId}`)),
-      userId: viewer.userId,
-    })
-  }
+  openRunRequestedReads(context, payload, viewer, liveRequester)
 
   return {
     allowedToolIds,

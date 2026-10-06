@@ -33,6 +33,7 @@
         "NESSIE_MODEL_TIERS_E2E_FIXTURE",
         "NESSIE_AGENT_SETUP_E2E_FIXTURE",
         "NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE",
+        "NESSIE_FINANCE_CARDS_E2E_FIXTURE",
         "NESSIE_AGENT_STORE_E2E_FIXTURE",
         "NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE",
         "NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE",
@@ -98,11 +99,48 @@
       // receive CI's deterministic dedicated key ring through the same strict
       // boundary, or the import correctly fails before the test can run.
       "env": [
+        "CHROMIUM_PATH",
+        "OPENSSL_PATH",
         "DATABASE_URL",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
+    },
+    "test:finance-core": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:finance-ci-repair": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "@nessie/api#test:finance-core": {
+      "dependsOn": ["^build", "@nessie/worker#test:finance-core"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:finance-browser": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE", "CHROMIUM_PATH", "OPENSSL_PATH",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "@nessie/api#test:finance-browser": {
+      "dependsOn": ["^build", "@nessie/worker#test:finance-browser"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE", "CHROMIUM_PATH", "OPENSSL_PATH",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "test:agent-store": {
       "dependsOn": ["^build"],

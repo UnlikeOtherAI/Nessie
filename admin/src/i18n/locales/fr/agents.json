@@ -723,13 +723,15 @@
     "blueprints": {
       "agentDesigner": "Concepteur d’agents",
       "dashboardDesigner": "Concepteur de tableaux de bord",
-      "deliveryManager": "Responsable de livraison"
+      "deliveryManager": "Responsable de livraison",
+      "cfo": "CFO"
     },
     "roles": {
       "personalAssistant": "Assistant",
       "agentDesigner": "Concepteur d’agents",
       "dashboardDesigner": "Concepteur de tableaux de bord",
-      "deliveryManager": "Responsable de livraison"
+      "deliveryManager": "Responsable de livraison",
+      "cfo": "Comptabilité et finances"
     }
   },
   "overhaul": {

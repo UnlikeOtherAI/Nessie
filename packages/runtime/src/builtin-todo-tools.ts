@@ -80,9 +80,10 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Update To-do Step',
     description:
       'Update one step on the to-do this run currently owns. Returns the current full '
-      + 'checklist so it stays fresh if a person changes another step.'
-      + ' On private checklists, notes may use only the requester’s own checklist/home material. '
-      + 'After reading other restricted sources, record status without a note.',
+      + 'checklist so it stays fresh if a person changes another step. '
+      + 'Use progress for counts — done of total, and how many failed — never put counts only in the note. '
+      + 'On private checklists, notes and units may use only the requester’s own checklist/home material. '
+      + 'After reading other restricted sources, record status and counts without a note or unit.',
     parameters: {
       type: 'object',
       properties: {
@@ -94,6 +95,19 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           description: 'New structural status for the step.',
         },
         note: { type: 'string', description: 'Optional outcome note for the step.' },
+        progress: {
+          type: 'object',
+          description:
+            'Optional counts for the step so far, e.g. {"done":37,"total":61,"failed":3,"unit":"invoices"}. '
+            + 'done and failed are each at most total; unit is a word or two for what is counted.',
+          properties: {
+            done: { type: 'integer', minimum: 0 },
+            total: { type: 'integer', minimum: 0 },
+            failed: { type: 'integer', minimum: 0 },
+            unit: { type: 'string' },
+          },
+          required: ['done'],
+        },
       },
       required: ['todoId', 'stepKey', 'status'],
     },

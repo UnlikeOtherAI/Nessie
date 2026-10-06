@@ -119,7 +119,7 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
   // Claiming, changing and deleting an agent's address are the organisation
   // owner's (the mailbox routes' `requireOrgAdmin`), whoever else may edit it.
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const hasCapabilityGrants = !builtIn || agent.systemSlug === 'dashboard-designer'
+  const hasCapabilityGrants = !builtIn || agent.systemSlug === 'dashboard-designer' || agent.systemSlug === 'cfo'
   const [checkOpen, setCheckOpen] = useState(false)
   return (
     <PageBody>

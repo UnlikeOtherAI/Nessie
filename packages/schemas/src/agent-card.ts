@@ -4,12 +4,22 @@ import {
   AgentCardActionSchema,
   AgentCardKeySchema,
 } from './agent-card-actions.js'
+import {
+  AgentCardChoiceBlockSchema,
+  AgentCardChoiceValuesSchema,
+} from './agent-card-choice.js'
+import {
+  AGENT_CARD_DEFAULT_INPUT_MAX_CHARS,
+  AGENT_CARD_MAX_INPUT_CHARS,
+} from './agent-card-limits.js'
 import { AgentCardServiceSchema } from './agent-card-service.js'
 import { AgentCardSecretDestinationSchema } from './agent-card-secret.js'
 import { AgentCardDiagramSchema } from './agent-card-diagram.js'
 
 export { AgentCardSecretDestinationSchema, type AgentCardSecretDestination } from './agent-card-secret.js'
 export { AgentCardDiagramSchema, type AgentCardDiagram } from './agent-card-diagram.js'
+export * from './agent-card-choice.js'
+export { AGENT_CARD_DEFAULT_INPUT_MAX_CHARS, AGENT_CARD_MAX_INPUT_CHARS } from './agent-card-limits.js'
 
 export {
   AgentCardActionSchema,
@@ -62,10 +72,6 @@ export const AGENT_CARD_MAX_DETAIL_BLOCKS = 6
 export const AGENT_CARD_MAX_OPTIONS = 200
 /** The card's covering note. Same bound as a `text` block: past it, say it on the card. */
 export const AGENT_CARD_MAX_MESSAGE_CHARS = 2000
-/** The normal input limit; a textarea must opt into a larger bounded value. */
-export const AGENT_CARD_DEFAULT_INPUT_MAX_CHARS = 500
-/** Email-sized text is allowed only when the card declares its own bound. */
-export const AGENT_CARD_MAX_INPUT_CHARS = 100_000
 /** 60 seconds … 30 days. Below a minute nobody can answer; beyond a month is not a card. */
 export const AGENT_CARD_MIN_EXPIRY_SECONDS = 60
 export const AGENT_CARD_MAX_EXPIRY_SECONDS = 30 * 24 * 60 * 60
@@ -244,6 +250,7 @@ export const AgentCardBlockSchema = z.union([
   ImageBlockSchema,
   LinkBlockSchema,
   InputBlockSchema,
+  AgentCardChoiceBlockSchema,
   SecretBlockSchema,
 ])
 export type AgentCardBlock = z.infer<typeof AgentCardBlockSchema>
@@ -279,7 +286,7 @@ export const AgentCardSpecSchema = z
   .strict()
   .superRefine((spec, ctx) => {
     const fieldKeys = spec.blocks.flatMap((block) =>
-      block.type === 'input' || block.type === 'secret' ? [block.key] : [],
+      block.type === 'input' || block.type === 'choice' || block.type === 'secret' ? [block.key] : [],
     )
     const duplicateFields = collectDuplicates(fieldKeys)
     if (duplicateFields.length > 0) {
@@ -308,7 +315,7 @@ export const AgentCardSpecSchema = z
     // A card that asks for something needs a way to submit it, or the person
     // is looking at inputs with no button that reads them.
     const asksForInput = spec.blocks.some(
-      (block) => block.type === 'input' || block.type === 'secret',
+      (block) => block.type === 'input' || block.type === 'choice' || block.type === 'secret',
     )
     if (asksForInput && !spec.actions.some((action) => action.submits)) {
       ctx.addIssue({
@@ -393,7 +400,13 @@ const PresentedSecretBlockSchema = z
     key: AgentCardKeySchema,
     label: z.string(),
     help: z.string().optional(),
+    /** Where the value is kept, or — for `page` — the host it is entered on. */
     destinationLabel: z.string(),
+    /**
+     * `store`: kept in a credential store. `page`: entered into a page in the
+     * agent's browser and kept nowhere. Absent on an older card means `store`.
+     */
+    delivery: z.enum(['store', 'page']).optional(),
   })
   .strict()
 
@@ -415,6 +428,7 @@ export const PresentedAgentCardBlockSchema = z.union([
   PresentedImageBlockSchema,
   LinkBlockSchema,
   InputBlockSchema,
+  AgentCardChoiceBlockSchema,
   PresentedSecretBlockSchema,
 ])
 export type PresentedAgentCardBlock = z.infer<typeof PresentedAgentCardBlockSchema>
@@ -426,7 +440,12 @@ export const AgentCardResolutionSchema = z
     byUserId: z.string().uuid().nullable(),
     byName: z.string().nullable(),
     at: z.string(),
-    values: z.record(z.union([z.string(), z.number(), z.boolean()])),
+    values: z.record(z.union([z.string(), z.number(), z.boolean(), AgentCardChoiceValuesSchema])),
+    /**
+     * Key → the person's own words for a choice. Absent on a card resolved
+     * before choices existed.
+     */
+    ownAnswers: z.record(z.string()).optional(),
     /** Key → 'provided'. Never a value, never a reference. */
     secrets: z.record(z.literal('provided')),
   })
@@ -434,15 +453,64 @@ export const AgentCardResolutionSchema = z
 export type AgentCardResolution = z.infer<typeof AgentCardResolutionSchema>
 
 /**
+ * A respondent answered a waiting card in words instead of pressing it
+ * (docs/standards/agent-cards.md → "A typed reply answers a waiting card").
+ * It took no action, so the card has no `resolution`; this is what it shows.
+ */
+export const AgentCardChatAnswerSchema = z
+  .object({
+    byName: z.string().nullable(),
+    at: z.string(),
+  })
+  .strict()
+export type AgentCardChatAnswer = z.infer<typeof AgentCardChatAnswerSchema>
+
+/**
  * What one viewer may see and do. `action` is the only "is this still
  * actionable?" flag the client trusts: it folds status, expiry, and whether
  * this particular viewer is a respondent into one server decision.
  */
+export const BROWSER_SIGN_IN_MAX_SITES = 6
+
+/** A page the agent left open for the person to sign in on. */
+export const BrowserSignInSiteSchema = z.object({
+  label: z.string().trim().min(1).max(40),
+  /** Host of that page, read from the tab by the worker: "www.amazon.co.uk". */
+  host: z.string().min(1).max(253),
+}).strict()
+export type BrowserSignInSite = z.infer<typeof BrowserSignInSiteSchema>
+
+/**
+ * Where "Open computer" leads. `here`: this conversation is the private home
+ * of the card's agent and this person, so they drive the agent's own tabs in
+ * its Browser tool. `self`: their own browser, in their conversation with
+ * themselves, on the session the card names.
+ */
+export const BrowserSignInDoorwaySchema = z.enum(['here', 'self'])
+export type BrowserSignInDoorway = z.infer<typeof BrowserSignInDoorwaySchema>
+
+/**
+ * `waiting`: nobody has taken the controls on this session since the card.
+ * `open`: this person has a live browser on it now. `signed_in`: they took
+ * the controls since the card and no browser of theirs is open on it, so Done
+ * will be accepted. Computed at read time; never stored.
+ */
+export const BrowserSignInStateSchema = z.enum(['waiting', 'open', 'signed_in'])
+export type BrowserSignInState = z.infer<typeof BrowserSignInStateSchema>
+
 export const BrowserLoginCardPresenterSchema = z.object({
   mode: z.literal('session'),
   service: z.string().min(1).max(200),
   /** Which of the person's browsers the sign-in belongs in. */
   session: z.enum(['personal', 'team']),
+  /** The pages to sign in on. Absent from a server that predates them. */
+  sites: z.array(BrowserSignInSiteSchema).max(BROWSER_SIGN_IN_MAX_SITES).optional(),
+  /** Absent means `self`. */
+  doorway: BrowserSignInDoorwaySchema.optional(),
+  /** The conversation `here` opens; null for `self`. */
+  channelId: z.string().uuid().nullable().optional(),
+  /** Absent means `waiting`. */
+  state: BrowserSignInStateSchema.optional(),
 }).strict()
 
 /**
@@ -455,6 +523,8 @@ export const BrowserSignInCardRecordSchema = z.object({
   mode: z.literal('session'),
   service: z.string().min(1).max(200),
   session: z.enum(['personal', 'team']),
+  /** The agent's own tabs it left open for the person; absent on older cards. */
+  sites: z.array(BrowserSignInSiteSchema).max(BROWSER_SIGN_IN_MAX_SITES).optional(),
 }).strict()
 export type BrowserSignInCardRecord = z.infer<typeof BrowserSignInCardRecordSchema>
 export type BrowserLoginCardPresenter = z.infer<typeof BrowserLoginCardPresenterSchema>
@@ -486,6 +556,8 @@ export const AgentCardPresenterSchema = z
     /** Display names of the people the agent asked; empty when anyone may press. */
     waitingFor: z.array(z.string()),
     resolution: AgentCardResolutionSchema.nullable(),
+    /** Set when the card was answered in chat; absent or null otherwise. */
+    chatAnswer: AgentCardChatAnswerSchema.nullable().optional(),
     /** Private login-grant facts, visible only to the card's respondent. */
     browserLogin: BrowserLoginCardPresenterSchema.nullable(),
   })

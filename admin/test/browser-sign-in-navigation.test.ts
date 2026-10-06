@@ -13,7 +13,10 @@ test('a sign-in card opens the person’s own browser, on the session it names',
   // Their conversation with themselves, as the server finds or makes it — never
   // a key built here — and its Browser tool, with the session preselected.
   assert.match(card, /openDm\.mutate\(me\.user\.id,/)
-  assert.match(card, /navigate\(`\/channels\/\$\{channel\.id\}\/tools\/browser\?session=\$\{signIn\.session\}`\)/)
+  assert.match(card, /const login = card\.browserLogin/)
+  assert.match(card, /navigate\(`\/channels\/\$\{channel\.id\}\/tools\/browser\?session=\$\{login\.session\}`\)/)
+  assert.match(card, /const here = signInDoorwayHere\(login, card\.cardId\)/)
+  assert.match(card, /if \(here\) \{\s*void navigate\(here\)\s*return/)
   assert.match(panel, /directSessionOf\(searchParams\.get\('session'\)\)/)
   // The card no longer starts a browser of its own.
   assert.doesNotMatch(card, /PersonalBrowserAccessGrant|handoverSessionId/)

@@ -6,10 +6,9 @@ import {
   assertDashboardSourceReadable, assertDashboardSourcesFitAudience, createDashboardMembership,
   createDashboardSource, listDashboardSources, probeSource, setSourceCredential, updateSourceEndpoint,
   applyDashboardDelta, getDashboardWithWidgets, listDashboardsForActor, listDashboardVersions, loadWidgetProjection,
-  canReadDashboardConversation, ensureDashboardConversation,
+  canReadDashboardConversation, ensureDashboardConversation, canAccessAttachment,
   type DashboardContext,
 } from '@nessie/dashboard'
-import { canAccessAttachment } from '../src/services/attachments.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const columns = [{ key: 'value', label: 'Value', type: 'number', nullable: false }]

@@ -69,6 +69,10 @@ export const AT_REST_SECRET_PURPOSE = {
   boardSourceCredential: 'board-source.credential',
   boardSourceWebhook: 'board-source.webhook',
   browserConnection: 'browser.connection',
+  // A password typed on a secure-entry card, until the worker enters it into a
+  // page. Deliberately outside the rotation inventory: rotating would open it a
+  // third way, and it lives no longer than one browser session.
+  browserSecretFill: 'browser.secret-fill',
   browserSessionCapability: 'browser.session-capability',
   commsCredential: 'comms.credential',
   // A Facebook Page's access token, shared by the Page's two Clients channels.

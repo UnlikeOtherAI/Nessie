@@ -8,6 +8,8 @@ import type { AgentCardSpec } from '@nessie/schemas'
 import { postAgentCard } from '../pa-tools/agent-card-post.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { chooseRunBrowserSession } from './browser-session-target.js'
+import { resolveLoginSites, type LoginSitesSchema } from './login-request-sites.js'
+import type { z } from 'zod'
 import { releaseCdp } from './session-pool.js'
 
 /**
@@ -44,7 +46,7 @@ export const requestBrowserLogin = async (
   context: BuiltinToolRuntimeContext & {
     agentIdentity?: { visibility: 'team' | 'private'; ownerUserId: string | null }
   },
-  args: { reason: string; service: string; session: 'personal' | 'team' | null },
+  args: { reason: string; service: string; session: 'personal' | 'team' | null; sites?: z.infer<typeof LoginSitesSchema> },
 ): Promise<LoginRequestOutcome> => {
   const runContext = context.runContext
   if (!runContext) {
@@ -83,6 +85,10 @@ export const requestBrowserLogin = async (
   }) === 0) {
     return { output: 'Only a member of this team can sign in its team browser.', success: false }
   }
+  const sites = await resolveLoginSites(deps, {
+    runId: context.run.id, session: choice.kind, sites: args.sites ?? [],
+  })
+  if (!sites) return { output: 'Name only your own open tabs in sites, with a web page open in each.', success: false }
   const browser = await ensureAgentBrowser(deps, {
     organizationId: context.channel.organizationId,
     teamId: choice.teamId,
@@ -113,7 +119,7 @@ export const requestBrowserLogin = async (
     actions: [{ key: 'done', label: 'Done', style: 'primary', submits: true }],
   }
   const created = await postAgentCard(context, runContext, {
-    browserLogin: { agentBrowserId: browser.id, mode: 'session', service, session: choice.kind },
+    browserLogin: { agentBrowserId: browser.id, mode: 'session', service, session: choice.kind, sites },
     card,
     expiresAt: null,
     respondentUserIds: [requesterId],

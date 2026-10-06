@@ -9,7 +9,7 @@ import {
 } from '@nessie/mcp-manage'
 import type { LedgerAttribution, LedgerIdentityService } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, McpFirstPartyProvider } from '@nessie/schemas'
 import type { DeepWaterHandoffGuard } from './deepwater-handoff-guard.js'
 import type { DeepWaterRunBinder } from './deepwater-run-binder.js'
 import {
@@ -34,6 +34,7 @@ import {
   type DeepCrmToolsetFacts,
 } from './deepcrm-toolset.js'
 import type { DeepCrmRowFreshness } from './deepcrm-continuation.js'
+import { admitFirstPartyRow, dispatchFirstPartyTool, type FirstPartyRunOptions } from './mcp-first-party.js'
 import { createMcpToolNameAllocator, managedMcpToolNames } from './mcp-tool-names.js'
 import { createMcpCredentialRecovery } from './mcp-credential-recovery.js'
 import { recordMcpConnectorUsage } from './mcp-usage.js'
@@ -125,6 +126,8 @@ export const buildMcpToolset = async (
     secretResolver?: SecretResolver
     /** DeepCRM's caller, the run facts its approvals need, and any continuation this run carries. */
     deepCrm?: DeepCrmRunOptions
+    /** What a first-party connector's in-process handlers need from the run (`mcp-first-party.ts`). */
+    firstParty?: FirstPartyRunOptions
   } = {},
 ): Promise<McpToolset> => {
   const secretResolver = options.secretResolver ?? defaultSecretResolver
@@ -163,6 +166,8 @@ export const buildMcpToolset = async (
     deepWater: boolean
     /** The DeepCRM team whose row this is; its calls take the DeepCRM dispatch. */
     deepCrmTeamId: string | null
+    /** A first-party connector's row: its calls run that provider's handler in-process. */
+    firstParty: McpFirstPartyProvider | null
     originalToolName: string
     instanceId: string
     /** Present only when the returned tool output is bound to one user. */
@@ -212,14 +217,17 @@ export const buildMcpToolset = async (
       entries.push({ registryEntryId: row.id, originalToolName, exposedName, title: row.label,
         description: row.description, inputSchema: stringRecord(row.inputSchema), instanceId: row.mcpInstanceId,
         connectorLabel: row.mcpInstance.catalogEntry.label, scopeType: row.mcpInstance.scopeType,
-        scopeId: row.mcpInstance.scopeId, deepCrm: facts })
+        scopeId: row.mcpInstance.scopeId, deepCrm: facts,
+      })
       transportByExposedName.set(exposedName, { registryEntryId: row.id,
         fingerprint: descriptorFingerprint(row, originalToolName), deepWater: false,
-        deepCrmTeamId: row.mcpInstance.scopeId, originalToolName, instanceId: row.mcpInstanceId,
+        deepCrmTeamId: row.mcpInstance.scopeId, firstParty: null, originalToolName, instanceId: row.mcpInstanceId,
         userCredentialScopeId: null })
       continue
     }
 
+    const admission = admitFirstPartyRow(row)
+    if (admission.kind === 'malformed') continue
     const exposedName = allocateExposedName(originalToolName, deepWater)
 
     const credential = deepWater
@@ -287,6 +295,7 @@ export const buildMcpToolset = async (
       fingerprint: descriptorFingerprint(row, originalToolName),
       deepWater,
       deepCrmTeamId: null,
+      firstParty: admission.kind === 'first_party' ? admission.provider : null,
       originalToolName,
       instanceId: row.mcpInstanceId,
       userCredentialScopeId,
@@ -383,6 +392,7 @@ export const buildMcpToolset = async (
         && (credential.source === 'user_override' || fresh.mcpInstance.scopeType === 'user')
         ? freshScope.effectiveUserId : null
       sourceScope = { scopeType: fresh.mcpInstance.scopeType, scopeId: fresh.mcpInstance.scopeId }
+      const freshInstanceTransport = fresh.mcpInstance.transportConfig
       const currentTransport = buildAuthorizedTransport({
         catalogDefaultTransportConfig: fresh.mcpInstance.catalogEntry.defaultTransportConfig,
         instanceTransportConfig: fresh.mcpInstance.transportConfig,
@@ -405,6 +415,13 @@ export const buildMcpToolset = async (
           )
         }
         transportInvoked = true
+        // A first-party connector is not dialled: its handler runs here, with
+        // the credential and the connection resolved above.
+        if (target.firstParty) {
+          return dispatchFirstPartyTool({ provider: target.firstParty, toolName: target.originalToolName,
+            args: stableArgs, secret, instanceTransportConfig: freshInstanceTransport,
+            options: options.firstParty ?? {} })
+        }
         return (options.dispatchMcpTool ?? dispatchTool)({
           spec: { transport: 'mcp', connection: transport, toolName: target.originalToolName },
           args: stableArgs,

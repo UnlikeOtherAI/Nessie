@@ -249,8 +249,8 @@ actual customer spend and limits come from UOA credits and credit budgets.
   - **Loop detection** (`worker/src/run/tool-loop-detection.ts`) is decided
     before dispatch. The third identical name+arguments call anywhere in the
     run is refused and the model told to stop and answer. Observation tools
-    (`OBSERVATION_TOOL_NAMES`: `coding_session_list`,
-    `coding_session_review`, `coding_session_wait`) are exempt from
+    (`OBSERVATION_TOOL_NAMES`, including `browser_observe`,
+    `coding_session_list`, `coding_session_review`, `coding_session_wait`) are exempt from
     that rule: only consecutive identical calls count, any other call resets
     the streak, and the fourth in a row is refused with "The result has not
     changed. Wait with a different call, or tell the person where things
@@ -258,7 +258,9 @@ actual customer spend and limits come from UOA credits and credit budgets.
     session's answer has not changed. If it is working, call
     coding_session_wait; if it is waiting for you, send it feedback or close
     it; otherwise tell the person where things stand and end your turn." A
-    wait (`WATCH_TOOL_NAMES`) reports after it ran whether the session moved
+    browser observation after navigation or a field change is therefore allowed
+    even after earlier observations in the run; repeated actions still keep
+    their cumulative guard. A wait (`WATCH_TOOL_NAMES`) reports after it ran whether the session moved
     and why it stopped (`AgenticToolResult.watch`: `progressed`, and a state
     of `watching`, `needs_model` or `end_turn`), and is judged by that:
     - **Watching** — the session was still working, or the machine did not
@@ -443,8 +445,9 @@ actual customer spend and limits come from UOA credits and credit budgets.
 - **Three kinds of checkpoint, one row per run.** All three live on
   `run_checkpoints`, which is unique on `run_id`; they never collide because
   they occupy different columns.
-  - **Budget stop** (`run-stop.ts`) and **suspension** (`run-suspend.ts`,
-    reason `approval_required` / `card_response` / `wound_down`) both write the
+  - **Budget stop** and **pause** (`run-stop.ts`, a pause's reason is `paused`)
+    and **suspension** (`run-suspend.ts`, reason `approval_required` /
+    `card_response` / `wound_down`) all write the
     model-authored `note` + `sources`: an affordance a *person* acts on, resumed
     by a NEW run through `POST /api/runs/:id/continue` or the worker's
     auto-continuation. Untrusted narrative, re-injected under an explicit
@@ -538,7 +541,25 @@ actual customer spend and limits come from UOA credits and credit budgets.
   a running run gets a cooperative `cancelRequestedAt` flag the loop polls
   between iterations and tool batches, exiting via the classified-stop
   machinery (`worker/src/run/execute/cancel-stop.ts`, mirroring budget-stop:
-  partial text + a "cancelled" notice + `run.cancelled` `TaskEvent`).
+  partial text + a "cancelled" notice + `run.cancelled` `TaskEvent`). Stop
+  abandons: it writes no checkpoint, so it cannot be continued.
+  `POST /api/runs/:id/pause` keeps the run's place instead, under the same
+  entitlement and hand-off guard as cancel: a running run gets a cooperative
+  `pauseRequestedAt` flag the loop reads right after the cancel probe — at the
+  top of an iteration (never on a pass re-entering a crashed or prepared
+  batch, which is answered first) and after a settled batch — so a cancel
+  requested as well wins. The paused exit takes the wind-down handover
+  (`prepareRunPause`, `run-stop.ts`): a model-authored checkpoint with reason
+  `paused`, a `run.paused` `TaskEvent` naming who asked and when, and the run
+  completed with its partial text and a notice stamped
+  `metadata.runStop = { runId, stopReason: 'paused', checkpointId,
+  continuable: true }`, which Continue and a reply in the conversation resume
+  exactly as they resume a budget stop. Only a
+  working run can be paused: a queued, parked (`waiting_approval`,
+  `waiting_input`) or finished run, and any run of a delegated job, answers
+  `409 RUN_NOT_PAUSABLE`; a second request while one is pending answers
+  `202 { status: 'pause_requested' }` again and keeps the first request's who
+  and when.
   `POST /api/runs/:id/restart` re-runs a terminal `failed`/`cancelled` run,
   replaying the same trigger message and linking via `Run.restartOfRunId`.
   `POST /api/runs/:id/continue` (`api/src/services/run-continuation.ts`)
@@ -548,7 +569,7 @@ actual customer spend and limits come from UOA credits and credit budgets.
   (`Run.continuationOfRunId`) + task + enqueue; 409s: `RUN_BUSY`,
   `RUN_CHECKPOINT_CONSUMED`, `RUN_NOT_CONTINUABLE`. A run whose
   trigger message carries `integrationLaunch` metadata (DeepWater handoff) is
-  rejected from cancel/restart/continue with `409 RUN_HANDOFF_MANAGED` → use
+  rejected from cancel/pause/restart/continue with `409 RUN_HANDOFF_MANAGED` → use
   `research_cancel`; the
   handoff invariants are never touched. `Run.triggerMessageId` (populated by the
   chat orchestrator + integration handoffs) backs both the guard and the replay.
@@ -577,6 +598,52 @@ actual customer spend and limits come from UOA credits and credit budgets.
   so the org-wide active-run list and the restart control have no admin surface
   (the `GET /api/runs/active` and `POST /api/runs/:id/restart` endpoints remain,
   API-only).
+- **A message reaches a working run** (`worker/src/run/execute/run-steering.ts`,
+  `packages/db/src/thread-steering.ts`). In a one-on-one room — the
+  orchestrator's own predicate, `isOneOnOneAgentRoom`: a DM whose only member
+  is the person talking, with exactly one agent — a top-level message the
+  run's requester typed while that agent's run in that thread is `running` is
+  given to that run as a user turn after its next settled tool batch, and the
+  run's one final message answers it; no second run starts for it. The run
+  must be interactive with that person as its live requester, reading and
+  answering the main chat, and not delegated work or a DeepWater hand-off. The
+  waiting row must be provably an ordinary message: interactive, written by
+  the requester with the composer's authorship mark
+  (`isPersonAuthoredMessageMetadata`), top level, not a card's answer, and not
+  a row that drains alone, carries pinned instructions or its own credit cap,
+  a trigger fire or a scheduled to-do. Every condition is structural; the
+  orchestrator decided the message was this agent's when it pended it, and
+  nothing reads it again. Everything else waits and drains exactly as before —
+  a room with another person or another agent, a reply inside a reply thread,
+  another sender's row. The run takes nothing on a pass re-entering a crashed
+  or prepared batch, once it is winding down or owes its no-tools
+  finalisation, or when a stop, cancel or pause check has just ended it; a
+  message it does not take drains into a run of its own, with a budget of its
+  own.
+  - **Taken atomically with the crash checkpoint.** Under the slot's advisory
+    lock, one transaction deletes the waiting rows, writes the run's
+    `run.steered` `TaskEvent` naming the messages, persists the run basis and
+    writes the crash checkpoint whose transcript holds the new turns
+    (`CrashCheckpointWriter.writeWithin`, fenced on `executor_token`). A worker
+    that dies before the commit leaves the rows waiting — taken at a later
+    boundary or drained when the run ends — and one that dies after resumes
+    with the turns in its transcript, so the message is answered once either
+    way. A state too large to checkpoint takes nothing, and a commit whose
+    acknowledgement was lost is decided by the `run.steered` event. The drain
+    never sees a taken row, and `claimThreadRunOrPend` answers `duplicate` for
+    a message the run in flight has taken, so a redelivered decide job cannot
+    pend it again.
+  - **Admitted as a trigger is.** The message's lineage
+    (`admitTriggerMessageLineage`) feeds the run's `ConsumedSourceSink` and is
+    persisted before the checkpoint that holds it; its files, card state and
+    pictures are rendered as the window renders a person's turn; and it enters
+    under its own provenance arm, `steering_message`, which the completion
+    review counts as the person's newest request. A message whose lineage would
+    restrict the run's reply in its room (`roomRestrictionOf`) is not taken.
+  - The 👀 working marker goes on a taken message when the claim commits, and
+    the run's terminal cleanup takes it off with the trigger's. Budgets carry
+    on: a taken message is not a new run, so tokens, tool calls and wall clock
+    keep counting against the run that took it.
 - MCP connector management (REST, not JSON-RPC): `api/src/routes/mcp.ts`
 - MDNS/Bonjour — backend advertises `_nessie._tcp` for local network discovery
 

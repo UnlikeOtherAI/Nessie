@@ -493,6 +493,22 @@ model remain managed by Nessie. Global specialists such as Agent Designer
 retain their fixed toolsets. Connection discovery grants nothing and does not
 change browser scope or model billing.
 
+## Secure entry into a page
+
+`browser_secret_request` and `browser_secret_fill` ride the Browser switch:
+they follow `browser_open`'s grant and neither is granted on its own. The
+request belongs to a live person's turn — a run nobody started in the
+conversation is refused, and so is a team browser outside that person's
+private conversation with the agent — and it posts the server-written
+"Password for `<host>`" card to that person alone, then parks the run.
+`card_post` refuses the card's `browser_field` destination, so no model names
+an origin. The continuation's card note says only "provided for `<origin>`,
+fill id `<uuid>`", and `browser_secret_fill` takes that id and the field's
+`nodeId`, never a value; it answers in one sentence and types once, into a
+password field on that origin. The card, the sealed row and its lifetime are
+in [agent cards](agent-cards.md); what a model can and cannot read back —
+the scrub, the withheld password values, the download refusal — is in
+[disclosure boundaries](disclosure-boundaries.md).
 
 ## Integration setup on demand
 

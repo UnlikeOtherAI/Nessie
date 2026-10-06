@@ -719,7 +719,8 @@ Facts not restated there:
   enters the run's sink after setup is what their request fetched: run setup
   opens their turn on the sink once everything the platform assembles — the
   window, recall, a checkpoint, a trigger's lineage, the toolsets — is in
-  (`openRequestedReads`, `run-setup.ts`), and only for a live requester reading
+  (`openRunRequestedReads` in `disclosure-viewer.ts`, called by `run-setup.ts`),
+  and only for a live requester reading
   as themselves (`viewer.userId` is the actor; never a delegated identity,
   never a delegated assignment, never a run nobody is live in). `roomShareOf`
   (`agent-message.ts`) then makes the reply the room's when every scope that
@@ -847,6 +848,32 @@ Facts not restated there:
   was read. No arm exempts the Personal Assistant, and a target that cannot be
   resolved is closed. The target is read from the database before any browser
   code runs (`browserWriteTarget`).
+- **A password entered through a secure-entry card is never a source and
+  never reaches a model.** It is not something a run read, so it feeds no
+  disclosure sink and stamps no basis; it is held out of every run's context
+  instead (docs/plans/2026-10-05-finance-agent/handoff-and-secure-entry.md).
+  The value exists in the person's browser until the press settles, the press
+  request and API memory, the sealed `browser_secret_fills` row, worker memory
+  during the one fill, and the page; it is absent from the card, its spec and
+  resolution, every message, the run transcript and checkpoints, tool
+  arguments and results, realtime frames, audit metadata and log lines. What a
+  browser verb returns passes the session's scrub — every exact occurrence of
+  a value entered into that session becomes `[secure entry]` — in an
+  observation's node names and values before their 256-byte bound, and in the
+  verb's whole result where `cloudBrowserTool` settles it (address, title, tab
+  lists, a download's file name, an error), so a new verb cannot forget it. A
+  short password or PIN receives the same exact-match protection; page text
+  may become less readable when it contains many short matches. Independently
+  of the scrub, an observation withholds the value
+  of every node whose DOM element is a password input, whatever Chrome reports;
+  a saved tab's address and title are scrubbed before they are kept; the
+  session's origin gate persists the page's origin, never its address; and
+  `browser_download` refuses on the document a value went into until the tab
+  navigates, because page script holds the value there and a downloaded file
+  is read back whole. The scrub is exact-match — a page that transforms the
+  value before showing it defeats it — and when the deployment cannot open an
+  entry to compare against, the verb returns nothing of the page rather than
+  unscrubbed text.
 - **A private conversation's author, rather than its agent's owner or another
   reader, decides export.** `MessageDisclosureSource` carries the source
   channel and each human author whose private turn entered a derived message.

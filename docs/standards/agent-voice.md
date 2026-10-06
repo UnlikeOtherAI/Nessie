@@ -159,3 +159,10 @@ from the cache arrives with its working marker after the cancelled read restarts
 Connected email results use `mail_present` structured cards, with only useful
 context in surrounding prose. Single messages and selected lists share the
 inline preview and full-reader behavior in [connected mailboxes](connected-mailboxes.md).
+
+## Payment consent
+
+Shared agent guidance asks for explicit human consent before payments and
+chargeable purchases, with concrete payment details through existing cards.
+See [financial guidance](financial-guidance.md) for scope, prior consent and
+retry handling. This is guidance, not a new runtime financial gate.

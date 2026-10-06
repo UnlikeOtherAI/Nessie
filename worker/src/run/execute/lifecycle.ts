@@ -503,6 +503,7 @@ export const loadRunContext = async (
       : Promise.resolve([]),
     loadCommsConversationIdForThread(prisma, run.thread.id),
   ])
+  const agent = run.agent
   const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
   // Resolved once, before anything streams: the gate is monotone only while
   // what the destination implies stays fixed for the whole run.
@@ -510,11 +511,11 @@ export const loadRunContext = async (
 
   return {
     agent: {
-      ...run.agent,
+      ...agent,
       ...(run.outcomeModelProvider && run.outcomeModel
         ? { provider: run.outcomeModelProvider, model: run.outcomeModel,
           localInferenceBindingId: null, modelSubscriptionId: null } : {}),
-      runLimits: parseAgentRunLimits(run.agent.runLimits),
+      runLimits: parseAgentRunLimits(agent.runLimits),
     },
     coreDocuments,
     boundAgentIds: boundAgents.map((binding) => binding.agentId),

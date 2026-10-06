@@ -97,13 +97,23 @@ const withMessageNotes = (message: StoredConversationMessage): string => {
     : notes.join('\n')
 }
 
+// A person's turn, carrying any inlined images so a vision-capable model can
+// look at what was posted.
+const toPersonTurn = (
+  message: StoredConversationMessage,
+  adapter: 'conversation' | 'steering_message',
+): ProviderMessage => coverProviderInputComponent({
+  content: withMessageNotes(message),
+  role: 'user',
+  ...(message.images?.length ? { images: message.images } : {}),
+}, adapter)
+
 /**
  * Render a stored conversation turn as a provider message. Assistant turns
  * authored by a *different* agent than the one now acting are prefixed with the
  * author's name so the model can tell "someone else said this" from "I said
  * this" — the acting agent's own turns stay unprefixed. Human turns pass through
- * unchanged (they are already the distinct `user` role), carrying any inlined
- * images so a vision-capable model can look at what was posted.
+ * unchanged (they are already the distinct `user` role).
  */
 const toProviderConversationMessage = (
   message: StoredConversationMessage,
@@ -116,11 +126,7 @@ const toProviderConversationMessage = (
     && message.authorAgentId !== actingAgentId
 
   if (message.role === 'user') {
-    return coverProviderInputComponent({
-      content,
-      role: 'user',
-      ...(message.images?.length ? { images: message.images } : {}),
-    }, 'conversation')
+    return toPersonTurn(message, 'conversation')
   }
 
   if (!isOtherAgent) {
@@ -424,11 +430,17 @@ export const loadConversation = async (
   // Exclude internal `system`-role messages (e.g. a PA scheduled kickoff
   // prompt) so they never leak into the model's conversation window. The
   // current run still receives its prompt directly via payload.messageId.
+  // A reply thread's window also holds the main-chat message that answered one
+  // of its cards: a typed reply to a waiting card stays where the person wrote
+  // it, and the run that card resumes must still read it.
+  const replyThread = input.rootMessageId
+    ? [{ id: input.rootMessageId }, { rootMessageId: input.rootMessageId }]
+    : []
   const where = {
     threadId: input.threadId,
     role: { not: 'system' as const },
     ...(input.rootMessageId
-      ? { OR: [{ id: input.rootMessageId }, { rootMessageId: input.rootMessageId }] }
+      ? { OR: [...replyThread, { agentCardResponses: { some: { message: { OR: replyThread } } } }] }
       : {}),
     ...(input.ticketWorkAgentId ? { AND: [ticketWorkConversationWhere(input.ticketWorkAgentId)] } : {}),
   }
@@ -517,12 +529,11 @@ export const loadConversation = async (
 
   // Attachments and inlined images are loaded only for admitted turns — a
   // withheld turn must not leak through its images or its attachment inventory.
-  const readableIds = readable.map((message) => message.id)
-  const attachments = await loadMessageAttachments(prisma, input.organizationId, readableIds)
-  const cardNotes = await loadMessageCardNotes(prisma, input.organizationId, readableIds)
-  const images = input.files
-    ? await loadInlineImages(input.files, input.organizationId, readableIds, attachments)
-    : new Map<string, ProviderImage[]>()
+  const notesOf = await loadTurnNotes(prisma, {
+    ...(input.files ? { files: input.files } : {}),
+    messageIds: readable.map((message) => message.id),
+    organizationId: input.organizationId,
+  })
 
   return ordered.map((message) => {
     if (withheldIds.has(message.id)) {
@@ -533,18 +544,67 @@ export const loadConversation = async (
         authorAgentName: null,
       }
     }
-    const note = describeAttachments(attachments.get(message.id) ?? [])
-    const cardNote = cardNotes.get(message.id)
-    const inlined = images.get(message.id)
     return {
       content: message.content,
       id: message.id,
       role: message.role,
       authorAgentId: message.agentId,
       authorAgentName: message.agent?.name ?? null,
+      ...notesOf(message.id),
+    }
+  })
+}
+
+/**
+ * What an admitted turn carries beside its text: the inventory of its files,
+ * the live state of a card posted in it, and its pictures for a model that can
+ * look at them. Asked only for turns already admitted.
+ */
+const loadTurnNotes = async (
+  prisma: PrismaClient,
+  input: { files?: FileService; messageIds: string[]; organizationId: string },
+): Promise<(messageId: string) => Pick<StoredConversationMessage, 'attachmentNote' | 'cardNote' | 'images'>> => {
+  const attachments = await loadMessageAttachments(prisma, input.organizationId, input.messageIds)
+  const cardNotes = await loadMessageCardNotes(prisma, input.organizationId, input.messageIds)
+  const images = input.files
+    ? await loadInlineImages(input.files, input.organizationId, input.messageIds, attachments)
+    : new Map<string, ProviderImage[]>()
+  return (messageId) => {
+    const note = describeAttachments(attachments.get(messageId) ?? [])
+    const cardNote = cardNotes.get(messageId)
+    const inlined = images.get(messageId)
+    return {
       ...(note ? { attachmentNote: note } : {}),
       ...(cardNote ? { cardNote } : {}),
       ...(inlined?.length ? { images: inlined } : {}),
     }
+  }
+}
+
+/**
+ * Messages a person sent while their run worked, rendered as the window renders
+ * a person's turn — files named, a card's state noted, pictures inlined — under
+ * their own provenance, and redacted at the same boundary the prompt is. The
+ * caller has admitted each one's lineage (`run-steering.ts`).
+ */
+export const renderSteeringTurns = async (
+  prisma: PrismaClient,
+  input: {
+    files: FileService
+    messages: ReadonlyArray<{ content: string; id: string }>
+    organizationId: string
+  },
+): Promise<Map<string, ProviderMessage>> => {
+  const notesOf = await loadTurnNotes(prisma, {
+    files: input.files,
+    messageIds: input.messages.map((message) => message.id),
+    organizationId: input.organizationId,
   })
+  return new Map(input.messages.map((message): [string, ProviderMessage] => [
+    message.id,
+    redactMessageContent(toPersonTurn(
+      { content: message.content, id: message.id, role: 'user', ...notesOf(message.id) },
+      'steering_message',
+    )),
+  ]))
 }

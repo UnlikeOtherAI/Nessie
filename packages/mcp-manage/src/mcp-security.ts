@@ -14,6 +14,10 @@ export const MCP_SECURITY_ERROR_CODES = {
   STDIO_DISABLED: 'MCP_STDIO_DISABLED',
   URL_UNSAFE: 'MCP_URL_UNSAFE',
   TRANSPORT_CONFIG_INVALID: 'MCP_TRANSPORT_CONFIG_INVALID',
+  /** A first-party connector has nothing to dial; its tools run inside Nessie. */
+  FIRST_PARTY_NOT_DIALLED: 'MCP_FIRST_PARTY_NOT_DIALLED',
+  /** The first-party transport is Nessie's to write, on its own catalogue entries only. */
+  FIRST_PARTY_RESERVED: 'MCP_FIRST_PARTY_RESERVED',
 } as const
 
 export class McpSecurityError extends Error {
@@ -102,6 +106,11 @@ export const pinnedMcpFetch: typeof fetch = async (input, init) => {
   return mcpSafeFetch(target, init)
 }
 
+/**
+ * May the MCP client dial this transport? Asked immediately before every
+ * connection opens. A first-party transport is never dialled — its tools run
+ * in-process — so reaching here with one is refused, not waved through.
+ */
 export const assertMcpTransportSafe = async (
   config: McpTransportConfig,
   options: McpUrlSafetyOptions = {},
@@ -117,6 +126,11 @@ export const assertMcpTransportSafe = async (
     case 'ws':
       await assertMcpUrlSafe(config.url, options)
       return
+    case 'first_party':
+      throw new McpSecurityError(
+        MCP_SECURITY_ERROR_CODES.FIRST_PARTY_NOT_DIALLED,
+        'A first-party connector is never dialled over MCP; its tools run inside Nessie',
+      )
     default: {
       const _never: never = config
       void _never
@@ -124,13 +138,40 @@ export const assertMcpTransportSafe = async (
   }
 }
 
+/**
+ * May a person author this transport, on a catalogue entry or an instance?
+ * The first-party arm is refused outright: only Nessie's own seed writes it,
+ * which is what makes "this connector is first-party" a fact about Nessie's
+ * code rather than a claim a connector can make.
+ */
 export const assertUserAuthoredMcpTransportSafe = async (
   value: unknown,
   options: McpUrlSafetyOptions = {},
 ): Promise<void> => {
   const config = parseMcpUserTransportConfig(value)
   if (!config) return
+  if (config.transport === 'first_party') {
+    throw new McpSecurityError(
+      MCP_SECURITY_ERROR_CODES.FIRST_PARTY_RESERVED,
+      'The first-party transport is reserved for connectors Nessie ships',
+    )
+  }
   await assertMcpTransportSafe(config, options)
+}
+
+/**
+ * A connection to a first-party entry takes no transport of its own: the
+ * entry's transport is the whole of it, so no instance can point a
+ * first-party connector's credential at an address. Its organisation is
+ * written later, by the connect flow (`writeFirstPartyTenant`).
+ */
+export const assertFirstPartyInstanceTransport = (value: unknown): void => {
+  if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0) {
+    throw new McpSecurityError(
+      MCP_SECURITY_ERROR_CODES.FIRST_PARTY_RESERVED,
+      'A first-party connection takes no transport override',
+    )
+  }
 }
 
 export const assertMcpAuthUrlsSafe = async (

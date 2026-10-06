@@ -1,15 +1,27 @@
 import type { McpTransportConfig } from '@nessie/schemas'
 
+type RemoteMcpTransport = Exclude<McpTransportConfig, { transport: 'stdio' | 'first_party' }>
+
+/**
+ * Only a dialled remote server receives signed request identity. A
+ * first-party connector is not dialled, so there is no audience to sign for.
+ */
+const remoteTransport = (transport: McpTransportConfig): RemoteMcpTransport => {
+  if (transport.transport === 'stdio') {
+    throw new Error('Signed MCP request identity is unavailable for stdio transports.')
+  }
+  if (transport.transport === 'first_party') {
+    throw new Error('Signed MCP request identity is unavailable for first-party transports.')
+  }
+  return transport
+}
+
 /**
  * Return the exact resource origin an HTTP/SSE/WS MCP server receives. UOA
  * resource delegations and signed caller context both bind to this origin.
  */
-export const mcpTransportAudience = (transport: McpTransportConfig): string => {
-  if (transport.transport === 'stdio') {
-    throw new Error('Signed MCP request identity is unavailable for stdio transports.')
-  }
-  return new URL(transport.url).origin
-}
+export const mcpTransportAudience = (transport: McpTransportConfig): string =>
+  new URL(remoteTransport(transport).url).origin
 
 /**
  * Add short-lived actor/provenance headers to a transport whose application
@@ -18,12 +30,10 @@ export const mcpTransportAudience = (transport: McpTransportConfig): string => {
  * proofs, and preserving that split is the purpose of this seam.
  */
 export const applyMcpRequestIdentity = (
-  transport: McpTransportConfig,
+  input: McpTransportConfig,
   headers: Record<string, string>,
 ): McpTransportConfig => {
-  if (transport.transport === 'stdio') {
-    throw new Error('Signed MCP request identity is unavailable for stdio transports.')
-  }
+  const transport = remoteTransport(input)
   if (Object.keys(headers).some((name) => name.toLowerCase() === 'authorization')) {
     throw new Error('MCP request identity must not replace the application credential.')
   }

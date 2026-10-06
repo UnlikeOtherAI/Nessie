@@ -34,6 +34,13 @@
     "stop": "Stoppen",
     "failed": "Der Lauf konnte nicht angehalten werden. Versuche es erneut."
   },
+  "runPause": {
+    "pausing": "Wird pausiert…",
+    "pausingNamed": "{{name}} wird pausiert…",
+    "pauseNamed": "{{name}} pausieren",
+    "pause": "Pausieren",
+    "failed": "Dieser Lauf konnte nicht pausiert werden. Versuche es erneut."
+  },
   "oversize": {
     "title": "Zu lang für den Chat",
     "description": "Du hast {{pastedCount}} Zeichen eingefügt. Das Chatlimit beträgt {{limit}}. Lange Dokumente sind im Chat schwer lesbar und füllen den Modellkontext. Sende den Text als Datei oder füge eine gekürzte Version ein.",

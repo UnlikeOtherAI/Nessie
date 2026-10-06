@@ -501,6 +501,20 @@ That standard also covers the instance-level endpoint for separately installed D
   [HubSpot sync testing](docs/testing/hubspot-sync.md). The page's current-human
   authority, matching, historical-email and recovery contracts are in
   [HubSpot sync](docs/hubspot-sync.md); fixture passes do not prove a live import.
+- **Finance agent cards coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:finance-cards`. A pure fixture suite
+  (`NESSIE_FINANCE_CARDS_E2E_FIXTURE`) over the real `AgentCardMessage` and
+  `TodoProgressCard`, at 1280 and 390 px and in German. It asserts the body a
+  card posts as well as what it draws: a card whose only field is one single
+  choice answered by one press through its submitting action, whose own button
+  is not drawn; a person's own words posted in `ownAnswers`, never as an
+  option's value; a multiple choice posting its option values in the card's
+  order; a single choice in a form as a radio group whose own answer and
+  options exclude each other; a refused press keeping the form; the settled
+  states, *Answered in chat* and *Closed — answered in chat* among them; and
+  the to-do card's counted steps with the unreached ones folded.
+  The surfaces are specified in
+  [`docs/plans/2026-10-05-finance-agent/ui.md`](docs/plans/2026-10-05-finance-agent/ui.md).
 - **Overlay layer coverage:** run
   `pnpm --filter @nessie/admin test:e2e:overlay-layer`. A pure fixture suite
   over the real navigation stack, in the same lifecycle after the task-dialog
@@ -634,3 +648,10 @@ Personal AI-plan model discovery, owner-scoped refresh and run context pins foll
 
 Board column emoji is optional in the existing column create/update tools and
 travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).
+
+The CFO and its selectable drafts or full bookkeeping workflow use the existing global-agent
+homes, cards, browser grants and Xero connection. See
+[the finance plan](docs/plans/2026-10-05-finance-agent/overview.md) and
+[global agents](docs/standards/global-agents.md#cfo).
+
+Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](docs/plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).

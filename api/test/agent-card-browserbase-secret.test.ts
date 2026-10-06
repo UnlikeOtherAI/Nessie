@@ -122,7 +122,9 @@ test('a Browserbase card key reaches only the probe/store seam and its outcome i
         return 'secret_browserbase_ref'
       },
     },
+    card: { agentId: 'agent-id', id: 'card-id' },
     dashboardCredentials: {} as never,
+    encryptionKeyRing: 'unused-without-a-page-password',
     mcpSecretStore: {} as never,
     organizationId: ORGANIZATION_ID,
     placements,

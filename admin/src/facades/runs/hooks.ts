@@ -17,6 +17,21 @@ export const useCancelRun = () => {
   })
 }
 
+// Pause keeps the run's place where Stop abandons it: the loop writes a
+// checkpoint at its next boundary and posts a notice whose Continue — or a
+// reply — picks the work up again. A run that is not working has nothing to
+// pause and the API refuses with a 409.
+export const usePauseRun = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation<unknown, Error, string>({
+    mutationFn: (runId) => apiClient.post(`/api/runs/${runId}/pause`),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: runKeys.active })
+    },
+  })
+}
+
 // Resume a run that stopped at a policy ceiling from its saved working state.
 // The API refuses with a 409 whose message names the reason (already continued,
 // agent busy, handoff-managed); callers surface that message verbatim rather

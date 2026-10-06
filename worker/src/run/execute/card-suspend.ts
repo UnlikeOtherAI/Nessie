@@ -14,6 +14,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 export type CardSuspendPlan = {
   cardId: string
   checkpointId: string
+  appConnection?: boolean
 }
 
 /**
@@ -29,6 +30,7 @@ export const prepareCardSuspend = async (
   context: RunContext,
   input: {
     cardId: string
+    appConnection?: boolean
     goal: string
     inference: RunInference
     invocationSink: InvocationRecord[]
@@ -47,7 +49,7 @@ export const prepareCardSuspend = async (
     priorGeneration: input.priorGeneration,
     reason: 'card_response',
   })
-  return { cardId: input.cardId, checkpointId }
+  return { cardId: input.cardId, checkpointId, appConnection: input.appConnection }
 }
 
 export const suspendRunForCard = async (
@@ -67,7 +69,7 @@ export const suspendRunForCard = async (
   // The row carries what the press needs to bring this run back: which run to
   // resume, and the enqueue-time actor context to resume it as. Both are
   // server-authored, exactly as `ApprovalRequest.resumeState` is.
-  await deps.prisma.agentCard.updateMany({
+  if (!input.appConnection) await deps.prisma.agentCard.updateMany({
     data: {
       resumeState: {
         actorContext: payload.actorContext,

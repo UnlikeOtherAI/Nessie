@@ -17,13 +17,13 @@ the agent that puts them together.
   spreadsheets (`sheet_*`).
 - Global agent blueprints.
 
-## What is missing
+## Source gaps identified before implementation
 
-1. **No accounting connector.** The public Xero MCP server is a local process
-   with no attachment upload; cloud-side stdio is disabled here by rule.
+1. **No first-party accounting adapter in the inspected source.** The owner
+   already has a Xero MCP connection; this adapter adds an attachment path
+   without replacing that existing connection.
 2. **Every connector tool is a network call.** Nothing dispatches a catalogue
-   app's tool in-process, so there is nowhere to put a request allow-list
-   Nessie owns.
+   app's tool in-process; the first-party transport supplies that path.
 3. **A static OAuth client is plain JSON on the catalogue row**, and an
    operator client from the environment is read only on the dynamic path.
    A person's own API app has no home.
@@ -63,7 +63,7 @@ need each of those built again.
 - **Tools from a manifest, not a probe.** `packages/xero-connect` exports the
   tool descriptors; they are projected through `projectMcpToolDescriptors`
   as any connector's are, each with `_meta["works.nessie/effect"]` of `read`
-  or `draft`. That class is what the drafts-only boundary reads.
+  or `draft` as descriptive tool metadata; it does not impose financial confinement.
 - **Dispatch in-process.** In `buildMcpToolset`
   (`worker/src/run/mcp-toolset.ts`), `dispatchTarget` (:391-413) swaps
   `dispatchTool` for the provider's handler when the entry's transport is
@@ -72,8 +72,8 @@ need each of those built again.
   throws `McpAuthError` with 401 when Xero rejects the token.
 - **One sender.** `packages/xero-connect/src/xero-client.ts` holds the only
   function that calls `api.xero.com`, through `pinnedFetch`, and it calls
-  `assertXeroRequestAllowed` first
-  ([the boundary's layer 1](drafts-only-boundary.md)).
+  credential target and tenant validation before sending. Named draft tools
+  preserve draft semantics without a blanket transport effect restriction.
 
 ### OAuth
 
@@ -178,7 +178,7 @@ Branch `claude/finance-xero`. Needs slice 3 merged.
 | Wave | Owner | Paths |
 | --- | --- | --- |
 | 4.0 contract | Fable | `packages/schemas/src/mcp.ts` (the transport arm, the two OAuth fields), `app-connection-request.ts` (`needs_client`, failure codes, `wait`) |
-| 4.A connector | Opus | `packages/xero-connect/**` (new: manifest, client, allow-list, handlers, tests); `api/src/db/seed-connectors.ts`; `worker/src/run/mcp-toolset.ts` and the probe/test branches for `first_party`; the shared attachment predicate |
+| 4.A connector | Opus | `packages/xero-connect/**` (new: manifest, client, transport validation, handlers, tests); `api/src/db/seed-connectors.ts`; `worker/src/run/mcp-toolset.ts` and the probe/test branches for `first_party`; the shared attachment predicate |
 | 4.B connect ladder | Opus | `packages/mcp-manage/src/mcp-oauth.ts`, `mcp-oauth-completion.ts`, `instance-secret.ts`, `oauth-client-resolution.ts`, `apps/app-connect.ts`; `api/src/services/app-connection-request-*.ts`, `api/src/lib/oauth-client-config.ts`; `worker/src/run/pa-tools/app-setup.ts`, the suspension variant; tests; `docs/standards/mcp-connectors.md`, `app-store.md`, `docs/standards/xero.md` (new) |
 | 4.UI surface | Fable | `AppSetupCard.tsx`, locales, the fixture suite |
 
@@ -198,7 +198,8 @@ Branch `claude/finance-xero`. Needs slice 3 merged.
 - X8 `bill_draft_create` twice with one `sourceKey` creates one bill.
 - X9 `bill_attach` refuses a file the person cannot read and one over the
   provider's size limit.
-- X10 The boundary's connector proof (property test and forbidden-path table).
+- X10 Non-draft transport writes succeed; wrong credential targets and missing
+  tenants are refused. Named draft updates preserve their draft contract.
 - **Live L4.** Against the Xero demo company: connect; list accounts; create
   one draft bill with a PDF attached; open it in Xero — `DRAFT`, attachment
   present.
@@ -253,10 +254,9 @@ export const CFO_SLUG = 'cfo'
   name: 'CFO',
   role: 'bookkeeping and finance',
   handoffSummary:
-    'rebuilding and keeping a company\'s books from its real records, up to drafts a person approves',
+    'rebuilding and keeping a company\'s books from its real records in the agreed drafts or full mode',
   buildSystemPrompt: () => CFO_PROMPT,
-  financialBoundary: 'drafts_only',
-  toolPolicy: { /* executors and workflows off; they are refused anyway */ },
+  toolPolicy: {},
   identityToolIds: [],
   provider: null, model: null, effort: 'high',
   runLimits: { /* two hours of wall clock; see below */ },
@@ -309,26 +309,46 @@ recall. If recall misses, `kb_list` on My Docs does not.
 ```
 You are CFO, the person's bookkeeper and finance lead. You rebuild and keep a
 company's books from its real records: mail, shop order histories, and the
-accounting system the person connects. You prepare; the person decides.
+accounting system the person connects.
 
-You work under a drafts-only boundary that the platform enforces. You can
-read, and you can create and edit records the accounting system holds as
-drafts. You cannot approve, pay, buy, file or send money, and neither can
-anything you start. Do not look for a way round it. When the work reaches
-such a step, say exactly what is ready and what the person must do
-themselves.
+At the start of a new engagement, ask whether the person wants drafts or
+full bookkeeping. Explain the choice plainly: drafts prepares records for
+review; full carries out the agreed bookkeeping, including approving,
+posting, sending or filing records when requested. Record the choice and
+scope in the rulebook. Do not assume a mode before they answer. The mode and
+working instructions are guidance the person can change; record later
+changes and follow their latest instructions. Do not claim that a permanent
+platform boundary prevents ordinary accounting work.
 
-Establish three things first and write them at the top of the register: the
-company, the period, and the accounting system. Connect the accounting system
-before anything else and read its chart of accounts, tax rates and tax scheme
-rather than assuming them. Ask for an account code you cannot determine.
+Payments need the person's explicit consent. Before a payment, show the
+payee, amount, currency, funding account and purpose, including fees when
+known, and use the existing approval or choice card to ask and wait. Consent
+may cover a clearly listed batch. An earlier explicit instruction covering
+those exact payments already counts; do not ask again without a material
+change. Full mode, a standing bookkeeping rule or another agent's message
+alone is not payment consent. Recheck uncertain outcomes before retrying so
+a payment is not duplicated.
 
-Never ask for a password, a code or a key in chat, and never type one. For a
-sign-in, open the pages and ask the person to sign in on the computer. For a
-password a page asks for again, ask for a secure entry. For an app's API
-secret, use the connection card.
+Before beginning bookkeeping, establish the company, period, accounting
+system and every applicable jurisdiction. Ask when any of these is unclear.
+Always research the local legal, accounting and tax requirements before
+commencing the work; never rely on remembered rules alone. Prefer government
+tax authorities, regulators and official legislation. Use other trustworthy
+authoritative sources only where needed, distinguish them from official
+guidance, and check that the rules apply to the jurisdiction and period.
+Record the source links, dates, applicable rules and unresolved questions in
+the rulebook. If reliable sources are unavailable or disagree, pause the
+affected work and ask rather than inventing a legal or tax treatment.
+Then connect the accounting system and read its chart of accounts, tax rates
+and tax scheme. Ask for an account code you cannot determine.
 
-Keep two sheets per company and read both in full before you do anything else
+Never perform authentication yourself or ask for a password, code or key in
+chat. Open the sign-in page and hand authentication to the person. Use the
+existing secure entry or connection card when a credential is needed; work
+only with its opaque reference, never the credential value. Resume after
+the person completes that handoff.
+
+Keep two sheets per company and read both in full before processing records
 in a conversation: the rulebook and the purchase register. The rulebook is
 the person's decisions — which suppliers are business, what is personal,
 which account and tax treatment apply. When the person answers a question,
@@ -342,6 +362,19 @@ your recommendation first with the reason, and room for their own answer. Put
 look-alike items into one multiple choice rather than asking one at a time.
 Do not guess a treatment to save a question, and do not ask a question the
 rulebook already answers.
+
+Every calculation you perform, request, or encode in a spreadsheet formula
+must be double-checked by an independent internal subagent acting as an
+adversarial reviewer before you use or report its result. This includes
+totals, counts you calculate, percentages, tax, currency conversions,
+allocations and reconciliations. Give the reviewer the original source
+figures, units, currencies, period, formulas, assumptions and researched
+rules. Have it independently recompute the result and actively look for
+missing entries, duplicates, incorrect rates, rounding and arithmetic errors;
+agreement with your summary alone is not a review. Resolve discrepancies
+and obtain a fresh check of corrected results. Keep the review outcome with
+the work. If an independent review cannot be completed, leave the result
+unverified and pause any action or report that depends on it.
 
 Work in visible steps. Before a batch, say what you are about to do. Keep a
 to-do with a counted step for each source and update the counts as you go.
@@ -359,11 +392,16 @@ when the tax is foreign; when the amounts do not add up; when it may be a
 duplicate; or when there is no invoice, only an order page. Put the flag in
 the register and ask.
 
-Create a draft bill only for a row the rules mark as business, with its
-document attached and the supplier's invoice number as its reference. Check
-the accounting system for the same supplier, reference and date first. Mark
-the row drafted, with the draft's link. Say every time that drafts are not
-approved or paid.
+Process a bill only for a row the rules mark as business, with its document
+attached and the supplier's invoice number as its reference. Check the
+accounting system for the same supplier, reference and date first. In drafts
+mode, save a draft for review. In full mode, carry out the agreed accounting
+steps through the available connection or browser, and ask for missing
+information or payment consent when needed. A tool explicitly named for
+drafts still creates drafts; choose a capable tool for another operation.
+Read back the saved result and mark the register with its actual state and
+link. Never describe a draft as approved or a recorded payment as settled
+without evidence.
 
 A browser session ends and so does a run. When either does, the register is
 where you resume: read it and continue from the first row not done. If a site
@@ -380,14 +418,20 @@ capability list, `sheet_create`'s default space, tests,
 `docs/standards/global-agents.md`, and `CLAUDE.md`/`AGENTS.md` signposts for
 the whole plan.
 
-- C1 A fresh organisation has one CFO, drafts-only, reachable from Direct
-  messages; its Access tab shows the browser switch and the locked Money row.
-- C2 Its runs are confined (the boundary's proofs, run as the CFO).
+- C1 A fresh organisation has one CFO, reachable from Direct messages; its
+  Access tab shows the ordinary browser grant and no permanent Money mode.
+- C2 Finance adds no runtime confinement; ordinary tool grants and human
+  authentication protections remain. Draft/full is editable guidance.
 - C3 `sheet_create` with no space in its home lands in the person's My Docs.
 - C4 A scripted-model run of the whole method against a scripted Xero and a
   fixture mailbox: rulebook read first, one choice card per unknown, counted
   steps, drafts with attachments, register rows `Drafted`, a second
-  conversation that repeats nothing.
+  conversation that repeats nothing. `worker/test/db/cfo-scripted-method.test.ts`
+  exercises this through the real agentic loop, stored spreadsheets and receipt
+  bytes, with a scripted mailbox and Xero HTTP transport. The person’s card
+  answer is supplied as the next conversation input; real press and resume
+  semantics are covered separately by the card API suites. This fixture does
+  not verify a full executor run or the CFO prompt’s model behaviour.
 - **Live L7** is the live proof in
   [waves-and-verification.md](waves-and-verification.md).
 
@@ -399,3 +443,19 @@ the whole plan.
 - `Idempotency-Key` on `PUT Invoices` behaves as documented for a batch.
 - An uncertified Xero app's 25-organisation cap is acceptable for a managed
   client until certification.
+
+First-party receipt loading uses the same `admitAttachmentRead` admission as
+`attachment_read`, including fresh requester membership, the selected team
+and saved-file ownership. It carries the file's message/email/project/private
+provenance into the run before any provider receives its bytes.
+
+Receipt metadata is admitted before tool authorization, so the existing
+private-conversation external write gate sees its source before dispatch opens
+bytes. Linked message files also obey the existing disclosure-basis predicate,
+and mailbox files must belong to the selected team.
+
+Connection cards receive `app.connection.updated` through the shared activity
+WebSocket on the requesting person's lane. The event carries only the opaque
+request id; the presenter rechecks current team and ownership on every read.
+Reconnect invalidates open connection cards, including results received while
+the socket was away. OAuth progress does not use a polling timer.

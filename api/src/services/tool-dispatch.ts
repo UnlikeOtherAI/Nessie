@@ -4,7 +4,7 @@ import {
   type ToolTransportConfig,
 } from '@nessie/schemas'
 
-import { mcpAuthRequiresCredential, resolveCredentialRef } from '@nessie/mcp-manage'
+import { firstPartyProviderOf, mcpAuthRequiresCredential, resolveCredentialRef } from '@nessie/mcp-manage'
 import type { CredentialResolutionContext } from '@nessie/mcp-manage'
 import { hasAllowedGrantForPrincipals } from './tool-grants.js'
 import { NullSecretResolver, type SecretResolver } from '@nessie/mcp-manage'
@@ -213,6 +213,14 @@ export const planToolDispatch = async (
         throw new ToolDispatchError(
           TOOL_DISPATCH_ERROR_CODES.MCP_INSTANCE_INACTIVE,
           `MCP instance ${instanceId} is not active (state=${instance.lifecycleState})`,
+        )
+      }
+      // A first-party connector's tools run in the worker's toolset, never
+      // through a dispatch plan that hands a transport and a secret out.
+      if (firstPartyProviderOf(instance.catalogEntry.defaultTransportConfig)) {
+        throw new ToolDispatchError(
+          TOOL_DISPATCH_ERROR_CODES.TRANSPORT_UNSUPPORTED,
+          'A first-party connector\'s tools run in-process in the worker\'s toolset',
         )
       }
       try {

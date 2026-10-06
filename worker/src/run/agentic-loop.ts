@@ -11,6 +11,7 @@ import {
   createToolExecutionRecorder,
   restoreCompactionGovernor,
   type DrainGate,
+  type LoopResumeState,
 } from './loop-resume.js'
 import { createRetryBudget } from './error-classification.js'
 import { callInferenceWithRetry } from './inference-retry.js'
@@ -156,36 +157,38 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     boundaryToolFailureCounts = circuitBreaker.snapshot()
   }
 
+  // The loop's whole working state, as a crash checkpoint records it.
+  const snapshot = (): LoopResumeState => ({
+    ...(input.getToolSnapshot ? { activeToolIds: input.getToolSnapshot().activeIds,
+      activeCatalogRevision: input.getToolSnapshot().revision } : {}),
+    ...(input.getLocalProgramSources ? { localProgramSources: input.getLocalProgramSources() } : {}),
+    followUpAttempts: followUp.attempts,
+    budgetRecoveryAttempted,
+    compactionAttempts,
+    compactionLastIteration,
+    elapsedMs: elapsed(),
+    invocations: allInvocations,
+    iterations,
+    lastAssistantText,
+    outputFinalizationUsed: outputFinalization.used,
+    outputFinalizationPending: outputFinalization.pending,
+    outputFinalizationNoTools: outputFinalization.noTools,
+    outputFinalizationReason: outputFinalization.reason,
+    // Older rolling workers see the recovery as already spent too.
+    lengthFinalizationUsed: outputFinalization.used,
+    lengthFinalizationPending: outputFinalization.pending,
+    messages,
+    pendingToolCalls: inFlightToolCalls,
+    retriesUsed: retryBudget.total - retryBudget.remaining,
+    signatureCounts: boundarySignatureCounts,
+    toolCallsUsed,
+    toolFailureCounts: boundaryToolFailureCounts,
+    toolMs: totalToolMs,
+    toolResults: toolRecorder.recorded(),
+    woundDown,
+  })
   const checkpoint = async (): Promise<void> => {
-    await callbacks.onCheckpoint?.({
-      ...(input.getToolSnapshot ? { activeToolIds: input.getToolSnapshot().activeIds,
-        activeCatalogRevision: input.getToolSnapshot().revision } : {}),
-      ...(input.getLocalProgramSources ? { localProgramSources: input.getLocalProgramSources() } : {}),
-      followUpAttempts: followUp.attempts,
-      budgetRecoveryAttempted,
-      compactionAttempts,
-      compactionLastIteration,
-      elapsedMs: elapsed(),
-      invocations: allInvocations,
-      iterations,
-      lastAssistantText,
-      outputFinalizationUsed: outputFinalization.used,
-      outputFinalizationPending: outputFinalization.pending,
-      outputFinalizationNoTools: outputFinalization.noTools,
-      outputFinalizationReason: outputFinalization.reason,
-      // Older rolling workers see the recovery as already spent too.
-      lengthFinalizationUsed: outputFinalization.used,
-      lengthFinalizationPending: outputFinalization.pending,
-      messages,
-      pendingToolCalls: inFlightToolCalls,
-      retriesUsed: retryBudget.total - retryBudget.remaining,
-      signatureCounts: boundarySignatureCounts,
-      toolCallsUsed,
-      toolFailureCounts: boundaryToolFailureCounts,
-      toolMs: totalToolMs,
-      toolResults: toolRecorder.recorded(),
-      woundDown,
-    })
+    await callbacks.onCheckpoint?.(snapshot())
   }
 
   // Tool results this run has already recorded, so a re-entered batch answers
@@ -240,6 +243,11 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   // answer already captured in `lastAssistantText`.
   const cancellationRequested = async (): Promise<boolean> =>
     input.checkCancelled ? input.checkCancelled() : false
+  // Pause is read where cancel is, after it, so a cancel requested as well
+  // wins. The caller turns the exit into a checkpointed handover (`run-stop.ts`).
+  const pauseRequested = async (): Promise<boolean> =>
+    input.checkPaused ? input.checkPaused() : false
+  const paused = (): LoopResult => ({ ...finish(null), paused: true })
 
   const stop = async (reason: BudgetExhaustionReason): Promise<LoopResult> => {
     await callbacks.onBudgetExhausted(reason)
@@ -292,6 +300,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // injection below is skipped on that pass.
     const reenteredToolCalls = resumedToolCalls
     resumedToolCalls = null
+    // A pause keeps the run's place, so it waits for a re-entered batch to be
+    // answered first: that batch's calls are already in the transcript.
+    if (!reenteredToolCalls && await pauseRequested()) return paused()
 
     // Wind-down first, stop second: on the iteration where the 80% band is
     // entered the harder 90% boundary has not tripped yet, so the model gets
@@ -546,6 +557,18 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         && await (input.confirmPrepared?.(toolCalls, toolResults) ?? false)) {
         return { ...finish(null, ''), preparedCompleted: true }
       }
+    }
+
+    if (await pauseRequested()) return paused()
+    // What the person sent while the batch ran joins here, beside the loop's
+    // own user-role turns, once every stop above has passed — a run about to
+    // end takes nothing it would not answer. Never on a re-entry pass, whose
+    // batch was answered from its record, nor once the run is winding down or
+    // owes its no-tools finalisation: the message then waits for a run of its
+    // own, with a budget of its own.
+    if (!reenteredToolCalls && !woundDown && !outputFinalization.pending && input.deliverSteering) {
+      messages.push(...await drainGate.expiry(input.deliverSteering(
+        (turns) => ({ ...snapshot(), messages: [...messages, ...turns] }))))
     }
   }
 }

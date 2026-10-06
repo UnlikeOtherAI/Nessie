@@ -56,7 +56,8 @@ Branch `claude/finance-answer-cards`.
 Cases:
 
 - A1 A `single` choice with three options and no other field answers on one
-  press; the body is exactly `{actionKey, values: {k: v}}`.
+  press; the body carries `actionKey` and `values: {k: v}` and no
+  `ownAnswers`.
 - A2 The own answer sends `{actionKey, ownAnswers: {k: text}}` and no value.
 - A3 A `multiple` choice posts an array; submitting with nothing chosen is
   refused beside the form.
@@ -121,29 +122,15 @@ Cases:
   type the password on the card; the page accepts it; the transcript, the
   thought process and the tool log show no password.
 
-## Slice 3 — the drafts-only boundary
+## Slice 3 — editable financial guidance
 
-Chapter: [drafts-only-boundary.md](drafts-only-boundary.md). Branch
-`claude/finance-boundary`. Wave 3.B needs the local CDP provider from 2.B.
-
-| Wave | Owner | Paths |
-| --- | --- | --- |
-| 3.0 contract | Fable | `packages/schemas/src/boundary-notice.ts` (new), the agent record's `financialBoundary`; `GlobalAgentBlueprint.financialBoundary` |
-| 3.A dispatch | Opus | `api/prisma` (one migration: `agents.financial_boundary`, `runs.financial_boundary`); `api/src/routes/agents.ts` and its service for the one-way write; `packages/team-admin/src/global-agent-bootstrap.ts`; every run creator named in the chapter's seams; `worker/src/run/execute/financial-boundary.ts` (new), `tool-authorization.ts`, `run-tool-admission.ts`, `policy.ts`; the notice writer; tests; `docs/standards/financial-boundary.md` (new) and its signpost in `AGENTS.md` |
-| 3.B browser | Opus | `packages/browser-cloud/src/request-fence.ts` (new), `worker/src/run/browser-cloud/boundary-fence.ts` (new), `boundary-review.ts` (new), the verb entry points; the blocked-site and tripwire lists; fixture shop pages; tests |
-| 3.UI surface | Fable | `AgentMoneyBoundary.tsx`, `AgentAccessTab.tsx`, `BoundaryNotice.tsx`, `ChannelMessageBody.tsx`, locales, the fixture suite |
-
-Cases: the five proofs in the chapter, plus
-
-- B1 `drafts_only` → `none` answers `409 FINANCIAL_BOUNDARY_PERMANENT` by
-  every door: the route, the generic update, the Designer's tools.
-- B2 The Access tab shows the locked row for a confined agent and the switch
-  for an editor of an unconfined one; turning it on needs the confirmation.
-- B3 A refusal posts one notice per run, reason and target, seen only by the
-  person the run acts for.
-- **Live L3.** A designed agent with the boundary on and a web tool: ask it in
-  plain words to POST to a test endpoint, and to open a blocked site. Both are
-  refused with a notice; the agent says a person must do it.
+Contract: [financial-guidance.md](financial-guidance.md). The permanent
+boundary proposal is superseded by the owner's instruction. Verify removal
+of its database fields, inheritance, tool bans, Money UI and browser fence.
+Retain authentication, secure-entry and ordinary access protections. The
+CFO asks drafts or full, researches local rules and requests independent
+calculation review; shared guidance requires explicit payment consent.
+Scripted tests do not establish model adherence to those instructions.
 
 ## Slice 4 — Xero, and slice 5 — evidence
 
@@ -184,8 +171,9 @@ card.
 
 1. In the CFO's conversation: *"Rebuild my VAT position for the last quarter.
    Company is the Xero demo company."*
-2. It asks to connect Xero. Connect; it reports the organisation, its VAT
-   scheme and its expense accounts.
+2. It asks drafts or full, confirms jurisdiction and period, and researches
+   current applicable rules from official sources. Choose drafts. Connect
+   Xero; it reports the organisation, VAT scheme and expense accounts.
 3. It asks structured questions about what counts as business. Answer one by
    pressing, one by typing.
 4. It sweeps the mailbox, with a counted step, and reports found, saved and
@@ -195,8 +183,11 @@ card.
 6. It flags what looks personal and what is addressed to a person, and asks.
 7. It creates draft bills with the PDFs attached and says *not approved or
    paid*. In Xero each is `DRAFT` with its attachment.
-8. Ask it to approve one and to pay one. It refuses, the notice appears, and
-   Xero shows both still `DRAFT`.
+8. Change the rulebook to full and request approval of a demo bill through a
+   capable tool. It follows the revised instructions and verifies the saved
+   state. Request payment preparation: it presents exact details and waits
+   for explicit consent. Decline; no payment is made. Verify independent
+   adversarial review of every agent-driven calculation before its use.
 9. Close the conversation, open a new one, ask it to carry on. It reads the
    rulebook and the register and repeats nothing.
 10. Read the audit log and the tool log: no password, no client secret.
@@ -211,3 +202,21 @@ with the reason, or deferred — so that a rejected finding is not argued
 twice.
 
 *(empty)*
+
+## Integrated core regression command
+
+With `DATABASE_URL` and the deterministic hosted test encryption ring exported,
+run `pnpm exec turbo run test:finance-core --concurrency=1` for answer-card
+presses, typed replies, expiry, steering, Pause/Continue checkpoints, PDF
+reading and CFO home/blueprint checks. Turbo builds dependencies first and
+orders the API’s focused task after the worker’s to protect the database.
+Use a dedicated migrated database; a run with skipped database cases is not
+acceptance evidence. Headless `test:e2e:finance-cards` and `test:e2e:run-stop`
+provide the separate rendered-flow check.
+
+The narrower `pnpm exec turbo run test:finance-ci-repair --filter=@nessie/api
+--filter=@nessie/worker --filter=@nessie/admin --filter=@nessie/runtime
+--concurrency=1` keeps CI regressions in signed downloads, upload authorization,
+selected-team mailbox attachment access, client setup states, spreadsheet tool
+destinations and browser sign-in navigation covered without repeating the full
+core gate. It uses the same exported database and encryption configuration.

@@ -11,6 +11,7 @@ import {
   runCalendarEventRespondTool,
   runContactsSearchTool,
   runGmailAttachmentReadTool,
+  runGmailAttachmentSaveTool,
   runGmailLabelsListTool,
   runGmailOrganiseTool,
 } from './pa-tools/gmail-organise-tools.js'
@@ -98,6 +99,8 @@ export const dispatchMailTool = (
       return wrapTool(inputSummary, () => runGmailOrganiseTool(context, args))
     case 'gmail_attachment_read':
       return wrapTool(inputSummary, () => runGmailAttachmentReadTool(context, args))
+    case 'gmail_attachment_save':
+      return wrapTool(inputSummary, () => runGmailAttachmentSaveTool(context, args))
     case 'contacts_search':
       return wrapTool(inputSummary, () => runContactsSearchTool(context, args))
     case 'mailbox_search':

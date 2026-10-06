@@ -518,10 +518,12 @@ test('loadConversation scopes to the reply thread when rootMessageId is set', as
     threadId: THREAD_ID,
     viewer,
   })
+  const replyThread = [{ id: ROOT_MESSAGE_ID }, { rootMessageId: ROOT_MESSAGE_ID }]
   assert.deepEqual(wheres[0], {
     threadId: THREAD_ID,
     role: { not: 'system' },
-    OR: [{ id: ROOT_MESSAGE_ID }, { rootMessageId: ROOT_MESSAGE_ID }],
+    // The thread itself, and a main-chat message that answered one of its cards.
+    OR: [...replyThread, { agentCardResponses: { some: { message: { OR: replyThread } } } }],
   })
 
   await loadConversation(prisma, {

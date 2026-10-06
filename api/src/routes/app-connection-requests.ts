@@ -1,4 +1,7 @@
-import { AppConnectionRequestSecretSchema, BeginAppConnectionRequestSchema } from '@nessie/schemas'
+import { announceAppConnectionRequest } from '../services/app-connection-announce.js'
+import { buildOAuthCallbackUrl } from './mcp/oauth.js'
+import { submitAppConnectionClient, selectAppConnectionResource } from '../services/app-connection-client-actions.js'
+import { AppConnectionRequestClientSchema, AppConnectionRequestResourceSchema, AppConnectionRequestSecretSchema, BeginAppConnectionRequestSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -41,8 +44,41 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
       sendApiError(reply, 404, 'APP_CONNECTION_REQUEST_NOT_FOUND', 'App connection request not found')
       return reply
     }
-    return createApiResponse(presenter)
+    return createApiResponse({ ...presenter, redirectUri: ['needs_client', 'failed'].includes(presenter.status)
+      ? buildOAuthCallbackUrl(request, deps.config) : null })
   })
+
+  for (const action of ['client', 'resource'] as const) {
+    app.post(`/api/agent-app-connection-requests/:id/${action}`, async (request, reply) => {
+      const actorContext = requireActorContext(request, reply)
+      if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+      if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
+      const params = parseInput(RequestParamsSchema, request.params, reply, 'id')
+      if (!params) return reply
+      const context = buildAppConnectContext(request, reply, actorContext, deps)
+      if (!context) return reply
+      try {
+        if (action === 'client') {
+          const body = parseInput(AppConnectionRequestClientSchema, request.body, reply)
+          if (!body) return reply
+          return createApiResponse(await submitAppConnectionClient(prisma, context, params.id, body))
+        }
+        const body = parseInput(AppConnectionRequestResourceSchema, request.body, reply)
+        if (!body) return reply
+        await selectAppConnectionResource(prisma, context, params.id, body.resourceId)
+        return createApiResponse({ selected: true })
+      } catch (error) {
+        if (error instanceof AppConnectionRequestActionError) {
+          sendApiError(reply, 409, error.code, error.message)
+          return reply
+        }
+        if (sendAppsConnectError(reply, error)) return reply
+        throw error
+      } finally {
+        await announceAppConnectionRequest(deps, params.id)
+      }
+    })
+  }
 
   for (const action of ['secret', 'resume'] as const) {
     app.post(`/api/agent-app-connection-requests/:id/${action}`, async (request, reply) => {
@@ -69,6 +105,8 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
         }
         if (sendAppsConnectError(reply, error)) return reply
         throw error
+      } finally {
+        await announceAppConnectionRequest(deps, params.id)
       }
     })
   }
@@ -103,6 +141,8 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
       }
       if (sendAppsConnectError(reply, error)) return reply
       throw error
+    } finally {
+      await announceAppConnectionRequest(deps, params.id)
     }
   })
 }

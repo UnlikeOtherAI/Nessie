@@ -39,6 +39,7 @@ type ClaimedMailboxMessage = {
   channelId: string | null
   claimedAt: Date
   correlationId: string | null
+  /** Peer delegation's boundary for the receiving run; null from every other producer. */
   fromAgentId: string | null
   id: string
   organizationId: string
