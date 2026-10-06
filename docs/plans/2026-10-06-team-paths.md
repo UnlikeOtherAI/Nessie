@@ -118,15 +118,64 @@ Each is one pull request, green on its own.
 4. **Standard and runbook** rewritten to the new shape, with the browser suite
    (`test:e2e:tenant-org-address`) walking team paths.
 
+5. **Cloudflare in front of organisation addresses**, last. See below.
+
+## Phase 5: one certificate for every organisation
+
+Cloudflare's free plan already holds an active edge certificate for
+`nessie.works, *.nessie.works` (read from the zone on 2026-10-06; every record
+is DNS-only today). Proxying the one `*` record therefore gives every
+organisation address, real or made-up, a publicly trusted certificate, with no
+Caddy build, no DNS-01 and no token on the server. An unknown organisation
+reaches the app, which can answer with a page.
+
+Only `*` is proxied. `api`, `app`, `www` and the apex keep their own records
+and stay direct, so **no API traffic passes through Cloudflare** and none of
+its proxy limits (a 125-second response limit, upload caps, client addresses)
+apply. Mail is unaffected: the MX points at another domain. Flood protection
+covers organisation pages only until the API is moved, which is its own work.
+
+At the origin, the `*.nessie.works` block stops issuing on demand and serves a
+Cloudflare origin certificate from disk. Two traps, both measured on
+`caddy:2.11.3-alpine` with a stand-in certificate:
+
+| Origin certificate names | Our hosts carry the stanza | `api` / `app` / `www` | apex |
+|---|---|---|---|
+| `*.nessie.works`, `nessie.works` | yes | own certificate | **origin certificate** |
+| `*.nessie.works`, `nessie.works` | no | **origin certificate** | **origin certificate** |
+| `*.nessie.works` only | yes | own certificate | own certificate |
+
+- **The origin certificate names the wildcard only, never the apex.** Browsers
+  do not trust an origin certificate, and Caddy prefers a loaded certificate
+  that names a host exactly, so one that also names `nessie.works` takes the
+  public site down.
+- **`tls force_automate { key_type p256 }` stays on our own hosts.** Without it
+  they are served the origin certificate too. It is already there, for the
+  on-demand reason; this is a second one.
+
+Order matters, which is why this is last:
+
+- Proxying `*` breaks every two-label team address at once (Cloudflare's
+  wildcard record answers at any depth, its certificate does not), so phases
+  1–3 land first.
+- Until the app answers an unknown organisation with a page, a made-up
+  hostname would show the ordinary sign-in screen, so that page lands first.
+
+Cloudflare changes, each needing Ondrej's approval when the time comes: an
+origin certificate from a key generated on the server; SSL mode Full (strict);
+email obfuscation off and browser cache TTL set to respect the origin, since
+both rewrite what the admin serves; then the `*` record to proxied.
+
+The credential available is a global account key. Use it from a session for
+the calls above and store it nowhere; anything that must live on a server or
+in CI gets a token scoped to this zone instead.
+
 ## Not in this plan
 
-- **The wildcard certificate for `*.<base domain>`**, which makes organisations
-  unlimited and lets an unknown organisation show a page instead of a browser
-  error. It needs either a Cloudflare DNS token and a Caddy build with the
-  Cloudflare module, or Cloudflare's proxy in front; that choice is open.
-- **Cloudflare's proxy for flood protection.** Team paths make it fit the free
-  plan, whose certificate covers one level. The API behind it needs its own
-  work: a 125-second response limit, upload caps, and client addresses.
+- **Cloudflare in front of the API.** Flood protection for the part that
+  matters most, and it needs its own work first: the response limit against
+  long requests, upload size, and reading the client's address from
+  Cloudflare's header so the API's own rate limits keep working.
 
 ## To check before phase 2
 
