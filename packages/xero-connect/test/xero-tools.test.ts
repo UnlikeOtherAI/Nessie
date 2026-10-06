@@ -248,7 +248,7 @@ test('bill_draft_create writes ACCPAY drafts itself, and answers bill by bill', 
   assert.equal(answered.success, false)
   assert.equal(output.created, 1)
   assert.equal(output.failed, 1)
-  assert.match(String(output.note), /nothing was approved, sent or paid/)
+  assert.match(String(output.note), /Saved as a draft: this tool did not approve, send or pay it/)
   assert.deepEqual(output.results, [
     { sourceKey: 'mail:2', outcome: 'failed', errors: ['Account code \'429\' is archived.'] },
     { sourceKey: 'mail:1', outcome: 'created', billId: BILL_ID, reference: 'INV-1', status: 'DRAFT', currency: 'GBP',
