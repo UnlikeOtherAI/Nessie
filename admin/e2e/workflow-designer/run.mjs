@@ -22,14 +22,15 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  *   a finger;
  * - a step dragged at 50% moves twice the pointer's distance in world
  *   units, and that position is what the next autosave writes;
- * - a click on a step opens its settings beside the canvas, a click on the
- *   background closes them, and on a phone a tap opens them in a sheet;
+ * - a click on a step opens its settings beside the canvas and a click on the
+ *   background closes them, on a tablet too; a phone draws no designer at
+ *   all — its address says why and offers Back;
  * - Add step — from the header and from the empty canvas — places the chosen
  *   step in the middle of the view and selects it;
  * - Delete asks first, then removes the step with its connections, and the
  *   autosave that follows carries the shorter chain.
  *
- * At 1280 and 390 px. Pure fixture: no API, no database.
+ * At 1280, 768 and 390 px. Pure fixture: no API, no database.
  */
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/workflow-designer')
@@ -212,18 +213,51 @@ try {
     assert.equal(await readZoomLabel(page), '200%', 'spreading two fingers to twice the distance doubles the zoom')
     assert.equal(await page.getByTestId('workflow-step-settings').count(), 0, 'a pinch selects nothing')
 
-    // A drag on the background pans and leaves the selection alone.
+    // The arrow is the default tool: a drag on the background moves nothing.
+    // The hand (H, or Space held) pans from anywhere, step included, and
+    // grabs no step; V is the arrow again.
     await page.getByTestId('workflow-zoom-level').click()
     await page.getByRole('button', { name: 'Show every step' }).click()
     const start = await readViewport(page)
-    await page.mouse.move(canvas.x + 200, canvas.y + 100)
-    await page.mouse.down()
-    await page.mouse.move(canvas.x + 260, canvas.y + 140, { steps: 4 })
-    await page.mouse.up()
-    viewport = await readViewport(page)
-    near(viewport.x, start.x + 60, 'dragging the background pans')
-    near(viewport.y, start.y + 40, 'dragging the background pans down too')
+    const dragBackground = async () => {
+      await page.mouse.move(canvas.x + 200, canvas.y + 100)
+      await page.mouse.down()
+      await page.mouse.move(canvas.x + 260, canvas.y + 140, { steps: 4 })
+      await page.mouse.up()
+      return readViewport(page)
+    }
+    const pressedTool = (name) => page.locator(`[data-workflow-tool="${name}"][aria-pressed="true"]`).count()
+    assert.equal(await pressedTool('select'), 1, 'the arrow is the default tool')
+    viewport = await dragBackground()
+    near(viewport.x, start.x, 'with the arrow a background drag moves nothing')
+    near(viewport.y, start.y, 'nor vertically')
+    await page.locator('[data-workflow-tool="pan"]').click()
+    assert.equal(await pressedTool('pan'), 1, 'the hand is pressed')
+    viewport = await dragBackground()
+    near(viewport.x, start.x + 60, 'with the hand a background drag pans')
+    near(viewport.y, start.y + 40, 'and pans down too')
     assert.equal(await page.getByTestId('workflow-step-settings').count(), 0, 'a drag opens nothing')
+    const beforeHandDrag = await nodePositions(page)
+    const pickCard = page.locator('[data-workflow-node-id="pick"]:not([data-workflow-handle-kind]) [data-workflow-node-card]')
+    const pickBox = await pickCard.boundingBox()
+    await page.mouse.move(pickBox.x + 20, pickBox.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(pickBox.x + 70, pickBox.y + 20, { steps: 4 })
+    await page.mouse.up()
+    assert.deepEqual(await nodePositions(page), beforeHandDrag, 'the hand grabs no step')
+    near((await readViewport(page)).x, start.x + 110, 'it pans from a step')
+    await shoot(page, 'desktop-hand-tool')
+    await page.keyboard.press('v')
+    assert.equal(await pressedTool('select'), 1, 'V is the arrow')
+    await page.getByRole('button', { name: 'Show every step' }).click()
+    const beforeSpace = await readViewport(page)
+    await page.keyboard.down('Space')
+    viewport = await dragBackground()
+    await page.keyboard.up('Space')
+    near(viewport.x, beforeSpace.x + 60, 'Space held is the hand')
+    await page.keyboard.press('h')
+    assert.equal(await pressedTool('pan'), 1, 'H is the hand')
+    await page.keyboard.press('v')
 
     // A click on a step opens its settings; a click on the background closes them.
     // The last step sits under where the settings open, so selecting it pans it into view.
@@ -429,43 +463,58 @@ try {
   }
   await desktop.close()
 
-  // A phone: the same canvas, settings in a sheet, 44 px controls.
-  const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } })
-  phone.setDefaultNavigationTimeout(300_000)
+  // A tablet is the smallest screen the designer draws on: the canvas, the
+  // palette and the settings beside the canvas, with 44 px controls under a
+  // finger; the fitted chain starts at the beginning when it cannot all fit.
+  const tablet = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 1024, width: 768 } })
+  tablet.setDefaultNavigationTimeout(300_000)
   {
-    const { errors, page } = await open(phone, 'saved', 5)
-    assert.equal(await page.getByTestId('workflow-step-settings').count(), 0)
+    const { errors, page } = await open(tablet, 'saved', 5)
     const level = await page.getByTestId('workflow-zoom-level').boundingBox()
     assert.ok(level.height >= 44, `controls are ${level.height} px tall under a finger`)
-    await shoot(page, 'phone-saved')
-    // At the 40% floor the chain is wider than the phone, so the view starts
-    // at the beginning: the trigger and the first steps are on screen.
+    assert.equal(await page.locator('[data-workflow-palette]').count(), 4, 'the palette is there')
     const canvas = await page.getByTestId('workflow-canvas').boundingBox()
     const first = await page.locator('[data-workflow-node-id="start"]:not([data-workflow-handle-kind])').boundingBox()
     assert.ok(first.x >= canvas.x && first.x + first.width <= canvas.x + canvas.width, 'the trigger is on screen')
+    await shoot(page, 'tablet-saved')
     const fetchNode = page.locator('[data-workflow-node-id="fetch"]:not([data-workflow-handle-kind])')
     await fetchNode.locator('[data-workflow-node-card]').tap()
-    const sheet = page.getByRole('dialog', { name: 'Step settings' })
-    await sheet.waitFor()
-    assert.equal(await sheet.getByLabel('Name').inputValue(), 'Fetch releases page')
-    await shoot(page, 'phone-saved-settings')
-    await sheet.getByRole('button', { name: 'Close step settings' }).click()
-    await sheet.waitFor({ state: 'hidden' })
-
-    // The palette on a phone: the flyout is a bottom sheet of that kind's steps.
+    const settings = page.getByTestId('workflow-step-settings')
+    await settings.waitFor()
+    assert.equal(await settings.getByLabel('Name').inputValue(), 'Fetch releases page')
+    await shoot(page, 'tablet-saved-selected')
+    // The palette's flyout is a bottom sheet under a finger.
     await page.locator('[data-workflow-palette="tools"]').tap()
     const menu = page.getByRole('menu')
     await menu.waitFor()
-    await shoot(page, 'phone-palette-tools')
+    await shoot(page, 'tablet-palette-tools')
     await menu.getByRole('menuitem', { name: /Detect a change/ }).tap()
     await page.waitForFunction(() => document.querySelectorAll('[data-workflow-node-id]:not([data-workflow-handle-kind])').length === 6)
     assert.deepEqual(errors, [])
     await page.close()
   }
-  {
-    const { errors, page } = await open(phone, 'empty', 0)
-    await page.getByText('No steps yet').waitFor()
-    await shoot(page, 'phone-empty')
+  await tablet.close()
+
+  // A phone does not draw the designer: its address says so and offers Back,
+  // and nothing on a phone points at it (the list and the chat card hide their
+  // doorways through the same answer).
+  const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } })
+  phone.setDefaultNavigationTimeout(300_000)
+  for (const scenario of ['saved', 'empty']) {
+    const page = await phone.newPage()
+    const errors = []
+    page.on('pageerror', (error) => errors.push(String(error)))
+    await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=${scenario}`)
+    await page.getByTestId('workflow-designer-unavailable').waitFor({ timeout: 300_000 })
+    await page.getByText('The workflow designer needs a larger screen', { exact: false }).waitFor()
+    assert.equal(await page.getByTestId('workflow-canvas').count(), 0, 'no canvas on a phone')
+    assert.equal(await page.locator('[data-workflow-palette]').count(), 0, 'no palette on a phone')
+    if (scenario === 'saved') {
+      await page.getByText('Kubernetes release watch').waitFor()
+      await shoot(page, 'phone-unavailable')
+    }
+    await page.getByRole('button', { name: /Back/ }).click()
+    await page.getByTestId('left-to').waitFor()
     assert.deepEqual(errors, [])
     await page.close()
   }

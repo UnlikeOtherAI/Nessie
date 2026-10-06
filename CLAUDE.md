@@ -263,7 +263,10 @@ That standard also covers the instance-level endpoint for separately installed D
   [`docs/navigation/native-shell.md`](docs/navigation/native-shell.md).
 - **Browser UI suites are manual local checks, outside GitHub Actions.**
   Use the existing `pnpm --filter @nessie/admin test:e2e:<suite>` commands.
-  No browser workflow is dispatched or required before merge.
+  No browser workflow is dispatched or required before merge. The admin's
+  component-rendering unit tests are likewise local: `test` runs only the
+  render-free files, `test:ui` the rest; see
+  [testing](docs/standards/testing.md#how-tests-are-invoked).
 - **CI delivery:** every CI run that builds the production images saves them
   (main for seven days, a branch for one) for gated promotion without
   rebuilding; [redeploying](docs/deployment/redeploying.md) defines the contract.
@@ -422,15 +425,17 @@ That standard also covers the instance-level endpoint for separately installed D
 - **Workflow designer coverage:** run
   `pnpm --filter @nessie/admin test:e2e:workflow-designer`. A pure fixture
   suite (`NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE`) over the real designer page
-  and a stubbed API, at 1280 and 390 px: a saved workflow opening fitted with
+  and a stubbed API, at 1280, 768 and 390 px — a phone draws no designer, only
+  the sentence saying it needs a larger screen, and no doorway points at it
+  there: a saved workflow opening fitted with
   every step on screen, an agent-written sequence opening as a left-to-right
   chain with its trigger first, the wheel panning, Ctrl + wheel zooming around
-  the pointer and stopping at 200% and 40%, two fingers pinching, a background
-  drag panning without touching the selection, the keyboard's `-`, `0` and
+  the pointer and stopping at 200% and 40%, two fingers pinching, the arrow
+  and hand tools (`V`, `H`, Space held) deciding whether a drag pans, the keyboard's `-`, `0` and
   `1`, the zoom cluster and its 44 px targets under a finger, a step dragged
   at 51% moving the pointer's distance divided by the zoom and autosave
-  writing that position, settings beside the canvas on a click and in a sheet
-  on a tap, a step added from the left palette, from a right-click (landing
+  writing that position, settings beside the canvas on a click or a tap, a
+  step added from the left palette, from a right-click (landing
   at the pointer) and from a step's "+" (placed after it and connected), a
   step's own right-click menu, and Delete asking first then autosaving the
   shorter chain. The rules are in
@@ -603,9 +608,9 @@ That standard also covers the instance-level endpoint for separately installed D
   lookups laid over it — so it needs the admin server only. At 1280 and 390 px
   it pins what an organisation's own address shows: its mark and a way in for
   nobody signed in, the app right there for somebody with one team (a deep
-  link included), the directory for somebody with several, and no app mounted
-  while the switch onto the team is still in flight, with what that switch
-  posts. The rules are in
+  link included), the directory for somebody with several and a team picked
+  from it opening at its own subdomain, and no app mounted while the switch
+  onto the team is still in flight, with what that switch posts. The rules are in
   [`docs/standards/team-hosts.md`](docs/standards/team-hosts.md) →
   "An organisation's address". The edge half is
   `bash infrastructure/edge/tenant-hosts-probe.sh` (Docker), to run before the

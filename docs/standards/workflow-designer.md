@@ -9,6 +9,27 @@ runner executes, the trigger surfaces — is in
 [the workflows plan](../plans/2026-08-12-workflows-first-class.md); this file
 is about the picture a person works in.
 
+## Where the designer is
+
+- The visual designer **needs a wide screen**: it exists on the two-column
+  (`split`) navigation layout only. The one answer is
+  `useWorkflowDesignerAvailable()`
+  (`components/features/workflow-designer/designer-availability.ts`), and
+  **every doorway reads it**: Automations' New workflow, a workflow's Open in
+  designer, the list's empty line (which says to build one on a tablet or a
+  computer instead of "in the designer") and a chat card's Open in Admin. On a
+  phone none of them is drawn. A doorway that decides this for itself is the
+  fork Rule zero forbids.
+- The designer's **own address** on a phone — a deep link, a bookmark — draws
+  no canvas: a header with Back and one sentence saying the designer needs a
+  larger screen and to open the workflow on a tablet or a computer
+  (`workflow-designer-unavailable`). It never half-renders; a canvas that
+  cannot be panned with a thumb while a sheet covers it is not a smaller
+  designer, it is a broken one.
+- A tablet (`split`, 768 px and up) is the smallest screen that draws it,
+  with the settings beside the canvas and the palette's flyouts and the step
+  menu as bottom sheets under a finger.
+
 ## The canvas moves, the steps do not
 
 - A step's `x` and `y` are **world coordinates**, saved with the step
@@ -32,9 +53,16 @@ is about the picture a person works in.
     the pointer stays under it (`zoomViewportAt`). A trackpad pinch arrives in
     Chromium as exactly this and in Safari as gesture events, and both are
     handled; one mouse-wheel notch is one zoom step (`ZOOM_STEP`, ×1.25);
-  - a press on the background **pans while it drags**; a press that never
-    moved more than three pixels is a **click**, and a click on the background
-    clears the selection. A drag never changes what is selected;
+  - what a **press** does is decided by the **tool** at the top of the palette:
+    the **arrow** (Select, `V`, the default) leaves a press on a step to the
+    step — it selects and drags it — and a press on the background moves
+    nothing; the **hand** (Move around, `H`) pans from anywhere, step or
+    background, and grabs no step. Space held is the hand for as long as it is
+    held, and the middle button always pans. A press that never moved more
+    than three pixels is a **click**, and a click on the background clears the
+    selection with either tool. A finger on the background pans in either
+    tool, since a phone has no wheel; a finger on a step is the step's under
+    the arrow and the canvas's under the hand;
   - **two fingers** on the background pinch: the distance between them scales
     the zoom around their midpoint and their midpoint's movement pans;
   - with the canvas focused, `+`/`=` and `-` zoom one step around the centre,
@@ -121,12 +149,10 @@ is about the picture a person works in.
 
 ## Step settings
 
-- A step's settings open when the step is **selected**: beside the canvas in a
-  336 px column on the `split` layout, and in a right-hand `Sheet` on the
-  `single` layout, where a **tap** on a step (a press that did not drag) opens
-  them so that dragging a step on a phone never throws a sheet over it. Nothing
-  is selected when a workflow opens; a settings panel for a step nobody chose
-  is clutter, and a canvas with nothing selected is full width.
+- A step's settings open when the step is **selected**, beside the canvas in a
+  336 px column (the designer draws on the `split` layout only, see above).
+  Nothing is selected when a workflow opens; a settings panel for a step
+  nobody chose is clutter, and a canvas with nothing selected is full width.
 - The panel is one flat column with dividers: the kind and its detail, the
   **Name**, the source (which agent, tool or trigger kind), the fields its
   kind needs (`WorkflowNodeConfigFields.tsx`), the transform's sample picker,
@@ -138,8 +164,7 @@ is about the picture a person works in.
   dark themes by design, so its labels and controls take that surface's own
   tokens and not the app's (`--tx3`, `--panel`), which a dark theme would turn
   illegible on it. `WorkflowSamplePicker` already does the same.
-- Closing the panel on `split` clears the selection; closing the sheet on
-  `single` leaves the step selected.
+- Closing the panel clears the selection.
 
 ## Adding and removing a step
 
@@ -147,9 +172,10 @@ is about the picture a person works in.
   menu — the shared `ContextMenu`, with the kinds of step as its first level
   and that kind's steps as its second (`step-menu-items.ts`:
   `buildStepMenuItems`, `buildStepGroupItems`) — and three doorways to it:
-  - **the palette** on the canvas's left edge (`WorkflowStepPalette.tsx`): a
-    tile per kind — Triggers, Tools, Transform, Classifier, Agents — in the colour its
-    steps wear, with its name under it. Pressing one opens a flyout of that
+  - **the palette** on the canvas's left edge (`WorkflowStepPalette.tsx`):
+    first the two pointer tools, the arrow and the hand (above), then a tile
+    per kind — Triggers, Tools, Transform, Classifier, Agents — in the colour
+    its steps wear, with its name under it. Pressing a kind opens a flyout of that
     kind's steps beside it, and the chosen step lands in the middle of the
     view, selected. It is the persistent, labelled doorway a first-time person
     sees; the empty canvas's words point at it;
@@ -180,16 +206,19 @@ is about the picture a person works in.
 
 `pnpm --filter @nessie/admin test:e2e:workflow-designer` runs the pure fixture
 suite (`admin/e2e/workflow-designer/`, `NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE`
-for a preview build) over the real page and a stubbed API, at 1280 and 390 px.
+for a preview build) over the real page and a stubbed API, at 1280, 768 and
+390 px — the last of which must draw no designer at all, only the sentence and
+Back.
 It pins what a settled screenshot cannot show: a saved workflow opening fitted
 with every step on screen, an agent-written sequence opening as a chain with
 its trigger first, the wheel panning and Shift + wheel panning sideways, Ctrl +
 wheel zooming around the pointer and stopping at 200% and 40%, two fingers
-pinching, a background drag panning without touching the selection, the
-keyboard's `-`, `0` and `1`, each control of the cluster, 44 px controls under
+pinching, the arrow leaving a background drag alone and the hand panning from
+the background and from a step without grabbing it, `V`, `H` and Space held,
+the keyboard's `-`, `0` and `1`, each control of the cluster, 44 px controls under
 a finger, a step dragged at 51% moving the pointer's distance divided by the
-zoom and that position being what autosave writes, a click opening the
-settings beside the canvas and a tap opening them in a sheet, a step added from
+zoom and that position being what autosave writes, a click or a tap opening
+the settings beside the canvas, a phone's address drawing no canvas, a step added from
 the palette landing in the middle of the view, from a right-click landing at
 the pointer, and from a step's "+" landing one column after it and connected
 with no trigger offered, a step's own menu on right-click, and Delete asking
