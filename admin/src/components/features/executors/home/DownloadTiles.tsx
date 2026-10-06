@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Pill } from '../../../primitives/Pill'
 import { NessieComputerIcon } from './computer-glyphs'
 import type { DownloadTarget } from './computers-home-model'
 
@@ -28,12 +29,14 @@ const TileFrame = ({ caption, children, label, target, thisComputer }: TileProps
     <>
       {children}
       <span className="mt-3 grid justify-items-start gap-1.5">
-        <span className={`admin-button ${thisComputer ? 'admin-button-primary' : 'admin-button-secondary'} pointer-events-none`}>
-          {target ? label : `${label} — coming soon`}
+        <span className="flex flex-wrap items-center gap-2">
+          <span className={`admin-button ${thisComputer ? 'admin-button-primary' : 'admin-button-secondary'} pointer-events-none`}>
+            {target ? label : `${label} — coming soon`}
+          </span>
+          {thisComputer ? <Pill height="control" tone="accent" uppercase={false}>This computer</Pill> : null}
         </span>
         <span className="text-xs text-[color:var(--tx3)]">
-          {target ? `${caption} · ${target.size} · version ${target.version}` : caption}
-          {thisComputer ? ' · this is the computer you are on' : ''}
+          {target ? `${caption} · ${target.size} · v${target.version}` : caption}
         </span>
       </span>
     </>
@@ -49,7 +52,7 @@ const TileFrame = ({ caption, children, label, target, thisComputer }: TileProps
 
 /** A Finder window in icon view, with the app sitting in it. */
 export const MacDownloadTile = (props: TileProps) => (
-  <TileFrame {...props} caption="Macs with Apple chips (M1 or newer), macOS 15+" label="Download for Mac">
+  <TileFrame {...props} caption="Apple-chip Macs (M1 or newer) · macOS 15+" label="Download for Mac">
     <span className="block overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-sm
       transition-shadow group-hover:shadow-md">
       <span className="flex items-center gap-2 border-b border-[color:var(--sep)] bg-[color:var(--panel-soft)] px-3 py-2">
@@ -78,7 +81,7 @@ export const MacDownloadTile = (props: TileProps) => (
 
 /** A Windows 11 window with the app on its desktop. */
 export const WindowsDownloadTile = (props: TileProps) => (
-  <TileFrame {...props} caption="Windows 10 or 11, 64-bit" label="Download for Windows">
+  <TileFrame {...props} caption="Windows 10 or 11 · 64-bit" label="Download for Windows">
     <span className="block overflow-hidden rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-sm
       transition-shadow group-hover:shadow-md">
       <span className="flex items-center border-b border-[color:var(--sep)] bg-[color:var(--panel-soft)] py-1.5 pl-3 pr-1">

@@ -119,7 +119,7 @@ const Fixture = () => {
           onClose={() => setAdding(false)}
           onFinished={() => setAdding(false)}
           open={adding}
-          preview={{ fingerprint: `sha256:${'ab12cd34'.repeat(8)}`, machineName: shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac',
+          preview={{ fingerprint: 'sha256:7f3a9c21e4b8d05a6c1f2e9b3d7a8c4e5f6a1b2c3d4e5f60718293a4b5c6d7e8', machineName: shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac',
             os: shell.kind === 'desktop' ? 'windows' : 'macos' }}
           shell={shell}
           teamName="Product"
