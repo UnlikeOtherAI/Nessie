@@ -103,7 +103,8 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   text scaling still applies. ZIP upload, team/organisation defaults, supported
   token ranges and the shared first-paint/native style path follow
   [custom themes](../custom-themes.md). This extends the seed palette's
-  colours-only boundary with explicit safe settings; arbitrary CSS, assets and
+  colours-only boundary with explicit safe settings and bounded static PNG
+  organisation/team logos; arbitrary CSS, other assets and
   layout overrides remain unsupported.
   Document titles use this font in both editing and reading views through
   `--font-family-document-title` in `admin/src/styles.css`. Headings inside

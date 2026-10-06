@@ -49,6 +49,7 @@ type ThemeOption = {
 }
 
 type ThemeContextValue = {
+  brand: UploadedTheme | null
   /** The palette in force, when an organisation theme is applied or previewed. */
   organizationTheme: EvaluatedTheme | null
   /**
@@ -244,6 +245,7 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
 
   const value = useMemo<ThemeContextValue>(
     () => ({
+      brand: signedIn && !themesLoading && preview === null ? customTheme ?? null : null,
       organizationTheme: effective,
       setPreview,
       setTheme,
@@ -265,7 +267,7 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
         : BUILT_IN_THEMES)],
     }),
     [applied, choice, effective, savedEvaluated, setTheme, themeSettings,
-      customTheme, serverChoice, localChoice, signedIn],
+      customTheme, serverChoice, localChoice, signedIn, themesLoading, preview],
   )
 
   return (

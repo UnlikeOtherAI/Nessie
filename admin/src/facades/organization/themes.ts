@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { themeSettingsKeys } from './keys'
-import { ThemeSettingsSchema, CustomThemeManifestSchema, type ThemeChoice } from '@nessie/schemas'
+import { ThemeSettingsSchema, CustomThemeUploadSchema, type ThemeChoice } from '@nessie/schemas'
 import { adminQueryClient } from '../../providers/QueryProvider'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -34,6 +34,6 @@ export const useThemeOperations = () => {
   const remove = useMutation({ mutationFn: (input: { scope: 'team' | 'organization'; id: string }) =>
     api.delete(`/api/themes/${input.id}?scope=${input.scope}`), onSuccess: invalidate })
   return { upload, changeDefault, remove,
-    preview: async (archive: string) => CustomThemeManifestSchema.parse(await api.post('/api/themes/preview', { archive })),
+    preview: async (archive: string) => CustomThemeUploadSchema.parse(await api.post('/api/themes/preview', { archive })),
     example: () => api.get<{ archive: string }>('/api/themes/example') }
 }
