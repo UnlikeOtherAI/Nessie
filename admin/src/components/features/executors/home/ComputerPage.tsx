@@ -1,0 +1,95 @@
+import { useState } from 'react'
+import { Pill } from '../../../primitives/Pill'
+import { TabBar } from '../../../primitives/TabBar'
+import type { PageHeaderAction } from '../../../shared/page-header-action-types'
+import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { OsGlyph } from './computer-glyphs'
+import { ComputerAgentsTab } from './ComputerAgentsTab'
+import { ComputerChangesTab } from './ComputerChangesTab'
+import { ComputerOverviewTab } from './ComputerOverviewTab'
+import { ComputerSessionsTab } from './ComputerSessionsTab'
+import { ComputerSharingTab } from './ComputerSharingTab'
+import { OS_LABELS, type ComputerDetail } from './computers-home-model'
+import { accessLabel, lastSeen, PRESENCE } from './ComputersTable'
+
+export const COMPUTER_TABS = ['overview', 'agents', 'sharing', 'sessions', 'changes'] as const
+export type ComputerTab = (typeof COMPUTER_TABS)[number]
+
+export type ComputerPageProps = {
+  computer: ComputerDetail
+  initialTab?: ComputerTab
+  now?: number
+  onBack: () => void
+  people: string[]
+  teamName: string
+}
+
+/**
+ * One computer: what it is doing and what it may do, in the person's words.
+ * Overview answers "can an agent use it, for what?"; Agents and Sharing are
+ * the two things decided here; Sessions is what is running or ran; Changes is
+ * what waits for the person. The lifecycle lives in the Computer menu, named
+ * as actions a person would say: Turn off, Disconnect, Remove.
+ */
+export const ComputerPage = ({ computer, initialTab = 'overview', now = Date.now(), onBack, people, teamName }: ComputerPageProps) => {
+  const [tab, setTab] = useState<ComputerTab>(initialTab)
+  const presence = PRESENCE[computer.presence]
+  const mine = computer.access.kind === 'yours'
+  const changes = computer.drafts.length + computer.inUse.length
+  const actions: PageHeaderAction[] = [{
+    id: 'computer', kind: 'menu', label: 'Computer', priority: 20, items: [
+      computer.presence === 'paused'
+        ? { id: 'resume', label: 'Turn on', onSelect: () => undefined }
+        : { id: 'pause', label: 'Turn off for now', onSelect: () => undefined },
+      { id: 'disconnect', label: 'Disconnect', onSelect: () => undefined },
+      { id: 'sep', kind: 'separator' },
+      { id: 'remove', label: 'Remove from Nessie', onSelect: () => undefined },
+    ],
+  }]
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <ScreenHeader
+        actions={actions}
+        backLabel="Back to Computers"
+        eyebrow="Computers"
+        leading={
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[color:var(--overlay-weak)] text-[color:var(--tx2)]">
+            <OsGlyph className="h-4 w-4" os={computer.os} />
+          </span>
+        }
+        onBack={onBack}
+        subtitleContent={
+          <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx3)]">
+            <Pill height="control" title={presence.title} tone={presence.tone} uppercase={false}>{presence.label}</Pill>
+            <span>
+              {OS_LABELS[computer.os]} · last seen {lastSeen(computer.lastSeenAt, now)}
+              {' · '}{accessLabel(computer.access, teamName)}
+            </span>
+          </div>
+        }
+        tabs={
+          <TabBar
+            ariaLabel="Computer sections"
+            items={[
+              { label: 'Overview', value: 'overview' },
+              { count: computer.agents.length, label: 'Agents', value: 'agents' },
+              { label: 'Who can use it', value: 'sharing' },
+              { count: computer.running, label: 'Sessions', value: 'sessions' },
+              { count: changes, label: 'Changes', value: 'changes' },
+            ]}
+            onChange={setTab}
+            value={tab}
+          />
+        }
+        title={computer.name}
+      />
+      <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
+        {tab === 'overview' ? <ComputerOverviewTab computer={computer} mine={mine} now={now} onShowTab={setTab} teamName={teamName} /> : null}
+        {tab === 'agents' ? <ComputerAgentsTab computer={computer} mine={mine} /> : null}
+        {tab === 'sharing' ? <ComputerSharingTab computer={computer} mine={mine} people={people} teamName={teamName} /> : null}
+        {tab === 'sessions' ? <ComputerSessionsTab computer={computer} now={now} /> : null}
+        {tab === 'changes' ? <ComputerChangesTab computer={computer} mine={mine} now={now} /> : null}
+      </div>
+    </div>
+  )
+}

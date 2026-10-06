@@ -4,46 +4,90 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation } from 'react-router-dom'
 import {
-  AddComputerDialog, type AddStep, type ConfirmState,
+  AddComputerDialog, type AddStep, type ConnectState,
 } from '../../src/components/features/executors/home/AddComputerDialog'
-import { ComputersHome } from '../../src/components/features/executors/home/ComputersHome'
+import { ComputerPage, type ComputerTab } from '../../src/components/features/executors/home/ComputerPage'
+import { ComputersHome, type HomeTab } from '../../src/components/features/executors/home/ComputersHome'
 import type {
-  ComputerOs, ComputerSummary, ComputersHomeData, ComputersShell, DownloadsManifest,
+  ComputerDetail, ComputerOs, ComputerSummary, ComputersHomeData, ComputersShell, DownloadsManifest,
 } from '../../src/components/features/executors/home/computers-home-model'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import '../../src/styles.css'
 
 /**
- * The Computers home over mock data, for approving the design before the
+ * The Computers screens over mock data, for approving the design before the
  * facade exists. Switches, all in the query string:
- *   state=first|some   first: nothing of the reader's own (team machines stay)
+ *   state=first|some      first: nothing of the reader's own (team machines stay)
+ *   tab=install|cli|computers   the home tab; absent, the state decides
+ *   help=0                help rail folded
  *   os=mac|windows|linux|none   the browser's own platform
- *   desktop=1          read inside Nessie Desktop on a Windows PC
- *   drafts=N           reviewed changes waiting
- *   add=1&step=1..5&confirm=form|waiting|confirmed|declined|expired
- *   theme=<id>          a built-in theme; the product default, nessie, when absent
+ *   desktop=1             read inside Nessie Desktop on a Windows PC
+ *   drafts=N              folder edits waiting for approval
+ *   add=1&step=1..5&connect=checking|waiting|connected|declined|expired&how=1
+ *   page=computer&tab=overview|agents|sharing|sessions|changes&access=yours|team
+ *   theme=<id>            a built-in theme; the product default, nessie, when absent
  */
 
 const NOW = Date.parse('2026-10-06T12:00:00.000Z')
 const minutesAgo = (minutes: number): string => new Date(NOW - minutes * 60_000).toISOString()
+const TEAM = 'Product'
+const PEOPLE = ['Marek Novák', 'Jana Dvořáková', 'Tom Hale', 'Petra Černá']
 
 const yours: ComputerSummary[] = [
-  { agents: ['CTO', 'Scout'], id: 'studio-mac', lastSeenAt: minutesAgo(2), liveSessions: 1, name: 'Studio Mac',
-    os: 'macos', presence: 'online' },
-  { agents: [], id: 'thinkpad', lastSeenAt: minutesAgo(60 * 24 * 3), liveSessions: 0, name: 'Ondrej’s ThinkPad',
-    os: 'linux', presence: 'offline' },
+  { access: { kind: 'yours' }, agents: ['CTO', 'Scout'], id: 'studio-mac', lastSeenAt: minutesAgo(2), name: 'Studio Mac',
+    os: 'macos', presence: 'online', running: 1 },
+  { access: { kind: 'yours' }, agents: [], id: 'thinkpad', lastSeenAt: minutesAgo(60 * 24 * 3), name: 'Ondrej’s ThinkPad',
+    os: 'linux', presence: 'offline', running: 0 },
 ]
 const sharedWithYou: ComputerSummary[] = [
-  { agents: ['Scout'], id: 'marek-pc', lastSeenAt: minutesAgo(11), liveSessions: 0, name: 'Marek’s PC', os: 'windows',
-    presence: 'online', sharedBy: 'Marek Novák' },
+  { access: { by: 'Marek Novák', kind: 'person' }, agents: ['Scout'], id: 'marek-pc', lastSeenAt: minutesAgo(11),
+    name: 'Marek’s PC', os: 'windows', presence: 'online', running: 0 },
 ]
 const team: ComputerSummary[] = [
-  { agents: ['CTO', 'Release bot'], id: 'build-server', lastSeenAt: minutesAgo(0), liveSessions: 3, name: 'Build server',
-    os: 'linux', presence: 'online', via: 'Everyone in your team' },
-  { agents: [], id: 'render-box', lastSeenAt: minutesAgo(60 * 30), liveSessions: 0, name: 'Render box', os: 'windows',
-    presence: 'paused', via: 'Project: Website relaunch' },
+  { access: { kind: 'team' }, agents: ['CTO', 'Release bot'], id: 'build-server', lastSeenAt: minutesAgo(0),
+    name: 'Build server', os: 'linux', presence: 'online', running: 3 },
+  { access: { kind: 'project', name: 'Website relaunch' }, agents: [], id: 'render-box', lastSeenAt: minutesAgo(60 * 30),
+    name: 'Render box', os: 'windows', presence: 'paused', running: 0 },
 ]
+
+const studioMac: ComputerDetail = {
+  ...yours[0]!,
+  agentChoices: [
+    { allowed: true, name: 'CTO', role: 'Engineering lead' },
+    { allowed: true, name: 'Scout', role: 'Research' },
+    { allowed: false, name: 'Release bot', role: 'Builds and releases' },
+    { allowed: false, name: 'CFO', role: 'Finance' },
+    { allowed: false, name: 'Personal Assistant', role: 'Yours' },
+  ],
+  allowed: {
+    apps: ['Google Chrome', 'Claude Code'],
+    folders: ['~/Nessie', '~/Projects/website', '/Users/Shared'],
+    programs: ['git', 'pnpm', 'node', 'make'],
+    websites: ['github.com', 'nessie.works'],
+  },
+  drafts: [
+    { agent: 'Scout', folders: 2, id: 'draft-1', reviewedAt: minutesAgo(35) },
+  ],
+  history: [
+    { at: minutesAgo(4), text: 'CTO ran pnpm test in ~/Projects/website (passed)' },
+    { at: minutesAgo(35), text: 'Scout edited copies of 2 folders; waiting for your approval' },
+    { at: minutesAgo(60 * 5), text: 'You allowed Scout to use this computer' },
+    { at: minutesAgo(60 * 26), text: 'Connected to Nessie' },
+  ],
+  inUse: [{ agent: 'Scout', conversation: '#sales', person: 'you', until: '14:30' }],
+  models: ['Ollama · llama3.2', 'Ollama · nomic-embed'],
+  sessions: [
+    { agent: 'CTO', id: 's1', program: 'Claude Code', startedAt: minutesAgo(14), status: 'working',
+      title: 'Fix the checkout form validation', viewers: ['Marek Novák'] },
+    { agent: 'Scout', id: 's2', program: 'Terminal', startedAt: minutesAgo(60 * 3), status: 'done',
+      title: 'Export last month’s invoices', viewers: [] },
+    { agent: 'CTO', id: 's3', program: 'Codex', startedAt: minutesAgo(60 * 28), status: 'failed',
+      title: 'Upgrade dependencies', viewers: [] },
+  ],
+  sharing: { everyoneInTeam: false, owner: 'Ondrej Rafaj (you)', people: [{ name: 'Marek Novák', role: 'use' }],
+    projects: ['Website relaunch'] },
+}
 
 const manifest: DownloadsManifest = {
   apt: [
@@ -83,15 +127,20 @@ const Fixture = () => {
   const shell: ComputersShell = params.get('desktop') === '1'
     ? { kind: 'desktop', machineName: 'MINIS', os: 'windows' }
     : { kind: 'web', ...(os ? { visitorOs: os } : {}) }
+  const drafts = Number(params.get('drafts') ?? 0)
   const data: ComputersHomeData = {
-    drafts: { agent: 'Scout', computer: 'Studio Mac', count: Number(params.get('drafts') ?? 0) },
-    sharedWithYou: first ? [] : sharedWithYou,
-    team,
-    yours: first ? [] : yours,
+    computers: first ? team : [...yours, ...sharedWithYou, ...team],
+    ...(drafts > 0 ? { drafts: { agent: 'Scout', computer: 'Studio Mac', count: drafts } } : {}),
   }
   const [adding, setAdding] = useState(params.get('add') === '1')
   const step = Number(params.get('step') ?? 1) as AddStep
-  const confirm = (params.get('confirm') ?? 'form') as ConfirmState
+  const connect = (params.get('connect') ?? 'checking') as ConnectState
+  const homeTab = params.get('tab') as HomeTab | null
+  const page = params.get('page')
+  const computerTab = (params.get('tab') ?? 'overview') as ComputerTab
+  const computer: ComputerDetail = params.get('access') === 'team'
+    ? { ...studioMac, access: { kind: 'team' }, sharing: { ...studioMac.sharing, everyoneInTeam: true, owner: 'Marek Novák' } }
+    : studioMac
   return (
     <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row">
       <div className="hidden w-64 shrink-0 md:block md:min-h-screen md:self-stretch">
@@ -99,30 +148,38 @@ const Fixture = () => {
           pathname="/admin/computers" />
       </div>
       <main className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <ComputersHome
-          data={data}
-          manifest={manifest}
-          nessieAddress="app.nessie.works"
-          now={NOW}
-          onAddComputer={() => setAdding(true)}
-          onConnectThisComputer={() => setAdding(true)}
-          onReviewDrafts={() => undefined}
-          path={(id) => `/admin/computers/${id}`}
-          shell={shell}
-          teamName="Product"
-        />
+        {page === 'computer' ? (
+          <ComputerPage computer={computer} initialTab={computerTab} now={NOW} onBack={() => undefined} people={PEOPLE}
+            teamName={TEAM} />
+        ) : (
+          <ComputersHome
+            data={data}
+            initialHelpOpen={params.get('help') !== '0'}
+            {...(homeTab ? { initialTab: homeTab } : {})}
+            manifest={manifest}
+            nessieAddress="app.nessie.works"
+            now={NOW}
+            onAddComputer={() => setAdding(true)}
+            onConnectThisComputer={() => setAdding(true)}
+            onOpenComputer={() => undefined}
+            onReviewDrafts={() => undefined}
+            shell={shell}
+            teamName={TEAM}
+          />
+        )}
         <AddComputerDialog
-          initialConfirm={confirm}
+          initialConnect={connect}
+          initialShowInstall={params.get('how') === '1'}
           initialStep={step}
           manifest={manifest}
           nessieAddress="app.nessie.works"
           onClose={() => setAdding(false)}
           onFinished={() => setAdding(false)}
           open={adding}
-          preview={{ fingerprint: 'sha256:7f3a9c21e4b8d05a6c1f2e9b3d7a8c4e5f6a1b2c3d4e5f60718293a4b5c6d7e8', machineName: shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac',
-            os: shell.kind === 'desktop' ? 'windows' : 'macos' }}
+          people={PEOPLE}
+          preview={{ machineName: shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac', os: shell.kind === 'desktop' ? 'windows' : 'macos' }}
           shell={shell}
-          teamName="Product"
+          teamName={TEAM}
         />
       </main>
     </div>

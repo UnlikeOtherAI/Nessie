@@ -10,8 +10,10 @@ export const OsGlyph = ({ className, os }: { className?: string; os: ComputerOs 
 )
 
 /**
- * The Nessie Computer app icon, as it will sit on a desktop. One picture for
- * every platform; the window around it is what says Mac or Windows.
+ * The Nessie Computer app icon — the one with the plus — as it sits on a
+ * desktop. One picture for every platform; the window around it is what says
+ * Mac or Windows. It is deliberately not the Nessie app's "N": the two are
+ * different apps, and the page has to make that visible.
  */
 export const NessieComputerIcon = ({ shape = 'squircle', size = 72 }: {
   shape?: 'square' | 'squircle'
@@ -22,7 +24,7 @@ export const NessieComputerIcon = ({ shape = 'squircle', size = 72 }: {
     className={`${shape === 'squircle' ? 'rounded-[22%]' : 'rounded-md'} shadow-md`}
     draggable={false}
     height={size}
-    src="/icon-512.png"
+    src="/nessie-computer-icon.png"
     width={size}
   />
 )

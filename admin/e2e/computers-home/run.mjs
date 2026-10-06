@@ -13,16 +13,26 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
  */
 const output = resolve(REPO_ROOT, 'e2e/screenshots/computers-home')
 const SCREENS = [
-  { headline: 'Install Nessie Computer', name: 'home-first', query: 'state=first&os=mac' },
-  { headline: 'Your computers', name: 'home-some', query: 'state=some&os=mac&drafts=2' },
-  { headline: 'Connect this computer', name: 'home-first-desktop', query: 'state=first&desktop=1' },
-  { headline: 'Install Nessie Computer on the computer', name: 'add-1-install', query: 'state=first&add=1&step=1' },
-  { headline: 'choose Add team', name: 'add-2-code-screen', query: 'state=first&add=1&step=2' },
+  { headline: 'An agent in Nessie has no computer', name: 'home-install-first', query: 'state=first&os=mac' },
+  { headline: 'from a terminal', name: 'home-cli', query: 'state=first&tab=cli' },
+  { headline: 'set up by other people', name: 'home-computers-first', query: 'state=first&tab=computers' },
+  { headline: 'Studio Mac', name: 'home-computers-some', query: 'state=some&drafts=2' },
+  { headline: 'Studio Mac', name: 'home-computers-help-closed', query: 'state=some&help=0' },
+  { headline: 'Connect this computer', name: 'home-install-desktop', query: 'state=first&desktop=1' },
+  { headline: 'Have you installed', name: 'add-1-installed', query: 'state=first&add=1&step=1' },
+  { headline: 'Download for Mac', name: 'add-1-how', query: 'state=first&add=1&step=1&how=1' },
+  { headline: 'Get a code', name: 'add-2-get-code', query: 'state=first&add=1&step=2' },
   { headline: 'Type the code', name: 'add-3-enter-code', query: 'state=first&add=1&step=3' },
-  { headline: 'wants to join', name: 'add-4-check', query: 'state=first&add=1&step=4&confirm=form' },
-  { headline: 'Now confirm on', name: 'add-4-waiting', query: 'state=first&add=1&step=4&confirm=waiting' },
-  { headline: 'declined', name: 'add-4-declined', query: 'state=first&add=1&step=4&confirm=declined' },
-  { headline: 'is connected', name: 'add-5-done', query: 'state=first&add=1&step=5' },
+  { headline: 'Connecting', name: 'add-4-checking', query: 'state=first&add=1&step=4&connect=checking' },
+  { headline: 'Now confirm on', name: 'add-4-waiting', query: 'state=first&add=1&step=4&connect=waiting' },
+  { headline: 'is connected', name: 'add-4-connected', query: 'state=first&add=1&step=4&connect=connected' },
+  { headline: 'declined', name: 'add-4-declined', query: 'state=first&add=1&step=4&connect=declined' },
+  { headline: 'Share Studio Mac', name: 'add-5-share', query: 'state=first&add=1&step=5' },
+  { headline: 'Decided on the computer', name: 'computer-overview', query: 'page=computer&tab=overview' },
+  { headline: 'Agents that may use it', name: 'computer-agents', query: 'page=computer&tab=agents' },
+  { headline: 'Who can use it', name: 'computer-sharing', query: 'page=computer&tab=sharing' },
+  { headline: 'Running now', name: 'computer-sessions', query: 'page=computer&tab=sessions' },
+  { headline: 'Waiting for your approval', name: 'computer-changes', query: 'page=computer&tab=changes' },
 ]
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
