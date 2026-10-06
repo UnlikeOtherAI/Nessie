@@ -53,6 +53,10 @@ or through the Personal Assistant's `channel_list` / `channel_update` tools. Rea
 [the channel policy standard](docs/standards/channel-decision-policy.md) and
 [its browser evaluation](docs/testing/channel-decisions.md) before changing them.
 
+A workflow's Classifier step asks Jev one typed question and takes a path per
+outcome; read [the workflow classifier standard](docs/standards/workflow-classifier.md)
+before changing the step, its branches or its card in the designer.
+
 Executor pairing, independent account/server connections on each platform, and live presence on the computers lists follow [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md), including their browser verification.
 
 The executor macOS build runs strict SwiftLint before packaging; follow
@@ -143,6 +147,12 @@ That standard also covers the instance-level endpoint for separately installed D
   in German and Czech, and asserts the posted connect completion body — the
   ticked accounts exactly — as well as the screen. The rules are in
   [`docs/standards/clients-meta-channels.md`](docs/standards/clients-meta-channels.md).
+- **Workflow classifier browser coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:workflow-classifier` manually. It drives
+  the real workflow designer over a stubbed API — the three answer types, a
+  drag from each outcome's connector, the posted graph and its branches, a test
+  run's taken outcome, an agent-authored tree and the read-only preview — and
+  writes its shots under `e2e/screenshots/workflow-classifier/`.
 - **Accounts browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:accounts` on this
   worktree's own ports (`NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT`). It seeds

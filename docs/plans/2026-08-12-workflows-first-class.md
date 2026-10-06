@@ -59,6 +59,15 @@ badly. An agent step returns a structured verdict and the runner switches on it 
 judgment stays in natural language, the edge stays deterministic. This single
 rule removes most of the n8n control-flow surface area from scope.
 
+**Decision, 2026-10-06 — the classifier step is that rule made into a node.**
+A `classify` step asks Jev one typed question and each outcome is a path the
+workflow can take. It is not the router this section rules out: no condition is
+evaluated on an edge and no expression decides a route. A model makes the
+judgement, the step records one outcome id, and a step on a path runs when that
+id is its own. What is still ruled out is a node that branches on a
+deterministic test — that remains a step's `when:` guard. The contract is in
+[the workflow classifier standard](../standards/workflow-classifier.md).
+
 ## 2. Scope decisions (made, not open)
 
 These were contested across the three reviews. Decided here so implementation
@@ -67,7 +76,7 @@ does not relitigate them.
 | Question | Decision | Why |
 |---|---|---|
 | General DAG with free-form edges? | **No** — and the product is therefore named **Playbooks**, not workflows, in user-facing copy. Guarded sequence with forward-only `next`/`goto`, modelled on Amazon States Language, not n8n. | Every valuable use case reviewed is a sequence with conditions and error paths. A DAG engine is a second product. The naming constraint is binding: a guarded sequence cannot model parallel independent work or a real join, so we must not market those. |
-| Conditions as branch nodes? | **No.** Step-level `when:` guard. Requires: forward references validator-proven, skipped steps materialised as `skipped` rows, and agent verdicts schema-validated before a guard reads them. | Keeps the executor a single forward pass; kills demand for routers. |
+| Conditions as branch nodes? | **No.** Step-level `when:` guard. Requires: forward references validator-proven, skipped steps materialised as `skipped` rows, and agent verdicts schema-validated before a guard reads them. The one branch node is the `classify` step (§1, 2026-10-06), whose paths are a model's outcome rather than a condition. | Keeps the executor a single forward pass; kills demand for routers. |
 | Error routing? | **Yes**, `onError: fail \| continue \| { goto }`, forward-only. | Reviewers split; error routing is genuinely needed, cycles are not. |
 | Loops / foreach? | **Deferred with a named decision point, not "never".** A bounded `map` (N ≤ k, implicit join) is revisited at the end of Stage 3. §10's "never" applies to *unbounded* loop nodes only. | Two reviewers noted real collection-shaped cases (release notes over N PRs, connector results). Claiming no use case exists was wrong; deferring is defensible. |
 | MCP connector steps? | **Yes, Stage 3**, only through the existing `@nessie/mcp-manage` `resolveInstanceMcpTransport`/`callInstanceTool` seam, and **hard-gated on two prerequisites: the per-installation tool allow-list (§4.4) and the secret-taint boundary (W0).** | The objection was forking the credential/policy model. Reusing the one seam answers the transport half; the allow-list answers the policy half. Without both, Stage 3 ships a second, weaker-governed path to the same tools. |
@@ -677,7 +686,8 @@ to, or the gate will be misread later.
 
 ## 10. Never build
 
-- A general DAG editor, free-form fan-out/join, or loop nodes.
+- A general DAG editor, free-form fan-out/join, or loop nodes. A classifier's
+  outcomes fork into a tree; paths never join again.
 - Sandboxed JS or code nodes in the API/worker process.
 - A workflow-specific connector catalogue or per-service nodes — MCP connectors
   *are* the catalogue.
