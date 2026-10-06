@@ -100,6 +100,7 @@ export const UpdateAgentBodySchema = z.object({
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
 }).strict()
 
+
 export const UpdateAgentAvatarBodySchema = z.object({
   avatarAttachmentId: z.string().uuid().nullable(),
   avatarBackgroundColor: AgentAvatarBackgroundColorSchema.optional(),

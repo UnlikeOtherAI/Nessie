@@ -65,7 +65,7 @@ export const TICKET_WORK_PERSON_TOOL_IDS: ReadonlySet<string> = new Set([
   'email_list', 'email_read', 'email_send', 'email_account_list', 'email_account_connect',
   'email_account_check', 'email_account_disconnect', 'email_account_agent_access',
   'gmail_search', 'gmail_thread_read', 'gmail_message_read', 'gmail_draft_create', 'gmail_draft_update',
-  'gmail_draft_send', 'gmail_labels_list', 'gmail_organise', 'gmail_attachment_read',
+  'gmail_draft_send', 'gmail_labels_list', 'gmail_organise', 'gmail_attachment_read', 'gmail_attachment_save',
   'calendar_list', 'calendar_events_list', 'calendar_freebusy', 'calendar_event_create',
   'calendar_event_update', 'calendar_event_cancel', 'calendar_event_respond', 'contacts_search',
   'mailbox_search', 'mailbox_read', 'mailbox_compose', 'mailbox_send', 'mail_present',

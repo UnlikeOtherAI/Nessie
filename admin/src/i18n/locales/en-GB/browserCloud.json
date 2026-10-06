@@ -181,6 +181,11 @@
     "liveTakeControl": "Live preview. Take control to use the browser.",
     "agentBrowser": "{{agent}} browser"
   },
+  "handoff": {
+    "signInTo": "Sign in to: {{sites}}",
+    "thenHandBack": "When you are done, hand the computer back to {{agent}}.",
+    "handBackTo": "Hand back to {{agent}}"
+  },
   "preview": {
     "closing": "Browser is closing.",
     "closesIn": "Closes in {{time}}.",

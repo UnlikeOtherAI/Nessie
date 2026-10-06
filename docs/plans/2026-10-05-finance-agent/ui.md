@@ -71,7 +71,7 @@ Choose any that apply                                    ← hint, 11px, --tx3
 | State | What is drawn |
 | --- | --- |
 | Pressing | The pressed option shows selected; every control is disabled until the press settles. |
-| Refused | The server's sentence in `.agent-card-error`, the form still open. |
+| Refused | A line in `.agent-card-error` saying the action could not be completed, in the reader's language; the form still open. |
 | Not a respondent | Options visible and disabled; footer reads *Waiting for `<names>`*. |
 | Answered by a press | Question above, answer below: the chosen labels joined by commas; an own answer in quotation marks. |
 | Answered in chat (`chatAnswer`) | The pill reads **Answered in chat**; no value row; footer *`<name>` · `<time>`*. A card words cannot answer reads **Closed — answered in chat**. |
@@ -171,44 +171,12 @@ CFO never sees it and it is not kept in this chat.
 - Settled: *`<label>`* → *Provided* or *Not provided* — translated, which
   today's English literals are not.
 
-## 4. Drafts-only boundary
+## 4. Financial guidance
 
-### On the agent's Access tab
-
-A first section, **Money**, in `AgentAccessTab.tsx`, drawn by
-`AgentMoneyBoundary.tsx`.
-
-- **On** (`agent.financialBoundary === 'drafts_only'`): a locked row.
-  *"Drafts only"* with a lock mark, and *"This agent can prepare bills and
-  records. It can never approve, pay, buy or send money, and nothing it
-  starts can either. This cannot be turned off."* No control.
-- **Off, and the viewer may edit the agent:** a switch, *"Drafts only"*, off,
-  with *"Turn this on for an agent that works with money. Once on, it stays
-  on for this agent."* Turning it on opens the shared `ConfirmDialog`:
-  *"Make `<agent>` drafts only? It will never be able to approve, pay, buy or
-  send money, and this cannot be undone for this agent."* — **Turn on**.
-- **Off, read only:** the section is absent.
-
-### In the conversation
-
-`BoundaryNotice.tsx`, rendered by `ChannelMessageBody` for
-`metadata.boundaryNotice`. A compact `ChatCardShell`, no actions.
-
-```
-🛡 Stopped by the drafts-only boundary
-   CFO tried to open a payment page on www.amazon.co.uk.
-   It can prepare drafts. It can never approve, pay or buy.
-```
-
-The second line is chosen by `reason`:
-
-| `reason` | Sentence |
-| --- | --- |
-| `payment_page` | *`<agent>` tried to open a payment page on `<target>`.* |
-| `blocked_site` | *`<agent>` tried to open `<target>`, which it may not use.* |
-| `write_tool` | *`<agent>` tried to use `<target>`, which can change money or records.* |
-| `write_request` | *`<agent>` tried to send data to `<target>`.* |
-| `risky_action` | *`<agent>` tried an action on `<target>` that could buy, pay or approve.* |
+There is no permanent Money switch, locked mode badge or boundary refusal
+notice. CFO asks drafts or full through the existing choice card. Payment
+consent uses the existing approval or choice card with concrete payment details.
+People change working instructions in conversation and the rulebook.
 
 ## 5. Connecting Xero
 
@@ -285,16 +253,28 @@ Seams and rules in [answer-cards-and-steering.md](answer-cards-and-steering.md).
 
 `admin/e2e/finance-cards/` — a pure fixture suite
 (`NESSIE_FINANCE_CARDS_E2E_FIXTURE`, script `test:e2e:finance-cards`) over the
-real `AgentCardMessage`, `TodoProgressCard`, `BoundaryNotice`, the Access
-tab's Money section and `AppSetupCardView`, at 1280 and 390 px, in `en-GB`
-and one other locale. It pins: chips against rows; a quick answer posting
+real `AgentCardMessage`, `TodoProgressCard` and `AppSetupCardView`, at 1280
+and 390 px, in `en-GB` and German. One script, two pages, each added by its
+surface: `index.html` (cards, the to-do card, the sign-in card, the secure
+field and the hand-off hook) and `connect.html`. Pause is
+pinned where Stop already is, in `admin/e2e/run-stop`. It pins: chips against rows; a quick answer posting
 exactly `{actionKey, values}` on one press; a form posting an array for a
 multiple choice; the own answer excluding a selection; Tab and arrow order;
 every state in the tables above; the sign-in card in each `state` and both
 doorways; the hand-off bar; the secure field's two deliveries and that the
 typed value is in the posted body and nowhere in the DOM after the press; the
-boundary notice per reason; and the progress card before and after.
+progress card before and after.
 
 It runs before the server work exists and stays as the surface's regression
 suite. Real-stack and live cases are in
 [waves-and-verification.md](waves-and-verification.md).
+
+Fixture screenshots can be retained outside a disposable worktree with
+`NESSIE_FINANCE_ARTIFACTS_DIR`; finance-cards and run-stop use separate
+subdirectories there. The working-agent composer hint appears only in a
+one-person agent DM with a live run for that composer’s reply scope.
+
+The working-agent composer placeholder is rendered with the shared `ChannelComposer`
+in `pnpm --filter @nessie/admin test:e2e:working-composer`: desktop and phone
+show the next-step hint while that scoped run is live and restore the ordinary
+recipient placeholder when it ends.

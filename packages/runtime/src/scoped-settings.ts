@@ -286,10 +286,11 @@ export const writeScopedSetting = async (
       select: { id: true },
     })
 
+    const value = input.value
     const data = {
       locked: input.locked,
       updatedByUserId: input.updatedByUserId,
-      value: input.value === null ? Prisma.DbNull : input.value,
+      value: value === null ? Prisma.DbNull : value,
     }
 
     if (existing) {

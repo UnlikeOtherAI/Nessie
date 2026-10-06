@@ -26,6 +26,7 @@ import { replyComposerDraftKey } from '../composer-draft'
 import { useChannelComposer } from '../useChannelComposer'
 import { useResearchComposerButton } from '../../deep-water/useResearchComposerButton'
 import { useChannelMessageActions } from '../useChannelMessageActions'
+import { workingComposerAgent } from '../working-agent-composer'
 import { ExecutorLeaseIndicator } from '../../executors/ExecutorLeaseIndicator'
 
 interface ThreadReplyPanelProps {
@@ -92,6 +93,11 @@ export const ThreadReplyPanel = ({
     rootQuery,
     viewportWidth,
   } = thread
+  const workingAgentName = workingComposerAgent({
+    channel: activeChannel, users: channelUsers, currentUserId: meUserId, pending: pendingMessages,
+    agents: [...agentMap.values()].filter((agent) => agent.channelIds.includes(activeChannel.id)),
+    rootMessageId: openRootMessageId ?? null,
+  })
   const root = rootQuery.data?.message ?? null
   const replies = useMemo(() => repliesQuery.data ?? [], [repliesQuery.data])
   const [alsoSendToChannel, setAlsoSendToChannel] = useState(false)
@@ -346,7 +352,9 @@ export const ThreadReplyPanel = ({
                   mentionEntities={mentionEntities}
                   mentionRef={mentionRef}
                   message={message}
-                  placeholder={t('thread.replyPlaceholder')}
+                  placeholder={workingAgentName
+                    ? t('channels.messageWorkingAgent', { recipient: workingAgentName })
+                    : t('thread.replyPlaceholder')}
                   onChangeMessage={setMessage}
                   onInsertAtSign={() => mentionRef.current?.insertAtSign()}
                   onInsertEmoji={insertEmoji}

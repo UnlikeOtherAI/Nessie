@@ -322,6 +322,9 @@ importers:
       '@nessie/worker':
         specifier: workspace:*
         version: link:../worker
+      '@nessie/xero-connect':
+        specifier: workspace:*
+        version: link:../packages/xero-connect
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
@@ -964,6 +967,9 @@ importers:
       '@nessie/team-admin':
         specifier: workspace:*
         version: link:../team-admin
+      '@nessie/xero-connect':
+        specifier: workspace:*
+        version: link:../xero-connect
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
@@ -1225,6 +1231,22 @@ importers:
         specifier: ^20.19.24
         version: 20.19.39
 
+  packages/xero-connect:
+    dependencies:
+      '@nessie/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+      '@nessie/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^20.19.24
+        version: 20.19.39
+
   web:
     dependencies:
       '@fontsource-variable/geist':
@@ -1367,6 +1389,9 @@ importers:
       '@nessie/spreadsheet':
         specifier: workspace:*
         version: link:../packages/spreadsheet
+      '@nessie/xero-connect':
+        specifier: workspace:*
+        version: link:../packages/xero-connect
       '@types/pdf-parse':
         specifier: ^1.1.5
         version: 1.1.5

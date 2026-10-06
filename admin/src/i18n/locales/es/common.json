@@ -34,6 +34,13 @@
     "stop": "Detener",
     "failed": "No se pudo detener esta ejecución. Inténtalo de nuevo."
   },
+  "runPause": {
+    "pausing": "Pausando…",
+    "pausingNamed": "Pausando a {{name}}…",
+    "pauseNamed": "Pausar a {{name}}",
+    "pause": "Pausar",
+    "failed": "No se pudo pausar esta ejecución. Inténtalo de nuevo."
+  },
   "oversize": {
     "title": "Texto demasiado largo para el chat",
     "description": "Has pegado {{pastedCount}} caracteres. El límite del chat es {{limit}}. Los documentos largos son difíciles de leer aquí y llenan el contexto del modelo. Envíalos como archivo o inserta una versión más corta.",

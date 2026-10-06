@@ -133,7 +133,7 @@ export const projectTicketFor = async (
 }
 
 export const recordProjectRead = (
-  context: BuiltinToolRuntimeContext,
+  context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
   member: TicketMember,
   projectId: string,
 ): void => {

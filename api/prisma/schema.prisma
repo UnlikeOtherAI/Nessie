@@ -829,6 +829,7 @@ enum AgentAppConnectionBackend {
 enum AgentAppConnectionRequestStatus {
   offered
   connecting
+  needs_client
   needs_secret
   selecting_resources
   awaiting_scope_upgrade
@@ -1220,6 +1221,7 @@ model User {
   productIntegrationRuns                ProductIntegrationRun[]
   principalProductIntegrationRuns       ProductIntegrationRun[]                @relation("ProductIntegrationRunPrincipal")
   cancelledRuns                         Run[]                                  @relation("RunCancelledBy")
+  pausedRuns                            Run[]                                  @relation("RunPausedBy")
   pairedExecutors                       Executor[]                             @relation("ExecutorPairingOwner")
   executorPrivateAssignments            ExecutorPrivateAssignment[]            @relation("ExecutorPrivateAssignmentUser")
   reviewedExecutorCapabilityRevisions   ExecutorCapabilityRevision[]           @relation("ExecutorCapabilityReviewer")
@@ -4284,6 +4286,13 @@ model Run {
   // terminal `run.cancelled` TaskEvent; the queued-cancel path records it in the
   // same statement that flips the run to `cancelled`.
   cancelRequestedByUserId             String?                         @map("cancel_requested_by_user_id") @db.Uuid
+  // Cooperative pause. Set by POST /api/runs/:id/pause on a running run; the
+  // agentic loop reads it at the same boundaries as the cancel flag and stops
+  // with a checkpoint (`stopReason: 'paused'`), which Continue or a reply in
+  // the conversation resumes. A cancel requested as well wins.
+  pauseRequestedAt                    DateTime?                       @map("pause_requested_at")
+  // Who asked for the pause, for the terminal `run.paused` TaskEvent.
+  pauseRequestedByUserId              String?                         @map("pause_requested_by_user_id") @db.Uuid
   // The user message that started this run. Populated by the chat orchestrator
   // and integration handoffs. Enables the cancel handoff-guard (reads the
   // message's `integrationLaunch` metadata) and restart (replays the same input).
@@ -4351,6 +4360,7 @@ model Run {
   trigger                             AgentTrigger?                   @relation(fields: [triggerId], references: [id], onDelete: SetNull)
   triggerDelivery                     AgentTriggerDelivery?           @relation("RunTriggerDelivery", fields: [triggerDeliveryId], references: [id], onDelete: SetNull)
   cancelRequestedBy                   User?                           @relation("RunCancelledBy", fields: [cancelRequestedByUserId], references: [id], onDelete: SetNull)
+  pauseRequestedBy                    User?                           @relation("RunPausedBy", fields: [pauseRequestedByUserId], references: [id], onDelete: SetNull)
   triggerMessage                      Message?                        @relation("RunTriggerMessage", fields: [triggerMessageId], references: [id], onDelete: SetNull)
   restartOfRun                        Run?                            @relation("RunRestart", fields: [restartOfRunId], references: [id], onDelete: SetNull)
   restarts                            Run[]                           @relation("RunRestart")
@@ -4464,6 +4474,13 @@ model AgentCard {
   /// Submitted input values only. A secret's value is never here, and never
   /// anywhere else — see `secretOutcomes`.
   resolutionValues  Json?           @map("resolution_values")
+  /// `{ [choiceKey]: text }` — a person's own words for a choice that allows
+  /// them, kept apart from `resolutionValues` so they are never taken for an
+  /// option's value.
+  resolutionOwnAnswers Json?        @map("resolution_own_answers")
+  /// The person's message that answered the card: the press's response, or —
+  /// with no `resolvedActionKey` — their own chat message, which answered or
+  /// closed a waiting card in a one-on-one room.
   responseMessageId String?         @unique @map("response_message_id") @db.Uuid
   /// `{ [fieldKey]: { kind, instanceId, placement } }` — the fact that a secret
   /// was stored and where it landed. Never a reference, never a value.
@@ -4510,6 +4527,7 @@ model AgentCard {
   executorAccessChange ExecutorContinuation? @relation("AgentCardExecutorAccessChange", fields: [executorAccessChangeId], references: [id], onDelete: SetNull)
   executorWorkspacePromotion ExecutorContinuation? @relation("AgentCardExecutorWorkspacePromotion", fields: [executorWorkspacePromotionId], references: [id], onDelete: SetNull)
   outcomeJobSetupRevisions OutcomeJobSetupRevision[]
+  secretFill      BrowserSecretFill?
 
   @@index([organizationId, status, expiresAt])
   @@index([threadId, status])
@@ -4544,6 +4562,7 @@ model AgentAppConnectionRequest {
   failureCode               String?                         @map("failure_code")
   // A lookup aid only: the final status-transition transaction remains the
   // one-shot guard because PostgreSQL allows multiple NULLs in this key.
+  resumeState               Json?                           @map("resume_state")
   continuationRunId         String?                         @unique @map("continuation_run_id") @db.Uuid
   offerCooldownUntil        DateTime                        @map("offer_cooldown_until")
   connectAttemptRevision    Int                             @default(0) @map("connect_attempt_revision")
@@ -5301,6 +5320,9 @@ model AgentTodoStep {
   instructions       String
   status             AgentTodoStepStatus @default(pending)
   note               String?
+  /// `AgentTodoStepProgress` — `{ done, total?, failed?, unit? }`, written by
+  /// `todo_step_update`; null until a run counts the step's work.
+  progress           Json?
   updatedByActorType AgentTodoActorType? @map("updated_by_actor_type")
   updatedByActorId   String?             @map("updated_by_actor_id") @db.Uuid
   completedAt        DateTime?           @map("completed_at")
@@ -10886,6 +10908,44 @@ model AgentBrowserLogin {
   @@index([agentBrowserId])
   @@index([organizationId, userId])
   @@map("agent_browser_logins")
+}
+
+/// A password a person typed on a secure-entry card, sealed until the worker
+/// enters it into a password field on `origin` (`browser_secret_fill`). No
+/// model ever holds it: the card press writes it, and exactly two code paths
+/// open it — the fill and the scrub (`@nessie/browser-cloud` `secure-entry.ts`).
+/// Design: docs/plans/2026-10-05-finance-agent/handoff-and-secure-entry.md.
+model BrowserSecretFill {
+  id                String    @id @default(uuid()) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  /// The card it was typed on; one entry per card.
+  cardId            String    @unique @map("card_id") @db.Uuid
+  agentId           String    @map("agent_id") @db.Uuid
+  /// The login store whose browser asked; the fill refuses any other.
+  agentBrowserId    String    @map("agent_browser_id") @db.Uuid
+  requestedByUserId String    @map("requested_by_user_id") @db.Uuid
+  /// Scheme, host and port of the page, as the worker read it.
+  origin            String
+  /// AES-256-GCM under the deployment key ring, as connector secrets are.
+  sealedValue       Bytes     @map("sealed_value")
+  keyVersion        String    @map("key_version")
+  /// Failed checks before entry; the third deletes the row.
+  attempts          Int       @default(0)
+  consumedAt        DateTime? @map("consumed_at")
+  /// The live session it was entered into; the scrub reads by this, and the
+  /// row is deleted when that session is released.
+  consumedSessionId String?   @map("consumed_session_id") @db.Uuid
+  /// The CDP loader of the tab's document it was entered into:
+  /// `browser_download` refuses on that document until the tab navigates.
+  consumedLoaderId  String?   @map("consumed_loader_id")
+  expiresAt         DateTime  @map("expires_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  card AgentCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([consumedSessionId])
+  @@index([expiresAt])
+  @@map("browser_secret_fills")
 }
 
 /// SMTP/IMAP mailbox connections — agent email Model A, where the provider

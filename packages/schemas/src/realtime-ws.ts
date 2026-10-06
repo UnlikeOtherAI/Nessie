@@ -1,4 +1,5 @@
 import { ExecutorStatusChangedSchema, type ExecutorStatusChanged } from './executor-realtime.js'
+import { AppConnectionUpdatedEventSchema } from './app-connection-request.js'
 import { z } from 'zod'
 
 import {
@@ -101,6 +102,8 @@ export type WsEventMap = {
     threadId: ThreadId
     status: 'resolved' | 'expired' | 'cancelled'
   }
+  /** Id-only invalidation; the authenticated presenter resolves current state. */
+  'app.connection.updated': { requestId: string }
   'approval.resolved': {
     approvalId: string
     taskId: TaskId
@@ -530,6 +533,7 @@ export const WsEventNameSchema = z.enum([
   'approval.needed',
   'approval.resolved',
   'card.updated',
+  'app.connection.updated',
   'message.new',
   'message.updated',
   'message.disclosure.changed',
@@ -718,6 +722,12 @@ export const WsEventSchema = z.union([
     type: z.literal('event'),
     event: z.literal('card.updated'),
     data: CardUpdatedEventSchema,
+    ts: TimestampSchema,
+  }),
+  z.object({
+    type: z.literal('event'),
+    event: z.literal('app.connection.updated'),
+    data: AppConnectionUpdatedEventSchema,
     ts: TimestampSchema,
   }),
   z.object({

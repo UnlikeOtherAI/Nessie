@@ -30,11 +30,19 @@ export const useRefreshAgentCard = () => {
   }
 }
 
+/** A field's answer; a multiple choice answers with its option values. */
+export type AgentCardSubmittedValue = string | number | boolean | string[]
+
 export type RespondToAgentCardInput = {
   actionKey: string
   cardId: string
   threadId: string
-  values?: Record<string, string | number | boolean>
+  values?: Record<string, AgentCardSubmittedValue>
+  /**
+   * The person's own words for a choice, by the choice's key. Sent apart from
+   * `values` so that what somebody typed is never read as an option's value.
+   */
+  ownAnswers?: Record<string, string>
   /**
    * Masked field values. Held only in component state and sent only here; the
    * server places them in the encrypted credential store and records that they
@@ -54,6 +62,9 @@ export const useRespondToAgentCard = () => {
         {
           actionKey: input.actionKey,
           ...(input.values ? { values: input.values } : {}),
+          ...(input.ownAnswers && Object.keys(input.ownAnswers).length > 0
+            ? { ownAnswers: input.ownAnswers }
+            : {}),
           ...(input.secrets ? { secrets: input.secrets } : {}),
         },
       ),

@@ -43,8 +43,11 @@ export const addDeepWaterIdentityHeaders = async (
   if (!ledgerIdentity) {
     throw new Error('LEDGER_IDENTITY_UNCONFIGURED')
   }
+  // DeepWater is a remote connector with Nessie's app key as its bearer; a
+  // stdio or first-party transport has no Authorization to sign beside.
   if (
     transport.transport === 'stdio'
+    || transport.transport === 'first_party'
     || !transport.headers?.Authorization
   ) {
     throw new Error('LEDGER_PROXY_TOKEN_UNSET')

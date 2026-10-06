@@ -16,6 +16,7 @@ import { EmptyProviderResponseError, ProviderOutputLimitError } from '../output-
 import type { RunExecutionSetup } from './run-setup.js'
 import {
   applyRunStopContinuation,
+  prepareRunPause,
   prepareRunStop,
   prepareWindDownHandover,
 } from './run-stop.js'
@@ -94,7 +95,9 @@ export const handleRunLoopOutcome = async (
     // half-streamed becomes durable while a person is deciding.
     await input.documentStream.finalizeOutstanding('card_response')
     const suspendPlan = await prepareCardSuspend(deps, context, {
-      cardId: input.loopResult.pendingInput.cardId,
+      cardId: 'appConnectionRequestId' in input.loopResult.pendingInput
+        ? input.loopResult.pendingInput.appConnectionRequestId : input.loopResult.pendingInput.cardId,
+      appConnection: 'appConnectionRequestId' in input.loopResult.pendingInput,
       goal: input.prompt,
       inference: input.inference,
       invocationSink: input.invocations,
@@ -121,6 +124,30 @@ export const handleRunLoopOutcome = async (
       responseText,
     )
     return 'cancelled'
+  }
+
+  // Stop abandons; pause keeps the run's place. It lands only at a settled
+  // boundary, so a document still writing here was stopped by the person.
+  if (input.loopResult.paused && !input.handoffLocator) {
+    await input.documentStream.finalizeOutstanding('cancelled')
+    const hadPartialText = responseText.trim().length > 0
+    const pause = await prepareRunPause(deps, payload, context, {
+      goal: input.prompt,
+      hadPartialText,
+      inference: input.inference,
+      invocationSink: input.invocations,
+      loopResult: input.loopResult,
+      priorGeneration: input.setup.checkpoint?.generation ?? 0,
+    })
+    await completeRunExecution(deps, payload, context, input.planContext, {
+      invocations: input.loopResult.invocations,
+      iterations: input.loopResult.iterations,
+      memories: input.setup.memories,
+      messageMetadata: { runStop: pause.runStopMetadata },
+      responseText: hadPartialText ? `${responseText}\n\n${pause.notice}` : pause.notice,
+      toolCallsUsed: input.loopResult.toolCallsUsed,
+    })
+    return 'completed'
   }
 
   if (input.loopResult.exhaustedBudget && !input.handoffLocator) {
@@ -198,6 +225,7 @@ export const handleRunLoopOutcome = async (
         invocationSink: input.invocations,
         loopResult: input.loopResult,
         priorGeneration: input.setup.checkpoint?.generation ?? 0,
+        reason: 'wound_down',
       })
       : null
   const rollingWatch = await resolveRollingWatch(deps, payload, context, {

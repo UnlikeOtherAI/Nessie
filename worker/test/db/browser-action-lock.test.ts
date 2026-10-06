@@ -79,7 +79,8 @@ runDatabaseTest('browser navigation saves its origin gate without waiting on its
     assert.equal(result?.success, true)
     assert.equal(gestures, 1, 'a completed browser gesture is never replayed')
     const saved = await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: session.id } })
-    assert.deepEqual(saved.originGate, { ...gate, currentUrl: after })
+    // The gate keeps the page's origin, never its address.
+    assert.deepEqual(saved.originGate, { ...gate, currentUrl: new URL(after).origin })
 
     await prisma.cloudBrowserSession.update({
       where: { id: session.id }, data: { controlledByUserId: user.id, controlClaimedAt: new Date() },

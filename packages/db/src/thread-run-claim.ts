@@ -58,6 +58,32 @@ export const findActiveThreadRun = async (
   })
 }
 
+/**
+ * What a working run writes on its task when it takes messages that were
+ * waiting for it (`claimSteeringMessages`, `thread-steering.ts`): the ids it
+ * took, which the redelivery guard below and the run's terminal cleanup read.
+ */
+export const RUN_STEERED_EVENT = 'run.steered'
+
+/**
+ * Whether this run already took the message mid-run. Its pending marker is
+ * gone by then and the message triggered no run, so this event is the only
+ * record that the message is being answered.
+ */
+const runTookMessage = async (
+  tx: Prisma.TransactionClient,
+  runId: string,
+  messageId: string,
+): Promise<boolean> =>
+  (await tx.taskEvent.findFirst({
+    where: {
+      eventType: RUN_STEERED_EVENT,
+      payload: { path: ['messageIds'], array_contains: [messageId] },
+      task: { runId },
+    },
+    select: { id: true },
+  })) !== null
+
 export type ThreadRunClaimOutcome = 'claimed' | 'pended' | 'duplicate'
 
 // Claim the (agent, thread) run slot inside the caller's transaction. On
@@ -66,8 +92,9 @@ export type ThreadRunClaimOutcome = 'claimed' | 'pended' | 'duplicate'
 // message was recorded for the batched follow-up instead; the caller creates
 // no run. On 'duplicate' the delivery is an at-least-once redelivery of a job
 // that already committed (a run with this triggerMessageId — ANY status,
-// since even a terminal run proves the message was delivered — or an existing
-// pending marker): the caller must no-op, creating neither run nor pending
+// since even a terminal run proves the message was delivered — an existing
+// pending marker, or the run in flight having taken the message mid-run):
+// the caller must no-op, creating neither run nor pending
 // row. Without the duplicate guard a redelivered decide job would see its own
 // committed run still active, pend the same message again, and the drain
 // would deliver a second reply.
@@ -131,6 +158,11 @@ export const claimThreadRunOrPend = async (
   )
   if (!active) {
     return 'claimed'
+  }
+  // The run in flight may already have taken this message at a boundary and
+  // deleted its marker; a redelivered decide job must not pend it again.
+  if (await runTookMessage(tx, active.id, input.pending.messageId)) {
+    return 'duplicate'
   }
 
   await tx.runThreadPendingMessage.create({

@@ -34,6 +34,13 @@
     "stop": "Arrêter",
     "failed": "Impossible d’arrêter cette exécution. Réessayez."
   },
+  "runPause": {
+    "pausing": "Mise en pause…",
+    "pausingNamed": "Mise en pause de {{name}}…",
+    "pauseNamed": "Mettre {{name}} en pause",
+    "pause": "Pause",
+    "failed": "Impossible de mettre cette exécution en pause. Réessayez."
+  },
   "oversize": {
     "title": "Texte trop long pour le chat",
     "description": "Vous avez collé {{pastedCount}} caractères. La limite du chat est de {{limit}}. Les longs documents sont difficiles à lire ici et remplissent le contexte du modèle. Envoyez le texte en fichier ou insérez une version plus courte.",

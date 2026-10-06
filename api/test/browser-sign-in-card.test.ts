@@ -191,6 +191,7 @@ runDatabaseTest('Done waits for the sign-in and a closed browser, then resumes t
 
   // Signed in (taking the controls saved the login), but the browser is still open.
   const live = await s.directSession()
+  assert.equal(await refusal(press()), 'BROWSER_SIGN_IN_MISSING', 'opening alone is no control proof')
   await s.signIn()
   assert.equal(await refusal(press()), 'BROWSER_SIGN_IN_STILL_OPEN')
 
@@ -270,4 +271,37 @@ runDatabaseTest('Done in the person’s own browser closes it and finishes the c
   })
   assert.deepEqual(card, { resolvedActionKey: 'done', resolvedByUserId: s.user.id, status: 'resolved' })
   assert.equal(await s.prisma.run.count({ where: { continuationOfRunId: s.run.id } }), 1)
+})
+
+runDatabaseTest('a person-resumed browser must be handed back before its own agent card resumes', async (t) => {
+  const s = await seed(t)
+  await s.signIn()
+  const [card] = await s.find(s.user.id)
+  assert.ok(card)
+  const session = await s.directSession()
+  await s.prisma.cloudBrowserSession.update({
+    where: { id: session.id }, data: { agentId: card.agentId, threadId: card.threadId },
+  })
+  const press = () => respondToAgentCard(s.deps as never, { actionKey: 'done', actorContext: s.actorContext, card })
+  assert.equal(await refusal(press()), 'BROWSER_SIGN_IN_STILL_OPEN')
+  assert.equal(await s.prisma.run.count({ where: { continuationOfRunId: s.run.id } }), 0)
+  await s.prisma.cloudBrowserSession.update({ where: { id: session.id }, data: { status: 'released' } })
+  await press()
+  assert.equal(await s.prisma.run.count({ where: { continuationOfRunId: s.run.id } }), 1)
+})
+
+runDatabaseTest('a card continuation inherits its parked run live browser atomically', async (t) => {
+  const s = await seed(t)
+  await s.signIn()
+  const [card] = await s.find(s.user.id)
+  assert.ok(card)
+  const session = await s.directSession()
+  await s.prisma.cloudBrowserSession.update({
+    where: { id: session.id }, data: { agentId: card.agentId, runId: s.run.id, threadId: card.threadId },
+  })
+  await respondToAgentCard(s.deps as never, { actionKey: 'done', actorContext: s.actorContext, card })
+  const continuation = await s.prisma.run.findFirstOrThrow({ where: { continuationOfRunId: s.run.id } })
+  const transferred = await s.prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: session.id } })
+  assert.equal(transferred.runId, continuation.id)
+  assert.equal(transferred.status, 'active')
 })

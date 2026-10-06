@@ -5,6 +5,7 @@ import {
   type DisclosureViewer,
 } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { RunContext } from './types.js'
 
 /**
  * Who a run reads as, for the disclosure predicate.
@@ -47,4 +48,25 @@ export const resolveDisclosureViewer = async (
     liveEntitlements,
     teamId,
   })
+}
+
+/** Open direct requested reads only after setup has admitted every inherited source. */
+export const openRunRequestedReads = (
+  context: RunContext,
+  payload: RunExecuteJobPayload,
+  viewer: DisclosureViewer,
+  liveRequester: boolean,
+): void => {
+  if (
+    liveRequester
+    && viewer.kind === 'user'
+    && viewer.userId === payload.actorContext.actor.actorId
+    && !context.run.delegationInvocationId
+  ) {
+    context.consumedSources.openRequestedReads({
+      messageId: payload.messageId,
+      scopeKeys: new Set(viewer.scopes.map((scope) => `${scope.scopeType}:${scope.scopeId}`)),
+      userId: viewer.userId,
+    })
+  }
 }

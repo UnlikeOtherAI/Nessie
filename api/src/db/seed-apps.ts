@@ -31,8 +31,8 @@ type AppListing = {
   name: string
   /**
    * `integrated_products.slug` for the three first-party products, which own
-   * their catalogue row through that link. Absent for the two ordinary public
-   * connectors `seed-connectors.ts` writes, which have no product row.
+   * their catalogue row through that link. Absent for the public connectors
+   * `seed-connectors.ts` writes without a product row (Xero among them).
    */
   productSlug?: string
   slug: string
@@ -201,6 +201,39 @@ const APP_LISTINGS: AppListing[] = [
     trustLevel: 'nessie',
   },
   {
+    // Created by `seed-connectors.ts`: Nessie's own Xero connector, an
+    // ordinary connect-an-account app whose tools run inside Nessie. The
+    // connection card names the provider by this display name.
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000004',
+    name: 'xero',
+    slug: 'xero',
+    displayName: 'Xero',
+    shortDescription:
+      'Lets your agents read your Xero books, prepare draft supplier bills and attach receipts.',
+    longDescription:
+      'Connect Xero and an agent can read your organisation, chart of accounts, tax rates, contacts '
+      + 'and bills, and prepare supplier bills as drafts with their receipts attached, so the books '
+      + 'catch up without anyone retyping an invoice.\n\n'
+      + 'The named draft tools create and update drafts for review. Other accounting work needs '
+      + 'a capable connection or browser and the agreed working instructions; payments need your '
+      + 'explicit consent. Each agent holds only the Xero tools it has been given.',
+    websiteUrl: 'https://www.xero.com',
+    primaryCategory: 'finance',
+    secondaryCategories: [],
+    tags: ['accounting', 'bookkeeping', 'bills', 'invoices', 'vat', 'receipts'],
+    aliases: [
+      'xero',
+      'accounting',
+      'bookkeeping',
+      'bills',
+      'supplier invoices',
+      'accounts payable',
+      'vat',
+      'receipts',
+    ],
+    trustLevel: 'nessie',
+  },
+  {
     id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000001',
     name: 'context7',
     slug: 'context7',
@@ -351,8 +384,10 @@ export const seedAppStoreListings = async (
         trustLevel: listing.trustLevel,
         moderationState: 'approved',
         appSource: 'nessie',
-        // Every connector that exists today is an HTTP/SSE endpoint Nessie
-        // reaches over the network. `package` and `builtin` have no rows yet.
+        // Every listed app is one a person connects an account to: an HTTP/SSE
+        // endpoint, or Xero, whose tools run inside Nessie. `builtin` is for an
+        // app with nothing to connect — the store draws it "always available"
+        // with no Connect — and `package` has no rows yet.
         distribution: 'remote',
         featured: listing.featuredOrder !== undefined,
         featuredOrder: listing.featuredOrder ?? null,

@@ -20,6 +20,9 @@ export type ProviderInputSourceAdapter =
   | 'prepared_action'
   | 'prompt_system'
   | 'secret_redaction'
+  // A message the person sent while the run worked, taken at a boundary
+  // (`run-steering.ts`): admitted like a trigger, and the newest request.
+  | 'steering_message'
   // The turn after a tool batch that carries the images its results named
   // (`tool-images.ts`): tool output on a user turn, never the person.
   | 'tool_images'

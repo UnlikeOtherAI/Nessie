@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/browser-sign-in-navigation.test.ts",
     "test:e2e:dashboard-designer": "node e2e/dashboard-designer/run.mjs",
     "build": "node --max-old-space-size=5120 --input-type=module -e \"import { build } from 'vite'; await build()\"",
     "predev": "node ../api/scripts/check-dev-port.mjs --admin",
@@ -18,6 +19,7 @@
     "test:e2e:executor-attention": "node e2e/executor-attention/run.mjs",
     "test:e2e:executor-detail": "node e2e/executor-detail/run.mjs",
     "test:e2e:executor-run-launcher": "node e2e/executor-run-launcher/run.mjs",
+    "test:e2e:finance-cards": "node e2e/finance-cards/run.mjs",
     "test:e2e:billing-budget-admission": "node e2e/billing-budget-admission/run.mjs",
     "test:e2e:executor-lease": "node e2e/executor-lease/run.mjs",
     "test:e2e:executor-coding-sessions": "node e2e/executor-coding-sessions/run.mjs",
@@ -30,6 +32,7 @@
     "test:e2e:comms-meta": "node e2e/comms/meta.mjs",
     "test:e2e:stale-build": "node e2e/stale-build/run.mjs",
     "test:e2e:browser-cloud": "node e2e/browser-cloud/run.mjs",
+    "test:e2e:secure-entry": "node e2e/secure-entry/run.mjs",
     "test:e2e:app-connect-scope": "node e2e/app-connect-scope/run.mjs",
     "test:e2e:agent-proposal-card": "node e2e/agent-proposal-card/run.mjs",
     "test:e2e:announcements": "node e2e/announcements/run.mjs",
@@ -89,6 +92,8 @@
     "test:e2e:agent-store:apps": "node e2e/agent-store/run-apps.mjs",
     "test:e2e:deepcrm-tools-real": "node --import tsx e2e/deepcrm-tools-real/run.mjs",
     "verify:spreadsheet-lazy": "node e2e/spreadsheet-shell/lazy-chunk.mjs",
+    "test:finance-browser": "node --test e2e/secure-entry/mock-model.test.mjs",
+    "test:finance-core": "node --test --test-concurrency=1 --import tsx test/working-agent-composer.test.ts",
     "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
     "test:billing-statement": "node --test --import tsx test/billing-cycle-pagination.test.ts test/executor-coding-agents.test.ts test/agent-designer-draft-restore.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
@@ -118,7 +123,8 @@
     "test:e2e:billing-invoices": "node e2e/billing-invoices/run.mjs",
     "test:e2e:composer-send-recovery": "node e2e/composer-send-recovery/run.mjs",
     "test:e2e:billing-recovery": "node e2e/billing-recovery/run.mjs",
-    "test:e2e:billing-attention": "node e2e/billing-attention/run.mjs"
+    "test:e2e:billing-attention": "node e2e/billing-attention/run.mjs",
+    "test:e2e:working-composer": "node e2e/run-stop/run.mjs --composer-only"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

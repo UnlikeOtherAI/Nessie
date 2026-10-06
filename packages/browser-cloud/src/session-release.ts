@@ -1,8 +1,10 @@
 import { Prisma } from '@prisma/client'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
 
 import { connectCdp, type CdpClient } from './cdp-client.js'
 import { CAPTURE_TIMEOUT_MS, captureSessionTabs } from './agent-browser-tabs.js'
-import { loadSessionCapability } from './session-capability.js'
+import { forgetSecureEntries } from './secure-entry.js'
+import { loadSessionReleaseCapability } from './session-capability.js'
 import {
   BLOCKING_SESSION_STATUSES,
   LIVE_SESSION_STATUSES,
@@ -35,13 +37,23 @@ const withTimeout = <T>(work: Promise<T>, timeoutMs: number): Promise<T | null> 
  */
 const tidyOwnerTabs = async (
   deps: CloudBrowserDeps,
-  input: { sessionId: string; connectUrl: string; capture: boolean; close: boolean },
+  input: {
+    sessionId: string
+    connectUrl: string
+    capture: boolean
+    close: boolean
+    encryptionSecret: EncryptionKeyRingInput
+  },
 ): Promise<void> => {
   let cdp: CdpClient | null = null
   try {
     await withTimeout((async () => {
       cdp = await (deps.connect ?? connectCdp)(input.connectUrl)
-      if (input.capture) await captureSessionTabs(deps.prisma, { cdp, sessionId: input.sessionId })
+      if (input.capture) {
+        await captureSessionTabs(deps.prisma, {
+          cdp, encryptionSecret: input.encryptionSecret, sessionId: input.sessionId,
+        })
+      }
       if (input.close) await closeOwnedTabs(deps.prisma, { cdp, sessionId: input.sessionId })
     })(), CAPTURE_TIMEOUT_MS)
   } catch {
@@ -129,6 +141,12 @@ const claimBrowserStop = async (
     data: { status: 'releasing', connectCapabilityCiphertext: null },
   })
   if (claimed.count !== 1) return false
+  // Every owner still in it ends here, and what was entered into them with them.
+  const ending = await tx.cloudBrowserSession.findMany({
+    where: { browserId: input.browserId, status: { in: [...LIVE_SESSION_STATUSES] } },
+    select: { id: true },
+  })
+  await forgetSecureEntries(tx, ending.map((row) => row.id))
   await tx.cloudBrowserSession.updateMany({
     where: { browserId: input.browserId, status: { in: [...LIVE_SESSION_STATUSES] } },
     data: {
@@ -175,13 +193,17 @@ export const releaseCloudBrowserSession = async (
   })
   const capture = !input.skipCapture && owner.browser.agentBrowserId !== null
   if ((capture || others > 0) && owner.browser.status === 'active' && deps.encryptionSecret) {
-    const capability = await loadSessionCapability(deps.prisma, {
+    const capability = await loadSessionReleaseCapability(deps.prisma, {
       sessionId: input.sessionId,
       encryptionSecret: deps.encryptionSecret,
     })
     if (capability) {
       await tidyOwnerTabs(deps, {
-        sessionId: input.sessionId, connectUrl: capability.connectUrl, capture, close: others > 0,
+        sessionId: input.sessionId,
+        connectUrl: capability.connectUrl,
+        capture,
+        close: others > 0,
+        encryptionSecret: deps.encryptionSecret,
       })
     }
   }
@@ -199,6 +221,9 @@ export const releaseCloudBrowserSession = async (
       },
     })
     if (left.count !== 1) return { left: false, stop: false }
+    // A password entered into this owner's pages is not kept a moment past
+    // them (secure-entry.ts): the release that ends the session ends it.
+    await forgetSecureEntries(tx, [input.sessionId])
     await lockBrowser(tx, owner.browserId)
     const remaining = await tx.cloudBrowserSession.count({
       where: { browserId: owner.browserId, status: { in: [...LIVE_SESSION_STATUSES] } },

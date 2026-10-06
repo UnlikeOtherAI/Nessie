@@ -723,13 +723,15 @@
     "blueprints": {
       "agentDesigner": "Diseñador de agentes",
       "dashboardDesigner": "Diseñador de paneles",
-      "deliveryManager": "Responsable de entregas"
+      "deliveryManager": "Responsable de entregas",
+      "cfo": "CFO"
     },
     "roles": {
       "personalAssistant": "Asistente",
       "agentDesigner": "Diseñador de agentes",
       "dashboardDesigner": "Diseñador de paneles",
-      "deliveryManager": "Responsable de entregas"
+      "deliveryManager": "Responsable de entregas",
+      "cfo": "Contabilidad y finanzas"
     }
   },
   "overhaul": {

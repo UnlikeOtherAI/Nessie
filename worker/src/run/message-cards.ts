@@ -1,10 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   AgentCardSpecSchema,
+  BrowserSignInCardRecordSchema,
   PreparedCardActionsSchema,
   PreparedCardExecutionSchema,
 } from '@nessie/schemas'
-import { buildAgentCardStateNote } from '@nessie/team-admin'
+import { buildAgentCardStateNote, isAgentCardChatAnswer, type AgentCardValue } from '@nessie/team-admin'
+
+import { secureEntryNotes } from './browser-cloud/secure-entry-note.js'
 
 /**
  * Cards in the model's context.
@@ -29,12 +32,15 @@ export const loadMessageCardNotes = async (
       messageId: true,
       preparedActions: true,
       preparedExecution: true,
+      resolutionOwnAnswers: true,
       resolutionValues: true,
       resolvedActionKey: true,
       resolvedAt: true,
       resolvedBy: { select: { displayName: true } },
       respondentUserIds: true,
+      responseMessageId: true,
       secretOutcomes: true,
+      browserLogin: true,
       spec: true,
       status: true,
     },
@@ -63,19 +69,24 @@ export const loadMessageCardNotes = async (
     // rather than guessed at: a wrong note is worse than none.
     if (!spec.success) continue
 
-    const values = (card.resolutionValues ?? {}) as Record<string, string | number | boolean>
+    const values = (card.resolutionValues ?? {}) as Record<string, AgentCardValue>
     const prepared = PreparedCardActionsSchema.safeParse(card.preparedActions)
     const execution = PreparedCardExecutionSchema.safeParse(card.preparedExecution)
     const secretOutcomes = (card.secretOutcomes ?? {}) as Record<string, unknown>
     notes.set(
       card.messageId,
       buildAgentCardStateNote({
+        // Answered or closed by the person's own chat message: the note says
+        // which, so a closed secret card never reads as a secret given.
+        answeredInChat: isAgentCardChatAnswer(card),
         expiresAt: card.expiresAt,
+        ownAnswers: (card.resolutionOwnAnswers ?? {}) as Record<string, string>,
         resolutionValues: values,
         resolvedActionKey: card.resolvedActionKey,
         resolvedAtLabel: card.resolvedAt?.toISOString() ?? null,
         resolvedByName: card.resolvedBy?.displayName ?? null,
         secretKeys: Object.keys(secretOutcomes),
+        secretNotes: secureEntryNotes(secretOutcomes),
         spec: spec.data,
         status: card.status,
         waitingForNames: card.respondentUserIds.map(
@@ -85,7 +96,11 @@ export const loadMessageCardNotes = async (
           ? { preparedTools: Object.fromEntries(Object.entries(prepared.data).map(([key, call]) => [key, call.tool])) }
           : {}),
         ...(execution.success ? { preparedOutcome: execution.data.outcome ?? 'running' } : {}),
-      }),
+      }) + (() => {
+        const signIn = BrowserSignInCardRecordSchema.safeParse(card.browserLogin)
+        return card.status === 'resolved' && signIn.success && signIn.data.sites?.length
+          ? `\nBrowser tabs handed back: ${signIn.data.sites.map((site) => site.label).join(', ')}.` : ''
+      })(),
     )
   }
   return notes

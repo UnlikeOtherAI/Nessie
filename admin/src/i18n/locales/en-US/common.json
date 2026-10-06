@@ -34,6 +34,13 @@
     "stop": "Stop",
     "failed": "Couldn’t stop this run. Try again."
   },
+  "runPause": {
+    "pausing": "Pausing…",
+    "pausingNamed": "Pausing {{name}}…",
+    "pauseNamed": "Pause {{name}}",
+    "pause": "Pause",
+    "failed": "Could not pause this run. Try again."
+  },
   "oversize": {
     "title": "That's too long for chat",
     "description": "You pasted {{pastedCount}} characters. The chat limit is {{limit}}. Long documents are hard to read inline and fill the model's context. Send it as a file or insert a shorter version.",

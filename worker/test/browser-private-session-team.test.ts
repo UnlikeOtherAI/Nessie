@@ -49,6 +49,8 @@ const harness = () => {
       },
     },
     scopedSetting: { findMany: async () => [] },
+    // The run holds no browser yet, so its result has no secure entry to scrub.
+    cloudBrowserSession: { findMany: async () => [] },
     $transaction: async () => { throw new Error(ADMITTED) },
   } as unknown as PrismaClient
   const context = {

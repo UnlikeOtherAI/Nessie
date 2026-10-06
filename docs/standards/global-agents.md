@@ -642,12 +642,14 @@ validated personal execution origin. The To-dos tab in each private conversation
 reuses the same instance, template editor and progress-card surfaces.
 
 
-Model-authored private standalone checklist titles/steps and step notes use the
-same intrinsic owner/home source predicate as personal templates. This prevents
-foreign-source text from becoming an owner-stamped fact on a later run. Existing
-same-principal template/to-do claims and status updates without a note remain
-available after other reads. The step-update schema has no title/instruction
-editing or other free-text write surface.
+Model-authored private standalone checklist titles/steps, step notes and a
+step's progress `unit` use the same intrinsic owner/home source predicate as
+personal templates. This prevents foreign-source text from becoming an
+owner-stamped fact on a later run. Existing same-principal template/to-do
+claims, status updates and progress counts (`done`, `total`, `failed` — a
+structural fact, not words) without a note or unit remain available after
+other reads. The step-update schema has no title/instruction editing or other
+free-text write surface.
 
 When a private home run is offered any checklist write tool, automatic thought
 recall admits only that same intrinsic owner/home lineage, including its
@@ -667,3 +669,19 @@ workflows, agent instructions, tools and project bindings through the normal
 identity-delegated operations. Opening the chat is not authorization to change
 configuration. Its saved rules and execution model are specified in
 [ticket workflows](ticket-work.md); machine grants remain in Computers.
+
+## CFO
+
+The `cfo` global blueprint is available through the ordinary Agents directory
+and each person's team-scoped Direct messages home. It asks for drafts or full
+bookkeeping and follows the person's editable rulebook. Its Access tab exposes
+the existing browser grant; there is no permanent financial mode or Money row. Connecting Xero grants only the requesting agent through the
+connection card. No browser or connector access is granted at bootstrap.
+
+The bookkeeping method lives in `packages/team-admin/src/cfo-prompt.ts` and
+uses the person's My Docs rulebook and purchase register as durable progress.
+`sheet_create` may omit `spaceId` only in the requesting person's own private
+home, resolving My Docs in the run's selected team before the normal write
+gate. In other conversations an explicit destination is required. CFO uses
+the organisation's model with high effort and the limits specified in the
+[finance plan](../plans/2026-10-05-finance-agent/xero-evidence-and-cfo.md).

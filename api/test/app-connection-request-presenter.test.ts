@@ -90,6 +90,7 @@ test('the card presenter gives its requester only the safe, immutable app choice
     detail: null,
     expiresAt: requestRow.expiresAt.toISOString(),
     failureCode: null,
+    resources: [],
     requestId,
     scope: { label: 'Only you', scopeType: 'user' },
     selectedCatalogEntryId: null,
@@ -160,8 +161,10 @@ test('ordinary and global agents offer cards in their member-accessible conversa
   const ordinary = { ...requestRow, agent: { ...requestRow.agent, agentKind: 'shared', systemManaged: false },
     thread: { channel: { ...requestRow.thread.channel, dmKey: null, systemChannelType: null,
       members: [{ userId }, { userId: otherUserId }] } } }
-  assert.equal((await getAppConnectionRequestPresenter(makePrisma(ordinary), actorContextFor(userId), requestId))?.action, 'begin')
-  const revoked = { ...ordinary, thread: { channel: { ...ordinary.thread.channel, members: [{ userId: otherUserId }] } } }
+  const presented = await getAppConnectionRequestPresenter(makePrisma(ordinary), actorContextFor(userId), requestId)
+  assert.equal(presented?.action, 'begin')
+  const revoked = { ...ordinary,
+    thread: { channel: { ...ordinary.thread.channel, members: [{ userId: otherUserId }] } } }
   assert.equal(await getAppConnectionRequestPresenter(makePrisma(revoked), actorContextFor(userId), requestId), null)
   const unbound = { ...ordinary, agent: { ...ordinary.agent, bindings: [] } }
   assert.equal(await getAppConnectionRequestPresenter(makePrisma(unbound), actorContextFor(userId), requestId), null)

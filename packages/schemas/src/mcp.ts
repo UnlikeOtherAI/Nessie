@@ -150,6 +150,20 @@ export const McpOAuth2AuthConfigSchema = z.object({
   clientSecret: z.string().min(1).optional(),
   scopes: z.array(z.string()).default([]),
   refreshUrl: z.string().url().optional(),
+  /**
+   * Send RFC 8707 `resource` at authorize, exchange and refresh. On unless
+   * `false`: an MCP server expects it, a classic provider (Xero) does not
+   * know the parameter.
+   */
+  resourceIndicator: z.boolean().optional(),
+  /**
+   * Where a static entry's client comes from. `entry` (the default) is the
+   * `clientId`/`clientSecret` above. `operator_or_instance` carries none:
+   * the instance's own client — a person's own API app, sealed in the secret
+   * store — is used when there is one, else the operator's client for this
+   * issuer, else the connection asks for one (`needs_client`).
+   */
+  clientSource: z.enum(['entry', 'operator_or_instance']).optional(),
 })
 export type McpOAuth2AuthConfig = z.infer<typeof McpOAuth2AuthConfigSchema>
 
@@ -214,11 +228,39 @@ export const McpWsTransportConfigSchema = z.object({
 })
 export type McpWsTransportConfig = z.infer<typeof McpWsTransportConfigSchema>
 
+/** The providers whose tools are Nessie's own code, dispatched in-process. */
+export const McpFirstPartyProviderSchema = z.enum(['xero'])
+export type McpFirstPartyProvider = z.infer<typeof McpFirstPartyProviderSchema>
+
+/**
+ * A catalogue app whose tools are Nessie's own code. Nothing is dialled by the
+ * connector layer — there is no URL — so probe, test and dispatch branch on
+ * this arm: tools come from the provider's manifest and a call runs in the
+ * worker, with the instance's credential resolved exactly as for any connector
+ * (docs/standards/xero.md).
+ */
+export const McpFirstPartyTransportConfigSchema = z.object({
+  transport: z.literal('first_party'),
+  provider: McpFirstPartyProviderSchema,
+})
+export type McpFirstPartyTransportConfig = z.infer<typeof McpFirstPartyTransportConfigSchema>
+
+/**
+ * What a first-party tool may do, carried on its descriptor's `_meta` under
+ * `FIRST_PARTY_TOOL_EFFECT_META_KEY`. `read` changes nothing; `draft` creates
+ * or edits only what its system itself holds as a draft. There is no third
+ * value: a first-party tool that commits is not built.
+ */
+export const FIRST_PARTY_TOOL_EFFECT_META_KEY = 'works.nessie/effect'
+export const FirstPartyToolEffectSchema = z.enum(['read', 'draft'])
+export type FirstPartyToolEffect = z.infer<typeof FirstPartyToolEffectSchema>
+
 export const McpTransportConfigSchema = z.discriminatedUnion('transport', [
   McpStdioTransportConfigSchema,
   McpHttpTransportConfigSchema,
   McpSseTransportConfigSchema,
   McpWsTransportConfigSchema,
+  McpFirstPartyTransportConfigSchema,
 ])
 export type McpTransportConfig = z.infer<typeof McpTransportConfigSchema>
 

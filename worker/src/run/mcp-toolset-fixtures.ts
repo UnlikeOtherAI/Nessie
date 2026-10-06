@@ -20,11 +20,17 @@ export type RowSeed = {
   catalogName?: string
   catalogVisibility?: string
   credentialRef?: string | null
+  /** The catalogue entry's default transport; a remote HTTP endpoint unless given. */
+  defaultTransportConfig?: unknown
   description?: string
   grants?: McpToolGrantSeed[]
   id: string
   inputSchema?: Record<string, unknown>
+  /** The connection's own transport config (a first-party connection's organisation). */
+  instanceTransportConfig?: unknown
   integratedProductSlugs?: string[]
+  /** Projection facts beside the annotations, such as a first-party tool's class. */
+  metadata?: Record<string, unknown>
   outputSchema?: Record<string, unknown> | null
   requiresExplicitGrant?: boolean
   scopeId: string
@@ -34,6 +40,7 @@ export type RowSeed = {
 
 const metadataFor = (row: RowSeed): Record<string, unknown> =>
   ({
+    ...row.metadata,
     ...(row.requiresExplicitGrant ? { requiresExplicitGrant: true } : {}),
     [MCP_TOOL_DESCRIPTOR_ANNOTATIONS_METADATA_KEY]: row.annotations ?? {},
   })
@@ -117,7 +124,7 @@ export const makeMcpPrisma = (
             credentialRef: row.credentialRef ?? null,
             scopeType: row.scopeType,
             scopeId: row.scopeId,
-            transportConfig: {},
+            transportConfig: row.instanceTransportConfig ?? {},
             catalogEntry: {
               label: row.catalogName ?? 'Example',
               name: row.catalogName ?? 'example',
@@ -127,7 +134,7 @@ export const makeMcpPrisma = (
               ),
               authMethod: row.authMethod ?? 'none',
               authConfig: row.authConfig ?? { method: 'none' },
-              defaultTransportConfig: {
+              defaultTransportConfig: row.defaultTransportConfig ?? {
                 transport: 'http',
                 url: 'https://mcp.example.com/mcp',
               },

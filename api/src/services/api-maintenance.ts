@@ -1,3 +1,4 @@
+import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 
@@ -59,13 +60,18 @@ export const runRefreshCredentialSweep = async (
   }
 }
 
+/** What the card sweep tells a room after it expires a card or ends a run. */
+type CardSweepRealtime = Omit<Parameters<typeof sweepExpiredAgentCards>[0], 'prisma'>
+
 const runAgentCardSweep = async (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
+  realtime: CardSweepRealtime,
 ): Promise<void> => {
   try {
     await withSweepLock(lockPool, AGENT_CARD_SWEEP_LOCK, async () => {
-      await sweepExpiredAgentCards(prisma)
+      await sweepExpiredAgentCards({ ...realtime, prisma })
+      await sweepAppConnectionContinuations(prisma, { ...realtime, prisma })
     })
   } catch {
     console.error('[agent-card-sweep] Failed to expire lapsed cards')
@@ -106,12 +112,13 @@ export const runCustomerImportSweep = async (prisma: PrismaClient, lockPool: Swe
 export const startApiMaintenance = (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
+  cardRealtime: CardSweepRealtime,
 ): (() => void) => {
   const approvalInterval = setInterval(() => {
     void runApprovalSweep(prisma, lockPool)
   }, 60_000)
   const agentCardInterval = setInterval(() => {
-    void runAgentCardSweep(prisma, lockPool)
+    void runAgentCardSweep(prisma, lockPool, cardRealtime)
   }, 60_000)
   const refreshCredentialInterval = setInterval(() => {
     void runRefreshCredentialSweep(prisma, lockPool)

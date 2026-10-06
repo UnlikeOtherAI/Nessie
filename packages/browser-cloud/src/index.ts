@@ -167,3 +167,32 @@ export {
 export type { PersonalBrowser } from './cookie-import.js'
 
 export { listCloudBrowserConnectionMetadata } from './connection-directory.js'
+
+export {
+  deleteSecureEntry,
+  deleteSpentSecureEntries,
+  documentHoldsSecureEntry,
+  findSecureEntry,
+  forgetSecureEntries,
+  loadSecureEntryScrub,
+  recordSecureEntryFailure,
+  sealSecureEntry,
+  SECURE_ENTRY_MASK,
+  SECURE_ENTRY_MAX_ATTEMPTS,
+  SECURE_ENTRY_MIN_SCRUB_LENGTH,
+  SECURE_ENTRY_TTL_MS,
+  takeSecureEntryForFill,
+  type SecureEntryRecord,
+  type SecureEntryScrub,
+} from './secure-entry.js'
+
+export {
+  enterSecureValue,
+  inspectSecureField,
+  isPasswordInputNode,
+  originOf,
+  topLevelDocument,
+  type SecureFieldInspection,
+} from './secure-entry-field.js'
+
+export { LOCAL_CDP_ENDPOINT_ENV, localCdpProviderFromEnv } from './local-cdp-provider.js'

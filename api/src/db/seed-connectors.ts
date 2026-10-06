@@ -1,5 +1,16 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { DEFAULT_DEEPCRM_MCP_URL, DeepCrmMcpUrlSchema } from '@nessie/config'
+import {
+  McpOAuth2AuthConfigSchema,
+  type McpFirstPartyProvider,
+  type McpOAuth2AuthConfig,
+} from '@nessie/schemas'
+import {
+  XERO_OAUTH_AUTHORIZATION_URL,
+  XERO_OAUTH_SCOPES,
+  XERO_OAUTH_TOKEN_URL,
+  XERO_PROVIDER,
+} from '@nessie/xero-connect'
 
 /**
  * Seed the public App Store with real, reachable MCP connectors so the
@@ -12,21 +23,42 @@ import { DEFAULT_DEEPCRM_MCP_URL, DeepCrmMcpUrlSchema } from '@nessie/config'
  * store, not a user). `createdBy` is attributed to the first `owner`-role
  * member when one exists, falling back to a stable nil UUID so the seed works
  * before any account is bootstrapped. Idempotent: keyed on deterministic ids.
+ *
+ * This seed is also the only writer of a first-party entry (Xero): every
+ * person-facing catalogue and instance write refuses the `first_party`
+ * transport (`assertUserAuthoredMcpTransportSafe`).
  */
 
 const NIL_UUID = '00000000-0000-0000-0000-000000000000'
 export const DEEPCRM_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003'
+export const XERO_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000004'
+
+/**
+ * A static OAuth entry as the catalogue row holds it: the provider's fixed
+ * endpoints and scopes, and never a client. Where the client comes from is
+ * `clientSource` (an instance's own app or the operator's), resolved at
+ * sign-in; a secret has no place on a row every member can read.
+ */
+type SeedStaticOAuth = Omit<McpOAuth2AuthConfig, 'clientId' | 'clientSecret'>
 
 type SeedConnector = {
   id: string
   name: string
   label: string
   description: string
-  authMethod?: 'bearer' | 'none' | 'oauth2'
+  authMethod?: 'bearer' | 'none'
+  /** A static OAuth entry; its method is the row's `authMethod`. */
+  oauth?: SeedStaticOAuth
   vendor: string
   sourceUrl?: string | null
   /** MCP endpoint, stored as the catalog default transport when known. */
   url?: string
+  /**
+   * A first-party connector: tools are Nessie's own code, dispatched
+   * in-process, so the default transport names the provider and no URL.
+   */
+  firstParty?: McpFirstPartyProvider
+  /** Informational for a first-party entry; nothing dials by it. */
   protocol: 'http' | 'sse'
   locked?: boolean
   /** A stateless MCP 2026-07-28 server: its connections carry the request metadata. */
@@ -82,7 +114,45 @@ const SEED_CONNECTORS: SeedConnector[] = [
     url: DEFAULT_DEEPCRM_MCP_URL,
     statelessMcp: true,
   },
+  {
+    // Nessie's own Xero connector (docs/standards/xero.md): a catalogue app,
+    // not a managed product, whose tools run in-process behind a request
+    // sender. Its current tools need no payment, bank, journal, payroll or feed scope.
+    id: XERO_CATALOG_ID,
+    name: XERO_PROVIDER,
+    label: 'Xero',
+    description:
+      'Read the Xero books, prepare draft supplier bills and attach receipts. '
+      + 'The named draft tools save drafts for review.',
+    oauth: {
+      method: 'oauth2',
+      authorizationUrl: XERO_OAUTH_AUTHORIZATION_URL,
+      tokenUrl: XERO_OAUTH_TOKEN_URL,
+      scopes: [...XERO_OAUTH_SCOPES],
+      resourceIndicator: false,
+      clientSource: 'operator_or_instance',
+    },
+    vendor: 'Xero',
+    sourceUrl: 'https://developer.xero.com/documentation/api/accounting/overview',
+    firstParty: XERO_PROVIDER,
+    protocol: 'http',
+  },
 ]
+
+const authConfigFor = (connector: SeedConnector): Prisma.InputJsonObject => {
+  if (!connector.oauth) return { method: connector.authMethod ?? 'none' }
+  // Validated against the catalogue contract so a seeded entry is one every
+  // reader of `authConfig` accepts, and written exactly as declared.
+  McpOAuth2AuthConfigSchema.strict().parse(connector.oauth)
+  return { ...connector.oauth }
+}
+
+const transportConfigFor = (connector: SeedConnector, url: string | undefined): Prisma.InputJsonObject => {
+  if (connector.firstParty) return { transport: 'first_party', provider: connector.firstParty }
+  return url
+    ? { transport: connector.protocol, url, ...(connector.statelessMcp ? { statelessMcp: true } : {}) }
+    : {}
+}
 
 const resolveSeedAuthor = async (prisma: PrismaClient): Promise<string> => {
   const owner = await prisma.organizationMember.findFirst({
@@ -105,11 +175,9 @@ export const seedPublicConnectors = async (
     const url = connector.id === DEEPCRM_CATALOG_ID ? deepCrmMcpUrl : connector.url
     // The upsert's `update` rewrites an existing row too, so a deployment's
     // next seed run carries the flag onto the production DeepCRM entry.
-    const transportConfig = url
-      ? { transport: connector.protocol, url, ...(connector.statelessMcp ? { statelessMcp: true } : {}) }
-      : {}
-    const authMethod = connector.authMethod ?? 'none'
-    const authConfig = { method: authMethod }
+    const transportConfig = transportConfigFor(connector, url)
+    const authMethod = connector.oauth ? 'oauth2' : connector.authMethod ?? 'none'
+    const authConfig = authConfigFor(connector)
     await prisma.mcpCatalogEntry.upsert({
       where: { id: connector.id },
       update: {

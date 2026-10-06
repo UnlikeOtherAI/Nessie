@@ -190,3 +190,24 @@ this measurement boundary.
 ### Transaction race barriers
 
 A database test that holds several transaction callbacks at a barrier must configure enough connections for every participant and any root preflight reads. The five-way epic-placement race uses six connections explicitly; a CPU-derived pool smaller than the barrier cannot release and exhausts transaction budgets before the actual row-lock contention begins. Keep the concurrent participants and transaction timeout assertions intact.
+
+The cloud-browser request-fence CDP test runs only when `CHROMIUM_PATH` points
+at a test Chrome binary; `OPENSSL_PATH` optionally names OpenSSL for its
+throwaway HTTPS fixture. Both are declared in Turbo's test environment, so the
+prescribed Turbo path can run the real browser proof. A skipped CDP test is
+reported as unverified, regardless of the package's other passing tests.
+
+`test:finance-browser` is the bounded finance browser handoff, secure-entry and
+request-fence gate. Run it through Turbo with the database and browser variables
+above exported. It builds the dependency closure and orders the API leg after
+the worker leg on the same database; it does not replace the full CI test gate.
+
+The real-stack secure-entry canary starts the hot-reload admin. On a clean
+checkout, first build its frontend dependencies and the embedded worker with
+`pnpm exec turbo run build --filter=@nessie/worker "--filter=@nessie/admin^..."
+--concurrency=1`; the dependency selector excludes the production admin bundle.
+Then run `pnpm --filter @nessie/admin test:e2e:secure-entry` with a dedicated
+migrated database, this worktree's API/admin ports and `CHROMIUM_PATH`. Initial
+page errors and failed scripts stop the runner with bounded, redacted diagnostics
+before any credential entry. `SECURE_ENTRY_E2E_SCREENSHOT_DIRECTORY` optionally
+preserves the initial-render failure image outside the checkout.
