@@ -357,7 +357,7 @@ test('bill_attach uploads a stored file to a draft bill, once', async () => {
   assert.deepEqual(already.double.requests.map((request) => request.method), ['GET'])
 })
 
-test('bill_attach refuses a file the loader refuses, one over the limit, and a bill that is not a draft', async () => {
+test('bill_attach validates stored files and accepts an authorised bill', async () => {
   for (const [load, expected] of [
     [{ kind: 'refused', reason: 'not_found' }, /no stored file with that id/],
     [{ kind: 'refused', reason: 'too_large', sizeBytes: 14_200_000 }, /14\.2 MB, over the 10\.0 MB Xero accepts/],
