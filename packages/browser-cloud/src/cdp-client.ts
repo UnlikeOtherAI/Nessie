@@ -10,9 +10,7 @@ import { openPinnedWebSocket, type PinnedWebSocket } from './pinned-websocket.js
  * session id.
  */
 
-export type CdpProtocolEvent = { method: string; params: Record<string, unknown>; sessionId: string | null }
 export type CdpClient = {
-  onProtocolEvent?: (listener: (event: CdpProtocolEvent) => void) => () => void
   call: (
     method: string,
     params?: Record<string, unknown>,
@@ -69,7 +67,6 @@ export const connectCdp = async (
 ): Promise<TargetAwareCdpClient> => {
   const callTimeoutMs = options.callTimeoutMs ?? DEFAULT_CALL_TIMEOUT_MS
   const pending = new Map<number, Pending>()
-  const protocolListeners = new Set<(event: CdpProtocolEvent) => void>()
   const targetEventListeners = new Set<(event: CdpTargetEvent) => void>()
   let nextId = 1
   let attachedSessionId: string | null = null
@@ -106,13 +103,6 @@ export const connectCdp = async (
         const params = message.params
         if (typeof method !== 'string' || !params || typeof params !== 'object') return
         const eventParams = params as Record<string, unknown>
-        for (const listener of protocolListeners) {
-          try {
-            listener({ method, params: eventParams,
-              sessionId: typeof message.sessionId === 'string' ? message.sessionId : null })
-          }
-          catch { socket.close() }
-        }
         const rawTarget = eventParams.targetInfo
         const target = rawTarget && typeof rawTarget === 'object'
           ? readTargetInfo(rawTarget as Record<string, unknown>)
@@ -288,10 +278,6 @@ export const connectCdp = async (
     pageTargetId: () => attachedTargetId,
     attachToPage,
     attachToTarget,
-    onProtocolEvent: (listener) => {
-      protocolListeners.add(listener)
-      return () => protocolListeners.delete(listener)
-    },
     onTargetEvent: (listener) => {
       targetEventListeners.add(listener)
       return () => targetEventListeners.delete(listener)
@@ -305,7 +291,6 @@ export const connectCdp = async (
       )
       failAll()
       targetEventListeners.clear()
-      protocolListeners.clear()
       socket.close()
     },
     closed: socket.closed,
