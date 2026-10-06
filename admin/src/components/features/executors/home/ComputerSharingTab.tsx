@@ -81,6 +81,7 @@ export const ComputerSharingTab = ({ computer, mine, teamName, users }: Computer
                 </button>
               </div>
             </form>
+          ) : null}
         </div>
       </Section>
       <Section description="Members of these projects can use it for that project’s work." title="Projects">
