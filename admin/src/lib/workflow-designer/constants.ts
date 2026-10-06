@@ -10,6 +10,15 @@ export const CANVAS_NODE_WIDTH = 208
 export const CANVAS_NODE_HEIGHT = 56
 export const CANVAS_NODE_HANDLE_Y = CANVAS_NODE_HEIGHT / 2
 
+/**
+ * A classifier card is a step's card with its paths out listed under it: one
+ * row per outcome that continues, each carrying that outcome's connector, and
+ * a closing line naming the outcomes that stop.
+ */
+export const CANVAS_CLASSIFIER_PORT_ROW_HEIGHT = 26
+export const CANVAS_CLASSIFIER_STOPS_HEIGHT = 22
+export const CANVAS_CLASSIFIER_PADDING_BOTTOM = 8
+
 /** The dot grid's pitch at 1:1; it scales with the zoom so it reads as the floor moving. */
 export const CANVAS_GRID_SIZE = 24
 
@@ -26,7 +35,7 @@ export const CANVAS_NODE_INSERT_STEPS = 6
 export const DEFAULT_WORKFLOW_NAME = 'Untitled workflow'
 export const WORKFLOW_DESIGNER_DRAFT_STORAGE_KEY = 'nessie.admin.workflow-designer.draft'
 
-// Each node type maps to one semantic token (accent/info/success/warning) and
+// Each node type maps to one semantic token (accent/info/success/warning/thinking) and
 // is tinted onto the canvas's `--surface-inverse` via color-mix so the tile
 // stays legible on the light "whiteboard" surface in every theme, including
 // dark ones where `--surface-inverse` stays light by design. The icon is the
@@ -47,6 +56,16 @@ export const nodeThemes: Record<
     fill: 'var(--surface-inverse)',
     icon: 'bot',
     label: 'Agent',
+  },
+  // `--thinking` is a pale tint in the dark themes, where it is drawn on a dark
+  // surface. On the whiteboard it is deepened with the ink colour so the tile,
+  // the selection outline and the outcome pills stay legible there too.
+  classifier: {
+    badgeBackground: 'color-mix(in srgb, var(--thinking) 16%, var(--surface-inverse))',
+    border: 'color-mix(in srgb, var(--thinking) 68%, var(--ink))',
+    fill: 'var(--surface-inverse)',
+    icon: 'listTree',
+    label: 'Classifier',
   },
   tool: {
     badgeBackground: 'color-mix(in srgb, var(--info) 14%, var(--surface-inverse))',
@@ -79,6 +98,7 @@ export const nodeThemes: Record<
 export const WORKFLOW_EXECUTABLE_STEP_TYPES = new Set([
   'agent',
   'agent_task',
+  'classify',
   'environment_launch',
   'message_send',
   'tool',

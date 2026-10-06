@@ -1,5 +1,6 @@
 import type { WorkflowCanvasNode } from './types'
 import { CANVAS_NODE_HEIGHT, CANVAS_NODE_WIDTH } from './constants'
+import { getNodeHeight } from './geometry'
 
 /**
  * The canvas viewport: where the world sits on the screen and how large it is
@@ -105,7 +106,7 @@ export const getNodesBounds = (nodes: WorkflowCanvasNode[]): NodesBounds | null 
     minX = Math.min(minX, node.x)
     minY = Math.min(minY, node.y)
     maxX = Math.max(maxX, node.x + CANVAS_NODE_WIDTH)
-    maxY = Math.max(maxY, node.y + CANVAS_NODE_HEIGHT)
+    maxY = Math.max(maxY, node.y + getNodeHeight(node))
   }
   return { height: maxY - minY, maxX, maxY, minX, minY, width: maxX - minX }
 }
@@ -185,7 +186,7 @@ export const panToShowNode = (
   const topLeft = worldToScreen(viewport, { x: node.x, y: node.y })
   const bottomRight = worldToScreen(viewport, {
     x: node.x + CANVAS_NODE_WIDTH,
-    y: node.y + CANVAS_NODE_HEIGHT,
+    y: node.y + getNodeHeight(node),
   })
   let dx = 0
   let dy = 0

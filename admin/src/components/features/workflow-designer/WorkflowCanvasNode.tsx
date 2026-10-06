@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import {
+  CANVAS_NODE_HANDLE_Y,
   CANVAS_NODE_HEIGHT,
   CANVAS_NODE_WIDTH,
   nodeThemes,
 } from '../../../lib/workflow-designer/constants'
+import { getNodeHeight } from '../../../lib/workflow-designer/geometry'
 import { getWorkflowNodeDetail } from '../../../lib/workflow-designer/node-sources'
 import type {
   WorkflowCanvasNode as WorkflowCanvasNodeType,
@@ -13,6 +15,7 @@ import type {
 } from '../../../lib/workflow-designer/types'
 import type { WorkflowStepRunRecord } from '../../../lib/api-client'
 import { Icon } from '../../primitives/icons'
+import { WorkflowClassifierPorts } from './WorkflowClassifierPorts'
 
 // Live run-state colours as semantic tokens, so they theme along with the
 // rest of the app (see constants.ts for the node-type palette).
@@ -36,7 +39,8 @@ const ADD_AFTER_OFFSET = 30
  * run (`getWorkflowNodeDetail`). A trigger has a rounded leading edge and no
  * input, because nothing runs before it. An output nothing leaves carries a
  * "+" that adds the next step after it; hovering or selecting a step shows its
- * one action, Remove.
+ * one action, Remove. A classifier has no single output: its paths out are
+ * listed under its name, one connector each (`WorkflowClassifierPorts`).
  */
 
 type WorkflowCanvasNodeProps = {
@@ -55,9 +59,10 @@ type WorkflowCanvasNodeProps = {
     event: ReactPointerEvent<HTMLButtonElement>,
     nodeId: string,
     startHandleKind: 'input' | 'output',
+    port?: string,
   ) => void
   /** The "+" on an open output: opens the step menu beside it. */
-  onAddAfter?: (nodeId: string, element: HTMLElement) => void
+  onAddAfter?: (nodeId: string, element: HTMLElement, port?: string) => void
   onRemove?: (nodeId: string) => void
   readOnly?: boolean
   /** The agent's or tool's own name, for the detail line. */
@@ -85,6 +90,7 @@ export const WorkflowCanvasNode = ({
   const { t } = useTranslation('workflows')
   const theme = nodeThemes[node.type]
   const isTrigger = node.type === 'trigger'
+  const isClassifier = node.type === 'classifier'
   const hasIncomingConnection = connections.some(
     (connection) => connection.toNodeId === node.id,
   )
@@ -118,8 +124,9 @@ export const WorkflowCanvasNode = ({
       className={['group absolute', isDragging ? 'z-30' : 'z-20'].join(' ')}
       data-workflow-node-id={node.id}
       data-selected={isSelected ? 'true' : undefined}
+      data-workflow-node-kind={node.type}
       style={{
-        height: CANVAS_NODE_HEIGHT,
+        height: getNodeHeight(node),
         left: node.x,
         top: node.y,
         width: CANVAS_NODE_WIDTH,
@@ -151,7 +158,7 @@ export const WorkflowCanvasNode = ({
 
       <div
         className={[
-          'flex h-full select-none items-center gap-2.5 border bg-[var(--surface-inverse)] pr-3',
+          'flex h-full select-none items-start border bg-[var(--surface-inverse)] pr-3',
           'shadow-[0_1px_2px_var(--scrim-weak)] transition-[border-color,box-shadow]',
           isTrigger ? 'rounded-l-[28px] rounded-r-xl pl-3' : 'rounded-xl pl-2.5',
           readOnly ? '' : 'cursor-grab active:cursor-grabbing',
@@ -165,6 +172,11 @@ export const WorkflowCanvasNode = ({
           userSelect: 'none',
         }}
       >
+        <span
+          className="flex min-w-0 flex-1 items-center gap-2.5"
+          // The card's border takes a pixel off each edge of the row.
+          style={{ height: CANVAS_NODE_HEIGHT - 2 }}
+        >
         <span
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
           style={{ backgroundColor: theme.badgeBackground, color: theme.border }}
@@ -197,7 +209,22 @@ export const WorkflowCanvasNode = ({
             </span>
           ) : null}
         </span>
+        </span>
       </div>
+
+      {isClassifier ? (
+        <WorkflowClassifierPorts
+          connections={connections}
+          hoveredHandle={hoveredHandle}
+          invalidDraftTarget={invalidDraftTarget}
+          node={node}
+          onAddAfter={onAddAfter}
+          onConnectionStart={onConnectionStart}
+          readOnly={readOnly}
+          stepRun={stepRun}
+          zoom={zoom}
+        />
+      ) : null}
 
       {!readOnly && !isTrigger ? (
         <button
@@ -206,6 +233,7 @@ export const WorkflowCanvasNode = ({
           data-workflow-handle-kind="input"
           data-workflow-node-id={node.id}
           onPointerDown={(event) => onConnectionStart(event, node.id, 'input')}
+          style={{ top: CANVAS_NODE_HANDLE_Y }}
           title={t('connectInto', { node: node.label })}
           type="button"
         >
@@ -222,7 +250,7 @@ export const WorkflowCanvasNode = ({
         </button>
       ) : null}
 
-      {!readOnly ? (
+      {!readOnly && !isClassifier ? (
         <button
           aria-label={t('connectFrom', { node: node.label })}
           className={`${handleClass(isHoveredOutput)} -right-3`}
@@ -246,7 +274,7 @@ export const WorkflowCanvasNode = ({
         </button>
       ) : null}
 
-      {!readOnly && onAddAfter && !hasOutgoingConnection ? (
+      {!readOnly && !isClassifier && onAddAfter && !hasOutgoingConnection ? (
         <>
           <span
             aria-hidden="true"

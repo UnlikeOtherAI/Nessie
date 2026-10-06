@@ -6,6 +6,13 @@ import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createAgentRecord } from '@nessie/team-admin'
 
+import { CreateWorkflowTemplateBodySchema } from '../src/contracts/workflows.js'
+import { createWorkflowRun } from '../src/services/workflow-runs.js'
+import {
+  createWorkflowTemplate,
+  installWorkflowTemplate,
+  updateWorkflowTemplate,
+} from '../src/services/workflow-templates.js'
 import {
   validateWorkflowGraphSteps,
   WorkflowTemplateValidationError,
@@ -17,6 +24,8 @@ import {
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const graphWithSteps = (steps: Array<{
+  // Any shape: the validator, not the type, is what refuses a malformed one.
+  branch?: unknown
   id: string
   input?: Record<string, unknown>
   type: string
@@ -38,7 +47,7 @@ const issues = async (
       actionContext: { requestId: `workflow-validation-${role}` },
       actor: { actorId: actorUserId, actorType: 'user', roles: [role] },
       tenant: { organizationId, ...(teamId ? { teamId } : {}) },
-    } as AuthorizedActionContext, graph)
+    } as AuthorizedActionContext, graph as Parameters<typeof validateWorkflowGraphSteps>[2])
     return []
   } catch (error) {
     assert.ok(error instanceof WorkflowTemplateValidationError)
@@ -326,5 +335,307 @@ runDatabaseTest('W17: transform validation', async (t) => {
       { id: 'ghost', input: {}, type: 'delegate' },
     ]))
     assert.ok(result.some((issue) => issue.includes('unsupported type "delegate"')))
+    // The list an author is pointed at names every executor, the classifier included.
+    assert.ok(result.some((issue) => issue.includes('transform, classify.')))
   })
+})
+
+// The classifier step and the paths that leave it
+// (docs/standards/workflow-classifier.md). Steps that need no lookup — a
+// state read or write — stand in for the work on each path.
+const work = (id: string, branch?: unknown, input: Record<string, unknown> = {}) => ({
+  ...(branch === undefined ? {} : { branch }),
+  id,
+  input: { key: id, toolName: 'state_get', ...input },
+  type: 'tool',
+})
+
+const triage = (input: Record<string, unknown> = {}, branch?: unknown) => ({
+  ...(branch === undefined ? {} : { branch }),
+  id: 'triage',
+  input: {
+    instructions: 'Co zákazník potřebuje? / What does the customer need? (i kdyz pise s chybami)',
+    kind: 'choice',
+    options: [
+      { description: 'Chce vrátit peníze', id: 'refund', label: 'Vrácení peněz' },
+      { description: 'アプリの不具合', id: 'bug', label: '不具合' },
+      { description: 'Anything else', id: 'other', label: 'Other' },
+    ],
+    source: '{{ steps.fetch.output }}',
+    ...input,
+  },
+  type: 'classify',
+})
+
+runDatabaseTest('classifier validation', async (t) => {
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({
+    data: { name: `wf-classify-validate ${randomUUID()}` },
+  })
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { id: org.id } })
+    await prisma.$disconnect()
+  })
+  const check = (steps: Parameters<typeof graphWithSteps>[0]) =>
+    issues(prisma, org.id, graphWithSteps(steps))
+  const expectIssue = (result: string[], fragment: string) =>
+    assert.ok(
+      result.some((issue) => issue.includes(fragment)),
+      `expected an issue containing ${JSON.stringify(fragment)}, got: ${result.join(' | ') || '(none)'}`,
+    )
+
+  await t.test('a three-outcome tree with a nested classifier passes', async () => {
+    const result = await check([
+      work('fetch'),
+      triage({ minimumConfidence: 70, stopOutcomes: ['other'] }),
+      work('refund_lookup', { outcome: 'refund', step: 'triage' }),
+      {
+        branch: { outcome: 'refund', step: 'triage' },
+        id: 'worth_it',
+        input: {
+          instructions: 'Je částka vyšší než 1000 Kč? {{ steps.refund_lookup.output.result }}',
+          kind: 'yes_no',
+          noMeans: 'malá částka',
+          stopOutcomes: ['no'],
+          threshold: 60,
+          yesMeans: 'velká částka',
+        },
+        type: 'classify',
+      },
+      // Binds its own path, the path above it, the classifier and the main path.
+      work('escalate', { outcome: 'yes', step: 'worth_it' }, {
+        note: '{{ steps.worth_it.output.label }} {{ steps.refund_lookup.output.result }} '
+          + '{{ steps.triage.output.outcome }} {{ steps.fetch.output.result }}',
+      }),
+      work('file_bug', { outcome: 'bug', step: 'triage' }),
+      {
+        branch: { outcome: 'bug', step: 'triage' },
+        id: 'severity',
+        input: {
+          bands: [
+            { from: 0, id: 'low', label: 'Nízká' },
+            { from: 40, id: 'medium', label: 'Střední' },
+            { from: 80, id: 'high', label: 'Vysoká' },
+          ],
+          instructions: 'Jak vážná je chyba?',
+          kind: 'score',
+          levels: ['kosmetická', 'obtěžující', 'blokující'],
+          stopOutcomes: ['low'],
+        },
+        type: 'classify',
+      },
+      work('page_oncall', { outcome: 'high', step: 'severity' }),
+      work('queue_fix', { outcome: 'medium', step: 'severity' }),
+      // The fixed "Not sure" outcome is a path like any other.
+      work('ask_human', { outcome: 'unsure', step: 'triage' }),
+    ])
+    assert.deepEqual(result, [])
+  })
+
+  await t.test('a classify step must satisfy the classifier contract', async () => {
+    expectIssue(await check([work('fetch'), triage({ options: [] })]), 'Classifier step "triage" is not valid in "options"')
+    expectIssue(
+      await check([work('fetch'), triage({
+        options: [
+          { id: 'a', label: 'Stejné' },
+          { id: 'b', label: 'Stejné' },
+        ],
+      })]),
+      'is not valid in "options[1].label": Outcome names must be unique.',
+    )
+    expectIssue(await check([work('fetch'), triage({ kind: 'sentiment' })]), 'is not valid in "kind"')
+    expectIssue(await check([work('fetch'), triage({ instructions: '   ' })]), 'is not valid in "instructions"')
+    expectIssue(
+      await check([work('fetch'), triage({ stopOutcomes: ['refund', 'bug', 'other'] })]),
+      'At least one outcome needs a path out.',
+    )
+    expectIssue(
+      await check([work('fetch'), triage({ stopOutcomes: ['nowhere'] })]),
+      'is not valid in "stopOutcomes[0]": Unknown outcome "nowhere".',
+    )
+    // The classifier's own bindings are checked like any step's.
+    expectIssue(
+      await check([triage({ source: '{{ steps.missing.output }}' })]),
+      'references unknown step "missing"',
+    )
+  })
+
+  await t.test('a branch must parse', async () => {
+    for (const branch of ['refund', null, { step: 'triage' }, { outcome: 'refund', step: 'triage', when: 'x' }, []]) {
+      expectIssue(
+        await check([work('fetch'), triage(), work('next', branch)]),
+        'Step "next" has an invalid branch',
+      )
+    }
+  })
+
+  await t.test('a branch names an earlier classify step', async () => {
+    expectIssue(
+      await check([work('fetch'), triage(), work('next', { outcome: 'refund', step: 'triaeg' })]),
+      'Step "next" is on a path of unknown step "triaeg".',
+    )
+    expectIssue(
+      await check([work('fetch'), work('early', { outcome: 'refund', step: 'triage' }), triage()]),
+      'Step "early" is on a path of "triage", which does not come before it',
+    )
+    expectIssue(
+      await check([work('fetch'), work('next', { outcome: 'refund', step: 'fetch' })]),
+      'Step "next" is on a path of "fetch", which is not a classifier step.',
+    )
+    // A classifier cannot sit on its own outcome.
+    expectIssue(
+      await check([work('fetch'), triage({}, { outcome: 'refund', step: 'triage' })]),
+      'Step "triage" is on a path of "triage", which does not come before it',
+    )
+  })
+
+  await t.test('a branch names one of the classifier’s continuing outcomes', async () => {
+    expectIssue(
+      await check([work('fetch'), triage(), work('next', { outcome: 'billing', step: 'triage' })]),
+      'Step "next" is on outcome "billing", which classifier "triage" does not have. Its outcomes: refund, bug, other.',
+    )
+    // "unsure" exists only once a minimum confidence asks for it.
+    expectIssue(
+      await check([work('fetch'), triage(), work('next', { outcome: 'unsure', step: 'triage' })]),
+      'Step "next" is on outcome "unsure", which classifier "triage" does not have.',
+    )
+    expectIssue(
+      await check([
+        work('fetch'),
+        triage({ stopOutcomes: ['other'] }),
+        work('next', { outcome: 'other', step: 'triage' }),
+      ]),
+      'Step "next" is on outcome "other" of classifier "triage", which is set to stop',
+    )
+  })
+
+  await t.test('a classifier ends the path it is on', async () => {
+    expectIssue(
+      await check([work('fetch'), triage(), work('after')]),
+      'Step "after" comes after classifier "triage" on the same path',
+    )
+    const nested = await check([
+      work('fetch'),
+      triage(),
+      {
+        branch: { outcome: 'refund', step: 'triage' },
+        id: 'worth_it',
+        input: { instructions: 'Stojí to za to?', kind: 'yes_no' },
+        type: 'classify',
+      },
+      work('late', { outcome: 'refund', step: 'triage' }),
+      work('fine', { outcome: 'yes', step: 'worth_it' }),
+      work('also_fine', { outcome: 'bug', step: 'triage' }),
+    ])
+    expectIssue(nested, 'Step "late" comes after classifier "worth_it" on the same path')
+    assert.equal(nested.length, 1, nested.join(' | '))
+  })
+
+  await t.test('a step can only bind steps on its own path or the paths above it', async () => {
+    const sibling = await check([
+      work('fetch'),
+      triage(),
+      work('refund_lookup', { outcome: 'refund', step: 'triage' }),
+      work('file_bug', { outcome: 'bug', step: 'triage' }, { note: '{{ steps.refund_lookup.output.result }}' }),
+    ])
+    expectIssue(
+      sibling,
+      'Step "file_bug" references "refund_lookup" in "note", which is on a different path and will not have run.',
+    )
+    assert.equal(sibling.length, 1, sibling.join(' | '))
+
+    // A nested path is not visible from the path it hangs under, nor from a cousin.
+    const nested = await check([
+      work('fetch'),
+      triage(),
+      {
+        branch: { outcome: 'refund', step: 'triage' },
+        id: 'worth_it',
+        input: { instructions: 'Stojí to za to?', kind: 'yes_no' },
+        type: 'classify',
+      },
+      work('escalate', { outcome: 'yes', step: 'worth_it' }),
+      work('decline', { outcome: 'no', step: 'worth_it' }, { note: '{{ steps.escalate.output.result }}' }),
+      work('file_bug', { outcome: 'bug', step: 'triage' }, { note: '{{ steps.worth_it.output.label }}' }),
+    ])
+    expectIssue(nested, 'Step "decline" references "escalate" in "note", which is on a different path')
+    expectIssue(nested, 'Step "file_bug" references "worth_it" in "note", which is on a different path')
+    assert.equal(nested.length, 2, nested.join(' | '))
+  })
+})
+
+test('the template body keeps a step’s branch and refuses a malformed one', () => {
+  const body = (branch: unknown) => ({
+    graph: { steps: [triage(), work('next', branch)] },
+    name: 'Routed',
+  })
+  const parsed = CreateWorkflowTemplateBodySchema.parse(body({ outcome: 'refund', step: 'triage' }))
+  assert.deepEqual(parsed.graph.steps.map((step) => step.branch), [undefined, { outcome: 'refund', step: 'triage' }])
+  for (const branch of ['refund', null, { step: 'triage' }, { outcome: 'refund', step: 'triage', extra: true }]) {
+    assert.equal(CreateWorkflowTemplateBodySchema.safeParse(body(branch)).success, false, JSON.stringify(branch))
+  }
+})
+
+runDatabaseTest('a branch survives create, update, install and the run snapshot', async (t) => {
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({
+    data: { name: `wf-classify-roundtrip ${randomUUID()}` },
+  })
+  const runIds: string[] = []
+  t.after(async () => {
+    for (const runId of runIds) {
+      await prisma.$executeRaw`
+        DELETE FROM queue_jobs
+        WHERE topic = 'workflow.run.execute' AND payload->>'workflowRunId' = ${runId}
+      `.catch(() => undefined)
+    }
+    await prisma.organization.deleteMany({ where: { id: org.id } })
+    await prisma.$disconnect()
+  })
+  const actorContext = {
+    actionContext: { requestId: 'workflow-classify-roundtrip' },
+    actor: { actorId: randomUUID(), actorType: 'user', roles: ['owner'] },
+    tenant: { organizationId: org.id },
+  } as AuthorizedActionContext
+  const graph = (stopOutcomes: string[]) => CreateWorkflowTemplateBodySchema.parse({
+    graph: {
+      steps: [
+        triage({ source: '{{ workflow.input.text }}', stopOutcomes }),
+        work('refund_lookup', { outcome: 'refund', step: 'triage' }),
+        work('file_bug', { outcome: 'bug', step: 'triage' }),
+      ],
+    },
+    name: 'Routed',
+  }).graph
+  const branches = (value: unknown) =>
+    (value as { steps: Array<{ branch?: unknown; id: string }> }).steps.map((step) => [step.id, step.branch])
+  const expected = [
+    ['triage', undefined],
+    ['refund_lookup', { outcome: 'refund', step: 'triage' }],
+    ['file_bug', { outcome: 'bug', step: 'triage' }],
+  ]
+
+  const created = await createWorkflowTemplate(prisma, actorContext, { graph: graph([]), name: 'Routed' })
+  assert.deepEqual(branches(created.graph), expected)
+  const updated = await updateWorkflowTemplate(
+    prisma, actorContext, created.id, { graph: graph(['other']), name: 'Routed' }, created.version,
+  )
+  assert.deepEqual(branches(updated?.graph), expected)
+
+  const installation = await installWorkflowTemplate(prisma, actorContext, created.id, {})
+  assert.ok(installation)
+  const pinned = await prisma.workflowInstallation.findUniqueOrThrow({
+    select: { pinnedGraphJson: true },
+    where: { id: installation.id },
+  })
+  assert.deepEqual(branches(pinned.pinnedGraphJson), expected)
+
+  const run = await createWorkflowRun(prisma, actorContext, installation.id, { input: { text: 'ahoj' } })
+  assert.ok(run)
+  runIds.push(run.id)
+  const snapshot = await prisma.workflowRun.findUniqueOrThrow({
+    select: { graphSnapshot: true },
+    where: { id: run.id },
+  })
+  assert.deepEqual(branches(snapshot.graphSnapshot), expected)
 })

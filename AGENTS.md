@@ -278,6 +278,12 @@ when one changes, the same turn updates it, not this section.
   on Jev's doubt; a run's completion review and watch disposition do the same.
   Read [`docs/standards/channel-decision-policy.md`](docs/standards/channel-decision-policy.md)
   before changing classification, policy editing or its execution.
+- **Workflow classifier.** A `classify` step asks a decision model one typed
+  question and each outcome is a path; one contract file names the outcomes for
+  the designer, the validator and the worker, a workflow with one is a tree
+  written depth-first whose paths never join, and nothing names the model.
+  Read [`docs/standards/workflow-classifier.md`](docs/standards/workflow-classifier.md)
+  before changing the step, its branches or its card.
 - **A recurring watch keeps one rolling status message.** A sweep that finds
   nothing edits the watch's own status line in place instead of adding a
   message, so ninety-six quiet sweeps a day stay one line.

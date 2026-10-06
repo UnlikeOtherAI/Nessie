@@ -7,7 +7,12 @@ import {
   CANVAS_NODE_WIDTH,
 } from '../../../lib/workflow-designer/constants'
 import { getWorkflowConnectionLayouts } from '../../../lib/workflow-designer/geometry'
-import { parseWorkflowTemplate } from '../../../lib/workflow-designer/template-parsing'
+import {
+  deriveWorkflowTreeConnections,
+  hasWorkflowClassifier,
+  parseWorkflowTemplate,
+} from '../../../lib/workflow-designer/template-parsing'
+import { layoutWorkflowTree } from '../../../lib/workflow-designer/tree-layout'
 import type {
   WorkflowCanvasNode,
   WorkflowConnection,
@@ -18,6 +23,8 @@ const PREVIEW_GAP_X = 42
 const PREVIEW_GAP_Y = 36
 const PREVIEW_PADDING = 28
 const PREVIEW_COLUMNS = 3
+// The compact card's own height (`h-44`): a tree must fit it as well as the width.
+const COMPACT_HEIGHT = 176
 
 export const buildWorkflowPreviewGraph = (
   template: WorkflowTemplateRecord,
@@ -47,6 +54,25 @@ export const buildWorkflowPreviewGraph = (
   )
   // Triggers lead: the picture starts where the workflow does.
   const triggerNodes = parsed.nodes.filter((node) => node.type === 'trigger')
+  // A workflow with a classifier is a tree, and is drawn as one: its paths
+  // come from the steps themselves and each outcome gets its own row.
+  if (hasWorkflowClassifier(template.graph.steps)) {
+    const triggerIds = new Set(triggerNodes.map((node) => node.id))
+    const connections = [
+      ...parsed.connections.filter((connection) => triggerIds.has(connection.fromNodeId)),
+      ...deriveWorkflowTreeConnections(
+        template.graph.steps,
+        new Set(template.graph.steps.map((step) => step.id)),
+      ),
+    ]
+    const tree = layoutWorkflowTree([...triggerNodes, ...graphNodes], connections)
+    return {
+      connections,
+      height: tree.height + PREVIEW_PADDING * 2,
+      nodes: tree.nodes.map((node) => ({ ...node, x: node.x + PREVIEW_PADDING, y: node.y + PREVIEW_PADDING })),
+      width: tree.width + PREVIEW_PADDING * 2,
+    }
+  }
   const nodes = [...triggerNodes, ...graphNodes].map((node, index) => ({
     ...node,
     x: PREVIEW_PADDING + (index % PREVIEW_COLUMNS) * (CANVAS_NODE_WIDTH + PREVIEW_GAP_X),
@@ -105,7 +131,7 @@ export const WorkflowTemplatePreviewCanvas = ({
     () => getWorkflowConnectionLayouts(graph.nodes, graph.connections),
     [graph],
   )
-  const scale = compact ? Math.min(0.56, 480 / graph.width) : 1
+  const scale = compact ? Math.min(0.56, 480 / graph.width, COMPACT_HEIGHT / graph.height) : 1
   const dragStateRef = useRef<null>(null)
 
   return (

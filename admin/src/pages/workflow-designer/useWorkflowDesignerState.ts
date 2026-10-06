@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MutableRefObject } from 'react'
+import { WORKFLOW_CLASSIFIER_KINDS } from '@nessie/schemas'
 import { useAgents } from '../../facades/agents/hooks'
 import { useChannels } from '../../facades/channels/hooks'
 import { useTools } from '../../facades/tools/hooks'
@@ -12,7 +13,12 @@ import {
   WORKFLOW_TRIGGER_TYPE_LABELS,
 } from '../../lib/workflow-designer/constants'
 import { formatJson, readJsonObject } from '../../lib/workflow-designer/json'
-import { getLinearWorkflowNodes } from '../../lib/workflow-designer/canvas-structure'
+import { getWorkflowUpstreamNodes } from '../../lib/workflow-designer/canvas-structure'
+import {
+  buildClassifierPreset,
+  CLASSIFIER_SOURCE_ID,
+  pruneClassifierConnections,
+} from '../../lib/workflow-designer/classifier'
 import {
   getWorkflowNodeInitialConfig,
   getWorkflowNodeLabel,
@@ -26,8 +32,11 @@ import type {
   WorkflowConnection,
 } from '../../lib/workflow-designer/types'
 
-/** Where a new step goes, and the step it follows when it was added from one's "+". */
-export type StepPlacement = { afterNodeId?: string; x: number; y: number }
+/**
+ * Where a new step goes, and the step it follows when it was added from one's
+ * "+" — with the outcome, when that step is a classifier.
+ */
+export type StepPlacement = { afterNodeId?: string; afterPort?: string; x: number; y: number }
 
 type UseWorkflowDesignerStateInput = {
   /** Where the next step lands — the middle of the view, stepped by `offset`. */
@@ -116,10 +125,36 @@ export const useWorkflowDesignerState = ({
     [t],
   )
 
+  // The classifier's menu rows are the three kinds of question, each placing
+  // a card already set up for it. In a step's settings the classifier is one
+  // source — the answer type is a setting there, not a different step.
+  const classifierPresets = useMemo(
+    () =>
+      WORKFLOW_CLASSIFIER_KINDS.map((kind) => ({
+        config: buildClassifierPreset(kind),
+        label: t(`classify.kind.${kind}`),
+        meta: t(`classify.kindHelp.${kind}`),
+        nodeLabel: t(`classify.defaultLabel.${kind}`),
+        nodeType: 'classifier' as const,
+        sourceId: kind,
+      })),
+    [t],
+  )
+  const classifierSources = useMemo(
+    () => [{ config: {}, label: t('classifier'), nodeType: 'classifier' as const, sourceId: CLASSIFIER_SOURCE_ID }],
+    [t],
+  )
+
   const selectedNode = useMemo(
     () => nodes.find((node) => node.id === selectedNodeId),
     [nodes, selectedNodeId],
   )
+
+  // Editing a classifier can remove an outcome or make it stop; the
+  // connection that left it goes with it.
+  useEffect(() => {
+    setConnections((current) => pruneClassifierConnections(nodes, current))
+  }, [nodes])
 
   useEffect(() => {
     if (!selectedNode) {
@@ -138,14 +173,21 @@ export const useWorkflowDesignerState = ({
     }
   }, [nodes, selectedNodeId])
 
-  const sourcesFor = (nodeType: WorkflowCanvasNode['type']) =>
+  const sourcesFor = (nodeType: WorkflowCanvasNode['type']): Array<{
+    config: Record<string, unknown>
+    label: string
+    meta?: string
+    sourceId: string
+  }> =>
     nodeType === 'agent'
       ? topLevelAgentSources
       : nodeType === 'tool'
         ? toolNodeSources
         : nodeType === 'transform'
           ? transformNodeSources
-          : triggerNodeSources
+          : nodeType === 'classifier'
+            ? classifierSources
+            : triggerNodeSources
 
   const selectedNodeSource = useMemo(() => {
     if (!selectedNode) {
@@ -155,8 +197,8 @@ export const useWorkflowDesignerState = ({
     return sourcesFor(selectedNode.type).find(
       (source) => source.sourceId === selectedNode.sourceId,
     )
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- sourcesFor reads the four memoised lists below.
-  }, [selectedNode, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sourcesFor reads the five memoised lists below.
+  }, [classifierSources, selectedNode, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
 
   const selectedNodeSourceOptions = useMemo(() => {
     if (!selectedNode) {
@@ -164,11 +206,11 @@ export const useWorkflowDesignerState = ({
     }
 
     return sourcesFor(selectedNode.type)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- sourcesFor reads the four memoised lists below.
-  }, [selectedNode, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sourcesFor reads the five memoised lists below.
+  }, [classifierSources, selectedNode, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
 
-  // The Add step menu: the triggers, the tools, the converter and the
-  // agents, each a group of rows. A row places that step and says under its
+  // The Add step menu: the triggers, the tools, the converter, the classifier
+  // and the agents, each a group of rows. A row places that step and says under its
   // name what the step does — a tool's description, an agent's role; the one
   // doorway out is New agent, which comes back here with a return address.
   const stepMenuGroups = useMemo<StepMenuGroup[]>(() => {
@@ -218,6 +260,13 @@ export const useWorkflowDesignerState = ({
         label: t('transform'),
       },
       {
+        emptyLabel: '',
+        icon: 'listTree',
+        items: rows(classifierPresets, 'listTree'),
+        key: 'classifier',
+        label: t('classifier'),
+      },
+      {
         createItem: {
           icon: 'plus',
           key: 'new-agent',
@@ -232,7 +281,10 @@ export const useWorkflowDesignerState = ({
         label: t('agents'),
       },
     ]
-  }, [returnTo, t, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
+  }, [
+    classifierPresets, returnTo, t, topLevelAgentSources, toolNodeSources, transformNodeSources,
+    triggerNodeSources,
+  ])
 
   // Each step's agent's or tool's own name, for the line under its name on
   // the canvas when the step was named for what it does.
@@ -259,7 +311,10 @@ export const useWorkflowDesignerState = ({
     }
 
     const nodeType = item.nodeType
-    const source = sourcesFor(nodeType).find((entry) => entry.sourceId === item.key)
+    const preset = nodeType === 'classifier'
+      ? classifierPresets.find((entry) => entry.sourceId === item.key)
+      : undefined
+    const source = preset ?? sourcesFor(nodeType).find((entry) => entry.sourceId === item.key)
     let position: CanvasPoint
     if (placement) {
       position = { x: placement.x, y: placement.y }
@@ -277,20 +332,32 @@ export const useWorkflowDesignerState = ({
       {
         id: nodeId,
         config: source?.config ?? {},
-        label: source?.label ?? item.label,
-        meta: source?.meta ?? item.meta,
-        sourceId: item.key,
+        label: preset?.nodeLabel ?? source?.label ?? item.label,
+        // A classifier's card reads its answer type from its settings.
+        meta: preset ? undefined : source?.meta ?? item.meta,
+        sourceId: preset ? CLASSIFIER_SOURCE_ID : item.key,
         type: nodeType,
         x: position.x,
         y: position.y,
       },
     ])
     const afterNodeId = placement?.afterNodeId
+    const afterPort = placement?.afterPort
     if (afterNodeId) {
+      // One connection per connector: a classifier's is the outcome's own.
       setConnections((currentConnections) =>
-        currentConnections.some((connection) => connection.fromNodeId === afterNodeId)
+        currentConnections.some((connection) =>
+          connection.fromNodeId === afterNodeId && (connection.fromPort ?? null) === (afterPort ?? null))
           ? currentConnections
-          : [...currentConnections, { fromNodeId: afterNodeId, id: crypto.randomUUID(), toNodeId: nodeId }],
+          : [
+              ...currentConnections,
+              {
+                fromNodeId: afterNodeId,
+                ...(afterPort ? { fromPort: afterPort } : {}),
+                id: crypto.randomUUID(),
+                toNodeId: nodeId,
+              },
+            ],
       )
     }
     setSelectedNodeId(nodeId)
@@ -375,19 +442,14 @@ export const useWorkflowDesignerState = ({
     setSelectedNodeConfigError(null)
   }
 
-  // Non-trigger nodes that execute before the selected node in the linear
-  // order — these are the step outputs the selected node can reference via
-  // `{{steps.<id>.output}}` bindings.
+  // The steps on the selected node's own path back to the start — these are
+  // the step outputs it can reference via `{{steps.<id>.output}}` bindings.
   const selectedNodeUpstreamSteps = useMemo(() => {
     if (!selectedNode || selectedNode.type === 'trigger') {
       return []
     }
 
-    const orderedSteps = getLinearWorkflowNodes(nodes, connections).filter(
-      (node) => node.type !== 'trigger',
-    )
-    const selectedIndex = orderedSteps.findIndex((node) => node.id === selectedNode.id)
-    return selectedIndex > 0 ? orderedSteps.slice(0, selectedIndex) : []
+    return getWorkflowUpstreamNodes(nodes, connections, selectedNode.id)
   }, [connections, nodes, selectedNode])
 
   const handleSelectedNodeConfigChange = (value: string) => {
