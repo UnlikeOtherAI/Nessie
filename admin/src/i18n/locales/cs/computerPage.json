@@ -78,6 +78,7 @@
     "apps": "Aplikace, které agenti smějí používat",
     "appsNone": "Zatím žádné aplikace",
     "models": "AI, která běží na tomto počítači",
+    "modelsNone": "Zatím na něm není připravený žádný model",
     "manageModels": "Vypnout nebo zapnout"
   },
   "agents": {

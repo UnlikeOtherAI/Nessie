@@ -58,7 +58,12 @@ const SessionRow = ({ actions, now, pending, session }: SessionRowProps) => {
   )
 }
 
-type ComputerSessionsTabProps = { actions: ComputerPageActions; computer: ComputerDetail; now: number; pending: boolean }
+type ComputerSessionsTabProps = {
+  actions: ComputerPageActions
+  computer: ComputerDetail
+  now: number
+  pending: boolean
+}
 
 /**
  * Sessions: the command windows and coding tools agents opened on this

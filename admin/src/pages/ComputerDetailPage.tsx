@@ -5,7 +5,9 @@ import { formatAccountId, type PreparedExecutorAccessChangeResponse } from '@nes
 import { ExecutorDesktopCompanionPanel } from '../components/features/executors/ExecutorDesktopCompanionPanel'
 import type { PreparedExecutorPromotion } from '../components/features/executors/ExecutorDraftsDialog'
 import { ExecutorLocalMcpPanel } from '../components/features/executors/ExecutorLocalMcpPanel'
-import { ExecutorAccessChangeDialog, ExecutorPromotionDialog } from '../components/features/executors/ExecutorReviewDialogs'
+import {
+  ExecutorAccessChangeDialog, ExecutorPromotionDialog,
+} from '../components/features/executors/ExecutorReviewDialogs'
 import { ExecutorStandingAccessPanel } from '../components/features/executors/ExecutorStandingAccessPanel'
 import { ComputerPage } from '../components/features/executors/home/ComputerPage'
 import { ComputerRenameDialog } from '../components/features/executors/home/ComputerRenameDialog'
@@ -99,16 +101,19 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
     onShare: (change) => {
       if (teamId) run(() => share.mutateAsync({ change, executorId, teamId }), t('errors.share'))
     },
-    ...(data.computer?.models.length ? { onManageModels: () => setPanel('models') } : {}),
+    ...(data.computer?.models ? { onManageModels: () => setPanel('models') } : {}),
     ...(shell.runtime === 'tauri' ? { onOpenDevice: () => setPanel('device') } : {}),
   }
-  const pending = [prepare, preparePromotion, setAgent, share, closeSession, endLease].some((mutation) => mutation.isPending)
+  const pending = [prepare, preparePromotion, setAgent, share, closeSession, endLease]
+    .some((mutation) => mutation.isPending)
   const list = data.hostSessions
   if (!data.computer) return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader backLabel={t('back')} onBack={onBack} title={t('fallbackTitle')} />
-      <QueryState className="flex flex-1 items-center justify-center" emptyLabel={t('missing')} errorLabel={t(accessErrorKey(data.accessError))}
-        isEmpty loadingLabel={t('loading')} query={data.status}>{() => null}</QueryState>
+      <QueryState className="flex flex-1 items-center justify-center" emptyLabel={t('missing')}
+        errorLabel={t(accessErrorKey(data.accessError))} isEmpty loadingLabel={t('loading')} query={data.status}>
+        {() => null}
+      </QueryState>
     </div>
   )
   const computer = data.computer

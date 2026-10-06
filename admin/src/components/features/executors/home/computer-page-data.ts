@@ -36,8 +36,8 @@ export type ComputerSources = {
   hostSessions: HostSession[]
   /** Live local-app use on it; only its administrators are answered. */
   leases: ExecutorMachineLeaseRecord[] | null
-  /** The names of the AI models it runs itself. */
-  models: string[]
+  /** The names of the AI models it runs itself; null when it has no local model connection. */
+  models: string[] | null
   /** A person's name, from the team directory. */
   personName: (userId: string) => string
   record: ExecutorRecordResponse
@@ -143,7 +143,8 @@ const sessionsFor = (sources: ComputerSources): ComputerSession[] => {
     updatedAt: session.updatedAt,
   }))
   const known = new Set(reported.map((session) => session.id))
-  const watchable = sources.hostSessions.filter((session) => !known.has(session.sessionId)).map((session): ComputerSession => {
+  const unreported = sources.hostSessions.filter((session) => !known.has(session.sessionId))
+  const watchable = unreported.map((session): ComputerSession => {
     const status = SESSION_STATUS[session.status]
     return {
       agent: null, canClose: false, canOpen: true, closing: false, existing: session.origin === 'external',
@@ -163,7 +164,8 @@ export const toComputerDetail = (sources: ComputerSources): ComputerDetail => {
   const canManage = access.canManage
   const [presence, condition] = PRESENCE[record.status]
   const owner = sharing
-    ? sharing.people.find((person) => person.userId === sharing.ownerUserId)?.name ?? sources.personName(sharing.ownerUserId)
+    ? sharing.people.find((person) => person.userId === sharing.ownerUserId)?.name
+      ?? sources.personName(sharing.ownerUserId)
     : ''
   const sessions = sessionsFor(sources)
   const agentChoices = canManage && sources.agentGrants?.rule === 'listed'
@@ -207,7 +209,8 @@ export const toComputerDetail = (sources: ComputerSources): ComputerDetail => {
     sessionsUnchecked: canManage && codingSessionsUnchecked(access),
     sharing: canManage && sharing ? {
       candidates: {
-        people: sharing.availablePeople.filter((person) => !sharing.people.some((entry) => entry.userId === person.userId))
+        people: sharing.availablePeople
+          .filter((person) => !sharing.people.some((entry) => entry.userId === person.userId))
           .map((person) => ({ id: person.userId, name: person.name })),
         projects: sharing.availableProjects
           .filter((project) => !sharing.projects.some((entry) => entry.projectId === project.projectId))
