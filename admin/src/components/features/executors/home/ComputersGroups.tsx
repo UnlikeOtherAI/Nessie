@@ -21,7 +21,9 @@ const heardFrom = (iso: string | undefined, now: number): string => {
   return `heard from ${Math.round(hours / 24)} days ago`
 }
 
-const ComputerRow = ({ computer, now, path }: { computer: ComputerSummary; now: number; path: (id: string) => string }) => {
+type ComputerRowProps = { computer: ComputerSummary; now: number; path: (id: string) => string }
+
+const ComputerRow = ({ computer, now, path }: ComputerRowProps) => {
   const presence = PRESENCE[computer.presence]
   const facts = [
     OS_LABELS[computer.os],
