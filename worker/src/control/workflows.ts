@@ -635,7 +635,7 @@ const releaseWorkflowOverlapSlot = async (
 export const executeWorkflowRun = async (
   execution: {
     actorContext: AuthorizedActionContext
-    /** Jev, for `classify` steps. Absent when the installation is not on Ledger. */
+    /** The decision model `classify` steps ask. Absent when the installation is not on Ledger. */
     classifier?: ClassifierModelClient
     ledgerIdentity: LedgerIdentityService | null
     prisma: PrismaClient
@@ -1088,7 +1088,7 @@ export const executeWorkflowRun = async (
     }
 
     if (runtimeStepType === 'classify') {
-      // One typed question for Jev. Its outcome is what the `branch` gate
+      // One typed question for the decision model. Its outcome is what the `branch` gate
       // above reads for every step on one of this classifier's paths.
       const classified = await runWorkflowClassifyStep({
         actorContext,

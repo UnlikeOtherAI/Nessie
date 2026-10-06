@@ -178,7 +178,7 @@ test('255 Choice options are forwarded intact', async () => {
 })
 
 // One typed question (`classify`): the same endpoint, credential, signature,
-// limits and metering as `evaluate`, for the three answer types Jev supports.
+// limits and metering as `evaluate`, for the three answer types the protocol has.
 const typedUsage = request.usage
 type EvaluateBody = { model: string; questions: Record<string, unknown>; state: unknown }
 const answering = (

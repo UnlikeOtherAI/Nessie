@@ -21,12 +21,13 @@ import { executeWorkflowRun } from '../../src/control/workflows.js'
 import { loadWorkflowGraph } from '../../src/run/workflows.js'
 import { runDatabaseTest } from './support.js'
 
-// The classify step against the real executor: the path Jev's answer selects
-// runs, every other path ends `skipped`, and the run still completes. Jev is
-// the one thing scripted — a fake `ClassifierModelClient` — so every step
-// status, every state write and every summary asserted here is the worker's
-// own. Assertions are scoped to this file's seed; the only queue rows these
-// paths write are the terminal events and one start job, cleaned up by run id.
+// The classify step against the real executor: the path the answer selects
+// runs, every other path ends `skipped`, and the run still completes. The
+// decision model is the one thing scripted — a fake `ClassifierModelClient` —
+// so every step status, every state write and every summary asserted here is
+// the worker's own. Assertions are scoped to this file's seed; the only queue
+// rows these paths write are the terminal events and one start job, cleaned up
+// by run id.
 
 type Seed = {
   installationId: string
@@ -114,8 +115,8 @@ const actorContextOf = (seed: Seed): AuthorizedActionContext => ({
 type ClassifyInput = Parameters<ClassifierModelClient['classify']>[0]
 type ClassifyAnswer = Awaited<ReturnType<ClassifierModelClient['classify']>>
 
-/** Jev, scripted: one answer (or failure) per question, by its instructions. */
-const scriptedJev = (script: Record<string, ClassifyAnswer | Error>) => {
+/** The decision model, scripted: one answer (or failure) per question, by its instructions. */
+const scriptedClassifier = (script: Record<string, ClassifyAnswer | Error>) => {
   const calls: ClassifyInput[] = []
   const classifier: ClassifierModelClient = {
     classify: async (input) => {
@@ -224,7 +225,7 @@ const chose = (label: 'Other' | 'Vrácení peněz' | '不具合', probability = 
 const refund = { outcome: 'refund', step: 'triage' }
 const bug = { outcome: 'bug', step: 'triage' }
 
-runDatabaseTest('the path Jev chose runs, the others end skipped, and the run completes', async (t) => {
+runDatabaseTest('the chosen path runs, the others end skipped, and the run completes', async (t) => {
   const prisma = new PrismaClient()
   const seed = await seedInstallation(prisma)
   const run = await seedRun(prisma, seed, {
@@ -245,9 +246,9 @@ runDatabaseTest('the path Jev chose runs, the others end skipped, and the run co
     await cleanup(prisma, [seed], [run.id])
     await prisma.$disconnect()
   })
-  const jev = scriptedJev({ [TRIAGE_QUESTION]: chose('Vrácení peněz') })
+  const scripted = scriptedClassifier({ [TRIAGE_QUESTION]: chose('Vrácení peněz') })
 
-  await execute(prisma, seed, run.id, jev.classifier)
+  await execute(prisma, seed, run.id, scripted.classifier)
 
   assert.deepEqual(await statusesOf(prisma, run.id), [
     'fetch:completed',
@@ -278,15 +279,15 @@ runDatabaseTest('the path Jev chose runs, the others end skipped, and the run co
     refund_note: 'Refund for: Vrácení peněz',
   })
 
-  // Jev was asked once, about the resolved source, as the person who started the run.
-  assert.equal(jev.calls.length, 1)
-  assert.equal(jev.calls[0]?.state, MESSAGE)
-  assert.equal(jev.calls[0]?.usage.organizationId, seed.organizationId)
-  assert.equal(jev.calls[0]?.usage.teamId, seed.teamId)
-  assert.equal(jev.calls[0]?.usage.userId, seed.userId)
-  assert.equal(jev.calls[0]?.usage.runId, run.id)
-  assert.equal(jev.calls[0]?.usage.correlationId, run.id)
-  assert.equal(jev.calls[0]?.usage.requestId, `workflow-classifier:${steps['triage']?.id}`)
+  // The model was asked once, about the resolved source, as the person who started the run.
+  assert.equal(scripted.calls.length, 1)
+  assert.equal(scripted.calls[0]?.state, MESSAGE)
+  assert.equal(scripted.calls[0]?.usage.organizationId, seed.organizationId)
+  assert.equal(scripted.calls[0]?.usage.teamId, seed.teamId)
+  assert.equal(scripted.calls[0]?.usage.userId, seed.userId)
+  assert.equal(scripted.calls[0]?.usage.runId, run.id)
+  assert.equal(scripted.calls[0]?.usage.correlationId, run.id)
+  assert.equal(scripted.calls[0]?.usage.requestId, `workflow-classifier:${steps['triage']?.id}`)
 
   const finished = await prisma.workflowRun.findUniqueOrThrow({ where: { id: run.id } })
   assert.equal(finished.status, 'completed')
@@ -304,7 +305,7 @@ runDatabaseTest('a nested classifier under an outcome that was not taken is skip
       {
         branch: bug,
         id: 'severity',
-        // No source: Jev reads the run's input and what finished steps left.
+        // No source: the classifier reads the run's input and what finished steps left.
         input: { instructions: SEVERITY_QUESTION, kind: 'yes_no', threshold: 60 },
         title: 'Severity',
         type: 'classify',
@@ -321,7 +322,7 @@ runDatabaseTest('a nested classifier under an outcome that was not taken is skip
   })
 
   // Triage takes the refund path: the nested classifier is never asked.
-  const first = scriptedJev({ [TRIAGE_QUESTION]: chose('Vrácení peněz') })
+  const first = scriptedClassifier({ [TRIAGE_QUESTION]: chose('Vrácení peněz') })
   await execute(prisma, seed, untaken.id, first.classifier)
 
   assert.deepEqual(await statusesOf(prisma, untaken.id), [
@@ -336,7 +337,7 @@ runDatabaseTest('a nested classifier under an outcome that was not taken is skip
   assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: untaken.id } })).status, 'completed')
 
   // Triage takes the bug path: the nested classifier decides between its own two.
-  const second = scriptedJev({
+  const second = scriptedClassifier({
     [SEVERITY_QUESTION]: { type: 'boolean', probability: 0.88 },
     [TRIAGE_QUESTION]: chose('不具合'),
   })
@@ -359,7 +360,7 @@ runDatabaseTest('a nested classifier under an outcome that was not taken is skip
 
   // The default state is the run's input and the completed steps only — the
   // skipped refund step is absent — and the installation's secret reference,
-  // which a step output carried verbatim, does not leave for Jev.
+  // which a step output carried verbatim, does not leave for the model.
   const state = second.calls[1]?.state as { input: unknown; steps: Record<string, unknown> }
   assert.deepEqual(state.input, { ticket: 'T-2' })
   assert.deepEqual(Object.keys(state.steps).sort(), ['fetch', 'triage'])
@@ -395,22 +396,22 @@ runDatabaseTest('a classifier whose outcome carries no steps completes the run',
     await cleanup(prisma, [seed], [gated.id, alone.id])
     await prisma.$disconnect()
   })
-  const jev = scriptedJev({ [gate.input.instructions]: { type: 'boolean', probability: 0.08 } })
+  const scripted = scriptedClassifier({ [gate.input.instructions]: { type: 'boolean', probability: 0.08 } })
 
   // "No" stops: the one step on "yes" is skipped and nothing is left to do.
-  await execute(prisma, seed, gated.id, jev.classifier)
+  await execute(prisma, seed, gated.id, scripted.classifier)
   assert.deepEqual(await statusesOf(prisma, gated.id), ['gate:completed', 'notify:skipped'])
   assert.equal(((await stepRunsOf(prisma, gated.id))['gate']?.output as { outcome: string }).outcome, 'no')
   assert.deepEqual(await stateOf(prisma, seed), {})
   assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: gated.id } })).status, 'completed')
 
   // A classifier that is the last step ends the run with its own answer.
-  await execute(prisma, seed, alone.id, jev.classifier)
+  await execute(prisma, seed, alone.id, scripted.classifier)
   assert.deepEqual(await statusesOf(prisma, alone.id), ['gate:completed'])
   const finished = await prisma.workflowRun.findUniqueOrThrow({ where: { id: alone.id } })
   assert.equal(finished.status, 'completed')
-  assert.equal(finished.summary, 'Jev answered "No" (8% likely yes).')
-  assert.equal(jev.calls[1]?.state, 'dekuju, vse v poradku :)')
+  assert.equal(finished.summary, 'Classifier answered "No" (8% likely yes).')
+  assert.equal(scripted.calls[1]?.state, 'dekuju, vse v poradku :)')
 })
 
 runDatabaseTest('a classifier that fails fails the run and leaves the rest skipped', async (t) => {
@@ -442,24 +443,24 @@ runDatabaseTest('a classifier that fails fails the run and leaves the rest skipp
     assert.equal(finished.summary, summary)
   }
 
-  // Jev is unreachable: the step fails with what the provider said.
-  await execute(prisma, seed, unavailable.id, scriptedJev({
+  // The decision model is unreachable: the step fails with what the provider said.
+  await execute(prisma, seed, unavailable.id, scriptedClassifier({
     [TRIAGE_QUESTION]: new Error('vercel evaluate request failed with HTTP 503: upstream unavailable'),
   }).classifier)
   await expectFailed(
     unavailable.id,
-    'Jev could not answer: vercel evaluate request failed with HTTP 503: upstream unavailable',
+    'The decision model could not answer: vercel evaluate request failed with HTTP 503: upstream unavailable',
   )
 
-  // An installation on a direct provider endpoint has no Jev, and no other model stands in.
+  // An installation on a direct provider endpoint has no decision model, and no other model stands in.
   await execute(prisma, seed, offLedger.id)
   await expectFailed(
     offLedger.id,
-    'This step asks Jev, which is reached through Ledger. This installation is not connected to Ledger, so the step cannot run.',
+    'This step needs a decision model, which an installation reaches through Ledger. This installation is not connected to Ledger, so the step cannot run.',
   )
 
   // An answer naming an option the step does not have is not a path.
-  await execute(prisma, seed, invented.id, scriptedJev({
+  await execute(prisma, seed, invented.id, scriptedClassifier({
     [TRIAGE_QUESTION]: { type: 'choice', choice: 'Shipping', probabilities: { Shipping: 1 } },
   }).classifier)
   await expectFailed(invented.id, 'The answer names an option this step does not have.')
@@ -487,7 +488,7 @@ runDatabaseTest('a stored branch that does not parse fails closed', async (t) =>
     await prisma.$disconnect()
   })
 
-  await execute(prisma, seed, run.id, scriptedJev({ [TRIAGE_QUESTION]: chose('Vrácení peněz') }).classifier)
+  await execute(prisma, seed, run.id, scriptedClassifier({ [TRIAGE_QUESTION]: chose('Vrácení peněz') }).classifier)
 
   // Neither run on every path nor quietly skipped: the step fails, and so does the run.
   assert.deepEqual(await statusesOf(prisma, run.id), [
@@ -552,7 +553,7 @@ runDatabaseTest('a branch survives authoring, the installation pin and the run s
 
   // And it is the snapshot's branch the executor follows.
   const installation = { ...seed, installationId: installed.installation.id }
-  await execute(prisma, installation, started.id, scriptedJev({ [TRIAGE_QUESTION]: chose('不具合') }).classifier)
+  await execute(prisma, installation, started.id, scriptedClassifier({ [TRIAGE_QUESTION]: chose('不具合') }).classifier)
   assert.deepEqual(await statusesOf(prisma, started.id), [
     'triage:completed',
     'refund_note:skipped',

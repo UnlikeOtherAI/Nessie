@@ -1,13 +1,14 @@
 /**
- * The `classify` step: one typed question for Jev whose outcome selects the
- * path a workflow run takes (docs/standards/workflow-classifier.md). A sibling
- * module rather than a case in the executor's type switch (the 500-line cap).
+ * The `classify` step: one typed question for the decision model, whose
+ * outcome selects the path a workflow run takes
+ * (docs/standards/workflow-classifier.md). A sibling module rather than a case
+ * in the executor's type switch (the 500-line cap).
  *
  * The configuration, the question, and how an answer becomes an outcome all
  * come from the one contract in `@nessie/schemas`; this module only decides
- * what Jev reads, attributes the call, and turns a failure into a sentence a
- * workflow author can act on. A failure fails the step — there is no other
- * model to fall back to, and a guessed path would run the wrong work.
+ * what the model reads, attributes the call, and turns a failure into a
+ * sentence a workflow author can act on. A failure fails the step — there is
+ * no other model to fall back to, and a guessed path would run the wrong work.
  */
 import { randomUUID } from 'node:crypto'
 
@@ -36,11 +37,12 @@ import { redactWorkflowSecretValues, validateWorkflowClassifierInput } from '@ne
 import { markWorkflowStepRunStarted, startWorkflowStepLeaseHeartbeat } from '../run/workflows.js'
 
 // A workflow waits for its answer rather than racing a person's reply, so it
-// allows Jev longer than a conversation does; still far inside the step lease.
+// allows the model longer than a conversation does; still far inside the step
+// lease.
 const WORKFLOW_CLASSIFIER_TIMEOUT_MS = 30_000
 
-const NO_JEV_SUMMARY =
-  'This step asks Jev, which is reached through Ledger. This installation is not connected to Ledger, so the step cannot run.'
+const NO_DECISION_MODEL_SUMMARY =
+  'This step needs a decision model, which an installation reaches through Ledger. This installation is not connected to Ledger, so the step cannot run.'
 
 /**
  * Whether a step's path was taken. `invalid` is a stored marker that does not
@@ -58,10 +60,11 @@ export const gateWorkflowStepBranch = (
 }
 
 /**
- * What Jev reads: the step's own `source` when it names one, otherwise the
- * run's input and what every finished step left behind. Jev is an external
- * sink, so nothing leaves before the workflow's secret references are
- * redacted — a persisted step output can still carry one verbatim.
+ * What the classifier reads: the step's own `source` when it names one,
+ * otherwise the run's input and what every finished step left behind. The
+ * decision model is an external sink, so nothing leaves before the workflow's
+ * secret references are redacted — a persisted step output can still carry
+ * one verbatim.
  */
 export const buildWorkflowClassifierState = (input: {
   source: unknown
@@ -82,7 +85,7 @@ export const buildWorkflowClassifierState = (input: {
         },
     input.taintedRefs,
   )
-  // Jev takes text, a record or a list; any other JSON value travels as its text.
+  // The protocol takes text, a record or a list; any other JSON value travels as its text.
   return typeof state === 'string' || (typeof state === 'object' && state !== null)
     ? (state as ClassifierState)
     : JSON.stringify(state)
@@ -113,24 +116,26 @@ export const buildWorkflowClassifierUsage = (input: {
 }
 
 const summarizeOutcome = (result: WorkflowClassifierResult): string => {
-  if (result.kind === 'score') return `Jev scored this ${result.value} out of 100: "${result.label}".`
-  if (result.kind === 'yes_no') return `Jev answered "${result.label}" (${result.value}% likely yes).`
+  if (result.kind === 'score') return `Classifier scored this ${result.value} out of 100: "${result.label}".`
+  if (result.kind === 'yes_no') return `Classifier answered "${result.label}" (${result.value}% likely yes).`
   return result.confident
-    ? `Jev chose "${result.label}" (${result.value}% sure).`
-    : `Jev was not sure: its best option reached ${result.value}%.`
+    ? `Classifier chose "${result.label}" (${result.value}% sure).`
+    : `Classifier was not sure: its best option reached ${result.value}%.`
 }
 
 export const describeWorkflowClassifierFailure = (error: unknown): string => {
   if (error instanceof DecisionInputLimitError) {
-    return `What this step reads is larger than Jev accepts (${DECISION_QUESTION_MAX_BYTES / 1000} KB together with the question). Narrow its source to the part Jev needs.`
+    return `The classifier's source is larger than the decision model accepts (${DECISION_QUESTION_MAX_BYTES / 1000} KB together with the question) — narrow what it reads.`
   }
   if (error instanceof WorkflowClassifierAnswerError) return error.message
   if (error instanceof LedgerAttributionError) {
     // Ledger signs every call as a person in a team. A run a trigger started
     // carries a service actor, so there is nobody to ask as.
-    return 'Jev could not be asked: Ledger needs the person and team a run acts for, and this run does not carry both — a run a trigger started has no person.'
+    return 'The decision model could not be asked: Ledger needs the person and team a run acts for, and this run does not carry both — a run a trigger started has no person.'
   }
-  return error instanceof Error && error.message ? `Jev could not answer: ${error.message}` : 'Jev could not answer.'
+  return error instanceof Error && error.message
+    ? `The decision model could not answer: ${error.message}`
+    : 'The decision model could not answer.'
 }
 
 export type WorkflowClassifyStepResult =
@@ -153,7 +158,7 @@ export const runWorkflowClassifyStep = async (input: {
   workflowInput: unknown
   workflowRunId: string
 }): Promise<WorkflowClassifyStepResult> => {
-  // The question leaves for Jev as well as the source, and a step input written
+  // The question leaves for the model as well as the source, and a step input written
   // before the secret boundary existed can carry a reference verbatim.
   const stepInput = redactWorkflowSecretValues(input.stepInput, input.taintedRefs) as Record<string, unknown>
   const config = WorkflowClassifierConfigSchema.safeParse(stepInput)
@@ -164,7 +169,7 @@ export const runWorkflowClassifyStep = async (input: {
       summary: validateWorkflowClassifierInput(input.stepRun.title, stepInput).join(' '),
     }
   }
-  if (!input.classifier) return { ok: false, summary: NO_JEV_SUMMARY }
+  if (!input.classifier) return { ok: false, summary: NO_DECISION_MODEL_SUMMARY }
 
   const leaseOwnerId = randomUUID()
   await markWorkflowStepRunStarted(input.prisma, {
