@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { InferenceResult, InvocationRecord } from '@nessie/runtime'
-import { createBrowserBoundaryReviewer } from './browser-boundary-reviewer.js'
 
 const page = { title: 'Orders', url: 'https://shop.example/orders', role: 'link', name: 'Invoice', labels: [] }
 

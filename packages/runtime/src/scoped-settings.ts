@@ -1,4 +1,3 @@
-import { additiveBrowserFinancialSites, BROWSER_FINANCIAL_BLOCKED_SITES_KEY } from './browser-financial-sites.js'
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 
@@ -287,14 +286,7 @@ export const writeScopedSetting = async (
       select: { id: true },
     })
 
-    let value = input.value
-    if (input.key === BROWSER_FINANCIAL_BLOCKED_SITES_KEY) {
-      try { value = additiveBrowserFinancialSites(input.scope, current.value, value) }
-      catch (error) {
-        throw new ScopedSettingError(SCOPED_SETTING_ERROR_CODES.SCOPE_TARGET_MISMATCH,
-          error instanceof Error ? error.message : 'Invalid blocked browser sites.')
-      }
-    }
+    const value = input.value
     const data = {
       locked: input.locked,
       updatedByUserId: input.updatedByUserId,

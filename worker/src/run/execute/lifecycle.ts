@@ -19,7 +19,6 @@ import { parseAgentRunLimits } from '../run-budget.js'
 import type { ReplyPlacement, RunContext } from './types.js'
 import { cleanupRunResumeState, cleanupTerminalRun } from './terminal-cleanup.js'
 import { admitRunAgentCore } from './agent-core-admission.js'
-import { resolveRunFinancialBoundary } from './financial-boundary.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { loadCommsConversationIdForThread } from './comms-conversation-context.js'
 /**
@@ -406,7 +405,6 @@ export const loadRunContext = async (
           deletedAt: true,
           effort: true,
           executionMode: true,
-          financialBoundary: true,
           id: true,
           model: true,
           localInferenceBindingId: true,
@@ -505,12 +503,7 @@ export const loadRunContext = async (
       : Promise.resolve([]),
     loadCommsConversationIdForThread(prisma, run.thread.id),
   ])
-  // The run's drafts-only boundary, resolved once for the whole run (`financial-boundary.ts`).
-  const { financialBoundary: agentBoundary, ...agent } = run.agent
-  const financialBoundary = await resolveRunFinancialBoundary(prisma, {
-    agentBoundary, agentId: agent.id, messageIds: [payload.messageId, ...(payload.batchMessageIds ?? [])],
-    runBoundary: run.financialBoundary, runId: run.id,
-  })
+  const agent = run.agent
   const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
   // Resolved once, before anything streams: the gate is monotone only while
   // what the destination implies stays fixed for the whole run.
@@ -546,7 +539,6 @@ export const loadRunContext = async (
       delegationRootRunId: run.delegationRootRunId,
       delegationInvocationId: run.delegationInvocationId,
       delegationDepth: run.delegationDepth,
-      financialBoundary,
       delegationAwaitingResults: run.delegationRootRunId
         ? await prisma.agentDelegation.count({ where: { parentRunId: run.id, deliveredAt: null } }) > 0
         : false,

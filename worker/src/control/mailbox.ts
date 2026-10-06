@@ -15,7 +15,7 @@ import {
   parseThreadId,
   parseRunId,
 } from '@nessie/schemas'
-import type { FinancialBoundary, WsScope } from '@nessie/schemas'
+import type { WsScope } from '@nessie/schemas'
 import { ensureDefaultThread } from './channels.js'
 import { buildMailboxActorContext } from './mailbox-actor-context.js'
 import { enqueueRunExecution } from '../queue.js'
@@ -40,7 +40,6 @@ type ClaimedMailboxMessage = {
   claimedAt: Date
   correlationId: string | null
   /** Peer delegation's boundary for the receiving run; null from every other producer. */
-  financialBoundary: FinancialBoundary | null
   fromAgentId: string | null
   id: string
   organizationId: string
@@ -107,7 +106,6 @@ const claimNextMailboxMessage = async (
         amm."channel_id" AS "channelId",
         amm."claimed_at" AS "claimedAt",
         amm."correlation_id" AS "correlationId",
-        amm."financial_boundary"::text AS "financialBoundary",
         amm."from_agent_id" AS "fromAgentId",
         amm."id" AS "id",
         amm."organization_id" AS "organizationId",
@@ -338,7 +336,6 @@ export const dispatchNextMailboxMessage = async (
       pending: {
         actorContext: baseActorContext,
         channelId: thread.channelId,
-        ...(message.financialBoundary ? { financialBoundary: message.financialBoundary } : {}),
         // Agent-to-agent mail is automation, never a live human turn.
         interactive: false,
         mailboxMessageId: message.id,
@@ -352,8 +349,6 @@ export const dispatchNextMailboxMessage = async (
       run = await tx.run.create({
         data: {
           agentId: message.toAgentId,
-          // Peer delegation's: the sending run's child (docs/standards/financial-boundary.md).
-          financialBoundary: message.financialBoundary,
           triggerMessageId: promptMessage.id,
           // The hidden peer brief has no visible root message. Its terminal
           // lifecycle result belongs in the channel, matching serialized mail.

@@ -579,17 +579,6 @@
       "secretNotProvided": "Nezadáno",
       "theAgent": "Agent"
     },
-    "boundaryNotice": {
-      "title": "Zastaveno omezením „pouze koncepty“",
-      "limit": "Může připravovat koncepty. Nikdy nemůže schvalovat, platit ani nakupovat.",
-      "reason": {
-        "payment_page": "{{agent}} se pokusil otevřít platební stránku na {{target}}.",
-        "blocked_site": "{{agent}} se pokusil otevřít web {{target}}, který nesmí používat.",
-        "write_tool": "{{agent}} se pokusil použít nástroj {{target}}, který může měnit peníze nebo záznamy.",
-        "write_request": "{{agent}} se pokusil odeslat data na {{target}}.",
-        "risky_action": "{{agent}} se na {{target}} pokusil o akci, která by mohla nakoupit, zaplatit nebo schválit."
-      }
-    },
     "documentTarget": {
       "aria": "Změnit umístění uložení dokumentu",
       "moving": "Přesouvá se…",

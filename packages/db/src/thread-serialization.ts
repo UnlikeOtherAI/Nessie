@@ -14,7 +14,6 @@ import {
   parseThreadId,
   RunExecuteJobPayloadSchema,
   RunCreditBudgetIntentSchema,
-  stricterFinancialBoundary,
   TASK_SET_DELIVERY_PURPOSE,
   TICKET_WORK_PURPOSE,
   withActionContext,
@@ -245,11 +244,6 @@ export const drainPendingThreadMessages = async (
         triggerMessageId: scheduledKickoff?.id ?? latest.messageId,
         triggerId: latest.triggerId ?? null,
         triggerDeliveryId: latest.triggerDeliveryId ?? null,
-        // A marker another run left carries the boundary its run would have
-        // had; the follow-up answers it, so it takes the strictest of them.
-        financialBoundary: pendingBatch.some((pending) => pending.financialBoundary)
-          ? stricterFinancialBoundary(...pendingBatch.map((pending) => pending.financialBoundary))
-          : null,
       },
       select: { id: true },
     })

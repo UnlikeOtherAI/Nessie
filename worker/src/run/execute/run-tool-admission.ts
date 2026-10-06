@@ -6,7 +6,6 @@ import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
 import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET } from './clients-reply-setup.js'
-import { DRAFTS_ONLY_WITHHELD_TOOL_IDS } from './financial-boundary.js'
 
 const DELEGATE_TOOL_ID = 'delegate'
 /** The public-comment tools, by the category they declare: withheld from a run that reaches no channel's comments. */
@@ -137,8 +136,6 @@ export const resolveWithheldRunToolIds = (input: {
   clientsReply?: boolean
   /** The event whose wake this run is (`internalEventEntryOfRun`); null or absent for any other run. */
   internalEvent?: InternalEventDefinition | null
-  /** A drafts-only run: every builtin the boundary refuses (`financial-boundary.ts`). */
-  draftsOnly?: boolean
   /**
    * Whether the run reaches a channel's public comments — its own in a
    * comment's wake, or one its person manages (`runHasSocialReach`), which
@@ -158,6 +155,5 @@ export const resolveWithheldRunToolIds = (input: {
   ...withheldForInternalEvent(input.internalEvent ?? null),
   ...(input.clientsReply || input.internalEvent?.trust === 'untrusted' ? CONFINED_RUN_MEMORY_TOOL_IDS : []),
   ...(input.socialReach === false ? SOCIAL_TOOL_IDS : []),
-  ...(input.draftsOnly ? DRAFTS_ONLY_WITHHELD_TOOL_IDS : []),
 ])
 

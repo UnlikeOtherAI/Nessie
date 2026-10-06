@@ -6,7 +6,6 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { runHandoffChecks } from './handoff-run.mjs'
-import { runBoundaryChecks } from './boundary-run.mjs'
 import { runConnectChecks } from './connect-run.mjs'
 
 /**
@@ -279,8 +278,6 @@ try {
 
   // ── Open computer and secure entry ────────────────────────────────────────
   await runHandoffChecks({ browser, shot })
-  // ── The drafts-only boundary: the Access tab's Money section, the notice ─
-  await runBoundaryChecks({ browser, shot })
   // ── Connecting an app that signs in with its own client ───────────────────
   await runConnectChecks({ browser, shot })
 

@@ -1,4 +1,3 @@
-import type { BrowserBoundaryReviewer } from './browser-cloud/boundary-review.js'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import type { CloudBrowserDeps } from '@nessie/browser-cloud'
@@ -133,7 +132,6 @@ export type BuiltinToolRuntimeContext = {
    * absent means the deployment has no cloud browsing and the tools say so.
    */
   cloudBrowser?: CloudBrowserDeps
-  browserBoundaryReviewer?: BrowserBoundaryReviewer
   /**
    * Visibility and stewardship, which decide whether this agent's durable
    * browser may live on its owner's personal Browserbase account or must use

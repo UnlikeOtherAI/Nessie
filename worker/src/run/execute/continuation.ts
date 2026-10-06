@@ -1,5 +1,4 @@
 import type { PrismaClient } from '@prisma/client'
-import { inheritedRunFinancialBoundary } from '@nessie/db'
 import { exponentialBackoffMs } from '@nessie/runtime'
 import {
   parseAgentId,
@@ -115,9 +114,6 @@ export const startAutoContinuation = async (
       data: {
         agentId: stoppedRun.agentId,
         continuationOfRunId: stoppedRun.id,
-        financialBoundary: await inheritedRunFinancialBoundary(tx, {
-          agentId: stoppedRun.agentId, parentRunId: stoppedRun.id,
-        }),
         principalUserId: stoppedRun.principalUserId,
         // A continuation has the same conversation delivery contract as the
         // run that checkpointed it. Dropping `channel` here makes the resolver
