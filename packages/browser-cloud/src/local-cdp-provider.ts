@@ -9,7 +9,7 @@ import type { CloudBrowserDeps } from './session-foundation.js'
  * A CDP endpoint the test owns, standing in for Browserbase.
  *
  * Some proofs need pages only the test can serve — the secure-entry canary
- * pages, the drafts-only fence's shop fixtures — and a cloud provider cannot
+ * pages, local browser fixtures — and a cloud provider cannot
  * reach them. This seam points the cloud-browser stack at a Chrome the test
  * started with remote debugging on loopback, by replacing exactly the two
  * provider edges and nothing else: the Browserbase client, whose every session
