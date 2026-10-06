@@ -292,7 +292,7 @@ try {
   for (const width of [1280, 390]) {
     const machine = await openContext(browser, { leases: [], width })
     await machine.page.goto(`${ADMIN_URL}/e2e/executor-lease/index.html?view=executor`)
-    await machine.page.getByRole('heading', { name: 'Minis' }).waitFor()
+    await machine.page.getByRole('heading', { name: 'Minis', exact: true }).waitFor()
     const list = machine.page.getByRole('list', { name: 'Apps in use' })
     await list.waitFor()
     const ours = list.getByRole('listitem').filter({ hasText: 'launch' })

@@ -222,7 +222,7 @@ const openContext = async (browser, {
 
 const open = async (page) => {
   await page.goto(`${ADMIN_URL}/e2e/executor-coding-sessions/index.html`)
-  await page.getByRole('heading', { name: 'Workstation' }).waitFor()
+  await page.getByRole('heading', { name: 'Workstation', exact: true }).waitFor()
   const list = page.locator('main')
   await list.getByRole('heading', { name: 'Running now' }).waitFor()
   return list
@@ -451,7 +451,7 @@ try {
     assert.equal(await noOverflow(native.page), true)
     await native.page.screenshot({ fullPage: true, path: resolve(output, `existing-session-${width}.png`) })
     await native.page.goBack()
-    await native.page.getByRole('heading', { name: 'Workstation' }).waitFor()
+    await native.page.getByRole('heading', { name: 'Workstation', exact: true }).waitFor()
     await native.page.goForward()
     await native.page.getByRole('heading', { name: existing.title }).waitFor()
     await native.page.getByRole('button', { name: /^(?:Sessions|Back|Back to Sessions)$/ }).click()
