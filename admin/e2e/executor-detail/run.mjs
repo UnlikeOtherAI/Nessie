@@ -228,7 +228,8 @@ try {
     const confirmText = await confirm.innerText()
     assert.match(confirmText, /Ending this access cancels tickets that are working or waiting and closes/)
     assert.match(confirmText, /their coding sessions on these machines\./)
-    assert.match(confirmText, /Ondrej must set up access for “Pick up tickets” again before any tickets can run on a machine\./)
+    assert.match(confirmText,
+      /Ondrej must set up access for “Pick up tickets” again before any tickets can run on a machine\./)
     assert.deepEqual(state.ended, [], 'opening the confirmation ends nothing')
     await page.screenshot({ animations: 'disabled', path: resolve(output, `standing-access-end-${width}.png`) })
     await confirm.getByRole('button', { name: 'End standing access', exact: true }).click()
