@@ -100,24 +100,27 @@ To change:
 
 ## Phases
 
-Each is one pull request, green on its own.
+Each is one pull request, green on its own. The API and the admin deploy
+together but browsers keep an old bundle until they reload, so **nothing an
+earlier bundle asks for is taken away before the edge stops serving it**: the
+path form is added first, and the hostname form is removed last.
 
-1. **API.** One-label tenants only in `parseTenantHost`, CORS admission and
-   `tls-check`. `/api/hosts/team?host=&team=` resolves a team by its
-   organisation and slug, membership-checked as now; without `team` it keeps
-   answering the caller's only team. `/api/hosts/address` and the landing's
-   links answer `https://<org>.<base>/<team>`.
+1. **API, additive** (#1137). `/api/hosts/team?host=&team=` resolves a team by
+   its organisation and slug, membership-checked as now; without `team` it
+   keeps answering the caller's only team. `/api/hosts/address?shape=path`
+   answers `https://<org>.<base>/<team>`. The hostname shapes keep answering.
 2. **Admin.** Router factory and basename; the gate's path reading and its
    render states; the portal's tiles as plain links; the callers in (3); the
-   service worker; the left-behind tab. The Nessie "cannot open this for you"
-   page ships here, reachable at any made-up team path under a real
-   organisation.
-3. **Edge.** Remove the `*.*.nessie.works` block and its on-demand policy.
-   Applied by Ondrej or with his approval; the classifier blocks it in auto
-   mode.
+   service worker; the left-behind tab; the landing's links in path form. The
+   Nessie "cannot open this for you" page ships here, reachable at any made-up
+   team path under a real organisation.
+3. **Edge, and the hostname form's removal.** Remove the `*.*.nessie.works`
+   block and its on-demand policy, then one-label tenants only in
+   `parseTenantHost`, CORS admission and `tls-check`, and `shape` gone from
+   `/api/hosts/address`. The edge change is applied by Ondrej or with his
+   approval; the classifier blocks it in auto mode.
 4. **Standard and runbook** rewritten to the new shape, with the browser suite
    (`test:e2e:tenant-org-address`) walking team paths.
-
 5. **Cloudflare in front of organisation addresses**, last. See below.
 
 ## Phase 5: one certificate for every organisation
