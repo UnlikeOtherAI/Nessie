@@ -20,7 +20,6 @@ import { AgentBrowserPanel } from '../../browser-cloud/AgentBrowserPanel'
 import { AgentAvailableTools } from '../AgentAvailableTools'
 import { AgentEmailSection } from '../AgentEmailSection'
 import { ToolPicker } from '../designer/ToolPicker'
-import { AgentMoneyBoundary } from './AgentMoneyBoundary'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -126,7 +125,6 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
   return (
     <PageBody>
       {builtIn && !hasCapabilityGrants ? <BuiltInAgentNote /> : null}
-      <AgentMoneyBoundary agent={agent} canTurnOn={canEdit && !builtIn} />
       <Section
         // "Why can't it reach …?" answered step by step, with the page that fixes each.
         actions={(

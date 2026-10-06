@@ -10,9 +10,6 @@ import { loadRunContext } from './lifecycle.js'
 // mappings and record an empty durable snapshot. These suites cover bindings
 // and mailboxes only.
 const coreDocumentAdmissionDelegates = {
-  // The run's drafts-only boundary reads the cards its trigger answered
-  // (`resolveRunFinancialBoundary`); these runs answer none.
-  agentCard: { findMany: async () => [] },
   agentCoreDocument: { findMany: async () => [] },
   agentCoreDocumentMigration: { findUnique: async () => null },
   runCoreDocumentSnapshot: {

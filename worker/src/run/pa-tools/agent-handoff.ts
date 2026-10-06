@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { claimThreadRunOrPend, enqueueRunExecution, inheritedRunFinancialBoundary } from '@nessie/db'
+import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
 import {
   AgentHandoffBriefMetadataSchema,
   AgentHandoffDoorwayMetadataSchema,
@@ -252,10 +252,6 @@ export const runAgentHandoffTool = async (
       agentId: home.agentId,
       content: args.brief,
       destinationChannelId: destination.id,
-      // A hand-off is this run's child (docs/standards/financial-boundary.md).
-      financialBoundary: await inheritedRunFinancialBoundary(tx, {
-        agentId: home.agentId, parentRunId: runContext.run.id,
-      }),
       idempotencyKey: `handoff:${runContext.run.id}:${blueprint.slug}`,
       metadata: AgentHandoffBriefMetadataSchema.parse({
         fromAgentId: context.agentId,

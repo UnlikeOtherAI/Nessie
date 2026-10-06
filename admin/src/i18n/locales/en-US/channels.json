@@ -577,17 +577,6 @@
       "secretNotProvided": "Not provided",
       "theAgent": "The agent"
     },
-    "boundaryNotice": {
-      "title": "Stopped by the drafts-only boundary",
-      "limit": "It can prepare drafts. It can never approve, pay or buy.",
-      "reason": {
-        "payment_page": "{{agent}} tried to open a payment page on {{target}}.",
-        "blocked_site": "{{agent}} tried to open {{target}}, which it may not use.",
-        "write_tool": "{{agent}} tried to use {{target}}, which can change money or records.",
-        "write_request": "{{agent}} tried to send data to {{target}}.",
-        "risky_action": "{{agent}} tried an action on {{target}} that could buy, pay or approve."
-      }
-    },
     "documentTarget": {
       "aria": "Change where this document is saved",
       "moving": "Moving…",

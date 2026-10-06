@@ -13,7 +13,6 @@ import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-gr
 import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
 import { clientsReplyRunRefusal } from './clients-reply-setup.js'
 import { internalEventRunRefusal } from './internal-event-run-setup.js'
-import { refuseOutsideFinancialBoundary } from './financial-boundary-notice.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { authorizeToolCall } from '../tool-policy.js'
@@ -114,16 +113,7 @@ export const authorizeToolExecution = async (
     }
   }
 
-  // Four confinements refuse by name, whatever view offered the tool, before
-  // any grant, rule, consent or approval is read — and on every call, so a
-  // resumed one is decided again: the drafts-only boundary
-  // (`financial-boundary.ts`, a refusal that is never an approval request), a
-  // standing ticket run's, a customer's wake's (`clients-reply-setup.ts`), and
-  // an untrusted internal event's wake's (`internal-event-run-setup.ts`).
-  const boundaryDenial = await refuseOutsideFinancialBoundary(prisma, toolActorContext, context, {
-    args, mcpEntries: auth.mcpEntries, toolName,
-  })
-  if (boundaryDenial) return boundaryDenial
+  // Existing scoped wake restrictions apply before grants, consent and approvals.
   const standingRefusal = ticketWorkStandingRefusal({
     args, context, executorToolNames: auth.executorToolNames, toolName,
   })

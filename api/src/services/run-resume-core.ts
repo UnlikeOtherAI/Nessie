@@ -8,7 +8,6 @@ import {
   parseTaskId,
   parseThreadId,
   parseUserId,
-  stricterFinancialBoundary,
   UserIdSchema,
   withActionContext,
   withDelegatedSystemDmIdentity,
@@ -117,8 +116,6 @@ export const resumeSuspendedRun = async (
   const run = await tx.run.findFirst({
     select: {
       agentId: true,
-      agent: { select: { financialBoundary: true } },
-      financialBoundary: true,
       delegationRootRunId: true,
       delegationInvocationId: true,
       delegationDepth: true,
@@ -199,8 +196,6 @@ export const resumeSuspendedRun = async (
     data: {
       agentId: run.agentId,
       continuationOfRunId: input.runId,
-      // The parked run's effective boundary (docs/standards/financial-boundary.md).
-      financialBoundary: stricterFinancialBoundary(run.financialBoundary, run.agent.financialBoundary),
       outcomeJobId: run.outcomeJobId,
       outcomeProfileRevisionId: run.outcomeProfileRevisionId,
       outcomeModelProvider: run.outcomeModelProvider,
