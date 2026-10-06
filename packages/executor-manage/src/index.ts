@@ -228,6 +228,7 @@ export * from './executor-standing-policy-views.js'
 export * from './executor-standing-policy-agent.js'
 
 export * from './executor-sharing.js'
+export * from './executor-rename.js'
 
 export * from './executor-direct-access.js'
 
