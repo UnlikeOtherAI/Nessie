@@ -72,7 +72,8 @@
     },
     "tickets_one": "{{count}} ticket in lavorazione qui",
     "tickets_other": "{{count}} ticket in lavorazione qui",
-    "tickets_few": "{{count}} ticket in lavorazione qui"
+    "tickets_few": "{{count}} ticket in lavorazione qui",
+    "tickets_zero": "Nessun ticket in lavorazione qui"
   },
   "list": {
     "title": "Computer",

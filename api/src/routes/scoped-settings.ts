@@ -15,7 +15,12 @@ import {
   type SettingScope,
 } from '@nessie/runtime'
 
-import { MODEL_TIERS_SETTING_KEY, THEME_CATALOG_KEY } from '@nessie/schemas'
+import {
+  MODEL_HOSTING_REGIONS_SETTING_KEY,
+  MODEL_TIERS_SETTING_KEY,
+  ModelHostingRegionsSettingValueSchema,
+  THEME_CATALOG_KEY,
+} from '@nessie/schemas'
 
 import {
   ResolvedSettingListSchema,
@@ -287,6 +292,19 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
     }
     const body = parseInput(WriteScopedSettingBodySchema, request.body, reply)
     if (!body) return reply
+    // The hosting regions are a list of at most the three regions, each once;
+    // the generic write would otherwise store any JSON under the key.
+    if (key === MODEL_HOSTING_REGIONS_SETTING_KEY) {
+      if (body.scope === 'user') {
+        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Hosting regions are set for the organisation or a team, not a person.')
+        return reply
+      }
+      if (body.value !== null && body.value !== undefined
+        && !ModelHostingRegionsSettingValueSchema.safeParse(body.value).success) {
+        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose from Europe, the United States and China, each at most once.')
+        return reply
+      }
+    }
 
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import Fastify from 'fastify'
 import AdmZip from 'adm-zip'
+import { PNG } from 'pngjs'
 import { PrismaClient } from '@prisma/client'
 import { exampleCustomTheme, type AuthorizedActionContext } from '@nessie/schemas'
 import { registerCustomThemeRoutes } from '../src/routes/custom-themes.js'
@@ -42,7 +43,11 @@ dbTest('theme routes enforce scope, selection isolation, defaults and atomic del
       payload: { scope: 'organization', value: {} } })).statusCode, 400)
     await assert.rejects(writeScopedSetting(prisma, { organizationId: orgId, scope: 'organization',
       key: 'appearance.themeCatalog', value: {}, locked: false, updatedByUserId: ownerId }), /only/)
-    const archive = new AdmZip(); archive.addFile('theme.json', Buffer.from(JSON.stringify(exampleCustomTheme())))
+    const archive = new AdmZip(); archive.addFile('theme.json', Buffer.from(JSON.stringify({
+      ...exampleCustomTheme(), logos: { organization: 'organization.png', team: 'team.png' },
+    })))
+    const logo = PNG.sync.write(new PNG({ width: 2, height: 2 }))
+    archive.addFile('organization.png', logo); archive.addFile('team.png', logo)
     const upload = async (scope: string) => app.inject({ method: 'POST', url: '/api/themes',
       payload: { scope, archive: archive.toBuffer().toString('base64'), makeDefault: true } })
     actor = { ...actor, actor: { ...actor.actor, actorId: memberId } }
@@ -53,6 +58,8 @@ dbTest('theme routes enforce scope, selection isolation, defaults and atomic del
     assert.equal((await upload('organization')).statusCode, 403)
     assert.equal((await upload('team')).statusCode, 200)
     const teamTheme = (await read()).themes[0]
+    assert.equal(teamTheme.logos.organization.width, 2)
+    assert.equal(teamTheme.logos.team.height, 2)
     assert.equal((await read()).effectiveDefault, `custom:${teamTheme.id}`)
     actor = { ...actor, actor: { ...actor.actor, actorId: ownerId },
       tenant: { ...actor.tenant, teamId: teamB } } as AuthorizedActionContext

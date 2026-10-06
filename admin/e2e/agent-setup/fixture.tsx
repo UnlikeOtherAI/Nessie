@@ -8,7 +8,6 @@ import { AgentSaveBar } from '../../src/components/features/agents/page/AgentSav
 import { AgentSettingsTab } from '../../src/components/features/agents/page/AgentSettingsTab'
 import { NewAgentFlow } from '../../src/components/features/agents/page/NewAgentFlow'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
-import { ModelTiersSettings } from '../../src/components/features/model-tiers/ModelTiersSettings'
 import { agentKeys } from '../../src/facades/agents/keys'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord } from '../../src/lib/api-client'
@@ -17,6 +16,7 @@ import { ModelLevelsPage } from '../../src/pages/admin/ModelLevelsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { ModelChoicesEditor } from '../../src/pages/admin/ModelChoicesPage'
 import { AGENT_ID } from './fixture-data'
 import { client, installSession } from './fixture-server'
 import '../../src/styles.css'
@@ -99,7 +99,15 @@ const router = createMemoryRouter([
   },
   { element: framed(<SettingsScenario />), path: '/admin/agents/:agentId' },
   { element: framed(<div className="h-screen"><ModelLevelsPage /></div>), path: '/admin/advanced/model-levels' },
-  { element: framed(<div className="p-6"><ModelTiersSettings /></div>), path: '/admin/models' },
+  // The organisation's Simple choices, as the AI models page mounts them, over the fixture's stubbed settings.
+  {
+    element: framed(
+      <div className="h-screen" data-testid="model-tiers-organization">
+        <ModelChoicesEditor modelsScope={{ kind: 'organisation' }} scope={{ kind: 'organisation' }} scopeValue="organisation" />
+      </div>,
+    ),
+    path: '/admin/models',
+  },
   // A doorway followed out of the screen under test lands here, and says where it went.
   { element: framed(<p data-testid="left-to">left</p>), path: '*' },
 ], { initialEntries: [entry] })

@@ -21,7 +21,7 @@ try {
   }
   await mkdir(output, { recursive: true })
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 900 } })
     let status = 'pending_pairing'
     let expired = false
     const claims = []

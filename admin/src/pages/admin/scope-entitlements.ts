@@ -44,6 +44,18 @@ const teamOptions = (
     ...(unavailableReason ? { unavailableReason } : {}),
   }))
 
+/**
+ * The teams AI models offers beside the organisation: the team the person is
+ * working in — teams are wholly independent, so another team's narrowing is
+ * not this screen's business — and a team the address already names, so a
+ * team page's doorway (`?scope=team:<id>`) still opens. Order is kept.
+ */
+export const currentTeamScopes = <T extends Pick<TeamRecord, 'id'>>(
+  teams: readonly T[],
+  currentTeamId: string | null,
+  requestedTeamId: string | null,
+): T[] => teams.filter((team) => team.id === currentTeamId || team.id === requestedTeamId)
+
 /** The choice a team page's doorway opens, for the one team it shows. */
 export const teamScopeOption = (
   options: readonly AdminScopeOption[],

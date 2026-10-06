@@ -10,7 +10,7 @@ const zip = (path = 'theme.json', data = JSON.stringify(exampleCustomTheme())) =
   return archive
 }
 test('valid ZIP reads validated palette and refuses unknown assets', () => {
-  assert.equal(readThemeArchive(zip().toBuffer()).name, 'Example')
+  assert.equal(readThemeArchive(zip().toBuffer()).manifest.name, 'Example')
   const extra = zip(); extra.addFile('evil.js', Buffer.from('alert(1)'))
   assert.throws(() => readThemeArchive(extra.toBuffer()), ThemeArchiveError)
 })

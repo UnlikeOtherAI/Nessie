@@ -4,6 +4,8 @@ import { evaluateOrganizationTheme, THEME_TOKENS } from './organization-theme.js
 
 export const THEME_CATALOG_KEY = 'appearance.themeCatalog'
 export const CUSTOM_THEME_LIMIT = 20
+export const CUSTOM_THEME_LOGO_MAX_BYTES = 32 * 1024
+export const CUSTOM_THEME_CATALOG_MAX_BYTES = 3 * 1024 * 1024
 export const BuiltInThemeSchema = z.enum([
   'organization', 'nessie', 'nebula', 'midnight', 'daylight', 'blckwhte', 'forest',
   'ocean', 'sunset', 'rose', 'graphite', 'sandstone', 'contrast', 'system',
@@ -31,6 +33,8 @@ export const CustomThemeManifestSchema = z.object({
   version: z.literal(1),
   name: z.string().trim().min(1).max(60),
   appearance: z.enum(['light', 'dark']),
+  logos: z.object({ organization: z.literal('organization.png').optional(), team: z.literal('team.png').optional() })
+    .strict().refine((logos) => Boolean(logos.organization || logos.team), 'Reference at least one logo.').optional(),
   colors,
   typography: z.object({
     body: font.optional(), display: font.optional(), documentTitle: font.optional(), mono: font.optional(),
@@ -64,9 +68,25 @@ export const CustomThemeManifestSchema = z.object({
   }
 })
 export type CustomThemeManifest = z.infer<typeof CustomThemeManifestSchema>
-export const UploadedThemeSchema = z.object({
-  id: z.string().uuid(), manifest: CustomThemeManifestSchema, scope: z.enum(['organization', 'team']),
+export const CustomThemeLogoSchema = z.object({
+  data: z.string().min(1).max(Math.ceil(CUSTOM_THEME_LOGO_MAX_BYTES / 3) * 4)
+    .regex(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/),
+  width: z.number().int().min(1).max(1024), height: z.number().int().min(1).max(256),
 }).strict()
+export type CustomThemeLogo = z.infer<typeof CustomThemeLogoSchema>
+export const CustomThemeLogoDataUriSchema = z.string().max(Math.ceil(CUSTOM_THEME_LOGO_MAX_BYTES / 3) * 4 + 22)
+  .regex(/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/)
+const content = z.object({ manifest: CustomThemeManifestSchema,
+  logos: z.object({ organization: CustomThemeLogoSchema.optional(), team: CustomThemeLogoSchema.optional() }).strict()
+    .refine((logos) => Boolean(logos.organization || logos.team), 'Include at least one logo.').optional(),
+}).strict()
+const logoMatchesManifest = (theme: z.infer<typeof content>) => (['organization', 'team'] as const)
+  .every((kind) => Boolean(theme.manifest.logos?.[kind]) === Boolean(theme.logos?.[kind]))
+export const CustomThemeUploadSchema = content.refine(logoMatchesManifest, 'Logos must match their manifest references.')
+export type CustomThemeUpload = z.infer<typeof CustomThemeUploadSchema>
+export const UploadedThemeSchema = content.extend({
+  id: z.string().uuid(), scope: z.enum(['organization', 'team']),
+}).refine(logoMatchesManifest, 'Logos must match their manifest references.')
 export type UploadedTheme = z.infer<typeof UploadedThemeSchema>
 export const ThemeCatalogSchema = z.object({
   themes: z.array(UploadedThemeSchema).max(CUSTOM_THEME_LIMIT),

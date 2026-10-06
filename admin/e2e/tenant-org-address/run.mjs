@@ -14,8 +14,9 @@
 // admin server and nothing else — no API, no database, no UnlikeOtherAI.
 //
 // It asserts what a picture cannot show: that the app is not mounted while a
-// switch onto the team is still in flight, what that switch posts, and that
-// the address bar never leaves the organisation's address.
+// switch onto the team is still in flight, what that switch posts, that the
+// address bar never leaves the organisation's address, and that a team picked
+// from the directory opens at its own subdomain rather than the product's.
 
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
@@ -37,6 +38,10 @@ const GENERAL = { organizationId: ORGANISATION.externalOrgId, teamId: 'uoa-team-
 const DESIGN = { organizationId: ORGANISATION.externalOrgId, teamId: 'uoa-team-design', label: 'Design', orgName: 'Acme' }
 const ELSEWHERE = { organizationId: 'uoa-org-other', teamId: 'uoa-team-elsewhere', label: 'Elsewhere', orgName: 'Other' }
 const GENERAL_IDS = { externalOrgId: GENERAL.organizationId, externalTeamId: GENERAL.teamId }
+const DESIGN_ORIGIN = `http://design.${HOST}:${ADMIN_PORT}`
+// The local team a switch lands the session in. It differs from the fixture's
+// own, as it does for any real switch between teams.
+const SWITCHED_LOCAL_TEAM = '6f0f3c1e-5b7a-4c2d-9e1f-2a4b6c8d0e12'
 
 const VIEWPORTS = {
   desktop: { hasTouch: false, height: 800, width: 1280 },
@@ -104,6 +109,33 @@ const SCENARIOS = [
     },
   },
   {
+    // A team picked from the directory is entered at its own address. The
+    // session moves to another team first, and the address has to be read as
+    // that session: a lookup made as the one the page was drawn with is
+    // refused before it is sent, which reads as "no address" and used to send
+    // every such pick to the product's own origin.
+    name: 'several-teams-opening-one',
+    path: '/',
+    teams: [{ ...GENERAL, active: true }, DESIGN],
+    hostTeam: null,
+    addresses: { [DESIGN.teamId]: DESIGN_ORIGIN },
+    check: async ({ page, world }) => {
+      await tile(page, 'Design').click()
+      // Wherever the pick leaves for, it leaves at once: name the place it
+      // went rather than wait out a navigation that is not coming.
+      await page.waitForURL((url) => url.host !== `${HOST}:${ADMIN_PORT}`, { timeout: 30_000 })
+      assert.equal(
+        page.url(),
+        `${DESIGN_ORIGIN}/channels`,
+        `a team picked here opens at its own address, not ${page.url()}`,
+      )
+      assert.deepEqual(world.switches, [{ organizationId: DESIGN.organizationId, teamId: DESIGN.teamId }])
+      assert.deepEqual(world.addressAsks, [DESIGN.teamId], 'the address of that team is asked for, once')
+    },
+    // The page it leaves for is another document; nothing to photograph here.
+    leaves: true,
+  },
+  {
     // The session arrives on a team in another organisation: the app may not
     // mount until it has been moved onto this one.
     name: 'one-team-arriving-from-elsewhere',
@@ -128,7 +160,8 @@ const json = (route, data, status = 200) => route.fulfill({ json: { data }, stat
 
 const openWorld = (scenario) => {
   const teams = scenario.teams?.map((team) => ({ ...team })) ?? []
-  const world = { switches: [], teamAsks: [] }
+  const world = { addressAsks: [], switches: [], teamAsks: [] }
+  let switched = false
   world.switchAsked = new Promise((asked) => { world.markSwitchAsked = asked })
   const released = new Promise((release) => { world.releaseSwitch = release })
   // The fixture's own account, signed in through UnlikeOtherAI. Kept so the
@@ -139,6 +172,7 @@ const openWorld = (scenario) => {
     return {
       ...held,
       auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'uoa' },
+      context: switched ? { ...held.context, teamId: SWITCHED_LOCAL_TEAM } : held.context,
       uoaTeams: teams.map((team) => ({ ...team, active: Boolean(team.active) })),
     }
   }
@@ -157,7 +191,11 @@ const openWorld = (scenario) => {
       world.teamAsks.push(url.searchParams.get('host'))
       return json(route, { team: scenario.hostTeam })
     }
-    if (path === '/api/hosts/address') return json(route, { url: null })
+    if (path === '/api/hosts/address') {
+      const teamId = url.searchParams.get('teamId')
+      world.addressAsks.push(teamId)
+      return json(route, { url: scenario.addresses?.[teamId] ?? null })
+    }
     if (scenario.teams === null && path.startsWith('/api/auth/')) {
       return route.fulfill({
         json: { error: { code: 'UNAUTHENTICATED', message: 'Sign in to continue' } },
@@ -170,6 +208,7 @@ const openWorld = (scenario) => {
       world.markSwitchAsked()
       if (scenario.holdSwitch) await released
       for (const team of teams) team.active = team.teamId === body.teamId
+      switched = true
       return json(route, { me: signedIn(account), token: 'tenant-org-address-switched' })
     }
     return fixture.respond(route)
@@ -197,19 +236,32 @@ const run = async (browser, viewportName, scenario) => {
   page.setDefaultNavigationTimeout(300_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error).slice(0, 300)))
+  // Not a failure by itself — the admin logs refused reads — but what a page
+  // that never drew its screen said is the first thing to read.
+  const said = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') said.push(message.text().slice(0, 200))
+  })
   await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
   const directory = resolve(OUTPUT, viewportName)
   await mkdir(directory, { recursive: true })
   try {
     await page.goto(`${ORIGIN}${scenario.path}`, { waitUntil: 'domcontentloaded' })
     await scenario.check({ page, world })
-    // Let the screen finish arriving before it is photographed.
-    await page.waitForTimeout(1_200)
-    assert.deepEqual(errors, [], 'the page threw')
-    await page.screenshot({ path: resolve(directory, `${scenario.name}.png`) })
+    if (!scenario.leaves) {
+      // Let the screen finish arriving before it is photographed.
+      await page.waitForTimeout(1_200)
+      assert.deepEqual(errors, [], 'the page threw')
+      await page.screenshot({ path: resolve(directory, `${scenario.name}.png`) })
+    }
   } catch (error) {
     await page.screenshot({ path: resolve(directory, `${scenario.name}.failed.png`) }).catch(() => {})
-    throw new Error(`${viewportName} · ${scenario.name}: ${error instanceof Error ? error.message : String(error)}`)
+    // A page that threw usually explains a control that never arrived.
+    const threw = errors.length ? ` — the page threw: ${errors.slice(0, 3).join(' | ')}` : ''
+    const logged = said.length ? ` — its console said: ${said.slice(0, 3).join(' | ')}` : ''
+    throw new Error(
+      `${viewportName} · ${scenario.name}: ${error instanceof Error ? error.message : String(error)}${threw}${logged}`,
+    )
   } finally {
     await context.close()
   }
