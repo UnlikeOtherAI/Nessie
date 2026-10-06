@@ -20,7 +20,7 @@ import type {
 } from '../../src/facades/inference-models/model-tiers'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentModelOption } from '../../src/lib/api-client'
-import { toChoicesSettings } from '../../src/pages/admin/ModelChoicesPage'
+import { toChoicesSettings } from '../../src/pages/admin/choices-settings'
 import '../../src/styles.css'
 
 /**

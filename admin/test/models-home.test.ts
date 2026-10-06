@@ -15,10 +15,10 @@ import {
   choicesSummaryOf,
   ownComputersOf,
   profilesSummaryOf,
-} from '../src/components/features/inference-models/home/ModelsScopeHome.js'
+} from '../src/components/features/inference-models/home/models-home-read.js'
 import type { ModelTiersSettings } from '../src/facades/inference-models/model-tiers.js'
 import type { CuratedProfile } from '../src/facades/inference-profiles/hooks.js'
-import { toChoicesSettings } from '../src/pages/admin/ModelChoicesPage.js'
+import { toChoicesSettings } from '../src/pages/admin/choices-settings.js'
 import { currentTeamScopes } from '../src/pages/admin/scope-entitlements.js'
 
 // The English catalogue, read as the screens read it, so a sentence is asserted

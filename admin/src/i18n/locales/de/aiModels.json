@@ -119,7 +119,11 @@
       "inUse": "In Benutzung",
       "inUseMeaning": "wie viele Agenten es gerade verwenden. Drücken Sie die Zahl, um sie zu sehen und zuerst umzuziehen.",
       "test": "Test",
-      "testMeaning": "schickt dem Modell ein kurzes „Hallo“ und zeigt seine Antwort. Verbraucht ein paar Credits."
+      "testMeaning": "schickt dem Modell ein kurzes „Hallo“ und zeigt seine Antwort. Verbraucht ein paar Credits.",
+      "hosting": "Wo Modelle gehostet werden",
+      "hostingText": "Jedes Modell läuft auf den Computern seines Anbieters, in Europa, den Vereinigten Staaten oder China. Schalten Sie eine Region aus, und jedes dort gehostete Modell wird hier ausgeschaltet, auch später hinzugefügte; Agenten, die eines bereits verwenden, arbeiten weiter, bis sie umgezogen sind. Ein Host, den Nessie nicht kennt, steht unter keiner Region und wird von dieser Regel nie ausgeschaltet.",
+      "hostingWord": "Hier nicht erlaubt",
+      "hostingMeaning": "der Host des Modells steht in einer ausgeschalteten Region; schalten Sie die Region wieder ein, um es zu verwenden."
     },
     "choices": {
       "what": "Was eine Stufe ist",
@@ -257,5 +261,23 @@
     "loading": "Profile werden geladen…",
     "loadFailed": "Die Profile konnten nicht geladen werden.",
     "refused": "Nur Eigentümer und Admins der Organisation verwalten Modellprofile."
+  },
+  "regions": {
+    "eu": "Europa",
+    "us": "Vereinigte Staaten",
+    "cn": "China"
+  },
+  "hosting": {
+    "label": "Gehostet in",
+    "allow": "In {{region}} gehostete Modelle erlauben",
+    "disallow": "In {{region}} gehostete Modelle ausschalten",
+    "offForOrganisation": "Für die ganze Organisation aus",
+    "blocked": "Hier nicht erlaubt",
+    "blockedSwitch": "Aus: In {{region}} gehostete Modelle sind hier nicht erlaubt",
+    "confirmTitle": "Jedes in {{region}} gehostete Modell ausschalten?",
+    "confirmBody": "Jedes in {{region}} gehostete Modell wird hier ausgeschaltet, auch später hinzugefügte. Agenten, die eines bereits verwenden, arbeiten weiter, bis sie umgezogen sind.",
+    "confirm": "Ausschalten",
+    "saved": "Hosting-Regionen gespeichert.",
+    "saveFailed": "Die Hosting-Regionen konnten nicht gespeichert werden."
   }
 }

@@ -119,7 +119,11 @@
       "inUse": "Utilisé",
       "inUseMeaning": "combien d’agents l’utilisent en ce moment. Appuyez sur le nombre pour les voir et les déplacer en premier.",
       "test": "Tester",
-      "testMeaning": "envoie un court « Bonjour » au modèle et montre sa réponse. Consomme quelques crédits."
+      "testMeaning": "envoie un court « Bonjour » au modèle et montre sa réponse. Consomme quelques crédits.",
+      "hosting": "Où les modèles sont hébergés",
+      "hostingText": "Chaque modèle tourne sur les ordinateurs de son fournisseur, en Europe, aux États-Unis ou en Chine. Désactivez une région et chaque modèle qui y est hébergé est désactivé ici, y compris ceux ajoutés plus tard ; les agents qui en utilisent déjà un continuent de fonctionner jusqu’à ce qu’ils soient déplacés. Un hébergeur que Nessie ne connaît pas n’appartient à aucune région et n’est jamais désactivé par cette règle.",
+      "hostingWord": "Non autorisé ici",
+      "hostingMeaning": "l’hébergeur du modèle est dans une région désactivée ; réactivez la région pour l’utiliser."
     },
     "choices": {
       "what": "Ce qu’est un choix",
@@ -257,5 +261,23 @@
     "loading": "Chargement des profils…",
     "loadFailed": "Les profils n’ont pas pu être chargés.",
     "refused": "Seuls les propriétaires et les admins de l’organisation gèrent les profils de modèles."
+  },
+  "regions": {
+    "eu": "Europe",
+    "us": "États-Unis",
+    "cn": "Chine"
+  },
+  "hosting": {
+    "label": "Hébergé en",
+    "allow": "Autoriser les modèles hébergés en {{region}}",
+    "disallow": "Désactiver les modèles hébergés en {{region}}",
+    "offForOrganisation": "Désactivé pour toute l’organisation",
+    "blocked": "Non autorisé ici",
+    "blockedSwitch": "Désactivé : les modèles hébergés en {{region}} ne sont pas autorisés ici",
+    "confirmTitle": "Désactiver chaque modèle hébergé en {{region}} ?",
+    "confirmBody": "Chaque modèle hébergé en {{region}} est désactivé ici, y compris ceux ajoutés plus tard. Les agents qui en utilisent déjà un continuent de fonctionner jusqu’à ce qu’ils soient déplacés.",
+    "confirm": "Désactiver",
+    "saved": "Régions d’hébergement enregistrées.",
+    "saveFailed": "Les régions d’hébergement n’ont pas pu être enregistrées."
   }
 }

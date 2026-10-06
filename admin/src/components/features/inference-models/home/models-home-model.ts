@@ -1,3 +1,5 @@
+import type { ModelHostingRegion } from '@nessie/schemas'
+
 import type { Translate } from '../../model-tiers/tier-copy'
 
 /**
@@ -44,6 +46,20 @@ export type OwnComputersPolicy =
   }
   | { standing: 'checking' | 'forbidden' | 'unavailable' }
 
+/**
+ * Where models may be hosted, at this scope: the regions that are on. A team
+ * can only narrow the organisation's list, so at a team the organisation's
+ * own list is carried too — a region the organisation turned off is shown
+ * off and cannot be turned on here.
+ */
+export type HostingPolicy = {
+  allowed: ModelHostingRegion[]
+  /** False while the setting loads, and under a lock from the organisation. */
+  canEdit: boolean
+  /** The organisation's own list at a team; null at the organisation. */
+  organisationAllowed: ModelHostingRegion[] | null
+}
+
 export type ModelTest =
   | { kind: 'testing' }
   | { kind: 'result'; latencyMs: number; message: string; ok: boolean }
@@ -52,8 +68,12 @@ export type ModelTest =
 export type CatalogueRow = {
   /** Agents here pinned to this exact pair; nothing is drawn for zero. */
   agentCount: number
+  /** Off because of the scope's hosting regions, whatever the pair's own switch says. */
+  blockedByRegion: boolean
   displayName: string
   enabled: boolean
+  /** Where the pair's host stands, or null for a service Nessie does not know. */
+  hostingRegion: ModelHostingRegion | null
   model: string
   provider: string
   providerDisplayName: string
@@ -87,6 +107,7 @@ export type ModelsHomeData = {
   catalogue: CataloguePage
   choices: ChoicesSummary
   filters: CatalogueFilters
+  hosting: HostingPolicy
   ownComputers: OwnComputersPolicy
   /** Profiles belong to the organisation; a team's home has none. */
   profiles?: ProfilesSummary
@@ -156,3 +177,6 @@ export const testSentence = (row: CatalogueRow, test: Extract<ModelTest, { kind:
     ? t('models.testFailed', { message: test.message, model: row.displayName, provider: row.providerDisplayName })
     : t('models.testFailedNoReason', { model: row.displayName, provider: row.providerDisplayName })
 }
+
+/** A region's name in the reader's words. */
+export const regionName = (region: ModelHostingRegion, t: Translate): string => t('regions.' + region)

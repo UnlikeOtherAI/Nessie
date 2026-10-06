@@ -19,6 +19,7 @@ export const ModelsHelpRail = ({ onClose, scope }: { onClose: () => void; scope:
           ? t('help.home.whoDecidesOrganisation')
           : t('help.home.whoDecidesTeam', { team: scope.teamName })}
       </HelpRailSection>
+      <HelpRailSection title={t('help.home.hosting')}>{t('help.home.hostingText')}</HelpRailSection>
       <HelpRailSection title={t('help.home.choicesAndProfiles')}>{t('help.home.choicesAndProfilesText')}</HelpRailSection>
       <HelpRailSection title={t('help.home.ownComputers')}>{t('help.home.ownComputersText')}</HelpRailSection>
       <HelpRailSection title={t('help.home.words')}>
@@ -26,6 +27,7 @@ export const ModelsHelpRail = ({ onClose, scope }: { onClose: () => void; scope:
           terms={[
             { meaning: t('help.home.onMeaning'), term: t('help.home.on') },
             { meaning: t('help.home.offMeaning'), term: t('help.home.offWord') },
+            { meaning: t('help.home.hostingMeaning'), term: t('help.home.hostingWord') },
             { meaning: t('help.home.inUseMeaning'), term: t('help.home.inUse') },
             { meaning: t('help.home.testMeaning'), term: t('help.home.test') },
           ]}
