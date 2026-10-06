@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useViewport } from '../../../../hooks/useViewport'
 import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { TabBar } from '../../../primitives/TabBar'
@@ -47,9 +48,9 @@ export const ComputersHome = ({
 }: ComputersHomeProps) => {
   const firstTime = isFirstTime(data)
   const [tab, setTab] = useState<HomeTab>(initialTab ?? (firstTime ? 'install' : 'computers'))
-  const [helpOpen, setHelpOpen] = useState(
-    initialHelpOpen ?? (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches),
-  )
+  // Open beside the content on a wide screen; closed where it would be a drawer over it.
+  const wide = useViewport().atLeast.lg
+  const [helpOpen, setHelpOpen] = useState(initialHelpOpen ?? wide)
   const actions: PageHeaderAction[] = [
     { icon: 'plus', id: 'add-computer', label: 'Add a computer', onSelect: onAddComputer, primary: true, priority: 100 },
   ]
