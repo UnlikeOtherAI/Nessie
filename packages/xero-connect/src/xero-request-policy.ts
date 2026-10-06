@@ -84,7 +84,6 @@ const parseTarget = (url: string): Target => {
   return { path: rawPath, query: parsed.searchParams }
 }
 
-/** Every parameter is one the builders send, once, with the value they send. */
 const ATTACHMENT_PATH = /^\/api\.xro\/2\.0\/Invoices\/([^/]+)\/Attachments\/([^/]+)$/
 const UNSAFE_FILE_NAME = /[\u0000-\u001f\u007f/\\%]/
 

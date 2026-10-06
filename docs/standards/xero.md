@@ -1,17 +1,16 @@
-# Xero — Nessie's own connector, drafts only by construction
+# Xero — Nessie's first-party connector
 
 Authoritative standard for the Xero connector. `AGENTS.md` carries the
 one-line invariant and points here; **this file is the rule**. The design and
 its reasons are [the finance agent plan](../plans/2026-10-05-finance-agent/xero-evidence-and-cfo.md)
-(slice 4) and its [drafts-only boundary](../plans/2026-10-05-finance-agent/financial-guidance.md)
-(layer 1); how a first-party connector sits among the others is
+(slice 4). Financial working rules follow [financial guidance](financial-guidance.md).
+How a first-party connector sits among the others is described in
 [MCP connectors](mcp-connectors.md) → "First-party connectors".
 
-**The connector can read the books, create contacts, and create and edit
-draft supplier bills and their files. No code path in it approves,
-authorises, voids, deletes, emails or pays anything, whatever a model passes
-in:** one function sends every request, and it asks a request allow-list
-first.
+The named tools read books, create contacts, create/edit draft supplier bills
+and attach files. Their common sender does not impose a blanket accounting
+restriction. Broader operations use a capable tool and the connection's actual
+provider permissions; this change adds no payment or approval tool.
 
 ## The shape
 
@@ -35,7 +34,7 @@ first.
   each is granted per agent against a descriptor fingerprint and a changed
   descriptor must be granted again. A read tool says `readOnlyHint: true` and
   a draft tool `false`, so the class is part of the fingerprint.
-- **What the drafts-only boundary reads.** The projection stores each tool's
+- **First-party metadata.** The projection stores each tool's
   class on its registry row as `metadata.firstParty = { provider: 'xero',
   effect: 'read' | 'draft' }` (`firstPartyToolClassFromMetadata`), and marks
   every row `requiresExplicitGrant`. A connector is first-party when its
@@ -59,13 +58,12 @@ first.
   `https://identity.xero.com/connect/token` — with `resourceIndicator: false`
   and `clientSource: 'operator_or_instance'`, and **no client**: an instance's
   own API app or the operator's client is resolved by the connect flow.
-- **Scopes, and nothing else:** `openid profile email offline_access
+- **Current tool scopes:** `openid profile email offline_access
   accounting.invoices accounting.contacts accounting.attachments
-  accounting.settings.read`. Never `accounting.payments`,
-  `accounting.banktransactions`, `accounting.manualjournals`, the broad
-  `accounting.transactions`, write `accounting.settings`, payroll or bank
-  feeds — so a token Nessie holds cannot pay, whatever is sent with it. A test
-  fails if the seeded list gains one.
+  accounting.settings.read`. The seeded connector requests the scopes its
+  current tools need. It does not request payment, bank transaction, journal,
+  payroll or bank-feed scopes. This is the current connector capability set,
+  not an immutable restriction on agent work through other capable tools.
 - **The organisation a connection addresses** is stored on the connection:
   `McpServerInstance.transportConfig.tenant = { id, name }` (Xero's
   `tenantId` and `tenantName`), written only by `writeFirstPartyTenant`, which
@@ -81,9 +79,10 @@ function that calls `api.xero.com`. For every request it:
 
 1. serialises the body and parses it back, so the gate sees exactly the bytes
    sent — no getter or `toJSON` can show it one thing and the wire another;
-2. when the explicitly named draft-update handler requests it, reads that
+2. calls `assertXeroRequestAllowed(method, url, body)` for credential target
+   and transport validity;
+3. when the explicitly named draft-update handler requests it, reads that
    invoice first (`GET Invoices?IDs=`) to preserve that tool contract;
-3. calls `assertXeroRequestAllowed(method, url, body)`;
 4. dials through `pinnedFetch`, which never follows a redirect, with
    `Authorization: Bearer`, `xero-tenant-id`, `Accept: application/json`, and
    an `Idempotency-Key` when the caller gives one.
@@ -119,9 +118,8 @@ existing user-card flow rather than an accounting endpoint ban.
 
 ## The tools
 
-Every input is a `.strict()` schema; an unknown key is refused before
-anything is sent, so a status cannot ride in on a line item. No write tool's
-input has a status, type, payment or approval field: the builder
+Every input is a `.strict()` schema; unknown fields are rejected before
+anything is sent. Named draft tools have no status or approval field: the builder
 (`xero-bill-body.ts`) writes `Type: 'ACCPAY'` and `Status: 'DRAFT'` itself.
 
 | Tool | Class | What it does |
@@ -161,18 +159,18 @@ input has a status, type, payment or approval field: the builder
 - The organisation is one per connection. On a shared connection each member
   signs in with their own token; a member whose Xero login cannot reach the
   connection's organisation is refused by Xero (HTTP 403).
-- A bill is read and then written: one approved in Xero in between is
-  refused by Xero, not by the gate.
+- A draft update reads and then writes; its preflight is not an atomic lock.
+  Provider validation remains authoritative if the invoice changes meanwhile.
 
 ## Where to look
 
 | Concern | Code |
 | --- | --- |
 | Manifest, inputs, builder, tools | `packages/xero-connect/src/xero-manifest.ts`, `xero-inputs.ts`, `xero-bill-body.ts`, `xero-tools.ts`, `xero-read-tools.ts`, `xero-write-tools.ts`, `xero-attach-tool.ts` |
-| The sender and the allow-list | `packages/xero-connect/src/xero-client.ts`, `xero-request-policy.ts` |
+| The sender and transport validation | `packages/xero-connect/src/xero-client.ts`, `xero-request-policy.ts` |
 | Provider table, projection, probe, tenant | `packages/mcp-manage/src/first-party-providers.ts`, `first-party-tenant.ts` |
 | In-process dispatch and the file loader | `worker/src/run/mcp-first-party.ts`, `mcp-toolset.ts`, `first-party-attachments.ts` |
-| Proof | `packages/xero-connect/test/xero-property.test.ts` (generated requests and tool inputs against the property), `xero-request-policy.test.ts` (the forbidden table), `xero-tools.test.ts`; `packages/mcp-manage/test/first-party.test.ts`; `worker/src/run/mcp-first-party.test.ts`, `worker/test/xero-first-party-recovery.test.ts`; `api/test/seed-connectors.test.ts` |
+| Proof | `packages/xero-connect/test/xero-property.test.ts` (generated requests and tool inputs against the property), `xero-request-policy.test.ts` (transport and explicit draft contracts), `xero-tools.test.ts`; `packages/mcp-manage/test/first-party.test.ts`; `worker/src/run/mcp-first-party.test.ts`, `worker/test/xero-first-party-recovery.test.ts`; `api/test/seed-connectors.test.ts` |
 
 The connection ladder resolves fixed OAuth endpoints with the instance's own
 sealed client before the operator's issuer client. The instance stores only
