@@ -22,6 +22,7 @@ import '../../src/styles.css'
  *   desktop=1          read inside Nessie Desktop on a Windows PC
  *   drafts=N           reviewed changes waiting
  *   add=1&step=1..5&confirm=form|waiting|confirmed|declined|expired
+ *   theme=<id>          a built-in theme; the product default, nessie, when absent
  */
 
 const NOW = Date.parse('2026-10-06T12:00:00.000Z')
@@ -93,7 +94,7 @@ const Fixture = () => {
   const confirm = (params.get('confirm') ?? 'form') as ConfirmState
   return (
     <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row">
-      <div className="hidden w-64 shrink-0 md:block md:h-screen">
+      <div className="hidden w-64 shrink-0 md:block md:min-h-screen md:self-stretch">
         <AdminSidebarNav canManageOrganization={false} isAdmin={false} isOwner={false} isSuperAdmin={false} isUoaSession
           pathname="/admin/computers" />
       </div>
@@ -131,6 +132,7 @@ const client = createApiClient({ baseUrl: '', token: 'computers-home-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Computers home fixture root is missing.')
+document.documentElement.dataset.theme = new URLSearchParams(window.location.search).get('theme') ?? 'nessie'
 void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>

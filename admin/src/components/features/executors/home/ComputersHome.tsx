@@ -36,7 +36,7 @@ export const ComputersHome = ({
     { icon: 'plus', id: 'add-computer', label: 'Add a computer', onSelect: onAddComputer, primary: true, priority: 100 },
   ]
   const install = (
-    <GetTheApp firstTime={firstTime} manifest={manifest} shell={shell}
+    <GetTheApp firstTime={firstTime} manifest={manifest} onAddComputer={onAddComputer} shell={shell}
       {...(onConnectThisComputer ? { onConnectThisComputer } : {})} />
   )
   const groups = <ComputersGroups data={data} {...(now !== undefined ? { now } : {})} path={path} teamName={teamName} />

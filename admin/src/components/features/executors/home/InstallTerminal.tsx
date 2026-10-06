@@ -50,7 +50,7 @@ export const InstallTerminal = ({ manifest }: { manifest: DownloadsManifest }) =
             Terminal — install Nessie Computer
           </span>
         </div>
-        <pre className="overflow-x-auto px-4 py-3 font-mono text-[12.5px] leading-6 text-[color:var(--terminal-fg)]">
+        <pre className="whitespace-pre-wrap break-all px-4 py-3 font-mono text-[12.5px] leading-6 text-[color:var(--terminal-fg)]">
           {lines.map((line, index) => (
             <span className="block" key={index}>
               {line.startsWith('#') ? (
