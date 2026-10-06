@@ -8,7 +8,6 @@ import { AgentSaveBar } from '../../src/components/features/agents/page/AgentSav
 import { AgentSettingsTab } from '../../src/components/features/agents/page/AgentSettingsTab'
 import { NewAgentFlow } from '../../src/components/features/agents/page/NewAgentFlow'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
-import { ModelTiersSettings } from '../../src/components/features/model-tiers/ModelTiersSettings'
 import { agentKeys } from '../../src/facades/agents/keys'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord } from '../../src/lib/api-client'
@@ -99,7 +98,8 @@ const router = createMemoryRouter([
   },
   { element: framed(<SettingsScenario />), path: '/admin/agents/:agentId' },
   { element: framed(<div className="h-screen"><ModelLevelsPage /></div>), path: '/admin/advanced/model-levels' },
-  { element: framed(<div className="p-6"><ModelTiersSettings /></div>), path: '/admin/models' },
+  // AI models is a link target here, not a page under test; its own fixture is e2e/models-home.
+  { element: framed(<p className="p-6" data-testid="models-page">AI models</p>), path: '/admin/models' },
   // A doorway followed out of the screen under test lands here, and says where it went.
   { element: framed(<p data-testid="left-to">left</p>), path: '*' },
 ], { initialEntries: [entry] })

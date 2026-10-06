@@ -5,11 +5,11 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom'
 
 import {
-  ModelChoicesPage, type ChoicesSettings,
-} from '../../src/components/features/inference-models/home/ModelChoicesPage'
+  ModelChoicesScreen, type ChoicesSettings,
+} from '../../src/components/features/inference-models/home/ModelChoicesScreen'
 import {
-  ModelProfilesPage, type ProfileModelOption, type ProfileRow,
-} from '../../src/components/features/inference-models/home/ModelProfilesPage'
+  ModelProfilesScreen, type ProfileModelOption, type ProfileRow,
+} from '../../src/components/features/inference-models/home/ModelProfilesScreen'
 import { ModelsHome } from '../../src/components/features/inference-models/home/ModelsHome'
 import type {
   CatalogueRow, ChoicesSummary, ModelsHomeData, ModelsScope, OwnComputersPolicy, ProfilesSummary,
@@ -23,15 +23,16 @@ import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import '../../src/styles.css'
 
 /**
- * Admin › AI models and its two pages over mock data, for approving the
- * design before the facades are wired to it. Switches, all in the query string:
+ * Admin › AI models and its two pages over mock data, in every state a person
+ * can be in, for the pictures the design was approved on. Switches, all in
+ * the query string:
  *   scope=organisation|team   whose models; the team is the one the person works in
  *   state=first|some          first: nothing decided anywhere yet
  *   help=0|1                  help rail closed or open; absent, open on a wide screen only
  *   page=home|choices|profiles
  *   source=inherit|own|locked the choices page's starting source (locked: set above)
  *   editor=new|<profile id>   the profiles page with its editor open
- *   test=ok|failed|testing    a test on the first row
+ *   test=ok|failed|testing    a test on the second row
  *   standing=allowed|forbidden|checking|unavailable   who may set AI on people's own computers
  *   theme=<id>                a built-in theme; the product default, nessie, when absent
  */
@@ -96,45 +97,45 @@ const ORGANISATION_LEVELS: LevelDraft[] = [
   { label: '', pair: { model: 'claude-opus-5', provider: 'anthropic' } },
 ]
 const ORGANISATION_NAMES = ['Basic', 'Standard', 'Deep work', 'Expert', 'Premium']
+const INSTALLATION_NAMES = ['Basic', 'Standard', 'Premium']
 
-const choicesSummary = (first: boolean): ChoicesSummary => {
-  if (first) return { kind: 'none' }
-  return { kind: 'on', locked: false, names: ORGANISATION_NAMES, source: 'organisation' }
-}
+// Both the home's row and the choices page read one fact: nothing decided means
+// Nessie's defaults are in force, and people can still pick any model by name.
+const choicesSummary = (first: boolean): ChoicesSummary => first
+  ? { kind: 'any', locked: false, names: INSTALLATION_NAMES, source: 'installation' }
+  : { kind: 'only', locked: false, names: ORGANISATION_NAMES, source: 'organisation' }
 
 const profilesSummary = (first: boolean): ProfilesSummary =>
-  first ? { approved: 0, off: 0, waiting: 0 } : { approved: 3, off: 1, waiting: 1 }
+  first ? { hidden: 0, offered: 0, waiting: 0 } : { hidden: 1, offered: 3, waiting: 1 }
 
 const ownComputers = (first: boolean, standing: string | null): OwnComputersPolicy => {
   if (standing === 'forbidden' || standing === 'checking' || standing === 'unavailable') return { standing }
-  if (first) return { enabled: false, lockedForTeams: false, setAt: null, standing: 'allowed' }
-  return { enabled: true, lockedForTeams: false, setAt: 'organisation', standing: 'allowed' }
+  if (first) return { canEdit: true, enabled: false, lockedForTeams: false, setAt: null, standing: 'allowed' }
+  return { canEdit: true, enabled: true, lockedForTeams: false, setAt: 'organisation', standing: 'allowed' }
 }
 
 const choicesSettings = (
   scope: ModelsScope, first: boolean, source: string | null, choices: ModelTierChoice[],
 ): ChoicesSettings => {
   if (scope.kind === 'team') {
-    const own = source === 'own'
+    const above = first
+      ? { enabled: false, levels: INSTALLATION_LEVELS, source: 'installation' as const }
+      : { enabled: true, levels: ORGANISATION_LEVELS, source: 'organisation' as const }
     return {
-      above: { levels: first ? INSTALLATION_LEVELS : ORGANISATION_LEVELS, source: first ? 'installation' : 'organisation' },
+      above,
       choices,
-      enabled: true,
-      levels: first ? INSTALLATION_LEVELS : ORGANISATION_LEVELS,
-      locked: false,
+      draft: { enabled: above.enabled, levels: above.levels, locked: false, source: source === 'own' ? 'own' : 'inherit' },
       lockedAbove: source === 'locked' ? 'organisation' : null,
-      source: own ? 'own' : 'inherit',
+      lockedLevels: above.levels,
     }
   }
   const own = source === null ? !first : source === 'own'
   return {
-    above: { levels: INSTALLATION_LEVELS, source: 'installation' },
+    above: { enabled: false, levels: INSTALLATION_LEVELS, source: 'installation' },
     choices,
-    enabled: !first,
-    levels: own ? ORGANISATION_LEVELS : INSTALLATION_LEVELS,
-    locked: false,
+    draft: { enabled: !first, levels: own ? ORGANISATION_LEVELS : INSTALLATION_LEVELS, locked: false, source: own ? 'own' : 'inherit' },
     lockedAbove: source === 'locked' ? 'installation' : null,
-    source: own ? 'own' : 'inherit',
+    lockedLevels: INSTALLATION_LEVELS,
   }
 }
 
@@ -142,8 +143,8 @@ const profile = (
   id: string, name: string, status: ProfileRow['status'], pair: ProfileModelOption, guidance: string,
   extra: Partial<ProfileRow> = {},
 ): ProfileRow => ({
-  dataHandling: '', enabled: true, guidance, id, intendedUses: '', latencyExpectation: '', limitations: '', name, status,
-  ...pair, ...extra,
+  dataHandling: '', enabled: true, guidance, id, intendedUses: '', latencyExpectation: '', limitations: '', multiStage: false,
+  name, status, ...pair, ...extra,
 })
 
 const option = ({ displayName, model, provider, providerDisplayName }: CatalogueRow): ProfileModelOption =>
@@ -154,15 +155,15 @@ const profilesFor = (rows: CatalogueRow[], first: boolean): ProfileRow[] => {
   const by = (model: string) => option(rows.find((row) => row.model === model) ?? rows[0]!)
   return [
     profile('p1', 'Quick discovery', 'approved', by('gpt-5-mini'),
-      'Economical, bounded inspection; report what is uncertain.', { intendedUses: 'First looks, triage', latencyExpectation: 'A second or two' }),
+      'Quick, cheap first looks; say what is uncertain.', { intendedUses: 'First looks, triage', latencyExpectation: 'A second or two' }),
     profile('p2', 'Planning and reasoning', 'approved', by('claude-opus-5'),
-      'Break the outcome down, test assumptions and make the hard calls.', { limitations: 'Slow for small edits' }),
+      'Break the work down and make the hard calls.', { limitations: 'Slow for small edits' }),
     profile('p3', 'Writing and production', 'approved', by('claude-sonnet-5'),
-      'Produce the requested piece in its editable, native form.'),
+      'Write the finished piece in its editable form.'),
     profile('p4', 'Review and verification', 'waiting', by('gpt-5'),
-      'Check results against the brief and the source evidence.'),
+      'Check results against the brief and the evidence.'),
     profile('p5', 'Visual understanding', 'approved', by('gemini-3-pro'),
-      'Inspect pictures and screenshots when the model can read images.', { enabled: false }),
+      'Read pictures and screenshots.', { enabled: false }),
   ]
 }
 
@@ -193,19 +194,11 @@ const Fixture = () => {
       test: test === 'testing'
         ? { kind: 'testing' }
         : test === 'failed'
-          ? { kind: 'result', latencyMs: 0, message: 'OpenAI: The model `gpt-5-mini` does not exist or you do not have access to it.', ok: false }
+          ? { kind: 'result', latencyMs: 0, message: 'The model `gpt-5-mini` does not exist or you do not have access to it.', ok: false }
           : { kind: 'result', latencyMs: 812, message: 'Hello! How can I help you today?', ok: true },
     }))
   }, [test])
 
-  const go = (next: Record<string, string | null>) => {
-    const target = new URLSearchParams(location.search)
-    for (const [key, value] of Object.entries(next)) {
-      if (value === null) target.delete(key)
-      else target.set(key, value)
-    }
-    navigate(`${location.pathname}?${target.toString()}`)
-  }
   const query = (next: Record<string, string | null>): string => {
     const target = new URLSearchParams(location.search)
     for (const [key, value] of Object.entries(next)) {
@@ -214,6 +207,7 @@ const Fixture = () => {
     }
     return `${location.pathname}?${target.toString()}`
   }
+  const go = (next: Record<string, string | null>) => navigate(query(next))
 
   const visible = rows.filter((row) =>
     (!filters.model.trim() || `${row.displayName} ${row.model}`.toLowerCase().includes(filters.model.trim().toLowerCase()))
@@ -222,7 +216,10 @@ const Fixture = () => {
   const allChoices = choicesOf(rowsFor(ORGANISATION, first))
 
   const data: ModelsHomeData = {
-    catalogue: { loading: false, page: 0, pageCount: 1, pageSize: 25, rows: visible, total: visible.length },
+    catalogue: {
+      canNext: false, canPrevious: false, label: `Showing 1–${visible.length} of ${visible.length}`, loading: false,
+      page: 0, pageCount: 1, pageSize: 25, rows: visible, total: visible.length,
+    },
     choices: choicesSummary(first),
     filters,
     ownComputers: policy,
@@ -241,7 +238,7 @@ const Fixture = () => {
   )
 
   const main = page === 'choices' ? (
-    <ModelChoicesPage
+    <ModelChoicesScreen
       {...(initialHelpOpen === undefined ? {} : { initialHelpOpen })}
       onBack={() => go({ page: null, source: null })}
       onSave={() => undefined}
@@ -249,7 +246,7 @@ const Fixture = () => {
       settings={choicesSettings(scope, first, params.get('source'), allChoices)}
     />
   ) : page === 'profiles' ? (
-    <ModelProfilesPage
+    <ModelProfilesScreen
       {...(params.get('editor')
         ? { initialEditor: params.get('editor') === 'new' ? { kind: 'new' as const } : { id: params.get('editor')!, kind: 'profile' as const } }
         : {})}
@@ -257,7 +254,7 @@ const Fixture = () => {
       models={allChoices}
       onApprove={() => undefined}
       onBack={() => go({ editor: null, page: null })}
-      onSave={() => undefined}
+      onSave={() => Promise.resolve(true)}
       profiles={profilesFor(rows, first)}
     />
   ) : (

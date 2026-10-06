@@ -315,10 +315,12 @@ carrying the provider's own words.
 
 | Screen | Element | Goes to |
 |---|---|---|
-| Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home |
+| Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home: three settings rows (Simple choices, Model profiles, AI on people's own computers) over the catalogue, with a help rail |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | `ModelUnavailableNotice`, owner-or-admin link | `/admin/models` |
 | A team's page (Admin → Teams → the team) | Overrides → "Models this team may use" and "AI on people's own computers" | `/admin/models?scope=team:<id>` — product-policy narrowing |
-| AI models, either scope | "Simple model choices", above the catalogue | home of the choices; a team uses its organisation's or sets its own, an organisation the installation's when it has levels |
+| AI models, either scope | the "Simple choices" row, stating the choices in force and whether people may still pick by name | `/admin/models/choices?scope=…` — home of the choices; a team uses its organisation's or sets its own, an organisation the installation's when it has levels; Save appears only when the scope has something of its own to save |
+| AI models, organisation | the "Model profiles" row, counting what is offered, waiting for approval and hidden | `/admin/models/profiles` — the organisation's named models for kinds of work, with approval |
+| AI models, either scope | the "AI on people's own computers" row: what it does, then Off / On for everyone / On for the team, with its switch and the organisation's lock for every team | the policy itself (`LocalInferenceEnablement` key), shown to the organisation-administration standing only |
 | Advanced sidebar, instance operator only | "Default model levels" | `/admin/advanced/model-levels` — home of the installation's levels, reference amount, credits per dollar and lock |
 | New agent (Simple) and an agent's Settings (Simple) | one card per `ladder` level, with what credits buy on it | picks a level; "Suggest a setup" has the Design Assistant choose one |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | with choices on: the choices by name, a cost meter, the model in small type | picks a choice |
@@ -326,12 +328,17 @@ carrying the provider's own words.
 | A team's page → Overrides | "Simple model choices" row with inheritance chips | `/admin/models?scope=team:<id>` |
 
 **One page, a scope switch.** `/admin/models` is the organisation's catalogue
-and every team's narrowing of it, chosen by `?scope=organisation|team:<id>`
-(the Organisation pages' switch, [scoped-settings.md](scoped-settings.md)).
-The scopes follow the routes' gates, not the session's team: the organisation
-is offered to its owners and admins (`GET /api/inference/model-catalog` is `requireOrgAdmin`)
-and every team of the organisation to any owner or admin (the team routes are
-`requireOrgAdmin`). An admin therefore sees the organisation listed disabled,
+and the narrowing of it by the team the person is working in, chosen by
+`?scope=organisation|team:<id>` (the Organisation pages' switch,
+[scoped-settings.md](scoped-settings.md)). The switch offers the organisation
+and the **current team only** — teams are wholly independent, so another team's
+narrowing is not this screen's business ([team model](team-model.md)) — plus a
+team the address already names, so a team page's Overrides doorway still opens
+(`currentTeamScopes`, `useModelsScope`). Its two pages, Simple choices and
+Model profiles, resolve the scope the same way. The scopes follow the routes'
+gates, not the session's team: the organisation is offered to its owners and
+admins (`GET /api/inference/model-catalog` is `requireOrgAdmin`) and a team to
+any owner or admin (the team routes are `requireOrgAdmin`). An admin therefore sees the organisation listed disabled,
 with the reason, and lands on a team — which is written into the address, so a
 toggle never targets a scope the address does not name. Test is the owner's at
 either scope, so a team admin sees it disabled, saying who may send one. Each
@@ -351,7 +358,14 @@ refusal.
 Registered in `admin/src/router-lazy-pages.ts`, `admin/src/router.tsx`,
 `admin/src/layouts/admin-shell/admin-nav-items.tsx` and
 `admin/src/navigation/admin-organization-surfaces.ts` — all four, each
-enforced by its own admin test.
+enforced by its own admin test. The two pages are registered in the first
+two and the last, one step in from AI models (`toModels`); their Back returns
+to the scope they came from, which the registry cannot know, so the screen owns
+it (`flowOwnsBack`). The screens are drawn from a view model
+(`models-home-model.ts`) that `ModelsScopeHome` fills from the facades and
+`admin/e2e/models-home` fills with mock data, so the pictures the design was
+approved on are of the shipped components; the design rules they follow are
+in [design-system.md](design-system.md) → "The help rail".
 
 Organization decisions continue to use `inference_providers` and
 `inference_models`. Team decisions are persisted by the immutable

@@ -61,7 +61,9 @@
     "saved": "Choix de modèle simplifié enregistré.",
     "saveFailed": "Les options n’ont pas pu être enregistrées. Rien n’a été modifié.",
     "loading": "Chargement du choix de modèle simplifié…",
-    "loadFailed": "Impossible de charger le choix de modèle simplifié."
+    "loadFailed": "Impossible de charger le choix de modèle simplifié.",
+    "modelUnavailableNamed": "{{model}} est désactivé ou n’est plus proposé ici, donc les gens ne voient pas {{name}}. Choisissez un autre modèle ou retirez-le.",
+    "modelUnavailableReadOnly": "{{model}} est désactivé ou n’est plus proposé ici, donc les gens ne voient pas {{name}} tant qu’il n’est pas déplacé."
   },
   "overrides": {
     "title": "Choix de modèle simplifié",

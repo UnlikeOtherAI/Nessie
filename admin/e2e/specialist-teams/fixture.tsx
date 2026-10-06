@@ -9,7 +9,6 @@ import { MessageMarkdown } from '../../src/components/features/channels/MessageM
 import { SpecialistTeamMessage } from '../../src/components/features/channels/SpecialistTeamMessage'
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { OutcomeJobMessage } from '../../src/components/features/channels/OutcomeJobMessage'
-import { ModelAvailabilitySettings } from '../../src/components/features/inference-models/ModelAvailabilitySettings'
 import { operatingCard, respondToOperatingCard } from './operating-proposal'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
@@ -188,7 +187,8 @@ const Fixture = () => {
       <OutcomeJobMessage metadata={{ outcomeJobId: id(91) }} />
     </section>
     <section data-testid="curated-profiles" className="my-6 min-w-0">
-      <ModelAvailabilitySettings />
+      {/* AI models is a link target here, not a page under test; its own fixture is e2e/models-home. */}
+      <p className="p-6" data-testid="models-page">AI models</p>
     </section>
     <section data-testid="sub-agents-tab" className="min-w-0">
       <AgentSubAgentsTab agentId={id(1)} />

@@ -61,7 +61,9 @@
     "saved": "Selección de modelo simplificada guardada.",
     "saveFailed": "No se pudieron guardar las opciones. No se ha cambiado nada.",
     "loading": "Cargando la selección de modelo simplificada…",
-    "loadFailed": "No se pudo cargar la selección de modelo simplificada."
+    "loadFailed": "No se pudo cargar la selección de modelo simplificada.",
+    "modelUnavailableNamed": "{{model}} está desactivado o ya no se ofrece aquí, así que la gente no ve {{name}}. Elige otro modelo o quítalo.",
+    "modelUnavailableReadOnly": "{{model}} está desactivado o ya no se ofrece aquí, así que la gente no ve {{name}} hasta que se mueva."
   },
   "overrides": {
     "title": "Selección de modelo simplificada",

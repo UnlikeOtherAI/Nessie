@@ -61,7 +61,9 @@
     "saved": "Scelta semplificata del modello salvata.",
     "saveFailed": "Impossibile salvare le opzioni. Non è stato modificato nulla.",
     "loading": "Caricamento della scelta semplificata del modello…",
-    "loadFailed": "Impossibile caricare la scelta semplificata del modello."
+    "loadFailed": "Impossibile caricare la scelta semplificata del modello.",
+    "modelUnavailableNamed": "{{model}} è disattivato o non è più offerto qui, quindi alle persone non viene mostrato {{name}}. Scegli un altro modello o rimuovilo.",
+    "modelUnavailableReadOnly": "{{model}} è disattivato o non è più offerto qui, quindi alle persone non viene mostrato {{name}} finché non viene spostato."
   },
   "overrides": {
     "title": "Scelta semplificata del modello",
