@@ -2,12 +2,15 @@
 // when their databases are explicitly isolated. Ordinary pnpm test stays serial.
 //
 // CI splits the suites across runners instead (`CI_TEST_GROUP`, one leg of the
-// Test matrix): the API suite, the worker's unit and database suites, and every
-// other package. One runner held all of them and took 25-31 minutes, 18 of
-// them the API suite and 21 the worker's. A leg builds only its own closure,
+// Test matrix): the API suite, the worker's unit and database suites, the
+// executor packages, and every other package. One runner held all of them and
+// took 25-31 minutes, 18 of them the API suite and 21 the worker's. The
+// executor packages were the last eight minutes of the "other" leg's fifteen
+// (2026-10-06), so they have a runner of their own. A leg builds only its own closure,
 // runs against its own database, and `CI_TEST_SHARD` (`i/n`) splits the API
 // and worker database suites further with Node's --test-shard.
 import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -69,18 +72,26 @@ export async function runTests({ graph, env, run }) {
  * for a leg that runs one package's script directly rather than through Turbo
  * — which script, and whether it may be sharded.
  */
+export const EXECUTOR_PACKAGES = ['@nessie/executor', '@nessie/executor-manage', '@nessie/mcp-manage']
+
 export const TEST_LEGS = {
   api: { group: 'api', script: 'test', shardable: true },
   'worker-unit': { group: 'worker', script: 'test:unit', shardable: false },
   'worker-db': { group: 'worker', script: 'test:db', shardable: true },
-  other: { group: 'other', shardable: false },
+  // Two legs share the planned "other" group, so the local run's grouping and
+  // its shared-database ordering stay as they were.
+  executors: { group: 'other', only: EXECUTOR_PACKAGES, shardable: false },
+  other: { group: 'other', except: EXECUTOR_PACKAGES, shardable: false },
 }
 
 /** The packages one leg runs, from the full scoped plan; empty when the scope left it nothing. */
 export function legPackages(plan, leg) {
   const definition = TEST_LEGS[leg]
   if (!definition) throw new Error(`Unknown CI test leg "${leg}"`)
-  return plan.groups.find((group) => group.name === definition.group)?.packages ?? []
+  const packages = plan.groups.find((group) => group.name === definition.group)?.packages ?? []
+  return packages.filter((name) => (
+    (!definition.only || definition.only.includes(name)) && !definition.except?.includes(name)
+  ))
 }
 
 /**
@@ -125,9 +136,11 @@ export async function runLeg({ leg, shard, packages, graph, scripts, env, run, r
 
 function turbo(args, env, capture = false) {
   return new Promise((resolve, reject) => {
+    // A test pass is replayed only in CI, where the database is new every run.
+    const forced = args[0] === 'test' && !env.CI ? { ...env, TURBO_FORCE: 'true' } : env
     // Calling the JS entry avoids shell quoting and Windows .cmd spawning.
     const child = spawn(process.execPath, ['node_modules/turbo/bin/turbo', 'run', ...args], {
-      env, stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit', windowsHide: true,
+      env: forced, stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit', windowsHide: true,
     })
     let output = ''
     if (capture) child.stdout.on('data', (chunk) => { output += chunk })
@@ -154,12 +167,32 @@ export function packageScript(directory, script, env) {
   })
 }
 
-async function mainLeg(leg, env) {
+/**
+ * What a leg that runs a package script would test, as one key: Turbo's hash
+ * of the package's test task — its files, the packages it depends on, the
+ * declared environment and the migrations — with the script and the shard.
+ * Turbo replays an unchanged task by itself; a script it does not run needs
+ * this to be skipped the same way. Empty for a leg Turbo runs, or with
+ * nothing in scope.
+ */
+export function legPassKey({ leg, shard, packages, graph, scripts }) {
+  const definition = TEST_LEGS[leg]
+  if (!definition) throw new Error(`Unknown CI test leg "${leg}"`)
+  if (!definition.script || !packages.length) return ''
+  const [name] = packages
+  const task = graph.tasks.find((entry) => entry.package === name && entry.task === 'test')
+  if (!task?.hash) return ''
+  const script = shardedScript(scripts(name, task.directory)[definition.script], shard)
+  return createHash('sha256').update(JSON.stringify([leg, task.hash, script])).digest('hex')
+}
+
+async function mainLeg(leg, env, keyOnly = false) {
   const shard = env.CI_TEST_SHARD?.trim() || undefined
   const scope = (env.TURBO_SCOPE ?? '').split(/\s+/).filter(Boolean)
   const plan = testPlan(JSON.parse(await turbo(['test', ...scope, '--dry-run=json'], env, true)))
   const packages = legPackages(plan, leg)
   if (!packages.length) {
+    if (keyOnly) return
     console.log(`No ${leg} tests are in this change's scope; nothing to run.`)
     return
   }
@@ -167,6 +200,10 @@ async function mainLeg(leg, env) {
   const manifests = new Map()
   for (const task of graph.tasks.filter((entry) => entry.task === 'test' && packages.includes(entry.package))) {
     manifests.set(task.package, JSON.parse(await readFile(join(task.directory, 'package.json'), 'utf8')).scripts ?? {})
+  }
+  if (keyOnly) {
+    console.log(`key=${legPassKey({ graph, leg, packages, scripts: (name) => manifests.get(name) ?? {}, shard })}`)
+    return
   }
   await runLeg({
     env,
@@ -184,7 +221,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const leg = process.env.CI_TEST_GROUP?.trim()
     if (leg) {
-      await mainLeg(leg, process.env)
+      await mainLeg(leg, process.env, process.argv.includes('--pass-key'))
     } else {
       validateDatabases(process.env)
       const scope = (process.env.TURBO_SCOPE ?? '').split(/\s+/).filter(Boolean)
