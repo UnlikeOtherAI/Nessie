@@ -111,7 +111,9 @@ dbTest('stale or deactivated actors and bound organisations cannot use local mem
     await assert.rejects(transferLocalOrganizationOwnership(prisma, input), /ADMIN_REQUIRED/)
     await prisma.organizationMember.update({ where: { organizationId_userId: { organizationId: ids.organizationId, userId: ids.owner } }, data: { deactivatedAt: null, role: 'member' } })
     await assert.rejects(updateOrganizationMemberRole(prisma, { ...input, role: 'admin' }), /ADMIN_REQUIRED/)
-    await prisma.organization.update({ where: { id: ids.organizationId }, data: { externalOrgId: randomUUID() } })
+    await prisma.organization.update({
+      where: { id: ids.organizationId }, data: { name: null, externalOrgId: randomUUID() },
+    })
     await assert.rejects(transferLocalOrganizationOwnership(prisma, input), /SSO_MEMBERSHIP_MANAGED/)
   })
 })

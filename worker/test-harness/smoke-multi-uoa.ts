@@ -67,7 +67,7 @@ export const createSmokeUoaFixture = (config: { authSecret: string; repoRoot: st
     if (!input.teamId) throw new Error('bootstrap general channel has no team')
     await Promise.all([
       input.prisma.organization.update({
-        data: { externalOrgId: UOA_ORGANIZATION_ID }, where: { id: input.organizationId },
+        data: { name: null, externalOrgId: UOA_ORGANIZATION_ID }, where: { id: input.organizationId },
       }),
       input.prisma.team.update({
         data: { externalOrgId: UOA_ORGANIZATION_ID, externalTeamId: UOA_TEAM_ID },

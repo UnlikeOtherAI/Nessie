@@ -33,7 +33,7 @@ dbTest('an organisation-wide team admits its projected members to Clients, mailb
     // A UOA-bound organisation: the person holds no UOA team claim for the
     // organisation-wide team, only its projected membership row.
     const externalOrgId = `uoa-${randomUUID()}`
-    const uoa = await prisma.organization.create({ data: { externalOrgId, name: `uoa ${randomUUID()}` } })
+    const uoa = await prisma.organization.create({ data: { externalOrgId, name: null } })
     organizations.push(uoa.id)
     await prisma.organizationMember.create({ data: { organizationId: uoa.id, role: 'member', userId: person.id } })
     const uoaTeam = await team(uoa.id, externalOrgId)

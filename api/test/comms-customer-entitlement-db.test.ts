@@ -22,7 +22,7 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
   } })
   const externalOrgId = `org-${suffix}`
   const externalTeamId = `team-visible-${suffix}`
-  const org = await prisma.organization.create({ data: { name: `Comms CRM ${suffix}`, externalOrgId } })
+  const org = await prisma.organization.create({ data: { name: null, externalOrgId } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Customer work' } })
   const visibleTeam = await prisma.team.create({ data: {

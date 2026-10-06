@@ -417,3 +417,5 @@ export * from './agent-store/checks/structural-characters.js'
 export * from './agent-store/checks/structural-links.js'
 export * from './agent-store/checks/structural-markup.js'
 export * from './agent-store/checks/text-fold.js'
+
+export * from './organization-name.js'

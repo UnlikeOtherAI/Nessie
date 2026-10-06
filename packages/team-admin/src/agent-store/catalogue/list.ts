@@ -1,3 +1,4 @@
+import { readOrganizationName } from '../../organization-name.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   AGENT_STORE_CATEGORIES,
@@ -159,6 +160,9 @@ export const listAgentListings = async (
   return {
     audienceCounts,
     categories: page.categories,
-    listings: page.rows.map((row) => presentListingSummary(row, { installedHere: installed.has(row.id) })),
+    listings: await Promise.all(page.rows.map(async (row) => presentListingSummary(row, {
+      installedHere: installed.has(row.id),
+      publisherName: row.showPublisher && row.audience === 'global' ? await readOrganizationName(row.organization) : null,
+    }))),
   }
 }

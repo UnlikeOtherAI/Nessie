@@ -15,10 +15,10 @@ const seedFixture = async (prisma: PrismaClient) => {
   const sourceExternalTeamId = `source-team-${suffix}`
   const recipientExternalTeamId = `recipient-team-${suffix}`
   const sourceOrganization = await prisma.organization.create({
-    data: { name: `Source ${suffix}`, externalOrgId: sourceExternalOrgId },
+    data: { name: null, externalOrgId: sourceExternalOrgId },
   })
   const recipientOrganization = await prisma.organization.create({
-    data: { name: `Recipient ${suffix}`, externalOrgId: recipientExternalOrgId },
+    data: { name: null, externalOrgId: recipientExternalOrgId },
   })
   const sourceProject = await prisma.project.create({
     data: { name: `Source project ${suffix}`, organizationId: sourceOrganization.id },

@@ -65,6 +65,7 @@ export const executorPairingAuthority = async (
       organizationId: organization.id, userId: input.userId,
     } } })
     if (!member || member.deactivatedAt) refuse()
+    if (!organization.name) refuse()
     organizationName = organization.name
     manager = member.role === 'owner' || member.role === 'admin'
     const localTeams = await prisma.team.findMany({ where: {

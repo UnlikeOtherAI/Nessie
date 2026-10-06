@@ -142,6 +142,12 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE", "CHROMIUM_PATH", "OPENSSL_PATH",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:organization-name": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:agent-store": {
       "dependsOn": ["^build"],
       "cache": false,

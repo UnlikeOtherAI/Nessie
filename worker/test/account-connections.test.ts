@@ -142,7 +142,9 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     await assert.rejects(runAccountConnectionsListTool(context, { area: 'invented' }))
 
     // A UOA-bound organisation without a live assertion cannot become a false empty directory.
-    await prisma.organization.update({ where: { id: organizations[0]! }, data: { externalOrgId: randomUUID() } })
+    await prisma.organization.update({
+      where: { id: organizations[0]! }, data: { name: null, externalOrgId: randomUUID() },
+    })
     const unreadable = (await runAccountConnectionsListTool(context)).outputPreview
     assert.match(unreadable, /Browserbase connections could not be read/)
     assert.doesNotMatch(unreadable, /No Browserbase connection/)

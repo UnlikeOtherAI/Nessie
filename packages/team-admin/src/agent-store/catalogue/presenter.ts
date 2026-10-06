@@ -38,7 +38,7 @@ export const LISTING_RECORD_SELECT = {
   id: true,
   installCount: true,
   name: true,
-  organization: { select: { name: true } },
+  organization: { select: { name: true, externalOrgId: true } },
   publishedVersion: { select: { counts: true, number: true, publishedAt: true } },
   role: true,
   showPublisher: true,
@@ -70,7 +70,7 @@ export const listingAvatarPath = (slug: string): string =>
 
 export const presentListingSummary = (
   row: ListingRecordRow,
-  input: { installedHere: boolean },
+  input: { installedHere: boolean; publisherName: string | null },
 ): AgentListingSummary => {
   const published = row.publishedVersion
   const reachesEveryone = row.audience === 'global'
@@ -86,7 +86,7 @@ export const presentListingSummary = (
     name: row.name,
     // The organisation is named only when its publisher chose to be, and only
     // where strangers read it; inside an organisation everyone knows who it is.
-    publisherName: row.showPublisher && reachesEveryone ? row.organization.name : null,
+    publisherName: row.showPublisher && reachesEveryone ? input.publisherName : null,
     publishedAt: published?.publishedAt ? published.publishedAt.toISOString() : null,
     role: row.role,
     slug: row.slug,
@@ -101,6 +101,7 @@ export type ListingDetailParts = {
   checks: AgentListingChecks
   config: AgentSnapshotConfig | null
   installedHere: boolean
+  publisherName: string | null
   installs: AgentListingInstallRecord[]
   manage: AgentListingManage | null
   versions: AgentListingVersionRecord[]
@@ -167,7 +168,7 @@ export const presentSubmissionListing = (input: {
 })
 
 export const presentListingDetail = (row: ListingRecordRow, parts: ListingDetailParts): AgentListingDetail => ({
-  ...presentListingSummary(row, { installedHere: parts.installedHere }),
+  ...presentListingSummary(row, { installedHere: parts.installedHere, publisherName: parts.publisherName }),
   checks: parts.checks,
   description: row.description,
   installs: parts.installs,

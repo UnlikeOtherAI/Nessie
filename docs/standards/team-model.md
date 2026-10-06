@@ -721,7 +721,7 @@ entered — the Personal Assistant and every global agent, one row per
 organisation and a home DM each — so a team or organisation somebody just
 created is never without them until their next login
 ([global agents](global-agents.md) → the bootstrap paragraph).
-The org name is UOA's mirror, so a **rename is a relayed
+The org name is UOA-owned, so a **rename is a relayed
 `PUT /org/organisations/:orgId` write**. An install with no IdP keeps one
 unbound organisation (`externalOrgId` null). Budgets, policies, audit, the
 member directory, and org settings all scope per UOA organisation
@@ -998,3 +998,13 @@ assertion and UOA's canonical ownership transaction, with `previousOwnerRole: ad
 Nessie never writes bound membership rows. Unbound handover atomically promotes
 the recipient and demotes the caller to Admin, rechecking live standing under
 ordered locks. The UI refreshes the outgoing owner's session after success.
+
+## Organisation name authority
+
+UOA-bound `Organization.name` is null. Presentation reads the domain-authorized
+UOA organisation address API through `readOrganizationName` in team-admin,
+with a bounded 60-second in-memory cache and concurrent request coalescing.
+Unbound installations retain a local name. Rename relays to UOA and invalidates
+the cache; login and token rotation do not persist org names. The maintenance
+cleanup, deployment drain and recovery procedure are documented in
+[organisation name authority](../deployment/organization-name-authority.md).

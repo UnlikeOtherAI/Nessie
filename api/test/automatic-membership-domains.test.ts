@@ -299,11 +299,11 @@ runDatabaseTest('the live-claim index is instance-wide, and revoking frees it', 
   const prisma = new PrismaClient()
   const domain = `example-${randomUUID().slice(0, 8)}.com`
   const orgA = await prisma.organization.create({
-    data: { externalOrgId: `ext-${randomUUID()}`, name: 'Suite Org A' },
+    data: { externalOrgId: `ext-${randomUUID()}`, name: null },
     select: { id: true },
   })
   const orgB = await prisma.organization.create({
-    data: { externalOrgId: `ext-${randomUUID()}`, name: 'Suite Org B' },
+    data: { externalOrgId: `ext-${randomUUID()}`, name: null },
     select: { id: true },
   })
 
@@ -361,7 +361,7 @@ runDatabaseTest('one organisation cannot stack two live claims on one domain', a
   const prisma = new PrismaClient()
   const domain = `example-${randomUUID().slice(0, 8)}.com`
   const org = await prisma.organization.create({
-    data: { externalOrgId: `ext-${randomUUID()}`, name: 'Suite Org C' },
+    data: { externalOrgId: `ext-${randomUUID()}`, name: null },
     select: { id: true },
   })
   const base = {

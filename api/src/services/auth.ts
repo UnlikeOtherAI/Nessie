@@ -1,3 +1,4 @@
+import { readOrganizationName } from '@nessie/team-admin'
 import type { PrismaClient, User } from '@prisma/client'
 import type { AuthProviderConfig, NessieConfig } from '@nessie/config'
 import {
@@ -103,7 +104,7 @@ export const loadUserMemberships = async (
   const [orgMembers, projectMembers, teamMembers] = await Promise.all([
     prisma.organizationMember.findMany({
       where: { userId },
-      include: { organization: { select: { id: true, name: true } } },
+      include: { organization: { select: { id: true, name: true, externalOrgId: true } } },
     }),
     prisma.projectMember.findMany({
       where: { userId, project: { deletedAt: null } },
@@ -156,12 +157,12 @@ export const loadUserMemberships = async (
     projectsByOrganization.set(pm.project.organizationId, list)
   }
 
-  return orgMembers.map((om) => ({
+  return Promise.all(orgMembers.map(async (om) => ({
     organizationId: parseOrganizationId(om.organization.id),
-    organizationName: om.organization.name,
+    organizationName: await readOrganizationName(om.organization),
     role: om.role,
     projects: projectsByOrganization.get(om.organizationId) ?? [],
-  }))
+  })))
 }
 
 const parseHttpUrl = (value: unknown): string | undefined => {
@@ -239,14 +240,12 @@ const addLocalTeamAvatarIds = async (
       externalOrgId: true,
       externalTeamId: true,
       id: true,
-      project: { select: { organization: { select: { name: true } } } },
     },
   })
   const localTeams = new Map(
     reachableTeams.flatMap((team) => team.externalOrgId && team.externalTeamId
       ? [[`${team.externalOrgId}:${team.externalTeamId}`, {
           avatarTeamId: parseTeamId(team.id),
-          orgName: team.project.organization.name,
         }] as const]
       : []),
   )
@@ -257,7 +256,6 @@ const addLocalTeamAvatarIds = async (
     return {
       ...team,
       avatarTeamId: localTeam.avatarTeamId,
-      ...(team.orgName ? {} : { orgName: localTeam.orgName }),
     }
   })
 }

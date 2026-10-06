@@ -1,3 +1,4 @@
+import { readOrganizationName } from '../../organization-name.js'
 import type { PrismaClient } from '@prisma/client'
 
 import { organizationTeamsWhere } from '../../organization-teams.js'
@@ -285,7 +286,7 @@ export const buildPrivateIdentifierInventory = async (
     connectedMailboxAddresses: connections.map((connection) => connection.address),
     members: members.map((member) => member.user),
     organizationHostLabel: hostLabel,
-    organizationName: organization.name,
+    organizationName: await readOrganizationName(organization),
     otherAgentNames: agents.map((agent) => agent.name),
     projectNames: projects.map((project) => project.name),
     teamNames: teams.map((team) => team.name),

@@ -77,7 +77,7 @@ const makeApp = (options: {
     id: organizationId,
     instanceBrand: false,
     logoAttachmentId: null,
-    name: 'Ondra Rafaj',
+    name: options.externalOrgId ? null : 'Ondra Rafaj',
     stripImageMetadata: true,
   }
 
@@ -138,6 +138,9 @@ const makeApp = (options: {
             : {}),
         }
         calls.push(call)
+        if (new URL(call.url).pathname.includes('/domain/organisations/')) {
+          return json({ org_slug: 'acme', org_name: 'Ondra Rafaj' })
+        }
         return new URL(call.url).pathname === '/org/me'
           ? (options.uoaContextResponse ?? (() =>
               json({ ok: true, org: { org_id: externalOrgId, org_role: options.orgRole ?? 'admin' } })))()
@@ -168,9 +171,8 @@ test('renaming a UOA-bound organisation writes to UnlikeOtherAI first', async ()
     // UOA authorizes the person, not the tenant: the call carries the signed
     // subject assertion, never a spendable access token.
     assert.ok(calls[1]?.subjectAssertion)
-    // The mirror is written from UOA's echoed record, so the two agree by
-    // construction rather than by both being told the same string.
-    assert.deepEqual(updates, [{ name: 'UnlikeOtherAI' }])
+    // The response uses UOA's echoed name without persisting it.
+    assert.deepEqual(updates, [{}])
     assert.equal(response.json().data.nameManagedExternally, true)
   })
 })
@@ -287,7 +289,7 @@ test('a PATCH that changes no name still checks UOA administration but does not 
     })
 
     assert.equal(response.statusCode, 200)
-    assert.equal(calls.length, 1)
+    assert.equal(calls.length, 2)
     assert.match(calls[0]?.url ?? '', /\/org\/me\?/)
     assert.deepEqual(updates, [{ stripImageMetadata: false }])
   })

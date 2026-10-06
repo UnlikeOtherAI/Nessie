@@ -48,7 +48,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   })
   const externalOrgId = `uoa-org-${suffix}`
   const boundOrg = await prisma.organization.create({
-    data: { name: `bound-${suffix}`, externalOrgId },
+    data: { name: null, externalOrgId },
   })
   const unboundOrg = await prisma.organization.create({
     data: { name: `unbound-${suffix}` },

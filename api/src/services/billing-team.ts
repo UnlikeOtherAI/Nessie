@@ -1,3 +1,4 @@
+import { readOrganizationName } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
   attributionFromActorContext,
@@ -84,7 +85,7 @@ export const resolveBillingTeam = async (
         name: true,
         project: {
           select: {
-            organization: { select: { name: true } },
+            organization: { select: { name: true, externalOrgId: true } },
           },
         },
       },
@@ -121,7 +122,7 @@ export const resolveBillingTeam = async (
     },
     internalOrganizationId: actorContext.tenant.organizationId,
     internalTeamId,
-    organizationName: team.project.organization.name,
+    organizationName: await readOrganizationName(team.project.organization),
     teamName: team.name,
     externalOrgId: team.externalOrgId,
     externalTeamId: team.externalTeamId,

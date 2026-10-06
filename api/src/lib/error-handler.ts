@@ -1,3 +1,4 @@
+import { UoaRosterUnavailableError } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
@@ -32,6 +33,10 @@ const isClientFastifyError = (
  */
 export const registerApiErrorHandler = (app: FastifyInstance): void => {
   app.setErrorHandler((error: unknown, request: FastifyRequest, reply: FastifyReply) => {
+    if (error instanceof UoaRosterUnavailableError) {
+      sendApiError(reply, 503, 'UOA_DIRECTORY_UNAVAILABLE', 'The UnlikeOtherAI directory is temporarily unavailable')
+      return
+    }
     if (error instanceof ZodError) {
       sendApiError(
         reply,

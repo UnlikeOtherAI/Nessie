@@ -167,7 +167,7 @@ export const withSyncFixture = async (
 const seedSync = async () => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({
-    data: { name: 'HubSpot sync fixture', externalOrgId: randomUUID() },
+    data: { name: null, externalOrgId: randomUUID() },
   })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Sales' } })
   const team = await prisma.team.create({

@@ -23,7 +23,7 @@ dbTest(
     const prisma = new PrismaClient()
     const suffix = randomUUID()
     const org = await prisma.organization.create({
-      data: { name: `Profile ${suffix}`, externalOrgId: `org-${suffix}` },
+      data: { name: null, externalOrgId: `org-${suffix}` },
     })
     t.after(async () => {
       await prisma.organization.delete({ where: { id: org.id } })

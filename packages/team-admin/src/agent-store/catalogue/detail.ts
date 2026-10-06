@@ -1,3 +1,4 @@
+import { readOrganizationName } from '../../organization-name.js'
 import type { PrismaClient } from '@prisma/client'
 import type {
   AgentListingChecks,
@@ -114,6 +115,7 @@ export const getAgentListing = async (
   const listed = facts.status === 'listed' && visible
   const canCreate = mayCreateAgentsInSelectedTeam(actor)
   return presentListingDetail(row, {
+    publisherName: row.showPublisher && row.audience === 'global' ? await readOrganizationName(row.organization) : null,
     apps,
     checks,
     config,

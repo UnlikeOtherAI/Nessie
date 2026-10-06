@@ -2,7 +2,6 @@ import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { UoaRefreshBindingError } from './refresh-token-uoa.js'
-import { syncExternalOrganizationNames } from './external-organization.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
 import { syncProfileMirrorFromClaims } from './uoa-profile-mirror.js'
 import { syncExternalTeamNames } from './team-target.js'
@@ -126,11 +125,8 @@ export const createUoaRefreshCallbacks = (
     } catch {
       // Intentionally ignored — see above.
     }
-    // Same doctrine for `Organization.name`: a non-authoritative mirror of
-    // UOA's `orgName` (per-UOA-org model), refreshed where the verified
-    // directory arrives — never allowed to break session renewal.
+    // Team labels still follow the existing mirror path.
     try {
-      await syncExternalOrganizationNames(prisma, refreshed.teamDirectory?.entries)
       await syncExternalTeamNames(prisma, refreshed.teamDirectory?.entries)
     } catch {
       // Intentionally ignored — see above.

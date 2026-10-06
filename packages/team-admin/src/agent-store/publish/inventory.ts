@@ -1,3 +1,4 @@
+import { readOrganizationName } from '../../organization-name.js'
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
@@ -91,7 +92,9 @@ export const loadPublishSources = async (
       },
       where: { sourceAgentId: agent.id },
     }),
-    prisma.organization.findUniqueOrThrow({ select: { name: true }, where: { id: agent.organizationId } }),
+    prisma.organization.findUniqueOrThrow({
+      select: { name: true, externalOrgId: true }, where: { id: agent.organizationId },
+    }),
     prisma.team.findUnique({ select: { name: true }, where: { id: agent.teamId } }),
     prisma.agent.findUniqueOrThrow({ select: { avatarAttachmentId: true }, where: { id: agent.id } }),
     loadSourceDocuments(prisma, agent),
@@ -121,7 +124,7 @@ export const loadPublishSources = async (
       : null,
     memories: memories.travelling.filter((memory) => readable.has(memory.id)),
     nextVersion: (latest?.number ?? 0) + 1,
-    organizationName: organization.name,
+    organizationName: await readOrganizationName(organization),
     pictureAttachmentId: picture.avatarAttachmentId,
     schedules,
     stayingMemories: memories.staying,

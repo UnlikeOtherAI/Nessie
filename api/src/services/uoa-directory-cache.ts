@@ -1,3 +1,4 @@
+import { readOrganizationName } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 
 import type {
@@ -264,11 +265,8 @@ export const clearUoaTeamDirectoryCache = (): void => {
  * the UOA label, and it is a healed mirror of it: `Team.name` is refreshed
  * from UOA's verified team directory by `syncExternalTeamNames`, so
  * once any verified `/org/me` read has occurred for that team the
- * fallback returns the real name rather than a frozen placeholder. The local
- * Organisation name is the permitted
- * non-authoritative mirror of UOA's `orgName`, so it is used only when present;
- * the avatar falls back to UOA's deterministic per-team image URL at render
- * time.
+ * fallback returns the real name rather than a frozen placeholder.
+ * Organisation names are read from UOA, never from a stored mirror.
  *
  * Consequence, and the reason this is a fallback rather than a source: a
  * team the person is entitled to in UOA but has never opened in Nessie has
@@ -290,19 +288,19 @@ export const deriveUoaTeamDirectoryFromTeams = async (
       externalOrgId: true,
       externalTeamId: true,
       name: true,
-      project: { select: { organization: { select: { name: true } } } },
+      project: { select: { organization: { select: { name: true, externalOrgId: true } } } },
     },
   })
 
   return {
-    entries: teams.flatMap((team) => team.externalOrgId && team.externalTeamId
+    entries: (await Promise.all(teams.map(async (team) => team.externalOrgId && team.externalTeamId
       ? [{
         organizationId: team.externalOrgId,
         teamId: team.externalTeamId,
         label: team.name,
-        orgName: team.project.organization.name,
+        orgName: await readOrganizationName(team.project.organization),
       }]
-      : []),
+      : []))).flat(),
     // A cold cache has no verified invitation knowledge. `undefined` is
     // intentionally distinct from UOA having verified an empty list.
     pendingInvites: undefined,

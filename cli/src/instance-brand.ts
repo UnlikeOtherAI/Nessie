@@ -70,7 +70,7 @@ const setInstanceBrand = async (
   organizationId: string,
 ): Promise<void> => {
   const organization = await prisma.organization.findUnique({
-    select: { id: true, logoAttachmentId: true, name: true },
+    select: { id: true, logoAttachmentId: true },
     where: { id: organizationId },
   })
 
@@ -89,7 +89,7 @@ const setInstanceBrand = async (
     }),
   ])
 
-  console.log(`Sign-in screen now uses ${organization.name} (${organization.id}).`)
+  console.log(`Sign-in screen now uses organisation ${organization.id}.`)
   if (!organization.logoAttachmentId) {
     console.log(
       'That organisation has no logo uploaded yet, so the sign-in screen keeps the Nessie mark until it does.',
@@ -113,7 +113,7 @@ const clearInstanceBrand = async (prisma: PrismaClient): Promise<void> => {
 const showInstanceBrand = async (prisma: PrismaClient): Promise<void> => {
   const organizations = await prisma.organization.findMany({
     orderBy: { createdAt: 'asc' },
-    select: { id: true, logoAttachmentId: true, name: true },
+    select: { id: true, logoAttachmentId: true },
     where: { instanceBrand: true },
   })
 
@@ -124,7 +124,7 @@ const showInstanceBrand = async (prisma: PrismaClient): Promise<void> => {
 
   for (const organization of organizations) {
     const logo = organization.logoAttachmentId ? 'logo set' : 'no logo uploaded'
-    console.log(`${organization.name} (${organization.id}) — ${logo}`)
+    console.log(`${organization.id} — ${logo}`)
   }
 }
 

@@ -11,7 +11,7 @@ import { actor as makeActor, mappings, properties, property } from './comms-cust
 
 export const dbFixture = async (t: TestContext, providerKind: 'deepcrm' | 'hubspot' = 'deepcrm') => {
   const prisma = new PrismaClient()
-  const org = await prisma.organization.create({ data: { name: 'Client import fixture', externalOrgId: `org-${randomUUID()}` } })
+  const org = await prisma.organization.create({ data: { name: null, externalOrgId: `org-${randomUUID()}` } })
   t.after(async () => { await prisma.organization.delete({ where: { id: org.id } }); await prisma.$disconnect() })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Client import fixture' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Import team',

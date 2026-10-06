@@ -338,7 +338,7 @@ dbTest('somebody added to the organisation later is in it; somebody removed from
 const seedBoundOrganization = async (prisma: PrismaClient) => {
   const externalOrgId = `uoa-org-${randomUUID()}`
   const organization = await prisma.organization.create({
-    data: { externalOrgId, name: `bound-${randomUUID()}` },
+    data: { externalOrgId, name: null },
   })
   const person = await createUser(prisma, 'bound-person')
   await prisma.organizationMember.create({

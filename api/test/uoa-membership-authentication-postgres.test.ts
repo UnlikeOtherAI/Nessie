@@ -66,7 +66,7 @@ const seed = async (
   const suffix = randomUUID()
   const organization = await prisma.organization.create({
     data: {
-      name: `auth-${suffix}`,
+      name: input.externalOrgId ? null : `auth-${suffix}`,
       ...(input.externalOrgId ? { externalOrgId: input.externalOrgId } : {}),
     },
   })

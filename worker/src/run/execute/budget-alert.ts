@@ -1,3 +1,4 @@
+import { readOrganizationName } from '@nessie/team-admin'
 import { enqueueQueueJob } from '@nessie/db'
 import type { BudgetAlertSnapshot, BudgetEvaluation } from '@nessie/runtime'
 import { BUDGET_ALERT_DISPATCH_TOPIC } from '@nessie/schemas'
@@ -56,9 +57,10 @@ const resolveScopeLabel = async (
   }
   const organization = await prisma.organization.findUnique({
     where: { id: alert.scopeId },
-    select: { name: true },
+    select: { name: true, externalOrgId: true },
   })
-  const name = organization?.name ?? ''
+  // A missing display label must never suppress budget enforcement or its alert.
+  const name = organization ? await readOrganizationName(organization).catch(() => '') : ''
   return { label: name || 'Organisation budget', name }
 }
 

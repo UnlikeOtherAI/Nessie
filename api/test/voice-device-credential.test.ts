@@ -119,7 +119,7 @@ const withSeed = async (run: (prisma: PrismaClient, seeded: Seeded) => Promise<v
 dbTest('a native credential resolves live UOA identity and refuses a revoked link', async () => {
   await withSeed(async (prisma, seeded) => {
     await prisma.organization.update({ where: { id: seeded.organizationId },
-      data: { externalOrgId: 'uoa-voice-org' } })
+      data: { name: null, externalOrgId: 'uoa-voice-org' } })
     await prisma.productAccountLink.create({ data: {
       organizationId: seeded.organizationId, userId: seeded.userId,
       productSlug: 'nessie', status: 'linked', uoaSub: 'subject-a',

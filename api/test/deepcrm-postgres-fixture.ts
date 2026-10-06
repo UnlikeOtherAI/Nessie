@@ -126,7 +126,7 @@ export const seedDeepCrmOrganization = async (prisma = new PrismaClient()): Prom
   const externalOrgId = `uoa-org-${suffix}`
   const externalTeamId = `uoa-team-${suffix}`
   const otherExternalTeamId = `uoa-other-${suffix}`
-  const organization = await prisma.organization.create({ data: { name: `DeepCRM ${suffix}`, externalOrgId } })
+  const organization = await prisma.organization.create({ data: { name: null, externalOrgId } })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Sales' } })
   const teamName = `Sales ${suffix.slice(0, 8)}`
   const team = await prisma.team.create({

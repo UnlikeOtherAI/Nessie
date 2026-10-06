@@ -1,3 +1,4 @@
+import { invalidateOrganizationName, readOrganizationName } from '@nessie/team-admin'
 import { Prisma } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -176,7 +177,7 @@ export const registerOrganizationRoutes = (
     return createApiResponse(
       OrganizationSummarySchema.parse({
         id: organization.id,
-        name: organization.name,
+        name: await readOrganizationName(organization, rosterDeps),
         role: membership?.role ?? 'member',
         logoAttachmentId: organization.logoAttachmentId ?? null,
         stripImageMetadata: organization.stripImageMetadata,
@@ -259,13 +260,8 @@ export const registerOrganizationRoutes = (
       }
     }
 
-    // A rename of a UOA-bound organisation is UOA's write, not ours. It is
-    // relayed BEFORE the local row is touched: `Organization.name` is a mirror
-    // of UOA's `orgName`, and a local-only write both left every other product
-    // (UOA's own team chooser included) on the old name and was reverted
-    // by the next login's directory sync. A refusal or outage upstream
-    // therefore changes nothing locally.
-    let mirroredName = body.name
+    // UOA owns bound names; only unbound installations persist a local name.
+    let responseName = body.name
     if (body.name !== undefined) {
       const relayed = await renameOnUnlikeOtherAI(request, reply, {
         actorContext,
@@ -273,7 +269,8 @@ export const registerOrganizationRoutes = (
         organizationId,
       })
       if (relayed === null) return reply
-      mirroredName = relayed
+      responseName = relayed
+      if (organizationBinding.externalOrgId) invalidateOrganizationName(organizationBinding.externalOrgId)
     }
 
     // Each field is optional; only apply what was sent so a name-only PATCH
@@ -281,7 +278,7 @@ export const registerOrganizationRoutes = (
     const organization = await prisma.organization.update({
       where: { id: organizationId },
       data: {
-        ...(mirroredName !== undefined ? { name: mirroredName } : {}),
+        ...(responseName !== undefined && !organizationBinding.externalOrgId ? { name: responseName } : {}),
         ...(body.logoAttachmentId !== undefined ? { logoAttachmentId: body.logoAttachmentId } : {}),
         ...(body.stripImageMetadata !== undefined
           ? { stripImageMetadata: body.stripImageMetadata }
@@ -295,7 +292,7 @@ export const registerOrganizationRoutes = (
     return createApiResponse(
       OrganizationSummarySchema.parse({
         id: organization.id,
-        name: organization.name,
+        name: responseName ?? await readOrganizationName(organization, rosterDeps),
         role: membership?.role ?? 'member',
         logoAttachmentId: organization.logoAttachmentId ?? null,
         stripImageMetadata: organization.stripImageMetadata,

@@ -157,7 +157,7 @@ const cleanup = async (prisma: PrismaClient) => {
 // Binds the seeded organisation and team to UOA, as sign-in materialisation
 // leaves them. `externalTeamId` makes `anchorProjectId` that team's anchor.
 const bindToUoa = async (prisma: PrismaClient) => {
-  await prisma.organization.update({ where: { id: orgId }, data: { externalOrgId: `uoa-org-${suite}` } })
+  await prisma.organization.update({ where: { id: orgId }, data: { name: null, externalOrgId: `uoa-org-${suite}` } })
   await prisma.team.update({ where: { id: teamId }, data: { externalTeamId: `uoa-team-${suite}` } })
 }
 

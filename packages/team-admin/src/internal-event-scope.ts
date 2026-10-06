@@ -1,3 +1,4 @@
+import { readOrganizationName } from './organization-name.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { InternalEventName, InternalEventScopeKind } from '@nessie/schemas'
 
@@ -25,8 +26,10 @@ type ScopeResolver = (
 export const INTERNAL_EVENT_SCOPE_RESOLVERS: Readonly<Record<InternalEventScopeKind, ScopeResolver>> = {
   organization: async (tx, input) => {
     if (input.ref !== input.organizationId) return { ok: false, reason: 'no such organisation' }
-    const organization = await tx.organization.findUnique({ where: { id: input.ref }, select: { name: true } })
-    return organization ? { ok: true, label: organization.name } : { ok: false, reason: 'no such organisation' }
+    const organization = await tx.organization.findUnique({
+      where: { id: input.ref }, select: { name: true, externalOrgId: true },
+    })
+    return organization ? { ok: true, label: await readOrganizationName(organization).catch(() => 'Organisation') } : { ok: false, reason: 'no such organisation' }
   },
   comms_endpoint: async (tx, input) => {
     const endpoint = await tx.commsEndpoint.findFirst({

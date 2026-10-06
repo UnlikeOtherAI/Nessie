@@ -1,6 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { DEEP_CRM_PRODUCT_SLUG, type IntegratedProductResponse } from '@nessie/schemas'
-import { syncExternalOrganizationNames } from './external-organization.js'
 import { syncExternalTeamNames } from './team-target.js'
 import {
   resolveExternalTeamSelection,
@@ -167,11 +166,8 @@ export const syncUoaProductAccountLinks = async (
       console.warn('[uoa] team invitation alert sync failed after login', error)
     }
   }
-  // `Organization.name` is a non-authoritative mirror of UOA's `orgName`
-  // (per-UOA-org model): refresh it wherever the verified directory arrives.
-  // Display data — a failure must never fail the login.
+  // Team labels still follow the existing mirror path. Organisation names are UOA reads.
   try {
-    await syncExternalOrganizationNames(prisma, input.teamDirectory?.entries)
     await syncExternalTeamNames(prisma, input.teamDirectory?.entries)
   } catch {
     // Intentionally ignored — see above.

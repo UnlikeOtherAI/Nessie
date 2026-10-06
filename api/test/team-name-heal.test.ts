@@ -30,7 +30,7 @@ runDatabaseTest('team name heal rewrites Team and Project placeholders from the 
   })
 
   const organization = await prisma.organization.create({
-    data: { externalOrgId, name: `Organisation ${externalOrgId.slice(0, 8)}` },
+    data: { externalOrgId, name: null },
     select: { id: true },
   })
   const project = await prisma.project.create({

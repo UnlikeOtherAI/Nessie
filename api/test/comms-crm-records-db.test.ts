@@ -22,7 +22,7 @@ dbTest(
     const user = { id: randomUUID(), uoaSub: `crm-field-person-${suffix}` }
     const externalOrgId = `crm-field-org-${suffix}`
     const org = await prisma.organization.create({
-      data: { name: `CRM record test ${suffix}`, externalOrgId },
+      data: { name: null, externalOrgId },
     })
     const project = await prisma.project.create({ data: { organizationId: org.id, name: 'CRM' } })
     const team = await prisma.team.create({
