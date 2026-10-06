@@ -34,9 +34,11 @@ const Items = ({ job }: { job: ListJobDetail }) => {
       <div className="grid max-w-xl gap-2">
         <ProgressBar done={job.progress.done} label={`${job.name} progress`} total={job.progress.total} />
         <p className="text-sm text-[color:var(--tx2)]">
-          <strong className="text-[color:var(--tx)]">{job.progress.done} of {job.progress.total} done.</strong>{' '}
+          <strong className="text-[color:var(--tx)]">
+            {job.progress.done} of {job.progress.total} done{stuck ? ` — waiting for you at item ${stuck.n}` : ''}.
+          </strong>{' '}
           {working ? `Working on item ${working.n}, ${working.label}, now.` : null}
-          {job.state === 'waiting' && job.waitingFor ? `Waiting for ${job.waitingFor}.` : null}
+          {job.state === 'waiting' && job.waitingBecause ? job.waitingBecause : null}
         </p>
       </div>
       {stuck ? (
@@ -60,7 +62,10 @@ const Items = ({ job }: { job: ListJobDetail }) => {
           { key: 'item', header: 'Item', render: (item) => (
             <span className="grid gap-0.5">
               <span className="font-medium text-[color:var(--tx)]">{item.label}</span>
-              <span className="text-xs text-[color:var(--tx3)] sm:hidden">{ITEM_STATE[item.state].label}</span>
+              <span className={`text-xs sm:hidden ${item.state === 'problem'
+                ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx3)]'}`}>
+                {item.answer ?? ITEM_STATE[item.state].label}
+              </span>
             </span>
           ) },
           { key: 'answer', header: 'Answer', secondary: true, render: (item) => (
@@ -86,8 +91,11 @@ const Items = ({ job }: { job: ListJobDetail }) => {
 }
 
 const Setup = ({ job }: { job: ListJobDetail }) => (
-  <Section description="Set when the job was started. To change them, start a new job from the same file."
-    title="How it works">
+  <Section
+    description={`These cannot be changed while the job runs. To change them, cancel this job and start a new one; `
+      + `the ${job.progress.done} answers so far stay with this job.`}
+    title="How it works"
+  >
     <dl className="grid border-t border-[color:var(--sep)]">
       <Fact label="Works through">{job.source}</Fact>
       <Fact label="For each item">
@@ -97,8 +105,8 @@ const Setup = ({ job }: { job: ListJobDetail }) => (
       <Fact label="Answers go to">{job.resultsTo}</Fact>
       {job.handTo ? (
         <Fact label="Then">
-          {job.handTo.agent} picks the answers up in #{job.handTo.channel}:{' '}
-          <span className="text-[color:var(--tx2)]">“{job.handTo.note}”</span>
+          When the list is finished, the agent {job.handTo.agent} picks up the answers in #{job.handTo.channel} and
+          is told: <span className="text-[color:var(--tx2)]">“{job.handTo.note}”</span>
         </Fact>
       ) : null}
       <Fact label="Tries per item">{job.tries}, then it waits for you</Fact>
@@ -110,7 +118,7 @@ const Setup = ({ job }: { job: ListJobDetail }) => (
 /**
  * One list job: how far it got and what each item came to (Items), and what
  * it was set up to do (Setup). A stuck item is said at the top with its two
- * ways forward. Pause is the common action; cancelling is in the menu.
+ * ways forward. Pause and Cancel job sit side by side; cancelling confirms.
  */
 export const ListJobPage = ({ initialTab = 'items', job, onBack }: ListJobPageProps) => {
   const [tab, setTab] = useState<ListJobTab>(initialTab)
@@ -119,8 +127,7 @@ export const ListJobPage = ({ initialTab = 'items', job, onBack }: ListJobPagePr
     running
       ? { id: 'pause', label: 'Pause', onSelect: () => undefined, priority: 50 }
       : { icon: 'play', id: 'resume', label: 'Resume', onSelect: () => undefined, priority: 50 },
-    { id: 'more', items: [{ id: 'cancel', label: 'Cancel the job…', onSelect: () => undefined }], kind: 'menu',
-      label: 'More', priority: 20 },
+    { id: 'cancel', label: 'Cancel job…', onSelect: () => undefined, priority: 40 },
   ]
   return (
     <div className="flex h-full min-h-0 flex-col">

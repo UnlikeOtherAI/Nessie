@@ -15,8 +15,8 @@ import { WHEN_TITLES, WhenFields } from './NewAutomationWhen'
 export type NewStep = 1 | 2 | 3 | 4 | 5
 
 const STEPS: ReadonlyArray<{ label: string; step: NewStep }> = [
-  { label: 'Starts', step: 1 }, { label: 'When', step: 2 }, { label: 'Who', step: 3 }, { label: 'What', step: 4 },
-  { label: 'Check', step: 5 },
+  { label: 'What starts it', step: 1 }, { label: 'Details', step: 2 }, { label: 'Agent and channel', step: 3 },
+  { label: 'Instructions', step: 4 }, { label: 'Review', step: 5 },
 ]
 
 export type NewAutomationDialogProps = {
@@ -72,7 +72,7 @@ const Heading = ({ text, title }: { text?: string; title: string }) => (
 )
 
 const SummaryRow = ({ children, label }: { children: ReactNode; label: string }) => (
-  <div className="grid gap-0.5 border-b border-[color:var(--sep)] py-2.5 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-3">
+  <div className="grid gap-0.5 border-b border-[color:var(--sep)] py-2.5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-3">
     <dt className="text-sm text-[color:var(--tx3)]">{label}</dt>
     <dd className="min-w-0 text-sm text-[color:var(--tx)]">{children}</dd>
   </div>
@@ -170,7 +170,14 @@ const NewAutomationFlow = ({
                 <FormField
                   help={projectOnly
                     ? 'Only public project channels: everyone who can see the work must be able to open it.'
-                    : 'Only channels the agent is in.'}
+                    : doer.agent ? (
+                      <>
+                        Channel missing? {doer.agent} is not in it yet.{' '}
+                        <button className="text-[color:var(--lnk)] hover:underline" type="button">
+                          Add {doer.agent} to a channel
+                        </button>
+                      </>
+                    ) : 'Only channels the agent is in are listed.'}
                   label="Channel it works in">
                   <Select onChange={(event) => update({ doer: { ...doer, channel: event.target.value } })}
                     value={doer.channel}>
@@ -192,7 +199,8 @@ const NewAutomationFlow = ({
               <button className="justify-self-start text-sm text-[color:var(--lnk)] hover:underline" type="button"
                 onClick={() => update({ doer: doer.kind === 'agent' ? { kind: 'workflow', workflow: '' }
                   : { agent: '', channel: '', kind: 'agent' } })}>
-                {doer.kind === 'agent' ? 'Start a workflow instead' : 'Have an agent do it instead'}
+                {doer.kind === 'agent' ? 'Run a workflow instead of an agent (keeps your choices so far)'
+                  : 'Have an agent do it instead'}
               </button>
             ) : null}
             <FormActions>
@@ -222,8 +230,11 @@ const NewAutomationFlow = ({
             ) : null}
             {kind === 'schedule' ? (
               <label className="flex items-center justify-between gap-3 text-sm text-[color:var(--tx)]">
-                <span>When nothing is new, update its last message instead of posting another</span>
-                <Switch checked={draft.updatesLastMessage} label="Update its last message when nothing is new"
+                <span>
+                  If there is nothing new to report, edit the previous message in #{doer.channel} instead of posting
+                  a new one
+                </span>
+                <Switch checked={draft.updatesLastMessage} label="Edit the previous message when nothing is new"
                   onChange={(updatesLastMessage) => update({ updatesLastMessage })} />
               </label>
             ) : null}
@@ -240,10 +251,10 @@ const NewAutomationFlow = ({
           <div className="grid gap-4">
             {editing ? (
               <Heading text="Press a step above to change it. Changes apply from its next run."
-                title="Check your changes" />
+                title="Review your changes" />
             ) : (
               <Heading text="Read it back. Turn it on now, or save it turned off and come back to it."
-                title="Check it, then turn it on" />
+                title="Review it, then turn it on" />
             )}
             <FormField className="max-w-sm" label="Name">
               <Input onChange={(event) => update({ name: event.target.value })} placeholder="Morning sales summary"
@@ -259,10 +270,10 @@ const NewAutomationFlow = ({
                   <span className="text-[color:var(--tx2)]">{draft.instructions}</span>
                 </SummaryRow>
               ) : null}
-              <SummaryRow label="Runs as">
+              <SummaryRow label="Uses the access of">
                 You. <span className="text-[color:var(--tx2)]">
-                  It reaches only what you and {doer.kind === 'agent' ? doer.agent : 'the workflow’s agents'} may
-                  both use.
+                  {doer.kind === 'agent' ? doer.agent : 'The workflow’s agents'} can only open channels, files and
+                  apps that both you and {doer.kind === 'agent' ? doer.agent : 'they'} are allowed to open.
                 </span>
               </SummaryRow>
             </dl>

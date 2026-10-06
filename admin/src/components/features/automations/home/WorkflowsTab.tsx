@@ -20,8 +20,8 @@ export const stepsText = (steps: WorkflowStepKind[]): string =>
   `${steps.length} ${steps.length === 1 ? 'step' : 'steps'}: ${steps.map((step) => STEP_WORD[step]).join(' → ')}`
 
 const startsText = (workflow: WorkflowSummary): string =>
-  workflow.state === 'draft' ? 'Nothing yet — it is a draft'
-    : workflow.startedBy.length ? `Automation: ${workflow.startedBy.join(', ')}` : 'By hand only, with Run now'
+  workflow.state === 'draft' ? 'Nothing — draft'
+    : workflow.startedBy.length ? `The automation ${workflow.startedBy.join(', ')}` : 'Run now button only'
 
 const lastRunText = (workflow: WorkflowSummary, now: number): string =>
   workflow.lastRun ? `${ago(workflow.lastRun.at, now)} · ${OUTCOME[workflow.lastRun.outcome].label}` : 'Not run yet'
@@ -43,12 +43,22 @@ const WorkflowsTable = ({ now, onOpen, workflows }: Omit<WorkflowsTabProps, 'onI
               {stepsText(workflow.steps)}{workflow.owner.you ? '' : ` · built by ${workflow.owner.name}`}
             </span>
             <span className="text-xs text-[color:var(--tx3)] sm:hidden">
-              {startsText(workflow)} · last run {lastRunText(workflow, now)}
+              Starts: {startsText(workflow)}
             </span>
+            {workflow.lastRun ? (
+              <span className="text-xs text-[color:var(--tx3)] sm:hidden">
+                Last run: {lastRunText(workflow, now)}
+                {workflow.failedThisWeek ? (
+                  <span className="text-[color:var(--danger-text)]">
+                    {' '}· {workflow.failedThisWeek} failed this week
+                  </span>
+                ) : null}
+              </span>
+            ) : null}
           </span>
         </span>
       ) },
-      { key: 'starts', header: 'Started by', secondary: true, width: '12rem', render: (workflow) => (
+      { key: 'starts', header: 'What starts it', secondary: true, width: '12rem', render: (workflow) => (
         <span className="text-sm text-[color:var(--tx2)]">{startsText(workflow)}</span>
       ) },
       { key: 'last', header: 'Last run', secondary: true, width: '9rem', render: (workflow) => (

@@ -106,14 +106,19 @@ const TicketFields = ({ draft, options, update }: WhenProps) => {
             {column}
           </label>
         ))}
-        <Note>Done ends the work, so it cannot start it.</Note>
+        <Note>Done is not listed: moving a ticket to Done finishes the work.</Note>
       </fieldset>
       <label className="flex items-center justify-between gap-3 text-sm text-[color:var(--tx)]">
-        <span>Also start when a ticket is assigned to the agent</span>
-        <Switch checked={draft.ticket.onAssign} label="Also start when a ticket is assigned to the agent"
-          onChange={(onAssign) => set({ onAssign })} />
+        <span>Also start when a ticket is assigned to the agent you pick in the next step</span>
+        <Switch checked={draft.ticket.onAssign} onChange={(onAssign) => set({ onAssign })}
+          label="Also start when a ticket is assigned to the agent you pick in the next step" />
       </label>
-      <Note>Only a person moving a ticket starts work. A move by an agent or another app never does.</Note>
+      {draft.ticket.columns.length === 0 && !draft.ticket.onAssign ? (
+        <p className="text-sm text-[color:var(--warning-text)]">
+          Tick at least one column, or turn on the switch above.
+        </p>
+      ) : null}
+      <Note>Only moves made by people count. If an agent or another app moves a ticket, nothing starts.</Note>
     </div>
   )
 }

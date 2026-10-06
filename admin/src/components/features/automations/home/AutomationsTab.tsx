@@ -36,11 +36,12 @@ const StartChoices = ({ onNew }: { onNew: (kind: StartKind) => void }) => (
 /**
  * The Automations tab. Someone with none of their own lands on what can start
  * one, as buttons; the team's automations sit below, marked as other people's.
- * Someone with their own lands on the table, with anything stopped said first.
+ * Someone with their own lands on their own, with anything that needs fixing
+ * said first; everyone's is one press away.
  */
 export const AutomationsTab = ({ automations, now, onNew, onOpen }: AutomationsTabProps) => {
-  const [filter, setFilter] = useState<Filter>('all')
-  const stopped = automations.filter((automation) => automation.state === 'stopped')
+  const [filter, setFilter] = useState<Filter>('yours')
+  const broken = automations.filter((automation) => automation.state === 'stopped')
   const yours = automations.filter((automation) => automation.owner.you)
 
   if (!hasOwn(automations)) {
@@ -56,9 +57,9 @@ export const AutomationsTab = ({ automations, now, onNew, onOpen }: AutomationsT
         {automations.length ? (
           <>
             <OthersHeading
-              text={'These run as the person who set them up. Open one to see what it does. Yours will be listed '
-                + 'here too.'}
-              title="Set up by other people in your team"
+              text={'These use the access of the person who set them up. Open one to see what it does. Yours will '
+                + 'be listed here too.'}
+              title={`Set up by other people in your team (${automations.length})`}
             />
             <AutomationsTable automations={automations} empty={null} now={now} onOpen={onOpen} />
           </>
@@ -67,21 +68,21 @@ export const AutomationsTab = ({ automations, now, onNew, onOpen }: AutomationsT
     )
   }
 
-  const rows = filter === 'yours' ? yours : filter === 'stopped' ? stopped : automations
-  const first = stopped[0]
+  const rows = filter === 'yours' ? yours : filter === 'stopped' ? broken : automations
+  const first = broken[0]
   return (
     <>
       {first ? (
         <Notice tone="warning">
           <span className="flex flex-wrap items-center justify-between gap-3">
             <span>
-              {stopped.length === 1
-                ? <><strong>{first.name} has stopped.</strong> {first.stoppedBecause}</>
-                : <><strong>{stopped.length} automations have stopped.</strong> Each one says what it needs.</>}
+              {broken.length === 1
+                ? <><strong>{first.name} needs fixing.</strong> {first.stoppedBecause}</>
+                : <><strong>{broken.length} automations need fixing.</strong> Each one says why it stopped.</>}
             </span>
             <button className="admin-button admin-button-secondary" type="button"
-              onClick={() => (stopped.length === 1 ? onOpen(first.id) : setFilter('stopped'))}>
-              {stopped.length === 1 ? 'See what to fix' : 'Show them'}
+              onClick={() => (broken.length === 1 ? onOpen(first.id) : setFilter('stopped'))}>
+              {broken.length === 1 ? 'See how to fix it' : 'Show them'}
             </button>
           </span>
         </Notice>
@@ -89,9 +90,9 @@ export const AutomationsTab = ({ automations, now, onNew, onOpen }: AutomationsT
       <TabBar
         ariaLabel="Show automations"
         items={[
-          { count: automations.length, label: 'All', value: 'all' as const },
           { count: yours.length, label: 'Yours', value: 'yours' as const },
-          ...(stopped.length ? [{ count: stopped.length, label: 'Stopped', value: 'stopped' as const }] : []),
+          { count: automations.length, label: 'Everyone’s', value: 'all' as const },
+          ...(broken.length ? [{ count: broken.length, label: 'Needs fixing', value: 'stopped' as const }] : []),
         ]}
         onChange={setFilter}
         role="radiogroup"

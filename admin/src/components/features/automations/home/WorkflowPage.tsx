@@ -94,8 +94,8 @@ export const WorkflowPage = ({ initialTab = 'steps', onAutomate, onBack, workflo
   const [tab, setTab] = useState<WorkflowTab>(initialTab)
   const actions: PageHeaderAction[] = [
     ...(workflow.state === 'in_use' ? [{ icon: 'play' as const, id: 'run', label: 'Run now', onSelect: () => undefined,
-      priority: 50 }] : []),
-    { icon: 'penTool', id: 'design', label: 'Open in designer', onSelect: () => undefined, priority: 60 },
+      priority: 60 }] : []),
+    { icon: 'penTool', id: 'design', label: 'Open in designer', onSelect: () => undefined, priority: 50 },
     { id: 'more', items: [
       { id: 'export', label: 'Download as a file', onSelect: () => undefined },
       { id: 'sep', kind: 'separator' },

@@ -1,43 +1,21 @@
 import type { HelpRailContent, HelpRailSection } from '../../../shared/help-rail-model'
-import { START_KINDS, START_ORDER, STEP_KINDS } from './automations-home-model'
+import { STEP_KINDS } from './automations-home-model'
 
 // What each Automations screen's help rail says. Each section answers a
-// question the screen itself does not: what the thing is, who decides, what
-// the status words mean. Nothing here repeats what the page already shows —
-// the first-time page lists what can start an automation, so its rail leaves
-// that list out.
+// question the screen itself does not: who decides, what happens when it
+// runs, what the status words mean. Nothing here repeats the page — the page
+// subtitle already says what each of the three things is, and the first-time
+// page lists what can start an automation and the steps a workflow can have.
 
 const GUIDE = { href: 'https://nessie.works/docs/automations', label: 'Read the full guide' }
 
 /** One page id for the whole home, so folding help on one tab folds it on the other two. */
 export const HOME_HELP_ID = 'admin.automations'
 
-const whoDecidesAutomations: HelpRailSection = {
-  heading: 'Who decides',
-  paragraphs: [
-    'Organisation owners and admins create and change automations.',
-    'Each one runs as the person who set it up: the agent reaches only what that person and the agent may both use. '
-      + 'If that person leaves or loses access, it stops and says why.',
-    'On a board, only a person moving a ticket starts work. A move by an agent or another app never does.',
-  ],
-}
-
-const automationWords: HelpRailSection = {
-  glossary: [
-    { meaning: 'runs at its times, or when its event happens.', term: 'On' },
-    { meaning: 'kept, but does not run until someone turns it on.', term: 'Turned off' },
-    { meaning: 'something it needs changed — a sign-in, a channel, someone’s access. Its page says what to fix.',
-      term: 'Stopped' },
-    { meaning: 'one time it started, and what the agent did.', term: 'Run' },
-    { meaning: 'whose access it uses. The person who set it up.', term: 'Runs as' },
-  ],
-  heading: 'What the words mean',
-}
-
-export const automationsHelp = (firstTime: boolean): HelpRailContent => ({
+export const automationsHelp: HelpRailContent = {
   guide: GUIDE,
   pageId: HOME_HELP_ID,
-  sections: firstTime ? [
+  sections: [
     {
       heading: 'What happens when it runs',
       paragraphs: [
@@ -45,38 +23,42 @@ export const automationsHelp = (firstTime: boolean): HelpRailContent => ({
         'Each run is listed on the automation’s own page, with what started it and how it ended.',
       ],
     },
-    whoDecidesAutomations,
-    automationWords,
-  ] : [
     {
-      heading: 'What an automation is',
-      paragraphs: ['An agent doing something by itself — at set times, or when something happens — without anyone '
-        + 'asking it in chat. It works in a channel you choose, where everyone can see what it did.'],
+      heading: 'Who decides',
+      paragraphs: [
+        'Organisation owners and admins create and change automations.',
+        'Each one uses the access of the person who set it up: the agent can only open channels, files and apps '
+          + 'that both that person and the agent may open. If that person leaves or loses access, it stops and '
+          + 'says why.',
+        'On a board, only moves made by people count. If an agent or another app moves a ticket, nothing starts.',
+      ],
     },
     {
-      heading: 'What can start one',
-      items: START_ORDER.map((kind) => ({ icon: START_KINDS[kind].icon, text: START_KINDS[kind].label })),
+      glossary: [
+        { meaning: 'runs at its times, or when its event happens.', term: 'On' },
+        { meaning: 'kept, but does not run until someone turns it on.', term: 'Turned off' },
+        { meaning: 'something it needs changed — a sign-in, a channel, someone’s access — so it stopped. '
+          + 'Its page says how to fix it.', term: 'Needs fixing' },
+        { meaning: 'it was due, but something stopped it from starting; the line says what.', term: 'Missed' },
+        { meaning: 'whose access it uses: the person who set it up.', term: 'Uses the access of' },
+      ],
+      heading: 'What the words mean',
     },
-    whoDecidesAutomations,
-    automationWords,
   ],
-})
+}
 
-export const listJobsHelp = (firstTime: boolean): HelpRailContent => ({
+export const listJobsHelp: HelpRailContent = {
   guide: GUIDE,
   pageId: HOME_HELP_ID,
   sections: [
-    ...(firstTime ? [] : [{
-      heading: 'What a list job is',
-      paragraphs: ['An AI model works through a list — a spreadsheet’s rows, or items you type — one item at a '
-        + 'time, keeping every answer. It ends when the list does.'],
-    }]),
     {
       heading: 'What goes in and comes out',
       items: [
-        { icon: 'fileSpreadsheet', text: 'In: an Excel, CSV or JSON file from Documents, or items you type' },
-        { icon: 'folder', text: 'Out: every answer is kept here, and can be saved as a new file in Documents. '
-          + 'Your original file is never changed.' },
+        { icon: 'fileSpreadsheet', text: 'In: an Excel, CSV or data (JSON) file from Documents, or items you type' },
+        { icon: 'aiModels', text: 'Each item is answered by an AI model you choose directly, not by one of your '
+          + 'agents' },
+        { icon: 'folder', text: 'Out: every answer is kept with the job, and can be saved as a new file in '
+          + 'Documents. Your original file is never changed.' },
         { icon: 'bot', text: 'Then, if you like: an agent picks up the answers in a channel and carries on' },
       ],
     },
@@ -98,22 +80,17 @@ export const listJobsHelp = (firstTime: boolean): HelpRailContent => ({
       heading: 'What the words mean',
     },
   ],
-})
+}
 
 export const workflowsHelp = (firstTime: boolean): HelpRailContent => ({
   guide: GUIDE,
   pageId: HOME_HELP_ID,
   sections: [
     ...(firstTime ? [] : [{
-      heading: 'What a workflow is',
-      paragraphs: ['A fixed series of steps that runs the same way every time. It runs when someone presses Run now, '
-        + 'or when an automation starts it.'],
-    }]),
-    {
       heading: 'Steps it can have',
       items: (['agent', 'app', 'reshape', 'message'] as const).map((kind) => ({ icon: STEP_KINDS[kind].icon,
         text: STEP_KINDS[kind].label })),
-    },
+    }]),
     {
       heading: 'Who decides',
       paragraphs: ['Organisation owners and admins build, change and run workflows. A change applies from the '
@@ -146,7 +123,7 @@ export const automationPageHelp: HelpRailContent = {
       glossary: [
         { meaning: 'it ran and finished.', term: 'Done' },
         { meaning: 'it started but could not finish; the line says why.', term: 'Failed' },
-        { meaning: 'it was due, but something stopped it from starting; the line says what.', term: 'Did not run' },
+        { meaning: 'it was due, but something stopped it from starting; the line says what.', term: 'Missed' },
         { meaning: 'what made it start: its time, a person’s move, a save, a message.', term: 'Started by' },
       ],
       heading: 'What the words mean',

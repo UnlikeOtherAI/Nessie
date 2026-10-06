@@ -38,7 +38,7 @@ const lastRunSentence = (automation: AutomationDetail, now: number): string => {
   const when = ago(last.at, now)
   switch (last.outcome) {
     case 'running': return `It is running now; it started ${when}.`
-    case 'skipped': return `The last time it was due, ${when}, it did not run.`
+    case 'skipped': return `It missed its last run, ${when}.`
     case 'failed': return `Its last run, ${when}, failed.`
     default: return `Its last run, ${when}, finished.`
   }
@@ -47,7 +47,7 @@ const lastRunSentence = (automation: AutomationDetail, now: number): string => {
 const rightNow = (automation: AutomationDetail, now: number): string => {
   const last = lastRunSentence(automation, now)
   if (automation.state === 'off') return `Turned off: it will not run until someone turns it on. ${last}`
-  if (automation.state === 'stopped') return `Stopped. ${last}`
+  if (automation.state === 'stopped') return `Needs fixing: it will not run until someone fixes it. ${last}`
   return automation.nextRunAt
     ? `On. Next run ${inTime(automation.nextRunAt, now)}, ${at(automation.nextRunAt)}. ${last}`
     : `On: it runs each time this happens. ${last}`
@@ -84,15 +84,18 @@ const Overview = ({ automation, now, onShowHistory }: { automation: AutomationDe
             Runs the workflow’s steps, in order. Its steps are on the workflow’s page.
           </Fact>
         )}
-        <Fact label="Runs as">
+        <Fact label="Uses the access of">
           {automation.owner.you ? 'You' : automation.owner.name}.{' '}
           <span className="text-[color:var(--tx2)]">
-            It reaches only what {automation.owner.you ? 'you' : automation.owner.name} and
-            {' '}{automation.doer.kind === 'agent' ? automation.doer.agent : 'the workflow’s agents'} may both use.
+            {automation.doer.kind === 'agent' ? automation.doer.agent : 'The workflow’s agents'} can only open
+            channels, files and apps that both {automation.owner.you ? 'you' : automation.owner.name} and
+            {' '}{automation.doer.kind === 'agent' ? automation.doer.agent : 'they'} are allowed to open.
           </span>
         </Fact>
-        {automation.updatesLastMessage ? (
-          <Fact label="When nothing is new">It updates its last message instead of posting another.</Fact>
+        {automation.updatesLastMessage && automation.doer.kind === 'agent' ? (
+          <Fact label="If nothing is new">
+            It edits its previous message in #{automation.doer.channel} instead of posting a new one.
+          </Fact>
         ) : null}
       </dl>
     </Section>
@@ -207,7 +210,7 @@ export const AutomationPage = ({ automation, initialTab = 'overview', now, onBac
           {automation.state === 'stopped' ? (
             <Notice role="alert" tone="warning">
               <span className="flex flex-wrap items-center justify-between gap-3">
-                <span><strong>It has stopped.</strong> {automation.stoppedBecause}</span>
+                <span><strong>It needs fixing.</strong> {automation.stoppedDetail ?? automation.stoppedBecause}</span>
                 {automation.stoppedFix ? (
                   <button className="admin-button admin-button-primary" type="button">{automation.stoppedFix}</button>
                 ) : null}

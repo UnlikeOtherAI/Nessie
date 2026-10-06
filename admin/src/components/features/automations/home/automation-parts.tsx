@@ -14,14 +14,15 @@ type Word = { label: string; title: string; tone: PillTone }
 export const AUTOMATION_STATE: Record<AutomationState, Word> = {
   off: { label: 'Turned off', title: 'Kept, but it does not run until someone turns it on.', tone: 'muted' },
   on: { label: 'On', title: 'Runs at its times, or when its event happens.', tone: 'success' },
-  stopped: { label: 'Stopped', title: 'Something it needs changed. Open it to see what to fix.', tone: 'warning' },
+  stopped: { label: 'Needs fixing', title: 'Something it needs changed, so it stopped. Open it to see how to fix it.',
+    tone: 'warning' },
 }
 
 export const OUTCOME: Record<RunOutcome, Word> = {
   done: { label: 'Done', title: 'It ran and finished.', tone: 'success' },
   failed: { label: 'Failed', title: 'It started but could not finish. Open it to see why.', tone: 'danger' },
   running: { label: 'Running now', title: 'It is working at this moment.', tone: 'info' },
-  skipped: { label: 'Did not run', title: 'It was due, but something stopped it from starting.', tone: 'muted' },
+  skipped: { label: 'Missed', title: 'It was due, but something stopped it from starting.', tone: 'muted' },
 }
 
 export const LIST_JOB_STATE: Record<ListJobState, Word> = {
@@ -48,7 +49,7 @@ export const StatePill = ({ word }: { word: Word }) => (
 
 /** "CTO in #engineering", or the workflow it starts. */
 export const doerText = (doer: AutomationDoer): string =>
-  doer.kind === 'agent' ? `${doer.agent} in #${doer.channel}` : `Workflow · ${doer.workflow}`
+  doer.kind === 'agent' ? `${doer.agent} in #${doer.channel}` : `The workflow ${doer.workflow}`
 
 export const ago = (iso: string, now: number): string => {
   const minutes = Math.round((now - Date.parse(iso)) / 60_000)
@@ -117,9 +118,10 @@ export const OthersHeading = ({ text, title }: { text: string; title: string }) 
 /**
  * The shared pager under a table, drawn over the mock's rows. The real page
  * feeds it from the paged list facade; its place and controls are the same.
+ * A list that fits on one page shows none: "Page 1 of 1" tells nobody anything.
  */
 export const MockPager = ({ first = 1, last, total }: { first?: number; last: number; total: number }) => (
-  <PageFooter>
+  first === 1 && last >= total ? null : <PageFooter>
     <PaginationFooter canNext={last < total} canPrevious={first > 1} label={`${first}–${last} of ${total}`}
       onPageChange={() => undefined} onPageSizeChange={() => undefined} page={Math.floor((first - 1) / PAGE_SIZE)}
       pageCount={Math.max(1, Math.ceil(total / PAGE_SIZE))} pageSize={PAGE_SIZE} />

@@ -72,6 +72,8 @@ export type AutomationDetail = AutomationSummary & {
   computers?: { state: 'live' | 'not_set_up' | 'paused'; text: string }
   history: AutomationRun[]
   instructions: string
+  /** Why it stopped, who can fix it, and what the fix offered here would change. */
+  stoppedDetail?: string
   /** The one action that starts a stopped automation again, named as what it does. */
   stoppedFix?: string
   /** When nothing is new, it edits its last message instead of posting another. */
@@ -94,8 +96,8 @@ export type ListJobSummary = {
   /** What it works through: "companies.xlsx · 240 rows". */
   source: string
   state: ListJobState
-  /** For a waiting job: what it waits for. */
-  waitingFor?: string
+  /** For a waiting job: what it waits for and when it carries on, as a sentence. */
+  waitingBecause?: string
 }
 
 export type ListJobItemState = 'done' | 'problem' | 'skipped' | 'waiting' | 'working'

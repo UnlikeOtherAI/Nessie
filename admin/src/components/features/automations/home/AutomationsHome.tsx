@@ -27,11 +27,9 @@ export type AutomationsHomeProps = {
   onOpenWorkflow: (id: string) => void
 }
 
-const SUBTITLES: Record<HomeTab, string> = {
-  automations: 'Agents doing things by themselves: at set times, or when something happens.',
-  lists: 'A list worked through one item at a time by an AI model, keeping every answer.',
-  workflows: 'Fixed chains of steps that run the same way every time.',
-}
+/** One line on every tab, telling the three apart before a person picks one. */
+const SUBTITLE = 'Automation: an agent does a task by itself, at set times or when something happens. '
+  + 'List job: an AI works through a spreadsheet once, row by row. Workflow: fixed steps you draw yourself.'
 
 /**
  * Admin › Automations, split by what a person came to do rather than by
@@ -61,8 +59,10 @@ export const AutomationsHome = ({
       kind: 'menu' as const, label: 'More', priority: 20,
     }] : []),
   ]
-  const help = tab === 'automations' ? automationsHelp(!hasOwn(data.automations))
-    : tab === 'lists' ? listJobsHelp(!hasOwn(data.listJobs)) : workflowsHelp(!hasOwn(data.workflows))
+  const help = tab === 'automations' ? automationsHelp
+    : tab === 'lists' ? listJobsHelp : workflowsHelp(!hasOwn(data.workflows))
+  // Counts are the reader's own: a colleague's four automations are not four of yours.
+  const own = (rows: ReadonlyArray<{ owner: { you: boolean } }>) => rows.filter((row) => row.owner.you).length
   const rows = tab === 'automations' ? data.automations.length
     : tab === 'lists' ? data.listJobs.length : data.workflows.length
   return (
@@ -70,14 +70,14 @@ export const AutomationsHome = ({
       <ScreenHeader
         actions={actions}
         eyebrow="Agents"
-        subtitleContent={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{SUBTITLES[tab]}</p>}
+        subtitleContent={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{SUBTITLE}</p>}
         tabs={
           <TabBar
             ariaLabel="Automations sections"
             items={[
-              { count: data.automations.length, label: 'Automations', value: 'automations' },
-              { count: data.listJobs.length, label: 'List jobs', value: 'lists' },
-              { count: data.workflows.length, label: 'Workflows', value: 'workflows' },
+              { count: own(data.automations), label: 'Automations', value: 'automations' },
+              { count: own(data.listJobs), label: 'List jobs', value: 'lists' },
+              { count: own(data.workflows), label: 'Workflows', value: 'workflows' },
             ]}
             onChange={setTab}
             value={tab}

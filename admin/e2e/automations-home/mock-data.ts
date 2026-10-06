@@ -27,8 +27,8 @@ export const automations: AutomationSummary[] = [
   { doer: { kind: 'workflow', workflow: 'Nightly digest' }, id: 'nightly-digest', lastRun: { at: minutes(720),
     outcome: 'skipped' }, name: 'Nightly digest', owner: marek,
   start: { kind: 'schedule', text: 'Every night at 02:00' },
-  state: 'stopped', stoppedBecause: 'Nessie could no longer confirm it runs as Marek Novák, who set it up. '
-    + 'It can run as you instead.' },
+  state: 'stopped', stoppedBecause: 'It missed 02:00 today because Marek Novák’s sign-in could no longer be '
+    + 'confirmed.' },
   { doer: { agent: 'CTO', channel: 'website-relaunch', kind: 'agent' }, id: 'spec-review', lastRun: { at: minutes(130),
     outcome: 'done' }, name: 'Review spec changes', owner: marek,
   start: { kind: 'document', text: 'When someone saves a page in Website relaunch › Specs' }, state: 'on' },
@@ -66,13 +66,16 @@ export const nightlyDigest: AutomationDetail = {
   ...automations[2]!,
   history: [
     { at: minutes(720), cause: 'the schedule', id: 'n1', outcome: 'skipped',
-      text: 'Did not run: Nessie could not confirm it runs as Marek Novák' },
+      text: 'Missed: Marek Novák’s sign-in could no longer be confirmed' },
     { at: minutes(720 + 60 * 24), cause: 'the schedule', id: 'n2', outcome: 'done',
       text: 'The workflow ran all 4 steps and posted the digest in #general' },
   ],
   instructions: 'Collect the day’s closed tickets, merged changes and new customers, and post one digest '
     + 'in #general.',
-  stoppedFix: 'Run it as me and turn it on',
+  stoppedDetail: 'It missed 02:00 today because Marek Novák, who set it up, could no longer be confirmed as '
+    + 'signed in. Marek can fix it himself by opening it and confirming it is still him. Or you can take it over: '
+    + 'it will then use your access instead of Marek’s, and you become its owner.',
+  stoppedFix: 'Take it over (use my access)',
 }
 
 export const ticketWork: AutomationDetail = {
@@ -85,7 +88,7 @@ export const ticketWork: AutomationDetail = {
     { at: minutes(60 * 5), cause: 'Jana Dvořáková moving ENG-139 into In progress', id: 't2', outcome: 'done',
       text: 'CTO finished ENG-139 and moved it to Review' },
     { at: minutes(60 * 6), cause: 'Scout moving ENG-140 into In progress', id: 't3', outcome: 'skipped',
-      text: 'Did not start: an agent moved the ticket. Only a person moving it starts work.' },
+      text: 'Nothing started: an agent moved the ticket, and only moves made by people count.' },
   ],
   instructions: 'Read the ticket, its comments and documents. Comment a short plan, then do the work. '
     + 'Ask in a comment when something is unclear, and move the ticket to Review when done.',
@@ -97,15 +100,18 @@ export const automationPages: Record<string, AutomationDetail> = {
 
 export const listJobs: ListJobSummary[] = [
   { id: 'enrichment', name: 'Company enrichment', owner: you, progress: { done: 180, problems: 1, total: 240 },
-    resultsTo: 'A new spreadsheet in Research, then Report writer in #sales', source: 'companies.xlsx · 240 rows',
+    resultsTo: 'A new spreadsheet in the Research folder, then the agent Report writer',
+    source: 'companies.xlsx · 240 rows',
     state: 'needs_you' },
   { id: 'support-tags', name: 'Tag September support emails', owner: you,
     progress: { done: 410, problems: 0, total: 1204 },
-    resultsTo: 'A new CSV file in Support › Reports', source: 'support-september.csv · 1,204 rows', state: 'waiting',
-    waitingFor: 'Studio Mac to come online, where its AI model runs' },
+    resultsTo: 'A new CSV file in the Support › Reports folder', source: 'support-september.csv · 1,204 rows',
+    state: 'waiting', waitingBecause: 'Waiting: the AI it uses runs on Studio Mac, Ondrej’s computer, which is off '
+      + 'or offline. It carries on when that computer is back.' },
   { id: 'faq-translation', name: 'Translate the product FAQ', owner: jana,
     progress: { done: 58, problems: 0, total: 58 },
-    resultsTo: 'A new file in Website relaunch › Translations', source: 'faq.json · 58 items', state: 'done' },
+    resultsTo: 'A new file in the Website relaunch › Translations folder', source: 'faq.json · 58 items',
+    state: 'done' },
 ]
 
 const COMPANIES = ['Acme s.r.o.', 'Brno Robotics', 'Cerna Hora Foods', 'Datlab', 'Elektro Pavlík', 'Flowmon',

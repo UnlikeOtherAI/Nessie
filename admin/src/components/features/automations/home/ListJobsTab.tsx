@@ -28,8 +28,8 @@ const ListJobsTable = ({ jobs, onOpen }: { jobs: ListJobSummary[]; onOpen: (id: 
           <span className="text-xs text-[color:var(--tx3)]">
             {job.source}{job.owner.you ? '' : ` · started by ${job.owner.name}`}
           </span>
-          {job.state === 'waiting' && job.waitingFor ? (
-            <span className="text-xs text-[color:var(--tx3)]">Waiting for {job.waitingFor}</span>
+          {job.state === 'waiting' && job.waitingBecause ? (
+            <span className="text-xs text-[color:var(--tx3)]">{job.waitingBecause}</span>
           ) : null}
           <span className="grid gap-1 pt-1 sm:hidden">
             <ProgressBar done={job.progress.done} label={`${job.name} progress`} total={job.progress.total} />
