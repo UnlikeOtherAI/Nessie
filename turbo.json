@@ -33,6 +33,7 @@
         "NESSIE_MODEL_TIERS_E2E_FIXTURE",
         "NESSIE_AGENT_SETUP_E2E_FIXTURE",
         "NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE",
+        "NESSIE_AGENT_STORE_E2E_FIXTURE",
         "NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE",
         "NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE",
         "NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE",
@@ -102,6 +103,12 @@
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
+    },
+    "test:agent-store": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
     },
     "test:checklists": {
       "dependsOn": ["^build"],

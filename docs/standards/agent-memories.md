@@ -285,3 +285,25 @@ thought would and never reaches another team; admission sends scope keys and
 the card slot behind a fence, and a failed one is retried by the next run;
 recall proceeds when the service is slow; and without the connection or with
 the switch off nothing changes.
+
+### Published learning from the Agent Store
+
+An install that selects learned memories files the published text under its new
+agent, in its selected team. A shared agent uses the team audience; a private
+agent uses its own home conversation. Every seed records
+`memory_origin: agent_store_install`, its kind and the listing/version/item
+references. It carries no private conversation lineage. Seeds are restricted to
+the installed agent for recall, so two installations remain independent.
+
+The install stores `includeLearned`: declining this group persists through
+**Load the rest**. Retry is the installer's action on their own agent. A partial
+failure does not undo the install. Source-item identity is unique per installed
+agent, including retired thoughts, so retry neither duplicates nor resurrects
+forgotten learning. The origin's loaded count includes forgotten seeds as
+previously filed, rather than suggesting they are waiting to be restored.
+
+Admission uses the existing learning grant and the installer's next run. A seed
+without message sources supplies one artifact source: the published item, rooted
+in its version, under the seed's current audience scope. The ordinary source
+callback still verifies the cohort, run and source scope; publication creates no
+new grant. Other thoughts without message sources remain inadmissible.

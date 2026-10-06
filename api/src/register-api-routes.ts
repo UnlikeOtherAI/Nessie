@@ -12,6 +12,9 @@ import { registerAgentsPinnedRoutes } from './routes/agents-pinned.js'
 import { registerAgentTodoRoutes } from './routes/agent-todos.js'
 import { createAgentMemoriesDeps, registerAgentMemoryRoutes } from './routes/agent-memories.js'
 import { registerAlertRoutes } from './routes/alerts.js'
+import { createAgentStoreDeps, registerAgentStoreRoutes } from './routes/agent-store.js'
+import { registerAgentStorePublishRoutes } from './routes/agent-store-publish.js'
+import { registerAgentStoreReviewRoutes } from './routes/agent-store-review.js'
 import { registerAppRoutes } from './routes/apps.js'
 import { registerAppConnectionRequestRoutes } from './routes/app-connection-requests.js'
 import { registerAppsConnectRoutes } from './routes/apps-connect.js'
@@ -260,6 +263,11 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerFeedbackRoutes(app, deps)
   registerPlatformAnnouncementRoutes(app, deps)
   registerAppRoutes(app, deps)
+  // The Agent Store: its services' dependencies on the API, wired once.
+  const agentStore = createAgentStoreDeps(deps)
+  registerAgentStoreRoutes(app, deps, agentStore)
+  registerAgentStorePublishRoutes(app, deps, agentStore)
+  registerAgentStoreReviewRoutes(app, deps, agentStore)
   registerAppConnectionRequestRoutes(app, deps)
   registerAppsRegistryRoutes(app, deps)
   registerAppsConnectRoutes(app, deps)

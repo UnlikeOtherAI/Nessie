@@ -63,6 +63,7 @@ export default defineConfig(({ command, mode }) => {
   const includeModelTiersFixture = env.NESSIE_MODEL_TIERS_E2E_FIXTURE === '1'
   const includeAgentSetupFixture = env.NESSIE_AGENT_SETUP_E2E_FIXTURE === '1'
   const includeDeepCrmToolsFixture = env.NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE === '1'
+  const includeAgentStoreFixture = env.NESSIE_AGENT_STORE_E2E_FIXTURE === '1'
 
   return {
     ...(executorApiPublicUrl ? {
@@ -91,6 +92,7 @@ export default defineConfig(({ command, mode }) => {
     || includeResearchBriefFixture
     || includeModelTiersFixture
     || includeDeepCrmToolsFixture
+    || includeAgentStoreFixture
     || includeExecutorLocalMcpFixture
     || includeExecutorPairingFixture
     || includeExecutorDetailFixture
@@ -152,6 +154,9 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeDeepCrmToolsFixture ? {
             deepCrmTools: resolve(__dirname, 'e2e/deepcrm-tools/index.html'),
+          } : {}),
+          ...(includeAgentStoreFixture ? {
+            agentStore: resolve(__dirname, 'e2e/agent-store/index.html'),
           } : {}),
           ...(includeExecutorLocalMcpFixture ? {
             executorLocalMcp: resolve(__dirname, 'e2e/executor-local-mcp/index.html'),

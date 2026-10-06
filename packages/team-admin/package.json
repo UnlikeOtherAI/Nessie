@@ -16,7 +16,8 @@
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/global-agent-catalogue.test.ts test/agent-model-replacement-card.test.ts test/agent-model-funding-db.test.ts",
     "test:checklists": "node --test --test-concurrency=1 --import tsx test/task-checklists.test.ts test/board-lifecycle.test.ts",
-    "test:ticket-grouping": "node --test --test-concurrency=1 --import tsx test/task-grouping-db.test.ts test/epic-column-order-db.test.ts"
+    "test:ticket-grouping": "node --test --test-concurrency=1 --import tsx test/task-grouping-db.test.ts test/epic-column-order-db.test.ts",
+    "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\""
   },
   "dependencies": {
     "@nessie/agent-mail": "workspace:*",
@@ -34,6 +35,7 @@
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",
     "jmespath": "^0.16.0",
+    "tldts": "^7.4.11",
     "zod": "^3.25.76"
   },
   "devDependencies": {

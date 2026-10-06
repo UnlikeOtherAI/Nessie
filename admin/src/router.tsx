@@ -16,6 +16,11 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
 import {
   AgentDetailPage,
+  AgentListingPage,
+  AgentPublishPage,
+  AgentStorePage,
+  AgentStoreReviewPage,
+  AgentStoreSubmissionPage,
   AgentCommunicationPage,
   AgentCommunicationHistoryPage,
   AgentTodoDetailPage,
@@ -361,10 +366,13 @@ export const router = createBrowserRouter([
       { path: '/admin/agents/new', element: lazyElement(NewAgentPage, 'detail') },
       { path: '/admin/agents/:agentId/todos/:todoId', element: lazyElement(AgentTodoDetailPage, 'detail') },
       { path: '/admin/agents/:agentId/todo-templates/:templateId', element: lazyElement(AgentTodoDetailPage, 'detail') },
+      { path: '/admin/agents/:agentId/publish', element: lazyElement(AgentPublishPage, 'detail') },
       { path: '/admin/agents/:agentId', element: lazyElement(AgentDetailPage, 'detail') },
       { path: '/admin/agents/:agentId/communications', element: lazyElement(AgentCommunicationHistoryPage, 'feed') },
       { path: '/admin/agents/:agentId/communications/:communicationId', element: lazyElement(AgentCommunicationPage, 'feed') },
       { path: '/admin/agents/:agentId/mailbox', element: lazyElement(AgentMailboxPage, 'feed') },
+      { path: '/admin/agent-store', element: lazyElement(AgentStorePage, 'board') },
+      { path: '/admin/agent-store/:slug', element: lazyElement(AgentListingPage, 'detail') },
       { path: '/admin/apps', element: lazyElement(AppsPage, 'board') },
       { path: '/admin/apps/:slug', element: lazyElement(AppDetailPage, 'detail') },
       { path: '/admin/apps/integrations/:slug', element: lazyElement(IntegrationPage, 'detail') },
@@ -425,6 +433,11 @@ export const router = createBrowserRouter([
       { path: '/admin/advanced/model-levels', element: lazyElement(ModelLevelsPage, 'detail') },
       { path: '/admin/advanced/telemetry', element: lazyElement(TelemetryPage, 'detail') },
       { path: '/admin/advanced/health', element: lazyElement(OpsHealthPage, 'detail') },
+      { path: '/admin/advanced/agent-store-review', element: lazyElement(AgentStoreReviewPage, 'list') },
+      {
+        path: '/admin/advanced/agent-store-review/:versionId',
+        element: lazyElement(AgentStoreSubmissionPage, 'detail'),
+      },
       { path: '/admin/advanced/push', element: lazyElement(PushCredentialsPage, 'list') },
       { path: '/admin/advanced/debug', element: lazyElement(SessionDebugPage, 'detail') },
 

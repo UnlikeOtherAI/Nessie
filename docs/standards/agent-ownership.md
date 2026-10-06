@@ -162,3 +162,10 @@ file is the rule**.
   soft delete exists to preserve. Contract:
   `docs/plans/2026-09-16-project-and-channel-visibility.md` → "Agent delete
   contract".
+
+## Publishing an agent
+
+[Agent Store](agent-store.md) publication requires current edit authority and
+read access to the Documents home, within the selected team. Visibility alone
+is not authority to publish. Installing creates a new agent owned by the
+installer; ownership and authority of the source never travel.

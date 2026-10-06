@@ -7,6 +7,7 @@ export const translationNamespaces = [
   'workflowTools', 'settingsConnections', 'deepWater', 'deepCrm', 'dashboards', 'executors',
   'hubspotSync', 'statusSentences', 'specialistTeams', 'commsCrm', 'commsSavedReplies', 'modelTiers',
   'agentSetup',
+  'agentStore',
 ] as const
 
 export type TranslationNamespace = (typeof translationNamespaces)[number]

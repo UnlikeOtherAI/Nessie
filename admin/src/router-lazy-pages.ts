@@ -62,6 +62,21 @@ export const AgentTodoDetailPage = lazy(() =>
   import('./pages/AgentTodoDetailPage').then((m) => ({ default: m.AgentTodoDetailPage })),
 )
 export const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })))
+export const AgentStorePage = lazy(() =>
+  import('./pages/AgentStorePage').then((m) => ({ default: m.AgentStorePage })),
+)
+export const AgentListingPage = lazy(() =>
+  import('./pages/AgentListingPage').then((m) => ({ default: m.AgentListingPage })),
+)
+export const AgentPublishPage = lazy(() =>
+  import('./pages/AgentPublishPage').then((m) => ({ default: m.AgentPublishPage })),
+)
+export const AgentStoreReviewPage = lazy(() =>
+  import('./pages/admin/AgentStoreReviewPage').then((m) => ({ default: m.AgentStoreReviewPage })),
+)
+export const AgentStoreSubmissionPage = lazy(() =>
+  import('./pages/admin/AgentStoreSubmissionPage').then((m) => ({ default: m.AgentStoreSubmissionPage })),
+)
 export const ComputersPage = lazy(() =>
   import('./pages/ExecutorsPage').then((m) => ({ default: m.ComputersPage })),
 )

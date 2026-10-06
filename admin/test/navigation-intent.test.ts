@@ -39,8 +39,8 @@ test('the registry declares the intents the app links with', () => {
   assert.deepEqual(
     [...consumedNames].sort(),
     [
-      'acceptCall', 'code', 'connect', 'connected', 'create', 'error', 'incomingCall', 'messageId', 'pageId',
-      'provider', 'scopeProjectId', 'spaceId', 'uoa_billing',
+      'acceptCall', 'add', 'code', 'connect', 'connected', 'create', 'error', 'incomingCall', 'messageId',
+      'pageId', 'provider', 'scopeProjectId', 'spaceId', 'uoa_billing',
     ],
   )
   assert.deepEqual([...hashNames].sort(), ['confirmationToken'])

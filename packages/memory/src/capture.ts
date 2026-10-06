@@ -359,6 +359,8 @@ export const captureThought = async (
        -- A memory is its team's: the same words written in another team are
        -- that team's own memory, never a pointer to this one.
        AND team_id IS NOT DISTINCT FROM $6::uuid
+       AND ($7::text IS NULL OR (metadata->>'memory_origin' = 'agent_store_install'
+         AND metadata->'store'->>'itemId' = $7::text))
      LIMIT 1`,
     [
       contentHash,
@@ -367,6 +369,8 @@ export const captureThought = async (
       resolvedAudience.audienceId,
       input.privateToAgentId ?? null,
       input.teamId ?? null,
+      input.metadata?.['memory_origin'] === 'agent_store_install'
+        ? (input.metadata['store'] as { itemId?: string } | undefined)?.itemId ?? null : null,
     ],
   )
 
