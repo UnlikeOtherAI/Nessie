@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { CustomThemeManifestSchema, customThemeCss, exampleCustomTheme } from '../custom-theme.js'
+import { CustomThemeManifestSchema, CustomThemeUploadSchema, customThemeCss, exampleCustomTheme } from '../custom-theme.js'
 
 test('example contains every token and emits validated CSS with reduced motion', () => {
   const manifest = exampleCustomTheme()
@@ -29,4 +29,15 @@ test('uppercase hex normalizes and name has bounded meaningful length', () => {
   assert.equal(normalized.colors.accent, '#2563eb')
   assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest, name: ' '.repeat(20) }).success, false)
   assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest, name: 'x'.repeat(61) }).success, false)
+})
+
+test('logo references accept only fixed PNG names and require matching canonical content', () => {
+  const manifest = exampleCustomTheme()
+  assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest, logos: {} }).success, false)
+  assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest,
+    logos: { organization: 'https://example.test/logo.png' } }).success, false)
+  assert.equal(CustomThemeUploadSchema.safeParse({ manifest: { ...manifest,
+    logos: { organization: 'organization.png' } } }).success, false)
+  assert.equal(CustomThemeUploadSchema.safeParse({ manifest,
+    logos: { team: { data: 'YQ==', width: 2, height: 2 } } }).success, false)
 })

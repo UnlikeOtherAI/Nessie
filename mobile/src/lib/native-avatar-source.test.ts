@@ -94,3 +94,11 @@ test('a refresh request notifies subscribers and advances the generation', () =>
   assert.equal(calls, 1)
   assert.equal(nativeAvatarRefreshGeneration(), before + 2)
 })
+
+test('a bounded theme PNG is rendered directly without fetching or accepting active content', async () => {
+  const uri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4AWMAAQAABQABNtCI3QAAAABJRU5ErkJggg=='
+  const fetchImpl = (() => { throw new Error('Theme PNG must not use the network') }) as typeof fetch
+  assert.deepEqual(await loadNativeAvatar(uri, { fetchImpl }), { kind: 'raster', uri })
+  await assert.rejects(loadNativeAvatar('data:image/svg+xml;base64,PHN2Zy8+', { fetchImpl }))
+  await assert.rejects(loadNativeAvatar(`data:image/png;base64,iVBORw0KGgo${'A'.repeat(50_000)}`, { fetchImpl }))
+})

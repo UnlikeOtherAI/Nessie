@@ -1,3 +1,5 @@
+import { CustomThemeLogoDataUriSchema } from '@nessie/schemas'
+
 /**
  * Loads the pictures the native chrome draws itself (the team mark and the
  * signed-in person) and keeps them current after an upload.
@@ -72,6 +74,11 @@ export const loadNativeAvatar = async (
   url: string,
   options: { fetchImpl?: AvatarFetch; signal?: AbortSignal } = {},
 ): Promise<AvatarImageSource> => {
+  if (url.startsWith('data:')) {
+    const logo = CustomThemeLogoDataUriSchema.safeParse(url)
+    if (!logo.success) throw new Error('Theme avatars require a bounded PNG data URI')
+    return { kind: 'raster', uri: logo.data }
+  }
   const fetchImpl = options.fetchImpl ?? (fetch as unknown as AvatarFetch)
   const previous = loaded.get(url)
   const response = await fetchImpl(url, {
