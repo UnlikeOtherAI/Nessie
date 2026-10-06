@@ -5,31 +5,33 @@ import { Row, RowList } from '../../../shared/RowList'
 import { OsGlyph } from './computer-glyphs'
 import { OS_LABELS, type ComputerPresence, type ComputerSummary, type ComputersHomeData } from './computers-home-model'
 
-const PRESENCE: Record<ComputerPresence, { label: string; tone: PillTone }> = {
-  offline: { label: 'Offline', tone: 'muted' },
-  online: { label: 'Online', tone: 'success' },
-  paused: { label: 'Turned off', tone: 'warning' },
+const PRESENCE: Record<ComputerPresence, { label: string; title: string; tone: PillTone }> = {
+  offline: { label: 'Offline', title: 'Asleep, or Nessie Computer is not running there. Work waits until it is back.', tone: 'muted' },
+  online: { label: 'Online', title: 'Connected. Agents you allow can use it now.', tone: 'success' },
+  paused: { label: 'Turned off', title: 'Paused here in Nessie. Agents cannot use it until someone turns it back on.', tone: 'warning' },
 }
 
-const heardFrom = (iso: string | undefined, now: number): string => {
-  if (!iso) return 'not heard from yet'
+const lastSeen = (iso: string | undefined, now: number): string => {
+  if (!iso) return 'not seen yet'
   const minutes = Math.round((now - new Date(iso).getTime()) / 60_000)
-  if (minutes < 1) return 'heard from just now'
-  if (minutes < 60) return `heard from ${minutes} min ago`
+  if (minutes < 1) return 'last seen just now'
+  if (minutes < 60) return `last seen ${minutes} min ago`
   const hours = Math.round(minutes / 60)
-  if (hours < 48) return `heard from ${hours} h ago`
-  return `heard from ${Math.round(hours / 24)} days ago`
+  if (hours < 48) return `last seen ${hours} h ago`
+  return `last seen ${Math.round(hours / 24)} days ago`
 }
 
-type ComputerRowProps = { computer: ComputerSummary; now: number; path: (id: string) => string }
+type ComputerRowProps = { computer: ComputerSummary; now: number; own: boolean; path: (id: string) => string }
 
-const ComputerRow = ({ computer, now, path }: ComputerRowProps) => {
+const ComputerRow = ({ computer, now, own, path }: ComputerRowProps) => {
   const presence = PRESENCE[computer.presence]
   const facts = [
     OS_LABELS[computer.os],
-    heardFrom(computer.lastSeenAt, now),
+    lastSeen(computer.lastSeenAt, now),
     computer.sharedBy ? `shared by ${computer.sharedBy}` : computer.via,
   ].filter(Boolean).join(' · ')
+  const running = computer.liveSessions === 0 ? null
+    : computer.liveSessions === 1 ? '1 task running now' : `${computer.liveSessions} tasks running now`
   return (
     <Row
       href={path(computer.id)}
@@ -41,24 +43,24 @@ const ComputerRow = ({ computer, now, path }: ComputerRowProps) => {
       subtitle={
         <span className="grid gap-0.5">
           <span>{facts}</span>
-          <span className={computer.agents.length ? '' : 'text-[color:var(--warning-text)]'}>
-            {computer.agents.length ? `Agents: ${computer.agents.join(', ')}` : 'No agent may use it yet'}
-          </span>
+          {computer.agents.length ? (
+            <span>Agents: {computer.agents.join(', ')}</span>
+          ) : own ? (
+            <span className="text-[color:var(--warning-text)]">No agent may use it yet — open it to choose agents</span>
+          ) : (
+            <span>No agent uses it</span>
+          )}
         </span>
       }
       title={
         <span className="flex items-center gap-2">
           <span className="truncate font-medium">{computer.name}</span>
-          <Pill height="control" tone={presence.tone} uppercase={false}>{presence.label}</Pill>
+          <Pill height="control" title={presence.title} tone={presence.tone} uppercase={false}>{presence.label}</Pill>
         </span>
       }
       trailing={
         <>
-          {computer.liveSessions > 0 ? (
-            <span className="hidden text-xs text-[color:var(--tx3)] sm:inline">
-              {computer.liveSessions === 1 ? '1 live session' : `${computer.liveSessions} live sessions`}
-            </span>
-          ) : null}
+          {running ? <span className="hidden text-xs text-[color:var(--tx3)] sm:inline">{running}</span> : null}
           <Icon className="text-[color:var(--tx3)]" name="chevronRight" size="sm" />
         </>
       }
@@ -83,15 +85,15 @@ export const ComputersGroups = ({ data, now = Date.now(), path, teamName }: Comp
   const groups = [
     {
       description: 'You set these up. You choose their agents and who may use them.',
-      rows: data.yours, title: 'Your computers',
+      own: true, rows: data.yours, title: 'Your computers',
     },
     {
       description: 'Other people let you use these for your own work.',
-      rows: data.sharedWithYou, title: 'Shared with you',
+      own: false, rows: data.sharedWithYou, title: 'Shared with you',
     },
     {
-      description: `Everyone in ${teamName} can use these, for example a build machine.`,
-      rows: data.team, title: 'Team computers',
+      description: `Shared with everyone in your team (${teamName}), or with one of its projects — a build machine, for example.`,
+      own: false, rows: data.team, title: 'Team computers',
     },
   ].filter((group) => group.rows.length > 0)
   if (groups.length === 0) return null
@@ -100,7 +102,9 @@ export const ComputersGroups = ({ data, now = Date.now(), path, teamName }: Comp
       {groups.map((group) => (
         <Section description={group.description} key={group.title} title={group.title}>
           <RowList label={group.title}>
-            {group.rows.map((computer) => <ComputerRow computer={computer} key={computer.id} now={now} path={path} />)}
+            {group.rows.map((computer) => (
+              <ComputerRow computer={computer} key={computer.id} now={now} own={group.own} path={path} />
+            ))}
           </RowList>
         </Section>
       ))}

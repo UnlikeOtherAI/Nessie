@@ -28,8 +28,8 @@ export type ComputersHomeData = {
   yours: ComputerSummary[]
   sharedWithYou: ComputerSummary[]
   team: ComputerSummary[]
-  /** Reviewed draft changes from this reader's runs, waiting to be applied. */
-  draftsWaiting: number
+  /** Folders an agent edited copies of, waiting for this reader to approve. */
+  drafts?: { agent: string; computer: string; count: number }
 }
 
 export type DownloadTarget = {
@@ -54,4 +54,4 @@ export type ComputersShell =
   | { kind: 'web'; visitorOs?: ComputerOs }
   | { kind: 'desktop'; os: ComputerOs; machineName: string }
 
-export const OS_LABELS: Record<ComputerOs, string> = { linux: 'Linux', macos: 'Mac', windows: 'Windows' }
+export const OS_LABELS: Record<ComputerOs, string> = { linux: 'Linux', macos: 'Mac', windows: 'Windows PC' }

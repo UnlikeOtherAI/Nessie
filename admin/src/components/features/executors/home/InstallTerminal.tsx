@@ -3,7 +3,7 @@ import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
 import type { DownloadsManifest } from './computers-home-model'
 
-type Shell = 'apt' | 'dnf' | 'homebrew'
+export type Shell = 'apt' | 'dnf' | 'homebrew'
 
 const SHELL_TABS: ReadonlyArray<{ label: string; value: Shell }> = [
   { label: 'Mac · Homebrew', value: 'homebrew' },
@@ -17,8 +17,8 @@ const SHELL_TABS: ReadonlyArray<{ label: string; value: Shell }> = [
  * Homebrew formula by design (docs/releasing-executor-packages.md), so its
  * two tabs are the signed APT and RPM repositories.
  */
-export const InstallTerminal = ({ manifest }: { manifest: DownloadsManifest }) => {
-  const [shell, setShell] = useState<Shell>('apt')
+export const InstallTerminal = ({ initialShell = 'apt', manifest }: { initialShell?: Shell; manifest: DownloadsManifest }) => {
+  const [shell, setShell] = useState<Shell>(initialShell)
   const [copied, setCopied] = useState(false)
   const lines = manifest[shell]
   const copy = async () => {

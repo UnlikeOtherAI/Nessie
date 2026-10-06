@@ -40,7 +40,7 @@ const sharedWithYou: ComputerSummary[] = [
 ]
 const team: ComputerSummary[] = [
   { agents: ['CTO', 'Release bot'], id: 'build-server', lastSeenAt: minutesAgo(0), liveSessions: 3, name: 'Build server',
-    os: 'linux', presence: 'online', via: 'Everyone in Product' },
+    os: 'linux', presence: 'online', via: 'Everyone in your team' },
   { agents: [], id: 'render-box', lastSeenAt: minutesAgo(60 * 30), liveSessions: 0, name: 'Render box', os: 'windows',
     presence: 'paused', via: 'Project: Website relaunch' },
 ]
@@ -52,14 +52,14 @@ const manifest: DownloadsManifest = {
     'echo "deb [signed-by=/etc/apt/keyrings/nessie-computer.asc] https://packages.nessie.works/apt stable main" '
       + '| sudo tee /etc/apt/sources.list.d/nessie-computer.list >/dev/null',
     'sudo apt-get update && sudo apt-get install nessie-computer',
-    '# then pair it',
+    '# it then prints an eight-digit code: enter it here with Add a computer',
     'nessie-computer login --api nessie',
   ],
   dnf: [
     '# Fedora, Rocky Linux 9+ and AlmaLinux 9+',
     'sudo curl -fsSL https://packages.nessie.works/nessie-computer.repo -o /etc/yum.repos.d/nessie-computer.repo',
     'sudo dnf install nessie-computer',
-    '# then pair it',
+    '# it then prints an eight-digit code: enter it here with Add a computer',
     'nessie-computer login --api nessie',
   ],
   homebrew: [
@@ -84,7 +84,7 @@ const Fixture = () => {
     ? { kind: 'desktop', machineName: 'MINIS', os: 'windows' }
     : { kind: 'web', ...(os ? { visitorOs: os } : {}) }
   const data: ComputersHomeData = {
-    draftsWaiting: Number(params.get('drafts') ?? 0),
+    drafts: { agent: 'Scout', computer: 'Studio Mac', count: Number(params.get('drafts') ?? 0) },
     sharedWithYou: first ? [] : sharedWithYou,
     team,
     yours: first ? [] : yours,
@@ -102,6 +102,7 @@ const Fixture = () => {
         <ComputersHome
           data={data}
           manifest={manifest}
+          nessieAddress="app.nessie.works"
           now={NOW}
           onAddComputer={() => setAdding(true)}
           onConnectThisComputer={() => setAdding(true)}
@@ -114,10 +115,10 @@ const Fixture = () => {
           initialConfirm={confirm}
           initialStep={step}
           manifest={manifest}
+          nessieAddress="app.nessie.works"
           onClose={() => setAdding(false)}
           onFinished={() => setAdding(false)}
           open={adding}
-          organisationName="UnlikeOtherAI"
           preview={{ fingerprint: `sha256:${'ab12cd34'.repeat(8)}`, machineName: shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac',
             os: shell.kind === 'desktop' ? 'windows' : 'macos' }}
           shell={shell}

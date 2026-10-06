@@ -21,7 +21,7 @@ const SCREENS = [
   { headline: 'Type the code', name: 'add-3-enter-code', query: 'state=first&add=1&step=3' },
   { headline: 'wants to join', name: 'add-4-check', query: 'state=first&add=1&step=4&confirm=form' },
   { headline: 'Now confirm on', name: 'add-4-waiting', query: 'state=first&add=1&step=4&confirm=waiting' },
-  { headline: 'said no', name: 'add-4-declined', query: 'state=first&add=1&step=4&confirm=declined' },
+  { headline: 'declined', name: 'add-4-declined', query: 'state=first&add=1&step=4&confirm=declined' },
   { headline: 'is connected', name: 'add-5-done', query: 'state=first&add=1&step=5' },
 ]
 await assertFreshServersAvailable()
