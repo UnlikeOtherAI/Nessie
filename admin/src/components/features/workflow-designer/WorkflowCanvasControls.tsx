@@ -56,7 +56,7 @@ export const WorkflowCanvasControls = ({
   return (
     <div
       aria-label={t('zoomControls')}
-      className="absolute bottom-3 left-3 z-30 flex items-center gap-px rounded-lg border border-[var(--line)] bg-[var(--surface-inverse)] p-0.5 shadow-[0_1px_2px_var(--scrim-weak)]"
+      className="absolute bottom-3 left-3 flex items-center gap-px rounded-lg border border-[var(--line)] bg-[var(--surface-inverse)] p-0.5 shadow-[0_1px_2px_var(--scrim-weak)]"
       data-workflow-canvas-control
       role="group"
     >
