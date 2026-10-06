@@ -113,14 +113,15 @@ const AddComputerFlow = ({
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[color:var(--accent)]
                 bg-[color:var(--accent-soft)] px-4 py-3 text-sm">
                 <span className="text-[color:var(--tx)]">
-                  You are in Nessie Desktop on this {OS_LABELS[shell.os]} ({shell.machineName}). It already includes Nessie Computer.
+                  You are in Nessie Desktop on this {OS_LABELS[shell.os]} ({shell.machineName}).
+                  It already includes Nessie Computer.
                 </span>
                 <button className={primary} onClick={() => { setStep(4); setConfirm('waiting') }} type="button">
                   Connect this computer
                 </button>
               </div>
             ) : null}
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5">
               <MacDownloadTile compact target={manifest.macos} />
               <WindowsDownloadTile compact target={manifest.windows} />
             </div>
@@ -226,7 +227,8 @@ const AddComputerFlow = ({
                   Waiting for {machine}…
                 </span>
                 <span className="text-xs text-[color:var(--tx3)]">
-                  You can close this. {machine} can still confirm within ten minutes, and it will appear under Your computers.
+                  You can close this. {machine} can still confirm within ten minutes, and it will appear under
+                  Your computers.
                 </span>
               </div>
             ) : null}
