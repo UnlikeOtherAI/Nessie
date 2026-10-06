@@ -251,7 +251,8 @@ try {
     /Fix the pricing page\s*Working\s*CTO · Claude Code · active 1 minute ago/)
   assert.match(await rowOf(list, benchmarks).innerText(), /Waiting for the agent[\s\S]*Researcher · Claude Code/)
   // A categorical reason reads as words, never as its name, and an unseen agent is not named.
-  assert.match(await rowOf(list, billing).innerText(), /Finished\s*Codex · active 3 hours ago · the computer lost track of it/)
+  assert.match(await rowOf(list, billing).innerText(),
+    /Finished\s*Codex · active 3 hours ago · the computer lost track of it/)
   assert.equal(await list.getByRole('button', { name: /^Close / }).count(), 3, 'the pairing owner may close each one')
   assert.equal(await owner.page.getByText('Only the person who connected', { exact: false }).count(), 0)
   await owner.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'owner-list-1280.png') })
@@ -368,7 +369,8 @@ try {
     const link = linked.getByRole('link', { name: ticketTitle })
     assert.equal(await link.getAttribute('href'), `#/projects/${projectId}/board?task=${taskId}`,
       'the ticket opens on its own board')
-    assert.match(await linked.innerText(), /NES-42 Fix the invoice rounding · ticket work under Ondrej’s standing access/)
+    assert.match(await linked.innerText(),
+      /NES-42 Fix the invoice rounding · ticket work under Ondrej’s standing access/)
     const unlinked = rowOf(listed, checklist)
     assert.match(await unlinked.innerText(), /A ticket’s work under Ondrej’s standing access/)
     assert.equal(await unlinked.getByRole('link').count(), 0, 'a ticket this reader cannot open is not linked')
@@ -436,7 +438,8 @@ try {
       + 'Last input: queued natively\r\nAsk your Nessie agent to send input or inspect recent messages.'
     const nativeList = await open(native.page)
     await rowOf(nativeList, existing).waitFor()
-    assert.match(await rowOf(nativeList, existing).innerText(), /State unknown[\s\S]*Codex · already open on the computer/u)
+    assert.match(await rowOf(nativeList, existing).innerText(),
+      /State unknown[\s\S]*Codex · already open on the computer/u)
     assert.equal(await nativeList.getByRole('button', { name: /^Close /u }).count(), 0)
     await nativeList.getByRole('button', { name: `Watch ${existing.title}` }).click()
     await native.page.getByText('Existing native session · Ask your Nessie agent to inspect it or send input').waitFor()
