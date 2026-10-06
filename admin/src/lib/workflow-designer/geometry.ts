@@ -1,9 +1,6 @@
 import {
   CANVAS_NODE_HANDLE_Y,
-  CANVAS_NODE_HEIGHT,
   CANVAS_NODE_WIDTH,
-  CANVAS_PADDING,
-  nodeThemes,
 } from './constants'
 import type {
   WorkflowCanvasNode,
@@ -29,7 +26,6 @@ export const getWorkflowConnectionLayouts = (
       getNodeInputAnchor(targetNode),
     )
     return [{
-      color: nodeThemes[sourceNode.type].border,
       id: connection.id,
       midpoint: geometry.midpoint,
       path: geometry.path,
@@ -169,35 +165,3 @@ export const isInvalidWorkflowConnection = (
     (connection) => connection.toNodeId === candidateConnection.toNodeId,
   ) ||
   connectionWouldCreateCycle(candidateConnection, connections)
-
-export const getCanvasInsertionPoint = (canvasElement: HTMLDivElement | null, offset: number) => {
-  if (!canvasElement) {
-    return {
-      x: CANVAS_PADDING + offset,
-      y: CANVAS_PADDING + offset,
-    }
-  }
-
-  const canvasBounds = canvasElement.getBoundingClientRect()
-  const maxX = Math.max(
-    CANVAS_PADDING,
-    canvasBounds.width - CANVAS_NODE_WIDTH - CANVAS_PADDING,
-  )
-  const maxY = Math.max(
-    CANVAS_PADDING,
-    canvasBounds.height - CANVAS_NODE_HEIGHT - CANVAS_PADDING,
-  )
-
-  return {
-    x: clamp(
-      canvasBounds.width / 2 - CANVAS_NODE_WIDTH / 2 + offset,
-      CANVAS_PADDING,
-      maxX,
-    ),
-    y: clamp(
-      canvasBounds.height / 2 - CANVAS_NODE_HEIGHT / 2 + offset,
-      CANVAS_PADDING,
-      maxY,
-    ),
-  }
-}

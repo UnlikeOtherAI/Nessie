@@ -1,27 +1,80 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type {
+  HTMLAttributes,
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+} from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useWorkflowDesignerAvailable } from '../components/features/workflow-designer/designer-availability'
 import { WorkflowCanvas } from '../components/features/workflow-designer/WorkflowCanvas'
+import { WorkflowCanvasEmptyState } from '../components/features/workflow-designer/WorkflowCanvasEmptyState'
 import { WorkflowDesignerHeader } from '../components/features/workflow-designer/WorkflowDesignerHeader'
 import { WorkflowNodeInspector } from '../components/features/workflow-designer/WorkflowNodeInspector'
-import { WorkflowToolbar } from '../components/features/workflow-designer/WorkflowToolbar'
-import type { ToolbarMenuItem } from '../lib/workflow-designer/types'
+import { WorkflowStepPalette } from '../components/features/workflow-designer/WorkflowStepPalette'
+import {
+  buildNodeMenuItems,
+  buildStepGroupItems,
+  buildStepMenuItems,
+  type StepMenuTarget,
+} from '../components/features/workflow-designer/step-menu-items'
+import { useWorkflowTestRun } from '../components/features/workflow-designer/useWorkflowTestRun'
+import { ContextMenu, type ContextMenuItem } from '../components/overlays/ContextMenu'
+import { useContextMenu } from '../components/overlays/useContextMenu'
+import { ConfirmDialog } from '../components/shared/ConfirmDialog'
+import { EmptyState } from '../components/shared/EmptyState'
+import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { useWorkflowStepSamples } from '../facades/workflows/hooks'
+import {
+  CANVAS_NODE_GAP_X,
+  CANVAS_NODE_HEIGHT,
+  CANVAS_NODE_WIDTH,
+} from '../lib/workflow-designer/constants'
+import type { StepMenuItem } from '../lib/workflow-designer/types'
+import type { CanvasPoint } from '../lib/workflow-designer/viewport'
 import { useWorkflowCanvasInteractions } from './workflow-designer/useWorkflowCanvasInteractions'
 import { useWorkflowDesignerState } from './workflow-designer/useWorkflowDesignerState'
 import { useWorkflowGraphIo } from './workflow-designer/useWorkflowGraphIO'
-import { useWorkflowTestRun } from '../components/features/workflow-designer/useWorkflowTestRun'
-import { useWorkflowStepSamples } from '../facades/workflows/hooks'
+import { useWorkflowViewport } from './workflow-designer/useWorkflowViewport'
 
 const normalizeReturnTo = (pathname: string, search: string, hash: string) =>
   `${pathname}${search}${hash}`
 
+const isEditable = (target: EventTarget | null): boolean =>
+  target instanceof HTMLElement
+  && (target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName))
+
+/** The step under a pointer, if the pointer is on one. */
+const nodeIdUnder = (target: EventTarget | null): string | undefined =>
+  target instanceof Element
+    ? target.closest<HTMLElement>('[data-workflow-node-id]')?.dataset.workflowNodeId
+    : undefined
+
+/**
+ * The workflow designer (docs/standards/workflow-designer.md): one header
+ * with the name, the status and the whole-workflow actions, over a canvas
+ * that pans and zooms. Steps are added where the work is — the palette on
+ * the left, a right-click or long press on the canvas, or the "+" on a step's
+ * open output — through one context menu with the kinds of step as its first
+ * level. A step's settings open beside the canvas when it is selected. The
+ * designer needs a wide screen: on the single-column layout its address
+ * says so and offers Back instead of drawing the canvas.
+ */
 export const WorkflowDesignerPage = () => {
   const { t } = useTranslation('workflows')
   const navigate = useNavigate()
   const location = useLocation()
+  const designerAvailable = useWorkflowDesignerAvailable()
 
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const nextInsertOffsetRef = useRef(0)
+  // The viewport decides where a new step lands, but it needs the steps the
+  // state owns; the state reads the viewport's answer through this ref.
+  const insertionPointRef = useRef<(offset: number) => CanvasPoint>(() => ({ x: 0, y: 0 }))
+  const [pendingRemoval, setPendingRemoval] = useState<string | null>(null)
+  const contextMenu = useContextMenu()
+  const [menuTarget, setMenuTarget] = useState<StepMenuTarget | null>(null)
 
   const returnTo = normalizeReturnTo(
     location.pathname,
@@ -30,29 +83,40 @@ export const WorkflowDesignerPage = () => {
   )
 
   const state = useWorkflowDesignerState({
-    canvasRef,
+    getInsertionPoint: (offset) => insertionPointRef.current(offset),
     returnTo,
     nextInsertOffsetRef,
   })
+  const { setSelectedNodeId } = state
+
+  const clearSelection = useCallback(() => setSelectedNodeId(null), [setSelectedNodeId])
+
+  const viewport = useWorkflowViewport({
+    canvasRef,
+    nodes: state.nodes,
+    onBackgroundClick: clearSelection,
+  })
+  insertionPointRef.current = viewport.getInsertionPoint
 
   const canvas = useWorkflowCanvasInteractions({
-    canvasRef,
     connections: state.connections,
     setConnections: state.setConnections,
     nodes: state.nodes,
     setNodes: state.setNodes,
-    setSelectedNodeId: state.setSelectedNodeId,
+    setSelectedNodeId,
+    effectiveToolRef: viewport.effectiveToolRef,
+    toWorld: viewport.toWorld,
+    viewportRef: viewport.viewportRef,
   })
 
   const graphIo = useWorkflowGraphIo({
-    canvasRef,
     nextInsertOffsetRef,
     isDraggingNode: canvas.isDraggingNode,
     connections: state.connections,
     setConnections: state.setConnections,
     nodes: state.nodes,
     setNodes: state.setNodes,
-    setSelectedNodeId: state.setSelectedNodeId,
+    setSelectedNodeId,
     workflowName: state.workflowName,
     setWorkflowName: state.setWorkflowName,
   })
@@ -66,17 +130,153 @@ export const WorkflowDesignerPage = () => {
   // live preview. Owner-gated server-side; a 404 reads as "no samples yet".
   const stepSamples = useWorkflowStepSamples(graphIo.workflowTemplateId)
 
-  const handleMenuItemClick = (item: ToolbarMenuItem) => {
-    if (item.nodeType) {
-      state.addNodeFromItem(item)
+  // The step menu opens where the gesture was and remembers what it was on,
+  // which decides where the chosen step lands.
+  const { toWorld } = viewport
+  const targetFor = useCallback(
+    (event: { clientX: number; clientY: number; target: EventTarget | null }): StepMenuTarget => {
+      const nodeId = nodeIdUnder(event.target)
+      return nodeId
+        ? { kind: 'node', nodeId }
+        : { kind: 'canvas', point: toWorld(event.clientX, event.clientY) }
+    },
+    [toWorld],
+  )
+  const openMenuFor = useCallback(
+    (element: HTMLElement, target: StepMenuTarget) => {
+      setMenuTarget(target)
+      contextMenu.openFor(element)
+    },
+    [contextMenu],
+  )
+
+  const { addNodeFromItem, nodes } = state
+  const handleStepSelect = useCallback((item: StepMenuItem, target: StepMenuTarget) => {
+    if (!item.nodeType) {
+      if (item.to) void navigate(item.to, item.state ? { state: item.state } : undefined)
       return
     }
-
-    if (!item.to) {
+    if (target.kind === 'canvas') {
+      addNodeFromItem(item, {
+        x: Math.round(target.point.x),
+        y: Math.round(target.point.y - CANVAS_NODE_HEIGHT / 2),
+      })
       return
     }
+    if (target.kind === 'after') {
+      const after = nodes.find((node) => node.id === target.nodeId)
+      if (after) {
+        addNodeFromItem(item, {
+          afterNodeId: after.id,
+          x: after.x + CANVAS_NODE_WIDTH + CANVAS_NODE_GAP_X,
+          y: after.y,
+        })
+      }
+      return
+    }
+    addNodeFromItem(item)
+  }, [addNodeFromItem, navigate, nodes])
 
-    void navigate(item.to, item.state ? { state: item.state } : undefined)
+  const menuItems = useMemo<ContextMenuItem[]>(() => {
+    if (!menuTarget) return []
+    if (menuTarget.kind === 'node') {
+      const node = nodes.find((candidate) => candidate.id === menuTarget.nodeId)
+      if (!node) return []
+      return buildNodeMenuItems(node, {
+        onOpenSettings: () => setSelectedNodeId(node.id),
+        onRemove: () => setPendingRemoval(node.id),
+      }, t)
+    }
+    if (menuTarget.kind === 'palette') {
+      const group = state.stepMenuGroups.find((candidate) => candidate.key === menuTarget.group)
+      return group ? buildStepGroupItems(group, (item) => handleStepSelect(item, menuTarget), t) : []
+    }
+    return buildStepMenuItems(
+      state.stepMenuGroups,
+      (item) => handleStepSelect(item, menuTarget),
+      t,
+      { allowTriggers: menuTarget.kind !== 'after' },
+    )
+  }, [handleStepSelect, menuTarget, nodes, setSelectedNodeId, state.stepMenuGroups, t])
+  const menuNode = menuTarget?.kind === 'node'
+    ? nodes.find((candidate) => candidate.id === menuTarget.nodeId)
+    : undefined
+
+  // The canvas carries the viewport's gestures and the context menu's, merged:
+  // a right-click or long press opens the step menu at the pointer, Shift+F10
+  // opens it for the middle of the view.
+  const trigger = contextMenu.triggerProps
+  const pointerAndMenu = (
+    own: ((event: ReactPointerEvent<HTMLDivElement>) => void) | undefined,
+    menu: ((event: ReactPointerEvent<HTMLElement>) => void) | undefined,
+  ) => (event: ReactPointerEvent<HTMLDivElement>) => {
+    own?.(event)
+    menu?.(event)
+  }
+  const canvasProps: HTMLAttributes<HTMLDivElement> = {
+    ...viewport.canvasProps,
+    onClickCapture: trigger.onClickCapture,
+    onContextMenu: (event: ReactMouseEvent<HTMLDivElement>) => {
+      setMenuTarget(targetFor(event))
+      contextMenu.openAt(event)
+    },
+    onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      viewport.canvasProps.onKeyDown(event)
+      if (event.defaultPrevented) return
+      setMenuTarget({ kind: 'center' })
+      trigger.onKeyDown?.(event)
+    },
+    onPointerCancel: pointerAndMenu(viewport.canvasProps.onPointerCancel, trigger.onPointerCancel),
+    onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === 'touch') setMenuTarget(targetFor(event))
+      viewport.canvasProps.onPointerDown(event)
+      trigger.onPointerDown?.(event)
+    },
+    onPointerMove: pointerAndMenu(viewport.canvasProps.onPointerMove, trigger.onPointerMove),
+    onPointerUp: pointerAndMenu(viewport.canvasProps.onPointerUp, trigger.onPointerUp),
+  }
+
+  // Delete or Backspace removes the selected step — asked first, since there
+  // is no undo — unless the person is typing somewhere.
+  const selectedNodeId = state.selectedNodeId
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Delete' && event.key !== 'Backspace') return
+      if (!selectedNodeId || pendingRemoval || isEditable(event.target)) return
+      event.preventDefault()
+      setPendingRemoval(selectedNodeId)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [pendingRemoval, selectedNodeId])
+
+  const pendingNode = pendingRemoval
+    ? nodes.find((node) => node.id === pendingRemoval)
+    : undefined
+
+  // Selecting a step opens its settings beside the canvas, which may now
+  // cover it: the canvas pans the least that keeps the step in view.
+  const { ensureNodeVisible } = viewport
+  const selectedNode = state.selectedNode
+  useEffect(() => {
+    if (selectedNode) ensureNodeVisible(selectedNode)
+    // Only a change of selection pans; a drag of the selected step must not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedNode identity changes on every drag frame.
+  }, [ensureNodeVisible, selectedNode?.id])
+
+  if (!designerAvailable) {
+    return (
+      <div
+        aria-label={t('workflowDesignerAria')}
+        className="flex h-full w-full flex-col bg-[color:var(--main)]"
+        data-testid="workflow-designer-unavailable"
+      >
+        <ScreenHeader flowOwnsBack onBack={graphIo.handleBack} title={t('designer')} />
+        <div className="px-[var(--page-gutter)] py-5">
+          <EmptyState title={state.workflowName}>{t('designerNeedsLargerScreen')}</EmptyState>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -110,51 +310,93 @@ export const WorkflowDesignerPage = () => {
         onTakeTheirs={graphIo.takeTheirWorkflow}
       />
 
-      <WorkflowToolbar
-        onMenuItemClick={handleMenuItemClick}
-        toolbarActions={state.toolbarActions}
-      />
-
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <WorkflowCanvas
           canvasRef={canvasRef}
+          canvasProps={canvasProps}
           connections={state.connections}
           connectionLayouts={canvas.connectionLayouts}
+          controls={{
+            onFit: viewport.fit,
+            onResetZoom: viewport.resetZoom,
+            onZoomIn: viewport.zoomIn,
+            onZoomOut: viewport.zoomOut,
+          }}
           draftConnection={canvas.draftConnection}
+          emptyState={<WorkflowCanvasEmptyState />}
+          toolbar={
+            <WorkflowStepPalette
+              groups={state.stepMenuGroups}
+              onOpen={(group, element) => openMenuFor(element, { group: group.key, kind: 'palette' })}
+              onToolChange={viewport.setTool}
+              openGroup={contextMenu.anchor && menuTarget?.kind === 'palette' ? menuTarget.group : null}
+              tool={viewport.effectiveTool}
+            />
+          }
+          handTool={viewport.effectiveTool === 'pan'}
           hoveredHandle={canvas.hoveredHandle}
           hoveredConnectionId={canvas.hoveredConnectionId}
           setHoveredConnectionId={canvas.setHoveredConnectionId}
           invalidDraftTarget={canvas.invalidDraftTarget}
+          isPanning={viewport.isPanning}
           nodes={state.nodes}
           selectedNodeId={state.selectedNodeId}
+          sourceLabels={state.sourceLabels}
           stepRunsByNodeId={testRun.stepRunsByNodeId}
           dragStateRef={canvas.dragStateRef}
-          onClearSelection={() => state.setSelectedNodeId(null)}
           onNodePointerDown={canvas.handleNodePointerDown}
+          onNodeAddAfter={(nodeId, element) => openMenuFor(element, { kind: 'after', nodeId })}
+          onNodeRemove={setPendingRemoval}
           onConnectionStart={canvas.handleConnectionStart}
           onConnectionDelete={canvas.handleConnectionDelete}
+          viewport={viewport.viewport}
         />
 
-        <WorkflowNodeInspector
-          channels={state.channels}
-          selectedNode={state.selectedNode}
-          selectedNodeSource={state.selectedNodeSource}
-          selectedNodeSourceOptions={state.selectedNodeSourceOptions}
-          selectedNodeConfigDraft={state.selectedNodeConfigDraft}
-          selectedNodeConfigError={state.selectedNodeConfigError}
-          selectedNodeStepRun={
-            state.selectedNodeId
-              ? testRun.stepRunsByNodeId.get(state.selectedNodeId)
-              : undefined
-          }
-          selectedNodeStepSamples={stepSamples.data}
-          selectedNodeUpstreamSteps={state.selectedNodeUpstreamSteps}
-          onLabelChange={state.handleSelectedNodeLabelChange}
-          onSourceChange={state.handleSelectedNodeSourceChange}
-          onConfigChange={state.handleSelectedNodeConfigChange}
-          onConfigPatch={state.handleSelectedNodeConfigPatch}
-        />
+        {selectedNode ? (
+          <aside className="w-[336px] shrink-0 border-l border-[var(--line)]">
+            <WorkflowNodeInspector
+              channels={state.channels}
+              configDraft={state.selectedNodeConfigDraft}
+              configError={state.selectedNodeConfigError}
+              node={selectedNode}
+              nodeSource={state.selectedNodeSource}
+              nodeSourceOptions={state.selectedNodeSourceOptions}
+              stepRun={testRun.stepRunsByNodeId.get(selectedNode.id)}
+              stepSamples={stepSamples.data}
+              upstreamSteps={state.selectedNodeUpstreamSteps}
+              onClose={clearSelection}
+              onConfigChange={state.handleSelectedNodeConfigChange}
+              onConfigPatch={state.handleSelectedNodeConfigPatch}
+              onLabelChange={state.handleSelectedNodeLabelChange}
+              onRemove={() => setPendingRemoval(selectedNode.id)}
+              onSourceChange={state.handleSelectedNodeSourceChange}
+            />
+          </aside>
+        ) : null}
       </div>
+
+      <ContextMenu
+        anchor={contextMenu.anchor}
+        items={menuItems}
+        label={menuNode ? menuNode.label : t('addStep')}
+        onClose={contextMenu.close}
+        // A flyout from the palette or a step's "+" opens beside what was pressed.
+        placement={menuTarget?.kind === 'palette' || menuTarget?.kind === 'after' ? 'right' : 'bottom-start'}
+        returnFocusRef={canvasRef}
+      />
+
+      <ConfirmDialog
+        body={t('removeStepBody')}
+        confirmLabel={t('removeStep')}
+        destructive
+        onCancel={() => setPendingRemoval(null)}
+        onConfirm={() => {
+          if (pendingRemoval) state.removeNode(pendingRemoval)
+          setPendingRemoval(null)
+        }}
+        open={pendingNode !== undefined}
+        title={t('removeStepQuestion', { name: pendingNode?.label ?? '' })}
+      />
     </div>
   )
 }
