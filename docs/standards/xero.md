@@ -81,9 +81,9 @@ function that calls `api.xero.com`. For every request it:
 
 1. serialises the body and parses it back, so the gate sees exactly the bytes
    sent — no getter or `toJSON` can show it one thing and the wire another;
-2. for a write that names an existing invoice — a change, or a file upload —
-   reads that invoice through itself first (`GET Invoices?IDs=`);
-3. calls `assertXeroRequestAllowed(method, url, body, stored)`;
+2. when the explicitly named draft-update handler requests it, reads that
+   invoice first (`GET Invoices?IDs=`) to preserve that tool contract;
+3. calls `assertXeroRequestAllowed(method, url, body)`;
 4. dials through `pinnedFetch`, which never follows a redirect, with
    `Authorization: Bearer`, `xero-tenant-id`, `Accept: application/json`, and
    an `Idempotency-Key` when the caller gives one.
@@ -100,30 +100,22 @@ limit stops the next request before it is sent. Any other failure is one
 sentence built from Xero's own validation messages — never headers and never
 a raw body.
 
-## The allow-list
+## Transport validity
 
-`assertXeroRequestAllowed` throws `XeroRequestRefusedError` before a socket
-opens unless the request is one of these:
+The common sender accepts Accounting API operations regardless of invoice
+status, accounting effect or endpoint. It does not automatically read or
+refuse a stored non-draft invoice. The named draft-create/update tools retain
+their strict schemas and promised draft behavior; attachments may also be
+uploaded to a non-draft invoice.
 
-| Method | Address | Only when |
-| --- | --- | --- |
-| `GET` | `https://api.xero.com/api.xro/2.0/…` | No body |
-| `GET` | `https://api.xero.com/connections` | No query, no body |
-| `PUT` | `…/Contacts?summarizeErrors=false` | Each contact holds only `Name`, `TaxNumber`, `EmailAddress` |
-| `PUT` | `…/Invoices` (`summarizeErrors=false`, `unitdp=4`) | Every bill is `Type: 'ACCPAY'`, `Status: 'DRAFT'`, names no `InvoiceID`, and holds only the keys the builder writes |
-| `POST` | `…/Invoices` (same parameters) | As above, every bill names its `InvoiceID`, and that invoice as just read is `ACCPAY` and `DRAFT` |
-| `PUT`/`POST` | `…/Invoices/{id}/Attachments/{name}` | Bytes of 1 B to 10 MB, no query, and the invoice as just read is `ACCPAY` and `DRAFT` |
-
-Everything else throws: any other method (`DELETE`, `PATCH` and lower-case
-spellings included), any other endpoint (`Payments`, `BatchPayments`,
-`Overpayments`, `Prepayments`, `BankTransactions`, `BankTransfers`,
-`ManualJournals`, `CreditNotes`, `PurchaseOrders`, `Quotes`,
-`RepeatingInvoices`, `Items`, `Invoices/{id}/Email`, …), any status but
-`DRAFT`, any type but `ACCPAY`, an unknown key at any depth, a contact change,
-any host but `api.xero.com` over https on its default port, and any path that
-is not in canonical form — a dot segment, an empty segment, a backslash, or a
-percent-encoded dot, slash or backslash. An upload's file name must decode to
-one plain name encoded exactly as the sender encodes it.
+Credential destinations remain pinned to canonical `https://api.xero.com` on
+its default port. Accounting requests require the selected tenant, and the
+connections list is read without a tenant. Redirects, ambiguous paths and
+unsafe filenames are rejected. JSON bodies must be objects; file uploads
+must target an invoice attachment and contain 1 B to 10 MB. Provider limits,
+401 recovery and schema checks remain in force. Authentication uses the
+human connection flow; payment consent belongs to the agent guidance and
+existing user-card flow rather than an accounting endpoint ban.
 
 ## The tools
 

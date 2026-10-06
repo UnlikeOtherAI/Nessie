@@ -2,6 +2,7 @@ import { pinnedFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime
 
 import {
   assertXeroRequestAllowed,
+  assertStoredDraftBill,
   isXeroGuid,
   XERO_ACCOUNTING_PATH,
   XERO_API_ORIGIN,
@@ -10,15 +11,7 @@ import {
 } from './xero-request-policy.js'
 import { describeXeroFailure } from './xero-responses.js'
 
-/**
- * The one function that sends a request to Xero (docs/standards/xero.md →
- * "One sender"). It asks `assertXeroRequestAllowed` first, every time, with
- * the body exactly as it will be sent — serialised, then parsed back, so a
- * getter or a `toJSON` cannot show the gate one thing and the wire another —
- * and, for a write that names an existing invoice, that invoice as Xero holds
- * it now, read through this same function. Only then does it dial, through
- * `pinnedFetch`, which never follows a redirect.
- */
+/** One sender with pinned credential origin, tenant headers and provider error recovery. */
 
 /** Test seams beneath the sender. Production passes none. */
 export type XeroHttpOptions = {
@@ -79,6 +72,8 @@ export type XeroSendInput = {
   url: string
   json?: unknown
   file?: { bytes: Uint8Array; contentType: string }
+  /** Only explicitly draft-named handlers request this preflight. */
+  draftBillIds?: readonly string[]
   idempotencyKey?: string
 }
 
@@ -116,25 +111,6 @@ const exhaustedLimit = (limits: XeroLimits): XeroOutcome | null => {
   if (limits.dayRemaining === 0) return { kind: 'throttled', retryAfterSeconds: null, limit: 'day' }
   if (limits.minuteRemaining === 0) return { kind: 'throttled', retryAfterSeconds: 60, limit: 'minute' }
   return null
-}
-
-const ATTACHMENT_WRITE = /^\/api\.xro\/2\.0\/Invoices\/([^/]+)\/Attachments\/[^/]+$/
-
-/** The existing invoices a write names: the one an upload goes to, or every InvoiceID a change carries. */
-const invoicesNamedBy = (method: string, url: string, body: unknown): string[] => {
-  if ((method !== 'PUT' && method !== 'POST') || !isAccountingUrl(url)) return []
-  let path: string
-  try {
-    path = new URL(url).pathname
-  } catch {
-    return []
-  }
-  const upload = ATTACHMENT_WRITE.exec(path)
-  if (upload) return isXeroGuid(upload[1]) ? [upload[1]] : []
-  if (path !== `${XERO_ACCOUNTING_PATH}/Invoices` || !isRecord(body) || !Array.isArray(body.Invoices)) return []
-  const ids = body.Invoices.flatMap((invoice) =>
-    isRecord(invoice) && isXeroGuid(invoice.InvoiceID) ? [invoice.InvoiceID] : [])
-  return [...new Set(ids)]
 }
 
 type StoredRead =
@@ -204,10 +180,11 @@ export const sendXeroRequest = async (session: XeroSession, input: XeroSendInput
   if (exhausted) return exhausted
   const text = input.json === undefined ? undefined : JSON.stringify(input.json)
   const body: unknown = text === undefined ? input.file?.bytes : JSON.parse(text)
-  const stored = await readStoredInvoices(session, invoicesNamedBy(input.method, input.url, body))
+  assertXeroRequestAllowed(input.method, input.url, body)
+  const stored = await readStoredInvoices(session, input.draftBillIds ?? [])
   if (stored.kind === 'blocked') return stored.outcome
 
-  assertXeroRequestAllowed(input.method, input.url, body, stored.invoices)
+  for (const id of input.draftBillIds ?? []) assertStoredDraftBill(stored.invoices, id)
 
   const headers = requestHeaders(session, input, text !== undefined)
   for (let attempt = 1; ; attempt += 1) {

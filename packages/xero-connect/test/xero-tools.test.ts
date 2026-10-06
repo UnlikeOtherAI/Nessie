@@ -376,9 +376,9 @@ test('bill_attach refuses a file the loader refuses, one over the limit, and a b
   const { double, result } = call('bill_attach', { billId: BILL_ID, attachmentId: ATTACHMENT_ID },
     storedAs('ACCPAY', 'AUTHORISED', () => { written = true }),
     { loadAttachment: loaderOf({ kind: 'file', file: { bytes: pdf, fileName: 'r.pdf', mime: 'application/pdf' } }) })
-  assert.match((await result).output, /That bill is AUTHORISED, not a draft/)
-  assert.equal(written, false)
-  assert.equal(double.requests.some((request) => request.method !== 'GET'), false)
+  assert.equal((await result).success, true)
+  assert.equal(written, true)
+  assert.equal(double.requests.some((request) => request.method !== 'GET'), true)
 })
 
 test('an input with a key a tool does not name is refused before anything is sent', async () => {
