@@ -20,5 +20,6 @@
   { "migration": "20261004090000_browser_shared_live_session", "reason": "Moves the provider columns of cloud_browser_sessions to cloud_browsers and adds a NOT NULL browser_id, which the previous release's browser opens, verbs, viewer, release and reaper still read and omit; old replicas fail on every browser path until they drain." },
   { "migration": "20261004100000_comms_connection_team", "reason": "Adds comms_connections.team_id NOT NULL and swaps the natural-key unique for one naming the team; the previous release's OAuth callback upserts without a team and fails until its replicas drain." },
   { "migration": "20261004110000_agent_todo_team", "reason": "Adds agent_todos.team_id and agent_todo_templates.team_id NOT NULL; the previous release's to-do and template creates omit them and fail until its replicas drain." },
-  { "migration": "20261004130000_resource_lock_team", "reason": "Adds resource_locks.team_id NOT NULL; the previous release's lock acquire omits it and fails until its replicas drain." }
+  { "migration": "20261004130000_resource_lock_team", "reason": "Adds resource_locks.team_id NOT NULL; the previous release's lock acquire omits it and fails until its replicas drain." },
+  { "migration": "20261006020000_remove_financial_boundary", "reason": "Drops financial_boundary on agents, runs, run_thread_pending_messages and agent_mailbox_messages plus the FinancialBoundary type. Previous generated API and worker clients still select and write these columns (P2022), so all prior replicas must drain before migration." }
 ]
