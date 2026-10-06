@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow data and converters — mockups</title>
+<style>
+  :root {
+    --ink: #0b172a; --muted: #5b6b82; --tx3: #5b6b82; --line: rgba(11,23,42,.12);
+    --surface: #ffffff; --surface-2: #eef2f8; --sep: #dde3ec;
+    --accent: #1f6feb; --accent-soft: rgba(31,111,235,.12); --info: #0284c7; --success: #15803d;
+    --warning: #d97706; --danger: #dc2626; --thinking: #6d28d9; --on-accent: #fff;
+    --chrome: #0b172a; --sb: #232646; --scrim: rgba(11,23,42,.14);
+    --agent: var(--accent); --tool: var(--info); --transform: var(--success);
+    --classifier: color-mix(in srgb, var(--thinking) 68%, var(--ink)); --trigger: var(--warning);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #e9edf3; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; padding: 10px 16px; background: var(--chrome); color: #fff; align-items: center; flex-wrap: wrap; }
+  .tabs h1 { font-size: 13px; font-weight: 600; margin: 0 16px 0 0; letter-spacing: .02em; opacity: .9; }
+  .tabs button { border: 1px solid rgba(255,255,255,.18); background: transparent; color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: #fff; color: var(--chrome); border-color: #fff; }
+  .screen { display: none; padding: 20px 16px 48px; }
+  .screen.on { display: block; }
+  .caption { max-width: 1400px; margin: 0 auto 12px; color: var(--muted); font-size: 13px; }
+  .caption b { color: var(--ink); }
+  .frame { width: 1400px; margin: 0 auto; background: var(--surface); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(11,23,42,.18); border: 1px solid var(--line); }
+
+  /* ---- chrome: screen header + toolbar ---- */
+  .hdr { display: flex; align-items: center; gap: 12px; padding: 6px 16px; border-bottom: 1px solid var(--line); height: 43px; }
+  .hdr .back { width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center; color: var(--muted); }
+  .hdr .title { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+  .hdr .eyebrow { font-size: 11px; color: var(--muted); }
+  .hdr .name { font-size: 15px; font-weight: 600; }
+  .hdr .grow { flex: 1; }
+  .act { height: 31px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: rgba(11,23,42,.03); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+  .act.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .act.selected { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+  .act.secondary { background: transparent; }
+  .act.disabled { opacity: .5; }
+  .toolbar { display: flex; align-items: center; gap: 8px; padding: 6px 16px; border-bottom: 1px solid var(--line); height: 43px; }
+  .toolbar .section { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin-right: 8px; }
+
+  /* ---- canvas ---- */
+  .work { display: flex; height: 640px; }
+  .canvas { position: relative; flex: 1; overflow: hidden; background: var(--surface) radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--accent) 12%, transparent) 1px, transparent 0); background-size: 28px 28px; }
+  .canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .card { position: absolute; width: 244px; height: 96px; border-radius: 16px; border: 1px solid; background: var(--surface); box-shadow: 0 18px 40px var(--scrim); padding: 12px 16px; display: flex; flex-direction: column; }
+  .card.agent { border-color: var(--agent); background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+  .card.tool { border-color: var(--tool); background: color-mix(in srgb, var(--info) 4%, var(--surface)); }
+  .card.transform { border-color: var(--transform); background: color-mix(in srgb, var(--success) 4%, var(--surface)); }
+  .card.classifier { border-color: var(--classifier); background: color-mix(in srgb, var(--thinking) 5%, var(--surface)); height: 152px; padding: 12px 16px 0; }
+  .card.selected { outline: 2px solid #4a93f5; outline-offset: 2px; }
+  .card .top { display: flex; gap: 12px; align-items: flex-start; }
+  .tile { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 15px; flex: none; }
+  .agent .tile { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--agent); }
+  .tool .tile { background: color-mix(in srgb, var(--info) 16%, var(--surface)); color: var(--tool); }
+  .transform .tile { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--transform); }
+  .classifier .tile { background: color-mix(in srgb, var(--thinking) 18%, var(--surface)); color: var(--classifier); }
+  .card .label { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { display: inline-block; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; padding: 2px 8px; border-radius: 999px; }
+  .agent .badge { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--agent); }
+  .tool .badge { background: color-mix(in srgb, var(--info) 16%, var(--surface)); color: var(--tool); }
+  .transform .badge { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--transform); }
+  .classifier .badge { background: color-mix(in srgb, var(--thinking) 18%, var(--surface)); color: var(--classifier); }
+  .card .meta { font-size: 10px; color: var(--muted); margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .row2 { display: flex; align-items: center; margin-top: 4px; min-width: 0; }
+  .pinmark { margin-left: 6px; font-size: 11px; color: var(--muted); }
+  .strip { margin-top: auto; font-size: 11px; line-height: 20px; display: flex; align-items: center; gap: 6px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .strip .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .strip.ok { color: var(--success); } .strip.ok .dot { background: var(--success); }
+  .strip.mute { color: var(--muted); } .strip.mute .dot { background: var(--muted); }
+  .strip.warn { color: var(--warning); } .strip.warn .dot { background: var(--warning); animation: pulse 1.2s infinite; }
+  .strip.bad { color: var(--danger); } .strip.bad .dot { background: var(--danger); }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .handle { position: absolute; width: 16px; height: 16px; border-radius: 50%; border: 2px solid; background: var(--surface); top: 40px; }
+  .handle.in { left: -8px; } .handle.out { right: -8px; }
+  .handle.filled { background: currentColor; }
+  .agent .handle { border-color: var(--agent); color: var(--agent); } .tool .handle { border-color: var(--tool); color: var(--tool); }
+  .transform .handle { border-color: var(--transform); color: var(--transform); } .classifier .handle { border-color: var(--classifier); color: var(--classifier); }
+  .ports { position: absolute; left: 0; right: 0; top: 64px; }
+  .port { height: 28px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 16px; position: relative; }
+  .port .pill { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--thinking) 18%, var(--surface)); max-width: 176px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .port .pill.taken { background: var(--classifier); color: var(--surface); }
+  .port .val { font-size: 10px; font-weight: 500; color: var(--muted); }
+  .port .handle { top: 6px; }
+  .classifier .foot { position: absolute; left: 16px; right: 16px; bottom: 6px; font-size: 11px; line-height: 20px; }
+  .cardmenu { position: absolute; top: 8px; right: 10px; font-size: 12px; color: var(--muted); }
+
+  /* ---- inspector ---- */
+  .inspector { width: 352px; flex: none; border-left: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; }
+  .inspector .ihdr { padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+  .ibody { padding: 16px; display: grid; gap: 16px; overflow: auto; }
+  .ititle { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .ititle .n { font-size: 16px; font-weight: 600; } .ititle .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .fl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--tx3); }
+  .field { display: grid; gap: 6px; }
+  .inp { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 6px 10px; font-size: 14px; color: var(--ink); }
+  .inp.sel::after { content: "▾"; float: right; color: var(--muted); }
+  .inp.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  .inp.off { background: var(--surface-2); color: var(--muted); }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .box.dashed { border-style: dashed; text-align: center; color: var(--muted); font-size: 13px; padding: 20px 14px; }
+  .notice { border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.4; }
+  .notice.warn { background: color-mix(in srgb, var(--warning) 12%, var(--surface)); color: #7c3f00; }
+  .notice.bad { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: #8a1c1c; }
+  .notice.ok { background: color-mix(in srgb, var(--success) 10%, var(--surface)); color: #14532d; }
+  .notice.muted { background: var(--surface-2); color: var(--muted); }
+  .notice a, .link { color: var(--accent); text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  .sectionhead { display: flex; justify-content: space-between; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 500; color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.sm { padding: 3px 8px; font-size: 11px; }
+  .btn.off { opacity: .5; }
+  .datarow { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; font-size: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .datarow:first-of-type { border-top: 0; }
+  .datarow .k { font-weight: 600; color: var(--muted); } .datarow .prov { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .pipe-compact { display: grid; gap: 4px; font-size: 12px; }
+  .pipe-compact .op { display: grid; grid-template-columns: 16px 90px 1fr; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
+  .pipe-compact .op:first-child { border-top: 0; }
+  .pipe-compact .i { color: var(--muted); } .pipe-compact .o { font-weight: 600; } .pipe-compact .a { color: var(--muted); font-family: ui-monospace, Menlo, monospace; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modestrip { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; font-size: 12px; }
+  .modestrip span { padding: 3px 10px; border-radius: 999px; color: var(--muted); }
+  .modestrip span.on { background: var(--ink); color: #fff; }
+  details summary { cursor: pointer; }
+  .ibody details > .fl { display: inline; }
+
+  /* ---- dialog ---- */
+  .dialog-wrap { position: relative; height: 760px; background: #c9d1dd; }
+  .dialog-wrap::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 1px 1px, rgba(31,111,235,.14) 1px, transparent 0); background-size: 28px 28px; opacity: .6; }
+  .dialog { position: absolute; inset: 24px 40px; background: var(--surface); border-radius: 16px; box-shadow: 0 30px 80px rgba(11,23,42,.35); display: flex; flex-direction: column; overflow: hidden; }
+  .dhdr { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  .dhdr .t { font-size: 16px; font-weight: 600; } .dhdr .s { font-size: 12px; color: var(--muted); }
+  .dhdr .x { margin-left: auto; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); }
+  .panes { display: grid; grid-template-columns: 3fr 2fr 3fr; flex: 1; min-height: 0; }
+  .pane { padding: 16px 20px; overflow: auto; border-right: 1px solid var(--line); display: grid; gap: 12px; align-content: start; }
+  .pane:last-child { border-right: 0; }
+  .phead { display: flex; align-items: center; gap: 10px; }
+  .phead .fl { flex: 1; }
+  .views { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; font-size: 11px; }
+  .views span { padding: 2px 9px; border-radius: 999px; color: var(--muted); } .views span.on { background: var(--ink); color: #fff; }
+  .pbadge { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .pbadge.live { background: color-mix(in srgb, var(--success) 14%, var(--surface)); color: var(--success); }
+  .pbadge.forced { background: color-mix(in srgb, var(--thinking) 14%, var(--surface)); color: var(--classifier); }
+  .pbadge.stale { background: color-mix(in srgb, var(--warning) 14%, var(--surface)); color: #7c3f00; }
+  .status { font-size: 12px; color: var(--muted); }
+  .block { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+  .block .bh { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--tx3); padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+  .size { font-size: 11px; color: var(--muted); padding: 6px 12px; border-top: 1px solid var(--line); }
+  .tree { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; padding: 6px 0; }
+  .tree .r { display: flex; align-items: center; gap: 6px; padding: 3px 10px; position: relative; }
+  .tree .r:hover { background: var(--surface-2); }
+  .tree .r.hl { background: var(--accent-soft); }
+  .tree .ex { width: 10px; color: var(--muted); font-size: 9px; }
+  .tree .k { color: var(--ink); } .tree .v { color: var(--muted); }
+  .tree .more { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .d1 { padding-left: 22px; } .d2 { padding-left: 34px; } .d3 { padding-left: 46px; }
+  .menu { position: absolute; z-index: 3; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 14px 40px rgba(11,23,42,.22); padding: 6px; min-width: 190px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; }
+  .menu div { padding: 6px 10px; border-radius: 6px; } .menu div.hl { background: var(--accent-soft); color: var(--accent); }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.tbl th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); padding: 6px 12px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  table.tbl td { padding: 6px 12px; border-bottom: 1px solid var(--line); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; }
+  table.tbl tr:last-child td { border-bottom: 0; }
+  .raw { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; white-space: pre; padding: 10px 12px; margin: 0; color: var(--ink); overflow: auto; line-height: 1.5; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .dfoot { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+  .dfoot .grow { flex: 1; }
+
+  /* ---- pipeline (full) ---- */
+  .pipe { display: grid; gap: 6px; }
+  .op { display: grid; grid-template-columns: 18px 110px 1fr auto; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+  .op.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .op .i { color: var(--muted); } .op .o { font-weight: 600; } .op .res { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .op .ctl { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .op .ctl .inp { width: auto; font-size: 12px; padding: 3px 8px; }
+  .form { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 8px; }
+  .form .rowf { display: grid; grid-template-columns: 1fr 24px 1fr auto; gap: 8px; align-items: center; }
+  .form .rowf .arr { text-align: center; color: var(--muted); }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .switch i { width: 28px; height: 16px; border-radius: 999px; background: var(--sep); position: relative; display: inline-block; }
+  .switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .switch.on i { background: var(--accent); } .switch.on i::after { left: 14px; }
+  .addstep { font-size: 12px; color: var(--accent); padding: 6px 2px; }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .diff { display: grid; gap: 4px; font-size: 12px; margin-top: 6px; }
+  .diff .mono { background: rgba(0,0,0,.05); padding: 1px 4px; border-radius: 4px; }
+  .outcome-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; font-weight: 600; }
+  .bar { display: grid; grid-template-columns: 150px 1fr 40px; gap: 10px; align-items: center; font-size: 12px; padding: 6px 0; }
+  .bar .track { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--classifier); border-radius: 999px; }
+  .bar.stops { color: var(--muted); } .bar.stops .fill { background: var(--sep); }
+  .bar .pct { text-align: right; color: var(--muted); }
+
+  /* ---- states grid ---- */
+  .states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 20px; background: #e9edf3; }
+  .state { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .state .cap { padding: 8px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: #fff; background: var(--sb); }
+  .state .ibody { gap: 12px; }
+  .popover { position: absolute; z-index: 4; width: 360px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 20px 60px rgba(11,23,42,.28); padding: 14px; display: grid; gap: 10px; font-size: 12px; }
+  .popover .pt { font-size: 13px; font-weight: 600; }
+  .popover ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); max-width: 1400px; margin: 10px auto 0; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .legend .la::before { background: var(--agent); } .legend .lt::before { background: var(--tool); } .legend .lc::before { background: var(--transform); } .legend .lk::before { background: var(--classifier); }
+</style>
+</head>
+<body>
+
+<nav class="tabs" aria-label="Screens">
+  <h1>Workflow data and converters — mockups</h1>
+  <button role="tab" aria-selected="true" data-screen="s1">1 · After a test run</button>
+  <button role="tab" aria-selected="false" data-screen="s2">2 · Step detail (pinned tool)</button>
+  <button role="tab" aria-selected="false" data-screen="s3">3 · Building a converter</button>
+  <button role="tab" aria-selected="false" data-screen="s4">4 · By example</button>
+  <button role="tab" aria-selected="false" data-screen="s5">5 · Classifier after a run</button>
+  <button role="tab" aria-selected="false" data-screen="s6">6 · Inspector states</button>
+  <button role="tab" aria-selected="false" data-screen="s7">7 · Test-run popover</button>
+</nav>
+
+<!-- ============================================================ 1 -->
+<section class="screen on" id="s1">
+  <p class="caption"><b>The designer after a test run.</b> Every card's footer is now a data strip; the inspector shows the selected converter's pipeline compactly and a Data section with In/Out summaries. Fetch page was replayed from a pin (pin mark beside the badge); Researcher was rehearsed, so nothing was asked; Specialist's path was not taken.</p>
+  <div class="frame">
+    <div class="hdr">
+      <div class="back">‹</div>
+      <div class="title"><span class="eyebrow">Test run finished · 1 replayed · 1 rehearsed</span><span class="name">Support triage</span></div>
+      <div class="grow"></div>
+      <span class="act selected">Auto save</span>
+      <span class="act">▶ Test run ▾</span>
+      <span class="act primary">Save</span>
+    </div>
+    <div class="toolbar">
+      <span class="section">Add workflow node</span>
+      <span class="act secondary">⚡ Triggers ▾</span><span class="act secondary">🛠 Tools ▾</span><span class="act secondary">⇄ Transform ▾</span><span class="act secondary">⑂ Classifier ▾</span><span class="act secondary">🤖 Agents ▾</span>
+    </div>
+    <div class="work">
+      <div class="canvas">
+        <svg viewBox="0 0 1048 640">
+          <path d="M264 298 C278 298, 278 298, 292 298" fill="none" stroke="var(--tool)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M536 298 C550 298, 550 262, 564 262" fill="none" stroke="var(--transform)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M808 292 C822 292, 822 198, 836 198" fill="none" stroke="var(--classifier)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M808 320 C822 320, 822 378, 836 378" fill="none" stroke="var(--classifier)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+
+        <div class="card tool" style="left:20px;top:250px">
+          <span class="handle out filled"></span>
+          <div class="top"><div class="tile">🛠</div><div style="min-width:0"><div class="label">Fetch page</div><div class="row2"><span class="badge">Tool</span><span class="meta">safe</span><span class="pinmark" title="Pinned">📌</span></div></div></div>
+          <div class="strip mute"><span class="dot"></span>Replayed · 4 fields</div>
+        </div>
+
+        <div class="card transform selected" style="left:292px;top:250px">
+          <span class="handle in filled"></span><span class="handle out filled"></span>
+          <div class="top"><div class="tile">⇄</div><div style="min-width:0"><div class="label">Shape</div><div class="row2"><span class="badge">Transform</span><span class="meta">Reshape an earlier step output</span></div></div></div>
+          <div class="strip ok"><span class="dot"></span>Completed · 5 items</div>
+          <span class="cardmenu">…</span>
+        </div>
+
+        <div class="card classifier" style="left:564px;top:214px">
+          <span class="handle in filled"></span>
+          <div class="top"><div class="tile">⑂</div><div style="min-width:0"><div class="label">What does it need?</div><div class="row2"><span class="badge">Classifier</span><span class="meta">Options</span></div></div></div>
+          <div class="ports">
+            <div class="port"><span class="pill">Needs a specialist</span><span class="handle out filled"></span></div>
+            <div class="port"><span class="val">87%</span><span class="pill taken">Needs research</span><span class="handle out filled"></span></div>
+          </div>
+          <div class="foot strip ok"><span class="dot"></span>Completed · → Needs research</div>
+        </div>
+
+        <div class="card agent" style="left:836px;top:150px">
+          <span class="handle in filled"></span>
+          <div class="top"><div class="tile">🤖</div><div style="min-width:0"><div class="label">Specialist</div><div class="row2"><span class="badge">Agent</span><span class="meta">Handles the hard cases</span></div></div></div>
+          <div class="strip mute"><span class="dot"></span>Skipped · another path</div>
+        </div>
+
+        <div class="card agent" style="left:836px;top:330px">
+          <span class="handle in filled"></span>
+          <div class="top"><div class="tile">🤖</div><div style="min-width:0"><div class="label">Researcher</div><div class="row2"><span class="badge">Agent</span><span class="meta">Finds the missing facts</span></div></div></div>
+          <div class="strip mute"><span class="dot"></span>Rehearsed · not asked</div>
+        </div>
+
+        <div class="menu" style="left:560px;top:30px;width:200px">
+          <div>Open data</div><div>Test to here</div><div class="hl">Test this step</div><hr><div>Pin output</div><hr><div>Remove step</div>
+        </div>
+        <div style="position:absolute;left:570px;top:12px;font-size:11px;color:var(--muted)">card menu (… or Shift+F10)</div>
+      </div>
+
+      <aside class="inspector">
+        <div class="ihdr">Node inspector</div>
+        <div class="ibody">
+          <div class="ititle"><div><div class="n">Shape</div><div class="s">Reshape an earlier step output</div></div><span class="badge" style="background:color-mix(in srgb,var(--success) 16%,var(--surface));color:var(--transform)">Transform</span></div>
+          <div class="field"><span class="fl">Label</span><div class="inp">Shape</div></div>
+          <div class="field"><span class="fl">Transform</span><div class="inp sel">Transform · Reshape an earlier step output</div></div>
+
+          <div class="sectionhead"><span class="fl">Conversion</span><span class="modestrip"><span class="on">Pipeline</span><span>By example</span><span>Custom</span></span></div>
+          <div class="pipe-compact">
+            <div class="op"><span class="i">1</span><span class="o">Start from</span><span class="a">result.items</span></div>
+            <div class="op"><span class="i">2</span><span class="o">Sort by</span><span class="a">price · highest first</span></div>
+            <div class="op"><span class="i">3</span><span class="o">First N</span><span class="a">5</span></div>
+            <div class="op"><span class="i">4</span><span class="o">Pick fields</span><span class="a">title → name · price</span></div>
+          </div>
+          <span class="link" style="font-size:12px">+ Add a step</span>
+
+          <div class="sectionhead"><span class="fl">Data</span><span class="btn sm">Open ›</span></div>
+          <div class="box" style="padding:4px 12px">
+            <div class="datarow"><span class="k">In</span><span>object · 4 fields</span><span class="prov">Replayed · 2 min ago</span></div>
+            <div class="datarow"><span class="k">Out</span><span>list · 5 items</span><span class="prov">Live</span></div>
+          </div>
+
+          <details><summary class="fl">Advanced</summary></details>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <div class="legend"><span class="la">Agent</span><span class="lt">Tool</span><span class="lc">Transform (converter)</span><span class="lk">Classifier</span><span>Strip colours: green completed · grey replayed, rehearsed, skipped · amber running · red failed</span></div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="screen" id="s2">
+  <p class="caption"><b>The step detail view</b> for <b>Fetch page</b>, a tool step whose output is pinned. In · Step · Out at desktop width; a TabBar below <code>lg</code>. The Out pane names the provenance, shows the pinned value in Fields view, and carries the pin actions. The In pane shows what the step was given; the first step has nothing upstream.</p>
+  <div class="frame"><div class="dialog-wrap"><div class="dialog">
+    <div class="dhdr"><div><div class="t">Fetch page</div><div class="s">Tool · web_fetch · Test run · 2 min ago</div></div><div class="x">×</div></div>
+    <div class="panes">
+      <div class="pane">
+        <div class="phead"><span class="fl">In</span><span class="views"><span class="on">Fields</span><span>Raw</span></span></div>
+        <div class="block"><div class="bh">What this step got</div>
+          <div class="tree">
+            <div class="r"><span class="ex">▾</span><span class="k">input</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex"></span><span class="k">url</span><span class="v">"https://shop.example/deals"</span></div>
+            <div class="r d1"><span class="ex"></span><span class="k">toolName</span><span class="v">"web_fetch"</span></div>
+          </div><div class="size">2 fields · 84 B</div></div>
+        <div class="notice muted">Nothing came in — this is the first step.</div>
+      </div>
+      <div class="pane">
+        <div class="phead"><span class="fl">Step</span></div>
+        <div class="field"><span class="fl">Label</span><div class="inp">Fetch page</div></div>
+        <div class="field"><span class="fl">Tool</span><div class="inp sel">Web Fetch · safe</div></div>
+        <div class="field"><span class="fl">URL</span><div class="inp mono">https://shop.example/deals</div></div>
+        <details><summary class="fl">Advanced</summary></details>
+      </div>
+      <div class="pane">
+        <div class="phead"><span class="fl">Out</span><span class="pbadge">Replayed</span><span class="views"><span class="on">Fields</span><span>Raw</span></span></div>
+        <div class="status">Replayed from a pin · pinned 2 days ago</div>
+        <div class="block"><div class="bh">Output</div>
+          <div class="tree">
+            <div class="r"><span class="ex">▾</span><span class="k">result</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex"></span><span class="k">title</span><span class="v">"Deals this week"</span></div>
+            <div class="r d1"><span class="ex"></span><span class="k">fetchedAt</span><span class="v">"2026-10-06T08:58:12Z"</span></div>
+            <div class="r d1"><span class="ex">▾</span><span class="k">items</span><span class="v">[6]</span></div>
+            <div class="r d2"><span class="ex">▾</span><span class="k">[0]</span><span class="v">{…}</span></div>
+            <div class="r d3"><span class="ex"></span><span class="k">title</span><span class="v">"Mug"</span></div>
+            <div class="r d3"><span class="ex"></span><span class="k">price</span><span class="v">12</span></div>
+            <div class="r d3"><span class="ex"></span><span class="k">stock</span><span class="v">0</span></div>
+            <div class="r d2"><span class="ex">▸</span><span class="k">[1]</span><span class="v">{…}</span></div>
+            <div class="r d2"><span class="ex">▸</span><span class="k">[2]</span><span class="v">{…}</span></div>
+            <div class="r d2"><span class="ex">▸</span><span class="k">[3]</span><span class="v">{…}</span></div>
+            <div class="r d2"><span class="ex">▸</span><span class="k">[4]</span><span class="v">{…}</span></div>
+            <div class="r d2"><span class="ex">▸</span><span class="k">[5]</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex"></span><span class="k">currency</span><span class="v">"EUR"</span></div>
+          </div><div class="size">4 fields · 1.1 KB</div></div>
+        <div class="actions"><span class="btn">Unpin</span><span class="btn">Edit pin</span><span class="btn">Use as example</span></div>
+      </div>
+    </div>
+    <div class="dfoot"><span class="btn">Test this step</span><span class="btn">Test to here</span><span class="grow"></span><span class="btn">Done</span></div>
+  </div></div></div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="screen" id="s3">
+  <p class="caption"><b>Building a converter from the sample.</b> The Step pane is the pipeline in full, each operation with its live result. The In pane's <code>items</code> row has its menu open — choosing <b>Top N…</b> appends an operation with that list as its start. The last operation, <b>Dictionary keyed by</b> (needs JMESPath Community, open question 1), turns the list into an object keyed by name; the Out pane shows the result, headed as a preview from the sample rather than a run.</p>
+  <div class="frame"><div class="dialog-wrap"><div class="dialog">
+    <div class="dhdr"><div><div class="t">Shape</div><div class="s">Transform · Test run · 2 min ago</div></div><div class="x">×</div></div>
+    <div class="panes">
+      <div class="pane">
+        <div class="phead"><span class="fl">In</span><span class="views"><span class="on">Fields</span><span>Table</span><span>Raw</span></span></div>
+        <div class="block"><div class="bh">From Fetch page <span class="pbadge">Replayed</span></div>
+          <div class="tree" style="position:relative">
+            <div class="r"><span class="ex">▾</span><span class="k">result</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex"></span><span class="k">title</span><span class="v">"Deals this week"</span></div>
+            <div class="r d1 hl"><span class="ex">▾</span><span class="k">items</span><span class="v">[6]</span><span class="more">…</span></div>
+            <div class="menu" style="left:200px;top:62px">
+              <div class="hl">Top N…</div><div>Sort by…</div><div>Keep where…</div><div>Pick fields…</div><div>Dictionary keyed by…</div><div>Count</div><hr><div>Copy path</div>
+            </div>
+            <div class="r d2"><span class="ex">▾</span><span class="k">[0]</span><span class="v">{…}</span></div>
+            <div class="r d3"><span class="ex"></span><span class="k">title</span><span class="v">"Mug"</span></div>
+            <div class="r d3"><span class="ex"></span><span class="k">price</span><span class="v">12</span></div>
+            <div class="r d3"><span class="ex"></span><span class="k">stock</span><span class="v">0</span></div>
+            <div class="r d2"><span class="ex">▸</span><span class="k">[1]</span><span class="v">{…}</span></div>
+            <div class="r d2"><span class="ex">▸</span><span class="k">[2]</span><span class="v">{…}</span></div>
+            <div class="r d2"><span class="ex">▸</span><span class="k">[3]</span><span class="v">{…}</span></div>
+            <div class="r d2"><span class="ex">▸</span><span class="k">[4]</span><span class="v">{…}</span></div>
+            <div class="r d2"><span class="ex">▸</span><span class="k">[5]</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex"></span><span class="k">currency</span><span class="v">"EUR"</span></div>
+          </div><div class="size">4 fields · 1.1 KB</div></div>
+      </div>
+      <div class="pane">
+        <div class="phead"><span class="fl">Step</span><span class="modestrip"><span class="on">Pipeline</span><span>By example</span><span>Custom</span></span></div>
+        <div class="pipe">
+          <div class="op"><span class="i">1</span><span class="o">Start from</span><span class="ctl"><span class="inp sel mono">result.items</span></span><span class="res">list · 6 items</span></div>
+          <div class="op"><span class="i">2</span><span class="o">Sort by</span><span class="ctl"><span class="inp sel mono">price</span><span class="inp sel">Highest first</span></span><span class="res">list · 6 items</span></div>
+          <div class="op sel"><span class="i">3</span><span class="o">First N</span><span class="ctl"><span class="inp" style="width:64px">5</span></span><span class="res">list · 5 items</span>
+            <div class="form"><span class="status">Keeps the first 5 items. Use Last N for the end of the list.</span></div>
+          </div>
+          <div class="op"><span class="i">4</span><span class="o">Pick fields</span><span class="ctl"><span class="inp sel mono">title</span><span>→</span><span class="inp mono" style="width:70px">name</span><span class="inp sel mono">price</span></span><span class="res">list · 5 items</span></div>
+          <div class="op"><span class="i">5</span><span class="o">Dictionary keyed by</span><span class="ctl"><span class="inp sel mono">name</span></span><span class="res">object · 5 fields</span></div>
+          <div class="addstep">+ Add a step</div>
+        </div>
+        <details open><summary class="fl">Advanced</summary>
+          <div class="field" style="margin-top:8px"><span class="fl">Expression (compiled)</span><div class="inp mono off">result.items | reverse(sort_by(@, &amp;price)) | [:5] | [].{name: title, price: price} | from_items([].[name, @])</div></div>
+        </details>
+      </div>
+      <div class="pane">
+        <div class="phead"><span class="fl">Out</span><span class="pbadge live">Preview</span><span class="views"><span class="on">Fields</span><span>Raw</span></span></div>
+        <div class="status">Preview — from the sample · after step 5 of 5</div>
+        <div class="block"><div class="bh">Result</div>
+          <div class="tree">
+            <div class="r"><span class="ex">▾</span><span class="k">@</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex">▾</span><span class="k">Desk</span><span class="v">{…}</span></div>
+            <div class="r d2"><span class="ex"></span><span class="k">name</span><span class="v">"Desk"</span></div>
+            <div class="r d2"><span class="ex"></span><span class="k">price</span><span class="v">220</span></div>
+            <div class="r d1"><span class="ex">▸</span><span class="k">Chair</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex">▸</span><span class="k">Lamp</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex">▸</span><span class="k">Kettle</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex">▸</span><span class="k">Mug</span><span class="v">{…}</span></div>
+          </div><div class="size">5 fields · 212 B</div></div>
+        <div class="notice muted">After step 4 the value was a list of 5 — click a row's result on the left to see it here.</div>
+      </div>
+    </div>
+    <div class="dfoot"><span class="btn">Test this step</span><span class="btn">Test to here</span><span class="grow"></span><span class="btn">Done</span></div>
+  </div></div></div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="screen" id="s4">
+  <p class="caption"><b>Transform by example.</b> The person pasted the shape they want. <b>Work it out</b> tried the deterministic matcher in the browser and could not explain the target from the shapes alone, so the person pressed <b>Ask the model</b>. The answer was run against the sample and diffed before it was shown: it differs in two places. Nothing is applied until Use anyway.</p>
+  <div class="frame"><div class="dialog-wrap"><div class="dialog">
+    <div class="dhdr"><div><div class="t">Shape</div><div class="s">Transform · Test run · 2 min ago</div></div><div class="x">×</div></div>
+    <div class="panes" style="grid-template-columns: 1fr">
+      <div class="pane" style="padding:20px 28px">
+        <div class="phead"><span class="fl">Step</span><span class="modestrip"><span>Pipeline</span><span class="on">By example</span><span>Custom</span></span></div>
+        <div class="twocol">
+          <div class="block"><div class="bh">What comes in <span class="status">From Fetch page · 2 min ago</span></div>
+<pre class="raw">{
+  "result": {
+    "title": "Deals this week",
+    "items": [
+      { "title": "Mug",    "price": 12,  "stock": 0 },
+      { "title": "Lamp",   "price": 40,  "stock": 3 },
+      { "title": "Desk",   "price": 220, "stock": 1 },
+      { "title": "Chair",  "price": 95,  "stock": 7 },
+      { "title": "Kettle", "price": 35,  "stock": 2 },
+      { "title": "Rug",    "price": 60,  "stock": 0 }
+    ],
+    "currency": "EUR"
+  }
+}</pre></div>
+          <div class="block" style="border-color:var(--accent)"><div class="bh">What you want <span class="status">editable</span></div>
+<pre class="raw" contenteditable="true" spellcheck="false">{
+  "total": 3,
+  "inStock": [
+    { "name": "lamp",  "price": 40 },
+    { "name": "desk",  "price": 220 },
+    { "name": "chair", "price": 95 }
+  ]
+}</pre></div>
+        </div>
+        <div class="actions"><span class="btn primary">Work it out</span><span class="btn">Ask the model · 1 call</span><span class="status">Couldn't work this out from the shapes alone.</span></div>
+        <div class="notice warn">
+          <b>Differs from your example in 2 places.</b>
+          <div class="diff">
+            <div><span class="mono">total</span> is 4, you wanted 3</div>
+            <div><span class="mono">inStock[0].name</span> is "Lamp", you wanted "lamp"</div>
+          </div>
+        </div>
+        <div class="block"><div class="bh">Suggested conversion</div>
+          <div class="pipe" style="padding:10px">
+            <div class="op"><span class="i">1</span><span class="o">Start from</span><span class="ctl"><span class="inp sel mono">result.items</span></span><span class="res">list · 6 items</span></div>
+            <div class="op"><span class="i">2</span><span class="o">Keep where</span><span class="ctl"><span class="inp sel mono">stock</span><span class="inp sel">is more than</span><span class="inp" style="width:48px">0</span></span><span class="res">list · 4 items</span></div>
+            <div class="op"><span class="i">3</span><span class="o">Shape</span><span class="ctl"><span class="inp mono" style="width:60px">total</span><span>←</span><span class="inp sel">Count</span><span class="inp mono" style="width:70px">inStock</span><span>←</span><span class="inp sel">Pick fields…</span></span><span class="res">object · 2 fields</span></div>
+          </div>
+          <div class="size">The model kept Kettle (stock 2) and did not lower-case the names — the example you gave dropped it. Edit the target or the steps.</div>
+        </div>
+        <div class="actions"><span class="btn primary">Use anyway</span><span class="btn">Try again</span></div>
+      </div>
+    </div>
+    <div class="dfoot"><span class="btn">Test this step</span><span class="btn">Test to here</span><span class="grow"></span><span class="btn">Done</span></div>
+  </div></div></div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="screen" id="s5">
+  <p class="caption"><b>The classifier after a run.</b> Its Out pane shows the outcome the real model chose, every outcome's probability, which outcomes stop, and <b>Try another path</b> — a forced pin that makes the next test take a different outcome, so the other path can be exercised without re-running the model.</p>
+  <div class="frame"><div class="dialog-wrap"><div class="dialog">
+    <div class="dhdr"><div><div class="t">What does it need?</div><div class="s">Classifier · Pick one option · Test run · 2 min ago</div></div><div class="x">×</div></div>
+    <div class="panes">
+      <div class="pane">
+        <div class="phead"><span class="fl">In</span><span class="views"><span class="on">Fields</span><span>Table</span><span>Raw</span></span></div>
+        <div class="block"><div class="bh">What it reads — from Shape</div>
+          <div class="tree">
+            <div class="r"><span class="ex">▾</span><span class="k">output</span><span class="v">[5]</span></div>
+            <div class="r d1"><span class="ex">▸</span><span class="k">[0]</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex">▸</span><span class="k">[1]</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex">▸</span><span class="k">[2]</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex">▸</span><span class="k">[3]</span><span class="v">{…}</span></div>
+            <div class="r d1"><span class="ex">▸</span><span class="k">[4]</span><span class="v">{…}</span></div>
+          </div><div class="size">5 items · 212 B</div></div>
+      </div>
+      <div class="pane">
+        <div class="phead"><span class="fl">Step</span></div>
+        <div class="field"><span class="fl">Question</span><div class="inp" style="min-height:64px">Co tahle žádost potřebuje? Count slang and misspelled requests too.</div></div>
+        <div class="field"><span class="fl">Answer type</span><span class="modestrip"><span class="on">Pick one option</span><span>Yes or no</span><span>Score</span></span></div>
+        <div class="field"><span class="fl">What it reads (optional)</span><div class="inp mono">{{steps.shape.output}}</div></div>
+        <div class="field"><span class="fl">Outcomes</span>
+          <div class="box"><div class="inp">Needs a specialist</div><div class="status" style="margin-top:6px">Hard, risky or multi-step. · Continue on its own path</div></div>
+          <div class="box"><div class="inp">Needs research</div><div class="status" style="margin-top:6px">Facts are missing. · Continue on its own path</div></div>
+          <div class="box"><div class="inp">Nothing to do</div><div class="status" style="margin-top:6px">Thanks, spam or already solved. · Stop here</div></div>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="phead"><span class="fl">Out</span><span class="pbadge live">Live</span><span class="status">1 decision call</span></div>
+        <div class="outcome-head"><span>Needs research</span><span>87%</span></div>
+        <div class="status">Completed · 2 min ago</div>
+        <div>
+          <div class="bar"><span>Needs a specialist</span><span class="track"><span class="fill" style="width:11%"></span></span><span class="pct">11%</span></div>
+          <div class="bar"><span>Needs research</span><span class="track"><span class="fill" style="width:87%"></span></span><span class="pct">87%</span></div>
+          <div class="bar stops"><span>Nothing to do · stops</span><span class="track"><span class="fill" style="width:2%"></span></span><span class="pct">2%</span></div>
+        </div>
+        <div class="field"><span class="fl">Try another path</span>
+          <div class="actions"><span class="inp sel" style="width:220px">Needs a specialist</span><span class="btn">Test from here</span></div>
+          <span class="status">Forces this outcome in test runs until you unforce it. The model is not asked.</span></div>
+        <div class="block"><div class="bh">Output</div>
+<pre class="raw">{ "outcome": "option-2", "label": "Needs research",
+  "value": 87, "confident": true, "kind": "choice",
+  "choice": "option-2",
+  "probabilities": { "option-1": 11, "option-2": 87, "option-3": 2 } }</pre></div>
+      </div>
+    </div>
+    <div class="dfoot"><span class="btn">Test this step</span><span class="btn">Test to here</span><span class="grow"></span><span class="btn">Done</span></div>
+  </div></div></div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="screen" id="s6">
+  <p class="caption"><b>The inspector's six states, side by side.</b> Each shows exactly the parts its state needs. The step's own fields are always present (shortened here to Label and Tool); what changes is the one line or section beneath them.</p>
+  <div class="frame"><div class="states">
+    <div class="state"><div class="cap">No data yet</div><div class="ibody">
+      <div class="ititle"><div><div class="n">Fetch page</div><div class="s">safe</div></div><span class="badge" style="background:color-mix(in srgb,var(--info) 16%,var(--surface));color:var(--tool)">Tool</span></div>
+      <div class="field"><span class="fl">Label</span><div class="inp">Fetch page</div></div>
+      <div class="field"><span class="fl">URL</span><div class="inp mono">https://shop.example/deals</div></div>
+      <div class="box dashed">Run a test to see what comes in and goes out.</div>
+      <details><summary class="fl">Advanced</summary></details>
+    </div></div>
+
+    <div class="state"><div class="cap">Has data</div><div class="ibody">
+      <div class="ititle"><div><div class="n">Fetch page</div><div class="s">safe</div></div><span class="badge" style="background:color-mix(in srgb,var(--info) 16%,var(--surface));color:var(--tool)">Tool</span></div>
+      <div class="field"><span class="fl">Label</span><div class="inp">Fetch page</div></div>
+      <div class="field"><span class="fl">URL</span><div class="inp mono">https://shop.example/deals</div></div>
+      <div class="sectionhead"><span class="fl">Data</span><span class="btn sm">Open ›</span></div>
+      <div class="box" style="padding:4px 12px">
+        <div class="datarow"><span class="k">In</span><span>object · 2 fields</span><span class="prov">Live · 2 min ago</span></div>
+        <div class="datarow"><span class="k">Out</span><span>object · 4 fields</span><span class="prov">Live</span></div>
+      </div>
+      <details><summary class="fl">Advanced</summary></details>
+    </div></div>
+
+    <div class="state"><div class="cap">Changed since</div><div class="ibody">
+      <div class="ititle"><div><div class="n">Fetch page</div><div class="s">safe</div></div><span class="badge" style="background:color-mix(in srgb,var(--info) 16%,var(--surface));color:var(--tool)">Tool</span></div>
+      <div class="field"><span class="fl">Label</span><div class="inp">Fetch page</div></div>
+      <div class="field"><span class="fl">URL</span><div class="inp mono">https://shop.example/deals?page=2</div></div>
+      <div class="notice warn">Data is from before your changes. Run again to refresh it. <a href="#">Test this step</a></div>
+      <div class="sectionhead"><span class="fl">Data</span><span class="btn sm">Open ›</span></div>
+      <div class="box" style="padding:4px 12px">
+        <div class="datarow"><span class="k">In</span><span>object · 2 fields</span><span class="prov">Changed since</span></div>
+        <div class="datarow"><span class="k">Out</span><span>object · 4 fields</span><span class="prov">Changed since</span></div>
+      </div>
+      <details><summary class="fl">Advanced</summary></details>
+    </div></div>
+
+    <div class="state"><div class="cap">Running</div><div class="ibody">
+      <div class="ititle"><div><div class="n">Fetch page</div><div class="s">safe</div></div><span class="badge" style="background:color-mix(in srgb,var(--info) 16%,var(--surface));color:var(--tool)">Tool</span></div>
+      <div class="status">Editing won't change the run in progress.</div>
+      <div class="field"><span class="fl">Label</span><div class="inp">Fetch page</div></div>
+      <div class="field"><span class="fl">URL</span><div class="inp mono">https://shop.example/deals</div></div>
+      <div class="sectionhead"><span class="fl">Data</span></div>
+      <div class="box"><div class="strip warn" style="margin:0"><span class="dot"></span>Running…</div></div>
+      <details><summary class="fl">Advanced</summary></details>
+    </div></div>
+
+    <div class="state"><div class="cap">Failed</div><div class="ibody">
+      <div class="ititle"><div><div class="n">Fetch page</div><div class="s">safe</div></div><span class="badge" style="background:color-mix(in srgb,var(--info) 16%,var(--surface));color:var(--tool)">Tool</span></div>
+      <div class="field"><span class="fl">Label</span><div class="inp">Fetch page</div></div>
+      <div class="field"><span class="fl">URL</span><div class="inp mono">https://shop.example/deals</div></div>
+      <div class="notice bad">Fetch failed: 503 Service Unavailable from shop.example. <a href="#">Open</a> · <a href="#">Test this step</a></div>
+      <div class="sectionhead"><span class="fl">Data</span><span class="btn sm">Open ›</span></div>
+      <div class="box" style="padding:4px 12px">
+        <div class="datarow"><span class="k">In</span><span>object · 2 fields</span><span class="prov">Live · 1 min ago</span></div>
+        <div class="datarow"><span class="k">Out</span><span style="color:var(--danger)">Failed</span><span class="prov"></span></div>
+      </div>
+      <details><summary class="fl">Advanced</summary></details>
+    </div></div>
+
+    <div class="state"><div class="cap">Read-only</div><div class="ibody">
+      <div class="ititle"><div><div class="n">Fetch page</div><div class="s">safe</div></div><span class="badge" style="background:color-mix(in srgb,var(--info) 16%,var(--surface));color:var(--tool)">Tool</span></div>
+      <div class="status">Read-only workflow step.</div>
+      <div class="field"><span class="fl">Label</span><div class="inp off">Fetch page</div></div>
+      <div class="field"><span class="fl">URL</span><div class="inp off mono">https://shop.example/deals</div></div>
+      <div class="sectionhead"><span class="fl">Data</span><span class="btn sm">Open ›</span></div>
+      <div class="box" style="padding:4px 12px">
+        <div class="datarow"><span class="k">In</span><span>object · 2 fields</span><span class="prov">Live · yesterday</span></div>
+        <div class="datarow"><span class="k">Out</span><span>object · 4 fields</span><span class="prov">Live</span></div>
+      </div>
+      <details><summary class="fl">Advanced</summary></details>
+    </div></div>
+  </div></div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="screen" id="s7">
+  <p class="caption"><b>The cost popover</b> appears only when a test run would do something live that costs or acts. Here the person turned Researcher live, and the popover also warns that Specialist is rehearsed while a later step reads its answer. A default test run — nothing live — starts without this popover.</p>
+  <div class="frame">
+    <div class="hdr">
+      <div class="back">‹</div>
+      <div class="title"><span class="eyebrow">Saved workflow</span><span class="name">Support triage</span></div>
+      <div class="grow"></div>
+      <span class="act selected">Auto save</span>
+      <span class="act selected">▶ Test run ▾</span>
+      <span class="act primary">Save</span>
+    </div>
+    <div class="toolbar"><span class="section">Add workflow node</span><span class="act secondary">⚡ Triggers ▾</span><span class="act secondary">🛠 Tools ▾</span><span class="act secondary">⇄ Transform ▾</span><span class="act secondary">⑂ Classifier ▾</span><span class="act secondary">🤖 Agents ▾</span></div>
+    <div class="work" style="height:420px">
+      <div class="canvas">
+        <div class="popover" style="right:380px;top:-2px">
+          <div class="pt">This test run will</div>
+          <ul>
+            <li>1 classifier call</li>
+            <li><b>Researcher</b> will be asked (an agent run)</li>
+            <li><b>Notify</b> will post to #support</li>
+          </ul>
+          <div class="notice warn">Specialist is rehearsed, so Summarise has nothing to read. Pin a sample for Specialist or run it live.<br><span class="switch" style="margin-top:6px"><i></i> Run Specialist live</span></div>
+          <div class="field"><span class="fl">Run input (optional)</span><div class="inp mono">{ "url": "https://shop.example/deals" }</div></div>
+          <div class="actions"><span class="btn primary">Run</span><span class="btn">Cancel</span></div>
+        </div>
+        <div class="menu" style="right:420px;top:-2px;display:none"></div>
+        <div class="card tool" style="left:20px;top:200px"><span class="handle out filled"></span><div class="top"><div class="tile">🛠</div><div style="min-width:0"><div class="label">Fetch page</div><div class="row2"><span class="badge">Tool</span><span class="meta">safe</span><span class="pinmark">📌</span></div></div></div><div class="strip mute"><span class="dot"></span>Pinned · replays in tests</div></div>
+        <div class="card transform" style="left:292px;top:200px"><span class="handle in filled"></span><span class="handle out filled"></span><div class="top"><div class="tile">⇄</div><div style="min-width:0"><div class="label">Shape</div><div class="row2"><span class="badge">Transform</span><span class="meta">Reshape an earlier step output</span></div></div></div><div class="strip mute" style="color:var(--muted)">Drag to position. Use the connector circles to build the workflow.</div></div>
+      </div>
+      <aside class="inspector"><div class="ihdr">Node inspector</div><div class="ibody"><div class="box dashed">Select a node to configure it.</div></div></aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  var tabs = document.querySelectorAll('.tabs button');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (other) { other.setAttribute('aria-selected', other === tab ? 'true' : 'false'); });
+      document.querySelectorAll('.screen').forEach(function (screen) {
+        screen.classList.toggle('on', screen.id === tab.getAttribute('data-screen'));
+      });
+      window.scrollTo(0, 0);
+    });
+  });
+</script>
+</body>
+</html>
