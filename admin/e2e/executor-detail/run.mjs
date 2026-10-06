@@ -65,7 +65,7 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
   const state = {
     sharing: [], ended: [], grants: [], scoutAllowed: false, policies: [...policies], prepared: null, unexpected: [],
   }
-  const context = await browser.newContext({ hasTouch: width === 390, viewport: { width, height: 900 } })
+  const context = await browser.newContext({ locale: 'en-GB', hasTouch: width === 390, viewport: { width, height: 900 } })
   await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     const method = route.request().method()

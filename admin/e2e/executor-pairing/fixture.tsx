@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { ExecutorPairDialog } from '../../src/components/features/executors/ExecutorPairDialog'
 import { ExecutorPairingPendingNotice } from '../../src/components/features/executors/ExecutorPairingPendingNotice'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import '../../src/styles.css'
 
@@ -48,4 +49,5 @@ const Fixture = () => {
 
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Executor pairing fixture root is missing.')
+await initializeLocalization()
 createRoot(root).render(<Fixture />)
