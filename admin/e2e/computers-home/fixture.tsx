@@ -6,8 +6,8 @@ import { BrowserRouter, useLocation } from 'react-router-dom'
 import {
   AddComputerDialog, type AddStep, type ConnectState,
 } from '../../src/components/features/executors/home/AddComputerDialog'
-import { ComputerPage, type ComputerTab } from '../../src/components/features/executors/home/ComputerPage'
-import { ComputersHome, type HomeTab } from '../../src/components/features/executors/home/ComputersHome'
+import { ComputerPage } from '../../src/components/features/executors/home/ComputerPage'
+import { ComputersHome } from '../../src/components/features/executors/home/ComputersHome'
 import type {
   ComputerDetail, ComputerOs, ComputerSummary, ComputersHomeData, ComputersShell, DownloadsManifest,
 } from '../../src/components/features/executors/home/computers-home-model'
@@ -145,9 +145,7 @@ const Fixture = () => {
   const [adding, setAdding] = useState(params.get('add') === '1')
   const step = Number(params.get('step') ?? 1) as AddStep
   const connect = (params.get('connect') ?? 'checking') as ConnectState
-  const homeTab = params.get('tab') as HomeTab | null
   const page = params.get('page')
-  const computerTab = (params.get('tab') ?? 'overview') as ComputerTab
   const computer: ComputerDetail = params.get('access') === 'team'
     ? { ...studioMac, access: { kind: 'team' }, sharing: { ...studioMac.sharing, everyoneInTeam: true, owner: 'Marek Novák' } }
     : studioMac
@@ -159,13 +157,12 @@ const Fixture = () => {
       </div>
       <main className="flex min-h-screen min-w-0 flex-1 flex-col">
         {page === 'computer' ? (
-          <ComputerPage computer={computer} initialTab={computerTab} now={NOW} onBack={() => undefined} teamName={TEAM}
+          <ComputerPage computer={computer} now={NOW} onBack={() => undefined} teamName={TEAM}
             users={USERS} />
         ) : (
           <ComputersHome
             data={data}
             {...(params.get('help') === '0' ? { initialHelpOpen: false } : params.get('help') === '1' ? { initialHelpOpen: true } : {})}
-            {...(homeTab ? { initialTab: homeTab } : {})}
             manifest={manifest}
             nessieAddress="app.nessie.works"
             now={NOW}

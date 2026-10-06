@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTabParam } from '../../../../navigation/useTabParam'
 import { useViewport } from '../../../../hooks/useViewport'
 import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
@@ -20,8 +21,6 @@ export type ComputersHomeProps = {
   data: ComputersHomeData
   /** Open or closed to start; absent, open on a wide screen and closed where it would be a drawer. */
   initialHelpOpen?: boolean
-  /** Where to land; a first-time reader lands on Install, everyone else on Computers. */
-  initialTab?: HomeTab
   manifest: DownloadsManifest
   /** The address Nessie Computer asks for when it is first opened. */
   nessieAddress: string
@@ -43,11 +42,11 @@ export type ComputersHomeProps = {
  * did that. The help rail is open by default and folds to one button.
  */
 export const ComputersHome = ({
-  data, initialHelpOpen, initialTab, manifest, nessieAddress, now = Date.now(), onAddComputer,
+  data, initialHelpOpen, manifest, nessieAddress, now = Date.now(), onAddComputer,
   onConnectThisComputer, onOpenComputer, onReviewDrafts, shell, teamName,
 }: ComputersHomeProps) => {
   const firstTime = isFirstTime(data)
-  const [tab, setTab] = useState<HomeTab>(initialTab ?? (firstTime ? 'install' : 'computers'))
+  const [tab, setTab] = useTabParam('tab', HOME_TABS, firstTime ? 'install' : 'computers')
   // Open beside the content on a wide screen; closed where it would be a drawer over it.
   const wide = useViewport().atLeast.lg
   const [helpOpen, setHelpOpen] = useState(initialHelpOpen ?? wide)

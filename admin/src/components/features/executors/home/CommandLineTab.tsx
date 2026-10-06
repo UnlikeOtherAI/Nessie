@@ -21,7 +21,7 @@ export const CommandLineTab = ({ manifest, nessieAddress, onAddComputer, shell }
           Linux has no Homebrew build: its packages come signed from Nessie’s own repository.
         </p>
       </div>
-      <InstallTerminal initialShell={visitorOs === 'macos' ? 'homebrew' : 'apt'} manifest={manifest} />
+      <InstallTerminal defaultShell={visitorOs === 'macos' ? 'homebrew' : 'apt'} manifest={manifest} />
       <ConnectItRow heading="Then connect it" nessieAddress={nessieAddress} onAddComputer={onAddComputer} />
     </div>
   )
