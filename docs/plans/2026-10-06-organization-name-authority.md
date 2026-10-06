@@ -54,8 +54,11 @@ fixtures for the authority constraint and preserve local-install names.
 Verified by reading UOA route guards, service predicates and team directory policy:
 the cross-domain provider dependency above is real. The prototype Prisma schema
 was generated successfully. Migration history/manifest lint and its seven tests
-passed. Selected source lint caught formatting issues that were repaired; a full
-lint and focused Turbo gate remain pending. Existing unrelated fixture long-line
+passed. Selected production-source lint passed after formatting repairs. A full lint
+and focused Turbo gate remain pending. The bounded Turbo typecheck completed
+34 tasks, including team-admin, then failed in unchanged worker compaction code:
+`@deep/agent` could not be resolved and its test callback had an implicit-any
+error. The API typecheck did not run after that dependency failure. Existing unrelated fixture long-line
 lint findings are not evidence that the new contract is correct.
 
 Regression cases prepared: 100 concurrent plus 100 sequential fresh reads cause
