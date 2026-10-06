@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useTabParam } from '../../../../navigation/useTabParam'
 import { Pill } from '../../../primitives/Pill'
 import { TabBar } from '../../../primitives/TabBar'
 import type { UserRecord } from '../../../../lib/api-client'
@@ -18,7 +18,6 @@ export type ComputerTab = (typeof COMPUTER_TABS)[number]
 
 export type ComputerPageProps = {
   computer: ComputerDetail
-  initialTab?: ComputerTab
   now?: number
   onBack: () => void
   teamName: string
@@ -32,8 +31,8 @@ export type ComputerPageProps = {
  * what waits for the person. The lifecycle lives in the Computer menu, named
  * as actions a person would say: Turn off, Disconnect, Remove.
  */
-export const ComputerPage = ({ computer, initialTab = 'overview', now = Date.now(), onBack, teamName, users }: ComputerPageProps) => {
-  const [tab, setTab] = useState<ComputerTab>(initialTab)
+export const ComputerPage = ({ computer, now = Date.now(), onBack, teamName, users }: ComputerPageProps) => {
+  const [tab, setTab] = useTabParam('tab', COMPUTER_TABS, 'overview')
   const presence = PRESENCE[computer.presence]
   const mine = computer.access.kind === 'yours'
   const approvals = computer.drafts.length

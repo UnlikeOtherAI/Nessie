@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useTabParam } from '../../../../navigation/useTabParam'
 import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
 import type { DownloadsManifest } from './computers-home-model'
 
-export type Shell = 'apt' | 'dnf' | 'homebrew'
+const SHELLS = ['homebrew', 'apt', 'dnf'] as const
+export type Shell = (typeof SHELLS)[number]
 
 const SHELL_TABS: ReadonlyArray<{ label: string; value: Shell }> = [
   { label: 'Mac · Homebrew', value: 'homebrew' },
@@ -17,8 +19,8 @@ const SHELL_TABS: ReadonlyArray<{ label: string; value: Shell }> = [
  * Homebrew formula by design (docs/releasing-executor-packages.md), so its
  * two tabs are the signed APT and RPM repositories.
  */
-export const InstallTerminal = ({ initialShell = 'apt', manifest }: { initialShell?: Shell; manifest: DownloadsManifest }) => {
-  const [shell, setShell] = useState<Shell>(initialShell)
+export const InstallTerminal = ({ defaultShell = 'apt', manifest }: { defaultShell?: Shell; manifest: DownloadsManifest }) => {
+  const [shell, setShell] = useTabParam('system', SHELLS, defaultShell)
   const [copied, setCopied] = useState(false)
   const lines = manifest[shell]
   const copy = async () => {

@@ -86,6 +86,9 @@ this file is about what goes on a screen and why.
   this page or types the example in.
 - Choosing people is one control everywhere, the one that addresses a message
   (`RecipientBar`): chips and an autocomplete, never a bespoke dropdown.
+- A tab strip keeps its choice in the address with `useTabParam`, never in
+  component state, so Back, a reload and a shared link land on the same tab
+  (`admin/test/tab-param.test.ts` enforces it).
 - Controls that share a row — inputs, selects, buttons, token fields — share
   one height and one baseline, with their labels on one line above them. A
   control whose helper text sits under it beside one without is misaligned:
