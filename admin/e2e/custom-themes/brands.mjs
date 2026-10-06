@@ -106,7 +106,7 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
         const menuText = await menu.evaluate((element) => getComputedStyle(element).getPropertyValue('--tx').trim())
         assert.equal(menuText, colors.text, 'body portal retains surface text palette')
         await desktop.keyboard.press('Escape')
-        await desktop.screenshot({ path: resolve(REPO_ROOT, `docs/examples/themes/${file}-channels.png`) })
+        await desktop.screenshot({ path: resolve(out, `${file}-desktop-regression.png`) })
         await desktop.getByRole('button', { name: 'Turn on focus mode', exact: true }).filter({ visible: true }).click()
         await desktop.waitForFunction(() => getComputedStyle(document.querySelector('.admin-topbar'))
           .getPropertyValue('--rail').trim() === 'rgb(36, 36, 36)')
@@ -118,6 +118,24 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
     } finally { await desktopContext.close() }
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`${ADMIN_URL}/channels`)
+    if (file.startsWith('skoda-')) {
+      const rail = file === 'skoda-dark' ? 'rgb(0, 39, 29)' : 'rgb(217, 235, 217)'
+      const headerColors = await page.locator('.phone-contextual-root > header').filter({ visible: true })
+        .evaluate((header) => ({ background: getComputedStyle(header).backgroundColor,
+          text: getComputedStyle(header).color }))
+      assert.equal(headerColors.background, rail)
+      if (file === 'skoda-dark') assert.equal(headerColors.text, 'rgb(255, 255, 255)')
+      await call('/api/auth/me/preferences', { token, method: 'PATCH', body: { focusModeEnabled: true } })
+      await page.reload()
+      await page.waitForFunction(() => [...document.querySelectorAll('.phone-contextual-root > header')]
+        .some((header) => header.getBoundingClientRect().width > 0
+          && getComputedStyle(header).backgroundColor === 'rgb(255, 255, 255)'))
+      await call('/api/auth/me/preferences', { token, method: 'PATCH', body: { focusModeEnabled: false } })
+      await page.reload()
+      await page.waitForFunction((rail) => [...document.querySelectorAll('.phone-contextual-root > header')]
+        .some((header) => header.getBoundingClientRect().width > 0
+          && getComputedStyle(header).backgroundColor === rail), rail)
+    }
     await page.getByRole('button', { name: 'Switch team', exact: true }).filter({ visible: true }).click()
     await page.getByRole('menu', { name: 'Teams', exact: true }).getByAltText(name, { exact: true }).waitFor()
     await page.screenshot({ path: resolve(out, `${file}-phone-menu.png`) })
@@ -152,6 +170,23 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
       .getPropertyValue('--rail').trim() === 'rgb(10, 22, 15)')
     assert.equal(await page.locator(`img[alt="${name}"]`).filter({ visible: true }).count() > 0, true)
     assert.equal(await page.locator('header').getByAltText(name, { exact: true }).count(), 0)
+    if (file.startsWith('skoda-')) {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto(`${ADMIN_URL}/channels`)
+      await page.waitForFunction(() => [...document.querySelectorAll('.phone-contextual-root > header')]
+        .some((header) => header.getBoundingClientRect().width > 0
+          && getComputedStyle(header).backgroundColor === 'rgb(10, 22, 15)'))
+      if (file === 'skoda-dark') {
+        await call('/api/auth/me/preferences', { token, method: 'PATCH', body: { theme: 'nessie' } })
+        await page.reload()
+        await page.waitForFunction(() => [...document.querySelectorAll('.phone-contextual-root > header')]
+          .some((header) => header.getBoundingClientRect().width > 0
+            && getComputedStyle(header).backgroundColor === 'rgb(11, 23, 42)'))
+        await page.screenshot({ path: resolve(out, 'nessie-phone-root.png') })
+      }
+      await page.setViewportSize({ width: 1440, height: 1000 })
+      await page.goto(`${ADMIN_URL}/settings/appearance`)
+    }
     await selectTheme(name)
     await page.getByRole('button', { name: `Delete ${name}`, exact: true }).click()
     await page.getByRole('button', { name: 'Delete', exact: true }).click()

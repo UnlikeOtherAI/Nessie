@@ -583,6 +583,7 @@ a.announcement-strip-link:hover { text-decoration: underline; }
 .admin-frame > .admin-shell,
 .admin-frame > .admin-shell > aside,
 .admin-frame > .admin-shell > .resizable-sidebar,
+.phone-contextual-root,
 .admin-frame .phone-navigation-screen aside[class~='bg-[color:var(--sb)]'],
 .admin-overlay-root aside[class~='bg-[color:var(--sb)]'] {
   transition:
@@ -678,6 +679,7 @@ a.announcement-strip-link:hover { text-decoration: underline; }
   .admin-frame > .native-chrome-palette,
   aside[class~='bg-[color:var(--sb)]'],
   .knowledge-sidebar-tree-panel,
+  .phone-contextual-root,
   .admin-nav-surface
 ):not(:where(.focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *)) {
   color-scheme: var(--navigation-color-scheme);
@@ -730,6 +732,14 @@ a.announcement-strip-link:hover { text-decoration: underline; }
   --scrim: var(--navigation-scrim);
   --scrim-strong: var(--navigation-scrim-strong);
   color: var(--tx);
+}
+
+.phone-contextual-root > header {
+  background: var(--rail);
+}
+
+.focus-mode .phone-contextual-root > header {
+  background: var(--main);
 }
 
 /* Focus is a neutral Slack-style treatment: charcoal navigation frames a

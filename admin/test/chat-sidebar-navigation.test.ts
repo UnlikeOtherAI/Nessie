@@ -89,6 +89,7 @@ test('focus mode transitions every menu background through one palette owner', (
   assert.notEqual(transitionStart, -1)
   assert.notEqual(transitionEnd, -1)
   const transitionRule = styles.slice(transitionStart, transitionEnd)
+  assert.match(transitionRule, /\.phone-contextual-root,/)
   assert.match(
     transitionRule,
     /\.admin-frame \.phone-navigation-screen aside\[class~='bg-\[color:var\(--sb\)\]'\]/,

@@ -51,8 +51,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   foreground so the message remains legible.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
-  navy (`#232646`) for the sidebars, and a white work surface. The text tokens
-  are global, so chrome with a different lightness needs its own
+  navy (`#232646`) for the sidebars, and a white work surface. Contextual phone
+  navigation roots share this palette; their screen header uses the rail colour.
+  The text tokens are global, so chrome with a different lightness needs its own
   palette scope. Nessie declares root `--navigation-*` variables and the shared
   navigation selector assigns them to chrome tokens. Uploaded themes use that
   same scope, optionally authoring a complete independently checked navigation
