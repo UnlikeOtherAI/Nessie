@@ -72,7 +72,8 @@
     },
     "tickets_one": "{{count}} tarea en curso aquí",
     "tickets_other": "{{count}} tareas en curso aquí",
-    "tickets_few": "{{count}} tareas en curso aquí"
+    "tickets_few": "{{count}} tareas en curso aquí",
+    "tickets_zero": "Ninguna tarea en curso aquí"
   },
   "list": {
     "title": "Ordenadores",
