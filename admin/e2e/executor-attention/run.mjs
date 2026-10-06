@@ -17,7 +17,7 @@ try {
   }
   await mkdir(output, { recursive: true })
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ hasTouch: width === 390, viewport: { width, height: 900 } })
+    const context = await browser.newContext({ locale: 'en-GB', hasTouch: width === 390, viewport: { width, height: 900 } })
     let attentionRequests = 0
     await context.route('**/api/**', async (route) => {
       const path = new URL(route.request().url()).pathname

@@ -12,12 +12,12 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  *
  * What a settled screenshot alone cannot show, asserted here:
  * - the organisation's ladder is five levels, cheapest first, and a level
- *   whose model was switched off since says so on its own row;
+ *   whose model was switched off since says so on its own row, naming both;
  * - Save sends the whole ladder as one write, names trimmed, a blank name
  *   meaning the level's default;
- * - a team that uses the organisation's choices sees them read-only, and
- *   "set this team's own" starts from them; a team the organisation locked
- *   cannot edit and is told why;
+ * - a team that uses the organisation's choices sees them read-only with no
+ *   Save, and "Product's own" starts from them; a team the organisation
+ *   locked cannot edit and is told why;
  * - the agent picker offers the choices by name with the model in small type
  *   under each, leaves the switched-off one out, keeps a person's own plan,
  *   and keeps an agent's model that is not one of the choices;
@@ -51,13 +51,17 @@ try {
     // The organisation's ladder.
     const org = await open('scenario=organisation')
     const section = org.getByTestId('model-tiers-organization')
-    await section.getByText('Simple model choices', { exact: true }).waitFor()
-    const levels = section.locator('[data-testid^="model-tiers-organization-level-"]')
+    await section.getByRole('heading', { name: 'Simple choices' }).waitFor()
+    const levels = section.locator('[data-testid^="choices-organisation-level-"]')
     assert.equal(await levels.count(), 5)
     assert.equal(await section.getByLabel('Name people see for level 3').inputValue(), 'Deep work')
-    const withdrawnRow = section.getByTestId('model-tiers-organization-level-4')
-    await withdrawnRow.getByText(/switched off or no longer offered here/).waitFor()
-    assert.equal(await section.getByRole('button', { name: 'Save choices' }).isDisabled(), true)
+    const withdrawnRow = section.getByTestId('choices-organisation-level-4')
+    // The row names the model and the choice people lose, and says what to do.
+    await withdrawnRow
+      .getByText(/kimi-k2 is switched off or no longer offered here, so people are not shown Expert/)
+      .waitFor()
+    await withdrawnRow.getByText(/Choose another model or remove it/).waitFor()
+    assert.equal(await org.getByRole('button', { name: 'Save' }).isDisabled(), true)
     await shoot(org, `${viewport.name}-organisation`)
 
     if (viewport.name === 'desktop') {
@@ -68,7 +72,7 @@ try {
       await list.getByText('Gemini 3 Pro', { exact: true }).click()
       assert.equal(await withdrawnRow.getByText(/switched off or no longer offered here/).count(), 0)
       await shoot(org, `${viewport.name}-organisation-edited`)
-      await section.getByRole('button', { name: 'Save choices' }).click()
+      await org.getByRole('button', { name: 'Save' }).click()
       await section.getByText('Simple model choices saved.').waitFor()
       const writes = await org.evaluate(() => window.__modelTiersFixture.writes)
       assert.equal(writes.length, 1)
@@ -89,30 +93,33 @@ try {
     }
     await org.close()
 
-    // Nothing set yet: turning choices on waits for one model.
+    // Nothing set yet: showing only the choices waits for one model.
     const empty = await open('scenario=empty')
     const emptySection = empty.getByTestId('model-tiers-organization')
-    await emptySection.getByRole('switch', { name: 'Turn on simple model choices' }).click()
-    await emptySection.getByText('Choose a model for at least one level to turn choices on.').waitFor()
-    assert.equal(await emptySection.getByRole('button', { name: 'Save choices' }).isDisabled(), true)
+    await emptySection.getByRole('switch', { name: 'Show only these choices' }).click()
+    await emptySection.getByText('Choose a model for at least one choice to show only these.').waitFor()
+    assert.equal(await empty.getByRole('button', { name: 'Save' }).isDisabled(), true)
     await shoot(empty, `${viewport.name}-organisation-empty`)
     await empty.close()
 
-    // A team using the organisation's choices.
+    // A team using the organisation's choices: read-only, nothing to save.
     const team = await open('scenario=team')
     const teamSection = team.getByTestId('model-tiers-team')
-    await teamSection.getByText("This team uses the organisation's 4 choices.").waitFor()
+    await teamSection.getByText('Product uses the organisation’s 4 choices. People choose only from these.').waitFor()
     assert.equal(await teamSection.getByLabel(/Name people see for level/).count(), 0)
+    assert.equal(await team.getByRole('button', { name: 'Save' }).count(), 0, 'a read-only view offers no Save')
     await shoot(team, `${viewport.name}-team-inherits`)
-    await teamSection.getByRole('radio', { name: "Set this team's own" }).click()
+    await teamSection.getByRole('radio', { name: 'Product’s own' }).click()
     assert.equal(await teamSection.getByLabel('Name people see for level 3').inputValue(), 'Deep work')
+    await team.getByRole('button', { name: 'Save' }).waitFor()
     await shoot(team, `${viewport.name}-team-own`)
     await team.close()
 
     // A team the organisation locked.
     const locked = await open('scenario=locked')
     const lockedSection = locked.getByTestId('model-tiers-team')
-    await lockedSection.getByText(/organisation level/).first().waitFor()
+    await lockedSection.getByText('The organisation has locked these choices for every team.').waitFor()
+    assert.equal(await locked.getByRole('button', { name: 'Save' }).count(), 0, 'a locked view offers no Save')
     await shoot(locked, `${viewport.name}-team-locked`)
     await locked.close()
 

@@ -13,6 +13,9 @@ import { getNodeHeight } from './geometry'
 
 export type WorkflowViewport = { x: number; y: number; zoom: number }
 
+/** The pointer tool: the arrow selects and drags steps, the hand moves the canvas. */
+export type CanvasTool = 'pan' | 'select'
+
 export type CanvasSize = { height: number; width: number }
 
 export type CanvasPoint = { x: number; y: number }

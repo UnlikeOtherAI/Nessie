@@ -7,6 +7,7 @@ import type {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useWorkflowDesignerAvailable } from '../components/features/workflow-designer/designer-availability'
 import { WorkflowCanvas } from '../components/features/workflow-designer/WorkflowCanvas'
 import { WorkflowCanvasEmptyState } from '../components/features/workflow-designer/WorkflowCanvasEmptyState'
 import { WorkflowDesignerHeader } from '../components/features/workflow-designer/WorkflowDesignerHeader'
@@ -20,9 +21,10 @@ import {
 } from '../components/features/workflow-designer/step-menu-items'
 import { useWorkflowTestRun } from '../components/features/workflow-designer/useWorkflowTestRun'
 import { ContextMenu, type ContextMenuItem } from '../components/overlays/ContextMenu'
-import { Sheet } from '../components/overlays/Sheet'
 import { useContextMenu } from '../components/overlays/useContextMenu'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
+import { EmptyState } from '../components/shared/EmptyState'
+import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useWorkflowStepSamples } from '../facades/workflows/hooks'
 import {
   CANVAS_NODE_GAP_X,
@@ -32,7 +34,6 @@ import {
 import { getNodeOutputAnchor } from '../lib/workflow-designer/geometry'
 import type { StepMenuItem } from '../lib/workflow-designer/types'
 import type { CanvasPoint } from '../lib/workflow-designer/viewport'
-import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useWorkflowCanvasInteractions } from './workflow-designer/useWorkflowCanvasInteractions'
 import { useWorkflowDesignerState } from './workflow-designer/useWorkflowDesignerState'
 import { useWorkflowGraphIo } from './workflow-designer/useWorkflowGraphIO'
@@ -54,29 +55,27 @@ const nodeIdUnder = (target: EventTarget | null): string | undefined =>
 /**
  * The workflow designer (docs/standards/workflow-designer.md): one header
  * with the name, the status and the whole-workflow actions, over a canvas
- * that pans and zooms. Steps are added where the work is — a right-click or
- * long press on the canvas, the "+" on a step's open output, or the empty
- * canvas's own button — through one context menu with the kinds of step as
- * its first level. A step's settings open beside the canvas on a wide screen
- * and in a sheet on a phone, where a tap on a step opens them.
+ * that pans and zooms. Steps are added where the work is — the palette on
+ * the left, a right-click or long press on the canvas, or the "+" on a step's
+ * open output — through one context menu with the kinds of step as its first
+ * level. A step's settings open beside the canvas when it is selected. The
+ * designer needs a wide screen: on the single-column layout its address
+ * says so and offers Back instead of drawing the canvas.
  */
 export const WorkflowDesignerPage = () => {
   const { t } = useTranslation('workflows')
   const navigate = useNavigate()
   const location = useLocation()
-  const layout = useNavigationLayout()
+  const designerAvailable = useWorkflowDesignerAvailable()
 
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const nextInsertOffsetRef = useRef(0)
   // The viewport decides where a new step lands, but it needs the steps the
   // state owns; the state reads the viewport's answer through this ref.
   const insertionPointRef = useRef<(offset: number) => CanvasPoint>(() => ({ x: 0, y: 0 }))
-  const [settingsOpen, setSettingsOpen] = useState(false)
   const [pendingRemoval, setPendingRemoval] = useState<string | null>(null)
   const contextMenu = useContextMenu()
   const [menuTarget, setMenuTarget] = useState<StepMenuTarget | null>(null)
-  const menuOpenRef = useRef(false)
-  menuOpenRef.current = contextMenu.anchor !== null
 
   const returnTo = normalizeReturnTo(
     location.pathname,
@@ -91,10 +90,7 @@ export const WorkflowDesignerPage = () => {
   })
   const { setSelectedNodeId } = state
 
-  const clearSelection = useCallback(() => {
-    setSelectedNodeId(null)
-    setSettingsOpen(false)
-  }, [setSelectedNodeId])
+  const clearSelection = useCallback(() => setSelectedNodeId(null), [setSelectedNodeId])
 
   const viewport = useWorkflowViewport({
     canvasRef,
@@ -103,19 +99,13 @@ export const WorkflowDesignerPage = () => {
   })
   insertionPointRef.current = viewport.getInsertionPoint
 
-  // A tap opens a step's settings — unless the press was a long one, which
-  // opened the step's menu instead.
-  const openSettings = useCallback(() => {
-    if (!menuOpenRef.current) setSettingsOpen(true)
-  }, [])
-
   const canvas = useWorkflowCanvasInteractions({
     connections: state.connections,
     setConnections: state.setConnections,
     nodes: state.nodes,
     setNodes: state.setNodes,
     setSelectedNodeId,
-    onNodeTap: openSettings,
+    effectiveToolRef: viewport.effectiveToolRef,
     toWorld: viewport.toWorld,
     viewportRef: viewport.viewportRef,
   })
@@ -198,10 +188,7 @@ export const WorkflowDesignerPage = () => {
       const node = nodes.find((candidate) => candidate.id === menuTarget.nodeId)
       if (!node) return []
       return buildNodeMenuItems(node, {
-        onOpenSettings: () => {
-          setSelectedNodeId(node.id)
-          setSettingsOpen(true)
-        },
+        onOpenSettings: () => setSelectedNodeId(node.id),
         onRemove: () => setPendingRemoval(node.id),
       }, t)
     }
@@ -280,27 +267,22 @@ export const WorkflowDesignerPage = () => {
     if (selectedNode) ensureNodeVisible(selectedNode)
     // Only a change of selection pans; a drag of the selected step must not.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedNode identity changes on every drag frame.
-  }, [ensureNodeVisible, layout, selectedNode?.id])
+  }, [ensureNodeVisible, selectedNode?.id])
 
-  const settings = state.selectedNode ? (
-    <WorkflowNodeInspector
-      channels={state.channels}
-      configDraft={state.selectedNodeConfigDraft}
-      configError={state.selectedNodeConfigError}
-      node={state.selectedNode}
-      nodeSource={state.selectedNodeSource}
-      nodeSourceOptions={state.selectedNodeSourceOptions}
-      stepRun={testRun.stepRunsByNodeId.get(state.selectedNode.id)}
-      stepSamples={stepSamples.data}
-      upstreamSteps={state.selectedNodeUpstreamSteps}
-      onClose={layout === 'single' ? () => setSettingsOpen(false) : clearSelection}
-      onConfigChange={state.handleSelectedNodeConfigChange}
-      onConfigPatch={state.handleSelectedNodeConfigPatch}
-      onLabelChange={state.handleSelectedNodeLabelChange}
-      onRemove={() => setPendingRemoval(state.selectedNode!.id)}
-      onSourceChange={state.handleSelectedNodeSourceChange}
-    />
-  ) : null
+  if (!designerAvailable) {
+    return (
+      <div
+        aria-label={t('workflowDesignerAria')}
+        className="flex h-full w-full flex-col bg-[color:var(--main)]"
+        data-testid="workflow-designer-unavailable"
+      >
+        <ScreenHeader flowOwnsBack onBack={graphIo.handleBack} title={t('designer')} />
+        <div className="px-[var(--page-gutter)] py-5">
+          <EmptyState title={state.workflowName}>{t('designerNeedsLargerScreen')}</EmptyState>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div
@@ -351,9 +333,12 @@ export const WorkflowDesignerPage = () => {
             <WorkflowStepPalette
               groups={state.stepMenuGroups}
               onOpen={(group, element) => openMenuFor(element, { group: group.key, kind: 'palette' })}
+              onToolChange={viewport.setTool}
               openGroup={contextMenu.anchor && menuTarget?.kind === 'palette' ? menuTarget.group : null}
+              tool={viewport.effectiveTool}
             />
           }
+          handTool={viewport.effectiveTool === 'pan'}
           hoveredHandle={canvas.hoveredHandle}
           hoveredConnectionId={canvas.hoveredConnectionId}
           setHoveredConnectionId={canvas.setHoveredConnectionId}
@@ -372,9 +357,25 @@ export const WorkflowDesignerPage = () => {
           viewport={viewport.viewport}
         />
 
-        {layout === 'split' && settings ? (
+        {selectedNode ? (
           <aside className="w-[336px] shrink-0 border-l border-[var(--line)]">
-            {settings}
+            <WorkflowNodeInspector
+              channels={state.channels}
+              configDraft={state.selectedNodeConfigDraft}
+              configError={state.selectedNodeConfigError}
+              node={selectedNode}
+              nodeSource={state.selectedNodeSource}
+              nodeSourceOptions={state.selectedNodeSourceOptions}
+              stepRun={testRun.stepRunsByNodeId.get(selectedNode.id)}
+              stepSamples={stepSamples.data}
+              upstreamSteps={state.selectedNodeUpstreamSteps}
+              onClose={clearSelection}
+              onConfigChange={state.handleSelectedNodeConfigChange}
+              onConfigPatch={state.handleSelectedNodeConfigPatch}
+              onLabelChange={state.handleSelectedNodeLabelChange}
+              onRemove={() => setPendingRemoval(selectedNode.id)}
+              onSourceChange={state.handleSelectedNodeSourceChange}
+            />
           </aside>
         ) : null}
       </div>
@@ -389,18 +390,6 @@ export const WorkflowDesignerPage = () => {
         returnFocusRef={canvasRef}
       />
 
-      {layout === 'single' ? (
-        <Sheet
-          onClose={() => setSettingsOpen(false)}
-          open={settingsOpen && settings !== null}
-          side="right"
-          size="md"
-          title={t('stepSettings')}
-        >
-          {settings}
-        </Sheet>
-      ) : null}
-
       <ConfirmDialog
         body={t('removeStepBody')}
         confirmLabel={t('removeStep')}
@@ -409,7 +398,6 @@ export const WorkflowDesignerPage = () => {
         onConfirm={() => {
           if (pendingRemoval) state.removeNode(pendingRemoval)
           setPendingRemoval(null)
-          setSettingsOpen(false)
         }}
         open={pendingNode !== undefined}
         title={t('removeStepQuestion', { name: pendingNode?.label ?? '' })}

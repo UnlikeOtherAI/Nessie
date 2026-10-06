@@ -26,8 +26,7 @@ import type { CanvasPoint, WorkflowViewport } from '../../lib/workflow-designer/
  * Dragging steps and drawing connections. Both happen in world coordinates:
  * a pointer's movement is divided by the zoom before it moves a step, and a
  * connection being drawn follows the pointer's world position, so the canvas
- * behaves the same at every zoom. A press on a step that never moved is a
- * tap, which the page uses to open the step's settings on a phone.
+ * behaves the same at every zoom.
  */
 
 type UseWorkflowCanvasInteractionsInput = {
@@ -36,7 +35,8 @@ type UseWorkflowCanvasInteractionsInput = {
   nodes: WorkflowCanvasNode[]
   setNodes: Dispatch<SetStateAction<WorkflowCanvasNode[]>>
   setSelectedNodeId: Dispatch<SetStateAction<string | null>>
-  onNodeTap?: (nodeId: string) => void
+  /** The hand tool pans from anywhere, so a press on a step is not a drag then. */
+  effectiveToolRef: MutableRefObject<'pan' | 'select'>
   /** The pointer's world position, read from the live viewport. */
   toWorld: (clientX: number, clientY: number) => CanvasPoint
   viewportRef: MutableRefObject<WorkflowViewport>
@@ -60,7 +60,7 @@ export const useWorkflowCanvasInteractions = ({
   nodes,
   setNodes,
   setSelectedNodeId,
-  onNodeTap,
+  effectiveToolRef,
   toWorld,
   viewportRef,
 }: UseWorkflowCanvasInteractionsInput) => {
@@ -184,19 +184,18 @@ export const useWorkflowCanvasInteractions = ({
   }, [draftConnection, finishDraftConnection, hoveredHandle])
 
   useEffect(() => {
-    const stopNodeDrag = (pointerId?: number): WorkflowNodeDragState | null => {
+    const stopNodeDrag = (pointerId?: number) => {
       const dragState = dragStateRef.current
       if (!dragState) {
-        return null
+        return
       }
 
       if (typeof pointerId === 'number' && dragState.pointerId !== pointerId) {
-        return null
+        return
       }
 
       dragStateRef.current = null
       setIsDraggingNode(false)
-      return dragState
     }
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -253,10 +252,7 @@ export const useWorkflowCanvasInteractions = ({
     }
 
     const handlePointerUp = (event: PointerEvent) => {
-      const ended = stopNodeDrag(event.pointerId)
-      if (ended && !ended.moved) {
-        onNodeTap?.(ended.nodeId)
-      }
+      stopNodeDrag(event.pointerId)
 
       const target = event.target
       const releasedOverHandle =
@@ -291,7 +287,7 @@ export const useWorkflowCanvasInteractions = ({
       document.removeEventListener('pointercancel', handlePointerCancel)
       window.removeEventListener('blur', handleWindowBlur)
     }
-  }, [draftConnection, hoveredHandle, finishDraftConnection, onNodeTap, setNodes, toWorld, viewportRef])
+  }, [draftConnection, hoveredHandle, finishDraftConnection, setNodes, toWorld, viewportRef])
 
   const handleNodePointerDown = (
     event: ReactPointerEvent<HTMLDivElement>,
@@ -300,14 +296,18 @@ export const useWorkflowCanvasInteractions = ({
     if (event.button !== 0) {
       return
     }
+    // Under the hand the press is the canvas's: it pans from the step.
+    if (effectiveToolRef.current === 'pan') {
+      return
+    }
 
     const node = nodes.find((candidate) => candidate.id === nodeId)
     if (!node) {
       return
     }
 
-    // The press bubbles on to the canvas: its pan ignores steps, and its
-    // long-press is how a step's own menu opens under a finger.
+    // The press bubbles on to the canvas: with the arrow its pan ignores
+    // steps, and its long-press is how a step's own menu opens under a finger.
     event.preventDefault()
     try {
       event.currentTarget.setPointerCapture(event.pointerId)

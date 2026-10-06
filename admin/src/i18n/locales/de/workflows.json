@@ -189,6 +189,10 @@
   "removeStepBody": "Der Schritt wird mit seinen Verbindungen entfernt.",
   "addStepAfter": "Schritt nach „{{node}}“ hinzufügen",
   "openStepSettings": "Schritt-Einstellungen öffnen",
+  "panTool": "Verschieben (H)",
+  "selectTool": "Auswählen (V)",
+  "designerNeedsLargerScreen": "Der Workflow-Designer braucht einen größeren Bildschirm. Öffne diesen Workflow auf einem Tablet oder Computer.",
+  "noWorkflowsSmallScreen": "Noch keine Workflows. Erstelle einen auf einem Tablet oder Computer.",
   "runStatus": {
     "pending": "Ausstehend",
     "running": "Läuft",

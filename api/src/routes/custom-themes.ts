@@ -64,7 +64,9 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
     try {
       const access = await themePermissions(deps, actor)
       if (!(body.scope === 'team' ? access.canManageTeam : access.canManageOrganization)) throw new ThemeCatalogError(403, 'Theme administrator access is required.')
-      await mutateThemes(deps.prisma, actor, access.teamId, { ...body, kind: 'upload', manifest: readThemeArchive(Buffer.from(body.archive, 'base64')) })
+      await mutateThemes(deps.prisma, actor, access.teamId, {
+        ...body, kind: 'upload', ...readThemeArchive(Buffer.from(body.archive, 'base64')),
+      })
       return createApiResponse({ ok: true })
     } catch (error) { return failure(reply, error) }
   })

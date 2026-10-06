@@ -139,6 +139,18 @@ one module, `admin/src/lib/tenant-navigation.ts`, and must keep doing so —
 | `OrgPortal` (team picked on `<org>.<base>`) | team's address; if there is none, the canonical origin; if neither is known, stays on the portal | the canonical origin |
 | `TenantReturnHandoff` (stored `?return=` after sign-in) | the stored tenant address | dropped: forgotten and not followed, so the person stays on the canonical origin |
 
+**Every entry point asks for the team's address as the session the switch
+just produced.** The admin's API client is bound to the team the session was on
+when it was made, and refuses to run once that has changed — which is what
+stops one team's reads landing in another's screen. An address lookup made
+after the switch with the client from before it is therefore never sent, and
+its caller reads that as "this team has no address". `OrgPortal` did exactly
+that: seen on production on 2026-10-06, every team picked from an
+organisation's portal opened on `app.nessie.works` instead of its own address,
+with a successful switch and no `/api/hosts/address` request in the API's log.
+Make the client after the switch (`createApiClient(readCurrentToken())`), as
+`useTeamSwitchNavigation` does.
+
 **No tenant host keeps a team that is not its own.** A team address serves the
 app, so staying there once looked like the cheap answer, and it was the defect:
 switching teams on `general.kilomayo.nessie.works` left that URL over another

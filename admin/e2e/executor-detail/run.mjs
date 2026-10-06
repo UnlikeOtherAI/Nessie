@@ -65,7 +65,7 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
   const state = {
     sharing: [], ended: [], grants: [], scoutAllowed: false, policies: [...policies], prepared: null, unexpected: [],
   }
-  const context = await browser.newContext({ hasTouch: width === 390, viewport: { width, height: 900 } })
+  const context = await browser.newContext({ locale: 'en-GB', hasTouch: width === 390, viewport: { width, height: 900 } })
   await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     const method = route.request().method()
@@ -226,9 +226,10 @@ try {
     const confirm = page.getByRole('dialog', { name: 'End standing access for “Pick up tickets”?' })
     await confirm.waitFor()
     const confirmText = await confirm.innerText()
-    assert.match(confirmText, /Ending it cancels this trigger’s tickets that are working or waiting, and closes/)
-    assert.match(confirmText, /their coding sessions on its machines\./)
-    assert.match(confirmText, /Ondrej has to set it up again before any of its tickets runs on a machine\./)
+    assert.match(confirmText, /Ending this access cancels tickets that are working or waiting and closes/)
+    assert.match(confirmText, /their coding sessions on these machines\./)
+    assert.match(confirmText,
+      /Ondrej must set up access for “Pick up tickets” again before any tickets can run on a machine\./)
     assert.deepEqual(state.ended, [], 'opening the confirmation ends nothing')
     await page.screenshot({ animations: 'disabled', path: resolve(output, `standing-access-end-${width}.png`) })
     await confirm.getByRole('button', { name: 'End standing access', exact: true }).click()
