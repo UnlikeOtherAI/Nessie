@@ -78,7 +78,9 @@ const installApi = async (context, world) => context.route('**/api/**', async (r
 })
 
 const enterCode = async (page, dialog, code) => {
-  await dialog.getByRole('textbox').first().click()
+  // A clicked box keeps its character, so a second code goes in after Backspace clears the boxes.
+  await dialog.getByRole('textbox').last().click()
+  for (let index = 0; index < 9; index += 1) await page.keyboard.press('Backspace')
   await page.keyboard.type(code)
   await dialog.getByRole('button', { name: 'Connect', exact: true }).click()
 }
