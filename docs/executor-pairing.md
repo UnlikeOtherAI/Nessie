@@ -34,10 +34,10 @@ lists and machine detail together. A missed heartbeat expires after
 seconds. Reconnecting the browser re-reads the current authorized inventory.
 Online describes the machine connection, not permission for an agent to act.
 A machine's state reads as a word — Online, Offline, Turned off (paused), Not
-finished (pairing not yet confirmed), Finishing (draining), Disconnected or
+finished (pairing never completed), Finishing (draining), Disconnected or
 Error — and its page's Overview says it as a sentence.
 
-## Complete both halves
+## Pair a computer
 
 Open **Nessie Executor** on the machine and choose **Add team**. A dialog
 asks only for the Nessie address; the team may reach the computer's default
@@ -47,18 +47,25 @@ fingerprint and the time remaining.
 
 In Nessie, open **Admin › Computers › Pair a computer** (or the same action on
 Your settings › Your computers) and enter those digits.
-Check the current team and the machine's fingerprint, then press **Pair
-machine**. Pairing starts with personal access; add agents and configure sharing
-on the machine's detail page. A project's **Computers** tab links to that page.
+Check the current team and the machine's fingerprint, then pair it. That is
+the whole pairing: there is no second step on the machine. Nessie binds the
+machine's key at once, the machine's next status check (every three seconds)
+saves the connection and starts the executor, and the website waits until the
+computer reads **Online**. Pairing starts with personal access; add agents and
+configure sharing on the machine's detail page. A project's **Computers** tab
+links to that page.
 
-Return to Nessie Executor on the machine. It names the organisation and team
-that claimed the code. Confirm them to finish pairing and start the executor,
-or decline if they are not the ones you intended. The website waits for this
-confirmation; entering a code alone does not activate the machine.
+The machine then says **Connected to** the organisation and team that took
+it, and that team is selected in its Teams list. If it is not the team you
+meant — or you never entered the code — choose **Remove** there: the computer
+signs off and Nessie shows it as Disconnected (see below). Cancelling an open
+attempt on the machine after its code was entered does the same.
 
 The code lasts ten minutes and works once. Leading zeroes are part of the code.
-If it expires, start again on the machine. Closing the website popup does not
-confirm a pending attempt.
+If it expires, start again on the machine. Anyone who learns a live code can
+attach the machine to their own team, so show it only to the person pairing;
+[the protocol](executor-protocol/code-pairing.md) records
+the trade-off and its limits.
 
 Verify that the machine says **Paired**, names the intended organisation and
 team, and appears **Online** in Nessie's Computers list. Online proves a daemon
@@ -84,13 +91,14 @@ one account never grants another account access.
 - Windows tray: choose **Add team**, select the server and workspace, and
   claim the code from the intended account. Start and Stop act on one row.
 - Windows and Linux Desktop: **Computers → Pair a computer → Connect this
-  computer** opens the native folder picker, reuses the normal account/team
-  review, and confirms the destination in a native dialog. Mac Desktop opens
-  the menu bar app, which owns its connections.
+  computer** opens the native folder picker and reuses the normal account/team
+  review; the claim completes the connection and starts its executor with no
+  further dialog. Mac Desktop opens the menu bar app, which owns its
+  connections.
 - CLI on macOS/Linux: run `nessie-executor pair` again to add a connection.
   On Windows, `pair --cli` explicitly chooses a user-session CLI connection;
   ordinary `pair` points to the tray. `status` lists independent bindings.
-  Linux enables one user service per confirmed executor ID.
+  Linux enables one user service per paired executor ID.
 
 An unfinished CLI pairing resumes before another is created. Explicit
 replacement requires `--replace --executor <id>` (or `--state-dir`), so it
@@ -202,13 +210,16 @@ Do not edit signed manifests, weaken key permissions or create another pairing
 to conceal a runtime verification failure.
 
 - **Windows:** the installed service starts at boot; the tray owns local
-  pairing and confirmation. See [Windows desktop](running-the-apps/windows-desktop.md).
+  pairing. See [Windows desktop](running-the-apps/windows-desktop.md).
 - **Mac:** the menu bar app starts an already-paired executor when launched.
   Its **Start at login** setting controls automatic launch. See the
   [menu bar guide](running-the-apps/executor-menu-bar-macos.md).
-- **CLI:** interactive pairing displays the same eight digits and requires
-  local confirmation. Native apps use the same packaged runtime through its
-  JSON pairing commands.
+- **CLI:** interactive pairing displays the same eight digits and waits. Once
+  the code is entered in Nessie it prints `Connected to <organisation>, <team>.`
+  and, on macOS and Linux, turns on the login service. It asks nothing. Native
+  apps use the same packaged runtime through its JSON pairing commands.
+  `pairing-confirm` remains only for native hosts released before this change
+  and answers exactly as `pairing-status`.
 
 Production Windows controls require a release with a pinned, verified Windows
 publisher. A distributable Mac app requires its configured Developer ID
@@ -220,9 +231,9 @@ pairing does not weaken either verification gate.
 The [management element audit](testing/executor-detail.md) records why each
 detail-page element remains, moves into a dialog, or is removed.
 
-The [executor protocol](executor-protocol/overview.md#42-machine-first-pairing)
-defines machine proof, expiry, atomic claims, replacement and local
-confirmation. The code is a lookup value, never a machine credential.
+The [executor protocol](executor-protocol/code-pairing.md)
+defines machine proof, expiry, atomic claims and replacement. The code is a
+lookup value, never a machine credential.
 UOA-bound organisation and team names are read from UOA; Nessie retains only
 stable references for the connection.
 

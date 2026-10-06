@@ -122,51 +122,14 @@ executor ID. Consuming a handle creates the binding transactionally.
 
 ### 4.2 Machine-first pairing
 
-1. The machine enters pairing mode in Nessie Executor or its interactive CLI.
-   It prepares an Ed25519 key and signed descriptor in owner-only local state
-   before asking for a code. The private key and selected workspace stay local.
-2. A signed start request registers the machine before any organisation is
-   chosen. The server returns **eight digits**, including any leading zero,
-   with a ten-minute lifetime. The code locates this attempt; it cannot
-   authenticate a daemon or replace the registered public key.
-3. In **Admin › Computers › Pair a computer**, a signed-in person enters the
-   code. It shows
-   the machine and fingerprint, asks for organisation/team and existing access
-   scope, and requires fingerprint confirmation before the claim.
-4. Claiming atomically consumes the code and creates an executor in
-   `pending_pairing`. Private scope initially assigns the claimant as its
-   human administrator. Project and organisation scopes keep their existing
-   entitlement rules. Team selection does not invent a new team access scope.
-5. Signed machine polling returns the claiming organisation and team in words.
-   The person at that machine confirms or declines. Confirmation signs the
-   exact displayed claim digest, including its organisation/team, and is
-   checked against expiry and current claim state before the public key binds.
-   A web claim by itself can never activate the executor.
-6. On confirmation, the machine durably saves paired state before discarding
-   its preparation record. A lost response can be retried with the same key
-   and attempt. The executor becomes offline until normal signed daemon
-   presence succeeds; only then is it online.
-
-Minting is rate-limited by source, and preview/claim share per-account and
-per-source limits backed by the distributed rate limiter. Codes are single-use;
-concurrent claims cannot produce two executors. Polling and decisions require
-fresh domain-separated machine proofs. See the authoritative request/response
-schemas in `packages/schemas/src/executor-pairing-code.ts`.
-
-An existing local pairing is shown by its organisation and team before a
-replacement is offered. Replacement requires explicit local agreement and a
-proof from the old machine key; it revokes the old executor instead of leaving
-an abandoned active row. Several teams on one machine remain deferred.
-
-Organisation and team names are live projections from UOA for SSO-bound
-installs. Only stable references are retained; pairing creates no duplicate
-identity, membership, or organisation hierarchy store. An unbound install uses
-its existing local organisation and team authority.
-
-The older enrollment endpoints remain an operator/older-client protocol;
-the current website, tray and menu bar no longer present invitations or shell
-commands. Legacy confirmation cannot activate a code claim because it has no
-`ExecutorEnrollment` record.
+The machine registers a key and gets an eight-digit, ten-minute, single-use
+code; a signed-in person enters it in Nessie, and **that claim is the whole
+pairing** — it binds the machine key and activates the executor, with no
+confirmation on the machine. The machine's next signed poll saves the
+connection, starts the daemon and names the team that took it, with a
+one-click Remove. The full contract — claim transaction, legacy decision
+endpoints, the security trade-off of having no machine-side consent, and
+code-row retention — is in [code pairing](code-pairing.md).
 
 ### 4.3 Phase 1 daemon presence
 
@@ -983,7 +946,7 @@ executor, other users, local paths, credentials, or raw output.
 
 | Threat | Required control |
 | --- | --- |
-| Stolen pairing link or key replay | Short-lived single-use code, rate-limited mint/claim, proof of possession, human fingerprint confirmation, local confirmation of the claiming organisation/team, certificate/key rotation fencing. |
+| Stolen pairing link or key replay | Short-lived single-use code, rate-limited mint/claim, proof of possession, human fingerprint confirmation, live claimant authority, the machine naming the team that took it with one-click Remove (§4.2 trade-off), certificate/key rotation fencing. |
 | Confused deputy through shared agent | Exact private human **and** agent assignment plus exact operation grant and immutable run context. |
 | Browser/CLI SSRF or DNS bypass | Guest-only forced gateway, no direct DNS/UDP/QUIC, pinned fetch on every route/redirect. |
 | Guest writes host team | COW only; daemon-owned `team.promote` with no-follow manifest validation, approval, fencing, journaled recovery. |
