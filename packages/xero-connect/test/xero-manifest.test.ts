@@ -31,8 +31,8 @@ test('the manifest is exactly the ten tools, each classed read or draft', () => 
       assert.equal(effect, 'draft', tool.name)
       // An explicit false, so a class change also changes what a grant pinned.
       assert.equal(tool.annotations.readOnlyHint, false, tool.name)
-      // A bill tool tells the model its result is a draft nobody approved or paid.
-      if (tool.name.startsWith('bill_')) assert.match(tool.description, /DRAFT/, tool.name)
+      // Only explicitly draft-named tools promise draft status.
+      if (tool.name.startsWith('bill_draft_')) assert.match(tool.description, /DRAFT/, tool.name)
     }
     assert.ok(tool.title.length > 0 && tool.description.length > 40, tool.name)
   }

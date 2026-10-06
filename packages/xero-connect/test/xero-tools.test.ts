@@ -396,7 +396,7 @@ test('an input with a key a tool does not name is refused before anything is sen
     const { double, result } = call(tool, args, () => ({ json: {} }))
     const answer = await result
     assert.equal(answer.success, false, tool)
-    assert.match(answer.output, /no status, type, payment or approval can be set/)
+    assert.match(answer.output, /only the fields listed in its input schema/)
     assert.equal(double.requests.length, 0, tool)
   }
   const unknownTool = await call('payment_create', {}, () => ({ json: {} })).result

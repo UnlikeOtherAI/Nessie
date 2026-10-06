@@ -237,5 +237,3 @@ export const releaseCdp = (sessionId: string): void => {
 }
 
 export const __testing = { pool, IDLE_EVICTION_MS }
-
-/** Socket-local installations disappear when this socket reconnects. */
