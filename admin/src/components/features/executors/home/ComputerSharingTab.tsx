@@ -4,7 +4,7 @@ import type { UserRecord } from '../../../../lib/api-client'
 import { RecipientBar } from '../../../shared/RecipientBar'
 import { Switch } from '../../../primitives/Switch'
 import { Section } from '../../../shared/PageBody'
-import type { ComputerDetail } from './computers-home-model'
+import type { ComputerDetail } from './computer-page-model'
 
 type ComputerSharingTabProps = { computer: ComputerDetail; mine: boolean; teamName: string; users: UserRecord[] }
 

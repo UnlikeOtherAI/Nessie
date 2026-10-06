@@ -1,3 +1,32 @@
 {
-  "title": "Počítače"
+  "title": "Počítače",
+  "os": {
+    "linux": "Linux",
+    "macos": "Mac",
+    "windows": "Počítač s Windows"
+  },
+  "presence": {
+    "offline": {
+      "label": "Offline",
+      "title": "Spí, nebo na něm neběží Nessie Computer. Práce počká, až bude zpět."
+    },
+    "online": {
+      "label": "Online",
+      "title": "Připojeno. Agenti, které povolíte, ho teď mohou používat."
+    },
+    "paused": {
+      "label": "Vypnuto",
+      "title": "Pozastaveno v Nessie. Agenti ho nemohou používat, dokud ho někdo znovu nezapne."
+    }
+  },
+  "ago": {
+    "never": "zatím neviděn",
+    "now": "právě teď"
+  },
+  "access": {
+    "yours": "Váš",
+    "person": "Sdílí {{name}}",
+    "team": "Všichni v týmu {{team}}",
+    "project": "Projekt: {{project}}"
+  }
 }
