@@ -87,14 +87,6 @@ enum AgentExecutionMode {
   external_mcp
 }
 
-/// The drafts-only boundary (docs/standards/financial-boundary.md). A
-/// `drafts_only` run prepares; it never approves, pays, buys, files or sends
-/// money, and nothing a person, an agent, a rule or a prompt says lifts that.
-enum FinancialBoundary {
-  none
-  drafts_only
-}
-
 enum FavoriteTargetType {
   agent
   channel
@@ -3707,11 +3699,6 @@ model Agent {
   /// the Memories view itself shows and forgets regardless, so switching it
   /// off never strands what was already kept (docs/standards/agent-memories.md).
   memoryEnabled                  Boolean                         @default(false) @map("memory_enabled")
-  /// One way only: `writeAgentFinancialBoundary` (`@nessie/team-admin`) is the
-  /// only writer, it never writes `none` over `drafts_only`, and the
-  /// `agents_financial_boundary_one_way` trigger refuses that update from any
-  /// other source (migration 20261005190000_financial_boundary).
-  financialBoundary              FinancialBoundary               @default(none) @map("financial_boundary")
   /// The Gemini Live voice this agent speaks in on a call, as one of
   /// `GEMINI_LIVE_VOICES` (`packages/schemas/src/voice.ts`). NULL = the
   /// deployment default (`NESSIE_VOICE_GEMINI_VOICE`). Stored as text rather
@@ -4324,12 +4311,6 @@ model Run {
   outcomeModel                         String?                         @map("outcome_model")
   delegationInvocationId              String?                         @map("delegation_invocation_id") @db.Uuid
   delegationDepth                     Int                             @default(0) @map("delegation_depth")
-  /// Written on a run started for another run: the stricter of its parent's
-  /// effective boundary and its own agent's. Null on a run nothing started,
-  /// and on one written by a replica from before the column; a run's
-  /// effective boundary is the stricter of this and its agent's
-  /// (docs/standards/financial-boundary.md → "Inheritance").
-  financialBoundary                   FinancialBoundary?              @map("financial_boundary")
   // Pre-run reply-placement judgement (the orchestrator's model decision, or a
   // structural 'thread' for @mentions and PA DMs). Null ≡ historical default.
   // This is the *input* to placement resolution, not its outcome.
@@ -4925,10 +4906,6 @@ model RunThreadPendingMessage {
   // from it, so the follow-up run is linked to that step exactly as a direct
   // mailbox claim's run is (`packages/db/src/mailbox-delivery-run.ts`).
   mailboxMessageId  String?               @map("mailbox_message_id") @db.Uuid
-  /// The boundary the run this marker stands for would have been created with,
-  /// when another run started it; the drain writes the stricter of its batch's
-  /// onto the follow-up run (docs/standards/financial-boundary.md).
-  financialBoundary FinancialBoundary?    @map("financial_boundary")
   createdAt         DateTime              @default(now()) @map("created_at")
   agent             Agent                 @relation(fields: [agentId], references: [id], onDelete: Cascade)
   thread            Thread                @relation(fields: [threadId], references: [id], onDelete: Cascade)
@@ -5409,10 +5386,6 @@ model AgentMailboxMessage {
   /// Original private-conversation authors carried independently from scope.
   /// A null author is an intentional unknown marker and must never be dropped.
   disclosureSources   Json                 @default("[]") @map("disclosure_sources")
-  /// Set by peer delegation from the sending run: the boundary the receiving
-  /// run is created with (docs/standards/financial-boundary.md). Null for
-  /// every other producer.
-  financialBoundary   FinancialBoundary?   @map("financial_boundary")
   status              MailboxMessageStatus @default(queued)
   attempts            Int                  @default(0)
   visibleAt           DateTime             @default(now()) @map("visible_at")

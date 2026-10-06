@@ -6,7 +6,6 @@ import {
   AGENT_DESIGNER_SLUG,
   type AgentEffort,
   type AgentRunLimits,
-  type FinancialBoundary,
 } from '@nessie/schemas'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 
@@ -70,12 +69,6 @@ export type GlobalAgentBlueprint = {
   model?: string | null
   effort: AgentEffort
   runLimits?: AgentRunLimits
-  /**
-   * `drafts_only` for an agent that works with money. Written onto the row at
-   * every boot by `ensureGlobalAgent`; nothing else can write it back to
-   * `none` (docs/standards/financial-boundary.md).
-   */
-  financialBoundary?: FinancialBoundary
   /** v1: DM-homed only. The run-start assertion reads this. */
   home: 'per_user_dm'
   /**
@@ -390,10 +383,7 @@ export const CFO_BLUEPRINT: GlobalAgentBlueprint = {
   role: 'bookkeeping and finance',
   handoffSummary: 'rebuilding and keeping a company’s books from its real records in the agreed drafts or full mode',
   buildSystemPrompt: () => CFO_PROMPT,
-  financialBoundary: 'drafts_only',
-  toolPolicy: Object.fromEntries(BUILTIN_TOOL_DEFINITIONS
-    .filter((tool) => ['executors', 'workflows'].includes(tool.category) && !tool.requiresExplicitGrant)
-    .map((tool) => [tool.id, false])),
+  toolPolicy: {},
   identityToolIds: [],
   provider: null,
   model: null,

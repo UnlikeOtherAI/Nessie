@@ -18,7 +18,6 @@ export {
   enqueueQueueJob,
   enqueueRunExecution,
 } from './queue.js'
-export { inheritedRunFinancialBoundary } from './financial-boundary.js'
 export {
   loadMailboxDeliveryStep,
   mailboxDeliveryRunSource,

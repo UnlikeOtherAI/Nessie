@@ -13,7 +13,7 @@ import {
 } from '@nessie/schemas'
 
 import {
-  agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, inheritedRunFinancialBoundary, isThreadRunSlotBusy,
+  agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, inheritedRunisThreadRunSlotBusy,
   selectedTeamIdOf,
 } from '@nessie/db'
 import { buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
@@ -363,7 +363,6 @@ export const restartRun = async (
       data: {
         agentId: run.agentId,
         // A restart replays the original's input, so it keeps its boundary.
-        financialBoundary: await inheritedRunFinancialBoundary(tx, { parentRunId: run.id, agentId: run.agentId }),
         principalUserId: run.principalUserId,
         status: 'pending',
         threadId: run.threadId,

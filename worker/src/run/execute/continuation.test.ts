@@ -93,9 +93,7 @@ test('peer continuations retain channel placement and the original requester', a
       },
       findFirst: async () => null,
       // The stopped run's boundary, which the continuation inherits.
-      findUnique: async () => ({ financialBoundary: null, agent: { financialBoundary: 'none' } }),
     },
-    agent: { findUnique: async () => ({ financialBoundary: 'none' }) },
     runCheckpoint: {
       findUnique: async () => ({ consumedByRunId: null }),
       updateMany: async () => ({ count: 1 }),
@@ -260,9 +258,7 @@ const slotWith = (input: { busy: boolean; consumedByRunId: string | null }) => {
       },
       findFirst: async () => (input.busy ? { id: '00000000-0000-4000-8000-0000000000b2' } : null),
       // The stopped run's boundary, which the continuation inherits.
-      findUnique: async () => ({ financialBoundary: null, agent: { financialBoundary: 'none' } }),
     },
-    agent: { findUnique: async () => ({ financialBoundary: 'none' }) },
     runCheckpoint: {
       findUnique: async () => ({ consumedByRunId: input.consumedByRunId }),
       updateMany: async () => ({ count: 1 }),

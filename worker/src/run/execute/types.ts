@@ -1,5 +1,5 @@
 import type { ChannelSystemType, PrismaClient, RunReplyPlacement } from '@prisma/client'
-import type { AgentEffort, AgentRunLimits, FinancialBoundary } from '@nessie/schemas'
+import type { AgentEffort, AgentRunLimits } from '@nessie/schemas'
 import type { CloudBrowserDeps } from '@nessie/browser-cloud'
 import type { ExecutorLeaseCarryOutcome } from '@nessie/executor-manage'
 import type { SecretResolver, SecretStore } from '@nessie/mcp-manage'
@@ -228,13 +228,6 @@ export type RunContext = {
     delegationRootRunId?: string | null
     delegationInvocationId?: string | null
     delegationDepth?: number
-    /**
-     * The run's effective drafts-only boundary, resolved once by
-     * `loadRunContext` (`resolveRunFinancialBoundary`): the stricter of the
-     * run's own column, its agent's, and a card it answers. Optional only so a
-     * hand-built test context still compiles; every executed run has it.
-     */
-    financialBoundary?: FinancialBoundary
     delegationAwaitingResults?: boolean
     /** Durable trigger identity for last-moment scheduled-run admission. */
     triggerId?: string | null

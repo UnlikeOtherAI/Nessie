@@ -1,4 +1,3 @@
-import { inheritedRunFinancialBoundary } from '@nessie/db'
 import { canModifyProject, createBoard } from '@nessie/team-admin'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
@@ -78,10 +77,6 @@ export const runAgentPeerDelegateTool = async (
   const disclosureSources = PrivateConversationSourceSchema.array().parse(
     consumedSources.privateConversationSources(),
   )
-  // The peer's run is this run's child (docs/standards/financial-boundary.md).
-  const financialBoundary = await inheritedRunFinancialBoundary(context.prisma, {
-    agentId: target.id, parentRunId: context.run.id,
-  })
   let mail: { id: string }
   try {
     mail = await context.prisma.agentMailboxMessage.create({
@@ -93,7 +88,6 @@ export const runAgentPeerDelegateTool = async (
         body: args.brief,
         channelId: context.channel.id,
         correlationId,
-        financialBoundary,
         fromAgentId: context.agentId,
         organizationId: member.organizationId,
         peerDelegationDepth: nextDepth,

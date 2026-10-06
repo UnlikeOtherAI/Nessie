@@ -159,7 +159,6 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeFinanceCardsFixture ? {
             financeCards: resolve(__dirname, 'e2e/finance-cards/index.html'),
-            financeCardsBoundary: resolve(__dirname, 'e2e/finance-cards/boundary.html'),
             financeCardsConnect: resolve(__dirname, 'e2e/finance-cards/connect.html'),
           } : {}),
           ...(includeAgentStoreFixture ? {

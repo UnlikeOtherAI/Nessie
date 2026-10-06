@@ -577,17 +577,6 @@
       "secretNotProvided": "Non fourni",
       "theAgent": "L’agent"
     },
-    "boundaryNotice": {
-      "title": "Arrêté par la limite « brouillons uniquement »",
-      "limit": "Il peut préparer des brouillons. Il ne peut jamais approuver, payer ni acheter.",
-      "reason": {
-        "payment_page": "{{agent}} a tenté d’ouvrir une page de paiement sur {{target}}.",
-        "blocked_site": "{{agent}} a tenté d’ouvrir {{target}}, qu’il n’a pas le droit d’utiliser.",
-        "write_tool": "{{agent}} a tenté d’utiliser {{target}}, qui peut modifier de l’argent ou des écritures.",
-        "write_request": "{{agent}} a tenté d’envoyer des données à {{target}}.",
-        "risky_action": "{{agent}} a tenté sur {{target}} une action qui pourrait acheter, payer ou approuver."
-      }
-    },
     "documentTarget": {
       "aria": "Changer l’emplacement d’enregistrement du document",
       "moving": "Déplacement…",

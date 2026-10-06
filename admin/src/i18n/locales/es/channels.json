@@ -577,17 +577,6 @@
       "secretNotProvided": "No proporcionado",
       "theAgent": "El agente"
     },
-    "boundaryNotice": {
-      "title": "Detenido por el límite de solo borradores",
-      "limit": "Puede preparar borradores. Nunca puede aprobar, pagar ni comprar.",
-      "reason": {
-        "payment_page": "{{agent}} intentó abrir una página de pago en {{target}}.",
-        "blocked_site": "{{agent}} intentó abrir {{target}}, que no puede usar.",
-        "write_tool": "{{agent}} intentó usar {{target}}, que puede cambiar dinero o registros.",
-        "write_request": "{{agent}} intentó enviar datos a {{target}}.",
-        "risky_action": "{{agent}} intentó en {{target}} una acción que podría comprar, pagar o aprobar."
-      }
-    },
     "documentTarget": {
       "aria": "Cambiar dónde se guarda este documento",
       "moving": "Moviendo…",

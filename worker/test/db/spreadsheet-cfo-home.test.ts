@@ -41,5 +41,4 @@ runDatabaseTest('CFO creates its register in the requesting person’s team-scop
     teamId: fixture.teamId, userId: fixture.userId,
   })
   assert.deepEqual(again, home, 'the same directory doorway opens the same home')
-  assert.equal(agent.financialBoundary, 'drafts_only')
 })
