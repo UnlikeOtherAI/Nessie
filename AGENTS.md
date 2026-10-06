@@ -480,8 +480,9 @@ when one changes, the same turn updates it, not this section.
 - **The workflow designer.** Steps keep world coordinates and one bounded
   viewport (40%–200%) moves the canvas — wheel pans, Ctrl + wheel and a pinch
   zoom around the pointer, a background drag pans, fit never enlarges — with a
-  step's settings beside the canvas or in a sheet, one Add step menu and a
-  Remove that asks first. Read
+  step's settings beside the canvas or in a sheet, one grouped step menu
+  reached from the left palette, a right-click or a step's "+", and a Remove
+  that asks first. Read
   [`docs/standards/workflow-designer.md`](docs/standards/workflow-designer.md)
   before changing the canvas, a step or its settings.
 - **Document triggers.** Every canonical version write announces itself inside

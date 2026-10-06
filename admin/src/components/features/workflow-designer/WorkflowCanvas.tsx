@@ -34,7 +34,7 @@ import { WorkflowCanvasNode } from './WorkflowCanvasNode'
 type WorkflowCanvasProps = {
   className?: string
   canvasRef: MutableRefObject<HTMLDivElement | null>
-  /** The viewport hook's pointer and keyboard handlers plus its focus tabIndex. */
+  /** The viewport's and the context menu's handlers, merged by the page, plus the focus tabIndex. */
   canvasProps?: HTMLAttributes<HTMLDivElement>
   connections: WorkflowConnection[]
   connectionLayouts: WorkflowConnectionLayout[]
@@ -54,6 +54,8 @@ type WorkflowCanvasProps = {
   invalidDraftTarget: WorkflowHoveredHandle | null
   isPanning?: boolean
   nodes: WorkflowCanvasNodeType[]
+  /** Each step's agent's or tool's own name, for its detail line. */
+  sourceLabels?: Map<string, string>
   selectedNodeId: string | null
   stepRunsByNodeId: Map<string, WorkflowStepRunRecord>
   dragStateRef: MutableRefObject<{ nodeId: string } | null>
@@ -61,6 +63,7 @@ type WorkflowCanvasProps = {
     event: ReactPointerEvent<HTMLDivElement>,
     nodeId: string,
   ) => void
+  onNodeAddAfter?: (nodeId: string, element: HTMLElement) => void
   onNodeRemove?: (nodeId: string) => void
   onConnectionStart: (
     event: ReactPointerEvent<HTMLButtonElement>,
@@ -71,6 +74,8 @@ type WorkflowCanvasProps = {
   /** Uses the exact graph renderer without any editing affordances. */
   readOnly?: boolean
   style?: CSSProperties
+  /** The step palette, standing on the floor; absent on a read-only preview. */
+  toolbar?: ReactNode
   viewport?: WorkflowViewport
 }
 
@@ -93,11 +98,14 @@ export const WorkflowCanvas = ({
   stepRunsByNodeId,
   dragStateRef,
   onNodePointerDown,
+  onNodeAddAfter,
   onNodeRemove,
   onConnectionStart,
   onConnectionDelete,
   readOnly = false,
+  sourceLabels,
   style,
+  toolbar,
   viewport = IDENTITY_VIEWPORT,
 }: WorkflowCanvasProps) => {
   const { t } = useTranslation('workflows')
@@ -198,7 +206,7 @@ export const WorkflowCanvas = ({
             <button
               aria-label={t('removeConnection')}
               key={connectionLayout.id}
-              className="absolute z-40 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-inverse)] text-[var(--muted)] shadow-[0_1px_2px_var(--scrim-weak)] hover:text-[var(--danger-text)]"
+              className="absolute z-40 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-inverse)] text-[var(--ink)] shadow-[0_1px_2px_var(--scrim-weak)] hover:text-[var(--danger)]"
               data-connection-delete-id={connectionLayout.id}
               onClick={() => onConnectionDelete(connectionLayout.id)}
               onMouseEnter={() => setHoveredConnectionId(connectionLayout.id)}
@@ -219,6 +227,7 @@ export const WorkflowCanvas = ({
                 // Stays 28 px on screen whatever the zoom.
                 transform: `translate(-50%, -50%) scale(${1 / viewport.zoom})`,
               }}
+              title={t('removeConnection')}
               type="button"
             >
               <Icon name="trash" size="sm" />
@@ -239,12 +248,17 @@ export const WorkflowCanvas = ({
             readOnly={readOnly}
             onNodePointerDown={onNodePointerDown}
             onConnectionStart={onConnectionStart}
+            onAddAfter={onNodeAddAfter}
             onRemove={onNodeRemove}
+            sourceLabel={sourceLabels?.get(node.id)}
+            zoom={viewport.zoom}
           />
         ))}
       </div>
 
       {!readOnly && nodes.length === 0 ? emptyState : null}
+
+      {!readOnly ? toolbar : null}
 
       {!readOnly && controls ? (
         <WorkflowCanvasControls

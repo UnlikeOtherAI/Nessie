@@ -302,8 +302,9 @@ export const useWorkflowCanvasInteractions = ({
       return
     }
 
+    // The press bubbles on to the canvas: its pan ignores steps, and its
+    // long-press is how a step's own menu opens under a finger.
     event.preventDefault()
-    event.stopPropagation()
     try {
       event.currentTarget.setPointerCapture(event.pointerId)
     } catch {

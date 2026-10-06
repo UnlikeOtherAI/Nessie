@@ -18,9 +18,8 @@ type WorkflowCanvasControlsProps = {
 }
 
 const controlClass =
-  'workflow-canvas-control inline-flex items-center justify-center rounded-md text-[var(--tx2)] '
-  + 'transition-colors hover:enabled:bg-[var(--overlay)] hover:enabled:text-[var(--tx)] '
-  + 'disabled:opacity-40'
+  'workflow-canvas-control inline-flex items-center justify-center rounded-md text-[var(--ink)] '
+  + 'transition-colors hover:enabled:bg-[var(--surface-inverse-2)] disabled:opacity-30'
 
 const ControlButton = ({
   disabled = false,
@@ -73,7 +72,7 @@ export const WorkflowCanvasControls = ({
         {percent}%
       </button>
       <ControlButton disabled={zoom >= MAX_ZOOM} icon="plus" label={t('zoomIn')} onClick={onZoomIn} />
-      <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-[var(--sep)]" />
+      <span aria-hidden="true" className="mx-1 h-4 w-px bg-[var(--line)]" />
       <ControlButton icon="expand" label={t('fitView')} onClick={onFit} />
     </div>
   )
