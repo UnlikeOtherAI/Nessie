@@ -97,7 +97,7 @@ export const SCREEN_BAR_ICONS = {
   person: 'person',
   pieChart: 'pie-chart',
   plus: 'add',
-  pointer: 'arrow-selector-tool',
+  pointer: 'near-me',
   pricing: 'sell',
   redo: 'redo',
   refresh: 'refresh',
