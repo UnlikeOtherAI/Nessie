@@ -1,3 +1,4 @@
+import { closeTicketWorkSessionsInTransaction, syncTicketWorkClock } from '@nessie/executor-manage'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   CreateGoalSchema, UpdateGoalSchema, type AuthorizedActionContext, type GoalMetadata,
@@ -25,9 +26,15 @@ export const writeGoalMetadata = (tx: Prisma.TransactionClient, owner: GoalOwner
 }
 
 export const getGoal = async (prisma: PrismaClient, context: AuthorizedActionContext, owner: GoalOwner): Promise<GoalView> => {
-  await loadGoalAssignment(prisma, context, owner)
   const { row } = await requireGoalOwner(prisma, context, owner)
-  return goalView(owner, row.status, parseGoalMetadata(row.goalMetadata)!)
+  const metadata = parseGoalMetadata(row.goalMetadata)
+  if (!metadata) throw new OutcomeJobError('GOAL_NOT_FOUND', 'This work has no explicit goal', 404)
+  const view = goalView(owner, row.status, metadata)
+  try { await loadGoalAssignment(prisma, context, owner) } catch (error) {
+    if (!(error instanceof OutcomeJobError) || !['GOAL_SOURCE_REVOKED', 'GOAL_ASSIGNMENT_CORRUPT'].includes(error.code)) throw error
+    return { ...view, objective: 'Goal assignment unavailable', criteria: [], blocker: error.message }
+  }
+  return view
 }
 
 export const createConversationGoal = async (prisma: PrismaClient, context: AuthorizedActionContext,
@@ -35,6 +42,9 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
   const input = CreateGoalSchema.parse(raw)
   const source = await prisma.run.findUniqueOrThrow({ where: { id: input.sourceRunId },
     select: { agentId: true, threadId: true, outcomeJobId: true, goalOwnerId: true } })
+  if (await prisma.agentTicketWork.findFirst({ where: { threadId: source.threadId }, select: { id: true } })) {
+    throw new OutcomeJobError('GOAL_TICKET_OWNER_REQUIRED', 'Use Run as goal on the ticket; its existing work remains the owner', 409)
+  }
   if (source.goalOwnerId) return getGoal(prisma, context, { kind: 'outcome_job', id: source.goalOwnerId })
   const revision = await admitGoalRevision(prisma, context, {
     sourceRunId: input.sourceRunId, threadId: source.threadId, agentId: source.agentId, revision: 1, spec: input.spec,
@@ -61,24 +71,26 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
 }
 
 const validateEvidence = async (tx: Prisma.TransactionClient, owner: GoalOwner,
-  threadId: string, evidence: z.infer<typeof GoalEvidenceSchema>[]) => {
+  threadId: string, revision: number, evidence: z.infer<typeof GoalEvidenceSchema>[]) => {
   for (const item of evidence) {
     const ref = item.evidence
     const valid = ref.kind === 'answer' ? await tx.message.findFirst({ where: {
       id: ref.messageId, threadId, deletedAt: null, role: 'assistant', content: { not: '' },
-      metadata: { path: ['goalOwnerId'], equals: owner.id },
+      AND: [{ metadata: { path: ['goalOwnerId'], equals: owner.id } },
+        { metadata: { path: ['goalOwnerKind'], equals: owner.kind } },
+        { metadata: { path: ['goalRevision'], equals: revision } }],
     }, select: { id: true } }) : ref.kind === 'artifact' && owner.kind === 'outcome_job'
       ? await tx.outcomeJobArtifact.findFirst({ where: { id: ref.artifactId, outcomeJobId: owner.id,
           verifiedAt: { not: null } }, select: { id: true } })
       : ref.kind === 'receipt' ? await tx.toolCall.findFirst({ where: { id: ref.toolCallId,
           runId: ref.runId, success: true, endedAt: { not: null },
-          run: { goalOwnerKind: owner.kind, goalOwnerId: owner.id } }, select: { id: true } }) : null
+          run: { goalOwnerKind: owner.kind, goalOwnerId: owner.id, goalRevision: revision } }, select: { id: true } }) : null
     if (!valid) throw new OutcomeJobError('GOAL_EVIDENCE_INVALID', 'The criterion evidence is unavailable or unverified', 409)
   }
 }
 
 export const updateGoal = async (prisma: PrismaClient, context: AuthorizedActionContext, owner: GoalOwner,
-  raw: z.infer<typeof UpdateGoalSchema>, mode: 'user' | 'model' = 'user'): Promise<GoalView> => {
+  raw: z.infer<typeof UpdateGoalSchema>, mode: 'user' | 'model' = 'user', executingRunId?: string): Promise<GoalView> => {
   const input = UpdateGoalSchema.parse(raw)
   const { row, threadId, agentId } = await requireGoalOwner(prisma, context, owner, true)
   if (mode === 'model' && !['complete', 'blocked', 'waiting'].includes(input.action)) {
@@ -112,13 +124,14 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       }
       goal.suspension = input.suspension
     } else if (input.action === 'complete') {
-      await validateEvidence(tx, owner, threadId, input.evidence ?? [])
+      await validateEvidence(tx, owner, threadId, input.revision, input.evidence ?? [])
       goal.evidence = input.evidence ?? []
       if (goal.evidence.some((e) => !goal.revisions.at(-1)!.spec.criteria.some((c) => c.id === e.criterionId))) {
         throw new OutcomeJobError('GOAL_CRITERION_UNKNOWN', 'Evidence names an unknown criterion', 400)
       }
       const unresolvedRuns = await tx.run.count({ where: { goalOwnerKind: owner.kind, goalOwnerId: owner.id,
-        status: { in: ['waiting_input', 'waiting_approval', 'pending'] } } })
+        status: { in: ['waiting_input', 'waiting_approval', 'pending', 'running'] },
+        ...(executingRunId ? { id: { not: executingRunId } } : {})  } })
       const blocks = owner.kind === 'outcome_job' ? await tx.outcomeJobAccessBlock.count({ where: {
         outcomeJobId: owner.id, status: { in: ['waiting', 'ready', 'resuming'] },
       } }) : 0
@@ -131,6 +144,15 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     if (input.action === 'resume' || input.action === 'amend') await enqueueGoalDispatch(tx, {
       owner, metadata: goal, actorContext: context, sourceRunId: goal.settledRunIds.at(-1) ?? goal.budgetRootRunId,
     })
+    if (owner.kind === 'ticket_work' && input.action === 'stop') {
+      const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: owner.id } })
+      await closeTicketWorkSessionsInTransaction(tx, [work], 'person', context.actor.actorId)
+      await syncTicketWorkClock(tx, owner.id, new Date())
+      await tx.agentTicketWork.update({ where: { id: owner.id }, data: { endedAt: new Date(), endedReason: 'goal_stopped',
+        endedBy: context.actor.actorId, queuePosition: null } })
+      await tx.agentReminder.updateMany({ where: { workId: owner.id, status: 'pending' },
+        data: { status: 'cancelled', cancelledReason: 'work_ended' } })
+    }
     if (input.action === 'stop' || input.action === 'pause') {
       const now = new Date()
       await tx.run.updateMany({ where: { goalOwnerKind: owner.kind, goalOwnerId: owner.id,

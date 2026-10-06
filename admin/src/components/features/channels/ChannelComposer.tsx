@@ -25,6 +25,7 @@ import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-dictation-state'
 
 interface ChannelComposerProps {
+  canSetGoal?: boolean
   creditCap?: string
   canSetCreditCap?: boolean
   onCreditCapChange?: (value: string) => void
@@ -64,6 +65,7 @@ interface ChannelComposerProps {
 }
 
 export const ChannelComposer = ({
+  canSetGoal = false,
   creditCap = '',
   canSetCreditCap = false,
   onCreditCapChange,
@@ -259,9 +261,9 @@ export const ChannelComposer = ({
             >
               #
             </button>
-            <button className={toolbarButtonClass} disabled={!canSend || composerLocked} type="button"
+            {canSetGoal ? <button className={toolbarButtonClass} disabled={!canSend || composerLocked} type="button"
               data-testid="set-goal" onClick={() => onSubmitText(t('composer.goalRequest', { objective: message }), [])}
-              title={t('composer.setGoal')} aria-label={t('composer.setGoal')}>{t('composer.setGoal')}</button>
+              title={t('composer.setGoal')} aria-label={t('composer.setGoal')}>{t('composer.setGoal')}</button> : null}
             {researchButton ? (
               <button
                 aria-label={researchButton.title}

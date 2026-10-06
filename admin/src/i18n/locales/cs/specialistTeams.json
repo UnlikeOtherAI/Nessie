@@ -148,6 +148,7 @@
       "budget_limited": "Limit rozpočtu",
       "complete": "Dokončeno",
       "cancelled": "Zrušeno"
-    }
+    },
+    "runTicket": "Spustit jako cíl"
   }
 }

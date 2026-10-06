@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { GoalOwnerSchema, CreateGoalSchema, UpdateGoalSchema } from '@nessie/schemas'
 import { createConversationGoal, getGoal, updateGoal, requireGoalOwner,
-  publishConversationUpdated, OutcomeJobError } from '@nessie/team-admin'
+  publishConversationUpdated, OutcomeJobError, activateTicketGoal } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
@@ -23,6 +23,17 @@ export const registerGoalRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     try {
       const goal = await createConversationGoal(deps.prisma, context, body)
       await announce(context, goal.owner)
+      return createApiResponse(goal)
+    } catch (error) { return fail(reply, error) }
+  })
+  app.post('/api/goals/ticket_work/:id/activate', async (request, reply) => {
+    const context = deps.requireActorContext(request, reply)
+    if (!context || !deps.requireUserActor(context, reply)) return reply
+    const owner = parseInput(GoalOwnerSchema, { kind: 'ticket_work', ...(request.params as object) }, reply, 'params')
+    if (!owner) return reply
+    try {
+      const goal = await activateTicketGoal(deps.prisma, context, owner.id)
+      await announce(context, owner)
       return createApiResponse(goal)
     } catch (error) { return fail(reply, error) }
   })

@@ -232,6 +232,7 @@ export const useAgentRealtime = (input: {
     // rename elsewhere. Content-free: the header's record and the agent's
     // lists refetch it through their own entitled reads.
     if (message.event === 'conversation.updated') {
+      void queryClient.invalidateQueries({ queryKey: taskKeys.all })
       void queryClient.invalidateQueries({ queryKey: outcomeJobKeys.all })
     }
     if (message.event === 'conversation.updated') {
