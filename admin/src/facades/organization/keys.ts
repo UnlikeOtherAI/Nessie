@@ -14,3 +14,10 @@ export const organizationKeys = {
   memberTeams: (uoaSub?: string) =>
     [...organizationMembersKey, uoaSub ?? 'none', 'teams'] as const,
 }
+
+const themeSettingsRoot = ['theme-settings'] as const
+export const themeSettingsKeys = {
+  all: themeSettingsRoot,
+  scope: (userId?: string, organizationId?: string, teamId?: string) =>
+    [...themeSettingsRoot, userId, organizationId, teamId] as const,
+}

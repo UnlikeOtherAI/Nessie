@@ -124,7 +124,9 @@
     "test:e2e:composer-send-recovery": "node e2e/composer-send-recovery/run.mjs",
     "test:e2e:billing-recovery": "node e2e/billing-recovery/run.mjs",
     "test:e2e:billing-attention": "node e2e/billing-attention/run.mjs",
-    "test:e2e:working-composer": "node e2e/run-stop/run.mjs --composer-only"
+    "test:e2e:working-composer": "node e2e/run-stop/run.mjs --composer-only",
+    "test:custom-themes": "node --test --import tsx test/custom-theme-resolution.test.ts test/query-key-invariants.test.ts",
+    "test:e2e:custom-themes": "node e2e/custom-themes/run.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
