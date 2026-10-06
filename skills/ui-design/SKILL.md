@@ -1,0 +1,98 @@
+---
+name: ui-design
+description: How to design or redesign an admin screen in Nessie so a first-time person understands it — what goes on a page, what gets its own page, which shared parts to use, and how to prove it before showing Ondrej. Use for any new page, tab, dialog, table or flow in admin/.
+---
+
+# Designing a screen for people
+
+Read this before laying out any screen in `admin/`. The design tokens, components
+and geometry are in [`docs/standards/design-system.md`](../../docs/standards/design-system.md);
+this file is about what goes on a screen and why.
+
+## 1. The person decides the structure, not the data
+
+- Split screens by what a person is trying to do, never by how the data is
+  stored. "Install the app", "see my computers" and "connect a new one" are three
+  jobs; one API record does not make them one page.
+- Design every screen in each state a person can be in, and show them
+  separately. At least: **first time** (they have set nothing up themselves;
+  things other people set up or shared do not count) and **returning** (they
+  have). A first-time person lands on the explanation and the first step; a
+  returning person lands on their things.
+- One job per screen. When a page starts to hold two jobs, use tabs (the
+  `ScreenHeader` tab slot) or a separate page. Do not stack sections until the
+  page scrolls past what the person came for.
+- A flow is steps a person would say out loud: "Have you installed it?", "Get
+  the code", "Type it in", "Connecting…", "Share it?". Ask the question the
+  person is actually answering. Do not make them compare codes or fingerprints;
+  wait with a spinner and confirm when the thing happened.
+- Say what to do next, where the person is. A page that begins a flow ends with
+  the button for the next step, not a reference to a button elsewhere.
+
+## 2. Every element must justify itself
+
+- For each element, write one sentence that starts "A person needs this here
+  because…". If the sentence cannot be written, remove the element.
+- Nothing goes on a screen because it was in the prompt, in the API response,
+  or in an older screen. That is the AI slop Ondrej means: it reads as filler
+  and it teaches nobody anything.
+- Header actions are for the one or two things most people do on the page.
+  Rare actions go in a menu; rare *information* goes on the detail page or
+  behind a fold.
+- Counts, badges and notices appear only when they carry news. A "Reviewed
+  drafts (0)" button is clutter; "Scout edited copies of 2 folders on Studio
+  Mac" is news.
+
+## 3. Words
+
+- Use the words a first-time person would use, and say what the product words
+  mean the first time they appear. Avoid: executor, pair, fingerprint, lease,
+  session, draft, promote, descriptor, scope. Prefer: computer, connect, code,
+  task running now, copy of a folder, approve, who may use it.
+- Status words are explained somewhere on the same screen (a help rail, a
+  tooltip, a "what the words mean" list): Online, Offline, Turned off.
+- Name the thing, not the mechanism: "Studio Mac is connected", not "pairing
+  confirmed"; "last seen 2 min ago", not "heartbeat".
+- Say who did what and where: "Someone pressed Decline in Nessie Computer on
+  Studio Mac", not "pairing was rejected".
+- Never show something that does not exist yet. A download button for an
+  installer that is not published, or a command that fails, is worse than
+  nothing. Hide that platform and say so.
+
+## 4. Shared parts, the same everywhere
+
+- A list is the shared `DataTable`, with the same column style on every page.
+  A clickable row shows a chevron pointing right at its end, and opens a
+  **separate** page (`ScreenHeader` with Back); detail never expands inline.
+- A table at the bottom of a page pages with `PaginationFooter` inside
+  `PageFooter`, after `PageBody`, so the controls stay at the visible bottom.
+  Same component, same position, every page.
+- A titled group of controls is a `Section` (no frame). A card is only for
+  something that must read as one object. No nesting: a card never contains a
+  card, a box never sits in a box.
+- Help lives in a rail on the right, open by default and collapsible to one
+  "Help" button. It explains what the thing is for, who decides what, how it
+  connects, and what the status words mean. It never repeats the page.
+- Pages run edge to edge with the one `--page-gutter`; colours are tokens
+  only; 44 px targets wherever a finger arrives. Details in the design-system
+  standard.
+
+## 5. Phones
+
+Design at 390 px as a first-class case, not a reflow. Ask what the person is
+doing on a phone: for a computer install, they are reading instructions and
+typing a code, so instructions and the code field lead and downloads follow.
+Dialogs must fit or scroll with their buttons reachable.
+
+## 6. Prove it before showing it
+
+1. Draw the screens over mock data in a fixture (`admin/e2e/<name>/`, a
+   `NESSIE_<NAME>_E2E_FIXTURE` flag, query switches for every state) and
+   screenshot each state at 1280 and 390 px. Run it on Minis, never on the Mac.
+2. Hand every screenshot to an Opus subagent briefed as a naive first-time
+   user, in each state, and ask for ranked problems with exact replacement
+   wording. Adopt the wording and flow fixes; list what you did not adopt and
+   why.
+3. Show Ondrej the pictures and a clickable preview, with the open decisions
+   stated plainly. Route, wire data and translate (all seven locales) only
+   after approval.

@@ -1,42 +1,43 @@
 import { useState } from 'react'
 import { CodeInput } from '../../../primitives/CodeInput'
 import { Icon } from '../../../primitives/icons'
+import { Switch } from '../../../primitives/Switch'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions } from '../../../shared/FormActions'
+import { NessieComputerIcon } from './computer-glyphs'
 import { OS_LABELS, type ComputerOs, type ComputersShell, type DownloadsManifest } from './computers-home-model'
+import { CopyAddress } from './CopyAddress'
 import { MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
-import { CopyAddress } from './GetTheApp'
 import { InstallTerminal } from './InstallTerminal'
 
 export type AddStep = 1 | 2 | 3 | 4 | 5
-export type ConfirmState = 'confirmed' | 'declined' | 'expired' | 'form' | 'waiting'
+/** Step 4's states: the code is being checked, the computer has to confirm, and the three ways that ends. */
+export type ConnectState = 'checking' | 'connected' | 'declined' | 'expired' | 'waiting'
 
 const STEPS: ReadonlyArray<{ label: string; step: AddStep }> = [
-  { label: 'Install', step: 1 },
+  { label: 'Installed?', step: 1 },
   { label: 'Get a code', step: 2 },
   { label: 'Enter code', step: 3 },
-  { label: 'Confirm', step: 4 },
-  { label: 'Done', step: 5 },
+  { label: 'Connect', step: 4 },
+  { label: 'Share', step: 5 },
 ]
 
 export type AddComputerDialogProps = {
-  initialConfirm?: ConfirmState
+  initialConnect?: ConnectState
+  /** Step 1 opened with the downloads already shown. */
+  initialShowInstall?: boolean
   initialStep?: AddStep
   manifest: DownloadsManifest
   nessieAddress: string
   onClose: () => void
-  onFinished: (destination: 'agents' | 'computer' | 'sharing') => void
+  onFinished: (destination: 'computer') => void
   open: boolean
+  /** The people who could be given access, for step 5. */
+  people: string[]
   /** What the code lookup answers — the machine asking to join. */
-  preview: { fingerprint: string; machineName: string; os: ComputerOs }
+  preview: { machineName: string; os: ComputerOs }
   shell: ComputersShell
   teamName: string
-}
-
-/** The first sixteen hex digits of the fingerprint, grouped the way a person compares them. */
-const checkCode = (fingerprint: string): string => {
-  const hex = fingerprint.replace(/^[a-z0-9]+:/i, '').toUpperCase().slice(0, 16)
-  return hex.match(/.{1,4}/g)?.join(' ') ?? hex
 }
 
 const StepStrip = ({ current }: { current: AddStep }) => (
@@ -60,12 +61,12 @@ const StepStrip = ({ current }: { current: AddStep }) => (
 )
 
 /** The app's own Add team screen, so the person knows what they are looking for. */
-const CodeScreenPicture = ({ machineName }: { machineName: string }) => (
+const CodeScreenPicture = () => (
   <figure className="mx-auto grid w-full max-w-sm gap-1.5">
     <div aria-hidden className="overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-sm">
       <div className="flex items-center gap-2 border-b border-[color:var(--sep)] bg-[color:var(--panel-soft)] px-3 py-2">
-        <img alt="" className="h-4 w-4 rounded" src="/icon-512.png" />
-        <span className="text-xs font-medium text-[color:var(--tx2)]">Nessie Computer · {machineName}</span>
+        <img alt="" className="h-4 w-4 rounded" src="/nessie-computer-icon.png" />
+        <span className="text-xs font-medium text-[color:var(--tx2)]">Nessie Computer</span>
       </div>
       <div className="grid gap-3 px-5 py-4 text-center">
         <span className="text-xs uppercase tracking-[0.16em] text-[color:var(--tx3)]">Add team · your code</span>
@@ -73,26 +74,35 @@ const CodeScreenPicture = ({ machineName }: { machineName: string }) => (
         <span className="text-xs text-[color:var(--tx3)]">Enter it in Nessie › Computers</span>
       </div>
     </div>
-    <figcaption className="text-center text-xs text-[color:var(--tx3)]">Example of what the app shows. Your code is different.</figcaption>
+    <figcaption className="text-center text-xs text-[color:var(--tx3)]">What the app shows. Your code will be different.</figcaption>
   </figure>
+)
+
+const Heading = ({ text, title }: { text: string; title: string }) => (
+  <div className="grid gap-1">
+    <h3 className="text-base font-semibold text-[color:var(--tx)]">{title}</h3>
+    <p className="text-sm text-[color:var(--tx2)]">{text}</p>
+  </div>
 )
 
 export const AddComputerDialog = (props: AddComputerDialogProps) => (props.open ? <AddComputerFlow {...props} /> : null)
 
 const AddComputerFlow = ({
-  initialConfirm = 'form', initialStep = 1, manifest, nessieAddress, onClose, onFinished, preview, shell, teamName,
+  initialConnect = 'checking', initialShowInstall = false, initialStep = 1, manifest, nessieAddress, onClose, onFinished, people, preview, shell,
+  teamName,
 }: AddComputerDialogProps) => {
   const [step, setStep] = useState<AddStep>(initialStep)
+  const [showInstall, setShowInstall] = useState(initialShowInstall)
   const [code, setCode] = useState(initialStep > 3 ? '01234567' : '')
-  const [name, setName] = useState(preview.machineName)
-  const [matches, setMatches] = useState(initialStep > 4)
-  const [confirm, setConfirm] = useState<ConfirmState>(initialStep === 4 ? initialConfirm : 'form')
-  const back = () => setStep((current) => (current > 1 ? (current - 1) as AddStep : current))
+  const [connect, setConnect] = useState<ConnectState>(initialConnect)
+  const [everyone, setEveryone] = useState(false)
+  const [shared, setShared] = useState<string[]>([])
+  const [person, setPerson] = useState('')
   const next = () => setStep((current) => (current < 5 ? (current + 1) as AddStep : current))
-  const restart = () => { setStep(2); setCode(''); setConfirm('form') }
+  const back = () => setStep((current) => (current > 1 ? (current - 1) as AddStep : current))
+  const restart = () => { setStep(2); setCode(''); setConnect('checking') }
   const secondary = 'admin-button admin-button-secondary'
   const primary = 'admin-button admin-button-primary'
-  const os = OS_LABELS[preview.os]
   const machine = preview.machineName
 
   return (
@@ -102,12 +112,12 @@ const AddComputerFlow = ({
 
         {step === 1 ? (
           <div className="grid gap-4">
-            <div className="grid gap-1">
-              <h3 className="text-base font-semibold text-[color:var(--tx)]">Install Nessie Computer on the computer</h3>
-              <p className="text-sm text-[color:var(--tx2)]">
-                On the Mac, PC or Linux machine the agent should use — not this browser. Skip this if it is already
-                installed there.
-              </p>
+            <div className="flex items-start gap-4">
+              <span className="shrink-0"><NessieComputerIcon size={48} /></span>
+              <Heading
+                text="Nessie Computer is a separate app from Nessie itself — the one with the plus. It has to be on the Mac, PC or Linux machine the agent should use, not on this browser."
+                title="Have you installed Nessie Computer on that computer?"
+              />
             </div>
             {shell.kind === 'desktop' ? (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[color:var(--accent)]
@@ -116,38 +126,49 @@ const AddComputerFlow = ({
                   You are in Nessie Desktop on this {OS_LABELS[shell.os]} ({shell.machineName}).
                   It already includes Nessie Computer.
                 </span>
-                <button className={primary} onClick={() => { setStep(4); setConfirm('waiting') }} type="button">
+                <button className={primary} onClick={() => { setStep(4); setConnect('waiting') }} type="button">
                   Connect this computer
                 </button>
               </div>
             ) : null}
-            <div className="grid grid-cols-2 gap-3 sm:gap-5">
-              <MacDownloadTile compact target={manifest.macos} />
-              <WindowsDownloadTile compact target={manifest.windows} />
-            </div>
-            <details className="group grid gap-3">
-              <summary className="cursor-pointer list-none text-sm text-[color:var(--lnk)] hover:underline">
-                Linux, or prefer the command line?
-              </summary>
-              <InstallTerminal manifest={manifest} />
-            </details>
+            {showInstall ? (
+              <div className="grid gap-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-5">
+                  <MacDownloadTile compact target={manifest.macos} />
+                  <WindowsDownloadTile compact target={manifest.windows} />
+                </div>
+                <details className="group grid gap-3">
+                  <summary className="cursor-pointer list-none text-sm text-[color:var(--lnk)] hover:underline">
+                    Linux, or prefer the command line?
+                  </summary>
+                  <InstallTerminal manifest={manifest} />
+                </details>
+              </div>
+            ) : null}
             <FormActions>
               <button className={secondary} onClick={onClose} type="button">Cancel</button>
-              <button className={primary} onClick={next} type="button">It is installed</button>
+              {showInstall ? null : (
+                <button className={secondary} onClick={() => setShowInstall(true)} type="button">Not yet — show me how</button>
+              )}
+              <button className={primary} onClick={next} type="button">Yes, it is installed</button>
             </FormActions>
           </div>
         ) : null}
 
         {step === 2 ? (
           <div className="grid gap-4">
-            <div className="grid gap-1">
-              <h3 className="text-base font-semibold text-[color:var(--tx)]">Open Nessie Computer there and choose Add team</h3>
-              <p className="text-sm text-[color:var(--tx2)]">
-                When it asks for your Nessie address, enter <CopyAddress address={nessieAddress} />. It then shows an
-                eight-digit code. Keep that window open.
-              </p>
-            </div>
-            <CodeScreenPicture machineName={machine} />
+            <Heading text="On that computer, not here:" title="Get a code from Nessie Computer" />
+            <ol className="grid gap-2 text-sm text-[color:var(--tx2)]">
+              <li className="flex gap-2"><span className="font-semibold text-[color:var(--tx)]">1.</span>
+                <span>Open <strong className="text-[color:var(--tx)]">Nessie Computer</strong> — the icon with the plus.</span></li>
+              <li className="flex gap-2"><span className="font-semibold text-[color:var(--tx)]">2.</span>
+                <span>Choose <strong className="text-[color:var(--tx)]">Add team</strong>.</span></li>
+              <li className="flex gap-2"><span className="font-semibold text-[color:var(--tx)]">3.</span>
+                <span>When it asks for your Nessie address, enter <CopyAddress address={nessieAddress} />.</span></li>
+              <li className="flex gap-2"><span className="font-semibold text-[color:var(--tx)]">4.</span>
+                <span>It shows an eight-digit code. Keep that window open and come back here.</span></li>
+            </ol>
+            <CodeScreenPicture />
             <FormActions>
               <button className={secondary} onClick={back} type="button">Back</button>
               <button className={primary} onClick={next} type="button">I can see the code</button>
@@ -156,86 +177,57 @@ const AddComputerFlow = ({
         ) : null}
 
         {step === 3 ? (
-          <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (code.length === 8) next() }}>
-            <div className="grid gap-1">
-              <h3 className="text-base font-semibold text-[color:var(--tx)]">Type the code shown on the computer</h3>
-              <p className="text-sm text-[color:var(--tx2)]">Type all eight digits, even zeros at the start.</p>
-            </div>
+          <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (code.length === 8) { setConnect('checking'); next() } }}>
+            <Heading text="Type all eight digits, even zeros at the start." title="Type the code shown on the computer" />
             <CodeInput groupSize={4} label="Eight-digit code from Nessie Computer" length={8} onChange={setCode} value={code} />
             <p className="text-xs text-[color:var(--tx3)]">
               Code gone or expired? Codes last ten minutes. Choose Add team again on the computer for a new one.
             </p>
             <FormActions>
               <button className={secondary} onClick={back} type="button">Back</button>
-              <button className={primary} disabled={code.length !== 8} type="submit">Continue</button>
+              <button className={primary} disabled={code.length !== 8} type="submit">Connect</button>
             </FormActions>
           </form>
         ) : null}
 
-        {step === 4 && confirm === 'form' ? (
-          <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (matches) setConfirm('waiting') }}>
-            <div className="grid gap-1">
-              <h3 className="text-base font-semibold text-[color:var(--tx)]">{machine} wants to join your {teamName} team</h3>
-              <p className="text-sm text-[color:var(--tx2)]">
-                A {os}. You confirm once here, then once more on the computer itself.
-              </p>
-            </div>
-            <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">
-              Name for this computer
-              <input className="admin-input" maxLength={120} onChange={(event) => setName(event.target.value)} required
-                value={name} />
-            </label>
-            <div className="grid gap-3 rounded-lg border border-[color:var(--sep)] p-4">
-              <p className="text-sm text-[color:var(--tx2)]">Does Nessie Computer on {machine} show this check code?</p>
-              <p className="font-mono text-2xl tracking-[0.2em] text-[color:var(--tx)]">{checkCode(preview.fingerprint)}</p>
-              <label className="flex items-start gap-2 text-sm text-[color:var(--tx2)]">
-                <input checked={matches} className="mt-0.5" onChange={(event) => setMatches(event.target.checked)} type="checkbox" />
-                <span>Yes, it matches</span>
-              </label>
-              <details className="text-xs text-[color:var(--tx3)]">
-                <summary className="cursor-pointer list-none hover:underline">Full fingerprint</summary>
-                <code className="mt-1 block break-all">{preview.fingerprint}</code>
-              </details>
-            </div>
-            <FormActions>
-              <button className={secondary} onClick={back} type="button">Back</button>
-              <button className={primary} disabled={!matches || !name.trim()} type="submit">Connect {name.trim() || os}</button>
-            </FormActions>
-          </form>
-        ) : null}
-
-        {step === 4 && confirm !== 'form' ? (
+        {step === 4 ? (
           <div className="grid gap-4">
-            <div className="grid gap-1">
-              <h3 className="text-base font-semibold text-[color:var(--tx)]">
-                {confirm === 'waiting' ? `Now confirm on ${machine}`
-                  : confirm === 'confirmed' ? `${name} is connected`
-                    : confirm === 'declined' ? `${machine} declined` : 'The code ran out'}
-              </h3>
-              <p className="text-sm text-[color:var(--tx2)]" role="status">
-                {confirm === 'waiting'
+            <Heading
+              text={connect === 'checking' ? 'Checking the code…'
+                : connect === 'waiting'
                   ? `Nessie Computer on ${machine} now shows your ${teamName} team. Press Confirm there. This page updates by itself.`
-                  : confirm === 'confirmed' ? 'Nessie Computer confirmed the team on the computer.'
-                    : confirm === 'declined' ? `Someone pressed Decline in Nessie Computer on ${machine}. Nothing was connected.`
+                  : connect === 'connected' ? `${machine} is connected and talking to Nessie.`
+                    : connect === 'declined' ? `Someone pressed Decline in Nessie Computer on ${machine}. Nothing was connected.`
                       : `Codes last ten minutes. Choose Add team again on ${machine} for a new one, then start again here.`}
-              </p>
-            </div>
-            {confirm === 'waiting' ? (
+              title={connect === 'checking' ? 'Connecting…'
+                : connect === 'waiting' ? `Now confirm on ${machine}`
+                  : connect === 'connected' ? `${machine} is connected`
+                    : connect === 'declined' ? `${machine} declined` : 'The code ran out'}
+            />
+            {connect === 'checking' || connect === 'waiting' ? (
               <div className="grid gap-2 rounded-lg border border-[color:var(--sep)] px-4 py-3 text-sm text-[color:var(--tx2)]">
                 <span className="flex items-center gap-3">
                   <Icon className="animate-spin text-[color:var(--tx3)]" name="loader" size="md" />
-                  Waiting for {machine}…
+                  {connect === 'checking' ? 'Looking for the computer…' : `Waiting for ${machine}…`}
                 </span>
-                <span className="text-xs text-[color:var(--tx3)]">
-                  You can close this. {machine} can still confirm within ten minutes, and it will appear under
-                  Your computers.
-                </span>
+                {connect === 'waiting' ? (
+                  <span className="text-xs text-[color:var(--tx3)]">
+                    You can close this. {machine} can still confirm within ten minutes, and it will appear in Computers.
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+            {connect === 'connected' ? (
+              <div className="flex items-center gap-3 rounded-lg border border-[color:var(--success-text)] bg-[color:var(--success-soft)]
+                px-4 py-3 text-sm text-[color:var(--success-text)]">
+                <Icon name="check" size="md" />
+                Connected. {OS_LABELS[preview.os]} · online now.
               </div>
             ) : null}
             <FormActions>
               <button className={secondary} onClick={onClose} type="button">Close</button>
-              {confirm === 'confirmed' ? <button className={primary} onClick={next} type="button">Continue</button> : null}
-              {confirm === 'declined' || confirm === 'expired'
+              {connect === 'connected' ? <button className={primary} onClick={next} type="button">Continue</button> : null}
+              {connect === 'declined' || connect === 'expired'
                 ? <button className={primary} onClick={restart} type="button">Start again</button> : null}
             </FormActions>
           </div>
@@ -243,46 +235,53 @@ const AddComputerFlow = ({
 
         {step === 5 ? (
           <div className="grid gap-4">
-            <div className="grid gap-1">
-              <h3 className="text-base font-semibold text-[color:var(--tx)]">{name} is connected</h3>
-              <p className="text-sm text-[color:var(--tx2)]">
-                Only you can see it, and no agent may use it yet. Two things remain:
-              </p>
+            <Heading
+              text="Only you can use it so far. Let the whole team use it, or name people. You can change this later on its page."
+              title={`Share ${machine} with your team?`}
+            />
+            <div className="grid gap-3 rounded-lg border border-[color:var(--sep)] p-4">
+              <Switch checked={everyone} label={`Everyone in ${teamName} can use it`} onChange={setEveryone} />
+              <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3">
+                <span className="text-sm font-medium text-[color:var(--tx)]">Or name people</span>
+                {shared.length ? (
+                  <ul className="flex flex-wrap gap-2">
+                    {shared.map((name) => (
+                      <li className="inline-flex items-center gap-1 rounded-full bg-[color:var(--overlay-weak)] py-1 pl-3 pr-1 text-sm" key={name}>
+                        {name}
+                        <button aria-label={`Remove ${name}`} className="rounded-full p-1 hover:bg-[color:var(--overlay)]"
+                          onClick={() => setShared(shared.filter((entry) => entry !== name))} type="button">
+                          <Icon name="x" size="xs" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
+                  event.preventDefault()
+                  if (person && !shared.includes(person)) setShared([...shared, person])
+                  setPerson('')
+                }}>
+                  <select aria-label="Person" className="admin-input min-w-0 flex-1" onChange={(event) => setPerson(event.target.value)}
+                    value={person}>
+                    <option value="">Choose a person</option>
+                    {people.filter((name) => !shared.includes(name)).map((name) => (
+                      <option key={name} value={name}>{name}</option>
+                    ))}
+                  </select>
+                  <button className={secondary} disabled={!person} type="submit">Add</button>
+                </form>
+              </div>
             </div>
-            <ol className="grid gap-2 text-sm text-[color:var(--tx2)]">
-              <li className="flex gap-2">
-                <span className="font-semibold text-[color:var(--tx)]">1.</span>
-                <span>
-                  <strong className="text-[color:var(--tx)]">On {name} itself</strong>, in Nessie Computer: choose the folders, programs
-                  and websites agents may use. Nessie never changes these for you.
-                </span>
-              </li>
-              <li className="flex gap-2">
-                <span className="font-semibold text-[color:var(--tx)]">2.</span>
-                <span><strong className="text-[color:var(--tx)]">Here</strong>: choose which agents may use it.</span>
-              </li>
-            </ol>
-            <div className="grid gap-2">
-              <button className="flex items-center justify-between gap-3 rounded-lg border border-[color:var(--sep)] px-4 py-3
-                text-left hover:bg-[color:var(--overlay-weak)]" onClick={() => onFinished('sharing')} type="button">
-                <span className="grid gap-0.5">
-                  <span className="text-sm font-medium text-[color:var(--tx)]">Share it with people or the team</span>
-                  <span className="text-xs text-[color:var(--tx3)]">For a build machine everyone should reach. Optional.</span>
-                </span>
-                <Icon className="text-[color:var(--tx3)]" name="chevronRight" size="sm" />
-              </button>
-              <button className="flex items-center justify-between gap-3 rounded-lg border border-[color:var(--sep)] px-4 py-3
-                text-left hover:bg-[color:var(--overlay-weak)]" onClick={() => onFinished('computer')} type="button">
-                <span className="grid gap-0.5">
-                  <span className="text-sm font-medium text-[color:var(--tx)]">Go to {name}’s page</span>
-                  <span className="text-xs text-[color:var(--tx3)]">What it offers and what it is doing.</span>
-                </span>
-                <Icon className="text-[color:var(--tx3)]" name="chevronRight" size="sm" />
-              </button>
-            </div>
+            <p className="text-sm text-[color:var(--tx2)]">
+              Next, on {machine} itself, Nessie Computer is where you choose the folders, programs and websites agents
+              may use.
+              Which agents may use it is chosen on its page here.
+            </p>
             <FormActions>
-              <button className={secondary} onClick={onClose} type="button">Done</button>
-              <button className={primary} onClick={() => onFinished('agents')} type="button">Choose which agents may use it</button>
+              <button className={secondary} onClick={() => onFinished('computer')} type="button">
+                {everyone || shared.length ? 'Done' : 'Only me for now'}
+              </button>
+              <button className={primary} onClick={() => onFinished('computer')} type="button">Open {machine}</button>
             </FormActions>
           </div>
         ) : null}
