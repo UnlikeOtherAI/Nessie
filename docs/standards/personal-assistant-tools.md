@@ -37,7 +37,7 @@ file is the rule**.
   that resolves it**: in the UI the owner picks the agent from a list, so
   `agent_list` (→ `listAgentsForUser`, `GET /api/agents`'s own entitlement
   scoping) is what makes `agent_bind_channel` / `agent_trigger_create` usable on
-  an agent the user merely named. Details: `CLAUDE.md` → "Personal assistant —
+  an agent the user merely named. Details: `AGENTS.md` → "Personal assistant —
   team provisioning".
 - **The Personal Assistant holds every builtin, whatever its policy says.**
   It is its person's own delegate, so its policy neither removes a builtin
@@ -264,7 +264,7 @@ and `admin/test/alert-row-trigger-machine-access.test.ts`; the Access tab entry
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Personal assistant — team provisioning".
+Moved verbatim out of the former `AGENTS.md` → "Personal assistant — team provisioning".
 
 
 Seven `personalAssistantOnly` builtins reach the PA

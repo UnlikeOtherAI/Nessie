@@ -91,7 +91,7 @@ The codebase still contains multiple `helper` remnants:
 - stale MCP resource URIs `helper://...` and screenshot path `/tmp/helper-screenshot.png` ([src/mcp/server.ts](../src/mcp/server.ts))
 - stale user-facing string `"helper backend"` ([macos/Nessie/NessieClient.swift](../macos/Nessie/NessieClient.swift))
 
-`CLAUDE.md` is also internally contradictory: it mentions both `gpt-realtime-1.5` and `gpt-4o-realtime-preview`, and documents a `stream_audio` capability that the server does not expose ([CLAUDE.md](../CLAUDE.md)).
+`CLAUDE.md` is also internally contradictory: it mentions both `gpt-realtime-1.5` and `gpt-4o-realtime-preview`, and documents a `stream_audio` capability that the server does not expose (the former `CLAUDE.md`).
 
 ### 8. `WebSearchTool` is a placeholder, not real search
 **Original IDs:** M-7  
@@ -199,7 +199,7 @@ These should stay in the report because they are real and easy to verify:
 2. MCP resource URIs still use `helper://...` ([src/mcp/server.ts](../src/mcp/server.ts)).
 3. Screenshot temp path still uses `/tmp/helper-screenshot.png` ([src/mcp/server.ts](../src/mcp/server.ts)).
 4. `hotwordActive` is hardcoded to `false` in both MCP adapter and orchestrator tool context ([src/mcp/adapter.ts](../src/mcp/adapter.ts), [src/agent/Orchestrator.ts](../src/agent/Orchestrator.ts)).
-5. `CLAUDE.md` documents `stream_audio`, but the MCP server does not expose it ([CLAUDE.md](../CLAUDE.md), [src/mcp/server.ts](../src/mcp/server.ts)).
+5. `CLAUDE.md` documents `stream_audio`, but the MCP server does not expose it (the former `CLAUDE.md`, [src/mcp/server.ts](../src/mcp/server.ts)).
 6. `Info.plist` still references AppReveal in local-network discovery text and publishes `_appreveal._tcp` instead of `_nessie._tcp` ([macos/Nessie/Info.plist](../macos/Nessie/Info.plist)).
 
 ## External Checks Used For Validation

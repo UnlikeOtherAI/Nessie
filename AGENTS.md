@@ -335,14 +335,17 @@ when one changes, the same turn updates it, not this section.
   team switch that follows is the authorization — and matching one is a
   label comparison, never a suffix test, or `evil-nessie.works` passes. On a
   tenant hostname the tenant is the brand, palette included, which is the one
-  carve-out from "the sign-in screen is instance state". A team's certificate is
-  issued on demand, gated by `/api/hosts/tls-check`, which verifies the
-  **team** and not just its organisation because a certificate for a guessed
-  label would burn the whole zone's weekly allowance — but an organisation
-  still needs a line at the edge, because a `*.nessie.works` on-demand block
-  breaks `api.nessie.works` and cost an outage to learn:
-  read [docs/standards/team-hosts.md](docs/standards/team-hosts.md) before
-  touching host routing, CORS, tenant branding, or the edge.
+  carve-out from "the sign-in screen is instance state". An organisation's own
+  address opens the team of somebody with exactly one there — counted from
+  their own directory, never the organisation's — and is the directory of their
+  teams otherwise. Certificates for both kinds of address are issued on
+  demand, gated by `/api/hosts/tls-check`, which verifies the **team** and not
+  just its organisation because a certificate for a guessed label would burn
+  the whole zone's weekly allowance; the `*.nessie.works` block that serves
+  organisations takes `api`, `app` and `www` down unless each carries
+  `tls force_automate` *and* a policy of its own, which cost an outage to
+  learn: read [docs/standards/team-hosts.md](docs/standards/team-hosts.md)
+  before touching host routing, CORS, tenant branding, or the edge.
 - **Multiple signed-in accounts on one device.** Every sign-in keeps its
   refresh family in a cookie slot of its own (`nessie_refresh_<slot>`), named
   per request by `x-nessie-account-slot` through the one helper in

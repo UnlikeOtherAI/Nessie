@@ -152,7 +152,7 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
 - **Skip link**: `<SkipToContentLink />` (`navigation/SkipToContentLink.tsx`)
   is the first element inside the authenticated shell, before the top bar and
   rail. Visually hidden (Tailwind `sr-only`) until it receives focus
-  (`focus:not-sr-only`), styled from theme tokens only per CLAUDE.md →
+  (`focus:not-sr-only`), styled from theme tokens only per AGENTS.md →
   Theming. It targets `#admin-shell-main` — both `<main>` branches in
   `AdminShellLayout` (phone and split) carry `id={SHELL_MAIN_ID}` and
   `tabIndex={-1}` so a non-heading landmark can still take programmatic

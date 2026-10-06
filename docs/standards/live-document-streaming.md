@@ -43,7 +43,7 @@ file is the rule**.
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Live document streaming — watch a document being written".
+Moved verbatim out of the former `AGENTS.md` → "Live document streaming — watch a document being written".
 
 
 `kb_document_compose` writes a markdown document as its own `markdown` tool

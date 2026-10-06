@@ -13,7 +13,8 @@
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --import tsx \"src/__tests__/**/*.test.ts\"",
-    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "test:custom-themes": "node --test --import tsx src/__tests__/custom-theme.test.ts"
   },
   "dependencies": {
     "currency-codes": "^2.2.0",

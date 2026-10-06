@@ -1,0 +1,293 @@
+// What an organisation's own address shows.
+//
+//   pnpm --filter @nessie/admin test:e2e:tenant-org-address
+//
+// `<org>.<base>` is an organisation's front door. Signed out it is the
+// organisation's mark and a way in; for somebody with several teams there it
+// is the directory of those teams; and for somebody with exactly one it is
+// that team — the app opens right there, under the organisation's name
+// (docs/standards/team-hosts.md, "An organisation's address").
+//
+// The real admin on `acme.localhost`, which Chromium resolves to loopback and
+// Vite admits, over answered HTTP: the sidebar-menus organisation, with the
+// two host lookups and a UnlikeOtherAI sign-in laid over it. It needs the
+// admin server and nothing else — no API, no database, no UnlikeOtherAI.
+//
+// It asserts what a picture cannot show: that the app is not mounted while a
+// switch onto the team is still in flight, what that switch posts, that the
+// address bar never leaves the organisation's address, and that a team picked
+// from the directory opens at its own subdomain rather than the product's.
+
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_PORT, ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+
+const HOST = 'acme.localhost'
+const ORIGIN = `http://${HOST}:${ADMIN_PORT}`
+const OUTPUT = resolve(REPO_ROOT, 'e2e', 'screenshots', 'tenant-org-address')
+
+const ORGANISATION = {
+  externalOrgId: 'uoa-org-acme', name: 'Acme', slug: 'acme', iconUrl: null, theme: null,
+}
+const GENERAL = { organizationId: ORGANISATION.externalOrgId, teamId: 'uoa-team-general', label: 'General', orgName: 'Acme' }
+const DESIGN = { organizationId: ORGANISATION.externalOrgId, teamId: 'uoa-team-design', label: 'Design', orgName: 'Acme' }
+const ELSEWHERE = { organizationId: 'uoa-org-other', teamId: 'uoa-team-elsewhere', label: 'Elsewhere', orgName: 'Other' }
+const GENERAL_IDS = { externalOrgId: GENERAL.organizationId, externalTeamId: GENERAL.teamId }
+const DESIGN_ORIGIN = `http://design.${HOST}:${ADMIN_PORT}`
+// The local team a switch lands the session in. It differs from the fixture's
+// own, as it does for any real switch between teams.
+const SWITCHED_LOCAL_TEAM = '6f0f3c1e-5b7a-4c2d-9e1f-2a4b6c8d0e12'
+
+const VIEWPORTS = {
+  desktop: { hasTouch: false, height: 800, width: 1280 },
+  phone: { hasTouch: true, height: 844, width: 390 },
+}
+
+const SHELL = '.admin-shell'
+const signIn = (page) => page.getByRole('button', { name: 'Sign in' })
+const tile = (page, name) => page.getByRole('button', { name })
+
+/**
+ * `teams`: what UnlikeOtherAI says this person belongs to, with the one their
+ * session is on marked. `hostTeam`: what `/api/hosts/team` answers for the
+ * organisation's address — the server's reading of that same list.
+ */
+const SCENARIOS = [
+  {
+    name: 'signed-out',
+    path: '/',
+    teams: null,
+    hostTeam: null,
+    check: async ({ page, world }) => {
+      await signIn(page).waitFor()
+      await page.getByText('Acme', { exact: true }).first().waitFor()
+      assert.equal(await page.locator(SHELL).count(), 0, 'the app must not mount for nobody')
+      assert.deepEqual(world.teamAsks, [], 'nobody is signed in, so no team is asked for')
+    },
+  },
+  {
+    name: 'one-team',
+    path: '/',
+    teams: [{ ...GENERAL, active: true }, ELSEWHERE],
+    hostTeam: GENERAL_IDS,
+    check: async ({ page, world }) => {
+      await page.locator(SHELL).waitFor()
+      assert.equal(new URL(page.url()).host, `${HOST}:${ADMIN_PORT}`, 'the address stays the organisation\'s')
+      assert.deepEqual(world.teamAsks, [HOST])
+      assert.deepEqual(world.switches, [], 'already on that team: a second switch races the refresh')
+      assert.equal(await signIn(page).count(), 0)
+    },
+  },
+  {
+    name: 'one-team-deep-link',
+    path: `/channels/${ids.announcements}`,
+    teams: [{ ...GENERAL, active: true }],
+    hostTeam: GENERAL_IDS,
+    check: async ({ page }) => {
+      await page.locator(SHELL).waitFor()
+      const url = new URL(page.url())
+      assert.equal(url.host, `${HOST}:${ADMIN_PORT}`)
+      assert.equal(url.pathname, `/channels/${ids.announcements}`, 'a link on the organisation\'s address opens what it names')
+    },
+  },
+  {
+    name: 'several-teams',
+    path: '/',
+    teams: [{ ...GENERAL, active: true }, DESIGN],
+    hostTeam: null,
+    check: async ({ page, world }) => {
+      await tile(page, 'General').waitFor()
+      await tile(page, 'Design').waitFor()
+      assert.equal(await page.locator(SHELL).count(), 0, 'several teams: the directory, not one of them')
+      assert.equal(await tile(page, 'Elsewhere').count(), 0)
+      assert.deepEqual(world.teamAsks, [HOST])
+    },
+  },
+  {
+    // A team picked from the directory is entered at its own address. The
+    // session moves to another team first, and the address has to be read as
+    // that session: a lookup made as the one the page was drawn with is
+    // refused before it is sent, which reads as "no address" and used to send
+    // every such pick to the product's own origin.
+    name: 'several-teams-opening-one',
+    path: '/',
+    teams: [{ ...GENERAL, active: true }, DESIGN],
+    hostTeam: null,
+    addresses: { [DESIGN.teamId]: DESIGN_ORIGIN },
+    check: async ({ page, world }) => {
+      await tile(page, 'Design').click()
+      // Wherever the pick leaves for, it leaves at once: name the place it
+      // went rather than wait out a navigation that is not coming.
+      await page.waitForURL((url) => url.host !== `${HOST}:${ADMIN_PORT}`, { timeout: 30_000 })
+      assert.equal(
+        page.url(),
+        `${DESIGN_ORIGIN}/channels`,
+        `a team picked here opens at its own address, not ${page.url()}`,
+      )
+      assert.deepEqual(world.switches, [{ organizationId: DESIGN.organizationId, teamId: DESIGN.teamId }])
+      assert.deepEqual(world.addressAsks, [DESIGN.teamId], 'the address of that team is asked for, once')
+    },
+    // The page it leaves for is another document; nothing to photograph here.
+    leaves: true,
+  },
+  {
+    // The session arrives on a team in another organisation: the app may not
+    // mount until it has been moved onto this one.
+    name: 'one-team-arriving-from-elsewhere',
+    path: '/',
+    teams: [GENERAL, { ...ELSEWHERE, active: true }],
+    hostTeam: GENERAL_IDS,
+    holdSwitch: true,
+    check: async ({ page, world }) => {
+      await world.switchAsked
+      assert.deepEqual(world.switches, [{ organizationId: GENERAL.organizationId, teamId: GENERAL.teamId }])
+      assert.equal(await page.locator(SHELL).count(), 0, 'the app must not mount under a switch still in flight')
+      assert.equal(await signIn(page).count(), 0)
+      world.releaseSwitch()
+      await page.locator(SHELL).waitFor()
+      assert.equal(new URL(page.url()).host, `${HOST}:${ADMIN_PORT}`)
+      assert.equal(world.switches.length, 1, 'one switch, not one per render')
+    },
+  },
+]
+
+const json = (route, data, status = 200) => route.fulfill({ json: { data }, status })
+
+const openWorld = (scenario) => {
+  const teams = scenario.teams?.map((team) => ({ ...team })) ?? []
+  const world = { addressAsks: [], switches: [], teamAsks: [] }
+  let switched = false
+  world.switchAsked = new Promise((asked) => { world.markSwitchAsked = asked })
+  const released = new Promise((release) => { world.releaseSwitch = release })
+  // The fixture's own account, signed in through UnlikeOtherAI. Kept so the
+  // switch can answer with the same account on its new team.
+  let account = null
+  const signedIn = (held) => {
+    account = held
+    return {
+      ...held,
+      auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'uoa' },
+      context: switched ? { ...held.context, teamId: SWITCHED_LOCAL_TEAM } : held.context,
+      uoaTeams: teams.map((team) => ({ ...team, active: Boolean(team.active) })),
+    }
+  }
+  const fixture = createSidebarMenuFixtures({ session: signedIn })
+
+  world.respond = async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    const path = url.pathname
+    if (path === '/api/hosts/resolve') {
+      return json(route, url.searchParams.get('host') === HOST
+        ? { kind: 'organisation', organisation: ORGANISATION, signInOrigin: ADMIN_URL }
+        : { kind: null })
+    }
+    if (path === '/api/hosts/team') {
+      world.teamAsks.push(url.searchParams.get('host'))
+      return json(route, { team: scenario.hostTeam })
+    }
+    if (path === '/api/hosts/address') {
+      const teamId = url.searchParams.get('teamId')
+      world.addressAsks.push(teamId)
+      return json(route, { url: scenario.addresses?.[teamId] ?? null })
+    }
+    if (scenario.teams === null && path.startsWith('/api/auth/')) {
+      return route.fulfill({
+        json: { error: { code: 'UNAUTHENTICATED', message: 'Sign in to continue' } },
+        status: 401,
+      })
+    }
+    if (path === '/api/auth/uoa/team' && request.method() === 'POST') {
+      const body = request.postDataJSON()
+      world.switches.push(body)
+      world.markSwitchAsked()
+      if (scenario.holdSwitch) await released
+      for (const team of teams) team.active = team.teamId === body.teamId
+      switched = true
+      return json(route, { me: signedIn(account), token: 'tenant-org-address-switched' })
+    }
+    return fixture.respond(route)
+  }
+  return world
+}
+
+const run = async (browser, viewportName, scenario) => {
+  const viewport = VIEWPORTS[viewportName]
+  const world = openWorld(scenario)
+  const context = await browser.newContext({
+    deviceScaleFactor: 2,
+    hasTouch: viewport.hasTouch,
+    locale: 'en-GB',
+    viewport: { height: viewport.height, width: viewport.width },
+  })
+  if (scenario.teams !== null) {
+    await context.addInitScript(() => {
+      window.localStorage.setItem('nessie.admin.token', 'tenant-org-address-fixture')
+    })
+  }
+  await context.route('**/api/**', world.respond)
+  const page = await context.newPage()
+  page.setDefaultTimeout(60_000)
+  page.setDefaultNavigationTimeout(300_000)
+  const errors = []
+  page.on('pageerror', (error) => errors.push(String(error).slice(0, 300)))
+  // Not a failure by itself — the admin logs refused reads — but what a page
+  // that never drew its screen said is the first thing to read.
+  const said = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') said.push(message.text().slice(0, 200))
+  })
+  await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+  const directory = resolve(OUTPUT, viewportName)
+  await mkdir(directory, { recursive: true })
+  try {
+    await page.goto(`${ORIGIN}${scenario.path}`, { waitUntil: 'domcontentloaded' })
+    await scenario.check({ page, world })
+    if (!scenario.leaves) {
+      // Let the screen finish arriving before it is photographed.
+      await page.waitForTimeout(1_200)
+      assert.deepEqual(errors, [], 'the page threw')
+      await page.screenshot({ path: resolve(directory, `${scenario.name}.png`) })
+    }
+  } catch (error) {
+    await page.screenshot({ path: resolve(directory, `${scenario.name}.failed.png`) }).catch(() => {})
+    // A page that threw usually explains a control that never arrived.
+    const threw = errors.length ? ` — the page threw: ${errors.slice(0, 3).join(' | ')}` : ''
+    const logged = said.length ? ` — its console said: ${said.slice(0, 3).join(' | ')}` : ''
+    throw new Error(
+      `${viewportName} · ${scenario.name}: ${error instanceof Error ? error.message : String(error)}${threw}${logged}`,
+    )
+  } finally {
+    await context.close()
+  }
+}
+
+const only = process.env.TENANT_ORG_ADDRESS_ONLY?.split(',').map((name) => name.trim()).filter(Boolean)
+
+const admin = await startAdmin()
+const browser = await launchBrowser()
+let failed = 0
+try {
+  for (const viewportName of Object.keys(VIEWPORTS)) {
+    for (const scenario of SCENARIOS) {
+      if (only?.length && !only.includes(scenario.name)) continue
+      try {
+        await run(browser, viewportName, scenario)
+        console.log(`ok    ${viewportName} · ${scenario.name}`)
+      } catch (error) {
+        failed += 1
+        console.error(`FAIL  ${error instanceof Error ? error.message : String(error)}`)
+      }
+    }
+  }
+} finally {
+  await browser.close()
+  await stopProcess(admin)
+}
+console.log(failed ? `${failed} failed` : `all passed; pictures in ${OUTPUT}`)
+process.exit(failed ? 1 : 0)

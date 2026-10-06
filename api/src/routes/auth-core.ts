@@ -1,4 +1,5 @@
 import { uoaFamilyLogout } from '../services/uoa-family-logout.js'
+import { readThemeSettings } from '../services/custom-themes.js'
 import { existsSync, readFileSync } from 'node:fs'
 import { selectedTeamIdOf } from '@nessie/db'
 import { resolve } from 'node:path'
@@ -181,6 +182,16 @@ export const registerAuthCoreRoutes = (
     const body = parseInput(UpdatePreferencesSchema, request.body, reply)
     if (!body) return reply
     const existing = (authenticatedState.me.user.preferences ?? {}) as Record<string, unknown>
+    if (body.theme?.startsWith('custom:')) {
+      const actor = authenticatedState.actorContext
+      const teamId = actor.tenant.teamId
+      const settings = teamId ? await readThemeSettings(prisma, actor.tenant.organizationId, teamId,
+        { canManageOrganization: false, canManageTeam: false }) : null
+      if (!settings?.themes.some((theme) => `custom:${theme.id}` === body.theme)) {
+        sendApiError(reply, 400, 'THEME_UNAVAILABLE', 'This theme is not available in your selected team.')
+        return reply
+      }
+    }
     const nextPreferences: Record<string, unknown> = { ...existing }
     if (authenticatedState.claims.providerType === 'uoa') delete nextPreferences.language
     for (const [key, value] of Object.entries(body)) {

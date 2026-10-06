@@ -345,7 +345,7 @@ are replaced, never patched.
 - `docs/plans/2026-09-05-ios-native-navigation-bar.md`: a status line at the
   top pointing here; §15's "Android keeps today's behaviour" and the
   "chevron reads Back" deferral are answered by this plan.
-- `CLAUDE.md` → "Notes specific to Claude Code": one entry for
+- `AGENTS.md` → "Notes specific to Claude Code": one entry for
   `test:e2e:screen-bar`; the `ios-nav-bar` sentence in the 2026-09-05 plan's
   §15 moves into the same list if it is not already there.
 - `docs/running-the-apps/mobile.md`: a sentence under "Simulators & emulators"
