@@ -494,9 +494,11 @@ actual customer spend and limits come from UOA credits and credit budgets.
     so a fenced-out executor's write matches zero rows. `updateRunStatus` sheds
     the crash state on every terminal *and* suspended transition — a row that
     only ever held crash state is deleted, one a stop or suspension has since
-    written its note into keeps everything but the crash columns. A transcript
-    over 4 MB (inlined images) is not checkpointed at all: the run degrades to
-    replay, and the log line says which run. A tool's images never count
+    written its note into keeps everything but the crash columns. State up to
+    4 MB of UTF-8 bytes uses JSON; larger state uses lossless gzip in the same
+    checkpoint row and under the same executor fence. A 64 MB decoded-state
+    budget bounds both encoding and archive reads. A write failure returns
+    false and must never acknowledge a durable managed edit. A tool's images never count
     toward it: the transcript, and a recorded tool result, hold them as
     attachment refs, and a resumed or re-entered run reads them again from
     `FileService` when it next builds a provider input
