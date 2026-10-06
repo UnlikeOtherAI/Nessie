@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { randomUUID } from 'node:crypto'
+import type { PrismaClient } from '@prisma/client'
+import type { GoalMetadata } from '@nessie/schemas'
+import { initialGoalBudget, reserveGoalInference, settleGoalInference,
+  reserveGoalToolCall, type GoalBudgetState } from '../src/goal-budget.js'
+
+const fixture = () => {
+  const rootId = randomUUID(), ownerId = randomUUID()
+  const metadata: GoalMetadata = { revisions: [{ revision: 1, spec: { schemaVersion: 1, objective: 'Answer',
+    criteria: [{ id: 'answer', requirement: 'Answer', required: true }] }, bytes: 'Answer', sha256: 'a'.repeat(64),
+    authorizedByUserId: randomUUID(), admittedAt: new Date().toISOString(), sourceLineage: {
+      sourceMessageId: randomUUID(), sourceRunId: rootId, basis: [], privateSources: [],
+    } }], cursor: 0, noProgressTurns: 0, suspension: null, pausedAt: null, settledRunIds: [], evidence: [], budgetRootRunId: rootId }
+  const root = { id: rootId, goalOwnerKind: 'outcome_job', goalOwnerId: ownerId,
+    goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000, maxWallMs: 100000 }) }
+  const owner = { id: ownerId, status: 'working', goalMetadata: metadata }
+  let tail = Promise.resolve()
+  const tx = { $executeRaw: async () => 1,
+    run: { findUniqueOrThrow: async () => structuredClone(root),
+      update: async ({ data }: { data: { goalBudgetState: GoalBudgetState } }) => { root.goalBudgetState = structuredClone(data.goalBudgetState) } },
+    outcomeJob: { findUniqueOrThrow: async () => structuredClone(owner) } }
+  const prisma = { $transaction: async <T>(fn: (client: unknown) => Promise<T>) => {
+    const before = tail; let release!: () => void
+    tail = new Promise<void>((resolve) => { release = resolve }); await before
+    try { return await fn(tx) } finally { release() }
+  } } as unknown as PrismaClient
+  const reserve = (id = randomUUID(), tokens = 60) => reserveGoalInference(prisma, {
+    rootRunId: rootId, invocationId: id, inputTokens: 10, maxOutputTokens: tokens - 10, activeMs: 1000,
+  })
+  return { prisma, root, rootId, owner, reserve }
+}
+test('concurrent callers include outstanding root reservations even with no delegation row', async () => {
+  const f = fixture()
+  const results = await Promise.allSettled([f.reserve(), f.reserve()])
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
+  assert.equal(f.root.goalBudgetState.reservations.length, 1)
+})
+test('missing authoritative usage retains liability and blocks new inference', async () => {
+  const f = fixture(), invocationId = randomUUID()
+  await f.reserve(invocationId)
+  await settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'confirmed' })
+  assert.equal(f.root.goalBudgetState.reservations[0]!.state, 'unknown')
+  assert.equal(f.root.goalBudgetState.reservations[0]!.tokens, 60)
+  await assert.rejects(f.reserve(), { code: 'GOAL_USAGE_UNKNOWN' })
+})
+test('observed overage retains larger liability; cancellation releases only confirmed unused work', async () => {
+  const f = fixture(), invocationId = randomUUID()
+  await f.reserve(invocationId)
+  await settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'confirmed',
+    inputTokens: 20, outputTokens: 80, activeMs: 100 })
+  assert.equal(f.root.goalBudgetState.reservations[0]!.tokens, 100)
+  assert.equal(f.root.goalBudgetState.reservations[0]!.state, 'unknown')
+  await settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'confirmed',
+    inputTokens: 20, outputTokens: 80, activeMs: 100 })
+  assert.equal(f.root.goalBudgetState.reservations.length, 1)
+})
+test('stop and pause forbid new paid admissions; confirmed settlement remains idempotent', async () => {
+  const f = fixture(), invocationId = randomUUID()
+  await f.reserve(invocationId)
+  f.owner.status = 'stopped'
+  await assert.rejects(f.reserve(), { code: 'GOAL_NOT_ACTIVE' })
+  await settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'confirmed',
+    inputTokens: 10, outputTokens: 5, activeMs: 100 })
+  await settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'unused' })
+  assert.equal(f.root.goalBudgetState.reservations[0]!.tokens, 15)
+  assert.equal(f.root.goalBudgetState.reservations[0]!.state, 'confirmed')
+})
+test('negative components cannot cancel each other; tool dispatch counts idempotently at the same root', async () => {
+  const f = fixture()
+  await assert.rejects(reserveGoalInference(f.prisma, { rootRunId: f.rootId,
+    invocationId: randomUUID(), inputTokens: -10, maxOutputTokens: 20, activeMs: 1000 }))
+  const runId = randomUUID(), toolCallId = randomUUID()
+  await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId })
+  await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId })
+  await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: randomUUID() })
+  await assert.rejects(reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: randomUUID() }), { code: 'GOAL_TOOL_LIMIT' })
+  assert.equal(f.root.goalBudgetState.reservations.length, 2)
+})
