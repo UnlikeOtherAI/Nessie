@@ -53,8 +53,8 @@ or through the Personal Assistant's `channel_list` / `channel_update` tools. Rea
 [the channel policy standard](docs/standards/channel-decision-policy.md) and
 [its browser evaluation](docs/testing/channel-decisions.md) before changing them.
 
-A workflow's Classifier step asks Jev one typed question and takes a path per
-outcome; read [the workflow classifier standard](docs/standards/workflow-classifier.md)
+A workflow's Classifier step asks a decision model one typed question and takes
+a path per outcome, and is never named after that model; read [the workflow classifier standard](docs/standards/workflow-classifier.md)
 before changing the step, its branches or its card in the designer.
 
 Executor pairing, independent account/server connections on each platform, and live presence on the computers lists follow [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md), including their browser verification.

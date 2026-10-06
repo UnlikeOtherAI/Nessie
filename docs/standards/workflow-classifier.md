@@ -1,22 +1,28 @@
-# Workflow classifier (Jev)
+# Workflow classifier
 
-A workflow can ask Jev one typed question and take a different path for each
-answer. The step lives in the designer at **Admin › Automations › Workflows ›
-designer**, under **Add workflow node › Classifier**, and is drawn as a card
-with one connector per path out. The Personal Assistant authors the same step
-through `workflow_create` / `workflow_update`.
+A workflow can ask a decision model one typed question and take a different
+path for each answer. The step lives in the designer at **Admin › Automations ›
+Workflows › designer**, under **Add workflow node › Classifier**, and is drawn
+as a card with one connector per path out. The Personal Assistant authors the
+same step through `workflow_create` / `workflow_update`.
 
 It is the one sanctioned branch node. The workflows plan ruled out a router
 because branching on meaning is a model's job and a deterministic graph does it
-badly; this step keeps that division — Jev makes the judgement, and the edge
-that follows is a plain lookup of the outcome it returned. It is not a
+badly; this step keeps that division — a model makes the judgement, and the
+edge that follows is a plain lookup of the outcome it returned. It is not a
 general condition node: a deterministic test is still a step's `when:` guard.
+
+**The step is not named after its model.** No surface, message, identifier or
+agent-facing description names the model that answers; the step is defined by
+its question and answer types, so the model behind it can be replaced without
+any of them changing. "Evaluation" below is the only place the current model
+appears.
 
 ## The contract is one file
 
 `packages/schemas/src/workflow-classifier.ts` defines the step's configuration,
-the outcomes it can produce, the question sent to Jev and how an answer becomes
-an outcome. The designer draws its connectors from
+the outcomes it can produce, the question sent to the model and how an answer
+becomes an outcome. The designer draws its connectors from
 `listWorkflowClassifierPorts`, the validator checks branches against
 `listWorkflowClassifierOutcomes`, and the worker resolves an answer through
 `resolveWorkflowClassifierOutcome`. None of the three keeps its own list of
@@ -28,27 +34,27 @@ A classify step (`type: 'classify'`) keeps its configuration in `input`:
 
 | Key | Meaning |
 | --- | --- |
-| `kind` | `choice`, `yes_no` or `score` — the three answer types Jev supports |
-| `instructions` | What Jev is asked to decide |
-| `source` | What Jev reads. A binding such as `{{steps.fetch.output}}`, or text. When absent Jev reads the run's input and every earlier step's output |
+| `kind` | `choice`, `yes_no` or `score` — the answer type |
+| `instructions` | What is to be decided |
+| `source` | What the classifier reads. A binding such as `{{steps.fetch.output}}`, or text. When absent it reads the run's input and every earlier step's output |
 | `stopOutcomes` | Outcome ids that deliberately end their path |
 
 The answer type decides the rest:
 
-- **Pick one option (`choice`).** Two to twelve `options`, each with a stable
-  `id`, the `label` a person named it and a `description` of when to choose it.
-  Jev is asked by label, so labels are unique. `minimumConfidence` (0–100)
-  adds a fixed **Not sure** outcome (`unsure`) that the answer falls to when
-  Jev's best option is below it; at 0, the default, the best option is always
-  taken.
-- **Yes or no (`yes_no`).** Jev returns the probability that the answer is
-  yes. The outcome is `yes` when it reaches `threshold` (1–99, default 50) and
-  `no` otherwise. `yesMeans` and `noMeans` optionally describe each case.
-- **Score (`score`).** Jev rates the source along `levels`, two to ten rubric
-  entries ordered lowest first, and the result is put on a 0–100 scale. `bands`
-  split that scale into named ranges — each has an `id`, a `label` and the
-  value it starts `from`; the first starts at 0 and each later one starts above
-  the one before.
+- **Pick one option (`choice`)** — an enum. Two to sixteen `options`, each with
+  a stable `id`, the `label` a person named it and a `description` of when to
+  choose it. The model is asked by label, so labels are unique.
+  `minimumConfidence` (0–100) adds a fixed **Not sure** outcome (`unsure`) that
+  the answer falls to when the best option is below it; at 0, the default, the
+  best option is always taken.
+- **Yes or no (`yes_no`).** The model returns the probability that the answer
+  is yes. The outcome is `yes` when it reaches `threshold` (1–99, default 50)
+  and `no` otherwise. `yesMeans` and `noMeans` optionally describe each case.
+- **Score (`score`).** The model rates the source along `levels`, two to ten
+  rubric entries ordered lowest first, and the result is put on a 0–100 scale.
+  `bands` split that scale into named ranges — each has an `id`, a `label` and
+  the value it starts `from`; the first starts at 0 and each later one starts
+  above the one before.
 
 Every outcome either continues or stops. An outcome listed in `stopOutcomes`
 has no connector and nothing may be placed on it: it is the "do nothing"
@@ -96,24 +102,26 @@ A completed classify step's output is bindable by later steps on its paths:
 | `label` | That outcome's name |
 | `value` | 0–100: confidence in the chosen option, the probability of yes, or the score |
 | `confident` | `false` only for a choice that fell to `unsure` |
-| `choice` | Choice only: Jev's best option, kept when the outcome is `unsure` |
+| `choice` | Choice only: the best option, kept when the outcome is `unsure` |
 | `probabilities` | 0–100 per option id, or per rubric level for a score |
 
 ## Evaluation
 
-The worker asks through Ledger's `POST /v1/vercel/evaluate` with model
-`typesafe-ai/jev`, on the installation's Ledger credential, signed identity
-and usage sink — the path [channel decisions](channel-decision-policy.md) use.
-An installation on a direct provider endpoint has no Jev: the step fails with
-a message that says so, and never falls back to a generative model. The same
-holds for a Jev error, a timeout, or an answer naming an option the step does
-not have.
+The decision model is reached through Ledger on the installation's credential,
+signed identity and usage sink. Today that is `typesafe-ai/jev` on
+`POST /v1/vercel/evaluate` — the path
+[channel decisions](channel-decision-policy.md) use — and its three question
+types (`choice`, `boolean`, `score`) are the step's three answer types. An
+installation on a direct provider endpoint has no decision model: the step
+fails with a message that says so, and never falls back to a generative model.
+The same holds for a model error, a timeout, or an answer naming an option the
+step does not have.
 
-Jev is an external sink. The source is redacted of the workflow's secret
+The model is an external sink. The source is redacted of the workflow's secret
 references before it leaves, exactly as a message body or a transform document
-is. A source over Jev's input limit fails the step and names the limit; it is
-never silently shortened, because a classification of half the evidence looks
-identical to a real one.
+is. A source over the model's input limit fails the step and names the limit;
+it is never silently shortened, because a classification of half the evidence
+looks identical to a real one.
 
 ## In the designer
 
@@ -129,14 +137,15 @@ connectors; opening a workflow that has a classifier rebuilds every connection
 from `branch` and step order, never from saved layout data. One that carries
 no layout at all — an agent authored it — is drawn as its tree, inside the
 canvas. After a test run the card marks the outcome that was taken, with the
-value Jev gave it.
+value the classifier gave it.
 
-The inspector sets the question, the answer type, what Jev reads, the outcomes
-and whether each continues or stops. Removing an outcome, or switching it to
-stop, removes the connection that left it. An author's outcome keeps its `id`
-when it is renamed, so a rename never detaches a path. The inspector offers a
-step the outputs of the steps on its own path only: a step on another outcome
-is skipped whenever this one runs, and binding it would fail the run.
+The inspector sets the question, the answer type, what the classifier reads,
+the outcomes and whether each continues or stops. Removing an outcome, or
+switching it to stop, removes the connection that left it. An author's outcome
+keeps its `id` when it is renamed, so a rename never detaches a path. The
+inspector offers a step the outputs of the steps on its own path only: a step
+on another outcome is skipped whenever this one runs, and binding it would
+fail the run.
 
 `pnpm --filter @nessie/admin test:e2e:workflow-classifier` drives the real
 designer over a stubbed API and is the browser evaluation for all of the above.

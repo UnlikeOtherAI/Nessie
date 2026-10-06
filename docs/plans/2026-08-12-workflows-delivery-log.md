@@ -282,8 +282,9 @@ new agent-authored sequence and a designer-authored edge.
 
 ### Section I — the classifier step (merged)
 
-A `classify` step asks Jev one typed question — pick one option, yes or no, or
-a 0–100 score — and each outcome is a path. The contract is one file,
+A `classify` step asks a decision model one typed question — pick one option,
+yes or no, or a 0–100 score — and each outcome is a path. It is not named after
+that model anywhere, so the model can be replaced. The contract is one file,
 `packages/schemas/src/workflow-classifier.ts`, which the designer's
 connectors, the validator's branch rules and the worker's answer resolution all
 read, and its standard is
@@ -293,8 +294,8 @@ read, and its standard is
   stays a single forward pass over the flat list: a step whose classifier chose
   another outcome, or never ran, is marked `skipped` and the run continues,
   exactly as a falsy `when:` guard behaves. The step asks through Ledger on
-  the installation's existing Jev path and fails — never falls back to a
-  generative model — when Jev cannot answer.
+  the installation's existing decision-model path and fails — never falls back
+  to a generative model — when that model cannot answer.
 - **Validation.** A classifier ends the path it is on, a branch names an
   earlier classifier and one of its continuing outcomes, and a step may bind
   only steps on its own path, so a graph the worker cannot run is a save error.

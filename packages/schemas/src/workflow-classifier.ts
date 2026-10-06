@@ -1,11 +1,13 @@
 import { z } from 'zod'
 
 /**
- * The classifier step: one typed question for Jev, whose answer picks the
- * path a workflow takes. This file is the whole contract — the designer draws
- * its ports from it, the validator checks branches against it and the worker
- * resolves an answer through it — so the three cannot disagree about which
- * outcomes exist. See docs/standards/workflow-classifier.md.
+ * The classifier step: one typed question for a decision model, whose answer
+ * picks the path a workflow takes. This file is the whole contract — the
+ * designer draws its ports from it, the validator checks branches against it
+ * and the worker resolves an answer through it — so the three cannot disagree
+ * about which outcomes exist. Nothing here names the model that answers: the
+ * step is defined by the question and answer types, and the model behind it
+ * can change. See docs/standards/workflow-classifier.md.
  */
 export const WORKFLOW_CLASSIFY_STEP_TYPE = 'classify'
 
@@ -17,7 +19,7 @@ export const WORKFLOW_CLASSIFIER_LIMITS = {
   instructions: 4000,
   maxBands: 8,
   maxLevels: 10,
-  maxOptions: 12,
+  maxOptions: 16,
   minLevels: 2,
   minOptions: 2,
   outcomeLabel: 64,
@@ -86,7 +88,7 @@ const DescriptionSchema = z.string().trim().max(WORKFLOW_CLASSIFIER_LIMITS.descr
 
 const sharedFields = {
   instructions: z.string().trim().min(1).max(WORKFLOW_CLASSIFIER_LIMITS.instructions),
-  /** What Jev reads. Absent means the run's input and the earlier steps' outputs. */
+  /** What the classifier reads. Absent means the run's input and the earlier steps' outputs. */
   source: z.unknown().optional(),
   /** Outcomes that deliberately end the path: no port, and nothing may branch on them. */
   stopOutcomes: z.array(OutcomeIdSchema).max(WORKFLOW_CLASSIFIER_LIMITS.maxOptions + 1).optional(),
@@ -95,7 +97,7 @@ const sharedFields = {
 const ChoiceConfigSchema = z.object({
   ...sharedFields,
   kind: z.literal('choice'),
-  /** 0–100. Below it the answer is `unsure` rather than Jev's best guess; 0 always takes the guess. */
+  /** 0–100. Below it the answer is `unsure` rather than the best guess; 0 always takes the guess. */
   minimumConfidence: z.number().int().min(0).max(100).optional(),
   options: z.array(z.object({
     description: DescriptionSchema.optional(),
@@ -108,7 +110,7 @@ const YesNoConfigSchema = z.object({
   ...sharedFields,
   kind: z.literal('yes_no'),
   noMeans: DescriptionSchema.optional(),
-  /** 1–99. The answer is `yes` when Jev's probability of yes reaches it. */
+  /** 1–99. The answer is `yes` when the probability of yes reaches it. */
   threshold: z.number().int().min(1).max(99).optional(),
   yesMeans: DescriptionSchema.optional(),
 })
@@ -122,7 +124,7 @@ const ScoreConfigSchema = z.object({
     label: OutcomeLabelSchema,
   })).min(1).max(WORKFLOW_CLASSIFIER_LIMITS.maxBands),
   kind: z.literal('score'),
-  /** The rubric Jev rates along, lowest first. */
+  /** The rubric the source is rated along, lowest first. */
   levels: z.array(z.string().trim().min(1).max(200))
     .min(WORKFLOW_CLASSIFIER_LIMITS.minLevels).max(WORKFLOW_CLASSIFIER_LIMITS.maxLevels),
 })
@@ -180,13 +182,13 @@ export const WorkflowClassifierConfigSchema = z
 
 export type WorkflowClassifierConfig = z.infer<typeof WorkflowClassifierConfigSchema>
 
-/** The question as Jev's evaluation protocol takes it. */
+/** The question as the decision model's evaluation protocol takes it. */
 export type WorkflowClassifierQuestion =
   | { type: 'choice'; instructions: string; criteria: Record<string, string> }
   | { type: 'boolean'; instructions: string; criteria?: { true?: string; false?: string } }
   | { type: 'score'; instructions: string; criteria: string[] }
 
-/** Jev's answer in the same protocol. */
+/** The model's answer in the same protocol. */
 export type WorkflowClassifierProviderAnswer =
   | { type: 'choice'; choice: string; probabilities: Record<string, number> }
   | { type: 'boolean'; probability: number }
@@ -197,7 +199,7 @@ export const buildWorkflowClassifierQuestion = (config: WorkflowClassifierConfig
     return {
       type: 'choice',
       instructions: config.instructions,
-      // Jev reads the option's name as well as its description, so the name a
+      // The model reads the option's name as well as its description, so the name a
       // person typed is the key and an undescribed option describes itself.
       criteria: Object.fromEntries(
         config.options.map((option) => [option.label, option.description || option.label]),
@@ -220,7 +222,7 @@ export const buildWorkflowClassifierQuestion = (config: WorkflowClassifierConfig
 
 /** What a classify step leaves in its output for later steps to bind. */
 export type WorkflowClassifierResult = {
-  /** Choice only: Jev's best option, kept when the answer fell to `unsure`. */
+  /** Choice only: the best option, kept when the answer fell to `unsure`. */
   choice?: string
   /** False only for a choice below its minimum confidence. */
   confident: boolean
@@ -246,7 +248,7 @@ export class WorkflowClassifierAnswerError extends Error {
   }
 }
 
-/** Turns Jev's answer into the one outcome the workflow follows. */
+/** Turns the model's answer into the one outcome the workflow follows. */
 export const resolveWorkflowClassifierOutcome = (
   config: WorkflowClassifierConfig,
   answer: WorkflowClassifierProviderAnswer,

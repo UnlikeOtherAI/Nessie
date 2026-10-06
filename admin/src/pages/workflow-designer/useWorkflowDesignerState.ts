@@ -108,8 +108,8 @@ export const useWorkflowDesignerState = ({
     [t],
   )
 
-  // One source per answer type: the toolbar offers the three questions Jev
-  // can answer, and each places a classifier already set up for it.
+  // One source per answer type: the toolbar offers the three kinds of
+  // question, and each places a classifier already set up for it.
   const classifierNodeSources = useMemo(
     () =>
       WORKFLOW_CLASSIFIER_KINDS.map((kind) => ({

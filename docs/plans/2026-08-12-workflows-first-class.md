@@ -60,8 +60,8 @@ judgment stays in natural language, the edge stays deterministic. This single
 rule removes most of the n8n control-flow surface area from scope.
 
 **Decision, 2026-10-06 — the classifier step is that rule made into a node.**
-A `classify` step asks Jev one typed question and each outcome is a path the
-workflow can take. It is not the router this section rules out: no condition is
+A `classify` step asks a decision model one typed question and each outcome is
+a path the workflow can take. It is not the router this section rules out: no condition is
 evaluated on an edge and no expression decides a route. A model makes the
 judgement, the step records one outcome id, and a step on a path runs when that
 id is its own. What is still ruled out is a node that branches on a

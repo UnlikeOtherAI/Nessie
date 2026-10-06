@@ -16,7 +16,7 @@ import type { WorkflowCanvasNode, WorkflowConnection } from './types'
 
 /**
  * The designer's view of a classify step. The step's contract — which
- * outcomes exist, what Jev is asked — is `@nessie/schemas`
+ * outcomes exist, what the decision model is asked — is `@nessie/schemas`
  * `workflow-classifier.ts`; this file only reads a config a person is still
  * typing into and writes the edits the inspector makes.
  */
@@ -87,7 +87,7 @@ const KIND_KEYS = [
 
 /**
  * A starting configuration for an answer type, named in the author's language
- * because the names are sent to Jev and shown on the card.
+ * because the names are what the classifier is asked by and what the card shows.
  */
 export const buildClassifierPreset = (kind: WorkflowClassifierKind): Record<string, unknown> => {
   if (kind === 'yes_no') {

@@ -247,32 +247,32 @@
   "invalidExpression": "Ungültiger Ausdruck",
   "classifier": "Klassifikator",
   "classify": {
-    "toolbarSection": "Jev entscheiden lassen",
+    "toolbarSection": "Einen Klassifikator entscheiden lassen",
     "kind": {
       "choice": "Eine Option wählen",
       "yes_no": "Ja oder nein",
       "score": "Bewertung"
     },
     "kindHelp": {
-      "choice": "Jev wählt eines der Ergebnisse, die du benennst.",
-      "yes_no": "Jev gibt die Wahrscheinlichkeit von 0 bis 100 % an, dass die Antwort Ja lautet.",
-      "score": "Jev bewertet entlang deiner Skala von 0 bis 100."
+      "choice": "Wählt eines der Ergebnisse, die du benennst.",
+      "yes_no": "Gibt die Wahrscheinlichkeit von 0 bis 100 % an, dass die Antwort Ja lautet.",
+      "score": "Bewertet entlang deiner Skala von 0 bis 100."
     },
     "kindMeta": {
-      "choice": "Jev · Optionen",
-      "yes_no": "Jev · Ja oder nein",
-      "score": "Jev · Bewertung"
+      "choice": "Optionen",
+      "yes_no": "Ja oder nein",
+      "score": "Bewertung"
     },
     "defaultLabel": {
       "choice": "Weg wählen",
       "yes_no": "Schranke",
       "score": "Bewertung"
     },
-    "question": "Frage an Jev",
-    "questionPlaceholder": "Was soll Jev entscheiden? Zum Beispiel: Was braucht diese Anfrage?",
+    "question": "Frage",
+    "questionPlaceholder": "Was soll entschieden werden? Zum Beispiel: Was braucht diese Anfrage?",
     "answerType": "Antworttyp",
-    "source": "Was Jev liest (optional)",
-    "sourceHelp": "Leer lassen, damit Jev die Eingabe des Laufs und die Ausgaben aller früheren Schritte liest.",
+    "source": "Was gelesen wird (optional)",
+    "sourceHelp": "Leer lassen, um die Eingabe des Laufs und die Ausgaben aller früheren Schritte zu lesen.",
     "outcomes": "Ergebnisse",
     "outcomeName": "Name von Ergebnis {{index}}",
     "outcomeNamePlaceholder": "Ergebnis benennen",
@@ -284,13 +284,13 @@
     "thenContinue": "Auf eigenem Weg fortfahren",
     "thenStop": "Hier beenden",
     "minimumConfidence": "Mindestsicherheit (%)",
-    "minimumConfidenceHelp": "Darunter lautet die Antwort „Nicht sicher“. Bei 0 gilt immer Jevs beste Einschätzung.",
-    "whenUnsure": "Wenn Jev nicht sicher ist",
+    "minimumConfidenceHelp": "Darunter lautet die Antwort „Nicht sicher“. Bei 0 gilt immer die beste Einschätzung.",
+    "whenUnsure": "Wenn der Klassifikator nicht sicher ist",
     "unsure": "Nicht sicher",
     "yes": "Ja",
     "no": "Nein",
     "threshold": "Ja ab (%)",
-    "thresholdHelp": "Die Antwort ist Ja, sobald Jevs Wahrscheinlichkeit für Ja diesen Wert erreicht.",
+    "thresholdHelp": "Die Antwort ist Ja, sobald die Wahrscheinlichkeit für Ja diesen Wert erreicht.",
     "yesMeans": "Was als Ja zählt (optional)",
     "yesMeansPlaceholder": "Zum Beispiel: Jemand ist blockiert",
     "noMeans": "Was als Nein zählt (optional)",
@@ -298,7 +298,7 @@
     "whenYes": "Wenn die Antwort Ja ist",
     "whenNo": "Wenn die Antwort Nein ist",
     "levels": "Skala",
-    "levelsHelp": "Woran Jev bewertet, die niedrigste Stufe zuerst. Das Ergebnis wird auf 0–100 abgebildet.",
+    "levelsHelp": "Woran bewertet wird, die niedrigste Stufe zuerst. Das Ergebnis wird auf 0–100 abgebildet.",
     "levelName": "Stufe {{index}}",
     "removeLevel": "Stufe {{index}} entfernen",
     "addLevel": "Stufe hinzufügen",
@@ -325,7 +325,7 @@
     "problem": {
       "instructions": "Frage eingeben — ohne sie schlägt das Speichern fehl.",
       "outcomeNames": "Jedes Ergebnis braucht einen Namen.",
-      "duplicateNames": "Zwei Ergebnisse haben denselben Namen. Jev wird nach dem Namen gefragt, daher muss jeder anders sein.",
+      "duplicateNames": "Zwei Ergebnisse haben denselben Namen. Der Klassifikator wird nach dem Namen gefragt, daher muss jeder anders sein.",
       "levels": "Jede Stufe der Skala braucht eine Beschreibung.",
       "bandOrder": "Bereiche müssen bei 0 beginnen, und jeder muss über dem vorherigen beginnen.",
       "pathOut": "Mindestens ein Ergebnis muss weiterführen — ein Klassifikator, bei dem alles endet, führt nirgendwohin."

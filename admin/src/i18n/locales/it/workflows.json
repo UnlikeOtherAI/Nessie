@@ -247,32 +247,32 @@
   "invalidExpression": "Espressione non valida",
   "classifier": "Classificatore",
   "classify": {
-    "toolbarSection": "Lascia decidere a Jev",
+    "toolbarSection": "Lascia decidere a un classificatore",
     "kind": {
       "choice": "Scegli un’opzione",
       "yes_no": "Sì o no",
       "score": "Punteggio"
     },
     "kindHelp": {
-      "choice": "Jev sceglie uno degli esiti a cui dai un nome.",
-      "yes_no": "Jev indica la probabilità, da 0 a 100%, che la risposta sia sì.",
-      "score": "Jev lo valuta lungo la tua scala, da 0 a 100."
+      "choice": "Sceglie uno degli esiti a cui dai un nome.",
+      "yes_no": "Indica la probabilità, da 0 a 100%, che la risposta sia sì.",
+      "score": "Lo valuta lungo la tua scala, da 0 a 100."
     },
     "kindMeta": {
-      "choice": "Jev · opzioni",
-      "yes_no": "Jev · sì o no",
-      "score": "Jev · punteggio"
+      "choice": "Opzioni",
+      "yes_no": "Sì o no",
+      "score": "Punteggio"
     },
     "defaultLabel": {
       "choice": "Scegli un percorso",
       "yes_no": "Filtro",
       "score": "Punteggio"
     },
-    "question": "Domanda per Jev",
-    "questionPlaceholder": "Che cosa deve decidere Jev? Per esempio: di cosa ha bisogno questa richiesta?",
+    "question": "Domanda",
+    "questionPlaceholder": "Che cosa va deciso? Per esempio: di cosa ha bisogno questa richiesta?",
     "answerType": "Tipo di risposta",
-    "source": "Che cosa legge Jev (facoltativo)",
-    "sourceHelp": "Lascia vuoto perché Jev legga l’input dell’esecuzione e l’output di ogni passaggio precedente.",
+    "source": "Che cosa viene letto (facoltativo)",
+    "sourceHelp": "Lascia vuoto per leggere l’input dell’esecuzione e l’output di ogni passaggio precedente.",
     "outcomes": "Esiti",
     "outcomeName": "Nome dell’esito {{index}}",
     "outcomeNamePlaceholder": "Dai un nome a questo esito",
@@ -284,13 +284,13 @@
     "thenContinue": "Continua sul proprio percorso",
     "thenStop": "Fermati qui",
     "minimumConfidence": "Confidenza minima (%)",
-    "minimumConfidenceHelp": "Al di sotto, la risposta è “Non sicuro”. A 0 si usa sempre la migliore ipotesi di Jev.",
-    "whenUnsure": "Quando Jev non è sicuro",
+    "minimumConfidenceHelp": "Al di sotto, la risposta è “Non sicuro”. A 0 si usa sempre la migliore ipotesi.",
+    "whenUnsure": "Quando il classificatore non è sicuro",
     "unsure": "Non sicuro",
     "yes": "Sì",
     "no": "No",
     "threshold": "Sì a partire da (%)",
-    "thresholdHelp": "La risposta è sì quando la probabilità di sì secondo Jev raggiunge questo valore.",
+    "thresholdHelp": "La risposta è sì quando la probabilità di sì raggiunge questo valore.",
     "yesMeans": "Che cosa conta come sì (facoltativo)",
     "yesMeansPlaceholder": "Per esempio: qualcuno è bloccato",
     "noMeans": "Che cosa conta come no (facoltativo)",
@@ -298,7 +298,7 @@
     "whenYes": "Quando la risposta è sì",
     "whenNo": "Quando la risposta è no",
     "levels": "Scala",
-    "levelsHelp": "Ciò su cui Jev valuta, dal livello più basso. Il risultato viene riportato su 0–100.",
+    "levelsHelp": "Ciò su cui si valuta, dal livello più basso. Il risultato viene riportato su 0–100.",
     "levelName": "Livello {{index}}",
     "removeLevel": "Rimuovi il livello {{index}}",
     "addLevel": "Aggiungi livello",
@@ -325,7 +325,7 @@
     "problem": {
       "instructions": "Scrivi la domanda: senza, il salvataggio non riuscirà.",
       "outcomeNames": "Ogni esito deve avere un nome.",
-      "duplicateNames": "Due esiti hanno lo stesso nome. Jev viene interrogato per nome, quindi ognuno deve essere diverso.",
+      "duplicateNames": "Due esiti hanno lo stesso nome. Il classificatore viene interrogato per nome, quindi ognuno deve essere diverso.",
       "levels": "Ogni livello della scala deve avere una descrizione.",
       "bandOrder": "Gli intervalli devono iniziare da 0 e ognuno deve iniziare sopra il precedente.",
       "pathOut": "Almeno un esito deve continuare: un classificatore in cui tutto si ferma non porta da nessuna parte."
