@@ -72,7 +72,7 @@ try {
   const css = await page.evaluate(() => { const s = getComputedStyle(document.documentElement); return {
     accent: s.getPropertyValue('--accent').trim(), radius: s.getPropertyValue('--radius-md').trim(),
   } })
-  assert.equal(css.accent, 'rgb(37, 99, 235)')
+  assert.equal(css.accent, '#2563eb')
   assert.equal(css.radius, '8px')
   await page.reload()
   await page.getByRole('radio', { name, exact: true }).waitFor({ state: 'attached' })

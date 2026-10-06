@@ -20,8 +20,8 @@ test('path traversal, malformed JSON, damaged archive and decompression bomb are
     traversal.write('../theme.json', offset)
   }
   assert.throws(() => readThemeArchive(traversal), ThemeArchiveError)
-  assert.throws(() => readThemeArchive(zip('theme.json', '{').toBuffer()), ThemeArchiveError)
-  assert.throws(() => readThemeArchive(Buffer.from('not a zip')), ThemeArchiveError)
+  assert.throws(() => readThemeArchive(zip('theme.json', '{').toBuffer()), /valid UTF-8 JSON/)
+  assert.throws(() => readThemeArchive(Buffer.from('not a zip')), /Choose a valid ZIP containing theme.json/)
   assert.throws(() => readThemeArchive(zip('theme.json', ' '.repeat(1024 * 1024)).toBuffer()), ThemeArchiveError)
 })
 test('duplicate root manifest entries are refused', () => {
