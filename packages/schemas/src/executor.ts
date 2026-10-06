@@ -24,6 +24,7 @@ import {
   ExecutorCodingSessionsFactsSchema,
 } from './executor-coding-sessions.js'
 import { CHAT_MESSAGE_MAX_CHARS } from './messaging.js'
+import { ExecutorViewerAccessSchema } from './executor-sharing.js'
 import { createUuidBrandSchema, TimestampSchema } from './schema-primitives.js'
 
 export const Sha256DigestSchema = z.string().regex(/^sha256:[a-f0-9]{64}$/)
@@ -1119,6 +1120,9 @@ export const ExecutorRecordResponseSchema = z.object({
   // On the person's own list only: whether they paired this machine, which
   // splits Your computers into Mine and Shared with me.
   pairedByViewer: z.boolean().optional(),
+  // On list reads only: how the reader reaches it (theirs, a person's share,
+  // the whole team, or a project), so the list can say so without a second read.
+  viewerAccess: ExecutorViewerAccessSchema.optional(),
   id: ExecutorIdSchema,
   scope: ExecutorScopeSchema,
   label: z.string().min(1),
