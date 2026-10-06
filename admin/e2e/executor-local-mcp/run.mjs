@@ -144,8 +144,8 @@ const cases = [
     scenario: 'policy-coding-sessions',
     must: [
       'Local apps (2):',
-      'Coding agents on this computer: Claude Code (accept edits, 3 pre-allowed commands, at most $5 a turn) '
-        + 'and Codex (sandbox workspace-write, no spending limit per turn) in nessie',
+      'Coding agents on this computer: Claude Code (accept edits, 3 pre-allowed commands) '
+        + 'and Codex (sandbox workspace-write) in nessie',
       'Each agent may keep up to 3 sessions open at once for the person it works for.',
       // Which pull-request commands it may run unasked decides whether a ticket reaches a merge there.
       'Claude Code must ask before gh pr checks and gh pr merge, so work here stops at an open pull request.',
@@ -153,8 +153,8 @@ const cases = [
       'They work as this computer’s user, with its files and logins.',
       'sha256:1a2b3c4d5e6f',
     ],
-    // A stated null budget is "no spending limit", never a missing clause or a number.
-    mustNot: ['none selected', 'null', 'undefined'],
+    // A provider's turn budget in dollars stays off the page; a missing fact never reads as "null".
+    mustNot: ['none selected', 'null', 'undefined', '$5', 'spending limit'],
   },
   {
     scenario: 'policy-none-named',

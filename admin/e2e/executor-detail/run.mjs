@@ -282,7 +282,7 @@ try {
     assert.match(await standingRowOf(standingSection, 'Fix reported bugs').innerText(),
       /set up by Alex[\s\S]*Suspended[\s\S]*The trigger was edited, so it waits until Alex confirms again\./)
     assert.match(await standingRowOf(standingSection, 'Write release notes').innerText(),
-      /Awaiting confirmation[\s\S]*Nothing runs here until Alex confirms it\.[\s\S]*0 tickets working here/)
+      /Awaiting confirmation[\s\S]*Nothing runs here until Alex confirms it\.[\s\S]*No tickets working here/)
     assert.equal(await standingSection.getByRole('button', { name: /^End standing access for / }).count(), 3)
     const endLive = standingSection.getByRole('button', { name: 'End standing access for Pick up tickets' })
     await standingSection.scrollIntoViewIfNeeded()
