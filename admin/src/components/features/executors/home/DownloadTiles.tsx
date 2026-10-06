@@ -52,7 +52,7 @@ const TileFrame = ({ caption, children, label, target, thisComputer }: TileProps
 
 /** A Finder window in icon view, with the app sitting in it. */
 export const MacDownloadTile = (props: TileProps) => (
-  <TileFrame {...props} caption="Apple-chip Macs (M1 or newer) · macOS 15+" label="Download for Mac">
+  <TileFrame {...props} caption="Apple-chip Macs (M1 or newer), macOS 15+ · Intel Macs are not supported yet" label="Download for Mac">
     <span className="block overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-sm
       transition-shadow group-hover:shadow-md">
       <span className="flex items-center gap-2 border-b border-[color:var(--sep)] bg-[color:var(--panel-soft)] px-3 py-2">
@@ -85,10 +85,10 @@ export const WindowsDownloadTile = (props: TileProps) => (
     <span className="block overflow-hidden rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-sm
       transition-shadow group-hover:shadow-md">
       <span className="flex items-center border-b border-[color:var(--sep)] bg-[color:var(--panel-soft)] py-1.5 pl-3 pr-1">
-        <span className="flex-1 text-xs font-medium text-[color:var(--tx3)]" style={{ fontFamily: WINDOWS_FONT }}>
+        <span className="min-w-0 flex-1 truncate text-xs font-medium text-[color:var(--tx3)]" style={{ fontFamily: WINDOWS_FONT }}>
           Nessie Computer
         </span>
-        <span aria-hidden className="flex text-[color:var(--tx3)] opacity-50" style={{ fontFamily: WINDOWS_FONT }}>
+        <span aria-hidden className="flex shrink-0 text-[color:var(--tx3)] opacity-50" style={{ fontFamily: WINDOWS_FONT }}>
           <span className="w-9 text-center text-xs leading-6">—</span>
           <span className="w-9 text-center text-xs leading-6">☐</span>
           <span className="w-9 text-center text-xs leading-6">✕</span>

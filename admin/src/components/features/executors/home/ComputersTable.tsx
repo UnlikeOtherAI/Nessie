@@ -20,8 +20,8 @@ export const lastSeen = (iso: string | undefined, now: number): string => {
 }
 
 export const accessLabel = (access: ComputerAccess, teamName: string): string =>
-  access.kind === 'yours' ? 'Yours' : access.kind === 'person' ? `Shared by ${access.by}`
-    : access.kind === 'team' ? `Everyone in ${teamName}` : `Project: ${access.name}`
+  access.kind === 'yours' ? 'Yours' : access.kind === 'person' ? `Shared with you by ${access.by}`
+    : access.kind === 'team' ? `Everyone in ${teamName}, you included` : `Members of ${access.name}, you included`
 
 type ComputersTableProps = {
   computers: ComputerSummary[]
@@ -55,30 +55,33 @@ export const ComputersTable = ({ computers, empty, now, onOpen, teamName }: Comp
               </span>
               <span className="truncate text-xs text-[color:var(--tx3)]">
                 {OS_LABELS[computer.os]} · last seen {lastSeen(computer.lastSeenAt, now)}
-                <span className="md:hidden"> · {accessLabel(computer.access, teamName)}</span>
+                <span className="sm:hidden"> · {accessLabel(computer.access, teamName)}</span>
+              </span>
+              <span className="truncate text-xs text-[color:var(--tx3)] sm:hidden">
+                {computer.agents.length ? `Agents: ${computer.agents.join(', ')}` : 'No agent yet'}
               </span>
             </span>
           </span>
         )
       } },
-      { key: 'access', header: 'Access', secondary: true, width: '11rem',
+      { key: 'access', header: 'Access', secondary: true,
         render: (computer) => <span className="text-sm text-[color:var(--tx2)]">{accessLabel(computer.access, teamName)}</span> },
-      { key: 'agents', header: 'Agents', width: '14rem', render: (computer) => computer.agents.length ? (
+      { key: 'agents', header: 'Agents', secondary: true, render: (computer) => computer.agents.length ? (
         <span className="text-sm text-[color:var(--tx2)]">{computer.agents.join(', ')}</span>
       ) : (
         <span className={`text-sm ${computer.access.kind === 'yours' ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx3)]'}`}>
           {computer.access.kind === 'yours' ? 'None yet — open it to choose' : 'None'}
         </span>
       ) },
-      { key: 'running', header: 'Running now', secondary: true, width: '8rem', align: 'right',
+      { key: 'running', header: 'Sessions', secondary: true, width: '7rem', align: 'right',
         render: (computer) => <span className="text-sm text-[color:var(--tx2)]">
-          {computer.running === 0 ? '—' : computer.running === 1 ? '1 task' : `${computer.running} tasks`}
+          {computer.running === 0 ? '—' : computer.running === 1 ? '1 running' : `${computer.running} running`}
         </span> },
     ]}
     empty={empty}
     expandable={false}
     label="Computers"
-    layout="fixed"
+    layout="auto"
     onRowClick={(computer) => onOpen(computer.id)}
     rowActionLabel={(computer) => `Open ${computer.name}`}
     rowKey={(computer) => computer.id}

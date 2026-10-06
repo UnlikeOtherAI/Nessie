@@ -54,7 +54,7 @@ export const ComputersHome = ({
     <TabBar
       ariaLabel="Computers sections"
       items={[
-        { label: firstTime ? 'Step 1 · Install' : 'Install', value: 'install' },
+        { label: 'Step 1 · Install', value: 'install' },
         { label: 'Command line', value: 'cli' },
         { count: data.computers.length, label: 'Computers', value: 'computers' },
       ]}

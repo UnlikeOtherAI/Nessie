@@ -15,7 +15,7 @@ export const ConnectItRow = ({ heading, nessieAddress, onAddComputer }: ConnectI
       <SectionLabel as="div" size="sm">{heading}</SectionLabel>
       <p className="text-sm text-[color:var(--tx2)]">
         Open Nessie Computer on that machine and choose <strong className="text-[color:var(--tx)]">Add team</strong>.
-        When it asks for your Nessie address, enter <CopyAddress address={nessieAddress} />. It then shows an
+        When it asks for Nessie’s web address, enter <CopyAddress address={nessieAddress} />. It then shows an
         eight-digit code: press Add a computer here and type the code in.
       </p>
     </div>
