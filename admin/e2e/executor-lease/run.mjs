@@ -119,7 +119,7 @@ const openContext = async (browser, { leases, width }) => {
       return respond({ ended: true, leaseId: ending[1] })
     }
     if (path === '/api/executor-availability') return respond({ candidates: [], explanations: [] })
-    if (path === '/api/executors') return respond([executor])
+    if (path === '/api/executors') return respond([{ ...executor, viewerAccess: { kind: 'team' } }])
     if (path === `/api/executors/${executorId}/access`) return respond(access)
     if (path === `/api/executors/${executorId}/leases`) return respond(state.machine)
     if (decodeURIComponent(path) === `/api/accounts/computer:${executorId}/agents`) {
