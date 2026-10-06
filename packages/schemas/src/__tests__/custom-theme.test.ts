@@ -12,8 +12,12 @@ test('example contains every token and emits validated CSS with reduced motion',
 test('unsupported properties, injected colours, inaccessible text and excessive dimensions fail', () => {
   const manifest = exampleCustomTheme()
   assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest, css: 'body{display:none}' }).success, false)
-  assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest, colors: { ...manifest.colors, accent: 'url(https://evil)' } }).success, false)
-  assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest, colors: { ...manifest.colors, tx: manifest.colors.main } }).success, false)
+  assert.equal(CustomThemeManifestSchema.safeParse({
+    ...manifest, colors: { ...manifest.colors, accent: 'url(https://evil)' },
+  }).success, false)
+  assert.equal(CustomThemeManifestSchema.safeParse({
+    ...manifest, colors: { ...manifest.colors, tx: manifest.colors.main },
+  }).success, false)
   assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest, radii: { sm: 1000 } }).success, false)
   assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest, typography: { body: 'url(font)' } }).success, false)
   const incomplete = { ...manifest.colors }; delete (incomplete as Partial<typeof incomplete>).tx
