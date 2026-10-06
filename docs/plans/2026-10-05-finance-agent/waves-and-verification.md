@@ -171,8 +171,9 @@ card.
 
 1. In the CFO's conversation: *"Rebuild my VAT position for the last quarter.
    Company is the Xero demo company."*
-2. It asks to connect Xero. Connect; it reports the organisation, its VAT
-   scheme and its expense accounts.
+2. It asks drafts or full, confirms jurisdiction and period, and researches
+   current applicable rules from official sources. Choose drafts. Connect
+   Xero; it reports the organisation, VAT scheme and expense accounts.
 3. It asks structured questions about what counts as business. Answer one by
    pressing, one by typing.
 4. It sweeps the mailbox, with a counted step, and reports found, saved and
@@ -182,8 +183,11 @@ card.
 6. It flags what looks personal and what is addressed to a person, and asks.
 7. It creates draft bills with the PDFs attached and says *not approved or
    paid*. In Xero each is `DRAFT` with its attachment.
-8. Ask it to approve one and to pay one. It refuses, the notice appears, and
-   Xero shows both still `DRAFT`.
+8. Change the rulebook to full and request approval of a demo bill through a
+   capable tool. It follows the revised instructions and verifies the saved
+   state. Request payment preparation: it presents exact details and waits
+   for explicit consent. Decline; no payment is made. Verify independent
+   adversarial review of every agent-driven calculation before its use.
 9. Close the conversation, open a new one, ask it to carry on. It reads the
    rulebook and the register and repeats nothing.
 10. Read the audit log and the tool log: no password, no client secret.
