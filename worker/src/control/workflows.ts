@@ -10,7 +10,7 @@ import {
   type WorkflowBindingScope,
   type WorkflowBindingTemplate,
 } from '@nessie/team-admin'
-import type { LedgerIdentityService } from '@nessie/runtime'
+import type { ClassifierModelClient, LedgerIdentityService } from '@nessie/runtime'
 import {
   parseChannelId,
   parseOrganizationId,
@@ -21,10 +21,8 @@ import {
 import { randomUUID } from 'node:crypto'
 import { enqueueQueueJob } from '../queue.js'
 import {
-  WORKFLOW_STEP_LEASE_HEARTBEAT_MS,
   bumpWorkflowRunAttempt,
   ensureWorkflowStepRuns,
-  heartbeatWorkflowStepLease,
   listWorkflowStepRuns,
   loadWorkflowGraph,
   markWorkflowRunFinished as markWorkflowRunFinishedRaw,
@@ -34,6 +32,7 @@ import {
   markWorkflowStepRunSkipped,
   markWorkflowStepRunStarted,
   reconcileWorkflowRunGraphSnapshot,
+  startWorkflowStepLeaseHeartbeat,
 } from '../run/workflows.js'
 import {
   executeWorkflowBuiltinTool,
@@ -44,6 +43,7 @@ import {
   emitWorkflowRunTerminalEvent,
   postWorkflowRunCard,
 } from './workflow-run-events.js'
+import { gateWorkflowStepBranch, runWorkflowClassifyStep } from './workflow-classify.js'
 import {
   evaluateWorkflowJmespathAtSink,
   executeWorkflowTransformStep,
@@ -635,6 +635,8 @@ const releaseWorkflowOverlapSlot = async (
 export const executeWorkflowRun = async (
   execution: {
     actorContext: AuthorizedActionContext
+    /** The decision model `classify` steps ask. Absent when the installation is not on Ledger. */
+    classifier?: ClassifierModelClient
     ledgerIdentity: LedgerIdentityService | null
     prisma: PrismaClient
     workflowRunId: string
@@ -785,6 +787,27 @@ export const executeWorkflowRun = async (
       return
     }
 
+    // A step on a classifier's path runs only when that outcome was chosen.
+    // Otherwise it is skipped — never failed — and the run continues, as with
+    // a falsy `when:`; a step under a skipped classifier is skipped with it.
+    const branchGate = gateWorkflowStepBranch(stepDefinition.branch, stepRuns)
+    if (branchGate === 'invalid') {
+      await markWorkflowStepRunFinished(prisma, workflow, {
+        workflowRunId,
+        stepRunId: nextStep.id,
+        success: false,
+        summary: 'Workflow step has an invalid branch, so the path it belongs to is unknown.',
+      })
+      return
+    }
+    if (branchGate === 'not_taken') {
+      await markWorkflowStepRunSkipped(prisma, {
+        stepRunId: nextStep.id,
+        summary: 'Skipped: this path was not taken.',
+      })
+      continue
+    }
+
     const bindingContext = buildWorkflowBindingContext({
       stepSnapshots: buildWorkflowStepSnapshots(stepRuns),
       workflowBindings: workflow.installation.resolvedBindings,
@@ -891,18 +914,10 @@ export const executeWorkflowRun = async (
         stepRunId: nextStep.id,
       })
 
-      // Heartbeat while the tool runs so a legitimately long call is never
-      // reclaimed; a crashed worker stops heartbeating and the reaper takes
-      // the step by its expired lease.
-      const leaseHeartbeat = setInterval(() => {
-        void heartbeatWorkflowStepLease(prisma, {
-          ownerId: leaseOwnerId,
-          stepRunId: nextStep.id,
-        }).catch((error) => {
-          console.error('[worker.workflow-step-lease] heartbeat failed', error)
-        })
-      }, WORKFLOW_STEP_LEASE_HEARTBEAT_MS)
-      leaseHeartbeat.unref()
+      const stopLeaseHeartbeat = startWorkflowStepLeaseHeartbeat(prisma, {
+        ownerId: leaseOwnerId,
+        stepRunId: nextStep.id,
+      })
 
       try {
         const toolContext: WorkflowBuiltinToolRuntimeContext = {
@@ -944,7 +959,7 @@ export const executeWorkflowRun = async (
         })
         return
       } finally {
-        clearInterval(leaseHeartbeat)
+        stopLeaseHeartbeat()
       }
 
       continue
@@ -1067,6 +1082,35 @@ export const executeWorkflowRun = async (
       })
 
       if (!transform.ok || !finishResult.continueWorkflow) {
+        return
+      }
+      continue
+    }
+
+    if (runtimeStepType === 'classify') {
+      // One typed question for the decision model. Its outcome is what the `branch` gate
+      // above reads for every step on one of this classifier's paths.
+      const classified = await runWorkflowClassifyStep({
+        actorContext,
+        classifier: execution.classifier,
+        prisma,
+        stepInput,
+        stepRun: nextStep,
+        stepSnapshots: bindingContext.stepSnapshots,
+        taintedRefs:
+          bindingContext.taintedRefs ??
+          collectWorkflowTaintedRefs(workflow.installation.resolvedBindings),
+        workflowInput: workflow.run.input,
+        workflowRunId,
+      })
+      const finishResult = await markWorkflowStepRunFinished(prisma, workflow, {
+        output: classified.ok ? classified.output : undefined,
+        workflowRunId,
+        stepRunId: nextStep.id,
+        success: classified.ok,
+        summary: classified.summary,
+      })
+      if (!classified.ok || !finishResult.continueWorkflow) {
         return
       }
       continue

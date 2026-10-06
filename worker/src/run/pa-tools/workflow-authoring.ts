@@ -26,6 +26,9 @@ import { resolveOperatorAwareMember } from './project-operator.js'
 
 const WorkflowGraphSchema = z.object({
   steps: z.array(z.object({
+    // Kept as written: the shared graph validator reads it and names what is
+    // wrong, where a schema here would drop the marker or refuse it unexplained.
+    branch: z.unknown().optional(),
     id: z.string().min(1),
     input: z.record(z.unknown()).optional(),
     title: z.string().optional(),
