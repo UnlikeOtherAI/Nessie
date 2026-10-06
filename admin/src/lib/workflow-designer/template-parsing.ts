@@ -1,4 +1,8 @@
+import { readWorkflowStepBranch, WORKFLOW_CLASSIFY_STEP_TYPE, type WorkflowStepBranch } from '@nessie/schemas'
+
 import i18n from '../../i18n/i18n'
+import { CLASSIFIER_SOURCE_ID } from './classifier'
+import { layoutWorkflowTree } from './tree-layout'
 import {
   CANVAS_NODE_GAP_X,
   CANVAS_NODE_GAP_Y,
@@ -113,15 +117,56 @@ const layoutCursor = () => {
   }
 }
 
+type LoadedWorkflowStep = {
+  branch?: unknown
+  id: string
+  input?: Record<string, unknown>
+  title?: string
+  type: string
+  when?: string
+}
+
+const branchPathKey = (branch: WorkflowStepBranch | undefined): string =>
+  branch ? JSON.stringify([branch.step, branch.outcome]) : ''
+
+/**
+ * A workflow with a classifier is a tree written depth-first, and its
+ * connections are that tree. They are read from each step's `branch` and the
+ * list order — the same facts the runner uses — never from saved layout, so
+ * the canvas cannot show a path the run would not take. Steps that share a
+ * branch chain in list order; the first on a branch hangs off its outcome.
+ */
+export const deriveWorkflowTreeConnections = (
+  steps: LoadedWorkflowStep[],
+  includedStepIds: ReadonlySet<string>,
+): WorkflowConnection[] => {
+  const lastOnPath = new Map<string, string>()
+  const connections: WorkflowConnection[] = []
+  for (const step of steps) {
+    if (!includedStepIds.has(step.id)) continue
+    const branch = readWorkflowStepBranch(step.branch)
+    const pathKey = branchPathKey(branch)
+    const previous = lastOnPath.get(pathKey)
+    if (previous) {
+      connections.push({ fromNodeId: previous, id: crypto.randomUUID(), toNodeId: step.id })
+    } else if (branch && includedStepIds.has(branch.step)) {
+      connections.push({
+        fromNodeId: branch.step,
+        fromPort: branch.outcome,
+        id: crypto.randomUUID(),
+        toNodeId: step.id,
+      })
+    }
+    lastOnPath.set(pathKey, step.id)
+  }
+  return connections
+}
+
+export const hasWorkflowClassifier = (steps: LoadedWorkflowStep[]): boolean =>
+  steps.some((step) => step.type === WORKFLOW_CLASSIFY_STEP_TYPE)
+
 export const parseWorkflowTemplate = (
-  graph: {
-    steps: Array<{
-      id: string
-      input?: Record<string, unknown>
-      title?: string
-      type: string
-    }>
-  },
+  graph: { steps: LoadedWorkflowStep[] },
   triggers: unknown,
 ): ParsedWorkflowTemplate => {
   const loadedStepOrder = graph.steps.map((step) => step.id)
@@ -130,15 +175,20 @@ export const parseWorkflowTemplate = (
   // buildWorkflowGraph, so a load → save cycle never drops them.
   const preservedSteps = graph.steps
     .filter((step) => getWorkflowCanvasNodeType(step.type) === null)
-    .map((step) => ({
-      id: step.id,
-      input: step.input,
-      title: step.title,
-      type: step.type,
-    }))
+    .map((step) => {
+      const branch = readWorkflowStepBranch(step.branch)
+      return {
+        ...(branch ? { branch } : {}),
+        id: step.id,
+        input: step.input,
+        title: step.title,
+        type: step.type,
+        ...(step.when ? { when: step.when } : {}),
+      }
+    })
 
   const cursor = layoutCursor()
-  const parsedNodes = graph.steps.flatMap((step) => {
+  const cursorNodes = graph.steps.flatMap((step) => {
     const stepType = getWorkflowCanvasNodeType(step.type)
     if (!stepType) {
       return []
@@ -172,15 +222,38 @@ export const parseWorkflowTemplate = (
               ? String(readWorkflowStepConfig(step).toolName ?? step.id)
               : stepType === 'transform'
                 ? 'transform'
-                : step.id),
+                : stepType === 'classifier'
+                  ? CLASSIFIER_SOURCE_ID
+                  : step.id),
         type: stepType,
+        ...(step.when ? { when: step.when } : {}),
         x: position.x,
         y: position.y,
       } satisfies WorkflowCanvasNode,
     ]
   })
 
-  const parsedConnections = parsedNodes.flatMap((node) => {
+  // A classifier's paths are semantics, not layout: every connection of a
+  // workflow that has one is read from the steps, and none is implied by the
+  // sequence, which would draw an edge across a fork.
+  const isTree = hasWorkflowClassifier(graph.steps)
+  // An agent-authored tree has no saved positions; one row would pile its
+  // paths on top of each other, so it is laid out as the tree it is. A
+  // workflow somebody arranged keeps its layout.
+  const isUnplaced = graph.steps.every((step) => {
+    const position = readSerializedNode(
+      isRecord(step.input) ? step.input.workflowDesigner : undefined,
+    ).position
+    return typeof position?.x !== 'number' || typeof position.y !== 'number'
+  })
+  const treeConnections = isTree
+    ? deriveWorkflowTreeConnections(graph.steps, new Set(cursorNodes.map((node) => node.id)))
+    : []
+  const parsedNodes = isTree && isUnplaced
+    ? layoutWorkflowTree(cursorNodes, treeConnections).nodes
+    : cursorNodes
+
+  const layoutConnections = () => parsedNodes.flatMap((node) => {
     const step = graph.steps.find((candidate) => candidate.id === node.id)
     const serializedNode = readSerializedNode(
       isRecord(step?.input) ? step.input.workflowDesigner : undefined,
@@ -198,6 +271,7 @@ export const parseWorkflowTemplate = (
         : [],
     )
   })
+  const parsedConnections = isTree ? treeConnections : layoutConnections()
 
   // The runner executes the saved sequence, so where the author never drew
   // an edge the canvas draws that sequence: each step that nothing leaves is
@@ -205,7 +279,7 @@ export const parseWorkflowTemplate = (
   // therefore reads as the chain it is, and re-saving it keeps its order.
   const leaving = new Set(parsedConnections.map((connection) => connection.fromNodeId))
   const entering = new Set(parsedConnections.map((connection) => connection.toNodeId))
-  const implicitConnections = parsedNodes.flatMap((node, index) => {
+  const implicitConnections = isTree ? [] : parsedNodes.flatMap((node, index) => {
     const next = parsedNodes[index + 1]
     if (!next || leaving.has(node.id) || entering.has(next.id)) {
       return []

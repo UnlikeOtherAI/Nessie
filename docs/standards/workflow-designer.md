@@ -110,6 +110,10 @@ is about the picture a person works in.
   author did connect keeps its edge and gets no implicit one. This is the
   truthfulness rule of W11 read the other way: the canvas draws exactly what
   executes, and nothing it draws fails to execute.
+- A workflow with a **classifier** is a tree, not a chain, and none of its
+  connections is implied: every one is read from the steps' own `branch`, and
+  one with no saved positions is laid out as that tree, an outcome to a row.
+  See [the workflow classifier standard](workflow-classifier.md).
 
 ## A step
 
@@ -122,10 +126,16 @@ is about the picture a person works in.
   step ("Drag to position…") is said nowhere on the canvas; the empty canvas
   says once how to move around.
 - Kinds and colours are `nodeThemes` in `lib/workflow-designer/constants.ts`:
-  a trigger is `--warning`, a tool `--info`, a transform `--success`, an agent
-  `--accent`, each a semantic token mixed onto the canvas's light
-  `--surface-inverse` so it reads in every theme. The icons are the library's
-  own marks (`zap`, `tools`, `arrowRightLeft`, `bot`), never a second drawing.
+  a trigger is `--warning`, a tool `--info`, a transform `--success`, a
+  classifier `--thinking`, an agent `--accent`, each a semantic token mixed
+  onto the canvas's light `--surface-inverse` so it reads in every theme. The
+  icons are the library's own marks (`zap`, `tools`, `arrowRightLeft`,
+  `listTree`, `bot`), never a second drawing.
+- A **classifier** is the one card that is not one size. Under its name it
+  lists its paths out, a connector and a "+" to each, and names the outcomes
+  that stop; `getNodeHeight` in `lib/workflow-designer/geometry.ts` is its
+  height, and everything that measures a step — the bounds the view fits, the
+  pan that keeps a step in sight — asks there rather than assuming 56.
 - A **trigger** has a rounded leading edge and no input handle, because
   nothing runs before it. Every other step has an **input** on its left edge
   (a short bar) and every step an **output** on its right edge (a circle,
@@ -164,8 +174,8 @@ is about the picture a person works in.
   `buildStepMenuItems`, `buildStepGroupItems`) — and three doorways to it:
   - **the palette** on the canvas's left edge (`WorkflowStepPalette.tsx`):
     first the two pointer tools, the arrow and the hand (above), then a tile
-    per kind — Triggers, Tools, Transform, Agents — in the colour its steps
-    wear, with its name under it. Pressing a kind opens a flyout of that
+    per kind — Triggers, Tools, Transform, Classifier, Agents — in the colour
+    its steps wear, with its name under it. Pressing a kind opens a flyout of that
     kind's steps beside it, and the chosen step lands in the middle of the
     view, selected. It is the persistent, labelled doorway a first-time person
     sees; the empty canvas's words point at it;

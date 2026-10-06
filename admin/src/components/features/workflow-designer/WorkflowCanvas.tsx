@@ -65,12 +65,13 @@ type WorkflowCanvasProps = {
     event: ReactPointerEvent<HTMLDivElement>,
     nodeId: string,
   ) => void
-  onNodeAddAfter?: (nodeId: string, element: HTMLElement) => void
+  onNodeAddAfter?: (nodeId: string, element: HTMLElement, port?: string) => void
   onNodeRemove?: (nodeId: string) => void
   onConnectionStart: (
     event: ReactPointerEvent<HTMLButtonElement>,
     nodeId: string,
     startHandleKind: 'input' | 'output',
+    port?: string,
   ) => void
   onConnectionDelete: (connectionId: string) => void
   /** Uses the exact graph renderer without any editing affordances. */

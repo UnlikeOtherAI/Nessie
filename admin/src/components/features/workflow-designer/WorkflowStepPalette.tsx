@@ -9,15 +9,16 @@ import { Icon, type IconName } from '../../primitives/icons'
  * The tool palette on the canvas's left edge (docs/standards/workflow-designer.md
  * → "Adding a step", "The canvas moves"): first the two pointer tools — the
  * arrow that selects and drags steps, the hand that moves the canvas — then
- * the four kinds of step, each a small tile in the colour its steps wear with
- * its name under it; pressing one opens a flyout of that kind's steps beside
- * it. The palette stands on the floor, outside the world layer, so it never
+ * the kinds of step, each a small tile in the colour its steps wear with its
+ * name under it; pressing one opens a flyout of that kind's steps beside it.
+ * The palette stands on the floor, outside the world layer, so it never
  * scales, and its tiles are 44 px under a finger (`.workflow-palette-item`
  * in `styles.css`).
  */
 
 const KIND_FOR_GROUP: Record<string, WorkflowCanvasNodeType> = {
   agents: 'agent',
+  classifier: 'classifier',
   tools: 'tool',
   transform: 'transform',
   trigger: 'trigger',

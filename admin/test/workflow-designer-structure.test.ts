@@ -80,7 +80,7 @@ test('W11: a single forward chain is accepted', () => {
   )
 })
 
-test('W11: analysis requires exactly one connected chain', () => {
+test('W11: analysis requires exactly one connected tree', () => {
   const a = node('a')
   const b = node('b')
   const c = node('c')
@@ -91,8 +91,8 @@ test('W11: analysis requires exactly one connected chain', () => {
     connection('a', 'b'),
     connection('b', 'c'),
   ])
-  assert.equal(chain.kind, 'chain')
-  if (chain.kind === 'chain') {
+  assert.equal(chain.kind, 'tree')
+  if (chain.kind === 'tree') {
     assert.deepEqual(chain.orderedNodes.map((entry) => entry.id), ['a', 'b', 'c'])
   }
 
@@ -264,7 +264,7 @@ test('a sequence saved without canvas edges loads as the chain the runner execut
     parsed.nodes.filter((node) => node.type !== 'trigger'),
     parsed.connections.filter((connection) => connection.fromNodeId !== 'hourly'),
   )
-  assert.equal(structure.kind, 'chain')
+  assert.equal(structure.kind, 'tree')
 
   // A step the author did connect keeps its edge and gets no implicit one.
   const mixed = parseWorkflowTemplate(

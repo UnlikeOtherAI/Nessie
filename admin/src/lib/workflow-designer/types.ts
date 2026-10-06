@@ -1,6 +1,6 @@
 import type { ScreenBarIcon } from '@nessie/screen-bar'
 
-export type WorkflowCanvasNodeType = 'agent' | 'tool' | 'transform' | 'trigger'
+export type WorkflowCanvasNodeType = 'agent' | 'classifier' | 'tool' | 'transform' | 'trigger'
 
 /** One row of the Add step menu: a step to place, or a doorway to make a new source. */
 export type StepMenuItem = {
@@ -36,18 +36,25 @@ export type WorkflowCanvasNode = {
   rawStepInput?: Record<string, unknown>
   sourceId: string
   type: WorkflowCanvasNodeType
+  // A step-level `when:` guard as loaded. The canvas does not edit it; it is
+  // carried so a load → save cycle keeps it.
+  when?: string
   x: number
   y: number
 }
 
 export type WorkflowConnection = {
   fromNodeId: string
+  // The classifier outcome this connection leaves by. Absent for every other
+  // node type, which has one connector.
+  fromPort?: string
   id: string
   toNodeId: string
 }
 
 export type WorkflowConnectionCandidate = {
   fromNodeId: string
+  fromPort?: string
   toNodeId: string
 }
 
@@ -61,6 +68,7 @@ export type WorkflowDraftConnection = {
   color: string
   startHandleKind: 'input' | 'output'
   startNodeId: string
+  startPort?: string
   startX: number
   startY: number
   x: number
@@ -70,6 +78,7 @@ export type WorkflowDraftConnection = {
 export type WorkflowHoveredHandle = {
   kind: 'input' | 'output'
   nodeId: string
+  port?: string
 }
 
 export type WorkflowDesignerDraft = {

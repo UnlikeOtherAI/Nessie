@@ -5,12 +5,13 @@ import { WORKFLOW_TRIGGER_TYPE_LABELS } from '../../../lib/workflow-designer/con
 import type { WorkflowCanvasNode } from '../../../lib/workflow-designer/types'
 import type { ChannelRecord } from '../../../lib/api-client'
 import { Notice } from '../../primitives/Notice'
+import { WorkflowClassifierFields } from './WorkflowClassifierFields'
 
 /**
  * The fields a step's kind needs: a channel, an instruction and a subject for
  * an agent; the tool's own arguments for a tool; an expression and a source
- * for a transform; and, for a trigger, the sentence that says the real
- * schedule lives elsewhere. Configuration the runtime will reject is flagged
+ * for a transform; the question and its outcomes for a classifier; and, for
+ * a trigger, the sentence that says the real schedule lives elsewhere. Configuration the runtime will reject is flagged
  * while designing, not discovered when the run fails.
  *
  * The step settings sit on the designer's light whiteboard surface
@@ -157,6 +158,10 @@ export const WorkflowNodeConfigFields = ({
         ) : null}
       </div>
     )
+  }
+
+  if (node.type === 'classifier') {
+    return <WorkflowClassifierFields config={config} onConfigPatch={onConfigPatch} />
   }
 
   if (node.type === 'transform') {

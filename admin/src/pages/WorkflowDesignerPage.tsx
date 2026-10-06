@@ -28,9 +28,10 @@ import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useWorkflowStepSamples } from '../facades/workflows/hooks'
 import {
   CANVAS_NODE_GAP_X,
+  CANVAS_NODE_HANDLE_Y,
   CANVAS_NODE_HEIGHT,
-  CANVAS_NODE_WIDTH,
 } from '../lib/workflow-designer/constants'
+import { getNodeOutputAnchor } from '../lib/workflow-designer/geometry'
 import type { StepMenuItem } from '../lib/workflow-designer/types'
 import type { CanvasPoint } from '../lib/workflow-designer/viewport'
 import { useWorkflowCanvasInteractions } from './workflow-designer/useWorkflowCanvasInteractions'
@@ -166,10 +167,14 @@ export const WorkflowDesignerPage = () => {
     if (target.kind === 'after') {
       const after = nodes.find((node) => node.id === target.nodeId)
       if (after) {
+        // Level with the connector it leaves: a step's one output, or the
+        // classifier outcome whose "+" was pressed.
+        const anchor = getNodeOutputAnchor(after, target.port)
         addNodeFromItem(item, {
           afterNodeId: after.id,
-          x: after.x + CANVAS_NODE_WIDTH + CANVAS_NODE_GAP_X,
-          y: after.y,
+          afterPort: target.port,
+          x: anchor.x + CANVAS_NODE_GAP_X,
+          y: anchor.y - CANVAS_NODE_HANDLE_Y,
         })
       }
       return
@@ -345,7 +350,7 @@ export const WorkflowDesignerPage = () => {
           stepRunsByNodeId={testRun.stepRunsByNodeId}
           dragStateRef={canvas.dragStateRef}
           onNodePointerDown={canvas.handleNodePointerDown}
-          onNodeAddAfter={(nodeId, element) => openMenuFor(element, { kind: 'after', nodeId })}
+          onNodeAddAfter={(nodeId, element, port) => openMenuFor(element, { kind: 'after', nodeId, port })}
           onNodeRemove={setPendingRemoval}
           onConnectionStart={canvas.handleConnectionStart}
           onConnectionDelete={canvas.handleConnectionDelete}

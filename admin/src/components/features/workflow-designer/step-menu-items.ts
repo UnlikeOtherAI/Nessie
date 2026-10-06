@@ -4,8 +4,8 @@ import type { CanvasPoint } from '../../../lib/workflow-designer/viewport'
 
 /**
  * The Add step menu (docs/standards/workflow-designer.md → "Adding a step"):
- * one shared context menu whose first level is the four kinds of step —
- * Triggers, Tools, Transform, Agents — and whose second level is the steps of
+ * one shared context menu whose first level is the kinds of step —
+ * Triggers, Tools, Transform, Classifier, Agents — and whose second level is the steps of
  * that kind, so the list is never long. It opens where the work is: at a
  * right-click or long press on the canvas, beside the "+" on a step's open
  * output, or from the empty canvas's own button. Which of those opened it is
@@ -19,8 +19,8 @@ export type StepMenuTarget =
   | { kind: 'center' }
   /** A palette tile: that kind's steps, landing in the middle of the view. */
   | { kind: 'palette'; group: string }
-  /** The "+" on a step's open output: placed after it and connected. */
-  | { kind: 'after'; nodeId: string }
+  /** The "+" on a step's open output — a classifier's is an outcome's: placed after it and connected. */
+  | { kind: 'after'; nodeId: string; port?: string }
   /** A right-click or long press on a step: the step's own actions. */
   | { kind: 'node'; nodeId: string }
 

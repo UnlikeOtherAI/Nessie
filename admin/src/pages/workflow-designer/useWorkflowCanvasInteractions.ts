@@ -127,6 +127,7 @@ export const useWorkflowCanvasInteractions = ({
             ...currentConnections,
             {
               fromNodeId: candidateConnection.fromNodeId,
+              ...(candidateConnection.fromPort ? { fromPort: candidateConnection.fromPort } : {}),
               id: crypto.randomUUID(),
               toNodeId: candidateConnection.toNodeId,
             },
@@ -233,6 +234,9 @@ export const useWorkflowCanvasInteractions = ({
                   | 'input'
                   | 'output',
                 nodeId: hoveredHandleElement.dataset.workflowNodeId ?? '',
+                ...(hoveredHandleElement.dataset.workflowPort
+                  ? { port: hoveredHandleElement.dataset.workflowPort }
+                  : {}),
               }
             : null
 
@@ -329,6 +333,7 @@ export const useWorkflowCanvasInteractions = ({
     event: ReactPointerEvent<HTMLButtonElement>,
     nodeId: string,
     startHandleKind: 'input' | 'output',
+    port?: string,
   ) => {
     event.preventDefault()
     event.stopPropagation()
@@ -341,7 +346,7 @@ export const useWorkflowCanvasInteractions = ({
     const startAnchor =
       startHandleKind === 'input'
         ? getNodeInputAnchor(node)
-        : getNodeOutputAnchor(node)
+        : getNodeOutputAnchor(node, port)
     const point = toWorld(event.clientX, event.clientY)
 
     setHoveredConnectionId(null)
@@ -350,6 +355,7 @@ export const useWorkflowCanvasInteractions = ({
       color: nodeThemes[node.type].border,
       startHandleKind,
       startNodeId: nodeId,
+      ...(port ? { startPort: port } : {}),
       startX: startAnchor.x,
       startY: startAnchor.y,
       x: point.x,

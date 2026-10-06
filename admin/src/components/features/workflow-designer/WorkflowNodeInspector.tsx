@@ -101,6 +101,7 @@ export const WorkflowNodeInspector = ({
       className="flex h-full min-h-0 flex-col bg-[var(--surface-inverse)] text-[var(--ink)]"
       data-testid="workflow-step-settings"
     >
+      {/* The panel's own title row, not a screen header: a screen's is ScreenHeader. */}
       <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] py-2 pl-4 pr-2">
         <h2 className="text-sm font-semibold" id={titleId}>
           {t('stepSettings')}
