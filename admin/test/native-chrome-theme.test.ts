@@ -109,6 +109,8 @@ test('every rule that re-scopes chrome tokens also reaches the native palette el
   assert.match(nessieChrome, /\[data-theme="nessie"\]/)
   assert.match(nessieChrome, /\[data-theme\^="custom:"\]/)
   assert.match(nessieChrome, /\.admin-frame > \.native-chrome-palette/)
+  assert.match(nessieChrome, /\.phone-contextual-root/)
+  assert.match(styles, /\.phone-contextual-root > header \{\s+background: var\(--rail\);/)
   assert.match(nessieChrome, /\.focus-mode, \.focus-mode \*, \.overlays-focus-mode, \.overlays-focus-mode \*/)
   assert.match(styles, /--navigation-rail: #0b172a;/)
 
