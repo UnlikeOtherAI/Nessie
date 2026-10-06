@@ -8,8 +8,9 @@ import {
 } from '../../src/components/features/executors/home/AddComputerDialog'
 import { ComputerPage } from '../../src/components/features/executors/home/ComputerPage'
 import { ComputersHome } from '../../src/components/features/executors/home/ComputersHome'
+import type { ComputerDetail } from '../../src/components/features/executors/home/computer-page-model'
 import type {
-  ComputerDetail, ComputerOs, ComputerSummary, ComputersHomeData, ComputersShell, DownloadsManifest,
+  ComputerOs, ComputerSummary, ComputersHomeData, ComputersShell, DownloadsManifest,
 } from '../../src/components/features/executors/home/computers-home-model'
 import type { UserRecord } from '../../src/lib/api-client'
 import { initializeLocalization } from '../../src/i18n/i18n'

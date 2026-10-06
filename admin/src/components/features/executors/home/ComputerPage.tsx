@@ -10,8 +10,8 @@ import { ComputerActivityTab } from './ComputerActivityTab'
 import { ComputerOverviewTab } from './ComputerOverviewTab'
 import { ComputerSessionsTab } from './ComputerSessionsTab'
 import { ComputerSharingTab } from './ComputerSharingTab'
-import { OS_LABELS, type ComputerDetail } from './computers-home-model'
-import { accessLabel, lastSeen, PRESENCE } from './ComputersTable'
+import type { ComputerDetail } from './computer-page-model'
+import { useComputerWords } from './computer-presentation'
 
 export const COMPUTER_TABS = ['overview', 'agents', 'people', 'sessions', 'activity'] as const
 export type ComputerTab = (typeof COMPUTER_TABS)[number]
@@ -33,7 +33,8 @@ export type ComputerPageProps = {
  */
 export const ComputerPage = ({ computer, now = Date.now(), onBack, teamName, users }: ComputerPageProps) => {
   const [tab, setTab] = useTabParam('tab', COMPUTER_TABS, 'overview')
-  const presence = PRESENCE[computer.presence]
+  const words = useComputerWords()
+  const presence = words.presence(computer.presence)
   const mine = computer.access.kind === 'yours'
   const approvals = computer.drafts.length
   const actions: PageHeaderAction[] = [{
@@ -65,9 +66,9 @@ export const ComputerPage = ({ computer, now = Date.now(), onBack, teamName, use
           <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx3)]">
             <Pill height="control" title={presence.title} tone={presence.tone} uppercase={false}>{presence.label}</Pill>
             <span>
-              {OS_LABELS[computer.os]}
-              {computer.presence === 'online' ? '' : ` · last seen ${lastSeen(computer.lastSeenAt, now)}`}
-              {' · '}{accessLabel(computer.access, teamName)}
+              {words.os(computer.os)}
+              {computer.presence === 'online' ? '' : ` · last seen ${words.ago(computer.lastSeenAt, now)}`}
+              {' · '}{words.access(computer.access, teamName)}
             </span>
           </div>
           <TabBar

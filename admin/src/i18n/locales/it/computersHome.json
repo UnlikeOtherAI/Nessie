@@ -1,3 +1,32 @@
 {
-  "title": "Computer"
+  "title": "Computer",
+  "os": {
+    "linux": "Linux",
+    "macos": "Mac",
+    "windows": "PC Windows"
+  },
+  "presence": {
+    "offline": {
+      "label": "Offline",
+      "title": "In stop, oppure Nessie Computer non è in esecuzione. Il lavoro attende che torni."
+    },
+    "online": {
+      "label": "Online",
+      "title": "Connesso. Gli agenti che consenti possono usarlo ora."
+    },
+    "paused": {
+      "label": "Disattivato",
+      "title": "In pausa qui in Nessie. Gli agenti non possono usarlo finché qualcuno non lo riattiva."
+    }
+  },
+  "ago": {
+    "never": "mai visto",
+    "now": "proprio ora"
+  },
+  "access": {
+    "yours": "Tuo",
+    "person": "Condiviso da {{name}}",
+    "team": "Tutti in {{team}}",
+    "project": "Progetto: {{project}}"
+  }
 }

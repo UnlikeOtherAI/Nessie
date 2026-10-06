@@ -1,3 +1,32 @@
 {
-  "title": "Ordenadores"
+  "title": "Ordenadores",
+  "os": {
+    "linux": "Linux",
+    "macos": "Mac",
+    "windows": "PC con Windows"
+  },
+  "presence": {
+    "offline": {
+      "label": "Sin conexión",
+      "title": "En reposo, o Nessie Computer no se está ejecutando allí. El trabajo espera hasta que vuelva."
+    },
+    "online": {
+      "label": "En línea",
+      "title": "Conectado. Los agentes que permitas pueden usarlo ahora."
+    },
+    "paused": {
+      "label": "Desactivado",
+      "title": "En pausa aquí en Nessie. Los agentes no pueden usarlo hasta que alguien lo vuelva a activar."
+    }
+  },
+  "ago": {
+    "never": "aún no visto",
+    "now": "ahora mismo"
+  },
+  "access": {
+    "yours": "Tuyo",
+    "person": "Compartido por {{name}}",
+    "team": "Todos en {{team}}",
+    "project": "Proyecto: {{project}}"
+  }
 }

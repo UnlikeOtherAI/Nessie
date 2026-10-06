@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Switch } from '../../../primitives/Switch'
 import { Section } from '../../../shared/PageBody'
 import { Row, RowList } from '../../../shared/RowList'
-import type { ComputerDetail } from './computers-home-model'
+import type { ComputerDetail } from './computer-page-model'
 
 /** Which agents may use this computer: one switch per agent, saved the moment it moves. */
 export const ComputerAgentsTab = ({ computer, mine }: { computer: ComputerDetail; mine: boolean }) => {

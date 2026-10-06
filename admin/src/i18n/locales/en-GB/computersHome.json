@@ -1,3 +1,32 @@
 {
-  "title": "Computers"
+  "title": "Computers",
+  "os": {
+    "linux": "Linux",
+    "macos": "Mac",
+    "windows": "Windows PC"
+  },
+  "presence": {
+    "offline": {
+      "label": "Offline",
+      "title": "Asleep, or Nessie Computer is not running there. Work waits until it is back."
+    },
+    "online": {
+      "label": "Online",
+      "title": "Connected. Agents you allow can use it now."
+    },
+    "paused": {
+      "label": "Turned off",
+      "title": "Paused here in Nessie. Agents cannot use it until someone turns it back on."
+    }
+  },
+  "ago": {
+    "never": "not seen yet",
+    "now": "just now"
+  },
+  "access": {
+    "yours": "Yours",
+    "person": "Shared by {{name}}",
+    "team": "Everyone in {{team}}",
+    "project": "Project: {{project}}"
+  }
 }

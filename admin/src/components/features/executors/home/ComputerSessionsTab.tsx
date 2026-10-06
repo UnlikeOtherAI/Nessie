@@ -1,8 +1,8 @@
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { Section } from '../../../shared/PageBody'
 import { Row, RowList } from '../../../shared/RowList'
-import type { ComputerDetail, ComputerSession } from './computers-home-model'
-import { lastSeen } from './ComputersTable'
+import type { ComputerDetail, ComputerSession } from './computer-page-model'
+import { useComputerWords } from './computer-presentation'
 
 const STATUS: Record<ComputerSession['status'], { label: string; tone: PillTone }> = {
   done: { label: 'Finished', tone: 'muted' },
@@ -11,12 +11,13 @@ const STATUS: Record<ComputerSession['status'], { label: string; tone: PillTone 
   working: { label: 'Working', tone: 'success' },
 }
 
-const SessionRow = ({ now, session }: { now: number; session: ComputerSession }) => (
-  <Row
+const SessionRow = ({ now, session }: { now: number; session: ComputerSession }) => {
+  const words = useComputerWords()
+  return <Row
     onClick={() => undefined}
     subtitle={[
       `${session.agent} · ${session.program}`,
-      `started ${lastSeen(session.startedAt, now)}`,
+      `started ${words.ago(session.startedAt, now)}`,
       session.viewers.length ? `${session.viewers.join(', ')} can watch` : null,
       session.status === 'failed' ? 'open it to see why' : null,
     ].filter(Boolean).join(' · ')}
@@ -27,7 +28,7 @@ const SessionRow = ({ now, session }: { now: number; session: ComputerSession })
       </span>
     }
   />
-)
+}
 
 /**
  * Sessions: the command windows and coding tools agents opened on this

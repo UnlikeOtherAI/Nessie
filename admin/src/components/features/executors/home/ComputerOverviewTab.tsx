@@ -1,8 +1,8 @@
 import { Icon, type IconName } from '../../../primitives/icons'
 import { Section } from '../../../shared/PageBody'
 import type { ComputerTab } from './ComputerPage'
-import type { ComputerDetail } from './computers-home-model'
-import { lastSeen, PRESENCE } from './ComputersTable'
+import type { ComputerDetail } from './computer-page-model'
+import { useComputerWords } from './computer-presentation'
 
 type ComputerOverviewTabProps = {
   computer: ComputerDetail
@@ -37,7 +37,8 @@ const AllowedList = ({ icon, items, label, none }: AllowedListProps) => (
  * page, each a link to its tab.
  */
 export const ComputerOverviewTab = ({ computer, mine, now, onShowTab, teamName }: ComputerOverviewTabProps) => {
-  const presence = PRESENCE[computer.presence]
+  const words = useComputerWords()
+  const presence = words.presence(computer.presence)
   const nothingAllowed = Object.values(computer.allowed).every((items) => items.length === 0)
   const link = 'text-[color:var(--lnk)] hover:underline'
   return (
@@ -46,7 +47,7 @@ export const ComputerOverviewTab = ({ computer, mine, now, onShowTab, teamName }
         <Section title="Right now">
           <p className="text-sm text-[color:var(--tx2)]">
             <strong className="text-[color:var(--tx)]">{presence.label}.</strong> {presence.title}
-            {computer.presence === 'online' ? '' : ` Last seen ${lastSeen(computer.lastSeenAt, now)}.`}
+            {computer.presence === 'online' ? '' : ` Last seen ${words.ago(computer.lastSeenAt, now)}.`}
           </p>
           <p className="text-sm text-[color:var(--tx2)]">
             {computer.running === 0 ? 'No session is running on it.'
