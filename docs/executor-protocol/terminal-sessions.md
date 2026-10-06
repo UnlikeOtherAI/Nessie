@@ -2,10 +2,9 @@
 
 The home is **Admin › Computers › Sessions**. It lists the latest 200 sessions the
 person owns or has been explicitly invited to view, across their organisation.
-An executor's **Sessions** tab reuses that list, filtered to that machine, as
-"Sessions you can open". **View session** beside an open Local apps session,
-and the `viewPath` returned by an agent's session tools, open the same detail
-page, whose Back returns to wherever it was opened from (the sessions list for
+A computer's **Sessions** tab reads that list, filtered to that machine, and
+joins it to the machine's own report. **Watch** beside a session, and the
+`viewPath` returned by an agent's session tools, open the same detail page, whose Back returns to wherever it was opened from (the sessions list for
 a pasted link). Opening a page never
 starts a process.
 

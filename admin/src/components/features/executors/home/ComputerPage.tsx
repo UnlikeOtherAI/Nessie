@@ -1,8 +1,12 @@
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useTabParam } from '../../../../navigation/useTabParam'
+import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { TabBar } from '../../../primitives/TabBar'
 import type { UserRecord } from '../../../../lib/api-client'
-import type { PageHeaderAction } from '../../../shared/page-header-action-types'
+import { FormError } from '../../../shared/FormActions'
+import type { PageHeaderMenuItem } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { OsGlyph } from './computer-glyphs'
 import { ComputerAgentsTab } from './ComputerAgentsTab'
@@ -10,51 +14,55 @@ import { ComputerActivityTab } from './ComputerActivityTab'
 import { ComputerOverviewTab } from './ComputerOverviewTab'
 import { ComputerSessionsTab } from './ComputerSessionsTab'
 import { ComputerSharingTab } from './ComputerSharingTab'
-import type { ComputerDetail } from './computer-page-model'
+import type { ComputerDetail, ComputerPageActions } from './computer-page-model'
+import { useComputerStatus } from './computer-page-words'
 import { useComputerWords } from './computer-presentation'
 
 export const COMPUTER_TABS = ['overview', 'agents', 'people', 'sessions', 'activity'] as const
 export type ComputerTab = (typeof COMPUTER_TABS)[number]
 
 export type ComputerPageProps = {
+  actions: ComputerPageActions
   computer: ComputerDetail
+  /** The last change the page asked for failed, in words. */
+  error?: string | null
   now?: number
   onBack: () => void
+  /** A change is on its way; controls that would race it wait. */
+  pending?: boolean
+  /** Controls that read their own data and have no place in the page's model. */
+  slots?: { activity?: ReactNode; overview?: ReactNode; sessionsFooter?: ReactNode }
   teamName: string
   users: UserRecord[]
 }
 
 /**
  * One computer: what it is doing and what it may do, in the person's words.
- * Overview answers "can an agent use it, for what?"; Agents and Sharing are
- * the two things decided here; Sessions is what is running or ran; Changes is
- * what waits for the person. The lifecycle lives in the Computer menu, named
+ * Overview answers "can an agent use it, for what?"; Agents and People are
+ * the two things decided here; Sessions is what is running or ran; Activity is
+ * what waits for the person. The lifecycle lives in the header's menu, named
  * as actions a person would say: Turn off, Disconnect, Remove.
  */
-export const ComputerPage = ({ computer, now = Date.now(), onBack, teamName, users }: ComputerPageProps) => {
+export const ComputerPage = ({
+  actions, computer, error = null, now = Date.now(), onBack, pending = false, slots = {}, teamName, users,
+}: ComputerPageProps) => {
+  const { t } = useTranslation('computerPage')
   const [tab, setTab] = useTabParam('tab', COMPUTER_TABS, 'overview')
   const words = useComputerWords()
-  const presence = words.presence(computer.presence)
-  const mine = computer.access.kind === 'yours'
-  const approvals = computer.drafts.length
-  const actions: PageHeaderAction[] = [{
-    id: 'computer', kind: 'menu', label: 'Turn off or remove', priority: 20, items: [
-      computer.presence === 'paused'
-        ? { id: 'resume', label: 'Turn on', onSelect: () => undefined }
-        : { id: 'pause', label: 'Turn off for now', onSelect: () => undefined },
-      { id: 'disconnect', label: 'Disconnect', onSelect: () => undefined },
-      { id: 'sep', kind: 'separator' },
-      { id: 'remove', label: 'Remove from Nessie', onSelect: () => undefined },
-    ],
-  }]
+  const status = useComputerStatus(computer)
+  const menu: PageHeaderMenuItem[] = computer.lifecycle.flatMap((action): PageHeaderMenuItem[] => [
+    ...(action === 'remove' && computer.lifecycle.length > 1 ? [{ id: 'sep', kind: 'separator' as const }] : []),
+    { disabled: pending, id: action, label: t(`lifecycle.${action}`), onSelect: () => actions.onLifecycle(action) },
+  ])
+  const count = (value: number) => (value > 0 ? { count: value } : {})
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
-        actions={actions}
-        backLabel="Back to Computers"
+        actions={menu.length ? [{ id: 'computer', kind: 'menu', label: t('lifecycle.menu'), priority: 20, items: menu }] : []}
+        backLabel={t('back')}
         leading={
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[color:var(--overlay-weak)] text-[color:var(--tx2)]">
-            <OsGlyph className="h-4 w-4" os={computer.os} />
+            {computer.os ? <OsGlyph className="h-4 w-4" os={computer.os} /> : <Icon name="computer" size="sm" />}
           </span>
         }
         onBack={onBack}
@@ -64,33 +72,47 @@ export const ComputerPage = ({ computer, now = Date.now(), onBack, teamName, use
         {/* Below the header's rule, like every page: the status row, then the strip. */}
         <div className="mb-6 grid gap-3">
           <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx3)]">
-            <Pill height="control" title={presence.title} tone={presence.tone} uppercase={false}>{presence.label}</Pill>
+            <Pill height="control" title={status.title} tone={status.tone} uppercase={false}>{status.label}</Pill>
             <span>
-              {words.os(computer.os)}
-              {computer.presence === 'online' ? '' : ` · last seen ${words.ago(computer.lastSeenAt, now)}`}
-              {' · '}{words.access(computer.access, teamName)}
+              {[
+                computer.os ? words.os(computer.os) : null,
+                computer.presence === 'online' ? null : t('status.lastSeen', { ago: words.ago(computer.lastSeenAt, now) }),
+                computer.access ? words.access(computer.access, teamName) : null,
+              ].filter(Boolean).join(' · ')}
             </span>
           </div>
           <TabBar
-            ariaLabel="Computer sections"
+            ariaLabel={t('tabs.label')}
             collapse="never"
             items={[
-              { label: 'Overview', value: 'overview' },
-              { count: computer.agents.length, label: 'Agents', value: 'agents' },
-              { label: 'People', value: 'people' },
-              { count: computer.running, label: 'Sessions', value: 'sessions' },
-              { count: approvals, label: 'Activity', value: 'activity' },
+              { label: t('tabs.overview'), value: 'overview' },
+              { ...(computer.canManage ? count(computer.agents.length) : {}), label: t('tabs.agents'), value: 'agents' },
+              { label: t('tabs.people'), value: 'people' },
+              { ...count(computer.running), label: t('tabs.sessions'), value: 'sessions' },
+              { ...count(computer.drafts.length), label: t('tabs.activity'), value: 'activity' },
             ]}
             onChange={setTab}
             value={tab}
           />
+          <FormError>{error}</FormError>
         </div>
-        {tab === 'overview' ? <ComputerOverviewTab computer={computer} mine={mine} now={now} onShowTab={setTab} teamName={teamName} /> : null}
-        {tab === 'agents' ? <ComputerAgentsTab computer={computer} mine={mine} /> : null}
-        {tab === 'people' ? <ComputerSharingTab computer={computer} mine={mine} teamName={teamName} users={users} /> : null}
-        {tab === 'sessions' ? <ComputerSessionsTab computer={computer} mine={mine} now={now} /> : null}
-        {tab === 'activity' ? <ComputerActivityTab computer={computer} mine={mine} now={now} /> : null}
+        {tab === 'overview' ? (
+          <ComputerOverviewTab actions={actions} computer={computer} now={now} onShowTab={setTab} teamName={teamName}>
+            {slots.overview}
+          </ComputerOverviewTab>
+        ) : null}
+        {tab === 'agents' ? <ComputerAgentsTab actions={actions} computer={computer} pending={pending} /> : null}
+        {tab === 'people' ? (
+          <ComputerSharingTab actions={actions} computer={computer} pending={pending} teamName={teamName} users={users} />
+        ) : null}
+        {tab === 'sessions' ? <ComputerSessionsTab actions={actions} computer={computer} now={now} pending={pending} /> : null}
+        {tab === 'activity' ? (
+          <ComputerActivityTab actions={actions} computer={computer} now={now} pending={pending}>
+            {slots.activity}
+          </ComputerActivityTab>
+        ) : null}
       </div>
+      {tab === 'sessions' ? slots.sessionsFooter : null}
     </div>
   )
 }

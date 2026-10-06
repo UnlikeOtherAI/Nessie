@@ -126,30 +126,42 @@ through people, projects and the whole-team switch; see
 
 ## Manage a machine
 
-The default **Overview** tab says the machine's status in a sentence, when it
-was last heard from, and what it offers — its active capability report in
-readable terms — with a note when it runs AI models of its own.
+A computer's page (`/admin/computers/:executorId`) is drawn by
+`ComputerPage` over its own model (`computer-page-model.ts`), which
+`useComputerPageData` fills from the API as the reader is answered. Anything
+only the computer's administrators may read is `null` for everyone else, and
+the page says who can see it rather than drawing an empty list. The header
+holds Back, the OS mark, the name and the **Turn off or remove** menu; the
+status pill, its line and the tab strip sit below the rule.
 
-The **Agents** tab lists one row per agent in the shared table, with
-server search, cursor pagination and the standard page-size picker. Rows state
-stored grants and private assignment, never claim that every runtime condition
-is currently satisfied.
+**Overview** says whether it can take work right now (with what the computer
+reported when it has a problem), what is set in Nessie — its name, with
+**Rename** (`PATCH /api/executors/:executorId {label}`, the lifecycle's manage
+check, audited as `executor.renamed`), the agents allowed and who can use it —
+and, set on the computer itself, the folders, programs and apps of its signed
+report in force, the AI models it runs (with their shared host controls), its
+local apps' last reported status, and, inside Nessie Desktop, the device's own
+start and stop controls.
 
-**Sharing** lists people (Can use or Admin), projects (Can use), and the
-Everyone in this team switch. Sharing with a project or the whole team also
-makes the machine manageable by the team's administrators. **Sessions** shows
-its administrators Local apps, with the coding sessions open there, and
-everyone the sessions they can open on this machine.
+**Agents** is one switch per agent, writing the one grant. **People** lists
+the owner, people (Can use or Admin), the Everyone in this team switch and
+projects (Can use); sharing with a project or the whole team also makes the
+machine manageable by the team's administrators.
 
-**Activity** shows what is using the machine now, standing access on a private
-machine, **Changes to review** (your own reviewed drafts from this computer,
-which you see whether or not you administer it) and, as Recent work, the 20
-most recent sessions, linking to their conversations only when the viewer can
-open them. It has no per-session disconnect button:
-disconnecting revokes the whole executor. The header's **Computer** menu owns
-Pause/Resume, Disconnect, Delete, local models when
-connected, and local Desktop controls when available. Drain stays an operator
-API action; it is not a graceful finish-and-resume operation.
+**Sessions** lists the sessions on it, running now and earlier: the reader's
+own and shared ones, and for its administrators every session the computer
+reports, with the driving agent when the reader may see it, a ticket's work
+linked to its board, and Close for the person who paired it. Watch opens the
+session's own page. Its administrators also see **Apps in use** — live
+conversation leases, with End.
+
+**Activity** shows **Waiting for your approval** — the reader's own reviewed
+drafts from this computer, applied or rejected through the password-confirmed
+promotion, whether or not they administer it; the tab's count is theirs — and,
+for its administrators, standing ticket access on a private machine and the 20
+most recent sessions as **Recently**, linking to their conversations only when
+the viewer can open them. Drain stays an operator API action; it is not a
+graceful finish-and-resume operation.
 
 **Disconnect and Delete** are both confirmed lifecycle changes that anyone who
 manages the machine can apply without a fresh identity check. Disconnect
