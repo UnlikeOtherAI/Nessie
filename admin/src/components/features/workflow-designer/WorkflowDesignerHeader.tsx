@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DEFAULT_WORKFLOW_NAME } from '../../../lib/workflow-designer/constants'
 import type { WorkflowTestRunState } from './useWorkflowTestRun'
 import { ScreenHeader } from '../../shared/ScreenHeader'
-import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
+import type { PageHeaderAction } from '../../shared/page-header-action-types'
 
 type WorkflowDesignerHeaderProps = {
   workflowName: string
@@ -27,6 +27,12 @@ type WorkflowDesignerHeaderProps = {
   onTakeTheirs: () => void
 }
 
+/**
+ * The designer's one header: the workflow's name, where its saving stands,
+ * and the three things done to the whole workflow — saving automatically,
+ * running it once, saving it. Adding a step is done on the canvas, where the
+ * step goes (docs/standards/workflow-designer.md → "Adding a step").
+ */
 export const WorkflowDesignerHeader = ({
   workflowName,
   onWorkflowNameChange,
@@ -57,12 +63,12 @@ export const WorkflowDesignerHeader = ({
         : saveMessage ?? (workflowTemplateId ? t('savedWorkflow') : t('newWorkflow'))
   const actions: PageHeaderAction[] = [
     {
+      checked: autoSaveDraft,
       id: 'auto-save',
+      kind: 'toggle',
       label: t('autoSave'),
-      onSelect: onToggleAutoSaveDraft,
-      pressed: autoSaveDraft,
+      onChange: onToggleAutoSaveDraft,
       priority: 40,
-      selected: autoSaveDraft,
     },
     {
       disabled: !hasWorkflowToSave || isTestRunBusy || isSavingWorkflow,

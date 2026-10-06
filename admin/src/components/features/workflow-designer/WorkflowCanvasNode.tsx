@@ -1,26 +1,21 @@
 import { useTranslation } from 'react-i18next'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import {
-  faBolt,
-  faCodeBranch,
-  faRobot,
-  faScrewdriverWrench,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {
   CANVAS_NODE_HANDLE_Y,
+  CANVAS_NODE_HEIGHT,
   CANVAS_NODE_WIDTH,
   nodeThemes,
 } from '../../../lib/workflow-designer/constants'
-import { readClassifierKind } from '../../../lib/workflow-designer/classifier'
 import { getNodeHeight } from '../../../lib/workflow-designer/geometry'
+import { getWorkflowNodeDetail } from '../../../lib/workflow-designer/node-sources'
 import type {
   WorkflowCanvasNode as WorkflowCanvasNodeType,
   WorkflowConnection,
   WorkflowHoveredHandle,
 } from '../../../lib/workflow-designer/types'
 import type { WorkflowStepRunRecord } from '../../../lib/api-client'
-import { classifierStoppedOutcomeLabels, WorkflowClassifierPorts } from './WorkflowClassifierPorts'
+import { Icon } from '../../primitives/icons'
+import { WorkflowClassifierPorts } from './WorkflowClassifierPorts'
 
 // Live run-state colours as semantic tokens, so they theme along with the
 // rest of the app (see constants.ts for the node-type palette).
@@ -32,6 +27,21 @@ const STEP_RUN_COLORS: Record<WorkflowStepRunRecord['status'], string> = {
   running: 'var(--warning)',
   skipped: 'var(--muted)',
 }
+
+/** Where the "+" that adds the next step sits, right of an open output. */
+const ADD_AFTER_OFFSET = 30
+
+/**
+ * One step on the canvas (docs/standards/workflow-designer.md → "A step"):
+ * its kind's icon in its kind's colour, its name, and one line of detail
+ * only when it says something the name does not — which agent or tool does
+ * the work, a tool that is restricted, or what the step did in the last test
+ * run (`getWorkflowNodeDetail`). A trigger has a rounded leading edge and no
+ * input, because nothing runs before it. An output nothing leaves carries a
+ * "+" that adds the next step after it; hovering or selecting a step shows its
+ * one action, Remove. A classifier has no single output: its paths out are
+ * listed under its name, one connector each (`WorkflowClassifierPorts`).
+ */
 
 type WorkflowCanvasNodeProps = {
   node: WorkflowCanvasNodeType
@@ -51,7 +61,14 @@ type WorkflowCanvasNodeProps = {
     startHandleKind: 'input' | 'output',
     port?: string,
   ) => void
+  /** The "+" on an open output: opens the step menu beside it. */
+  onAddAfter?: (nodeId: string, element: HTMLElement, port?: string) => void
+  onRemove?: (nodeId: string) => void
   readOnly?: boolean
+  /** The agent's or tool's own name, for the detail line. */
+  sourceLabel?: string
+  /** The viewport's zoom, so screen-sized controls can undo it. */
+  zoom?: number
 }
 
 export const WorkflowCanvasNode = ({
@@ -64,10 +81,16 @@ export const WorkflowCanvasNode = ({
   isDragging,
   onNodePointerDown,
   onConnectionStart,
+  onAddAfter,
+  onRemove,
   readOnly = false,
+  sourceLabel,
+  zoom = 1,
 }: WorkflowCanvasNodeProps) => {
   const { t } = useTranslation('workflows')
   const theme = nodeThemes[node.type]
+  const isTrigger = node.type === 'trigger'
+  const isClassifier = node.type === 'classifier'
   const hasIncomingConnection = connections.some(
     (connection) => connection.toNodeId === node.id,
   )
@@ -85,83 +108,109 @@ export const WorkflowCanvasNode = ({
     invalidDraftTarget?.nodeId === node.id &&
     invalidDraftTarget.kind === 'output'
   const isSelected = selectedNodeId === node.id
-  const isClassifier = node.type === 'classifier'
-  const stoppedOutcomes = isClassifier ? classifierStoppedOutcomeLabels(node) : []
+  const metaDetail = getWorkflowNodeDetail(node, sourceLabel)
+  // Screen-sized controls undo the world's zoom so they stay the same size.
+  const unscaled = `scale(${1 / zoom})`
+
+  const handleClass = (hovered: boolean) =>
+    [
+      'workflow-node-handle absolute top-1/2 flex -translate-y-1/2 items-center justify-center',
+      'transition-transform',
+      hovered ? 'scale-125' : 'hover:scale-125',
+    ].join(' ')
 
   return (
     <div
-      className={[
-        'absolute z-20 select-none rounded-2xl border bg-[var(--surface-inverse)] shadow-[0_18px_40px_var(--scrim)]',
-        readOnly ? 'cursor-default' : 'cursor-grab active:cursor-grabbing',
-        isSelected ? 'ring-2 ring-[var(--accent-hover)] ring-offset-2 ring-offset-[var(--surface-inverse)]' : '',
-        isDragging ? 'z-30' : '',
-      ].join(' ')}
-      data-workflow-card={node.id}
-      data-workflow-card-type={node.type}
-      onPointerDown={readOnly ? undefined : (event) => onNodePointerDown(event, node.id)}
+      className={['group absolute', isDragging ? 'z-30' : 'z-20'].join(' ')}
+      data-workflow-node-id={node.id}
+      data-selected={isSelected ? 'true' : undefined}
+      data-workflow-node-kind={node.type}
       style={{
-        backgroundColor: theme.fill,
-        borderColor: theme.border,
         height: getNodeHeight(node),
         left: node.x,
         top: node.y,
-        userSelect: 'none',
         width: CANVAS_NODE_WIDTH,
       }}
     >
-      {!readOnly && node.type !== 'trigger' ? (
-        <button
-          aria-label={t('connectInto', { node: node.label })}
-          className="absolute -left-2 h-4 w-4 rounded-full border-2 transition-all hover:bg-current"
-          data-workflow-handle-kind="input"
-          data-workflow-node-id={node.id}
-          onPointerDown={(event) =>
-            onConnectionStart(event, node.id, 'input')
-          }
-          style={{
-            backgroundColor: isHoveredInput
-              ? isInvalidInputTarget
-                ? 'var(--danger-strong)'
-                : theme.border
-              : hasIncomingConnection
-                ? 'transparent'
-                : 'var(--surface-inverse)',
-            borderColor: isInvalidInputTarget ? 'var(--danger-strong)' : theme.border,
-            color: isInvalidInputTarget ? 'var(--danger-strong)' : theme.border,
-            top: CANVAS_NODE_HANDLE_Y,
-            transform: isHoveredInput
-              ? 'translateY(-50%) scale(1.1)'
-              : 'translateY(-50%)',
-          }}
-          type="button"
-        />
+      {!readOnly && onRemove ? (
+        <div
+          className={[
+            'absolute -top-9 right-0 flex items-center rounded-md border border-[var(--line)]',
+            'bg-[var(--surface-inverse)] p-0.5 shadow-[0_1px_2px_var(--scrim-weak)] transition-opacity',
+            isSelected
+              ? 'opacity-100'
+              : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 '
+                + 'group-focus-within:pointer-events-auto group-focus-within:opacity-100',
+          ].join(' ')}
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <button
+            aria-label={t('removeStep')}
+            className="workflow-node-action inline-flex items-center justify-center rounded text-[var(--ink)] hover:bg-[var(--surface-inverse-2)] hover:text-[var(--danger)]"
+            onClick={() => onRemove(node.id)}
+            title={t('removeStep')}
+            type="button"
+          >
+            <Icon name="trash" size="sm" />
+          </button>
+        </div>
       ) : null}
 
-      {!readOnly && !isClassifier ? <button
-        aria-label={t('connectFrom', { node: node.label })}
-        className="absolute -right-2 h-4 w-4 rounded-full border-2 bg-[var(--surface-inverse)] transition-all hover:bg-current"
-        data-workflow-handle-kind="output"
-        data-workflow-node-id={node.id}
-        onPointerDown={(event) =>
-          onConnectionStart(event, node.id, 'output')
-        }
+      <div
+        className={[
+          'flex h-full select-none items-start border bg-[var(--surface-inverse)] pr-3',
+          'shadow-[0_1px_2px_var(--scrim-weak)] transition-[border-color,box-shadow]',
+          isTrigger ? 'rounded-l-[28px] rounded-r-xl pl-3' : 'rounded-xl pl-2.5',
+          readOnly ? '' : 'cursor-grab active:cursor-grabbing',
+          isSelected ? 'outline outline-2 outline-offset-2' : 'hover:border-[var(--border-strong)]',
+        ].join(' ')}
+        data-workflow-node-card
+        onPointerDown={readOnly ? undefined : (event) => onNodePointerDown(event, node.id)}
         style={{
-          backgroundColor: isHoveredOutput
-            ? isInvalidOutputTarget
-              ? 'var(--danger-strong)'
-              : theme.border
-            : hasOutgoingConnection
-              ? 'transparent'
-              : 'var(--surface-inverse)',
-          borderColor: isInvalidOutputTarget ? 'var(--danger-strong)' : theme.border,
-          color: isInvalidOutputTarget ? 'var(--danger-strong)' : theme.border,
-          top: CANVAS_NODE_HANDLE_Y,
-          transform: isHoveredOutput
-            ? 'translateY(-50%) scale(1.1)'
-            : 'translateY(-50%)',
+          borderColor: isSelected ? theme.border : 'var(--line)',
+          outlineColor: theme.border,
+          userSelect: 'none',
         }}
-        type="button"
-      /> : null}
+      >
+        <span
+          className="flex min-w-0 flex-1 items-center gap-2.5"
+          // The card's border takes a pixel off each edge of the row.
+          style={{ height: CANVAS_NODE_HEIGHT - 2 }}
+        >
+        <span
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+          style={{ backgroundColor: theme.badgeBackground, color: theme.border }}
+        >
+          <Icon name={theme.icon} size="md" title={t(node.type)} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-semibold leading-4 text-[var(--ink)]">
+            {node.label}
+          </span>
+          {stepRun ? (
+            <span
+              className="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium leading-4"
+              style={{ color: STEP_RUN_COLORS[stepRun.status] }}
+            >
+              <span
+                className={[
+                  'inline-block h-1.5 w-1.5 shrink-0 rounded-full',
+                  stepRun.status === 'running' ? 'animate-pulse' : '',
+                ].join(' ')}
+                style={{ background: STEP_RUN_COLORS[stepRun.status] }}
+              />
+              <span className="truncate">
+                {t(`stepStatus.${stepRun.status}`, { defaultValue: stepRun.status })}
+              </span>
+            </span>
+          ) : metaDetail ? (
+            <span className="mt-0.5 block truncate text-[11px] leading-4 text-[var(--muted)]">
+              {metaDetail}
+            </span>
+          ) : null}
+        </span>
+        </span>
+      </div>
 
       {isClassifier ? (
         <WorkflowClassifierPorts
@@ -169,91 +218,87 @@ export const WorkflowCanvasNode = ({
           hoveredHandle={hoveredHandle}
           invalidDraftTarget={invalidDraftTarget}
           node={node}
+          onAddAfter={onAddAfter}
           onConnectionStart={onConnectionStart}
           readOnly={readOnly}
           stepRun={stepRun}
+          zoom={zoom}
         />
       ) : null}
 
-      <div className="flex h-full flex-col px-4 py-3">
-        <div className="flex items-start gap-3">
-          <div
-            className="flex h-9 w-9 items-center justify-center rounded-xl"
+      {!readOnly && !isTrigger ? (
+        <button
+          aria-label={t('connectInto', { node: node.label })}
+          className={`${handleClass(isHoveredInput)} -left-3`}
+          data-workflow-handle-kind="input"
+          data-workflow-node-id={node.id}
+          onPointerDown={(event) => onConnectionStart(event, node.id, 'input')}
+          style={{ top: CANVAS_NODE_HANDLE_Y }}
+          title={t('connectInto', { node: node.label })}
+          type="button"
+        >
+          <span
+            className="block h-4 w-1.5 rounded-sm"
             style={{
-              backgroundColor: theme.badgeBackground,
-              color: theme.border,
+              backgroundColor: isInvalidInputTarget
+                ? 'var(--danger-strong)'
+                : isHoveredInput || hasIncomingConnection
+                  ? theme.border
+                  : 'var(--border-strong)',
             }}
+          />
+        </button>
+      ) : null}
+
+      {!readOnly && !isClassifier ? (
+        <button
+          aria-label={t('connectFrom', { node: node.label })}
+          className={`${handleClass(isHoveredOutput)} -right-3`}
+          data-workflow-handle-kind="output"
+          data-workflow-node-id={node.id}
+          onPointerDown={(event) => onConnectionStart(event, node.id, 'output')}
+          title={t('connectFrom', { node: node.label })}
+          type="button"
+        >
+          <span
+            className="block h-3 w-3 rounded-full border-2"
+            style={{
+              backgroundColor: isInvalidOutputTarget
+                ? 'var(--danger-strong)'
+                : hasOutgoingConnection || isHoveredOutput
+                  ? theme.border
+                  : 'var(--surface-inverse)',
+              borderColor: isInvalidOutputTarget ? 'var(--danger-strong)' : theme.border,
+            }}
+          />
+        </button>
+      ) : null}
+
+      {!readOnly && !isClassifier && onAddAfter && !hasOutgoingConnection ? (
+        <>
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 border-t border-dashed border-[var(--border-strong)]"
+            style={{ left: CANVAS_NODE_WIDTH + 6, width: ADD_AFTER_OFFSET - 6 }}
+          />
+          <button
+            aria-label={t('addStepAfter', { node: node.label })}
+            className="workflow-node-action absolute top-1/2 inline-flex items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--surface-inverse)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            data-workflow-node-add={node.id}
+            onClick={(event) => onAddAfter(node.id, event.currentTarget)}
+            onPointerDown={(event) => event.stopPropagation()}
+            style={{
+              left: CANVAS_NODE_WIDTH + ADD_AFTER_OFFSET,
+              transform: `translateY(-50%) ${unscaled}`,
+              transformOrigin: 'left center',
+            }}
+            title={t('addStepAfter', { node: node.label })}
+            type="button"
           >
-            <FontAwesomeIcon
-              fixedWidth
-              icon={
-                node.type === 'trigger'
-                  ? faBolt
-                  : node.type === 'tool'
-                    ? faScrewdriverWrench
-                    : isClassifier
-                      ? faCodeBranch
-                      : faRobot
-              }
-            />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-semibold text-[var(--ink)]">
-              {node.label}
-            </div>
-            <div className="mt-1 flex items-center gap-2">
-              <span
-                className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]"
-                style={{
-                  backgroundColor: theme.badgeBackground,
-                  color: theme.border,
-                }}
-              >
-                {t(node.type)}
-              </span>
-              {isClassifier ? (
-                <span className="truncate text-[10px] text-[var(--muted)]">
-                  {t(`classify.kindMeta.${readClassifierKind(node.config)}`)}
-                </span>
-              ) : node.meta ? (
-                <span className="truncate text-[10px] text-[var(--muted)]">
-                  {node.meta === 'safe' || node.meta === 'restricted' ? t(node.meta) : node.type === 'trigger' ? t(`triggerType.${node.meta}`, { defaultValue: node.meta }) : node.type === 'transform' ? t('transformMeta') : node.meta}
-                </span>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-auto text-[11px] leading-5 text-[var(--muted)]">
-          {stepRun ? (
-            <span
-              className="inline-flex items-center gap-1.5 font-medium"
-              style={{ color: STEP_RUN_COLORS[stepRun.status] }}
-            >
-              <span
-                className={[
-                  'inline-block h-2 w-2 rounded-full',
-                  stepRun.status === 'running' ? 'animate-pulse' : '',
-                ].join(' ')}
-                style={{ background: STEP_RUN_COLORS[stepRun.status] }}
-              />
-              {t(`stepStatus.${stepRun.status}`, { defaultValue: stepRun.status })}
-              {stepRun.errorMessage ? ` ${t('seeInspector')}` : ''}
-            </span>
-          ) : stoppedOutcomes.length > 0 ? (
-            <span className="block truncate">
-              {t('classify.stopsOn', { outcomes: stoppedOutcomes.join(', ') })}
-            </span>
-          ) : readOnly ? (
-            t('readonlyStep')
-          ) : isClassifier ? (
-            <span className="block truncate">{t('classify.cardHint')}</span>
-          ) : (
-            t('dragToPosition')
-          )}
-        </div>
-      </div>
+            <Icon name="plus" size="sm" />
+          </button>
+        </>
+      ) : null}
     </div>
   )
 }

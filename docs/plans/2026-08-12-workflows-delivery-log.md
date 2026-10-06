@@ -299,8 +299,10 @@ read, and its standard is
 - **Validation.** A classifier ends the path it is on, a branch names an
   earlier classifier and one of its continuing outcomes, and a step may bind
   only steps on its own path, so a graph the worker cannot run is a save error.
-- **Designer.** The canvas accepts a tree — one connection per outcome
-  connector, still one incoming connection per step — and saves it depth-first.
+- **Designer.** The classifier is a tile of the step palette. Its card lists
+  its outcomes under its name, a connector and a "+" to each. The canvas
+  accepts a tree — one connection per outcome connector, still one incoming
+  connection per step — and saves it depth-first.
   A workflow with a classifier is reopened from its branches, never from saved
   layout, and one with no layout is drawn as its tree. Two round-trip losses
   went with it: a step wired into the middle of a loaded workflow used to save

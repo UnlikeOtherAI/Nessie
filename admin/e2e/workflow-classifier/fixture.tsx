@@ -6,11 +6,11 @@ import {
   WORKFLOW_CLASSIFY_STEP_TYPE,
 } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { initializeLocalization } from '../../src/i18n/i18n'
-import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import type {
   WorkflowStepRunRecord,
   WorkflowTemplateRecord,
@@ -18,7 +18,9 @@ import type {
 import { WorkflowTemplatePreviewCanvas } from '../../src/components/features/workflows/WorkflowTemplatePreviewCanvas'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { WorkflowDesignerPage } from '../../src/pages/WorkflowDesignerPage'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
+import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
+import { ToastProvider } from '../../src/providers/ToastProvider'
 import { requestUrl } from '../support/request-url'
 import '../../src/styles.css'
 
@@ -55,6 +57,9 @@ const channels = [{ id: CHANNEL, label: 'support', type: 'standard', visibility:
 
 const tools = ['change_detect', 'message_send', 'state_get', 'state_put', 'web_fetch', 'web_search']
   .map((id) => ({
+    builtin: true,
+    description: '',
+    enabled: true,
     id,
     label: id.split('_').map((word) => word[0]!.toUpperCase() + word.slice(1)).join(' '),
     safe: true,
@@ -171,11 +176,21 @@ const run = { createdAt: NOW, id: RUN, input: {}, installationId: INSTALLATION, 
 let lastRunTemplateId = NEW_TEMPLATE
 
 const client = {
-  get: async (path: string) => {
+  delete: async () => ({ ok: true }),
+  getPage: async (path: string) => ({ data: await client.get(path), meta: { hasMore: false } }),
+  patch: async () => ({ ok: true }),
+  get: async (path: string): Promise<unknown> => {
     const route = new URL(path, window.location.origin).pathname
     if (route === '/api/agents') return agents
     if (route === '/api/channels') return channels
     if (route === '/api/tools') return tools
+    if (route === '/api/personal-assistant') return null
+    if (route === '/api/organizations/current') {
+      return {
+        administration: { status: 'allowed' }, id: ORGANIZATION, logoAttachmentId: null, name: 'Fixture',
+        nameManagedExternally: false, role: 'owner', stripImageMetadata: false,
+      }
+    }
     if (route === `/api/workflow-runs/${RUN}`) {
       return { run: { ...run, status: 'completed' }, steps: simulateRun(templates.get(lastRunTemplateId)!) }
     }
@@ -222,61 +237,76 @@ const client = {
     templates.set(id, updated)
     return updated
   },
-} as unknown as ApiClient
+}
+const apiClient = client as unknown as ApiClient
 
 // An organisation owner: the designer's template read and test run are owner-gated.
 const me = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' as const },
   context: { bootstrapMode: false, organizationId: ORGANIZATION, projectId: uuid(9), teamId: ORGANIZATION },
   session: { issuedAt: NOW, sessionId: 'workflow-classifier-e2e' },
-  user: { displayName: 'Owner', email: 'owner@example.test', id: uuid(9), roleIds: ['owner'], superAdmin: false },
+  user: {
+    displayName: 'Owner', email: 'owner@example.test', id: uuid(9), preferences: {}, roleIds: ['owner'],
+    superAdmin: false,
+  },
 }
 window.localStorage.setItem('nessie.admin.token', 'workflow-classifier-e2e')
 const passThrough = window.fetch.bind(window)
-window.fetch = async (input, init) =>
-  new URL(requestUrl(input), window.location.origin).pathname === '/api/auth/me'
-    ? Response.json({ data: me })
-    : passThrough(input, init)
+window.fetch = async (input, init) => {
+  const route = new URL(requestUrl(input), window.location.origin).pathname
+  if (route === '/api/auth/me') return Response.json({ data: me })
+  if (route === '/api/events/stream') {
+    return new Response(new ReadableStream<Uint8Array>(), { headers: { 'content-type': 'text/event-stream' } })
+  }
+  return passThrough(input, init)
+}
 
 const params = new URLSearchParams(window.location.search)
 // `?theme=` shows the canvas under another palette; the whiteboard stays light in all of them.
 const theme = params.get('theme')
 if (theme) document.documentElement.dataset.theme = theme
 const designer = '/admin/automations/workflows/designer'
-const page = (
+const framed = (body: ReactNode) => (
   <LocalBackProvider>
-    <PhoneNavigationProvider>
-      <div className="h-screen">
-        <WorkflowDesignerPage />
-      </div>
-    </PhoneNavigationProvider>
+    <ToastProvider>
+      <div className="h-screen" style={{ background: 'var(--main)', color: 'var(--tx)' }}>{body}</div>
+    </ToastProvider>
   </LocalBackProvider>
 )
-const preview = (
-  <main className="grid gap-6 bg-[var(--bg)] p-6">
-    <section className="w-[520px]" data-testid="compact-preview">
+const page = framed(<WorkflowDesignerPage />)
+const preview = framed(
+  <main className="grid gap-6 p-6">
+    <section className="w-[480px] rounded-[var(--radius-md)] border border-[var(--line)] p-2" data-testid="compact-preview">
       <WorkflowTemplatePreviewCanvas compact template={templates.get(TREE_TEMPLATE)!} />
     </section>
     <section data-testid="full-preview">
       <WorkflowTemplatePreviewCanvas template={templates.get(TREE_TEMPLATE)!} />
     </section>
-  </main>
+  </main>,
 )
 const router = createMemoryRouter(
   [
     { element: params.get('view') === 'preview' ? preview : page, path: designer },
     { element: page, path: `${designer}/:workflowTemplateId` },
-    { element: <div data-testid="left-designer" />, path: '*' },
+    { element: framed(<div data-testid="left-designer" />), path: '*' },
   ],
   { initialEntries: [params.get('template') === 'tree' ? `${designer}/${TREE_TEMPLATE}` : designer] },
 )
+
+/** The page mounts once the session is in, as it does in the app. */
+const SignedIn = ({ children }: { children: ReactNode }) =>
+  useAuthSession().sessionState === 'authenticated' ? <>{children}</> : null
 
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
     <AuthSessionProvider>
-      <ApiClientProvider client={client}>
-        <RouterProvider router={router} />
+      <ApiClientProvider client={apiClient}>
+        <SignedIn>
+          <AgentIdentityProvider>
+            <RouterProvider router={router} />
+          </AgentIdentityProvider>
+        </SignedIn>
       </ApiClientProvider>
     </AuthSessionProvider>
   </QueryClientProvider>,

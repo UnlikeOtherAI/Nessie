@@ -32,6 +32,7 @@ import type {
   WorkflowCanvasNode,
   WorkflowConnection,
 } from '../src/lib/workflow-designer/types'
+import { getNodesBounds, IDENTITY_VIEWPORT, panToShowNode } from '../src/lib/workflow-designer/viewport'
 
 // The classifier is the one node that forks. These tests hold the canvas to
 // what the runner executes: one connection per outcome, a tree written
@@ -98,6 +99,17 @@ test('a classifier card has one connector per outcome that continues', () => {
   )
   assert.equal(layouts.length, 2)
   assert.notEqual(layouts[0]?.path, layouts[1]?.path)
+})
+
+test('whatever measures the steps counts a classifier at its own height', () => {
+  const node = classifier('c')
+  const bounds = getNodesBounds([tool('t'), { ...node, x: 400, y: 0 }])!
+  assert.equal(bounds.height, getNodeHeight(node))
+  // Selecting a tall card near the bottom pans until all of it is in view.
+  const size = { height: 200, width: 1200 }
+  const panned = panToShowNode(IDENTITY_VIEWPORT, { ...node, x: 400, y: 120 }, size)
+  assert.ok(panned.y < 0)
+  assert.equal(panToShowNode(IDENTITY_VIEWPORT, { ...tool('t'), x: 400, y: 120 }, size), IDENTITY_VIEWPORT)
 })
 
 test('each outcome takes one connection; different outcomes may each take one', () => {
@@ -192,7 +204,7 @@ test('an agent-authored tree opens with its paths, and saves back unchanged', ()
       id: 'look', input: { toolName: 'web_search' }, title: 'Look', type: 'tool_call',
     },
   ]
-  const parsed = parseWorkflowTemplate({ steps }, [], null)
+  const parsed = parseWorkflowTemplate({ steps }, [])
 
   // No saved layout anywhere: every connection comes from `branch` and order.
   assert.deepEqual(
@@ -222,7 +234,7 @@ test('a step wired into the middle of a loaded workflow runs where it was drawn'
       { id: 'env', input: { templateId: 'tpl-1' }, type: 'environment_launch' },
       { id: 'b', input: { toolName: 'state_put' }, type: 'tool_call' },
     ],
-  }, [], null)
+  }, [])
   const nodes = [...parsed.nodes, tool('new')]
   const connections = [edge('a', 'new'), edge('new', 'b')]
   const saved = buildWorkflowGraph(nodes, connections, parsed.preservedSteps, parsed.loadedStepOrder)

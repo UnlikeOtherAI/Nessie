@@ -10,12 +10,13 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * The classifier step in the real workflow designer, over a stubbed API
  * (docs/standards/workflow-classifier.md). What it pins:
  *
- * - the toolbar's Classifier menu offers the three answer types, and each
+ * - the palette's Classifier tile offers the three answer types, and each
  *   places a card already set up for it;
  * - a card has one connector per outcome that continues; an outcome set to
- *   stop loses its connector and is named in the card's footer, and the
- *   connection that left it goes with it;
- * - dragging from an outcome's connector to a step connects that outcome, a
+ *   stop loses its connector and is named on the card, and the connection
+ *   that left it goes with it;
+ * - the "+" on an open outcome adds that outcome's first step, connected;
+ *   dragging from an outcome's connector to a step connects that outcome, a
  *   second drag from the same connector is refused, and each outcome takes
  *   its own step;
  * - the save posts `classify` with the step's configuration, every step on a
@@ -24,32 +25,39 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  *   read as skipped;
  * - a yes/no gate is a card with a single connector, and a score card has one
  *   per range;
- * - a workflow an agent authored opens as the tree it runs, laid out inside
- *   the canvas, with its paths read from the steps; the read-only preview
- *   draws the same tree, and the card stays legible in a dark theme.
+ * - a workflow an agent authored opens as the tree it runs, fitted into view,
+ *   with its paths read from the steps; the read-only preview draws the same
+ *   tree, and the card stays legible in a dark theme.
  *
  * Every state is shot under e2e/screenshots/workflow-classifier/.
  */
 
 const SHOTS = resolve(REPO_ROOT, 'e2e/screenshots/workflow-classifier')
 const FIXTURE = `${ADMIN_URL}/e2e/workflow-classifier/index.html`
+const CARDS = '[data-workflow-node-id]:not([data-workflow-handle-kind]):not([data-workflow-node-add])'
 
 const admin = await startAdmin()
 const browser = await launchBrowser()
 const errors = []
 
 const card = (page, label) =>
-  page.locator('[data-workflow-card]').filter({ has: page.getByText(label, { exact: true }) }).first()
+  page.locator(CARDS).filter({ has: page.getByText(label, { exact: true }) }).first()
 
-/** Move a card so its top-left corner lands at a canvas position. */
-const moveCard = async (page, label, x, y) => {
-  const canvas = await page.locator('[data-workflow-canvas]').boundingBox()
+/** Drag a card by a distance on screen, holding it by its name. */
+const moveCardBy = async (page, label, dx, dy) => {
   const box = await card(page, label).boundingBox()
-  // Grab the title, clear of every connector.
-  await page.mouse.move(box.x + 100, box.y + 18)
+  await page.mouse.move(box.x + 90, box.y + 20)
   await page.mouse.down()
-  await page.mouse.move(canvas.x + x + 100, canvas.y + y + 18, { steps: 6 })
+  await page.mouse.move(box.x + 90 + dx, box.y + 20 + dy, { steps: 6 })
   await page.mouse.up()
+  await page.waitForTimeout(60)
+}
+
+/** Select a card the way a person does: a press on its name that does not move. */
+const selectCard = async (page, label) => {
+  const box = await card(page, label).boundingBox()
+  await page.mouse.click(box.x + 90, box.y + 20)
+  await page.getByTestId('workflow-step-settings').waitFor()
 }
 
 const centre = async (locator) => {
@@ -75,21 +83,32 @@ const connect = async (page, from, to) => {
 const outcomeConnector = (page, label, outcome) =>
   card(page, label).locator(`[data-workflow-handle-kind="output"][data-workflow-port="${outcome}"]`)
 const inputConnector = (page, label) => card(page, label).locator('[data-workflow-handle-kind="input"]')
-const connectionCount = (page) => page.locator('[data-workflow-canvas] svg g').count()
+const outcomeCount = (page, label) => card(page, label).locator('[data-workflow-handle-kind="output"]').count()
+const connectionCount = (page) => page.locator('[data-workflow-connection]').count()
 const fixtureWrites = (page) => page.evaluate(() => window.__workflowClassifierFixture.writes)
+const worldPosition = (page, label) =>
+  card(page, label).evaluate((node) => ({
+    x: Number.parseFloat(node.style.left),
+    y: Number.parseFloat(node.style.top),
+  }))
 
-/** Open one of the toolbar's menus and pick an entry by its visible text. */
-const addNode = async (page, menu, entry) => {
-  await page.getByRole('button', { name: menu, exact: true }).click()
-  await page.getByRole('menuitem', { name: entry }).first().click()
+/** Press a palette tile and pick one of that kind's steps. */
+const addFromPalette = async (page, group, entry) => {
+  await page.locator(`[data-workflow-palette="${group}"]`).click()
+  await page.getByRole('menu').getByRole('menuitem', { name: entry }).click()
+  await page.getByRole('menu').waitFor({ state: 'detached' })
 }
 
 const open = async (page, query = '') => {
-  await page.goto(`${FIXTURE}${query}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
-  await page.getByText('Add workflow node', { exact: true }).waitFor({ timeout: 120_000 })
+  await page.goto(`${FIXTURE}${query}`, { timeout: 300_000, waitUntil: 'domcontentloaded' })
+  await page.getByTestId('workflow-canvas').waitFor({ timeout: 300_000 })
 }
 
-const shot = (page, name) => page.screenshot({ path: resolve(SHOTS, `${name}.png`) })
+const shot = async (page, name) => {
+  // Menus and the settings panel slide in; the picture is of the settled screen.
+  await page.waitForTimeout(350)
+  await page.screenshot({ path: resolve(SHOTS, `${name}.png`) })
+}
 
 try {
   const html = await (await fetch(ADMIN_URL)).text()
@@ -100,22 +119,20 @@ try {
 
   // --- Pick one option: three outcomes, one of which stops -----------------
   await open(page)
-  await page.getByRole('button', { name: 'Let a classifier decide' }).first().click()
-  assert.deepEqual(
-    await page.getByRole('menuitem').evaluateAll((nodes) => nodes.map((node) => node.textContent?.split(' — ')[0])),
-    ['Pick one option', 'Yes or no', 'Score'],
-    'the Classifier menu offers the three answer types',
-  )
-  await page.getByRole('menuitem', { name: /^Pick one option/ }).click()
+  await page.locator('[data-workflow-palette="classifier"]').click()
+  const kinds = page.getByRole('menu').getByRole('menuitem')
+  assert.equal(await kinds.count(), 3, 'the Classifier tile offers the three answer types')
+  for (const name of [/^Pick one option/, /^Yes or no/, /^Score/]) {
+    assert.equal(await page.getByRole('menu').getByRole('menuitem', { name }).count(), 1)
+  }
+  await shot(page, '00-palette-classifier')
+  await page.getByRole('menu').getByRole('menuitem', { name: /^Pick one option/ }).click()
+  await page.getByTestId('workflow-step-settings').waitFor()
+
   const triage = 'What does it need?'
-  await page.getByLabel('Label', { exact: true }).fill(triage)
-  assert.equal(await card(page, triage).getAttribute('data-workflow-card-type'), 'classifier')
-  assert.equal(await card(page, triage).locator('[data-workflow-port]').count(), 2, 'a new choice has two outcomes')
-  assert.equal(
-    await card(page, triage).locator('[data-workflow-handle-kind="output"]:not([data-workflow-port])').count(),
-    0,
-    'a classifier has no connector that is not an outcome',
-  )
+  await page.getByLabel('Name', { exact: true }).fill(triage)
+  assert.equal(await card(page, triage).getAttribute('data-workflow-node-kind'), 'classifier')
+  assert.equal(await outcomeCount(page, triage), 2, 'a new choice has two outcomes, and no connector that is not one')
 
   await page.getByLabel('Question', { exact: true }).fill('Co tahle žádost potřebuje? Count slang and mispelled requests too.')
   await page.getByLabel('Name of outcome 1').fill('Needs a specialist')
@@ -125,22 +142,38 @@ try {
   await page.getByRole('button', { name: 'Add outcome', exact: true }).click()
   await page.getByLabel('Name of outcome 3').fill('Nothing to do')
   await page.getByLabel('When to choose Nothing to do').fill('Thanks, spam or already solved.')
-  assert.equal(await card(page, triage).locator('[data-workflow-port]').count(), 3, 'each outcome gets a connector')
+  assert.equal(await outcomeCount(page, triage), 3, 'each outcome gets a connector')
   await page.getByLabel('What happens after Nothing to do').selectOption('stop')
-  assert.equal(await card(page, triage).locator('[data-workflow-port]').count(), 2, 'an outcome that stops has no connector')
-  await card(page, triage).getByText('Stops on: Nothing to do', { exact: true }).waitFor()
+  assert.equal(await outcomeCount(page, triage), 2, 'an outcome that stops has no connector')
+  assert.equal(
+    (await card(page, triage).locator('[data-workflow-stops]').innerText()).trim(),
+    'Stops on: Nothing to do',
+  )
   assert.equal((await page.getByTestId('classifier-paths-summary').innerText()).trim(), '2 paths out · 1 outcome stops')
 
-  await addNode(page, 'All tools', /^Web Fetch/)
-  await addNode(page, 'Top-level agents', /^Specialist/)
-  await addNode(page, 'Top-level agents', /^Researcher/)
-  await moveCard(page, 'Web Fetch', 28, 300)
-  await moveCard(page, triage, 356, 268)
-  await moveCard(page, 'Specialist', 760, 150)
-  await moveCard(page, 'Researcher', 760, 470)
+  // The "+" on an open outcome adds that outcome's first step, connected to it.
+  await card(page, triage).locator('[data-workflow-node-add][data-workflow-port="option-1"]').click()
+  const menu = page.getByRole('menu')
+  assert.equal(await menu.getByRole('menuitem', { name: /^Triggers/ }).count(), 0, 'no trigger after a step')
+  await menu.getByRole('menuitem', { name: /^Agents/ }).click()
+  await menu.getByRole('menuitem', { name: /Specialist/ }).click()
+  await card(page, 'Specialist').waitFor()
+  assert.equal(await connectionCount(page), 1, 'the new step is connected to the outcome')
+  assert.equal(
+    await card(page, triage).locator('[data-workflow-node-add][data-workflow-port="option-1"]').count(),
+    0,
+    'that outcome is no longer open',
+  )
+  const specialistAt = await worldPosition(page, 'Specialist')
+  const triageAt = await worldPosition(page, triage)
+  assert.ok(specialistAt.x > triageAt.x && specialistAt.y > triageAt.y, 'it lands beside its outcome, below the name')
 
+  // Dragging from an outcome's connector connects that outcome.
+  await addFromPalette(page, 'agents', /Researcher/)
+  await moveCardBy(page, 'Researcher', 300, 190)
+  await addFromPalette(page, 'tools', /^Web Fetch/)
+  await moveCardBy(page, 'Web Fetch', -420, -80)
   await connect(page, card(page, 'Web Fetch').locator('[data-workflow-handle-kind="output"]'), inputConnector(page, triage))
-  await connect(page, outcomeConnector(page, triage, 'option-1'), inputConnector(page, 'Specialist'))
   assert.equal(await connectionCount(page), 2)
   // The same outcome cannot take a second step, and a step cannot take a second path.
   await connect(page, outcomeConnector(page, triage, 'option-1'), inputConnector(page, 'Researcher'))
@@ -148,7 +181,7 @@ try {
   await connect(page, outcomeConnector(page, triage, 'option-2'), inputConnector(page, 'Researcher'))
   assert.equal(await connectionCount(page), 3, 'each outcome takes its own step')
 
-  await card(page, triage).click({ position: { x: 100, y: 18 } })
+  await selectCard(page, triage)
   await shot(page, '01-choice-three-outcomes')
 
   await page.getByRole('button', { name: 'Save', exact: true }).first().click()
@@ -163,7 +196,7 @@ try {
   ])
   assert.deepEqual(classify.input.stopOutcomes, ['option-3'])
   assert.equal(steps[0].branch, undefined, 'a step before the classifier is on the main path')
-  assert.deepEqual(steps[2].branch, { outcome: 'option-1', step: classify.id }, 'the first outcome\'s step carries its branch')
+  assert.deepEqual(steps[2].branch, { outcome: 'option-1', step: classify.id }, 'a step on a path carries its branch')
   assert.deepEqual(steps[3].branch, { outcome: 'option-2', step: classify.id })
 
   // The saved workflow reopens from the server's copy: paths are read from the steps.
@@ -171,14 +204,14 @@ try {
     const fixture = window.__workflowClassifierFixture
     return fixture.saved(fixture.newTemplateId)
   })
-  await page.getByText('Workflow saved', { exact: true }).waitFor({ state: 'detached', timeout: 15_000 }).catch(() => undefined)
+  await page.waitForTimeout(600)
   assert.equal(await connectionCount(page), 3, 'the connections survive the save')
 
   // --- A test run marks the outcome taken ---------------------------------
   await page.evaluate(() => { window.__workflowClassifierFixture.nextOutcome = 'option-2' })
   await page.getByRole('button', { name: 'Test run', exact: true }).first().click()
-  await card(page, 'Specialist').getByText('Skipped', { exact: false }).waitFor({ timeout: 30_000 })
-  await card(page, 'Researcher').getByText('Completed', { exact: false }).waitFor()
+  await card(page, 'Specialist').getByText('Skipped', { exact: true }).waitFor({ timeout: 30_000 })
+  await card(page, 'Researcher').getByText('Completed', { exact: true }).waitFor()
   await card(page, triage).getByText('87%', { exact: true }).waitFor()
   assert.equal(
     (await card(page, triage).locator('[data-workflow-outcome="option-2"]').innerText()).replace(/\s+/g, ' ').trim(),
@@ -188,10 +221,10 @@ try {
   await shot(page, '02-test-run-outcome-taken')
 
   // --- Stopping an outcome removes the connection that left it -------------
-  await card(page, triage).click({ position: { x: 100, y: 18 } })
+  await selectCard(page, triage)
   await page.getByLabel('What happens after Needs research').selectOption('stop')
   await page.waitForFunction(
-    (count) => document.querySelectorAll('[data-workflow-card-type="classifier"] [data-workflow-port]').length === count,
+    (count) => document.querySelectorAll('[data-workflow-node-kind="classifier"] [data-workflow-handle-kind="output"]').length === count,
     1,
   )
   assert.equal(await connectionCount(page), 2, 'the connection goes with its outcome')
@@ -199,23 +232,23 @@ try {
 
   // --- Yes or no: a gate with a single path out ----------------------------
   await open(page)
-  await addNode(page, 'Let a classifier decide', /^Yes or no/)
-  assert.equal(await card(page, 'Gate').locator('[data-workflow-port]').count(), 1, 'a gate has one connector')
-  assert.equal(await card(page, 'Gate').locator('[data-workflow-port="yes"]').count(), 1)
-  await card(page, 'Gate').getByText('Stops on: No', { exact: true }).waitFor()
+  await addFromPalette(page, 'classifier', /^Yes or no/)
+  assert.equal(await outcomeCount(page, 'Gate'), 1, 'a gate has one connector')
+  assert.equal(await card(page, 'Gate').locator('[data-workflow-port="yes"][data-workflow-handle-kind]').count(), 1)
+  assert.equal((await card(page, 'Gate').locator('[data-workflow-stops]').innerText()).trim(), 'Stops on: No')
   await page.getByLabel('Question', { exact: true }).fill('Is this worth waking an agent for?')
   await page.getByLabel('Yes from (%)').fill('80')
   await page.getByLabel('What counts as yes (optional)').fill('A customer is blocked or money is at risk.')
-  await addNode(page, 'Top-level agents', /^Specialist/)
-  await moveCard(page, 'Gate', 300, 300)
-  await moveCard(page, 'Specialist', 700, 292)
-  await connect(page, outcomeConnector(page, 'Gate', 'yes'), inputConnector(page, 'Specialist'))
+  await card(page, 'Gate').locator('[data-workflow-node-add][data-workflow-port="yes"]').click()
+  await page.getByRole('menu').getByRole('menuitem', { name: /^Agents/ }).click()
+  await page.getByRole('menu').getByRole('menuitem', { name: /Specialist/ }).click()
+  await card(page, 'Specialist').waitFor()
   assert.equal(await connectionCount(page), 1)
-  await card(page, 'Gate').click({ position: { x: 100, y: 18 } })
+  await selectCard(page, 'Gate')
   await shot(page, '04-yes-no-gate')
   // Letting "no" continue gives it a connector of its own.
   await page.getByLabel('What happens after No').selectOption('continue')
-  assert.equal(await card(page, 'Gate').locator('[data-workflow-port]').count(), 2)
+  assert.equal(await outcomeCount(page, 'Gate'), 2)
   await page.getByRole('button', { name: 'Save', exact: true }).first().click()
   await page.waitForFunction(() => window.__workflowClassifierFixture.writes.some((write) => write.path === '/api/workflows'))
   const gate = (await fixtureWrites(page)).find((write) => write.path === '/api/workflows').body.graph.steps[0]
@@ -226,8 +259,8 @@ try {
 
   // --- Score: one connector per range of 0–100 ----------------------------
   await open(page)
-  await addNode(page, 'Let a classifier decide', /^Score/)
-  assert.equal(await card(page, 'Score').locator('[data-workflow-port]').count(), 2)
+  await addFromPalette(page, 'classifier', /^Score/)
+  assert.equal(await outcomeCount(page, 'Score'), 2)
   await page.getByLabel('Question', { exact: true }).fill('How urgent is this request?')
   await page.getByLabel('Level 1', { exact: true }).fill('Can wait')
   await page.getByLabel('Level 2', { exact: true }).fill('Needs an answer now')
@@ -237,21 +270,24 @@ try {
   await page.getByRole('button', { name: 'Add range', exact: true }).click()
   await page.getByLabel('Name of range 3').fill('Urgent')
   await page.getByLabel('Where Urgent starts').fill('75')
-  assert.equal(await card(page, 'Score').locator('[data-workflow-port]').count(), 3, 'each range is an outcome')
-  await moveCard(page, 'Score', 380, 280)
+  assert.equal(await outcomeCount(page, 'Score'), 3, 'each range is an outcome')
   await shot(page, '05-score-ranges')
 
   // --- A workflow an agent authored opens as the tree it runs -------------
   await open(page, '?template=tree')
   await card(page, 'Researcher').waitFor()
   assert.equal(await connectionCount(page), 4, 'every path is read from the steps, with no saved layout')
-  const position = async (label) => (await card(page, label).boundingBox())
-  assert.ok((await position('Specialist')).x > (await position('What does it need?')).x, 'steps run left to right')
-  assert.ok((await position('Search the web')).y > (await position('Specialist')).y, 'each outcome has its own row')
-  const canvasBox = await page.locator('[data-workflow-canvas]').boundingBox()
-  const lastCard = await position('Researcher')
-  assert.ok(lastCard.x + lastCard.width <= canvasBox.x + canvasBox.width, 'the whole tree is on the canvas')
-  await card(page, 'What does it need?').click({ position: { x: 100, y: 18 } })
+  assert.ok(
+    (await worldPosition(page, 'Specialist')).x > (await worldPosition(page, 'What does it need?')).x,
+    'steps run left to right',
+  )
+  assert.ok(
+    (await worldPosition(page, 'Search the web')).y > (await worldPosition(page, 'Specialist')).y,
+    'each outcome has its own row',
+  )
+  const canvasBox = await page.getByTestId('workflow-canvas').boundingBox()
+  const lastCard = await card(page, 'Researcher').boundingBox()
+  assert.ok(lastCard.x + lastCard.width <= canvasBox.x + canvasBox.width, 'the whole tree is fitted into view')
   await shot(page, '06-agent-authored-tree')
   await page.getByRole('button', { name: 'Save', exact: true }).first().click()
   await page.waitForFunction(() => window.__workflowClassifierFixture.writes.some((write) => write.method === 'PUT'))
@@ -263,11 +299,11 @@ try {
   )
 
   // --- The read-only preview draws the same tree --------------------------
-  await page.goto(`${FIXTURE}?view=preview`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
+  await page.goto(`${FIXTURE}?view=preview`, { timeout: 300_000, waitUntil: 'domcontentloaded' })
   const full = page.getByTestId('full-preview')
-  await full.locator('[data-workflow-card-type="classifier"]').waitFor({ timeout: 120_000 })
-  assert.equal(await full.locator('[data-workflow-card]').count(), 5)
-  assert.equal(await full.locator('svg g').count(), 4, 'the preview draws every path')
+  await full.locator('[data-workflow-node-kind="classifier"]').waitFor({ timeout: 300_000 })
+  assert.equal(await full.locator(CARDS).count(), 5)
+  assert.equal(await full.locator('[data-workflow-connection]').count(), 4, 'the preview draws every path')
   assert.equal(await full.locator('[data-workflow-handle-kind]').count(), 0, 'a preview has no connectors to drag')
   await shot(page, '07-read-only-preview')
 
