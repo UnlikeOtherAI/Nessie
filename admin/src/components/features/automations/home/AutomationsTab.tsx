@@ -16,7 +16,7 @@ type AutomationsTabProps = {
 
 /** What can start an automation, as the first step itself: pressing one opens New automation on it. */
 const StartChoices = ({ onNew }: { onNew: (kind: StartKind) => void }) => (
-  <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+  <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
     {START_ORDER.map((kind) => (
       <li className="grid" key={kind}>
         <button className="flex min-h-[44px] items-start gap-3 rounded-xl border border-[color:var(--sep)] p-4 text-left

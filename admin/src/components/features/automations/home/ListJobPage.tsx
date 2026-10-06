@@ -55,7 +55,7 @@ const Items = ({ job }: { job: ListJobDetail }) => {
       ) : null}
       <DataTable
         columns={[
-          { key: 'n', header: '#', width: '3.5rem',
+          { key: 'n', header: '#', width: '4rem',
             render: (item) => <span className="text-sm text-[color:var(--tx3)]">{item.n}</span> },
           { key: 'item', header: 'Item', render: (item) => (
             <span className="grid gap-0.5">
@@ -75,7 +75,7 @@ const Items = ({ job }: { job: ListJobDetail }) => {
         empty="No items yet."
         expandable={false}
         label={`${job.name} items`}
-        layout="auto"
+        layout="fixed"
         onRowClick={() => undefined}
         rowActionLabel={(item) => `Open item ${item.n}`}
         rowKey={(item) => String(item.n)}
@@ -120,7 +120,7 @@ export const ListJobPage = ({ initialTab = 'items', job, onBack }: ListJobPagePr
       ? { id: 'pause', label: 'Pause', onSelect: () => undefined, priority: 50 }
       : { icon: 'play', id: 'resume', label: 'Resume', onSelect: () => undefined, priority: 50 },
     { id: 'more', items: [{ id: 'cancel', label: 'Cancel the job…', onSelect: () => undefined }], kind: 'menu',
-      label: 'Cancel', priority: 20 },
+      label: 'More', priority: 20 },
   ]
   return (
     <div className="flex h-full min-h-0 flex-col">

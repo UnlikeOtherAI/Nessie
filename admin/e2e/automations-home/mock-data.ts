@@ -18,13 +18,13 @@ const jana: Owner = { name: 'Jana Dvořáková', you: false }
 const petra: Owner = { name: 'Petra Černá', you: false }
 
 export const automations: AutomationSummary[] = [
-  { doer: { agent: 'Scout', channel: 'sales', kind: 'agent' }, id: 'morning-summary', lastRun: { at: minutes(180),
-    outcome: 'done' }, name: 'Morning sales summary', nextRunAt: later(60 * 21), owner: you,
+  { doer: { agent: 'Scout', channel: 'sales', kind: 'agent' }, id: 'morning-summary', lastRun: { at: minutes(300),
+    outcome: 'done' }, name: 'Morning sales summary', nextRunAt: later(60 * 19), owner: you,
   start: { kind: 'schedule', text: 'Every weekday at 09:00' }, state: 'on' },
   { doer: { agent: 'CTO', channel: 'engineering', kind: 'agent' }, id: 'ticket-work', lastRun: { at: minutes(25),
     outcome: 'running' }, name: 'Start work on tickets', owner: you,
   start: { kind: 'ticket', text: 'When a person moves a ticket into In progress on Engineering' }, state: 'on' },
-  { doer: { kind: 'workflow', workflow: 'Nightly digest' }, id: 'nightly-digest', lastRun: { at: minutes(600),
+  { doer: { kind: 'workflow', workflow: 'Nightly digest' }, id: 'nightly-digest', lastRun: { at: minutes(720),
     outcome: 'skipped' }, name: 'Nightly digest', owner: marek,
   start: { kind: 'schedule', text: 'Every night at 02:00' },
   state: 'stopped', stoppedBecause: 'Nessie could no longer confirm it runs as Marek Novák, who set it up. '
@@ -35,8 +35,8 @@ export const automations: AutomationSummary[] = [
   { doer: { agent: 'Scout', channel: 'social', kind: 'agent' }, id: 'post-comments', lastRun: { at: minutes(42),
     outcome: 'done' }, name: 'Answer post comments', owner: jana,
   start: { kind: 'comment', text: 'When someone comments on a post of Nessie on Facebook' }, state: 'on' },
-  { doer: { agent: 'CFO', channel: 'finance', kind: 'agent' }, id: 'invoice-check', lastRun: { at: minutes(60 * 52),
-    outcome: 'failed' }, name: 'Weekly invoice check', nextRunAt: later(60 * 140), owner: petra,
+  { doer: { agent: 'CFO', channel: 'finance', kind: 'agent' }, id: 'invoice-check', lastRun: { at: minutes(60 * 30),
+    outcome: 'failed' }, name: 'Weekly invoice check', nextRunAt: later(60 * 138), owner: petra,
   start: { kind: 'schedule', text: 'Every Monday at 08:00' }, state: 'on' },
   { doer: { agent: 'Report writer', channel: 'orders', kind: 'agent' }, id: 'shop-orders',
     lastRun: { at: minutes(60 * 98), outcome: 'done' }, name: 'New shop orders', owner: you,
@@ -46,15 +46,15 @@ export const automations: AutomationSummary[] = [
 export const morningSummary: AutomationDetail = {
   ...automations[0]!,
   history: [
-    { at: minutes(180), cause: 'its time, 09:00', id: 'r1', outcome: 'done',
+    { at: minutes(300), cause: 'the schedule', id: 'r1', outcome: 'done',
       text: 'Scout posted the summary in #sales: 4 new leads, 2 replies waiting, nothing overdue' },
-    { at: minutes(180 + 60 * 24 * 3), cause: 'its time, 09:00', id: 'r2', outcome: 'done',
+    { at: minutes(300 + 60 * 24 - 157), cause: 'Ondrej Rafaj, with Run now', id: 'r2', outcome: 'done',
+      text: 'Scout posted a fresh summary in #sales: 1 new lead since the morning' },
+    { at: minutes(300 + 60 * 24), cause: 'the schedule', id: 'r3', outcome: 'done',
       text: 'Scout posted the summary in #sales: 1 new lead, 5 replies waiting' },
-    { at: minutes(180 + 60 * 24 * 4), cause: 'Ondrej Rafaj, with Run now', id: 'r3', outcome: 'done',
-      text: 'Scout posted the summary in #sales: 2 new leads' },
-    { at: minutes(180 + 60 * 24 * 5), cause: 'its time, 09:00', id: 'r4', outcome: 'failed',
+    { at: minutes(300 + 60 * 24 * 4), cause: 'the schedule', id: 'r4', outcome: 'failed',
       text: 'Scout could not read #sales: it had been removed from the channel. It was added back the same day.' },
-    { at: minutes(180 + 60 * 24 * 6), cause: 'its time, 09:00', id: 'r5', outcome: 'done',
+    { at: minutes(300 + 60 * 24 * 5), cause: 'the schedule', id: 'r5', outcome: 'done',
       text: 'Nothing new since the last summary, so Scout updated its last message' },
   ],
   instructions: 'Summarise yesterday in #sales: new leads, replies still waiting, and anything overdue. '
@@ -65,9 +65,9 @@ export const morningSummary: AutomationDetail = {
 export const nightlyDigest: AutomationDetail = {
   ...automations[2]!,
   history: [
-    { at: minutes(600), cause: 'its time, 02:00', id: 'n1', outcome: 'skipped',
+    { at: minutes(720), cause: 'the schedule', id: 'n1', outcome: 'skipped',
       text: 'Did not run: Nessie could not confirm it runs as Marek Novák' },
-    { at: minutes(600 + 60 * 24), cause: 'its time, 02:00', id: 'n2', outcome: 'done',
+    { at: minutes(720 + 60 * 24), cause: 'the schedule', id: 'n2', outcome: 'done',
       text: 'The workflow ran all 4 steps and posted the digest in #general' },
   ],
   instructions: 'Collect the day’s closed tickets, merged changes and new customers, and post one digest '
@@ -77,14 +77,14 @@ export const nightlyDigest: AutomationDetail = {
 
 export const ticketWork: AutomationDetail = {
   ...automations[1]!,
-  computers: { state: 'live', text: 'On, on Studio Mac (Ondrej’s). Each ticket may use up to 2 hours and $5; '
-    + 'all tickets together $40 a day.' },
+  computers: { state: 'live', text: 'Allowed on Studio Mac, Ondrej’s, since 2 October. Each ticket may use up '
+    + 'to 2 hours and $5; all tickets together up to $40 a day.' },
   history: [
-    { at: minutes(25), cause: 'Marek Novák, moving ENG-142 into In progress', id: 't1', outcome: 'running',
+    { at: minutes(25), cause: 'Marek Novák moving ENG-142 into In progress', id: 't1', outcome: 'running',
       text: 'CTO is working on ENG-142 “Fix the checkout form validation”' },
-    { at: minutes(60 * 5), cause: 'Jana Dvořáková, moving ENG-139 into In progress', id: 't2', outcome: 'done',
+    { at: minutes(60 * 5), cause: 'Jana Dvořáková moving ENG-139 into In progress', id: 't2', outcome: 'done',
       text: 'CTO finished ENG-139 and moved it to Review' },
-    { at: minutes(60 * 6), cause: 'Scout, moving ENG-140 into In progress', id: 't3', outcome: 'skipped',
+    { at: minutes(60 * 6), cause: 'Scout moving ENG-140 into In progress', id: 't3', outcome: 'skipped',
       text: 'Did not start: an agent moved the ticket. Only a person moving it starts work.' },
   ],
   instructions: 'Read the ticket, its comments and documents. Comment a short plan, then do the work. '
@@ -138,7 +138,7 @@ export const enrichment: ListJobDetail = {
 export const workflows: WorkflowSummary[] = [
   { failedThisWeek: 0, id: 'lead-qualification', lastRun: { at: minutes(60 * 49), outcome: 'done' },
     name: 'Lead qualification', owner: you, startedBy: [], state: 'in_use', steps: ['app', 'agent', 'message'] },
-  { failedThisWeek: 2, id: 'nightly-digest', lastRun: { at: minutes(600 + 60 * 24), outcome: 'done' },
+  { failedThisWeek: 2, id: 'nightly-digest', lastRun: { at: minutes(720 + 60 * 24), outcome: 'done' },
     name: 'Nightly digest', owner: marek, startedBy: ['Nightly digest'], state: 'in_use',
     steps: ['app', 'reshape', 'agent', 'message'] },
   { failedThisWeek: 0, id: 'invoice-intake', name: 'Invoice intake', owner: you, startedBy: [], state: 'draft',

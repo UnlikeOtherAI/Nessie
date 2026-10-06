@@ -71,13 +71,13 @@ const Runs = ({ workflow }: { workflow: WorkflowDetail }) => (
           <span className="text-xs text-[color:var(--tx3)]">Started by {run.cause}</span>
         </span>
       ) },
-      { key: 'result', header: 'Result', secondary: true, width: '9rem',
+      { key: 'result', header: 'Result', secondary: true, width: '8rem',
         render: (run) => <StatePill word={OUTCOME[run.outcome]} /> },
     ]}
     empty="It has not run yet."
     expandable={false}
     label={`${workflow.name} runs`}
-    layout="auto"
+    layout="fixed"
     onRowClick={() => undefined}
     rowActionLabel={(run) => `Open the run of ${at(run.at)}`}
     rowKey={(run) => run.id}

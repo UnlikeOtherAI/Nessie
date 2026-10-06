@@ -75,7 +75,8 @@ export const listJobsHelp = (firstTime: boolean): HelpRailContent => ({
       heading: 'What goes in and comes out',
       items: [
         { icon: 'fileSpreadsheet', text: 'In: an Excel, CSV or JSON file from Documents, or items you type' },
-        { icon: 'folder', text: 'Out: a new file in Documents. Your original file is never changed.' },
+        { icon: 'folder', text: 'Out: every answer is kept here, and can be saved as a new file in Documents. '
+          + 'Your original file is never changed.' },
         { icon: 'bot', text: 'Then, if you like: an agent picks up the answers in a channel and carries on' },
       ],
     },

@@ -64,7 +64,8 @@ try {
     // The fold is remembered for the page it was made on, and only there.
     await page.goto(`${ADMIN_URL}/e2e/automations-home/index.html?state=some&help=1`, { timeout: 90_000 })
     await page.getByRole('button', { name: 'Hide help' }).first().click()
-    await page.reload()
+    // Without a help switch, so the fixture leaves the stored fold alone.
+    await page.goto(`${ADMIN_URL}/e2e/automations-home/index.html?state=some`, { timeout: 90_000 })
     await page.locator('main').getByRole('button', { name: 'Help', exact: true }).waitFor({ timeout: 30_000 })
     await page.goto(`${ADMIN_URL}/e2e/automations-home/index.html?page=list-job`, { timeout: 90_000 })
     await page.getByRole('button', { name: 'Hide help' }).first().waitFor({ timeout: 30_000 })

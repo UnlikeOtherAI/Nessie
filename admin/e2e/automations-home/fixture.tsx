@@ -2,7 +2,7 @@ import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { AutomationPage, type AutomationTab } from '../../src/components/features/automations/home/AutomationPage'
 import { AutomationsHome, type HomeTab } from '../../src/components/features/automations/home/AutomationsHome'
 import type {
@@ -56,6 +56,18 @@ const filledDraft = (kind: StartKind): Partial<AutomationDraft> => ({
   ...(kind === 'ticket' ? { ticket: { board: 'Engineering', columns: ['In progress'], onAssign: false } } : {}),
 })
 
+/**
+ * The address each screen has in the admin, so the header draws Back exactly
+ * as it will there. The workflow page needs a registry row of its own at
+ * integration; the designer's address stands in for it here.
+ */
+const pathFor = (page: string | null | undefined, id: string | null | undefined): string => {
+  if (page === 'automation') return `/admin/automations/triggers/${id ?? 'morning-summary'}`
+  if (page === 'list-job') return '/admin/automations/batch-jobs/enrichment'
+  if (page === 'workflow') return '/admin/automations/workflows/designer/lead-qualification'
+  return '/admin/automations'
+}
+
 const Fixture = () => {
   const location = useLocation()
   const navigate = useNavigate()
@@ -73,7 +85,7 @@ const Fixture = () => {
     const keep = new URLSearchParams()
     if (first) keep.set('state', 'first')
     for (const [key, value] of Object.entries(next)) keep.set(key, value)
-    void navigate(`?${keep.toString()}`)
+    void navigate(`${pathFor(next.page, next.id)}?${keep.toString()}`)
   }
   const page = query.get('page')
   const tab = query.get('tab')
@@ -132,7 +144,9 @@ void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>
       <ApiClientProvider client={client}>
-        <BrowserRouter><Fixture /></BrowserRouter>
+        <MemoryRouter initialEntries={[`${pathFor(params.get('page'), params.get('id'))}${window.location.search}`]}>
+          <Fixture />
+        </MemoryRouter>
       </ApiClientProvider>
     </QueryClientProvider>,
   )

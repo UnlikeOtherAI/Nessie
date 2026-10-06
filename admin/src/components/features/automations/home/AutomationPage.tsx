@@ -32,14 +32,24 @@ const Fact = ({ children, label }: { children: ReactNode; label: string }) => (
   </div>
 )
 
-const rightNow = (automation: AutomationDetail, now: number): string => {
+const lastRunSentence = (automation: AutomationDetail, now: number): string => {
   const last = automation.lastRun
-    ? ` It last ran ${ago(automation.lastRun.at, now)}: ${OUTCOME[automation.lastRun.outcome].label.toLowerCase()}.`
-    : ' It has not run yet.'
-  if (automation.state === 'off') return `Turned off. It will not run until someone turns it on.${last}`
-  if (automation.state === 'stopped') return `Stopped.${last}`
-  return automation.nextRunAt ? `On. Next run ${inTime(automation.nextRunAt, now)}, ${at(automation.nextRunAt)}.${last}`
-    : `On. It runs the next time this happens.${last}`
+  if (!last) return 'It has not run yet.'
+  const when = ago(last.at, now)
+  switch (last.outcome) {
+    case 'running': return `It is running now; it started ${when}.`
+    case 'skipped': return `The last time it was due, ${when}, it did not run.`
+    case 'failed': return `Its last run, ${when}, failed.`
+    default: return `Its last run, ${when}, finished.`
+  }
+}
+
+const rightNow = (automation: AutomationDetail, now: number): string => {
+  const last = lastRunSentence(automation, now)
+  if (automation.state === 'off') return `Turned off: it will not run until someone turns it on. ${last}`
+  if (automation.state === 'stopped') return `Stopped. ${last}`
+  return automation.nextRunAt ? `On. Next run ${inTime(automation.nextRunAt, now)}, ${at(automation.nextRunAt)}. ${last}`
+    : `On: it runs each time this happens. ${last}`
 }
 
 const Overview = ({ automation, now, onShowHistory }: { automation: AutomationDetail; now: number;
@@ -64,9 +74,13 @@ const Overview = ({ automation, now, onShowHistory }: { automation: AutomationDe
             </>
             : <>The workflow <span className="text-[color:var(--lnk)]">{automation.doer.workflow}</span></>}
         </Fact>
-        <Fact label="What it is told">
-          <span className="block whitespace-pre-line text-[color:var(--tx2)]">{automation.instructions}</span>
-        </Fact>
+        {automation.doer.kind === 'agent' ? (
+          <Fact label="What it is told">
+            <span className="block whitespace-pre-line text-[color:var(--tx2)]">{automation.instructions}</span>
+          </Fact>
+        ) : (
+          <Fact label="What it does">Runs the workflow’s steps, in order. Its steps are on the workflow’s page.</Fact>
+        )}
         <Fact label="Runs as">
           {automation.owner.you ? 'You' : automation.owner.name}.{' '}
           <span className="text-[color:var(--tx2)]">
@@ -80,8 +94,10 @@ const Overview = ({ automation, now, onShowHistory }: { automation: AutomationDe
       </dl>
     </Section>
     {automation.computers ? (
-      <Section description="Coding work on its tickets runs on a person’s own computer, only after they confirm it."
-        title="Work on computers">
+      <Section
+        description="Coding work on its tickets runs on a person’s own computer, and only after they confirm it."
+        title="Coding on a computer"
+      >
         <p className="text-sm text-[color:var(--tx2)]">{automation.computers.text}</p>
       </Section>
     ) : null}
@@ -120,13 +136,13 @@ const History = ({ automation }: { automation: AutomationDetail }) => (
           <span className="text-xs text-[color:var(--tx3)]">Started by {run.cause}</span>
         </span>
       ) },
-      { key: 'outcome', header: 'Result', secondary: true, width: '9rem',
+      { key: 'outcome', header: 'Result', secondary: true, width: '8rem',
         render: (run) => <StatePill word={OUTCOME[run.outcome]} /> },
     ]}
     empty="It has not run yet."
     expandable={false}
     label={`${automation.name} history`}
-    layout="auto"
+    layout="fixed"
     onRowClick={() => undefined}
     rowActionLabel={(run) => `Open the conversation for the run of ${at(run.at)}`}
     rowKey={(run) => run.id}
