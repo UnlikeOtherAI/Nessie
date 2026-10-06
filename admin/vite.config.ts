@@ -45,6 +45,7 @@ export default defineConfig(({ command, mode }) => {
   const includeExecutorPairingFixture = env.NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE === '1'
   const includeExecutorDetailFixture = env.NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE === '1'
   const includeExecutorAttentionFixture = env.NESSIE_EXECUTOR_ATTENTION_E2E_FIXTURE === '1'
+  const includeComputersHomeFixture = env.NESSIE_COMPUTERS_HOME_E2E_FIXTURE === '1'
   const includeExecutorRunLauncherFixture =
     env.NESSIE_EXECUTOR_RUN_LAUNCHER_E2E_FIXTURE === '1'
   const includeRunStopFixture = env.NESSIE_RUN_STOP_E2E_FIXTURE === '1'
@@ -175,6 +176,9 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeExecutorAttentionFixture ? {
             executorAttention: resolve(__dirname, 'e2e/executor-attention/index.html'),
+          } : {}),
+          ...(includeComputersHomeFixture ? {
+            computersHome: resolve(__dirname, 'e2e/computers-home/index.html'),
           } : {}),
           ...(includeExecutorRunLauncherFixture ? {
             executorRunLauncher: resolve(__dirname, 'e2e/executor-run-launcher/index.html'),
