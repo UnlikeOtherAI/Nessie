@@ -570,6 +570,20 @@ That standard also covers the instance-level endpoint for separately installed D
   at ports of its own with `NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT`. The invariants it
   defends are in
   [`docs/standards/spreadsheets.md`](docs/standards/spreadsheets.md).
+- **Organisation address coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:tenant-org-address`. A pure fixture
+  suite — the real admin on `acme.localhost` over answered HTTP, the
+  sidebar-menus organisation with a UnlikeOtherAI sign-in and the two host
+  lookups laid over it — so it needs the admin server only. At 1280 and 390 px
+  it pins what an organisation's own address shows: its mark and a way in for
+  nobody signed in, the app right there for somebody with one team (a deep
+  link included), the directory for somebody with several, and no app mounted
+  while the switch onto the team is still in flight, with what that switch
+  posts. The rules are in
+  [`docs/standards/team-hosts.md`](docs/standards/team-hosts.md) →
+  "An organisation's address". The edge half is
+  `bash infrastructure/edge/tenant-hosts-probe.sh` (Docker), to run before the
+  edge's Caddy moves.
 - **Full-width tab bar geometry:** run
   `pnpm --filter @nessie/admin test:e2e:tabbar-full` after touching
   `.tabbar-shell*` or adding a `<TabBar fullWidth />` call site. It needs no

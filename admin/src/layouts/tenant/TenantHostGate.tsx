@@ -23,7 +23,9 @@ import { tenantTeamSwitchNeeded } from './tenant-team-switch'
  * - **An organisation's address** (`<org>.<base>`) renders that tenant's portal
  *   instead of the app. It sits above the router deliberately: the branded page
  *   has to appear for somebody who is not signed in, and every route below
- *   redirects an anonymous visitor to login.
+ *   redirects an anonymous visitor to login. For somebody with exactly one
+ *   team in the organisation there is nothing to choose, so the address is
+ *   that team's and behaves as the next case does.
  * - **A team's address** (`<team>.<org>.<base>`) renders the app as usual, and
  *   switches the session onto that team so a cold load lands where the address
  *   says. Resolving a name grants nothing — the switch that follows is where
@@ -53,10 +55,11 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   const switched = useRef<string | null>(null)
   const [switchState, setSwitchState] = useState<'idle' | 'switching' | 'failed'>('idle')
 
-  // The ids only exist for a signed-in caller on a team host — the public
-  // resolver above never carries them.
+  // The ids only exist for a signed-in caller — the public resolver above
+  // never carries them. On a team host they are that team's; on an
+  // organisation's they are this person's only team there, or nothing.
   const { data: teamData, isError: teamFailed } = useTenantTeam(
-    Boolean(token) && data?.kind === 'team',
+    Boolean(token) && Boolean(data?.kind),
   )
   const team = teamData?.team ?? null
 
@@ -131,7 +134,8 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   if (render === 'portal' && data?.kind === 'organisation') {
     return <OrgPortal organisation={data.organisation} signInOrigin={data.signInOrigin} />
   }
-  if (data?.kind === 'team') {
+  // A team's address, or an organisation's that turned out to be one.
+  if (data?.kind) {
     if (render === 'sign-in') {
       return <TeamHostSignIn organisation={data.organisation} signInOrigin={data.signInOrigin} />
     }
@@ -147,7 +151,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     )
   }
 
-  // Off a team host there is no tenant to brand a wait with, and nothing that
+  // Off a tenant host there is no tenant to brand a wait with, and nothing that
   // would render the wrong team underneath.
   if (render === 'waiting') return null
   return <>{children}</>

@@ -10,6 +10,49 @@ import {
   type UoaDirectoryRefreshDeps,
 } from './uoa-directory-refresh.js'
 
+type ActorDirectoryInput = {
+  identity: UoaSessionIdentity | undefined
+  /** The local organisation of the session's active team. */
+  organizationId: string
+  userId: string
+}
+
+/**
+ * The UOA teams this person holds, from the bounded session directory.
+ *
+ * Empty wherever it cannot answer: no UOA identity, no directory, an empty
+ * one. The cold-cache fallback is the person's own `TeamMember` rows, which is
+ * membership by construction.
+ */
+export const readActorUoaTeams = async (
+  prisma: PrismaClient,
+  input: ActorDirectoryInput,
+  deps: UoaDirectoryRefreshDeps = {},
+): Promise<Array<{ organizationId: string; teamId: string }>> => {
+  // A tenant hostname is only meaningful for a UOA session: the ids exist to
+  // run a UOA team switch, which refuses every other kind of session outright.
+  if (!input.identity) return []
+
+  try {
+    // The same bounded read `/api/auth/me` does, and on a cold load of a team
+    // host it is the same page load — one in-flight refresh per user collapses
+    // them, and a 60 s cooldown bounds the rest. Freshness is an improvement
+    // on the cached answer, never a precondition for it.
+    await refreshStaleUoaTeamDirectory(prisma, {
+      identity: input.identity,
+      organizationId: input.organizationId,
+      userId: input.userId,
+    }, deps)
+  } catch {
+    // A refusal to refresh must not become a refusal to answer for somebody
+    // whose cached directory already says they are in this team.
+  }
+
+  const directory = readUoaTeamDirectory(input.userId)
+    ?? await deriveUoaTeamDirectoryFromTeams(prisma, input.userId)
+  return directory.entries
+}
+
 /**
  * Whether this person may be told which team a hostname is.
  *
@@ -32,44 +75,17 @@ import {
  * stale entry does is let somebody who was removed in the last minute confirm
  * a team they were in a minute ago, and their switch is still refused.
  *
- * It fails closed everywhere it cannot answer: no UOA identity, no directory,
- * an empty one. The cold-cache fallback is the person's own `TeamMember` rows,
- * which is membership by construction.
+ * It fails closed everywhere `readActorUoaTeams` cannot answer.
  */
 export const actorHoldsUoaTeam = async (
   prisma: PrismaClient,
-  input: {
-    identity: UoaSessionIdentity | undefined
-    /** The local organisation of the session's active team. */
-    organizationId: string
+  input: ActorDirectoryInput & {
     team: { externalOrgId: string; externalTeamId: string }
-    userId: string
   },
   deps: UoaDirectoryRefreshDeps = {},
 ): Promise<boolean> => {
-  // A team hostname is only meaningful for a UOA session: the ids exist to run
-  // a UOA team switch, which refuses every other kind of session outright.
-  if (!input.identity) return false
-
-  try {
-    // The same bounded read `/api/auth/me` does, and on a cold load of a team
-    // host it is the same page load — one in-flight refresh per user collapses
-    // them, and a 60 s cooldown bounds the rest. Freshness is an improvement
-    // on the cached answer, never a precondition for it.
-    await refreshStaleUoaTeamDirectory(prisma, {
-      identity: input.identity,
-      organizationId: input.organizationId,
-      userId: input.userId,
-    }, deps)
-  } catch {
-    // A refusal to refresh must not become a refusal to answer for somebody
-    // whose cached directory already says they are in this team.
-  }
-
-  const directory = readUoaTeamDirectory(input.userId)
-    ?? await deriveUoaTeamDirectoryFromTeams(prisma, input.userId)
-
-  return directory.entries.some((entry) =>
+  const teams = await readActorUoaTeams(prisma, input, deps)
+  return teams.some((entry) =>
     entry.organizationId === input.team.externalOrgId
     && entry.teamId === input.team.externalTeamId)
 }
