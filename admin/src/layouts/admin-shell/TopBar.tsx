@@ -5,6 +5,8 @@ import { RecentChannelsControl } from './topbar-navigation'
 import { usePhoneNavigation } from './PhoneNavigationProvider'
 import { UserMenuTrigger } from './UserMenuTrigger'
 import { useTranslation } from 'react-i18next'
+import { ThemeLogo } from '../../components/primitives/ThemeLogo'
+import { useTheme } from '../../providers/ThemeProvider'
 
 const iconProps = {
   fill: 'none',
@@ -38,6 +40,7 @@ type TopBarProps = {
 // drag regions around the interactive search field and buttons.
 export const TopBar = ({ hideSearch = false, onLogout, showAccountMenu }: TopBarProps) => {
   const { t } = useTranslation('shell')
+  const { brand } = useTheme()
   const { desktopPlatform } = useShellEnvironment()
   const desktop = desktopPlatform !== null
   // History controls read the one ledger the phone Back uses; they walk it
@@ -60,6 +63,7 @@ export const TopBar = ({ hideSearch = false, onLogout, showAccountMenu }: TopBar
         />
       ) : null}
 
+      {brand?.logos?.organization ? <ThemeLogo theme={brand} /> : null}
       <div className="hidden items-center gap-1 md:flex">
         <button
           aria-label={t('history.back')}
