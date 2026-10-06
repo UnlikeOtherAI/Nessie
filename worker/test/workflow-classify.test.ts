@@ -18,7 +18,7 @@ import {
   runWorkflowClassifyStep,
 } from '../src/control/workflow-classify.js'
 
-// The classify step without a database or Jev: what leaves for the classifier,
+// The classify step without a database or a decision model: what leaves for the classifier,
 // how the call is attributed, and the sentence each failure becomes. The
 // executor's own behaviour — which steps run, which are skipped — is proved
 // against Postgres in test/db/workflow-classify.test.ts.
@@ -125,7 +125,7 @@ test('a step on the main path always runs; one on a path runs only for its outco
   assert.equal(gateWorkflowStepBranch(null, classifier('completed', 'refund')), 'invalid')
 })
 
-test('an explicit source is what Jev reads, with the workflow’s secret references redacted', () => {
+test('an explicit source is what the classifier reads, with the workflow’s secret references redacted', () => {
   assert.equal(
     buildWorkflowClassifierState({
       source: `${MESSAGE} token=${SECRET_REF}`,
@@ -144,7 +144,7 @@ test('an explicit source is what Jev reads, with the workflow’s secret referen
     }),
     { body: MESSAGE, credentials: [WORKFLOW_SECRET_REDACTION], nested: { ref: WORKFLOW_SECRET_REDACTION } },
   )
-  // Jev takes text, a record or a list; any other value travels as its text.
+  // The protocol takes text, a record or a list; any other value travels as its text.
   for (const [source, expected] of [[42, '42'], [false, 'false'], [null, 'null']] as const) {
     assert.equal(
       buildWorkflowClassifierState({ source, stepSnapshots: {}, taintedRefs: TAINTED, workflowInput: {} }),
@@ -153,7 +153,7 @@ test('an explicit source is what Jev reads, with the workflow’s secret referen
   }
 })
 
-test('without a source Jev reads the run’s input and every completed step’s output, redacted', () => {
+test('without a source the classifier reads the run’s input and every completed step’s output, redacted', () => {
   assert.deepEqual(
     buildWorkflowClassifierState({
       source: undefined,
@@ -198,7 +198,7 @@ test('the call is attributed to the run’s starter, its team, the workflow run 
   assert.equal(byAgent.agentKind, 'shared')
 })
 
-test('a choice asks Jev by label and leaves the outcome id for the paths to read', async () => {
+test('a choice is asked by label and leaves the outcome id for the paths to read', async () => {
   const { calls, result, started } = await run({
     answer: { type: 'choice', choice: 'Vrácení peněz', probabilities: { 'Vrácení peněz': 0.92, 不具合: 0.05, Other: 0.03 } },
     stepInput: { ...TRIAGE, source: MESSAGE, workflowDesigner: { x: 10, y: 20 } },
@@ -215,7 +215,7 @@ test('a choice asks Jev by label and leaves the outcome id for the paths to read
       probabilities: { bug: 5, other: 3, refund: 92 },
       value: 92,
     },
-    summary: 'Jev chose "Vrácení peněz" (92% sure).',
+    summary: 'Classifier chose "Vrácení peněz" (92% sure).',
   })
   assert.equal(calls.length, 1)
   assert.deepEqual(calls[0]?.question, {
@@ -226,7 +226,7 @@ test('a choice asks Jev by label and leaves the outcome id for the paths to read
   })
   assert.equal(calls[0]?.state, MESSAGE)
   assert.equal(calls[0]?.usage.requestId, `workflow-classifier:${stepRunId}`)
-  // Started under a lease before Jev is asked, with the input it ran on.
+  // Started under a lease before the model is asked, with the input it ran on.
   assert.equal(started.length, 1)
   assert.equal(started[0]?.where.id, stepRunId)
   assert.equal(started[0]?.data['status'], 'running')
@@ -244,7 +244,7 @@ test('a choice below its minimum confidence follows the "unsure" outcome', async
   assert.equal(result.output.outcome, 'unsure')
   assert.equal(result.output.choice, 'bug')
   assert.equal(result.output.confident, false)
-  assert.equal(result.summary, 'Jev was not sure: its best option reached 41%.')
+  assert.equal(result.summary, 'Classifier was not sure: its best option reached 41%.')
 })
 
 test('yes/no and score answers become their outcomes', async () => {
@@ -259,7 +259,7 @@ test('yes/no and score answers become their outcomes', async () => {
   assert.deepEqual(yesNo.result, {
     ok: true,
     output: { confident: true, kind: 'yes_no', label: 'Yes', outcome: 'yes', value: 38 },
-    summary: 'Jev answered "Yes" (38% likely yes).',
+    summary: 'Classifier answered "Yes" (38% likely yes).',
   })
   assert.deepEqual(yesNo.calls[0]?.question, {
     type: 'boolean',
@@ -285,14 +285,14 @@ test('yes/no and score answers become their outcomes', async () => {
       confident: true, kind: 'score', label: 'Vysoká', outcome: 'high',
       probabilities: { 0: 2, 1: 26, 2: 72 }, value: 85,
     },
-    summary: 'Jev scored this 85 out of 100: "Vysoká".',
+    summary: 'Classifier scored this 85 out of 100: "Vysoká".',
   })
   assert.deepEqual(score.calls[0]?.question, {
     type: 'score', instructions: 'Jak naléhavé to je?', criteria: ['počká', 'tento týden', 'hned'],
   })
 })
 
-test('a secret reference never reaches Jev through the question or the source', async () => {
+test('a secret reference never leaves through the question or the source', async () => {
   const { calls, started } = await run({
     answer: { type: 'boolean', probability: 0.9 },
     stepInput: {
@@ -311,7 +311,7 @@ test('a secret reference never reaches Jev through the question or the source', 
   assert.ok(!JSON.stringify(started[0]?.data['input']).includes(SECRET_REF))
 })
 
-test('a step that is not configured correctly fails before Jev is asked', async () => {
+test('a step that is not configured correctly fails before the model is asked', async () => {
   const { calls, result, started } = await run({
     answer: { type: 'boolean', probability: 0.9 },
     stepInput: { ...TRIAGE, options: [TRIAGE.options[0]] },
@@ -322,12 +322,12 @@ test('a step that is not configured correctly fails before Jev is asked', async 
   assert.equal(started.length, 0)
 })
 
-test('an installation without Ledger has no Jev, and says so', async () => {
+test('an installation without Ledger has no decision model, and says so', async () => {
   const { result, started } = await run({ noClassifier: true, stepInput: { ...TRIAGE, source: MESSAGE } })
   assert.deepEqual(result, {
     ok: false,
     summary:
-      'This step asks Jev, which is reached through Ledger. This installation is not connected to Ledger, so the step cannot run.',
+      'This step needs a decision model, which an installation reaches through Ledger. This installation is not connected to Ledger, so the step cannot run.',
   })
   assert.equal(started.length, 0)
 })
@@ -339,15 +339,15 @@ test('each failure of the call becomes a sentence a workflow author can act on',
   assert.deepEqual(await failed(new DecisionInputLimitError('question_bytes', 'answer')), {
     ok: false,
     summary:
-      'What this step reads is larger than Jev accepts (24 KB together with the question). Narrow its source to the part Jev needs.',
+      `The classifier's source is larger than the decision model accepts (24 KB together with the question) — narrow what it reads.`,
   })
   assert.deepEqual(await failed(new Error('vercel evaluate request failed with HTTP 503: upstream unavailable')), {
     ok: false,
-    summary: 'Jev could not answer: vercel evaluate request failed with HTTP 503: upstream unavailable',
+    summary: 'The decision model could not answer: vercel evaluate request failed with HTTP 503: upstream unavailable',
   })
   assert.deepEqual(await failed(new DOMException('The operation was aborted due to timeout', 'TimeoutError')), {
     ok: false,
-    summary: 'Jev could not answer: The operation was aborted due to timeout',
+    summary: 'The decision model could not answer: The operation was aborted due to timeout',
   })
   // The right type of answer for the wrong question, and an option the step does not have.
   assert.deepEqual(await failed({ type: 'boolean', probability: 0.5 }), {
@@ -358,7 +358,7 @@ test('each failure of the call becomes a sentence a workflow author can act on',
     await failed({ type: 'choice', choice: 'Shipping', probabilities: { Shipping: 1 } }),
     { ok: false, summary: 'The answer names an option this step does not have.' },
   )
-  assert.equal(describeWorkflowClassifierFailure('not an error'), 'Jev could not answer.')
+  assert.equal(describeWorkflowClassifierFailure('not an error'), 'The decision model could not answer.')
 })
 
 test('a run no person started cannot be signed for Ledger, and the step says so', async () => {
@@ -393,7 +393,7 @@ test('a run no person started cannot be signed for Ledger, and the step says so'
   assert.deepEqual(result, {
     ok: false,
     summary:
-      'Jev could not be asked: Ledger needs the person and team a run acts for, and this run does not carry both — a run a trigger started has no person.',
+      'The decision model could not be asked: Ledger needs the person and team a run acts for, and this run does not carry both — a run a trigger started has no person.',
   })
   assert.equal(dialed, false)
 })

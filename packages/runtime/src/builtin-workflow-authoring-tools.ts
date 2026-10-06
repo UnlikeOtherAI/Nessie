@@ -1,5 +1,9 @@
-import { WORKFLOW_EXECUTABLE_STEP_TYPE_IDS } from '@nessie/schemas'
+import { WORKFLOW_CLASSIFIER_LIMITS, WORKFLOW_EXECUTABLE_STEP_TYPE_IDS } from '@nessie/schemas'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+
+// The bounds an agent is told are the contract's own, so they cannot drift from it.
+const CLASSIFIER_OPTIONS = `${WORKFLOW_CLASSIFIER_LIMITS.minOptions} to ${WORKFLOW_CLASSIFIER_LIMITS.maxOptions}`
+const CLASSIFIER_LEVELS = `${WORKFLOW_CLASSIFIER_LIMITS.minLevels} to ${WORKFLOW_CLASSIFIER_LIMITS.maxLevels}`
 
 const WorkflowGraphParameter = {
   type: 'object',
@@ -18,14 +22,15 @@ const WorkflowGraphParameter = {
           input: { type: 'object', description: 'agent/agent_task require agentId and use prompt for the task; '
             + 'tool/tool_call require toolName; environment_launch requires templateId or templateBindingKey; '
             + 'message_send requires body; transform requires a JMESPath expression. '
-            + 'classify asks Jev one question and takes the path of its answer: it requires instructions and '
-            + 'kind (choice, yes_no, or score). choice needs options [{ id, label, description }] (2 to 12) and '
-            + 'may set minimumConfidence 0-100, which adds the outcome "unsure". yes_no has the outcomes "yes" '
-            + 'and "no" and may set threshold 1-99 (default 50), yesMeans, and noMeans. score needs levels '
-            + '(2 to 10 rubric labels, lowest first) and bands [{ id, label, from }] that split the 0-100 score, '
-            + 'the first from 0; each band id is an outcome. Optional source is what Jev reads (a binding or '
-            + 'text; by default the run input and every earlier step output). Optional stopOutcomes lists the '
-            + 'outcome ids that deliberately end their path with no steps; at least one outcome must continue. '
+            + 'classify is a classifier step: it answers one question and the workflow takes the path of that '
+            + 'answer. It requires instructions and kind (choice, yes_no, or score). choice needs options '
+            + `[{ id, label, description }] (${CLASSIFIER_OPTIONS}) and may set minimumConfidence 0-100, which `
+            + 'adds the outcome "unsure". yes_no has the outcomes "yes" and "no" and may set threshold 1-99 '
+            + `(default 50), yesMeans, and noMeans. score needs levels (${CLASSIFIER_LEVELS} rubric labels, `
+            + 'lowest first) and bands [{ id, label, from }] that split the 0-100 score, the first from 0; each '
+            + 'band id is an outcome. Optional source is what the classifier reads (a binding or text; by '
+            + 'default the run input and every earlier step output). Optional stopOutcomes lists the outcome '
+            + 'ids that deliberately end their path with no steps; at least one outcome must continue. '
             + 'Manual checklist steps belong to todo_start, not a workflow graph.' },
           when: { type: 'string' },
           branch: {

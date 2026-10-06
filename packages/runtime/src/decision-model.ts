@@ -36,7 +36,7 @@ export interface DecisionModelClient {
   }): Promise<Record<string, DecisionAnswer>>
 }
 
-/** What Jev reads. Its protocol takes text, a record or a list — never a bare scalar. */
+/** What the decision model reads. Its protocol takes text, a record or a list — never a bare scalar. */
 export type ClassifierState = string | Record<string, unknown> | unknown[]
 
 /**
@@ -72,7 +72,7 @@ export const DECISION_QUESTION_MAX_BYTES = 24_000
 const MAX_REQUEST_BYTES = 48_000
 const MAX_CHOICE_OPTIONS = 255
 const DEFAULT_EVALUATION_TIMEOUT_MS = 10_000
-const JEV_MODEL = 'typesafe-ai/jev'
+const DECISION_MODEL_ID = 'typesafe-ai/jev'
 /** The one key a single typed question travels under. */
 const CLASSIFIER_QUESTION_ID = 'answer'
 
@@ -193,7 +193,7 @@ export const createLedgerDecisionClient = (options: {
     // Operational metering follows the existing shared model client's best-effort sink.
     await options.recordUsage?.([{
       invocationId: randomUUID(), requestId, provider: JEV_LEDGER_SERVICE,
-      model: result.model ?? JEV_MODEL, operationType: 'other',
+      model: result.model ?? DECISION_MODEL_ID, operationType: 'other',
       usage: result.usage, latencyMs: Date.now() - startedAt,
     }], attribution).catch(() => undefined)
     return result.answers
@@ -202,7 +202,7 @@ export const createLedgerDecisionClient = (options: {
   return {
     async evaluate(input) {
       const answers = await request({
-        body: serializeDecisionRequest(JEV_MODEL, input.state, input.questions),
+        body: serializeDecisionRequest(DECISION_MODEL_ID, input.state, input.questions),
         response: ChoiceResponseSchema,
         systemComponent: 'channel-decisions',
         timeoutMs: input.timeoutMs,
@@ -216,7 +216,7 @@ export const createLedgerDecisionClient = (options: {
 
     async classify(input) {
       const { question } = input
-      const body = serializeDecisionRequest(JEV_MODEL, input.state, { [CLASSIFIER_QUESTION_ID]: question })
+      const body = serializeDecisionRequest(DECISION_MODEL_ID, input.state, { [CLASSIFIER_QUESTION_ID]: question })
       let answers: Record<string, WorkflowClassifierProviderAnswer>
       try {
         answers = await request({

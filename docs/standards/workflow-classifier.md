@@ -122,16 +122,18 @@ The call is attributed the way the workflow `web_search` step is: to the actor
 who started the run, in the installation's organisation and team, with the
 workflow run as the run and the step run as the call. Ledger signs every call
 as a person in a team, so a run that no person started — one a scheduled,
-webhook or event trigger fired runs as a service actor — cannot ask Jev: its
-classify step fails and says that the run carries no person.
+webhook or event trigger fired runs as a service actor — cannot be classified:
+its classify step fails and says that the run carries no person.
 
 Jev is an external sink. The source is redacted of the workflow's secret
 references before it leaves, exactly as a message body or a transform document
-is; the question is redacted the same way. A source over Jev's input limit —
-24 KB together with the question — fails the step and names the limit; it is
+is. A source over Jev's input limit fails the step and names the limit; it is
 never silently shortened, because a classification of half the evidence looks
-identical to a real one. Jev takes text, a record or a list, so a source that
-resolves to a number, a boolean or `null` is sent as its text.
+identical to a real one.
+
+The question is redacted the same way as the source. The limit is 24 KB for
+the source together with the question. A source that resolves to a number, a
+boolean or `null` is sent as its text.
 
 ## In the designer
 
