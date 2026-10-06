@@ -1,0 +1,82 @@
+import { createHash } from 'node:crypto'
+import type { PrismaClient } from '@prisma/client'
+import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord } from '@nessie/runtime'
+import { type AuthorizedActionContext, type GoalOwner, GoalRevisionSchema, isAdminActor, redactDetectedSecrets, GoalSpecSchema } from '@nessie/schemas'
+import { requireOutcomeJob, OutcomeJobError } from './outcome-job-authority.js'
+import { parseGoalMetadata } from './goal-policy.js'
+import { resolveSpecialistViewer } from './agent-specialist-access.js'
+import { isTaskAccessibleToUser } from './task-access.js'
+import { canMemberEditProjectBoards } from './resource-authority.js'
+
+export const goalHash = (bytes: string): string => createHash('sha256').update(bytes, 'utf8').digest('hex')
+export const requireGoalOwner = async (prisma: PrismaClient, context: AuthorizedActionContext, owner: GoalOwner,
+  edit = false) => {
+  if (owner.kind === 'outcome_job') {
+    const { job, viewer } = await requireOutcomeJob(prisma, context, owner.id)
+    return { row: job, viewer, threadId: job.originThreadId, agentId: job.leadAgentId }
+  }
+  if (context.actor.actorType !== 'user') throw new OutcomeJobError('GOAL_ACTOR_REQUIRED', 'A live actor is required')
+  const resolved = await resolveSpecialistViewer(prisma, context)
+  const viewer = { ...resolved.actor, teamId: resolved.teamId,
+    uoaMembershipVerified: resolved.entitlements.kind === 'uoa', isOrganizationAdmin: isAdminActor(context) }
+  const work = await prisma.agentTicketWork.findFirst({ where: {
+    id: owner.id, organizationId: context.tenant.organizationId,
+  } })
+  if (!work || !await isTaskAccessibleToUser(prisma, viewer, work.taskId)
+    || edit && !await canMemberEditProjectBoards(prisma, { ...viewer, projectId: work.projectId })) {
+    throw new OutcomeJobError('GOAL_NOT_FOUND', 'Goal not found', 404)
+  }
+  return { row: work, viewer, threadId: work.threadId, agentId: work.agentId }
+}
+
+/** Frozen admitted wording, never reconstructed from a summary or a live mutable source. */
+export const loadGoalAssignment = async (prisma: PrismaClient, context: AuthorizedActionContext,
+  owner: GoalOwner, expectedRevision?: number) => {
+  const { row, viewer, threadId, agentId } = await requireGoalOwner(prisma, context, owner)
+  const metadata = parseGoalMetadata(row.goalMetadata)
+  if (!metadata) throw new OutcomeJobError('GOAL_NOT_FOUND', 'This work has no explicit goal', 404)
+  const revision = GoalRevisionSchema.parse(metadata.revisions.at(-1))
+  if (expectedRevision !== undefined && revision.revision !== expectedRevision) {
+    throw new OutcomeJobError('GOAL_REVISION_CHANGED', 'The assignment revision changed', 409)
+  }
+  if (goalHash(revision.bytes) !== revision.sha256) {
+    throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'The admitted assignment hash does not match', 409)
+  }
+  const lineage = revision.sourceLineage
+  if (!await canUserReadRunDerivedRecord(prisma, {
+    organizationId: row.organizationId, userId: viewer.userId,
+    uoaIdentity: context.actionContext.uoaIdentity, runId: lineage.sourceRunId,
+  })) throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'A required assignment source is no longer readable', 403)
+  const thread = await prisma.thread.findUniqueOrThrow({ where: { id: threadId }, select: { channelId: true } })
+  if (lineage.basis.length && !await canUserReadDisclosureBasis(prisma, {
+    organizationId: row.organizationId, userId: viewer.userId,
+    uoaIdentity: context.actionContext.uoaIdentity, agentId, basis: lineage.basis,
+    channelId: thread.channelId, messageId: lineage.sourceMessageId,
+  })) throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'Assignment source access was revoked', 403)
+  return { owner, revision: revision.revision, bytes: revision.bytes, sha256: revision.sha256,
+    sourceMessageId: lineage.sourceMessageId, sourceRunId: lineage.sourceRunId,
+    sourceLineage: lineage, budgetRootRunId: metadata.budgetRootRunId, criteria: revision.spec.criteria }
+}
+
+/** Called only at explicit creation/amendment. Persist the exact admitted source once. */
+export const admitGoalRevision = async (prisma: PrismaClient, context: AuthorizedActionContext, input: {
+  sourceRunId: string; threadId: string; agentId: string; revision: number;
+  spec: import('@nessie/schemas').GoalSpec
+}) => {
+  if (context.actor.actorType !== 'user') throw new OutcomeJobError('GOAL_ACTOR_REQUIRED', 'An authorized person is required')
+  const run = await prisma.run.findFirst({ where: { id: input.sourceRunId, threadId: input.threadId,
+    agentId: input.agentId, triggerMessage: { userId: context.actor.actorId, deletedAt: null } },
+  include: { triggerMessage: { include: { basisScopes: true, disclosureSources: true } }, basisScopes: true } })
+  if (!run?.triggerMessage || !await canUserReadRunDerivedRecord(prisma, {
+    organizationId: context.tenant.organizationId, userId: context.actor.actorId,
+    uoaIdentity: context.actionContext.uoaIdentity, runId: run.id,
+  })) throw new OutcomeJobError('GOAL_ORIGIN_INVALID', 'The authorized source request is unavailable', 403)
+  const safeSpec = GoalSpecSchema.parse(JSON.parse(redactDetectedSecrets(JSON.stringify(input.spec))))
+  const bytes = JSON.stringify({ originalRequest: redactDetectedSecrets(run.triggerMessage.content), specification: safeSpec })
+  return GoalRevisionSchema.parse({ revision: input.revision, spec: safeSpec, bytes, sha256: goalHash(bytes),
+    sourceLineage: { sourceRunId: run.id, sourceMessageId: run.triggerMessage.id,
+      basis: [...run.basisScopes, ...run.triggerMessage.basisScopes].map(({ scopeType, scopeId }) => ({ scopeType, scopeId })),
+      privateSources: run.triggerMessage.disclosureSources.map(({ sourceAuthorUserId, sourceChannelId }) =>
+        ({ sourceAuthorUserId, sourceChannelId })) },
+    authorizedByUserId: context.actor.actorId, admittedAt: new Date().toISOString() })
+}
