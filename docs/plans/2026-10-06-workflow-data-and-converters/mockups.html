@@ -135,7 +135,10 @@
   .dhdr .t { font-size: 16px; font-weight: 600; } .dhdr .s { font-size: 12px; color: var(--muted); }
   .dhdr .x { margin-left: auto; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); }
   .panes { display: grid; grid-template-columns: 3fr 2fr 3fr; flex: 1; min-height: 0; }
-  .pane { padding: 16px 20px; overflow: auto; border-right: 1px solid var(--line); display: grid; gap: 12px; align-content: start; }
+  /* A flex column whose children never shrink: a definite-height grid squeezed an
+     overflow-hidden block to its header and clipped the rows inside it. */
+  .pane { padding: 16px 20px; overflow: auto; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+  .pane > * { flex: none; }
   .pane:last-child { border-right: 0; }
   .phead { display: flex; align-items: center; gap: 10px; }
   .phead .fl { flex: 1; }
