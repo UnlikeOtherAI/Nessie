@@ -289,5 +289,11 @@
     "thread": "Discussione",
     "announcement": "Annuncio",
     "backToChannel": "Torna al canale"
+  },
+  "helpRail": {
+    "title": "Aiuto",
+    "hide": "Nascondi l’aiuto",
+    "show": "Mostra l’aiuto",
+    "guide": "Leggi la guida completa"
   }
 }
