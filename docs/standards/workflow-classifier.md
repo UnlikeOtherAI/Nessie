@@ -80,6 +80,12 @@ A step under a classifier that was itself skipped is skipped with it, so a
 nested classifier needs no compound condition: each step names only the
 nearest classifier above it.
 
+A stored `branch` that does not parse — `null` and an object missing its
+outcome included — is the one case that fails instead: the worker cannot tell
+which path the step belongs to, running it on every path would be wrong and
+skipping it would hide the damage. The validator refuses such a marker at save
+time, so this is a graph written around it.
+
 The graph stays a flat list that executes in order. A workflow with
 classifiers is a tree written depth-first, and the validator holds it to that
 shape:
@@ -89,6 +95,9 @@ shape:
 - A classifier ends the path it is on. No later step may sit on the same path
   as the classifier itself; what follows belongs to one of its outcomes.
 - Steps that share a `branch` form one path and run in list order.
+- A `{{steps.…}}` binding names a step on the same path or on a path above
+  it. A step on any other path is skipped whenever this one runs, so its
+  output would never resolve.
 
 Paths do not join again. Two outcomes that should lead to the same work are
 one outcome with a broader description, or the work is repeated on both paths.
@@ -118,11 +127,13 @@ fails with a message that says so, and never falls back to a generative model.
 The same holds for a model error, a timeout, or an answer naming an option the
 step does not have.
 
-The model is an external sink. The source is redacted of the workflow's secret
-references before it leaves, exactly as a message body or a transform document
-is. A source over the model's input limit fails the step and names the limit;
-it is never silently shortened, because a classification of half the evidence
-looks identical to a real one.
+The model is an external sink. The source and the question are redacted of the
+workflow's secret references before they leave, exactly as a message body or a
+transform document is. A source that resolves to a number, a boolean or
+`null` is sent as its text. The limit is 24 KB for the source together with
+the question; a source over it fails the step and names the limit. It is never
+silently shortened, because a classification of half the evidence looks
+identical to a real one.
 
 ## In the designer
 

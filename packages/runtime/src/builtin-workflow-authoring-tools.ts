@@ -1,9 +1,14 @@
-import { WORKFLOW_EXECUTABLE_STEP_TYPE_IDS } from '@nessie/schemas'
+import { WORKFLOW_CLASSIFIER_LIMITS, WORKFLOW_EXECUTABLE_STEP_TYPE_IDS } from '@nessie/schemas'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+
+// The bounds an agent is told are the contract's own, so they cannot drift from it.
+const CLASSIFIER_OPTIONS = `${WORKFLOW_CLASSIFIER_LIMITS.minOptions} to ${WORKFLOW_CLASSIFIER_LIMITS.maxOptions}`
+const CLASSIFIER_LEVELS = `${WORKFLOW_CLASSIFIER_LIMITS.minLevels} to ${WORKFLOW_CLASSIFIER_LIMITS.maxLevels}`
 
 const WorkflowGraphParameter = {
   type: 'object',
-  description: 'Executable workflow graph. Each step has id, type, optional title, input, and when.',
+  description: 'Executable workflow graph. Each step has id, type, optional title, input, when, and branch. '
+    + 'Steps run in list order.',
   properties: {
     steps: {
       type: 'array',
@@ -17,8 +22,30 @@ const WorkflowGraphParameter = {
           input: { type: 'object', description: 'agent/agent_task require agentId and use prompt for the task; '
             + 'tool/tool_call require toolName; environment_launch requires templateId or templateBindingKey; '
             + 'message_send requires body; transform requires a JMESPath expression. '
+            + 'classify is a classifier step: it answers one question and the workflow takes the path of that '
+            + 'answer. It requires instructions and kind (choice, yes_no, or score). choice needs options '
+            + `[{ id, label, description }] (${CLASSIFIER_OPTIONS}) and may set minimumConfidence 0-100, which `
+            + 'adds the outcome "unsure". yes_no has the outcomes "yes" and "no" and may set threshold 1-99 '
+            + `(default 50), yesMeans, and noMeans. score needs levels (${CLASSIFIER_LEVELS} rubric labels, `
+            + 'lowest first) and bands [{ id, label, from }] that split the 0-100 score, the first from 0; each '
+            + 'band id is an outcome. Optional source is what the classifier reads (a binding or text; by '
+            + 'default the run input and every earlier step output). Optional stopOutcomes lists the outcome '
+            + 'ids that deliberately end their path with no steps; at least one outcome must continue. '
             + 'Manual checklist steps belong to todo_start, not a workflow graph.' },
           when: { type: 'string' },
+          branch: {
+            type: 'object',
+            description: 'Puts this step on one outcome of an earlier classify step: it runs only when that '
+              + 'step chose this outcome and is skipped otherwise. Omit it for steps before any classify step. '
+              + 'A classify step ends the path it is on, so every step after it needs a branch on one of its '
+              + 'outcomes (or on an outcome of a classify step nested under one). Paths never join again, and a '
+              + 'step can only bind the output of steps on its own path or the paths above it.',
+            properties: {
+              step: { type: 'string', description: 'The id of the classify step.' },
+              outcome: { type: 'string', description: 'One of its outcome ids that is not in stopOutcomes.' },
+            },
+            required: ['step', 'outcome'],
+          },
         },
         required: ['id', 'type'],
       },
