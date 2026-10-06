@@ -45,7 +45,7 @@ test('a replaced avatar at the same URL is reloaded, not served from cache', asy
   ])
 
   const first = await loadNativeAvatar(URL, { fetchImpl })
-  assert.deepEqual(first, { kind: 'raster', uri: 'data:image/png;base64,AQID' })
+  assert.deepEqual(first, { kind: 'raster', uri: 'data:image/png;base64,AQID', fit: 'cover' })
   // The first request still carries If-None-Match: it is what makes React
   // Native's iOS networking bypass the stale local URL cache.
   assert.ok(sent[0]?.['If-None-Match'])
@@ -53,7 +53,7 @@ test('a replaced avatar at the same URL is reloaded, not served from cache', asy
 
   const second = await loadNativeAvatar(URL, { fetchImpl })
   assert.equal(sent[1]?.['If-None-Match'], '"old"')
-  assert.deepEqual(second, { kind: 'raster', uri: 'data:image/png;base64,BAUG' })
+  assert.deepEqual(second, { kind: 'raster', uri: 'data:image/png;base64,BAUG', fit: 'cover' })
   assert.deepEqual(lastLoadedNativeAvatar(URL), second)
 })
 
@@ -95,10 +95,10 @@ test('a refresh request notifies subscribers and advances the generation', () =>
   assert.equal(nativeAvatarRefreshGeneration(), before + 2)
 })
 
-test('a bounded theme PNG is rendered directly without fetching or accepting active content', async () => {
-  const uri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4AWMAAQAABQABNtCI3QAAAABJRU5ErkJggg=='
+test('a bounded wide theme PNG preserves its proportions directly without fetching or accepting active content', async () => {
+  const uri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAABCAYAAAD5PA/NAAAAC0lEQVR4nGP4jwYAh4kP8cFwXsMAAAAASUVORK5CYII='
   const fetchImpl = (() => { throw new Error('Theme PNG must not use the network') }) as typeof fetch
-  assert.deepEqual(await loadNativeAvatar(uri, { fetchImpl }), { kind: 'raster', uri })
+  assert.deepEqual(await loadNativeAvatar(uri, { fetchImpl }), { kind: 'raster', uri, fit: 'contain' })
   await assert.rejects(loadNativeAvatar('data:image/svg+xml;base64,PHN2Zy8+', { fetchImpl }))
   await assert.rejects(loadNativeAvatar(`data:image/png;base64,iVBORw0KGgo${'A'.repeat(50_000)}`, { fetchImpl }))
 })

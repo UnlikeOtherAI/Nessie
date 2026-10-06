@@ -255,6 +255,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(ipadTeam, /<NativeTeamAvatar/)
   assert.match(nativeTeamAvatar, /const useAvatarImageSource/)
   assert.match(nativeTeamAvatar, /<SvgXml height=\{size\} width=\{size\} xml=\{source\.xml\} \/>/)
+  assert.match(nativeTeamAvatar, /resizeMode=\{source\.fit\}/)
   assert.match(nativeTeamAvatar, /source=\{\{ uri: source\.uri \}\}/)
   assert.match(nativeTeamAvatar, /onError=\{\(\) => setFailedRasterUrl\(source\.uri\)\}/)
 })

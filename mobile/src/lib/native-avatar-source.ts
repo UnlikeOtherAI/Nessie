@@ -20,7 +20,7 @@ import { CustomThemeLogoDataUriSchema } from '@nessie/schemas'
 
 export type AvatarImageSource =
   | { kind: 'fallback' }
-  | { kind: 'raster'; uri: string }
+  | { kind: 'raster'; uri: string; fit: 'contain' | 'cover' }
   | { kind: 'svg'; xml: string }
 
 type CachedAvatar = { etag: string | null; source: AvatarImageSource }
@@ -77,7 +77,7 @@ export const loadNativeAvatar = async (
   if (url.startsWith('data:')) {
     const logo = CustomThemeLogoDataUriSchema.safeParse(url)
     if (!logo.success) throw new Error('Theme avatars require a bounded PNG data URI')
-    return { kind: 'raster', uri: logo.data }
+    return { kind: 'raster', uri: logo.data, fit: 'contain' }
   }
   const fetchImpl = options.fetchImpl ?? (fetch as unknown as AvatarFetch)
   const previous = loaded.get(url)
@@ -98,7 +98,7 @@ export const loadNativeAvatar = async (
     const bytes = await response.arrayBuffer()
     if (bytes.byteLength === 0) throw new Error('Avatar image is empty')
     const mime = type.startsWith('image/') ? type : 'image/png'
-    source = { kind: 'raster', uri: `data:${mime};base64,${base64FromBytes(bytes)}` }
+    source = { kind: 'raster', uri: `data:${mime};base64,${base64FromBytes(bytes)}`, fit: 'cover' }
   }
   loaded.set(url, { etag: response.headers.get('etag'), source })
   return source
