@@ -81,7 +81,7 @@ const cohortOf = (
 /** The admission request for one filed memory: its sources by `scopeKey`, its card slot, its exact text. */
 export const admissionFor = (
   thought: WaitingThought,
-  input: { agentId: string; askerUserId: string; identity: UoaSessionIdentity; runId: string },
+  input: { agentId: string; askerUserId: string; identity: UoaSessionIdentity; runId: string; teamId: string },
 ): {
   body: Record<string, unknown>
   cohort: RememberCohort
@@ -92,10 +92,21 @@ export const admissionFor = (
   const role = ROLE_FOR_KIND[String(thought.metadata['kind'] ?? 'knowledge')] ?? 'knowledge'
   const messageIds = stringList(thought.metadata['source_message_ids'])
   const threadId = typeof thought.metadata['source_thread_id'] === 'string' ? thought.metadata['source_thread_id'] : thought.id
-  if (!cohort || messageIds.length === 0) return null
+  if (!cohort || thought.team_id !== input.teamId) return null
+  const store = thought.metadata['store']
+  const seed = thought.metadata['memory_origin'] === 'agent_store_install'
+    && store !== null && typeof store === 'object' && !Array.isArray(store)
+    ? store as Record<string, unknown> : null
+  const seedItem = seed && typeof seed['itemId'] === 'string' ? seed['itemId'] : null
+  const seedVersion = seed && typeof seed['versionId'] === 'string' ? seed['versionId'] : null
+  if (messageIds.length === 0 && (!seedItem || !seedVersion)) return null
   // Where it was learned, by reference: the place its audience names.
   const scopeKey = `${thought.audience_type}:${thought.audience_id}`
-  const evidence = messageIds.slice(0, 100).map((id) => ({
+  const evidence = messageIds.length === 0 ? [{
+    relation: 'supports' as const,
+    source: { epoch: 1, id: seedItem as string, kind: 'artifact' as const, revision: '1',
+      rootId: seedVersion as string, scopeKey },
+  }] : messageIds.slice(0, 100).map((id) => ({
     relation: 'supports' as const,
     source: { epoch: 1, id, kind: 'message' as const, revision: '1', rootId: threadId, scopeKey },
   }))

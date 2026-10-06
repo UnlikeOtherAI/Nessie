@@ -5,16 +5,29 @@ each piece is proven, which standards change, and what is still open.
 
 ## Who builds what
 
-- **Fable** (the session that wrote this plan): the plan; the wire contract in
-  `@nessie/schemas`; **every admin screen** — the shared catalogue extraction,
-  the store, a listing, the add dialog, the publish flow, the review pair, the
-  agent page's doorways, the catalogue in seven languages, the fixture suite;
-  integration of every branch; adjudication of every deviation and review
-  finding.
-- **Opus agents**: everything else, in the waves below, each from a brief that
-  names its paths, the contract's exported names and its gates. The plan wins
-  over a brief; the code wins over the plan — and the deviation is reported,
-  then written into this chapter.
+The initial Claude implementation supplied the plan, contract, tables, screens,
+translations and two server branches. Codex now integrates the MVP with Sol
+coding three coherent areas: server/checks and memory seeding, real-stack browser
+verification and UI wiring, and independent review/repair of the two side fixes.
+Each works in an exclusive worktree and pushes scoped commits; the orchestrator
+reviews and integrates them before updating the feature PR. The two confirmed
+side fixes retain separate PRs, as requested in the handoff.
+
+The feature remains one integrated server-and-screens delivery through #1123.
+No successful fixture run substitutes for the real-stack test below. Final gate
+results and their tested revision are recorded in
+[the feature PR](https://github.com/UnlikeOtherAI/Nessie/pull/1123); unfinished
+checks stay unfinished. The independent memory and selected-team fixes are
+[#1124](https://github.com/UnlikeOtherAI/Nessie/pull/1124) and
+[#1125](https://github.com/UnlikeOtherAI/Nessie/pull/1125).
+
+The MVP evidence distinguishes fixture rendering, database assertions and the
+real stack with deterministic HTTP inference. It does not claim production
+deployment, UOA sign-in or live-provider reasoning. Connected-app policy edge
+cases have unit coverage; a dedicated persisted-policy database case remains
+coverage work. Seed admission has artifact-shape coverage and the real stack
+checks worker recall; a dedicated sibling-team seed-recall database case and
+live Remember admission are not claimed by that browser run.
 
 ## Waves
 
@@ -182,12 +195,15 @@ the decision, and why — so nobody re-litigates a settled point.
 - **Two more pieces were shared than the plan listed:** the category select
   and the search highlight, which had no App-specific half.
 - **The comparison holds markup to equality and pictures to "nothing moved".**
-  Two loads of the same code differed by a few dozen anti-aliased pixels, a
-  level or two each, even on settled frames. So the markup must be identical
-  (React's generated ids normalised), a frame is kept once the next one is the
-  same picture, and a pair of pictures passes while fewer than one pixel in
-  five thousand differs and none by more than 48 levels — a line of text one
-  pixel lower fails both limits.
+  The markup of all ten captures is identical (React's generated ids
+  normalised). The pictures are not byte-identical: the widest pair differs in
+  314 of 1.15 million pixels, on icon and glyph edges, none by more than 44
+  levels of 255 — nothing a person can see, and not a shift, which changes
+  thousands of pixels by a hundred levels. So a frame is kept once the next
+  one is the same picture, captures use software rendering without sub-pixel
+  text, and a pair passes while fewer than one pixel in five hundred differs
+  at all and fewer than one in forty thousand differs strongly (by more than
+  64 levels).
 - **An agent's store read carries its origin.** The plan had a separate
   `GET /api/agents/:agentId/store-origin`. The agent page asks "can I publish
   this?" and "where did it come from?" every time it opens, so both are one
@@ -198,8 +214,128 @@ the decision, and why — so nobody re-litigates a settled point.
   (at most 100), or the 50 most recent decisions, with `total` so the screen
   can say when there is more. A moderation queue that needs a second page
   needs more reviewers, not a pager.
+- **A name finding's sentence depends on who reads it.** "A name from your
+  organisation" is true only for the publisher. A reviewer reads "the
+  publisher's organisation" with the name; a reader of a listing reads it
+  without the name, which the listing's read never carries
+  (`findingSentenceKey`, four more catalogue keys).
+- **The shared toolbar takes its stacking class from its caller.**
+  `scripts/lint-layers.mjs` allows no new literal z-index and its allowlist
+  only shrinks. The App Store's toolbar keeps the literal its allowlisted file
+  already had, so its markup is unchanged; the Agent Store passes a layer of
+  the scale, and its card's own controls sit on the scale too.
+- **The store's audience strip is labelled "Who it is for"**, not "Who
+  published": its options are audiences, not publishers.
+- **A schedule's timing is said in words** in step 1, through
+  `describeRepeatingSchedule`, never as its cron expression.
 - **Two icon names were added to `@nessie/screen-bar`** (`agentStore`,
   `shieldCheck`), because every name in the admin's icon registry must be one
   a native bar can draw. Their Material glyph names (`store`,
-  `verified-user`) were chosen from the long-standing set and have not been
-  seen on a device.
+  `verified-user`) are in the shipped glyph map, which
+  `mobile/src/lib/screen-bar-icons.test.ts` holds every name to; neither has
+  been looked at on a device.
+- **A public version waiting for its reviewer says so.** The hero's mark
+  followed the audience alone, so a submission's preview read "Public ·
+  Reviewed" before anybody had read it. A listing read in full says
+  "Reviewed" only when its checks carry a review date (`listingDetailTrust`).
+
+### Wave 1a — tables (`agent-store/w1a-tables`, `e76e5a149`, `fa06009cd`)
+
+The tables are integrated into the feature branch; final feature delivery is
+subject to the verification checklist above.
+
+- **Refusals carry `statusCode`, one per code**, like the package's other coded
+  errors, and map through `sendApiError`.
+- **An agent the caller cannot reach answers `AGENT_NOT_FOUND`**, the 404
+  `/api/agents/:agentId` itself gives; the contract has no store code for it.
+  Open: add one to the contract, or keep the house code.
+- **Both authority functions take the Documents-home read as a dependency**
+  (`AgentStoreAuthorityDeps.canReadAgentDocumentsHome`), because that check
+  lives in the API.
+- **An install's foreign keys are deferred, not immediate.** Deleting an
+  organisation that added its own listing passed or failed on the order two
+  cascades fired. History is still protected at commit; a publishing
+  organisation cannot be deleted while another organisation holds an install.
+- **Publish authority checks reachability before publishability**, so a
+  built-in agent answers 404 there and its `built_in` reason comes from the
+  publication read.
+- **Item CHECKs are "exactly"**: a document carries a role and a memory a kind.
+- **A `## ` line inside a block is escaped, not refused**, and the parsers
+  enforce the checklist writer's own limits.
+- **Not built, for 1b to settle:** the install row has no "how many were filed"
+  column (count thoughts by `metadata.store.itemId` instead, or add one);
+  "one published version per listing" is held by the pointer alone, so
+  publishing must supersede before it publishes; search must use the same
+  dictionaries as the trigger, as `app-search.ts` does.
+
+### Install learning and provenance
+
+- **The installer’s learned-memory choice is durable.** The install adds an
+  `includeLearned` boolean (default false for earlier installs). Its About
+  origin counts zero offered memories when the installer declined them. An
+  explicit retry may only file the selected group, as its original installer
+  on their own agent in the selected team.
+- **Seed identity includes the published item.** Capture keeps two identical
+  texts distinct when they came from two publication items; a partial unique
+  index prevents concurrent retries from filing the same installed item twice.
+  Retired seeds remain counted as filed and are never resurrected by retry.
+- **Core provisioning accepts origin and trust.** Store installs stamp both
+  canonical instruction documents as `import` / `unverified_import`; existing
+  callers keep the provisioner’s existing defaults.
+- **Removal and publication serialize on the listing.** Publish recomputes the
+  removal review requirement under its row lock, so a concurrent moderator
+  removal cannot be bypassed with an earlier authority snapshot.
+
+### Service-owned audit
+
+Store mutations write their audit entries through `writeAuditEntryInTransaction`
+inside the same transaction as the state change. This replaces the original
+route-owned audit plan: direct service callers must produce the same trail,
+and an audit write failure must not leave an unaudited publication. Audit
+metadata contains identifiers, audiences, counts and digests, never item text.
+
+### Public metadata is checked text
+
+- **Item titles are derived from prepared text.** A document's source heading
+  joins its body before rewriting; each rewritten or edited item's public
+  label comes from its prepared first nonempty line. The two canonical file
+  names remain fixed. No original memory, checklist or schedule label bypasses
+  the checked text.
+- **Folders preserve hierarchy through neutral labels.** Source folder paths
+  are mapped to `Folder 1`, `Folder 2`, etc. within the publication, preserving
+  common parents without publishing their original names. This deliberately
+  replaces the plan's original folder names, which were outside the scan.
+- **Public change notes join the listing item's checked text.** Changing one
+  rechecks the item just like changing its summary. Stable listing addresses
+  use an opaque random slug; repairing a listing name cannot leave its old
+  private name in a public URL.
+- **Pictures use a neutral filename.** The publication attachment, catalogue
+  download and installed copy carry `agent-picture`, including signed URL
+  download responses, so Content-Disposition does not expose the source name.
+
+- **Configuration declarations join the listing's checked text.** Every string in the complete
+  portable configuration is rendered literally below its words, so app names and keys,
+  model display names, tool labels and all other strings cross the same
+  structural and model checks. Every listing edit regenerates that section
+  from the stored immutable configuration. Findings refer to the exact text
+  the item viewer reads. A blocked declaration must be corrected at its source
+  and prepared as a new draft; the current publish form does not edit it.
+
+### Install failure cleanup
+
+The existing knowledge and file writers commit through their own provider
+transactions. MVP installation therefore performs bounded compensation rather
+than the planned single final transaction: a request failure hard-removes only
+the new agent's Documents homes/pages, new private home and agent together,
+then deletes every tracked staged attachment, including one stored before a
+page writer fails. It never detaches a Documents home into orphan team content.
+The original failure and any cleanup failure are both preserved. A process
+crash can still interrupt setup before compensation; installation is not claimed
+atomic. Supporting an outer transaction across those provider writes is deferred.
+
+- **Portable app choices are the complete app offer.** Ordinary builtin
+  defaults remain the normal new-agent baseline; a carried builtin wish left
+  unticked is switched off. A selected connected app enables only its declared
+  stable tool ids in the installing registry, with destination-only operations
+  and unrelated default-on apps explicitly disabled. Protected allow-mode
+  operations remain absent until granted separately through Access.

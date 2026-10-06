@@ -6,7 +6,6 @@ import type { AppSummaryRecord } from '@nessie/schemas'
 import {
   APP_SEARCH_MIN_LENGTH,
   describeSearchResults,
-  highlightSegments,
   isAppSearchActive,
   searchProvenance,
   searchResultsLabel,
@@ -136,32 +135,4 @@ test('the results label counts and quotes the trimmed query', () => {
   assert.equal(searchResultsLabel(1, ' git '), '1 result for "git"')
   assert.equal(searchResultsLabel(0, 'git'), '0 results for "git"')
   assert.equal(searchResultsLabel(12, 'git'), '12 results for "git"')
-})
-
-test('highlightSegments marks every occurrence, case-insensitively, in document order', () => {
-  assert.deepEqual(highlightSegments('GitHub Enterprise', 'git'), [
-    { match: true, text: 'Git' },
-    { match: false, text: 'Hub Enterprise' },
-  ])
-  assert.deepEqual(highlightSegments('ab-AB-ab', 'ab'), [
-    { match: true, text: 'ab' },
-    { match: false, text: '-' },
-    { match: true, text: 'AB' },
-    { match: false, text: '-' },
-    { match: true, text: 'ab' },
-  ])
-})
-
-test('the query is matched literally, so a metacharacter cannot behave like a pattern', () => {
-  // No regex is built from user input; "a.b" must not match "axb".
-  assert.deepEqual(highlightSegments('a.b and axb', 'a.b'), [
-    { match: true, text: 'a.b' },
-    { match: false, text: ' and axb' },
-  ])
-})
-
-test('a query too short to search, or absent from the text, leaves the string whole', () => {
-  assert.deepEqual(highlightSegments('GitHub', 'g'), [{ match: false, text: 'GitHub' }])
-  assert.deepEqual(highlightSegments('GitHub', 'zulip'), [{ match: false, text: 'GitHub' }])
-  assert.deepEqual(highlightSegments('', 'git'), [{ match: false, text: '' }])
 })

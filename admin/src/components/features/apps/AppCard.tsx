@@ -20,9 +20,14 @@ import {
   appKindPill,
   type AppCardStatusTone,
 } from './app-card-presentation'
-import { highlightSegments } from './app-search'
 import { showsTrustBadgeOnCard } from './app-trust'
 import { appText } from '../../../i18n/apps'
+import { CatalogueHighlight } from '../../shared/catalogue/CatalogueHighlight'
+import {
+  CATALOGUE_CARD_ACTION_CLASS,
+  CATALOGUE_CARD_CLASS,
+  CATALOGUE_CARD_LINK_CLASS,
+} from '../../shared/catalogue/catalogue-grid'
 
 /**
  * The one card for every app — remote, built-in, custom. Which kind it is shows
@@ -57,10 +62,7 @@ const KIND_BADGES: Record<'builtin' | 'remote', {
   },
 }
 
-const ACTION_TONE = {
-  primary: 'admin-button admin-button-compact admin-button-primary',
-  secondary: 'admin-button admin-button-compact admin-button-secondary',
-} as const
+const ACTION_TONE = CATALOGUE_CARD_ACTION_CLASS
 
 // `muted` is the one hollow dot: a turned-off account is the same relationship
 // in its off position, so it keeps the shape and loses the fill.
@@ -116,23 +118,6 @@ const AppCardStatusIndicator = ({
   </HoverHint>
 )
 
-const HighlightedText = ({ query, text }: { query: string; text: string }) => (
-  <>
-    {highlightSegments(text, query).map((segment, index) =>
-      segment.match ? (
-        <mark
-          className="rounded-sm bg-[color:var(--accent-soft)] px-0.5 text-[color:var(--thinking)]"
-          key={`${index}-${segment.text}`}
-        >
-          {segment.text}
-        </mark>
-      ) : (
-        <span key={`${index}-${segment.text}`}>{segment.text}</span>
-      ),
-    )}
-  </>
-)
-
 export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }: AppCardProps) => {
   const [connectOpen, setConnectOpen] = useState(false)
   const prewarm = usePrewarm()
@@ -147,10 +132,7 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
   return (
     <article
       className={[
-        'relative flex h-full flex-col gap-3 p-4',
-        'rounded-[var(--radius-lg)] border border-[color:var(--line)] bg-[color:var(--panel)]',
-        'transition-colors duration-[var(--duration-fast)]',
-        'cursor-pointer hover:border-[color:var(--border-strong)] hover:bg-[color:var(--main-hover)]',
+        CATALOGUE_CARD_CLASS,
         layout === 'wide' ? 'w-64 shrink-0 snap-start' : '',
       ].join(' ')}
       data-app-state={app.state}
@@ -172,19 +154,12 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
               gets one — a card that cannot be opened has nowhere to send a
               person whose install has stalled or whose app is unavailable. */}
           <Link
-            className={[
-              'line-clamp-2 text-[0.9375rem] font-semibold leading-5',
-              'text-[color:var(--tx)]',
-              'after:absolute after:inset-0 after:content-[""]',
-              'focus-visible:outline-none focus-visible:after:ring-2',
-              'focus-visible:after:ring-[color:var(--accent)]',
-              'focus-visible:after:rounded-[var(--radius-lg)]',
-            ].join(' ')}
+            className={CATALOGUE_CARD_LINK_CLASS}
             data-testid="app-card-open"
             to={appDetailHref(app)}
             {...prewarmRowHandlers(prewarm, appDetailHref(app))}
           >
-            <HighlightedText query={query} text={app.displayName} />
+            <CatalogueHighlight query={query} text={app.displayName} />
           </Link>
           {/* Two lines, not one: sharing a row with the badges left the
               category truncated to "Project Manag…" on a grid tile, and a
@@ -218,7 +193,7 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
       </div>
 
       <p className="line-clamp-2 min-h-[2.5rem] text-sm leading-5 text-[color:var(--tx2)]">
-        <HighlightedText query={query} text={app.shortDescription} />
+        <CatalogueHighlight query={query} text={app.shortDescription} />
       </p>
 
       {provenance ? (

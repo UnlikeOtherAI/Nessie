@@ -1526,6 +1526,8 @@ model Organization {
   inferenceRoutingProfiles         InferenceRoutingProfile[]
   mcpCatalogEntries                McpCatalogEntry[]
   mcpCatalogOrganizationLocks      McpCatalogOrganizationLock[]
+  agentListings                    AgentListing[]
+  agentListingInstalls             AgentListingInstall[]
   mcpOAuthClients                  McpOAuthClient[]
   boards                           Board[]
   boardColumns                     BoardColumn[]
@@ -2712,6 +2714,8 @@ model Team {
   commsConnections         CommsConnection[]
   agentTodos               AgentTodo[]
   agentTodoTemplates       AgentTodoTemplate[]
+  agentListings            AgentListing[]
+  agentListingInstalls     AgentListingInstall[]
   resourceLocks            ResourceLock[]
   cloudBrowserConnections  CloudBrowserConnection[]  @relation("CloudBrowserConnectionTeam")
   scopedSettings           ScopedSetting[]           @relation("ScopedSettingTeam")
@@ -3000,6 +3004,11 @@ enum UserAlertKind {
   billing_attention
   /// A UOA-authorised funding request delivered to its exact recipients.
   billing_funding_request
+  /// The Agent Store: a reviewer's decision on a listing, or its removal, for
+  /// the people behind it; a public submission waiting, for every super-admin.
+  /// Written and read in the same deploy: no push or realtime frame carries
+  /// it, and an older replica's visibility predicate has no arm for it.
+  agent_store
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -3038,6 +3047,9 @@ model UserAlert {
   productTeamEnablementId   String?                  @map("product_team_enablement_id") @db.Uuid
   /// Exact customer-billing team; these rows never cross the selected-team boundary.
   billingTeamId             String?                  @map("billing_team_id") @db.Uuid
+  /// The listing version an `agent_store` row is about: the submission waiting
+  /// for review, or the version a reviewer decided or a removal took down.
+  agentListingVersionId     String?                  @map("agent_listing_version_id") @db.Uuid
   // A source-event generation key. New attention rows must carry one; legacy
   // mention rows predate this field and remain NULL.
   eventKey                  String?                  @map("event_key")
@@ -3074,6 +3086,9 @@ model UserAlert {
   commsConversation         CommsConversation?       @relation(fields: [commsConversationId], references: [id], onDelete: Cascade)
   productTeamEnablement     ProductTeamEnablement?   @relation("ProductTeamEnablementAlert", fields: [productTeamEnablementId], references: [id], onDelete: Cascade)
   billingTeam               Team?                    @relation("BillingTeamAlert", fields: [billingTeamId], references: [id], onDelete: Cascade)
+  // Revalidated on every bell read; deleting the listing (its organisation)
+  // deletes the version and with it the row.
+  agentListingVersion       AgentListingVersion?     @relation("AgentStoreAlert", fields: [agentListingVersionId], references: [id], onDelete: Cascade)
   actorUser                 User?                    @relation("UserAlertActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
 
@@ -3092,6 +3107,7 @@ model UserAlert {
   @@index([localInferenceBindingId])
   @@index([productTeamEnablementId])
   @@index([billingTeamId, userId, kind])
+  @@index([agentListingVersionId])
   @@map("user_alerts")
 }
 
@@ -5977,6 +5993,290 @@ model McpServerHealth {
   @@map("mcp_server_health")
 }
 
+// ─── The Agent Store ───
+//
+// docs/plans/2026-10-05-agent-store/03-architecture.md → "Tables".
+//
+// A listing is a publication: a prepared, checked copy of an agent, stored
+// apart from it, so no read through these rows touches the source agent, its
+// documents, memories or conversations. Nothing here duplicates identity
+// either: an organisation, a team and a person are referenced by id, and
+// every name is resolved when it is read.
+//
+// Every user id below (`createdByUserId`, `withdrawnByUserId`, …) is a bare
+// provenance reference, like `McpCatalogEntry.createdBy`: the NOT NULL ones
+// cannot SET NULL and RESTRICT would block a legitimate user deletion, and the
+// nullable ones follow suit so one table never mixes the two rules. The source
+// agent and an install's agent are bare ids for a different reason: agents are
+// soft-deleted (`Agent.deletedAt`), so "gone" is read, never cascaded.
+
+/// Who can see a listed listing, narrowest first; each is a strict superset of
+/// the one before (`AGENT_STORE_AUDIENCES` in `@nessie/schemas`).
+enum AgentListingAudience {
+  team
+  organization
+  global
+}
+
+/// `listed` is the only state anyone but the listing's managers can see
+/// (`agentListingVisibleWhere`, `@nessie/team-admin`).
+enum AgentListingStatus {
+  draft
+  listed
+  withdrawn
+  removed
+}
+
+/// docs/plans/2026-10-05-agent-store/01-product.md → P3. The first five are
+/// open: a listing holds at most one open version (a partial unique index in
+/// the migration), so there is one draft to return to and one thing in review.
+enum AgentListingVersionStatus {
+  preparing
+  failed
+  draft
+  in_review
+  changes_requested
+  published
+  superseded
+  rejected
+  discarded
+}
+
+/// What an item is. `listing` is the listing's own words, checked like any text.
+enum AgentListingItemKind {
+  listing
+  identity
+  working_rules
+  document
+  memory
+  checklist
+  schedule
+}
+
+/// Where one item stands in preparation; the prepare job reads nothing else.
+enum AgentListingItemState {
+  pending
+  checking
+  checked
+  unprepared
+}
+
+/// One agent's entry in the store: a stable address and a history of versions.
+/// A draft and its managers' view are the publishing team's content; a listed
+/// listing is a catalogue entry at its audience, like an app on `/admin/apps`.
+model AgentListing {
+  id                    String                   @id @default(uuid()) @db.Uuid
+  /// kebab(name) + "-" + six base32 characters, fixed when the listing is first
+  /// published and never changed: the listing page's address.
+  slug                  String                   @unique
+  /// The publishing organisation.
+  organizationId        String                   @map("organization_id") @db.Uuid
+  /// The team the source agent is in.
+  teamId                String                   @map("team_id") @db.Uuid
+  /// One listing per agent. Deleting the agent does not withdraw the listing —
+  /// the copy does not depend on it — but no further version can be made.
+  sourceAgentId         String?                  @unique @map("source_agent_id") @db.Uuid
+  createdByUserId       String                   @map("created_by_user_id") @db.Uuid
+  status                AgentListingStatus       @default(draft)
+  /// The published version's audience: set exactly while `listed` (a CHECK).
+  audience              AgentListingAudience?
+  name                  String
+  role                  String                   @default("")
+  summary               String                   @default("")
+  description           String                   @default("")
+  /// One of `AGENT_STORE_CATEGORIES`, held by a CHECK in the migration.
+  category              String                   @default("other")
+  /// Whether the publishing organisation is named on a public listing.
+  showPublisher         Boolean                  @default(false) @map("show_publisher")
+  /// The listing-owned copy of the picture, taken from the published version.
+  avatarAttachmentId    String?                  @map("avatar_attachment_id") @db.Uuid
+  avatarBackgroundColor String?                  @map("avatar_background_color")
+  /// The one `published` version. A published version is history: its row
+  /// cannot be deleted while this points at it.
+  publishedVersionId    String?                  @unique @map("published_version_id") @db.Uuid
+  installCount          Int                      @default(0) @map("install_count")
+  /// Set by a super-admin's Remove: every later version waits for review,
+  /// whatever its audience.
+  requiresReview        Boolean                  @default(false) @map("requires_review")
+  /// Weighted full-text document — name A, role and summary B, category C,
+  /// description D — maintained by a BEFORE INSERT/UPDATE trigger exactly like
+  /// `McpCatalogEntry.searchVector` (see the migration), never by application
+  /// code.
+  searchVector          Unsupported("tsvector")? @map("search_vector")
+  withdrawnAt           DateTime?                @map("withdrawn_at")
+  withdrawnByUserId     String?                  @map("withdrawn_by_user_id") @db.Uuid
+  removedAt             DateTime?                @map("removed_at")
+  removedByUserId       String?                  @map("removed_by_user_id") @db.Uuid
+  /// The super-admin's reason, shown to the listing's managers.
+  removalReason         String?                  @map("removal_reason")
+  createdAt             DateTime                 @default(now()) @map("created_at")
+  updatedAt             DateTime                 @updatedAt @map("updated_at")
+
+  organization     Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team             Team                  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  avatarAttachment Attachment?           @relation("AgentListingAvatar", fields: [avatarAttachmentId], references: [id], onDelete: SetNull)
+  publishedVersion AgentListingVersion?  @relation("AgentListingPublishedVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
+  versions         AgentListingVersion[] @relation("AgentListingVersions")
+  installs         AgentListingInstall[]
+
+  @@index([status, audience, category])
+  @@index([organizationId, teamId])
+  @@map("agent_listings")
+}
+
+/// One immutable prepared copy of the agent once published: its configuration
+/// (`AgentSnapshotConfig`) and its items. Numbers are assigned on creation and
+/// never reused. At most one version of a listing is open and at most one is
+/// `published` — two partial unique indexes in the migrations, which `@@unique`
+/// cannot express; publishing supersedes the old version before it marks the
+/// new one.
+model AgentListingVersion {
+  id                 String                    @id @default(uuid()) @db.Uuid
+  listingId          String                    @map("listing_id") @db.Uuid
+  number             Int
+  status             AgentListingVersionStatus @default(preparing)
+  audience           AgentListingAudience
+  showPublisher      Boolean                   @default(false) @map("show_publisher")
+  name               String
+  role               String
+  summary            String
+  description        String
+  /// One of `AGENT_STORE_CATEGORIES`, held by a CHECK like the listing's.
+  category           String
+  /// The publisher's own words on what changed; required from version 2.
+  changeNote         String?                   @map("change_note")
+  /// `AgentSnapshotConfig` (`@nessie/team-admin`): strict, with nowhere to put
+  /// a person, an organisation, a credential or a registry id.
+  config             Json
+  /// The ticks the draft was made from; cleared with the source text.
+  selection          Json?
+  /// `AgentListingCounts` of the included items.
+  counts             Json
+  /// One of `AGENT_STORE_PREPARE_FAILURES`, while `failed`.
+  failure            String?
+  /// The listing-owned copy of the picture made for this version.
+  avatarAttachmentId String?                   @map("avatar_attachment_id") @db.Uuid
+  /// Set at publish or submit.
+  gateDigest         String?                   @map("gate_digest")
+  scannerVersion     Int                       @default(1) @map("scanner_version")
+  reviewModel        String?                   @map("review_model")
+  createdByUserId    String                    @map("created_by_user_id") @db.Uuid
+  submittedAt        DateTime?                 @map("submitted_at")
+  submittedByUserId  String?                   @map("submitted_by_user_id") @db.Uuid
+  reviewDecision     String?                   @map("review_decision")
+  reviewNote         String?                   @map("review_note")
+  reviewedByUserId   String?                   @map("reviewed_by_user_id") @db.Uuid
+  reviewedAt         DateTime?                 @map("reviewed_at")
+  publishedAt        DateTime?                 @map("published_at")
+  createdAt          DateTime                  @default(now()) @map("created_at")
+  updatedAt          DateTime                  @updatedAt @map("updated_at")
+
+  listing          AgentListing                  @relation("AgentListingVersions", fields: [listingId], references: [id], onDelete: Cascade)
+  publishedFor     AgentListing?                 @relation("AgentListingPublishedVersion")
+  avatarAttachment Attachment?                   @relation("AgentListingVersionAvatar", fields: [avatarAttachmentId], references: [id], onDelete: SetNull)
+  items            AgentListingItem[]
+  decisions        AgentListingFindingDecision[]
+  installs         AgentListingInstall[]
+  alerts           UserAlert[]                   @relation("AgentStoreAlert")
+
+  @@unique([listingId, number])
+  @@index([status, submittedAt])
+  @@map("agent_listing_versions")
+}
+
+/// One piece of text in a version. Every kind is one string
+/// (`agent-store/checks/item-text.ts`), so one editor, one diff and one scanner
+/// serve them all.
+model AgentListingItem {
+  id             String                @id @default(uuid()) @db.Uuid
+  versionId      String                @map("version_id") @db.Uuid
+  kind           AgentListingItemKind
+  title          String
+  /// One of `AGENT_STORE_DOCUMENT_ROLES`, set exactly on a `document` (a CHECK).
+  documentRole   String?               @map("document_role")
+  /// One of `AGENT_STORE_MEMORY_KINDS`, set exactly on a `memory` (a CHECK).
+  memoryKind     String?               @map("memory_kind")
+  folder         String?
+  position       Int
+  state          AgentListingItemState @default(pending)
+  included       Boolean               @default(true)
+  edited         Boolean               @default(false)
+  /// Where it was copied from; cleared with `sourceText`.
+  sourceRef      Json?                 @map("source_ref")
+  /// The original, its publisher's alone: cleared in the same transaction that
+  /// publishes, submits, rejects or discards the version, so no reviewer or
+  /// installer read has anything to leak.
+  sourceText     String?               @map("source_text")
+  preparedText   String                @default("") @map("prepared_text")
+  /// sha256 of `preparedText`. A finding decision counts only while it matches.
+  preparedDigest String                @default("") @map("prepared_digest")
+  /// A schedule's timing; nothing a person wrote.
+  structure      Json?
+  /// `AgentStoreRemoved`: what the rewrite says it took out.
+  removed        Json                  @default("{}")
+  /// Stored findings, rationale included.
+  findings       Json                  @default("[]")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+
+  version   AgentListingVersion           @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  decisions AgentListingFindingDecision[]
+
+  @@index([versionId, position])
+  @@map("agent_listing_items")
+}
+
+/// A publisher's decision to keep a `decide` finding, bound to the text it was
+/// about: valid only while `itemDigest` equals the item's `preparedDigest`.
+model AgentListingFindingDecision {
+  id              String   @id @default(uuid()) @db.Uuid
+  versionId       String   @map("version_id") @db.Uuid
+  itemId          String   @map("item_id") @db.Uuid
+  findingId       String   @map("finding_id")
+  itemDigest      String   @map("item_digest")
+  decidedByUserId String   @map("decided_by_user_id") @db.Uuid
+  decidedAt       DateTime @default(now()) @map("decided_at")
+
+  version AgentListingVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  item    AgentListingItem    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, findingId])
+  @@index([versionId])
+  @@map("agent_listing_finding_decisions")
+}
+
+/// The agent a team got by adding a listing, and which version it came from.
+/// Team content of the installing team. The listing and version are history:
+/// neither can be deleted while an install names it. Both foreign keys are
+/// NO ACTION and `DEFERRABLE INITIALLY DEFERRED` in the migration, checked at
+/// commit rather than mid-cascade: deleting an organisation that added its own
+/// listing removes the listing and the install in one statement, and an
+/// immediate check would fail or pass on the order Postgres fires the two
+/// cascades in. An install held by another organisation still refuses it.
+model AgentListingInstall {
+  id                String   @id @default(uuid()) @db.Uuid
+  listingId         String   @map("listing_id") @db.Uuid
+  versionId         String   @map("version_id") @db.Uuid
+  /// The installing organisation.
+  organizationId    String   @map("organization_id") @db.Uuid
+  /// The installing team.
+  teamId            String   @map("team_id") @db.Uuid
+  agentId           String   @unique @map("agent_id") @db.Uuid
+  installedByUserId String   @map("installed_by_user_id") @db.Uuid
+  /// Whether the installer chose to load published learned memories.
+  includeLearned    Boolean  @default(false) @map("include_learned")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  listing      AgentListing        @relation(fields: [listingId], references: [id], onDelete: NoAction)
+  version      AgentListingVersion @relation(fields: [versionId], references: [id], onDelete: NoAction)
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, teamId])
+  @@index([versionId])
+  @@map("agent_listing_installs")
+}
+
 model McpServerInstance {
   id                        String                  @id @default(uuid()) @db.Uuid
   catalogEntryId            String                  @map("catalog_entry_id") @db.Uuid
@@ -8334,6 +8634,8 @@ model Attachment {
   feedbackItems        Feedback[]     @relation("FeedbackAttachment")
   deepWaterReportRuns  ProductIntegrationRun[] @relation("ProductIntegrationRunReportFile")
   deepWaterSourcesRuns ProductIntegrationRun[] @relation("ProductIntegrationRunSourcesFile")
+  avatarForAgentListings        AgentListing[]        @relation("AgentListingAvatar")
+  avatarForAgentListingVersions AgentListingVersion[] @relation("AgentListingVersionAvatar")
   organization         Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([messageId])

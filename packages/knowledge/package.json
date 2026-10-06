@@ -13,7 +13,8 @@
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
-    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "test:agent-store": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/provisioning.test.ts"
   },
   "dependencies": {
     "@chonkiejs/core": "0.0.11",

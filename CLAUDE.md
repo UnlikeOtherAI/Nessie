@@ -378,6 +378,37 @@ That standard also covers the instance-level endpoint for separately installed D
   the agent page's tool execution log, the original in the attachment viewer
   (over the dialog in the blocking layer), at 1280 and 390 px. The rules are in
   [`docs/standards/executor-local-mcp.md`](docs/standards/executor-local-mcp.md).
+- **Agent Store real-stack coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:agent-store-real` against its dedicated
+  database; its focused server gate is `turbo run test:agent-store` with
+  `DATABASE_URL` exported. See [the test guide](docs/testing/agent-store-real.md) and
+  [Agent Store invariants](docs/standards/agent-store.md).
+- **Agent Store coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:agent-store`. A pure fixture suite
+  (`NESSIE_AGENT_STORE_E2E_FIXTURE`) over the real store, a listing, the add
+  dialog, the two-step publish flow, the super-admin review pair and the agent
+  page's store section, at 1280 and 390 px; it needs the admin server only.
+  Its stub server runs the contract's own `evaluateAgentStoreGate`, so the
+  publish screen is held to the rule the service enforces. It pins what a
+  settled picture cannot show: shelves and counts that are the server's, the
+  audience strip narrowing on the server, each viewer's one control on a
+  listing and a kept finding leading to its item with a reader's wording, the
+  add dialog's posted body field by field (the installer's own model, a tool
+  and an app switched off), step 1's draft body with Public refused for a
+  member, step 2's gate in words while a finding is edited away, kept only
+  after its passage was opened, undone, an item left out and put back, a wider
+  audience turning "kept" back into "fix", the open item staying put while it
+  is fixed, a version sent, taken back, returned and failed, each review
+  decision's posted body with Approve waiting for both instruction documents,
+  every screen in German and Czech at 390 px with 44 px actions, and Tab order
+  through a card, the add dialog and the publish panes. `AGENT_STORE_STEPS`
+  runs a subset. `pnpm --filter @nessie/admin test:e2e:agent-store:apps`
+  captures the App Store's All apps tier (`AGENT_STORE_APPS_LABEL=before`,
+  then `after`) and compares the pair (`AGENT_STORE_APPS_COMPARE=before:after`)
+  — identical markup, pictures within anti-aliasing noise — after any change
+  to `components/shared/catalogue/`, which both stores render through. The
+  rules are in
+  [`docs/plans/2026-10-05-agent-store/`](docs/plans/2026-10-05-agent-store/overview.md).
 - **Simple model choices coverage:** run
   `pnpm --filter @nessie/admin test:e2e:model-tiers`. A pure fixture suite
   (`NESSIE_MODEL_TIERS_E2E_FIXTURE`) over the real AI models section, agent
