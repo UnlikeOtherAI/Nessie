@@ -26,9 +26,11 @@ import {
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
 import {
+  isPathAddressableTeamSlug,
   isSoleTeamInItsOrganisation,
   soleTeamInOrganisation,
   tenantTeamOrigin,
+  tenantTeamPathUrl,
 } from '../services/tenant-host-address.js'
 import { actorHoldsUoaTeam, readActorUoaTeams } from '../services/tenant-host-team-access.js'
 import { materializeOrganizationWideTeam } from '../services/team-target.js'
@@ -81,6 +83,12 @@ const CreateTeamBodySchema = CreateOrganizationBodySchema.extend({
 
 const ResolveHostQuerySchema = z.object({
   host: z.string().trim().min(1).max(253),
+})
+
+const TeamHostQuerySchema = ResolveHostQuerySchema.extend({
+  // The team's slug, when the address names its team in the path rather than
+  // the hostname: `<org>.<base>/<team>`. A DNS label is at most 63 bytes.
+  team: z.string().trim().min(1).max(63).optional(),
 })
 
 /** A legal DNS label — the same shape the slug rules enforce. */
@@ -202,6 +210,9 @@ const timingSafeEquals = (a: string, b: string): boolean => {
 const AddressQuerySchema = z.object({
   teamId: z.string().trim().min(1).max(64).optional(),
   orgId: z.string().trim().min(1).max(64).optional(),
+  // Which form of a team's address to answer: its own hostname (the default,
+  // until the admin stops asking for it) or a path on its organisation's.
+  shape: z.enum(['host', 'path']).optional(),
 })
 
 const SlugAvailableQuerySchema = z.object({
@@ -583,13 +594,19 @@ export const registerTeamProvisioningRoutes = (
    * does not say how many teams an organisation has, so this can name nothing
    * the caller is not already in. With none or several it answers
    * `{ team: null }`, which on that hostname means "show the portal".
+   *
+   * **With `team`, it answers for the team an organisation's address names in
+   * its path**: `<org>.<base>/<team>` (docs/plans/2026-10-06-team-paths.md).
+   * The rule is the hostname's, unchanged: a member gets the ids, and
+   * everybody else gets the answer a made-up team gets, for one upstream read
+   * at most.
    */
   app.get('/api/hosts/team', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const query = parseInput(ResolveHostQuerySchema, request.query, reply)
+    const query = parseInput(TeamHostQuerySchema, request.query, reply)
     if (!query) return reply
 
     const parsed = parseTenantHost(query.host, teamHostBaseDomain)
@@ -603,10 +620,24 @@ export const registerTeamProvisioningRoutes = (
 
     try {
       if (parsed.kind === 'organisation') {
-        // Their own teams first: somebody with none cannot have a sole one, and
+        // Their own teams first: somebody with none can be in no team here, and
         // that answer needs no round trip to UOA.
         const teams = await readActorUoaTeams(prisma, actor, directoryDeps)
         if (teams.length === 0) return createApiResponse({ team: null })
+
+        if (query.team !== undefined) {
+          // A slug UOA could not have issued, or one the static server answers
+          // for, names no team: refused here, before anything is asked.
+          const teamSlug = query.team.toLowerCase()
+          if (!LEGAL_LABEL.test(teamSlug) || !isPathAddressableTeamSlug(teamSlug)) {
+            return createApiResponse({ team: null })
+          }
+          const team = await resolveUoaTeamHost({ orgSlug: parsed.orgSlug, teamSlug }, rosterDeps)
+          const held = team !== null && teams.some((entry) =>
+            entry.organizationId === team.externalOrgId && entry.teamId === team.externalTeamId)
+          return createApiResponse({ team: held ? team : null })
+        }
+
         const organisation = await resolveUoaOrgHost({ orgSlug: parsed.orgSlug }, rosterDeps)
         return createApiResponse({
           team: organisation
@@ -647,6 +678,11 @@ export const registerTeamProvisioningRoutes = (
    * organisation's own address (`services/tenant-host-address.ts`), which is
    * the same rule `/api/hosts/team` answers that hostname by — so the address
    * a switch lands on is always one that opens the team it switched to.
+   *
+   * `shape=path` asks for the address that replaces both: `<org>.<base>/<team>`,
+   * the same for every reader, or null for a slug that cannot be a path
+   * segment. The hostname shapes stay the default until the admin asks for
+   * paths everywhere.
    */
   app.get('/api/hosts/address', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -661,6 +697,15 @@ export const registerTeamProvisioningRoutes = (
       if (query.teamId) {
         const address = await resolveUoaTeamAddress({ teamId: query.teamId }, rosterDeps)
         if (!address) return createApiResponse({ url: null })
+        if (query.shape === 'path') {
+          return createApiResponse({
+            url: tenantTeamPathUrl({
+              baseDomain: teamHostBaseDomain,
+              orgSlug: address.orgSlug,
+              teamSlug: address.teamSlug,
+            }),
+          })
+        }
         const teams = await readActorUoaTeams(prisma, {
           identity: actorContext.actionContext.uoaIdentity,
           organizationId: actorContext.tenant.organizationId,
