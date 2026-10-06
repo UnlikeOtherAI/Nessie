@@ -164,6 +164,8 @@ try {
     await page.waitForFunction(() => document.getElementById('pairing-code').textContent === '01234567')
     await page.evaluate(() => window.claimInNessie())
     await page.waitForFunction(() => document.querySelectorAll('.connection-row').length === 2)
+    // The poll that finds it paired selects the new team, then announces it; wait for both.
+    await page.waitForFunction(() => window.calls.filter((call) => call.command === 'executor_notify').length === 2)
     assert.equal(await page.locator('#connection option').count(), 2)
     assert.equal(await page.locator('#running').isChecked(), true)
     assert.equal(await page.getByRole('button', { name: 'Remove UnlikeOtherAI / Research from this computer' }).count(), 1)
