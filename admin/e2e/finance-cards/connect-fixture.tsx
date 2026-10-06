@@ -45,7 +45,7 @@ const card = (overrides: Partial<AppSetupCardPresenter>): AppSetupCardPresenter 
       catalogEntryId: XERO,
       displayName: 'Xero',
       iconUrl: null,
-      shortDescription: 'Read your books and prepare draft bills. Never approves or pays.',
+      shortDescription: 'Read your Xero books, prepare draft supplier bills and attach receipts.',
       trustLevel: 'nessie',
     }],
     detail: null,

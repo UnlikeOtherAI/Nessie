@@ -117,13 +117,13 @@ const SEED_CONNECTORS: SeedConnector[] = [
   {
     // Nessie's own Xero connector (docs/standards/xero.md): a catalogue app,
     // not a managed product, whose tools run in-process behind a request
-    // allow-list. It asks for no payment, bank, journal, payroll or feed scope.
+    // sender. Its current tools need no payment, bank, journal, payroll or feed scope.
     id: XERO_CATALOG_ID,
     name: XERO_PROVIDER,
     label: 'Xero',
     description:
-      'Read the Xero books and prepare draft supplier bills with their receipts attached. '
-      + 'Nothing is approved or paid: a person does that in Xero.',
+      'Read the Xero books, prepare draft supplier bills and attach receipts. '
+      + 'The named draft tools save drafts for review.',
     oauth: {
       method: 'oauth2',
       authorizationUrl: XERO_OAUTH_AUTHORIZATION_URL,

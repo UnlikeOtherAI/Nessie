@@ -16,7 +16,7 @@ import { failure, outcomeFailure, respond, type XeroToolResult } from './xero-to
  * (`summarizeErrors=false`), so a batch says which records failed and why.
  */
 
-export const DRAFT_NOTE = 'Drafts only: nothing was approved, sent or paid. A person approves and pays in Xero.'
+export const DRAFT_NOTE = 'Saved as a draft: this tool did not approve, send or pay it.'
 
 const ITEMISED = { summarizeErrors: 'false' }
 const ITEMISED_AMOUNTS = { summarizeErrors: 'false', unitdp: '4' }
