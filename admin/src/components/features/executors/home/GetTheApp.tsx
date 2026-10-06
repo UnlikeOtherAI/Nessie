@@ -44,7 +44,9 @@ export const CopyAddress = ({ address }: { address: string }) => {
  * because that app already carries Nessie Computer. Ends with step 2, so the
  * page itself says what to do once the app is on the machine.
  */
-export const GetTheApp = ({ firstTime, manifest, nessieAddress, onAddComputer, onConnectThisComputer, shell }: GetTheAppProps) => {
+export const GetTheApp = ({
+  firstTime, manifest, nessieAddress, onAddComputer, onConnectThisComputer, shell,
+}: GetTheAppProps) => {
   const inDesktop = shell.kind === 'desktop'
   const visitorOs = shell.kind === 'web' ? shell.visitorOs : undefined
   const heading = inDesktop ? 'Or connect a different computer'
