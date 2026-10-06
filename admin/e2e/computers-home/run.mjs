@@ -28,7 +28,7 @@ const SCREENS = [
   { headline: 'is connected', name: 'add-4-connected', query: 'state=first&add=1&step=4&connect=connected' },
   { headline: 'declined', name: 'add-4-declined', query: 'state=first&add=1&step=4&connect=declined' },
   { headline: 'Share Studio Mac', name: 'add-5-share', query: 'state=first&add=1&step=5' },
-  { headline: 'Decided on the computer', name: 'computer-overview', query: 'page=computer&tab=overview' },
+  { headline: 'Set on Studio Mac', name: 'computer-overview', query: 'page=computer&tab=overview' },
   { headline: 'Agents that may use it', name: 'computer-agents', query: 'page=computer&tab=agents' },
   { headline: 'Who can use it', name: 'computer-people', query: 'page=computer&tab=people' },
   { headline: 'Running now', name: 'computer-sessions', query: 'page=computer&tab=sessions' },
