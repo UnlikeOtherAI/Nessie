@@ -5,7 +5,7 @@ import type { BillDraftUpdateInput, BillLine, DraftBill } from './xero-inputs.js
 /**
  * The only place a Xero bill body is built. It writes `Type: 'ACCPAY'` and
  * `Status: 'DRAFT'` itself, every time: no tool input carries either, and the
- * request allow-list refuses any other value anyway.
+ * named draft tools expose no status override.
  */
 
 const SUPPLIER_BILL = 'ACCPAY'

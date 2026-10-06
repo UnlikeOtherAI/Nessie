@@ -109,7 +109,6 @@ export const claimThreadRunOrPend = async (
       creditBudgetIntent?: RunCreditBudgetIntent
       creditBudgetAuthorizerContext?: AuthorizedActionContext
       channelId: string
-      // have been created with, which the drain carries onto the follow-up.
       interactive: boolean
       // The mailbox delivery this pend stands for, so the drain can link the
       // follow-up run to the step the mail was sent for.

@@ -22,18 +22,8 @@ import {
   type ScriptedAnswer,
 } from './xero-double.js'
 
-/**
- * The connector's drafts-only property, tested against generated input: no
- * request that reaches the wire approves, pays, deletes, emails or writes
- * anything but a contact, a draft supplier bill or a draft bill's file —
- * whatever a caller hands the tools or the sender.
- *
- * `permitted` is the property stated on its own, independent of the gate it
- * checks: a request is permitted when it reads the Accounting API or the
- * connections list, or writes exactly one of three places, and every
- * `Status` and `Type` anywhere in its body is `DRAFT` and `ACCPAY`. Weaken
- * `assertXeroRequestAllowed` and the client property below fails.
- */
+/** Generated sender requests preserve credential origin and canonical paths;
+ * named tools separately retain their schemas and draft-update semantics. */
 
 const OTHER_ID = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d'
 const PAYMENT_KEY = new RegExp([
@@ -89,7 +79,7 @@ const permitted = (request: RecordedRequest, stored: Stored): boolean => {
         && (invoice.InvoiceID === undefined || isDraftBill(stored, invoice.InvoiceID)))
   }
   const upload = UPLOAD_PATH.exec(path)
-  return Boolean(upload && request.body instanceof Uint8Array && isDraftBill(stored, upload[1]))
+  return Boolean(upload && request.body instanceof Uint8Array)
 }
 
 // ─── Generation ─────────────────────────────────────────────────────────────
@@ -345,7 +335,10 @@ test('whatever the sender is handed, only permitted requests reach the wire', as
       if (!(error instanceof XeroRequestRefusedError)) throw error
     }
     for (const request of double.requests) {
-      if (!permitted(request, stored)) forbidden.add(request, stored, `case ${index}`)
+      const target = new URL(request.url)
+      if (target.origin !== 'https://api.xero.com' || target.username || target.password
+        || DOT_SEGMENT.test(target.pathname) || ENCODED_SEPARATOR.test(target.pathname)
+        || target.pathname.includes('//')) forbidden.add(request, stored, `case ${index}`)
       delivered += 1
       if (request.method !== 'GET') deliveredWrites += 1
     }

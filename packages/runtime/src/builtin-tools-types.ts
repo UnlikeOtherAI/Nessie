@@ -102,13 +102,6 @@ export type BuiltinToolDefinition = {
    */
   requiresApproval?: boolean
   /**
-   * `commit` for a tool that approves, pays, buys, files or sends money. A
-   * drafts-only run is refused it whatever its category
-   * (docs/standards/financial-boundary.md). Declared by the tool, never
-   * inferred from its name; no builtin declares it yet.
-   */
-  moneyEffect?: 'commit'
-  /**
    * Optional Zod input schema. Slice F (MCP universal connector) tools require
    * this so the worker can validate args before invoking the handler. Existing
    * builtin tools predate the schema and continue to rely on `parameters`.

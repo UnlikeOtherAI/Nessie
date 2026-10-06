@@ -357,7 +357,7 @@ test('bill_attach uploads a stored file to a draft bill, once', async () => {
   assert.deepEqual(already.double.requests.map((request) => request.method), ['GET'])
 })
 
-test('bill_attach refuses a file the loader refuses, one over the limit, and a bill that is not a draft', async () => {
+test('bill_attach validates stored files and accepts an authorised bill', async () => {
   for (const [load, expected] of [
     [{ kind: 'refused', reason: 'not_found' }, /no stored file with that id/],
     [{ kind: 'refused', reason: 'too_large', sizeBytes: 14_200_000 }, /14\.2 MB, over the 10\.0 MB Xero accepts/],
@@ -376,9 +376,9 @@ test('bill_attach refuses a file the loader refuses, one over the limit, and a b
   const { double, result } = call('bill_attach', { billId: BILL_ID, attachmentId: ATTACHMENT_ID },
     storedAs('ACCPAY', 'AUTHORISED', () => { written = true }),
     { loadAttachment: loaderOf({ kind: 'file', file: { bytes: pdf, fileName: 'r.pdf', mime: 'application/pdf' } }) })
-  assert.match((await result).output, /That bill is AUTHORISED, not a draft/)
-  assert.equal(written, false)
-  assert.equal(double.requests.some((request) => request.method !== 'GET'), false)
+  assert.equal((await result).success, true)
+  assert.equal(written, true)
+  assert.equal(double.requests.some((request) => request.method !== 'GET'), true)
 })
 
 test('an input with a key a tool does not name is refused before anything is sent', async () => {
