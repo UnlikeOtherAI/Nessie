@@ -223,6 +223,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: nessie-macos-app-store-package
           path: ${{ runner.temp }}/Nessie-*-store.pkg
           if-no-files-found: ignore
