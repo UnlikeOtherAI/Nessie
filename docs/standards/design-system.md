@@ -1,7 +1,7 @@
 # Theming and the design system
 
 Authoritative standard, moved verbatim out of
-[`CLAUDE.md`](../../CLAUDE.md) so it is read when the work touches this area
+the former `CLAUDE.md` so it is read when the work touches this area
 rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
@@ -67,12 +67,17 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   transition owner. `SidebarTreePanel` inherits the animated `--sb` from that
   owner — it must not add a second background transition, which doubles and
   lengthens the curve while text, icons and separators finish on time.
-- **One theme is data, not CSS: the organisation's own.** An organisation
+- **Theme palettes are data.** The organisation seed palette and uploaded
+  team/organisation themes share the Appearance grid and one runtime style
+  path. [Custom themes](../custom-themes.md) defines the strict ZIP manifest,
+  editable safe typography/radii/gutter/motion tokens, account inheritance and
+  explicit scope defaults. The seed editor below remains colours-only.
+  An organisation
   administrator authors a palette on `/admin/organisation?tab=appearance`; it
   appears as one more card on the per-user Colours panel, labelled with the
   organisation's name, and is the default for anyone who has not chosen. It is
-  **colours only** — type, radii, spacing and motion are `:root`
-  in `styles.css` and are not authorable, which the `.strict()` four-field seed
+  **colours only** — type, radii, spacing and motion remain at their `:root`
+  defaults for this editor, which the `.strict()` four-field seed
   schema enforces at the wire. The admin authors four seeds
   (appearance, accent, surface, optional sidebar) and `@nessie/schemas`
   `organization-theme.ts` derives the other forty-eight tokens; that derivation
@@ -93,7 +98,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   design, formulas and contrast floors:
   [docs/plans/2026-09-05-organisation-custom-theme.md](../plans/2026-09-05-organisation-custom-theme.md).
 - **Document titles** use the self-hosted Source Serif 4 variable font at
-  regular (400) weight in both editing and reading views through
+  regular (400) weight by default. Uploaded custom themes may select another
+  built-in font family through their validated typography settings; personal
+  text scaling still applies. ZIP upload, team/organisation defaults, supported
+  token ranges and the shared first-paint/native style path follow
+  [custom themes](../custom-themes.md). This extends the seed palette's
+  colours-only boundary with explicit safe settings; arbitrary CSS, assets and
+  layout overrides remain unsupported.
+  Document titles use this font in both editing and reading views through
   `--font-family-document-title` in `admin/src/styles.css`. Headings inside
   the body retain their own styling.
 - **Navigation and action marks are one outline family.** Sidebar destinations

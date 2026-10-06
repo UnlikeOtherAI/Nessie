@@ -1,7 +1,7 @@
 # Stack, agentic-loop run budgets and run lifecycle
 
 Authoritative standard, moved verbatim out of
-[`CLAUDE.md`](../../CLAUDE.md) so it is read when the work touches this area
+the former `CLAUDE.md` so it is read when the work touches this area
 rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 

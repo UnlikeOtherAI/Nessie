@@ -179,6 +179,10 @@
       "system": {
         "label": "Sistema",
         "description": "Segui la modalità chiara o scura del sistema operativo."
+      },
+      "blckwhte": {
+        "label": "Bianco e nero",
+        "description": "Superfici bianche con controlli neri e grigi."
       }
     },
     "textSize": {
@@ -204,6 +208,30 @@
       "description": "Imposta l’icona Nessie nella schermata Home di questo telefono.",
       "dark": "Scura",
       "light": "Chiara"
+    },
+    "custom": {
+      "upload": "Carica tema personalizzato",
+      "zip": "File ZIP",
+      "example": "Scarica esempio",
+      "scope": "Disponibile per",
+      "thisTeam": "Questo team",
+      "organization": "Organizzazione",
+      "makeDefault": "Imposta come predefinito",
+      "cancel": "Annulla",
+      "submit": "Carica",
+      "delete": "Elimina",
+      "deleteLabel": "Elimina {{name}}",
+      "deleteTitle": "Eliminare {{name}}?",
+      "deleteConsequence": "Chi usa questo tema passerà al tema predefinito del proprio team.",
+      "defaultFor": "Predefinito per",
+      "teamDefault": "Tema predefinito del team",
+      "inherit": "Tema predefinito dell’organizzazione",
+      "builtInDefault": "Tema predefinito Nessie",
+      "useDefault": "Usa tema predefinito del team",
+      "tooLarge": "Il file ZIP deve essere inferiore a 128 KiB.",
+      "failed": "Impossibile salvare il tema.",
+      "reading": "Lettura…",
+      "uploading": "Caricamento…"
     }
   },
   "statuses": {

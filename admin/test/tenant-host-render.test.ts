@@ -100,9 +100,57 @@ test('the bootstrap flow is never held or branded', () => {
   )
 })
 
-test('an ordinary host and an organisation portal are unaffected', () => {
+/**
+ * An organisation with a single team is entered by its own name. For somebody
+ * with exactly one team in the organisation `/api/hosts/team` answers
+ * `<org>.<base>` with it, and that address is then a team's address in every
+ * respect; with none or several it answers no team, and the address is the
+ * portal (docs/standards/team-hosts.md, "An organisation's address").
+ */
+const onOrganisation = { hostKind: 'organisation' as const }
+const noTeamNamed = { teamKnown: false }
+const notAsked = { teamAnswered: false, teamKnown: false }
+
+test('an organisation address opens the only team this person has there', () => {
+  assert.equal(renderOf(onOrganisation), 'app')
+})
+
+test('an organisation address is the portal with nobody signed in, no team, or several', () => {
+  const portal: Array<[string, Partial<typeof settled>]> = [
+    ['signed out', { sessionState: 'unauthenticated', signedIn: false, ...notAsked }],
+    ['no bearer, session still loading', { sessionState: 'loading', signedIn: false, ...notAsked }],
+    ['a stale bearer that turned out to be signed out', { sessionState: 'unauthenticated', ...notAsked }],
+    ['first-run setup', { sessionState: 'bootstrap', ...notAsked }],
+    ['no team here, or several to choose between', noTeamNamed],
+    // The portal lists only what the session already holds, so it is a right
+    // answer when the lookup is not — unlike a team address, which refuses.
+    ['/api/hosts/team failed', { teamFailed: true, ...notAsked }],
+  ]
+  for (const [because, facts] of portal) {
+    assert.equal(renderOf({ ...onOrganisation, ...facts }), 'portal', because)
+  }
+})
+
+test('an organisation address never renders the app before it agrees with the session', () => {
+  const waits: Array<[string, Partial<typeof settled>]> = [
+    ['/api/hosts/team has not answered', notAsked],
+    ['the switch onto the team is needed and has not started', { switchNeeded: true }],
+    ['the switch is in flight', { switchState: 'switching' }],
+    ['a bearer exists but /me has not answered yet', { sessionState: 'loading' }],
+  ]
+  for (const [because, facts] of waits) {
+    assert.equal(renderOf({ ...onOrganisation, ...facts }), 'waiting', because)
+  }
+  // A refused switch leaves the session on its old team: refuse, as a team
+  // address does, rather than drawing that team under this organisation's name.
+  assert.equal(
+    renderOf({ ...onOrganisation, switchNeeded: true, switchState: 'failed' }),
+    'unavailable',
+  )
+})
+
+test('an ordinary host is unaffected', () => {
   assert.equal(renderOf({ hostKind: null, teamAnswered: false, teamKnown: false }), 'app')
-  assert.equal(renderOf({ hostKind: 'organisation' }), 'portal')
   // A deployment with no tenant base domain answers `kind: null` for every
   // hostname, so nothing above ever runs there.
   assert.equal(
