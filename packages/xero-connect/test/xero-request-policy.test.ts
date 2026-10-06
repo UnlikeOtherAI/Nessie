@@ -95,3 +95,17 @@ test('malformed bodies, filenames and oversized uploads are rejected', () => {
     ['invalid method', 'get', `${API}/Invoices`],
   ])
 })
+
+test('a non-draft write cannot send credentials to a foreign host or omit its tenant', async () => {
+  const double = createXeroDouble(() => ({ json: {} }))
+  const session = createXeroSession({ accessToken: ACCESS_TOKEN, tenantId: TENANT_ID, http: double.http })
+  await assert.rejects(sendXeroRequest(session, {
+    method: 'POST', url: `https://api.xero.com.evil.example/api.xro/2.0/Invoices`,
+    json: { Invoices: [{ Status: 'AUTHORISED' }] },
+  }), XeroRequestRefusedError)
+  const unscoped = createXeroSession({ accessToken: ACCESS_TOKEN, tenantId: null, http: double.http })
+  assert.equal((await sendXeroRequest(unscoped, {
+    method: 'POST', url: `${API}/Invoices`, json: { Invoices: [{ Status: 'AUTHORISED' }] },
+  })).kind, 'failed')
+  assert.equal(double.requests.length, 0)
+})
