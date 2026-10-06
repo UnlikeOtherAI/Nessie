@@ -119,6 +119,7 @@ jobs:
           subject-path: dist/executor-cli/linux-candidate.json
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: executor-cli-linux-${{ inputs.version }}
           path: |
             dist/executor-cli/*.deb
@@ -223,6 +224,7 @@ jobs:
           subject-path: dist/executor-cli/darwin-candidate.json
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: executor-cli-macos-${{ inputs.version }}
           path: |
             dist/executor-cli/*darwin_arm64.tar.gz*

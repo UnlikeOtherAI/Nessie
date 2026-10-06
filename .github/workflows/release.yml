@@ -172,6 +172,7 @@ jobs:
       - name: Upload the macOS download
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: ${{ matrix.artifact }}
           path: release/
           if-no-files-found: error
@@ -282,6 +283,7 @@ jobs:
       - name: Upload the executor menu bar download
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: ${{ matrix.artifact }}
           path: release/
           if-no-files-found: error
@@ -357,6 +359,7 @@ jobs:
       - name: Upload Linux downloads
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: release-linux
           path: release/
           if-no-files-found: error
@@ -432,6 +435,7 @@ jobs:
       - name: Upload the Android download
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: release-android
           path: Nessie-Android.apk
           if-no-files-found: error
