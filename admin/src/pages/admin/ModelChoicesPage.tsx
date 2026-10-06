@@ -52,7 +52,12 @@ export const toChoicesSettings = (settings: ModelTiersSettings): ChoicesSettings
 
 type EditorProps = { modelsScope: ModelsScope; scope: AdminScope; scopeValue: string }
 
-const Editor = ({ modelsScope, scope, scopeValue }: EditorProps) => {
+/**
+ * The Simple choices screen over its facades for one resolved scope: read,
+ * save as one write, and start the draft again from what the server now
+ * holds. Exported for fixtures that mount the editor without the scope switch.
+ */
+export const ModelChoicesEditor = ({ modelsScope, scope, scopeValue }: EditorProps) => {
   const { t: tiersT } = useTranslation('modelTiers')
   const navigate = useNavigate()
   const scopeKind = scope.kind === 'team' ? 'team' : 'organization'

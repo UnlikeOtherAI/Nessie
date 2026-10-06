@@ -10,6 +10,7 @@ import { SpecialistTeamMessage } from '../../src/components/features/channels/Sp
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { OutcomeJobMessage } from '../../src/components/features/channels/OutcomeJobMessage'
 import { operatingCard, respondToOperatingCard } from './operating-proposal'
+import { ModelProfilesScreen } from '../../src/components/features/inference-models/home/ModelProfilesScreen'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
@@ -187,8 +188,16 @@ const Fixture = () => {
       <OutcomeJobMessage metadata={{ outcomeJobId: id(91) }} />
     </section>
     <section data-testid="curated-profiles" className="my-6 min-w-0">
-      {/* AI models is a link target here, not a page under test; its own fixture is e2e/models-home. */}
-      <p className="p-6" data-testid="models-page">AI models</p>
+      {/* Model profiles as AI models opens them, over the stub's one switched-on model. */}
+      <ModelProfilesScreen
+        initialHelpOpen={false}
+        models={[{ displayName: 'Economical model', model: 'economical-model', provider: 'configured-provider',
+          providerDisplayName: 'Configured provider' }]}
+        onApprove={() => undefined}
+        onBack={() => undefined}
+        onSave={() => Promise.resolve(true)}
+        profiles={[]}
+      />
     </section>
     <section data-testid="sub-agents-tab" className="min-w-0">
       <AgentSubAgentsTab agentId={id(1)} />

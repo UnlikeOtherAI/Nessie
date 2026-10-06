@@ -98,21 +98,21 @@ const installation = async (harness) => {
   await harness.close(stranger)
 }
 
-const USE_INSTALLATION = 'Use the installation\'s defaults'
-const USE_OWN = 'Set this organisation\'s own'
+const USE_INSTALLATION = 'Nessie’s defaults'
+const USE_OWN = 'Our own'
 
 /** Case 10: an organisation's source choice, its read-only inherited ladder, value null, and the lock. */
 const organisation = async (harness) => {
   const page = await harness.open('scenario=organisation')
   const section = page.getByTestId('model-tiers-organization')
-  await section.getByText('Simple model choices', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  await section.getByRole('heading', { name: 'Simple choices' }).waitFor({ timeout: SETTLE_MS })
   assert.equal(await section.getByRole('radio', { name: USE_INSTALLATION }).isChecked(), true)
   await section.getByText(
-    'Simple agent setup offers the installation\'s 3 default levels. The model picker still lists every model.',
+    'You’re using Nessie’s 3 default choices. People can also pick any model by name.',
     { exact: true },
   ).waitFor()
   assert.equal(await section.getByLabel(/Name people see for level/).count(), 0, 'the installation\'s levels are read-only')
-  assert.equal(await section.getByRole('button', { name: 'Save choices' }).count(), 0, 'nothing to save')
+  assert.equal(await section.getByRole('button', { name: 'Save' }).count(), 0, 'nothing to save')
   await harness.shoot(page, 'organisation-inherits')
   await harness.close(page)
 
@@ -123,7 +123,7 @@ const organisation = async (harness) => {
   assert.ok(await ownSection.getByLabel(/Name people see for level/).count() > 0, 'its own ladder is editable')
   await harness.shoot(own, 'organisation-own')
   await ownSection.getByRole('radio', { name: USE_INSTALLATION }).click()
-  await ownSection.getByRole('button', { exact: true, name: 'Save choices' }).click()
+  await ownSection.getByRole('button', { exact: true, name: 'Save' }).click()
   await ownSection.getByText('Simple model choices saved.', { exact: true }).waitFor({ timeout: SETTLE_MS })
   const writes = await writesTo(own, SETTINGS)
   assert.equal(writes.length, 1)
@@ -134,21 +134,20 @@ const organisation = async (harness) => {
   const locked = await harness.open('scenario=organisation&locked=installation')
   const lockedSection = locked.getByTestId('model-tiers-organization')
   await lockedSection.getByText(
-    'Whoever runs this Nessie has set the levels for every organisation, so they cannot be changed here.',
+    'Whoever runs this Nessie has locked these choices for every organisation.',
     { exact: true },
   ).waitFor({ timeout: SETTLE_MS })
-  assert.equal(
-    await lockedSection.locator('[aria-disabled="true"]').first().evaluate((node) => node.inert),
-    true,
-    'the section is greyed and takes no input',
-  )
+  // A locked ladder is read-only: no source choice, no names to type, nothing to save.
+  assert.equal(await lockedSection.getByRole('radio').count(), 0, 'no source choice under a lock')
+  assert.equal(await lockedSection.getByLabel(/Name people see for level/).count(), 0, 'the locked levels are read-only')
+  assert.equal(await lockedSection.getByRole('button', { name: 'Save' }).count(), 0, 'nothing to save under a lock')
   await harness.shoot(locked, 'organisation-locked-by-installation')
   await harness.close(locked)
 
   // Without installation levels there is nothing to inherit, so no choice is offered.
   const alone = await harness.open('scenario=organisation&installation=empty')
   const aloneSection = alone.getByTestId('model-tiers-organization')
-  await aloneSection.getByText('Simple model choices', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  await aloneSection.getByRole('heading', { name: 'Simple choices' }).waitFor({ timeout: SETTLE_MS })
   await aloneSection.getByLabel(/Name people see for level/).first().waitFor()
   assert.equal(await aloneSection.getByRole('radio', { name: USE_INSTALLATION }).count(), 0)
   await harness.close(alone)

@@ -16,6 +16,7 @@ import { ModelLevelsPage } from '../../src/pages/admin/ModelLevelsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { ModelChoicesEditor } from '../../src/pages/admin/ModelChoicesPage'
 import { AGENT_ID } from './fixture-data'
 import { client, installSession } from './fixture-server'
 import '../../src/styles.css'
@@ -98,8 +99,15 @@ const router = createMemoryRouter([
   },
   { element: framed(<SettingsScenario />), path: '/admin/agents/:agentId' },
   { element: framed(<div className="h-screen"><ModelLevelsPage /></div>), path: '/admin/advanced/model-levels' },
-  // AI models is a link target here, not a page under test; its own fixture is e2e/models-home.
-  { element: framed(<p className="p-6" data-testid="models-page">AI models</p>), path: '/admin/models' },
+  // The organisation's Simple choices, as the AI models page mounts them, over the fixture's stubbed settings.
+  {
+    element: framed(
+      <div className="h-screen" data-testid="model-tiers-organization">
+        <ModelChoicesEditor modelsScope={{ kind: 'organisation' }} scope={{ kind: 'organisation' }} scopeValue="organisation" />
+      </div>,
+    ),
+    path: '/admin/models',
+  },
   // A doorway followed out of the screen under test lands here, and says where it went.
   { element: framed(<p data-testid="left-to">left</p>), path: '*' },
 ], { initialEntries: [entry] })

@@ -288,6 +288,8 @@ export const ModelProfilesScreen = ({
             </FormField>
             <FormField
               help={editor.multiStage ? t('profiles.editor.multiStage') : t('profiles.editor.modelHelp')}
+              // Pinned to the combobox's own id, so the label names the control.
+              id="profile-model"
               label={t('profiles.editor.model')}
               required
             >
