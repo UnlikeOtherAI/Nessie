@@ -114,6 +114,7 @@ jobs:
       - name: Upload the guest kernel
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: guest-kernel-${{ github.sha }}
           path: ${{ runner.temp }}/kernel/
           if-no-files-found: error
@@ -585,6 +586,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: desktop-windows-${{ github.sha }}
           path: artifacts/
           if-no-files-found: error

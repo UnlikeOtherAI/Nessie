@@ -255,7 +255,7 @@ That standard also covers the instance-level endpoint for separately installed D
   Use the existing `pnpm --filter @nessie/admin test:e2e:<suite>` commands.
   No browser workflow is dispatched or required before merge.
 - **CI delivery:** every CI run that builds the production images saves them
-  (main for seven days, a branch for one) for gated promotion without
+  (main for three days, a branch for one; the hourly purge deletes what Deploy can no longer use sooner) for gated promotion without
   rebuilding; [redeploying](docs/deployment/redeploying.md) defines the contract.
   CI splits the package suites into seven test legs on their own runners and
   databases through `scripts/ci-tests.mjs`, behind the required `Test` check.

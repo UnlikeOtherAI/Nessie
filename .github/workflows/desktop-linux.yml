@@ -120,6 +120,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: desktop-linux-${{ github.sha }}
           path: artifacts/
           if-no-files-found: error
