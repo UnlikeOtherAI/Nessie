@@ -65,7 +65,7 @@ export const ComputersHome = ({
   const drafts = data.drafts
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader actions={actions} eyebrow="Agents" title="Computers" />
+      <ScreenHeader actions={actions} title="Computers" />
       <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
         {/* Below the header's rule, like every page: the sentence that says what this is, then the strip. */}
         <div className="mb-6 grid gap-3">

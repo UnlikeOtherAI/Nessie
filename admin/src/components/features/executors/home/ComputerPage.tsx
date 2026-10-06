@@ -52,7 +52,6 @@ export const ComputerPage = ({ computer, initialTab = 'overview', now = Date.now
       <ScreenHeader
         actions={actions}
         backLabel="Back to Computers"
-        eyebrow="Computers"
         leading={
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[color:var(--overlay-weak)] text-[color:var(--tx2)]">
             <OsGlyph className="h-4 w-4" os={computer.os} />
