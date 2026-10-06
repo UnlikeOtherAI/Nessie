@@ -35,7 +35,7 @@ export const buildWorkflowPreviewGraph = (
   nodes: WorkflowCanvasNode[]
   width: number
 } => {
-  const parsed = parseWorkflowTemplate(template.graph, template.triggers, null)
+  const parsed = parseWorkflowTemplate(template.graph, template.triggers)
   const parsedById = new Map(parsed.nodes.map((node) => [node.id, node]))
   // The editable v1 canvas intentionally preserves executors it cannot edit
   // (for example message_send). A preview must still show every executable
@@ -52,26 +52,28 @@ export const buildWorkflowPreviewGraph = (
       y: 0,
     } satisfies WorkflowCanvasNode,
   )
+  // Triggers lead: the picture starts where the workflow does.
   const triggerNodes = parsed.nodes.filter((node) => node.type === 'trigger')
   // A workflow with a classifier is a tree, and is drawn as one: its paths
   // come from the steps themselves and each outcome gets its own row.
   if (hasWorkflowClassifier(template.graph.steps)) {
     const triggerIds = new Set(triggerNodes.map((node) => node.id))
-    const tree = layoutWorkflowTree([...triggerNodes, ...graphNodes], [
+    const connections = [
       ...parsed.connections.filter((connection) => triggerIds.has(connection.fromNodeId)),
       ...deriveWorkflowTreeConnections(
         template.graph.steps,
         new Set(template.graph.steps.map((step) => step.id)),
       ),
-    ])
+    ]
+    const tree = layoutWorkflowTree([...triggerNodes, ...graphNodes], connections)
     return {
-      connections: tree.connections,
-      height: tree.height,
-      nodes: tree.nodes,
-      width: tree.width,
+      connections,
+      height: tree.height + PREVIEW_PADDING * 2,
+      nodes: tree.nodes.map((node) => ({ ...node, x: node.x + PREVIEW_PADDING, y: node.y + PREVIEW_PADDING })),
+      width: tree.width + PREVIEW_PADDING * 2,
     }
   }
-  const nodes = [...graphNodes, ...triggerNodes].map((node, index) => ({
+  const nodes = [...triggerNodes, ...graphNodes].map((node, index) => ({
     ...node,
     x: PREVIEW_PADDING + (index % PREVIEW_COLUMNS) * (CANVAS_NODE_WIDTH + PREVIEW_GAP_X),
     y: PREVIEW_PADDING + Math.floor(index / PREVIEW_COLUMNS) * (CANVAS_NODE_HEIGHT + PREVIEW_GAP_Y),
@@ -163,7 +165,6 @@ export const WorkflowTemplatePreviewCanvas = ({
             transform: compact ? `scale(${scale})` : undefined,
             width: graph.width,
           }}
-          onClearSelection={() => undefined}
           onConnectionDelete={() => undefined}
           onConnectionStart={() => undefined}
           onNodePointerDown={() => undefined}

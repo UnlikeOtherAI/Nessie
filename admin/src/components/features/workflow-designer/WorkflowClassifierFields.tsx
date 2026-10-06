@@ -35,8 +35,13 @@ type WorkflowClassifierFieldsProps = {
   onConfigPatch: (patch: Record<string, unknown>) => void
 }
 
+// The step settings sit on the designer's light whiteboard surface, so these
+// take that surface's own ink tokens — the same as `WorkflowNodeConfigFields`.
 const fieldLabelClass =
-  'text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--tx3)]'
+  'text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]'
+
+// One outcome's fields. The panel is a flat column: a divider, never a box.
+const outcomeGroupClass = 'grid gap-2 border-t border-[var(--line)] pt-3'
 
 const inputClass =
   'w-full rounded-lg border border-[var(--line)] bg-[var(--surface-inverse)] px-2.5 py-1.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]'
@@ -103,7 +108,7 @@ const ChoiceFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConf
         <span className={fieldLabelClass}>{t('classify.outcomes')}</span>
         {draft.options.map((option, index) => (
           <div
-            className="grid gap-2 rounded-lg border border-[var(--line)] p-2.5"
+            className={outcomeGroupClass}
             data-classifier-outcome={option.id}
             key={option.id || index}
           >
@@ -287,7 +292,7 @@ const ScoreFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConfi
         <span className={helpClass}>{t('classify.bandsHelp')}</span>
         {draft.bands.map((band, index) => (
           <div
-            className="grid gap-2 rounded-lg border border-[var(--line)] p-2.5"
+            className={outcomeGroupClass}
             data-classifier-outcome={band.id}
             key={band.id || index}
           >

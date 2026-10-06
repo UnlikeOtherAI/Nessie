@@ -1,14 +1,12 @@
-import { listWorkflowClassifierPorts } from '@nessie/schemas'
+import { listWorkflowClassifierOutcomes } from '@nessie/schemas'
 
 import {
-  CANVAS_CLASSIFIER_FOOTER_HEIGHT,
-  CANVAS_CLASSIFIER_HEADER_HEIGHT,
+  CANVAS_CLASSIFIER_PADDING_BOTTOM,
   CANVAS_CLASSIFIER_PORT_ROW_HEIGHT,
+  CANVAS_CLASSIFIER_STOPS_HEIGHT,
   CANVAS_NODE_HANDLE_Y,
   CANVAS_NODE_HEIGHT,
   CANVAS_NODE_WIDTH,
-  CANVAS_PADDING,
-  nodeThemes,
 } from './constants'
 import type {
   WorkflowCanvasNode,
@@ -34,7 +32,6 @@ export const getWorkflowConnectionLayouts = (
       getNodeInputAnchor(targetNode),
     )
     return [{
-      color: nodeThemes[sourceNode.type].border,
       id: connection.id,
       midpoint: geometry.midpoint,
       path: geometry.path,
@@ -49,17 +46,25 @@ export const getNodeInputAnchor = (node: WorkflowCanvasNode) => ({
   y: node.y + CANVAS_NODE_HANDLE_Y,
 })
 
-// A classifier card grows by one row per path out; every other card is one size.
-export const getNodeHeight = (node: WorkflowCanvasNode): number =>
-  node.type === 'classifier'
-    ? CANVAS_CLASSIFIER_HEADER_HEIGHT
-      + Math.max(1, listWorkflowClassifierPorts(node.config).length) * CANVAS_CLASSIFIER_PORT_ROW_HEIGHT
-      + CANVAS_CLASSIFIER_FOOTER_HEIGHT
-    : CANVAS_NODE_HEIGHT
+/**
+ * A classifier card grows by one row per path out, plus a line when some of
+ * its outcomes stop; every other card is one size. Everything that measures
+ * a step — the bounds the view fits, the pan that keeps a step in sight —
+ * asks here rather than assuming one height.
+ */
+export const getNodeHeight = (node: WorkflowCanvasNode): number => {
+  if (node.type !== 'classifier') return CANVAS_NODE_HEIGHT
+  const outcomes = listWorkflowClassifierOutcomes(node.config)
+  const ports = outcomes.filter((outcome) => !outcome.stops).length
+  return CANVAS_NODE_HEIGHT
+    + Math.max(1, ports) * CANVAS_CLASSIFIER_PORT_ROW_HEIGHT
+    + (outcomes.length > ports ? CANVAS_CLASSIFIER_STOPS_HEIGHT : 0)
+    + CANVAS_CLASSIFIER_PADDING_BOTTOM
+}
 
 /** Where a classifier outcome's connector sits, measured from the card's top. */
 export const getClassifierPortOffsetY = (portIndex: number): number =>
-  CANVAS_CLASSIFIER_HEADER_HEIGHT
+  CANVAS_NODE_HEIGHT
   + portIndex * CANVAS_CLASSIFIER_PORT_ROW_HEIGHT
   + CANVAS_CLASSIFIER_PORT_ROW_HEIGHT / 2
 
@@ -67,7 +72,9 @@ export const getNodeOutputAnchor = (node: WorkflowCanvasNode, port?: string) => 
   if (node.type !== 'classifier') {
     return { x: node.x + CANVAS_NODE_WIDTH, y: node.y + CANVAS_NODE_HANDLE_Y }
   }
-  const portIndex = listWorkflowClassifierPorts(node.config).findIndex((entry) => entry.id === port)
+  const portIndex = listWorkflowClassifierOutcomes(node.config)
+    .filter((outcome) => !outcome.stops)
+    .findIndex((entry) => entry.id === port)
   return {
     x: node.x + CANVAS_NODE_WIDTH,
     y: node.y + getClassifierPortOffsetY(Math.max(0, portIndex)),
@@ -206,35 +213,3 @@ export const isInvalidWorkflowConnection = (
     (connection) => connection.toNodeId === candidateConnection.toNodeId,
   ) ||
   connectionWouldCreateCycle(candidateConnection, connections)
-
-export const getCanvasInsertionPoint = (canvasElement: HTMLDivElement | null, offset: number) => {
-  if (!canvasElement) {
-    return {
-      x: CANVAS_PADDING + offset,
-      y: CANVAS_PADDING + offset,
-    }
-  }
-
-  const canvasBounds = canvasElement.getBoundingClientRect()
-  const maxX = Math.max(
-    CANVAS_PADDING,
-    canvasBounds.width - CANVAS_NODE_WIDTH - CANVAS_PADDING,
-  )
-  const maxY = Math.max(
-    CANVAS_PADDING,
-    canvasBounds.height - CANVAS_NODE_HEIGHT - CANVAS_PADDING,
-  )
-
-  return {
-    x: clamp(
-      canvasBounds.width / 2 - CANVAS_NODE_WIDTH / 2 + offset,
-      CANVAS_PADDING,
-      maxX,
-    ),
-    y: clamp(
-      canvasBounds.height / 2 - CANVAS_NODE_HEIGHT / 2 + offset,
-      CANVAS_PADDING,
-      maxY,
-    ),
-  }
-}
