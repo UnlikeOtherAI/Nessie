@@ -208,7 +208,7 @@ function Panel({ id, tick }: { id: ControlId; tick: number }) {
       ]
       return (
         <>
-          <Head icon={faServer} sub="Frankfurt · EU" title="nessie.unlikeotherai.com" />
+          <Head icon={faServer} sub="Frankfurt · EU" title="app.nessie.works" />
           <div className={on(tick >= 1, 'n-cp-server')}>
             <span className="n-cp-lights"><i /><i /><i /></span>
             Your servers · your data stays here

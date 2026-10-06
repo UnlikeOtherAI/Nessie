@@ -205,7 +205,7 @@ services:
       DATABASE_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
       NESSIE_DB_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
       NESSIE_CONFIG_PATH: /app/nessie.config.json
-      NESSIE_CORS_ORIGINS: https://app.nessie.works,https://nessie.unlikeotherai.com
+      NESSIE_CORS_ORIGINS: https://app.nessie.works
       # The public landing reads GET /api/auth/landing-teams and nothing else.
       # Deliberately not in NESSIE_CORS_ORIGINS (docs/standards/team-hosts.md).
       # Exact-match list: the landing is served on both the apex and www.
