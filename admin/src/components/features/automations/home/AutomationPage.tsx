@@ -48,7 +48,8 @@ const rightNow = (automation: AutomationDetail, now: number): string => {
   const last = lastRunSentence(automation, now)
   if (automation.state === 'off') return `Turned off: it will not run until someone turns it on. ${last}`
   if (automation.state === 'stopped') return `Stopped. ${last}`
-  return automation.nextRunAt ? `On. Next run ${inTime(automation.nextRunAt, now)}, ${at(automation.nextRunAt)}. ${last}`
+  return automation.nextRunAt
+    ? `On. Next run ${inTime(automation.nextRunAt, now)}, ${at(automation.nextRunAt)}. ${last}`
     : `On: it runs each time this happens. ${last}`
 }
 
@@ -79,7 +80,9 @@ const Overview = ({ automation, now, onShowHistory }: { automation: AutomationDe
             <span className="block whitespace-pre-line text-[color:var(--tx2)]">{automation.instructions}</span>
           </Fact>
         ) : (
-          <Fact label="What it does">Runs the workflow’s steps, in order. Its steps are on the workflow’s page.</Fact>
+          <Fact label="What it does">
+            Runs the workflow’s steps, in order. Its steps are on the workflow’s page.
+          </Fact>
         )}
         <Fact label="Runs as">
           {automation.owner.you ? 'You' : automation.owner.name}.{' '}

@@ -20,7 +20,12 @@ const STEPS: ReadonlyArray<{ label: string; step: NewStep }> = [
 ]
 
 export type NewAutomationDialogProps = {
-  /** A draft already filled in, for the pictures of later steps; a person starts empty. */
+  /**
+   * The name of the automation being changed. Editing walks the same steps,
+   * opens on the read-back, and lets the person jump to any step from it.
+   */
+  editing?: string
+  /** A draft already filled in: an automation being edited, or a picture of a later step. */
   initialDraft?: Partial<AutomationDraft>
   initialKind?: StartKind
   initialStep?: NewStep
@@ -30,22 +35,29 @@ export type NewAutomationDialogProps = {
   options: NewAutomationOptions
 }
 
-const StepStrip = ({ current }: { current: NewStep }) => (
+const StepStrip = ({ current, onJump }: { current: NewStep; onJump?: (step: NewStep) => void }) => (
   <ol aria-label="Steps" className="grid grid-cols-5 gap-1 text-xs">
     {STEPS.map(({ label, step }) => {
       const state = step < current ? 'done' : step === current ? 'current' : 'later'
       const ring = state === 'current' ? 'bg-[color:var(--accent)] text-[color:var(--on-accent)]'
         : state === 'done' ? 'bg-[color:var(--success-soft)] text-[color:var(--success-text)]'
           : 'bg-[color:var(--overlay-weak)] text-[color:var(--tx3)]'
-      return (
-        <li aria-current={state === 'current' ? 'step' : undefined} key={step}
-          className="grid justify-items-center gap-1.5 text-center">
+      const body = (
+        <>
           <span className={`flex h-7 w-7 items-center justify-center rounded-full font-semibold ${ring}`}>
             {state === 'done' ? <Icon name="check" size="sm" /> : step}
           </span>
           <span className={state === 'current' ? 'font-medium text-[color:var(--tx)]' : 'text-[color:var(--tx3)]'}>
             {label}
           </span>
+        </>
+      )
+      return (
+        <li aria-current={state === 'current' ? 'step' : undefined} key={step} className="grid">
+          {onJump && state !== 'current' ? (
+            <button aria-label={`Change: ${label}`} className="grid min-h-[44px] justify-items-center gap-1.5
+              text-center hover:underline" onClick={() => onJump(step)} type="button">{body}</button>
+          ) : <span className="grid justify-items-center gap-1.5 text-center">{body}</span>}
         </li>
       )
     })}
@@ -76,9 +88,9 @@ export const NewAutomationDialog = (props: NewAutomationDialogProps) =>
  * default; the full editor keeps the rest under Advanced.
  */
 const NewAutomationFlow = ({
-  initialDraft, initialKind, initialStep, onClose, onFinished, options,
+  editing, initialDraft, initialKind, initialStep, onClose, onFinished, options,
 }: NewAutomationDialogProps) => {
-  const [step, setStep] = useState<NewStep>(initialStep ?? (initialKind ? 2 : 1))
+  const [step, setStep] = useState<NewStep>(initialStep ?? (editing ? 5 : initialKind ? 2 : 1))
   const [draft, setDraft] = useState<AutomationDraft>(() => ({
     ...emptyDraft(options), ...(initialKind ? { kind: initialKind } : {}), ...initialDraft,
   }))
@@ -95,9 +107,9 @@ const NewAutomationFlow = ({
   const example = kind ? EXAMPLE_INSTRUCTIONS[kind] : null
 
   return (
-    <Dialog onClose={onClose} open size="lg" title="New automation">
+    <Dialog onClose={onClose} open size="lg" title={editing ? `Change ${editing}` : 'New automation'}>
       <div className="grid gap-6">
-        <StepStrip current={step} />
+        <StepStrip current={step} {...(editing ? { onJump: setStep } : {})} />
 
         {step === 1 ? (
           <div className="grid gap-4">
@@ -226,8 +238,13 @@ const NewAutomationFlow = ({
 
         {step === 5 ? (
           <div className="grid gap-4">
-            <Heading text="Read it back. Turn it on now, or save it turned off and come back to it."
-              title="Check it, then turn it on" />
+            {editing ? (
+              <Heading text="Press a step above to change it. Changes apply from its next run."
+                title="Check your changes" />
+            ) : (
+              <Heading text="Read it back. Turn it on now, or save it turned off and come back to it."
+                title="Check it, then turn it on" />
+            )}
             <FormField className="max-w-sm" label="Name">
               <Input onChange={(event) => update({ name: event.target.value })} placeholder="Morning sales summary"
                 value={draft.name} />
@@ -253,13 +270,23 @@ const NewAutomationFlow = ({
               <button className={secondary} onClick={() => setStep(doer.kind === 'agent' ? 4 : 3)} type="button">
                 Back
               </button>
-              <button className={secondary} disabled={!draft.name.trim()} onClick={() => onFinished(false)}
-                type="button">
-                Save, turned off
-              </button>
-              <button className={primary} disabled={!draft.name.trim()} onClick={() => onFinished(true)} type="button">
-                Turn it on
-              </button>
+              {editing ? (
+                <button className={primary} disabled={!draft.name.trim()} onClick={() => onFinished(true)}
+                  type="button">
+                  Save changes
+                </button>
+              ) : (
+                <>
+                  <button className={secondary} disabled={!draft.name.trim()} onClick={() => onFinished(false)}
+                    type="button">
+                    Save, turned off
+                  </button>
+                  <button className={primary} disabled={!draft.name.trim()} onClick={() => onFinished(true)}
+                    type="button">
+                    Turn it on
+                  </button>
+                </>
+              )}
             </FormActions>
           </div>
         ) : null}

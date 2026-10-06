@@ -32,6 +32,7 @@ const SCREENS = [
   { headline: 'What it does', name: 'automation-overview', query: 'page=automation&id=morning-summary' },
   { headline: 'What happened', name: 'automation-history', query: 'page=automation&id=morning-summary&tab=history' },
   { headline: 'It has stopped', name: 'automation-stopped', query: 'page=automation&id=nightly-digest' },
+  { headline: 'Check your changes', name: 'automation-edit', query: 'page=automation&id=morning-summary&edit=1' },
   { headline: 'Coding on a computer', name: 'automation-tickets', query: 'page=automation&id=ticket-work' },
   { headline: 'could not be done', name: 'list-job-items', query: 'page=list-job' },
   { headline: 'How it works', name: 'list-job-setup', query: 'page=list-job&tab=setup' },
@@ -54,10 +55,11 @@ try {
       // Every picture states the fold it wants: storage carries a fold from one picture to the next.
       const query = screen.query.includes('help=') ? screen.query : `${screen.query}&help=1`
       await page.goto(`${ADMIN_URL}/e2e/automations-home/index.html?${query}`, { timeout: 90_000 })
-      const surface = screen.query.includes('new=1') ? page.getByRole('dialog') : page.locator('main')
+      const dialog = screen.query.includes('new=1') || screen.query.includes('edit=1')
+      const surface = dialog ? page.getByRole('dialog') : page.locator('main')
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       await page.waitForTimeout(250)
-      await page.screenshot({ animations: 'disabled', fullPage: !screen.query.includes('new=1'),
+      await page.screenshot({ animations: 'disabled', fullPage: !dialog,
         path: resolve(output, `${screen.name}-${width}.png`) })
     }
 

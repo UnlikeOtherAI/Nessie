@@ -29,7 +29,7 @@ import {
  *   tab=automations|lists|workflows   the home tab
  *   help=0                every help rail folded (written to storage, as a reader's fold is)
  *   new=1&kind=<start kind>&step=1..5&filled=1   New automation, at a step, filled in
- *   page=automation&id=morning-summary|nightly-digest|ticket-work&tab=overview|history
+ *   page=automation&id=morning-summary|nightly-digest|ticket-work&tab=overview|history&edit=1
  *   page=list-job&tab=items|setup
  *   page=workflow&tab=steps|runs
  *   theme=<id>            a built-in theme; the product default, nessie, when absent
@@ -79,8 +79,9 @@ const Fixture = () => {
     workflows: first ? workflows.filter((row) => !row.owner.you) : workflows,
   }
   const kind = query.get('kind') as StartKind | null
-  const [newOpen, setNewOpen] = useState(query.get('new') === '1')
+  const [newOpen, setNewOpen] = useState(query.get('new') === '1' || query.get('edit') === '1')
   const [newKind, setNewKind] = useState<StartKind | undefined>(kind ?? undefined)
+  const [editing, setEditing] = useState(query.get('edit') === '1')
   const go = (next: Record<string, string>) => {
     const keep = new URLSearchParams()
     if (first) keep.set('state', 'first')
@@ -100,7 +101,7 @@ const Fixture = () => {
         {page === 'automation' ? (
           <AutomationPage automation={automationPages[query.get('id') ?? ''] ?? morningSummary}
             initialTab={(tab ?? 'overview') as AutomationTab} now={NOW} onBack={home}
-            onEdit={() => { setNewKind(undefined); setNewOpen(true) }} />
+            onEdit={() => { setEditing(true); setNewOpen(true) }} />
         ) : page === 'list-job' ? (
           <ListJobPage initialTab={(tab ?? 'items') as ListJobTab} job={enrichment}
             onBack={() => go({ tab: 'lists' })} />
@@ -122,11 +123,12 @@ const Fixture = () => {
           />
         )}
         <NewAutomationDialog
-          {...(query.get('filled') === '1' && kind ? { initialDraft: filledDraft(kind) } : {})}
+          {...(editing ? { editing: 'Morning sales summary', initialDraft: filledDraft('schedule') } : {})}
+          {...(!editing && query.get('filled') === '1' && kind ? { initialDraft: filledDraft(kind) } : {})}
           {...(newKind ? { initialKind: newKind } : {})}
           {...(query.get('step') ? { initialStep: Number(query.get('step')) as NewStep } : {})}
-          onClose={() => setNewOpen(false)}
-          onFinished={() => setNewOpen(false)}
+          onClose={() => { setNewOpen(false); setEditing(false) }}
+          onFinished={() => { setNewOpen(false); setEditing(false) }}
           open={newOpen}
           options={newOptions}
         />
