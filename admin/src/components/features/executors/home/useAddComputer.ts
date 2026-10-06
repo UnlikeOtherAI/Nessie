@@ -72,7 +72,9 @@ export const useAddComputer = (nessieAddress: string) => {
         code, fingerprint: found.fingerprint, label: found.machineName.trim().slice(0, 120), teamId: team.id,
         scope: ExecutorScopeSchema.parse({ kind: 'private', organizationId: choices.organization.id }),
       })
-      setAttempt({ executorId: claimed.executorId, machineName: found.machineName, os: found.platformFacts.platform.os })
+      setAttempt({
+        executorId: claimed.executorId, machineName: found.machineName, os: found.platformFacts.platform.os,
+      })
       setWaitingSince(Date.now())
       setSlow(false)
       return { ok: true }
