@@ -3,8 +3,7 @@ import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
 import type { DownloadsManifest } from './computers-home-model'
 
-const SHELLS = ['homebrew', 'apt', 'dnf'] as const
-type Shell = (typeof SHELLS)[number]
+type Shell = 'apt' | 'dnf' | 'homebrew'
 
 const SHELL_TABS: ReadonlyArray<{ label: string; value: Shell }> = [
   { label: 'Mac · Homebrew', value: 'homebrew' },
