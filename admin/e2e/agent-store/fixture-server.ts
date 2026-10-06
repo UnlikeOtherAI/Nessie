@@ -1,0 +1,234 @@
+import { ApiClientError, type ApiClient } from '@nessie/client-core'
+import type {
+  AgentListingDetail,
+  AgentListingSummary,
+  AgentStoreAudienceFilter,
+  AgentStoreCategory,
+  AgentStoreListResponse,
+  AgentStorePublication,
+} from '@nessie/schemas'
+
+import { answerApps } from './fixture-apps'
+import { answerPublishGet, answerPublishWrite } from './fixture-publish'
+import { answerReviewGet, answerReviewWrite } from './fixture-review'
+import {
+  AGENT_NEW,
+  CATEGORY_ORDER,
+  ITEM_TEXT,
+  LISTINGS,
+  MINE_ROWS,
+  MODEL_OPTIONS,
+  MODEL_TIERS,
+  PUBLISHABLE_AGENTS,
+  REFUND_ITEMS,
+  REFUND_PLAN,
+  manageOf,
+  refundDetail,
+} from './fixture-data'
+
+/**
+ * The store's server, played in the page. It narrows and counts as the real
+ * one does — the screens must never do either — records every write for the
+ * runner, and takes its mood from `?…` so one page can be each state.
+ */
+
+const params = new URLSearchParams(location.search)
+
+export type FixtureCall = { body: unknown; method: string; path: string }
+
+export const fixtureState = {
+  calls: [] as FixtureCall[],
+  /** `empty` (nothing published), `error` (the list read fails) or the store as stocked. */
+  store: params.get('store') ?? 'stocked',
+  /** How the reader stands toward Refund Desk: `new`, `installed`, `refused`. */
+  viewer: params.get('viewer') ?? 'new',
+  /** A manager's view of Refund Desk: none, or one of the Manage states. */
+  manage: params.get('manage'),
+  /** `team` shows the listing as a team's own, unreviewed, with kept findings. */
+  listingAudience: params.get('listingAudience') ?? 'global',
+  /** Makes the install refuse with a known code. */
+  failInstall: params.get('failInstall') === '1',
+}
+Object.assign(window, { __agentStore: fixtureState })
+
+const SHELF_LIMIT = 12
+const PAGE_LIMIT = 48
+
+const visibleListings = (): AgentListingSummary[] => (fixtureState.store === 'empty' ? [] : LISTINGS)
+
+const answerList = (search: URLSearchParams): AgentStoreListResponse => {
+  if (fixtureState.store === 'error') throw new ApiClientError('Internal error', 'INTERNAL', 500)
+  const all = visibleListings()
+  const audience = (search.get('audience') ?? 'all') as AgentStoreAudienceFilter
+  const category = search.get('category') as AgentStoreCategory | null
+  const query = (search.get('query') ?? '').trim().toLowerCase()
+  const offset = Number(search.get('offset') ?? '0')
+
+  const inAudience = all.filter((entry) => audience === 'all' || entry.audience === audience)
+  const matching = query
+    ? inAudience.filter((entry) => `${entry.name} ${entry.summary} ${entry.role}`.toLowerCase().includes(query))
+    : inAudience
+  const categories = CATEGORY_ORDER
+    .map((entry) => ({ category: entry, count: matching.filter((row) => row.category === entry).length }))
+    .filter((entry) => entry.count > 0)
+  const audienceCounts = {
+    all: all.length,
+    global: all.filter((entry) => entry.audience === 'global').length,
+    organization: all.filter((entry) => entry.audience === 'organization').length,
+    team: all.filter((entry) => entry.audience === 'team').length,
+  }
+  const listings = query
+    ? matching.slice(0, 100)
+    : category
+      ? matching.filter((entry) => entry.category === category).slice(offset, offset + PAGE_LIMIT)
+      : CATEGORY_ORDER.flatMap((entry) => matching.filter((row) => row.category === entry).slice(0, SHELF_LIMIT))
+  return { audienceCounts, categories, listings }
+}
+
+const answerDetail = (slug: string): AgentListingDetail => {
+  if (slug !== 'refund-desk') {
+    throw new ApiClientError('Not found', 'AGENT_STORE_LISTING_NOT_FOUND', 404)
+  }
+  const team = fixtureState.listingAudience === 'team'
+  const manage = (() => {
+    switch (fixtureState.manage) {
+      case 'listed': return manageOf()
+      case 'draft': return manageOf({
+        openVersion: {
+          audience: 'global', id: 'e0000000-0000-4000-8000-000000000001', number: 4, status: 'draft',
+          updatedAt: '2026-10-05T08:00:00.000Z',
+        },
+      })
+      case 'changes': return manageOf({
+        lastDecision: {
+          decidedAt: '2026-10-05T07:00:00.000Z',
+          decision: 'changes_requested',
+          note: 'Remove the customer story from the working rules.',
+        },
+        openVersion: {
+          audience: 'global', id: 'e0000000-0000-4000-8000-000000000001', number: 4,
+          status: 'changes_requested', updatedAt: '2026-10-05T08:00:00.000Z',
+        },
+      })
+      case 'source-gone': return manageOf({ canPublishVersion: false, sourceAgentId: null })
+      case 'reviewer': return manageOf({ canRemove: true, canWithdraw: false })
+      case 'withdrawn': return manageOf({ canWithdraw: false })
+      default: return null
+    }
+  })()
+  return refundDetail({
+    ...(team ? {
+      audience: 'team',
+      checks: {
+        checkedAt: '2026-10-03T14:20:00.000Z',
+        kept: [
+          { detector: 'intent.concealment', itemId: REFUND_ITEMS[1]!.id, itemTitle: 'personality.md' },
+          { detector: 'private.identifier', itemId: REFUND_ITEMS[2]!.id, itemTitle: 'Handle a refund' },
+        ],
+        reviewedAt: null,
+      },
+      installCount: null,
+      publisherName: null,
+    } : {}),
+    ...(fixtureState.manage === 'withdrawn' ? { audience: null, status: 'withdrawn' } : {}),
+    installs: fixtureState.viewer === 'installed'
+      ? [{ agentId: AGENT_NEW, agentName: 'Refund Desk', version: 2 }]
+      : [],
+    manage,
+    viewer: fixtureState.viewer === 'refused'
+      ? { canInstall: false, installRefusal: 'cannot_create_agents' }
+      : { canInstall: true, installRefusal: null },
+  })
+}
+
+/** An agent somebody added from the store, on its own About tab: `?origin=` is how far its set-up got. */
+const addedAgentStore = (): AgentStorePublication => {
+  const origin = params.get('origin') ?? 'pending'
+  const loaded = fixtureState.calls.some((call) => call.path.endsWith('/store/load-learned'))
+  return {
+    audiences: ['team', 'organization'],
+    listing: origin === 'published'
+      ? { audience: 'team', name: 'Refund Desk', slug: 'refund-desk', status: 'listed', version: 2 }
+      : null,
+    notPublishableReason: null,
+    openVersion: origin === 'published'
+      ? { id: 'e0000000-0000-4000-8000-000000000001', number: 3, status: 'draft' }
+      : null,
+    origin: origin === 'none' || origin === 'published' ? null : {
+      canLoadLearned: params.get('origin-reader') !== '1',
+      learned: { filed: loaded ? 6 : 4, total: 6 },
+      listing: origin === 'gone' ? null : { name: 'Refund Desk', slug: 'refund-desk' },
+      newerVersion: origin === 'gone' ? null : 3,
+      pending: origin === 'settled'
+        ? { apps: [], grants: [], pausedSchedules: 0 }
+        : {
+          apps: [{ appSlug: 'zendesk', catalogueKey: 'zendesk', name: 'Zendesk', state: 'connectable' }],
+          grants: ['mailbox'],
+          pausedSchedules: 1,
+        },
+      version: 2,
+    },
+    publishable: true,
+  }
+}
+
+const get = async (path: string): Promise<unknown> => {
+  const url = new URL(path, location.origin)
+  const segments = url.pathname.split('/').filter(Boolean)
+  if (url.pathname === `/api/agents/${AGENT_NEW}/store`) return addedAgentStore()
+  const published = answerPublishGet(url.pathname)
+  if (published !== null) return published
+  const reviewed = answerReviewGet(url.pathname, url.searchParams)
+  if (reviewed !== null) return reviewed
+  if (url.pathname === '/api/apps') return answerApps(url.searchParams)
+  if (url.pathname === '/api/agents/models') return MODEL_OPTIONS
+  if (url.pathname === '/api/inference/model-tiers') return MODEL_TIERS
+  if (url.pathname === '/api/agent-store/listings') return answerList(url.searchParams)
+  if (url.pathname === '/api/agent-store/mine') return { listings: MINE_ROWS }
+  if (url.pathname === '/api/agent-store/publishable-agents') return { agents: PUBLISHABLE_AGENTS }
+  // /api/agent-store/listings/:slug[/items[/:itemId] | /install-plan]
+  if (segments[1] === 'agent-store' && segments[2] === 'listings' && segments[3]) {
+    const slug = decodeURIComponent(segments[3])
+    if (segments.length === 4) return answerDetail(slug)
+    if (segments[4] === 'install-plan') return REFUND_PLAN
+    if (segments[4] === 'items' && segments.length === 5) return { items: REFUND_ITEMS }
+    if (segments[4] === 'items' && segments[5]) {
+      const item = decodeURIComponent(segments[5])
+      return { id: item, text: ITEM_TEXT[item] ?? `The text of ${item}.` }
+    }
+  }
+  throw new Error(`The fixture has no answer for GET ${path}`)
+}
+
+const write = (method: string) => async (path: string, body?: unknown): Promise<unknown> => {
+  fixtureState.calls.push({ body: body ?? null, method, path })
+  if (method === 'POST' && path === `/api/agents/${AGENT_NEW}/store/load-learned`) {
+    return addedAgentStore().origin
+  }
+  const published = answerPublishWrite(method, path, body)
+  if (published !== undefined) return published
+  const reviewed = answerReviewWrite(method, path, body)
+  if (reviewed !== undefined) return reviewed
+  if (method === 'POST' && path === '/api/agent-store/listings/refund-desk/install') {
+    if (fixtureState.failInstall) {
+      throw new ApiClientError('Choice invalid', 'AGENT_STORE_INSTALL_CHOICE_INVALID', 409)
+    }
+    const name = (body as { name: string }).name
+    return { agentId: AGENT_NEW, name }
+  }
+  if (method === 'POST' && path === '/api/agent-store/listings/refund-desk/withdraw') {
+    fixtureState.manage = 'withdrawn'
+    return { ok: true }
+  }
+  if (method === 'POST' && path === '/api/agent-store/listings/refund-desk/remove') return { ok: true }
+  throw new Error(`The fixture has no answer for ${method} ${path}`)
+}
+
+export const fixtureClient = {
+  delete: write('DELETE'),
+  get,
+  getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+  patch: write('PATCH'),
+  post: write('POST'),
+  put: write('PUT'),
+} as unknown as ApiClient

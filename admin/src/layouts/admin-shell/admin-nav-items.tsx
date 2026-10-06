@@ -66,6 +66,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'Agents',
     items: [
       { path: '/admin/agents', label: 'Agents', leading: { icon: 'person' } },
+      { path: '/admin/agent-store', label: 'Agent Store', leading: { icon: 'agentStore' } },
       { path: '/admin/apps', label: 'Apps', leading: { icon: 'apps' } },
       { path: '/admin/computers', label: 'Computers', leading: { icon: 'computer' } },
       { path: '/admin/automations', label: 'Automations', leading: { icon: 'automations' } },
@@ -198,6 +199,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         leading: { icon: 'health' },
       },
       {
+        // Public Agent Store submissions waiting for a decision.
+        // `GET /api/agent-store/review` requires `User.superAdmin`.
+        path: '/admin/advanced/agent-store-review',
+        label: 'Agent Store review',
+        visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
+        leading: { icon: 'shieldCheck' },
+      },
+      {
         path: '/admin/advanced/push',
         label: 'Mobile push setup',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
@@ -222,6 +231,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/comms/saved-replies': 'savedReplies',
   '/comms/crm-settings': 'customerRecords',
   '/admin/agents': 'agents',
+  '/admin/agent-store': 'agentStore',
   '/admin/apps': 'apps',
   '/admin/computers': 'computers',
   '/admin/automations': 'automations',
@@ -242,6 +252,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/advanced/telemetry': 'telemetry',
   '/admin/advanced/announcements': 'announcements',
   '/admin/advanced/health': 'systemHealth',
+  '/admin/advanced/agent-store-review': 'agentStoreReview',
   '/admin/advanced/push': 'mobilePush',
   '/admin/advanced/debug': 'sessionDebug',
 }

@@ -1,6 +1,7 @@
 import type { Surface } from './page-types'
 import {
   toAdmin,
+  toAgentStoreReview,
   toCompanyConnections,
   toOrganizationSecurity,
   toTeams,
@@ -216,6 +217,30 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     root: adminRoot,
     section: 'admin',
     type: 'detail',
+  },
+  {
+    // Public submissions to the Agent Store, for super-admins: waiting or decided.
+    fillsViewport: true,
+    depth: 1,
+    intent: { state: ['status'] },
+    parentOf: toAdmin,
+    pattern: /^\/admin\/advanced\/agent-store-review$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // One submission, read as an installer will see it.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `agent-store-submission:${match[1]}`,
+    intent: { state: ['tab', 'group', 'item'] },
+    keyScope: () => 'agent-store-submission',
+    parentOf: toAgentStoreReview,
+    pattern: /^\/admin\/advanced\/agent-store-review\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
   },
   {
     // Telemetry: the token breakdown and the connection calls each break down

@@ -327,11 +327,14 @@ export const runAgentAvatarUpdateTool = async (
   const args = AgentAvatarUpdateInputSchema.parse(input)
   const member = await resolveActingMember(context)
 
+  // Found inside the run's team only, as the agent page finds it: another
+  // team's agent answers as a missing one.
   const agent = await updateAgentAvatar(
     context.prisma,
     args.agentId,
     {
       organizationId: member.organizationId,
+      teamId: member.teamId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },
@@ -456,6 +459,7 @@ export const runAgentAvatarGenerateTool = async (
     args.agentId,
     {
       organizationId: member.organizationId,
+      teamId: member.teamId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },

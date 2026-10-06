@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict'
+
+import { address, openAt, openTab, reviewDecisions, shoot } from './helpers.mjs'
+
+/**
+ * A super-admin's review of public submissions: the queue, one submission as
+ * an installer will see it, and the three decisions. Also who is turned away,
+ * in words, rather than shown an empty queue that looks like "nothing to do".
+ */
+
+const QUEUE = '/admin/advanced/agent-store-review'
+const SUBMISSION = `${QUEUE}/f0000000-0000-4000-8000-000000000001`
+const STAFF = { superAdmin: '1' }
+const STATUSES = ['Waiting', 'Decided']
+const SECTIONS = ['About', "What's inside", 'Checks']
+const row = (index) => `listing-item-c0000000-0000-4000-8000-${String(index).padStart(12, '0')}`
+
+export const reviewSteps = async (context, viewport) => {
+  // Anybody else is told who reviews; no queue is drawn for them.
+  const outsider = await openAt(context, QUEUE)
+  assert.equal(
+    await outsider.getByTestId('review-not-reviewer').innerText(),
+    'Only Nessie staff can review public submissions.',
+  )
+  assert.equal(await outsider.getByTestId('review-queue-waiting').count(), 0)
+  await outsider.close()
+  const outsiderSubmission = await openAt(context, SUBMISSION)
+  await outsiderSubmission.getByTestId('review-not-reviewer').waitFor()
+  assert.equal(await outsiderSubmission.getByTestId('review-decision-bar').count(), 0)
+  await outsiderSubmission.close()
+
+  // The queue: what waits, oldest first, with who sent it — and the count on its tab.
+  const page = await openAt(context, QUEUE, STAFF)
+  const waiting = page.getByTestId('review-queue-waiting')
+  await waiting.getByText('Refund Desk').waitFor()
+  await waiting.getByText('Northwind · Dana Whitfield', { exact: false }).first().waitFor()
+  await waiting.getByText('Tailwind Traders · Omar Haddad', { exact: false }).first().waitFor()
+  assert.equal(await waiting.getByText('Contract Reader').count(), 0)
+  await shoot(page, viewport, 'review-queue')
+
+  // Decided is its own address, with each decision in words.
+  await openTab(page, 'Which submissions', STATUSES, 'Decided')
+  const decided = page.getByTestId('review-queue-decided')
+  await decided.getByText('Contract Reader').waitFor()
+  await decided.getByText('Approved').first().waitFor()
+  await decided.getByText('Rejected').first().waitFor()
+  assert.match(await address(page), /status=decided/)
+  await openTab(page, 'Which submissions', STATUSES, 'Waiting')
+
+  // A row opens the submission as an installer will see it, with who sent it.
+  await page.getByTestId('review-queue-waiting').getByRole('button', { name: 'Open: Refund Desk' }).first().click()
+  await page.getByTestId('agent-store-submission-page').waitFor()
+  assert.equal(await address(page), SUBMISSION)
+  assert.equal(
+    await page.getByTestId('review-sent-by').innerText(),
+    'Sent by Dana Whitfield at Northwind on 1 Oct 2026 for everyone on this Nessie. Version 4.',
+  )
+
+  // Nobody has read it yet, so nothing on the page says "Reviewed".
+  const hero = page.getByTestId('agent-listing-hero')
+  await hero.getByTestId('listing-trust-pending').getByText('Public · Waiting for review').waitFor()
+  assert.equal(await page.getByTestId('listing-trust-reviewed').count(), 0)
+
+  // What is approved is what was read: Approve waits for both instruction documents.
+  const approve = page.getByTestId('review-approve')
+  assert.equal(await approve.isDisabled(), true)
+  await page.getByText('Open both instruction documents to approve.').waitFor()
+  await openTab(page, 'Listing sections', SECTIONS, "What's inside")
+  const inside = page.getByTestId('agent-store-submission-panel-inside')
+  await inside.getByTestId(row(1)).getByTestId('listing-item-toggle').click()
+  assert.equal(await approve.isDisabled(), true)
+  await inside.getByTestId(row(2)).getByTestId('listing-item-toggle').click()
+  await page.waitForFunction(() => !document.querySelector('[data-testid="review-approve"]')?.hasAttribute('disabled'))
+
+  // What the publisher kept is shown with the check's reason — and no way to decide a finding here.
+  const kept = inside.getByTestId('review-item-findings')
+  await kept.getByText('Kept by the publisher').waitFor()
+  await kept.getByText('Text that tells the agent to set its other instructions aside.').waitFor()
+  await kept.getByTestId('publish-finding-kept').getByText(/^Kept · /).waitFor()
+  assert.equal(await kept.getByTestId('publish-finding-keep').count(), 0)
+  assert.equal(await kept.getByTestId('publish-finding-undo').count(), 0)
+  assert.equal(await kept.getByTestId('publish-finding-edit').count(), 0)
+  await shoot(page, viewport, 'review-submission')
+
+  // Asking for changes needs words, and the publisher is the one who reads them.
+  await page.getByTestId('review-ask-changes').click()
+  const form = page.getByTestId('review-note-form')
+  await form.getByText('Dana Whitfield will be shown this.').waitFor()
+  assert.equal(await form.getByTestId('review-note-send').isDisabled(), true)
+  await form.getByRole('textbox').fill('Remove the line about every message.')
+  await shoot(page, viewport, 'review-ask-changes')
+  await form.getByTestId('review-note-send').click()
+  await page.getByText('Changes were requested on Refund Desk.').waitFor()
+  await page.getByTestId('agent-store-review-page').waitFor()
+  assert.deepEqual(await reviewDecisions(page), [
+    { decision: 'request_changes', note: 'Remove the line about every message.' },
+  ])
+  // The decided submission has left the queue it was opened from.
+  assert.equal(await page.getByTestId('review-queue-waiting').getByText('Refund Desk').count(), 0)
+  await page.close()
+
+  // Approving posts no note and returns to the queue.
+  const approving = await openAt(context, `${SUBMISSION}?tab=inside`, STAFF)
+  const panel = approving.getByTestId('agent-store-submission-panel-inside')
+  await panel.getByTestId(row(1)).getByTestId('listing-item-toggle').click()
+  await panel.getByTestId(row(2)).getByTestId('listing-item-toggle').click()
+  await approving.getByTestId('review-approve').click()
+  await approving.getByText('Refund Desk is listed publicly.').waitFor()
+  assert.deepEqual(await reviewDecisions(approving), [{ decision: 'approve', note: null }])
+  await approving.close()
+
+  // Rejecting asks for a reason.
+  const rejecting = await openAt(context, SUBMISSION, STAFF)
+  await rejecting.getByTestId('review-reject').click()
+  const reason = rejecting.getByTestId('review-note-form')
+  await reason.getByText('Reason').first().waitFor()
+  await reason.getByRole('textbox').fill('It is a copy of an existing listing.')
+  await reason.getByTestId('review-note-send').click()
+  await rejecting.getByText('Refund Desk was not approved.').waitFor()
+  assert.deepEqual(await reviewDecisions(rejecting), [
+    { decision: 'reject', note: 'It is a copy of an existing listing.' },
+  ])
+  await rejecting.close()
+
+  // Decided meanwhile by somebody else: it says so, and offers no decision.
+  const late = await openAt(context, SUBMISSION, { ...STAFF, review: 'decided' })
+  await late.getByTestId('review-already-decided').waitFor()
+  assert.equal(await late.getByTestId('review-decision-bar').count(), 0)
+  await late.close()
+
+  // A decision the server refuses stays on the screen as a sentence, and nothing is lost.
+  const refused = await openAt(context, SUBMISSION, { ...STAFF, review: 'refuse' })
+  await refused.getByTestId('review-ask-changes').click()
+  await refused.getByTestId('review-note-form').getByRole('textbox').fill('Please shorten it.')
+  await refused.getByTestId('review-note-send').click()
+  await refused.getByTestId('review-note-form')
+    .getByText('Somebody else has already decided this submission.').waitFor()
+  assert.equal(await refused.getByTestId('review-note-form').getByRole('textbox').inputValue(), 'Please shorten it.')
+  await refused.close()
+
+  // Nothing waiting, a queue that could not be read, and a submission that does not exist.
+  const empty = await openAt(context, QUEUE, { ...STAFF, review: 'empty' })
+  await empty.getByText('Nothing is waiting for review.').waitFor()
+  await empty.close()
+  const failed = await openAt(context, QUEUE, { ...STAFF, review: 'error' })
+  await failed.getByTestId('review-queue-error').waitFor()
+  assert.equal(await failed.getByText('Nothing is waiting for review.').count(), 0)
+  await failed.close()
+  const missing = await openAt(context, `${QUEUE}/f0000000-0000-4000-8000-000000000042`, STAFF)
+  await missing.getByTestId('review-submission-missing').waitFor()
+  await missing.close()
+}

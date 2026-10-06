@@ -949,3 +949,10 @@ not grant private-conversation access. Persisted mailbox `basis` and
 `disclosureSources` are checked by the same disclosure predicate as replies;
 malformed provenance and records without an original readable thread are
 withheld. Queue delivery state is never a permission to read its contents.
+
+Agent Store memory seeds are published text filed under the installing agent,
+with no private conversation sources. A seeded experience may use its new
+shared agent's team audience because it is a publication being copied, rather
+than private learning being widened. Private installs retain their home
+conversation audience. Their recall and memory-service admission still cross
+the ordinary selected-team and source-scope gates.

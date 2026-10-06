@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  forgetThoughtOfRecord,
   memoryEditGrant,
   memoryForgetGrant,
   RememberRequestError,
@@ -410,7 +411,17 @@ export const editAgentMemory = async (
   return { revisionId: receipt.revisionId, state: 'draft' }
 }
 
-/** Forgets the whole memory — every version — for everyone it was kept for. */
+/**
+ * Forgets the whole memory — every version — for everyone it was kept for,
+ * and the thought it was admitted from with it, so the agent's own recall
+ * forgets it too.
+ *
+ * The thought goes first. If the memory service then does not answer, the
+ * agent knows less than the view shows, never more, and pressing Forget again
+ * finishes it. The other order could leave the service saying "forgotten"
+ * while thought recall still served the text, and a record the service no
+ * longer returns leads nowhere back to its thought.
+ */
 export const forgetAgentMemory = async (
   deps: AgentMemoriesDeps,
   actor: AuthorizedActionContext,
@@ -421,6 +432,14 @@ export const forgetAgentMemory = async (
   if (!(await writable(deps, viewer, agentId, revision.cohort))) {
     throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot forget this memory.')
   }
+  await forgetThoughtOfRecord(
+    {
+      cohortAgentId: revision.cohort.agentId, organizationId: viewer.organizationId,
+      recordId: revision.recordId, teamId: viewer.teamId,
+      userId: revision.cohort.scope === 'personal' ? viewer.userId : null,
+    },
+    deps.pool,
+  )
   await requireClient(deps).human('forget', { recordId: revision.recordId }, person(viewer, agentId, memoryForgetGrant()))
   return { forgotten: true }
 }

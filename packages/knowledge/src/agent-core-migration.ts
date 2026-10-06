@@ -26,6 +26,20 @@ const assertCompleteRoles = (roles: readonly string[]): void => {
   }
 }
 
+/** The normal document download path authorizes through this owning page. */
+const bindCoreAttachment = async (
+  tx: Prisma.TransactionClient,
+  attachmentId: string,
+  pageId: string,
+  organizationId: string,
+): Promise<void> => {
+  const bound = await tx.attachment.updateMany({
+    data: { knowledgePageId: pageId },
+    where: { id: attachmentId, organizationId, OR: [{ knowledgePageId: null }, { knowledgePageId: pageId }] },
+  })
+  if (bound.count !== 1) throw new KnowledgeConflictError('Core attachment belongs to another document')
+}
+
 /**
  * Atomically makes staged Markdown attachments the only active core authority.
  * FileService owns the bytes before this transaction begins; a caller removes
@@ -126,16 +140,17 @@ export const migrateAgentCoreDocuments = async (
           visibility: space.visibility,
         },
       })
+      await bindCoreAttachment(tx, draft.attachmentId, page.id, input.organizationId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           attachmentId: draft.attachmentId,
           authorId: input.authorId,
           authorType: input.authorType,
           body: draft.projection.body,
-          origin: 'legacy_migration',
+          origin: input.origin ?? 'legacy_migration',
           pageId: page.id,
           sourceContentHash: draft.projection.sourceContentHash,
-          trust: 'unverified_import',
+          trust: input.trust ?? 'unverified_import',
           versionNumber: 1,
         },
       })
@@ -274,15 +289,16 @@ export const updateAgentCoreDocuments = async (
             visibility: space.visibility,
           },
         })
+        await bindCoreAttachment(tx, draft.attachmentId, page.id, input.organizationId)
         const version = await tx.knowledgePageVersion.create({ data: {
           attachmentId: draft.attachmentId,
           authorId: input.authorId,
           authorType: input.authorType,
           body: draft.projection.body,
-          origin: input.authorType === 'agent' ? 'agent_authored' : 'user_authored',
+          origin: input.origin ?? (input.authorType === 'agent' ? 'agent_authored' : 'user_authored'),
           pageId: page.id,
           sourceContentHash: draft.projection.sourceContentHash,
-          trust: input.authorType === 'agent' ? 'inferred' : 'explicitly_confirmed',
+          trust: input.trust ?? (input.authorType === 'agent' ? 'inferred' : 'explicitly_confirmed'),
           versionNumber: 1,
         } })
         await persistVersionDisclosure(tx, {
@@ -338,15 +354,16 @@ export const updateAgentCoreDocuments = async (
     for (const entry of prepared) {
       if (!entry) continue
       const { draft, mapping, previous } = entry
+      await bindCoreAttachment(tx, draft.attachmentId, mapping.pageId, input.organizationId)
       const version = await tx.knowledgePageVersion.create({ data: {
         attachmentId: draft.attachmentId,
         authorId: input.authorId,
         authorType: input.authorType,
         body: draft.projection.body,
-        origin: input.authorType === 'agent' ? 'agent_authored' : 'user_authored',
+        origin: input.origin ?? (input.authorType === 'agent' ? 'agent_authored' : 'user_authored'),
         pageId: mapping.pageId,
         sourceContentHash: draft.projection.sourceContentHash,
-        trust: input.authorType === 'agent' ? 'inferred' : 'explicitly_confirmed',
+        trust: input.trust ?? (input.authorType === 'agent' ? 'inferred' : 'explicitly_confirmed'),
         versionNumber: previous.versionNumber + 1,
       } })
       await persistVersionDisclosure(tx, {

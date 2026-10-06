@@ -64,6 +64,7 @@ export default defineConfig(({ command, mode }) => {
   const includeAgentSetupFixture = env.NESSIE_AGENT_SETUP_E2E_FIXTURE === '1'
   const includeDeepCrmToolsFixture = env.NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE === '1'
   const includeFinanceCardsFixture = env.NESSIE_FINANCE_CARDS_E2E_FIXTURE === '1'
+  const includeAgentStoreFixture = env.NESSIE_AGENT_STORE_E2E_FIXTURE === '1'
 
   return {
     ...(executorApiPublicUrl ? {
@@ -93,6 +94,7 @@ export default defineConfig(({ command, mode }) => {
     || includeModelTiersFixture
     || includeDeepCrmToolsFixture
     || includeFinanceCardsFixture
+    || includeAgentStoreFixture
     || includeExecutorLocalMcpFixture
     || includeExecutorPairingFixture
     || includeExecutorDetailFixture
@@ -159,6 +161,9 @@ export default defineConfig(({ command, mode }) => {
             financeCards: resolve(__dirname, 'e2e/finance-cards/index.html'),
             financeCardsBoundary: resolve(__dirname, 'e2e/finance-cards/boundary.html'),
             financeCardsConnect: resolve(__dirname, 'e2e/finance-cards/connect.html'),
+          } : {}),
+          ...(includeAgentStoreFixture ? {
+            agentStore: resolve(__dirname, 'e2e/agent-store/index.html'),
           } : {}),
           ...(includeExecutorLocalMcpFixture ? {
             executorLocalMcp: resolve(__dirname, 'e2e/executor-local-mcp/index.html'),

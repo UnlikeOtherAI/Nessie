@@ -34,6 +34,7 @@
         "NESSIE_AGENT_SETUP_E2E_FIXTURE",
         "NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE",
         "NESSIE_FINANCE_CARDS_E2E_FIXTURE",
+        "NESSIE_AGENT_STORE_E2E_FIXTURE",
         "NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE",
         "NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE",
         "NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE",
@@ -140,6 +141,12 @@
       "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE", "CHROMIUM_PATH", "OPENSSL_PATH",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:agent-store": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
     },
     "test:checklists": {
       "dependsOn": ["^build"],

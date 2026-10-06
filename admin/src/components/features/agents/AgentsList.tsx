@@ -15,6 +15,7 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { useToasts } from '../../../providers/ToastProvider'
+import { AGENT_STORE_PATH } from '../agent-store/agent-store-view'
 import { AgentsTable } from './AgentsTable'
 import { AGENT_LIST_TABS } from './agents-list-tabs'
 import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
@@ -24,6 +25,7 @@ import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
 export const AgentsList = () => {
   const { t } = useTranslation('agents')
   const { t: commonT } = useTranslation('common')
+  const { t: storeT } = useTranslation('agentStore')
   const navigate = useNavigate()
   const { token } = useAuthSession()
   const [initialState] = useState(loadAgentsListState)
@@ -87,6 +89,13 @@ export const AgentsList = () => {
           onSelect: () => void navigate('/admin/agents/new'),
           primary: true,
           priority: 100,
+        }, {
+          // The other way to get an agent: one somebody already taught its job.
+          icon: 'agentStore',
+          id: 'agent-store',
+          label: storeT('doorway.store'),
+          onSelect: () => void navigate(AGENT_STORE_PATH),
+          priority: 60,
         }]}
         subtitleContent={
           <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">

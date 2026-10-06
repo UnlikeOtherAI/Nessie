@@ -9,7 +9,7 @@ import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('a stale two-file core update commits neither required file', async (t) => {
+dbTest('core updates reject stale pairs and foreign bindings, then bind valid replacement files', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const organization = await prisma.organization.create({
@@ -152,10 +152,35 @@ dbTest('a stale two-file core update commits neither required file', async (t) =
   )
   const published = await prisma.agentCoreDocument.findMany({
     where: { agentId: agent.id },
-    select: { role: true, page: { select: { publishedVersionId: true } } },
+    select: { role: true, pageId: true, page: { select: { publishedVersionId: true } } },
   })
   assert.deepEqual(
     new Map(published.map((entry) => [entry.role, entry.page.publishedVersionId])),
     initialVersions,
   )
+
+  const validDrafts = drafts.map((draft) => ({
+    ...draft, expectedPublishedVersionId: initialVersions.get(draft.role),
+  }))
+  const update = {
+    agentId: agent.id, authorId: randomUUID(), authorType: 'user' as const,
+    drafts: validDrafts, organizationId: organization.id, projectId: project.id, spaceId: space.id,
+  }
+  const identity = validDrafts.find((draft) => draft.role === 'identity')
+  const wrongPage = published.find((entry) => entry.role === 'working_rules')
+  assert.ok(identity && wrongPage)
+  await prisma.attachment.update({ where: { id: identity.attachmentId },
+    data: { knowledgePageId: wrongPage.pageId } })
+  await assert.rejects(provider.updateAgentCoreDocuments(update), /belongs to another document/)
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { page: { spaceId: space.id } } }), 2,
+    'a mismatched binding rolls back both versions')
+  await assert.rejects(provider.updateAgentCoreDocuments({ ...update, organizationId: randomUUID() }),
+    /attachment was not found in this organization/, 'another organisation cannot claim the staged bytes')
+  await prisma.attachment.update({ where: { id: identity.attachmentId }, data: { knowledgePageId: null } })
+  assert.equal((await provider.updateAgentCoreDocuments(update)).kind, 'updated')
+  for (const draft of validDrafts) {
+    const attachment = await prisma.attachment.findUniqueOrThrow({ where: { id: draft.attachmentId } })
+    assert.equal(attachment.knowledgePageId, published.find((entry) => entry.role === draft.role)?.pageId,
+      'replacement bytes authorize through their own canonical document')
+  }
 })
