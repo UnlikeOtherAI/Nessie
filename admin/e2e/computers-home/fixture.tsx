@@ -76,6 +76,7 @@ const allowedOnStudioMac: ComputerAllowed = {
 
 const studioMac: ComputerDetail = {
   ...yours[0]!,
+  os: yours[0]!.os ?? null,
   agents: ['CTO', 'Scout'],
   agentChoices: [
     { allowed: true, id: 'agent-cto', name: 'CTO', role: 'Engineering lead' },
