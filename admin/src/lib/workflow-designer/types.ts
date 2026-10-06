@@ -2,7 +2,8 @@ import type { ScreenBarIcon } from '@nessie/screen-bar'
 
 export type WorkflowCanvasNodeType = 'agent' | 'tool' | 'transform' | 'trigger'
 
-export type ToolbarMenuItem = {
+/** One row of the Add step menu: a step to place, or a doorway to make a new source. */
+export type StepMenuItem = {
   icon: ScreenBarIcon
   key: string
   label: string
@@ -12,14 +13,13 @@ export type ToolbarMenuItem = {
   to?: string
 }
 
-export type ToolbarAction = {
-  createItem?: ToolbarMenuItem
+/** One group of the Add step menu — the triggers, the tools, the converter, the agents. */
+export type StepMenuGroup = {
+  createItem?: StepMenuItem
   emptyLabel: string
-  icon: ScreenBarIcon
-  items: ToolbarMenuItem[]
+  items: StepMenuItem[]
   key: string
   label: string
-  sectionLabel: string
 }
 
 export type WorkflowCanvasNode = {
@@ -49,7 +49,6 @@ export type WorkflowConnectionCandidate = {
 }
 
 export type WorkflowConnectionLayout = {
-  color: string
   id: string
   midpoint: { x: number; y: number }
   path: string

@@ -1,10 +1,11 @@
 import i18n from '../../i18n/i18n'
 import {
-  CANVAS_NODE_INSERT_OFFSET,
-  CANVAS_NODE_INSERT_STEPS,
+  CANVAS_NODE_GAP_X,
+  CANVAS_NODE_GAP_Y,
+  CANVAS_NODE_HEIGHT,
+  CANVAS_NODE_WIDTH,
   WORKFLOW_TRIGGER_TYPE_LABELS,
 } from './constants'
-import { getCanvasInsertionPoint } from './geometry'
 import { isRecord, readRecord } from './json'
 import { getWorkflowCanvasNodeType } from './node-sources'
 import { readSerializedNode, readWorkflowStepConfig } from './canvas-structure'
@@ -88,6 +89,30 @@ export type ParsedWorkflowTemplate = Pick<
   preservedSteps: WorkflowPreservedStep[]
 }
 
+const COLUMN = CANVAS_NODE_WIDTH + CANVAS_NODE_GAP_X
+const ROW = CANVAS_NODE_HEIGHT + CANVAS_NODE_GAP_Y
+
+/**
+ * A step saved without a canvas position — a sequence an agent wrote, or a
+ * step somebody added by hand — follows the step before it, one column to the
+ * right on the same row, so the loaded sequence reads left to right instead
+ * of piling up in one spot. The cursor starts at the origin; the viewport
+ * fits whatever that produces into view.
+ */
+const layoutCursor = () => {
+  let next = { x: 0, y: 0 }
+  return {
+    place: (saved: { x?: number; y?: number } | undefined) => {
+      const position =
+        typeof saved?.x === 'number' && typeof saved.y === 'number'
+          ? { x: saved.x, y: saved.y }
+          : next
+      next = { x: position.x + COLUMN, y: position.y }
+      return position
+    },
+  }
+}
+
 export const parseWorkflowTemplate = (
   graph: {
     steps: Array<{
@@ -98,7 +123,6 @@ export const parseWorkflowTemplate = (
     }>
   },
   triggers: unknown,
-  canvasElement: HTMLDivElement | null,
 ): ParsedWorkflowTemplate => {
   const loadedStepOrder = graph.steps.map((step) => step.id)
 
@@ -113,7 +137,8 @@ export const parseWorkflowTemplate = (
       type: step.type,
     }))
 
-  const parsedNodes = graph.steps.flatMap((step, index) => {
+  const cursor = layoutCursor()
+  const parsedNodes = graph.steps.flatMap((step) => {
     const stepType = getWorkflowCanvasNodeType(step.type)
     if (!stepType) {
       return []
@@ -122,10 +147,7 @@ export const parseWorkflowTemplate = (
     const serializedNode = readSerializedNode(
       isRecord(step.input) ? step.input.workflowDesigner : undefined,
     )
-    const fallbackPosition = getCanvasInsertionPoint(
-      canvasElement,
-      (index % CANVAS_NODE_INSERT_STEPS) * CANVAS_NODE_INSERT_OFFSET,
-    )
+    const position = cursor.place(serializedNode.position)
 
     return [
       {
@@ -152,20 +174,12 @@ export const parseWorkflowTemplate = (
                 ? 'transform'
                 : step.id),
         type: stepType,
-        x:
-          typeof serializedNode.position?.x === 'number'
-            ? serializedNode.position.x
-            : fallbackPosition.x,
-        y:
-          typeof serializedNode.position?.y === 'number'
-            ? serializedNode.position.y
-            : fallbackPosition.y,
+        x: position.x,
+        y: position.y,
       } satisfies WorkflowCanvasNode,
     ]
   })
 
-  // Loaded steps keep the graph's implicit sequence; the canvas chain is
-  // rebuilt only when the author actually draws an edge.
   const parsedConnections = parsedNodes.flatMap((node) => {
     const step = graph.steps.find((candidate) => candidate.id === node.id)
     const serializedNode = readSerializedNode(
@@ -185,12 +199,39 @@ export const parseWorkflowTemplate = (
     )
   })
 
-  const triggerNodes = readWorkflowTemplateTriggers(triggers).map((trigger, index) => {
-    const fallbackPosition = getCanvasInsertionPoint(
-      canvasElement,
-      ((parsedNodes.length + index) % CANVAS_NODE_INSERT_STEPS) *
-        CANVAS_NODE_INSERT_OFFSET,
-    )
+  // The runner executes the saved sequence, so where the author never drew
+  // an edge the canvas draws that sequence: each step that nothing leaves is
+  // joined to the next one that nothing enters. A graph an agent wrote
+  // therefore reads as the chain it is, and re-saving it keeps its order.
+  const leaving = new Set(parsedConnections.map((connection) => connection.fromNodeId))
+  const entering = new Set(parsedConnections.map((connection) => connection.toNodeId))
+  const implicitConnections = parsedNodes.flatMap((node, index) => {
+    const next = parsedNodes[index + 1]
+    if (!next || leaving.has(node.id) || entering.has(next.id)) {
+      return []
+    }
+    return [{ id: crypto.randomUUID(), fromNodeId: node.id, toNodeId: next.id } satisfies WorkflowConnection]
+  })
+
+  // A trigger without a saved position sits one column left of the first
+  // step it starts — where the flow begins — and a second trigger aimed at
+  // the same step goes under the first. One with no target leads the chain.
+  const placedTriggers = new Map<string, number>()
+  const triggerNodes = readWorkflowTemplateTriggers(triggers).map((trigger) => {
+    const saved = trigger.position
+    let position: { x: number; y: number }
+    if (typeof saved?.x === 'number' && typeof saved.y === 'number') {
+      position = { x: saved.x, y: saved.y }
+    } else {
+      const target =
+        parsedNodes.find((node) => trigger.targetNodeIds.includes(node.id))
+        ?? parsedNodes[0]
+      const anchor = target ? { x: target.x, y: target.y } : { x: COLUMN, y: 0 }
+      const key = target?.id ?? ''
+      const row = placedTriggers.get(key) ?? 0
+      placedTriggers.set(key, row + 1)
+      position = { x: anchor.x - COLUMN, y: anchor.y + row * ROW }
+    }
 
     return {
       id: trigger.id,
@@ -210,14 +251,8 @@ export const parseWorkflowTemplate = (
       meta: trigger.meta ?? trigger.type,
       sourceId: trigger.sourceId,
       type: 'trigger' as const,
-      x:
-        typeof trigger.position?.x === 'number'
-          ? trigger.position.x
-          : fallbackPosition.x,
-      y:
-        typeof trigger.position?.y === 'number'
-          ? trigger.position.y
-          : fallbackPosition.y,
+      x: position.x,
+      y: position.y,
     }
   })
 
@@ -238,7 +273,7 @@ export const parseWorkflowTemplate = (
   )
 
   return {
-    connections: [...parsedConnections, ...triggerConnections],
+    connections: [...parsedConnections, ...implicitConnections, ...triggerConnections],
     loadedStepOrder,
     nodes: allNodes,
     preservedSteps,

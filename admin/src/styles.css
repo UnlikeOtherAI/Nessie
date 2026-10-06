@@ -7710,3 +7710,38 @@ button.reaction-pill-active:focus-visible {
   padding-bottom: 1.25rem;
   scroll-padding-bottom: 0;
 }
+
+/* Workflow designer: the zoom cluster, a step's handles and its one action are
+   compact under a cursor and 44px under a finger, as every header action is
+   (docs/standards/workflow-designer.md). */
+.workflow-canvas-control {
+  height: 32px;
+  min-width: 32px;
+}
+
+.workflow-node-handle {
+  height: 24px;
+  width: 24px;
+}
+
+.workflow-node-action {
+  height: 28px;
+  width: 28px;
+}
+
+@media (pointer: coarse) {
+  .workflow-canvas-control {
+    height: 44px;
+    min-width: 44px;
+  }
+
+  .workflow-node-handle {
+    height: 32px;
+    width: 32px;
+  }
+
+  .workflow-node-action {
+    height: 44px;
+    width: 44px;
+  }
+}

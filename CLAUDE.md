@@ -409,6 +409,20 @@ That standard also covers the instance-level endpoint for separately installed D
   to `components/shared/catalogue/`, which both stores render through. The
   rules are in
   [`docs/plans/2026-10-05-agent-store/`](docs/plans/2026-10-05-agent-store/overview.md).
+- **Workflow designer coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:workflow-designer`. A pure fixture
+  suite (`NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE`) over the real designer page
+  and a stubbed API, at 1280 and 390 px: a saved workflow opening fitted with
+  every step on screen, an agent-written sequence opening as a left-to-right
+  chain with its trigger first, the wheel panning, Ctrl + wheel zooming around
+  the pointer and stopping at 200% and 40%, two fingers pinching, a background
+  drag panning without touching the selection, the keyboard's `-`, `0` and
+  `1`, the zoom cluster and its 44 px targets under a finger, a step dragged
+  at 51% moving the pointer's distance divided by the zoom and autosave
+  writing that position, settings beside the canvas on a click and in a sheet
+  on a tap, Add step from the header and from the empty canvas, and Delete
+  asking first then autosaving the shorter chain. The rules are in
+  [`docs/standards/workflow-designer.md`](docs/standards/workflow-designer.md).
 - **Simple model choices coverage:** run
   `pnpm --filter @nessie/admin test:e2e:model-tiers`. A pure fixture suite
   (`NESSIE_MODEL_TIERS_E2E_FIXTURE`) over the real AI models section, agent

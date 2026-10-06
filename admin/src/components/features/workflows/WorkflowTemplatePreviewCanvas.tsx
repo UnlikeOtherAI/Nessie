@@ -28,7 +28,7 @@ export const buildWorkflowPreviewGraph = (
   nodes: WorkflowCanvasNode[]
   width: number
 } => {
-  const parsed = parseWorkflowTemplate(template.graph, template.triggers, null)
+  const parsed = parseWorkflowTemplate(template.graph, template.triggers)
   const parsedById = new Map(parsed.nodes.map((node) => [node.id, node]))
   // The editable v1 canvas intentionally preserves executors it cannot edit
   // (for example message_send). A preview must still show every executable
@@ -138,7 +138,6 @@ export const WorkflowTemplatePreviewCanvas = ({
             transform: compact ? `scale(${scale})` : undefined,
             width: graph.width,
           }}
-          onClearSelection={() => undefined}
           onConnectionDelete={() => undefined}
           onConnectionStart={() => undefined}
           onNodePointerDown={() => undefined}

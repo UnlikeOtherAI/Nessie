@@ -1,30 +1,40 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { MutableRefObject, RefObject } from 'react'
-import { faShuffle } from '@fortawesome/free-solid-svg-icons'
+import type { MutableRefObject } from 'react'
 import { useAgents } from '../../facades/agents/hooks'
 import { useChannels } from '../../facades/channels/hooks'
 import { useTools } from '../../facades/tools/hooks'
-import { CANVAS_NODE_INSERT_OFFSET, CANVAS_NODE_INSERT_STEPS, DEFAULT_WORKFLOW_NAME, WORKFLOW_TOOL_NODE_IDS, WORKFLOW_TRIGGER_TYPE_LABELS } from '../../lib/workflow-designer/constants'
-import { getCanvasInsertionPoint } from '../../lib/workflow-designer/geometry'
+import {
+  CANVAS_NODE_INSERT_OFFSET,
+  CANVAS_NODE_INSERT_STEPS,
+  DEFAULT_WORKFLOW_NAME,
+  WORKFLOW_TOOL_NODE_IDS,
+  WORKFLOW_TRIGGER_TYPE_LABELS,
+} from '../../lib/workflow-designer/constants'
 import { formatJson, readJsonObject } from '../../lib/workflow-designer/json'
 import { getLinearWorkflowNodes } from '../../lib/workflow-designer/canvas-structure'
-import { getWorkflowNodeInitialConfig, getWorkflowNodeLabel, getWorkflowNodeMeta } from '../../lib/workflow-designer/node-sources'
+import {
+  getWorkflowNodeInitialConfig,
+  getWorkflowNodeLabel,
+  getWorkflowNodeMeta,
+} from '../../lib/workflow-designer/node-sources'
+import type { CanvasPoint } from '../../lib/workflow-designer/viewport'
 import type {
-  ToolbarAction,
-  ToolbarMenuItem,
+  StepMenuGroup,
+  StepMenuItem,
   WorkflowCanvasNode,
   WorkflowConnection,
 } from '../../lib/workflow-designer/types'
 
 type UseWorkflowDesignerStateInput = {
-  canvasRef: RefObject<HTMLDivElement | null>
+  /** Where the next step lands — the middle of the view, stepped by `offset`. */
+  getInsertionPoint: (offset: number) => CanvasPoint
   returnTo: string
   nextInsertOffsetRef: MutableRefObject<number>
 }
 
 export const useWorkflowDesignerState = ({
-  canvasRef,
+  getInsertionPoint,
   returnTo,
   nextInsertOffsetRef,
 }: UseWorkflowDesignerStateInput) => {
@@ -120,25 +130,28 @@ export const useWorkflowDesignerState = ({
 
   useEffect(() => {
     if (selectedNodeId && !nodes.some((node) => node.id === selectedNodeId)) {
-      setSelectedNodeId(nodes[0]?.id ?? null)
+      setSelectedNodeId(null)
     }
   }, [nodes, selectedNodeId])
+
+  const sourcesFor = (nodeType: WorkflowCanvasNode['type']) =>
+    nodeType === 'agent'
+      ? topLevelAgentSources
+      : nodeType === 'tool'
+        ? toolNodeSources
+        : nodeType === 'transform'
+          ? transformNodeSources
+          : triggerNodeSources
 
   const selectedNodeSource = useMemo(() => {
     if (!selectedNode) {
       return undefined
     }
 
-    const sources =
-      selectedNode.type === 'agent'
-        ? topLevelAgentSources
-        : selectedNode.type === 'tool'
-          ? toolNodeSources
-          : selectedNode.type === 'transform'
-            ? transformNodeSources
-            : triggerNodeSources
-
-    return sources.find((source) => source.sourceId === selectedNode.sourceId)
+    return sourcesFor(selectedNode.type).find(
+      (source) => source.sourceId === selectedNode.sourceId,
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sourcesFor reads the four memoised lists below.
   }, [selectedNode, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
 
   const selectedNodeSourceOptions = useMemo(() => {
@@ -146,70 +159,43 @@ export const useWorkflowDesignerState = ({
       return []
     }
 
-    return selectedNode.type === 'agent'
-      ? topLevelAgentSources
-      : selectedNode.type === 'tool'
-        ? toolNodeSources
-        : selectedNode.type === 'transform'
-          ? transformNodeSources
-          : triggerNodeSources
+    return sourcesFor(selectedNode.type)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sourcesFor reads the four memoised lists below.
   }, [selectedNode, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
 
-  const toolbarActions = useMemo<ToolbarAction[]>(() => {
+  // The Add step menu: the triggers, the tools, the converter and the
+  // agents, each a group of rows. A row places that step; the one doorway
+  // out is New agent, which comes back here with a return address.
+  const stepMenuGroups = useMemo<StepMenuGroup[]>(() => {
+    const rows = (
+      sources: Array<{ label: string; meta?: string; nodeType: WorkflowCanvasNode['type']; sourceId: string }>,
+      icon: StepMenuItem['icon'],
+    ): StepMenuItem[] =>
+      sources.map((source) => ({
+        icon,
+        key: source.sourceId,
+        label: source.label,
+        meta: source.meta,
+        nodeType: source.nodeType,
+      }))
     return [
       {
-        createItem: {
-          icon: 'plus',
-          key: 'new-trigger',
-          label: t('newTrigger'),
-        },
-        emptyLabel: t('noTriggersShort'),
-        icon: 'zap',
-        items: triggerNodeSources.map((source) => ({
-          icon: 'zap',
-          key: source.sourceId,
-          label: source.label,
-          meta: source.meta,
-          nodeType: source.nodeType,
-        })),
+        emptyLabel: '',
+        items: rows(triggerNodeSources, 'zap'),
         key: 'trigger',
-        label: t('stepType.trigger'),
-        sectionLabel: t('allTriggers'),
+        label: t('triggers'),
       },
       {
-        createItem: {
-          icon: 'plus',
-          key: 'new-tool',
-          label: t('newTool'),
-        },
         emptyLabel: t('noTools'),
-        icon: 'tools',
-  faShuffle,
-        items: toolNodeSources.map((source) => ({
-          icon: 'tools',
-  faShuffle,
-          key: source.sourceId,
-          label: source.label,
-          meta: source.meta,
-          nodeType: source.nodeType,
-        })),
+        items: rows(toolNodeSources, 'tools'),
         key: 'tools',
         label: t('tools'),
-        sectionLabel: t('allTools'),
       },
       {
         emptyLabel: '',
-        icon: 'arrowRightLeft',
-        items: transformNodeSources.map((source) => ({
-          icon: 'arrowRightLeft',
-          key: source.sourceId,
-          label: source.label,
-          meta: source.meta,
-          nodeType: source.nodeType,
-        })),
+        items: rows(transformNodeSources, 'arrowRightLeft'),
         key: 'transform',
         label: t('transform'),
-        sectionLabel: t('deterministicConverter'),
       },
       {
         createItem: {
@@ -220,41 +206,26 @@ export const useWorkflowDesignerState = ({
           to: '/admin/agents/new',
         },
         emptyLabel: t('noAgents'),
-        icon: 'bot',
-        items: topLevelAgentSources.map((source) => ({
-          icon: 'bot',
-          key: source.sourceId,
-          label: source.label,
-          meta: source.meta,
-          nodeType: source.nodeType,
-        })),
+        items: rows(topLevelAgentSources, 'bot'),
         key: 'agents',
         label: t('agents'),
-        sectionLabel: t('topLevelAgents'),
       },
     ]
   }, [returnTo, t, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
 
-  const addNodeFromItem = (item: ToolbarMenuItem) => {
+  const addNodeFromItem = (item: StepMenuItem) => {
     if (!item.nodeType) {
       return
     }
 
     const nodeType = item.nodeType
-    const source =
-      nodeType === 'agent'
-        ? topLevelAgentSources.find((entry) => entry.sourceId === item.key)
-        : nodeType === 'tool'
-          ? toolNodeSources.find((entry) => entry.sourceId === item.key)
-          : nodeType === 'transform'
-            ? transformNodeSources.find((entry) => entry.sourceId === item.key)
-            : triggerNodeSources.find((entry) => entry.sourceId === item.key)
+    const source = sourcesFor(nodeType).find((entry) => entry.sourceId === item.key)
     const offset = nextInsertOffsetRef.current
     nextInsertOffsetRef.current =
       (nextInsertOffsetRef.current + CANVAS_NODE_INSERT_OFFSET) %
       (CANVAS_NODE_INSERT_OFFSET * CANVAS_NODE_INSERT_STEPS)
 
-    const insertionPoint = getCanvasInsertionPoint(canvasRef.current, offset)
+    const insertionPoint = getInsertionPoint(offset)
     const nodeId = crypto.randomUUID()
 
     setNodes((currentNodes) => [
@@ -271,6 +242,17 @@ export const useWorkflowDesignerState = ({
       },
     ])
     setSelectedNodeId(nodeId)
+  }
+
+  /** Takes a step off the canvas with every connection into or out of it. */
+  const removeNode = (nodeId: string) => {
+    setConnections((currentConnections) =>
+      currentConnections.filter(
+        (connection) => connection.fromNodeId !== nodeId && connection.toNodeId !== nodeId,
+      ),
+    )
+    setNodes((currentNodes) => currentNodes.filter((node) => node.id !== nodeId))
+    setSelectedNodeId((current) => (current === nodeId ? null : current))
   }
 
   const handleSelectedNodeLabelChange = (value: string) => {
@@ -290,13 +272,7 @@ export const useWorkflowDesignerState = ({
       return
     }
 
-    const sources =
-      selectedNode.type === 'agent'
-        ? topLevelAgentSources
-        : selectedNode.type === 'tool'
-          ? toolNodeSources
-          : triggerNodeSources
-    const nextSource = sources.find((source) => source.sourceId === sourceId)
+    const nextSource = sourcesFor(selectedNode.type).find((source) => source.sourceId === sourceId)
     if (!nextSource) {
       return
     }
@@ -403,8 +379,9 @@ export const useWorkflowDesignerState = ({
     toolNodeSources,
     selectedNodeSource,
     selectedNodeSourceOptions,
-    toolbarActions,
+    stepMenuGroups,
     addNodeFromItem,
+    removeNode,
     handleSelectedNodeLabelChange,
     handleSelectedNodeSourceChange,
     handleSelectedNodeConfigChange,
