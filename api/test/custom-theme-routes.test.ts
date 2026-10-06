@@ -18,8 +18,10 @@ dbTest('theme routes enforce scope, selection isolation, defaults and atomic del
   let actor = { actor: { actorType: 'user', actorId: ownerId, roles: ['owner'] },
     tenant: { organizationId: orgId, projectId, teamId: teamA }, actionContext: { requestId: 'themes-eval' } } as AuthorizedActionContext
   const app = Fastify()
-  registerCustomThemeRoutes(app, { prisma, requireActorContext: () => actor, requireUserActor: () => true } as unknown as RouteDeps)
-  registerScopedSettingsRoutes(app, { prisma, requireActorContext: () => actor, requireUserActor: () => true } as unknown as RouteDeps)
+  registerCustomThemeRoutes(app, { prisma, requireActorContext: () => actor,
+    requireUserActor: () => true } as unknown as RouteDeps)
+  registerScopedSettingsRoutes(app, { prisma, requireActorContext: () => actor,
+    requireUserActor: () => true } as unknown as RouteDeps)
   try {
     await prisma.organization.create({ data: { id: orgId, name: 'Theme evaluation' } })
     await prisma.user.createMany({ data: [ownerId, adminId, memberId].map((id) => ({ id, email: `${id}@themes.test`, displayName: id })) })
@@ -52,7 +54,8 @@ dbTest('theme routes enforce scope, selection isolation, defaults and atomic del
     assert.equal((await upload('team')).statusCode, 200)
     const teamTheme = (await read()).themes[0]
     assert.equal((await read()).effectiveDefault, `custom:${teamTheme.id}`)
-    actor = { ...actor, actor: { ...actor.actor, actorId: ownerId }, tenant: { ...actor.tenant, teamId: teamB } } as AuthorizedActionContext
+    actor = { ...actor, actor: { ...actor.actor, actorId: ownerId },
+      tenant: { ...actor.tenant, teamId: teamB } } as AuthorizedActionContext
     assert.equal((await read()).themes.length, 0)
     assert.equal((await app.inject({ method: 'DELETE', url: `/api/themes/${teamTheme.id}?scope=team` })).statusCode, 404)
     assert.equal((await app.inject({ method: 'PUT', url: '/api/themes/default',
