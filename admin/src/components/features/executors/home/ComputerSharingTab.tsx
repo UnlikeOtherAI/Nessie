@@ -118,7 +118,9 @@ export const ComputerSharingTab = ({ actions, computer, pending, teamName, users
               <select className="admin-input" disabled={pending} onChange={(event) => setProject(event.target.value)}
                 value={project}>
                 <option value="">{t('projects.placeholder')}</option>
-                {sharing.candidates.projects.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+                {sharing.candidates.projects.map((entry) => (
+                  <option key={entry.id} value={entry.id}>{entry.name}</option>
+                ))}
               </select>
             </label>
             <button className="admin-button admin-button-secondary" disabled={!project || pending} type="submit">

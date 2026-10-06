@@ -61,8 +61,12 @@ export type ComputerDetail = Omit<ComputerSummary, 'access' | 'os'> & {
   lifecycle: ComputerLifecycleAction[]
   /** What the owner allowed on the machine; null for a reader who does not administer it. */
   allowed: ComputerAllowed | null
-  /** AI models the computer runs itself, if any. */
-  models: string[]
+  /**
+   * AI models the computer runs itself; null when it has no local model
+   * connection. An empty list is a connection with nothing ready, which still
+   * leads to its controls.
+   */
+  models: string[] | null
   /** Every agent the reader could allow, with the current answer. */
   agentChoices: Array<{ allowed: boolean; id: string; name: string; role: string | null }> | null
   sharing: {

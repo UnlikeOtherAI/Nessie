@@ -103,7 +103,8 @@ export const ComputerPage = ({
         ) : null}
         {tab === 'agents' ? <ComputerAgentsTab actions={actions} computer={computer} pending={pending} /> : null}
         {tab === 'people' ? (
-          <ComputerSharingTab actions={actions} computer={computer} pending={pending} teamName={teamName} users={users} />
+          <ComputerSharingTab actions={actions} computer={computer} pending={pending} teamName={teamName}
+            users={users} />
         ) : null}
         {tab === 'sessions' ? <ComputerSessionsTab actions={actions} computer={computer} now={now} pending={pending} /> : null}
         {tab === 'activity' ? (

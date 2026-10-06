@@ -43,6 +43,9 @@ export const useComputerPageData = (executorId: string, teamId: string | undefin
     isLoading: required.some((query) => query.isLoading),
     refetch: () => Promise.all(required.map((query) => query.refetch())),
   }
+  const hostsHere = useMemo(
+    () => (models.data?.hosts ?? []).filter((host) => host.executorId === executorId), [executorId, models.data],
+  )
   const computer = useMemo(() => (record && access && !status.isLoading ? toComputerDetail({
     access,
     agentGrants: grants.data ?? null,
@@ -50,15 +53,14 @@ export const useComputerPageData = (executorId: string, teamId: string | undefin
     drafts: (drafts.data ?? []).filter((draft) => draft.executorId === executorId),
     hostSessions: hostSessions.items,
     leases: leases.data ?? null,
-    models: [...new Set((models.data?.hosts ?? []).filter((host) => host.executorId === executorId)
-      .flatMap((host) => host.models.map((model) => model.name)))],
+    models: hostsHere.length ? [...new Set(hostsHere.flatMap((host) => host.models.map((model) => model.name)))] : null,
     personName: (userId) => nameOf('user', userId).name,
     record,
     sharing: sharing.data?.executorId === executorId ? sharing.data : null,
     until: (expiresAt) => executorLeaseUntil(expiresAt, locale),
     viewerUserId,
   }) : null), [access, coding.data, drafts.data, executorId, grants.data, hostSessions.items, leases.data, locale,
-    models.data, nameOf, record, sharing.data, status.isLoading, viewerUserId])
+    hostsHere, nameOf, record, sharing.data, status.isLoading, viewerUserId])
   return {
     access, accessError: accessQuery.error, codingSessions: coding.data, computer, hostSessions, record, status,
   }

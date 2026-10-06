@@ -77,6 +77,7 @@
     "apps": "Apps agents may use",
     "appsNone": "No apps yet",
     "models": "AI that runs on this computer",
+    "modelsNone": "No model is ready on it yet",
     "manageModels": "Turn them off or on"
   },
   "agents": {

@@ -44,7 +44,9 @@ const LINK = 'justify-self-start text-[color:var(--lnk)] hover:underline'
  * the machine (set there, shown here), and the decisions made on this page,
  * each a link to its tab.
  */
-export const ComputerOverviewTab = ({ actions, children, computer, now, onShowTab, teamName }: ComputerOverviewTabProps) => {
+export const ComputerOverviewTab = ({
+  actions, children, computer, now, onShowTab, teamName,
+}: ComputerOverviewTabProps) => {
   const { t } = useTranslation('computerPage')
   const words = useComputerWords()
   const status = useComputerStatus(computer)
@@ -116,7 +118,7 @@ export const ComputerOverviewTab = ({ actions, children, computer, now, onShowTa
               <AllowedList icon="apps" items={allowed.apps} label={t('overview.apps')} none={t('overview.appsNone')} />
             </div>
           )}
-          {computer.models.length ? (
+          {computer.models ? (
             <AllowedList
               action={actions.onManageModels ? (
                 <button className={LINK} onClick={actions.onManageModels} type="button">{t('overview.manageModels')}</button>
@@ -124,7 +126,7 @@ export const ComputerOverviewTab = ({ actions, children, computer, now, onShowTa
               icon="aiModels"
               items={computer.models}
               label={t('overview.models')}
-              none=""
+              none={t('overview.modelsNone')}
             />
           ) : null}
         </Section>

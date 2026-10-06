@@ -77,6 +77,7 @@
     "apps": "App che gli agenti possono usare",
     "appsNone": "Ancora nessuna app",
     "models": "IA in esecuzione su questo computer",
+    "modelsNone": "Non c’è ancora nessun modello pronto",
     "manageModels": "Spegnili o accendili"
   },
   "agents": {
