@@ -289,5 +289,9 @@
     "thread": "Vlákno",
     "announcement": "Oznámení",
     "backToChannel": "Zpět na kanál"
+  },
+  "helpRail": {
+    "title": "Nápověda",
+    "hide": "Skrýt nápovědu"
   }
 }

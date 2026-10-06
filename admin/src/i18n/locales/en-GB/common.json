@@ -289,5 +289,9 @@
     "thread": "Thread",
     "announcement": "Announcement",
     "backToChannel": "Back to channel"
+  },
+  "helpRail": {
+    "title": "Help",
+    "hide": "Hide help"
   }
 }
