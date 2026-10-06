@@ -53,6 +53,8 @@ type WorkflowCanvasProps = {
   setHoveredConnectionId: Dispatch<SetStateAction<string | null>>
   invalidDraftTarget: WorkflowHoveredHandle | null
   isPanning?: boolean
+  /** The hand shows a grab cursor; the arrow the ordinary one. */
+  handTool?: boolean
   nodes: WorkflowCanvasNodeType[]
   /** Each step's agent's or tool's own name, for its detail line. */
   sourceLabels?: Map<string, string>
@@ -93,6 +95,7 @@ export const WorkflowCanvas = ({
   setHoveredConnectionId,
   invalidDraftTarget,
   isPanning = false,
+  handTool = false,
   nodes,
   selectedNodeId,
   stepRunsByNodeId,
@@ -118,7 +121,7 @@ export const WorkflowCanvas = ({
       className={[
         'relative flex-1 touch-none select-none overflow-hidden bg-[var(--surface-inverse)] outline-none',
         'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]',
-        readOnly ? '' : isPanning ? 'cursor-grabbing' : 'cursor-grab',
+        readOnly ? '' : isPanning ? 'cursor-grabbing' : handTool ? 'cursor-grab' : '',
         className,
       ]
         .filter(Boolean)

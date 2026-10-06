@@ -189,6 +189,8 @@
   "removeStepBody": "El paso se quita junto con sus conexiones.",
   "addStepAfter": "Añadir un paso después de «{{node}}»",
   "openStepSettings": "Abrir los ajustes del paso",
+  "panTool": "Mover (H)",
+  "selectTool": "Seleccionar (V)",
   "runStatus": {
     "pending": "Pendiente",
     "running": "En curso",

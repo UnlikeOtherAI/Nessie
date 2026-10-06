@@ -415,8 +415,8 @@ That standard also covers the instance-level endpoint for separately installed D
   and a stubbed API, at 1280 and 390 px: a saved workflow opening fitted with
   every step on screen, an agent-written sequence opening as a left-to-right
   chain with its trigger first, the wheel panning, Ctrl + wheel zooming around
-  the pointer and stopping at 200% and 40%, two fingers pinching, a background
-  drag panning without touching the selection, the keyboard's `-`, `0` and
+  the pointer and stopping at 200% and 40%, two fingers pinching, the arrow
+  and hand tools (`V`, `H`, Space held) deciding whether a drag pans, the keyboard's `-`, `0` and
   `1`, the zoom cluster and its 44 px targets under a finger, a step dragged
   at 51% moving the pointer's distance divided by the zoom and autosave
   writing that position, settings beside the canvas on a click and in a sheet

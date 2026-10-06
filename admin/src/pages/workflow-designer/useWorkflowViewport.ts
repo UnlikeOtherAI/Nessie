@@ -24,14 +24,22 @@ import type { WorkflowCanvasNode } from '../../lib/workflow-designer/types'
  * Moving around the canvas (docs/standards/workflow-designer.md → "The canvas
  * moves, the steps do not"). The wheel pans and, with Ctrl or ⌘, zooms around
  * the pointer; a trackpad pinch arrives the same way (and as Safari's gesture
- * events). A press on the background pans while it drags and clears the
- * selection when it was only a click; two fingers on the background pinch.
- * The keyboard has `+`, `-`, `0` (back to 1:1) and `1` (fit) while the canvas
- * has focus. The first time steps appear the canvas fits them into view.
+ * events); two fingers on the canvas pinch. The pointer's press is decided by
+ * the **tool**: with the arrow (Select, the default) a press on a step is the
+ * step's — it selects and drags it — and a press on the background does
+ * nothing but, released without moving, clear the selection; with the hand
+ * (Move around) a press anywhere pans and no step is grabbed. Space held is
+ * the hand for as long as it is held, the middle button always pans, and a
+ * finger on the background pans in either tool, since a phone has no wheel.
+ * `V` and `H` pick the tools; `+`, `-`, `0` (back to 1:1) and `1` (fit) work
+ * while the canvas has focus. The first time steps appear the canvas fits
+ * them into view.
  *
  * The wheel listener is attached natively: React registers `onWheel` as
  * passive, so its `preventDefault` could not stop the page zooming.
  */
+
+export type CanvasTool = 'pan' | 'select'
 
 type UseWorkflowViewportInput = {
   canvasRef: RefObject<HTMLDivElement | null>
@@ -40,10 +48,12 @@ type UseWorkflowViewportInput = {
   onBackgroundClick: () => void
 }
 
-type PanState = {
+type PressState = {
   moved: boolean
   originX: number
   originY: number
+  /** Whether this press moves the canvas; a Select press only watches for a click. */
+  pans: boolean
   pointerId: number
   startX: number
   startY: number
@@ -57,12 +67,13 @@ const isEditable = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement
   && (target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName))
 
-/** Steps, handles, connections and the controls own their own presses. */
-const isBackground = (target: EventTarget | null): boolean =>
+/** Handles, connections, the controls and the palette own their own presses. */
+const isPressable = (target: EventTarget | null): boolean =>
   target instanceof Element
-  && !target.closest(
-    '[data-workflow-node-id], [data-workflow-connection], [data-connection-delete-id], [data-workflow-canvas-control], button, a',
-  )
+  && !target.closest('[data-workflow-connection], [data-connection-delete-id], [data-workflow-canvas-control], button, a')
+
+const isStep = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.closest('[data-workflow-node-id]') !== null
 
 const pointerPair = (pointers: Map<number, CanvasPoint>): PinchState | null => {
   const [first, second] = [...pointers.values()]
@@ -80,12 +91,18 @@ export const useWorkflowViewport = ({
 }: UseWorkflowViewportInput) => {
   const [viewport, setViewport] = useState<WorkflowViewport>(IDENTITY_VIEWPORT)
   const [isPanning, setIsPanning] = useState(false)
+  const [tool, setTool] = useState<CanvasTool>('select')
+  const [spaceHeld, setSpaceHeld] = useState(false)
   const viewportRef = useRef(viewport)
   const nodesRef = useRef(nodes)
   nodesRef.current = nodes
+  // The tool a press is decided by: the hand, or the arrow with Space held.
+  const effectiveTool: CanvasTool = tool === 'pan' || spaceHeld ? 'pan' : 'select'
+  const effectiveToolRef = useRef<CanvasTool>(effectiveTool)
+  effectiveToolRef.current = effectiveTool
   const fittedRef = useRef(false)
   const pointersRef = useRef(new Map<number, CanvasPoint>())
-  const panRef = useRef<PanState | null>(null)
+  const pressRef = useRef<PressState | null>(null)
   const pinchRef = useRef<PinchState | null>(null)
 
   const update = useCallback(
@@ -172,9 +189,42 @@ export const useWorkflowViewport = ({
     }
   }, [canvasRef, update])
 
+  // The tool keys work anywhere a person is not typing: V and H pick a tool,
+  // Space is the hand while it is held.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isEditable(event.target) || event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.key === ' ') {
+        if (!event.repeat) setSpaceHeld(true)
+        event.preventDefault()
+        return
+      }
+      if (event.key === 'v' || event.key === 'V') setTool('select')
+      if (event.key === 'h' || event.key === 'H') setTool('pan')
+    }
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key === ' ') setSpaceHeld(false)
+    }
+    const handleBlur = () => setSpaceHeld(false)
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('keyup', handleKeyUp)
+    window.addEventListener('blur', handleBlur)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keyup', handleKeyUp)
+      window.removeEventListener('blur', handleBlur)
+    }
+  }, [])
+
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!isBackground(event.target)) return
+    if (!isPressable(event.target)) return
     if (event.button !== 0 && event.button !== 1) return
+    const onStep = isStep(event.target)
+    const hand = effectiveToolRef.current === 'pan'
+    // A press that moves the canvas: the hand anywhere, the middle button, a
+    // finger on the background. Any other press on a step is the step's own.
+    const pans = hand || event.button === 1 || (event.pointerType === 'touch' && !onStep)
+    if (onStep && !pans) return
     event.preventDefault()
     event.currentTarget.focus({ preventScroll: true })
     try {
@@ -184,15 +234,16 @@ export const useWorkflowViewport = ({
     }
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
     if (pointersRef.current.size >= 2) {
-      panRef.current = null
+      pressRef.current = null
       setIsPanning(false)
       pinchRef.current = pointerPair(pointersRef.current)
       return
     }
-    panRef.current = {
+    pressRef.current = {
       moved: false,
       originX: viewportRef.current.x,
       originY: viewportRef.current.y,
+      pans,
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
@@ -220,16 +271,16 @@ export const useWorkflowViewport = ({
       return
     }
 
-    const pan = panRef.current
-    if (!pan || pan.pointerId !== event.pointerId) return
-    const dx = event.clientX - pan.startX
-    const dy = event.clientY - pan.startY
-    if (!pan.moved) {
+    const press = pressRef.current
+    if (!press || press.pointerId !== event.pointerId) return
+    const dx = event.clientX - press.startX
+    const dy = event.clientY - press.startY
+    if (!press.moved) {
       if (Math.hypot(dx, dy) < PAN_THRESHOLD) return
-      pan.moved = true
-      setIsPanning(true)
+      press.moved = true
+      if (press.pans) setIsPanning(true)
     }
-    update((current) => ({ ...current, x: pan.originX + dx, y: pan.originY + dy }))
+    if (press.pans) update((current) => ({ ...current, x: press.originX + dx, y: press.originY + dy }))
   }
 
   const handlePointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -244,11 +295,12 @@ export const useWorkflowViewport = ({
       if (pointers.size < 2) pinchRef.current = null
       return
     }
-    const pan = panRef.current
-    if (!pan || pan.pointerId !== event.pointerId) return
-    panRef.current = null
+    const press = pressRef.current
+    if (!press || press.pointerId !== event.pointerId) return
+    pressRef.current = null
     setIsPanning(false)
-    if (!pan.moved && event.type === 'pointerup' && event.button === 0) {
+    // A click on the background — with either tool — clears the selection.
+    if (!press.moved && event.type === 'pointerup' && event.button === 0 && !isStep(event.target)) {
       onBackgroundClick()
     }
   }
@@ -320,11 +372,16 @@ export const useWorkflowViewport = ({
       onPointerUp: handlePointerEnd,
       tabIndex: 0,
     },
+    /** The tool a press is decided by right now: the hand, or the arrow with Space held. */
+    effectiveTool,
+    effectiveToolRef,
     ensureNodeVisible,
     fit,
     getInsertionPoint,
     isPanning,
     resetZoom,
+    setTool,
+    tool,
     toWorld,
     viewport,
     viewportRef,
