@@ -213,7 +213,9 @@ const verifyCfoAccess = async ({ prisma, token, viewer }) => {
   await viewer.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
   await viewer.getByRole('tab', { name: 'Access', exact: true }).click()
   const access = viewer.getByTestId('agent-tab-access')
-  await access.getByRole('button', { name: 'Save changes', exact: true }).waitFor({ state: 'visible' })
+  await access.getByRole('heading', { name: 'Tools and apps', exact: true }).waitFor({ state: 'visible' })
+  await access.getByRole('link', { name: 'Open Computers', exact: true }).waitFor({ state: 'visible' })
+  await access.getByRole('link', { name: 'Open Apps', exact: true }).waitFor({ state: 'visible' })
   const browserGrant = access.getByRole('switch', { name: 'Browser', exact: true })
   await browserGrant.waitFor({ state: 'visible' })
   if (!await browserGrant.isEnabled()) throw new Error('The ordinary CFO browser grant is not editable')
@@ -225,7 +227,7 @@ const verifyCfoAccess = async ({ prisma, token, viewer }) => {
     await mkdir(folder, { recursive: true })
     await viewer.screenshot({ path: join(folder, 'cfo-access.png'), fullPage: true })
   }
-  console.log('[secure-entry e2e] CFO Access: editable tools and browser grant, no Money section')
+  console.log('[secure-entry e2e] CFO Access: ordinary tools/computer doorways and editable browser grant, no Money section')
 }
 
 /** What the page holds, read by the suite over its own CDP connection — never through the product. */
