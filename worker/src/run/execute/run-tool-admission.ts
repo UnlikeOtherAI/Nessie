@@ -111,8 +111,7 @@ export const holdsProjectWriteTools = (
  * reads from a customer's wake, and what an internal event's wake may not
  * hold — `event_result_submit` from every run but a wake of an event that
  * takes a result, and everything its entry's categories do not name from an
- * untrusted event's wake (`internal-event-run-setup.ts`), and every builtin
- * the drafts-only boundary refuses from a drafts-only run.
+ * untrusted event's wake (`internal-event-run-setup.ts`).
  *
  * Handed to `resolveAgentTools` so unavailable operations never enter the
  * run's unified catalog, its capability guide, or its provider projection.

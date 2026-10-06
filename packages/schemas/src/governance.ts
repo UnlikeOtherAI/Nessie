@@ -245,7 +245,6 @@ export const AuditActionSchema = z.enum([
   'announcement.cancelled',
   'agent.created',
   'agent.owner_changed',
-  // An agent made drafts only, or a refused attempt to turn that off.
   'agent.updated',
   'agent.retired',
   'agent.restored',
@@ -355,8 +354,6 @@ export const AuditActionSchema = z.enum([
   'policy.updated',
   'policy.deleted',
   'policy.evaluated',
-  // target — a host or a tool's label, never arguments.
-  'boundary.denied',
   'kb.space.created',
   'kb.space.updated',
   'kb.space.archived',
