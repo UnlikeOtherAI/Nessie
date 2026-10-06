@@ -71,7 +71,7 @@ export const mutateThemes = async (prisma: PrismaClient, actorContext: Authorize
           const value = ThemeCatalogSchema.parse(team.value)
           if (value.default !== deleted) continue
           value.default = null
-          await db.scopedSetting.update({ where: { id: team.id }, data: { value } })
+          await db.scopedSetting.update({ where: { id: team.id }, data: { value, updatedByUserId: actorContext.actor.actorId } })
         }
       }
     }

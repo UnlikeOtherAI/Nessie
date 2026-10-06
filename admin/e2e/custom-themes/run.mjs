@@ -60,7 +60,7 @@ try {
   await page.getByRole('radio', { name, exact: true }).waitFor({ state: 'attached' })
   await page.waitForFunction(() => document.documentElement.dataset.theme?.startsWith('custom:'))
   const applied = await page.evaluate(() => document.documentElement.dataset.theme)
-  await page.getByText('Forest', { exact: true }).click()
+  await page.getByRole('group', { name: 'Admin theme', exact: true }).getByText('Forest', { exact: true }).click()
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'forest')
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--radius-md').trim()), '10px')
   const defaultSaved = page.waitForResponse((response) => response.url().endsWith('/api/themes/default') && response.request().method() === 'PUT')
