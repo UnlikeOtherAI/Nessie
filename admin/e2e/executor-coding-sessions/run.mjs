@@ -176,7 +176,7 @@ const openContext = async (browser, {
         prevCursor: offset > 0 ? String(offset) : null,
       } } })
     }
-    if (path === '/api/executors') return respond([executor])
+    if (path === '/api/executors') return respond([{ ...executor, viewerAccess: { kind: 'owner' } }])
     if (path === `/api/executors/${executorId}/access`) return respond(accessView)
     if (path === `/api/executors/${executorId}/coding-sessions` && method === 'GET') {
       state.reads += 1

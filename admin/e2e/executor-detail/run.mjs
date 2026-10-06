@@ -78,7 +78,7 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     const method = route.request().method()
     const respond = (data) => route.fulfill({ json: { data } })
     if (path === '/api/executors') return respond([{
-      ...executor, label: state.label, pairedByViewer: true,
+      ...executor, label: state.label, pairedByViewer: true, viewerAccess: { kind: 'owner' },
       sharedWithTeam: permissions.everyone || permissions.projects.length > 0,
     }])
     if (path === `/api/executors/${executorId}` && method === 'PATCH') {
