@@ -215,7 +215,6 @@ export const emitWorkerAuditEvent = async (
       | 'executor.command.run.dispatched'
       | 'agent.deleted'
       | 'agent.unbound'
-      | 'boundary.denied'
       | 'trigger.deleted'
       | 'trigger.updated'
       | 'policy.evaluated'
