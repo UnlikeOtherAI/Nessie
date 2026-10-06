@@ -1,5 +1,201 @@
 {
+  "back": "Back to Computers",
+  "fallbackTitle": "Computer",
+  "loading": "Loading computer…",
+  "loadFailed": "This computer could not be loaded.",
+  "staleBuild": "This Nessie is older than the server it is talking to, so it cannot read this computer. Update or reinstall Nessie Desktop.",
+  "missing": "This computer could not be found, or you can no longer see it.",
+  "modelsDialog": "AI models on this computer",
+  "modelsNone": "This computer runs no AI models of its own.",
+  "deviceDialog": "On this device",
+  "lifecycle": {
+    "menu": "Turn off or remove",
+    "pause": "Turn off for now",
+    "resume": "Turn on",
+    "revoke": "Disconnect",
+    "remove": "Remove from Nessie"
+  },
+  "status": {
+    "lastSeen": "last seen {{ago}}"
+  },
   "tabs": {
-    "overview": "Overview"
+    "label": "Computer sections",
+    "overview": "Overview",
+    "agents": "Agents",
+    "people": "People",
+    "sessions": "Sessions",
+    "activity": "Activity"
+  },
+  "condition": {
+    "disconnected": {
+      "label": "Disconnected",
+      "title": "It is no longer connected to Nessie. Connect it again from Nessie Computer to use it."
+    },
+    "error": {
+      "label": "Problem",
+      "title": "It reported a problem. Check Nessie Computer on the computer."
+    },
+    "finishing": {
+      "label": "Finishing",
+      "title": "It is finishing the work it has and takes nothing new."
+    },
+    "unfinished": {
+      "label": "Not finished",
+      "title": "Connecting it was not finished. Open Nessie Computer on the computer to confirm or cancel."
+    }
+  },
+  "overview": {
+    "now": "Right now",
+    "lastSeen": "Last seen {{ago}}.",
+    "runningNone": "No session is running on it.",
+    "running_one": "One session is running on it.",
+    "running_other": "{{count}} sessions are running on it.",
+    "seeSessions": "See sessions",
+    "onThisDevice": "Start or stop Nessie Computer on this device",
+    "setHere": "Set in Nessie",
+    "setHereDescription": "Change these here.",
+    "setHereReadOnly": "Only its administrators can change these.",
+    "name": "Name:",
+    "rename": "Rename",
+    "agents": "Agents that may use it:",
+    "agentsNone": "none yet",
+    "chooseAgents": "Choose agents",
+    "who": "Who can use it:",
+    "whoTeam": "everyone in {{team}}",
+    "whoPeople": "{{owner}} and {{names}}",
+    "whoOwner": "only {{owner}}",
+    "whoProjects": ", and the projects {{names}}",
+    "change": "Change",
+    "setThere": "Set on {{name}}",
+    "setThereDescription": "Set on {{name}} itself, in Nessie Computer. You cannot change these from Nessie.",
+    "allowedHidden": "Only its administrators can see what is allowed on it.",
+    "allowedNone": "Nothing yet. Open Nessie Computer on {{name}} and allow folders, programs or apps there; this page updates by itself.",
+    "folders": "Folders agents may read",
+    "foldersNone": "No folders yet",
+    "programs": "Programs agents may run (command-line tools)",
+    "programsNone": "No programs yet",
+    "apps": "Apps agents may use",
+    "appsNone": "No apps yet",
+    "models": "AI that runs on this computer",
+    "modelsNone": "No model is ready on it yet",
+    "manageModels": "Turn them off or on"
+  },
+  "agents": {
+    "title": "Agents that may use it",
+    "description": "An agent you switch on can use {{name}} within what Nessie Computer allows there. Changes save at once.",
+    "adminsOnly": "Only {{name}}’s administrators can see and change this.",
+    "list": "Agents",
+    "allow": "Let {{agent}} use {{name}}",
+    "none": "There are no agents you could allow yet."
+  },
+  "people": {
+    "title": "Who can use it",
+    "description": "They can start any agent allowed on the Agents tab, for their own work. Letting the whole team or a project use it also lets the team’s administrators manage it.",
+    "adminsOnly": "Only its administrators can see and change who may use it.",
+    "everyone": "Everyone in {{team}}",
+    "everyoneHint": "Everyone who is in the team now or joins later.",
+    "everyoneLabel": "Everyone in {{team}} can use {{name}}",
+    "owner": "Owner",
+    "canUse": "Can use",
+    "admin": "Admin",
+    "accessFor": "Access for {{name}}",
+    "remove": "Remove",
+    "add": "Add people",
+    "search": "Search people",
+    "access": "Access",
+    "addCount_one": "Add person",
+    "addCount_other": "Add {{count}} people"
+  },
+  "projects": {
+    "title": "Projects",
+    "description": "Members of these projects can use it for that project’s work.",
+    "none": "No project yet.",
+    "choose": "Add a project",
+    "placeholder": "Choose a project",
+    "add": "Add project"
+  },
+  "sessions": {
+    "running": "Running now",
+    "runningList": "Sessions running now",
+    "description": "A session is a command window or coding tool an agent opened here. Open one to watch it live; only the agent can type.",
+    "noneRunning": "Nothing is running on {{name}} right now.",
+    "earlier": "Earlier",
+    "earlierList": "Earlier sessions",
+    "earlierDescription": "Open one to read what happened.",
+    "noneEarlier": "No sessions yet.",
+    "active": "active {{ago}}",
+    "openToSeeWhy": "open it to see why",
+    "open": "Watch",
+    "openLabel": "Watch {{title}}",
+    "close": "Close",
+    "closing": "Closing…",
+    "status": {
+      "done": "Finished",
+      "failed": "Stopped with an error",
+      "unknown": "State unknown",
+      "waiting": "Waiting for the agent",
+      "working": "Working"
+    },
+    "existing": "already open on the computer",
+    "closeLabel": "Close {{title}}",
+    "ticketAuthor": "ticket work under {{author}}’s standing access",
+    "ticketHidden": "A ticket’s work under {{author}}’s standing access",
+    "unchecked": "The computer has not said yet which coding sessions are open on it.",
+    "ownerCloses": "Only the person who connected {{name}} can close its sessions; they run as that person."
+  },
+  "inUse": {
+    "title": "Apps in use",
+    "description": "Agents using this computer’s apps for someone, in one conversation, until the time shown.",
+    "detail": "for {{person}} · until {{until}}",
+    "agentHidden": "An agent you cannot see",
+    "conversationHidden": "In a conversation you cannot open",
+    "end": "End",
+    "endLabel": "End this use for {{person}}",
+    "none": "Nobody is using its apps right now."
+  },
+  "drafts": {
+    "title": "Waiting for your approval",
+    "description": "An agent edited a copy of a folder. Your real files stay as they are until you review the edits and approve them.",
+    "list": "Edits waiting for approval",
+    "files_one": "Edits to one file",
+    "files_other": "Edits to {{count}} files",
+    "edited": "Edited {{ago}}",
+    "review": "Review edits",
+    "none": "Nothing is waiting for you."
+  },
+  "history": {
+    "title": "Recently",
+    "line": "{{work}}: {{state}}",
+    "conversation": "Open the conversation",
+    "none": "Nothing has run on it yet.",
+    "work": {
+      "browser": "Browser in your Chrome",
+      "coding": "Coding session",
+      "files": "Work in folder copies"
+    },
+    "state": {
+      "attention": "needs a look",
+      "detached": "lost its connection",
+      "failed": "failed",
+      "running": "running",
+      "starting": "starting",
+      "stopped": "finished"
+    }
+  },
+  "rename": {
+    "title": "Rename computer",
+    "description": "The name everyone sees in Nessie. The computer keeps its own name.",
+    "label": "Name",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "errors": {
+    "agent": "That agent’s access could not be changed. Try again.",
+    "close": "That session could not be closed. Try again.",
+    "draft": "Those edits could not be opened for review. Try again.",
+    "endUse": "That use could not be ended. Try again.",
+    "lifecycle": "That change could not be started. Try again.",
+    "rename": "The computer could not be renamed. Try again.",
+    "share": "Who can use it could not be changed. Try again."
   }
 }

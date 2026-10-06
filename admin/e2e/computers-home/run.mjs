@@ -37,6 +37,11 @@ const SCREENS = [
   { headline: 'Who can use it', name: 'computer-people', query: 'page=computer&tab=people' },
   { headline: 'Running now', name: 'computer-sessions', query: 'page=computer&tab=sessions' },
   { headline: 'Waiting for your approval', name: 'computer-activity', query: 'page=computer&tab=activity' },
+  // A reader who may use a colleague's computer but not administer it.
+  { headline: 'Only its administrators can see', name: 'computer-overview-user',
+    query: 'page=computer&tab=overview&access=team' },
+  { headline: 'Only its administrators can see', name: 'computer-people-user',
+    query: 'page=computer&tab=people&access=team' },
 ]
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })

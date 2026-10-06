@@ -2,31 +2,23 @@ import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   ExecutorIdSchema,
-  OrganizationIdSchema,
   type ExecutorLocalMcpStatus,
-  type ExecutorRecordResponse,
   type KelpieDevice,
 } from '@nessie/schemas'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 
-import { TabBar } from '../../src/components/primitives/TabBar'
-import {
-  EXECUTOR_TAB_VALUES,
-  EXECUTOR_TABS,
-  ExecutorDetailPanels,
-} from '../../src/components/features/executors/ExecutorDetailPanels'
 import { ExecutorGrantedSuite } from '../../src/components/features/executors/ExecutorGrantedSuite'
+import { ExecutorLocalMcpPanel } from '../../src/components/features/executors/ExecutorLocalMcpPanel'
 import { ExecutorReviewedPolicy } from '../../src/components/features/executors/ExecutorReviewedPolicy'
 import type {
   ExecutorAccessViewWithLocalMcp,
   ExecutorDescriptorRevisionView,
 } from '../../src/facades/executors/local-mcp'
-import { useTabParam } from '../../src/navigation/useTabParam'
 import '../../src/styles.css'
 
 /**
- * The executor detail surface for local MCP servers, driven by the real
+ * A computer's Local apps section (on its Overview), driven by the real
  * components over a stubbed access view — no API, no database.
  *
  * Every state the screen can be in gets a `?scenario=`, because the states
@@ -39,22 +31,9 @@ import '../../src/styles.css'
 // brand and proves the fixture's stand-ins are the shape the product would
 // actually hand this screen.
 const EXECUTOR_ID = ExecutorIdSchema.parse('00000000-0000-4000-8000-0000000000e1')
-const ORGANIZATION_ID = OrganizationIdSchema.parse('00000000-0000-4000-8000-0000000000a1')
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
 const daysAgo = (days: number) => minutesAgo(days * 24 * 60)
-
-const executor: ExecutorRecordResponse = {
-  authorizationRevision: 1,
-  createdAt: daysAgo(30),
-  id: EXECUTOR_ID,
-  label: 'Studio Mac',
-  lastSeenAt: minutesAgo(1),
-  profiles: ['connected_browser'],
-  scope: { kind: 'organization', organizationId: ORGANIZATION_ID },
-  status: 'online',
-  updatedAt: minutesAgo(1),
-}
 
 const mcpRevision: ExecutorDescriptorRevisionView = {
   localPolicyDigest: `sha256:${'b'.repeat(64)}`,
@@ -284,24 +263,7 @@ const client = {
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-// The computer page's strip reads its tab from the URL (`useTabParam`) and the
-// panels render the one it names; the Local apps section is what a machine's
-// Sessions tab shows. So the entry is the executor's own page on that tab, as a
-// person's address bar would carry it, the strip here is the page's own
-// (`EXECUTOR_TABS` under `?tab=`), and the runner pins that Sessions is selected.
-const INITIAL_ENTRY = `/admin/computers/${EXECUTOR_ID}?tab=sessions`
-
-type PanelsProps = Omit<Parameters<typeof ExecutorDetailPanels>[0], 'tab'>
-
-const PanelsOnTheirTab = (props: PanelsProps) => {
-  const [tab, setTab] = useTabParam('tab', EXECUTOR_TAB_VALUES, 'overview')
-  return (
-    <div className="grid gap-4">
-      <TabBar ariaLabel="Computer sections" items={EXECUTOR_TABS} onChange={setTab} value={tab} />
-      <ExecutorDetailPanels {...props} tab={tab} />
-    </div>
-  )
-}
+const INITIAL_ENTRY = `/admin/computers/${EXECUTOR_ID}`
 
 const scenarioName = new URLSearchParams(window.location.search).get('scenario') ?? 'available'
 const grantingWholeSuite = scenarioName === 'whole-suite-grant'
@@ -339,22 +301,8 @@ createRoot(document.getElementById('root')!).render(
                 />
               </div>
             ) : view ? (
-              <PanelsOnTheirTab
-                // The panel takes the *query*, not the view, so it can say
-                // when the access view could not be read rather than render a
-                // failed fetch as a finding. These scenarios are all the
-                // settled, successful state — the refusal has its own unit
-                // test in `executor-access-panel-error.test.ts`.
-                accessQuery={{
-                  data: view,
-                  error: null,
-                  isError: false,
-                  isLoading: false,
-                  refetch: () => undefined,
-                } as never}
-                executor={executor}
-                onPrepared={() => undefined}
-              />
+              <ExecutorLocalMcpPanel descriptorRevisions={view.descriptorRevisions ?? []}
+                localMcp={view.localMcp} />
             ) : (
               <p>Unknown scenario: {scenarioName}</p>
             )}

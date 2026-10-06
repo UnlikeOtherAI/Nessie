@@ -1,5 +1,204 @@
 {
+  "back": "Zpět na Počítače",
+  "fallbackTitle": "Počítač",
+  "loading": "Načítání počítače…",
+  "loadFailed": "Tento počítač se nepodařilo načíst.",
+  "staleBuild": "Tato verze Nessie je starší než server, se kterým komunikuje, a proto tento počítač nedokáže načíst. Aktualizujte nebo přeinstalujte Nessie Desktop.",
+  "missing": "Tento počítač se nepodařilo najít, nebo ho už nevidíte.",
+  "modelsDialog": "Modely AI na tomto počítači",
+  "modelsNone": "Tento počítač nespouští žádné vlastní modely AI.",
+  "deviceDialog": "Na tomto zařízení",
+  "lifecycle": {
+    "menu": "Vypnout nebo odebrat",
+    "pause": "Prozatím vypnout",
+    "resume": "Zapnout",
+    "revoke": "Odpojit",
+    "remove": "Odebrat z Nessie"
+  },
+  "status": {
+    "lastSeen": "naposledy viděn {{ago}}"
+  },
   "tabs": {
-    "overview": "Přehled"
+    "label": "Části počítače",
+    "overview": "Přehled",
+    "agents": "Agenti",
+    "people": "Lidé",
+    "sessions": "Relace",
+    "activity": "Aktivita"
+  },
+  "condition": {
+    "disconnected": {
+      "label": "Odpojeno",
+      "title": "Už není připojen k Nessie. Abyste ho mohli používat, připojte ho znovu z Nessie Computer."
+    },
+    "error": {
+      "label": "Problém",
+      "title": "Nahlásil problém. Zkontrolujte Nessie Computer na tom počítači."
+    },
+    "finishing": {
+      "label": "Dokončuje",
+      "title": "Dokončuje rozdělanou práci a nic nového nepřijímá."
+    },
+    "unfinished": {
+      "label": "Nedokončeno",
+      "title": "Připojení nebylo dokončeno. Otevřete Nessie Computer na tom počítači a potvrďte ho, nebo zrušte."
+    }
+  },
+  "overview": {
+    "now": "Právě teď",
+    "lastSeen": "Naposledy viděn {{ago}}.",
+    "runningNone": "Neběží na něm žádná relace.",
+    "running_one": "Běží na něm jedna relace.",
+    "running_few": "Běží na něm {{count}} relace.",
+    "running_other": "Běží na něm {{count}} relací.",
+    "seeSessions": "Zobrazit relace",
+    "onThisDevice": "Spustit nebo zastavit Nessie Computer na tomto zařízení",
+    "setHere": "Nastaveno v Nessie",
+    "setHereDescription": "Tady to můžete změnit.",
+    "setHereReadOnly": "Změnit to mohou jen jeho správci.",
+    "name": "Název:",
+    "rename": "Přejmenovat",
+    "agents": "Agenti, kteří ho smějí používat:",
+    "agentsNone": "zatím žádní",
+    "chooseAgents": "Vybrat agenty",
+    "who": "Kdo ho může používat:",
+    "whoTeam": "všichni v týmu {{team}}",
+    "whoPeople": "{{owner}} a {{names}}",
+    "whoOwner": "jen {{owner}}",
+    "whoProjects": " a projekty {{names}}",
+    "change": "Změnit",
+    "setThere": "Nastaveno na počítači {{name}}",
+    "setThereDescription": "Nastaveno přímo na počítači {{name}} v Nessie Computer. Z Nessie to změnit nemůžete.",
+    "allowedHidden": "Co je na něm povoleno, vidí jen jeho správci.",
+    "allowedNone": "Zatím nic. Otevřete Nessie Computer na počítači {{name}} a povolte tam složky, programy nebo aplikace; tato stránka se aktualizuje sama.",
+    "folders": "Složky, které agenti smějí číst",
+    "foldersNone": "Zatím žádné složky",
+    "programs": "Programy, které agenti smějí spouštět (nástroje příkazové řádky)",
+    "programsNone": "Zatím žádné programy",
+    "apps": "Aplikace, které agenti smějí používat",
+    "appsNone": "Zatím žádné aplikace",
+    "models": "AI, která běží na tomto počítači",
+    "modelsNone": "Zatím na něm není připravený žádný model",
+    "manageModels": "Vypnout nebo zapnout"
+  },
+  "agents": {
+    "title": "Agenti, kteří ho smějí používat",
+    "description": "Agent, kterého zapnete, může používat počítač {{name}} v rozsahu, který tam povoluje Nessie Computer. Změny se ukládají hned.",
+    "adminsOnly": "Vidět a měnit to mohou jen správci počítače {{name}}.",
+    "list": "Agenti",
+    "allow": "Povolit agentovi {{agent}} používat počítač {{name}}",
+    "none": "Zatím tu nejsou žádní agenti, které byste mohli povolit."
+  },
+  "people": {
+    "title": "Kdo ho může používat",
+    "description": "Mohou spustit kteréhokoli agenta povoleného na kartě Agenti, a to pro svou vlastní práci. Když ho povolíte celému týmu nebo projektu, mohou ho spravovat i správci týmu.",
+    "adminsOnly": "Kdo ho smí používat, vidí a mění jen jeho správci.",
+    "everyone": "Všichni v týmu {{team}}",
+    "everyoneHint": "Všichni, kdo jsou v týmu teď nebo se přidají později.",
+    "everyoneLabel": "Všichni v týmu {{team}} mohou používat počítač {{name}}",
+    "owner": "Vlastník",
+    "canUse": "Může používat",
+    "admin": "Správce",
+    "accessFor": "Přístup pro {{name}}",
+    "remove": "Odebrat",
+    "add": "Přidat lidi",
+    "search": "Hledat lidi",
+    "access": "Přístup",
+    "addCount_one": "Přidat osobu",
+    "addCount_few": "Přidat {{count}} osoby",
+    "addCount_other": "Přidat {{count}} osob"
+  },
+  "projects": {
+    "title": "Projekty",
+    "description": "Členové těchto projektů ho mohou používat pro práci na daném projektu.",
+    "none": "Zatím žádný projekt.",
+    "choose": "Přidat projekt",
+    "placeholder": "Vyberte projekt",
+    "add": "Přidat projekt"
+  },
+  "sessions": {
+    "running": "Právě běží",
+    "runningList": "Relace, které právě běží",
+    "description": "Relace je příkazové okno nebo nástroj pro programování, který tu otevřel agent. Otevřete ji a sledujte naživo; psát může jen agent.",
+    "noneRunning": "Na počítači {{name}} teď nic neběží.",
+    "earlier": "Dříve",
+    "earlierList": "Dřívější relace",
+    "earlierDescription": "Otevřete ji a přečtěte si, co se stalo.",
+    "noneEarlier": "Zatím žádné relace.",
+    "active": "aktivní {{ago}}",
+    "openToSeeWhy": "otevřete ji a uvidíte proč",
+    "open": "Sledovat",
+    "openLabel": "Sledovat {{title}}",
+    "close": "Zavřít",
+    "closing": "Zavírá se…",
+    "status": {
+      "done": "Dokončeno",
+      "failed": "Skončilo chybou",
+      "unknown": "Stav neznámý",
+      "waiting": "Čeká na agenta",
+      "working": "Pracuje"
+    },
+    "existing": "už otevřená na počítači",
+    "closeLabel": "Zavřít {{title}}",
+    "ticketAuthor": "práce na úkolu v rámci trvalého přístupu, který nastavil(a) {{author}}",
+    "ticketHidden": "Práce na úkolu v rámci trvalého přístupu, který nastavil(a) {{author}}",
+    "unchecked": "Počítač zatím neřekl, které relace programování jsou na něm otevřené.",
+    "ownerCloses": "Jeho relace může zavřít jen ten, kdo počítač {{name}} připojil; běží pod jeho účtem."
+  },
+  "inUse": {
+    "title": "Používané aplikace",
+    "description": "Agenti, kteří pro někoho používají aplikace tohoto počítače v jedné konverzaci, až do uvedeného času.",
+    "detail": "pro {{person}} · do {{until}}",
+    "agentHidden": "Agent, kterého nevidíte",
+    "conversationHidden": "V konverzaci, kterou nemůžete otevřít",
+    "end": "Ukončit",
+    "endLabel": "Ukončit toto používání pro {{person}}",
+    "none": "Jeho aplikace teď nikdo nepoužívá."
+  },
+  "drafts": {
+    "title": "Čeká na vaše schválení",
+    "description": "Agent upravil kopii složky. Vaše skutečné soubory zůstanou beze změny, dokud úpravy nezkontrolujete a neschválíte.",
+    "list": "Úpravy čekající na schválení",
+    "files_one": "Úpravy jednoho souboru",
+    "files_few": "Úpravy {{count}} souborů",
+    "files_other": "Úpravy {{count}} souborů",
+    "edited": "Upraveno {{ago}}",
+    "review": "Zkontrolovat úpravy",
+    "none": "Nic na vás nečeká."
+  },
+  "history": {
+    "title": "Nedávno",
+    "line": "{{work}}: {{state}}",
+    "conversation": "Otevřít konverzaci",
+    "none": "Zatím na něm nic neběželo.",
+    "work": {
+      "browser": "Prohlížeč ve vašem Chromu",
+      "coding": "Relace programování",
+      "files": "Práce v kopiích složek"
+    },
+    "state": {
+      "attention": "potřebuje kontrolu",
+      "detached": "ztratila spojení",
+      "failed": "selhala",
+      "running": "běží",
+      "starting": "spouští se",
+      "stopped": "dokončena"
+    }
+  },
+  "rename": {
+    "title": "Přejmenovat počítač",
+    "description": "Název, který v Nessie vidí všichni. Počítač si ponechá vlastní název.",
+    "label": "Název",
+    "cancel": "Zrušit",
+    "save": "Uložit"
+  },
+  "errors": {
+    "agent": "Přístup tohoto agenta se nepodařilo změnit. Zkuste to znovu.",
+    "close": "Tuto relaci se nepodařilo zavřít. Zkuste to znovu.",
+    "draft": "Tyto úpravy se nepodařilo otevřít ke kontrole. Zkuste to znovu.",
+    "endUse": "Toto používání se nepodařilo ukončit. Zkuste to znovu.",
+    "lifecycle": "Tuto změnu se nepodařilo zahájit. Zkuste to znovu.",
+    "rename": "Počítač se nepodařilo přejmenovat. Zkuste to znovu.",
+    "share": "Nepodařilo se změnit, kdo ho může používat. Zkuste to znovu."
   }
 }

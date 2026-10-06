@@ -16,9 +16,9 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
  * The coding sessions open on a machine, as the people who manage it see
  * them (docs/executor-protocol/host-coding-sessions.md → "The executor page"):
  *
- * 1. The machine's Local apps section lists each open session under the
- *    coding bridge's status — title, status, coding agent, folder, the agent
- *    driving it (or that the reader cannot see it) and when it was updated.
+ * 1. The computer's Sessions tab lists each session: running now, then
+ *    earlier — title, status, the agent driving it (when the reader may see
+ *    it), the coding program, when it was last active and why it stopped.
  * 2. The person who paired the machine has Close on every row. Close posts
  *    exactly `{ownerKey, sessionId}` for that row, the row reads "Closing…"
  *    and loses its Close, and it goes once a later answer — the machine's
@@ -29,7 +29,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
  *    refuses because the session already left the report says so, and the
  *    list is read again.
  * 5. A report whose bridge was not asked for its sessions says exactly that,
- *    and the page asks the API nothing.
+ *    and the page asks the API for no coding-session list.
  * 6. A ticket's own session links its ticket and says whose standing access
  *    it runs under; one whose ticket this reader cannot open says only that a
  *    ticket's work runs there, with no link. Close is the same on both.
@@ -201,6 +201,14 @@ const openContext = async (browser, {
       return respond({ closing: true, sessionId: body.sessionId }, 202)
     }
     if (path === '/api/local-inference/hosts') return respond({ hosts: [], meta: { total: 0 } })
+    // The rest of the computer's page, read beside its sessions: nothing of note here.
+    if (decodeURIComponent(path) === `/api/accounts/computer:${executorId}/agents`) {
+      return respond({ agents: [], canManage: true, manageReason: null, rule: 'listed',
+        subjectId: `computer:${executorId}`, toolsLabel: null })
+    }
+    if (path === `/api/executors/${executorId}/leases`) return respond([])
+    if (path === '/api/executor-workspace-reviews/mine') return respond([])
+    if (path === '/api/users' || path === '/api/agents') return respond([])
     unexpected.push(`${method} ${path}`)
     return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED', message: path } } })
   })
@@ -214,13 +222,14 @@ const openContext = async (browser, {
 
 const open = async (page) => {
   await page.goto(`${ADMIN_URL}/e2e/executor-coding-sessions/index.html`)
-  await page.getByRole('heading', { name: 'Workstation' }).waitFor()
-  const list = page.getByRole('list', { name: 'Open coding sessions' })
-  await list.waitFor()
+  await page.getByRole('heading', { name: 'Workstation', exact: true }).waitFor()
+  const list = page.locator('main')
+  await list.getByRole('heading', { name: 'Running now' }).waitFor()
   return list
 }
 
-const rowOf = (list, session) => list.getByTestId('executor-coding-session').filter({ hasText: session.title })
+const rowOf = (list, session) => list.getByRole('listitem').filter({ hasText: session.title })
+const running = (list) => list.getByRole('list', { name: 'Sessions running now' })
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 
 const ownerNames = { [pricing.sessionId]: 'CTO', [benchmarks.sessionId]: 'Researcher' }
@@ -236,21 +245,19 @@ try {
   // The pairing owner, on a desktop.
   const owner = await openContext(browser, { canClose: true, names: ownerNames, width: 1280 })
   const list = await open(owner.page)
-  assert.equal(await list.getByTestId('executor-coding-session').count(), 3)
-  const section = owner.page.getByText('Coding sessions', { exact: true })
-  assert.equal(await section.count(), 1, 'the bridge is named for a person, not by its server name')
+  await rowOf(list, pricing).getByText('active 1 minute ago', { exact: false }).waitFor()
+  assert.equal(await running(list).getByRole('listitem').count(), 2, 'working and waiting are running now')
   assert.match(await rowOf(list, pricing).innerText(),
-    /Fix the pricing page\s*Working\s*Claude Code in nessie · driven by CTO · updated 1 min ago/)
-  assert.match(await rowOf(list, benchmarks).innerText(), /Waiting for input[\s\S]*driven by Researcher/)
-  // A categorical reason reads as words, never as its name.
-  const billingRow = await rowOf(list, billing).innerText()
-  assert.match(billingRow, /Interrupted\s*the computer lost track of it\s*Codex in billing/)
-  assert.match(billingRow, /Codex in billing · driven by an agent you cannot see · updated 3 h ago/)
+    /Fix the pricing page\s*Working\s*CTO · Claude Code · active 1 minute ago/)
+  assert.match(await rowOf(list, benchmarks).innerText(), /Waiting for the agent[\s\S]*Researcher · Claude Code/)
+  // A categorical reason reads as words, never as its name, and an unseen agent is not named.
+  assert.match(await rowOf(list, billing).innerText(),
+    /Finished\s*Codex · active 3 hours ago · the computer lost track of it/)
   assert.equal(await list.getByRole('button', { name: /^Close / }).count(), 3, 'the pairing owner may close each one')
-  assert.equal(await owner.page.getByText('Only the person who paired this machine', { exact: false }).count(), 0)
+  assert.equal(await owner.page.getByText('Only the person who connected', { exact: false }).count(), 0)
   await owner.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'owner-list-1280.png') })
 
-  await list.getByRole('link', { name: `View ${pricing.title}` }).click()
+  await list.getByRole('button', { name: `Watch ${pricing.title}` }).click()
   await owner.page.getByTestId('executor-terminal-screen').waitFor()
   await owner.page.getByText('Claude is working', { exact: false }).first().waitFor()
   owner.state.screen = 'Claude finished the check'
@@ -267,7 +274,7 @@ try {
   await open(owner.page)
 
   await list.getByRole('button', { name: `Close ${pricing.title}` }).click()
-  await rowOf(list, pricing).getByTestId('executor-coding-session-closing').waitFor()
+  await rowOf(running(list), pricing).getByText('Closing…').waitFor()
   assert.deepEqual(owner.state.posted, [{ ownerKey: pricing.ownerKey, sessionId: pricing.sessionId }],
     'Close posts that row’s owner key and session, and nothing else')
   assert.equal(await rowOf(list, pricing).getByRole('button', { name: /^Close / }).count(), 0, 'a closing row has no Close')
@@ -275,16 +282,16 @@ try {
   await owner.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'owner-closing-1280.png') })
 
   // The machine's next report no longer carries it: the list is read again
-  // while a Close waits, and the row goes without anyone reloading.
+  // while a Close waits, and the row leaves Running now without anyone reloading.
   const readsBefore = owner.state.reads
   const refreshed = owner.page.waitForResponse((response) =>
     response.url().endsWith(`/api/executors/${executorId}/coding-sessions`)
       && response.request().method() === 'GET', { timeout: 30_000 })
   owner.dropClosing()
   await refreshed
-  await rowOf(list, pricing).waitFor({ state: 'detached', timeout: 30_000 })
+  await rowOf(running(list), pricing).waitFor({ state: 'detached', timeout: 30_000 })
   assert.ok(owner.state.reads > readsBefore)
-  assert.equal(await list.getByTestId('executor-coding-session').count(), 2)
+  assert.equal(await running(list).getByRole('listitem').count(), 1)
   await owner.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'owner-closed-1280.png') })
   assert.deepEqual(owner.errors, [])
   assert.deepEqual(owner.unexpected, [])
@@ -295,12 +302,12 @@ try {
     canClose: false, names: { [benchmarks.sessionId]: 'Researcher' }, width: 1280,
   })
   const theirs = await open(coadmin.page)
-  assert.equal(await theirs.getByTestId('executor-coding-session').count(), 3)
+  await rowOf(theirs, pricing).waitFor()
   assert.equal(await coadmin.page.getByRole('button', { name: /^Close / }).count(), 0, 'no Close for anyone else')
   await coadmin.page.getByText(
-    'Only the person who paired this machine can close its coding sessions; they run as that person.',
+    'Only the person who connected Workstation can close its sessions; they run as that person.',
   ).waitFor()
-  assert.match(await rowOf(theirs, pricing).innerText(), /driven by an agent you cannot see/)
+  assert.doesNotMatch(await rowOf(theirs, pricing).innerText(), /CTO/, 'an agent this reader cannot see is not named')
   await coadmin.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'administrator-1280.png') })
   assert.deepEqual(coadmin.errors, [])
   assert.deepEqual(coadmin.unexpected, [])
@@ -311,39 +318,37 @@ try {
     canClose: true, names: ownerNames, refuse: [billing.sessionId], width: 390,
   })
   const small = await open(phone.page)
+  await rowOf(small, pricing).waitFor()
   for (const session of reported) {
     const box = await small.getByRole('button', { name: `Close ${session.title}` }).boundingBox()
     assert.ok(box && box.x >= 0 && box.x + box.width <= 390, `Close for "${session.title}" is on screen`)
   }
   assert.ok(await noOverflow(phone.page), 'No page overflow')
-  // The page scrolls inside its own column, so the shot brings the list to it.
-  await small.scrollIntoViewIfNeeded()
   await phone.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'owner-list-390.png') })
   await small.getByRole('button', { name: `Close ${benchmarks.title}` }).click()
-  await rowOf(small, benchmarks).getByTestId('executor-coding-session-closing').waitFor()
-  // A session the machine already dropped: the refusal is said, and the list re-read drops it too.
+  await rowOf(small, benchmarks).getByText('Closing…').waitFor()
+  // A session the machine already dropped: the refusal is said, and the list re-read loses its Close.
   await small.getByRole('button', { name: `Close ${billing.title}` }).click()
   await phone.page.getByText('That session could not be closed. Try again.').waitFor()
-  await rowOf(small, billing).waitFor({ state: 'detached' })
+  await small.getByRole('button', { name: `Close ${billing.title}` }).waitFor({ state: 'detached' })
   assert.deepEqual(phone.state.posted.map((body) => body.sessionId), [benchmarks.sessionId, billing.sessionId])
   assert.ok(await noOverflow(phone.page), 'No page overflow')
-  await small.scrollIntoViewIfNeeded()
   await phone.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'owner-closing-390.png') })
   assert.deepEqual(phone.errors, [])
   assert.deepEqual(phone.unexpected, [])
   await phone.context.close()
 
   // A daemon that has not asked its bridge yet: that says nothing about what
-  // is open, so the section says so and asks the API nothing.
+  // is open, so the page says so and never reads the coding-session list.
   const unasked = await openContext(browser, {
     accessView: ExecutorAccessViewResponseSchema.parse({
       ...access,
       localMcp: [{ available: true, observedAt: iso(-60_000), server: 'coding-sessions', toolCount: 8 }],
     }),
-    canClose: true, names: ownerNames, width: 1280,
+    canClose: true, names: ownerNames, sessions: [], width: 1280,
   })
   await unasked.page.goto(`${ADMIN_URL}/e2e/executor-coding-sessions/index.html`)
-  await unasked.page.getByText('Open coding sessions have not been checked yet.').waitFor()
+  await unasked.page.getByText('The computer has not said yet which coding sessions are open on it.').waitFor()
   assert.equal(unasked.state.reads, 0, 'nothing to list, nothing asked')
   await unasked.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'not-asked-1280.png') })
   assert.deepEqual(unasked.errors, [])
@@ -358,27 +363,22 @@ try {
       sessions: ticketSessions, ticketWork, width,
     })
     const listed = await open(tickets.page)
-    assert.equal(await listed.getByTestId('executor-coding-session').count(), 2)
     const linked = rowOf(listed, invoice)
-    assert.match(await linked.innerText(),
-      /Fix the invoice rounding\s*Working\s*Claude Code in billing · driven by CTO/)
+    await linked.waitFor()
+    assert.match(await linked.innerText(), /Fix the invoice rounding\s*Working\s*CTO · Claude Code/)
     const link = linked.getByRole('link', { name: ticketTitle })
     assert.equal(await link.getAttribute('href'), `#/projects/${projectId}/board?task=${taskId}`,
       'the ticket opens on its own board')
-    assert.equal((await linked.getByTestId('executor-coding-session-ticket').innerText()).trim(),
-      `${ticketTitle} · ticket work under Ondrej’s standing access`)
+    assert.match(await linked.innerText(),
+      /NES-42 Fix the invoice rounding · ticket work under Ondrej’s standing access/)
     const unlinked = rowOf(listed, checklist)
-    assert.equal((await unlinked.getByTestId('executor-coding-session-ticket').innerText()).trim(),
-      'A ticket’s work under Ondrej’s standing access')
-    // The row keeps its View session link; the ticket line itself links nowhere.
-    assert.equal(await unlinked.getByTestId('executor-coding-session-ticket').getByRole('link').count(), 0,
-      'a ticket this reader cannot open is not linked')
-    assert.equal(await unlinked.getByRole('link', { name: `View ${checklist.title}` }).count(), 1)
+    assert.match(await unlinked.innerText(), /A ticket’s work under Ondrej’s standing access/)
+    assert.equal(await unlinked.getByRole('link').count(), 0, 'a ticket this reader cannot open is not linked')
+    assert.equal(await unlinked.getByRole('button', { name: `Watch ${checklist.title}` }).count(), 1)
     assert.equal(await listed.getByRole('button', { name: /^Close / }).count(), 2, 'ticket sessions keep their Close')
     const box = await link.boundingBox()
     assert.ok(box && box.x >= 0 && box.x + box.width <= width, 'the ticket link is on screen')
     assert.ok(await noOverflow(tickets.page), 'No page overflow')
-    await listed.scrollIntoViewIfNeeded()
     await tickets.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `ticket-work-${width}.png`) })
     assert.deepEqual(tickets.errors, [])
     assert.deepEqual(tickets.unexpected, [])
@@ -437,9 +437,11 @@ try {
       + 'Available input: Queue native input\r\nThe original client decides when to consume input.\r\n'
       + 'Last input: queued natively\r\nAsk your Nessie agent to send input or inspect recent messages.'
     const nativeList = await open(native.page)
-    assert.match(await nativeList.innerText(), /existing native session/u)
+    await rowOf(nativeList, existing).waitFor()
+    assert.match(await rowOf(nativeList, existing).innerText(),
+      /State unknown[\s\S]*Codex · already open on the computer/u)
     assert.equal(await nativeList.getByRole('button', { name: /^Close /u }).count(), 0)
-    await nativeList.getByRole('link', { name: `View ${existing.title}` }).click()
+    await nativeList.getByRole('button', { name: `Watch ${existing.title}` }).click()
     await native.page.getByText('Existing native session · Ask your Nessie agent to inspect it or send input').waitFor()
     assert.equal(await native.page.getByRole('button', { name: 'Share session', exact: true }).count(), 0)
     await native.page.reload()
@@ -449,7 +451,7 @@ try {
     assert.equal(await noOverflow(native.page), true)
     await native.page.screenshot({ fullPage: true, path: resolve(output, `existing-session-${width}.png`) })
     await native.page.goBack()
-    await native.page.getByRole('heading', { name: 'Workstation' }).waitFor()
+    await native.page.getByRole('heading', { name: 'Workstation', exact: true }).waitFor()
     await native.page.goForward()
     await native.page.getByRole('heading', { name: existing.title }).waitFor()
     await native.page.getByRole('button', { name: /^(?:Sessions|Back|Back to Sessions)$/ }).click()

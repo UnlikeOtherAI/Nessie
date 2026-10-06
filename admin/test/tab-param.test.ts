@@ -387,7 +387,7 @@ test('every tab host resolves its tab through the one hook', () => {
     ['../src/components/features/triggers/useTriggersPageState.ts', 'status'],
     ['../src/components/features/agents/page/AgentPage.tsx', 'tab'],
     ['../src/components/features/agents/AgentsList.tsx', 'scope'],
-    ['../src/pages/ExecutorDetailPage.tsx', 'tab'],
+    ['../src/components/features/executors/home/ComputerPage.tsx', 'tab'],
     ['../src/components/features/knowledge/finder/DocumentsFinder.tsx', 'view'],
     ['../src/components/features/knowledge/finder/DocumentsFinder.tsx', 'sort'],
     ['../src/pages/project/ProjectView.tsx', 'board'],
