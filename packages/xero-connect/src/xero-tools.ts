@@ -36,8 +36,7 @@ const describeInputError = (issues: ReadonlyArray<{ path: (string | number)[]; m
     `${issue.path.length > 0 ? issue.path.join('.') : 'input'}: ${issue.message}`)
   const unknownKey = issues.some((issue) => issue.code === 'unrecognized_keys')
   return `Invalid input — ${lines.join('; ')}.${unknownKey
-    ? ' This tool takes only the fields it lists: a bill is always written as a draft supplier bill, and '
-      + 'no status, type, payment or approval can be set.'
+    ? ' This tool takes only the fields listed in its input schema.'
     : ''}`
 }
 
@@ -97,7 +96,7 @@ export const callXeroTool = async (
     })
   } catch (error) {
     if (isXeroAuthError(error)) throw error
-    // The allow-list refusing what a handler built is a defect, never the model's doing; say so plainly.
+    // Report invalid request targets and explicit draft-tool preconditions without exposing credentials.
     if (error instanceof XeroRequestRefusedError) return failure(error.message)
     throw error
   }
