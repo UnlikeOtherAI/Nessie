@@ -165,11 +165,11 @@ export const ModelChoicesPage = ({
               label={team ? 'Choices for this team' : 'Choices for this organisation'}
               onChange={(source) => update({ source })}
               options={team ? [
-                { label: 'Use the organisation’s', value: 'inherit' },
-                { label: 'Set this team’s own', value: 'own' },
+                { label: 'The organisation’s', value: 'inherit' },
+                { label: 'This team’s own', value: 'own' },
               ] : [
-                { label: 'Use the installation’s defaults', value: 'inherit' },
-                { label: 'Set this organisation’s own', value: 'own' },
+                { label: 'The installation’s defaults', value: 'inherit' },
+                { label: 'This organisation’s own', value: 'own' },
               ]}
               value={draft.source}
             />
