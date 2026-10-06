@@ -64,18 +64,18 @@ export const ComputersTable = ({ computers, empty, now, onOpen, teamName }: Comp
           </span>
         )
       } },
-      { key: 'access', header: 'Access', secondary: true,
+      { key: 'access', header: 'Access', secondary: true, width: '9rem',
         render: (computer) => (
           <span className="whitespace-normal text-sm text-[color:var(--tx2)]">{accessLabel(computer.access, teamName)}</span>
         ) },
-      { key: 'agents', header: 'Agents', secondary: true, render: (computer) => computer.agents.length ? (
+      { key: 'agents', header: 'Agents', secondary: true, width: '9rem', render: (computer) => computer.agents.length ? (
         <span className="whitespace-normal text-sm text-[color:var(--tx2)]">{computer.agents.join(', ')}</span>
       ) : (
         <span className={`whitespace-normal text-sm ${computer.access.kind === 'yours' ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx3)]'}`}>
           {computer.access.kind === 'yours' ? 'None yet — open it to choose' : 'None'}
         </span>
       ) },
-      { key: 'running', header: 'Sessions', secondary: true, width: '7rem', align: 'right',
+      { key: 'running', header: 'Sessions', secondary: true, width: '5.5rem', align: 'right',
         render: (computer) => <span className="text-sm text-[color:var(--tx2)]">
           {computer.running === 0 ? '—' : computer.running === 1 ? '1 running' : `${computer.running} running`}
         </span> },
@@ -83,7 +83,7 @@ export const ComputersTable = ({ computers, empty, now, onOpen, teamName }: Comp
     empty={empty}
     expandable={false}
     label="Computers"
-    layout="auto"
+    layout="fixed"
     onRowClick={(computer) => onOpen(computer.id)}
     rowActionLabel={(computer) => `Open ${computer.name}`}
     rowKey={(computer) => computer.id}

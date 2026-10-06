@@ -38,13 +38,15 @@ export const ComputerSharingTab = ({ computer, mine, people, teamName }: Compute
             {shared.map((entry) => (
               <li className="flex items-center gap-3 py-3" key={entry.name}>
                 <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">{entry.name}</span>
-                <select aria-label={`Access for ${entry.name}`} className="admin-input w-28 shrink-0" disabled={!mine}
-                  onChange={(event) => setShared(shared.map((other) => other.name === entry.name
-                    ? { ...other, role: event.target.value as 'admin' | 'use' } : other))}
-                  value={entry.role}>
-                  <option value="use">Can use</option>
-                  <option value="admin">Admin</option>
-                </select>
+                <span className="w-28 shrink-0">
+                  <select aria-label={`Access for ${entry.name}`} className="admin-input" disabled={!mine}
+                    onChange={(event) => setShared(shared.map((other) => other.name === entry.name
+                      ? { ...other, role: event.target.value as 'admin' | 'use' } : other))}
+                    value={entry.role}>
+                    <option value="use">Can use</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </span>
                 {mine ? (
                   <button className="admin-button admin-button-secondary" onClick={() => setShared(shared.filter((other) => other !== entry))}
                     type="button">Remove</button>
