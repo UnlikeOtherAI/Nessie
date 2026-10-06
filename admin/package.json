@@ -85,6 +85,7 @@
     "test:e2e:tool-screenshots": "node e2e/tool-screenshots/run.mjs",
     "test:e2e:research-brief": "node e2e/research-brief/run.mjs",
     "test:e2e:model-tiers": "node e2e/model-tiers/run.mjs",
+    "test:e2e:models-home": "node e2e/models-home/run.mjs",
     "test:e2e:agent-setup": "node e2e/agent-setup/run.mjs",
     "test:e2e:research-brief-real": "node e2e/research-brief/real-stack.mjs",
     "test:e2e:deepcrm-tools": "node e2e/deepcrm-tools/run.mjs",
