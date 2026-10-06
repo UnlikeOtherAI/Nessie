@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { PaginationParamsSchema, ExecutorListQuerySchema } from '@nessie/schemas'
 import { listExecutorsForProject } from '@nessie/executor-manage'
 import { registerExecutorSharingRoutes } from './executor-sharing.js'
+import { registerExecutorRenameRoute } from './executor-rename.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
 import {
   confirmExecutorAccessChange,
@@ -79,6 +80,7 @@ const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
  */
 export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   registerExecutorSharingRoutes(app, deps)
+  registerExecutorRenameRoute(app, deps)
   registerExecutorPairingCodeRoutes(app, deps)
   registerExecutorSsoVerificationRoutes(app, deps)
   registerExecutorManagementReadRoutes(app, deps)
