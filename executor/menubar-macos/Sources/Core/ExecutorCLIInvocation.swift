@@ -64,12 +64,6 @@ public enum ExecutorCLI {
         ExecutorCLIInvocation(arguments: ["pairing-status", "--json", "--state-dir", stateDirectory])
     }
 
-    public static func pairingConfirm(stateDirectory: String, claimDigest: String) -> ExecutorCLIInvocation {
-        ExecutorCLIInvocation(arguments: [
-            "pairing-confirm", "--json", "--state-dir", stateDirectory, "--claim-digest", claimDigest
-        ])
-    }
-
     public static func pairingCancel(stateDirectory: String) -> ExecutorCLIInvocation {
         ExecutorCLIInvocation(arguments: ["pairing-cancel", "--json", "--state-dir", stateDirectory])
     }

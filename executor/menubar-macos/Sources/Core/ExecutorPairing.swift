@@ -4,7 +4,7 @@ import Foundation
 /// retained only for display, and never written to another identity store.
 public struct ExecutorPairing: Decodable, Equatable, Sendable {
     public enum Status: String, Decodable, Sendable {
-        case waiting, confirmation, paired, alreadyPaired, expired, cancelled, idle
+        case waiting, paired, alreadyPaired, expired, cancelled, idle
     }
 
     public let status: Status
@@ -15,7 +15,6 @@ public struct ExecutorPairing: Decodable, Equatable, Sendable {
     public let teamName: String?
     public let fingerprint: String?
     public let apiBaseUrl: String?
-    public let claimDigest: String?
 
     public static let genericFailureMessage =
         "Nessie could not finish this step. Check your connection and try again."
@@ -38,14 +37,6 @@ public struct ExecutorPairing: Decodable, Equatable, Sendable {
                 throw ExecutorRefusal("Nessie could not provide a pairing code. Try again.")
             }
         }
-        if pairing.status == .confirmation {
-            guard let organization = pairing.organizationName, !organization.isEmpty,
-                  let fingerprint = pairing.fingerprint, !fingerprint.isEmpty,
-                  let claimDigest = pairing.claimDigest, !claimDigest.isEmpty,
-                  pairing.expiration != nil else {
-                throw ExecutorRefusal("Nessie could not identify this connection. Cancel and try again.")
-            }
-        }
         return pairing
     }
 
@@ -56,7 +47,8 @@ public struct ExecutorPairing: Decodable, Equatable, Sendable {
         return formatter.date(from: expiresAt) ?? ISO8601DateFormatter().date(from: expiresAt)
     }
 
-    public var isPending: Bool { status == .waiting || status == .confirmation }
+    /// A claim in Nessie completes the pairing, so the only open step is the code.
+    public var isPending: Bool { status == .waiting }
     /// An expired attempt still owns pending machine material until the runtime
     /// cancels it. Keep its cancel control reachable before offering a new code.
     public var isAttemptOpen: Bool { isPending || status == .expired }

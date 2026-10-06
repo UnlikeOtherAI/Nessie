@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 
 import { pairingUsesWindowsTray, runPairingCodeCli } from '../src/pairing-code-cli.js'
@@ -31,4 +34,22 @@ test('replacement never implicitly selects an existing account', async () => {
 test('pairing refuses a missing operator directory before falling back to a default pairing', async () => {
   await assert.rejects(runPairingCodeCli(['pair', '--state-dir'], 'win32'), /missing a required setting/)
   await assert.rejects(runPairingCodeCli(['pair', '--state-dir', '--json'], 'win32'), /missing a required setting/)
+})
+
+// Released native hosts still send `pairing-confirm` after the claim; it now answers as a status check.
+test('pairing-confirm from a released native host is a status check, not a second consent', {
+  skip: process.platform === 'win32' && 'owner-only state on Windows needs the packaged native helper',
+}, async (context) => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-pairing-confirm-'))
+  let output = ''
+  context.mock.method(process.stdout, 'write', (chunk: string) => { output += chunk; return true })
+  try {
+    assert.equal(await runPairingCodeCli([
+      'pairing-confirm', '--json', '--state-dir', directory, '--claim-digest', `sha256:${'c'.repeat(64)}`,
+    ], 'linux'), true)
+  } finally {
+    context.mock.restoreAll()
+    await rm(directory, { recursive: true, force: true })
+  }
+  assert.deepEqual(JSON.parse(output), { status: 'idle' })
 })
