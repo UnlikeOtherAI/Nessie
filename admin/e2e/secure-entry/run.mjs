@@ -202,6 +202,32 @@ const runPage = async (input) => {
   return { canary, card, continuation }
 }
 
+/** The real, authenticated CFO Access surface, before any credential entry. */
+const verifyCfoAccess = async ({ prisma, token, viewer }) => {
+  const me = await call('/api/auth/me', { token })
+  await call('/api/agents', { token })
+  const cfo = await prisma.agent.findFirstOrThrow({
+    select: { id: true }, where: { organizationId: me.context.organizationId, systemSlug: 'cfo' },
+  })
+  const path = buildNessieResourcePath({ kind: 'agent', id: cfo.id })
+  await viewer.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
+  await viewer.getByRole('tab', { name: 'Access', exact: true }).click()
+  const access = viewer.getByTestId('agent-tab-access')
+  await access.getByRole('button', { name: 'Save changes', exact: true }).waitFor({ state: 'visible' })
+  const browserGrant = access.getByRole('switch', { name: 'Browser', exact: true })
+  await browserGrant.waitFor({ state: 'visible' })
+  if (!await browserGrant.isEnabled()) throw new Error('The ordinary CFO browser grant is not editable')
+  if (await access.getByRole('heading', { name: 'Money', exact: true }).count() > 0) {
+    throw new Error('The CFO Access view still has the removed Money boundary section')
+  }
+  const folder = process.env.SECURE_ENTRY_E2E_SCREENSHOT_DIRECTORY
+  if (folder) {
+    await mkdir(folder, { recursive: true })
+    await viewer.screenshot({ path: join(folder, 'cfo-access.png'), fullPage: true })
+  }
+  console.log('[secure-entry e2e] CFO Access: editable tools and browser grant, no Money section')
+}
+
 /** What the page holds, read by the suite over its own CDP connection — never through the product. */
 const pageHolds = async ({ chrome, origins, page, pages }, canary) => {
   const at = (path, expression) => readPage(chrome.endpoint, `${origins.localhost}/${path}`, expression)
@@ -278,6 +304,7 @@ const main = async () => {
     }
 
     const ran = []
+    await verifyCfoAccess({ prisma, token: seeded.token, viewer })
     for (const page of PAGES) {
       const result = await runPage({
         ...agent, origins: fixtures.pages.origins, page, prisma, token: seeded.token, viewer,
