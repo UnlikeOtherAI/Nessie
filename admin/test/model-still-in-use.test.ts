@@ -53,7 +53,8 @@ test('every count is a button that opens its agents, and nothing shows a zero', 
   assert.match(home, /const sentence = inUseSentence\(row, t\)\n\s*return sentence \? \(\n\s*<button/)
   assert.match(home, /onClick=\{\(\) => onShowAgents\(row\)\}/)
   // A pair that is off wears the warning colour, because it is the row that needs care.
-  assert.match(home, /row\.enabled \? 'text-\[color:var\(--lnk\)\]' : 'font-medium text-\[color:var\(--warning-text\)\]'/)
+  assert.match(home, /row\.enabled \? 'text-\[color:var\(--lnk\)\]'/)
+  assert.match(home, /: 'font-medium text-\[color:var\(--warning-text\)\]'/)
 })
 
 test('the list says what it cannot show: other people’s private agents', () => {
