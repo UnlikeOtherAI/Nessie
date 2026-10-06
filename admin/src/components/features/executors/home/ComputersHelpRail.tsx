@@ -1,20 +1,21 @@
 import { Icon, type IconName } from '../../../primitives/icons'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 
-// The same words the run launcher uses for each capability, so the help and
-// the thing it describes never drift apart.
+// The same capabilities the run launcher offers, in the words a first-time
+// reader used when asked what they thought each one meant.
 const CAN_DO: ReadonlyArray<{ icon: IconName; text: string }> = [
-  { icon: 'folder', text: 'Browse and read files in the folders you share' },
-  { icon: 'pencilLine', text: 'Edit a draft copy of a folder, which you review and apply' },
+  { icon: 'folder', text: 'Read files in the folders you share' },
+  { icon: 'pencilLine', text: 'Edit a copy of a folder, which you approve before the real files change' },
   { icon: 'play', text: 'Run the programs you allow' },
   { icon: 'eye', text: 'Use the websites you allow, in a browser of its own' },
-  { icon: 'code', text: 'Run Claude Code or Codex in a session you can watch' },
-  { icon: 'apps', text: 'Use local apps the computer offers' },
+  { icon: 'code', text: 'Run coding assistants (Claude Code, Codex) that you can watch' },
+  { icon: 'apps', text: 'Use apps on that computer that you allow' },
 ]
 
-/** The side column: what a computer is for, what stays on it, how it connects. */
-export const ComputersHelpRail = ({ guideHref }: { guideHref: string }) => (
-  <aside aria-labelledby="computers-help-heading" className="grid content-start gap-6 lg:border-l lg:border-[color:var(--sep)] lg:pl-8">
+/** The side column: what a computer is for, who decides what it may do, how it connects. */
+export const ComputersHelpRail = ({ className = '', guideHref }: { className?: string; guideHref: string }) => (
+  <aside aria-labelledby="computers-help-heading"
+    className={`grid content-start gap-6 lg:border-l lg:border-[color:var(--sep)] lg:pl-8 ${className}`}>
     <div className="grid gap-3">
       <SectionLabel as="h2" id="computers-help-heading" size="sm">What agents can do on a computer</SectionLabel>
       <ul className="grid gap-2.5">
@@ -30,18 +31,26 @@ export const ComputersHelpRail = ({ guideHref }: { guideHref: string }) => (
       </ul>
     </div>
     <div className="grid gap-2">
-      <SectionLabel as="h2" size="sm">What stays on the computer</SectionLabel>
+      <SectionLabel as="h2" size="sm">Who decides</SectionLabel>
       <p className="text-sm text-[color:var(--tx2)]">
-        Which folders, programs and websites an agent may use is chosen in Nessie Computer, on that machine.
-        Nessie never changes those choices, and nothing is written to your files until you apply it.
+        You do, on the computer: which folders, programs and websites agents may use is set in Nessie Computer on
+        that machine, and only there. Here you choose which agents and which people may use the computer at all.
       </p>
     </div>
     <div className="grid gap-2">
       <SectionLabel as="h2" size="sm">How it connects</SectionLabel>
       <p className="text-sm text-[color:var(--tx2)]">
-        The computer calls Nessie; Nessie never calls in. Its key never leaves the machine. Turn it off or disconnect
-        it any time, from the computer or from here.
+        Your computer connects out to Nessie; nothing can reach into it. Turn it off or disconnect it at any time,
+        on the computer or from here.
       </p>
+    </div>
+    <div className="grid gap-2">
+      <SectionLabel as="h2" size="sm">What the words mean</SectionLabel>
+      <dl className="grid gap-1.5 text-sm text-[color:var(--tx2)]">
+        <div><dt className="inline font-medium text-[color:var(--tx)]">Online</dt> <dd className="inline">— connected, agents can use it now.</dd></div>
+        <div><dt className="inline font-medium text-[color:var(--tx)]">Offline</dt> <dd className="inline">— asleep or Nessie Computer is not running; work waits.</dd></div>
+        <div><dt className="inline font-medium text-[color:var(--tx)]">Turned off</dt> <dd className="inline">— paused here in Nessie until someone turns it back on.</dd></div>
+      </dl>
     </div>
     <a className="inline-flex items-center gap-1.5 text-sm text-[color:var(--lnk)] hover:underline" href={guideHref}
       rel="noreferrer" target="_blank">
