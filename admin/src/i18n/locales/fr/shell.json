@@ -150,12 +150,25 @@
     "fullRefresh": "Actualiser complètement",
     "failedWorkflowRuns": "Exécutions de flux de travail en échec : {{total}}",
     "adminNavigation": {
+      "scopes": {
+        "personal": "Personnel",
+        "team": "Équipe",
+        "organisation": "Organisation",
+        "teamOrOrganisation": "Équipe · organisation"
+      },
       "groups": {
         "agents": "Agents",
-        "organisation": "Organisation",
-        "advanced": "Avancé",
-        "personal": "Personnel",
-        "clients": "Clients"
+        "computers": "Ordinateurs",
+        "billing": "Facturation",
+        "security": "Sécurité",
+        "keys": "Clés d’accès",
+        "connections": "Applications et connexions",
+        "preferences": "Préférences",
+        "people": "Personnes",
+        "models": "Modèles d’IA",
+        "usage": "Utilisation et limites",
+        "clients": "Outils client",
+        "advanced": "Avancé"
       },
       "items": {
         "agents": "Agents",

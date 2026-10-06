@@ -150,12 +150,25 @@
     "fullRefresh": "Úplně obnovit",
     "failedWorkflowRuns": "Neúspěšné běhy pracovních postupů: {{total}}",
     "adminNavigation": {
+      "scopes": {
+        "personal": "Osobní",
+        "team": "Tým",
+        "organisation": "Organizace",
+        "teamOrOrganisation": "Tým · organizace"
+      },
       "groups": {
         "agents": "Agenti",
-        "organisation": "Organizace",
-        "advanced": "Pokročilé",
-        "personal": "Osobní",
-        "clients": "Klienti"
+        "computers": "Počítače",
+        "billing": "Fakturace",
+        "security": "Zabezpečení",
+        "keys": "Přístupové klíče",
+        "connections": "Aplikace a propojení",
+        "preferences": "Předvolby",
+        "people": "Lidé",
+        "models": "Modely AI",
+        "usage": "Využití a limity",
+        "clients": "Nástroje pro klienty",
+        "advanced": "Pokročilé"
       },
       "items": {
         "agents": "Agenti",

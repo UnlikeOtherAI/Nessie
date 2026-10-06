@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 
 import { groupExpansionId, type SidebarMenuExpansionController } from '../../../components/shared/sidebar-menu'
-import { ADMIN_NAV, type AdminNavGroupId } from '../admin-nav-items'
+import { ADMIN_NAV, isAdminNavItemActive, type AdminNavGroupId } from '../admin-nav-items'
 import { useCookieBackedSidebarSections } from '../useCookieBackedSidebarSections'
 import { adminGroupStartsCollapsed } from './buildAdminMenuModel'
 
@@ -13,12 +13,11 @@ const groupOf = (id: string): AdminNavGroupId | undefined =>
   ADMIN_GROUP_IDS.find((candidate) => groupExpansionId(candidate) === id)
 
 /**
- * Which of Admin's groups are open, from the cookie each has always been
- * remembered in. Where a group starts before the reader has ever folded it is
- * read once, when the menu mounts, from the page they arrived on.
+ * Remembers folds in cookies, but opens the active destination whenever its
+ * route arrives so a deep link, Back, or reload never hides where the reader is.
  */
 export const useAdminMenuExpansion = (pathname: string): SidebarMenuExpansionController => {
-  const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(
+  const { collapsedSections, setSectionCollapsed, toggleSection } = useCookieBackedSidebarSections(
     ADMIN_GROUP_IDS,
     adminNavCookieName,
     (id) => {
@@ -26,6 +25,12 @@ export const useAdminMenuExpansion = (pathname: string): SidebarMenuExpansionCon
       return group ? adminGroupStartsCollapsed(group, pathname) : false
     },
   )
+  useEffect(() => {
+    const activeGroup = ADMIN_NAV.find((group) =>
+      group.items.some((item) => isAdminNavItemActive(item, pathname)),
+    )
+    if (activeGroup) setSectionCollapsed(activeGroup.id, false)
+  }, [pathname, setSectionCollapsed])
 
   return useMemo(() => ({
     isExpanded: (id, fallback) => {

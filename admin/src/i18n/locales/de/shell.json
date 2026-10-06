@@ -150,12 +150,25 @@
     "fullRefresh": "Vollständig neu laden",
     "failedWorkflowRuns": "Fehlgeschlagene Workflow-Ausführungen: {{total}}",
     "adminNavigation": {
+      "scopes": {
+        "personal": "Persönlich",
+        "team": "Team",
+        "organisation": "Organisation",
+        "teamOrOrganisation": "Team · Organisation"
+      },
       "groups": {
         "agents": "Agenten",
-        "organisation": "Organisation",
-        "advanced": "Erweitert",
-        "personal": "Persönlich",
-        "clients": "Klienten"
+        "computers": "Computer",
+        "billing": "Abrechnung",
+        "security": "Sicherheit",
+        "keys": "Zugriffsschlüssel",
+        "connections": "Apps und Verbindungen",
+        "preferences": "Einstellungen",
+        "people": "Personen",
+        "models": "KI-Modelle",
+        "usage": "Nutzung und Limits",
+        "clients": "Kundenwerkzeuge",
+        "advanced": "Erweitert"
       },
       "items": {
         "agents": "Agenten",

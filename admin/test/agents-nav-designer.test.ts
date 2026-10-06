@@ -9,15 +9,27 @@ import {
 const agentsGroup = ADMIN_NAV.find((group) => group.id === 'agents')
 const agentsItem = agentsGroup?.items.find((item) => item.path === '/admin/agents')
 
-test('the Agents group is Agents, Apps, Computers and Automations, with no Designer item', () => {
+test('Agents, Computers and Apps each keep their content home, with no Designer item', () => {
   assert.ok(agentsGroup, 'agents group exists')
   assert.deepEqual(
     agentsGroup.items.map((item) => [item.path, item.label]),
     [
       ['/admin/agents', 'Agents'],
-      ['/admin/apps', 'Apps'],
-      ['/admin/computers', 'Computers'],
       ['/admin/automations', 'Automations'],
+    ],
+  )
+  assert.deepEqual(
+    ADMIN_NAV.find((group) => group.id === 'connections')?.items
+      .filter((item) => item.path === '/admin/apps')
+      .map((item) => [item.path, item.label]),
+    [['/admin/apps', 'Apps']],
+  )
+  assert.deepEqual(
+    ADMIN_NAV.find((group) => group.id === 'computers')?.items
+      .map((item) => [item.path, item.label]),
+    [
+      ['/admin/personal/computers', 'computers'],
+      ['/admin/computers', 'Computers'],
     ],
   )
   assert.equal(

@@ -73,6 +73,7 @@ export const buildAdminMenuModel = ({
             id: item.path,
             kind: 'row',
             label: t(adminNavItemTranslationKey(item.path) ?? item.label),
+            hint: item.scopeHint ? t(`adminNav.adminNavigation.scopes.${item.scopeHint}`) : undefined,
             leading: item.leading,
             selection: isAdminNavItemActive(item, pathname) ? 'current' : undefined,
             to: item.path,

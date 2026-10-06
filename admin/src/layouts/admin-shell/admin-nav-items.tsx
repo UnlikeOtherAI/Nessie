@@ -38,9 +38,13 @@ export type AdminNavItem = {
   badgeCount?: number;
   badgeLabel?: string;
   badgeTestId?: string;
+  /** The audience named beneath its content group when routes have distinct homes. */
+  scopeHint?: 'personal' | 'team' | 'organisation' | 'teamOrOrganisation';
 };
 
-export type AdminNavGroupId = 'agents' | 'clients' | 'personal' | 'organisation' | 'advanced';
+export type AdminNavGroupId =
+  | 'agents' | 'computers' | 'billing' | 'security' | 'keys' | 'connections'
+  | 'preferences' | 'people' | 'models' | 'usage' | 'clients' | 'advanced';
 
 export type AdminNavGroup = {
   id: AdminNavGroupId;
@@ -58,46 +62,98 @@ export type AdminNavGroup = {
 
 const ownerOrAdmin = ({ isAdmin, isOwner }: AdminNavViewer): boolean => isOwner || isAdmin;
 
+const personalAdminItem = (labelKey: (typeof SETTINGS_NAV)[number]['labelKey']): AdminNavItem => {
+  const item = SETTINGS_NAV.find((candidate) => candidate.labelKey === labelKey)
+  if (!item) throw new Error(`Missing personal settings entry: ${labelKey}`)
+  return {
+    path: personalSettingsPath(item.path, '/admin/personal/profile'),
+    label: item.labelKey,
+    leading: item.leading,
+    scopeHint: 'personal',
+    visibleTo: (viewer) => isSettingsNavItemVisible(item, {
+      billingAvailable: viewer.billingAvailable ?? false,
+    }),
+  }
+}
+
 export const ADMIN_NAV: AdminNavGroup[] = [
   {
-    // Everyone's: the agents they can use, and what agents use. A member opens
-    // Admin and lands here.
+    // What people use to configure and operate agents.
     id: 'agents',
     heading: 'Agents',
+    collapsedByDefault: true,
     items: [
       { path: '/admin/agents', label: 'Agents', leading: { icon: 'person' } },
-      { path: '/admin/apps', label: 'Apps', leading: { icon: 'apps' } },
-      { path: '/admin/computers', label: 'Computers', leading: { icon: 'computer' } },
       { path: '/admin/automations', label: 'Automations', leading: { icon: 'automations' } },
     ],
   },
   {
-    id: 'clients',
-    heading: 'Clients',
+    id: 'computers',
+    heading: 'Computers',
+    collapsedByDefault: true,
     items: [
-      { path: '/comms/accounts', label: 'Channels', leading: { icon: 'channel' } },
-      { path: '/comms/saved-replies', label: 'Saved replies', leading: { icon: 'savedReplies' } },
-      { path: '/comms/crm-settings', label: 'Customer records', leading: { icon: 'database' } },
+      personalAdminItem('computers'),
+      { path: '/admin/computers', label: 'Computers', leading: { icon: 'computer' }, scopeHint: 'team' },
     ],
   },
   {
-    id: 'personal',
-    heading: 'Personal',
-    items: SETTINGS_NAV.map((item) => ({
-      path: personalSettingsPath(item.path, '/admin/personal/profile'),
-      label: item.labelKey,
-      leading: item.leading,
-      visibleTo: (viewer) => isSettingsNavItemVisible(item, {
-        billingAvailable: viewer.billingAvailable ?? false,
-      }),
-    })),
+    id: 'billing',
+    heading: 'Billing',
+    collapsedByDefault: true,
+    items: [
+      personalAdminItem('usage'),
+      { path: '/admin/billing', label: 'Credits and billing', visibleTo: ownerOrAdmin, leading: { icon: 'credits' }, scopeHint: 'organisation' },
+    ],
   },
   {
-    // The organisation's administration. The group renders whenever any item
-    // is visible, so a member on an SSO session — who reads their own teams'
-    // rosters, as they always have — sees "Organisation · People".
-    id: 'organisation',
-    heading: 'Organisation',
+    id: 'security',
+    heading: 'Security',
+    collapsedByDefault: true,
+    items: [
+      personalAdminItem('security'),
+      {
+        path: '/admin/security', label: 'Security',
+        visibleTo: ({ canManageOrganization, isAdmin, isOwner }) => isOwner || isAdmin || canManageOrganization,
+        leading: { icon: 'security' }, scopeHint: 'organisation',
+      },
+    ],
+  },
+  {
+    id: 'keys',
+    heading: 'Access keys',
+    collapsedByDefault: true,
+    items: [
+      personalAdminItem('keys'),
+      { path: '/admin/keys', label: 'Keys', organizationAdminOnly: true, leading: { icon: 'lock' }, scopeHint: 'teamOrOrganisation' },
+    ],
+  },
+  {
+    id: 'connections',
+    heading: 'Apps and connections',
+    collapsedByDefault: true,
+    items: [
+      { path: '/admin/apps', label: 'Apps', leading: { icon: 'apps' } },
+      personalAdminItem('google'),
+      personalAdminItem('hubspot'),
+      personalAdminItem('accounts'),
+      { path: '/admin/connections', label: 'Company connections', visibleTo: ownerOrAdmin, leading: { icon: 'connections' }, scopeHint: 'teamOrOrganisation' },
+    ],
+  },
+  {
+    id: 'preferences',
+    heading: 'Preferences',
+    collapsedByDefault: true,
+    items: [
+      personalAdminItem('profile'),
+      personalAdminItem('notifications'),
+      personalAdminItem('appearance'),
+      personalAdminItem('status'),
+    ],
+  },
+  {
+    id: 'people',
+    heading: 'People',
+    collapsedByDefault: true,
     items: [
       {
         // What needs a decision, for the people who make them: the
@@ -123,37 +179,36 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         visibleTo: ({ canManageOrganization }) => canManageOrganization,
         leading: { icon: 'organisation' },
       },
+    ],
+  },
+  {
+    id: 'models',
+    heading: 'AI models',
+    collapsedByDefault: true,
+    items: [
       { path: '/admin/models', label: 'AI models', visibleTo: ownerOrAdmin, leading: { icon: 'aiModels' } },
+    ],
+  },
+  {
+    id: 'usage',
+    heading: 'Usage and limits',
+    collapsedByDefault: true,
+    items: [
       {
-        path: '/admin/connections',
-        label: 'Company connections',
-        visibleTo: ownerOrAdmin,
-        leading: { icon: 'connections' },
-      },
-      // Writing an organisation key requires management access (`canManageSecretScope`
-      // refuses every scope above personal to anyone else), so the doorway is.
-      { path: '/admin/keys', label: 'Keys', organizationAdminOnly: true, leading: { icon: 'lock' } },
-      // Credit budgets belong to UOA's current billing manager; local storage
-      // quotas and private operational metering keep their own server gates.
-      { path: '/admin/usage', label: 'Usage and limits',
+        path: '/admin/usage', label: 'Usage and limits',
         visibleTo: (viewer) => ownerOrAdmin(viewer) || viewer.canManageBilling === true,
-        leading: { icon: 'barChart' } },
-      {
-        path: '/admin/billing',
-        label: 'Credits and billing',
-        visibleTo: ownerOrAdmin,
-        leading: { icon: 'credits' },
+        leading: { icon: 'barChart' }, scopeHint: 'organisation',
       },
-      {
-        // The audit log keeps its organisation management gate inside
-        // its tab, and organisation administrators reach the programs signed in
-        // as people, Allow pairing and revocation, as before.
-        path: '/admin/security',
-        label: 'Security',
-        visibleTo: ({ canManageOrganization, isAdmin, isOwner }) =>
-          isOwner || isAdmin || canManageOrganization,
-        leading: { icon: 'security' },
-      },
+    ],
+  },
+  {
+    id: 'clients',
+    heading: 'Client tools',
+    collapsedByDefault: true,
+    items: [
+      { path: '/comms/accounts', label: 'Channels', leading: { icon: 'channel' } },
+      { path: '/comms/saved-replies', label: 'Saved replies', leading: { icon: 'savedReplies' } },
+      { path: '/comms/crm-settings', label: 'Customer records', leading: { icon: 'database' } },
     ],
   },
   {
