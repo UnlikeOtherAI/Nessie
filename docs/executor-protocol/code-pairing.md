@@ -1,0 +1,89 @@
+# Machine-first code pairing
+
+Back to the [executor protocol overview](overview.md#42-machine-first-pairing).
+The person-facing guide is [executor pairing](../executor-pairing.md).
+
+1. The machine enters pairing mode in Nessie Executor or its interactive CLI.
+   It prepares an Ed25519 key and signed descriptor in owner-only local state
+   before asking for a code. The private key and selected workspace stay local.
+2. A signed start request registers the machine before any organisation is
+   chosen. The server returns **eight digits**, including any leading zero,
+   with a ten-minute lifetime. The code locates this attempt; it cannot
+   authenticate a daemon or replace the registered public key.
+3. In **Admin › Computers › Pair a computer**, a signed-in person enters the
+   code. It shows
+   the machine and fingerprint, asks for organisation/team and existing access
+   scope, and requires fingerprint confirmation before the claim.
+4. **The claim is the pairing.** In one transaction it consumes the code,
+   takes the machine key's lock and refuses a key already bound to another
+   executor row, creates the executor with the code's public key and
+   fingerprint bound, sets it `offline`, and records `confirmedAt`. Audit
+   records `executor.pairing.claimed` (the person) and
+   `executor.pairing.confirmed` (the activation). The claimant's authority is
+   resolved live before the transaction, so a revoked membership or a team the
+   person no longer belongs to refuses the claim. Private scope initially
+   assigns the claimant as its human administrator. Project and organisation
+   scopes keep their existing entitlement rules. Team selection does not
+   invent a new team access scope. There is no confirmation on the machine.
+5. Signed machine polling answers `waiting`, `confirmed`, `expired` or
+   `rejected`. `confirmed` carries the claiming organisation and team, resolved
+   live through the claimant's identity; the machine then durably saves paired
+   state before discarding its preparation record, starts its daemon, and shows
+   **Connected to** that organisation and team with a one-click **Remove**. A
+   lost answer is simply the next poll.
+6. The executor stays `offline` until normal signed daemon presence succeeds;
+   only then is it online. The website waits for that.
+
+The machine's decision endpoints remain for clients released before the claim
+activated pairings. `POST /confirm` answers an already activated claim with a
+matching digest by repeating `confirmed`, idempotently, and changes nothing.
+`reject` and `cancel` close the attempt: before a claim they retire the code;
+after one they revoke the executor the claim created with the same fence as a
+sign-off (sessions stop, leases and standing policies end, the holders are
+told) and audit `executor.pairing.rejected`. From the person's side both mean
+"this computer said no to that team".
+
+**Security trade-off.** With no confirmation on the machine, anyone who learns
+a live code within its ten minutes can attach that machine to their own team:
+the code is the only thing that ties the person to the machine. What bounds
+it: a code lives ten minutes and works once; one key has at most one live
+code; preview and claim are limited per account and per source address, and
+the limiter fails closed; the claimant must be a current member with authority
+over the scope they choose; and the machine says which organisation and team
+took it, selects that team, and offers **Remove**, which signs off and revokes
+the executor at once. What it does not bound: a code read over someone's
+shoulder or copied from a shared screen during those ten minutes. Show the code
+only to the person pairing.
+
+**Retention.** A code row lives until its expiry plus 24 hours, so a client
+that polls late still hears `confirmed`, `expired` or `rejected`. The API
+maintenance loop (`sweepExecutorPairingCodes`, under its own sweep lock, every
+five minutes) deletes rows past that window in bounded batches along the
+`expires_at` index, whether they were claimed, cancelled or never used;
+deleting a code never touches the executor it activated. The same sweep
+revokes, in every organisation, any executor left in `pending_pairing` by a
+code claimed before claims activated pairings, once that code has expired.
+
+Minting is rate-limited by source, and preview/claim share per-account and
+per-source limits backed by the distributed rate limiter. Codes are single-use;
+concurrent claims cannot produce two executors, and a second claim of the same
+code by anyone but the same person repeating the same claim is refused.
+Polling and decisions require
+fresh domain-separated machine proofs. See the authoritative request/response
+schemas in `packages/schemas/src/executor-pairing-code.ts`.
+
+An existing local pairing is shown by its organisation and team before a
+replacement is offered. Replacement requires explicit local agreement and a
+proof from the old machine key; it revokes the old executor instead of leaving
+an abandoned active row. Several teams on one machine remain deferred.
+
+Organisation and team names are live projections from UOA for SSO-bound
+installs. Only stable references are retained; pairing creates no duplicate
+identity, membership, or organisation hierarchy store. An unbound install uses
+its existing local organisation and team authority.
+
+The older enrollment endpoints remain an operator/older-client protocol;
+the current website, tray and menu bar no longer present invitations or shell
+commands. Legacy confirmation cannot activate a code claim because it has no
+`ExecutorEnrollment` record.
+
