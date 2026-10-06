@@ -23,7 +23,9 @@ type ComputersTableProps = {
  * and what is running sit beside the name so "can it be used now?" is
  * answered without opening the row.
  */
-export const ComputersTable = ({ computers, empty, loading = false, now, onOpen, onPrewarm, teamName }: ComputersTableProps) => {
+export const ComputersTable = ({
+  computers, empty, loading = false, now, onOpen, onPrewarm, teamName,
+}: ComputersTableProps) => {
   const { t } = useTranslation('computersHome')
   const words = useComputerWords()
   return <DataTable

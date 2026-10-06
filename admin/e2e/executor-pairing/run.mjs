@@ -154,8 +154,9 @@ try {
     // A fresh opening starts empty.
     dialog = await openToCode(page)
     assert.equal(await dialog.getByRole('textbox').first().inputValue(), '')
+    await dialog.getByRole('textbox').first().focus()
     await page.keyboard.press('Escape')
-    assert.equal(await page.getByRole('dialog').count(), 0)
+    await page.getByRole('dialog').waitFor({ state: 'detached' })
 
     // A computer that does not answer: what to check, after about a minute; one that cancels: a new code.
     await page.clock.install()
