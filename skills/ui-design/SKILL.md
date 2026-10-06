@@ -70,13 +70,14 @@ this file is about what goes on a screen and why.
 - A titled group of controls is a `Section` (no frame). A card is only for
   something that must read as one object. No nesting: a card never contains a
   card, a box never sits in a box.
-- The header's rule sits directly under the title row (back, eyebrow, mark,
-  title, actions). A status pill, a description sentence and the tab strip go
-  **below** the rule, at the top of the page body, never inside the header
-  above it. Pass nothing to `ScreenHeader`'s `subtitleContent` or `tabs` slots.
-- A detail page's header carries the thing's own mark in the header's leading
-  slot — a person's or agent's avatar, a project's mark, a computer's OS logo —
-  on every detail page, never on some.
+- **The title row holds exactly four things: Back, the thing's icon, the
+  title, and the action buttons. Nothing else.** No eyebrow, no status pill,
+  no description, no tab strip. The header's rule sits directly under that
+  row. The status pill, the one-line description and the tab strip go
+  **below** the rule, at the top of the page body, in that order. Pass nothing
+  to `ScreenHeader`'s `eyebrow`, `subtitleContent` or `tabs` slots.
+- The icon is the thing's own mark — a person's or agent's avatar, a project's
+  mark, a computer's OS logo — on every detail page, never on some.
 - A status and a time never contradict: something that is Online has no
   "last seen"; last seen appears only when it is not connected.
 - A picture of another app's screen is an example and must look like one: draw
