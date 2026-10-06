@@ -247,32 +247,32 @@
   "invalidExpression": "Neplatný výraz",
   "classifier": "Klasifikátor",
   "classify": {
-    "toolbarSection": "Nechat rozhodnout Jev",
+    "toolbarSection": "Nechat rozhodnout klasifikátor",
     "kind": {
       "choice": "Vybrat jednu možnost",
       "yes_no": "Ano, nebo ne",
       "score": "Skóre"
     },
     "kindHelp": {
-      "choice": "Jev vybere jeden z výsledků, které pojmenujete.",
-      "yes_no": "Jev určí pravděpodobnost od 0 do 100 %, že odpověď je ano.",
-      "score": "Jev to ohodnotí na vaší stupnici od 0 do 100."
+      "choice": "Vybere jeden z výsledků, které pojmenujete.",
+      "yes_no": "Určí pravděpodobnost od 0 do 100 %, že odpověď je ano.",
+      "score": "Ohodnotí to na vaší stupnici od 0 do 100."
     },
     "kindMeta": {
-      "choice": "Jev · možnosti",
-      "yes_no": "Jev · ano, nebo ne",
-      "score": "Jev · skóre"
+      "choice": "Možnosti",
+      "yes_no": "Ano, nebo ne",
+      "score": "Skóre"
     },
     "defaultLabel": {
       "choice": "Zvolit cestu",
       "yes_no": "Brána",
       "score": "Skóre"
     },
-    "question": "Otázka pro Jev",
-    "questionPlaceholder": "O čem má Jev rozhodnout? Například: co tento požadavek potřebuje?",
+    "question": "Otázka",
+    "questionPlaceholder": "O čem se má rozhodnout? Například: co tento požadavek potřebuje?",
     "answerType": "Typ odpovědi",
-    "source": "Co Jev čte (volitelné)",
-    "sourceHelp": "Když pole necháte prázdné, Jev přečte vstup běhu a výstupy všech předchozích kroků.",
+    "source": "Co se čte (volitelné)",
+    "sourceHelp": "Když pole necháte prázdné, přečte se vstup běhu a výstupy všech předchozích kroků.",
     "outcomes": "Výsledky",
     "outcomeName": "Název výsledku {{index}}",
     "outcomeNamePlaceholder": "Pojmenujte výsledek",
@@ -284,13 +284,13 @@
     "thenContinue": "Pokračovat vlastní cestou",
     "thenStop": "Tady skončit",
     "minimumConfidence": "Minimální jistota (%)",
-    "minimumConfidenceHelp": "Pod touto hodnotou je odpověď „Není jisté“. Při 0 se vždy použije nejlepší odhad Jev.",
-    "whenUnsure": "Když si Jev není jistý",
+    "minimumConfidenceHelp": "Pod touto hodnotou je odpověď „Není jisté“. Při 0 se vždy použije nejlepší odhad.",
+    "whenUnsure": "Když si klasifikátor není jistý",
     "unsure": "Není jisté",
     "yes": "Ano",
     "no": "Ne",
     "threshold": "Ano od (%)",
-    "thresholdHelp": "Odpověď je ano, když pravděpodobnost podle Jev dosáhne této hodnoty.",
+    "thresholdHelp": "Odpověď je ano, když pravděpodobnost dosáhne této hodnoty.",
     "yesMeans": "Co se počítá jako ano (volitelné)",
     "yesMeansPlaceholder": "Například: někdo je zablokovaný",
     "noMeans": "Co se počítá jako ne (volitelné)",
@@ -298,7 +298,7 @@
     "whenYes": "Když je odpověď ano",
     "whenNo": "Když je odpověď ne",
     "levels": "Stupnice",
-    "levelsHelp": "Podle čeho Jev hodnotí, od nejnižšího stupně. Výsledek se převede na 0–100.",
+    "levelsHelp": "Podle čeho se hodnotí, od nejnižšího stupně. Výsledek se převede na 0–100.",
     "levelName": "Stupeň {{index}}",
     "removeLevel": "Odebrat stupeň {{index}}",
     "addLevel": "Přidat stupeň",
@@ -325,7 +325,7 @@
     "problem": {
       "instructions": "Napište otázku — bez ní se uložení nezdaří.",
       "outcomeNames": "Každý výsledek potřebuje název.",
-      "duplicateNames": "Dva výsledky mají stejný název. Jev se ptá podle názvu, proto musí být každý jiný.",
+      "duplicateNames": "Dva výsledky mají stejný název. Klasifikátor se ptá podle názvu, proto musí být každý jiný.",
       "levels": "Každý stupeň stupnice potřebuje popis.",
       "bandOrder": "Rozsahy musí začínat na 0 a každý musí začínat výš než předchozí.",
       "pathOut": "Alespoň jeden výsledek musí pokračovat — klasifikátor, kde vše končí, nikam nevede."

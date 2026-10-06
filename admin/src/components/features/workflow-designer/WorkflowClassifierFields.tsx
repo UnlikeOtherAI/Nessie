@@ -25,8 +25,8 @@ import { Notice } from '../../primitives/Notice'
 import { TabBar } from '../../primitives/TabBar'
 
 /**
- * The classifier's inspector: the question for Jev, the answer type, what Jev
- * reads, and the outcomes — each of which either continues along its own
+ * The classifier's inspector: the question, the answer type, what the
+ * classifier reads, and the outcomes — each of which either continues along its own
  * connector on the card or stops the workflow there.
  */
 

@@ -28,7 +28,7 @@ test('classify is an executable step type', () => {
   assert.ok((WORKFLOW_EXECUTABLE_STEP_TYPE_IDS as readonly string[]).includes('classify'))
 })
 
-test('a choice offers one port per option and asks Jev by the names a person typed', () => {
+test('a choice offers one port per option and asks by the names a person typed', () => {
   const config = parse(choice)
   assert.deepEqual(listWorkflowClassifierPorts(config).map((port) => port.id), ['complex', 'research', 'nothing'])
   assert.deepEqual(buildWorkflowClassifierQuestion(config), {

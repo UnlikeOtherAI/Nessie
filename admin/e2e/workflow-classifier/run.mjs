@@ -10,7 +10,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * The classifier step in the real workflow designer, over a stubbed API
  * (docs/standards/workflow-classifier.md). What it pins:
  *
- * - the toolbar's Classifier menu offers Jev's three answer types, and each
+ * - the toolbar's Classifier menu offers the three answer types, and each
  *   places a card already set up for it;
  * - a card has one connector per outcome that continues; an outcome set to
  *   stop loses its connector and is named in the card's footer, and the
@@ -100,11 +100,11 @@ try {
 
   // --- Pick one option: three outcomes, one of which stops -----------------
   await open(page)
-  await page.getByRole('button', { name: 'Ask Jev to decide' }).first().click()
+  await page.getByRole('button', { name: 'Let a classifier decide' }).first().click()
   assert.deepEqual(
     await page.getByRole('menuitem').evaluateAll((nodes) => nodes.map((node) => node.textContent?.split(' — ')[0])),
     ['Pick one option', 'Yes or no', 'Score'],
-    'the Classifier menu offers the three answer types Jev supports',
+    'the Classifier menu offers the three answer types',
   )
   await page.getByRole('menuitem', { name: /^Pick one option/ }).click()
   const triage = 'What does it need?'
@@ -117,7 +117,7 @@ try {
     'a classifier has no connector that is not an outcome',
   )
 
-  await page.getByLabel('Question for Jev').fill('Co tahle žádost potřebuje? Count slang and mispelled requests too.')
+  await page.getByLabel('Question', { exact: true }).fill('Co tahle žádost potřebuje? Count slang and mispelled requests too.')
   await page.getByLabel('Name of outcome 1').fill('Needs a specialist')
   await page.getByLabel('When to choose Needs a specialist').fill('Hard, risky or multi-step.')
   await page.getByLabel('Name of outcome 2').fill('Needs research')
@@ -199,11 +199,11 @@ try {
 
   // --- Yes or no: a gate with a single path out ----------------------------
   await open(page)
-  await addNode(page, 'Ask Jev to decide', /^Yes or no/)
+  await addNode(page, 'Let a classifier decide', /^Yes or no/)
   assert.equal(await card(page, 'Gate').locator('[data-workflow-port]').count(), 1, 'a gate has one connector')
   assert.equal(await card(page, 'Gate').locator('[data-workflow-port="yes"]').count(), 1)
   await card(page, 'Gate').getByText('Stops on: No', { exact: true }).waitFor()
-  await page.getByLabel('Question for Jev').fill('Is this worth waking an agent for?')
+  await page.getByLabel('Question', { exact: true }).fill('Is this worth waking an agent for?')
   await page.getByLabel('Yes from (%)').fill('80')
   await page.getByLabel('What counts as yes (optional)').fill('A customer is blocked or money is at risk.')
   await addNode(page, 'Top-level agents', /^Specialist/)
@@ -226,9 +226,9 @@ try {
 
   // --- Score: one connector per range of 0–100 ----------------------------
   await open(page)
-  await addNode(page, 'Ask Jev to decide', /^Score/)
+  await addNode(page, 'Let a classifier decide', /^Score/)
   assert.equal(await card(page, 'Score').locator('[data-workflow-port]').count(), 2)
-  await page.getByLabel('Question for Jev').fill('How urgent is this request?')
+  await page.getByLabel('Question', { exact: true }).fill('How urgent is this request?')
   await page.getByLabel('Level 1', { exact: true }).fill('Can wait')
   await page.getByLabel('Level 2', { exact: true }).fill('Needs an answer now')
   await page.getByLabel('Name of range 1').fill('Later')

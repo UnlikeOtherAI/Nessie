@@ -26,8 +26,8 @@ sink. Installations using a direct provider endpoint must configure Ledger
 before enabling the policy. The classifier remains separate from the agent's
 generative model and the utility model used by other subsystems.
 
-A workflow's classifier step reaches Jev by the same path and also asks its
-yes/no and score questions; that step is specified in
+A workflow's classifier step reaches the same model by the same path and also
+asks its yes/no and score questions; that step is specified in
 [workflow-classifier.md](workflow-classifier.md).
 
 Jev also judges every human turn in a one-on-one room — one person and one

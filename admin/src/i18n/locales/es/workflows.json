@@ -247,32 +247,32 @@
   "invalidExpression": "Expresión no válida",
   "classifier": "Clasificador",
   "classify": {
-    "toolbarSection": "Dejar que Jev decida",
+    "toolbarSection": "Dejar que decida un clasificador",
     "kind": {
       "choice": "Elegir una opción",
       "yes_no": "Sí o no",
       "score": "Puntuación"
     },
     "kindHelp": {
-      "choice": "Jev elige uno de los resultados que nombres.",
-      "yes_no": "Jev indica la probabilidad, de 0 a 100 %, de que la respuesta sea sí.",
-      "score": "Jev lo valora en tu escala, de 0 a 100."
+      "choice": "Elige uno de los resultados que nombres.",
+      "yes_no": "Indica la probabilidad, de 0 a 100 %, de que la respuesta sea sí.",
+      "score": "Lo valora en tu escala, de 0 a 100."
     },
     "kindMeta": {
-      "choice": "Jev · opciones",
-      "yes_no": "Jev · sí o no",
-      "score": "Jev · puntuación"
+      "choice": "Opciones",
+      "yes_no": "Sí o no",
+      "score": "Puntuación"
     },
     "defaultLabel": {
       "choice": "Elegir un camino",
       "yes_no": "Filtro",
       "score": "Puntuación"
     },
-    "question": "Pregunta para Jev",
-    "questionPlaceholder": "¿Qué debe decidir Jev? Por ejemplo: ¿qué necesita esta solicitud?",
+    "question": "Pregunta",
+    "questionPlaceholder": "¿Qué hay que decidir? Por ejemplo: ¿qué necesita esta solicitud?",
     "answerType": "Tipo de respuesta",
-    "source": "Qué lee Jev (opcional)",
-    "sourceHelp": "Déjalo vacío para que Jev lea la entrada de la ejecución y la salida de cada paso anterior.",
+    "source": "Qué se lee (opcional)",
+    "sourceHelp": "Déjalo vacío para leer la entrada de la ejecución y la salida de cada paso anterior.",
     "outcomes": "Resultados",
     "outcomeName": "Nombre del resultado {{index}}",
     "outcomeNamePlaceholder": "Pon nombre a este resultado",
@@ -284,13 +284,13 @@
     "thenContinue": "Continuar por su propio camino",
     "thenStop": "Detenerse aquí",
     "minimumConfidence": "Confianza mínima (%)",
-    "minimumConfidenceHelp": "Por debajo, la respuesta es «No está claro». Con 0 siempre se toma la mejor estimación de Jev.",
-    "whenUnsure": "Cuando Jev no está seguro",
+    "minimumConfidenceHelp": "Por debajo, la respuesta es «No está claro». Con 0 siempre se toma la mejor estimación.",
+    "whenUnsure": "Cuando el clasificador no está seguro",
     "unsure": "No está claro",
     "yes": "Sí",
     "no": "No",
     "threshold": "Sí a partir de (%)",
-    "thresholdHelp": "La respuesta es sí cuando la probabilidad de sí según Jev alcanza este valor.",
+    "thresholdHelp": "La respuesta es sí cuando la probabilidad de sí alcanza este valor.",
     "yesMeans": "Qué cuenta como sí (opcional)",
     "yesMeansPlaceholder": "Por ejemplo: alguien está bloqueado",
     "noMeans": "Qué cuenta como no (opcional)",
@@ -298,7 +298,7 @@
     "whenYes": "Cuando la respuesta es sí",
     "whenNo": "Cuando la respuesta es no",
     "levels": "Escala",
-    "levelsHelp": "Aquello sobre lo que Jev valora, del nivel más bajo al más alto. El resultado se lleva a 0–100.",
+    "levelsHelp": "Aquello sobre lo que se valora, del nivel más bajo al más alto. El resultado se lleva a 0–100.",
     "levelName": "Nivel {{index}}",
     "removeLevel": "Quitar el nivel {{index}}",
     "addLevel": "Añadir nivel",
@@ -325,7 +325,7 @@
     "problem": {
       "instructions": "Escribe la pregunta: sin ella no se podrá guardar.",
       "outcomeNames": "Cada resultado necesita un nombre.",
-      "duplicateNames": "Dos resultados comparten nombre. A Jev se le pregunta por nombre, así que cada uno debe ser distinto.",
+      "duplicateNames": "Dos resultados comparten nombre. Al clasificador se le pregunta por nombre, así que cada uno debe ser distinto.",
       "levels": "Cada nivel de la escala necesita una descripción.",
       "bandOrder": "Los rangos deben empezar en 0 y cada uno debe empezar por encima del anterior.",
       "pathOut": "Al menos un resultado debe continuar: un clasificador en el que todo se detiene no lleva a ninguna parte."

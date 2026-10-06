@@ -31,7 +31,7 @@ type WorkflowClassifierPortsProps = {
   stepRun?: WorkflowStepRunRecord
 }
 
-/** The outcome a finished test run took, with the value Jev gave it. */
+/** The outcome a finished test run took, with the value the classifier gave it. */
 const readTakenOutcome = (stepRun: WorkflowStepRunRecord | undefined) => {
   const output = stepRun?.status === 'completed' && stepRun.output && typeof stepRun.output === 'object'
     ? (stepRun.output as Record<string, unknown>)
