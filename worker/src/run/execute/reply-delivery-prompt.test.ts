@@ -53,12 +53,13 @@ test('delivery location is platform context and never requires a sending tool', 
 for (const request of ['try again', 'tak to zkus znovu', 'cmon retry pls']) {
   test(`current delivery facts follow old refusal history and precede the current request: ${request}`, () => {
     const context = makeContext('Morning Joke')
+    const now = new Date('2026-10-07T22:08:14.084Z')
     const history = [
       { role: 'user' as const, content: 'Post in the main chat again.' },
       { role: 'assistant' as const, content: 'I cannot post without a sending tool.' },
       { role: 'user' as const, content: request },
     ]
-    const messages = buildModelPrompt(history, context, request, null)
+    const messages = buildModelPrompt(history, context, request, null, { now })
     assert.equal(messages.at(-1)?.content, request)
     assert.equal(providerInputAdapterOf(messages.at(-1)!), 'conversation')
     assert.equal(providerInputAdapterOf(messages[0]!), 'prompt_system')
@@ -67,7 +68,7 @@ for (const request of ['try again', 'tak to zkus znovu', 'cmon retry pls']) {
     assert.match(messages.at(-2)?.content ?? '', /new top-level/)
     assert.equal(messages.filter((message) => message.content?.startsWith('Reply delivery for this run')).length, 1)
     assert.equal(messages.filter((message) => message.role === 'user' && message.content === request).length, 1)
-    const fresh = buildModelPrompt(history.slice(0, -1), context, request, null)
+    const fresh = buildModelPrompt(history.slice(0, -1), context, request, null, { now })
     assert.equal(providerInputAdapterOf(fresh.at(-1)!), 'direct_prompt')
     const textTurns = (turns: typeof messages) => turns.map(({ role, content }) => ({ role, content }))
     assert.deepEqual(textTurns(fresh), textTurns(messages), 'a separately appended prompt receives the same delivery facts')
