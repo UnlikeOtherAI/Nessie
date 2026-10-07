@@ -61,6 +61,9 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
       throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'The admitted assignment hash does not match', 409)
     }
     const lineage = frozen.sourceLineage
+    if (!await prisma.message.findFirst({ where: { id: lineage.sourceMessageId, deletedAt: null }, select: { id: true } })) {
+      throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'The assignment source message is unavailable', 403)
+    }
     if (viewer.userId === null) {
       if (!lineage.sourceTaskId || !('taskId' in row) || lineage.sourceTaskId !== row.taskId
         || lineage.basis.some((b) => b.scopeType !== 'project' || b.scopeId !== row.projectId)
@@ -68,9 +71,7 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
         throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'Ticket source is outside this actor’s authority', 403)
       }
     } else {
-      if (!await prisma.message.findFirst({ where: { id: lineage.sourceMessageId, deletedAt: null },
-        select: { id: true } })
-        || !await canUserReadRunDerivedRecord(prisma, { organizationId: row.organizationId,
+      if (!await canUserReadRunDerivedRecord(prisma, { organizationId: row.organizationId,
           userId: viewer.userId, uoaIdentity: context.actionContext.uoaIdentity, runId: lineage.sourceRunId })) {
         throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'A required assignment source is no longer readable', 403)
       }

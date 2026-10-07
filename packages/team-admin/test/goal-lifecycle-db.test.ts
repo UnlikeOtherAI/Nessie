@@ -80,7 +80,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
 databaseTest('database owner locks serialize overlapping root reservations and cross-owner thread claims', async () => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `goal-lock-${randomUUID()}` } })
-  const user = await prisma.user.create({ data: { email: `goal-lock-${randomUUID()}@example.test` } })
+  const user = await prisma.user.create({ data: { email: `goal-lock-${randomUUID()}@example.test`, displayName: 'Goal lock owner' } })
   try {
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Goal locks' } })
     const channel = await prisma.channel.create({ data: { organizationId: organization.id,

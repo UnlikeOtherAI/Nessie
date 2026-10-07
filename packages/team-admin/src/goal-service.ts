@@ -142,6 +142,11 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
   const amendment = input.action === 'amend' && input.spec && input.sourceRunId
     ? await admitGoalRevision(prisma, context, { sourceRunId: input.sourceRunId,
         threadId, agentId, revision: input.revision + 1, spec: input.spec }) : null
+  if (amendment && owner.kind === 'ticket_work' && 'taskId' in row) {
+    const task = await prisma.task.findUniqueOrThrow({ where: { id: row.taskId }, select: { updatedAt: true } })
+    amendment.sourceLineage.sourceTaskId = row.taskId
+    amendment.sourceLineage.sourceTaskRevision = task.updatedAt.toISOString()
+  }
   await prisma.$transaction(async (tx) => {
     await lockGoal(tx, owner)
     const current = await readGoalRow(tx, owner)
@@ -211,10 +216,10 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
         reason: completed ? 'goal_completed' : 'goal_stopped',
         by: context.actor.actorType === 'user' ? context.actor.actorId : `agent:${context.actor.actorId}` })
     }
-    if (input.action === 'stop' || input.action === 'pause') {
+    if (input.action === 'stop' || input.action === 'pause' || input.action === 'amend') {
       const now = new Date()
       await tx.run.updateMany({ where: { goalBudgetRootRunId: goal.budgetRootRunId,
-        status: 'running' }, data: input.action === 'pause'
+        status: 'running' }, data: input.action !== 'stop'
         ? { pauseRequestedAt: now, pauseRequestedByUserId: context.actor.actorId }
         : { cancelRequestedAt: now, cancelRequestedByUserId: context.actor.actorId } })
       const pending = await tx.run.findMany({ where: { goalBudgetRootRunId: goal.budgetRootRunId,

@@ -27,6 +27,8 @@ export const GoalControls = ({ goal }: { goal: GoalView }) => {
       {goal.canStop ? <button className="admin-button admin-button-secondary admin-button-compact"
         disabled={control.isPending} type="button" onClick={() => press('stop')}>{t('goal.stop')}</button> : null}
     </div>
+    {goal.canStop && goal.criteria.length ? <p className="text-xs text-[color:var(--tx2)]">
+      {t('goal.amendHint')}</p> : null}
     {failure ? <p role="alert" className="text-xs text-[color:var(--danger-text)]">{failure}</p> : null}
   </div>
 }

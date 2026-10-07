@@ -25,9 +25,12 @@ export const GOAL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description: 'Only update the goal bound to this run. Complete requires every required criterion id, result and '
       + 'persisted evidence. A fluent summary does not settle unresolved access/helpers/questions. For a text answer, '
       + 'supply answer to persist it first; then complete with its returned messageId. A file is unnecessary. '
-      + 'The model may not resume user pause, change scope or increase allowance. A wait names its durable dependency.',
+      + 'The model may not resume user pause or increase allowance. Amend scope only when the current live person '
+      + 'explicitly asks for that change; ambiguous requests need clarification. Preserve original requirements and '
+      + 'stable criterion ids unless expressly changed. Amendment is unavailable to background runs and helpers. '
+      + 'A wait names its durable dependency.',
     parameters: { type: 'object', properties: { owner, revision: { type: 'integer', minimum: 1 },
-      action: { type: 'string', enum: ['complete', 'blocked', 'waiting'] }, answer: { type: 'string' },
+      action: { type: 'string', enum: ['complete', 'blocked', 'waiting', 'amend'] }, answer: { type: 'string' }, spec,
       suspension: { type: 'object', properties: {
         reason: { type: 'string', enum: ['blocked', 'helper', 'question', 'approval', 'access'] },
         detail: { type: 'string' }, dependencyId: { type: 'string' },
