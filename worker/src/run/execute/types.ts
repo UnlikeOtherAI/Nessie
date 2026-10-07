@@ -86,6 +86,7 @@ export type RunContext = {
   assertContextSources?: () => Promise<void>
   admitProviderContext?: (messages: import('@nessie/runtime').ProviderMessage[]) => Promise<import('@nessie/runtime').ProviderMessage[]>
   workerModelSnapshot?: import("@nessie/schemas").WorkerModelSnapshot
+  workerAssignment?: import('@nessie/schemas').GenericWorkerAssignment
   agent: {
     agentKind: 'personal_assistant' | 'shared'
     systemManaged?: boolean
