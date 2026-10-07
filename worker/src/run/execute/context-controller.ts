@@ -1,6 +1,7 @@
 import { fenceUntrusted } from '@deep/agent'
 import { listReturnedWorkerEvidence, readReturnedWorkerEvidence } from './returned-worker-evidence.js'
 import { listInheritedContextEvidence, readInheritedContextEvidence } from './inherited-context-evidence.js'
+import { retainGoalRevisionArchives } from './context-goal-archive.js'
 import { loadRunContextPolicy } from './context-policy-store.js'
 import {
   admitContextBlock, applyManagedContextEdit, assembleContextManifest, createContextManifest,
@@ -145,6 +146,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   }
   const ensureGoalBlocks = async (): Promise<void> => {
     await refreshGoal()
+    if (goal) await retainGoalRevisionArchives(deps, context.run.id, contextKey, goal)
     if (!goal || !view) return
     const receipt = currentContextSourceReceipt(context)
     const attached = await goalAttachedInstructionContext(deps, payload, context, goal, scope)
