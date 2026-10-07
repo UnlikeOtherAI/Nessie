@@ -240,7 +240,8 @@ Unchanged public source bytes moved into another team are denied by direct and
 inherited evidence reads, successor preparation and root provider admission.
 Explicit room sharing retains its separate live grant: the original is readable
 with the grant and denied after revocation. This exact revision passed all 96
-worker lint/typecheck/build tasks and all five focused `test:context-evidence`+cases, with zero failures, cancellations or skips. The broader 52/103 test counts
+worker lint/typecheck/build tasks and all five focused `test:context-evidence`
+cases, with zero failures, cancellations or skips. The broader 52/103 test counts
 belong to the earlier revision and were not rerun for this narrow source change.
 
 Both stages used the isolated Windows `goals-context-sol-verify` worktree,
