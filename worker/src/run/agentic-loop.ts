@@ -1,3 +1,4 @@
+import { buildLoopResult } from './loop-result.js'
 import type {
   InvocationRecord,
   ProviderMessage,
@@ -6,6 +7,7 @@ import type {
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { resolveLoopCompletion } from './loop-completion.js'
 import { redactMessageContent } from './message-redaction.js'
+import { appendClosedToolExchange, createLoopContextMaintenance, createLoopTranscript } from './loop-working-context.js'
 import {
   createDrainGate,
   createToolExecutionRecorder,
@@ -15,11 +17,7 @@ import {
 } from './loop-resume.js'
 import { createRetryBudget } from './error-classification.js'
 import { callInferenceWithRetry } from './inference-retry.js'
-import {
-  estimateMessagesTokens,
-  estimateToolSchemaTokens,
-  trimConversationToFit,
-} from './context-management.js'
+import { estimateToolSchemaTokens } from './context-management.js'
 import { resolveOutputAdmission } from './output-admission.js'
 import {
   DEFAULT_CACHE_READ_WEIGHT,
@@ -35,11 +33,8 @@ import {
 import {
   buildContextPlan,
   createCompactionGovernor,
-  MAX_COMPACTIONS_PER_RUN,
 } from './context-window.js'
 import { ToolCircuitBreaker } from './circuit-breaker.js'
-import { buildToolImagesMessage } from './tool-images.js'
-import { truncateToolResult } from './tool-util.js'
 import { restoreLoopCounts } from './tool-loop-detection.js'
 import {
   executeToolBatch,
@@ -48,11 +43,8 @@ import {
   type ToolApprovalSuspension,
 } from './tool-batch.js'
 import { type AgenticLoopInput, type LoopResult } from './agentic-loop-types.js'
-import { normalizeLegacyCompactionNotes } from './context-compaction.js'
 import {
-  coverCompactedProviderInput,
   coverProviderInputComponent,
-  deriveProviderInputComponent,
 } from './execute/provenanced-provider-input.js'
 import {
   restoreOutputFinalizationState,
@@ -73,17 +65,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   const { budget, callbacks, executeTool, initialMessages, prepareTool } = input
   const cacheReadWeight = input.cacheReadWeight ?? DEFAULT_CACHE_READ_WEIGHT
   const resume = input.resume ?? null
-  const messages: ProviderMessage[] = normalizeLegacyCompactionNotes(
-    resume?.messages ?? initialMessages,
-  ).map((message) => {
-    const redacted = redactMessageContent(message)
-    return resume
-      ? coverProviderInputComponent(redacted, 'admitted_checkpoint')
-      : deriveProviderInputComponent(message, redacted, 'secret_redaction')
-  })
+  const messages = createLoopTranscript(input)
   const allInvocations: InvocationRecord[] = input.invocationSink ?? []
   if (resume) allInvocations.push(...resume.invocations)
-  // Counts checkpointed under the old loop rule are dropped here.
   const signatureCounts = restoreLoopCounts(resume?.signatureCounts)
   const drainGate: DrainGate = createDrainGate(input.drainSignal)
   const retryBudget = createRetryBudget(6)
@@ -103,29 +87,13 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   let totalToolMs = resume?.toolMs ?? 0
   let spend: SpendTotals = meterSpend(allInvocations, cacheReadWeight)
   let woundDown = resume?.woundDown ?? false
-  // Whether a tool has already put this turn into the conversation — today only
-  // `card_post`. It excuses an empty final answer from the empty-output
-  // recovery. Deliberately not checkpointed: a resumed run simply falls back to
-  // asking the model for a closing sentence, which is the older behaviour.
+  // A delivered card excuses an empty final answer; a resumed run may close it.
   let deliveredToConversation = false
-  // The batch that was dispatching when the previous executor died. Its
-  // assistant message is already in `messages`, so re-entering it is the only
-  // way back into the transcript that does not re-bill the inference that
-  // produced it.
+  // Re-enter the recorded pending batch without repeating its paid inference.
   let resumedToolCalls: ProviderToolCall[] | null = resume?.pendingToolCalls ?? null
-  // A pressed card button's prepared call enters exactly like that batch: its
-  // assistant turn is the one the agent wrote when it posted the card, and it
-  // runs before any inference. When every call succeeds the model is never
-  // asked; anything else continues into the ordinary loop with the results.
-  let preparedBatchPending = false
-  if (!resume && input.preparedToolCalls?.length) {
-    messages.push(coverProviderInputComponent(
-      { content: null, role: 'assistant', toolCalls: input.preparedToolCalls },
-      'prepared_action',
-    ))
-    resumedToolCalls = input.preparedToolCalls
-    preparedBatchPending = true
-  }
+  // A prepared call is part of the admitted transcript and runs before inference.
+  let preparedBatchPending = !resume && !!input.preparedToolCalls?.length
+  if (preparedBatchPending) resumedToolCalls = input.preparedToolCalls!
   // Mirror the governor state into checkpoints so a reclaimed run keeps both
   // the attempt ceiling and the two-iteration cooldown.
   let compactionAttempts = resume?.compactionAttempts ?? 0
@@ -133,9 +101,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   let budgetRecoveryAttempted = resume?.budgetRecoveryAttempted ?? false
   // New checkpoints retain legacy markers during a rolling worker deploy.
   const outputFinalization = restoreOutputFinalizationState(resume ?? {})
-  // The most recent assistant text seen. On a budget-cap stop this is the run's
-  // partial answer: the caller surfaces it (with a "stopped at the limit"
-  // notice) instead of posting nothing, so a capped run is never silent.
+  // Keep the partial answer for every budget/cancel exit.
   let lastAssistantText = resume?.lastAssistantText ?? ''
   const priorElapsedMs = resume?.elapsedMs ?? 0
   const startTime = Date.now()
@@ -218,25 +184,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     pendingApproval: ToolApprovalSuspension | null = null,
     pendingInput: AgentCardSuspension | null = null,
     incompleteReason: LoopResult['incompleteReason'] = null,
-  ): LoopResult => ({
-    cacheReadTokens: spend.cacheReadTokens,
-    cancelled,
-    effectiveTokensUsed: spend.effectiveTokensUsed,
-    exhaustedBudget,
-    incompleteReason,
-    finalText,
-    invocations: allInvocations,
-    iterations,
-    messages,
-    pendingApproval,
-    pendingInput,
-    toolCallsUsed,
-    toolMs: totalToolMs,
-    totalCostCents: spend.totalCostCents,
-    totalTokensUsed: spend.totalTokensUsed,
-    wallclockMs: elapsed(),
-    woundDown,
-  })
+  ): LoopResult => buildLoopResult({ spend, invocations: allInvocations, iterations, messages,
+    toolCallsUsed, toolMs: totalToolMs, wallclockMs: elapsed(), woundDown },
+  exhaustedBudget, finalText, cancelled, pendingApproval, pendingInput, incompleteReason)
+
 
   // A cooperative-cancel probe. Between iterations and after each tool batch the
   // loop asks whether a cancel was requested; if so it stops with any partial
@@ -254,43 +205,12 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     return finish(reason)
   }
 
-  // Fold the elder transcript into a rolling work-state note. Safe here and
-  // only here: the previous tool batch has fully settled, so no group is open.
-  // A failed or unavailable compaction degrades to emergency truncation rather
-  // than letting the transcript grow into a provider overflow.
-  const maintainContext = async (
-    iteration: number,
-    force = false,
-    targetTokens = contextPlan.targetTokens,
-  ): Promise<void> => {
-    // The plan's thresholds already exclude the tool schemas, so only the
-    // transcript is measured against them.
-    const transcriptTokens = estimateMessagesTokens(messages)
-    if (!force && !compactionGovernor.shouldAttempt({
-      iteration, transcriptTokens, triggerTokens: contextPlan.triggerTokens,
-    })) return
-    if (force && compactionAttempts >= MAX_COMPACTIONS_PER_RUN) return
-    compactionGovernor.recordAttempt(iteration)
-    compactionAttempts += 1
-    compactionLastIteration = iteration
-    // Persist before utility work so a crash cannot repeat recovery spending.
-    await checkpoint()
-    if (input.contextController) {
-      const rebuilt = await input.contextController.maintain(messages, targetTokens)
-      messages.splice(0, messages.length, ...rebuilt)
-      await checkpoint()
-      return
-    }
-    const compacted = input.compactContext
-      ? await input
-        .compactContext({ messages, targetTokens })
-        .catch(() => null)
-      : null
-    const rebuilt = compacted ?? trimConversationToFit(messages, targetTokens)
-    const source = [...messages]
-    messages.length = 0
-    messages.push(...coverCompactedProviderInput(source, rebuilt))
-  }
+  const maintainContext = createLoopContextMaintenance(input, {
+    messages, governor: compactionGovernor, getPlan: () => contextPlan,
+    getAttempts: () => compactionAttempts,
+    recordAttempt: iteration => { compactionAttempts += 1; compactionLastIteration = iteration },
+    checkpoint,
+  })
 
   while (true) {
     // Drain before cancel: a stopping worker has already written this run's
@@ -522,23 +442,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     }
     pendingToolResults = toolResults.map(({ acknowledgeDelivery: _ack, ...rest }) => rest)
 
-    for (const tr of toolResults) {
-      // Single truncation chokepoint: every tool result — builtin, MCP, and
-      // `delegate` sub-agent output — is capped here before it enters context.
-      // Builtins pre-truncate in `tools.ts` (idempotent: the marker is
-      // detected and not re-applied); MCP and delegate results have no other
-      // cap, so this is what bounds them (audit F1).
-      messages.push(coverProviderInputComponent({
-        content: truncateToolResult(tr.output) + (tr.evidenceRef ? `\n[Retained evidence: ${tr.evidenceRef}]` : ''),
-        role: 'tool',
-        toolCallId: tr.toolCallId!,
-      }, 'tool_result'))
-      tr.acknowledgeDelivery?.()
-    }
-    // The batch's pictures, as references, in the one turn a provider takes
-    // them on. Its bytes are read in only when a provider input is built.
-    const toolImages = buildToolImagesMessage(toolResults)
-    if (toolImages) messages.push(coverProviderInputComponent(toolImages, 'tool_images'))
+    appendClosedToolExchange(messages, toolResults)
     // The batch is closed: every result is in the transcript, so from here a
     // snapshot resumes at the next iteration rather than re-entering this one.
     markDispatchBoundary(null)
