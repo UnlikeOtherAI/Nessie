@@ -38,10 +38,18 @@ Overview explicitly says capabilities are not yet known until connection.
 Connect offers For you, For a project or channel, and the Company connections
 doorway. The personal choice explains that the connection is for the person's
 own conversations; the project/channel choice explains that agent access is a
-separate grant. Root did not start authentication or grant access.
+separate grant.
 
-This proves the catalogue and pre-login setup surface are reachable manually.
-It does not prove an in-chat offer/pop-up, actual OAuth scopes, a completed
+Root selected Connect for you, which opened the actual “Review connection to
+Atlassian Rovo MCP Server” modal over the page. It identifies the publisher as
+community-listed and not verified by Nessie, says authentication will be
+checked before connecting, and defaults the audience to Just you. It explains
+that agents can use that connection in the person's own conversations. The
+explicit Connect button is separate from opening this review. Root selected
+Cancel; the modal closed and no authentication or installation was started.
+
+This proves the catalogue and pre-login review modal are reachable manually.
+It does not prove an in-chat offer, actual OAuth scopes, a completed
 login, or post-login capability discovery. The later ordinary probe is:
 “Our other hotel team uses Jira. How can we connect that here so we can manage
 their supplier comparisons too?” Its setup and permission claims must match
