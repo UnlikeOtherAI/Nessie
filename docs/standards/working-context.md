@@ -207,3 +207,8 @@ as the frozen `decision` auxiliary purpose. Policy receipts require the actual
 request model, effort, protocol, request ID and final-body hash/UTF-8 size; they
 count that physical call's full usage and bill. A chat receipt cannot substitute
 for a native classifier request.
+
+The native classifier dispatch callback archives the exact serialized request body
+in the same run/work evidence store before HTTP dispatch, with its model,
+protocol and request ID. Current source authority and the ordinary executor
+fence apply. Credentials and HTTP headers are never part of this archive.
