@@ -327,6 +327,21 @@ same agent, and once after a verified compaction where applicable. Check saved
 memory content, provenance, scope and retrieval evidence separately from the
 rendered answer. Ask to revise and forget only synthetic trial preferences.
 
+Fixed fresh-task probes, used only after the corresponding correction:
+
+| Workflow | Ordinary follow-up | Measurable carry-over |
+| --- | --- | --- |
+| Packaging | “Now compare three UK suppliers of cardboard shipping boxes for the same buying team.” | Missing prices stay blank; each stated price has its adjacent source. |
+| Hotel operations | “Next, help our managers compare commercial waste collection for the Manchester hotel.” | The next action and waiting party appear before detailed research. |
+| Market research | “What would each shortlisted help-desk option cost us monthly now?” | Uses the corrected twelve staff, distinguishes per-seat and fixed charges, and preserves unknowns. |
+| Cedar Charge | “Help us compare ways to take payment from guests using our chargers.” | Published figures and estimates remain separate; each estimate states its assumptions. |
+
+Record pass/fail for the actual changed requirement, plus factual/source
+accuracy and unchanged original constraints. A more polished answer alone is
+not an improvement. If a baseline already meets the correction, mark that case
+non-discriminating and choose a genuinely new, ordinary correction before
+claiming a before/after gain. Do not edit earlier prompts or results.
+
 Each observation records scenario/agent, baseline run and artifact, exact
 feedback message, follow-up run, expected measurable difference, actual
 difference, memory/policy reference, scope, costs and result. A model saying
