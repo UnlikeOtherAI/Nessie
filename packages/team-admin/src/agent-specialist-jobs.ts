@@ -149,11 +149,14 @@ export const addSpecialistJobGraph = async (
     reached.add(target.id)
     const resultState = GenericWorkerResultSchema.shape.state.safeParse(
       (assignment.workerResult as { state?: unknown } | null)?.state)
+    const reportedState = resultState.success ? resultState.data : null
+    const presentedState = ['failed', 'cancelled'].includes(assignment.status) ? 'blocked'
+      : reportedState === 'complete' && assignment.status !== 'completed' ? null : reportedState
     graph.assignments.push({
       invocationId: assignment.id, agentId: target.id, coordinatorAgentId: assignment.coordinatorAgentId,
       runId: assignment.targetRunId, status: assignment.status,
       ...(worker ? { worker: { executionIdentity: worker.executionIdentity, task: worker.task,
-        resultState: resultState.success ? resultState.data : null } } : {}),
+        resultState: presentedState } } : {}),
     })
     if (assignment.coordinatorAgentId !== target.id && !graph.edges.some((edge) =>
       edge.coordinatorAgentId === assignment.coordinatorAgentId && edge.specialistAgentId === target.id)) {
