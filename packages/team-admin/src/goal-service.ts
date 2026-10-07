@@ -53,13 +53,15 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
   raw: z.infer<typeof CreateGoalSchema>): Promise<GoalView> => {
   const input = CreateGoalSchema.parse(raw)
   const source = await prisma.run.findUniqueOrThrow({ where: { id: input.sourceRunId },
-    select: { agentId: true, threadId: true, outcomeJobId: true, goalOwnerId: true, goalOwnerKind: true } })
+    select: { agentId: true, threadId: true, outcomeJobId: true, goalOwnerId: true, goalOwnerKind: true, goalBudgetState: true } })
   if (source.goalOwnerId && source.goalOwnerKind) return getGoal(prisma, context,
     GoalOwnerSchema.parse({ kind: source.goalOwnerKind, id: source.goalOwnerId }))
   if (await prisma.agentTicketWork.findFirst({ where: { threadId: source.threadId }, select: { id: true } })) {
     throw new OutcomeJobError('GOAL_TICKET_OWNER_REQUIRED',
       'Use Run as goal on the ticket; its existing work remains the owner', 409)
   }
+  if (!source.goalBudgetState) throw new OutcomeJobError('GOAL_ADMISSION_UNAVAILABLE',
+    'The existing root requires authoritative usage admission before creating a goal', 409)
   const admissionPayload = await captureGoalAdmission(prisma, input.sourceRunId)
   const revision = await admitGoalRevision(prisma, context, {
     sourceRunId: input.sourceRunId, threadId: source.threadId, agentId: source.agentId, revision: 1, spec: input.spec,

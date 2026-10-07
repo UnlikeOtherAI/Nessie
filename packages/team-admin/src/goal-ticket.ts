@@ -24,6 +24,8 @@ export const activateTicketGoal = async (prisma: PrismaClient, context: Authoriz
     triggerMessageId: { not: null } }, orderBy: { createdAt: 'desc' } })
   if (!root?.triggerMessageId) throw new OutcomeJobError('GOAL_TICKET_NOT_STARTED',
     'The ticket must have an admitted work run first', 409)
+  if (!root.goalBudgetState) throw new OutcomeJobError('GOAL_ADMISSION_UNAVAILABLE',
+    'The existing root requires authoritative usage admission before activating a goal', 409)
   const admissionPayload = await captureGoalAdmission(prisma, root.id)
   const spec = GoalSpecSchema.parse(JSON.parse(redactDetectedSecrets(JSON.stringify(specification ?? {
     schemaVersion: 1, objective: task.title ?? 'Complete the assigned ticket',

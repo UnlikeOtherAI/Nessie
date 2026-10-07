@@ -139,3 +139,5 @@ Assignment lookup validates both the exact byte hash and the effective specifica
 Pause does not clear a spent or unknown allowance. Resume checks the same root blocker under the owner lock and controls show why it remains unavailable.
 
 The shared owner service requires an actual human actor for user control mode. Agent actors may report completion or dependencies in model mode; they cannot call a user-mode helper to gain control authority.
+
+Explicit Goal activation requires the existing root to have an authoritative technical usage baseline. A historical uninitialized run is refused before owner creation; it cannot become a zero-usage root by activating goal mode. Fresh run admission initializes this same root before setup effects.
