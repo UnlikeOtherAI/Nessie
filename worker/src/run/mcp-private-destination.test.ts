@@ -123,7 +123,7 @@ test('revoking an exact descriptor grant refuses despite a personal override', a
 
 test('a sibling team\'s connection remains unavailable, even with a personal credential override', async () => {
   const f = await fixture({ row: { ...personalRow(), scopeType: 'team', scopeId: 'team-2' },
-    overrides: { credentialOverrideRef: 'synthetic-user-override' } })
+    overrides: { credentialOverrideRef: 'synthetic-user-override', accessibleTeamIds: ['team-1', 'team-2'] } })
   assert.deepEqual(f.toolset.entries, [])
   assert.equal(f.calls(), 0)
 })

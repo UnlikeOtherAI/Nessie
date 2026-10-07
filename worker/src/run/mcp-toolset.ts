@@ -64,7 +64,6 @@ export type McpToolEntry = {
   connectorLabel: string
   scopeType: string
   scopeId: string
-  /** Admitted personal credential owner; refreshed again at transport dispatch. */
   personalCredentialOwnerUserId?: string | null
   purposeDescriptor?: unknown
   catalogueRevision?: string
@@ -110,6 +109,7 @@ export const buildMcpToolset = async (
     agentId: string
     agentKind: 'personal_assistant' | 'shared'
     channelId: string
+    selectedTeamId?: string | null
     isPersonalAssistantPresence?: boolean
   },
   // Attribution for operational connector telemetry — every dispatched MCP
