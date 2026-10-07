@@ -78,7 +78,18 @@ Two controller lifecycle cases needed the parent's explicit mock-provider setup.
 The shared authorization fixture now performs a lossless bounded checkpoint write
 and checks its readback under the actual execution fence. Original collectors
 bound combined nested bytes and remove transient originals after archive writes.
-The corrected Windows gate at `f254a3d48` is running; no pass is inferred yet.
+At `f254a3d48`, Windows worker/admin typechecks passed 37 tasks, worker lint passed,
+and Goal tests passed 23 cases with zero skips. The context gate passed 32 of 35
+cases. Its failures exposed recursive Goal instruction attachments, bloated
+maintenance proposal metadata and a giant-input secret-scanner exception; these
+were fixed without raising context or evidence bounds.
+
+The `9f95bf1f0` context gate passed 36 of 38 cases with zero skips, including the
+Managed 60-turn lifecycle, full policy DB gate/rollback and nested-output bounds.
+Two remaining failures were corrected: newly read JSON span sources now enter the
+admitted source set, and Standard compaction deduplicates immutable source triples
+instead of multiplying the same dependency on every retained group. The current
+`d58cc70e5` Windows typecheck/build/context/lint gate is running; its pass is not inferred.
 
 Production generic admission/discovery hooks were restored in `7b5f8ef6d`, before
 funding selection. Pinned workers cannot take a budget-degraded model route.
@@ -88,8 +99,17 @@ external outcomes retain liability. The image-compaction regression asserts a
 whole closed batch and its retained token allowance rather than requiring every
 image near a boundary to be removed.
 
-Advanced Settings browser verification uses the existing real components with a
-fixture API at 1280 and 390 pixels. Its current run is pending; it does not prove a
-database write. Direct classifier/decision calls still require root-admission and
-exact protected-input integration at their canonical runtime request. This open
-seam prevents claiming universal inference accounting or final policy readiness.
+Advanced Settings browser verification passed on Windows at `9f95bf1f0` using
+the real components with a fixture API at 1280 and 390 pixels. Both strategy saves,
+Simple/Advanced redraw, built-in Standard and read-only guards passed with zero
+page errors. Sixteen screenshots are committed in
+[e2e/screenshots/agent-setup](../../e2e/screenshots/agent-setup/README.md); the
+Working context control was visually inspected on desktop and phone. This proves
+fixture writes and redraw, not a durable server Agent update or deployment.
+
+Finite classifier requests now preflight exact native serialization before root
+reservation, admit protected requirements and archive the final body under the
+current executor/source fence before dispatch. Their physical usage callback
+settles the same root, and frozen policy evidence requires an explicit native
+`decision` route. Missing usage retains conservative liability. Final integrated
+native-call and continuation coverage remain the orchestrator's acceptance gate.
