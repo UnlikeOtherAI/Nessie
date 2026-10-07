@@ -24,19 +24,16 @@ export const runSpawnSubtaskTool = async (
   if (!task || task.length > 8_000) throw new Error('task must contain between 1 and 8000 characters.')
   const role = normalizeSubtaskRole(input.role)
   const parent = await context.prisma.agent.findUniqueOrThrow({ where: { id: context.agentId } })
-  const generic = input.capabilityIds !== undefined
   const snapshot = WorkerModelSnapshotSchema.safeParse(
     (context.runContext as { workerModelSnapshot?: unknown } | undefined)?.workerModelSnapshot,
   )
-  // Local consent names one saved agent. Inline helpers keep that identity;
-  // minting another identity must never clone its machine consent.
-  if (!generic && (parent.localInferenceBindingId || parent.provider === 'local/ollama')) {
-    throw new Error('Stored temporary workers cannot inherit a local-model connection. Use delegate or history_lookup on this agent, or configure a specialist with its own local-model consent.')
-  }
-  if (!generic && (parent.modelSubscriptionId || parent.provider?.startsWith('subscription/'))) {
-    throw new Error('Stored workers cannot inherit a personal AI connection. Assign a connection to a saved specialist explicitly, or use an inline helper on this agent.')
-  }
   if (!snapshot.success) throw new Error('Worker admission requires the resolved parent model snapshot.')
+  if ((parent.localInferenceBindingId || parent.provider === 'local/ollama') && snapshot.data.lane !== 'local') {
+    throw new Error('Local consent requires the actual admitted local model snapshot; no cloud substitution is allowed.')
+  }
+  if ((parent.modelSubscriptionId || parent.provider?.startsWith('subscription/')) && snapshot.data.lane !== 'subscription') {
+    throw new Error('A personal AI connection requires its actual admitted subscription snapshot.')
+  }
   const policy = parent.toolPolicy
     ? await stripProtectedExplicitToolPolicy(context.prisma, parent.toolPolicy)
     : undefined
@@ -49,8 +46,8 @@ export const runSpawnSubtaskTool = async (
     if (run.delegationInvocationId) {
       throw new Error('Nested generic workers are disabled. Return needs_capability or the remaining work to your parent.')
     }
-    if (!generic && run.modelSubscriptionId) {
-      throw new Error('A personal model grant cannot be copied to a stored worker. Assign its model separately.')
+    if (run.modelSubscriptionId && snapshot.data.lane !== 'subscription') {
+      throw new Error('A personal model grant requires its actual admitted subscription snapshot.')
     }
     await lockDelegationJob(tx, run.delegationRootRunId ?? run.id)
     const correlationKey = `delegation:${context.run.id}:${context.toolCallId ?? ''}`
@@ -58,7 +55,7 @@ export const runSpawnSubtaskTool = async (
       const existing = await tx.agentDelegation.findUnique({ where: { correlationKey } })
       if (existing) return existing
     }
-    const samePrincipal = generic && snapshot.success && snapshot.data.lane !== 'cloud'
+    const samePrincipal = snapshot.data.lane !== 'cloud'
     const model = snapshot.success ? snapshot.data : null
     const capabilityIds = input.capabilityIds ?? [...TOOL_CATEGORIES.map((category) => category.id),
       'connected-apps', 'local-computers', 'deep-crm']

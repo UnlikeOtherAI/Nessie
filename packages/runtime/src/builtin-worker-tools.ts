@@ -69,3 +69,51 @@ export const SPAWN_SUBTASK_TOOL: BuiltinToolDefinition = {
     // of act a reviewing organisation wants to see before it happens.)
     safe: false,
   }
+
+// Fan-out to a sub-agent. Advertised to ordinary agent runs so the model can
+// push discovery legwork out of its own context; the worker dispatches it
+// itself (nested loop, isolated MCP view, small fixed budget) rather than
+// through the builtin executor, and never advertises it inside a sub-agent or
+// on a DeepWater launch turn.
+export const DELEGATE_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'delegate',
+  category: 'agents',
+  summary: 'Delegate focused discovery work to a sub-agent.',
+  label: 'Delegate to Sub-agent',
+  description:
+    'Dispatch a focused sub-agent to do discovery legwork — searches, fetches, ' +
+    'and external (MCP) lookups — and report back a short digest instead of raw ' +
+    'results. Use one sub-agent per angle to keep bulky pages and transcripts out ' +
+    'of this conversation, then work from the digests. The sub-agent sees only the ' +
+    'task you write, cannot ask you questions, and cannot delegate further.',
+  parameters: {
+    type: 'object',
+    properties: {
+      task: {
+        type: 'string',
+        description:
+          'A self-contained task description for the sub-agent. Include any relevant context — the sub-agent only sees this string, not the rest of your conversation.',
+      },
+      hint: {
+        type: 'string',
+        description:
+          'Optional hint about which tool category to favor (e.g. "web search", "filesystem", "github").',
+      },
+    },
+    required: ['task'],
+  },
+  // NOT safe, and the flag is load-bearing rather than descriptive. `safe` says
+  // a call only reads; a delegation does not, because the sub-agent inherits
+  // the parent run's resolved builtins minus `delegate` itself
+  // (`worker/src/run/execute/agent-loop.ts`) and can therefore send mail, file
+  // a ticket or ring somebody. While this said `true`, the tool-effect ledger
+  // excluded the dispatch on that flag alone — `agents` was already an
+  // effectful category — so a resumed run re-issued the delegation and the
+  // second sub-agent's own calls carried new tool-call ids that matched no
+  // earlier claim. The parent's `delegate` call is the one id stable across
+  // executions, so claiming it is what stops the whole sub-run repeating.
+  // (Consequence, and the right one: `reviewableToolSurface` now offers a
+  // delegation to automated review in organisations whose policy asks for it.)
+  safe: false,
+}
+

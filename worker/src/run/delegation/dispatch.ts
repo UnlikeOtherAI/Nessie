@@ -230,9 +230,13 @@ export const startDelegationRun = async (
   const parentSnapshots = record.kind === 'temporary' ? await tx.runCoreDocumentSnapshot.findMany({
     where: { runId: record.parentRunId }, select: { role: true, versionId: true },
   }) : null
+  const parentBudget = await tx.run.findUniqueOrThrow({
+    where: { id: record.parentRunId }, select: { goalBudgetRootRunId: true },
+  })
   const run = await tx.run.create({ data: {
     agentId: record.targetAgentId, delegationRootRunId: record.rootRunId,
     outcomeJobId: record.outcomeJobId,
+    goalBudgetRootRunId: parentBudget.goalBudgetRootRunId,
     outcomeProfileRevisionId: route?.revisionId ?? null,
     outcomeModelProvider: route?.provider ?? (assignment?.model.lane === 'cloud' ? assignment.model.provider : null),
     outcomeModel: route?.model ?? (assignment?.model.lane === 'cloud' ? assignment.model.model : null),

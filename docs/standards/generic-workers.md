@@ -15,7 +15,7 @@ projection and `RunInference.runWorker`. `spawn_subtask` uses the existing
 AgentDelegation dispatcher, isolated thread/run and the same agentic loop.
 The durable adapter has checkpoint, question, login, restart and cancellation
 ownership; the disposable adapter cannot outlive its parent turn. `history_lookup`
-is a deliberately distinct bounded extraction utility, rather than a general
+uses the same admitted worker model for bounded extraction, rather than a general
 task worker. Saved specialists retain their explicitly configured models.
 
 The former delegate call to `runUtility` is removed. Utility-model selection

@@ -48,8 +48,7 @@ test('generic same-principal assignment keeps subscription/local consent on the 
     Object.assign(f.context.runContext!, { workerModelSnapshot: { version: 1, lane,
       provider: f.parent.provider, model: 'exact-parent', effort: 'high',
       ...(lane === 'local' ? { localBindingId: bindingId } : { subscriptionId: bindingId, subscriptionEpoch: 3 }) } })
-    await runSpawnSubtaskTool(f.context, { task: 'Fill the permitted form.', capabilityIds: ['local-computers'],
-      expectedOutput: 'Persisted field values and exact receipt.' })
+    await runSpawnSubtaskTool(f.context, { task: 'Fill the permitted form.', expectedOutput: 'Persisted field values and exact receipt.' })
     assert.equal(f.children.length, 0)
     assert.equal(f.assignments[0]!['targetAgentId'], f.parent.id)
     const assignment = f.assignments[0]!['workerAssignment'] as { executionIdentity: string; model: { model: string } }
@@ -85,7 +84,7 @@ test('a local-model worker is refused before creating an unrunnable child or cop
   const fixture = temporaryWorkerFixture()
   fixture.parent.provider = 'local/ollama'
   fixture.parent.localInferenceBindingId = randomUUID()
-  await assert.rejects(runSpawnSubtaskTool(fixture.context, { task: 'inspect' }), /own local-model consent/)
+  await assert.rejects(runSpawnSubtaskTool(fixture.context, { task: 'inspect' }), /actual admitted local model snapshot/)
   assert.equal(fixture.children.length, 0)
   assert.equal(fixture.assignments.length, 0)
 })
