@@ -36,6 +36,7 @@ Rules:
 - ${AGENT_SECRET_SAFETY_INSTRUCTION}`
 
 export type HistoryLookupContext = {
+  workerContext?: DelegateExecuteContext['workerContext']
   contextWindowTokens?: number | null
   signal?: AbortSignal
   wrapToolCall?: DelegateExecuteContext['wrapToolCall']
@@ -95,9 +96,9 @@ export const runHistoryLookup = async (
   args: Record<string, unknown>,
   ctx: HistoryLookupContext,
 ): Promise<HistoryLookupResult> => {
-  const question = typeof args['question'] === 'string' ? args['question'].trim() : ''
+  const question = typeof args['question'] === 'string' ? args['question'] : ''
   const inputSummary = summarizeToolInput({ question: question.slice(0, 160) })
-  if (!question) {
+  if (!question.trim() || question.length > 8_000) {
     return failure(inputSummary, `${HISTORY_LOOKUP_TOOL_ID} failed: "question" is required.`)
   }
 
@@ -114,6 +115,13 @@ export const runHistoryLookup = async (
       (definition) => definition.id === operation.descriptor.toolName,
     )!),
   })))
+  if (ctx.workerContext) {
+    const descriptor = ctx.workerContext.toolDescriptor
+    catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
+      capabilityBrief: 'Inspect and maintain this isolated history lookup context.', descriptor,
+      summary: descriptor.description }])
+    catalog.execute({ action: 'load', operationIds: [descriptor.toolName] })
+  }
 
   const initialMessages: ProviderMessage[] = [
     coverProviderInputComponent(
@@ -129,6 +137,8 @@ export const runHistoryLookup = async (
   const signal = inlineWorkerSignal(HISTORY_LOOKUP_BUDGET.maxWallclockMs, ctx.signal)
   const loopResult = await runAgenticLoop({
     budget: HISTORY_LOOKUP_BUDGET,
+    ...(ctx.workerContext ? { contextController: ctx.workerContext.controller,
+      ...(ctx.workerContext.resume ? { resume: ctx.workerContext.resume } : {}) } : {}),
     checkCancelled: async () => signal.aborted,
     callbacks: {
       onIterationStart: async () => undefined,
@@ -136,9 +146,14 @@ export const runHistoryLookup = async (
       onToolCallEnd: async () => undefined,
       onTextDelta: async () => undefined,
       onBudgetExhausted: async () => undefined,
+      ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
       signal.throwIfAborted()
+      if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
+        inputSummary: summarizeToolInput(toolArgs),
+        ...await ctx.workerContext.executeContextView(toolArgs, toolCallId),
+      }
       if (toolName === TOOL_CATALOG_NAME) {
         const { output, success } = catalog.execute(toolArgs)
         return { output, success, inputSummary: summarizeToolInput(toolArgs) }

@@ -1,0 +1,80 @@
+import { hashJsonValue } from '@deep/agent'
+import { Prisma } from '@prisma/client'
+import type { InvocationRecord } from '@nessie/runtime'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { LoopResumeState } from '../loop-resume.js'
+import type { AgenticToolResult } from '../tools.js'
+import { authorizeContextSources, currentContextSourceReceipt } from './context-source-authority.js'
+import { createRunContextController, contextViewDescriptor } from './context-controller.js'
+import { ContextDurabilityError, holdContextExecutor, readContextView, retainContextEvidence } from './context-state-store.js'
+import { decodeCrashArchive, encodeCrashState } from './crash-state-codec.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
+import { coverProviderInputComponent } from './provenanced-provider-input.js'
+import type { RunInference } from './run-inference.js'
+
+const INLINE_CRASH_BYTES = 8_000_000
+export type IsolatedWorkerContext = Awaited<ReturnType<typeof createIsolatedWorkerContextController>>
+
+/** Same controller and source authority; only the per-work storage key differs. */
+export const createIsolatedWorkerContextController = async (deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload, parent: RunContext, input: { workerKey: string; inference: RunInference }) => {
+  if (!input.workerKey || input.workerKey.length > 2000) throw new ContextDurabilityError('Worker needs its stable outer tool call id')
+  const contextKey = `inline:${hashJsonValue(input.workerKey)}`
+  const inherited = await readContextView(deps.prisma, parent.run.id)
+  if (!inherited) throw new ContextDurabilityError('Worker needs the parent’s admitted assignment')
+  await authorizeContextSources(deps, payload, parent, inherited.sourceReceipts)
+  const context: RunContext = { ...parent, run: { ...parent.run } }
+  const scope = { ...inherited.manifest.scope, work: `${parent.run.id}:${contextKey}` }
+  const controller = await createRunContextController(deps, payload, context, { contextKey,
+    inherited: { blocks: inherited.manifest.blocks.filter(block => block.retention === 'protected'
+      && ['request','assignment','amendment'].includes(block.kind)).map(block => ({
+      ...structuredClone(block), scope, evidenceRef: undefined,
+    })), sourceReceipts: inherited.sourceReceipts } })
+  const row = await deps.prisma.runWorkerContext.findUnique({
+    where: { runId_workerKey: { runId: parent.run.id, workerKey: contextKey } } })
+  const resumed = row?.crashArchive ? await decodeCrashArchive(row.crashArchive) : row?.crashState
+  const resume = resumed == null ? null : resumed as unknown as LoopResumeState
+  if (resume && (!Array.isArray(resume.messages) || !Array.isArray(resume.invocations))) {
+    throw new ContextDurabilityError('Worker checkpoint is unreadable')
+  }
+  const invocationSink: InvocationRecord[] = []
+  const onCheckpoint = async (state: LoopResumeState): Promise<void> => {
+    const bytes = Buffer.byteLength(JSON.stringify(state), 'utf8')
+    if (bytes > INLINE_CRASH_BYTES) throw new ContextDurabilityError('Worker checkpoint exceeds its durable allowance')
+    const encoded = await encodeCrashState(state)
+    await deps.prisma.$transaction(async tx => {
+      await holdContextExecutor(tx, parent.run.id)
+      const others = await tx.runWorkerContext.aggregate({ where: { runId: parent.run.id,
+        workerKey: { not: contextKey } }, _sum: { crashBytes: true } })
+      if (bytes + (others._sum.crashBytes ?? 0) > INLINE_CRASH_BYTES) {
+        throw new ContextDurabilityError('Inline worker checkpoints exceed their aggregate allowance')
+      }
+      const data = { crashBytes: bytes,
+        crashState: encoded.json ? JSON.parse(encoded.json) as Prisma.InputJsonValue : Prisma.DbNull,
+        crashArchive: encoded.archive ? Buffer.from(encoded.archive) : null }
+      await tx.runWorkerContext.upsert({ where: { runId_workerKey: { runId: parent.run.id, workerKey: contextKey } },
+        create: { runId: parent.run.id, workerKey: contextKey, ...data }, update: data })
+    })
+  }
+  const generateNote = async (prompt: string): Promise<string | null> => {
+    const result = await input.inference.runUtility([coverProviderInputComponent({ role: 'user', content: prompt }, 'loop_instruction')], [])
+    invocationSink.push(...result.invocations)
+    return result.outputText || null
+  }
+  const generateEdit = async (messages: import('@nessie/runtime').ProviderMessage[]): Promise<string> => {
+    const result = await input.inference.runWorker(messages, [])
+    invocationSink.push(...result.invocations)
+    return result.outputText
+  }
+  const retainResult = async (toolCallId: string, result: AgenticToolResult) => {
+    const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: parent.run.id, contextKey,
+      payload: { toolCallId, output: result.output, ...('imageRefs' in result ? { imageRefs: result.imageRefs } : {}) }, sourceReceipts: [currentContextSourceReceipt(context)] })
+    return { ...result, evidenceRef }
+  }
+  return { controller: { prepare: controller.prepare,
+    maintain: (messages: import('@nessie/runtime').ProviderMessage[], targetTokens: number) =>
+      controller.maintain(messages, targetTokens, generateNote, generateEdit) },
+    resume, onCheckpoint, invocationSink, retainResult,
+    admitProviderContext: context.admitProviderContext!,
+    executeContextView: controller.execute, toolDescriptor: contextViewDescriptor(controller.strategy === 'agent_managed') }
+}

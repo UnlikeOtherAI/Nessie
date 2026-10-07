@@ -4282,6 +4282,7 @@ model Run {
   contextPolicyRevision               String?                         @map("context_policy_revision")
   contextViewRevision                 Int                             @default(0) @map("context_view_revision")
   contextView                         Json?                           @map("context_view")
+  workerContexts RunWorkerContext[]
   contextEvidence                     RunContextEvidence[]
   contextPolicyExperiments ContextPolicyExperiment[]
   // Pinned classifier instructions survive restart and queue replay.
@@ -4688,6 +4689,7 @@ model RunBillingOrigin {
 model RunContextEvidence {
   id          String   @id @default(uuid()) @db.Uuid
   runId       String   @map("run_id") @db.Uuid
+  contextKey String @default("root") @map("context_key")
   contentHash String   @map("content_hash")
   bytes       Int
   metadataBytes Int @default(0) @map("metadata_bytes")
@@ -4696,7 +4698,7 @@ model RunContextEvidence {
   createdAt   DateTime @default(now()) @map("created_at")
   run         Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
 
-  @@unique([runId, contentHash])
+  @@unique([runId, contextKey, contentHash])
   @@map("run_context_evidence")
 }
 
@@ -12596,4 +12598,18 @@ model ContextPolicyExperiment {
   revisions AgentContextPolicyRevision[]
   @@index([agentId, createdAt(sort: Desc)])
   @@map("context_policy_experiments")
+}
+
+model RunWorkerContext {
+  runId String @map("run_id") @db.Uuid
+  workerKey String @map("worker_key")
+  revision Int @default(0)
+  view Json?
+  viewBytes Int @default(0) @map("view_bytes")
+  crashState Json? @map("crash_state")
+  crashArchive Bytes? @map("crash_archive")
+  crashBytes Int @default(0) @map("crash_bytes")
+  run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+  @@id([runId, workerKey])
+  @@map("run_worker_contexts")
 }

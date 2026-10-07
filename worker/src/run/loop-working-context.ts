@@ -1,0 +1,93 @@
+import type { ProviderMessage } from '@nessie/runtime'
+import type { AgenticLoopInput } from './agentic-loop-types.js'
+import type { ExecutedToolResult } from './tool-batch.js'
+import { redactMessageContent } from './message-redaction.js'
+import { normalizeLegacyCompactionNotes } from './context-compaction.js'
+import { estimateMessagesTokens, trimConversationToFit } from './context-management.js'
+import { buildToolImagesMessage } from './tool-images.js'
+import { truncateToolResult } from './tool-util.js'
+import { MAX_COMPACTIONS_PER_RUN, type ContextPlan, type CompactionGovernor } from './context-window.js'
+import { coverCompactedProviderInput, coverProviderInputComponent, deriveProviderInputComponent }
+  from './execute/provenanced-provider-input.js'
+
+/** Transcript transformations stay beside one canonical maintenance adapter. */
+export const createLoopTranscript = (input: AgenticLoopInput): ProviderMessage[] => {
+  const messages = normalizeLegacyCompactionNotes(
+    input.resume?.messages ?? input.initialMessages,
+  ).map((message) => {
+    const redacted = redactMessageContent(message)
+    return input.resume
+      ? coverProviderInputComponent(redacted, 'admitted_checkpoint')
+      : deriveProviderInputComponent(message, redacted, 'secret_redaction')
+  })
+  if (!input.resume && input.preparedToolCalls?.length) messages.push(coverProviderInputComponent(
+    { content: null, role: 'assistant', toolCalls: input.preparedToolCalls }, 'prepared_action'))
+  return messages
+}
+
+/** Close the call/result/image group before it can be checkpointed or evicted. */
+export const appendClosedToolExchange = (messages: ProviderMessage[], toolResults: ExecutedToolResult[]): void => {
+  for (const tr of toolResults) {
+      // Single truncation chokepoint: every tool result — builtin, MCP, and
+      // `delegate` sub-agent output — is capped here before it enters context.
+      // Builtins pre-truncate in `tools.ts` (idempotent: the marker is
+      // detected and not re-applied); MCP and delegate results have no other
+      // cap, so this is what bounds them (audit F1).
+      messages.push(coverProviderInputComponent({
+        content: truncateToolResult(tr.output) + (tr.evidenceRef ? `\n[Retained evidence: ${tr.evidenceRef}]` : ''),
+        role: 'tool',
+        toolCallId: tr.toolCallId!,
+      }, 'tool_result'))
+      tr.acknowledgeDelivery?.()
+    }
+    // The batch's pictures, as references, in the one turn a provider takes
+    // them on. Its bytes are read in only when a provider input is built.
+  const toolImages = buildToolImagesMessage(toolResults)
+  if (toolImages) messages.push(coverProviderInputComponent(toolImages, 'tool_images'))
+
+}
+
+export const createLoopContextMaintenance = (input: AgenticLoopInput, options: {
+  messages: ProviderMessage[]; governor: CompactionGovernor; getPlan: () => ContextPlan;
+  getAttempts: () => number; recordAttempt: (iteration: number) => void;
+  checkpoint: () => Promise<void>;
+}) => {
+  const { messages, governor: compactionGovernor, getPlan, getAttempts, recordAttempt, checkpoint } = options
+  // Fold the elder transcript into a rolling work-state note. Safe here and
+  // only here: the previous tool batch has fully settled, so no group is open.
+  // A failed or unavailable compaction degrades to emergency truncation rather
+  // than letting the transcript grow into a provider overflow.
+  return async (
+    iteration: number,
+    force = false,
+    targetTokens = getPlan().targetTokens,
+  ): Promise<void> => {
+    // The plan's thresholds already exclude the tool schemas, so only the
+    // transcript is measured against them.
+    const transcriptTokens = estimateMessagesTokens(messages)
+    if (!force && !compactionGovernor.shouldAttempt({
+      iteration, transcriptTokens, triggerTokens: getPlan().triggerTokens,
+    })) return
+    if (force && getAttempts() >= MAX_COMPACTIONS_PER_RUN) return
+    compactionGovernor.recordAttempt(iteration)
+    recordAttempt(iteration)
+    // Persist before utility work so a crash cannot repeat recovery spending.
+    await checkpoint()
+    if (input.contextController) {
+      const rebuilt = await input.contextController.maintain(messages, targetTokens)
+      messages.splice(0, messages.length, ...rebuilt)
+      await checkpoint()
+      return
+    }
+    const compacted = input.compactContext
+      ? await input
+        .compactContext({ messages, targetTokens })
+        .catch(() => null)
+      : null
+    const rebuilt = compacted ?? trimConversationToFit(messages, targetTokens)
+    const source = [...messages]
+    messages.length = 0
+    messages.push(...coverCompactedProviderInput(source, rebuilt))
+  }
+
+}
