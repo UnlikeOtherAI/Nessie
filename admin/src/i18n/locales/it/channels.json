@@ -402,8 +402,8 @@
     "fileTooLarge": "{{files}} superano il limite di {{maxSize}}.",
     "fileTooLarge_few": "{{files}} superano il limite di {{maxSize}}.",
     "fileTooLarge_many": "{{files}} superano il limite di {{maxSize}}.",
-    "setGoal": "Set goal",
-    "goalRequest": "Set a goal and continue until it is finished: {{objective}}"
+    "setGoal": "Imposta obiettivo",
+    "goalRequest": "Imposta un obiettivo e continua fino al completamento: {{objective}}"
   },
   "child": {
     "rename": {

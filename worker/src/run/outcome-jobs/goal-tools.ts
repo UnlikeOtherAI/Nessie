@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { createConversationGoal, getGoal, updateGoal } from '@nessie/team-admin'
+import { createConversationGoal, getGoal, updateGoal, publishConversationUpdated } from '@nessie/team-admin'
 import { GoalSpecSchema, UpdateGoalSchema, GoalOwnerSchema } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { createAgentMessage } from '../execute/agent-message.js'
@@ -68,5 +68,9 @@ export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
       next: 'Name each satisfied criterion with evidence kind answer and this persisted messageId, then complete.' })
   }
   const { owner: _owner, answer: _answer, ...update } = args
-  return result('update_goal', await updateGoal(context.prisma, context.actorContext, owner, update, 'model', context.run.id))
+  const view = await updateGoal(context.prisma, context.actorContext, owner, update, 'model', context.run.id)
+  if (context.runContext) await publishConversationUpdated(context.realtimeTransport, {
+    agentId: context.agentId, threadId: context.run.threadId, channelId: context.runContext.channel.id,
+  }).catch(() => { console.warn('[worker] goal state committed; conversation announcement failed') })
+  return result('update_goal', view)
 }

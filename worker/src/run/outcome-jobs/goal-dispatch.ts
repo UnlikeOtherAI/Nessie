@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { claimCheckpointForRun } from '../execute/checkpoint.js'
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
@@ -44,9 +44,9 @@ export const settleGoalTurn = async (prisma: PrismaClient, payload: RunExecuteJo
 /** A human question owns its ordinary turn; completion then wakes the existing assignment. */
 const wakeGoalAfterConversationTurn = async (prisma: PrismaClient, threadId: string, eventRunId: string) => {
   const outcome = await prisma.outcomeJob.findFirst({ where: { originThreadId: threadId,
-    goalMetadata: { not: null }, status: { notIn: ['completed', 'stopped'] } } })
+    goalMetadata: { not: Prisma.DbNull }, status: { notIn: ['completed', 'stopped'] } } })
   const ticket = outcome ? null : await prisma.agentTicketWork.findFirst({ where: { threadId,
-    goalMetadata: { not: null }, status: { notIn: ['done', 'cancelled'] } } })
+    goalMetadata: { not: Prisma.DbNull }, status: { notIn: ['done', 'cancelled'] } } })
   const row = outcome ?? ticket
   if (!row) return
   const owner = GoalOwnerSchema.parse({ kind: outcome ? 'outcome_job' : 'ticket_work', id: row.id })
