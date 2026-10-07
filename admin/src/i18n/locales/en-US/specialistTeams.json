@@ -133,5 +133,21 @@
     "finishError": "Could not finish the job.",
     "stopError": "Could not stop the job.",
     "jobOnlyHint": "Open a job from its original conversation to inspect this task team."
+  },
+  "goal": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "failed": "Goal action failed",
+    "state": {
+      "active": "Active",
+      "waiting": "Waiting",
+      "paused": "Paused",
+      "blocked": "Blocked",
+      "budget_limited": "Budget limited",
+      "complete": "Complete",
+      "cancelled": "Cancelled"
+    },
+    "runTicket": "Run as goal"
   }
 }

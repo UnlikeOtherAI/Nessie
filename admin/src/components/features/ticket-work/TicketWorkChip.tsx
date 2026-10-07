@@ -1,3 +1,4 @@
+import { TicketGoalControls } from './TicketGoalControls'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -117,6 +118,7 @@ const WorkRow = ({ canCancelReminder, lastSkip, record, taskId }: {
             {machineRefusal}
           </div>
         ) : null}
+        <TicketGoalControls id={record.id} enabled={record.goalEnabled === true} canEdit={canCancelReminder} />
         <ReminderLine canCancel={canCancelReminder} record={record} taskId={taskId} />
         {question ? (
           <div className="text-xs text-[color:var(--tx2)]" data-testid="ticket-work-question">{question}</div>

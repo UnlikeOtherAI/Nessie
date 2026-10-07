@@ -166,6 +166,12 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "test:goals": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "test:checklists": {
       "dependsOn": ["^build"],
       "cache": false,

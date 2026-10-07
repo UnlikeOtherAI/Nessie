@@ -216,6 +216,8 @@ Every change must keep documentation and stated goals in sync with the code. Thi
   here as a one-sentence signpost plus a link. Growing an inline section
   instead of routing it is the defect this structure exists to prevent.
 
+Explicit goal ownership, root technical admission and criterion-linked completion follow [the goals standard](docs/standards/goals.md). Goal tools never grant authority or enable ordinary-chat continuation.
+
 ## Verification
 
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](docs/testing/agent-store-real.md) also describes its real-stack browser evaluation.

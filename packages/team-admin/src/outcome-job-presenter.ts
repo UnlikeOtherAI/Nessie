@@ -1,3 +1,4 @@
+import { goalView, parseGoalMetadata } from './goal-policy.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
@@ -201,7 +202,9 @@ export const getOutcomeJobRecord = async (
     artifacts, profileDetails,
     ...(ordinaryLead ? { teamHref: `/admin/agents/${ordinaryLead.id}?tab=sub-agents${job.savedLeadAgentId || !job.rootRunId
       ? '' : `&job=${encodeURIComponent(job.rootRunId)}`}` } : {}),
-    canFinish: ['planning', 'working', 'needs_access'].includes(job.status)
+    ...(job.goalMetadata ? { goal: goalView({ kind: 'outcome_job', id: job.id }, job.status,
+      parseGoalMetadata(job.goalMetadata)!) } : {}),
+    canFinish: !job.goalMetadata && ['planning', 'working', 'needs_access'].includes(job.status)
       && (!job.currentSetupRevisionId || Boolean(job.approvedSetupRevisionId)),
     canSaveTeam: Boolean(setupReadable && job.approvedSetupRevisionId && !job.savedLeadAgentId && members.length
       && canEditTeam && routesMatch),

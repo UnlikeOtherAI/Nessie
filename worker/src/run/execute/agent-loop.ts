@@ -1,3 +1,4 @@
+import { reserveGoalToolCall } from '@nessie/team-admin'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   TOOL_CATALOG_NAME,
@@ -314,6 +315,9 @@ export const runExecutionAgentLoop = async (
     signal?: AbortSignal,
   ) => {
     signal?.throwIfAborted()
+    if (context.run.goalBudgetRootRunId) await reserveGoalToolCall(deps.prisma, {
+      rootRunId: context.run.goalBudgetRootRunId, runId: context.run.id, toolCallId,
+    })
     if (toolName === TOOL_CATALOG_NAME) {
       if (args.action === 'open' && args.capabilityId === 'local-computers'
         && typeof args.server === 'string') {
