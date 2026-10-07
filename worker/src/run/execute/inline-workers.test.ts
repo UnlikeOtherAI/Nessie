@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS, HISTORY_LOOKUP_TOOL_ID, type ProviderMessage } from '@nessie/runtime'
+import { GoalBudgetError } from '@nessie/team-admin'
 import { createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { createInlineWorkerExecutor } from './inline-workers.js'
 
@@ -13,6 +14,7 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
     const operation = name === 'delegate' ? 'web_search' : 'message_history'
     let turn = 0
     let executions = 0
+    let workerInvocations: Array<{ invocationId: string }> = []
     const input = {
       channelId: 'channel', definitions: BUILTIN_TOOL_DEFINITIONS,
       selectedOperationIds: null, invocationSink: [],
@@ -21,10 +23,11 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
       mcpToolset: { entries: [], descriptors: [], dispatch: async () => { throw new Error('Unexpected MCP') } },
       createWorkerContext: async (key: string) => {
         assert.equal(key, 'outer')
+        workerInvocations = []
         return {
           controller: { prepare: async (messages: ProviderMessage[]) => messages,
             maintain: async (messages: ProviderMessage[]) => messages },
-          resume: null, invocationSink: [], onCheckpoint: async () => undefined,
+          resume: null, invocationSink: workerInvocations, onCheckpoint: async () => undefined,
           admitProviderContext: async (messages: ProviderMessage[]) => messages,
           retainResult: async (_id: string, result: unknown) => result,
           evidenceReceipt: async () => receipt,
@@ -55,6 +58,22 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
     const result = await execute(name, { task: 'Read evidence.', question: 'What happened?' }, parent.signal, 'outer')
     assert.deepEqual(result?.workerEvidence, receipt)
     assert.equal(executions, 1)
+    for (const code of ['GOAL_CHILD_CAPACITY', 'GOAL_CAPACITY_HELD']) {
+      input.inference.runWorker = async () => {
+        workerInvocations.push({ invocationId: code })
+        throw new GoalBudgetError(code, 'Known before provider dispatch')
+      }
+      const denied = await execute(name, { task: 'Read evidence.', question: 'What happened?' }, parent.signal,
+        'outer')
+      assert.equal(denied?.success, false)
+      assert.match(denied?.output ?? '', /helper/i)
+      assert.equal(executions, 1, 'a rejected inference admission cannot dispatch nested tools')
+    }
+    assert.deepEqual(input.invocationSink.map(row => row.invocationId), ['GOAL_CHILD_CAPACITY', 'GOAL_CAPACITY_HELD'])
+    input.inference.runWorker = async () => { throw new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown effect') }
+    await assert.rejects(execute(name, { task: 'Read evidence.', question: 'What happened?' }, parent.signal,
+      'outer'), { code: 'GOAL_USAGE_UNKNOWN' })
+    assert.equal(executions, 1, 'unknown usage cannot dispatch another nested tool')
     parent.abort()
     await assert.rejects(execute(name, { task: 'Stopped.', question: 'Stopped?' }, parent.signal, 'outer'))
     assert.equal(executions, 1)

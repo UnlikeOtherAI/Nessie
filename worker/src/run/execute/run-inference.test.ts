@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { QueueRetryAfterError, type InvocationRecord } from '@nessie/runtime'
+import type { InvocationRecord } from '@nessie/runtime'
 
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -10,6 +10,7 @@ import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { CompletionReviewFormatError, reviewFollowUp } from '../follow-up-review.js'
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { reviewProposedToolAction } from './auto-review.js'
+import { reserveChildInferenceAfterSibling } from './root-budget-retry.js'
 
 let localTechnicalBudget = {
   limits: { maxTokens: 500_000, maxCalls: 1000, maxToolCalls: 2000,
@@ -167,11 +168,10 @@ test('review labels and format diagnostics reach the first durable metering writ
   technicalBudget.reservations.push({ invocationId: 'concurrent-tool', state: 'reserved',
     tokens: 0, calls: 0, toolCalls: 1, activeMs: technicalBudget.limits.maxActiveMs })
   const requestsBeforeContention = requestModels.length
-  await assert.rejects(workerInference.runWorker(messages, []), error => {
-    assert(error instanceof QueueRetryAfterError)
-    assert.equal((error as QueueRetryAfterError & { fatalToolExecution?: boolean }).fatalToolExecution, true)
-    return true
-  })
+  await assert.rejects(reserveChildInferenceAfterSibling(prisma, {
+    rootRunId: context.run.id, invocationId: 'waiting-child', inputTokens: 1,
+    maxOutputTokens: 10, activeMs: 1000, child: true,
+  }, undefined, 20), { code: 'GOAL_CAPACITY_HELD' }, 'a child wait has a finite held-capacity deadline')
   assert.equal(requestModels.length, requestsBeforeContention, 'held capacity cannot dispatch or downgrade')
   assert.equal(ledger.size, 5)
   technicalBudget.reservations.pop()
