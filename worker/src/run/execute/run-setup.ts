@@ -351,17 +351,16 @@ export const prepareRunExecution = async (
     await markRecallsInjected(injectedRecallIds, deps.searchConfig.pool)
   }
 
-  // Checkpoint resume (§5): a continuation claimed for this run, or — what
-  // makes a plain "keep going" reply work — a person's own reply in the
-  // conversation the work stopped in, for a checkpoint they may read
-  // (`loadRunCheckpointForRun`). DeepWater handoff runs are excluded — their
-  // launch prompt is server-authored and must stay byte-identical.
+  // Admission or the canonical resumer already claimed this exact checkpoint
+  // before setup could spend. Never repeat the conversation candidate claim:
+  // a refused source/Goal handover must stay unclaimed. DeepWater launch
+  // prompts remain byte-identical and exclude generic checkpoint injection.
   const loadedCheckpoint = input.isHandoffTurn
     ? null
     : await loadRunCheckpointForRun(deps.prisma, {
       agentId: context.agent.id,
       principalUserId: context.run.principalUserId ?? null,
-      resumer: liveRequester ? viewer : null,
+      resumer: null,
       rootMessageId: context.replyRootMessageId ?? null,
       runId: context.run.id,
       threadId: context.run.threadId,
