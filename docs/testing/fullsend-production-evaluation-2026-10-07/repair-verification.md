@@ -65,12 +65,38 @@ wording and live acceptance. No new changes are deployed yet.
   was applied. The intermittent access failure remains a reliability defect;
   source diagnosis is queued behind the reminder verification.
 
-The requested research-card fixture passed 18 desktop/phone states on Minis,
-including opening the early summary while the final stage remains active.
-The preview was shown to the user and layout approval requested under the UI
-skill before production wiring. Backend contract work and the separate live
-document-preview repair continue in parallel. No production acceptance credit
-is assigned to these fixture screenshots.
+The user subsequently requested Setup first. The revised research-card fixture
+at `2d7e6cb4c` passed 58 focused tests and 20 desktop/phone states on Minis,
+including opening the early summary while final compilation remains active.
+Typecheck, changed-file ESLint and Markdown lint passed. Full admin unit coverage
+was 2,353/2,353 with zero skips before the fixture-only revision; it was not
+needlessly repeated. Both active-edit-to-Saved browser flows passed with clean
+final document text. Root integrated the verified preview and stream repair.
+The revised preview was shown to the user and layout approval requested under
+the UI skill before production wiring. Backend contract work continues in
+parallel. These fixture checks are not production acceptance.
+
+Onboarding partial update `80d2b57c-2476-4f27-9811-8e112a29a6e6` completed as
+run `92e913f9-b612-4159-a6b3-04c72cb30623`. The agent read and edited the same
+document, saving version 3 with Alex, Monday 09:30 and the training room.
+All four workstreams remained open; Monday shift times remained an explicit
+induction dependency. The reopened Documents page correctly renders that
+table. This is same-conversation correction/context proof, not durable memory
+or self-improvement. The live edit popup reproduced the already-diagnosed
+overlapping-text defect. The reply also included a literal `link=` label in
+its URL target, yielding a broken nested route. Root clarified that distinction
+in the shared prompt; fresh post-deployment verification is still required.
+
+The one small DeepWater run completed and delivered at 23:21:52 UTC, with 19
+sources, full-report file `bb5c611f-8c40-4fbc-9e6f-f186ff83f024`, source file
+`39459004-d201-4781-bfda-a6d2841d1fa1`, and Documents page
+`179cee76-da67-5d43-a663-4d373d390fe2`. It survived the intervening deployment.
+Root opened the actual page from the Finished card. The report remained
+private, but its native document body rendered raw Markdown as one paragraph
+and substantially exceeded the requested short comparison. The importer fix
+uses the existing safe Markdown projection; unsupported `report-visual` fences
+remain an explicit rich-figure gap. Download controls are visible, but their
+bytes have not been checked. No new paid DeepWater run was started.
 
 ### Earlier parallel repair and app checks
 
