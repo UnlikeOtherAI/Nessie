@@ -26,6 +26,9 @@ export type FakeServerOptions = {
   echoDelayMs?: number
   /** If provided, the server requires this exact bearer token. */
   requireBearer?: string
+  /** If provided, the server requires this exact API key header. */
+  requireApiKey?: string
+  rejectStatusCode?: 401 | 403
 }
 
 export function buildFakeMcpServer(opts: FakeServerOptions = {}): McpServer {
@@ -76,13 +79,13 @@ export async function startHttpFake(opts: FakeServerOptions = {}): Promise<HttpF
       return
     }
 
-    if (opts.requireBearer) {
-      const auth = req.headers.authorization
-      if (auth !== `Bearer ${opts.requireBearer}`) {
-        res.statusCode = 401
-        res.end('unauthorized')
-        return
-      }
+    if (
+      (opts.requireBearer && req.headers.authorization !== `Bearer ${opts.requireBearer}`)
+      || (opts.requireApiKey && req.headers['x-api-key'] !== opts.requireApiKey)
+    ) {
+      res.statusCode = opts.rejectStatusCode ?? 401
+      res.end('access rejected')
+      return
     }
 
     const sessionHeader = req.headers['mcp-session-id']

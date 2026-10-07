@@ -19,7 +19,14 @@ try {
   page.on('pageerror', (error) => { errors.push(error.message) })
 
   await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html`)
-  await page.getByRole('heading', { name: 'Review connection to KiloTalk fixture' }).waitFor()
+  try {
+    await page.getByRole('heading', { name: 'Review connection to KiloTalk fixture' })
+      .waitFor({ timeout: 120_000 })
+  } catch (error) {
+    await page.screenshot({ fullPage: true, path: resolve(evidence, 'fixture-load-failed.png') })
+    throw new Error(`Connect fixture failed: ${errors.join(' | ')}; body: ${
+      (await page.locator('body').innerText()).slice(0, 500)}`, { cause: error })
+  }
   await page.evaluate(() => { window.__appConnectScopeFixture.failConnectCode = 'SERVER_ACCESS_DENIED' })
   await page.getByTestId('app-connect-confirm').click()
   await page.getByText('The app refused access. Check this account’s permissions, then try again.').waitFor()
