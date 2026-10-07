@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { GoalView } from '@nessie/schemas'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useMutation } from '../../../providers/useContentMutation'
 import { outcomeJobKeys } from '../../../facades/outcome-jobs/keys'
 import { taskKeys } from '../../../facades/tasks/keys'
+import { useGoalView } from '../../../facades/outcome-jobs/goal-hooks'
 import { GoalControls } from '../channels/GoalControls'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
@@ -14,8 +15,7 @@ export const TicketGoalControls = ({ id, enabled, canEdit }: { id: string; enabl
   const cache = useQueryClient()
   const { t } = useTranslation('specialistTeams')
   const [failure, setFailure] = useState<string | null>(null)
-  const goal = useQuery({ queryKey: outcomeJobKeys.goal('ticket_work', id), enabled,
-    queryFn: () => api.get<GoalView>(`/api/goals/ticket_work/${id}`) })
+  const goal = useGoalView({ kind: 'ticket_work', id }, enabled)
   const activate = useMutation({ mutationFn: () => api.post<GoalView>(`/api/goals/ticket_work/${id}/activate`),
     onSuccess: () => { void cache.invalidateQueries({ queryKey: taskKeys.all })
       void cache.invalidateQueries({ queryKey: outcomeJobKeys.all }) },

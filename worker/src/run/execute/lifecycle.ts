@@ -532,6 +532,7 @@ export const loadRunContext = async (
     consumedSources,
     run: {
       id: run.id,
+      goalBudgetRootRunId: run.goalBudgetRootRunId,
       outcomeJobId: run.outcomeJobId,
       outcomeProfileRevisionId: run.outcomeProfileRevisionId,
       outcomeModelProvider: run.outcomeModelProvider,
