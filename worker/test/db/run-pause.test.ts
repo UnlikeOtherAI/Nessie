@@ -38,6 +38,7 @@ const assertResumed = async (h: OneOnOneHarness, sourceRunId: string, resumedRun
     h.prisma.run.findUniqueOrThrow({ where: { id: sourceRunId } }),
     h.prisma.run.findUniqueOrThrow({ where: { id: resumedRunId } }),
   ])
+  assert.equal(sourceRun.pauseRequestedAt, null, 'the claimed pause resume reopens the same ordinary root')
   assert.equal(resumedRun.continuationOfRunId, sourceRunId)
   assert.equal(resumedRun.goalBudgetRootRunId, sourceRun.goalBudgetRootRunId,
     'reply/Continue retain the existing technical root rather than admitting fresh zero usage')

@@ -280,7 +280,6 @@ const runJobUnderFence = async (
     const funding = await admitRunFunding(deps, payload, context, handoffLocator)
     if (!funding) return
     const { subscriptionBinding } = funding
-
     const claim = await claimRunForExecution(deps.prisma, context.run.id)
     if (!claim.claimed) {
       if (handoffLocator) {
