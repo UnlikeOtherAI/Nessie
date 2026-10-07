@@ -218,3 +218,6 @@ export * from './agent-model-funding.js'
 export * from './task-grouping.js'
 export * from './capability-purpose.js'
 export * from './generic-workers.js'
+
+export * from './goals.js'
+export * from './goal-policy.js'

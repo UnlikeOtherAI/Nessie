@@ -3939,6 +3939,8 @@ model AgentDelegation {
 /// One requested outcome across runs, access waits and team revisions. A Task
 /// remains an optional ticket; its board lifecycle does not govern this job.
 model OutcomeJob {
+  goalRevision Int @default(0) @map("goal_revision")
+  goalMetadata Json? @map("goal_metadata")
   id                  String    @id @default(uuid()) @db.Uuid
   organizationId      String    @map("organization_id") @db.Uuid
   requesterUserId     String    @map("requester_user_id") @db.Uuid
@@ -4265,6 +4267,11 @@ model AgentBinding {
 }
 
 model Run {
+  goalOwnerKind String? @map("goal_owner_kind")
+  goalOwnerId String? @map("goal_owner_id") @db.Uuid
+  goalRevision Int? @map("goal_revision")
+  goalBudgetRootRunId String? @map("goal_budget_root_run_id") @db.Uuid
+  goalBudgetState Json? @map("goal_budget_state")
   // Pinned classifier instructions survive restart and queue replay.
   promptOverride String? @map("prompt_override")
   id                                  String                          @id @default(uuid()) @db.Uuid
@@ -5076,6 +5083,8 @@ model AgentTriggerSubjectThread {
 /// `agent_ticket_work_one_per_executor` lets one record hold each machine (the
 /// active one, or the one waiting_machine for it).
 model AgentTicketWork {
+  goalRevision Int @default(0) @map("goal_revision")
+  goalMetadata Json? @map("goal_metadata")
   id               String                  @id @default(uuid()) @db.Uuid
   organizationId   String                  @map("organization_id") @db.Uuid
   /// SetNull, so the record and its audit outlive a deleted trigger. The

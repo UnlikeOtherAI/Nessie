@@ -1,3 +1,5 @@
+import { GOAL_DISPATCH_TOPIC } from '@nessie/team-admin'
+import { dispatchGoalContinuation } from './run/outcome-jobs/goal-dispatch.js'
 import { enqueueQueueJob, withSweepLock } from '@nessie/db'
 import {
   AttachmentThumbnailJobPayloadSchema,
@@ -209,6 +211,9 @@ subscribe(
     signal: abortSignal,
   },
 )
+subscribe(GOAL_DISPATCH_TOPIC, async (job) => {
+  await dispatchGoalContinuation(prisma, job.payload)
+}, { signal: abortSignal })
 subscribe(
   RUN_COMPLETION_FOLLOWUP_TOPIC,
   async (job) => {
