@@ -648,8 +648,8 @@ the replying run first, otherwise the latest completed result from that run
 completion timestamp and ranks after completed results; if no completed result
 exists, the latest updated cancelled instance remains visible. Failed/skipped
 steps retain their recorded status in the existing all-terminal completed-list
-rollup. Finishing one
-checklist and starting another in the same run must not leave the final reply
+rollup. Finishing one checklist and starting another in the same run must not
+leave the final reply
 pointing at the older completed instance. Terminal cleanup releases unfinished
 work to `open`; a later run must claim it before writing its progress.
 
