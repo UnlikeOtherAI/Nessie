@@ -35,6 +35,7 @@
     "test:e2e:browser-cloud": "node e2e/browser-cloud/run.mjs",
     "test:e2e:secure-entry": "node e2e/secure-entry/run.mjs",
     "test:e2e:app-connect-scope": "node e2e/app-connect-scope/run.mjs",
+    "test:e2e:app-auth-recovery": "node e2e/app-auth-recovery/run.mjs",
     "test:e2e:agent-proposal-card": "node e2e/agent-proposal-card/run.mjs",
     "test:e2e:announcements": "node e2e/announcements/run.mjs",
     "test:e2e:agent-triggers": "node e2e/agent-triggers/run.mjs",
