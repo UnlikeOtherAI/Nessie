@@ -7,7 +7,8 @@ import { isFatalToolExecutionError } from './tool-execution-errors.js'
 const result = (output: string) => ({ output, inputSummary: 'read', success: true })
 test('presentation cuts retain available complete text before context shortening', async () => {
   const full = 'begin\n' + 'data,'.repeat(8000) + '\nend'
-  const value = await collectToolOriginalOutputs(() => Promise.resolve(result(truncateToolResult(truncate(full, 4000)))))
+  const value = await collectToolOriginalOutputs(() =>
+    Promise.resolve(result(truncateToolResult(truncate(full, 4000)))))
   assert.equal(value.output.includes(full), false)
   assert.deepEqual(value.originalOutputs, [full])
 })
