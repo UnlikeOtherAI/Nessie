@@ -126,7 +126,7 @@
       ]
     },
     "test:generic-workers": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "^test:generic-workers"],
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL", "TZ"]
