@@ -17,6 +17,9 @@ export const createAdmittedRunDecision = (
   const working = coverGeneratedUtilityInput([{ role: 'user', content: JSON.stringify(input.state) }])
   const messages = await context.admitProviderContext?.(working) ?? working
   await context.assertContextSources?.()
+  if (messages.some(message => message.role === 'user' && Boolean(message.images?.length))) {
+    throw new Error('The finite decision protocol cannot admit visual requirements.')
+  }
   const state = { ...input.state, protectedRunContext: messages }
   const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length
   const body = serializeDecisionRequest('typesafe-ai/jev', state, input.questions)
