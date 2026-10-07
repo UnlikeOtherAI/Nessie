@@ -55,8 +55,8 @@ was contacted, and no existing draft was changed.
   (`816881763`), registered the documented download-event wait before clicking
   **Download**, and waited 30 seconds. The tool returned
   `Timed out after 30000ms waiting for download.`; it did not return a path.
-  Therefore the export action was exercised, but no downloaded workbook was
-  captured, reopened, or independently reconciled.
+  The browser event did not capture a path. Root subsequently found and
+  independently verified the downloaded file, as recorded below.
 - Visible URL was the same owning FullSend folder URL above. The UI did not
   expose a separate spreadsheet ID or spreadsheet-specific URL.
 
@@ -79,11 +79,29 @@ above; no production write was performed by that check.
   `86765f89-0a8a-454c-945b-0951a424f0e0`. Its text projection showed £250,
   £220, £275, £745, and the fictional-data note.
 
+## Independent XLSX inspection
+
+Root located `FullSend QA - supplier costs.xlsx` in Downloads and preserved an
+unchanged copy outside the worktree. SHA-256:
+`c2f337189fecbfcfc5ce960e1c5c716275a35761bfea1163fe1927095c3caf08`;
+6,729 bytes. A read-only ZIP/XML inspection and separate Artifact Tool import
+both recovered the four formulas in D2:D5, values 250, 220, 275 and 745, bold
+headers, GBP number formats and the fictional-data note. The raw cached B3*C3
+result is `220.00000000000003`, correctly displayed as £220.00. The grand total
+reconciles to 745. No original or exported workbook was modified.
+
+The independent render preserved the amounts but clipped labels at the saved
+default column widths. This is a presentation limitation of this manual fixture;
+no native Excel session was exercised, and no export-specific width defect has
+been established. The browser event timeout is therefore a capture limitation,
+not proof that export failed. The unchanged workbook, raw inspection and render
+are archived under `fullsend-evidence/spreadsheet-export` outside the worktree.
+
 ## Limits
 
 This verifies the normal production UI creation, reopen, reload, rendered
 formula results, GBP formatting, and the database state independently read by
-Root. It does not prove that a downloadable XLSX file was produced or establish
-its contents through a file-path artifact receipt. Artifact IDs in the section
-above came from Root's read-only production transaction; no hidden API or
-browser fetch was used in the UI evaluation to discover them.
+Root, plus the actual exported XLSX contents. It does not prove agent-authored
+research, automatic document/tool selection or native Excel compatibility.
+Artifact IDs above came from Root's read-only production transaction; no hidden
+API or browser fetch was used in the UI evaluation to discover them.

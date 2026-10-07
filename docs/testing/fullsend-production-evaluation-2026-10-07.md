@@ -173,29 +173,54 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 
 ### Parallel follow-up repairs
 
-The next repair pass uses separate worktrees for checklist completion, memory
+This repair pass used separate worktrees for checklist completion, memory
 consolidation and the UOA billing control. These are implementation and regression
 checks; they do not close the uncoached production scenarios above.
 
-- [ ] Select the current checklist for a reply when one run finishes an earlier
+- [x] Select the current checklist for a reply when one run finishes an earlier
   checklist and starts another; verify private owner and selected-team scope.
-- [ ] Verify unfinished checklists can be explicitly reclaimed by a continuation
+- [x] Verify unfinished checklists can be explicitly reclaimed by a continuation
   without granting that continuation another run's write authority.
-- [ ] Bind automatic episodic memories to the run's exact triggering message and
+- [x] Bind automatic episodic memories to the run's exact triggering message and
   committed reply. A quiet run must not claim a previous reply as its own outcome.
-- [ ] Retain the exact reply when it was committed after the recorded finish time,
+- [x] Retain the exact reply when it was committed after the recorded finish time,
   without admitting later unrelated, deleted or disclosure-bearing messages.
-- [ ] Expose the existing superuser-only Ledger runtime-key lifecycle in UOA's
+- [x] Expose the existing superuser-only Ledger runtime-key lifecycle in UOA's
   selected-product Billing panel; verify the one-time secret is not cached.
 - [ ] Integrate the reviewed fixes, pass each repository's checks, merge and verify
   its deployed revision before repeating the affected production cases.
 
+The integrated checklist gate passed 43/43 PostgreSQL cases on Minis, with zero
+skips; worker build/lint/typecheck passed 96/96 tasks and the new test fixture
+passed explicit lint/typecheck. See [exact revisions and proof limits](fullsend-checklist-lifecycle-2026-10-07.md).
+Memory consolidation passed 69/69 cases, zero skips, including the run-bound
+reply/trigger regressions; its source build/lint/typecheck passed on Minis.
+These fixes do not demonstrate real-provider task discovery or Remember recall.
+
+UOA PR [#87](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/87)
+adds the existing credential lifecycle to selected-product Billing. Fifteen
+Admin tests, ten API tests, builds/lint/typecheck and two desktop/mobile
+headless flows passed on Minis. API storage was mocked; no key was issued.
+Production deployment and authorized installation remain separate requirements.
+
+The [Documents UI evaluation](fullsend-documents-ui-2026-10-07.md) independently
+verified two synthetic saved drafts, formulas/formatting after reload and the
+actual exported XLSX. Its £745 total reconciles. The independent render clips
+labels at the saved default widths. This is supporting manual UI/export proof,
+not agent-generated research or automatic artifact selection.
+
 The fresh prerequisite check still finds no Nessie entry in Ledger's runtime-key
-configuration. Nessie/Remember's bilateral pairing settings are also absent, and
-the authenticated UOA Delegation policies table lists no Nessie-to-Remember
-mapping. No credential or delegation policy was created during this check.
+configuration. Nessie/Remember's bilateral pairing settings are also absent.
+An already-open UOA policy table shows no Nessie-to-Remember mapping, but a
+separate fresh tab requires sign-in, so that table is not current server proof.
+The original tab and its unrelated unsaved delegation draft remain intact.
+No credential or delegation policy was created during this check.
 
 ### Production retest and remaining work
+
+At 13:16 UTC, all four production Nessie containers were healthy at
+`e1d6fbb173ce142b1e294cebb4b67b9e7300e65c` (the documentation-only PR #1145).
+The follow-up memory/checklist fixes below are not yet deployed.
 
 Nessie PR #1144 merged as `d9d8060e79125c97db8ff25bd34a1e6a51f2ea3d`.
 Deployment #37615851488 succeeded; API, worker, admin and web run that image
