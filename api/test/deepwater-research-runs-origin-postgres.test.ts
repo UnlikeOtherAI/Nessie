@@ -6,7 +6,7 @@ import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/te
 
 import { resolveDeepWaterResearchReadiness } from '../src/services/deepwater-research-readiness.js'
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
-import { RUNS, drafted, open, withBriefApi, type BriefApiFixture } from './deepwater-research-runs-fixture.js'
+import { RUNS, drafted, open, signInOwner, withBriefApi, type BriefApiFixture } from './deepwater-research-runs-fixture.js'
 
 /**
  * Where a person's brief may come from, what they are told when it cannot be
@@ -144,7 +144,7 @@ withBriefApi('research cannot open from another real team, even for its own assi
   assert.equal(refused.response.body.error?.code, 'THREAD_NOT_FOUND', 'the other team is not disclosed')
   const otherRoom = await room(fixture, { projectId: project.id, teamId: team.id })
   assert.equal((await open(fixture, from(otherRoom))).response.statusCode, 404, 'a public room is public only within its team')
-  fixture.actAs('owner')
+  await signInOwner(fixture)
   const ownerRefused = await open(fixture, from(otherRoom))
   assert.equal(ownerRefused.response.statusCode, 404, 'organisation ownership does not widen the selected team')
   assert.equal(ownerRefused.response.body.error?.code, 'THREAD_NOT_FOUND')
