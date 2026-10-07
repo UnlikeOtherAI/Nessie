@@ -197,7 +197,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         policyRevision: context.run.contextPolicyRevision ?? `${strategy}:1` }), sourceReceipts: sources,
         priorProjection: { hash: messageHash(messages), length: messages.length } })
     } else {
-      if (view.manifest.scope.principal !== scope.principal || view.manifest.scope.team !== scope.team) {
+      if (view.manifest.scope.principal !== scope.principal || view.manifest.scope.team !== scope.team
+        || view.manifest.scope.work !== scope.work) {
         throw new ContextDurabilityError('Working view belongs to another actor or team')
       }
       const candidates = [view.priorProjection, lastProjection, {
@@ -223,7 +224,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   // Only the executor's explicit same-run takeover path may discard a rebuilt prompt.
   const restore = async (): Promise<ProviderMessage[] | null> => {
     if (!view) return null
-    if (view.manifest.scope.principal !== scope.principal || view.manifest.scope.team !== scope.team) {
+    if (view.manifest.scope.principal !== scope.principal || view.manifest.scope.team !== scope.team
+        || view.manifest.scope.work !== scope.work) {
       throw new ContextDurabilityError('Working view belongs to another actor or team')
     }
     await ensureGoalBlocks()
