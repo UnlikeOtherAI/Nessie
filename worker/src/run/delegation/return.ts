@@ -73,7 +73,8 @@ export const returnDelegationResults = async (
     // checkpoint fences every resumer, including a stale Goal dispatch job.
     await tx.$queryRaw(Prisma.sql`SELECT id FROM run_checkpoints WHERE run_id = ${parent.id}::uuid FOR UPDATE`)
     const checkpoint = await tx.runCheckpoint.findUnique({ where: { runId: parent.id } })
-    if (checkpoint?.consumedByRunId || (parent.goalOwnerId && !checkpoint)) return
+    if (checkpoint?.consumedByRunId) return
+    if (await tx.run.findFirst({ where: { continuationOfRunId: parent.id }, select: { id: true } })) return
     const { reason } = await delegationBudgetState(tx, source.rootRunId, { returningResults: true })
     if (reason || parent.cancelRequestedAt || parent.status === 'cancelled') {
       await tx.agentDelegation.updateMany({
