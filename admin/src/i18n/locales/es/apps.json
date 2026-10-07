@@ -333,6 +333,17 @@
     "eyebrow": "Agentes"
   },
   "manage": {
+    "transportTitle": "Conexión con el servidor",
+    "transportExplanation": "Solo cambia el método de conexión. La dirección guardada y las credenciales de la cuenta permanecen vinculadas a esta aplicación.",
+    "transportAddress": "Dirección del servidor",
+    "transportLabel": "Método de conexión",
+    "transportHttp": "HTTP de flujo continuo",
+    "transportSse": "SSE heredado",
+    "transportSave": "Guardar método",
+    "transportSaving": "Guardando…",
+    "transportLoading": "Cargando conexión…",
+    "transportLoadFailed": "No se pudo cargar esta conexión.",
+    "transportSaveFailed": "No se pudo guardar el método de conexión.",
     "ownerOnly": "Solo un propietario o administrador de la organización revisa las nuevas capacidades.",
     "checking": "Comprobando nuevas capacidades…",
     "checkFailed": "No se pudieron comprobar las nuevas capacidades.",
