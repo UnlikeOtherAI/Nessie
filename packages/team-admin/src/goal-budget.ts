@@ -72,7 +72,8 @@ export const initializeRootBudget = async (prisma: PrismaClient, input: {
 })
 
 /** A claimed human pause resume reopens the same ordinary envelope without changing usage. */
-export const resumeOrdinaryRootPause = async (tx: Prisma.TransactionClient, rootRunId: string, sourceRunId: string): Promise<void> => {
+export const resumeOrdinaryRootPause = async (tx: Prisma.TransactionClient, rootRunId: string,
+  sourceRunId: string): Promise<void> => {
   const { root, owner } = await lockedRoot(tx, rootRunId)
   // Explicit Goal state belongs to its owner controls, including for helper continuations.
   if (owner || root.goalOwnerKind || root.goalOwnerId) return
