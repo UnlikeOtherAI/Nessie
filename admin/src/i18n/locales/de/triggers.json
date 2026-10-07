@@ -675,7 +675,9 @@
         "merged": "das Ticket wurde zusammengeführt",
         "mover_lost_access": "die Person, die es verschoben hat, hat keinen Zugriff mehr",
         "trigger_disabled": "der Auslöser wurde deaktiviert",
-        "identity_unverifiable": "die Identität konnte nicht bestätigt werden"
+        "identity_unverifiable": "die Identität konnte nicht bestätigt werden",
+        "goal_completed": "das ausdrücklich erteilte Ziel wurde abgeschlossen",
+        "goal_stopped": "die Person stoppte das Ziel"
       },
       "headline": "{{agent}} · {{status}} · gestartet {{time}}",
       "limitRemedy": "Verschiebe das Ticket aus einer Startarbeitsspalte und wieder hinein, um fortzufahren.",

@@ -193,7 +193,8 @@
     "policy_suspended": "se suspendió su acceso permanente",
     "ticket_left_flow": "su ticket llegó a una columna final",
     "trigger_changed": "su activador cambió o se desactivó",
-    "work_limit": "alcanzó uno de sus límites de trabajo"
+    "work_limit": "alcanzó uno de sus límites de trabajo",
+    "goal_completed": "se completó su objetivo explícito"
   },
   "companion": {
     "awaiting_confirmation": "Esperando a que lo confirmes en este ordenador",

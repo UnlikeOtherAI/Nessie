@@ -135,18 +135,18 @@
     "jobOnlyHint": "Apri un lavoro dalla conversazione originale per esaminare questo gruppo di lavoro."
   },
   "goal": {
-    "pause": "Pause",
-    "resume": "Resume",
-    "stop": "Stop",
-    "failed": "Goal action failed",
+    "pause": "Metti in pausa",
+    "resume": "Riprendi",
+    "stop": "Interrompi",
+    "failed": "Impossibile aggiornare l’obiettivo. Riprova.",
     "state": {
-      "active": "Active",
-      "waiting": "Waiting",
-      "paused": "Paused",
-      "blocked": "Blocked",
-      "budget_limited": "Budget limited",
-      "complete": "Complete",
-      "cancelled": "Cancelled"
+      "active": "In corso",
+      "paused": "In pausa",
+      "waiting": "In attesa",
+      "blocked": "Bloccato",
+      "budget_limited": "Limite di esecuzione raggiunto",
+      "complete": "Completato",
+      "cancelled": "Interrotto"
     },
     "runTicket": "Esegui come obiettivo"
   }

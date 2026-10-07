@@ -76,3 +76,32 @@ checkpoint claim, fencing the ordinary automatic continuation bypass.
 
 Focused contract checks run through `turbo run test:goals` for schemas and
 team-admin, with `DATABASE_URL` exported.
+
+Goal ticket wakes and helpers capture the existing UOA billing origin by the
+validated root Run identity; mismatched team/project origins do not produce a
+commercial admission snapshot. No goal code settles customer credit locally.
+`test:e2e:goals` exercises the shared controls headlessly at desktop/phone widths
+and records screenshots. Its fixture proves rendering and typed requests;
+database lifecycle checks separately prove persisted revisions and revocation.
+
+The owner freezes its validated Run admission payload at explicit activation,
+including the existing actor and credit-budget intent. Continuation reads that
+canonical owner record, so queue retention cannot erase authorization. A busy
+thread or pending human turn retries through the existing durable queue.
+Inference output/time envelopes shrink to available root capacity. Children
+retain parent completion capacity in tokens, calls, active time and tool calls.
+An exhausted or unknown allowance commits budget suspension after rolling back
+an attempted reservation; Stop/settlement remain available.
+
+Card, approval and helper continuations use `admitGoalResume` at their existing
+claim boundary, before delegation and thread locks. It carries the current
+revision/root onto the existing continuation and clears only the exact durable
+resolved dependency. User pause, budget suspension and cancellation remain
+stronger controls. Generic Restart cannot renew goal work. Completion evidence
+rechecks its producer's current disclosure authority and waits for undelivered
+required delegations as well as active/waiting runs.
+
+Terminal ticket goals reuse `endTicketWork` and the existing session release,
+clock, reminder, queue-position and audit teardown. Their explicit completion
+and stop reasons extend the shared vocabulary; no parallel ticket teardown is
+introduced. Completed conversation goals record the owning job completion time.

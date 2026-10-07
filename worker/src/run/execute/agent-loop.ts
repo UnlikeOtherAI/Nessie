@@ -265,6 +265,7 @@ export const runExecutionAgentLoop = async (
     signal?.throwIfAborted()
     if (context.run.goalBudgetRootRunId) await reserveGoalToolCall(deps.prisma, {
       rootRunId: context.run.goalBudgetRootRunId, runId: context.run.id, toolCallId,
+      child: Boolean(context.run.delegationRootRunId),
     })
     if (toolName === CONTEXT_VIEW_TOOL) return { inputSummary: summarizeToolInput(args),
       ...await workingContext.execute(args, toolCallId) }

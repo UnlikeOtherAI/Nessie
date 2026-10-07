@@ -675,7 +675,9 @@
         "merged": "il ticket è stato unito",
         "mover_lost_access": "chi ha spostato il ticket non ha più accesso",
         "trigger_disabled": "l’attivatore è stato disabilitato",
-        "identity_unverifiable": "non è stato possibile verificare l’identità"
+        "identity_unverifiable": "non è stato possibile verificare l’identità",
+        "goal_completed": "l’obiettivo esplicito è stato completato",
+        "goal_stopped": "la persona ha interrotto l’obiettivo"
       },
       "headline": "{{agent}} · {{status}} · avviato alle {{time}}",
       "limitRemedy": "Per continuare, sposta il ticket fuori da una colonna di avvio e poi riportalo dentro.",
