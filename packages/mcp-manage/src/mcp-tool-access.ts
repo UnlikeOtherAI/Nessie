@@ -63,19 +63,19 @@ export const loadMcpRunScopeContext = async (
   entitlementDeps?: ResolveLiveEntitlementsDeps,
 ): Promise<McpRunScopeContext> => {
   const base = buildMcpRunScopeContext(actorContext, runtimeContext)
+  const organizationId = actorContext.tenant.organizationId
   if (!base.effectiveUserId) {
     const [channels, projects] = await Promise.all([
-      base.teamId ? prisma.channel.findMany({ where: { id: base.channelId, organizationId: actorContext.tenant.organizationId,
+      base.teamId ? prisma.channel.findMany({ where: { id: base.channelId, organizationId,
         ...channelInTeamWhere(base.teamId) }, select: { id: true } }) : [],
-      base.teamId && base.projectId ? prisma.project.findMany({ where: { id: base.projectId,
-        organizationId: actorContext.tenant.organizationId, ...projectInTeamWhere(base.teamId) }, select: { id: true } }) : [],
+      base.teamId && base.projectId ? prisma.project.findMany({ where: { id: base.projectId, organizationId,
+        ...projectInTeamWhere(base.teamId) }, select: { id: true } }) : [],
     ])
     return { ...base, authorizedOrganization: true,
       accessibleTeamIds: channels.length > 0 && base.teamId ? [base.teamId] : [],
       accessibleProjectIds: channels.length > 0 ? projects.map(project => project.id) : [],
       accessibleChannelIds: channels.map(channel => channel.id) }
   }
-  const organizationId = actorContext.tenant.organizationId
   const entitlements = await resolveLiveEntitlements(prisma, {
     organizationId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
