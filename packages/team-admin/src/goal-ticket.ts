@@ -10,7 +10,8 @@ import { enqueueGoalDispatch } from './goal-dispatch-events.js'
 /** An explicit board-editor press activates the existing actor-owned ticket work. */
 export const activateTicketGoal = async (prisma: PrismaClient, context: AuthorizedActionContext,
   workId: string, specification?: GoalSpec) => {
-  if (context.actor.actorType !== 'user') throw new OutcomeJobError('GOAL_USER_CONTROL_REQUIRED', 'A person activates ticket goal mode')
+  if (context.actor.actorType !== 'user') throw new OutcomeJobError('GOAL_USER_CONTROL_REQUIRED',
+    'A person activates ticket goal mode')
   const owner: GoalOwner = { kind: 'ticket_work', id: workId }
   const { row, threadId, agentId } = await requireGoalOwner(prisma, context, owner, true)
   if (row.goalMetadata) return getGoal(prisma, context, owner)
@@ -21,11 +22,13 @@ export const activateTicketGoal = async (prisma: PrismaClient, context: Authoriz
   const task = await prisma.task.findUniqueOrThrow({ where: { id: work.taskId } })
   const root = await prisma.run.findFirst({ where: { agentId, threadId,
     triggerMessageId: { not: null } }, orderBy: { createdAt: 'desc' } })
-  if (!root?.triggerMessageId) throw new OutcomeJobError('GOAL_TICKET_NOT_STARTED', 'The ticket must have an admitted work run first', 409)
+  if (!root?.triggerMessageId) throw new OutcomeJobError('GOAL_TICKET_NOT_STARTED',
+    'The ticket must have an admitted work run first', 409)
   const admissionPayload = await captureGoalAdmission(prisma, root.id)
   const spec = GoalSpecSchema.parse(JSON.parse(redactDetectedSecrets(JSON.stringify(specification ?? {
     schemaVersion: 1, objective: task.title ?? 'Complete the assigned ticket',
-    criteria: [{ id: 'ticket-outcome', requirement: task.detail || task.title || 'Complete the assigned ticket', required: true }],
+    criteria: [{ id: 'ticket-outcome',
+      requirement: task.detail || task.title || 'Complete the assigned ticket', required: true }],
   }))))
   const bytes = JSON.stringify({ originalRequest: { ticketId: task.id, title: redactDetectedSecrets(task.title ?? ''),
     detail: redactDetectedSecrets(task.detail ?? '') }, specification: spec })

@@ -29,7 +29,8 @@ export const settleGoalTurn = async (prisma: PrismaClient, payload: RunExecuteJo
     await lockGoal(tx, owner)
     const row = await readGoalRow(tx, owner)
     const goal = parseGoalMetadata(row.goalMetadata)
-    if (!goal || row.goalRevision !== run.goalRevision || ['completed', 'stopped', 'done', 'cancelled'].includes(row.status)) return
+    if (!goal || row.goalRevision !== run.goalRevision || ['completed', 'stopped', 'done',
+      'cancelled'].includes(row.status)) return
     if (goal.settledRunIds.includes(run.id)) return
     const next = accountGoalTurn(goal, { runId: run.id, toolCalls: input.toolCalls,
       stateChanged: false, // Explicit waits and dispatched tools are the structural progress receipts.
@@ -102,7 +103,8 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
       ...(source.principalUserId ? { principalUserId: source.principalUserId } : {}),
       ...(rootPayload.creditBudgetIntent ? { creditBudgetIntent: rootPayload.creditBudgetIntent } : {}),
       actorContext: withActionContext(rootPayload.actorContext, { agentId: parseAgentId(source.agentId),
-        channelId: parseChannelId(thread.channelId), taskId: parseTaskId(task.id), threadId: parseThreadId(source.threadId) }),
+        channelId: parseChannelId(thread.channelId), taskId: parseTaskId(task.id),
+          threadId: parseThreadId(source.threadId) }),
     }, `goal:${input.owner.kind}:${input.owner.id}:${input.revision}:${input.cursor}`)
     goal.cursor += 1
     await writeGoalMetadata(tx, input.owner, goal, row.goalRevision)

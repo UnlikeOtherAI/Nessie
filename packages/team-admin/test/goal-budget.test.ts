@@ -12,9 +12,11 @@ const fixture = () => {
     criteria: [{ id: 'answer', requirement: 'Answer', required: true }] }, bytes: 'Answer', sha256: 'a'.repeat(64),
     authorizedByUserId: randomUUID(), admittedAt: new Date().toISOString(), sourceLineage: {
       sourceMessageId: randomUUID(), sourceRunId: rootId, basis: [], privateSources: [],
-    } }], cursor: 0, noProgressTurns: 0, suspension: null, pausedAt: null, settledRunIds: [], evidence: [], budgetRootRunId: rootId }
+    } }], cursor: 0, noProgressTurns: 0, suspension: null, pausedAt: null, settledRunIds: [],
+      evidence: [], budgetRootRunId: rootId }
   const root = { id: rootId, goalOwnerKind: 'outcome_job', goalOwnerId: ownerId,
-    goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000, maxWallMs: 100000 }) }
+    goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000,
+      maxWallMs: 100000 }) }
   const owner = { id: ownerId, status: 'working', goalMetadata: metadata }
   let tail = Promise.resolve()
   const tx = { $executeRaw: async () => 1,
@@ -77,7 +79,8 @@ test('negative components cannot cancel each other; tool dispatch counts idempot
   await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId })
   await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId })
   await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: randomUUID() })
-  await assert.rejects(reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: randomUUID() }), { code: 'GOAL_TOOL_LIMIT' })
+  await assert.rejects(reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId,
+    toolCallId: randomUUID() }), { code: 'GOAL_TOOL_LIMIT' })
   assert.equal(f.root.goalBudgetState.reservations.length, 2)
 })
 

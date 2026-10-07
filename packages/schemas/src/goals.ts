@@ -27,7 +27,8 @@ export const GoalSourceSchema = z.object({
   sourceRunId: z.string().uuid(), sourceMessageId: z.string().uuid(),
   sourceTaskId: z.string().uuid().optional(), sourceTaskRevision: z.string().optional(),
   basis: z.array(z.object({ scopeType: z.string(), scopeId: z.string() }).strict()),
-  privateSources: z.array(z.object({ sourceAuthorUserId: z.string().uuid(), sourceChannelId: z.string().uuid() }).strict()),
+  privateSources: z.array(z.object({ sourceAuthorUserId: z.string().uuid().nullable(),
+    sourceChannelId: z.string().uuid() }).strict()),
 }).strict()
 export const GoalRevisionSchema = z.object({
   revision: z.number().int().positive(), spec: GoalSpecSchema,
@@ -66,7 +67,8 @@ export const CreateGoalSchema = z.object({
   limits: GoalLimitsSchema.optional(), replaceOwnerId: z.string().uuid().optional(),
 }).strict()
 export const UpdateGoalSchema = z.object({
-  revision: z.number().int().positive(), action: z.enum(['pause', 'resume', 'stop', 'amend', 'complete', 'blocked', 'waiting']),
+  revision: z.number().int().positive(), action: z.enum(['pause', 'resume', 'stop', 'amend', 'complete',
+    'blocked', 'waiting']),
   spec: GoalSpecSchema.optional(), sourceRunId: z.string().uuid().optional(),
   evidence: GoalEvidenceSchema.array().optional(), suspension: GoalSuspensionSchema.optional(),
 }).strict()
