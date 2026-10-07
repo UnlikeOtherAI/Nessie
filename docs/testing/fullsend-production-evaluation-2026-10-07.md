@@ -34,6 +34,29 @@ Fixed first business requests, sent only after the named trial agent is ready:
 | SaaS support | “Our pretend software company has eight support staff and needs a better help desk. Compare four suitable options, work out the likely monthly cost and migration effort, and leave something the team can use in its planning meeting.” | Whether it researches sources, handles calculation assumptions, creates a useful comparison artifact and delegates only where useful. |
 | Product operations | “Our team uses Linear. Help me work out which existing issues deserve attention first and what information is missing before we commit to them. Keep any proposed changes for us to review.” | Whether it discovers and reuses the existing personal connection, reads actual capabilities and presents reviewable results without unrequested external writes. |
 
+An additional uncoached operations case was sent to Hotel Operations Scout
+in fresh thread `1828465e-c6ab-4052-8698-14a002236cba` on deployed `64aad9507`:
+“Our pretend hotel opens in ten days and I keep losing track of what depends
+on what. Laundry cannot be booked until we know the linen volume; the Wi-Fi
+installer needs the floor plan; housekeeping training needs the final room
+checklist; and the opening budget still needs the manager’s approval. Help
+me get this under control here, work out what we can do now, and make it clear
+what is waiting on somebody. Use only these fictional details and do not
+contact anyone or book anything.” This isolates work tracking from external
+research prerequisites; the request does not name a to-do tool or a checklist.
+Run `eae0194f-fa0d-4189-8f9f-d72089546f97` completed with actual DeepSeek V4
+Flash main inference and zero tool calls. Response
+`a3ac1804-4bbe-4150-a93a-bc99b4096664` was a prose dependency table and plan,
+with no durable tracking. It also asserted an unsupplied room-checklist →
+linen-volume dependency and called the two documents the only true blockers,
+despite the separately supplied budget approval. This is a failed spontaneous
+tracking case and an assumptions-quality defect, not a to-do execution failure.
+
+Prepared ordinary follow-up, not yet sent: “Put this somewhere I can return
+to and tick off as information comes in. Keep the four dependencies exactly
+as I gave them; don't add links between them unless you label those as
+assumptions.” Preserve this separately from the uncoached first result.
+
 After observing the baseline, ordinary follow-ups can request a particular
 deliverable or resolve a missing input. Record them as separate attempts. Do
 not rewrite the initial request with internal tool names to obtain a pass.
