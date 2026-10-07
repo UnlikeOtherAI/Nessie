@@ -61,9 +61,12 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     await prisma.outcomeJob.update({ where: { id: goal.owner.id }, data: {
       goalMetadata: GoalMetadataSchema.parse(frozenOwner.goalMetadata) } })
     const childThread = await prisma.thread.create({ data: { channelId: agent.homeChannelId } })
+    const childMessage = await prisma.message.create({ data: { threadId: childThread.id, userId: user.id,
+      role: 'user', content: 'Use the admitted eclipse assignment.' } })
     const child = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
-      goalBudgetRootRunId: root.id, status: 'running' } })
-    await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: root.id,
+      goalBudgetRootRunId: root.id, status: 'running', triggerMessageId: childMessage.id,
+      principalUserId: user.id, outcomeModelProvider: 'openai', outcomeModel: 'fixture-model' } })
+    const helper = await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: root.id,
       parentRunId: root.id, coordinatorAgentId: agent.id, targetAgentId: agent.id, targetRunId: child.id,
       kind: 'specialist', status: 'working', depth: 1, correlationKey: randomUUID(), brief: 'Explain eclipses',
       actorContext: context, returnThreadId: thread.id } })
@@ -76,9 +79,9 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       triggerMessageId: nextMessage.id, status: 'completed' } })
     await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'amend', sourceRunId: nextRun.id,
       spec: { ...spec, objective: 'Explain eclipse safety' } })
-    assert.equal((await prisma.agentDelegation.findFirstOrThrow({ where: { targetRunId: child.id } })).status,
+    assert.equal((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: helper.id } })).status,
       'cancelled')
-    assert((await prisma.run.findUniqueOrThrow({ where: { id: child.id } })).cancelRequestedAt)
+    assert((await prisma.run.findUniqueOrThrow({ where: { id: resumedChild.id } })).cancelRequestedAt)
     await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 3, action: 'complete',
       evidence: [{ criterionId: 'answer', result: 'satisfied', evidence: { kind: 'answer', messageId: answer.id } }] },
     'model', root.id), { code: 'GOAL_EVIDENCE_INVALID' })
