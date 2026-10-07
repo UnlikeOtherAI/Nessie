@@ -444,7 +444,12 @@ connector, and the same projection applies every answer.
   to DeepWater are refused with `SECRET_INTERCEPTED` before anything is stored,
   as the composer refuses them. A person may open a brief only from a
   conversation they can post in (`origin {kind:'thread'}`) or their Personal
-  Assistant's (`{kind:'personal'}`, resolved on the server).
+  Assistant's (`{kind:'personal'}`, resolved on the server). Thread origins use
+  the canonical owning team (`channelRoomTeamId`), including the Personal
+  Assistant and global-agent homes whose `Channel.teamId` is a hidden system
+  team and whose `Project.teamId` is the selected real team. The normal thread
+  access predicate still refuses another team's or another person's private
+  home without disclosing it; an archived conversation cannot start research.
 - **The worker carries a person's action out**
   (`worker/src/control/deepwater-brief-action.ts`): one Ledger call per action
   — `research_scope_start`, `_reply`, `_launch` or `research_cancel` — signed as
@@ -851,6 +856,9 @@ the screen it goes to that conversation, which opens the brief itself.
   over the conversation it was asked in (its card, or its brief over that
   thread); Knowledge › Research, the Threads inbox and a brief over another
   conversation say "the conversation it was asked in" (`researchShownIn`).
+  The planner's working marker appears only while the research is drafting;
+  a terminal research status takes precedence over a retained planner-turn
+  snapshot, including after reopening a cancelled brief.
 - **Edits are local until they ride on an action** (contract D4,
   amendments-fable F8). A setting is sent only when it differs from what
   DeepWater holds, because every key sent is a lock; pillars ride as a whole
@@ -911,9 +919,9 @@ the screen it goes to that conversation, which opens the brief itself.
   the agent and person drawers', whose brief comes back to the conversation that
   drawer posts to. When the viewer cannot
   start research it says why in its label and opens `ResearchReadinessScreen`
-  instead of a brief: a team owner is sent to `/admin/apps/deep-water` to turn
-  DeepWater on or update it, anyone else — admins included — is told to ask a
-  team owner, and an unlinked sign-in is asked to sign in again. The verdict is
+  instead of a brief: an organisation owner or admin is sent to
+  `/admin/apps/deep-water` to turn DeepWater on or update it; a member is told
+  to ask either role, and an unlinked sign-in is asked to sign in again. The verdict is
   the products list's `research` readiness, read through
   `DeepWaterResearchReadinessSchema` (`readDeepWaterReadiness`); the admin never
   re-derives it. No deep-water entry, or one sent without a verdict (the API
@@ -925,15 +933,15 @@ the screen it goes to that conversation, which opens the brief itself.
   composer's button (whose label then claims no reason) — never as DeepWater
   being off or unreachable; `readinessCopy` throws on a state it has no words
   for rather than render an undefined title.
-- **The owner's controls live on the `/admin/apps/deep-water` hero**
+- **Management controls live on the `/admin/apps/deep-water` hero**
   (`DeepWaterTeamControls`): turn DeepWater on, off (confirmed) or update it to
-  the brief tools — a team that needs updating is on, so its owner is offered
+  the brief tools — a team that needs updating is on, so an owner or admin is offered
   both Update and Turn off (`deepWaterTeamControls`). They, and the readiness
-  screen's way to them, are offered on the session's owner role alone
-  (`viewerIsOwner`), because `PATCH
-  …/team-enablement` accepts only owners; the verdict's `viewerCanChangeTeam`
-  is owners and admins, the cancel standing (amendments N8.5), and gates
-  nothing but Cancel. A refusal because a research is still open
+  screen's way to them, use `viewerIsOrganizationAdmin`, matching
+  `requireOrgAdmin` on `PATCH …/team-enablement` and the
+  [organisation administration standard](organization-administration.md).
+  The verdict's `viewerCanChangeTeam` also admits both roles for Cancel.
+  A refusal because a research is still open
   (`LEDGER_DEEPWATER_ACTIVE_RUNS`, whose `details` name the run by id, status,
   origin and requester — `DeepWaterActiveRunConflictSchema`) shows that research
   by who started it and where it stands, never its question, with "Cancel this
@@ -969,7 +977,8 @@ the screen it goes to that conversation, which opens the brief itself.
   even empty — while `hasMore` is true: "No research yet" is only a first page
   with nothing further (`researchListPage`); an empty page with more keeps its
   pager and says older research may be further back, and a trail list's
-  footer counts the rows on its page ("7 on this page", `trailPageLabel`)
+  footer counts the rows on its page ("Results on this page: 7", the shared
+  `pagination.onPage` translation)
   rather than a range its short pages would make wrong. Once the list honours
   `direction=backward` and returns a `prevCursor`, the trail goes and the list
   pages like every other.
