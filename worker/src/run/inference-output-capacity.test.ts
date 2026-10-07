@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { resolveProviderOutputCapacity, resolveStageOutputTokens } from './inference-output-capacity.js'
+import type { PrismaClient } from '@prisma/client'
+import type { ModelConfig } from '@nessie/config'
+import { createStageInferenceService, resolveProviderOutputCapacity, resolveRunOutputCapacity, resolveStageOutputTokens } from './inference-output-capacity.js'
 
 const config = { apiKey: 'fixture', baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek',
   model: 'deepseek-v4-flash', providerKey: 'deepseek' }
@@ -50,4 +52,30 @@ test('direct and personal routes use their own native capacity, without a Ledger
   assert.equal(resolveStageOutputTokens({ capabilityMaxOutputTokens: capacity.maxOutputTokens,
     requiresProviderOutputLimit: true }), 32_000)
   assert.equal(resolveStageOutputTokens({ capabilityMaxOutputTokens: capacity.maxOutputTokens }), undefined)
+})
+
+
+test('native Kimi metadata is discovered once per call and never shared across calls', async (t) => {
+  const fetch = globalThis.fetch
+  t.after(() => { globalThis.fetch = fetch })
+  let lookups = 0
+  globalThis.fetch = async (url) => {
+    assert.equal(String(url), 'https://api.kimi.com/coding/v1/models')
+    lookups++
+    return Response.json({ data: [{ id: 'kimi-for-coding', max_output_tokens: 32_000 }] })
+  }
+  const native = { apiKey: 'fixture', baseUrl: 'https://api.kimi.com/coding',
+    model: 'kimi-for-coding', providerKey: 'kimi' }
+  const prisma = { $queryRaw: async () => [] } as unknown as PrismaClient
+  const input = { modelConfig: { provider: 'kimi', apiKey: native.apiKey, baseUrl: native.baseUrl } as ModelConfig,
+    organizationId: 'fixture', providerKey: 'kimi', requestedModel: native.model }
+  const admitted = await resolveRunOutputCapacity(prisma, input)
+  assert.equal(admitted.maxOutputTokens, 32_000)
+  assert.equal(lookups, 1)
+  const stage = createStageInferenceService(native, admitted)
+  assert.equal((await stage.service.getCapabilities(native.model)).effectiveSnapshot.maxOutputTokens, 32_000)
+  assert.equal(lookups, 1, 'stage feature resolution reuses that physical call’s discovery')
+  await resolveRunOutputCapacity(prisma, input)
+  assert.equal(lookups, 2, 'another physical call requires fresh account-specific evidence')
+  assert.throws(() => createStageInferenceService({ ...native, baseUrl: 'https://other.example' }, admitted), /does not match/)
 })

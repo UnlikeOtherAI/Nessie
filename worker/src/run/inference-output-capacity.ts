@@ -1,6 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
-import { createInferenceService, isLedgerEndpoint, type ModelProviderConfig } from '@nessie/runtime'
+import {
+  createCapabilityCatalog, createConnectorRegistry, createInferenceService, isLedgerEndpoint,
+  type CapabilityCatalog, type ModelProviderConfig,
+} from '@nessie/runtime'
 import { findLedgerModelOutputTokenCap } from '@nessie/team-admin'
 import {
   resolveRuntimeProvider, resolveStageProviderConfig,
@@ -14,6 +17,7 @@ export type InferenceOutputCapacity = {
   model: string
   baseUrl?: string
   maxOutputTokens?: number
+  capabilityCatalog?: CapabilityCatalog
 }
 
 export const resolveStageOutputTokens = (input: {
@@ -24,7 +28,14 @@ export const resolveStageOutputTokens = (input: {
   ? input.requiresProviderOutputLimit ? input.capabilityMaxOutputTokens : undefined
   : Math.min(input.requestedMaxOutputTokens, input.capabilityMaxOutputTokens ?? Number.POSITIVE_INFINITY)
 
-export const createStageInferenceService = (config: ResolvedProviderConfig) => {
+const assertCapacityBinding = (config: ResolvedProviderConfig, admitted: InferenceOutputCapacity): void => {
+  if (admitted.provider !== config.providerKey || admitted.model !== config.model || admitted.baseUrl !== config.baseUrl) {
+    throw new Error('The provider output capacity does not match this admitted model.')
+  }
+}
+
+export const createStageInferenceService = (config: ResolvedProviderConfig, admitted?: InferenceOutputCapacity) => {
+  if (admitted) assertCapacityBinding(config, admitted)
   const provider = resolveRuntimeProvider(config.providerKey)
     ?? (config.connectorKind === 'openai-compatible' || isLedgerEndpoint(config.baseUrl) ? 'openai-compatible' : null)
   if (!provider) throw new Error(`Provider ${config.providerKey} is not runnable`)
@@ -33,7 +44,11 @@ export const createStageInferenceService = (config: ResolvedProviderConfig) => {
     provider, serviceId: config.providerKey,
     ...(config.extraHeaders ? { extraHeaders: config.extraHeaders } : {}),
   }
-  return { service: createInferenceService(serviceConfig), provider }
+  const registry = createConnectorRegistry()
+  // Reuse the existing catalog only within this physical call. A new call gets
+  // a fresh cache; credential/funding resolution still runs before stage entry.
+  const capabilityCatalog = admitted?.capabilityCatalog ?? createCapabilityCatalog(registry)
+  return { service: createInferenceService(serviceConfig, { registry, capabilityCatalog }), provider, capabilityCatalog }
 }
 
 export const resolveProviderOutputCapacity = async (input: {
@@ -44,10 +59,7 @@ export const resolveProviderOutputCapacity = async (input: {
 }): Promise<InferenceOutputCapacity> => {
   const { config } = input
   if (input.admitted) {
-    if (input.admitted.provider !== config.providerKey || input.admitted.model !== config.model
-      || input.admitted.baseUrl !== config.baseUrl) {
-      throw new Error('The provider output capacity does not match this admitted model.')
-    }
+    assertCapacityBinding(config, input.admitted)
     return input.admitted
   }
   // Ledger owns the exact hosted service/model metadata. Never borrow another
@@ -72,7 +84,7 @@ export const resolveRunOutputCapacity = async (prisma: PrismaClient, input: {
   subscription?: StageSubscriptionBinding | null
 }): Promise<InferenceOutputCapacity> => {
   const config = await resolveStageProviderConfig(prisma, { ...input, routeSource: 'direct' })
-  const { service, provider } = createStageInferenceService(config)
+  const { service, provider, capabilityCatalog } = createStageInferenceService(config)
   const capabilities = await service.getCapabilities(config.model)
   const capacity = await resolveProviderOutputCapacity({ config,
     capabilityMaxOutputTokens: capabilities.effectiveSnapshot.maxOutputTokens,
@@ -81,5 +93,5 @@ export const resolveRunOutputCapacity = async (prisma: PrismaClient, input: {
   if (provider === 'kimi' && capacity.maxOutputTokens === undefined) {
     throw new Error('Kimi model metadata is temporarily unavailable')
   }
-  return capacity
+  return { ...capacity, capabilityCatalog }
 }

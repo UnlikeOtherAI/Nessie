@@ -244,7 +244,7 @@ export const executeStage = async (
     const requestHeaders =
       await input.requestHeadersForProvider?.(providerConfig)
 
-    const resolvedService = createStageInferenceService(providerConfig)
+    const resolvedService = createStageInferenceService(providerConfig, input.admittedOutputCapacity)
     const runtimeProvider = resolvedService.provider
     service = resolvedService.service
 
