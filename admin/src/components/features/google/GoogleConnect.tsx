@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next'
 
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import { useCommsProviders } from '../../../facades/connections/hooks'
+import { FieldLabel } from '../../primitives/FieldLabel'
 import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
+import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
 import { GoogleCapabilityIcon } from './GoogleProductIcon'
 
 /** The one first-connection picker, driven by the server's capability catalog. */
@@ -30,25 +32,32 @@ export const GoogleConnect = () => {
     <QueryState errorLabel={t('page.accountListError')} loadingLabel={t('page.accountListLoading')} query={providers}>
       {() => <div className="grid gap-4">
         {!available ? <p role="status">{t('integrations.notConfigured', { service: 'Google' })}</p> : null}
-        <fieldset className="grid gap-3" disabled={!available || start.isPending}>
-          <legend className="mb-3 text-sm font-semibold">{t('permissions.title')}</legend>
+        <SettingsGroup title={t('permissions.title')}>
           {GOOGLE_CAPABILITIES.map(({ id }) => (
-            <label className="flex items-start gap-3" key={id}>
+            <SettingsRow
+              description={(
+                <span className="flex items-start gap-2">
+                  <GoogleCapabilityIcon capabilityId={id} />
+                  {t(`googleCapability.${id}.description`)}
+                </span>
+              )}
+              key={id}
+              title={t(`googleCapability.${id}.label`)}
+            >
+              <FieldLabel className="sr-only" htmlFor={`google-capability-${id}`}>
+                {t(`googleCapability.${id}.label`)}
+              </FieldLabel>
               <input
                 checked={selected.includes(id)}
-                className="mt-1"
+                disabled={!available || start.isPending}
+                id={`google-capability-${id}`}
                 onChange={() => setSelected((current) => current.includes(id)
                   ? current.filter((entry) => entry !== id) : [...current, id])}
                 type="checkbox"
               />
-              <GoogleCapabilityIcon capabilityId={id} />
-              <span>
-                <span className="block text-sm font-medium">{t(`googleCapability.${id}.label`)}</span>
-                <span className="block text-xs text-[color:var(--tx2)]">{t(`googleCapability.${id}.description`)}</span>
-              </span>
-            </label>
+            </SettingsRow>
           ))}
-        </fieldset>
+        </SettingsGroup>
         <FormError>{error}</FormError>
         <div className="flex flex-wrap gap-2">
           <button
