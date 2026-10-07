@@ -141,3 +141,5 @@ Pause does not clear a spent or unknown allowance. Resume checks the same root b
 The shared owner service requires an actual human actor for user control mode. Agent actors may report completion or dependencies in model mode; they cannot call a user-mode helper to gain control authority.
 
 Explicit Goal activation requires the existing root to have an authoritative technical usage baseline. A historical uninitialized run is refused before owner creation; it cannot become a zero-usage root by activating goal mode. Fresh run admission initializes this same root before setup effects.
+
+An additive migration widens the existing ticket terminal-reason and executor session-close constraints for goal completion/stop, preserving their live-versus-ended invariants. Existing committed migrations remain unchanged.
