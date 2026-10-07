@@ -47,7 +47,7 @@ export const runWorkerReportTool = async (
     if (result.state === 'needs_capability' && !result.missingCapabilityIds.length) {
       throw new Error('needs_capability must name exact catalogue ids required to continue.')
     }
-    const platform = await workerReceiptPlatformDetails(tx, context.run.id)
+    const platform = await workerReceiptPlatformDetails(tx, context.run.id, record.id)
     await tx.agentDelegation.update({ where: { id: record.id }, data: {
       workerResult: { ...result, provenance: { assignmentId: record.id, runId: context.run.id,
         rootRunId: record.rootRunId, model: assignment.model },
