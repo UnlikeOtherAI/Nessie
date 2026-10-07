@@ -37,7 +37,7 @@
     "knowledge:backfill-markdown": "tsx src/control/knowledge-markdown-backfill-cli.ts",
     "history:backfill-messages": "tsx src/control/message-embedding-backfill-cli.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
-    "test:app-recovery": "node --test --test-concurrency=2 --import tsx src/run/project-operator-admission.test.ts src/run/tool-policy.test.ts src/run/mcp-toolset.test.ts",
+    "test:app-recovery": "node --test --test-concurrency=2 --import tsx src/run/project-operator-admission.test.ts src/run/tool-policy.test.ts src/run/mcp-toolset.test.ts src/run/mcp-private-destination.test.ts src/run/execute/tool-policy-admission.test.ts src/run/execute/disclosure-basis.test.ts test/db/deep-water-private-boundary.test.ts",
     "test:checklists": "node --test --test-concurrency=1 --import tsx test/ticket-checklists.test.ts test/pa-tools-ticket-activity.test.ts src/run/tool-catalog-adapter.test.ts src/run/execute/run-setup.test.ts test/db/ticket-checklists.test.ts",
     "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\"",
     "test:context-integration": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/dashboard-designer-run.test.ts test/db/google-card-disclosure.test.ts test/db/memory-capture.test.ts test/db/memory-learned-recall.test.ts test/db/outcome-cooperation.test.ts test/db/personal-assistant-own-mail-disclosure.test.ts test/db/reply-progress.test.ts test/db/run-pause.test.ts test/db/run-tool-effect-ledger.test.ts test/db/specialist-lifecycle.test.ts test/db/specialist-run.test.ts test/db/ticket-work-run.test.ts",

@@ -154,6 +154,7 @@ export const authorizeToolExecution = async (
     context,
     isExternal: isExternalContentName,
     operatorVerb: auth.projectOperatorToolIds?.has(toolName) === true,
+    personalMcpOwnerUserId: fileTool?.personalCredentialOwnerUserId,
     toolName,
   })) {
     await auditDenial(emitAudit, toolActorContext, context, toolName, {
