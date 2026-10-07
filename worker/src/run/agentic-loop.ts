@@ -219,10 +219,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       return finish(null, lastAssistantText, true)
     }
 
-    // The batch the previous executor was dispatching when it died, claimed
-    // once. Re-entering it must not push anything between the assistant
-    // message that requested those calls and their results, so the wind-down
-    // injection below is skipped on that pass.
+    if (await input.checkWorkSettled?.()) return finish(null)
+    // Re-enter recorded calls without inserting turns into their open exchange.
     const reenteredToolCalls = resumedToolCalls
     resumedToolCalls = null
     // A pause keeps the run's place, so it waits for a re-entered batch to be
@@ -340,6 +338,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       })
       if (preInferenceStop) return stop(preInferenceStop)
 
+      if (await input.checkWorkSettled?.()) return finish(null)
       const captured = pendingToolResults
         ? { toolResults: pendingToolResults }
         : undefined
@@ -445,6 +444,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // The batch is closed: every result is in the transcript, so from here a
     // snapshot resumes at the next iteration rather than re-entering this one.
     markDispatchBoundary(null)
+    if (await input.checkWorkSettled?.()) return finish(null, lastAssistantText, await cancellationRequested())
     if (workerWait) {
       // A parent expands this exact assignment through the canonical resume path.
       // Preserve the completed report exchange, so resumption never reruns it.

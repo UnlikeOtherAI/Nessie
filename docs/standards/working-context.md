@@ -301,3 +301,9 @@ private prompt dependencies merely by sharing a run accumulator.
 Frozen instruction attachments deduplicate complete receipt identities rather
 than source ID alone; distinct immutable hashes and access dependencies with
 the same source ID remain individually traceable and revalidated.
+
+An explicit work-owner disposition also ends the current physical loop through
+its existing terminal capture. The loop checks before maintenance/provider work
+and after closed tool batches; this exit preserves completed work without
+inventing a cancellation, pause or budget exhaustion. The owner lifecycle
+suppresses further completion-review inference once that work is settled.
