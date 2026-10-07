@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { startAgentTodoForRun, updateAgentTodoStep } from '@nessie/team-admin'
+import {
+  releaseAgentTodosForTerminalRun, startAgentTodoForRun, updateAgentTodoStep,
+} from '@nessie/team-admin'
 import { parseOrganizationId, type RunExecuteJobPayload } from '@nessie/schemas'
 
 import { completeRunExecution } from '../../src/run/execute/completion.js'
@@ -77,13 +79,16 @@ const seedFixture = async (
     ...identity, actor: { id: agent.id, type: 'agent' }, todoId: todo.id,
     key: todo.steps[0]!.key, requiredLiveRunId: run.id, status: 'completed', note: 'Evidence saved.',
   })
-  const complete = async () => {
-    await completeRunExecution({ prisma } as ExecutionDependencies, payload, context,
+  const complete = async (execution = { run, task }) => {
+    const nextContext = { ...context, run: { ...context.run, id: execution.run.id,
+      createdAt: execution.run.createdAt }, task: { id: execution.task.id } }
+    const nextPayload = { ...payload, runId: execution.run.id, taskId: execution.task.id }
+    await completeRunExecution({ prisma } as ExecutionDependencies, nextPayload, nextContext,
       { planId: randomUUID(), rootStepId: randomUUID() },
       { invocations: [], iterations: 1, memories: [], responseText: 'The supplier comparison is ready.',
         toolCallsUsed: 0 })
     const message = await prisma.message.findFirstOrThrow({ where: { threadId: thread.id, role: 'assistant' } })
-    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).goalOwnerId, null)
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: execution.run.id } })).goalOwnerId, null)
     assert.equal(await prisma.outcomeJob.count({ where: { organizationId } }), 0)
     return (message.metadata as { todoRef?: { todoId: string } } | null)?.todoRef?.todoId
   }
@@ -166,4 +171,38 @@ runDatabaseTest('private reply association never adopts another principal or a s
       await prisma.agentTodo.deleteMany({ where: { principalUserId: otherUserId } })
       await prisma.user.deleteMany({ where: { id: otherUserId } })
     }
+  }))
+
+runDatabaseTest('a continuation can reclaim unfinished work and persist the next step under its new run', async () =>
+  withFixture(true, async (fixture) => {
+    const { prisma, run, agent, thread, identity, organizationId } = fixture
+    await withRunExecutorFence(run.id, async () => {
+      assert.equal((await claimRunForExecution(prisma, run.id)).claimed, true)
+      const todo = await fixture.start('Compare the remaining suppliers')
+      await prisma.run.update({ where: { id: run.id }, data: { status: 'failed' } })
+      await releaseAgentTodosForTerminalRun(prisma, run.id)
+      const released = await prisma.agentTodo.findUniqueOrThrow({ where: { id: todo.id } })
+      assert.equal(released.activeRunId, null)
+      assert.equal(released.status, 'open')
+      const resumedRun = await prisma.run.create({ data: {
+        agentId: agent.id, threadId: thread.id, status: 'pending', continuationOfRunId: run.id,
+      } })
+      const resumedTask = await prisma.task.create({ data: {
+        agentId: agent.id, organizationId, runId: resumedRun.id,
+      } })
+      await withRunExecutorFence(resumedRun.id, async () => {
+        assert.equal((await claimRunForExecution(prisma, resumedRun.id)).claimed, true)
+        const nextStep = { ...identity, actor: { id: agent.id, type: 'agent' as const },
+          todoId: todo.id, key: todo.steps[0]!.key, requiredLiveRunId: resumedRun.id,
+          status: 'completed' as const, note: 'Remaining sources checked.' }
+        await assert.rejects(updateAgentTodoStep(prisma, nextStep), /not actively owned/)
+        await startAgentTodoForRun(prisma, { ...identity, runId: resumedRun.id,
+          threadId: thread.id, todoId: todo.id })
+        await updateAgentTodoStep(prisma, nextStep)
+        assert.equal(await fixture.complete({ run: resumedRun, task: resumedTask }), todo.id)
+        const persisted = await prisma.agentTodo.findUniqueOrThrow({ where: { id: todo.id } })
+        assert.equal(persisted.activeRunId, resumedRun.id)
+        assert.equal(persisted.status, 'completed')
+      })
+    })
   }))
