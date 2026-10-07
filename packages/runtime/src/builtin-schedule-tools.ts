@@ -160,10 +160,43 @@ export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: false,
 }
 
+export const LIST_CHECK_BACK_INS_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'list_check_back_ins',
+  category: 'scheduling',
+  summary: 'List pending follow-up reminders in this conversation.',
+  label: 'List Check Backs',
+  description:
+    'Read the pending reminders you set here, including each ID, note and due time. Use this when someone asks what you will remind them about. Scheduled tasks and ticket-work reminders have separate controls.',
+  parameters: { type: 'object', properties: {} },
+  safe: true,
+}
+
+export const CANCEL_CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'cancel_check_back_in',
+  category: 'scheduling',
+  summary: 'Cancel a pending follow-up reminder in this conversation.',
+  label: 'Cancel Check Back',
+  description:
+    'Cancel one reminder you set here, using its exact reminder ID. If you do not know the ID, list the pending reminders first. This does not cancel scheduled tasks or ticket-work reminders.',
+  parameters: {
+    type: 'object',
+    properties: {
+      reminderId: {
+        type: 'string',
+        description: 'The reminder ID returned by check_back_in or list_check_back_ins.',
+      },
+    },
+    required: ['reminderId'],
+  },
+  safe: false,
+}
+
 /** Every scheduling tool, in the order the catalogue lists them. */
 export const SCHEDULE_TOOL_DEFINITIONS: readonly BuiltinToolDefinition[] = [
   SCHEDULE_TASK_TOOL_DEFINITION,
   LIST_SCHEDULED_TASKS_TOOL_DEFINITION,
   CANCEL_SCHEDULED_TASK_TOOL_DEFINITION,
   CHECK_BACK_IN_TOOL_DEFINITION,
+  LIST_CHECK_BACK_INS_TOOL_DEFINITION,
+  CANCEL_CHECK_BACK_IN_TOOL_DEFINITION,
 ]

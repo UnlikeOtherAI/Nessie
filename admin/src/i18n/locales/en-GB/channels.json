@@ -1125,6 +1125,14 @@
     "agentCount": "{{count}} agents",
     "agentCount_few": "{{count}} agents"
   },
+  "reminders": {
+    "title": "Follow-up reminders",
+    "header": "Reminders ({{count}})",
+    "due": "Due {{time}}",
+    "cancel": "Cancel",
+    "loadFailed": "Reminders could not be loaded. Try opening this conversation again.",
+    "cancelFailed": "This reminder could not be cancelled. It may have already started."
+  },
   "emailCard": {
     "showWhole": "Show whole email",
     "unknownSender": "Unknown sender",

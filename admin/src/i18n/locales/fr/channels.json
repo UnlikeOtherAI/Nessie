@@ -1125,6 +1125,14 @@
     "agentCount": "{{count}} agents",
     "agentCount_few": "{{count}} agents"
   },
+  "reminders": {
+    "title": "Rappels de suivi",
+    "header": "Rappels ({{count}})",
+    "due": "Prévu le {{time}}",
+    "cancel": "Annuler",
+    "loadFailed": "Impossible de charger les rappels. Rouvrez cette conversation.",
+    "cancelFailed": "Impossible d’annuler ce rappel. Il a peut-être déjà commencé."
+  },
   "emailCard": {
     "showWhole": "Afficher tout le message",
     "unknownSender": "Expéditeur inconnu",
