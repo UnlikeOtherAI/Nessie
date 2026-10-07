@@ -255,6 +255,17 @@ test('shared-thread guidance is unconditional; a single-agent thread still gets 
   assert.equal(assistantTurn?.content, 'pong')
 })
 
+test('a typed application notice remains distinct from an unrecoverable assistant reply', () => {
+  const conversation: StoredConversationMessage[] = [
+    { content: 'Please continue.', role: 'user' },
+    { content: 'The previous run stopped.', role: 'assistant', applicationNotice: true },
+    { content: 'I posted a form.', role: 'assistant' },
+  ]
+  const messages = buildModelPrompt(conversation, makeContext('Aria'), 'next', null)
+  const assistant = messages.filter(message => message.role === 'assistant')
+  assert.deepEqual(assistant.map(message => message.historicalContext), ['application_notice', 'assistant'])
+})
+
 test('rename is reflected: prefix uses the live author name, not a stale one', () => {
   const conversation: StoredConversationMessage[] = [
     {
