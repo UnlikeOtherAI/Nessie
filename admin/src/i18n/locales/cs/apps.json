@@ -305,6 +305,7 @@
     "authExpired": "Platnost přihlášení vypršela dřív, než se dokončilo. Zkuste to znovu — zabere to jen chvilku.",
     "authFailed": "Služba {{provider}} přihlášení nepřijala. Zkontrolujte, že jste přístup schválili, a zkuste to znovu.",
     "serverUnreachable": "Server uvedený u aplikace {{app}} se nepodařilo kontaktovat. Zkuste to znovu — pokud problém přetrvá, může být adresa zastaralá.",
+    "serverAccessDenied": "Aplikace odmítla přístup. Zkontrolujte oprávnění tohoto účtu a zkuste to znovu.",
     "serverInvalid": "Tato adresa nevypadá jako server aplikace. Zkontrolujte odkaz a zkuste to znovu.",
     "initializationFailed": "Aplikace {{app}} odpověděla nesprávně. Problém bývá na její straně — zkuste to později.",
     "capabilityDiscoveryFailed": "Aplikace {{app}} se připojila, ale její funkce se nepodařilo načíst. Obnovte je v nabídce Spravovat.",

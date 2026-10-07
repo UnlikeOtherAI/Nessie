@@ -305,6 +305,7 @@
     "authExpired": "La sesión de inicio de sesión caducó antes de terminar. Vuelve a intentarlo; solo lleva un momento.",
     "authFailed": "{{provider}} no aceptó el inicio de sesión. Comprueba que autorizaste el acceso y vuelve a intentarlo.",
     "serverUnreachable": "No se pudo acceder al servidor indicado para {{app}}. Vuelve a intentarlo; si sigue ocurriendo, puede que la dirección esté desactualizada.",
+    "serverAccessDenied": "La aplicación denegó el acceso. Comprueba los permisos de esta cuenta y vuelve a intentarlo.",
     "serverInvalid": "Esa dirección no parece ser la de un servidor de aplicaciones. Comprueba el enlace y vuelve a intentarlo.",
     "initializationFailed": "{{app}} no respondió correctamente. El problema suele estar en la aplicación; vuelve a intentarlo más tarde.",
     "capabilityDiscoveryFailed": "{{app}} se conectó, pero no se pudieron cargar sus funciones. Actualízalas desde el menú Gestionar.",

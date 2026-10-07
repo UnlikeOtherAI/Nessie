@@ -305,6 +305,7 @@
     "authExpired": "La session de connexion a expiré avant la fin. Réessayez — cela ne prend qu’un instant.",
     "authFailed": "{{provider}} a refusé la connexion. Vérifiez que vous avez autorisé l’accès, puis réessayez.",
     "serverUnreachable": "Impossible de joindre le serveur indiqué pour {{app}}. Réessayez — si le problème persiste, cette adresse est peut-être obsolète.",
+    "serverAccessDenied": "L’application a refusé l’accès. Vérifiez les autorisations de ce compte, puis réessayez.",
     "serverInvalid": "Cette adresse ne semble pas être celle d’un serveur d’application. Vérifiez le lien et réessayez.",
     "initializationFailed": "{{app}} a répondu de manière incorrecte. Le problème vient généralement de l’application — réessayez plus tard.",
     "capabilityDiscoveryFailed": "{{app}} est connectée, mais ses fonctionnalités n’ont pas pu être chargées. Actualisez-les depuis le menu Gérer.",
