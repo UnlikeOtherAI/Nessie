@@ -223,7 +223,7 @@ export const createRunInference = (
           prepareMessages ? await prepareMessages(messages, { supportsVision: false }) : messages,
         ),
         runFence: options.local.runFence, signal,
-        thinking: streaming && reasoningEffort !== 'none',
+        thinking: reasoningEffort !== 'none',
         tools: tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
       })
       if (!allowEmptySuccess && !result.outputText && result.toolCalls.length === 0) {

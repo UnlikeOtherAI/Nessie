@@ -69,7 +69,7 @@ export const createInlineWorkerExecutor = (input: {
           ? args['channelId'].trim() : input.channelId,
         definitions: input.definitions,
         executeBuiltinTool: (tool, values, id, actor) => input.builtin.execute(tool, values, actor, id),
-        runInference: input.inference.runUtility,
+        runInference: input.inference.runWorker,
       })
       : await runDelegate(args, {
         contextWindowTokens: input.contextWindowTokens,
