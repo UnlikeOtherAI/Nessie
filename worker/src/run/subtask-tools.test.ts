@@ -54,16 +54,18 @@ test('generic same-principal assignment keeps subscription/local consent on the 
     assert.equal(f.assignments[0]!['targetAgentId'], f.parent.id)
     const assignment = f.assignments[0]!['workerAssignment'] as { executionIdentity: string; model: { model: string } }
     assert.equal(assignment.executionIdentity, 'same_principal')
-    assert.equal(assignment.model.model, 'exact-parent')
+    assert.equal(assignment.task, '  Exact settings.\n')
+  assert.equal(assignment.model.model, 'exact-parent')
   }
 })
 
 test('admission snapshots the resolved parent model rather than mutable settings', async () => {
   const f = temporaryWorkerFixture()
   f.parent.model = 'edited-model'
-  await runSpawnSubtaskTool(f.context, { task: 'Exact settings.' })
+  await runSpawnSubtaskTool(f.context, { task: '  Exact settings.\n' })
   assert.equal(f.children[0]!['model'], 'economical')
-  assert.equal(f.assignments[0]!['workerAssignment'] !== undefined, true)
+  const admitted = f.assignments[0]!['workerAssignment'] as { task: string }
+  assert.equal(admitted.task, '  Exact settings.\n')
 })
 
 test('stored workers cannot copy a personal agent assignment or a private built-in run grant', async () => {
