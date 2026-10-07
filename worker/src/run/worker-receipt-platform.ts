@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client'
 export const workerReceiptPlatformDetails = async (tx: Prisma.TransactionClient, runId: string) => {
   const usage = await tx.tokenLedgerEvent.findMany({ where: { runId },
     select: { inferenceInvocationId: true, totalTokens: true, inputTokens: true, outputTokens: true,
+      cacheReadTokens: true, cacheWriteTokens: true,
       providerCostAmount: true, providerCostCurrency: true, estimatedCostAmount: true,
       estimatedCostCurrency: true, billingSource: true } })
   const refs = await tx.runContextEvidence.findMany({ where: { runId },
