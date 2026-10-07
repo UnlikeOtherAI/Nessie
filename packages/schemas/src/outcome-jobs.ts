@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { GoalViewSchema } from './goals.js'
 import { AgentCardDiagramSchema } from './agent-card-diagram.js'
 
 const Id = z.string().uuid()
@@ -152,6 +153,7 @@ export const OutcomeJobRecordSchema = z.object({
   artifacts: OutcomeJobArtifactSchema.array(),
   profileDetails: OutcomeJobProfileDetailSchema.array(),
   teamHref: NonEmpty.optional(),
+  goal: GoalViewSchema.optional(),
   canFinish: z.boolean(),
   canSaveTeam: z.boolean(),
   canStop: z.boolean(),
