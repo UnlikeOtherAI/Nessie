@@ -6,6 +6,7 @@ export const WorkerModelSnapshotSchema = z.object({
   lane: z.enum(['cloud', 'subscription', 'local']),
   provider: z.string().min(1), model: z.string().min(1),
   effort: z.enum(['none', 'low', 'medium', 'high', 'xhigh']),
+  temperature: z.number().nullable().default(null),
   contextStrategy: z.enum(['standard', 'agent_managed']).default('standard'),
   contextPolicyRevision: z.string().nullable().default(null),
   subscriptionId: z.string().uuid().optional(), subscriptionEpoch: z.number().int().optional(),
