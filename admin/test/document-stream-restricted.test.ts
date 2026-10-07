@@ -341,7 +341,8 @@ test('unrestricted saved completion refreshes final bytes after an earlier edit 
     calls += 1
     if (calls === 1) return new Promise((resolve) => { release = resolve }) as Promise<TData>
     return { ...detail, markdown: finalText, offset: finalText.length,
-      session: { ...detail.session, status: 'saved', pageId: 'page-1', versionNumber: 2 } } as TData
+      session: { ...detail.session, status: 'saved', pageId: 'page-1', versionNumber: 2,
+        target: { ...detail.session.target, spaceId: 'space-1' } } } as TData
   }
   await withController(get, async (controller) => {
     await act(async () => {
