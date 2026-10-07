@@ -14,7 +14,9 @@ export const admitGenericWorkerContext = async (
   if (!record.workerAssignment) return null
   const assignment = GenericWorkerAssignmentSchema.parse(record.workerAssignment)
   if (record.targetRunId !== context.run.id || record.targetAgentId !== context.agent.id
-    || record.depth !== 1 || record.status === 'cancelled') throw new Error('The worker assignment is no longer active.')
+    || record.depth !== 1 || record.status === 'cancelled') {
+    throw new Error('The worker assignment is no longer active.')
+  }
   const model = assignment.model
   if (assignment.executionIdentity === 'same_principal') {
     if (context.agent.id !== assignment.authorityAgentId) throw new Error('Worker principal changed.')

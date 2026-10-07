@@ -37,7 +37,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
       const queued = await prisma.queueJob.findFirstOrThrow({ where: {
         topic: 'run.execute', payload: { path: ['runId'], equals: runId },
       } })
-      await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(queued.payload), { attempt: 1, maxAttempts: 3 })
+      await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(queued.payload),
+        { attempt: 1, maxAttempts: 3 })
       assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: runId } })).status, 'completed')
     }
     await pipeline.enqueueRun(seeded.payload)
@@ -109,7 +110,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     assert.equal(projected?.worker?.resultState, 'partial')
     assert.equal(projected?.runId, sameRun.id)
   } finally {
-    const runs = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId } }, select: { id: true } })
+    const runs = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId } },
+      select: { id: true } })
     await cleanupScope(prisma, pipeline.pool, scope, runs.map(run => run.id))
     await pipeline.stop()
     await server.close()
