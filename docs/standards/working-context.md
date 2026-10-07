@@ -212,3 +212,11 @@ The native classifier dispatch callback archives the exact serialized request bo
 in the same run/work evidence store before HTTP dispatch, with its model,
 protocol and request ID. Current source authority and the ordinary executor
 fence apply. Credentials and HTTP headers are never part of this archive.
+
+Parents expand generic worker archives using the exact returned `assignmentId`
+and `evidenceId`; live saved delegation/person/team lineage and source access
+are rechecked. Inline expansion instead names the outer canonical result's
+`parentEvidenceId` and an exact reference in its platform receipt. That receipt
+must name the same physical run and the storage key derived from the outer call
+ID. A caller cannot supply an arbitrary run or context key. Expanded JSON sources
+can supply exact spans through the same managed-edit validator.
