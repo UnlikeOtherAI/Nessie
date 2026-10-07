@@ -33,7 +33,8 @@ const pausedView = async (prisma: PrismaClient, runId: string) => {
     'meaningful paused work remains in the durable working manifest')
   return { view, original }
 }
-const assertResumed = async (h: OneOnOneHarness, sourceRunId: string, resumedRunId: string, priorBudget: GoalBudgetState) => {
+const assertResumed = async (h: OneOnOneHarness, sourceRunId: string, resumedRunId: string,
+  priorBudget: GoalBudgetState) => {
   const [sourceRun, resumedRun] = await Promise.all([
     h.prisma.run.findUniqueOrThrow({ where: { id: sourceRunId } }),
     h.prisma.run.findUniqueOrThrow({ where: { id: resumedRunId } }),
