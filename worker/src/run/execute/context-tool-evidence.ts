@@ -16,7 +16,8 @@ export const retainRunToolEvidence = (deps: ExecutionDependencies, context: RunC
       payload: { toolName: name, toolCallId: callId, success: result.success,
         output, originalOutputs: result.originalOutputs ?? [], imageRefs: result.imageRefs ?? [] },
       sourceReceipts: [currentContextSourceReceipt(context)] })
-    const { originalOutputs: _originals, ...presentation } = result
+    const presentation = { ...result }
+    delete presentation.originalOutputs
     return { ...presentation, evidenceRef, output: truncateToolResult(output) }
   }
   return {
