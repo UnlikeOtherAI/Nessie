@@ -17,7 +17,8 @@ test('router.tsx redirects through RedirectRoute, never a bare Navigate', () => 
   assert.match(source, /<RedirectRoute to=/)
 })
 
-test('a redirect replaces and forwards the location state it arrived with', async () => {
+for (const pageLink of [false, true]) {
+test(`a redirect replaces and forwards its location state (pageLink=${pageLink})`, async () => {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
     pretendToBeVisual: true,
     url: 'https://app.example/',
@@ -41,6 +42,7 @@ test('a redirect replaces and forwards the location state it arrived with', asyn
   const { createRoot } = await import('react-dom/client')
   const { createMemoryRouter, RouterProvider, useLocation } = await import('react-router-dom')
   const { RedirectRoute } = await import('../src/navigation/RedirectRoute.js')
+  const { KnowledgePageRedirect } = await import('../src/navigation/KnowledgePageRedirect.js')
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
   const Probe = () => {
@@ -50,9 +52,15 @@ test('a redirect replaces and forwards the location state it arrived with', asyn
   const router = createMemoryRouter([
     { path: '/before', element: h('p', null, 'Before') },
     { path: '/work', element: h(RedirectRoute, { to: '/projects' }) },
+    { path: '/knowledge-base/pages/:pageId', element: h(KnowledgePageRedirect) },
+    { path: '/knowledge-base', element: h(Probe) },
     { path: '/projects', element: h(Probe) },
   ], {
-    initialEntries: ['/before', { pathname: '/work', state: { returnTo: '/channels/c1' } }],
+    initialEntries: ['/before', {
+      pathname: pageLink ? '/knowledge-base/pages/page-1' : '/work',
+      search: pageLink ? '?spaceId=stale-home&view=tree' : '',
+      state: { returnTo: '/channels/c1' },
+    }],
     initialIndex: 1,
   })
   const container = dom.window.document.createElement('div')
@@ -63,7 +71,8 @@ test('a redirect replaces and forwards the location state it arrived with', asyn
     await act(async () => root.render(h(RouterProvider, { router })))
     await settle(act)
 
-    assert.equal(router.state.location.pathname, '/projects')
+    assert.equal(router.state.location.pathname, pageLink ? '/knowledge-base' : '/projects')
+    if (pageLink) assert.equal(router.state.location.search, '?view=tree&pageId=page-1')
     assert.deepEqual(router.state.location.state, { returnTo: '/channels/c1' })
     assert.equal(container.textContent, JSON.stringify({ returnTo: '/channels/c1' }))
     // Replaced, not pushed: Back from the destination returns to /before.
@@ -78,3 +87,4 @@ test('a redirect replaces and forwards the location state it arrived with', asyn
     }
   }
 })
+}
