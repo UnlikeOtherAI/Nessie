@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { hashJsonValue } from '@deep/agent'
+import { grantMessageDisclosure } from '@nessie/runtime'
 import { listContextEvidencePage } from '../../src/run/execute/context-evidence-directory.js'
+import { readInheritedContextEvidence } from '../../src/run/execute/inherited-context-evidence.js'
+import { runContextScope } from '../../src/run/execute/context-assignment.js'
 import { contextSourceReceiptHash } from '../../src/run/execute/context-source-receipt.js'
 import { authorizeContextSources } from '../../src/run/execute/context-source-authority.js'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
@@ -9,7 +12,7 @@ import type { RunInference } from '../../src/run/execute/run-inference.js'
 import { retainRunToolEvidence } from '../../src/run/execute/context-tool-evidence.js'
 import { createRunContextController } from '../../src/run/execute/context-controller.js'
 import { currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
-import { readContextView, retainContextEvidence } from '../../src/run/execute/context-state-store.js'
+import { readContextEvidence, readContextView, retainContextEvidence } from '../../src/run/execute/context-state-store.js'
 import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { coverProviderInputComponent as cover } from '../../src/run/execute/provenanced-provider-input.js'
 import { runDatabaseTest } from './support.js'
@@ -121,6 +124,29 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
           parentEvidenceId: forged }, 'forged-origin'), /not returned/)
         await assert.rejects(successor.execute({ action: 'evidence', evidenceId: child.evidenceRef,
           parentEvidenceId: wrong }, 'inherited-wrong-key'), /not returned/)
+        const otherProject = await pipeline.prisma.project.create({ data: {
+          organizationId: scope.organizationId, name: 'Moved source team' } })
+        const otherTeam = await pipeline.prisma.team.create({ data: { projectId: otherProject.id, name: 'Other team' } })
+        const otherChannel = await pipeline.prisma.channel.create({ data: { organizationId: scope.organizationId,
+          projectId: otherProject.id, teamId: otherTeam.id, slug: `other-${otherTeam.id}`, label: 'Other room' } })
+        const otherThread = await pipeline.prisma.thread.create({ data: { channelId: otherChannel.id } })
+        const original = await pipeline.prisma.message.findUniqueOrThrow({ where: { id: seeded.messageId } })
+        const moved = await pipeline.prisma.message.update({ where: { id: seeded.messageId },
+          data: { threadId: otherThread.id } })
+        assert.equal(moved.content, original.content, 'source bytes and their hash did not change')
+        const authorize = (receipts: Parameters<typeof authorizeContextSources>[3]) =>
+          authorizeContextSources(pipeline.deps, next.payload, continued, receipts)
+        await assert.rejects(readContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+          evidenceId, authorize }), /revoked/)
+        await assert.rejects(readInheritedContextEvidence({ prisma: pipeline.prisma, runId: next.runId,
+          contextKey: 'root', scope: runContextScope(next.payload, continued), evidenceId, authorize }), /revoked/)
+        await assert.rejects(successor.prepare([cover({ role: 'user', content: 'Continue the exact admitted work.' },
+          'direct_prompt')]), /revoked/)
+        await assert.rejects(controller.prepare([cover({ role: 'user', content: original.content },
+          'direct_prompt')]), /revoked/)
+        await pipeline.prisma.message.update({ where: { id: seeded.messageId }, data: { threadId: original.threadId } })
+        assert.equal(typeof await readInheritedContextEvidence({ prisma: pipeline.prisma, runId: next.runId,
+          contextKey: 'root', scope: runContextScope(next.payload, continued), evidenceId, authorize }), 'object')
       })
       await withRunExecutorFence(peer.runId, async () => {
         assert.equal((await claimRunForExecution(pipeline.prisma, peer.runId)).claimed, true)
@@ -139,6 +165,51 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
   } finally {
     try { await cleanupScope(pipeline.prisma, pipeline.pool, scope, runIds) }
     finally { await pipeline.stop() }
+  }
+})
+
+runDatabaseTest('retained explicitly shared posts require their original live room grant', async () => {
+  const pipeline = await startMockPipeline({ workers: 0 })
+  const scope = await seedScope(pipeline.prisma, 'shared-archive')
+  const seeded = await seedRun(pipeline.prisma, scope, 'Use the shared post.')
+  const sharer = await pipeline.prisma.user.create({ data: { displayName: 'Archive sharer',
+    email: `archive-${seeded.runId}@example.test` } })
+  try {
+    await pipeline.prisma.organizationMember.create({ data: { organizationId: scope.organizationId,
+      userId: sharer.id, role: 'member' } })
+    await pipeline.prisma.teamMember.create({ data: { teamId: scope.teamId, userId: sharer.id, role: 'member' } })
+    const privateRoom = await pipeline.prisma.channel.create({ data: { organizationId: scope.organizationId,
+      projectId: scope.projectId, teamId: scope.teamId, label: 'Private source', slug: `private-${seeded.runId}`,
+      visibility: 'private', members: { create: { userId: sharer.id } } } })
+    const basis = [{ scopeType: 'channel' as const, scopeId: privateRoom.id }]
+    const privateSources = [{ sourceAuthorUserId: sharer.id, sourceChannelId: privateRoom.id }]
+    const post = await pipeline.prisma.message.create({ data: { threadId: seeded.threadId, role: 'assistant',
+      agentId: scope.agentId, content: 'An explicitly shared original.',
+      basisScopes: { create: { organizationId: scope.organizationId, ...basis[0]! } },
+      disclosureSources: { create: { organizationId: scope.organizationId, ...privateSources[0]! } } } })
+    await grantMessageDisclosure(pipeline.prisma, { messageId: post.id, expectedContent: post.content,
+      organizationId: scope.organizationId, userId: sharer.id })
+    await withRunExecutorFence(seeded.runId, async () => {
+      assert.equal((await claimRunForExecution(pipeline.prisma, seeded.runId)).claimed, true)
+      const context = await loadRunContext(pipeline.prisma, seeded.payload)
+      assert(context)
+      const receipt = { ...currentContextSourceReceipt(context), basis, privateSources, sharedScopes: basis,
+        versions: [{ kind: 'message' as const, id: post.id, version: '1', hash: hashJsonValue(post.content),
+          sharedIntoChannelId: scope.channelId, sharedByUserId: sharer.id }] }
+      receipt.source = { id: `shared-post:${post.id}`, version: '1', hash: contextSourceReceiptHash(receipt) }
+      const evidenceId = await retainContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+        payload: { content: post.content }, sourceReceipts: [receipt] })
+      const read = () => readContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId, evidenceId,
+        authorize: receipts => authorizeContextSources(pipeline.deps, seeded.payload, context, receipts) })
+      assert.deepEqual(await read(), { content: post.content })
+      await pipeline.prisma.disclosureGrant.deleteMany({ where: { messageId: post.id } })
+      await assert.rejects(read(), /share was revoked/)
+    })
+  } finally {
+    try {
+      await cleanupScope(pipeline.prisma, pipeline.pool, scope, [seeded.runId])
+      await pipeline.prisma.user.delete({ where: { id: sharer.id } })
+    } finally { await pipeline.stop() }
   }
 })
 
