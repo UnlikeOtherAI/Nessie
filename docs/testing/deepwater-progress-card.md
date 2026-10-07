@@ -9,7 +9,7 @@ failure or cancellation, subject to the existing viewer authority.
 ## Preview
 
 The existing research-brief fixture accepts `?stagePreview=search`, `research`,
-`summary`, `final`, `completed`, `summary-only`, `failed` or `cancelled`.
+`summary`, `overlap`, `final`, `completed`, `summary-only`, `failed` or `cancelled`.
 It renders the shared stage list with mock state; opening a summary uses the
 shared dialog and Markdown renderer. This preview does not prove backend
 progress, document persistence or permission checks.
@@ -19,4 +19,5 @@ With this worktree's ports set, run
 on Minis. It captures every state at 1280 and 390 px and opens the saved summary
 in every state that carries one. `RESEARCH_CARD_SCREENSHOT_DIR` optionally
 keeps screenshots outside a disposable checkout. The preview contains no
-timer-generated progress.
+timer-generated progress. Stages render independently: multiple stages may
+be active together, and an active stage never implies earlier stages finished.
