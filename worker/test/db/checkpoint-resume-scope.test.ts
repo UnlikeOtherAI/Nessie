@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { resumeSuspendedRun } from '@nessie/team-admin'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import { startRoomHarness, type Room, type RoomHarness } from './room-run-harness.js'
 import { runDatabaseTest } from './support.js'
@@ -181,6 +183,37 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
       assert.ok(JSON.stringify(expanded).includes(WORK), 'the actual successor may expand original meaningful work')
       await prisma.message.update({ where: { id: original.triggerMessageId! }, data: { deletedAt: new Date() } })
       await assert.rejects(harness.readEvidence(resumed.runId, evidence[0]!.id), /revoked/)
+    })
+  })
+
+  await t.test('Continue by a readable teammate keeps the source policy, actor and exact work', async (st) => {
+    await withFixture(st, async (s) => {
+      await prisma.agent.update({ where: { id: s.agentId }, data: { contextStrategy: 'agent_managed' } })
+      const checkpointId = await seedStoppedRun(harness, s, { restricted: false })
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+      const original = await prisma.run.findUniqueOrThrow({ where: { id: checkpoint.runId } })
+      const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+        payload: { path: ['runId'], equals: original.id } } })
+      const prior = RunExecuteJobPayloadSchema.parse(job.payload)
+      await prisma.agent.update({ where: { id: s.agentId }, data: { contextStrategy: 'standard' } })
+      const actor = { ...prior.actorContext, actor: { actorType: 'user' as const, actorId: s.bobId, roles: ['member'] },
+        actionContext: { ...prior.actorContext.actionContext, effectiveUserId: s.bobId } }
+      const continuation = await prisma.$transaction(tx => resumeSuspendedRun(tx, {
+        runId: original.id, suspendedStatus: null, organizationId: s.organizationId,
+        resumeActorContext: actor, resumedByUserId: s.bobId, interactive: true,
+        triggerMessageId: original.triggerMessageId!, queueKeyPrefix: 'run:shared-continue-fixture',
+      }))
+      const resumed = await harness.execute(continuation.runId, 'Completed the shared vendor comparison.')
+      assert.ok(resumed.sent.includes(WORK))
+      assert.ok(resumed.sent.includes('Which vendor should we pick?'))
+      const successor = await prisma.run.findUniqueOrThrow({ where: { id: resumed.runId } })
+      assert.equal(successor.contextStrategy, original.contextStrategy)
+      assert.equal(successor.contextPolicyRevision, original.contextPolicyRevision)
+      assert.equal(successor.goalBudgetRootRunId, original.id)
+      assert.equal((successor.contextView as { manifest: { scope: { principal: string } } }).manifest.scope.principal,
+        `user:${s.bobId}`, 'the successor retains the actual resuming actor')
+      assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: original.id } })).contextView,
+        original.contextView)
     })
   })
 
