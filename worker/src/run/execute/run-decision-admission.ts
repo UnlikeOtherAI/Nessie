@@ -4,14 +4,14 @@ import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import type { RunContext } from './types.js'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
+import { coverGeneratedUtilityInput } from './provenanced-provider-input.js'
 
 /** The finite classifier protocol spends the same root allowance as generative calls. */
 export const createAdmittedRunDecision = (
   prisma: PrismaClient, context: RunContext, client: DecisionModelClient, attribution: LedgerAttribution,
 ): RunDecisionEvaluator => async (input) => {
-  const messages = await context.admitProviderContext?.([
-    { role: 'user', content: JSON.stringify(input.state) },
-  ]) ?? [{ role: 'user' as const, content: JSON.stringify(input.state) }]
+  const working = coverGeneratedUtilityInput([{ role: 'user', content: JSON.stringify(input.state) }])
+  const messages = await context.admitProviderContext?.(working) ?? working
   await context.assertContextSources?.()
   const state = { ...input.state, protectedRunContext: messages }
   const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length
