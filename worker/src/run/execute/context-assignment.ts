@@ -80,9 +80,13 @@ export const goalAttachedInstructionContext = async (deps: ExecutionDependencies
     }
     await authorizeContextSources(deps, payload, context, source.sourceReceipts)
     for (const receipt of source.sourceReceipts) receipts.set(receipt.source.id, receipt)
-    for (const block of source.manifest.blocks.filter(block => block.kind === 'instructions' && block.retention === 'protected')) {
+    const prefix = `assignment-instructions:${assignment.owner.id}:${runId}:`
+    const frozen = source.manifest.blocks.filter(block => block.id.startsWith(prefix))
+    const originals = source.manifest.blocks.filter(block => block.kind === 'instructions'
+      && block.retention === 'protected' && !block.id.startsWith('assignment-instructions:'))
+    for (const block of frozen.length ? frozen : originals) {
       blocks.push({ ...structuredClone(block), scope, evidenceRef: undefined,
-        id: `assignment-instructions:${assignment.owner.id}:${runId}:${block.id}` })
+        id: frozen.length ? block.id : `${prefix}${block.id}` })
     }
   }
   return { blocks, sourceReceipts: [...receipts.values()] }

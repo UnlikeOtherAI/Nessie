@@ -108,7 +108,9 @@ technical allowance. Each utility ledger write carries an explicit `utility`,
 checked against their admitted route without treating them as task workers.
 The separate finite Jev evaluation protocol also admits exact protected context
 and validates sources before reserving input and its complete finite-choice
-response. Physical response usage settles that same root through a per-call
+response. Visual requirements are unsupported by this finite-state protocol and
+are left to the existing generative judge without reservation or trimming.
+Physical response usage settles that same root through a per-call
 callback; missing usage or an interrupted request retains unknown liability.
 Inline worker tool dispatch reserves there before effects.
 Disposable task and history adapters receive an isolated canonical context

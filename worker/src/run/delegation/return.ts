@@ -1,4 +1,4 @@
-import type { AgentDelegation, PrismaClient } from '@prisma/client'
+import { Prisma, type AgentDelegation, type PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
 import { admitGoalResume } from '@nessie/team-admin'
 import { channelRoomTeamId } from '@nessie/db'
@@ -10,6 +10,7 @@ import {
   delegationLineage, lockDelegationJob, TERMINAL_DELEGATION_STATES,
 } from './records.js'
 import { revalidateCompletedDelegationResult } from './dispatch.js'
+import { workerReceiptPlatformDetails } from '../worker-receipt-platform.js'
 
 const needsCapabilityResponse = (item: AgentDelegation): boolean => Boolean(item.workerAssignment
   && item.status === 'awaiting_input' && (item.workerResult as { state?: string } | null)?.state === 'needs_capability')
@@ -94,6 +95,14 @@ export const returnDelegationResults = async (
     })) ?? []
     basis.push(...parent.triggerMessage?.basisScopes ?? [])
     privateSources.push(...parent.triggerMessage?.disclosureSources ?? [])
+    for (const item of items) {
+      if (!available.has(item.id) || !item.workerAssignment || !item.workerResult || !item.targetRunId) continue
+      const updated = { ...(item.workerResult as object),
+        ...await workerReceiptPlatformDetails(tx, item.targetRunId) }
+      await tx.agentDelegation.update({ where: { id: item.id }, data: {
+        workerResult: updated as Prisma.InputJsonValue } })
+      item.workerResult = updated as Prisma.JsonValue
+    }
     const results = items.map((item) => {
       if (item.status !== 'completed' && !needsCapabilityResponse(item)) return `Assignment ${item.id}: ${item.status}. ${item.error ?? 'No completed result.'}`
       if (!available.has(item.id)) return `Assignment ${item.id}: result unavailable because access changed. Do not infer its contents.`
@@ -103,15 +112,21 @@ export const returnDelegationResults = async (
       if (item.workerAssignment) {
         const receipt = item.workerResult as { state?: string; summary?: string;
           evidence?: Array<{ kind: string; id: string }>; missingCapabilityIds?: string[];
-          usage?: Array<{ inputTokens?: number | null; outputTokens?: number | null }>;
+          usage?: Array<{ inputTokens?: number | null; outputTokens?: number | null; totalTokens?: number | null }>;
+          retainedEvidence?: Array<{ evidenceId: string; runId: string; contextKey: string }>;
+          retainedEvidenceCount?: number;
           provenance?: { runId?: string; rootRunId?: string; model?: unknown } } | null
         const usage = receipt?.usage ?? []
         return JSON.stringify({ assignmentId: item.id, state: receipt?.state ?? 'partial',
           summary: (receipt?.summary ?? item.resultText ?? '(No result text.)').slice(0, 2_000),
           evidence: receipt?.evidence?.slice(0, 16) ?? [],
           evidenceCount: receipt?.evidence?.length ?? 0,
+          retainedEvidence: receipt?.retainedEvidence?.slice(0, 16) ?? [],
+          retainedEvidenceCount: receipt?.retainedEvidenceCount ?? 0,
           missingCapabilityIds: receipt?.missingCapabilityIds ?? [], provenance: receipt?.provenance ?? null,
           usage: { invocationCount: usage.length,
+            totalTokens: usage.every(row => row.totalTokens !== null && row.totalTokens !== undefined)
+              ? usage.reduce((sum, row) => sum + (row.totalTokens ?? 0), 0) : null,
             inputTokens: usage.every((row) => row.inputTokens !== null && row.inputTokens !== undefined)
               ? usage.reduce((sum, row) => sum + (row.inputTokens ?? 0), 0) : null,
             outputTokens: usage.every((row) => row.outputTokens !== null && row.outputTokens !== undefined)

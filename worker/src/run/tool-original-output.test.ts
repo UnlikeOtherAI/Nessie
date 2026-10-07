@@ -15,8 +15,8 @@ test('presentation cuts retain available complete text before context shortening
 
 test('nested collectors cannot bypass the aggregate durable original allowance', async () => {
   await assert.rejects(collectToolOriginalOutputs(async () => {
-    const child = await collectToolOriginalOutputs(() => Promise.resolve(result(truncate('A'.repeat(16_000_001), 10))))
-    return { ...child, output: truncate('B'.repeat(16_000_001), 10) }
+    const child = await collectToolOriginalOutputs(() => Promise.resolve(result(truncate('row A data\n'.repeat(1_600_001), 10))))
+    return { ...child, output: truncate('row B data\n'.repeat(1_600_001), 10) }
   }), error => isFatalToolExecutionError(error) && /Combined/.test(String(error)))
 })
 test('parallel and nested effect scopes isolate originals and carry the correct worker evidence', async () => {
@@ -33,4 +33,9 @@ test('parallel and nested effect scopes isolate originals and carry the correct 
     return { ...child, output: truncate(first, 10) }
   })
   assert.deepEqual(parent.originalOutputs, [second, first])
+})
+
+test('unsafe original redaction never becomes a successful presented tool result', async () => {
+  await assert.rejects(collectToolOriginalOutputs(() => Promise.resolve(result(truncate('A'.repeat(33_000_000), 10)))),
+    error => isFatalToolExecutionError(error))
 })
