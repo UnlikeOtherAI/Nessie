@@ -7,6 +7,8 @@ import { sendMcpError } from '../src/routes/mcp/shared.js'
 import {
   MCP_CATALOG_ERROR_CODES,
   McpCatalogError,
+  MCP_INSTANCE_ERROR_CODES,
+  McpInstanceError,
 } from '@nessie/mcp-manage'
 import {
   MCP_OAUTH_ERROR_CODES,
@@ -108,4 +110,16 @@ test('sendMcpError maps OAuth TOKEN_EXCHANGE_FAILED → HTTP 502 (regression gua
     new McpOAuthError(MCP_OAUTH_ERROR_CODES.TOKEN_EXCHANGE_FAILED, 'upstream 500'),
   )
   assert.equal(cap.status, 502)
+})
+
+test('provider authentication and access errors cannot trigger Nessie session renewal', () => {
+  for (const code of [
+    MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED,
+    MCP_INSTANCE_ERROR_CODES.PROBE_ACCESS_DENIED,
+  ]) {
+    const cap = makeReplyStub()
+    assert.equal(sendMcpError(cap.reply, new McpInstanceError(code, 'Provider refused access')), true)
+    assert.equal(cap.status, 424)
+    assert.equal(cap.payload?.error?.code, code)
+  }
 })

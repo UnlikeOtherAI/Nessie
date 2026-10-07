@@ -305,6 +305,7 @@
     "authExpired": "The sign-in session expired before it finished. Try again — it only takes a moment.",
     "authFailed": "{{provider}} didn’t accept the sign-in. Check that you approved the access request, then try again.",
     "serverUnreachable": "We couldn’t reach the server listed for {{app}}. Try again — if it keeps happening, that listing may be out of date.",
+    "serverAccessDenied": "The app refused access. Check this account’s permissions, then try again.",
     "serverInvalid": "That address doesn’t look like an app server. Check the link and try again.",
     "initializationFailed": "We reached {{app}}, but it didn’t respond correctly. This is usually a problem on the app’s side — try again later.",
     "capabilityDiscoveryFailed": "{{app}} connected, but we couldn’t load what it can do. Try refreshing capabilities from the Manage menu.",

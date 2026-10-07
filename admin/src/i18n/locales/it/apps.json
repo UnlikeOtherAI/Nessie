@@ -305,6 +305,7 @@
     "authExpired": "La sessione di accesso è scaduta prima del completamento. Riprova: ci vuole solo un momento.",
     "authFailed": "{{provider}} non ha accettato l’accesso. Verifica di aver autorizzato l’accesso e riprova.",
     "serverUnreachable": "Non è stato possibile raggiungere il server indicato per {{app}}. Riprova: se il problema continua, l’indirizzo potrebbe non essere aggiornato.",
+    "serverAccessDenied": "L’app ha negato l’accesso. Controlla le autorizzazioni di questo account e riprova.",
     "serverInvalid": "Questo indirizzo non sembra appartenere a un server di app. Controlla il link e riprova.",
     "initializationFailed": "{{app}} non ha risposto correttamente. Di solito il problema è dell’app: riprova più tardi.",
     "capabilityDiscoveryFailed": "{{app}} è connessa, ma non è stato possibile caricare le funzionalità. Aggiornale dal menu Gestisci.",
