@@ -1,4 +1,5 @@
 import { parseOrganizationId, type RunExecuteJobPayload } from '@nessie/schemas'
+import { collectToolOriginalOutputs } from '../tool-original-output.js'
 import { executeBuiltinTool } from '../tools.js'
 import { summarizeToolInput } from '../tool-util.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './tool-authorization.js'
@@ -108,11 +109,11 @@ export const createBuiltinToolExecutor = ({
     toolCallId: string,
     authorization?: GmailSendAuthorization,
   ) =>
-    executeBuiltinTool(
+    collectToolOriginalOutputs(() => executeBuiltinTool(
       toolName,
       args,
       buildContext(toolActorContext, toolCallId, authorization),
-    )
+    ))
 
   return {
     execute,
