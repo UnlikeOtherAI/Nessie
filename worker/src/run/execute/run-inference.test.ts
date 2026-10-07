@@ -12,7 +12,19 @@ import { persistInvocationLedgerEvents } from '../inference.js'
 import { reviewProposedToolAction } from './auto-review.js'
 
 const deps = {
-  prisma: { run: { findUnique: async () => ({ delegationRootRunId: null }) } },
+  prisma: { run: { findUnique: async () => ({ delegationRootRunId: null }) },
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
+      $executeRaw: async () => 1, run: {
+        findUniqueOrThrow: async () => ({ id: 'run', createdAt: new Date(), status: 'running',
+          goalOwnerKind: null, goalOwnerId: null, goalBudgetState: {
+            limits: { maxTokens: 500_000, maxCalls: 1000, maxToolCalls: 2000,
+              maxActiveMs: 2_700_000, maxWallMs: 2_700_000 },
+            createdAt: new Date().toISOString(), reservations: [],
+          } }),
+        update: async () => ({}),
+      },
+    }),
+  },
 } as unknown as ExecutionDependencies
 const payload = {
   actorContext: {
