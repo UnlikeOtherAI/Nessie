@@ -48,7 +48,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const amendmentRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
       triggerMessageId: amendmentMessage.id, status: 'completed' } })
     await updateGoal(prisma, context, goal.owner, { revision: 1, action: 'amend', sourceRunId: amendmentRun.id,
-      spec: { ...spec, objective: 'Explain eclipse frequencies' } })
+      spec: { ...spec, objective: 'Explain eclipse frequencies', criteria: [...spec.criteria,
+        { id: 'frequency', requirement: 'Explain different frequencies', required: true }] } })
     const assignment = await loadGoalAssignment(prisma, context, goal.owner, 2)
     assert.equal(assignment.admittedBlocks.length, 2)
     assert(assignment.bytes.includes(message.content))
@@ -97,7 +98,20 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const nextRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
       triggerMessageId: nextMessage.id, status: 'completed' } })
     await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'amend', sourceRunId: nextRun.id,
-      spec: { ...spec, objective: 'Explain eclipse safety' } })
+      spec: { ...spec, objective: 'Explain eclipse safety', criteria: [...spec.criteria,
+        { id: 'frequency', requirement: 'Explain different frequencies', required: true },
+        { id: 'safety', requirement: 'Explain safe viewing', required: true }] } })
+    const activeAssignment = await loadGoalAssignment(prisma, context, goal.owner, 3)
+    assert.deepEqual(activeAssignment.admittedBlocks.map(block => block.revision), [1, 3])
+    assert.deepEqual(activeAssignment.archivedBlocks.map(block => block.revision), [2])
+    assert(activeAssignment.bytes.includes(message.content))
+    assert(activeAssignment.bytes.includes(nextMessage.content))
+    assert(!activeAssignment.bytes.includes(amendmentMessage.content))
+    assert(activeAssignment.archivedBlocks[0]!.bytes.includes(amendmentMessage.content))
+    assert.deepEqual(activeAssignment.criteria.map(criterion => criterion.id), ['answer', 'frequency', 'safety'])
+    await prisma.message.update({ where: { id: amendmentMessage.id }, data: { deletedAt: new Date() } })
+    assert.deepEqual((await loadGoalAssignment(prisma, context, goal.owner, 3)).admittedBlocks
+      .map(block => block.revision), [1, 3], 'a revoked obsolete source cannot re-enter the active prompt')
     assert.equal((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: helper.id } })).status,
       'cancelled')
     assert((await prisma.run.findUniqueOrThrow({ where: { id: resumedChild.id } })).cancelRequestedAt)
