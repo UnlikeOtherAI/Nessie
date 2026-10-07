@@ -92,6 +92,10 @@ export const returnDelegationResults = async (
       const lineage = delegationLineage(item, true)
       basis.push(...lineage.basis)
       privateSources.push(...lineage.privateSources)
+      if (item.workerAssignment) {
+        const receipt = item.workerResult as { state?: string; summary?: string } | null
+        return `Assignment ${item.id}: ${receipt?.state ?? 'partial'}.\n${receipt?.summary ?? item.resultText ?? '(No result text.)'}`
+      }
       return `Assignment ${item.id}: completed.\n${item.resultText ?? '(No result text.)'}`
     })
     const leadJob = source.outcomeJobId && items.some((item) => item.kind === 'lead')

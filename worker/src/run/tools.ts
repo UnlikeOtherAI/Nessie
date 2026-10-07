@@ -1,5 +1,6 @@
 import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID } from '@nessie/runtime'
 import { runNessieLink } from './nessie-link.js'
+import { runWorkerReportTool } from './generic-worker-result.js'
 import { runMemorySaveTool, runMemorySearchTool } from './pa-tools/memory-tools.js'
 import { TASK_SET_TOOL_RUNNERS, runTaskSetTool } from './task-set-tools.js'
 import { resolveDashboardToolServices } from './pa-tools/dashboard-context.js'
@@ -179,6 +180,8 @@ const executeBuiltinToolUncorrected = async (
   ].find((table) => Object.hasOwn(table, toolName))?.[toolName]
   if (tableTool) return wrapTool(inputSummary, () => tableTool(context, args))
   switch (toolName) {
+    case 'worker_report':
+      return wrapTool(inputSummary, () => runWorkerReportTool(context, args))
     case 'card_post':
       return wrapTool(inputSummary, () => runCardPostTool(context, args))
     // Default-on for every agent that can talk, exactly like `card_post`: what

@@ -13,6 +13,7 @@ import {
   parseRunId,
   reasoningEffortForAgentEffort,
   type RunExecuteJobPayload,
+  type WorkerModelSnapshot,
 } from '@nessie/schemas'
 import { KB_DOCUMENT_COMPOSE_TOOL_ID } from '@nessie/runtime'
 import type { DelegateToolResultCapture } from '../delegate.js'
@@ -57,6 +58,7 @@ export const hasDocumentComposeTool = (tools: ToolSchemaDescriptor[]): boolean =
  * attribution. Only the model id and the streaming callbacks differ.
  */
 export type RunInference = {
+  workerModelSnapshot: WorkerModelSnapshot
   /** True when the current main turn already streamed text to the thread. */
   consumeStreamedFlag: () => boolean
   runMain: (
@@ -78,6 +80,10 @@ export type RunInference = {
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
     options?: RunUtilityOptions,
+  ) => Promise<InferenceResult>
+  /** Task workers preserve this run's admitted route, model, effort and principal. */
+  runWorker: (
+    messages: ProviderMessage[], tools: ToolSchemaDescriptor[], options?: RunUtilityOptions,
   ) => Promise<InferenceResult>
   /**
    * Jev, for the utility judgements it can answer first. Null when the
@@ -126,6 +132,36 @@ export const createRunInference = (
     model: options.budgetModelOverride?.model ?? context.agent.model,
     provider: options.budgetModelOverride?.provider ?? context.agent.provider,
   }
+  const route = !options.local && !options.subscription
+    ? buildDirectRoute(runModel, runtimeModelConfig).stages[0]! : null
+  const workerModelSnapshot: WorkerModelSnapshot = {
+    version: 1, effort: context.agent.effort,
+    provider: options.local ? 'local/ollama' : options.subscription?.fundingPin.provider ?? route!.provider,
+    model: options.local?.binding.modelName ?? options.subscription?.fundingPin.model ?? route!.model,
+    lane: options.local ? 'local' : options.subscription ? 'subscription' : 'cloud',
+    contextStrategy: 'standard', contextPolicyRevision: null,
+    ...(options.subscription ? {
+      subscriptionId: options.subscription.subscriptionId, subscriptionEpoch: options.subscription.epoch,
+      fundingVersion: options.subscription.fundingPin.version,
+    } : {}),
+    ...(options.local ? {
+      localBindingId: options.local.binding.bindingId, localBindingRevision: options.local.binding.revision,
+      localHostEpoch: options.local.binding.hostEpoch, localManifestDigest: options.local.binding.manifestDigest,
+      localHostId: options.local.binding.hostId, localContextWindowTokens: options.local.binding.numCtx,
+    } : {}),
+  }
+  const inherited = (context as RunContext & { workerAssignment?: { model: WorkerModelSnapshot } }).workerAssignment?.model
+  if (inherited) {
+    workerModelSnapshot.contextStrategy = inherited.contextStrategy
+    workerModelSnapshot.contextPolicyRevision = inherited.contextPolicyRevision
+    if (JSON.stringify(workerModelSnapshot) !== JSON.stringify(inherited)) {
+      // Object order is not authority; compare all admitted settings explicitly.
+      for (const key of Object.keys(inherited) as Array<keyof WorkerModelSnapshot>) {
+        if (workerModelSnapshot[key] !== inherited[key]) throw new Error(`Worker model binding changed: ${key}. No alternate route is allowed.`)
+      }
+    }
+  }
+  Object.assign(context, { workerModelSnapshot })
 
   const unmeteredCall = async (
     messages: ProviderMessage[],
@@ -321,6 +357,7 @@ export const createRunInference = (
     })
 
   return {
+    workerModelSnapshot,
     decide: decisionClient
       ? (input) => decisionClient.evaluate({ ...input, usage: { ...attribution, systemComponent: 'run-decisions' } })
       : null,
@@ -352,5 +389,12 @@ export const createRunInference = (
         false,
         undefined, utilityOptions?.signal, undefined, utilityOptions?.responseFormat,
       ),
+    runWorker: (messages, tools, workerOptions) => call(
+      { ...workerOptions, invocationMetadata: (output) => ({
+        ...workerOptions?.invocationMetadata?.(output), taskWorker: true,
+      }) },
+      options.local ? coverGeneratedUtilityInput(messages) : messages,
+      tools, runModel, true, false, undefined, workerOptions?.signal, undefined, workerOptions?.responseFormat,
+    ),
   }
 }

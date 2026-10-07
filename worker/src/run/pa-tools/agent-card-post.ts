@@ -81,6 +81,23 @@ export const postAgentCard = async (
     afterCardCreated?: (tx: Prisma.TransactionClient, cardId: string) => Promise<void>
   },
 ): Promise<{ cardId: string; messageId: string; restricted: boolean }> => {
+  // A durable worker asks in the conversation that owns its assignment. The
+  // waitRunId/resume state still names this isolated worker run, never its parent.
+  if (runContext.run.delegationInvocationId) {
+    const assignment = await context.prisma.agentDelegation.findFirst({ where: {
+      id: runContext.run.delegationInvocationId, targetRunId: context.run.id,
+      organizationId: context.channel.organizationId, targetAgentId: context.agentId,
+    }, select: { workerAssignment: true, returnThreadId: true } })
+    if (assignment?.workerAssignment) {
+      const destination = await context.prisma.thread.findUniqueOrThrow({
+        where: { id: assignment.returnThreadId }, select: { channelId: true },
+      })
+      if (destination.channelId !== context.channel.id) throw new Error('Worker question audience changed.')
+      context = { ...context, run: { ...context.run, threadId: assignment.returnThreadId } }
+      runContext = { ...runContext, run: { ...runContext.run, threadId: assignment.returnThreadId },
+        replyRootMessageId: null }
+    }
+  }
   const created = await context.prisma.$transaction(async (tx) => {
     const message = await createAgentMessage(tx, runContext, {
       agentId: context.agentId,

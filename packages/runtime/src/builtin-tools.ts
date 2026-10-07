@@ -3,6 +3,7 @@ import { AGENT_DESIGN_TOOL_DEFINITIONS } from './builtin-agent-design-tools.js'
 import { SPECIALIST_TOOL_DEFINITIONS } from './builtin-specialist-tools.js'
 import { OUTCOME_JOB_TOOL_DEFINITIONS } from './builtin-outcome-job-tools.js'
 import { HISTORY_TOOL_DEFINITIONS } from './builtin-history-tools.js'
+import { WORKER_REPORT_TOOL, SPAWN_SUBTASK_TOOL } from './builtin-worker-tools.js'
 import {
   CONVERSATION_REFERENCE_TOOL_DEFINITION,
   NESSIE_LINK_TOOL_DEFINITION,
@@ -317,46 +318,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     },
     safe: true,
   },
-  {
-    id: 'spawn_subtask',
-    category: 'agents',
-    summary: 'Create a child agent for a specific subtask.',
-    label: 'Spawn Sub-Task',
-    description:
-      'Delegate a specific sub-task to a new child agent. Use when a task is complex enough to benefit from parallel or specialized work. The child agent will complete the task and report back.',
-    parameters: {
-      type: 'object',
-      properties: {
-        task: {
-          type: 'string',
-          description: 'Clear description of the sub-task to delegate',
-        },
-        role: {
-          type: 'string',
-          description:
-            'Role for the child agent: researcher, builder, reviewer',
-        },
-      },
-      required: ['task'],
-    },
-    // NOT safe — the same correction `delegate` needed, and for a worse
-    // failure. `safe` says a call only reads; this one writes three durable
-    // rows in one transaction (`worker/src/run/subtask-tools.ts`): a child
-    // `Agent`, its `Run`, and its `Task`, then enqueues that run. While this
-    // said `true`, the flag alone kept the dispatch out of `run_tool_effects`
-    // — `agents` was already an effectful category — so a resumed run spawned
-    // the child a SECOND time. Nothing collapses the repeat onto the first:
-    // the child's name embeds a fresh `randomUUID().slice(0, 8)`, so there is
-    // no natural key, and the enqueue's idempotency key is built from that new
-    // child's id. The damage is visible to a person, not just to bookkeeping —
-    // a second agent in the list, a second task on the board, and a second
-    // execution of the work.
-    // (Consequence, and the right one: `reviewableToolSurface` now offers a
-    // spawn to automated review in organisations whose policy asks for one. It
-    // creates a durable agent and dispatches a run; that is precisely the kind
-    // of act a reviewing organisation wants to see before it happens.)
-    safe: false,
-  },
+  SPAWN_SUBTASK_TOOL,
   DELEGATE_TOOL_DEFINITION,
   AGENT_PEER_DELEGATE_TOOL_DEFINITION,
   WEB_SEARCH_TOOL_DEFINITION,
@@ -399,6 +361,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: true,
   },
   ...HISTORY_TOOL_DEFINITIONS,
+  WORKER_REPORT_TOOL,
   {
     id: 'message_edit',
     category: 'conversation',
