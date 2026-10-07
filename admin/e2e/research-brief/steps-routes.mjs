@@ -104,7 +104,7 @@ export const walkEmptyFirstPage = async (page, snap) => {
   const note = page.getByTestId('research-list-nothing-here')
   await note.getByText('choose Next to keep looking.', { exact: false }).waitFor()
   assert.equal(await page.getByText('No research yet').count(), 0)
-  await page.getByText('None on this page', { exact: true }).waitFor()
+  await page.getByText('Results on this page: 0', { exact: true }).waitFor()
   await page.getByText('Page 1 of 2', { exact: true }).waitFor()
   await snap(page, '18d-knowledge-empty-page-with-more.png')
 
@@ -112,7 +112,7 @@ export const walkEmptyFirstPage = async (page, snap) => {
   await page.getByRole('button', { name: 'Next page' }).click()
   await page.waitForFunction(() => document.querySelectorAll('[data-research-run]').length === 10)
   // A page after a short one counts its own rows; it never claims "11–20".
-  await page.getByText('10 on this page', { exact: true }).waitFor()
+  await page.getByText('Results on this page: 10', { exact: true }).waitFor()
   await page.getByText('Page 2 of 3', { exact: true }).waitFor()
   await page.getByRole('button', { name: 'Next page' }).click()
   await page.getByText('Page 3 of 3', { exact: true }).waitFor()
