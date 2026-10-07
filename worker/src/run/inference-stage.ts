@@ -3,11 +3,9 @@ import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import {
   buildPromptCacheKey,
-  isLedgerEndpoint,
   createInferenceService,
   isRequesterIdentityRefusal,
   providerFailureDetails,
-  type ModelProviderConfig,
   type JsonObjectResponseFormat,
   type ProviderMessage,
   type ProviderToolCall,
@@ -24,15 +22,19 @@ import {
   type RoutingMode,
   type StepMetadataStep,
 } from '@nessie/schemas'
-import { findLedgerModelOutputTokenCap } from '@nessie/team-admin'
 import {
-  resolveRuntimeProvider,
   resolveStageProviderConfig,
   type ResolvedProviderConfig,
   type StageSubscriptionBinding,
 } from './inference-provider.js'
 import type { ProviderRequestHeadersResolver } from './inference-identity.js'
 import { InferenceAbortedError } from './inference-abort.js'
+
+import {
+  createStageInferenceService, resolveProviderOutputCapacity, resolveStageOutputTokens,
+  type InferenceOutputCapacity,
+} from './inference-output-capacity.js'
+export { resolveStageOutputTokens } from './inference-output-capacity.js'
 
 // The cache-key derivation lives in @nessie/runtime beside the connectors
 // that consume it, shared with the model client's utility calls. The anchor it
@@ -58,21 +60,6 @@ export type StageExecutionSuccess = {
   reasoningText: string
   toolCalls: ProviderToolCall[]
 }
-
-/**
- * Capability limits are hard admission ceilings. An explicit caller allowance
- * is already bounded by its run; the provider snapshot may only narrow it.
- */
-export const resolveStageOutputTokens = (input: {
-  capabilityMaxOutputTokens?: number
-  requiresProviderOutputLimit?: boolean
-  requestedMaxOutputTokens?: number
-}): number | undefined => input.requestedMaxOutputTokens === undefined
-  ? input.requiresProviderOutputLimit ? input.capabilityMaxOutputTokens : undefined
-  : Math.min(
-  input.requestedMaxOutputTokens,
-  input.capabilityMaxOutputTokens ?? Number.POSITIVE_INFINITY,
-)
 
 type StageExecutionFailure = Error & {
   creditRefusal?: 'ledger'
@@ -224,6 +211,7 @@ export const executeStage = async (
     // Sets an explicit operational ceiling for bounded utility work. Main
     // conversational calls leave this absent and rely on provider defaults.
     maxOutputTokensOverride?: number
+    admittedOutputCapacity?: InferenceOutputCapacity
     toolChoice?: 'auto' | 'none' | 'required'
     tools?: ToolSchemaDescriptor[]
     upstream: CandidateOutput[]
@@ -256,33 +244,9 @@ export const executeStage = async (
     const requestHeaders =
       await input.requestHeadersForProvider?.(providerConfig)
 
-    const runtimeProvider =
-      resolveRuntimeProvider(providerConfig.providerKey)
-      // Ledger's token-scoped model catalog supplies arbitrary service ids.
-      // Every option we expose to agent configuration is constrained to Ledger
-      // `chat/completions`, so its generic OpenAI-compatible connector is the
-      // correct transport for services without a compiled adapter.
-      ?? (
-        providerConfig.connectorKind === 'openai-compatible'
-        || isLedgerEndpoint(providerConfig.baseUrl)
-          ? 'openai-compatible'
-          : null
-      )
-    if (!runtimeProvider) {
-      throw new Error(`Provider ${providerConfig.providerKey} is not runnable`)
-    }
-
-    const serviceConfig: ModelProviderConfig = {
-      apiKey: providerConfig.apiKey,
-      baseUrl: providerConfig.baseUrl,
-      ...(providerConfig.extraHeaders
-        ? { extraHeaders: providerConfig.extraHeaders }
-        : {}),
-      modelName: providerConfig.model,
-      provider: runtimeProvider,
-      serviceId: providerConfig.providerKey,
-    }
-    service = createInferenceService(serviceConfig)
+    const resolvedService = createStageInferenceService(providerConfig)
+    const runtimeProvider = resolvedService.provider
+    service = resolvedService.service
 
     let outputText = ''
     let reasoningText = ''
@@ -293,19 +257,13 @@ export const executeStage = async (
     // the boundary a fragment consumer must reset on.
     const invocationId = randomUUID()
     const capabilities = await service.getCapabilities(providerConfig.model)
-    let ledgerOutputTokens: number | undefined
-    const ledgerBaseUrl = providerConfig.baseUrl
-    if (runtimeProvider === 'kimi' && ledgerBaseUrl && isLedgerEndpoint(ledgerBaseUrl) && providerConfig.model) {
-      ledgerOutputTokens = await findLedgerModelOutputTokenCap({
-        config: { apiKey: providerConfig.apiKey, baseUrl: ledgerBaseUrl },
-        ledgerPublicUrl: new URL(ledgerBaseUrl).origin,
-        model: providerConfig.model,
-        provider: providerConfig.providerKey,
-        ...(requestHeaders ? { requestHeaders } : {}),
-      })
-    }
+    const capacity = await resolveProviderOutputCapacity({
+      config: providerConfig,
+      capabilityMaxOutputTokens: capabilities.effectiveSnapshot.maxOutputTokens,
+      requestHeaders, admitted: input.admittedOutputCapacity,
+    })
     const maxOutputTokens = resolveStageOutputTokens({
-      capabilityMaxOutputTokens: ledgerOutputTokens ?? capabilities.effectiveSnapshot.maxOutputTokens,
+      capabilityMaxOutputTokens: capacity.maxOutputTokens,
       // Kimi's Anthropic-compatible Messages protocol requires max_tokens.
       // This is its advertised provider ceiling, never a verbosity policy.
       requiresProviderOutputLimit: runtimeProvider === 'kimi',

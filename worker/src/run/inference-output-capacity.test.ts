@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { resolveProviderOutputCapacity, resolveStageOutputTokens } from './inference-output-capacity.js'
+
+const config = { apiKey: 'fixture', baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek',
+  model: 'deepseek-v4-flash', providerKey: 'deepseek' }
+
+test('hosted capacity uses the exact service/model and remains unknown for missing or malformed values', async (t) => {
+  const fetch = globalThis.fetch
+  t.after(() => { globalThis.fetch = fetch })
+  for (const value of [393_216, undefined, -1, 2.5, '393216']) {
+    globalThis.fetch = async (url, init) => {
+      assert.equal(String(url), 'https://ledger.unlikeotherai.com/v1/models')
+      assert.equal(new Headers(init?.headers).get('x-fixture-principal'), 'requester')
+      return Response.json({ data: [
+        { id: config.model, kind: 'service', service: { id: 'other', name: 'Other' }, max_output_tokens: 999 },
+        { id: 'other-model', kind: 'service', service: { id: 'deepseek', name: 'DeepSeek' }, max_output_tokens: 888 },
+        { id: config.model, kind: 'service', service: { id: 'deepseek', name: 'DeepSeek' }, max_output_tokens: value },
+      ] })
+    }
+    const capacity = await resolveProviderOutputCapacity({ config, capabilityMaxOutputTokens: 777,
+      requestHeaders: { 'x-fixture-principal': 'requester' } })
+    assert.equal(capacity.maxOutputTokens, value === 393_216 ? value : undefined)
+  }
+})
+
+test('carried capacity rejects route substitution and performs no second catalogue request', async (t) => {
+  const fetch = globalThis.fetch
+  t.after(() => { globalThis.fetch = fetch })
+  globalThis.fetch = async () => { throw new Error('unexpected catalogue request') }
+  const admitted = { provider: 'deepseek', model: config.model, baseUrl: config.baseUrl, maxOutputTokens: 393_216 }
+  assert.equal(await resolveProviderOutputCapacity({ config, admitted }), admitted)
+  for (const changed of [{ ...config, model: 'other' }, { ...config, providerKey: 'other' },
+    { ...config, baseUrl: 'https://other.example/v1' }]) {
+    await assert.rejects(resolveProviderOutputCapacity({ config: changed, admitted }), /does not match/)
+  }
+  assert.equal(resolveStageOutputTokens({ capabilityMaxOutputTokens: admitted.maxOutputTokens,
+    requestedMaxOutputTokens: 12_000 }), 12_000, 'transport never expands a root reservation')
+})
+
+test('direct and personal routes use their own native capacity, without a Ledger lookup', async (t) => {
+  const fetch = globalThis.fetch
+  t.after(() => { globalThis.fetch = fetch })
+  globalThis.fetch = async () => { throw new Error('unexpected Ledger request') }
+  const capacity = await resolveProviderOutputCapacity({
+    config: { ...config, providerKey: 'kimi', baseUrl: 'https://api.kimi.com/coding' },
+    capabilityMaxOutputTokens: 32_000,
+  })
+  assert.equal(capacity.maxOutputTokens, 32_000)
+  assert.equal(resolveStageOutputTokens({ capabilityMaxOutputTokens: capacity.maxOutputTokens,
+    requiresProviderOutputLimit: true }), 32_000)
+  assert.equal(resolveStageOutputTokens({ capabilityMaxOutputTokens: capacity.maxOutputTokens }), undefined)
+})
