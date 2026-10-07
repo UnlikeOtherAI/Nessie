@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS, HISTORY_LOOKUP_TOOL_ID, type ProviderMessage } from '@nessie/runtime'
+import { GoalBudgetError } from '@nessie/team-admin'
 import { createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { createInlineWorkerExecutor } from './inline-workers.js'
 
@@ -55,6 +56,17 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
     const result = await execute(name, { task: 'Read evidence.', question: 'What happened?' }, parent.signal, 'outer')
     assert.deepEqual(result?.workerEvidence, receipt)
     assert.equal(executions, 1)
+    for (const code of ['GOAL_CHILD_CAPACITY', 'GOAL_CAPACITY_HELD']) {
+      input.inference.runWorker = async () => { throw new GoalBudgetError(code, 'Known before provider dispatch') }
+      const denied = await execute(name, { task: 'Read evidence.', question: 'What happened?' }, parent.signal,
+        'outer')
+      assert.equal(denied?.success, false)
+      assert.match(denied?.output ?? '', /helper/i)
+      assert.equal(executions, 1, 'a rejected inference admission cannot dispatch nested tools')
+    }
+    input.inference.runWorker = async () => { throw new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown effect') }
+    await assert.rejects(execute(name, { task: 'Read evidence.' }, parent.signal, 'outer'),
+      { code: 'GOAL_USAGE_UNKNOWN' })
     parent.abort()
     await assert.rejects(execute(name, { task: 'Stopped.', question: 'Stopped?' }, parent.signal, 'outer'))
     assert.equal(executions, 1)

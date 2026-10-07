@@ -141,13 +141,46 @@ test('explicit first Goal admission retains ordinary root unknown liabilities', 
 
 test('child capacity denial preserves the final parent inference', async () => {
   const f = fixture()
-  await f.reserve(randomUUID(), 90)
+  const first = randomUUID()
+  await f.reserve(first, 90)
+  await assert.rejects(reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
+    inputTokens: 1, maxOutputTokens: 9, activeMs: 1, child: true }), { code: 'GOAL_CAPACITY_HELD' })
+  await settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: first, status: 'confirmed',
+    inputTokens: 10, outputTokens: 80, activeMs: 100 })
   await assert.rejects(reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
     inputTokens: 1, maxOutputTokens: 9, activeMs: 1, child: true }), { code: 'GOAL_CHILD_CAPACITY' })
   assert.equal(f.owner.goalMetadata.suspension, null)
   const final = await reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
     inputTokens: 1, maxOutputTokens: 9, activeMs: 1 })
   assert.equal(final.maxOutputTokens, 9)
+})
+
+test('three sibling child admissions wait only for temporary holds, then preserve true unknown usage', async () => {
+  const f = fixture()
+  f.root.goalBudgetState.limits.maxToolCalls = 10
+  const runId = randomUUID()
+  for (const toolCallId of ['delegate-a', 'delegate-b', 'delegate-c']) {
+    await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId, orchestration: true })
+  }
+  const first = randomUUID(), second = randomUUID(), third = randomUUID()
+  await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: first,
+    inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true })
+  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: second,
+    inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true }), { code: 'GOAL_CAPACITY_HELD' })
+  await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId: first,
+    status: 'confirmed', inputTokens: 20, outputTokens: 5, activeMs: 200 })
+  await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: second,
+    inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true })
+  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: third,
+    inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true }), { code: 'GOAL_CAPACITY_HELD' })
+  await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId: second,
+    status: 'confirmed', inputTokens: 20, outputTokens: 5, activeMs: 200 })
+  await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: third,
+    inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true })
+  await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId: third, status: 'unknown' })
+  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
+    inputTokens: 1, maxOutputTokens: 1, activeMs: 1, child: true }), { code: 'GOAL_USAGE_UNKNOWN' })
+  assert.equal(f.root.goalBudgetState.reservations.filter(row => row.state === 'unknown').length, 1)
 })
 
 test('eager initialization captures proven baseline once without dummy inference spend', async () => {
