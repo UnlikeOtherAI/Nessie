@@ -24,8 +24,8 @@ export const runSpawnSubtaskTool = async (
   if (input.assignmentId !== undefined) return extendGenericWorkerAssignment(context, {
     assignmentId: input.assignmentId, capabilityIds: input.capabilityIds,
   })
-  const task = typeof input.task === 'string' ? input.task.trim() : ''
-  if (!task || task.length > 8_000) throw new Error('task must contain between 1 and 8000 characters.')
+  const task = typeof input.task === 'string' ? input.task : ''
+  if (!task.trim() || task.length > 8_000) throw new Error('task must contain between 1 and 8000 characters.')
   const role = normalizeSubtaskRole(input.role)
   const parent = await context.prisma.agent.findUniqueOrThrow({ where: { id: context.agentId } })
   const snapshot = WorkerModelSnapshotSchema.safeParse(
@@ -60,24 +60,24 @@ export const runSpawnSubtaskTool = async (
       if (existing) return existing
     }
     const samePrincipal = snapshot.data.lane !== 'cloud'
-    const model = snapshot.success ? snapshot.data : null
+    const model = snapshot.data
     const capabilityIds = input.capabilityIds ?? [...TOOL_CATEGORIES.map((category) => category.id),
       'connected-apps', 'local-computers', 'deep-crm']
-    const assignment = model ? GenericWorkerAssignmentSchema.parse({
+    const assignment = GenericWorkerAssignmentSchema.parse({
       version: 1, task, capabilityIds,
       expectedOutput: input.expectedOutput ?? 'Return the outcome, exact evidence references and unresolved requirements.',
       model, authorityAgentId: parent.id,
       executionIdentity: samePrincipal ? 'same_principal' : 'temporary_agent',
-    }) : undefined
+    })
     const child = samePrincipal ? parent : await tx.agent.create({ data: {
-      agentKind: 'shared', delegationMode: 'none', effort: model?.effort ?? parent.effort,
-      model: model?.model ?? parent.model, modelSubscriptionId: null,
+      agentKind: 'shared', delegationMode: 'none', effort: model.effort,
+      model: model.model, modelSubscriptionId: null,
       name: `${parent.name} ${role} ${randomUUID().slice(0, 8)}`,
       organizationId: context.channel.organizationId, ownerUserId: parent.ownerUserId,
       // Core/document lineage stays at the original ordinary agent. The
       // invocation records the real supervisor, including nested workers.
       parentAgentId: parent.parentAgentId ?? parent.id,
-      provider: model?.provider ?? parent.provider, role, runLimits: parent.runLimits ?? Prisma.JsonNull,
+      provider: model.provider, role, runLimits: parent.runLimits ?? Prisma.JsonNull,
       defaultRunCreditCap: parent.defaultRunCreditCap,
       surfacePolicy: 'shared', speakingStyle: parent.speakingStyle,
       systemManaged: false, visibility: parent.visibility,
