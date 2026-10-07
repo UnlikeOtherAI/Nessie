@@ -18,8 +18,7 @@ test('finite decisions retain protected state and settle physical root usage bef
       budget = data.goalBudgetState
       return root()
     } } }
-  const prisma = { $transaction: async (work: (value: typeof tx) => Promise<unknown>) => work(tx) }
-    as unknown as PrismaClient
+  const prisma = { $transaction: async (work: (value: typeof tx) => Promise<unknown>) => work(tx) } as unknown as PrismaClient
   const order: string[] = []
   const context = { run: { id: 'root' },
     admitProviderContext: async () => {
