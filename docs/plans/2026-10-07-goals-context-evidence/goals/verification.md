@@ -114,3 +114,18 @@ summary inference; the existing completion review remains permitted. Windows
 at this exact revision: lint/typecheck/build 96/96 tasks and Goals 85/85,
 zero skips. Stable logs: `Nessie-artifacts/goals-ci-compile-3113.log` and
 `Nessie-artifacts/goals-ci-worker-3113.log`.
+
+Final CI repair gate at `986a187a4` on Windows Minis, using the isolated
+`nessie_goals_sol_20261007` database with `DATABASE_URL` exported: worker
+lint/typecheck/build passed 96/96 Turbo tasks; `test:goals` passed 86/86 tests,
+zero failures, cancellations or skips (32/32 Turbo tasks). This includes the
+real drained-worker liability settlement, canonical shared-room Continue and
+reply source gates, original model/policy/work inheritance, and the organization
+budget denial before any provider call on an existing pinned model route. The
+budget-denied run uses the existing failed disposition and user notice; no
+unknown liability or allowance guard was relaxed. Stable logs:
+`Nessie-artifacts/goals-ci-compile-986.log` and
+`Nessie-artifacts/goals-ci-worker-986.log`. Provider requests here use the mock
+harness; this is durable local database proof, not a real-provider or deployment
+claim. API pause proof remains the separate 7/7 Windows gate at `b06b078da`;
+the parent owns the combined API/CI verification.
