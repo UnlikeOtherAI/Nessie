@@ -39,6 +39,7 @@ its initial 258 conversational built-ins are not 258 successful tests.
 - [ ] Create, display and update durable to-dos; verify done/pending states.
 - [ ] Save/reuse a to-do template in a fresh conversation.
 - [ ] Discover Linear from an ordinary work request through the Apps catalogue.
+- [x] Manually verify Linear's catalogue entry, existing personal connection and 67 cached capabilities.
 - [ ] Open the actual app setup overlay with accurate capabilities/login state.
 - [ ] Exercise another relevant app discovery case and unavailable-app handling.
 - [ ] Record real OAuth prerequisites separately from a rendered connection offer.
@@ -150,6 +151,9 @@ registry and conditional descriptors. It does not establish production
 availability or successful use. Individual attempt logs are
 [research](fullsend-research-evidence-2026-10-07.md) and
 [operations](fullsend-operations-evidence-2026-10-07.md).
+The [app doorway evidence](fullsend-apps-evidence-2026-10-07.md) records the
+existing Linear account, the installed-app inventory and an unconnected
+Atlassian setup surface. These manual reads do not count as chat discovery.
 
 The provided DeepWater session was observed at `https://admin.deepwater.live/`:
 workspace UnlikeOtherAI, signed-in display name Ondra Rafaj, workspace/project
