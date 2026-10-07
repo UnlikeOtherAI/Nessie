@@ -3,7 +3,7 @@ import { promisify } from 'node:util'
 import { gunzip, gzip } from 'node:zlib'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { ContextManifest, ContextSource } from '@deep/agent'
-import { validateContextManifest } from '@deep/agent'
+import { hashJsonValue, validateContextManifest } from '@deep/agent'
 import type { AdmittedSourceVersion, BasisScope, PrivateConversationSource } from './disclosure-basis.js'
 import { currentExecutorToken } from './lifecycle.js'
 
@@ -73,7 +73,7 @@ export const commitContextView = async (
       validateContextManifest(previous.manifest)
       const oldProtected = previous.manifest.blocks.filter(block => block.retention === 'protected')
       const nextProtected = view.manifest.blocks.filter(block => block.retention === 'protected')
-      if (JSON.stringify(oldProtected) !== JSON.stringify(nextProtected.slice(0, oldProtected.length))) {
+      if (hashJsonValue(oldProtected) !== hashJsonValue(JSON.parse(JSON.stringify(nextProtected.slice(0, oldProtected.length))))) {
         throw new ContextDurabilityError('An admitted protected assignment changed before commit')
       }
     }

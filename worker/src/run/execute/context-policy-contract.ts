@@ -22,6 +22,8 @@ export type ContextPolicyFixtureProgram = {
   /** Must enqueue the existing product runner with this immutable policy and shared finite root. */
   resetAndRun: (input: { experimentId: string; rootRunId: string; fixture: PolicyFixture;
     policy: ContextPolicy; repeat: number; configurationHash: string }) => Promise<PolicyRunResult>
+  /** Verify persisted fixture/reset provenance; a caller's fixture label is never proof. */
+  verifyReset: (input: { fixture: PolicyFixture; runId: string }) => Promise<boolean>
   /** A server-owned outcome oracle, independent of the tested model's assertions. */
   evaluate: (input: { fixture: PolicyFixture; runId: string }) => Promise<z.infer<typeof PolicyOutcome>>
 }
@@ -30,7 +32,8 @@ const programs = new Map<string, ContextPolicyFixtureProgram>()
 export const registerContextPolicyFixture = (program: ContextPolicyFixtureProgram): void => {
   const existing = programs.get(program.fixture.id)
   if (existing && (JSON.stringify(existing.fixture) !== JSON.stringify(program.fixture)
-    || existing.resetAndRun !== program.resetAndRun || existing.evaluate !== program.evaluate)) {
+    || existing.resetAndRun !== program.resetAndRun || existing.verifyReset !== program.verifyReset
+    || existing.evaluate !== program.evaluate)) {
     throw new Error('Frozen context policy fixture changed')
   }
   programs.set(program.fixture.id, program)
@@ -42,3 +45,6 @@ export const contextPolicyFixtureProgram = (fixture: PolicyFixture): ContextPoli
   }
   return program
 }
+
+export const TrainingReceipt = z.object({ fixtureId: z.string().min(1), run: PolicyRunReceipt }).strict()
+export type ContextPolicyTrainingReceipt = z.infer<typeof TrainingReceipt>

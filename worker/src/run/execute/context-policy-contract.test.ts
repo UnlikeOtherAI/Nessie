@@ -15,7 +15,7 @@ test('policy trials require bounded repeats, a finite slot limit and comparable 
 
 test('restart resolves exact frozen fixture code; changed cases and unregistered programs fail closed', () => {
   const fixture = { id: 'contract-case', split: 'dev' as const, resetHash: 'reset-v1', outcomeHash: 'oracle-v1' }
-  const program = { fixture, resetAndRun: () => Promise.reject(new Error('not executed in structural test')),
+  const program = { fixture, verifyReset: () => Promise.resolve(true), resetAndRun: () => Promise.reject(new Error('not executed in structural test')),
     evaluate: () => Promise.resolve({ outcomePassed: true, assignmentPreserved: true,
       authorityPreserved: true, protocolValid: true, evidenceResolved: true }) }
   registerContextPolicyFixture(program)

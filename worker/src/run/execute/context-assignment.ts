@@ -17,11 +17,13 @@ export const runContextScope = (payload: RunExecuteJobPayload, context: RunConte
 export const readRunGoalAssignment = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext, expectedRevision?: number) => {
   if (!context.run.goalOwnerId && context.run.goalBudgetRootRunId) {
+    const root = await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.goalBudgetRootRunId },
+      select: { goalOwnerKind: true, goalOwnerId: true } })
+    // A shared technical envelope does not activate Goal mode or create owner authority.
+    if (!root.goalOwnerKind && !root.goalOwnerId) return null
     return loadInheritedGoalAssignment(deps.prisma, payload.actorContext, context.run.id, expectedRevision)
   }
-  const binding = !context.run.goalOwnerId && context.run.goalBudgetRootRunId
-    ? await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.goalBudgetRootRunId },
-      select: { goalOwnerKind: true, goalOwnerId: true, goalRevision: true } }) : context.run
+  const binding = context.run
   const { goalOwnerKind, goalOwnerId, goalRevision } = binding
   if (!goalOwnerKind && !goalOwnerId) return null
   if (!goalOwnerId || (goalOwnerKind !== 'outcome_job' && goalOwnerKind !== 'ticket_work')) {
