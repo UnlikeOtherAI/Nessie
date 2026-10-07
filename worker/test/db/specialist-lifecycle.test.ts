@@ -49,6 +49,9 @@ runDatabaseTest('specialists preserve models, private source lineage, dependency
     researcher.consumedSources!.addPrivateConversationSource(brief.disclosureSources[0]!)
     await f.complete(researcher, 'Evidence from the private source.')
     await f.complete(f.context, 'Waiting for evidence and plan.')
+    await prisma.runCheckpoint.create({ data: { organizationId: f.team.organizationId,
+      runId: f.team.runId, agentId: f.team.agentId, threadId: f.team.threadId,
+      reason: 'wound_down', note: 'The canonical fan-in owns this checkpoint.' } })
     await sweepAgentDelegations(prisma)
     await sweepAgentDelegations(prisma)
     const planning = await f.childContext(plan)
@@ -60,6 +63,8 @@ runDatabaseTest('specialists preserve models, private source lineage, dependency
     await sweepAgentDelegations(prisma)
     const returns = await prisma.run.findMany({ where: { continuationOfRunId: f.team.runId } })
     assert.equal(returns.length, 1)
+    assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: f.team.runId } })).consumedByRunId,
+      returns[0]!.id)
     const returned = await prisma.message.findUniqueOrThrow({
       where: { id: returns[0]!.triggerMessageId! }, include: { basisScopes: true, disclosureSources: true },
     })

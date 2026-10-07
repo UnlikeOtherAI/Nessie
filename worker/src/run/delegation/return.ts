@@ -1,6 +1,6 @@
 import { Prisma, type AgentDelegation, type PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
-import { admitGoalResume } from '@nessie/team-admin'
+import { admitGoalResume, inheritRunContextFields } from '@nessie/team-admin'
 import { channelRoomTeamId } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy } from '../thread-serialization.js'
@@ -69,6 +69,12 @@ export const returnDelegationResults = async (
       },
     })
     if (parent.status !== 'completed' && parent.status !== 'failed' && parent.status !== 'cancelled') return
+    // Goal lock -> delegation root -> existing checkpoint. The same durable
+    // checkpoint fences every resumer, including a stale Goal dispatch job.
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM run_checkpoints WHERE run_id = ${parent.id}::uuid FOR UPDATE`)
+    const checkpoint = await tx.runCheckpoint.findUnique({ where: { runId: parent.id } })
+    if (checkpoint?.consumedByRunId) return
+    if (await tx.run.findFirst({ where: { continuationOfRunId: parent.id }, select: { id: true } })) return
     const { reason } = await delegationBudgetState(tx, source.rootRunId, { returningResults: true })
     if (reason || parent.cancelRequestedAt || parent.status === 'cancelled') {
       await tx.agentDelegation.updateMany({
@@ -161,8 +167,10 @@ export const returnDelegationResults = async (
       where: { runId: parent.id }, select: { role: true, versionId: true },
     })
     const run = await tx.run.create({ data: {
+      ...inheritRunContextFields(parent, parent.id),
       ...goalBinding,
-      goalBudgetRootRunId: goalBinding.goalBudgetRootRunId ?? parent.goalBudgetRootRunId,
+      goalBudgetRootRunId: goalBinding.goalBudgetRootRunId
+        ?? parent.goalBudgetRootRunId ?? parent.delegationRootRunId ?? parent.id,
       agentId: parent.agentId, continuationOfRunId: parent.id,
       delegationRootRunId: source.rootRunId, delegationDepth: parent.delegationDepth,
       outcomeJobId: source.outcomeJobId,
@@ -174,6 +182,9 @@ export const returnDelegationResults = async (
       coreDocumentCount: snapshots.length, coreDocumentsAdmittedAt: new Date(),
       status: 'pending', threadId: parent.threadId, triggerMessageId: message.id,
       replyPlacement: parent.replyPlacement, replyRootMessageId: parent.replyRootMessageId,
+    } })
+    if (checkpoint) await tx.runCheckpoint.update({ where: { id: checkpoint.id }, data: {
+      consumedAt: new Date(), consumedByRunId: run.id,
     } })
     if (snapshots.length) await tx.runCoreDocumentSnapshot.createMany({
       data: snapshots.map((snapshot) => ({ ...snapshot, runId: run.id })),

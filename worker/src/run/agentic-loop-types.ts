@@ -63,7 +63,7 @@ export type AgenticLoopInput = {
   /** Read at the cancel probe's boundaries; a cancel requested as well wins. */
   checkPaused?: () => Promise<boolean>
   /** An explicit work owner settled this physical turn; retain work without a cancel or budget stop. */
-  checkWorkSettled?: () => Promise<boolean>
+  checkWorkSettled?: (boundary?: 'effects') => Promise<boolean>
   checkBudgetBlocked?: () => Promise<boolean>
   /**
    * Messages the person sent while the run worked, taken after a settled

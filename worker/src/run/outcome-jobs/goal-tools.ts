@@ -90,6 +90,8 @@ export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
   if (userAmendment) update.sourceRunId = context.run.id
   const view = await updateGoal(context.prisma, context.actorContext, owner, update,
     userAmendment ? 'user' : 'model', context.run.id)
+  if (context.runContext) context.runContext.run.delegationAwaitingResults =
+    await context.prisma.agentDelegation.count({ where: { parentRunId: context.run.id, deliveredAt: null } }) > 0
   if (context.runContext) await publishConversationUpdated(context.realtimeTransport, {
     agentId: context.agentId, threadId: context.run.threadId, channelId: context.runContext.channel.id,
   }).catch(() => { console.warn('[worker] goal state committed; conversation announcement failed') })

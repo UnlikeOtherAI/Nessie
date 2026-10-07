@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { dispatchGoalContinuation, settleGoalTurn } from '../../src/run/outcome-jobs/goal-dispatch.js'
+import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { getGoal, updateGoal } from '@nessie/team-admin'
 import { readContextView } from '../../src/run/execute/context-state-store.js'
 import { catalogTurn, startOneOnOneHarness, type OneOnOneHarness, type ScriptedTurn } from './one-on-one-run-fixture.js'
@@ -127,5 +130,89 @@ runDatabaseTest('a live amendment closes the old physical turn while retaining i
     { payload: { path: ['owner', 'id'], equals: run.goalOwnerId } },
     { payload: { path: ['revision'], equals: 2 } },
   ] } }), 'the canonical current revision wake remains durable')
+})
+runDatabaseTest('Goal Pause during a text-only provider response keeps its classified checkpoint and notice', async t => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, ORIGINAL)
+  const work = 'Meaningful partial eclipse work retained at the Goal pause boundary Ω.'
+  h.script([
+    catalogTurn('Loading Goal controls.', randomUUID(), { action: 'load', operationIds: ['create_goal'] }),
+    call('create_goal', { spec: SPEC }),
+    { text: work },
+  ], async (_body, index) => {
+    if (index !== 2) return
+    const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+    assert(run.goalOwnerId)
+    await updateGoal(h.prisma, started.payload.actorContext, { kind: 'outcome_job', id: run.goalOwnerId },
+      { revision: 1, action: 'pause' })
+  })
+  await h.pipeline.enqueueRun(started.payload)
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+  const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+  assert.equal(run.status, 'completed')
+  assert(run.goalOwnerId)
+  assert.equal((await getGoal(h.prisma, started.payload.actorContext,
+    { kind: 'outcome_job', id: run.goalOwnerId })).state, 'paused')
+  assert.equal((await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: run.id } })).reason, 'paused')
+  assert.equal(h.requests.length, 3)
+  assert.equal(h.inferenceRequests.length, 3)
+  const view = await readContextView(h.prisma, started.runId)
+  assert(view?.manifest.blocks.some(block => block.messages.some(message => message.content === work)))
+  assert(await h.prisma.message.findFirst({ where: { threadId: room.threadId, role: 'assistant',
+    content: { contains: work }, metadata: { path: ['runStop', 'stopReason'], equals: 'paused' } } }))
+})
+runDatabaseTest('a real Goal turn admits two sibling helpers and returns once without requiring a handover checkpoint', async t => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, ORIGINAL)
+  h.script([
+    catalogTurn('Loading Goal and helper controls.', randomUUID(),
+      { action: 'load', operationIds: ['create_goal', 'spawn_subtask'] }),
+    call('create_goal', { spec: SPEC }),
+    { text: 'The two helpers will obtain independent evidence.', toolCalls: [
+      { toolName: 'spawn_subtask', toolCallId: randomUUID(), arguments: {
+        task: 'Check lunar eclipse evidence.', capabilityIds: ['channels'] } },
+      { toolName: 'spawn_subtask', toolCallId: randomUUID(), arguments: {
+        task: 'Check solar eclipse evidence.', capabilityIds: ['channels'] } },
+    ] },
+  ])
+  await h.pipeline.enqueueRun(started.payload)
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+  const parent = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+  assert.equal(parent.status, 'completed')
+  assert(parent.goalOwnerId)
+  const helpers = await h.prisma.agentDelegation.findMany({ where: { parentRunId: parent.id },
+    orderBy: { createdAt: 'asc' } })
+  assert.equal(helpers.length, 2, 'the first helper wait cannot suppress a sibling in the same admitted batch')
+  assert.equal(h.requests.length, 3)
+  assert.equal(h.inferenceRequests.length, 3)
+  assert.equal(await h.prisma.runCheckpoint.findUnique({ where: { runId: parent.id } }), null,
+    'a normal completed helper turn uses its existing durable view, without a redundant checkpoint')
+  const view = await readContextView(h.prisma, parent.id)
+  assert(view?.manifest.blocks.some(block => block.messages.some(message =>
+    message.toolCalls?.filter(tool => tool.toolName === 'spawn_subtask').length === 2)))
+  await settleGoalTurn(h.prisma, started.payload, { toolCalls: 2 })
+  const dispatch = { owner: { kind: 'outcome_job', id: parent.goalOwnerId }, revision: 1,
+    cursor: 0, sourceRunId: parent.id, actorContext: started.payload.actorContext }
+  assert.equal(await dispatchGoalContinuation(h.prisma, dispatch), null)
+  const failed = await h.prisma.agentDelegation.update({ where: { id: helpers[0]!.id },
+    data: { status: 'failed', error: 'Required source unavailable.' } })
+  const cancelled = await h.prisma.agentDelegation.update({ where: { id: helpers[1]!.id },
+    data: { status: 'cancelled', error: 'The helper was cancelled.' } })
+  for (const helper of [failed, cancelled]) {
+    if (helper.targetRunId) await h.prisma.run.update({ where: { id: helper.targetRunId },
+      data: { status: helper.status === 'failed' ? 'failed' : 'cancelled', finishedAt: new Date() } })
+  }
+  const [stale] = await Promise.all([dispatchGoalContinuation(h.prisma, dispatch),
+    returnDelegationResults(h.prisma, failed), returnDelegationResults(h.prisma, cancelled)])
+  assert.equal(stale, null)
+  const successors = await h.prisma.run.findMany({ where: { continuationOfRunId: parent.id } })
+  assert.equal(successors.length, 1)
+  assert.equal(successors[0]!.goalOwnerId, parent.goalOwnerId)
+  assert.equal(successors[0]!.goalBudgetRootRunId, parent.id)
+  const queued = await h.prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+    payload: { path: ['runId'], equals: successors[0]!.id } } })
+  assert.equal(RunExecuteJobPayloadSchema.parse(queued.payload).runId, successors[0]!.id)
 })
 runDatabaseTest('first-use Goal harness teardown', async () => { await harness?.close(); harness = null })

@@ -28,6 +28,12 @@ export const writeGoalMetadata = (tx: Prisma.TransactionClient, owner: GoalOwner
     : tx.agentTicketWork.update({ where: { id: owner.id }, data })
 }
 
+/** Undelivered terminal outcomes still belong to the canonical helper fan-in. */
+export const goalHasPendingHelpers = async (tx: Prisma.TransactionClient, rootRunId: string): Promise<boolean> =>
+  Boolean(await tx.agentDelegation.count({ where: { deliveredAt: null, OR: [
+    { rootRunId }, { parentRun: { goalBudgetRootRunId: rootRunId } }],
+  } }))
+
 export const getGoal = async (prisma: PrismaClient, context: AuthorizedActionContext,
   owner: GoalOwner): Promise<GoalView> => {
   const { row } = await requireGoalOwner(prisma, context, owner)
@@ -41,6 +47,9 @@ export const getGoal = async (prisma: PrismaClient, context: AuthorizedActionCon
       : 'The goal budget root is unavailable'
     if (blocker) view = { ...view, state: view.state === 'paused' ? 'paused' : 'budget_limited',
       blocker, canResume: false }
+  }
+  if (view.state === 'active' && await goalHasPendingHelpers(prisma, metadata.budgetRootRunId)) {
+    view = { ...view, state: 'waiting', blocker: 'Waiting for delegated results', canResume: false }
   }
   try { await loadGoalAssignment(prisma, context, owner) } catch (error) {
     if (!(error instanceof OutcomeJobError) || !['GOAL_SOURCE_REVOKED',
@@ -202,7 +211,16 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
         throw new OutcomeJobError('GOAL_USER_CONTROL_REQUIRED',
           'This suspension belongs to a user control or the budget authority', 403)
       }
-      goal.suspension = input.suspension
+      if (input.action === 'waiting' && input.suspension.reason === 'helper') {
+        const dependency = await tx.agentDelegation.findFirst({ where: {
+          id: input.suspension.dependencyId, deliveredAt: null,
+          parentRun: { threadId, agentId, goalBudgetRootRunId: goal.budgetRootRunId },
+          ...(executingRunId ? { parentRunId: executingRunId } : {}),
+        }, select: { parentRunId: true } })
+        if (!dependency) throw new OutcomeJobError('GOAL_WAIT_REQUIRED',
+          'The awaited helper must belong to this coordinator and Goal root', 409)
+        goal.suspension = null // Parent-local wait; helpers continue under the shared root allowance.
+      } else goal.suspension = input.suspension
     } else if (input.action === 'complete') {
       await validateEvidence(tx, owner, threadId, input.revision, context, input.evidence ?? [])
       goal.evidence = input.evidence ?? []
@@ -217,7 +235,7 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       } }) : 0
       const helpers = await tx.agentDelegation.count({ where: { OR: [
         { rootRunId: goal.budgetRootRunId }, { parentRun: { goalBudgetRootRunId: goal.budgetRootRunId } }],
-        deliveredAt: null, status: { notIn: ['cancelled', 'failed'] } } })
+        deliveredAt: null } })
       const problems = completionProblems(goal, unresolvedRuns + blocks + helpers)
       if (problems.length) throw new OutcomeJobError('GOAL_CRITERIA_UNMET', problems.join('; '), 409)
       status = owner.kind === 'outcome_job' ? 'completed' : 'done'

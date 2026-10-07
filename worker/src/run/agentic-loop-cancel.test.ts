@@ -78,16 +78,11 @@ test('cancel requested before the first inference stops with 0 iterations', asyn
 })
 
 test('cancel is honored between tool-call batches and keeps partial text', async () => {
-  let probe = 0
   let toolCalls = 0
   const result = await runAgenticLoop({
     budget: budget(),
     callbacks: noopCallbacks(),
-    // false at the first top-of-loop check, true at the post-tool-batch check.
-    checkCancelled: async () => {
-      probe += 1
-      return probe >= 2
-    },
+    checkCancelled: async () => toolCalls > 0,
     executeTool: async () => {
       toolCalls += 1
       return { inputSummary: 'noop', output: 'ran', success: true }
@@ -109,11 +104,11 @@ test('cancel is honored between iterations', async () => {
   const result = await runAgenticLoop({
     budget: budget(),
     callbacks: noopCallbacks(),
-    // Allow the first iteration (top + post-batch checks false), then cancel at
+    // Allow the first iteration (top, post-provider and post-batch), then cancel at
     // the top of the second iteration.
     checkCancelled: async () => {
       probe += 1
-      return probe >= 3
+      return probe >= 4
     },
     executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
     initialMessages: initial,

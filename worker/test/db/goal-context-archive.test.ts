@@ -3,6 +3,8 @@ import { createConversationGoal, initialGoalBudget, loadGoalAssignment, updateGo
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { createRunContextController } from '../../src/run/execute/context-controller.js'
 import { contextSourceReceiptHash } from '../../src/run/execute/context-source-receipt.js'
+import { authorizeContextSources } from '../../src/run/execute/context-source-authority.js'
+import { receiptsForContextBlocks } from '../../src/run/execute/context-source-dependencies.js'
 import { readContextView, type ContextSourceReceipt } from '../../src/run/execute/context-state-store.js'
 import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { coverProviderInputComponent as cover } from '../../src/run/execute/provenanced-provider-input.js'
@@ -100,7 +102,10 @@ runDatabaseTest('Goal intermediates remain exact revocable archives outside the 
       assert.equal(JSON.parse(recovered.text).bytes, assignment.archivedBlocks[0]!.bytes)
       await prisma.message.update({ where: { id: intermediate.messageId }, data: { deletedAt: new Date() } })
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId: row.id }, 'revoked'), /unavailable|revoked/)
-      await controller.prepare(messages)
+      const repeated = await controller.prepare(messages)
+      assert.deepEqual(repeated, messages, 'the longer admitted projection is not re-admitted as new input')
+      assert.deepEqual((await readContextView(prisma, next.runId))!.manifest.blocks, active.manifest.blocks,
+        'a matching shorter raw-prompt prefix cannot duplicate inherited or Goal blocks')
       assert.deepEqual((await loadGoalAssignment(prisma, original.payload.actorContext, goal.owner, 3))
         .admittedBlocks.map(block => block.revision), [1, 3])
       const fourth = await seedRun(prisma, scope, 'A human changes the current specification again.')
@@ -125,6 +130,16 @@ runDatabaseTest('Goal intermediates remain exact revocable archives outside the 
       assert(captured.some(message => message.content === 'Meaningful work from the previous admitted specification.'))
       assert(!captured.some(message => message.content?.includes('A newly scoped task')))
       await assert.rejects(context.admitProviderContext!(captured), /revision changed/)
+      const derived = closed.manifest.blocks.find(block => block.messages.some(message =>
+        message.content === 'Meaningful work from the previous admitted specification.'))
+      assert(derived)
+      const dependencies = receiptsForContextBlocks(closed, [derived])
+      assert(dependencies.some(receipt => receipt.goalRevision?.revision === 3),
+        'derived work retains its exact specification even if a later projection omits that protected revision')
+      await authorizeContextSources(pipeline.deps, next.payload, context, dependencies)
+      await prisma.message.update({ where: { id: current.messageId }, data: { deletedAt: new Date() } })
+      await assert.rejects(authorizeContextSources(pipeline.deps, next.payload, context, dependencies),
+        /unavailable|revoked/)
 
     })
   } finally {
