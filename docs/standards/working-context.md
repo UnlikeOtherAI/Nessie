@@ -187,3 +187,36 @@ also enforce the aggregate original-byte allowance after combining their results
 Image compaction keeps or removes the complete closed tool exchange with its
 image turn. A valid whole batch may fit near a note boundary; the invariant is
 no orphan image/result plus the actual retained-group allowance.
+
+Evidence reads return at most 4,000 characters of the exact archived JSON, with
+`start`, `end`, `totalLength` and `nextOffset`; callers can reach later originals
+without the loop silently truncating a whole-archive response. Reading registers
+that exact source for span edits. Every range and subsequent span resolves the
+same archive and current source authority. Inline workers expose at most sixteen
+source-validated archive references in their compact completion receipt.
+
+Maintenance proposals use a compact inventory of complete editable group IDs and
+explicitly retrieved evidence spans. Full receipts and archived-source audit
+metadata stay server-side; omission never changes validation or authority.
+Assignment instruction snapshots never recursively copy an already attached
+snapshot. Original-output redaction failure is fatal and cannot be acknowledged
+as a successfully retained result.
+
+Finite Jev decisions use their native `jev_evaluate` route, declared separately
+as the frozen `decision` auxiliary purpose. Policy receipts require the actual
+request model, effort, protocol, request ID and final-body hash/UTF-8 size; they
+count that physical call's full usage and bill. A chat receipt cannot substitute
+for a native classifier request.
+
+The native classifier dispatch callback archives the exact serialized request body
+in the same run/work evidence store before HTTP dispatch, with its model,
+protocol and request ID. Current source authority and the ordinary executor
+fence apply. Credentials and HTTP headers are never part of this archive.
+
+Parents expand generic worker archives using the exact returned `assignmentId`
+and `evidenceId`; live saved delegation/person/team lineage and source access
+are rechecked. Inline expansion instead names the outer canonical result's
+`parentEvidenceId` and an exact reference in its platform receipt. That receipt
+must name the same physical run and the storage key derived from the outer call
+ID. A caller cannot supply an arbitrary run or context key. Expanded JSON sources
+can supply exact spans through the same managed-edit validator.

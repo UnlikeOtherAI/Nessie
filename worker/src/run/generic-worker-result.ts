@@ -3,6 +3,7 @@ import { GenericWorkerAssignmentSchema, GenericWorkerResultSchema } from '@nessi
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 import { requireConsumedSources } from './pa-tools/tool-message-basis.js'
 import { lockDelegationJob } from './delegation/records.js'
+import { workerReceiptPlatformDetails } from './worker-receipt-platform.js'
 
 /** Platform checks exact scoped receipts; the worker never supplies usage or provenance. */
 export const runWorkerReportTool = async (
@@ -46,14 +47,11 @@ export const runWorkerReportTool = async (
     if (result.state === 'needs_capability' && !result.missingCapabilityIds.length) {
       throw new Error('needs_capability must name exact catalogue ids required to continue.')
     }
-    const invocations = await tx.tokenLedgerEvent.findMany({ where: { runId: context.run.id },
-      select: { inferenceInvocationId: true, totalTokens: true, inputTokens: true, outputTokens: true,
-        providerCostAmount: true, providerCostCurrency: true, estimatedCostAmount: true,
-        estimatedCostCurrency: true, billingSource: true } })
+    const platform = await workerReceiptPlatformDetails(tx, context.run.id)
     await tx.agentDelegation.update({ where: { id: record.id }, data: {
       workerResult: { ...result, provenance: { assignmentId: record.id, runId: context.run.id,
         rootRunId: record.rootRunId, model: assignment.model },
-      usage: JSON.parse(JSON.stringify(invocations)) as Prisma.InputJsonValue } as Prisma.InputJsonValue,
+      ...platform } as Prisma.InputJsonValue,
       resultText: result.summary,
       resultDisclosureBasis: context.consumedSources!.list() as Prisma.InputJsonValue,
       resultPrivateSources: context.consumedSources!.privateConversationSources() as Prisma.InputJsonValue,

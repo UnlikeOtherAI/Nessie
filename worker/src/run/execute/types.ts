@@ -84,6 +84,8 @@ export type ExecutionDependencies = {
 
 export type RunContext = {
   assertContextSources?: () => Promise<void>
+  archiveProviderRequest?: (input: { body: string; model: string; protocol: 'jev_evaluate';
+    requestId: string }) => Promise<string>
   admitProviderContext?: (messages: import('@nessie/runtime').ProviderMessage[]) => Promise<import('@nessie/runtime').ProviderMessage[]>
   workerModelSnapshot?: import("@nessie/schemas").WorkerModelSnapshot
   workerAssignment?: import('@nessie/schemas').GenericWorkerAssignment

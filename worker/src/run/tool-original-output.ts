@@ -9,11 +9,19 @@ export class ToolOriginalEvidenceError extends Error {
   readonly fatalToolExecution = true
 }
 
+export const redactToolOriginalOutput = (value: string): string => {
+  if (Buffer.byteLength(value, 'utf8') > MAX_ORIGINAL_BYTES) {
+    throw new ToolOriginalEvidenceError('Tool original evidence exceeds its durable allowance')
+  }
+  try { return redactDetectedSecrets(value) }
+  catch { throw new ToolOriginalEvidenceError('Tool original evidence could not be safely redacted') }
+}
+
 /** Called at existing presentation cuts; captures only available authorized text, never credentials or binary blobs. */
 export const retainToolOriginalOutput = (value: string): void => {
   const scope = originals.getStore()
   if (!scope) return
-  const text = redactDetectedSecrets(value)
+  const text = redactToolOriginalOutput(value)
   if (scope.values.has(text)) return
   const bytes = Buffer.byteLength(text, 'utf8')
   if (scope.bytes + bytes > MAX_ORIGINAL_BYTES) throw new ToolOriginalEvidenceError('Tool original evidence exceeds its durable allowance')
@@ -28,7 +36,7 @@ export const collectToolOriginalOutputs = <T extends AgenticToolResult>(
   originals.run({ values: new Set(), bytes: 0 }, async () => {
     const result = await work()
     const values = [...new Set([...(result.originalOutputs ?? []), ...originals.getStore()!.values]
-      .map(redactDetectedSecrets))]
+      .map(redactToolOriginalOutput))]
     if (values.reduce((bytes, value) => bytes + Buffer.byteLength(value, 'utf8'), 0) > MAX_ORIGINAL_BYTES) {
       throw new ToolOriginalEvidenceError('Combined tool original evidence exceeds its durable allowance')
     }

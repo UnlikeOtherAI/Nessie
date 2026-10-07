@@ -4,9 +4,10 @@ import type { InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResumeState } from '../loop-resume.js'
 import type { AgenticToolResult } from '../tools.js'
+import { redactToolOriginalOutput } from '../tool-original-output.js'
 import { authorizeContextSources, currentContextSourceReceipt } from './context-source-authority.js'
 import { createRunContextController, contextViewDescriptor } from './context-controller.js'
-import { ContextDurabilityError, holdContextExecutor, readContextView, retainContextEvidence } from './context-state-store.js'
+import { ContextDurabilityError, holdContextExecutor, readContextEvidence, readContextView, retainContextEvidence } from './context-state-store.js'
 import { decodeCrashArchive, encodeCrashState } from './crash-state-codec.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
@@ -71,14 +72,24 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
   }
   const retainResult = async (toolCallId: string, result: AgenticToolResult) => {
     const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: parent.run.id, contextKey,
-      payload: { toolCallId, output: result.output, originalOutputs: result.originalOutputs ?? [],
+      payload: { toolCallId, output: redactToolOriginalOutput(result.output), originalOutputs: result.originalOutputs ?? [],
         ...('imageRefs' in result ? { imageRefs: result.imageRefs } : {}) },
           sourceReceipts: [currentContextSourceReceipt(context)] })
     const presentation = { ...result }
     delete presentation.originalOutputs
     return { ...presentation, evidenceRef }
   }
-  return { controller: { prepare: controller.prepare,
+  const evidenceReceipt = async () => {
+    const where = { runId: parent.run.id, contextKey }
+    const [rows, count] = await Promise.all([
+      deps.prisma.runContextEvidence.findMany({ where, orderBy: { createdAt: 'desc' }, take: 16,
+        select: { id: true } }), deps.prisma.runContextEvidence.count({ where }),
+    ])
+    for (const row of rows) await readContextEvidence({ prisma: deps.prisma, runId: parent.run.id,
+      contextKey, evidenceId: row.id, authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
+    return { runId: parent.run.id, contextKey, refs: rows.map(row => row.id), count }
+  }
+  return { evidenceReceipt, controller: { prepare: controller.prepare,
     maintain: (messages: import('@nessie/runtime').ProviderMessage[], targetTokens: number) =>
       controller.maintain(messages, targetTokens, generateNote, generateEdit) },
     resume, onCheckpoint, invocationSink, retainResult,
