@@ -8,6 +8,8 @@ import { runHistoryLookup } from '../history-lookup.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS } from '../inline-worker-policy.js'
 import { createRunToolCatalog } from '../tool-catalog-adapter.js'
 import type { McpToolset } from '../mcp-toolset.js'
+import type { ExecutorToolset } from '../executor-toolset.js'
+import { createLocalProgramRun } from '../local-program-catalog.js'
 import { DELEGATE_BUDGET, HISTORY_LOOKUP_BUDGET, type DelegateGate } from '../run-budget.js'
 import { summarizeToolInput } from '../tool-util.js'
 import type { AgenticToolResult } from '../tools.js'
@@ -31,6 +33,8 @@ export const createInlineWorkerExecutor = (input: {
   inference: RunInference
   invocationSink: InvocationRecord[]
   mcpToolset: McpToolset
+  executorToolset?: ExecutorToolset
+  executeExecutorTool?: DelegateExecuteContext['executeExecutorTool']
   selectedOperationIds: ReadonlySet<string> | null
   recordMcpGuidePage?: DelegateExecuteContext['recordMcpGuidePage']
   recordMcpLoadedSources?: DelegateExecuteContext['recordMcpLoadedSources']
@@ -38,7 +42,8 @@ export const createInlineWorkerExecutor = (input: {
   wrapToolCall: NonNullable<DelegateExecuteContext['wrapToolCall']>
 }) => {
   const definitions = input.definitions.filter((tool) => !INLINE_WORKER_DENIED_TOOL_IDS.has(tool.id))
-  const mcpNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
+  const mcpNames = new Set([...input.mcpToolset.entries.map((entry) => entry.exposedName),
+    ...(input.executorToolset?.handledNames ?? [])])
   return async (
     name: string, args: Record<string, unknown>, signal?: AbortSignal,
   ): Promise<AgenticToolResult | null> => {
@@ -47,6 +52,14 @@ export const createInlineWorkerExecutor = (input: {
     if (!input.gate.tryAcquire()) return {
       inputSummary: summarizeToolInput(args), output: input.gate.overLimitMessage(name), success: false,
     }
+    const catalog = createRunToolCatalog({
+      builtins: definitions, mcpToolset: input.mcpToolset,
+      executorDescriptors: input.executorToolset?.descriptors ?? [],
+      selectedOperationIds: input.selectedOperationIds,
+    })
+    const localPrograms = input.executorToolset ? await createLocalProgramRun({
+      catalog, toolset: input.executorToolset, selectedOperationIds: input.selectedOperationIds,
+    }) : undefined
     const result = name === HISTORY_LOOKUP_TOOL_ID
       ? await runHistoryLookup(args, {
         contextWindowTokens: input.contextWindowTokens,
@@ -57,23 +70,20 @@ export const createInlineWorkerExecutor = (input: {
           ? args['channelId'].trim() : input.channelId,
         definitions: input.definitions,
         executeBuiltinTool: (tool, values, id, actor) => input.builtin.execute(tool, values, actor, id),
-        runInference: input.inference.runUtility,
+        runInference: input.inference.runWorker,
       })
       : await runDelegate(args, {
         contextWindowTokens: input.contextWindowTokens,
         signal,
         wrapToolCall: input.wrapToolCall,
-        catalog: createRunToolCatalog({
-          builtins: definitions,
-          mcpToolset: input.mcpToolset,
-          executorDescriptors: [],
-          selectedOperationIds: input.selectedOperationIds,
-        }),
+        catalog, localPrograms,
+        executorToolset: input.executorToolset,
+        executeExecutorTool: input.executeExecutorTool,
         mcpToolset: input.mcpToolset,
         recordMcpGuidePage: input.recordMcpGuidePage,
         recordMcpLoadedSources: input.recordMcpLoadedSources,
         onToolStep: input.onToolStep,
-        runInference: input.inference.runUtility,
+        runInference: input.inference.runWorker,
         authorizeSubAgentTool: input.authorize(mcpNames),
         executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved, gmailDraftSendStandingAuthorized) =>
           input.builtin.execute(tool, values, actor, id, {

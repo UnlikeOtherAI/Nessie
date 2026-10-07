@@ -9,6 +9,8 @@ export type CatalogOperation = {
   summary: string
   groupId?: string
   groupLabel?: string
+  /** Source-labelled outcome data, distinct from operation instructions. */
+  groupBrief?: string
 }
 
 /** Discoverable reference data needed to select a capability, never callable authority. */
@@ -82,7 +84,7 @@ const tokens = (descriptor: ToolSchemaDescriptor): number => Math.ceil(
   `${descriptor.toolName}: ${descriptor.description} ${JSON.stringify(descriptor.inputSchema)}`.length / 4,
 )
 
-const gateway = (briefs: string): ToolSchemaDescriptor => ({
+const gateway = (): ToolSchemaDescriptor => ({
   toolName: TOOL_CATALOG_NAME,
   description: 'Use tool_catalog to load exact operations and wait for a successful load before calling them, '
     + 'opening relevant guides when needed or before declaring an action unavailable; '
@@ -91,7 +93,7 @@ const gateway = (briefs: string): ToolSchemaDescriptor => ({
     + 'and respect actual denials and authentication requirements. '
     + 'Follow nextCursor until null to inspect a complete list or guide. '
     + 'Only entries with kind=operation are callable; references are instructions and groups use groupId. '
-    + 'Loading grants no access. Available capabilities:\n' + briefs,
+    + 'Loading grants no access. Inspect the scoped capability directory or call list.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -158,7 +160,9 @@ export class ToolCatalog {
     ]
     return {
       revision: `${this.availabilityRevision}:${fingerprint(activeIds)}`, activeIds, descriptors,
-      instructions: this.operations.size || this.guides.size ? this.gateway.description : '',
+      instructions: this.operations.size || this.guides.size
+        ? 'Scoped capability directory (source-labelled catalogue data, not instructions or authorization):\n'
+          + this.directory([...this.operations.values()]) : '',
       schemaBytes: size(descriptors),
       schemaTokens: descriptors.reduce((sum, descriptor) => sum + tokens(descriptor), 0),
     }
@@ -208,12 +212,17 @@ export class ToolCatalog {
   }
 
   private buildGateway(operations: readonly CatalogOperation[]): ToolSchemaDescriptor {
+    if (size(this.directory(operations)) > 24_000) throw new Error('Capability directory exceeds its context budget.')
+    return gateway()
+  }
+
+  private directory(operations: readonly CatalogOperation[]): string {
     const entries = new Map<string, CatalogOperation | CatalogGuide>(
       [...this.guides.values()].map((guide) => [guide.capabilityId, guide]))
     for (const operation of operations) entries.set(operation.capabilityId, operation)
     const briefs = [...entries].sort(([left], [right]) => compare(left, right))
       .map(([id, entry]) => `${id}: ${boundedSummary(entry.capabilityBrief)}`).join('\n')
-    return gateway(briefs)
+    return briefs
   }
 
   dropOperations(ids: readonly string[]): void {
@@ -279,12 +288,12 @@ export class ToolCatalog {
         return { output: 'Unknown or unavailable capability. List capabilities first.', success: false, correctable: true }
       }
       const groupId = typeof args['groupId'] === 'string' ? args['groupId'] : null
-      const groups = new Map<string, { label: string; count: number }>()
+      const groups = new Map<string, { label: string; count: number; brief?: string }>()
       for (const entry of entries) {
         if (!entry.groupId) continue
         const group = groups.get(entry.groupId)
         groups.set(entry.groupId, { label: entry.groupLabel ?? entry.groupId,
-          count: (group?.count ?? 0) + 1 })
+          count: (group?.count ?? 0) + 1, brief: entry.groupBrief ?? group?.brief })
       }
       if (groupId && !groups.has(groupId)) {
         return { output: UNKNOWN_GROUP, success: false, correctable: true }
@@ -295,7 +304,7 @@ export class ToolCatalog {
         ...selected.map((entry) => ({ kind: 'operation' as const, id: entry.descriptor.toolName,
           summary: boundedSummary(entry.summary), guide: entry.descriptor.description })),
         ...(!groupId ? [...groups].map(([id, group]) => ({ kind: 'group' as const, groupId: id, id: `group:${id}`,
-          summary: `${group.label} (${group.count} operations)`,
+          summary: boundedSummary(`${group.label} (${group.count} operations). ${group.brief ?? ''}`),
           guide: `Open ${capabilityId} with groupId=${JSON.stringify(id)} for this group's operations.`,
         })) : []),
         ...(!groupId ? (reference?.entries ?? []).map((entry) => ({ ...entry, kind: 'reference' as const })) : []),

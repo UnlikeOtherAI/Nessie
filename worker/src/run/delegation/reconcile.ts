@@ -86,6 +86,17 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
         outcomeProfileRevisionId: run.outcomeProfileRevisionId,
         outcomeModelProvider: run.outcomeModelProvider,
         outcomeModel: run.outcomeModel,
+        goalBudgetRootRunId: run.goalBudgetRootRunId,
+        modelSubscriptionId: run.modelSubscriptionId,
+        modelSubscriptionEpoch: run.modelSubscriptionEpoch,
+        modelFundingVersion: run.modelFundingVersion,
+        modelSubscriptionModel: run.modelSubscriptionModel,
+        localInferenceBindingId: run.localInferenceBindingId,
+        localInferenceBindingRevision: run.localInferenceBindingRevision,
+        localInferenceHostEpoch: run.localInferenceHostEpoch,
+        localInferenceHostId: run.localInferenceHostId,
+        localInferenceModelDigest: run.localInferenceModelDigest,
+        modelContextWindowTokens: run.modelContextWindowTokens,
       } })
       await tx.agentDelegation.update({ where: { id: record.id }, data: { targetRunId: continuation.id, status: 'working' } })
       return

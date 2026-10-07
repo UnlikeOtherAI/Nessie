@@ -12,6 +12,8 @@ import { DELEGATE_BUDGET } from './run-budget.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS, inlineWorkerSignal } from './inline-worker-policy.js'
 import { isConnectorGuidePage } from './mcp-disclosure.js'
 import type { McpToolset } from './mcp-toolset.js'
+import type { ExecutorToolset } from './executor-toolset.js'
+import type { createLocalProgramRun } from './local-program-catalog.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool-authorization.js'
@@ -49,6 +51,11 @@ export type DelegateExecuteContext = {
   mcpToolset: McpToolset
   /** Independent child projection over freshly authorized operations. */
   catalog: ToolCatalog
+  localPrograms?: Awaited<ReturnType<typeof createLocalProgramRun>>
+  executorToolset?: ExecutorToolset
+  executeExecutorTool?: (
+    name: string, args: Record<string, unknown>, id: string, actor: ToolActorContext,
+  ) => Promise<AgenticToolResult>
   /** Bound to call runInferenceGraph with sub-agent-specific tools each turn. */
   runInference: DelegateRunner
   /**
@@ -157,6 +164,18 @@ export const runDelegate = async (
     executeTool: async (toolName, toolArgs, toolCallId) => {
       signal.throwIfAborted()
       if (toolName === TOOL_CATALOG_NAME) {
+        if (toolArgs.action === 'open' && toolArgs.capabilityId === 'local-computers' && toolArgs.server) {
+          const source = ctx.localPrograms?.sourceFor(toolArgs)
+          if (!source || typeof source === 'string') return {
+            inputSummary: summarizeToolInput(toolArgs), success: false,
+            output: typeof source === 'string' ? source : 'Local program discovery is unavailable.',
+          }
+          const answer = await ctx.localPrograms!.inspect(source, toolCallId, Number(toolArgs.cursor) || 0)
+          if (answer.toolCallRecordId) await ctx.executorToolset?.finishCatalogRead(
+            answer.toolCallRecordId, answer.success, source.executorId,
+          )
+          return { inputSummary: summarizeToolInput(toolArgs), ...answer }
+        }
         const { loaded, ...result } = ctx.catalog.execute(toolArgs)
         if (result.success && toolArgs.action === 'open'
           && isConnectorGuidePage(toolArgs.capabilityId)) {
@@ -180,7 +199,8 @@ export const runDelegate = async (
       // Gate before dispatch: the sub-agent's builtins and MCP calls pass the
       // same registry/policy/approval evaluation as the main loop, with the
       // authorization context rebuilt for this nested tool name.
-      const authorization = await ctx.authorizeSubAgentTool(toolName, toolArgs)
+      const canonical = ctx.localPrograms?.canonical(toolName, toolArgs) ?? { name: toolName, args: toolArgs }
+      const authorization = await ctx.authorizeSubAgentTool(canonical.name, canonical.args)
       if (authorization.decision !== 'allow') {
         return authorization.decision === 'deny'
           ? authorization.result
@@ -193,6 +213,11 @@ export const runDelegate = async (
       if (mcpExposedNames.has(toolName)) {
         const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId)
         return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
+      }
+      if (ctx.executorToolset?.handledNames.has(canonical.name) && ctx.executeExecutorTool) {
+        const dispatch = () => ctx.executeExecutorTool!(canonical.name, canonical.args,
+          toolCallId, authorization.toolActorContext)
+        return ctx.wrapToolCall ? ctx.wrapToolCall(canonical.name, canonical.args, dispatch) : dispatch()
       }
       if (ctx.builtinNames.has(toolName)) {
         const dispatch = () => ctx.executeBuiltinTool(

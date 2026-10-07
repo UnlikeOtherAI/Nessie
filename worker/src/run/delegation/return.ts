@@ -92,6 +92,24 @@ export const returnDelegationResults = async (
       const lineage = delegationLineage(item, true)
       basis.push(...lineage.basis)
       privateSources.push(...lineage.privateSources)
+      if (item.workerAssignment) {
+        const receipt = item.workerResult as { state?: string; summary?: string;
+          evidence?: Array<{ kind: string; id: string }>; missingCapabilityIds?: string[];
+          usage?: Array<{ inputTokens?: number | null; outputTokens?: number | null }>;
+          provenance?: { runId?: string; rootRunId?: string; model?: unknown } } | null
+        const usage = receipt?.usage ?? []
+        return JSON.stringify({ assignmentId: item.id, state: receipt?.state ?? 'partial',
+          summary: (receipt?.summary ?? item.resultText ?? '(No result text.)').slice(0, 2_000),
+          evidence: receipt?.evidence?.slice(0, 16) ?? [],
+          evidenceCount: receipt?.evidence?.length ?? 0,
+          missingCapabilityIds: receipt?.missingCapabilityIds ?? [], provenance: receipt?.provenance ?? null,
+          usage: { invocationCount: usage.length,
+            inputTokens: usage.every((row) => row.inputTokens !== null && row.inputTokens !== undefined)
+              ? usage.reduce((sum, row) => sum + (row.inputTokens ?? 0), 0) : null,
+            outputTokens: usage.every((row) => row.outputTokens !== null && row.outputTokens !== undefined)
+              ? usage.reduce((sum, row) => sum + (row.outputTokens ?? 0), 0) : null },
+        })
+      }
       return `Assignment ${item.id}: completed.\n${item.resultText ?? '(No result text.)'}`
     })
     const leadJob = source.outcomeJobId && items.some((item) => item.kind === 'lead')
