@@ -25,7 +25,7 @@ test('carried blocks resolve only their exact transitive source versions', () =>
     manifest: createContextManifest({ revision: 1, strategy: 'standard', policyRevision: 'standard:1',
       scope, blocks: [block] }) }
   assert.deepEqual(receiptsForContextBlocks(state, [block]), [task])
-  const generated = admitContextBlock({ ...block, id: 'derived', kind: 'note', trust: 'derived',
+  const generated = admitContextBlock({ ...block, id: 'derived', kind: 'working', trust: 'derived',
     retention: 'editable', sources: [task.source, core.source] })
   assert.deepEqual(receiptsForContextBlocks(state, [generated]), [task, core],
     'derived work still requires every source it used')
