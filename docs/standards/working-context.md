@@ -150,3 +150,9 @@ receives the bounded abort signal and ordinary executor commands receive a
 matching durable expiry. First-party handlers, builtins and coding-session
 transport retain their existing cancellation contracts; an aborted wait for these
 paths remains unknown, never reported as proved external cancellation.
+
+Available original text is captured at existing builtin/content/HTTP and executor
+presentation cuts before shortening. A bounded per-effect collector carries it
+transiently to the same source-gated root or isolated-work evidence writer; it is
+not model context, a second audit store or a claim to unseen paginated bytes.
+Binary response bodies and credential envelopes are not collected.
