@@ -43,7 +43,10 @@ const room = async (
 }
 
 const from = (origin: { channelId: string; threadId: string; rootMessageId?: string }) =>
-  ({ origin: { kind: 'thread', ...origin } })
+  ({ origin: {
+    kind: 'thread', channelId: origin.channelId, threadId: origin.threadId,
+    ...(origin.rootMessageId ? { rootMessageId: origin.rootMessageId } : {}),
+  } })
 
 withBriefApi('a brief is opened only from a conversation its person can post in, in its own team', async (fixture) => {
   const otherTeam = await fixture.prisma.team.create({ data: { name: 'Elsewhere', projectId: fixture.ids.project } })
