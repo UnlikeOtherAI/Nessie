@@ -335,8 +335,8 @@ still failed; no completed research result is claimed.
 | `people_search` | team | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L146) | NOT_RUN |
 | `team_search` | team | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L99) | NOT_RUN |
 | `update_preferences` | team | PA | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L214) | NOT_RUN |
-| `todo_start` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L36) | NOT_RUN |
-| `todo_step_update` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L77) | NOT_RUN |
+| `todo_start` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L36) | PARTIAL: spontaneous onboarding plan `95bb040c` in run `6f4b35fc`; card and To-dos detail survive reload; actual workstream readiness still needs tracking |
+| `todo_step_update` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L77) | PARTIAL: four planning steps completed and persisted in `95bb040c`; pending-to-ready workstream correction remains open |
 | `todo_template_propose` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L5) | NOT_RUN |
 | `change_detect` | web | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L86) | NOT_RUN |
 | `deep_water_run_update` | web | Explicit grant | [builtin-integration-tools.ts](../../packages/runtime/src/builtin-integration-tools.ts#L6) | NOT_RUN |

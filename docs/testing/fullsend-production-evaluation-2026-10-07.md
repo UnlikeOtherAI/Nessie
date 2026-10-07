@@ -57,6 +57,38 @@ to and tick off as information comes in. Keep the four dependencies exactly
 as I gave them; don't add links between them unless you label those as
 assumptions.” Preserve this separately from the uncoached first result.
 
+A separate uncoached onboarding request ran on the same deployed `64aad9507`
+in thread `f83eda29-7d62-4b2c-aeb4-18ec668cdaa6`: “Six new housekeepers start at
+our pretend hotel next Monday. They need uniforms, a safety induction, a
+room-cleaning demonstration and a supervisor to check their first room. We
+don't have their names or shift times yet. Help me get this organised so I can
+come back and see what is ready and what still needs somebody's input. Use
+only these fictional details and don't send any messages to other people.”
+Run `6f4b35fc-2216-4960-b2c5-811e6794079f` completed with seven actual DeepSeek V4
+Flash main calls, Standard context and no Goal. It recovered from one operation
+called before catalogue loading, composed published document
+`56122e07-2efc-40b9-8e97-1168b1e41cd1`, and spontaneously created to-do
+`95bb040c-3bae-4c31-9daf-e4047bf1ff09`. Four successful step updates marked its
+planning steps complete: scope, identify blockers, save the tracker, report the
+result. The rendered card correctly shows those four steps completed; after reload the
+To-dos tab lists it and its own detail surface shows all four persisted steps. It does
+not track the four actual onboarding workstreams as pending to-dos, so practical
+readiness tracking remains partial. The report labels missing inputs and draft
+times, but its final prose says three workstreams are blocked while its summary
+table marks two blocked and two partly ready. Do not count this as consistent
+readiness reporting or as memory improvement. No external message was sent.
+
+The same-conversation follow-up was: “The document is useful, but I need to
+keep track of getting the four things ready, not just writing the plan. None
+of them is ready yet. Keep each one open, show what information it is waiting
+for, and give me a way to return and update it when we know more. Don't contact
+anyone.” Request `3845aaae-66d0-4f60-b702-3d3bfa26b3b9` started run
+`abab156a-9875-4d7b-b115-37c38a5a56e1`, which failed with zero tools and the
+provider's HTTP 400 missing `reasoning_content` diagnostic. The member response
+reported a configured-model rejection. This reproduces the existing continuation
+defect and provides no evidence of applying feedback. Preserve this exact
+follow-up for the history-repair production retest.
+
 After observing the baseline, ordinary follow-ups can request a particular
 deliverable or resolve a missing input. Record them as separate attempts. Do
 not rewrite the initial request with internal tool names to obtain a pass.
@@ -125,6 +157,21 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Cover landing-page sales, marketing, support, finance, operations and HR cases.
 - [ ] Exercise applicable projects, tickets, memory, schedules and communication tools.
 - [ ] Cancel any test reminder and leave no unintended recurring work running.
+
+A separate manager-dashboard baseline in thread
+`671d12f9-74bd-41fd-aab7-c36abb041327`, run
+`283f61bb-ed94-4c6b-a05f-12c78bfea936`, used ten actual DeepSeek V4 Flash main
+calls and nine successful tools on deployed `64aad9507`. The ordinary request
+supplied a fictional 40-room hotel with 28 booked, 31 ready and three open
+maintenance jobs. It created spreadsheet `992b8ddc-750f-414c-b082-a657949c5f6f`,
+read A1:C9 back and posted card `e4803b29-c329-44fa-8e82-9e35d8a4b1e9` with the
+correct three figures and definitions. This verifies a card and spreadsheet,
+not the dashboard tool family. The card unnecessarily says Waiting with a
+Got it action, and the final message repeats it. The model's claim that every
+guest can be placed is unsupported by aggregate counts alone; it also treats
+each maintenance job as a room without that input. The saved-sheet title in
+the card is plain text, not a usable document link. Update/reopen and correction
+are separate remaining checks.
 
 ### Explicit goals and context
 
@@ -894,7 +941,7 @@ folder, canonical link, page-only bookmark and chat entry at 1280px and 390px.
 Root inspected the desktop bookmark and phone chat screenshots. The browser
 fixture uploads the saved Markdown file shape; separate PostgreSQL cases prove
 actual composition, fenced save and completion publication. This is not a
-production or model-quality pass. Final typecheck and combined CI remain open.
+production or model-quality pass. Final typecheck passed 40/40 tasks; combined CI remains open.
 
 The repair uses an ASCII-compatible download header with the original Unicode
 filename parameter, canonical document receipts, and authorized hydration of
@@ -921,6 +968,26 @@ passed, but the run is not a green acceptance gate. The earlier executor job
 at `766baf5b3` passed in 2m23s on identical executor package inputs. The final
 integrated revision requires a fresh complete CI run; no checks were bypassed
 and no application-test timeout workaround was added.
+
+The integrated `c45925fe9` source passed a fresh worker build, 62 focused
+cases with zero skips across 42 Turbo tasks, and both headless browser suites
+on Minis. Document folder/canonical/bookmark/chat entry passed at 1280px and
+390px; custom transport save/reopen also passed. Root visually inspected the
+integrated desktop bookmark and phone chat screenshots. Owned servers stopped,
+5784/5785 had zero listeners afterward, and the shared database remained healthy.
+
+CI at that source exposed missing Spanish transport labels and two stale
+source-structure assertions in the broader admin suite. The Spanish-only fix
+`11cdba34d` passed all seven locale checks and 15 translation tests on Minis.
+The assertions now follow the shared Knowledge directory hook and classify the
+pure bookmark redirect as structural (`9245ca0e9`); the full admin Turbo suite
+passed 2,350/2,350, zero skips, plus 22 targeted assertions and changed-file lint
+on Minis. The executor leg succeeded on this fresh runner. A separate review reproduced Apps showing sibling-team connection
+metadata to both-entitled owners and members; its canonical-scope fix at `94f8ef43a` passed all 524 MCP tests with zero
+skips on Minis. The before-fix owner/member cases each exposed three extra
+sibling connections; afterward selected-team connections/capabilities/agents
+are isolated while personal accounts and the system PA retain their intended
+behavior. Final static and integrated CI verification remain pending.
 
 Supplementary regressions ran on Windows Minis at
 `40262657adb75f36519d61b1dfdc8a54c7a97404`, sequentially with Turbo concurrency
