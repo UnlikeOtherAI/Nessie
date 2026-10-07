@@ -389,3 +389,11 @@ without first placing it in a shared room. Named conversation threads start
 from that DM's existing New conversation door. The generic
 `agent_conversation_start` remains a container-thread operation over existing
 permitted rooms; these human doors do not alter its placement authority.
+
+The focused headless renderer proof is
+`pnpm --filter @nessie/admin test:e2e:conversation-ui`. It reuses the finance
+cards fixture and records desktop/phone required-field focus, human DM success
+and refusal, and same-mounted-hook root changes under slow and failed reads.
+Its stubbed client proves rendered routing and state, not production DM
+entitlement, server persistence, or phone reachability of its external fixture
+navigation buttons. Normal server authorization tests retain those boundaries.
