@@ -1,3 +1,4 @@
+import { hashJsonValue } from '@deep/agent'
 import { scopeForVisibility } from '@nessie/memory'
 import type { KnowledgePageVersionRecord, KnowledgeSpaceRecord } from '@nessie/knowledge'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -121,10 +122,15 @@ export const versionDisclosureFromConsumedSources = (
  */
 export const recordKnowledgeVersionRead = (
   context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
-  version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
+  version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>
+    & Partial<Pick<KnowledgePageVersionRecord, 'id' | 'versionNumber' | 'body' | 'sourceContentHash'>>,
 ): void => {
   const sink = context.consumedSources
   if (!sink) return
+  if (version.id && version.versionNumber !== undefined) sink.recordAdmittedVersion?.({
+    kind: 'knowledge_version', id: version.id, version: String(version.versionNumber),
+    hash: version.sourceContentHash ?? hashJsonValue(version.body ?? null),
+  })
   for (const scope of version.basisScopes) sink.add(scope)
   for (const source of version.disclosureSources) sink.addPrivateConversationSource(source)
 }

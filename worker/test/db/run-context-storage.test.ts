@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { PrismaClient } from '@prisma/client'
+import { admitContextBlock, createContextManifest } from '@deep/agent'
+import { runDatabaseTest } from './support.js'
+import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
+import { commitContextView, readContextEvidence, readContextView, retainContextEvidence,
+  type StoredContextView, type ContextSourceReceipt } from '../../src/run/execute/context-state-store.js'
+
+runDatabaseTest('context commits preserve exact assignments and evidence rechecks authority', async () => {
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({ data: { name: `context-${randomUUID()}` } })
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'context' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'context' } })
+  const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
+    teamId: team.id, label: 'context', slug: randomUUID() } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const agent = await prisma.agent.create({ data: { organizationId: org.id, name: 'context' } })
+  const run = await prisma.run.create({ data: { threadId: thread.id, agentId: agent.id } })
+  const scope = { principal: 'fixture', team: team.id, work: run.id }
+  const receipt: ContextSourceReceipt = { source: { id: 'source', hash: 'hash', version: '1' },
+    basis: [], privateSources: [], versions: [], sharedScopes: [] }
+  const block = admitContextBlock({ id: 'original', scope, trust: 'user', retention: 'protected', kind: 'request',
+    messages: [{ role: 'user', content: '  原文\nexact assignment  ' }], sources: [receipt.source] })
+  const state: StoredContextView = { version: 1, sourceReceipts: [receipt],
+    manifest: createContextManifest({ revision: 1, strategy: 'agent_managed', policyRevision: 'p:1', scope, blocks: [block] }) }
+  try {
+    await assert.rejects(commitContextView(prisma, run.id, 0, state), /lease/)
+    await withRunExecutorFence(run.id, async () => {
+      const claim = await claimRunForExecution(prisma, run.id)
+      assert.equal(claim.claimed, true)
+      await commitContextView(prisma, run.id, 0, state)
+      assert.deepEqual(await readContextView(prisma, run.id), state)
+      await assert.rejects(commitContextView(prisma, run.id, 0, state), /revision/)
+      const changed = structuredClone(state)
+      changed.manifest = createContextManifest({ ...changed.manifest, revision: 2,
+        blocks: [admitContextBlock({ ...block, messages: [{ role: 'user', content: 'shortened' }] })] })
+      await assert.rejects(commitContextView(prisma, run.id, 1, changed), /protected assignment/)
+      const payload = { output: 'complete original'.repeat(300_000) }
+      const id = await retainContextEvidence({ prisma, runId: run.id, payload, sourceReceipts: [receipt] })
+      const stricter = { ...receipt, source: { ...receipt.source, id: 'restricted-source' } }
+      assert.equal(await retainContextEvidence({ prisma, runId: run.id, payload, sourceReceipts: [stricter] }), id)
+      const evidence = await readContextEvidence({ prisma, runId: run.id, evidenceId: id,
+        authorize: async receipts => assert.deepEqual(receipts.map(row => row.source.id), ['source', 'restricted-source']) })
+      assert.deepEqual(evidence, payload)
+      await assert.rejects(readContextEvidence({ prisma, runId: run.id, evidenceId: id,
+        authorize: async () => { throw new Error('revoked') } }), /revoked/)
+      await assert.rejects(readContextEvidence({ prisma, runId: randomUUID(), evidenceId: id,
+        authorize: async () => assert.fail('cross-run evidence should never reach authority callback') }), /absent/)
+      await prisma.run.update({ where: { id: run.id }, data: { executorToken: randomUUID() } })
+      await assert.rejects(retainContextEvidence({ prisma, runId: run.id, payload: { output: 'late' },
+        sourceReceipts: [receipt] }), /lease/)
+    })
+  } finally {
+    await prisma.run.delete({ where: { id: run.id } })
+    await prisma.thread.delete({ where: { id: thread.id } })
+    await prisma.channel.delete({ where: { id: channel.id } })
+    await prisma.agent.delete({ where: { id: agent.id } })
+    await prisma.team.delete({ where: { id: team.id } })
+    await prisma.project.delete({ where: { id: project.id } })
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.$disconnect()
+  }
+})

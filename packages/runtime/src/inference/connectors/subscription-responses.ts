@@ -1,3 +1,4 @@
+import { serializeProviderWire } from './provider-wire.js'
 import { safeFetch } from '../../url-safety.js'
 import type {
   ModelCapabilitySnapshot,
@@ -92,9 +93,10 @@ export const createSubscriptionResponsesConnector = (
     body: CodexRequestBody,
     requestHeaders?: Record<string, string>,
     signal?: AbortSignal,
+    invocation?: ProviderInvocationRequest,
   ): Promise<Response> => {
     const response = await safeFetch(`${baseUrl}/responses`, {
-      body: JSON.stringify(body),
+      body: invocation ? serializeProviderWire(invocation, body, 'responses') : JSON.stringify(body),
       headers: { ...requestHeaders, ...headers },
       method: 'POST',
       ...(signal ? { signal } : {}),
@@ -171,6 +173,7 @@ export const createSubscriptionResponsesConnector = (
           buildBody(request, model, false),
           request.requestHeaders,
           request.signal,
+          request,
         )
         const result = readCodexResponse(
           (await response.json()) as Record<string, unknown>,
@@ -227,6 +230,7 @@ export const createSubscriptionResponsesConnector = (
           buildBody(request, model, true),
           request.requestHeaders,
           request.signal,
+          request,
         )
         const stream = collectCodexStream(response)
         let next = await stream.next()

@@ -1,4 +1,5 @@
 import type { AgentEffortValue } from '../../../../facades/designer/types'
+import { AgentContextStrategySchema } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Switch } from '../../../primitives/Switch'
 import { FormField } from '../../../shared/FormField'
@@ -144,6 +145,15 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
               {`${effort.label} — ${effort.hint}`}
             </option>
           ))}
+        </Select>
+      </FormField>
+      <FormField id="agent-context-strategy" label={t('config.contextStrategy')} help={t('config.contextHelp')}>
+        <Select
+          value={form.state.contextStrategy}
+          onChange={(event) => form.actions.setContextStrategy(AgentContextStrategySchema.parse(event.target.value))}
+        >
+          <option value="standard">{t('config.contextStandard')}</option>
+          <option value="agent_managed">{t('config.contextManaged')}</option>
         </Select>
       </FormField>
     </fieldset>

@@ -50,6 +50,7 @@ export const toAgentConfigProjection = (
   ...(record.agentKind ? { agentKind: record.agentKind } : {}),
   ...(record.effort ? { effort: record.effort } : {}),
   id: record.id,
+  contextStrategy: record.contextStrategy ?? 'standard',
   ...(record.model ? { model: record.model } : {}),
   ...(record.modelSubscriptionId ? { modelSubscriptionId: record.modelSubscriptionId } : {}),
   ...(record.localInferenceBindingId ? { localInferenceBindingId: record.localInferenceBindingId } : {}),
