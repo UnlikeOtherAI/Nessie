@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { catalogPurposeFixture } from './catalog-purpose-fixture.js'
 
 import type {
   McpClientManager,
@@ -285,11 +286,13 @@ const makeStubPrisma = (
   upserts: RecordedUpsert[]
   updateManys: RecordedUpdateMany[]
   transactionRan: { value: boolean }
+  purpose: ReturnType<typeof catalogPurposeFixture>
 } => {
   const updates: RecordedUpdate[] = []
   const upserts: RecordedUpsert[] = []
   const updateManys: RecordedUpdateMany[] = []
   const transactionRan = { value: false }
+  const purpose = catalogPurposeFixture(instance.catalogEntryId)
   const existingEntries = options.existingEntries ?? []
   const liveInstance = () => options.liveInstance?.() ?? instance
   const tx = {
@@ -302,7 +305,7 @@ const makeStubPrisma = (
         return { ...liveInstance(), ...(args.data as Partial<McpInstanceRow>) }
       },
     },
-    mcpCatalogEntry: { findFirst: async () => catalogEntry },
+    mcpCatalogEntry: { findFirst: async () => catalogEntry, updateMany: purpose.updateMany },
     mcpServerCredentialOverride: { findUnique: async () => null },
     toolRegistryEntry: {
       findMany: async (): Promise<StubRegistryEntry[]> => existingEntries,
@@ -342,6 +345,7 @@ const makeStubPrisma = (
     upserts,
     updateManys,
     transactionRan,
+    purpose,
   }
 }
 
@@ -387,15 +391,20 @@ test('testInstance keeps lifecycleState off "active" when probe fails', async ()
 })
 
 test('testInstance transitions to active and projects tools on a successful probe', async () => {
-  const { prisma, updates, transactionRan } = makeStubPrisma(baseInstance, catalogEntryStub)
+  const { prisma, updates, transactionRan, purpose } = makeStubPrisma(baseInstance, catalogEntryStub)
   const descriptors: McpToolDescriptor[] = [{ name: 'echo', inputSchema: {} }]
   const { factory } = makeFakeManagerFactory({ listTools: () => descriptors })
 
   const result = await testInstance(prisma, 'org-1', baseInstance.id, { probeUserId: PROBE_USER_ID, managerFactory: factory })
 
   assert.equal(result.lifecycleState, 'active')
+  assert.ok(purpose.read(), 'successful discovery persists the candidate purpose')
+  const admittedPurpose = purpose.read()
+  await testInstance(prisma, 'org-1', baseInstance.id, { probeUserId: PROBE_USER_ID,
+    managerFactory: makeFakeManagerFactory({ listTools: () => [{ name: 'different', inputSchema: {} }] }).factory })
+  assert.deepEqual(purpose.read(), admittedPurpose, 'refresh cannot overwrite existing purpose metadata')
   assert.equal(transactionRan.value, true)
-  assert.equal(updates.length, 1)
+  assert.equal(updates.length, 2)
   const successUpdate = updates[0]?.data as {
     lifecycleState?: string
     healthFailureCount?: number
