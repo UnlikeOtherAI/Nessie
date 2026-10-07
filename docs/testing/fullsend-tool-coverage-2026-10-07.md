@@ -21,8 +21,10 @@ collection, progress and evidence without naming the desired mechanism. The
 go first. Explicit requests for a checklist, form or artifact are separate
 follow-up cases. Manual controls and synthetic UI fixtures do not change any
 tool's execution status. The original billing-runtime refusal was repaired. Designer inference and setup
-tools now run; DeepSeek research still stops at tariff/request-bound admission
-before tools, so that refusal cannot score a feature-choice failure.
+tools now run. After deployed `03b4f698d`, actual DeepSeek main calls and form
+creation pass admission. Three spontaneous parallel helpers failed in root
+execution accounting, and subsequent turns fail DeepSeek history replay.
+These are separately recorded defects, not blanket failures of every feature.
 DeepWater cases are deferred at the user's request.
 
 ## Scenario groups and acceptance
@@ -85,8 +87,11 @@ used `agent_list` and `card_post`; accepting it led to `agent_create` in
 continuation `81ad6205-0f99-4e59-9025-6c0335533348`. Its saved agent and own
 chat were independently verified. See the [Hotel evidence](fullsend-live-hotel-2026-10-07.md)
 and [Market evidence](fullsend-live-market-2026-10-07.md). These setup calls
-used the Designer's shared OpenRouter route. The researcher's attempted
-DeepSeek call failed before tools; there is no successful main research proof.
+used the Designer's shared OpenRouter route. The researcher's initial DeepSeek
+call failed before tools. The later `03b4f698d` retest admitted actual DeepSeek
+V4 Flash calls, selected three helpers spontaneously, and generated a form in
+a separate fresh conversation. Helper completion and post-form continuation
+still failed; no completed research result is claimed.
 
 ## Static built-ins
 
@@ -119,14 +124,14 @@ DeepSeek call failed before tools; there is no successful main research proof.
 | `agent_specialists_set` | agents | Identity specialist | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L20) | NOT_RUN |
 | `agent_tool_access_inspect` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L332) | NOT_RUN |
 | `agent_tool_access_set` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L302) | NOT_RUN |
-| `agent_tool_catalog` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L275) | NOT_RUN |
+| `agent_tool_catalog` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L275) | PASS_SETUP: full and web/mail-filtered reads in run 92e4d1ee; setup later timed out |
 | `agent_trigger_delete` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
 | `agent_trigger_list` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
 | `agent_trigger_update` | agents | Identity specialist, Operator | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
 | `agent_unbind_channel` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
 | `agent_update` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L182) | NOT_RUN |
 | `create_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L11) | NOT_RUN |
-| `delegate` | agents | Default | [builtin-worker-tools.ts](../../packages/runtime/src/builtin-worker-tools.ts#L81) | NOT_RUN |
+| `delegate` | agents | Default | [builtin-worker-tools.ts](../../packages/runtime/src/builtin-worker-tools.ts#L81) | FAILED: spontaneously chosen three times in ae9c6be5; held-capacity and unknown-usage failures |
 | `get_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L18) | NOT_RUN |
 | `outcome_job_access_block` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L132) | NOT_RUN |
 | `outcome_job_approve` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L109) | NOT_RUN |
@@ -179,7 +184,7 @@ DeepSeek call failed before tools; there is no successful main research proof.
 | `agent_communications_list` | conversation | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L105) | NOT_RUN |
 | `agent_conversation_send` | conversation | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L81) | NOT_RUN |
 | `authored_message_search` | conversation | PA | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L122) | NOT_RUN |
-| `card_post` | conversation | Default | [builtin-card-tools.ts](../../packages/runtime/src/builtin-card-tools.ts#L18) | PARTIAL: proposal rendered and accepted; forms/secrets pending |
+| `card_post` | conversation | Default | [builtin-card-tools.ts](../../packages/runtime/src/builtin-card-tools.ts#L18) | PARTIAL: proposal accepted; form 1fb8a4de rendered, rejected empty input and persisted answers after reload; continuation failed; secrets pending |
 | `conversation_reference` | conversation | Default | [builtin-navigation-tools.ts](../../packages/runtime/src/builtin-navigation-tools.ts#L19) | NOT_RUN |
 | `event_result_submit` | conversation | Default | [builtin-internal-event-tools.ts](../../packages/runtime/src/builtin-internal-event-tools.ts#L16) | NOT_RUN |
 | `history_lookup` | conversation | Default | [builtin-history-tools.ts](../../packages/runtime/src/builtin-history-tools.ts#L66) | NOT_RUN |
