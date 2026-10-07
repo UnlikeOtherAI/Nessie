@@ -126,11 +126,13 @@ export const createBuiltinToolExecutor = ({
       args: Record<string, unknown>,
       toolCallId: string,
       authorization: Extract<ToolAuthorizationDecision, { decision: 'allow' }>,
+      execution?: { signal?: AbortSignal; expiresBy?: Date },
     ) =>
       execute(toolName, args, authorization.toolActorContext, toolCallId, {
         gmailDraftSendApproved: authorization.gmailDraftSendApproved,
         gmailDraftSendStandingAuthorized: authorization.gmailDraftSendStandingAuthorized,
         disclosureShareAuthorized: authorization.disclosureShareAuthorized,
+        signal: execution?.signal, expiresBy: execution?.expiresBy,
       }),
   }
 }
