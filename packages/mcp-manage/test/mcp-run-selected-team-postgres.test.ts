@@ -48,6 +48,21 @@ databaseTest('actual memberships in two teams admit only the selected team\'s co
       assert.equal(exposed('channel', place.channelId), expected)
     }
     assert.equal(exposed('user', userId), true, 'personal connection retains the requester boundary')
+    const unattended = async (channelId: string, projectId: string) => loadMcpRunScopeContext(p, {
+      actor: { actorType: 'agent', actorId: randomUUID(), roles: [] },
+      tenant: { organizationId, teamId: selected.teamId, projectId },
+      actionContext: {},
+    } as unknown as AuthorizedActionContext, { agentKind: 'shared', channelId, selectedTeamId: selected.teamId })
+    const ownRoom = await unattended(selected.channelId, sibling.projectId)
+    assert.deepEqual(ownRoom.accessibleTeamIds, [selected.teamId])
+    assert.deepEqual(ownRoom.accessibleChannelIds, [selected.channelId])
+    assert.deepEqual(ownRoom.accessibleProjectIds, [], 'ambient sibling project is not a bound scope')
+    const wrongRoom = await unattended(sibling.channelId, sibling.projectId)
+    assert.deepEqual(wrongRoom.accessibleTeamIds, [])
+    assert.deepEqual(wrongRoom.accessibleChannelIds, [])
+    assert.deepEqual(wrongRoom.accessibleProjectIds, [])
+    const ownProject = await unattended(selected.channelId, selected.projectId)
+    assert.deepEqual(ownProject.accessibleProjectIds, [selected.projectId])
   } finally {
     await p.organization.deleteMany({ where: { id: organizationId } })
     await p.user.deleteMany({ where: { id: userId } })

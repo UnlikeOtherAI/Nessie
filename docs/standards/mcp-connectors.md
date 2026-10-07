@@ -70,6 +70,10 @@ file is the rule**.
   memberships use the canonical owning-team predicates. Being a member of
   several teams never exposes a sibling team's connector in this run. A
   person's user-scoped connection still follows its requester as before.
+  Unattended runs prove the bound room and ambient bound project belong to the
+  run's owning team before admitting either scope; a mismatched room admits
+  no team, project or channel connector. An ambient sibling project is never
+  treated as configured authority.
   External-agent products (e.g. DeepSignal) run as a per-user DM channel with
   `Agent.executionMode = external_mcp` — turns proxy straight to the product's
   MCP endpoint with **no Nessie inference**. Load-bearing invariants: the
