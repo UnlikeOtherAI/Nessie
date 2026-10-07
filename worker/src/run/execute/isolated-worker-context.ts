@@ -71,8 +71,11 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
   }
   const retainResult = async (toolCallId: string, result: AgenticToolResult) => {
     const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: parent.run.id, contextKey,
-      payload: { toolCallId, output: result.output, originalOutputs: result.originalOutputs ?? [], ...('imageRefs' in result ? { imageRefs: result.imageRefs } : {}) }, sourceReceipts: [currentContextSourceReceipt(context)] })
-    return { ...result, evidenceRef }
+      payload: { toolCallId, output: result.output, originalOutputs: result.originalOutputs ?? [],
+        ...('imageRefs' in result ? { imageRefs: result.imageRefs } : {}) },
+          sourceReceipts: [currentContextSourceReceipt(context)] })
+    const { originalOutputs: _originals, ...presentation } = result
+    return { ...presentation, evidenceRef }
   }
   return { controller: { prepare: controller.prepare,
     maintain: (messages: import('@nessie/runtime').ProviderMessage[], targetTokens: number) =>

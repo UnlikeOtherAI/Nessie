@@ -11,7 +11,8 @@ const Wire = z.object({ version: z.literal(1), payloadHash: z.string().regex(/^[
   messageOrderHash: z.string().regex(/^[a-f0-9]{64}$/), toolSchemaHash: z.string().regex(/^[a-f0-9]{64}$/),
   systemHash: z.string().regex(/^[a-f0-9]{64}$/), cacheHintsHash: z.string().regex(/^[a-f0-9]{64}$/),
 }).passthrough()
-const Metadata = z.object({ invocationId: z.string().min(1), providerWire: Wire, latencyMs: z.number().nonnegative().finite() }).passthrough()
+const Metadata = z.object({ invocationId: z.string().min(1), providerWire: Wire,
+  latencyMs: z.number().nonnegative().finite() }).passthrough()
 const count = (value: number | null): number => z.number().int().nonnegative().parse(value)
 
 export const requirePolicyRunReadable = async (prisma: PrismaClient, actor: AgentEditActor, runId: string) => {
