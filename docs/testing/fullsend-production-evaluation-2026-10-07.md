@@ -869,8 +869,58 @@ filename was emitted raw into an HTTP response header.
 The combined worker build at `766baf5b3` passed 32 tasks. Its full unit gate
 passed 2,090 of 2,093 tests, zero skips, with three DeepCRM fixture failures
 also reproduced in CI: the old fake omitted `project.findMany` required by
-selected-team scoping. This failed run is preserved; focused fixture repair
-and final integrated CI must pass before delivery.
+selected-team scoping. This failed run is preserved. The corrected DeepCRM fixture set at
+`3a40626df` passed 26/26 with zero skips and 64 lint/typecheck tasks on Minis.
+Final integrated CI remains required before delivery.
+
+The independent Goal access-resume check exposed a sibling-team blocked-room
+gap in addition to an incomplete positive test fixture. The repair at
+`f89ee5b20` verifies current membership and the blocked run channel inside the
+selected team before passing that team into MCP scope resolution. A real
+database counterexample failed before the repair; afterward all three focused
+API cases and 108 build/lint/typecheck tasks passed. Owning-team hidden system
+homes resume exactly once; sibling-team and revoked-member cases remain
+refused. This is source/fixture proof, not a successful production Goal resume.
+
+The prompt regression suite was split along guidance/history responsibilities
+at `f75d047ec` to meet the code-size limit. All 31 test bodies and expectations
+are unchanged; 31/31 cases and 64 lint/typecheck tasks passed on Minis. This
+refactor does not alter the model prompt.
+
+The document recovery tranche at `799b1225f` passed 61/61 focused cases with
+zero skips (25 worker, 19 admin, nine API, eight runtime) and 41 Turbo tasks on
+Minis, including the worker build. The real API/storage headless journey passed
+folder, canonical link, page-only bookmark and chat entry at 1280px and 390px.
+Root inspected the desktop bookmark and phone chat screenshots. The browser
+fixture uploads the saved Markdown file shape; separate PostgreSQL cases prove
+actual composition, fenced save and completion publication. This is not a
+production or model-quality pass. Final typecheck and combined CI remain open.
+
+The repair uses an ASCII-compatible download header with the original Unicode
+filename parameter, canonical document receipts, and authorized hydration of
+content-free completion events. It also prevents delayed responses from the
+previous conversation populating the current one. The browser tests exposed two
+bookmark issues: the redirect must resolve before the navigation shell mounts,
+and entering the Knowledge directory must not repeatedly clear the home found
+by a page-only lookup. The shared directory entry effect retains normal entry
+and Back behavior; no second document surface was introduced.
+
+The custom-app transport recovery at `f41fc1649` passed 522 MCP, 2,351 admin
+and one focused API case with zero skips, plus 80 lint/typecheck tasks on Minis.
+Headless desktop and phone save/reopen checks passed on the same final source.
+The control changes HTTP/SSE only for eligible owned custom connections and
+retains the endpoint and credential binding. Existing owned legacy entries
+with `appSource=nessie` are covered by a PostgreSQL case. Retry reads the current
+catalogue binding and creates a fresh one-shot MCP manager. No production
+connection has been changed or reclassified as passing from these fixtures.
+
+The pre-integration CI run `37681409788` at `7be242252` was cancelled after its
+executor job stopped producing output during `apt-get update -qq`, before
+application tests began. Its other worker/API/build/image/smoke/static jobs
+passed, but the run is not a green acceptance gate. The earlier executor job
+at `766baf5b3` passed in 2m23s on identical executor package inputs. The final
+integrated revision requires a fresh complete CI run; no checks were bypassed
+and no application-test timeout workaround was added.
 
 Supplementary regressions ran on Windows Minis at
 `40262657adb75f36519d61b1dfdc8a54c7a97404`, sequentially with Turbo concurrency
