@@ -50,8 +50,9 @@ export const meterDelegationInlineTool = async (
     })
     admitted = true
     replay = reservation.replay
+    if (replay) throw new Error('Inline effect reservation already exists; recover its receipt before dispatch.')
     effectStartedAt = Date.now()
-    const result = replay ? await work() : await Promise.race([work(), new Promise<never>((_resolve, reject) => {
+    const result = await Promise.race([work(), new Promise<never>((_resolve, reject) => {
       deadline = setTimeout(() => reject(new Error('Inline tool reached its root active execution allowance; effect outcome is unknown.')),
         reservation.maxActiveMs)
     })])
