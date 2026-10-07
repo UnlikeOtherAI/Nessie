@@ -72,10 +72,10 @@ try {
   }
 } finally {
   try {
-  await browser?.close()
-  if (message) await call(`/api/messages/${message.id}`, { method: 'DELETE', token: seed.token })
-  if (saved) await call(`/api/knowledge-base/pages/${saved.id}`, { method: 'DELETE', token: seed.token })
-  if (created) await call(`/api/agents/${created.agent.id}`, { method: 'DELETE', token: seed.token })
+    await browser?.close()
+    if (message) await call(`/api/messages/${message.id}`, { method: 'DELETE', token: seed.token })
+    if (saved) await call(`/api/knowledge-base/pages/${saved.id}`, { method: 'DELETE', token: seed.token })
+    if (created) await call(`/api/agents/${created.agent.id}`, { method: 'DELETE', token: seed.token })
   } finally {
     await stopProcess(admin)
     await stopProcess(api)
