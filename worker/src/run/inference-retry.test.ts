@@ -4,6 +4,24 @@ import test from 'node:test'
 import { ProviderInvocationError } from '@nessie/runtime'
 import { callInferenceWithRetry } from './inference-retry.js'
 
+test('known Ledger billing refusals fail after one inference attempt without spending retries', async () => {
+  for (const detail of [
+    'Ledger reservation runtime key is unavailable for nessie',
+    'DeepSeek paid dispatch requires current verified tariff and bounded text-chat evidence',
+    'UOA requires a provable prepaid cost bound',
+  ]) {
+    let calls = 0
+    const budget = { remaining: 6, total: 6 }
+    const failure = new Error(`deepseek chat request failed with HTTP 503: ${detail}`)
+    await assert.rejects(callInferenceWithRetry([{ role: 'user', content: 'hello' }], async () => {
+      calls += 1
+      throw failure
+    }, budget, 1000), error => error === failure)
+    assert.equal(calls, 1)
+    assert.equal(budget.remaining, 6)
+  }
+})
+
 test('Ledger credit exhaustion is thrown to failed-run terminalization, not returned as output', async () => {
   const refusal = new ProviderInvocationError(
     'openai-compatible chat request failed with HTTP 402',

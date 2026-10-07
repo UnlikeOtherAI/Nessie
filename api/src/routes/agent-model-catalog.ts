@@ -54,6 +54,7 @@ export const registerAgentModelCatalogRoutes = (app: FastifyInstance, deps: Rout
       const agent = await prisma.agent.findUnique({ where: { id: query.agentId }, select: { systemManaged: true } })
       const funding = await readAgentModelFunding(prisma, actorContext, {
         agentId: query.agentId, systemManaged: agent?.systemManaged ?? false, teamId,
+        modelConfig: deps.config.model,
         subscriptionSecrets: deps.subscriptionSecrets,
       })
       const personal = funding.options

@@ -207,7 +207,7 @@ const client = {
     if (path.startsWith('/api/settings/scoped?')) return { settings: [] }
     if (path === '/api/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
     if (path === `/api/agents/${agentId}/triggers`) return []
-    if (path.includes('/model-funding')) return { current: null, version: null, canRevoke: false, options: [] }
+    if (path.includes('/model-funding')) return { current: null, sharedDefault: null, version: null, canRevoke: false, options: [] }
     if (path.includes('/models?')) return []
     if (path.includes('/model-tiers?')) return { enabled: false, tiers: [] }
     if (path.includes('/docs')) return { coreDocuments: [] }

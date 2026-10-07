@@ -1,4 +1,6 @@
 import type { ApiClient } from '@nessie/client-core'
+import type { AgentModelFundingSchema } from '@nessie/schemas'
+import type { z } from 'zod'
 
 import {
   AGENT_ID,
@@ -25,11 +27,24 @@ import {
 const params = new URLSearchParams(location.search)
 const levels = params.get('levels') ?? 'three'
 const superAdmin = params.get('super') !== '0'
+const sharedDefault = { model: 'meta/muse-spark-1.3-contributor', provider: 'openrouter',
+  displayName: 'meta/muse-spark-1.3-contributor', providerDisplayName: 'openrouter', source: 'ledger' as const }
+const staleGrant = { model: 'kimi-for-coding', provider: 'subscription/kimi', displayName: 'Kimi for Coding',
+  providerDisplayName: 'Kimi for Coding', source: 'subscription' as const,
+  modelSubscriptionId: '99999999-1111-4111-8111-999999999999', selectionDisabled: true }
+const builtin = params.get('builtin') === '1'
 
 type Recorded = { body: unknown; method: string; path: string }
 
 const state = {
-  agent: agent(params.get('current') ?? 'level'),
+  agent: { ...agent(params.get('current') ?? 'level'), ...(builtin ? {
+    model: undefined, provider: undefined, systemManaged: true,
+  } : {}) },
+  funding: { current: builtin && params.get('grant') === 'stale' ? staleGrant : null,
+    sharedDefault: builtin ? sharedDefault : null,
+    version: builtin && params.get('grant') === 'stale' ? '88888888-1111-4111-8111-888888888888' : null,
+    canRevoke: builtin && params.get('grant') === 'stale', options: [],
+  } as z.infer<typeof AgentModelFundingSchema>,
   designerRequests: [] as unknown[],
   installation: installationSettings(params.get('installation') === 'empty'),
   organisation: organisationSettings(
@@ -60,7 +75,8 @@ const me = () => ({
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   switch (url.pathname) {
-    case '/api/agents/models': return modelOptions(levels)
+    case '/api/agents/models': return [...modelOptions(levels), ...(state.funding.current ? [state.funding.current] : [])]
+    case `/api/agents/${AGENT_ID}/model-funding`: return state.funding
     case '/api/inference/model-tiers': return effectiveTiers(levels)
     case '/api/inference/model-tiers/installation': return state.installation
     case '/api/inference/model-tiers/settings': return state.organisation
@@ -95,6 +111,14 @@ const get = async (path: string): Promise<unknown> => {
 
 const write = (method: string) => async (path: string, body: unknown): Promise<unknown> => {
   state.writes.push({ body, method, path })
+  if (path.startsWith(`/api/agents/${AGENT_ID}/model-funding`)) {
+    const request = body as { expectedVersion: string | null; selection: unknown }
+    if (request.selection !== null || request.expectedVersion !== state.funding.version) {
+      throw new Error('The fixture refused an invalid funding revocation.')
+    }
+    state.funding = { ...state.funding, current: null, version: null, canRevoke: false }
+    return state.funding
+  }
   if (path === '/api/auth/me/preferences') {
     state.preferences = { ...state.preferences, ...(body as Record<string, unknown>) }
     return me()

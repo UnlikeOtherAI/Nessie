@@ -1,7 +1,8 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig, ModelProvider } from '@nessie/config'
-import { isLedgerEndpoint } from '@nessie/runtime'
+import { isLedgerEndpoint, resolveModelName, resolveRuntimeProvider } from '@nessie/runtime'
+export { resolveModelName, resolveRuntimeProvider } from '@nessie/runtime'
 import {
   assertAgentModelFunding,
   type AgentFundingPin,
@@ -10,12 +11,6 @@ import {
   SUBSCRIPTION_ERROR_CODES,
   type SubscriptionSecretStore,
 } from '@nessie/model-subscriptions'
-
-const DEFAULT_MODEL_BY_PROVIDER: Record<ModelProvider, string> = {
-  kimi: 'kimi-for-coding',
-  deepseek: 'deepseek-v4-flash',
-  openai: 'gpt-5-mini',
-}
 
 /**
  * Providers this worker can actually dispatch to. Wider than the deployment
@@ -61,27 +56,6 @@ export type StageSubscriptionBinding = {
   secretStore: SubscriptionSecretStore | null
 }
 
-export const resolveRuntimeProvider = (providerKey: string): RunnableProvider | null => {
-  const normalized = providerKey.trim().toLowerCase()
-  if (normalized === 'openai') {
-    return 'openai'
-  }
-  if (normalized === 'openai-compatible') {
-    return 'openai-compatible'
-  }
-  if (normalized === 'kimi') {
-    return 'kimi'
-  }
-  if (normalized === 'deepseek') {
-    return 'deepseek'
-  }
-  if (normalized === 'codex-subscription') {
-    return 'codex-subscription'
-  }
-  if (normalized === 'grok-subscription') return 'grok-subscription'
-  return null
-}
-
 /**
  * Narrow to the providers the DEPLOYMENT can be configured with — the ones that
  * have a default model and a legacy environment key.
@@ -97,11 +71,6 @@ const isDeploymentProvider = (
   && provider !== 'openai-compatible'
   && provider !== 'codex-subscription'
   && provider !== 'grok-subscription'
-
-export const resolveModelName = (
-  provider: ModelProvider,
-  requestedModel?: string | null,
-): string => requestedModel?.trim() || DEFAULT_MODEL_BY_PROVIDER[provider]
 
 const resolveLegacyApiKey = (provider: ModelProvider, modelConfig: ModelConfig): string => {
   if (provider === 'openai') {
