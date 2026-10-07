@@ -72,7 +72,7 @@ type CatalogStub = { prisma: PrismaClient; rows: Map<string, McpCatalogEntryRow>
 export const makeStub = (
   initial: McpCatalogEntryRow[],
   superAdminIds: string[] = [],
-  source: 'custom' | 'mcp_registry' = 'custom',
+  source: 'custom' | 'mcp_registry' | 'nessie' = 'custom',
 ): CatalogStub => {
   const rows = new Map(initial.map((row) => [row.id, row]))
   const prisma = {

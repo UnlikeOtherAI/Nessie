@@ -8,6 +8,7 @@ import { listInstancesVisibleToUser, resolveMcpUserAccess } from '../mcp-instanc
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
 import { canManageEntry, type McpCatalogEntryRow } from '../mcp-catalog.js'
+import { isEditableCustomTransportSource } from '../mcp-catalog-transport.js'
 import {
   listAgentsWithAppAccess,
   type AppAccessRegistryRow,
@@ -97,7 +98,7 @@ export const canEditCustomAppTransport = async (
   actorContext: AuthorizedActionContext,
   entry: (Pick<McpCatalogEntryRow, 'ownerUserId' | 'organizationId'> & { appSource: string }) | null,
 ): Promise<boolean> => Boolean(
-  entry?.appSource === 'custom'
+  entry && isEditableCustomTransportSource(entry)
   && await canManageEntry(prisma, actorContext, entry),
 )
 
@@ -145,7 +146,7 @@ export const getStoreApp = async (
     row,
     row.integratedProducts.map((product) => product.slug),
   )
-  const customEntry = row.appSource === 'custom'
+  const customEntry = row.appSource === 'custom' || row.appSource === 'nessie'
     ? await prisma.mcpCatalogEntry.findUnique({
       select: { appSource: true, organizationId: true, ownerUserId: true },
       where: { id: row.id },

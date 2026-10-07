@@ -71,6 +71,10 @@ file is the rule**.
   account's credential to a different server. The server merges only the
   transport discriminator into the saved configuration, preserves headers and
   other defaults, and runs the shared transport safety check. Existing
+  Add custom app entries carried Prisma's `nessie` source default; their
+  non-null owner and organisation distinguish them structurally from registry
+  and instance-owned rows. New Add custom app entries record `custom` source.
+  Both forms use the same correction gate. Existing
   connections without an override use the corrected catalogue transport when
   next probed or reconnected. Registry and managed product entries have no
   correction control here.
