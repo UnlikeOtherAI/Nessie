@@ -1,0 +1,32 @@
+# Goals lifecycle verification
+
+## Ownership and consolidation
+
+Goals extend the existing `OutcomeJob` and `AgentTicketWork` records. Their existing conversation card and ticket work controls are the home and in-context doorways. Explicit assignment tools and the existing REST controls share the same owner service; ordinary chat does not acquire a Goal. The existing run queue, checkpoint claim, delegation cancellation, ticket teardown and shared run resumer remain authoritative.
+
+Technical root allowance is shared by ordinary runs, helpers and Goals. It does not confer Goal ownership. The same reservation store admits providers and tools, records measured active execution, preserves unknown liabilities and leaves UOA customer-credit authority unchanged. Orchestration waits do not double-count nested work. Existing effect receipts remain authoritative; a reservation replay cannot authorize redispatch.
+
+## Observed Windows results
+
+At `77840dbd0`, normal frozen pnpm installation and Prisma migration/generation succeeded against the isolated `nessie_goals_sol_20261007` database on the existing PostgreSQL service.
+
+`DATABASE_URL=… pnpm exec turbo run test:goals --filter=@nessie/schemas --filter=@nessie/team-admin --filter=@nessie/worker --concurrency=2 --continue`:
+
+- Schemas: 5 passed, no failures or skips.
+- Team admin: 16 passed, no failures or skips, including two PostgreSQL tests.
+- Worker: 15 passed, six legacy thought-log fixture cases failed at the new context admission boundary. The owning context agent is updating that fixture; this run is not a green combined gate.
+
+The database regressions cover immutable original and amended assignments, stale evidence and revision rejection, actual human versus agent authority, revoked-source safe controls/presentation, inherited helper assignments with exact selected-team/principal constraints, canonical paused-helper checkpoint resume, cancellation of obsolete helpers, unknown allowance blocking Resume, ticket Stop teardown, concurrent root reservations and cross-owner thread uniqueness.
+
+At `014e7ba07`, `NESSIE_API_PORT=5706 NESSIE_ADMIN_PORT=5707 NAV_E2E_ADMIN_MODE=dev pnpm --filter @nessie/admin test:e2e:goals` passed headlessly at 1280 and 390 pixels. It exercises actual `OutcomeJobMessage`, shared Goal controls and the ticket activation control used by the existing ticket work surface. Pause, Resume, revoked-source Stop and explicit ticket activation were observed, with zero page errors and no horizontal overflow. Both screenshots were visually inspected.
+
+- [Desktop](goals-1280.png)
+- [Phone](goals-390.png)
+
+The browser fixture uses a bounded fake API, so it proves rendering and client interaction, not authenticated stack persistence. The database tests provide separate persisted lifecycle proof. A full TaskDetail wrapper, real-provider execution, compaction/restart with actual admitted provider bytes, and browser/form session continuity are integrated acceptance items owned by the parent/context/worker tranches; these screenshots do not establish them.
+
+## Review corrections
+
+The original lifecycle migration is byte-identical to its first committed revision; later guards and terminal-reason widening are additive migrations. Assignment lookup validates every frozen revision, exact UTF-8 hashes, effective specification congruence and current source grants. Revoked assignment content is withheld on existing presenters while Stop/Pause remain reachable. Missing usage never becomes zero, and historical roots without an authoritative baseline cannot activate a Goal.
+
+The integrated `014e7ba07` broad check had ten of fourteen tasks pass; remaining worker/API compilation and worker formatting failures were reported to their owners. The missing lifecycle `RunContext` import and the two Goal-service formatting errors are fixed in `c887ddeed` and `a4f56b219`. `c6b3e9621` adds the canonical ordinary-root versus explicit-Goal continuation regression. Final integrated gates remain required before parent delivery.
