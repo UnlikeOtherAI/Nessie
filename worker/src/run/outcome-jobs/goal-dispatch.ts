@@ -9,7 +9,7 @@ import {
 } from '@nessie/schemas'
 import {
   accountGoalTurn, enqueueGoalDispatch, goalView, inheritRunContextFields, loadGoalAssignment,
-  goalHasPendingHelpers, lockGoal, parseGoalMetadata, readGoalRow, writeGoalMetadata,
+  goalHasPendingHelpers, lockGoal, parseGoalMetadata, readGoalRow, requireGoalOwner, writeGoalMetadata,
 } from '@nessie/team-admin'
 
 const Dispatch = z.object({ owner: GoalOwnerSchema, revision: z.number().int().positive(),
@@ -70,9 +70,12 @@ const wakeGoalAfterConversationTurn = async (prisma: PrismaClient, threadId: str
 /** Queue/owner cursor advance is atomic with the existing run, task and queue unit. */
 export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknown): Promise<string | null> => {
   const input = Dispatch.parse(raw)
+  const { row: rootRow } = await requireGoalOwner(prisma, input.actorContext, input.owner)
+  const current = parseGoalMetadata(rootRow.goalMetadata)
+  if (!current || rootRow.goalRevision !== input.revision || current.cursor !== input.cursor
+    || goalView(input.owner, rootRow.status, current).state !== 'active') return null
   const assignment = await loadGoalAssignment(prisma, input.actorContext, input.owner, input.revision)
   const source = await prisma.run.findUniqueOrThrow({ where: { id: input.sourceRunId } })
-  const rootRow = await readGoalRow(prisma, input.owner)
   const rootPayload = RunExecuteJobPayloadSchema.parse(parseGoalMetadata(rootRow.goalMetadata)?.admissionPayload)
   return prisma.$transaction(async (tx) => {
     await lockGoal(tx, input.owner)
