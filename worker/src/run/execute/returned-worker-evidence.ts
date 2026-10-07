@@ -34,14 +34,20 @@ const returnedScope = async (input: ReturnedEvidenceInput) => {
   }
   await revalidateCompletedDelegationResult(deps.prisma, assignment)
   await assertDelegationLineageReadable(deps.prisma, assignment, delegationLineage(assignment, true))
-  return { runId: receipt.provenance.runId, contextKey: 'root' }
+  const runs = await deps.prisma.run.findMany({ where: { delegationInvocationId: assignment.id },
+    select: { id: true } })
+  return { runIds: [...new Set([receipt.provenance.runId, ...runs.map(run => run.id)])], contextKey: 'root' }
 }
 
 export const readReturnedWorkerEvidence = async (input: ReturnedEvidenceInput & {
   evidenceId: string
 }): Promise<unknown> => {
   const scope = await returnedScope(input)
-  return readContextEvidence({ prisma: input.deps.prisma, ...scope,
+  const row = await input.deps.prisma.runContextEvidence.findFirst({
+    where: { id: input.evidenceId, runId: { in: scope.runIds }, contextKey: scope.contextKey },
+    select: { runId: true } })
+  if (!row) throw new ContextDurabilityError('Evidence is absent from this assignment')
+  return readContextEvidence({ prisma: input.deps.prisma, runId: row.runId, contextKey: scope.contextKey,
     evidenceId: input.evidenceId, authorize: input.authorize })
 }
 
@@ -50,18 +56,19 @@ export const listReturnedWorkerEvidence = async (input: ReturnedEvidenceInput & 
   cursor?: string; limit?: number
 }) => {
   const scope = await returnedScope(input)
+  const where = { runId: { in: scope.runIds }, contextKey: scope.contextKey }
   const limit = z.number().int().min(1).max(16).parse(input.limit ?? 16)
   if (input.cursor && !await input.deps.prisma.runContextEvidence.findFirst({
-    where: { id: input.cursor, ...scope }, select: { id: true } })) {
+    where: { id: input.cursor, ...where }, select: { id: true } })) {
     throw new ContextDurabilityError('Evidence directory cursor is outside this returned assignment')
   }
   const rows = await input.deps.prisma.runContextEvidence.findMany({
-    where: { ...scope, ...(input.cursor ? { id: { gt: input.cursor } } : {}) },
-    orderBy: { id: 'asc' }, take: limit + 1, select: { id: true } })
+    where: { ...where, ...(input.cursor ? { id: { gt: input.cursor } } : {}) },
+    orderBy: { id: 'asc' }, take: limit + 1, select: { id: true, runId: true } })
   const page = rows.slice(0, limit)
-  for (const row of page) await readContextEvidence({ prisma: input.deps.prisma, ...scope,
+  for (const row of page) await readContextEvidence({ prisma: input.deps.prisma, runId: row.runId, contextKey: scope.contextKey,
     evidenceId: row.id, authorize: input.authorize })
   return { ...scope, refs: page.map(row => row.id),
     nextCursor: rows.length > limit ? page.at(-1)!.id : null,
-    count: await input.deps.prisma.runContextEvidence.count({ where: scope }) }
+    count: await input.deps.prisma.runContextEvidence.count({ where }) }
 }

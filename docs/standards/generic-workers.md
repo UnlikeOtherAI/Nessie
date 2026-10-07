@@ -57,7 +57,8 @@ lives outside the gateway schema; guides and schemas remain bounded/paginated.
 `worker_report` writes a compact `workerResult` with `complete`, `partial`,
 `blocked`, `waiting` or `needs_capability`, summary and exact scoped evidence ids.
 The platform checks receipts and attaches run/assignment/model provenance and
-ledger usage, refreshed from the entire ended physical run when returned. The
+ledger usage, aggregated by exact billing route and currency across the assignment's
+physical runs when returned. The
 model cannot supply those usage facts. Missing reports are partial rather than a
 fabricated successful outcome. Large traces remain in the existing
 access-controlled run/tool/artifact evidence stores and are not injected into the
@@ -68,7 +69,7 @@ Compact receipts carry at most sixteen archive hints. `context_view` can page an
 `evidence_directory` inside that returned assignment, then read exact bounded
 ranges through `evidence`. Earlier originals remain reachable after many tool
 exchanges. Durable reads bind the original requester, selected team, coordinator,
-root and physical child run; inline reads bind the actual outer tool archive and
+root and the assignment's canonical physical child runs; inline reads bind the actual outer tool archive and
 its server-generated context key. Every read rechecks current lineage/source
 access and stored content hashes. No caller supplies an arbitrary run or key.
 
