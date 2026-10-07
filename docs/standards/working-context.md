@@ -318,3 +318,5 @@ and appends only the already-closed work. Canonical per-revision archive readers
 revalidate the exact older sources; no current specification is injected into
 the older view. Normal preparation and every provider admission still require
 the live effective revision, and successors reconcile into a new manifest.
+A stop before first preparation uses the same canonical initial-input admission
+without provider work; there is no prior manifest to replace in that case.

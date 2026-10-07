@@ -442,10 +442,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     return { output: JSON.stringify({ revision: next.revision, durable: true }), success: true }
   }
   const prepare = (messages: ProviderMessage[]) => prepareView(messages, false)
-  const captureTerminal = (messages: ProviderMessage[]) => {
-    if (!view) throw new ContextDurabilityError('Terminal capture requires a durable admitted view')
-    return prepareView(messages, true)
-  }
+  // A first-boundary stop admits untouched input; there is no older view to reconcile.
+  const captureTerminal = (messages: ProviderMessage[]) => prepareView(messages, view !== null)
   const assertCapacity = async (inputTokens: number, schemaTokens: number): Promise<void> => {
     if (!view) throw new ContextDurabilityError('Context has not been admitted')
     await authorize(view)
