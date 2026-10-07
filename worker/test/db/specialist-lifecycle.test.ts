@@ -1,4 +1,4 @@
-import { genericWorkerOperationIds } from '../../src/run/generic-worker-assignment.js'
+import { admitGenericWorkerContext, genericWorkerOperationIds } from '../../src/run/generic-worker-assignment.js'
 import assert from 'node:assert/strict'
 import { PrismaClient } from '@prisma/client'
 import { cancelAgentDelegations } from '@nessie/team-admin'
@@ -82,6 +82,13 @@ runDatabaseTest('a private named specialist can branch temporary work and cancel
     assert.equal(temporary.depth, 2)
     const generic = await f.childContext(temporary)
     assert.equal(generic.runContext!.workerAssignment!.model.model, 'economical-specialist')
+    const continued = await prisma.run.create({ data: { agentId: specialist.agentId,
+      threadId: specialist.run.threadId, continuationOfRunId: specialist.run.id,
+      delegationInvocationId: assignment.id, delegationRootRunId: f.team.runId, delegationDepth: 1,
+      status: 'running' } })
+    await prisma.agentDelegation.update({ where: { id: assignment.id }, data: { targetRunId: continued.id } })
+    assert(await admitGenericWorkerContext(prisma, generic.runContext!),
+      'the same generic helper remains admitted when its named coordinator continues')
     await assert.rejects(runSpawnSubtaskTool(generic, { task: 'No generic grandchildren.' }), /Nested generic/)
     assert.equal(await prisma.agentDelegation.count({ where: { parentRunId: generic.run.id } }), 0)
     assert.equal(temporary.requestingUserId, f.team.ownerId)

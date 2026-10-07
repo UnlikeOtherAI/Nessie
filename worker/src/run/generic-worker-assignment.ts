@@ -13,9 +13,15 @@ export const assertGenericWorkerParent = async (
     where: { id: parent.delegationInvocationId },
   })
   if (assignment.workerAssignment || assignment.kind !== 'specialist' || !assignment.relationshipId
-    || assignment.targetRunId !== parent.id || assignment.targetAgentId !== parent.agentId
+    || !assignment.targetRunId || assignment.targetAgentId !== parent.agentId
     || assignment.rootRunId !== parent.delegationRootRunId || assignment.status === 'cancelled') {
     throw new Error('Nested generic workers are disabled. Return needs_capability or remaining work to your parent.')
+  }
+  const current = await prisma.run.findUniqueOrThrow({ where: { id: assignment.targetRunId } })
+  if (current.delegationInvocationId !== assignment.id || current.agentId !== parent.agentId
+    || current.delegationRootRunId !== parent.delegationRootRunId
+    || current.delegationDepth !== parent.delegationDepth || current.cancelRequestedAt) {
+    throw new Error('The named specialist parent lineage is no longer active.')
   }
   return parent
 }
