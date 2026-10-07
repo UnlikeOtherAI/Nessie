@@ -34,13 +34,14 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
     + 'Evidence reads return JSON text in bounded character ranges; continue with nextOffset to reach later content. '
     + 'For returned generic worker references include assignmentId; for inline references include the outer '
     + 'result parentEvidenceId. Only exactly returned references resolve. '
+    + 'Inspect pages use offset and sourceOffset, at most 16 entries; follow nextOffset/nextSourceOffset. '
     + (managed ? 'Edit the broad working view: retain complete interaction groups in the chosen order, write bounded '
       + 'notes or exact spans. Protected instructions, the original request and amendments cannot be edited. '
       + 'Omitted groups remain recoverable as evidence. Read the current revision before editing.' : ''),
   inputSchema: { type: 'object', properties: {
     action: { type: 'string', enum: managed ? ['inspect', 'evidence', 'edit'] : ['inspect', 'evidence'] },
     evidenceId: { type: 'string' }, assignmentId: { type: 'string' }, parentEvidenceId: { type: 'string' }, expectedRevision: { type: 'integer' },
-    offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 4000 },
+    offset: { type: 'integer', minimum: 0 }, sourceOffset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 4000 },
     blocks: { type: 'array', items: { type: 'object', properties: {
       type: { type: 'string', enum: ['retain', 'note', 'span'] }, id: { type: 'string' },
       content: { type: 'string' }, sourceId: { type: 'string' }, start: { type: 'integer' }, end: { type: 'integer' },
@@ -343,8 +344,23 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const execute = async (args: Record<string, unknown>, callId: string) => {
     if (!view) throw new ContextDurabilityError('Context has not been admitted')
     await authorize(view)
-    if (args.action === 'inspect') return { output: JSON.stringify({ ...inspectManagedContext(view.manifest),
-      spanSources: view.spanSources }), success: true }
+    if (args.action === 'inspect') {
+      const page = z.object({ offset: z.number().int().nonnegative().default(0),
+        sourceOffset: z.number().int().nonnegative().default(0),
+        limit: z.number().int().positive().max(16).default(16) }).parse(args)
+      const inventory = inspectManagedContext(view.manifest)
+      const spans = view.spanSources ?? []
+      return { success: true, output: JSON.stringify({ ...inventory,
+        blocks: inventory.blocks.slice(page.offset, page.offset + page.limit),
+        totalBlocks: inventory.blocks.length,
+        nextOffset: page.offset + page.limit < inventory.blocks.length ? page.offset + page.limit : null,
+        spanSources: spans.slice(page.sourceOffset, page.sourceOffset + page.limit).map(span => ({
+          source: span.source, evidenceRef: span.evidenceRef, length: span.length,
+          assignmentId: span.assignmentId, parentEvidenceId: span.parentEvidenceId,
+        })), totalSpanSources: spans.length,
+        nextSourceOffset: page.sourceOffset + page.limit < spans.length ? page.sourceOffset + page.limit : null,
+      }) }
+    }
     if (args.action === 'evidence' && typeof args.evidenceId === 'string') {
       const range = z.object({ offset: z.number().int().nonnegative().default(0),
         limit: z.number().int().positive().max(4000).default(4000) }).parse({ offset: args.offset, limit: args.limit })

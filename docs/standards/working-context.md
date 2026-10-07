@@ -220,3 +220,9 @@ are rechecked. Inline expansion instead names the outer canonical result's
 must name the same physical run and the storage key derived from the outer call
 ID. A caller cannot supply an arbitrary run or context key. Expanded JSON sources
 can supply exact spans through the same managed-edit validator.
+
+Context inspection also paginates: `offset` selects complete group metadata and
+`sourceOffset` selects exact span-source metadata, with at most sixteen of each
+per response. `nextOffset` and `nextSourceOffset` expose the remaining inventory.
+Source dependency audit data remains server-side, so inspection JSON stays usable
+through the loop's presentation bound during a long run.
