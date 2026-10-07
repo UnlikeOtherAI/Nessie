@@ -41,6 +41,8 @@ runDatabaseTest('create_goal binds the live controller before its next model bou
       const executor = createBuiltinToolExecutor({ deps: pipeline.deps, payload: original.payload, context,
         resolvedBuiltinToolIds: new Set(['create_goal']) })
       for (let attempt = 0; attempt < 2; attempt += 1) {
+        if (attempt === 1) Object.assign(context.run, { goalOwnerKind: null, goalOwnerId: null,
+          goalRevision: null, outcomeJobId: null })
         const created = await executor.execute('create_goal', { spec }, original.payload.actorContext, randomUUID())
         assert.equal(created.success, true, created.output)
         const view = JSON.parse(created.output)
