@@ -9,7 +9,7 @@ import { z } from 'zod'
 import { createOutcomeJob, OutcomeJobError } from './outcome-job-authority.js'
 import { captureGoalAdmission, admitGoalRevision, loadGoalAssignment, requireGoalOwner } from './goal-assignment.js'
 import { completionProblems, goalView, parseGoalMetadata } from './goal-policy.js'
-import { goalBudgetBlocker, initialGoalBudget } from './goal-budget.js'
+import { goalBudgetBlocker, admitInitialGoalBudget } from './goal-budget.js'
 import { enqueueGoalDispatch } from './goal-dispatch-events.js'
 import { stopOutcomeJob } from './outcome-job-lifecycle.js'
 
@@ -75,10 +75,12 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
       'Start a new goal in a new turn', 409)
     const metadata: GoalMetadata = { admissionPayload, revisions: [revision], suspension: null, pausedAt: null,
       cursor: 0, noProgressTurns: 0, settledRunIds: [], evidence: [], budgetRootRunId: input.sourceRunId }
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`root-budget:${input.sourceRunId}`}, 0))`
+    const admittedRoot = await tx.run.findUniqueOrThrow({ where: { id: input.sourceRunId } })
     await writeGoalMetadata(tx, owner, metadata, 1, 'working')
     await tx.run.update({ where: { id: input.sourceRunId }, data: { goalOwnerKind: owner.kind,
       goalOwnerId: owner.id, goalRevision: 1, goalBudgetRootRunId: input.sourceRunId,
-      goalBudgetState: initialGoalBudget(input.limits) as Prisma.InputJsonValue } })
+      goalBudgetState: admitInitialGoalBudget(admittedRoot.goalBudgetState, input.limits) as Prisma.InputJsonValue } })
   })
   return getGoal(prisma, context, owner)
 }
