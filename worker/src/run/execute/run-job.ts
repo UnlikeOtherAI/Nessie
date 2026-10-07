@@ -21,10 +21,7 @@ import {
 } from '../deepwater-handoff-guard.js'
 import { resolveDeepWaterHandoffMarker } from '../deepwater-handoff-metadata.js'
 import { ensureRunPlanContext, markRunPlanStarted } from '../plans.js'
-import {
-  shouldRetryRunWithoutTerminalizing,
-  type QueueAttempt,
-} from '../tool-execution-errors.js'
+import { shouldRetryRunWithoutTerminalizing, type QueueAttempt } from '../tool-execution-errors.js'
 import type { LoopResult } from '../agentic-loop.js'
 import { RunDrainedError } from '../loop-resume.js'
 import { recordRunTimingEvent, summarizeRunTiming } from './run-timing.js'
