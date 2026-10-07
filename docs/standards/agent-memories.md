@@ -47,8 +47,14 @@ Pairing is not a setting a person types and not a per-person account:
    the destination (`knowledge:<agentId>` from the view, `channel:<id>` from a
    run, which also names its `runId`) and the exact body hash. An edit's
    fence carries Nessie's service token (`X-Nessie-Memory-Maintenance`)
-   instead. Outbound calls go through the pinned `safeFetch` transport and
-   never follow a redirect.
+   instead. Its signed `organizationId` and `teamId` are the original
+   cohort's external UOA references, never the local team UUID. The service
+   token also binds `endpoint: fence`, the review/epoch event and exact body
+   hash. Missing cohort ownership is refused before signing; sibling teams
+   cannot share a fence just because their review IDs coincide. The original
+   sources, cohort, window and epoch are preserved into admission. Nessie
+   sends no `seal` or source-`maintain` request. Outbound calls go through the
+   pinned `safeFetch` transport and never follow a redirect.
 
 **Check connection** (`POST /api/memory/connection/check`) makes one read
 (`health`, `memory.read`) and one write (`writeHealth`, `memory.write`) round
@@ -260,6 +266,21 @@ one callback; use reports are never awaited.
 - A personal-settings doorway listing one person's memories across agents.
 
 ## Tests
+
+Run `DATABASE_URL=… pnpm exec turbo run test:remember-protocol --filter=@nessie/memory
+--filter=@nessie/worker --filter=@nessie/api --concurrency=2`, with `TZ=UTC` and the
+hosted-mode test encryption ring from the testing standard. The gate builds all
+dependencies and runs the worker database fixtures before the API fixtures.
+
+`packages/memory/test/remember-maintenance.test.ts` verifies the actual RSA
+signature and exact external team/body binding, and rejects missing or malformed
+team ownership before any request. The API and worker maintenance protocol
+tests make both stand-ins refuse wrong/missing team claims, changed bodies and
+forged signatures; each fence is keyed by its full cohort, review, epoch and window.
+The route and consolidation database tests retain original source lineage and
+prove the signed external team differs from local database ownership. These are
+local protocol proofs; Remember's receiver/database isolation and production
+learning require their own verification.
 
 `api/test/agent-memories-routes.test.ts` drives every route against a
 memory-service stand-in (`api/test/remember-stub.ts`) that verifies Nessie's
