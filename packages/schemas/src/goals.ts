@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { RunExecuteJobPayloadSchema } from './jobs.js'
 
 export const GoalOwnerSchema = z.object({
   kind: z.enum(['outcome_job', 'ticket_work']), id: z.string().uuid(),
@@ -49,6 +50,7 @@ export const GoalMetadataSchema = z.object({
   revisions: GoalRevisionSchema.array().min(1), suspension: GoalSuspensionSchema.nullable(),
   pausedAt: z.string().datetime().nullable(), cursor: z.number().int().nonnegative(),
   noProgressTurns: z.number().int().nonnegative(), settledRunIds: z.string().uuid().array(),
+  admissionPayload: RunExecuteJobPayloadSchema.optional(),
   evidence: GoalEvidenceSchema.array(), budgetRootRunId: z.string().uuid(),
 }).strict()
 export type GoalMetadata = z.infer<typeof GoalMetadataSchema>

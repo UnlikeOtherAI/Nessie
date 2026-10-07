@@ -32,7 +32,7 @@ export const settleGoalTurn = async (prisma: PrismaClient, payload: RunExecuteJo
     if (!goal || row.goalRevision !== run.goalRevision || ['completed', 'stopped', 'done', 'cancelled'].includes(row.status)) return
     if (goal.settledRunIds.includes(run.id)) return
     const next = accountGoalTurn(goal, { runId: run.id, toolCalls: input.toolCalls,
-      stateChanged: goal.cursor !== 0 && goal.revisions.at(-1)!.revision !== run.goalRevision,
+      stateChanged: false, // Explicit waits and dispatched tools are the structural progress receipts.
       registeredWait: Boolean(goal.suspension) })
     await writeGoalMetadata(tx, owner, next, row.goalRevision)
     if (goalView(owner, row.status, next).state === 'active') await enqueueGoalDispatch(tx, {
@@ -52,10 +52,7 @@ const wakeGoalAfterConversationTurn = async (prisma: PrismaClient, threadId: str
   const owner = GoalOwnerSchema.parse({ kind: outcome ? 'outcome_job' : 'ticket_work', id: row.id })
   const metadata = parseGoalMetadata(row.goalMetadata)
   if (!metadata || goalView(owner, row.status, metadata).state !== 'active') return
-  const rootJob = await prisma.queueJob.findFirst({ where: { topic: 'run.execute',
-    payload: { path: ['runId'], equals: metadata.budgetRootRunId } }, orderBy: { enqueuedAt: 'desc' } })
-  if (!rootJob) throw new Error('GOAL_ROOT_PAYLOAD_MISSING')
-  const root = RunExecuteJobPayloadSchema.parse(rootJob.payload)
+  const root = RunExecuteJobPayloadSchema.parse(metadata.admissionPayload)
   await prisma.$transaction(async (tx) => {
     await lockGoal(tx, owner)
     const current = await readGoalRow(tx, owner)
@@ -71,10 +68,8 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
   const input = Dispatch.parse(raw)
   const assignment = await loadGoalAssignment(prisma, input.actorContext, input.owner, input.revision)
   const source = await prisma.run.findUniqueOrThrow({ where: { id: input.sourceRunId } })
-  const rootJob = await prisma.queueJob.findFirst({ where: { topic: 'run.execute',
-    payload: { path: ['runId'], equals: assignment.budgetRootRunId } }, orderBy: { enqueuedAt: 'desc' } })
-  if (!rootJob) throw new Error('GOAL_ROOT_PAYLOAD_MISSING')
-  const rootPayload = RunExecuteJobPayloadSchema.parse(rootJob.payload)
+  const rootRow = await readGoalRow(prisma, input.owner)
+  const rootPayload = RunExecuteJobPayloadSchema.parse(parseGoalMetadata(rootRow.goalMetadata)?.admissionPayload)
   return prisma.$transaction(async (tx) => {
     await lockGoal(tx, input.owner)
     const row = await readGoalRow(tx, input.owner)
@@ -83,9 +78,9 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
       || goalView(input.owner, row.status, goal).state !== 'active') return null
     const slot = { agentId: source.agentId, threadId: source.threadId,
       ...(source.principalUserId ? { principalUserId: source.principalUserId } : {}) }
-    if (await isThreadRunSlotBusy(tx, slot)) return null
+    if (await isThreadRunSlotBusy(tx, slot)) throw new Error('GOAL_THREAD_BUSY')
     if (await tx.runThreadPendingMessage.count({ where: { agentId: slot.agentId,
-      threadId: slot.threadId, interactive: true } })) return null
+      threadId: slot.threadId, interactive: true } })) throw new Error('GOAL_HUMAN_TURN_PENDING')
     const run = await tx.run.create({ data: { agentId: source.agentId, threadId: source.threadId,
       principalUserId: source.principalUserId, continuationOfRunId: source.id,
       replyPlacement: source.replyPlacement, triggerMessageId: rootPayload.messageId,

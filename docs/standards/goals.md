@@ -83,3 +83,12 @@ commercial admission snapshot. No goal code settles customer credit locally.
 `test:e2e:goals` exercises the shared controls headlessly at desktop/phone widths
 and records screenshots. Its fixture proves rendering and typed requests;
 database lifecycle checks separately prove persisted revisions and revocation.
+
+The owner freezes its validated Run admission payload at explicit activation,
+including the existing actor and credit-budget intent. Continuation reads that
+canonical owner record, so queue retention cannot erase authorization. A busy
+thread or pending human turn retries through the existing durable queue.
+Inference output/time envelopes shrink to available root capacity. Children
+retain parent completion capacity in tokens, calls, active time and tool calls.
+An exhausted or unknown allowance commits budget suspension after rolling back
+an attempted reservation; Stop/settlement remain available.

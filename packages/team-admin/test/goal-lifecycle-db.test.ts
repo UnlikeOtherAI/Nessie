@@ -29,6 +29,11 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       role: 'user', content: 'Please make this a goal: explain the eclipses. Keep the original wording.' } })
     const root = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
       triggerMessageId: message.id, status: 'running' } })
+    const rootTask = await prisma.task.create({ data: { organizationId: organization.id,
+      agentId: agent.id, runId: root.id, purpose: 'Explain eclipses', status: 'inbox' } })
+    await prisma.queueJob.create({ data: { topic: 'run.execute', idempotencyKey: `goal-fixture:${root.id}`,
+      payload: { actorContext: context, agentId: agent.id, runId: root.id, taskId: rootTask.id,
+        threadId: thread.id, messageId: message.id, interactive: true } } })
     const spec = { schemaVersion: 1 as const, objective: 'Explain eclipses',
       criteria: [{ id: 'answer', requirement: 'Explain lunar and solar eclipses', required: true }] }
     const goal = await createConversationGoal(prisma, context, { spec, sourceRunId: root.id })
@@ -57,6 +62,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.equal((await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'pause' })).state, 'paused')
     assert.equal((await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'stop' })).state, 'cancelled')
   } finally {
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: 'goal-fixture:' },
+      payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organization.id } } })
     await prisma.outcomeJob.deleteMany({ where: { organizationId: organization.id } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: user.id } })
@@ -87,7 +94,9 @@ databaseTest('database owner locks serialize overlapping root reservations and c
       goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000, maxWallMs: 100000 }) } })
     const results = await Promise.allSettled([1, 2].map(() => reserveGoalInference(prisma, {
       rootRunId: root.id, invocationId: randomUUID(), inputTokens: 10, maxOutputTokens: 50, activeMs: 1000 })))
-    assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
+    assert.equal(results.filter((r) => r.status === 'fulfilled').length, 2)
+    await assert.rejects(reserveGoalInference(prisma, { rootRunId: root.id, invocationId: randomUUID(),
+      inputTokens: 1, maxOutputTokens: 1, activeMs: 1 }), { code: 'GOAL_BUDGET_EXHAUSTED' })
     const task = await prisma.task.create({ data: { organizationId: organization.id, projectId: project.id,
       purpose: 'Answer', status: 'inbox' } })
     await assert.rejects(prisma.agentTicketWork.create({ data: { organizationId: organization.id,
