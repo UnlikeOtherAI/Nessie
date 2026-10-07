@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test, { before, after } from 'node:test'
+import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, GoalMetadataSchema } from '@nessie/schemas'
 import { createAgentRecord } from '../src/agent-create.js'
@@ -13,15 +13,11 @@ import { initialGoalBudget, reserveGoalInference, settleGoalInference } from '..
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-// These fixtures deliberately exercise the supported local installation authority.
-const uoa = { domain: process.env.UOA_DOMAIN, config: process.env.UOA_CONFIG_URL }
-before(() => { delete process.env.UOA_DOMAIN; delete process.env.UOA_CONFIG_URL })
-after(() => {
-  if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
-  if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
-})
-
 databaseTest('goal revisions retain original bytes, reject stale evidence and keep safe controls after revocation', async () => {
+  // This fixture exercises local installation authority independently of ambient CI UOA discovery.
+  const uoa = { domain: process.env.UOA_DOMAIN, config: process.env.UOA_CONFIG_URL }
+  delete process.env.UOA_DOMAIN
+  delete process.env.UOA_CONFIG_URL
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `goal-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `goal-${randomUUID()}@example.test`, displayName: 'Goal owner' } })
@@ -202,10 +198,16 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
+    if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
+    if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
   }
 })
 
 databaseTest('database owner locks serialize overlapping root reservations and cross-owner thread claims', async () => {
+  // This fixture exercises local installation authority independently of ambient CI UOA discovery.
+  const uoa = { domain: process.env.UOA_DOMAIN, config: process.env.UOA_CONFIG_URL }
+  delete process.env.UOA_DOMAIN
+  delete process.env.UOA_CONFIG_URL
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `goal-lock-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `goal-lock-${randomUUID()}@example.test`, displayName: 'Goal lock owner' } })
@@ -252,5 +254,7 @@ databaseTest('database owner locks serialize overlapping root reservations and c
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
+    if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
+    if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
   }
 })
