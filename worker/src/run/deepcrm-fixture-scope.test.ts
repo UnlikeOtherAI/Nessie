@@ -8,7 +8,8 @@ import {
 
 test('DeepCRM fixture memberships honor the selected team even when the person belongs to both', async () => {
   const { prisma } = fakeDeepCrmDb([])
-  for (const [teamId, projectId, channelId] of [[TEAM, PROJECT, CHANNEL], [OTHER_TEAM, OTHER_PROJECT, OTHER_CHANNEL]]) {
+  const scopes = [[TEAM, PROJECT, CHANNEL], [OTHER_TEAM, OTHER_PROJECT, OTHER_CHANNEL]] as const
+  for (const [teamId, projectId, channelId] of scopes) {
     const scope = await loadMcpRunScopeContext(prisma, actorContext({ actor: 'user' }), {
       agentKind: 'shared', selectedTeamId: teamId, channelId,
     })
