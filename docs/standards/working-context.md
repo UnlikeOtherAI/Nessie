@@ -85,3 +85,16 @@ its immutable ancestor for subsequent runs. Existing runs retain admitted pins.
 Interrupted experiments retain evidence/liability and require a fresh bounded
 experiment rather than replaying an uncertain trial. No live economics is claimed
 by these source contracts or structural tests.
+
+Paused and wound-down runs with a durable manifest write a bounded machine-owned
+checkpoint doorway without another paid note call. The exact assignment, view
+and evidence remain authoritative; the note never becomes their replacement.
+Explicit direct prompts preserve admitted whitespace instead of trimming it.
+
+Ordinary roots initialize their resolved finite run envelope before setup effects
+through the same root budget service used by Goal work. A new physical run can
+use a zero baseline only when its prior status is pending and it has no durable
+usage, physical tool calls or checkpoint. A child or recovered root with no
+authoritative allowance refuses further dispatch. Main tools and inline helpers
+share the root's pre-effect reservations. This is a technical envelope, not a
+second customer credit authority.
