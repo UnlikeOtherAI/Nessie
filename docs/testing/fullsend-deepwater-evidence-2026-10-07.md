@@ -76,4 +76,25 @@ An external id reserved by Ledger does not prove Water accepted the planner
 turn. There is no finished plan, launched report, completed research card,
 saved report or source verification to credit yet. The long request itself is
 used as the dialog title, which should be checked again after a planner title
-exists. The current progress state needs diagnosis rather than more launches.
+exists.
+
+### Diagnosis and cancellation
+
+Scoped Ledger diagnosis found that dispatch fails before its Water handoff.
+The job's origin product is Nessie; obtaining its compute grant requires the
+missing Nessie billing runtime credential. The generic transient-error path
+kept retrying that configuration failure. The reserved upstream id is not a
+provider acceptance receipt; no grant was delivered to Water.
+
+Root used Discard brief and confirmed Discard in the existing UI, once. Ledger
+persisted `cancelled` at `2026-10-07T10:03:12.495Z`, after 49 dispatch attempts;
+the scope turn settled `failed` with `job_terminal`. Nessie independently
+persisted `cancelled` at `2026-10-07T10:03:12.555Z`. Its `launchedAt`,
+`reportFileId` and `deliveredAt` remain null. No report exists to credit.
+
+The cancelled dialog displays both “This research was cancelled” and
+“DeepWater research planner is replying…”. Sol owns a terminal-state render
+guard and desktop/phone regression in the existing brief surface. Ledger's
+separate fix treats the missing runtime credential as a terminal configuration
+refusal, while preserving retries for ordinary transient provider failures.
+Neither fix is deployed or credited as production acceptance yet.

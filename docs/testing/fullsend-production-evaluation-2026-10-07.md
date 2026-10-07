@@ -187,6 +187,14 @@ goal while inspecting it; its run `79085191-2d8e-475e-ae30-167c046394c6` failed,
 and scoped database inspection found no Goal owner or OutcomeJob. No active
 Goal was left to stop. This harness error is excluded from acceptance results.
 
+The project-channel DeepWater brief was cancelled through its visible Discard
+flow after 49 unsuccessful planner dispatch attempts. Both Nessie and Ledger
+persisted cancellation; no Water grant, launched research or report was
+produced. A missing Nessie billing runtime credential caused the dispatch loop.
+The cancelled dialog still claimed its planner was replying; the existing
+surface now has a fix undergoing desktop/phone verification. Detailed IDs,
+timestamps and proof limits remain in the DeepWater evidence record.
+
 ## Approved ordinary employee scenarios
 
 These are fixed first-attempt requests. Send follow-ups separately, only when
