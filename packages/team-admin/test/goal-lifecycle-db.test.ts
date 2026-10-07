@@ -95,7 +95,7 @@ databaseTest('database owner locks serialize overlapping root reservations and c
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Goal locks' } })
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Goal locks' } })
     const channel = await prisma.channel.create({ data: { organizationId: organization.id,
-      projectId: project.id, teamId: team.id, label: 'Goal locks' } })
+      projectId: project.id, teamId: team.id, label: 'Goal locks', slug: 'goal-locks' } })
     const agent = await prisma.agent.create({ data: { organizationId: organization.id, name: 'Locks',
       role: 'assistant' } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
