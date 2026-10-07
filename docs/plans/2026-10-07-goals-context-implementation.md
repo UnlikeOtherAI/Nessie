@@ -142,8 +142,9 @@ pnpm --filter @nessie/worker exec eslint src test/db/context-evidence-read.test.
 pnpm exec turbo run typecheck build test:context-state --filter=@nessie/worker --concurrency=2
 ```
 
-Source is frozen at this tested commit; the final checklist-only commit adds no
-runtime changes. There are no running verification services owned by this tranche.
+That context baseline was frozen at the tested commit; later regression integration
+and the final source freeze are recorded below. No verification services remained
+from that baseline.
 The Mac performed source edits and Git operations only.
 
 The unchecked cross-tranche items above remain the orchestrator's integrated
@@ -157,7 +158,7 @@ takeover, and saves meaningful closed terminal work before pause. New physical
 Goal manifests reconcile original/current effective requirements; intermediate
 revisions remain exact source-gated evidence outside the active view. The actual
 controller/archive database fixture checks active bytes, immutable predecessor
-state and current-source revocation. Verification for this tranche is pending.
+state and current-source revocation. Final targeted proof is recorded below.
 
 At `a385611a5`, the Windows isolated database gate passed 96 compile/lint/type
 tasks. Context state passed 49 of 51 tests and existing-path integration passed
@@ -168,3 +169,52 @@ without a crash snapshot, completed effect replay, meaningful pause/Continue/rep
 work, source-gated archived Goal bytes, disclosure/memory paths and both 60-turn
 context strategies passed. Latest exact per-revision/instruction receipt checks
 and graceful explicit owner settlement are being verified separately.
+
+
+## Final context regression proof
+
+At `2b1fb6b88dfebb0354b8efd39f4457b7e087c516`, the isolated Windows verification
+worktree passed all 96 worker/team-admin lint, typecheck and build Turbo tasks.
+The sequential focused suites passed 65 Goal cases, 51 context-state cases and
+38 existing-path integration cases, with zero failures, cancellations or skips.
+`DATABASE_URL` and `NESSIE_DB_URL` selected the exclusive `sol_context_checkpoint`
+database, `TZ=UTC`, and the deterministic CI encryption fixture was exported.
+
+```text
+pnpm exec turbo run lint build typecheck --filter=@nessie/worker --filter=@nessie/team-admin --concurrency=2
+pnpm exec turbo run test:goals --filter=@nessie/worker --concurrency=2
+pnpm exec turbo run test:context-state --filter=@nessie/worker --concurrency=2
+pnpm exec turbo run test:context-integration --filter=@nessie/worker --concurrency=2
+```
+
+The actual approved outcome journey now passes through manager design, named
+specialist, temporary worker, canonical fan-in and the original chat. Admission
+consumes the longest matching prior projection, preventing a shorter raw prompt
+prefix from duplicating inherited tool exchanges. Duplicate tool-call validation
+remains strict. Component source receipts preserve the raw human task without
+parent-only instruction dependencies; new derived exchanges retain all exact
+admitted input dependencies, including an archived Goal revision. The isolated
+derived-block check denies access after its source is revoked.
+
+The first-use Goal runner cases passed creation, idempotent live binding, native
+answer and completion, waiting, blocking, live amendment and text-only provider
+Pause. The loop records observed usage and meaningful text before checking
+cancellation, pause and settled work, before review or new effects. Terminal
+capture retains the old admitted protected assignment during amendment without
+injecting the new specification. Pause, Continue, human reply, actual crash
+recovery without a crash snapshot, completed effect replay, ticket work,
+disclosure/memory gates and both 60-turn context strategies passed.
+
+Runtime source is frozen at `fdb038366`. The subsequent sibling-effect boundary
+contract (`f168b1ba3`) distinguishes a physical helper wait from queued sibling
+dispatch; Goal lifecycle forwards it through the same owner reader. Final shared
+sibling/fan-in changes are included in that source head. Their exact final combined
+verification belongs to the Goal owner and orchestrator, rather than being
+represented as part of the earlier `2b1fb6b88` gate. The final own commit changes
+only this evidence record. No server or verification job remains owned by this
+tranche. All source commits are pushed; PR creation and final integrated CI,
+browser and real-provider acceptance remain with the orchestrator.
+
+Learning is inactive. Mock-provider and database execution prove structure and
+durability; they do not establish model quality, actual provider caching, economic
+savings or deployment.
