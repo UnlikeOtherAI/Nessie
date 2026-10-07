@@ -36,7 +36,8 @@ export const admitGoalResume = async (tx: Prisma.TransactionClient, binding: Goa
       await writeGoalMetadata(tx, owner, metadata, row.goalRevision)
     }
   }
-  const root = await tx.run.findUniqueOrThrow({ where: { id: metadata.budgetRootRunId }, select: { goalBudgetState: true } })
+  const root = await tx.run.findUniqueOrThrow({ where: { id: metadata.budgetRootRunId },
+    select: { goalBudgetState: true } })
   if (goalView(owner, row.status, metadata).state !== 'active' || goalBudgetBlocker(root.goalBudgetState)) {
     throw new OutcomeJobError('GOAL_NOT_ACTIVE', 'Goal spending is suspended', 409)
   }

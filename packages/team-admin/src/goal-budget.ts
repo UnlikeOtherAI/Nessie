@@ -46,7 +46,8 @@ export const reserveGoalInference = async (prisma: PrismaClient, input: {
   const { root, budget, owner, metadata } = await lockedRoot(tx, input.rootRunId)
   const previous = budget.reservations.find((r) => r.invocationId === input.invocationId)
   if (previous) throw new GoalBudgetError('GOAL_INVOCATION_REPLAY', 'A dispatched invocation cannot be spent twice')
-  const state = goalView({ kind: root.goalOwnerKind as 'outcome_job' | 'ticket_work', id: owner.id }, owner.status, metadata).state
+  const state = goalView({ kind: root.goalOwnerKind as 'outcome_job' | 'ticket_work', id: owner.id },
+    owner.status, metadata).state
   if (state !== 'active') throw new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal spending is suspended')
   if (Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) {
     throw new GoalBudgetError('GOAL_WALL_LIMIT', 'The goal wall-clock allowance is exhausted')
@@ -63,7 +64,8 @@ export const reserveGoalInference = async (prisma: PrismaClient, input: {
   const completionReserve = input.child ? Math.min(4096, Math.floor(budget.limits.maxTokens / 10)) : 0
   const callReserve = input.child ? 1 : 0
   const timeReserve = input.child ? Math.min(60000, Math.floor(budget.limits.maxActiveMs / 10)) : 0
-  const boundedOutput = Math.min(requestedOutput, budget.limits.maxTokens - used.tokens - boundedInput - completionReserve)
+  const boundedOutput = Math.min(requestedOutput,
+    budget.limits.maxTokens - used.tokens - boundedInput - completionReserve)
   const boundedTime = Math.min(z.number().int().positive().parse(input.activeMs ?? 60000),
     budget.limits.maxActiveMs - used.activeMs - timeReserve)
   if (boundedOutput <= 0 || boundedTime <= 0 || used.calls + 1 + callReserve > budget.limits.maxCalls) {
@@ -123,7 +125,8 @@ export const reserveGoalToolCall = async (prisma: PrismaClient, input: {
 }): Promise<void> => prisma.$transaction(async (tx) => {
   const { root, budget, owner, metadata } = await lockedRoot(tx, input.rootRunId)
   const invocationId = `tool:${input.runId}:${input.toolCallId}`
-  if (goalView({ kind: root.goalOwnerKind as 'outcome_job' | 'ticket_work', id: owner.id }, owner.status, metadata).state !== 'active') {
+  if (goalView({ kind: root.goalOwnerKind as 'outcome_job' | 'ticket_work', id: owner.id }, owner.status,
+    metadata).state !== 'active') {
     throw new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal tool dispatch is suspended')
   }
   if (Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) {
@@ -147,7 +150,8 @@ export const goalBudgetBlocker = (raw: unknown): string | null => {
   if (budget.reservations.some((r) => r.state === 'unknown')) return 'Provider usage must be reconciled before spending'
   if (Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) return 'The goal wall-clock allowance is exhausted'
   const used = budget.reservations.reduce((sum, r) => ({ tokens: sum.tokens + r.tokens, calls: sum.calls + r.calls,
-    tools: sum.tools + r.toolCalls, activeMs: sum.activeMs + r.activeMs }), { tokens: 0, calls: 0, tools: 0, activeMs: 0 })
+    tools: sum.tools + r.toolCalls, activeMs: sum.activeMs + r.activeMs }), { tokens: 0, calls: 0,
+      tools: 0, activeMs: 0 })
   return used.tokens >= budget.limits.maxTokens || used.calls >= budget.limits.maxCalls
     || used.tools >= budget.limits.maxToolCalls || used.activeMs >= budget.limits.maxActiveMs
     ? 'The shared goal execution allowance is exhausted' : null

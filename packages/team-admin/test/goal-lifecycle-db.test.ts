@@ -18,7 +18,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Goal project' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Goal team' } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'owner' } })
-  const context = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
+  const context = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id,
+    roles: ['owner'] },
     tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
   try {
     const agent = await createAgentRecord(prisma, { organizationId: organization.id, ownerUserId: user.id,
@@ -53,7 +54,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 2, action: 'complete',
       evidence: [{ criterionId: 'answer', result: 'satisfied', evidence: { kind: 'answer', messageId: answer.id } }] },
     'model', root.id), { code: 'GOAL_EVIDENCE_INVALID' })
-    await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 1, action: 'pause' }), { code: 'GOAL_REVISION_CHANGED' })
+    await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 1, action: 'pause' }),
+      { code: 'GOAL_REVISION_CHANGED' })
     await prisma.message.update({ where: { id: message.id }, data: { deletedAt: new Date() } })
     await assert.rejects(loadGoalAssignment(prisma, context, goal.owner, 2), { code: 'GOAL_SOURCE_REVOKED' })
     const safe = await getGoal(prisma, context, goal.owner)
@@ -77,11 +79,14 @@ databaseTest('database owner locks serialize overlapping root reservations and c
   const user = await prisma.user.create({ data: { email: `goal-lock-${randomUUID()}@example.test` } })
   try {
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Goal locks' } })
-    const channel = await prisma.channel.create({ data: { organizationId: organization.id, projectId: project.id, name: 'Goal locks' } })
-    const agent = await prisma.agent.create({ data: { organizationId: organization.id, name: 'Locks', role: 'assistant' } })
+    const channel = await prisma.channel.create({ data: { organizationId: organization.id,
+      projectId: project.id, name: 'Goal locks' } })
+    const agent = await prisma.agent.create({ data: { organizationId: organization.id, name: 'Locks',
+      role: 'assistant' } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
     const root = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
-    const metadata = GoalMetadataSchema.parse({ revisions: [{ revision: 1, spec: { schemaVersion: 1, objective: 'Answer',
+    const metadata = GoalMetadataSchema.parse({ revisions: [{ revision: 1, spec: { schemaVersion: 1,
+      objective: 'Answer',
       criteria: [{ id: 'answer', requirement: 'Answer', required: true }] }, bytes: 'Answer', sha256: 'a'.repeat(64),
       sourceLineage: { sourceRunId: root.id, sourceMessageId: randomUUID(), basis: [], privateSources: [] },
       authorizedByUserId: user.id, admittedAt: new Date().toISOString() }], budgetRootRunId: root.id,
@@ -91,7 +96,8 @@ databaseTest('database owner locks serialize overlapping root reservations and c
       goalRevision: 1, goalMetadata: metadata } })
     await prisma.run.update({ where: { id: root.id }, data: { goalOwnerKind: 'outcome_job', goalOwnerId: owner.id,
       goalRevision: 1, goalBudgetRootRunId: root.id,
-      goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000, maxWallMs: 100000 }) } })
+      goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2,
+        maxActiveMs: 10000, maxWallMs: 100000 }) } })
     const results = await Promise.allSettled([1, 2].map(() => reserveGoalInference(prisma, {
       rootRunId: root.id, invocationId: randomUUID(), inputTokens: 10, maxOutputTokens: 50, activeMs: 1000 })))
     assert.equal(results.filter((r) => r.status === 'fulfilled').length, 2)

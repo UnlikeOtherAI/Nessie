@@ -9,10 +9,12 @@ import { loadGoalAssignment } from '@nessie/team-admin'
 
 const Create = z.object({ spec: GoalSpecSchema }).strict()
 const Get = z.object({ owner: GoalOwnerSchema.optional() }).strict()
-const Update = UpdateGoalSchema.extend({ owner: GoalOwnerSchema.optional(), answer: z.string().min(1).max(16000).optional() })
+const Update = UpdateGoalSchema.extend({ owner: GoalOwnerSchema.optional(),
+  answer: z.string().min(1).max(16000).optional() })
 const boundOwner = async (context: BuiltinToolRuntimeContext) => {
   const run = await context.prisma.run.findUniqueOrThrow({ where: { id: context.run.id } })
-  return run.goalOwnerId && run.goalOwnerKind ? GoalOwnerSchema.parse({ kind: run.goalOwnerKind, id: run.goalOwnerId }) : null
+  return run.goalOwnerId && run.goalOwnerKind ? GoalOwnerSchema.parse({ kind: run.goalOwnerKind,
+    id: run.goalOwnerId }) : null
 }
 const result = (name: string, value: unknown): ToolExecutionResult => ({
   toolName: name, inputSummary: 'explicit goal', outputPreview: JSON.stringify(value),
@@ -58,7 +60,8 @@ export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
   if (args.answer && args.action === 'complete' && context.runContext) {
     const message = await createAgentMessage(context.prisma, context.runContext, {
       agentId: context.agentId, content: args.answer, role: 'assistant', threadId: context.run.threadId,
-      metadata: { goalOwnerKind: owner.kind, goalOwnerId: owner.id, goalRevision: args.revision, runId: context.run.id },
+      metadata: { goalOwnerKind: owner.kind, goalOwnerId: owner.id, goalRevision: args.revision,
+        runId: context.run.id },
     })
     await publishMessageCreated(context.realtimeTransport, context.runContext, {
       content: message.content, messageId: message.id, role: 'assistant',

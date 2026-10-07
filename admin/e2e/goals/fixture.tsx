@@ -28,7 +28,8 @@ const client = {
     const key = path.split('/').at(-1)!
     const goal = goals.get(key)!
     const state = body.action === 'pause' ? 'paused' : body.action === 'stop' ? 'cancelled' : 'active'
-    const next = { ...goal, state, canPause: state === 'active', canResume: state === 'paused', canStop: state !== 'cancelled' }
+    const next = { ...goal, state, canPause: state === 'active', canResume: state === 'paused',
+      canStop: state !== 'cancelled' }
     goals.set(key, next as GoalView)
     return next
   },
