@@ -36,7 +36,7 @@ runDatabaseTest('canonical agent save persists strategy while queue admission fr
     assert.equal((await pipeline.prisma.run.findUniqueOrThrow({ where: { id: seeded.runId } })).contextStrategy,
       'agent_managed')
     await pipeline.prisma.agent.update({ where: { id: scope.agentId }, data: {
-      systemManaged: true, contextStrategy: 'agent_managed',
+      systemManaged: true, ownerUserId: null, contextStrategy: 'agent_managed',
     } })
     assert.equal((await read())?.config.contextStrategy, 'standard')
     await assert.rejects(updateAgentRecord(pipeline.prisma, scope.agentId, actor, {
