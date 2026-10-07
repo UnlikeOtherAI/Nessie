@@ -43,11 +43,12 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
   }
   await page.route('**/api/teams', directoryRoute)
   const previous = await call('/api/themes', { token })
-  for (const theme of previous.themes) if (['Škoda Auto', 'Digiteq Automotive'].includes(theme.manifest.name)) {
+  for (const theme of previous.themes) if (['Škoda Auto', 'Škoda Light', 'Škoda Dark', 'Digiteq Automotive'].includes(theme.manifest.name)) {
     await call(`/api/themes/${theme.id}?scope=${theme.scope}`, { token, method: 'DELETE' })
   }
   for (const [file, name, accent] of [
-    ['skoda-auto', 'Škoda Auto', 'rgb(14, 58, 47)'],
+    ['skoda-auto', 'Škoda Light', 'rgb(14, 58, 47)'],
+    ['skoda-dark', 'Škoda Dark', 'rgb(14, 58, 47)'],
     ['digiteq-automotive', 'Digiteq Automotive', 'rgb(171, 193, 237)'],
   ]) {
     await page.goto(`${ADMIN_URL}/settings/appearance`)
@@ -80,11 +81,61 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
       const switcher = desktop.getByRole('button', { name: 'Switch team', exact: true }).first()
       await switcher.locator('img').waitFor(); await switcher.locator('img').evaluate((image) => image.decode())
       assert.match(await switcher.locator('img').getAttribute('src'), /^data:image\/png;base64,/)
-      await desktop.screenshot({ path: resolve(REPO_ROOT, `docs/examples/themes/${file}-channels.png`) })
+      if (file.startsWith('skoda-')) {
+        const colors = await desktop.evaluate(() => {
+          const root = getComputedStyle(document.documentElement)
+          const nav = getComputedStyle(document.querySelector('.admin-topbar'))
+          const sidebar = getComputedStyle(document.querySelector('.resizable-sidebar > aside'))
+          const body = getComputedStyle(document.querySelector('#admin-shell-main'))
+          return { main: root.getPropertyValue('--main').trim(), text: root.getPropertyValue('--tx').trim(),
+            rail: nav.getPropertyValue('--rail').trim(), sidebar: nav.getPropertyValue('--sb').trim(),
+            navText: nav.getPropertyValue('--tx').trim(), scheme: nav.colorScheme,
+            bodyBackground: body.backgroundColor, sidebarBackground: sidebar.backgroundColor,
+            sidebarText: sidebar.color }
+        })
+        assert.equal(colors.main, 'rgb(255, 255, 255)')
+        assert.equal(colors.bodyBackground, 'rgb(255, 255, 255)')
+        if (file === 'skoda-dark') {
+          assert.equal(colors.rail, 'rgb(0, 39, 29)'); assert.equal(colors.sidebar, 'rgb(14, 58, 47)')
+          assert.equal(colors.navText, 'rgb(255, 255, 255)'); assert.equal(colors.scheme, 'dark')
+          assert.equal(colors.sidebarBackground, 'rgb(14, 58, 47)'); assert.equal(colors.sidebarText, 'rgb(255, 255, 255)')
+        } else assert.equal(colors.scheme, 'light')
+        await switcher.click()
+        const menu = desktop.getByRole('menu', { name: 'Teams', exact: true })
+        await menu.waitFor()
+        const menuText = await menu.evaluate((element) => getComputedStyle(element).getPropertyValue('--tx').trim())
+        assert.equal(menuText, colors.text, 'body portal retains surface text palette')
+        await desktop.keyboard.press('Escape')
+        await desktop.screenshot({ path: resolve(out, `${file}-desktop-regression.png`) })
+        await desktop.getByRole('button', { name: 'Turn on focus mode', exact: true }).filter({ visible: true }).click()
+        await desktop.waitForFunction(() => getComputedStyle(document.querySelector('.admin-topbar'))
+          .getPropertyValue('--rail').trim() === 'rgb(36, 36, 36)')
+        await desktop.getByRole('button', { name: 'Turn off focus mode', exact: true }).filter({ visible: true }).click()
+        await desktop.waitForFunction((rail) => getComputedStyle(document.querySelector('.admin-topbar'))
+          .getPropertyValue('--rail').trim() === rail, colors.rail)
+      }
       assert.deepEqual(errors, [])
     } finally { await desktopContext.close() }
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`${ADMIN_URL}/channels`)
+    if (file.startsWith('skoda-')) {
+      const rail = file === 'skoda-dark' ? 'rgb(0, 39, 29)' : 'rgb(217, 235, 217)'
+      const headerColors = await page.locator('.phone-contextual-root > header').filter({ visible: true })
+        .evaluate((header) => ({ background: getComputedStyle(header).backgroundColor,
+          text: getComputedStyle(header).color }))
+      assert.equal(headerColors.background, rail)
+      if (file === 'skoda-dark') assert.equal(headerColors.text, 'rgb(255, 255, 255)')
+      await call('/api/auth/me/preferences', { token, method: 'PATCH', body: { focusModeEnabled: true } })
+      await page.reload()
+      await page.waitForFunction(() => [...document.querySelectorAll('.phone-contextual-root > header')]
+        .some((header) => header.getBoundingClientRect().width > 0
+          && getComputedStyle(header).backgroundColor === 'rgb(255, 255, 255)'))
+      await call('/api/auth/me/preferences', { token, method: 'PATCH', body: { focusModeEnabled: false } })
+      await page.reload()
+      await page.waitForFunction((rail) => [...document.querySelectorAll('.phone-contextual-root > header')]
+        .some((header) => header.getBoundingClientRect().width > 0
+          && getComputedStyle(header).backgroundColor === rail), rail)
+    }
     await page.getByRole('button', { name: 'Switch team', exact: true }).filter({ visible: true }).click()
     await page.getByRole('menu', { name: 'Teams', exact: true }).getByAltText(name, { exact: true }).waitFor()
     await page.screenshot({ path: resolve(out, `${file}-phone-menu.png`) })
@@ -115,8 +166,27 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
     await page.goto(`${ADMIN_URL}/settings/appearance`)
     await page.getByRole('group', { name: 'Admin theme', exact: true }).getByText('Forest', { exact: true }).click()
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'forest')
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.admin-topbar'))
+      .getPropertyValue('--rail').trim() === 'rgb(10, 22, 15)')
     assert.equal(await page.locator(`img[alt="${name}"]`).filter({ visible: true }).count() > 0, true)
     assert.equal(await page.locator('header').getByAltText(name, { exact: true }).count(), 0)
+    if (file.startsWith('skoda-')) {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto(`${ADMIN_URL}/channels`)
+      await page.waitForFunction(() => [...document.querySelectorAll('.phone-contextual-root > header')]
+        .some((header) => header.getBoundingClientRect().width > 0
+          && getComputedStyle(header).backgroundColor === 'rgb(10, 22, 15)'))
+      if (file === 'skoda-dark') {
+        await call('/api/auth/me/preferences', { token, method: 'PATCH', body: { theme: 'nessie' } })
+        await page.reload()
+        await page.waitForFunction(() => [...document.querySelectorAll('.phone-contextual-root > header')]
+          .some((header) => header.getBoundingClientRect().width > 0
+            && getComputedStyle(header).backgroundColor === 'rgb(11, 23, 42)'))
+        await page.screenshot({ path: resolve(out, 'nessie-phone-root.png') })
+      }
+      await page.setViewportSize({ width: 1440, height: 1000 })
+      await page.goto(`${ADMIN_URL}/settings/appearance`)
+    }
     await selectTheme(name)
     await page.getByRole('button', { name: `Delete ${name}`, exact: true }).click()
     await page.getByRole('button', { name: 'Delete', exact: true }).click()

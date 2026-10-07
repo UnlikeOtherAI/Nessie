@@ -187,10 +187,11 @@ test('the navigational palette is scoped with the chrome it borrows', () => {
 
   // In the default theme the navy palette exists only on the chrome, so the
   // page has to be listed with the topbar and the sidebars to reach it.
-  assert.match(
-    styles,
-    /:where\(\[data-theme="nessie"\]\) \.admin-nav-surface:not\(\.focus-mode \*\):not\(\.overlays-focus-mode \*\)/,
-  )
+  const navigationStart = styles.indexOf(':where([data-theme="nessie"], [data-theme^="custom:"])')
+  assert.notEqual(navigationStart, -1)
+  const navigationScope = styles.slice(navigationStart, styles.indexOf(' {', navigationStart))
+  assert.match(navigationScope, /\.admin-nav-surface/)
+  assert.match(navigationScope, /\.focus-mode, \.focus-mode \*, \.overlays-focus-mode, \.overlays-focus-mode \*/)
   // Focus mode is monochrome by contract; the tiles give up their hues too.
   assert.match(styles, /\.focus-mode \.project-nav-tile,/)
   // Every tone resolves to a token — no raw colour on this surface.

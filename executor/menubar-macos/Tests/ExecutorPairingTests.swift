@@ -25,22 +25,22 @@ final class ExecutorPairingTests: XCTestCase {
         }
     }
 
-    func testConfirmationCannotRenderWithoutItsNamedOrganisationAndPinnedClaim() throws {
-        let confirmation: [String: Any] = [
-            "status": "confirmation", "organizationName": "UnlikeOtherAI", "teamName": "Platform",
-            "fingerprint": "SHA256:machine-key", "claimDigest": "reviewed-claim",
+    func testThereIsNoConfirmationStepOnThisMac() {
+        // The claim in Nessie completes the pairing; the runtime never asks here.
+        XCTAssertThrowsError(try decode([
+            "status": "confirmation", "organizationName": "UnlikeOtherAI", "fingerprint": "SHA256:machine-key",
             "expiresAt": "2026-09-21T12:00:00Z"
-        ]
-        let state = try decode(confirmation)
+        ]))
+    }
+
+    func testAClaimedCodeReadsPairedWithTheTeamThatTookThisMac() throws {
+        let state = try decode([
+            "status": "paired", "organizationName": "UnlikeOtherAI", "teamName": "Platform",
+            "executorId": "team-0", "fingerprint": "SHA256:machine-key", "expiresAt": "2026-09-21T12:00:00Z"
+        ])
+        XCTAssertTrue(state.isPaired)
+        XCTAssertFalse(state.isPending)
         XCTAssertEqual(state.connectionName, "UnlikeOtherAI, in the Platform team")
-        XCTAssertEqual(state.claimDigest, "reviewed-claim")
-        XCTAssertTrue(state.isPending)
-        XCTAssertFalse(state.isPaired)
-        for required in ["organizationName", "fingerprint", "claimDigest", "expiresAt"] {
-            var payload = confirmation
-            payload.removeValue(forKey: required)
-            XCTAssertThrowsError(try decode(payload), required)
-        }
     }
 
     func testPairedConnectionUsesLiveNamesWithoutRequiringAPendingCode() throws {

@@ -97,7 +97,7 @@ pub fn run(arguments: &[String], input: Option<&serde_json::Value>) -> Result<se
     if bytes.len() > 1_048_576 { return Err("The executor response was too large.".into()); }
     // connect/configure print human-readable acknowledgements; only their success matters.
     if !matches!(arguments.first().map(String::as_str),
-        Some("describe" | "pairing-start" | "pairing-status" | "pairing-confirm" | "pairing-cancel" | "unpair")) {
+        Some("describe" | "pairing-start" | "pairing-status" | "pairing-cancel" | "unpair")) {
         return Ok(serde_json::Value::Null);
     }
     serde_json::from_slice(&bytes).map_err(|_| "The local executor returned an invalid response.".into())

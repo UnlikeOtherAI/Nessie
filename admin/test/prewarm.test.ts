@@ -235,7 +235,7 @@ test('navigating rows prewarm before the click', () => {
     'admin/src/components/shared/sidebar-menu/SidebarMenuRow.tsx',
     'admin/src/components/features/knowledge/finder/FinderRootColumn.tsx',
     'admin/src/components/features/agents/AgentsTable.tsx',
-    'admin/src/components/features/executors/ExecutorsTable.tsx',
+    'admin/src/components/features/executors/home/ComputersTable.tsx',
     'admin/src/components/features/apps/AppCard.tsx',
     'admin/src/components/features/agent-store/AgentListingCard.tsx',
     'admin/src/pages/project/ProjectDashboardsTab.tsx',

@@ -41,9 +41,11 @@ export const useExecutorSessionView = (executorId: string, sessionId: string) =>
   })
 }
 
-export const useExecutorCodingSessions = (executorId: string) => {
+/** `enabled` is the reader's standing: only the machine's administrators are answered. */
+export const useExecutorCodingSessions = (executorId: string, enabled = true) => {
   const apiClient = useApiClient()
   return useQuery({
+    enabled,
     // One machine's sessions are never listed, or closed, from another's page.
     placeholderData: undefined,
     queryKey: executorKeys.codingSessions(executorId),

@@ -80,9 +80,11 @@ export const useOwnExecutorLeases = (threadId?: string) => {
   })
 }
 
-export const useExecutorMachineLeases = (executorId: string) => {
+/** `enabled` is the reader's standing: only the machine's administrators are answered. */
+export const useExecutorMachineLeases = (executorId: string, enabled = true) => {
   const apiClient = useApiClient()
   return useQuery({
+    enabled,
     // One machine's leases are never listed, or ended, from another's page.
     placeholderData: undefined,
     queryKey: executorKeys.machineLeases(executorId),

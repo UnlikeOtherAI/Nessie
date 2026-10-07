@@ -40,7 +40,7 @@ export const ExecutorPairingClaimSchema = z.object({
   team: NamedReference.nullable(), scope: ExecutorScopeSchema, claimDigest: Digest,
 }).strict()
 export const ExecutorPairingPollResponseSchema = z.object({
-  status: z.enum(['waiting', 'awaiting_confirmation', 'confirmed', 'rejected', 'expired']),
+  status: z.enum(['waiting', 'confirmed', 'rejected', 'expired']),
   pairingId: z.string().uuid(), fingerprint: Digest, expiresAt: z.string().datetime(),
   claim: ExecutorPairingClaimSchema.optional(),
 }).strict()
@@ -54,7 +54,7 @@ export const ExecutorPairingClaimRequestSchema = z.object({
   scope: ExecutorScopeSchema, teamId: z.string().min(1).max(200).nullable(),
 }).strict()
 export const ExecutorPairingClaimResponseSchema = z.object({
-  executorId: z.string().uuid(), pairingId: z.string().uuid(), status: z.literal('awaiting_confirmation'),
+  executorId: z.string().uuid(), pairingId: z.string().uuid(), status: z.literal('confirmed'),
 }).strict()
 export const ExecutorPairingOptionsSchema = z.object({
   organization: NamedReference,

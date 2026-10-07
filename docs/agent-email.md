@@ -5,7 +5,7 @@ so people can CC an agent into an email thread and it can reply. This is the
 operator guide: AWS setup, configuration, verification and the operating rules.
 
 Design and invariants: [plans/2026-09-02-agent-email.md](plans/2026-09-02-agent-email.md)
-and `CLAUDE.md` → "Agent email". Deployment overview:
+and `AGENTS.md` → "Agent email". Deployment overview:
 [deployment/configuration.md](deployment/configuration.md) → "Agent email (Amazon SES)".
 
 Amazon SES is integrated **directly**: the deployment's own SES account sends

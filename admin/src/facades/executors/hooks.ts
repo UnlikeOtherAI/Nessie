@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { z } from 'zod'
 import { useMutation } from '../../providers/useContentMutation'
 import {
   ExecutorAccessChangeRequestSchema,
@@ -6,7 +7,6 @@ import {
   type ExecutorSsoVerification,
   ExecutorAccessChangeResponseSchema,
   ExecutorAvailabilityResponseSchema,
-  ExecutorRecordResponseSchema,
   ExecutorRunLaunchResponseSchema,
   ExecutorWorkspaceReviewRecordResponseSchema,
   ExecutorWorkspacePromotionRecordResponseSchema,
@@ -20,6 +20,7 @@ import {
 import type { ApiClient } from '../../lib/api-client'
 import { threadKeys } from '../threads/keys'
 import { usePagedList, type PagedResponse } from '../pagination/usePagedList'
+import { ExecutorListRecordSchema } from './computers'
 import { executorKeys } from './keys'
 import { ExecutorAccessViewWithLocalMcpSchema } from './local-mcp'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -39,7 +40,7 @@ export const useExecutors = (projectId?: string, enabled = true) => {
         return current && current.updatedAt > record.updatedAt ? current : record
       })
     },
-    queryFn: async () => ExecutorRecordResponseSchema.array().parse(
+    queryFn: async () => ExecutorListRecordSchema.array().parse(
       await apiClient.get(projectId ? `/api/executors?projectId=${projectId}` : '/api/executors'),
     ),
   })
@@ -268,11 +269,14 @@ export const useRejectExecutorAccessChange = () => {
   })
 }
 
-export const useExecutorList = (ownership?: 'mine' | 'shared') => usePagedList<ExecutorRecordResponse>({
-  path: '/api/executors', queryKey: executorKeys.index, schema: ExecutorRecordResponseSchema.array(),
-  params: { index: '1', ...(ownership ? { ownership } : {}) }, scope: ownership ?? 'all',
+export type ExecutorListRecord = z.infer<typeof ExecutorListRecordSchema>
+
+/** The Computers list: every computer the reader may use, a page at a time, each saying how they reach it. */
+export const useExecutorList = () => usePagedList<ExecutorListRecord>({
+  path: '/api/executors', queryKey: executorKeys.index, schema: ExecutorListRecordSchema.array(),
+  params: { index: '1' }, scope: 'all',
   structuralSharing: (previous, next) => {
-    const old = previous as PagedResponse<ExecutorRecordResponse[]> | undefined
+    const old = previous as PagedResponse<ExecutorListRecord[]> | undefined
     return { ...next, data: next.data.map((record) => {
       const current = old?.data.find((entry) => entry.id === record.id)
       return current && current.updatedAt > record.updatedAt ? current : record
