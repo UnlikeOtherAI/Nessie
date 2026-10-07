@@ -10,7 +10,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { z } from 'zod'
 import { estimateMessagesTokens, groupMessages, trimConversationToFit } from '../context-management.js'
 import { runContextCompaction } from '../context-compaction.js'
-import { goalContextBlocks, inheritProtectedRunContext, readRunGoalAssignment, runContextScope } from './context-assignment.js'
+import { goalAttachedInstructionContext, goalContextBlocks, inheritProtectedRunContext, readRunGoalAssignment, runContextScope } from './context-assignment.js'
 import { currentContextSourceReceipt, authorizeContextSources } from './context-source-authority.js'
 import {
   commitContextView, ContextDurabilityError, readContextEvidence, readContextView, retainContextEvidence,
@@ -48,12 +48,17 @@ const messageHash = (messages: ProviderMessage[]): string => hashJsonValue(messa
 
 /** One admission/evidence/assembly path; Standard and Agent-managed differ only in edit policy. */
 export const createRunContextController = async (deps: ExecutionDependencies,
-  payload: RunExecuteJobPayload, context: RunContext) => {
-  let view = await readContextView(deps.prisma, context.run.id)
+  payload: RunExecuteJobPayload, context: RunContext, options: {
+    contextKey?: string;
+    inherited?: Awaited<ReturnType<typeof inheritProtectedRunContext>>;
+  } = {}) => {
+  const contextKey = options.contextKey ?? 'root'
+  let view = await readContextView(deps.prisma, context.run.id, contextKey)
   const strategy = context.run.contextStrategy ?? 'standard'
   const policy = await loadRunContextPolicy(deps.prisma, context)
-  const scope = runContextScope(payload, context)
-  const inherited = view ? null : await inheritProtectedRunContext(deps, payload, context)
+  const scope = { ...runContextScope(payload, context),
+    work: contextKey === 'root' ? context.run.id : `${context.run.id}:${contextKey}` }
+  const inherited = view ? null : options.inherited ?? await inheritProtectedRunContext(deps, payload, context)
   let goal = await readRunGoalAssignment(deps, payload, context, view?.goalRevision)
   let lastProjection: { hash: string; length: number } | null = null
   const receiptsFor = (state: StoredContextView): typeof state.sourceReceipts => {
@@ -93,14 +98,14 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const save = async (next: StoredContextView): Promise<void> => {
     const spans = new Map((next.spanSources ?? []).map(span => [span.source.id, span]))
     for (const block of next.manifest.blocks) {
-      block.evidenceRef ??= await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id,
+      block.evidenceRef ??= await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
         payload: { id: block.id, messages: block.messages }, sourceReceipts: next.sourceReceipts })
       const content = block.messages.map(message => message.content ?? '').join('\n')
       spans.set(`block:${block.id}`, { source: { id: `block:${block.id}`, version: block.hash,
         hash: hashContextContent(content) }, dependencies: block.sources, evidenceRef: block.evidenceRef, length: content.length })
     }
     next.spanSources = [...spans.values()]
-    await commitContextView(deps.prisma, context.run.id, view?.manifest.revision ?? 0, next)
+    await commitContextView(deps.prisma, context.run.id, view?.manifest.revision ?? 0, next, contextKey)
     view = next
   }
   const admitGroups = async (messages: ProviderMessage[], initial: boolean): Promise<ContextBlock[]> => {
@@ -117,7 +122,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const normalized: ProviderMessage[] = group.map(message => message.role === 'system' && !platform
         ? { content: message.content, role: 'user' } : structuredClone(message))
       const id = `group:${hashContextContent(JSON.stringify(normalized))}:${view?.manifest.revision ?? 0}:${offset}`
-      const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id,
+      const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
         payload: { id, messages: normalized }, sourceReceipts: [receipt] })
       blocks.push(admitContextBlock({ id, messages: normalized, scope,
         kind: platform ? adapter === 'global_catalogue' ? 'directory' : 'instructions' : protectedRequest ? (initial ? 'request' : 'amendment') : 'exchange',
@@ -131,20 +136,21 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     await refreshGoal()
     if (!goal || !view) return
     const receipt = currentContextSourceReceipt(context)
-    const blocks = goalContextBlocks(goal, scope, [receipt])
+    const attached = await goalAttachedInstructionContext(deps, payload, context, goal, scope)
+    const blocks = [...attached.blocks, ...goalContextBlocks(goal, scope, [receipt])]
       .filter(block => !view!.manifest.blocks.some(existing => existing.id === block.id && existing.hash === block.hash))
     if (!blocks.length) return
     const priorProjection = view.priorProjection ?? lastProjection
       ?? { hash: messageHash(projected(view.manifest)), length: projected(view.manifest).length }
     await save({ ...view, goalRevision: goal.revision, priorProjection,
-      sourceReceipts: [...view.sourceReceipts, receipt], manifest: createContextManifest({ ...view.manifest,
+      sourceReceipts: [...view.sourceReceipts, ...attached.sourceReceipts, receipt], manifest: createContextManifest({ ...view.manifest,
         revision: view.manifest.revision + 1, blocks: [...view.manifest.blocks, ...blocks] }) })
   }
   context.admitProviderContext = async messages => {
     await ensureGoalBlocks()
     if (!view) throw new ContextDurabilityError('Provider input requires an admitted assignment')
     await authorize(view)
-    const missing = view.manifest.blocks.filter(block => ['request', 'assignment', 'amendment'].includes(block.kind)
+    const missing = view.manifest.blocks.filter(block => block.retention === 'protected' && block.kind !== 'directory'
       && !groupMessages(messages).some(group => messageHash(group) === block.hash))
       .flatMap(block => block.messages.map(message => coverProviderInputComponent(structuredClone(message), 'managed_view')))
     if (!missing.length) return messages
@@ -158,7 +164,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     const receipt = currentContextSourceReceipt(context)
     if (!view) {
       const sources = [...(inherited?.sourceReceipts ?? []), receipt]
-      const goals = goal ? goalContextBlocks(goal, scope, [receipt]) : []
+      const attached = goal ? await goalAttachedInstructionContext(deps, payload, context, goal, scope) : null
+      sources.push(...(attached?.sourceReceipts ?? []))
+      const goals = goal ? [...(attached?.blocks ?? []), ...goalContextBlocks(goal, scope, [receipt])] : []
       const incoming = await admitGroups(messages, true)
       const inheritedBlocks = (inherited?.blocks ?? []).filter(block => !goals.some(next => next.id === block.id))
       const blocks = [...incoming.filter(block => block.retention === 'protected'), ...inheritedBlocks,
@@ -195,7 +203,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       if (selection.type !== 'span') continue
       const span = view?.spanSources?.find(item => item.source.id === selection.sourceId)
       if (!span) throw new ContextDurabilityError('Span names an unadmitted source')
-      const evidence = await readContextEvidence({ prisma: deps.prisma, runId: context.run.id,
+      const evidence = await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
         evidenceId: span.evidenceRef, authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
       const messages = z.object({ messages: z.array(z.object({ content: z.string().nullable() }).passthrough()) })
         .parse(evidence).messages
@@ -204,7 +212,16 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     }
     return texts
   }
-  const editedView = async (edit: ManagedContextEdit): Promise<ContextManifest> => applyManagedContextEdit({
+  const editedView = async (edit: ManagedContextEdit): Promise<ContextManifest> => {
+    const retained = new Set(edit.blocks.filter(block => block.type === 'retain').map(block => block.id))
+    for (const block of view!.manifest.blocks.filter(block => block.retention === 'editable' && !retained.has(block.id))) {
+      if (!block.evidenceRef) throw new ContextDurabilityError('Evidence did not commit before eviction')
+      const evidence = await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
+        evidenceId: block.evidenceRef, authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
+      if (!evidence || typeof evidence !== 'object' || !('messages' in evidence)
+        || hashJsonValue(evidence.messages) !== block.hash) throw new ContextDurabilityError('Evicted group evidence does not resolve')
+    }
+    return applyManagedContextEdit({
     manifest: view!.manifest, edit, admittedTexts: await textSourcesForEdit(edit),
     invocationSources: [...view!.manifest.blocks.flatMap(block => block.sources),
       ...(view!.spanSources ?? []).filter(span => view!.manifest.blocks.some(block => span.source.id === `block:${block.id}`))
@@ -212,6 +229,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     archivedBlockIds: new Set(view!.manifest.blocks.filter(block => block.evidenceRef).map(block => block.id)),
     maxNoteBytes: policy.maxNoteBytes, maxBlocks: policy.maxBlocks,
   })
+  }
   const maintain = async (messages: ProviderMessage[], targetTokens: number,
     generateNote: (prompt: string) => Promise<string | null>,
     generateEdit: (messages: ProviderMessage[]) => Promise<string>): Promise<ProviderMessage[]> => {
@@ -264,7 +282,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     await authorize(view)
     if (args.action === 'inspect') return { output: JSON.stringify({ ...inspectManagedContext(view.manifest), spanSources: view.spanSources }), success: true }
     if (args.action === 'evidence' && typeof args.evidenceId === 'string') return { success: true,
-      output: JSON.stringify(await readContextEvidence({ prisma: deps.prisma, runId: context.run.id,
+      output: JSON.stringify(await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
         evidenceId: args.evidenceId, authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })) }
     if (args.action !== 'edit' || strategy !== 'agent_managed') return { output: 'This context action is unavailable.', success: false }
     const edit: ManagedContextEdit = EditSchema.parse({ expectedRevision: args.expectedRevision, blocks: args.blocks })
