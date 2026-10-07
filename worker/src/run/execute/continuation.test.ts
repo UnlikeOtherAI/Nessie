@@ -244,7 +244,7 @@ const continuationOf = (attempt: number): RunAutoContinuationJobPayload => ({
   },
 })
 
-const slotWith = (input: { busy: boolean; consumedByRunId: string | null }) => {
+const slotWith = (input: { busy: boolean; consumedByRunId: string | null; goalOwned?: boolean }) => {
   const statements: Array<{ values?: unknown[] }> = []
   const created: unknown[] = []
   const tx = {
@@ -259,7 +259,8 @@ const slotWith = (input: { busy: boolean; consumedByRunId: string | null }) => {
         return { id: '00000000-0000-4000-8000-0000000000b1' }
       },
       findFirst: async () => (input.busy ? { id: '00000000-0000-4000-8000-0000000000b2' } : null),
-      findUniqueOrThrow: async () => ({ goalBudgetRootRunId: null, delegationRootRunId: null }),
+      findUniqueOrThrow: async () => ({ goalBudgetRootRunId: null, delegationRootRunId: null,
+        goalOwnerId: input.goalOwned ? 'goal-owner' : null, goalOwnerKind: input.goalOwned ? 'outcome_job' : null }),
     },
     runCheckpoint: {
       findUnique: async () => ({ consumedByRunId: input.consumedByRunId }),
@@ -311,4 +312,10 @@ test('a waiting continuation starts once its thread is free', async () => {
 test('only explicit goal binding permits automatic interactive checkpoint continuation', () => {
   assert.equal(shouldAutoContinue({ generation: 1, payload: payload(true) }), false)
   assert.equal(shouldAutoContinue({ generation: 100, payload: payload(true), goalBound: true }), true)
+})
+
+test('an old auto-continuation job cannot bypass newly admitted Goal ownership', async () => {
+  const slot = slotWith({ busy: false, consumedByRunId: null, goalOwned: true })
+  assert.equal(await startAutoContinuation(slot.prisma as never, continuationOf(1)), null)
+  assert.deepEqual(slot.created, [])
 })
