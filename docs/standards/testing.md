@@ -144,6 +144,14 @@ mechanisms, all in `.github/workflows/ci.yml`:
   (`scripts/ci-tests.mjs`: `legPassKey`), recorded as a `test-pass-<key>` cache
   entry when the leg passes.
 
+- **The app image's build** (`infrastructure/docker/Dockerfile.app`) reads the
+  same cache through the runner's network: its 36 lint and build tasks hash to
+  the same values inside Docker as on the runner, so they are restored rather
+  than compiled a second time (20 of that job's 26 minutes). A package whose
+  files differ in the Docker context misses and is built there. A root-level
+  file the context omits and no package hash covers would go unnoticed on a
+  hit; the nightly run builds the image without the cache.
+
 Two guards keep a replayed pass honest:
 
 - **Never on a developer machine.** A local database outlives the run and may
