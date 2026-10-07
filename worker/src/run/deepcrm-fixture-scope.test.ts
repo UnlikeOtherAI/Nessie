@@ -18,7 +18,7 @@ test('DeepCRM fixture memberships honor the selected team even when the person b
   }
 })
 
-test('DeepCRM fixture unattended ownership accepts its room and project, refusing sibling or foreign ownership', async () => {
+test('DeepCRM fixture unattended scope accepts owned resources and refuses sibling or foreign ownership', async () => {
   const { prisma } = fakeDeepCrmDb([])
   const actor = actorContext({ actor: 'agent', identity: null })
   const scopedActor = { ...actor, tenant: { ...actor.tenant, projectId: parseProjectId(PROJECT) } }
