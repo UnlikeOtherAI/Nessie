@@ -163,6 +163,10 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     } else if (input.action === 'resume') {
       if (view.state === 'active') return // Double Resume is an idempotent control.
       if (!view.canResume) throw new OutcomeJobError('GOAL_NOT_RESUMABLE', 'This goal cannot resume', 409)
+      const root = await tx.run.findUniqueOrThrow({ where: { id: goal.budgetRootRunId },
+        select: { goalBudgetState: true } })
+      const spendingBlocker = goalBudgetBlocker(root.goalBudgetState)
+      if (spendingBlocker) throw new OutcomeJobError('GOAL_NOT_RESUMABLE', spendingBlocker, 409)
       goal.suspension = null; goal.pausedAt = null; goal.noProgressTurns = 0
     } else if (input.action === 'amend') {
       if (!amendment) throw new OutcomeJobError('GOAL_AMENDMENT_REQUIRED',
