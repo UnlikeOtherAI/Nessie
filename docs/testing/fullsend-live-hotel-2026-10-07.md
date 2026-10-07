@@ -73,3 +73,17 @@ No hotel research, sources, tasks, forms, artifacts or workers ran. This is
 successful researcher creation and model-selection proof, followed by a
 pre-inference blocker. It cannot score the agent's feature choices. No external
 contact or real-world action was taken.
+
+## Retest preparation
+
+After preserving the failed baseline, the orchestrator opened To-dos, which
+correctly showed that the feature was disabled and linked to Settings. The
+existing **Enable to-dos for this agent** switch was saved and its database
+value became true. This makes the requested capability available for the next
+unchanged ordinary request; it is test setup, not spontaneous feature-use proof.
+The model, effort and Standard context selection remain as created.
+
+Read-only diagnosis matched the failed provider-wire hash without logging the
+request contents: Nessie requested `max_tokens=473650` against DeepSeek's
+verified `393216` maximum. The tariff is current. Ledger correctly refused the
+invalid bound; the fix belongs at Nessie's model-capacity admission boundary.
