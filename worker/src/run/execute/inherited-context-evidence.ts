@@ -20,7 +20,8 @@ const evidenceScopes = async (prisma: PrismaClient, runId: string, contextKey: s
       continuationOfRunId: true, restartOfRunId: true, goalBudgetRootRunId: true, delegationRootRunId: true,
     } })
     const admitted = await readContextView(prisma, parentId)
-    if (!admitted || admitted.manifest.scope.principal !== scope.principal || admitted.manifest.scope.team !== scope.team
+    if (!admitted || admitted.manifest.scope.principal !== scope.principal
+      || admitted.manifest.scope.team !== scope.team
       || (parent.goalBudgetRootRunId ?? parent.delegationRootRunId ?? parentId) !== rootId) {
       throw new ContextDurabilityError('Predecessor evidence belongs to another admitted actor, team or root')
     }

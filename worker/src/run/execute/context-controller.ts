@@ -375,7 +375,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       if (page.assignmentId) return { success: true, output: JSON.stringify(await listReturnedWorkerEvidence({
         deps, payload, context, assignmentId: page.assignmentId, cursor: page.cursor, limit: page.limit, authorize })) }
       if (!page.parentEvidenceId) return { success: true, output: JSON.stringify(await listInheritedContextEvidence({
-        prisma: deps.prisma, runId: context.run.id, contextKey, scope, cursor: page.cursor, limit: page.limit, authorize })) }
+        prisma: deps.prisma, runId: context.run.id, contextKey, scope, cursor: page.cursor,
+        limit: page.limit, authorize })) }
       const location = await inlineEvidenceScope(page.parentEvidenceId)
       if (page.cursor && !await deps.prisma.runContextEvidence.findFirst({ where: { ...location, id: page.cursor },
         select: { id: true } })) throw new ContextDurabilityError('Evidence cursor is outside this work')
