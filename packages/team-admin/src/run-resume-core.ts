@@ -208,7 +208,7 @@ export const resumeSuspendedRun = async (
   }
 
   const checkpoint = await tx.runCheckpoint.findUnique({
-    select: { consumedByRunId: true, id: true },
+    select: { consumedByRunId: true, id: true, reason: true },
     where: { runId: input.runId },
   })
   if (!checkpoint || checkpoint.consumedByRunId !== null) {
