@@ -714,8 +714,10 @@ memory remains disabled and its migration ceiling remains 010.
 
 ### Current parallel repair and app checks
 
-Integration branch `codex/fullsend-parallel-worker-acceptance` at `0a9c55a0b`
-contains the reviewed worker accounting/history and conversation UI fixes.
+Integration branch `codex/fullsend-parallel-worker-acceptance` contains the
+reviewed worker accounting/history, conversation UI and MCP connection fixes.
+Combined revision `0c23738e4` includes the rendered auth regression and typed
+private-destination fixture correction; it is not deployed.
 Worker checks on Minis passed: 2,076 unit, 104 generic-worker, 998 team-admin,
 31 model-discovery and 54 real-database context-state tests, all with zero skips;
 these suites overlap and must not be summed. Worker build and scoped lint passed.
@@ -732,6 +734,16 @@ the provider but misreported as an unreachable server. Two independent Sol
 tranches now address typed authentication recovery and owner-scoped private
 conversation access. Luna continues unchanged read-only business prompts.
 DeepWater remains deferred.
+
+Independent source review found one further accounting defect: active provider
+time started before the newly added sibling-capacity wait. A 45-second wait
+followed by a 20-second response could therefore exceed a 60-second active
+reservation and falsely turn observed usage into unknown usage. A dedicated
+Sol correction and controlled-clock regression are in progress. App auth
+verification also checks the actual pinned SDK against HTTP 401/403 fixtures,
+not only already-classified errors. The fresh supplied-Linear-key request
+produced general vault storage rather than a connected account, and was
+cancelled without a secret; that end-to-end requirement remains open.
 
 Supplementary regressions ran on Windows Minis at
 `40262657adb75f36519d61b1dfdc8a54c7a97404`, sequentially with Turbo concurrency

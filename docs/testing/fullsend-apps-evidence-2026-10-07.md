@@ -150,6 +150,25 @@ save_initiative, list_initiative_labels, create_initiative_label,
 get_status_updates, save_status_update, delete_status_update
 ```
 
+### Supplied Linear key workflow
+
+Fresh thread `c9187347-4e8d-4b67-b3ba-ce6994a4eba8`, run
+`bafd9f4f-58b2-418d-bded-b49621f820f1`, received: “I have an API key for our
+UOAI test workspace in Linear. Give me a safe place to enter it and then show
+me the teams in that workspace. Don't change any issues.” The secret itself
+was not sent to the model. Two attempted existing-connection reads were
+refused at the private-context boundary. The model then posted masked card
+`50a7a114-1d72-4228-8122-747657835b3d`, message
+`05da48a0-838f-482e-a338-0b11b01a1143`, using a personal `vault_secret`
+destination named `LINEAR_API_KEY`. It explicitly acknowledged that this
+would only store the key, not authenticate the OAuth catalogue connection.
+Root cancelled the card at 19:13:44 UTC without entering a value; persisted
+`secretOutcomes` is null. Secure form discovery passed, but the requested
+key-to-connection-to-team-list workflow did not. Do not count generic vault
+storage as a connected app, or rewrite the test prompt to name an internal
+destination type.
+
+
 ## KiloSupport operation inventory
 
 The production Overview listed these 142 operation names. Every operation is
