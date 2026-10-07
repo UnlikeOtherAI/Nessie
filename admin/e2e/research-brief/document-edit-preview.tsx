@@ -32,7 +32,9 @@ export const DocumentEditPreview = () => {
       get: async <TData,>(path: string): Promise<TData> => {
         if (path.includes('/document-streams/')) {
           calls += 1
-          if (calls === 1) return new Promise<DocumentStreamDetailResponse>((resolve) => { release = resolve }) as Promise<TData>
+          if (calls === 1) {
+            return new Promise<DocumentStreamDetailResponse>((resolve) => { release = resolve }) as Promise<TData>
+          }
           return detail(markdown, saved) as TData
         }
         if (path.includes('/knowledge-base/spaces')) return {
