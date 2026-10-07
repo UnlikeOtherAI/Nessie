@@ -121,7 +121,12 @@ export const ModelChoicesScreen = ({
   ]
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <HelpRailLayout
+      onClose={() => help.setOpen(false)}
+      open={help.open}
+      rail={<ChoicesHelpRail onClose={() => help.setOpen(false)} scope={scope} />}
+      wide={help.wide}
+    >
       <ScreenHeader
         actions={actions}
         backLabel={t('choices.back')}
@@ -139,12 +144,7 @@ export const ModelChoicesScreen = ({
             {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
         </div>
-        <HelpRailLayout
-          onClose={() => help.setOpen(false)}
-          open={help.open}
-          rail={<ChoicesHelpRail onClose={() => help.setOpen(false)} scope={scope} />}
-          wide={help.wide}
-        >
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           {notice}
           {locked ? (
             <Notice size="sm" tone="warning">
@@ -209,8 +209,8 @@ export const ModelChoicesScreen = ({
               )}
             </>
           )}
-        </HelpRailLayout>
+        </div>
       </div>
-    </div>
+    </HelpRailLayout>
   )
 }

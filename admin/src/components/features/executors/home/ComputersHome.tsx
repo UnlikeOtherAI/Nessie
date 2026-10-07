@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useScrollMemory } from '../../../../hooks/useScrollMemory'
-import { useViewport } from '../../../../hooks/useViewport'
 import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { TabBar } from '../../../primitives/TabBar'
+import { HelpButton, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { CommandLineTab } from './CommandLineTab'
@@ -65,16 +65,19 @@ export const ComputersHome = ({
   const tabs = hasTerminal ? HOME_TABS : HOME_TABS.filter((value) => value !== 'cli')
   const [tab, setTab] = useTabParam('tab', tabs, data.firstTime ? 'install' : 'computers')
   const scroll = useScrollMemory(scrollKey)
-  // Open beside the content on a wide screen; closed where it would be a drawer over it.
-  const wide = useViewport().atLeast.lg
-  const [helpOpen, setHelpOpen] = useState(initialHelpOpen ?? wide)
+  const help = useHelpRail('computers-home', initialHelpOpen)
   const actions: PageHeaderAction[] = [
     ...(sessionsHref ? [{ href: sessionsHref, id: 'sessions', kind: 'link' as const, label: t('sessions'), priority: 60 }] : []),
     { icon: 'plus', id: 'add-computer', label: t('addComputer'), onSelect: onAddComputer, primary: true, priority: 100 },
   ]
   const drafts = data.drafts
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <HelpRailLayout
+      onClose={() => help.setOpen(false)}
+      open={help.open}
+      rail={<ComputersHelpRail guideHref={GUIDE_HREF} onClose={() => help.setOpen(false)} />}
+      wide={help.wide}
+    >
       <ScreenHeader actions={actions} title={title} />
       <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5" onScroll={scroll.onScroll}
         ref={scroll.ref}>
@@ -93,16 +96,10 @@ export const ComputersHome = ({
               onChange={setTab}
               value={tab}
             />
-            {helpOpen ? null : (
-              <button aria-label={t('help.show')} className="admin-button admin-button-secondary !px-2.5"
-                onClick={() => setHelpOpen(true)} title={t('help.title')} type="button">
-                <Icon name="circleHelp" size="md" />
-              </button>
-            )}
+            {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
         </div>
-        <div className="flex items-start">
-          <div className="grid min-w-0 flex-1 content-start gap-6">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6">
             {tab === 'install' ? (
               <InstallTab manifest={manifest} nessieAddress={nessieAddress} onAddComputer={onAddComputer}
                 onShowCommandLine={() => setTab('cli')} shell={shell}
@@ -156,35 +153,9 @@ export const ComputersHome = ({
                 ) : null}
               </>
             ) : null}
-          </div>
-          {/* Wide screens: the rail slides in and pushes the content. */}
-          <div
-            aria-hidden={!helpOpen}
-            className={`hidden shrink-0 overflow-hidden transition-[width,margin] duration-300 ease-out lg:block ${
-              helpOpen ? 'ml-10 w-[19rem]' : 'ml-0 w-0'}`}
-          >
-            <div className="w-[19rem] border-l border-[color:var(--sep)] pl-8">
-              <ComputersHelpRail guideHref={GUIDE_HREF} onClose={() => setHelpOpen(false)} />
-            </div>
-          </div>
-        </div>
-        {/* Narrow screens: the same rail as a drawer over the content. */}
-        <div className={`fixed inset-0 z-[var(--layer-sheet)] lg:hidden ${helpOpen ? '' : 'pointer-events-none'}`}>
-          <div
-            aria-hidden
-            className={`absolute inset-0 bg-[color:var(--scrim)] transition-opacity duration-300 ${helpOpen ? 'opacity-100' : 'opacity-0'}`}
-            onClick={() => setHelpOpen(false)}
-          />
-          <div
-            aria-hidden={!helpOpen}
-            className={`absolute inset-y-0 right-0 w-[min(19rem,85vw)] overflow-y-auto bg-[color:var(--panel)] p-5 shadow-xl
-              transition-transform duration-300 ease-out ${helpOpen ? 'translate-x-0' : 'translate-x-full'}`}
-          >
-            <ComputersHelpRail guideHref={GUIDE_HREF} onClose={() => setHelpOpen(false)} />
-          </div>
         </div>
       </div>
       {tab === 'computers' ? footer : null}
-    </div>
+    </HelpRailLayout>
   )
 }

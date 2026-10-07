@@ -59,11 +59,28 @@ try {
       const surface = screen.query.includes('add=1') ? page.getByRole('dialog') : page.locator('main')
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       await page.waitForTimeout(250)
+      if (width === 1280 && !screen.query.includes('add=1') && !screen.query.includes('page=computer')
+        && !screen.query.includes('help=0')) {
+        const [heading, rail] = await Promise.all([
+          page.locator('main h1').first().boundingBox(), page.getByTestId('help-rail').boundingBox(),
+        ])
+        assert.ok(heading && rail && rail.y <= heading.y + heading.height + 20,
+          `${screen.name}: Help starts beside the page header`)
+        assert.equal(await page.getByTestId('help-rail').count(), 1, 'one shared help rail is rendered')
+        assert.doesNotMatch(await page.getByTestId('help-rail').locator('dl').innerText(), /—\s*—/,
+          'the shared terms render one separator')
+      }
       await page.screenshot({ animations: 'disabled', fullPage: !screen.query.includes('add=1'),
         path: resolve(output, `${screen.name}-${width}.png`) })
     }
     // A row opens its computer from the keyboard, and the flow moves itself on.
     await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?state=some&help=0`, { timeout: 90_000 })
+    const showHelp = page.getByRole('button', { name: 'Show help' })
+    assert.equal(await showHelp.count(), 1, 'closed help has one reopening button')
+    await showHelp.click()
+    assert.equal(await page.getByRole('button', { name: 'Hide help' }).count(), 1, 'the shared rail opens')
+    await page.getByRole('button', { name: 'Hide help' }).click()
+    assert.equal(await showHelp.count(), 1, 'closing help restores the reopening button')
     await page.getByRole('button', { name: 'Open Studio Mac', exact: true }).focus()
     await page.keyboard.press('Enter')
     assert.equal(await page.evaluate(() => window.openedComputer), 'studio-mac')

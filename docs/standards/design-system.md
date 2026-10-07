@@ -624,14 +624,17 @@ option, as do billing and usage filters. Desktop geometry is unchanged.
 An admin page that a first-time person must understand carries its help in a
 rail (`components/shared/HelpRail.tsx`: `HelpRail`, `HelpRailLayout`,
 `useHelpRail`, `HelpButton`), not in the page's own prose. On a wide screen
-(`lg` and up) it stands beside the content, open the first time, and pushes
-the content as it slides in and out; below `lg` the same rail slides over the
+(`lg` and up) `HelpRailLayout` wraps the whole page shell: `ScreenHeader`,
+scrolling body and optional `PageFooter`. The rail starts at the page's top
+edge, beside the header, and scrolls independently of the body. It opens the
+first time and pushes the page as it slides in and out; below `lg` it slides over the
 content as a drawer with a scrim. Closing it is remembered per page
 (`nessie.help.<page>` in `localStorage`); while it is closed, the help icon
 at the right end of the page's tab-strip row is the one way back, so the icon
 is drawn there exactly while the rail is closed. The rail is rendered once, in
 whichever home the viewport gives it, so its heading exists a single time in
-the document.
+the document. `ComputersHelpRail` supplies only its page-specific passages to
+the shared rail, rather than drawing a second rail and drawer.
 
 The rail explains what the thing is for, who decides what, how it connects and
 what the status words mean. It never repeats the page: a sentence the page
