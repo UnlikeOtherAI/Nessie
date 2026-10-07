@@ -37,7 +37,8 @@ export const runCreateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
     threadId: context.run.threadId, clientMessageId,
   } }, select: { id: true } })) return result('create_goal', view)
   const message = await createAgentMessage(context.prisma, context.runContext, {
-    clientMessageId, agentId: context.agentId, content: view.objective, role: 'assistant', threadId: context.run.threadId,
+    clientMessageId, agentId: context.agentId, content: view.objective, role: 'assistant',
+      threadId: context.run.threadId,
     metadata: { outcomeJobId: view.owner.id, goalOwnerId: view.owner.id },
   })
   await publishMessageCreated(context.realtimeTransport, context.runContext, {
@@ -78,7 +79,9 @@ export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
     return result('update_goal', { answerMessageId: message.id,
       next: 'Name each satisfied criterion with evidence kind answer and this persisted messageId, then complete.' })
   }
-  const { owner: _owner, answer: _answer, ...update } = args
+  const update = { ...args }
+  delete update.owner
+  delete update.answer
   const view = await updateGoal(context.prisma, context.actorContext, owner, update, 'model', context.run.id)
   if (context.runContext) await publishConversationUpdated(context.realtimeTransport, {
     agentId: context.agentId, threadId: context.run.threadId, channelId: context.runContext.channel.id,

@@ -6,6 +6,7 @@ import { AuthorizedActionContextSchema, GoalMetadataSchema } from '@nessie/schem
 import { createAgentRecord } from '../src/agent-create.js'
 import { createConversationGoal, getGoal, updateGoal } from '../src/goal-service.js'
 import { loadGoalAssignment } from '../src/goal-assignment.js'
+import { getOutcomeJobRecord } from '../src/outcome-job-presenter.js'
 import { initialGoalBudget, reserveGoalInference } from '../src/goal-budget.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -61,6 +62,9 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const safe = await getGoal(prisma, context, goal.owner)
     assert.equal(safe.objective, 'Goal assignment unavailable')
     assert.equal(safe.canStop, true)
+    const presented = await getOutcomeJobRecord(prisma, context, goal.owner.id)
+    assert.equal(presented.goal?.criteria.length, 0)
+    assert.equal(presented.outcome, safe.objective)
     assert.equal((await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'pause' })).state, 'paused')
     assert.equal((await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'stop' })).state, 'cancelled')
   } finally {

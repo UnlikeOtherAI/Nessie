@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { GoalSpecSchema, GoalRevisionSchema, redactDetectedSecrets,
   type AuthorizedActionContext, type GoalOwner, type GoalMetadata, type GoalSpec } from '@nessie/schemas'
 import { captureGoalAdmission, requireGoalOwner, goalHash } from './goal-assignment.js'
-import { initialGoalBudget } from './goal-budget.js'
+import { admitInitialGoalBudget } from './goal-budget.js'
 import { getGoal, lockGoal, readGoalRow, writeGoalMetadata } from './goal-service.js'
 import { OutcomeJobError } from './outcome-job-authority.js'
 import { enqueueGoalDispatch } from './goal-dispatch-events.js'
@@ -43,10 +43,12 @@ export const activateTicketGoal = async (prisma: PrismaClient, context: Authoriz
     if (current.goalMetadata) return
     const metadata: GoalMetadata = { admissionPayload, revisions: [revision], budgetRootRunId: root.id,
       suspension: null, pausedAt: null, cursor: 0, noProgressTurns: 0, settledRunIds: [], evidence: [] }
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`root-budget:${root.id}`}, 0))`
+    const admittedRoot = await tx.run.findUniqueOrThrow({ where: { id: root.id } })
     await writeGoalMetadata(tx, owner, metadata, 1)
     await tx.run.update({ where: { id: root.id }, data: { goalOwnerKind: owner.kind,
       goalOwnerId: owner.id, goalRevision: 1, goalBudgetRootRunId: root.id,
-      goalBudgetState: initialGoalBudget() as Prisma.InputJsonValue } })
+      goalBudgetState: admitInitialGoalBudget(admittedRoot.goalBudgetState) as Prisma.InputJsonValue } })
     if (work.status === 'active' || work.status === 'queued') await enqueueGoalDispatch(tx, {
       owner, metadata, actorContext: context, sourceRunId: root.id,
     })
