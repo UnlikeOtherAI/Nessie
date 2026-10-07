@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, GoalMetadataSchema } from '@nessie/schemas'
 import { createAgentRecord } from '../src/agent-create.js'
 import { createConversationGoal, getGoal, updateGoal } from '../src/goal-service.js'
-import { loadGoalAssignment } from '../src/goal-assignment.js'
+import { loadGoalAssignment, loadInheritedGoalAssignment } from '../src/goal-assignment.js'
 import { getOutcomeJobRecord } from '../src/outcome-job-presenter.js'
 import { initialGoalBudget, reserveGoalInference } from '../src/goal-budget.js'
 
@@ -52,6 +52,16 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.equal(assignment.admittedBlocks.length, 2)
     assert(assignment.bytes.includes(message.content))
     assert(assignment.bytes.includes(amendmentMessage.content))
+    const childThread = await prisma.thread.create({ data: { channelId: agent.homeChannelId } })
+    const child = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
+      goalBudgetRootRunId: root.id, status: 'running' } })
+    await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: root.id,
+      parentRunId: root.id, coordinatorAgentId: agent.id, targetAgentId: agent.id, targetRunId: child.id,
+      kind: 'specialist', status: 'working', depth: 1, correlationKey: randomUUID(), brief: 'Explain eclipses',
+      actorContext: context, returnThreadId: thread.id } })
+    assert.equal((await loadInheritedGoalAssignment(prisma, context, child.id, 2)).admittedBlocks.length, 2)
+    await assert.rejects(loadInheritedGoalAssignment(prisma, { ...context,
+      tenant: { ...context.tenant, teamId: randomUUID() } }, child.id, 2), { code: 'GOAL_NOT_FOUND' })
     await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 2, action: 'complete',
       evidence: [{ criterionId: 'answer', result: 'satisfied', evidence: { kind: 'answer', messageId: answer.id } }] },
     'model', root.id), { code: 'GOAL_EVIDENCE_INVALID' })
@@ -83,8 +93,9 @@ databaseTest('database owner locks serialize overlapping root reservations and c
   const user = await prisma.user.create({ data: { email: `goal-lock-${randomUUID()}@example.test`, displayName: 'Goal lock owner' } })
   try {
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Goal locks' } })
+    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Goal locks' } })
     const channel = await prisma.channel.create({ data: { organizationId: organization.id,
-      projectId: project.id, name: 'Goal locks' } })
+      projectId: project.id, teamId: team.id, label: 'Goal locks' } })
     const agent = await prisma.agent.create({ data: { organizationId: organization.id, name: 'Locks',
       role: 'assistant' } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
