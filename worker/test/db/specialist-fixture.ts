@@ -58,7 +58,8 @@ export const specialistFixture = async (prisma: PrismaClient) => {
     next.runContext!.run = { ...next.runContext!.run, ...run }
     const agent = await prisma.agent.findUniqueOrThrow({ where: { id: current.targetAgentId } })
     Object.assign(next.runContext!.agent, { id: agent.id, model: agent.model, provider: agent.provider,
-      effort: agent.effort, parentAgentId: agent.parentAgentId })
+      effort: agent.effort, parentAgentId: agent.parentAgentId, visibility: agent.visibility,
+      ownerUserId: agent.ownerUserId })
     Object.assign(next.runContext!, { workerModelSnapshot: { version: 1, lane: 'cloud',
       provider: agent.provider, model: agent.model, effort: agent.effort, temperature: 0.4 } })
     await admitGenericWorkerContext(prisma, next.runContext!)
