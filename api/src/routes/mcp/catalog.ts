@@ -1,5 +1,6 @@
 import {
   AppLockScopeSchema,
+  CapabilityPurposeDescriptorSchema,
   McpCatalogAuthMethodSchema,
   McpCatalogProtocolSchema,
   McpCatalogStatusSchema,
@@ -49,6 +50,7 @@ const CreateCatalogEntryBodySchema = z.object({
   name: z.string().min(1),
   label: z.string().min(1),
   description: z.string().optional(),
+  purposeDescriptor: CapabilityPurposeDescriptorSchema.nullable().optional(),
   protocol: McpCatalogProtocolSchema,
   authMethod: McpCatalogAuthMethodSchema,
   authConfig: McpServerAuthConfigSchema,
@@ -62,6 +64,7 @@ const CreateCatalogEntryBodySchema = z.object({
 const UpdateCatalogEntryBodySchema = z.object({
   label: z.string().min(1).optional(),
   description: z.string().optional(),
+  purposeDescriptor: CapabilityPurposeDescriptorSchema.nullable().optional(),
   protocol: McpCatalogProtocolSchema.optional(),
   authMethod: McpCatalogAuthMethodSchema.optional(),
   authConfig: McpServerAuthConfigSchema.optional(),

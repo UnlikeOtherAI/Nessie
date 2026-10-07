@@ -63,6 +63,8 @@ export type McpToolEntry = {
   connectorLabel: string
   scopeType: string
   scopeId: string
+  purposeDescriptor?: unknown
+  catalogueRevision?: string
   /** Present on DeepCRM's entries: its group and access class, or a Task follow-up. */
   deepCrm?: DeepCrmEntryFacts
 }
@@ -287,6 +289,8 @@ export const buildMcpToolset = async (
       inputSchema: stringRecord(row.inputSchema),
       instanceId: row.mcpInstanceId,
       connectorLabel: row.mcpInstance.catalogEntry.label,
+      purposeDescriptor: row.mcpInstance.catalogEntry.purposeDescriptor,
+      catalogueRevision: row.mcpInstance.catalogueRevision ?? undefined,
       scopeType: row.mcpInstance.scopeType,
       scopeId: row.mcpInstance.scopeId,
     })

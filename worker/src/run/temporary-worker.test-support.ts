@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
+import type { RunContext } from './execute/types.js'
 
 /** In-memory write boundary: no inference, private reads or global polling. */
 export const temporaryWorkerFixture = () => {
@@ -68,6 +69,9 @@ export const temporaryWorkerFixture = () => {
     prisma: prisma as unknown as PrismaClient,
     run: { id: runId, messageId: randomUUID(), threadId: randomUUID() },
     toolCallId: 'worker-call',
+    runContext: { run: parentRun, workerModelSnapshot: { version: 1, lane: 'cloud',
+      provider: 'openai', model: 'economical', effort: 'low', contextStrategy: 'standard',
+      contextPolicyRevision: null } } as unknown as RunContext,
   } as BuiltinToolRuntimeContext
   return { assignments, children, consumedSources, context, parent, parentRun, prisma }
 }

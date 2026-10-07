@@ -3,6 +3,7 @@ import {
 } from '@nessie/schemas'
 import {
   ToolCatalog,
+  capabilityPurposeBrief,
   type BuiltinToolDefinition,
   type CatalogGuide,
   type CatalogOperation,
@@ -112,6 +113,9 @@ export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] =>
       + `${entry.description || entry.originalToolName}`,
     groupId: entry.instanceId,
     groupLabel: `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId})`,
+    groupBrief: capabilityPurposeBrief(entry.purposeDescriptor, entry.catalogueRevision,
+      toolset.entries.filter((item) => item.instanceId === entry.instanceId)
+        .map((item) => ({ name: item.originalToolName, description: item.description }))),
   })),
 ]
 
@@ -133,6 +137,7 @@ export const createRunToolCatalog = (input: {
   executorDescriptors: readonly ToolSchemaDescriptor[]
   additionalGuides?: readonly CatalogGuide[]
   selectedOperationIds?: ReadonlySet<string> | null
+  capabilityIds?: ReadonlySet<string> | null
 }): ToolCatalog => {
   const localCall = input.executorDescriptors.find((descriptor) =>
     descriptor.toolName === 'executor_mcp_call')
@@ -177,7 +182,10 @@ export const createRunToolCatalog = (input: {
   ...mcpCatalogOperations(input.mcpToolset),
   ...executorCatalogOperations(input.executorDescriptors),
 ].filter((operation) => !input.selectedOperationIds
-  || input.selectedOperationIds.has(operation.descriptor.toolName)), undefined, guides)
+  || input.selectedOperationIds.has(operation.descriptor.toolName))
+    .filter((operation) => !input.capabilityIds || input.capabilityIds.has(operation.capabilityId)
+      || operation.descriptor.toolName === 'worker_report'),
+  undefined, guides.filter((guide) => !input.capabilityIds || input.capabilityIds.has(guide.capabilityId)))
 }
 
 /** Checkpoints capture the catalog and recorded calls in one durable state write. */

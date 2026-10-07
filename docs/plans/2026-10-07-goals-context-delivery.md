@@ -29,10 +29,11 @@ Source searches found no affected client imports in Nessie, DeepSignal,
 DeepFinance, DeepTest or SalesNerd. This is still a public export removal for
 other consumers; the migration is recorded in deep.agent's `docs/memory.md`.
 
-Nessie's own `context-window.ts` retains its existing thresholds until deliberately
-changed. Its own emergency trimming and tool-image grouping also remain separate
-from the library. Test those consumer paths; a passing shared-core test is not
-proof of protected assignment retention in a resumed Nessie run.
+Nessie's `context-window.ts` retains its existing thresholds. The shared compactor
+now accepts Nessie's atomic message grouping and estimator through its existing
+entry point, including tool/result/image groups. Consumer emergency trimming and
+resume still require product proof; a passing shared-core test is not proof of
+protected assignment retention in a resumed Nessie run.
 
 ## Provider and cache audit
 
@@ -66,10 +67,10 @@ entry points to audit again after integration:
 | --- | --- | --- |
 | `delegate`, `history_lookup`, `spawn_subtask` | One agent loop; task workers inherit the resolved parent model; inline and durable adapters retain only their lifetime differences | Worker branch extends these paths; final call-site and runtime tests pending |
 | Named peer/specialist delegation | Existing durable named-agent ownership and authority; shared execution/budget primitives | Must remain distinct from temporary-worker identity; regression proof pending |
-| `OutcomeJob`, `AgentTicketWork`, completion follow-up and run-stop continuation | Existing owners, queue and run slots; explicit goals share one completion/control policy | Goal contracts integrated through `d3668fbc8`; existing stop and continuation paths now route goal-bound work to the goal policy; tests pending |
+| `OutcomeJob`, `AgentTicketWork`, completion follow-up and run-stop continuation | Existing owners, queue and run slots; explicit goals share one completion/control policy | Goal contracts integrated through `c9b81d8c5`; existing stop and continuation paths now route goal-bound work to the goal policy; tests pending |
 | Automatic compaction, emergency trimming, checkpoint resume and Agent-managed edits | One protected manifest and source-validation boundary; policy selects working-context edits | Consumer wiring pending; an exported helper alone is insufficient |
 | Tool catalogue and operation loading | Existing `ToolCatalog` remains the state owner; richer descriptions and scoped projection | No second tool-set manager permitted; final discovery proof pending |
-| Root technical limits and existing delegation accounting | One technical admission boundary per invocation/tool; existing UOA billing authority | Shared runner wiring and concurrent-budget tests pending |
+| Root technical limits and existing delegation accounting | One technical admission boundary per invocation/tool; existing UOA billing authority | One atomic service now serves Goal and ordinary roots; concurrent-budget and final runner checks pending |
 
 Separate utility classifiers and compactors may keep their existing specialised
 model contract; task-performing helpers may not silently use that cheaper lane.
@@ -78,8 +79,8 @@ that new callers invoke the new helpers.
 
 | Capability | Evidence recorded so far | Remaining delivery proof |
 | --- | --- | --- |
-| Protected context manifest and atomic managed edits | Shared-core source reviewed; parent Windows frozen install, lint, build, typecheck and 202 package tests passed at `5d988374fa9e435e3085d2039059955fb32fdde6` (193 agent, 3 memory, 6 identity; no skips) | Consumer adapter, durable restart, overflow, source revocation and image-group acceptance |
-| Immutable package installation | Parent clean Windows consumer install and behavioral export smoke passed at `6af3af637cfcd0d73f240b7f601e263d84460bf0`, with fresh dependency store and Remember fetch deliberately unavailable; verifier keeps lifecycle paths short on Windows | Final integrated image-group adapter revision and Nessie lockfile adoption |
+| Protected context manifest and atomic managed edits | Shared-core source reviewed; parent Windows lint, build, typecheck and 203 package tests passed at `b5b73fecf604efd369b47aa9aa3a40cd74085958` (194 agent, 3 memory, 6 identity; no skips) | Consumer adapter, durable restart, overflow, source revocation and image-group acceptance |
+| Immutable package installation | Parent clean Windows consumer install and behavioral export smoke passed at `b5b73fecf604efd369b47aa9aa3a40cd74085958`, with fresh dependency store and Remember fetch deliberately unavailable; verifier keeps lifecycle paths short on Windows | Nessie lockfile adoption and complete product dependency checks |
 | Explicit goals and bounded continuation | Implementation in progress | Persisted owner state, dispatch races, root budget reservations, ticket actor mapping and reachable controls |
 | Tool descriptions and generic workers | Implementation in progress | Discovery quality, model inheritance, exact receipts, safe local/subscription execution and clarification resume |
 | Advanced context strategy | Implementation in progress | All create/edit/clone/export paths, saved values, headless UI and actual model edits |
@@ -91,3 +92,19 @@ and additional review-driven cases remain the final audit checklist. Standard
 and Agent-managed comparisons must share the same upgraded dependency,
 directory, worker implementation, model, route and root allowance; retain the
 pre-upgrade baseline separately to expose the effect of the package change.
+
+## Shared-core merge and live-pilot preparation
+
+Deep.agent [PR 9](https://github.com/UnlikeOtherAI/deep.agent/pull/9) merged as
+`da9a2cb7df3fc92cc000d5cfdaa9d90e4111405b`. The tested dependency revision is
+its immutable ancestor `b5b73fecf604efd369b47aa9aa3a40cd74085958`. The final
+Windows restricted consumer used a fresh dependency store with Remember
+unavailable, imported the package, and exercised the context exports.
+
+A read-only model-list request with the existing Kimix credential succeeded on
+7 October: `k3`, `k3-256k`, `kimi-for-coding`, and `kimi-for-coding-highspeed`.
+The [official model configuration](https://www.kimi.com/code/docs/en/kimi-code/models.html)
+identifies K3 and K2.8 Preview as distinct models. Availability is preparation,
+not a completed live trial or a billing claim. No live evaluation was launched
+at this checkpoint. Use the actual Nessie runner and frozen resettable fixtures;
+report subscription usage separately from priced API cost.

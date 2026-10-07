@@ -125,6 +125,12 @@
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
     },
+    "test:generic-workers": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:finance-core": {
       "dependsOn": ["^build"],
       "cache": false,
