@@ -313,9 +313,9 @@ still failed; no completed research result is claimed.
 | `ticket_update` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L88) | NOT_RUN |
 | `agent_trigger_create` | scheduling | PA, Operator | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L377) | NOT_RUN |
 | `cancel_scheduled_task` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L101) | NOT_RUN |
-| `check_back_in` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L131) | NOT_RUN |
-| `list_scheduled_tasks` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L86) | NOT_RUN |
-| `schedule_task` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L6) | NOT_RUN |
+| `check_back_in` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L131) | PARTIAL: run `3c5a2496`, receipt `1eb6fa44`, ten-minute same-thread reminder persisted; delivery untested, root cancelled synthetic row administratively because conversation cancellation has no supported route |
+| `list_scheduled_tasks` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L86) | PARTIAL: run `3c5a2496`, receipt `35e46d85`, empty list returned; populated list remains untested |
+| `schedule_task` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L6) | FAILED: run `3c5a2496`, receipt `cd830ce9`, past-time refusal; source clock rounded down to the hour, repair pending live retest |
 | `workflow_trigger_create` | scheduling | PA, Operator, Live human | [builtin-workflow-authoring-tools.ts](../../packages/runtime/src/builtin-workflow-authoring-tools.ts#L160) | NOT_RUN |
 | `social_comment_hide` | social | Shared, Approval | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L83) | NOT_RUN |
 | `social_comment_reply` | social | Shared, Approval | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L60) | NOT_RUN |
