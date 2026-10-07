@@ -7,6 +7,19 @@ import {
   userMessageForFailureReason,
 } from './error-classification.js'
 import { ProviderInvocationError } from '@nessie/runtime'
+import { GoalBudgetError } from '@nessie/team-admin'
+
+test('typed shared-root cap and unknown usage never become generic provider failures', () => {
+  for (const code of ['GOAL_BUDGET_EXHAUSTED', 'GOAL_TOOL_LIMIT', 'GOAL_WALL_LIMIT']) {
+    const reason = classifyError(new GoalBudgetError(code, 'The shared goal execution allowance is exhausted'))
+    assert.equal(reason, 'root_allowance_exhausted')
+    assert.deepEqual(resolveRecovery(reason, 0, { remaining: 0, total: 6 }), { action: 'fail_run' })
+    assert.match(userMessageForFailureReason(reason), /shared execution allowance/)
+  }
+  const unknown = classifyError(new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown execution usage'))
+  assert.equal(unknown, 'root_usage_unknown')
+  assert.deepEqual(resolveRecovery(unknown, 0, { remaining: 0, total: 6 }), { action: 'fail_run' })
+})
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
 
 test('an exhausted empty-provider recovery is terminal', () => {
