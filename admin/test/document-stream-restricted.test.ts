@@ -303,10 +303,33 @@ test('an edit continues updating after an ambiguous snapshot without replaying i
     await act(async () => {
       controller().handleDocumentFrame('stream.document.edit', { editIndex: 1, offset: 10, removeLength: 3, sessionId })
       controller().handleDocumentFrame('stream.document.delta', { content: 'Updated', offset: 10, seq: 2, sessionId })
-      await settle()
+      await new Promise((resolve) => setTimeout(resolve, 300))
     })
     assert.equal(controller().documentStore.read(sessionId)?.markdown, text)
     assert.equal(controller().documentStore.read(sessionId)?.status, 'streaming')
+  })
+})
+
+test('a delayed live splice after a zero-watermark snapshot does not duplicate its text', async () => {
+  const text = 'New title\nBody'
+  let calls = 0
+  const get: ApiClient['get'] = async <TData,>(): Promise<TData> => {
+    calls += 1
+    return { ...detail, markdown: text, offset: text.length } as TData
+  }
+  await withController(get, async (controller) => {
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.start', { mode: 'edit', runId, sessionId })
+      await settle()
+    })
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.edit', { editIndex: 0, offset: 0, removeLength: 3, sessionId })
+      controller().handleDocumentFrame('stream.document.delta', { content: 'New', offset: 0, seq: 1, sessionId })
+    })
+    assert.equal(controller().documentStore.read(sessionId)?.markdown, text, 'no speculative splice into opaque snapshot')
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 600)) })
+    assert.equal(controller().documentStore.read(sessionId)?.markdown, text)
+    assert.equal(calls, 3, 'one coalesced frame repair, then one quiet definitive read')
   })
 })
 

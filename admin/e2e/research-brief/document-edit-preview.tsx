@@ -69,6 +69,8 @@ const Editing = ({ calls, finishRead }: { calls: () => number; finishRead: () =>
   }, [calls, controller.handleDocumentFrame, finishRead])
   const entry = controller.documentSessions[0]
   return entry && visible ? (
-    <DocumentStreamDialog entry={entry} onHide={() => setVisible(false)} store={controller.documentStore} threadId={threadId} />
+    <DocumentStreamDialog
+      entry={entry} onHide={() => setVisible(false)} store={controller.documentStore} threadId={threadId}
+    />
   ) : <span data-testid="document-edit-ready" />
 }

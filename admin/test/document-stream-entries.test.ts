@@ -311,7 +311,9 @@ test('a zero-sequence edit snapshot never replays an already included splice', (
   const merged = mergeBootstrap(entry, { lastSeq: 0, markdown: text, offset: text.length }, frames, { snapshot: true })
   assert.equal(merged.entry.markdown, text)
   assert.equal(merged.needsRefetch, true, 'buffer timing is ambiguous: get a later snapshot without replay')
-  const refreshed = mergeBootstrap(merged.entry, { lastSeq: 0, markdown: text, offset: text.length }, [], { snapshot: true })
+  const refreshed = mergeBootstrap(
+    merged.entry, { lastSeq: 0, markdown: text, offset: text.length }, [], { snapshot: true },
+  )
   assert.equal(refreshed.entry.markdown, text)
   assert.equal(refreshed.needsRefetch, false)
 })
