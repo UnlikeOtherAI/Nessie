@@ -2,8 +2,7 @@ import { loadConfig } from '@nessie/config'
 import {
   AgentAvatarBackgroundColorSchema,
   AgentAvatarStyleSchema,
-  AgentEffortSchema,
-  AgentContextStrategySchema,
+  AgentEffortSchema, AgentContextStrategySchema,
   RunCreditLimitSchema,
   VoiceNameSchema,
 } from '@nessie/schemas'
