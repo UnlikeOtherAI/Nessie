@@ -251,7 +251,7 @@ const deepCrmApp = (): AppDetailRecord => AppDetailRecordSchema.parse({
     { agentId: AGENT, name: 'Sales Assistant', role: 'Account research' },
     { agentId: PA, name: 'Personal Assistant', role: 'Assistant' },
   ],
-  aliases: [], appSource: 'nessie', authMethod: 'bearer',
+  aliases: [], appSource: 'nessie', authMethod: 'bearer', canEditTransport: false,
   capabilities: { tools: teams[0]!.groups.flatMap((group) => group.rows)
     .map((row) => ({ description: row.description, name: row.name })) },
   categories: ['crm_sales'], connectionCount: 1,

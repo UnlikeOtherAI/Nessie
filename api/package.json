@@ -37,6 +37,7 @@
     "test:crm-profiles": "node --test --test-concurrency=2 --import tsx \"test/comms-crm-records-*.test.ts\" \"test/client-profiles-*.test.ts\"",
     "test:hubspot-sync": "node --test --test-concurrency=2 --import tsx \"test/hubspot-sync-*.test.ts\" \"test/comms-crm-records-*.test.ts\" test/comms-customer-providers.test.ts test/comms-deepcrm-resolution.test.ts",
     "test:app-recovery": "node --test --test-concurrency=2 --import tsx test/app-connection-recovery.test.ts test/app-connection-request-presenter.test.ts test/app-connection-request-actions.test.ts test/mcp-error-mapping.test.ts",
+    "test:app-transport": "node --test --import tsx test/mcp-catalog-transport-route.test.ts",
     "test:dashboard": "node --test --test-concurrency=1 --import tsx \"test/dashboard-*.test.ts\" test/attachment-unlinked-access.test.ts test/realtime-delivery-revocation.test.ts test/scheduled-trigger-origin.test.ts test/security-scoping.test.ts",
     "test:checklists": "node --test --test-concurrency=1 --import tsx test/task-checklist-routes.test.ts test/mcp-task-checklists.test.ts",
     "test:ticket-grouping": "node --test --test-concurrency=1 --import tsx test/task-epics-migration.test.ts test/task-epics-routes.test.ts test/mcp-task-epics.test.ts test/tasks-move.test.ts",
