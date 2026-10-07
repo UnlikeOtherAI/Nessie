@@ -1,5 +1,6 @@
 import { admitRunFunding } from './run-funding-admission.js'
 import { executeClaimedRun } from './claimed-run-execution.js'
+import { admitReplyCheckpoint } from './reply-checkpoint-admission.js'
 import { initializeRunTechnicalRoot } from './root-technical-admission.js'
 import { completeModelReplacementProbe } from './model-replacement-probe.js'
 import {
@@ -274,6 +275,8 @@ const runJobUnderFence = async (
       throw new DeepWaterHandoffInvariantError(handoffLocator?.runId ?? null)
     }
     await validateRunActorContext(deps.prisma, payload.actorContext, context)
+
+    if (!handoffLocator) await admitReplyCheckpoint(deps, payload, context)
 
     const funding = await admitRunFunding(deps, payload, context, handoffLocator)
     if (!funding) return
