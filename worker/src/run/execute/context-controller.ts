@@ -131,8 +131,12 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         ? { content: message.content, role: 'user' } : structuredClone(message))
       const normalized = JSON.parse(JSON.stringify(normalizedRaw)) as ProviderMessage[]
       const id = `group:${hashContextContent(JSON.stringify(normalized))}:${view?.manifest.revision ?? 0}:${offset}`
+      // New model-derived work depends on its exact admitted input; raw source components keep their own receipts.
+      const derived = view && group[0]?.role === 'assistant' && !providerInputSourceReceiptsOf(group[0])
+        ? receiptsFor(view) : []
       const groupReceipts = [...new Map(group.flatMap(message =>
-        providerInputSourceReceiptsOf(message) ?? [receipt]).map(source => [hashJsonValue(source), source])).values()]
+        providerInputSourceReceiptsOf(message) ?? [receipt, ...derived])
+        .map(source => [hashJsonValue(source), source])).values()]
       for (const source of groupReceipts) sourceReceipts.set(hashJsonValue(source), source)
       const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
         payload: { id, messages: normalized }, sourceReceipts: groupReceipts })
@@ -206,7 +210,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       }
       const candidates = [view.priorProjection, lastProjection, {
         hash: messageHash(projected(view.manifest)), length: projected(view.manifest).length }]
-      const prior = candidates.find(candidate => candidate && messageHash(messages.slice(0,
+      // An earlier raw prompt can also prefix its longer admitted projection. Consume the fullest match.
+      const prior = candidates.sort((a, b) => (b?.length ?? 0) - (a?.length ?? 0))
+        .find(candidate => candidate && messageHash(messages.slice(0,
         candidate.length)) === candidate.hash)
       if (!prior) throw new ContextDurabilityError('Working transcript does not match its durable admitted revision')
       const appended = messages.slice(prior.length)
