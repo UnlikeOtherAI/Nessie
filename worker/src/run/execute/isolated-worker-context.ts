@@ -94,7 +94,7 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
       authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
     return { runId: parent.run.id, contextKey, refs: rows.map(row => row.id), count }
   }
-  return { evidenceReceipt, controller: { prepare: controller.prepare,
+  return { evidenceReceipt, controller: { prepare: controller.prepare, captureTerminal: controller.captureTerminal,
     maintain: (messages: import('@nessie/runtime').ProviderMessage[], targetTokens: number) =>
       controller.maintain(messages, targetTokens, generateNote, generateEdit) },
     resume, onCheckpoint, invocationSink, retainResult,

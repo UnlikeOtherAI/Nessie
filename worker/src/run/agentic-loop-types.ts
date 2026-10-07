@@ -74,6 +74,8 @@ export type AgenticLoopInput = {
   deliverSteering?: (stateWith: (turns: ProviderMessage[]) => LoopResumeState) => Promise<ProviderMessage[]>
   contextController?: {
     prepare: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
+    /** Close already-admitted work without replacing its pinned specification after an amendment. */
+    captureTerminal?: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
     maintain: (messages: ProviderMessage[], targetTokens: number) => Promise<ProviderMessage[]>
   }
   compactContext?: (input: {
