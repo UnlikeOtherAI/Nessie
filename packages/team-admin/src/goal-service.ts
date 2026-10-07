@@ -36,7 +36,8 @@ export const getGoal = async (prisma: PrismaClient, context: AuthorizedActionCon
   if (!['complete', 'cancelled'].includes(view.state)) {
     const root = await prisma.run.findUnique({ where: { id: metadata.budgetRootRunId },
       select: { goalBudgetState: true } })
-    const blocker = root?.goalBudgetState ? goalBudgetBlocker(root.goalBudgetState) : 'The goal budget root is unavailable'
+    const blocker = root?.goalBudgetState ? goalBudgetBlocker(root.goalBudgetState)
+      : 'The goal budget root is unavailable'
     if (blocker) view = { ...view, state: view.state === 'paused' ? 'paused' : 'budget_limited',
       blocker, canResume: false }
   }
@@ -153,7 +154,9 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     await lockGoal(tx, owner)
     const current = await readGoalRow(tx, owner)
     const goal = parseGoalMetadata(current.goalMetadata)
-    if (!goal || current.goalRevision !== input.revision) throw new OutcomeJobError('GOAL_REVISION_CHANGED', 'Goal revision changed', 409)
+    if (!goal || current.goalRevision !== input.revision) {
+      throw new OutcomeJobError('GOAL_REVISION_CHANGED', 'Goal revision changed', 409)
+    }
     const view = goalView(owner, current.status, goal)
     if (['complete', 'cancelled'].includes(view.state)) throw new OutcomeJobError('GOAL_CLOSED',
       'The goal is closed', 409)
