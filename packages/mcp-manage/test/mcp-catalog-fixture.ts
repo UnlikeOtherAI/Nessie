@@ -124,4 +124,3 @@ export const makeStub = (
   }
   return { prisma: prisma as unknown as PrismaClient, rows }
 }
-

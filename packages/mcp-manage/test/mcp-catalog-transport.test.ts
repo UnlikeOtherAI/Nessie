@@ -84,4 +84,3 @@ test('custom transport correction does not restore a concurrent destination chan
     transport: 'sse', url: 'https://9.9.9.9/mcp',
   })
 })
-
