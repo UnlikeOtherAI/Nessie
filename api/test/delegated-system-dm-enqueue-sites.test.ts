@@ -62,6 +62,9 @@ const ENQUEUE_RUN_EXECUTION_SITES: Record<string, 'stamps' | 'inherits' | 'unatt
   // actor context and interactive:false, even when its home is a system DM.
   'worker/src/run/delegation/return.ts': 'unattended',
   'worker/src/run/execute/continuation.ts': 'unattended',
+  // Goal continuations reuse the admitted root actor and always enqueue an
+  // unattended run; their owner cannot impersonate a person currently in a DM.
+  'worker/src/run/outcome-jobs/goal-dispatch.ts': 'unattended',
   // Conversational replies inherit the stamped decide job. Configured policy
   // work uses a revalidated policy authorizer and always runs unattended.
   'worker/src/run/orchestrate-dispatch.ts': 'inherits',
