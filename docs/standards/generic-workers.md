@@ -196,6 +196,8 @@ unchanged.
 
 Canonical helper fan-in claims the existing parent checkpoint in the same
 transaction that creates its continuation, marks returned assignments delivered,
-and queues the successor. Lock order remains Goal, delegation root, then
-checkpoint; a consumed checkpoint refuses another return. Continuations use the
+and queues the successor. A normal completed turn need not have a checkpoint:
+the existing Goal/root locks and sole physical continuation claim serialize
+that return, without creating a synthetic checkpoint. Lock order remains Goal,
+delegation root, then checkpoint; a consumed checkpoint refuses another return. Continuations use the
 shared persisted model/context/root projection, with no credential grant copy.
