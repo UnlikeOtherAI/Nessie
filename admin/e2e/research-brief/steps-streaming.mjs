@@ -141,6 +141,7 @@ export const walkCancelEndsReplying = async (page, snap, viewport) => {
   await replying.waitFor()
   await snap(page, `25-planner-before-discard-${viewport}.png`)
   await dialog.getByRole('button', { name: 'Discard brief' }).click()
+  await dialog.getByRole('group', { name: 'Discard brief' }).getByRole('button', { name: 'Discard' }).click()
   await dialog.getByTestId('research-brief-cancelling').waitFor()
   const cancels = await page.evaluate((id) => window.__research.calls.filter((call) =>
     call.method === 'POST' && call.path.endsWith(`${id}/cancel`)), DRAFT)
