@@ -20,6 +20,10 @@ try {
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+      page.on('response', (response) => {
+        if (response.status() >= 400 && !response.url().includes('/api/')) errors.push(`${response.status()} ${response.url()}`)
+      })
       await page.goto(`${ADMIN_URL}/e2e/research-brief/index.html?stagePreview=${state}`)
       const card = page.getByTestId('research-stage-preview')
       try {
