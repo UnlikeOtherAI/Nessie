@@ -521,6 +521,7 @@ test('loadConversation scopes to the reply thread when rootMessageId is set', as
   const replyThread = [{ id: ROOT_MESSAGE_ID }, { rootMessageId: ROOT_MESSAGE_ID }]
   assert.deepEqual(wheres[0], {
     threadId: THREAD_ID,
+    deletedAt: null,
     role: { not: 'system' },
     // The thread itself, and a main-chat message that answered one of its cards.
     OR: [...replyThread, { agentCardResponses: { some: { message: { OR: replyThread } } } }],
@@ -532,7 +533,7 @@ test('loadConversation scopes to the reply thread when rootMessageId is set', as
     threadId: THREAD_ID,
     viewer,
   })
-  assert.deepEqual(wheres[1], { threadId: THREAD_ID, role: { not: 'system' } })
+  assert.deepEqual(wheres[1], { threadId: THREAD_ID, deletedAt: null, role: { not: 'system' } })
   // The window is sized from a count of the same messages it then reads.
   assert.deepEqual(counted, wheres)
   assert.deepEqual(takes, [27, 27])
