@@ -55,101 +55,95 @@ The cache-key helper sorts tool names for its routing key; it does not itself
 canonicalize the serialized schemas. A stable routing key is not evidence that
 the provider reused a prefix.
 
+## Consolidated runtime ownership
+
+| Concern | Canonical implementation and migrated callers |
+| --- | --- |
+| Task workers | `delegate`, `history_lookup` and durable `spawn_subtask` all execute `runAgenticLoop`, share the context controller and reserve from the admitted parent root. The inline adapters keep their bounded lifetime and conversation scope; durable workers use existing `AgentDelegation` ownership. No task worker silently takes a utility model. |
+| Named specialists | Existing named-agent identity and authority remain distinct. They share delegation execution and budget primitives without being converted into temporary identities. |
+| Goals | `OutcomeJob` and `AgentTicketWork` retain status, lifecycle and teardown authority. Goal continuation uses their existing Postgres queue and run slot; ordinary continuation refuses Goal-owned checkpoints. |
+| Context | Standard compaction, emergency trimming, checkpoint recovery and model edits use one protected manifest, source gate, evidence archive and revision/fence boundary. Standard remains a policy choice, not the obsolete unprotected runner. |
+| Tool discovery | Existing `ToolCatalog` owns operations and loaded schemas. Purpose descriptions and a capability projection improve discovery without creating grants or a second catalogue. |
+| Budgets | One atomic root service admits main, task-worker, utility and native Jev calls plus effects. Existing UOA billing remains the commercial authority. Old delegation technical thresholds do not run beside admitted-root accounting. |
+| Resume | Goal, card, approval, login and capability waits use the shared `run-resume-core`. User pause and unresolved dependencies remain authoritative. |
+| Parent results | Platform receipts contain concise outcomes, aggregate route usage and a bounded evidence directory. Original audit/tool data stays in the canonical archive and can be retrieved by exact assignment or inline-call lineage. |
+
+Source inspection covered the reachable old callers, not only newly exported
+helpers. Separate adapters remain only where lifetime, identity, protocol or
+source scope differs. Native Jev is a finite classifier protocol; it records its
+actual request and usage through the shared admission/archive boundaries.
+Temporary cloud identities and same-principal subscription/local assignments do
+not copy user credentials, grants or UOA identities.
+
 ## Verification ledger
 
-### Consolidation audit
+All builds, tests and headless browser flows recorded here ran on Windows Minis.
+The Mac was used for editing, Git and orchestration only. Database checks use
+isolated named databases, never the shared development database.
 
-The user's explicit acceptance rule is that this replaces or improves existing
-behaviour rather than adding a competing implementation. These are the concrete
-entry points to audit again after integration:
-
-| Existing path | Required final ownership | Current evidence |
+| Proof | Verified result | Limits |
 | --- | --- | --- |
-| `delegate`, `history_lookup`, `spawn_subtask` | One agent loop; task workers inherit the resolved parent model; inline and durable adapters retain only their lifetime differences | Worker branch extends these paths; final call-site and runtime tests pending |
-| Named peer/specialist delegation | Existing durable named-agent ownership and authority; shared execution/budget primitives | Must remain distinct from temporary-worker identity; regression proof pending |
-| `OutcomeJob`, `AgentTicketWork`, completion follow-up and run-stop continuation | Existing owners, queue and run slots; explicit goals share one completion/control policy | Goal contracts integrated through `c9b81d8c5`; existing stop and continuation paths now route goal-bound work to the goal policy; tests pending |
-| Automatic compaction, emergency trimming, checkpoint resume and Agent-managed edits | One protected manifest and source-validation boundary; policy selects working-context edits | Consumer wiring pending; an exported helper alone is insufficient |
-| Tool catalogue and operation loading | Existing `ToolCatalog` remains the state owner; richer descriptions and scoped projection | No second tool-set manager permitted; final discovery proof pending |
-| Root technical limits and existing delegation accounting | One technical admission boundary per invocation/tool; existing UOA billing authority | One atomic service now serves Goal and ordinary roots; concurrent-budget and final runner checks pending |
+| Shared deep.agent core | Parent lint, build, typecheck and 203 tests at `b5b73fecf604efd369b47aa9aa3a40cd74085958`: 194 agent, 3 memory, 6 identity; zero skips | Shared-core contracts do not alone prove product integration |
+| Restricted Git consumer | Fresh Windows dependency store; Remember fetching unavailable; exact immutable dependency installed and exports exercised | No credential scope broadening or copied SDK |
+| Integrated focused suite | At `0dd63db0f`: schemas Goal 5/5, team-admin Goal 16/16 including database cases, worker Goal 23/23, task sets 19/19, generic worker 90/90, runtime discovery/native Jev 39/39; zero skips | Actual persisted queue/effect and mock HTTP transport, not live browser/provider proof |
+| Context persistence | At `0dd63db0f`: 37/38; Agent-managed sixty-turn maintenance/reload/continuation passed; Standard exposed duplicate source growth | Exact-source deduplication integrated in `386a0b8b3`; final rerun pending |
+| Build and harness | At `0dd63db0f`: worker dependency closure 32/32, live-pilot typecheck and CI policy ratchet 16/16 passed | Final merged checks pending |
+| Full worker regression | Earlier Windows unit pass 2038/2042 with four identified regressions, now corrected; full database CI leg running | Not yet a final all-green report |
+| Goal controls | Headless desktop 1280 and phone 390 controls; screenshots and request assertions retained | Component/API fixture, not a full authenticated Task Details journey |
+| Worker results | Headless desktop 1280 and phone 390, seven locales, exact run doorway, partial/capability state, revocation and overflow checks | API fixture; actual queue/effect separately tested |
+| Advanced setting | Headless desktop 1280 and phone 390: Standard/Agent-managed save/redraw, Simple/Advanced preservation, built-in/read-only refusal; no browser errors | UI fixture; separate canonical service/database save and queue-pin regression added |
+| Policy evolution | Persisted frozen train/dev/heldout separation, finite trials, complete cost receipts, heldout rejection, activation CAS and rollback passed in focused suite | Synthetic transport receipts; no learned policy activated and no savings claim |
+| Real-model economics | Bounded canonical-runner probe prepared; no observations yet | Unpriced personal subscription quota; no dollar savings inferred |
 
-Separate utility classifiers and compactors may keep their existing specialised
-model contract; task-performing helpers may not silently use that cheaper lane.
-The final audit must show reachable legacy callers were migrated, not merely
-that new callers invoke the new helpers.
+Screenshots were visually inspected. Durable evidence lives in
+[Goal controls](2026-10-07-goals-context-evidence/goals/verification.md),
+[worker results](2026-10-07-goals-context-evidence/generic-workers/verification.json)
+and [Advanced settings](../../e2e/screenshots/agent-setup/README.md).
+The final source/CI revision and expanded gate results will be recorded after the
+remaining checks complete.
 
-| Capability | Evidence recorded so far | Remaining delivery proof |
+## Acceptance map
+
+The plan's cases are not all live-model end-to-end claims. This table names the
+strongest proof and remaining limitations explicitly.
+
+| Case | Contract proof | Remaining empirical proof |
 | --- | --- | --- |
-| Protected context manifest and atomic managed edits | Shared-core source reviewed; parent Windows lint, build, typecheck and 203 package tests passed at `b5b73fecf604efd369b47aa9aa3a40cd74085958` (194 agent, 3 memory, 6 identity; no skips) | Consumer adapter, durable restart, overflow, source revocation and image-group acceptance |
-| Immutable package installation | Parent clean Windows consumer install and behavioral export smoke passed at `b5b73fecf604efd369b47aa9aa3a40cd74085958`, with fresh dependency store and Remember fetch deliberately unavailable; verifier keeps lifecycle paths short on Windows | Nessie lockfile adoption and complete product dependency checks |
-| Explicit goals and bounded continuation | Implementation in progress | Persisted owner state, dispatch races, root budget reservations, ticket actor mapping and reachable controls |
-| Tool descriptions and generic workers | Implementation in progress | Discovery quality, model inheritance, exact receipts, safe local/subscription execution and clarification resume |
-| Advanced context strategy | Implementation in progress | All create/edit/clone/export paths, saved values, headless UI and actual model edits |
-| Bounded context-policy evolution | Shared pure policy gates tested: priced comparisons use the complete bill including learning; additional cheap cached input may win; unpriced lanes use explicit token accounting | Product-owned train/dev/held-out evidence, finite proposal/evaluation spend, activation rejection and rollback |
-| Whole-task quality and economics | No real-model comparison completed | Paired trials with full usage, failures and learning cost; no savings claim is supported yet |
+| 1 Ordinary weather stays ordinary | Goal creation is explicit; ordinary technical roots have no owner, and ordinary continuation stays on its existing path | No fifty-turn weather model trial |
+| 2 Exact assignment over long work | Sixty-turn controller/database fixture, Unicode/hash checks, three maintenance boundaries, reconstructed controller and physical successor | Final Standard dedup rerun; actual killed/restarted OS worker not simulated by the controller reload |
+| 3 Question and amendment | Canonical owner revision/source checks, pending-human priority and stale continuation refusal; original revision retained | No live-model unrelated-question journey |
+| 4 Pause/Stop races | Atomic root reservations, pause precedence, settlement/replay and durable helper cancellation tests | No live external effect cancellation claim where transport cannot abort |
+| 5 Revocation | Current selected-team/source checks on resume, notes, evidence and returned worker lineage | Live signed-in browser account revocation not exercised |
+| 6 Oversize | Both strategies reject protected overflow before model dispatch | Model-specific live context capacity remains route dependent |
+| 7 Worker inheritance | Real queued worker fixture mutates child settings after admission and verifies frozen model, discovery scope, persisted effect and parent receipt; local/subscription grant tests | Real direct-versus-worker quality/cost comparison not completed |
+| 8 Browser/form wait | Existing browser reattach/principal/secret-entry tests and canonical durable login/card continuation tests; parent archives bounded and retrievable | Live Browserbase login/form and OS restart not exercised |
+| 9 Shared cap | Concurrent reservation, partial capacity, unknown liability, continuation pin and once-only effect accounting tests | Subscription price remains unknown, never zero |
+| 10 Model-managed edits | Broad reorder/note/span, atomic tool/image groups, ranged tail retrieval and exact source checks | Live-model edit/retrieval probe pending |
+| 11 Malicious note | Harness fixes role and source authority; malicious retained note cannot alter protected blocks or Goal ownership | Model susceptibility is not measured by deterministic enforcement tests |
+| 12 Honest completion | Required dependency/evidence checks, text-result support and structural no-progress tests | No real-model long-work completion benchmark |
+| 13 Heldout rejection | Database promotion revalidation rejects failed heldout work; prior policy and rollback remain available | No policy trained or promoted from real-provider outcome evidence |
 
-No new capability is recorded as deployed. The plan's thirteen acceptance cases
-and additional review-driven cases remain the final audit checklist. Standard
-and Agent-managed comparisons must share the same upgraded dependency,
-directory, worker implementation, model, route and root allowance; retain the
-pre-upgrade baseline separately to expose the effect of the package change.
+## Rollout and research interpretation
 
-## Shared-core merge and live-pilot preparation
+Standard is the default. Agent-managed is an explicit Advanced setting; Goals
+are independently explicit work assignments. Learning remains disabled unless
+separately authorized and admitted; a context toggle does not start training.
+No new Nessie capability is recorded as deployed at this checkpoint.
 
-### Generic worker implementation checkpoint
+The original [Context Language Models paper](https://arxiv.org/abs/2609.37725)
+studies model-controlled context and learned strategies. Its reported accuracy
+and theoretical prefix-reuse FLOP result is not a provider dollar-bill promise.
+The implementation preserves actual model edits and outcome-gated policy
+learning instead of replacing that idea with deterministic summarization alone.
+Cache receipts record final serialized requests and reported usage; a stable
+cache key or smaller prompt is not evidence of cheaper accepted outcomes.
 
-The worker branch `impl/generic-workers-sol` implements outcome metadata on
-the existing catalogue, bounded operation discovery, exact admitted model and
-route inheritance, durable generic assignments and platform-attached receipts.
-Capability identifiers constrain discovery only; existing actor, selected-team,
-account, local-resource and tool authorization remain the effect boundary.
-Cloud workers may use a temporary agent. Subscription and local workers use
-the admitted principal, without cloning grants or switching billing routes.
-The supported lane map and backend limitations are explicit in
-[the generic worker standard](../standards/generic-workers.md).
-
-Disposable `delegate` and `history_lookup` now use the same context controller
-as the main loop, with an isolated durable view keyed by the outer tool call.
-Commits `ba2117b71` and `e68113cdb` wire checkpoint resume, protected input
-admission, the compaction invocation sink and raw result retention; the latter
-keeps the returned evidence reference in the model-visible tool exchange.
-`be8a7211e` adds a regression for a result larger than 40 KB, including retrieval
-of its complete retained content. The isolated context and complete retained-content
-regressions passed on Windows at `4684542e7`.
-
-Headless Windows specialist-team UI verification passed at `617f94368` using
-the existing mock API fixture: task/partial/capability-wait rows, exact run
-details, all seven locales, revocation and desktop/mobile overflow checks.
-This proves rendered fixture behavior, not a live worker or durable database
-effect. The rerun passed at `2feb59ebd` with desktop 1280×1000 and phone 390×844
-viewports. Its [persisted receipt](2026-10-07-goals-context-evidence/generic-workers/verification.json)
-and [desktop](2026-10-07-goals-context-evidence/generic-workers/generic-worker-receipts.png)
-and [phone](2026-10-07-goals-context-evidence/generic-workers/generic-worker-receipts-phone.png)
-screenshots record that fixture tier. Both screenshots were visually inspected.
-
-Windows worker build and focused database verification passed at `db9728f71`:
-90 worker cases and 39 runtime catalogue/native-decision cases, with no failures
-or skips. The actual queue pipeline edits the child model after admission,
-checks discovery scope, creates one persisted reminder, validates platform usage
-and returns the exact worker receipt to its parent. The generic login fixture
-invokes canonical card suspension before checking its exact physical waiter.
-Existing browser session transfer, source denial, secret-entry, cancellation,
-local binding, subscription pin and canonical technical-budget fixtures passed.
-
-Production model restoration and capability-scoped discovery hooks are present;
-cloud funding admission pins the inherited route. Every utility call labels its
-actual purpose before ledger writes. Native Jev decisions use the same root
-reservation, protected/source admission and exact wire archive before dispatch,
-then settle actual provider usage. Continuations reuse one technical/context
-projection, without copying identity or credentials. Main output allowance comes
-from real root/provider capacity rather than an arbitrary application ceiling.
-
-Final receipt source changes aggregate exact route/currency usage across all
-physical runs of one assignment and expose complete scoped archives through a
-bounded directory. The expanded regression includes more than sixteen real tool
-exchanges and an earlier physical run's archive and ledger usage. Its latest
-Windows gate is pending; the earlier 90-case gate does not claim this new proof.
-Live local/subscription providers, live Browserbase login, whole-task model quality
-and deployment remain unverified by this worker tranche.
+The bounded [live probe](../testing/context-policy-pilot.md) uses the actual
+Nessie runner, frozen read-only sources, independent exact-answer checks,
+Standard/Agent-managed pairs and reversed second-pair order on K3 and K2.8.
+It has a finite shared allowance per model and stops further trials on a failed
+mechanism check. This is not a heldout quality benchmark or promotion decision.
+No default rollout or savings claim follows from a handful of successful trials.
 
 Deep.agent [PR 9](https://github.com/UnlikeOtherAI/deep.agent/pull/9) merged as
 `da9a2cb7df3fc92cc000d5cfdaa9d90e4111405b`. The tested dependency revision is
