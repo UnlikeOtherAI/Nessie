@@ -100,7 +100,10 @@ runDatabaseTest('Goal intermediates remain exact revocable archives outside the 
       assert.equal(JSON.parse(recovered.text).bytes, assignment.archivedBlocks[0]!.bytes)
       await prisma.message.update({ where: { id: intermediate.messageId }, data: { deletedAt: new Date() } })
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId: row.id }, 'revoked'), /unavailable|revoked/)
-      await controller.prepare(messages)
+      const repeated = await controller.prepare(messages)
+      assert.deepEqual(repeated, messages, 'the longer admitted projection is not re-admitted as new input')
+      assert.deepEqual((await readContextView(prisma, next.runId))!.manifest.blocks, active.manifest.blocks,
+        'a matching shorter raw-prompt prefix cannot duplicate inherited or Goal blocks')
       assert.deepEqual((await loadGoalAssignment(prisma, original.payload.actorContext, goal.owner, 3))
         .admittedBlocks.map(block => block.revision), [1, 3])
       const fourth = await seedRun(prisma, scope, 'A human changes the current specification again.')
