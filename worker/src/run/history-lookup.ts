@@ -214,13 +214,15 @@ export const runHistoryLookup = async (
   })
 
   const finalText = loopResult.finalText.trim()
+  const evidence = await ctx.workerContext?.evidenceReceipt?.()
+  const receipt = evidence ? `${JSON.stringify({ workerEvidence: evidence })}\n` : ''
   return {
     inputSummary,
     invocations: loopResult.invocations,
-    output: finalText.length > 0
+    output: receipt + (finalText.length > 0
       ? finalText
       : `${HISTORY_LOOKUP_TOOL_ID} exhausted its budget (${loopResult.exhaustedBudget ?? 'unknown'}) `
-        + 'without an answer. Read the history yourself with message_history.',
+        + 'without an answer. Read the history yourself with message_history.'),
     success: !loopResult.cancelled && !loopResult.exhaustedBudget && finalText.length > 0,
   }
 }

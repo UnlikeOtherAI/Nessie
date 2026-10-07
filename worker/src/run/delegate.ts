@@ -297,9 +297,10 @@ export const runDelegate = async (
     ? finalText
     : `delegate exhausted budget (${loopResult.exhaustedBudget ?? 'unknown'}) without producing an answer.`
 
+  const evidence = await ctx.workerContext?.evidenceReceipt?.()
   return {
     inputSummary,
-    output,
+    output: evidence ? `${JSON.stringify({ workerEvidence: evidence })}\n${output}` : output,
     success,
     invocations: loopResult.invocations,
     iterations: loopResult.iterations,
