@@ -8,7 +8,7 @@ import {
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 import {
-  accountGoalTurn, enqueueGoalDispatch, goalView, loadGoalAssignment,
+  accountGoalTurn, enqueueGoalDispatch, goalView, inheritRunContextFields, loadGoalAssignment,
   lockGoal, parseGoalMetadata, readGoalRow, writeGoalMetadata,
 } from '@nessie/team-admin'
 
@@ -82,7 +82,8 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
     if (await isThreadRunSlotBusy(tx, slot)) throw new Error('GOAL_THREAD_BUSY')
     if (await tx.runThreadPendingMessage.count({ where: { agentId: slot.agentId,
       threadId: slot.threadId, interactive: true } })) throw new Error('GOAL_HUMAN_TURN_PENDING')
-    const run = await tx.run.create({ data: { agentId: source.agentId, threadId: source.threadId,
+    const run = await tx.run.create({ data: { ...inheritRunContextFields(source, source.id),
+      agentId: source.agentId, threadId: source.threadId,
       principalUserId: source.principalUserId, continuationOfRunId: source.id,
       replyPlacement: source.replyPlacement, triggerMessageId: rootPayload.messageId,
       outcomeJobId: input.owner.kind === 'outcome_job' ? input.owner.id : null,
