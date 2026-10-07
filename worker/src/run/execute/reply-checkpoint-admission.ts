@@ -70,7 +70,7 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
         throw new ContextDurabilityError('Reply predecessor binding lost its admission race')
       }
     }
-    if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx, rootRunId)
+    if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx, rootRunId, source.id)
     return inherited
   })
   if (fields) Object.assign(context.run, fields)

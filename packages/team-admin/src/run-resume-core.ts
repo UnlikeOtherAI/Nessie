@@ -254,7 +254,7 @@ export const resumeSuspendedRun = async (
   }
 
   if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx,
-    run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId)
+    run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId, input.runId)
 
   const task = await tx.task.create({
     data: {
