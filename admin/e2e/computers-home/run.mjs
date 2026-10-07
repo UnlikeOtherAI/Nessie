@@ -67,6 +67,8 @@ try {
         assert.ok(heading && rail && rail.y <= heading.y + heading.height + 20,
           `${screen.name}: Help starts beside the page header`)
         assert.equal(await page.getByTestId('help-rail').count(), 1, 'one shared help rail is rendered')
+        assert.doesNotMatch(await page.getByTestId('help-rail').locator('dl').innerText(), /—\s*—/,
+          'the shared terms render one separator')
       }
       await page.screenshot({ animations: 'disabled', fullPage: !screen.query.includes('add=1'),
         path: resolve(output, `${screen.name}-${width}.png`) })
