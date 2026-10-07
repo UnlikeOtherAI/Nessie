@@ -1,6 +1,6 @@
 # Full Send production tool coverage — 7 October 2026
 
-Source inventory at `b8e134eadabd454e4b083e5bbc7d1b4d7ba1bf74`. This is the initial coverage baseline, not evidence that a production tool worked. Every named tool starts `NOT_RUN`; record the run, tool receipt and persisted result before changing a status. The production deploy revision and model route must be recorded separately.
+Source inventory at `b8e134eadabd454e4b083e5bbc7d1b4d7ba1bf74`. This is the initial coverage baseline, not evidence that a production tool worked. Rows started `NOT_RUN`; record the run, tool receipt and persisted result before changing a status. `PASS_SETUP` means the specific setup operation passed, not that its entire feature family passed. `PARTIAL` preserves remaining coverage or a witnessed failure. The production deploy revision and model route must be recorded separately.
 
 ## Inventory boundaries and discovery
 
@@ -20,8 +20,9 @@ collection, progress and evidence without naming the desired mechanism. The
 [fixed baseline requests](fullsend-production-evaluation-2026-10-07.md#primary-acceptance-the-agent-chooses-how-to-do-the-work)
 go first. Explicit requests for a checklist, form or artifact are separate
 follow-up cases. Manual controls and synthetic UI fixtures do not change any
-tool's execution status. The current billing refusal precedes inference, so it
-blocks the behavioral baseline without demonstrating a feature-choice failure.
+tool's execution status. The original billing-runtime refusal was repaired. Designer inference and setup
+tools now run; DeepSeek research still stops at tariff/request-bound admission
+before tools, so that refusal cannot score a feature-choice failure.
 DeepWater cases are deferred at the user's request.
 
 ## Scenario groups and acceptance
@@ -74,13 +75,26 @@ Do not treat configured model selection as actual main-model proof. Actual route
 
 Built-in model selection is deliberately limited in `useAgentConfigForm.ts`: `modelOnly` shows personal subscription choices and the exact shared default. `model-funding` creates a per-person subscription grant; it cannot choose a different Ledger model. PA is one organisation-wide system-managed row, and the normal writer refuses edits. For isolated DeepSeek V4 Flash cases, use a private ordinary researcher/coordinator chosen from the live Ledger catalog, unless a supported scoped override is implemented. Never silently rewrite the shared PA model to satisfy this evaluation.
 
+## Live operation receipts after billing-runtime repair
+
+On deployed Nessie `262e21e87`, the unchanged Packaging, Hotel and Market
+setup prompts produced 50 successful catalogue calls and one unsuccessful
+catalogue group load. The oversized reference exhausted Packaging and Market
+allowances, so catalogue discoverability remains partial. The Hotel proposal
+used `agent_list` and `card_post`; accepting it led to `agent_create` in
+continuation `81ad6205-0f99-4e59-9025-6c0335533348`. Its saved agent and own
+chat were independently verified. See the [Hotel evidence](fullsend-live-hotel-2026-10-07.md)
+and [Market evidence](fullsend-live-market-2026-10-07.md). These setup calls
+used the Designer's shared OpenRouter route. The researcher's attempted
+DeepSeek call failed before tools; there is no successful main research proof.
+
 ## Static built-ins
 
 `Default` means no special declaration in the definition, not unconditional runtime admission. `PA` names the assistant admission; a shipped specialist can also receive an exact id through its blueprint. `Identity specialist` means `identityDelegatedOnly`: the PA automatic arm is closed, and the specialist needs that exact blueprint identity tool id in its own human-requested home run. `Operator` is a separate explicit project grant on a live requester turn. All callable rows use the category's `tool_catalog` guide. `Workflow` is deterministic step dispatch. `Grant` is a non-callable permission.
 
 | Tool | Discovery category | Declaration / role | Source | Status |
 | --- | --- | --- | --- | --- |
-| `tool_catalog` | Initial gateway | Exposed; list/open/load/release | `packages/runtime/src/tool-catalog.ts` | NOT_RUN |
+| `tool_catalog` | Initial gateway | Exposed; list/open/load/release | `packages/runtime/src/tool-catalog.ts` | PARTIAL: list/open/load used; oversized-reference failure; release untested |
 | `email_list` | agent-mailbox | Default | [builtin-email-tools.ts](../../packages/runtime/src/builtin-email-tools.ts#L66) | NOT_RUN |
 | `email_read` | agent-mailbox | Default | [builtin-email-tools.ts](../../packages/runtime/src/builtin-email-tools.ts#L86) | NOT_RUN |
 | `email_send` | agent-mailbox | Explicit grant, Approval | [builtin-email-tools.ts](../../packages/runtime/src/builtin-email-tools.ts#L23) | NOT_RUN |
@@ -89,12 +103,12 @@ Built-in model selection is deliberately limited in `useAgentConfigForm.ts`: `mo
 | `agent_bind_channel` | agents | PA | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L336) | NOT_RUN |
 | `agent_conversation_start` | agents | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L8) | NOT_RUN |
 | `agent_conversations_list` | agents | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L56) | NOT_RUN |
-| `agent_create` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L76) | NOT_RUN |
+| `agent_create` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L76) | PASS_SETUP: Hotel Operations Scout saved with requested model |
 | `agent_deepwater_access_set` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L333) | NOT_RUN |
 | `agent_delete` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
 | `agent_design_discover` | agents | Identity specialist, Live human | [builtin-agent-design-tools.ts](../../packages/runtime/src/builtin-agent-design-tools.ts#L4) | NOT_RUN |
 | `agent_handoff` | agents | Default | [builtin-handoff-tools.ts](../../packages/runtime/src/builtin-handoff-tools.ts#L28) | NOT_RUN |
-| `agent_list` | agents | PA | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L41) | NOT_RUN |
+| `agent_list` | agents | PA | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L41) | PASS_SETUP: scoped setup lookup; populated-list coverage pending |
 | `agent_peer_delegate` | agents | Shared, Explicit grant | [builtin-peer-delegation-tools.ts](../../packages/runtime/src/builtin-peer-delegation-tools.ts#L5) | NOT_RUN |
 | `agent_read` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L158) | NOT_RUN |
 | `agent_specialist_delegate` | agents | Shared | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L72) | NOT_RUN |
@@ -165,7 +179,7 @@ Built-in model selection is deliberately limited in `useAgentConfigForm.ts`: `mo
 | `agent_communications_list` | conversation | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L105) | NOT_RUN |
 | `agent_conversation_send` | conversation | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L81) | NOT_RUN |
 | `authored_message_search` | conversation | PA | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L122) | NOT_RUN |
-| `card_post` | conversation | Default | [builtin-card-tools.ts](../../packages/runtime/src/builtin-card-tools.ts#L18) | NOT_RUN |
+| `card_post` | conversation | Default | [builtin-card-tools.ts](../../packages/runtime/src/builtin-card-tools.ts#L18) | PARTIAL: proposal rendered and accepted; forms/secrets pending |
 | `conversation_reference` | conversation | Default | [builtin-navigation-tools.ts](../../packages/runtime/src/builtin-navigation-tools.ts#L19) | NOT_RUN |
 | `event_result_submit` | conversation | Default | [builtin-internal-event-tools.ts](../../packages/runtime/src/builtin-internal-event-tools.ts#L16) | NOT_RUN |
 | `history_lookup` | conversation | Default | [builtin-history-tools.ts](../../packages/runtime/src/builtin-history-tools.ts#L66) | NOT_RUN |

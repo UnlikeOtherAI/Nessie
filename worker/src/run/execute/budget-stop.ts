@@ -14,6 +14,7 @@ export type RunStopReason =
   | 'cost_limit'
   | 'org_budget_blocked'
   | 'repeated_tool_calls'
+  | 'root_allowance'
 
 // How a run's work ended for checkpoint/metadata purposes: a hard stop reason,
 // or `wound_down` — the model was told the run was ending (spec §3a) and chose
@@ -64,6 +65,7 @@ const REASON_TO_STOP: Record<BudgetExhaustionReason, RunStopReason> = {
   iterations: 'iteration_limit',
   loop_detected: 'repeated_tool_calls',
   org_budget_blocked: 'org_budget_blocked',
+  root_allowance: 'root_allowance',
   tokens: 'token_limit',
   tool_calls: 'tool_call_limit',
   wallclock: 'time_limit',
@@ -91,6 +93,8 @@ const stopPhrase = (stop: RunStopReason, stats: BudgetStopStats): string => {
       return 'the organization\'s budget'
     case 'repeated_tool_calls':
       return 'the loop-detection guard (a repeated tool-call loop)'
+    case 'root_allowance':
+      return 'the shared execution allowance for this work'
   }
 }
 
@@ -122,6 +126,14 @@ export const buildBudgetStopNotice = (
 ): string => {
   const stop = classifyBudgetStop(reason)
   const next = continuationSentence(continuation, hadPartialText)
+
+  if (stop === 'root_allowance') {
+    return hadPartialText
+      ? '_⚠️ I stopped here because the shared execution allowance for this work is exhausted. '
+        + 'The answer above may be incomplete. This work cannot continue under the same allowance._'
+      : '⚠️ This run stopped before I could finish because the shared execution allowance '
+        + 'for this work is exhausted. This work cannot continue under the same allowance.'
+  }
 
   if (stop === 'org_budget_blocked') {
     return hadPartialText

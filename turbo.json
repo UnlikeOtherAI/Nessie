@@ -147,6 +147,11 @@
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
     },
+    "test:output-capacity": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["DATABASE_URL"]
+    },
     "test:generic-workers": {
       "dependsOn": ["^build", "^test:generic-workers"],
       "cache": false,

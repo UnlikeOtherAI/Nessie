@@ -37,6 +37,7 @@ import {
 import {
   composerAttachmentIdsMatch,
   isDefinitiveSendRefusal,
+  isSendAccessRefusal,
   storableComposerAttachments,
 } from '../components/features/channels/composer-draft'
 
@@ -239,7 +240,8 @@ export const ChannelConversationComposePage = () => {
     } catch (err) {
       if (!isCurrentAttempt()) return
       restoreText(attempt.content)
-      if (!isRetry && isDefinitiveSendRefusal(err)) {
+      const definitiveRefusal = !isRetry && isDefinitiveSendRefusal(err)
+      if (definitiveRefusal) {
         draft.setDraft((current) => {
           if (current.sendAttempt?.clientMessageId !== attempt.clientMessageId) return current
           const next = { ...current }
@@ -248,7 +250,8 @@ export const ChannelConversationComposePage = () => {
         })
         activeAttemptIdRef.current = null
       }
-      setError(formErrorMessage(err, t('compose.startError')))
+      setError(definitiveRefusal || isSendAccessRefusal(err)
+        ? formErrorMessage(err, t('compose.startError')) : null)
     } finally {
       sending.current = false
       setIsSubmitting(false)

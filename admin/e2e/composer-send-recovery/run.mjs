@@ -36,11 +36,56 @@ try {
   // accepted message rather than adding a duplicate.
   await page.getByRole('button', { name: 'Existing chat' }).click()
   await page.getByRole('heading', { name: 'Existing chat' }).waitFor()
+  // A persisted attempt is only a recovery option once delivery has actually
+  // lost its outcome. Hold a healthy response beyond draft.flush and record
+  // every rendered uncertainty notice, including transient paints.
+  await page.evaluate(() => {
+    const state = window.__composerRecoveryFixture.readState()
+    state.nextMessageIsDeferred = true
+    localStorage.setItem('nessie.e2e.composer-send-recovery', JSON.stringify(state))
+    window.__sendStateFlash = false
+    window.__sendStateObserver = new MutationObserver(() => {
+      if ([...document.querySelectorAll('[role="alert"]')].some((node) =>
+        node.textContent?.includes('We could not confirm whether this message was sent'))) {
+        window.__sendStateFlash = true
+      }
+    })
+    window.__sendStateObserver.observe(document.body, { childList: true, subtree: true, characterData: true })
+  })
+  const existingEditor = page.locator('form.admin-compose [contenteditable="true"]').last()
+  await existingEditor.fill('A healthy message with a delayed acknowledgement')
+  await existingEditor.press('Enter')
+  await page.waitForFunction(() => window.__composerRecoveryFixture.readState().messageRequests.length === 1)
+  const healthyBody = (await fixtureState()).messageRequests[0].body
+  const persistedAttempt = await page.evaluate(() => Object.values(localStorage)
+    .map((value) => { try { return JSON.parse(value) } catch { return null } })
+    .find((value) => value?.sendAttempt?.clientMessageId))
+  assert.equal(persistedAttempt?.sendAttempt?.clientMessageId, healthyBody.clientMessageId,
+    'the exact attempt is stored before the request starts')
+  assert.equal(await page.getByRole('alert').filter({
+    hasText: 'We could not confirm whether this message was sent',
+  }).count(), 0)
+  assert.equal(await page.getByRole('button', { name: 'Retry sending this message' }).count(), 0)
+  await page.screenshot({ path: join(screenshots, 'healthy-in-flight-phone.png'), fullPage: true })
+  await page.setViewportSize({ height: 800, width: 1280 })
+  await page.screenshot({ path: join(screenshots, 'healthy-in-flight-desktop.png'), fullPage: true })
+  await page.setViewportSize({ height: 844, width: 390 })
+  await page.evaluate(() => window.__composerRecoveryFixture.resolvePendingMessage())
+  await page.waitForFunction(() => !Object.values(localStorage).some((value) => {
+    try { return Boolean(JSON.parse(value)?.sendAttempt?.clientMessageId) } catch { return false }
+  }))
+  assert.equal(await page.evaluate(() => window.__sendStateFlash), false,
+    'normal delivery must never paint an uncertain-outcome warning')
+  await page.evaluate(() => window.__sendStateObserver.disconnect())
+  await page.screenshot({ path: join(screenshots, 'healthy-delivered-phone.png'), fullPage: true })
+  await page.evaluate(() => localStorage.setItem('nessie.e2e.composer-send-recovery', JSON.stringify({
+    acceptedCount: 0, acceptedMessages: {}, channelCreates: [], channelsByRecipients: {}, messageRequests: [],
+  })))
+
   await page.route('**/api/uploads', (route) => route.fulfill({ status: 201, json: { data: {
     id: 'fixture-upload', filename: 'notes.txt', kind: 'file', mime: 'text/plain',
     sizeBytes: '9', createdAt: '2026-10-05T08:00:00.000Z',
   } } }))
-  const existingEditor = page.locator('form.admin-compose [contenteditable="true"]').last()
   await existingEditor.fill('@Goal')
   await page.getByRole('button').filter({ hasText: 'Goal helper' }).click()
   await existingEditor.press('End')
@@ -53,6 +98,11 @@ try {
   await page.screenshot({ path: join(screenshots, 'set-goal-phone.png'), fullPage: true })
   await page.getByTestId('set-goal').click()
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
+  assert.equal(await page.getByRole('alert').count(), 1,
+    'unknown delivery must not also show a generic definitive send failure')
+  await page.setViewportSize({ height: 800, width: 1280 })
+  await page.screenshot({ path: join(screenshots, 'existing-chat-unresolved-desktop.png'), fullPage: true })
+  await page.setViewportSize({ height: 844, width: 390 })
   const existingFirst = (await fixtureState()).messageRequests[0]
   assert.ok(existingFirst?.body.clientMessageId)
   assert.match(existingFirst.body.content, /^Set a goal and continue until it is finished:/)
@@ -65,6 +115,7 @@ try {
   assert.deepEqual(existingFirst.body.attachmentIds, ['fixture-upload'])
   await page.goto(`${fixtureUrl}?path=%2Fexisting`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
+  assert.equal(await page.getByRole('alert').count(), 1)
   await page.getByText('notes.txt', { exact: true }).waitFor()
   assert.equal(await page.getByLabel('Run credit cap (optional)', { exact: true }).inputValue(), '25.125')
   assert.equal(await page.getByLabel('Run credit cap (optional)', { exact: true }).isDisabled(), true)
@@ -126,6 +177,8 @@ try {
   await page.getByRole('button', { name: 'New message' }).click()
   await page.getByRole('heading', { name: 'New message' }).waitFor()
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
+  assert.equal(await page.getByRole('alert').count(), 1,
+    'a restored new-message attempt has one truthful recovery notice')
   await page.screenshot({ path: join(screenshots, 'new-chat-unresolved-phone.png'), fullPage: true })
   const newFirst = (await fixtureState()).messageRequests[0]
   assert.ok(newFirst?.body.clientMessageId)

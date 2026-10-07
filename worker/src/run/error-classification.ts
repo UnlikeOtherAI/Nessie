@@ -5,6 +5,8 @@ import {
   providerFailureDetails,
 } from '@nessie/runtime'
 import { exponentialBackoffMs } from '@nessie/runtime/scheduling'
+import { GoalBudgetError } from '@nessie/team-admin'
+import { isRootAllowanceExhausted } from './root-allowance-stop.js'
 import { GlobalAgentPlacementError } from './execute/global-agent-placement.js'
 import { PrivateAgentPlacementError } from './execute/private-agent-placement.js'
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
@@ -17,6 +19,8 @@ export type FailoverReason =
   | 'credentials_scope'
   | 'rate_limit'
   | 'credits_exhausted'
+  | 'root_allowance_exhausted'
+  | 'root_usage_unknown'
   | 'requester_identity'
   | 'billing'
   | 'billing_configuration'
@@ -66,6 +70,10 @@ export const userMessageForFailureReason = (
       return 'The model provider is rate limited. Please try again shortly.'
     case 'credits_exhausted':
       return CREDITS_EXHAUSTED_USER_MESSAGE
+    case 'root_allowance_exhausted':
+      return 'The shared execution allowance for this work is exhausted. This work cannot continue under the same allowance.'
+    case 'root_usage_unknown':
+      return 'Execution usage for this work could not be confirmed. Further work is blocked until that usage is reconciled.'
     case 'requester_identity':
       return 'I can\'t act for you right now because your sign-in has changed. Sign in again, then ask me again.'
     case 'billing':
@@ -105,6 +113,8 @@ const isContextOverflowMessage = (message: string): boolean =>
   && (message.includes('length') || message.includes('overflow') || message.includes('too long') || message.includes('maximum'))
 
 export const classifyError = (error: unknown): FailoverReason => {
+  if (isRootAllowanceExhausted(error)) return 'root_allowance_exhausted'
+  if (error instanceof GoalBudgetError && error.code === 'GOAL_USAGE_UNKNOWN') return 'root_usage_unknown'
   if (error instanceof PrivateAgentPlacementError) return 'private_agent_placement'
   if (error instanceof GlobalAgentPlacementError) return 'global_agent_placement'
   if (error instanceof EmptyProviderResponseError) return 'empty_response'
@@ -264,6 +274,9 @@ export const resolveRecovery = (
   // terminal on this call and must reach normal run failure handling instead
   // of becoming an assistant-shaped synthetic completion.
   if (reason === 'credits_exhausted') {
+    return { action: 'fail_run' }
+  }
+  if (reason === 'root_allowance_exhausted' || reason === 'root_usage_unknown') {
     return { action: 'fail_run' }
   }
   // Only the person can fix a changed sign-in; retrying repeats the refusal,

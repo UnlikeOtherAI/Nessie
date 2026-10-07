@@ -265,3 +265,9 @@ migrated database, this worktree's API/admin ports and `CHROMIUM_PATH`. Initial
 page errors and failed scripts stop the runner with bounded, redacted diagnostics
 before any credential entry. `SECURE_ENTRY_E2E_SCREENSHOT_DIRECTORY` optionally
 preserves the initial-render failure image outside the checkout.
+
+Provider output-capacity regressions use `DATABASE_URL=… pnpm exec turbo run
+test:output-capacity --filter=@nessie/worker --concurrency=2`. The synthetic
+wire fixture exercises main and resumed pinned worker calls, signed catalogue
+propagation, root reservations and streamed/nonstreamed DeepSeek transport;
+no production payload or provider request is replayed.
