@@ -110,7 +110,9 @@ its initial 258 conversational built-ins are not 258 successful tests.
 - [ ] Repeat the inherited-model reset on the live account after deployment.
 - [x] Remove unsupported DeepSeek cache-key hints at the provider dialect boundary; runtime/API checks pass (not deployed).
 - [x] Implement accurate missing billing-runtime refusal; 23 focused tests and worker build passed on Minis (not deployed).
-- [ ] Fix DeepWater rejecting same-team assistant homes and retest the production doorway.
+- [x] Fix DeepWater rejecting same-team assistant homes; 30 database regressions passed on Minis (not deployed).
+- [x] Remove stale planner activity after cancellation; full desktop/phone browser suite passed (not deployed).
+- [ ] Retest the corrected DeepWater doorway and cancellation state in production.
 - [ ] Resolve the DeepWater planner handoff that stays in dispatching without a useful error.
 - [ ] Correct DeepSeek prepaid admission and current tariff evidence without billing bypass.
 - [ ] Verify targeted code checks and rendered flows on Windows Minis.
@@ -200,7 +202,7 @@ flow after 49 unsuccessful planner dispatch attempts. Both Nessie and Ledger
 persisted cancellation; no Water grant, launched research or report was
 produced. A missing Nessie billing runtime credential caused the dispatch loop.
 The cancelled dialog still claimed its planner was replying; the existing
-surface now has a fix undergoing desktop/phone verification. Detailed IDs,
+surface now has a fix verified on desktop/phone fixtures. Detailed IDs,
 timestamps and proof limits remain in the DeepWater evidence record.
 
 Repairing the runtime key alone is therefore not a promise that all chat setup
