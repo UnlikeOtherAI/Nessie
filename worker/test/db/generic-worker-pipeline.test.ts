@@ -52,6 +52,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     assert.equal(admitted.model.model, 'parent-selected-model')
     assert.equal(admitted.model.effort, 'high')
     assert.equal(admitted.task, 'Nastav přesně jednu připomínku na 2031-01-01 a vrať doklad.')
+    await prisma.agent.update({ where: { id: assignment.targetAgentId },
+      data: { model: 'edited-after-admission', provider: 'openai', effort: 'none' } })
     await execute(assignment.targetRunId, [call('tool_catalog', { action: 'load', operationIds: ['schedule_task', 'worker_report'] }),
       call('schedule_task', { name: 'Generic worker reminder', instructions: 'Post the fixture reminder.',
         schedule: { at: '2031-01-01T09:00:00Z', kind: 'once' } }),

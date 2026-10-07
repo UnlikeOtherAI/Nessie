@@ -48,7 +48,7 @@ export type RunUtilityOptions = {
   responseFormat?: JsonObjectResponseFormat
   toolResults?: DelegateToolResultCapture[]
   signal?: AbortSignal
-  utilityPurpose?: 'follow_up_review' | 'reviewer'
+  utilityPurpose?: 'utility' | 'follow_up_review' | 'reviewer'
   /** Non-content diagnostics, computed before the first durable usage write. */
   invocationMetadata?: (outputText: string) => Record<string, unknown>
 }
@@ -442,7 +442,7 @@ export const createRunInference = (
     },
     runUtility: (messages, tools, utilityOptions) =>
       call(
-        utilityOptions,
+        { ...utilityOptions, utilityPurpose: utilityOptions?.utilityPurpose ?? 'utility' },
         // Utility calls assemble model-generated prompts outside the main
         // transcript adapters. Mark them at their one construction boundary;
         // the dispatcher still rejects any component an adapter forgot.
