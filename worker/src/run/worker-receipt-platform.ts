@@ -1,14 +1,17 @@
 import { Prisma } from '@prisma/client'
 
 /** Only the platform supplies usage and the scoped archive directory in a returned receipt. */
-export const workerReceiptPlatformDetails = async (tx: Prisma.TransactionClient, runId: string, assignmentId?: string) => {
+export const workerReceiptPlatformDetails = async (
+  tx: Prisma.TransactionClient, runId: string, assignmentId?: string,
+) => {
   const runs = assignmentId ? await tx.run.findMany({ where: { delegationInvocationId: assignmentId },
     select: { id: true } }) : []
   const runIds = [...new Set([runId, ...runs.map(row => row.id)])]
   const runScope = { runId: { in: runIds } }
   const usage = await tx.tokenLedgerEvent.findMany({ where: runScope,
     select: { provider: true, model: true, providerId: true, modelSubscriptionId: true,
-      localInferenceBindingId: true, inferenceInvocationId: true, totalTokens: true, inputTokens: true, outputTokens: true,
+      localInferenceBindingId: true, inferenceInvocationId: true, totalTokens: true,
+      inputTokens: true, outputTokens: true,
       cacheReadTokens: true, cacheWriteTokens: true,
       providerCostAmount: true, providerCostCurrency: true, estimatedCostAmount: true,
       estimatedCostCurrency: true, billingSource: true } })
@@ -25,7 +28,7 @@ export const workerReceiptPlatformDetails = async (tx: Prisma.TransactionClient,
   const summaries = [...groups.values()].map(rows => {
     const first = rows[0]!
     const sum = (field: 'inputTokens' | 'outputTokens' | 'totalTokens' | 'cacheReadTokens' | 'cacheWriteTokens'
-) => rows.every(row => row[field] !== null)
+    ) => rows.every(row => row[field] !== null)
       ? rows.reduce((total, row) => total + Number(row[field]), 0) : null
     const cost = (field: 'providerCostAmount' | 'estimatedCostAmount') => rows.every(row => row[field] !== null)
       ? rows.reduce((total, row) => total.add(row[field]!), new Prisma.Decimal(0)).toString() : null
