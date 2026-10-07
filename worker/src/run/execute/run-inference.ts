@@ -376,7 +376,7 @@ export const createRunInference = (
         new TextEncoder().encode(JSON.stringify({ messages: args[0], tools: args[1] })).length + 4096
       const reservation = await reserveRootInference(deps.prisma, {
         rootRunId, invocationId: reservationId, inputTokens,
-        maxOutputTokens: args[5] ?? 16_384,
+        maxOutputTokens: args[5] ?? Number.MAX_SAFE_INTEGER,
         child: utilityOptions?.child || Boolean(context.run.delegationInvocationId),
       }).catch(rethrowRootBudgetAdmission)
       reserved = true
