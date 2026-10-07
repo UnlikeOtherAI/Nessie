@@ -229,8 +229,18 @@ zero skips on Minis; 96 worker build/lint/typecheck tasks also passed at that
 revision. The final `c5a51e039` fixture cleanup additionally removes only its
 own completion-followup jobs by exact source thread. Runtime accounting and
 provider history logic are unchanged by these fixture corrections; final
-cleanup verification and integrated CI remain separate requirements. The older API access failure at `9245ca0e9` predates the
+cleanup passed the same 18 database cases and 96 static/build tasks at exact
+`c5a51e039`; integrated CI remains separate. The older API access failure at `9245ca0e9` predates the
 already integrated `f89ee5b20` repair and is not a fresh regression.
+
+Integrated CI at `9cf1d41c3` passed 2,097 of 2,099 worker unit cases with zero
+skips. The two failures compared prompts built milliseconds apart without
+pinning `now`; the new exact preparation clock correctly differed. The
+test-only repair at `275c0e468` passes the same fixed time to both builds and
+adds the existing reply-delivery suite to the focused model-discovery gate.
+Every delivery, provenance and history assertion remains, including the Czech
+and informal English requests. Runtime prompts are unchanged by this repair;
+the focused and full worker reruns and final integrated CI are still required.
 
 Independent review of `0bc782493` found no additional high-severity cross-change
 issue. It identified a remaining custom-app case: an endpoint declared with no
