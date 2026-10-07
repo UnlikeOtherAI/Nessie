@@ -86,7 +86,10 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
         assert(retainedId)
         const recovered = await controller.execute({ action: 'evidence', evidenceId: retainedId }, 'recover-original')
         assert.equal(recovered.success, true)
-        assert(recovered.output.includes('Working note'))
+        const recoveredPage = JSON.parse(recovered.output) as { evidenceId: string; text: string; nextOffset: number | null }
+        assert.equal(recoveredPage.evidenceId, retainedId)
+        assert(recoveredPage.text.includes('Working note'))
+        assert.equal(recoveredPage.nextOffset, null)
         assert.equal((await prisma.outcomeJob.findUniqueOrThrow({ where: { id: goal.owner.id } })).status, 'working')
         await assert.rejects(controller.assertCapacity(1, 0), /protected|allowance|capacity/i)
 
