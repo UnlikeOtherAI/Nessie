@@ -105,7 +105,7 @@ const buildInitialMessages = (task: string, hint: string | undefined): ProviderM
   ]
   const userParts = [`Task:\n${task}`]
   if (hint && hint.trim()) {
-    userParts.push(`Hint: ${hint.trim()}`)
+    userParts.push(`Hint: ${hint}`)
   }
   messages.push(coverProviderInputComponent(
     { role: 'user', content: userParts.join('\n\n') },
@@ -259,8 +259,7 @@ export const runDelegate = async (
     executeTool: async (toolName, toolArgs, toolCallId) => {
       const dispatch = () => executeWorkerTool(toolName, toolArgs, toolCallId)
       const result = ctx.wrapToolCall ? await ctx.wrapToolCall(toolName, toolArgs, dispatch) : await dispatch()
-      await ctx.workerContext?.retainResult(toolCallId, result)
-      return result
+      return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },
     initialMessages: buildInitialMessages(task, hint),
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,

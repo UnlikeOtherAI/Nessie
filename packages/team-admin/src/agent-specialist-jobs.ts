@@ -126,6 +126,7 @@ export const addSpecialistJobGraph = async (
     const temporary = assignment.kind === 'temporary'
     const target = assignment.targetAgent
     if (!temporary && !visible.has(target.id)) continue
+    const worker = assignment.workerAssignment ? GenericWorkerAssignmentSchema.parse(assignment.workerAssignment) : null
     if (!nodes.has(target.id)) {
       if (graph.nodes.length >= 80 || graph.edges.length >= 160) { graph.truncated = true; continue }
       const node = {
@@ -135,13 +136,12 @@ export const addSpecialistJobGraph = async (
       }
       nodes.set(target.id, node)
       graph.nodes.push(node)
-    } else {
+    } else if (worker?.executionIdentity !== 'same_principal') {
       const node = nodes.get(target.id)!
       if (assignment.targetRunId) node.runId = assignment.targetRunId
       node.status = assignment.status
     }
     reached.add(target.id)
-    const worker = assignment.workerAssignment ? GenericWorkerAssignmentSchema.parse(assignment.workerAssignment) : null
     const resultState = GenericWorkerResultSchema.shape.state.safeParse(
       (assignment.workerResult as { state?: unknown } | null)?.state)
     graph.assignments.push({

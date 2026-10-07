@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -98,6 +99,10 @@ try {
   await page.getByRole('dialog').waitFor({ state: 'detached' })
   await tab.getByTestId('specialist-assignment').nth(5).getByText('Needs another capability', { exact: true }).waitFor()
   await tab.screenshot({ path: resolve(screenshots, 'generic-worker-receipts.png') })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await tab.screenshot({ path: resolve(screenshots, 'generic-worker-receipts-phone.png') })
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  await page.setViewportSize({ width: 1280, height: 1000 })
   await tab.getByRole('button', { name: 'Stop job', exact: true }).click()
   await tab.getByRole('button', { name: 'Stop job', exact: true }).waitFor({ state: 'detached' })
   await tab.screenshot({ path: resolve(screenshots, 'job-temporary-workers.png') })
@@ -139,6 +144,17 @@ try {
   await saved.locator('.node').nth(2).waitFor()
   assert.doesNotMatch(await saved.innerHTML(), /Documentation researcher|architecture and implementation evidence/)
   assert.deepEqual(errors, [])
+  await writeFile(resolve(screenshots, 'verification.json'), JSON.stringify({
+    revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim(),
+    surface: 'Existing agent Sub-agents job assignments and Run details', mode: 'mock-api fixture',
+    adminUrl: ADMIN_URL, viewports: [{ width: 1280, height: 1000 }, { width: 390, height: 844 }],
+    locales: ['cs', 'de', 'fr', 'it', 'es', 'en-US', 'en-GB'],
+    assertions: ['same-principal assignments create no node or self-edge', 'partial and needs_capability states render',
+      'exact assignment run opens through existing Run details', 'phone page has no horizontal overflow',
+      'revoked source agent is removed from the diagram'],
+    screenshots: ['generic-worker-receipts.png', 'generic-worker-receipts-phone.png'],
+    passed: true, errors,
+  }, null, 2))
   console.log(`Specialist team browser checks passed; screenshots: ${screenshots}`)
 } catch (error) {
   if (activePage) {
