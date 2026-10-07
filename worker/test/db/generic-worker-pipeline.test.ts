@@ -72,7 +72,7 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const effects = await prisma.agentTrigger.findMany({ where: { agentId: assignment.targetAgentId } })
     assert.equal(effects.length, 1, 'the worker must create exactly one actual fixture reminder')
     const stored = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
-    const receipt = stored.workerResult as { state: string; provenance: { runId: string }; usage: unknown[] }
+    const receipt = stored.workerResult as { state: string; provenance: { runId: string }; usage: Array<{ invocationCount: number }> }
     assert.equal(receipt.state, 'complete')
     assert.equal(receipt.provenance.runId, assignment.targetRunId)
     assert(receipt.usage.length > 0, 'usage must come from physical provider ledger rows')
@@ -85,10 +85,11 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
       select: { model: true, metadata: true } })
     assert(usage.length > 0)
     const returnedReceipt = (await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } }))
-      .workerResult as { usage: unknown[]; retainedEvidence: Array<{
+      .workerResult as { usage: Array<{ invocationCount: number }>; retainedEvidence: Array<{
         evidenceId: string; runId: string; contextKey: string
       }>; retainedEvidenceCount: number }
-    assert.equal(returnedReceipt.usage.length, usage.length, 'returned usage includes the entire ended worker')
+    assert.equal(returnedReceipt.usage.reduce((count, row) => count + row.invocationCount, 0), usage.length,
+      'returned usage includes the entire ended worker')
     assert(returnedReceipt.retainedEvidence.length > 0 && returnedReceipt.retainedEvidence.length <= 16)
     assert(returnedReceipt.retainedEvidenceCount >= returnedReceipt.retainedEvidence.length)
     const queuedReturn = await prisma.queueJob.findFirstOrThrow({ where: {
@@ -118,6 +119,19 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const earlierId = directoryIds.find(id => !returnedReceipt.retainedEvidence.some(ref => ref.evidenceId === id))
     assert(earlierId, 'bounded directory exposes an earlier original omitted from the compact hint')
     assert.equal(typeof await readReturnedWorkerEvidence({ ...readInput, evidenceId: earlierId }), 'object')
+    const childRun = await prisma.run.findUniqueOrThrow({ where: { id: assignment.targetRunId! } })
+    const priorPhysical = await prisma.run.create({ data: { agentId: childRun.agentId,
+      threadId: childRun.threadId, delegationInvocationId: assignment.id, status: 'completed' } })
+    const originalArchive = await prisma.runContextEvidence.findUniqueOrThrow({ where: { id: earlierId } })
+    const priorArchive = await prisma.runContextEvidence.create({ data: {
+      runId: priorPhysical.id, contextKey: 'root', payload: originalArchive.payload,
+      sources: originalArchive.sources!, contentHash: originalArchive.contentHash,
+      bytes: originalArchive.bytes, metadataBytes: originalArchive.metadataBytes } })
+    assert.equal(typeof await readReturnedWorkerEvidence({ ...readInput, evidenceId: priorArchive.id }), 'object')
+    const { workerReceiptPlatformDetails } = await import('../../src/run/worker-receipt-platform.js')
+    const refreshed = await prisma.$transaction(tx => workerReceiptPlatformDetails(tx, childRun.id, assignment.id))
+    assert.equal(refreshed.retainedEvidenceCount, returnedReceipt.retainedEvidenceCount + 1,
+      'assignment archives include earlier physical runs rather than only the latest target')
     await assert.rejects(listReturnedWorkerEvidence({ ...readInput, cursor: randomUUID() }), /outside this returned/)
 
     await assert.rejects(readReturnedWorkerEvidence({ ...readInput, evidenceId: randomUUID() }),
