@@ -63,4 +63,9 @@ test('finite decisions retain protected state and settle physical root usage bef
   await assert.rejects(evaluate(input), /Source revoked/)
   assert.equal(calls, 1)
   assert.equal(budget.reservations.length, 2, 'revoked source cannot reserve or dispatch')
+  context.assertContextSources = async () => undefined
+  context.admitProviderContext = async () => [{ role: 'user', content: 'Read the actual image.',
+    images: [{ mime: 'image/png', dataBase64: 'AA==' }] }]
+  await assert.rejects(evaluate(input), /cannot admit visual requirements/)
+  assert.equal(budget.reservations.length, 2, 'unsupported protocol cannot reserve or dispatch')
 })
