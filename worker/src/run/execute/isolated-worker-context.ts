@@ -72,7 +72,8 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
   }
   const retainResult = async (toolCallId: string, result: AgenticToolResult) => {
     const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: parent.run.id, contextKey,
-      payload: { toolCallId, output: redactToolOriginalOutput(result.output), originalOutputs: result.originalOutputs ?? [],
+      payload: { toolCallId, output: redactToolOriginalOutput(result.output),
+        originalOutputs: result.originalOutputs ?? [],
         ...('imageRefs' in result ? { imageRefs: result.imageRefs } : {}) },
           sourceReceipts: [currentContextSourceReceipt(context)] })
     const presentation = { ...result }
@@ -86,7 +87,8 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
         select: { id: true } }), deps.prisma.runContextEvidence.count({ where }),
     ])
     for (const row of rows) await readContextEvidence({ prisma: deps.prisma, runId: parent.run.id,
-      contextKey, evidenceId: row.id, authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
+      contextKey, evidenceId: row.id,
+      authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
     return { runId: parent.run.id, contextKey, refs: rows.map(row => row.id), count }
   }
   return { evidenceReceipt, controller: { prepare: controller.prepare,

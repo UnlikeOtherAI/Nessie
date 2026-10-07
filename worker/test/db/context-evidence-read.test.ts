@@ -53,12 +53,23 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
       })
       await inline.controller.prepare([cover({ role: 'user', content: 'Inspect the archive.' }, 'direct_prompt')])
       const child = await inline.retainResult('inner-read', { output: evidence.output, success: true, inputSummary: 'read' })
+      for (let i = 0; i < 18; i += 1) await inline.retainResult(`later-${i}`,
+        { output: `Later available result ${i}.`, success: true, inputSummary: 'later' })
       const workerEvidence = await inline.evidenceReceipt()
       const archive = retainRunToolEvidence(pipeline.deps, context, { executeTool: () => Promise.resolve({
         output: 'Worker completed with exact archive references.', success: true, inputSummary: 'worker', workerEvidence,
       }) })
       const parent = await archive.executeTool('delegate', {}, workerKey)
       assert(parent.evidenceRef)
+      assert(!workerEvidence.refs.includes(child.evidenceRef), 'the early original is outside the compact latest hint')
+      const directory = JSON.parse((await controller.execute({ action: 'evidence_directory',
+        parentEvidenceId: parent.evidenceRef }, 'directory')).output)
+      assert.equal(directory.refs.length, 16)
+      assert(directory.nextCursor)
+      const nextPage = JSON.parse((await controller.execute({ action: 'evidence_directory',
+        parentEvidenceId: parent.evidenceRef, cursor: directory.nextCursor }, 'next-directory')).output)
+      assert([...directory.refs, ...nextPage.refs].includes(child.evidenceRef))
+
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId: child.evidenceRef }, 'wrong-scope'), /absent/)
       const returned = JSON.parse((await controller.execute({ action: 'evidence', evidenceId: child.evidenceRef,
         parentEvidenceId: parent.evidenceRef, offset: start }, 'returned-tail')).output)

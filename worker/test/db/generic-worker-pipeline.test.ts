@@ -138,6 +138,15 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const projected = graph.assignments.find(row => row.invocationId === same.id)
     assert.equal(projected?.worker?.resultState, 'partial')
     assert.equal(projected?.runId, sameRun.id)
+    await prisma.agentDelegation.update({ where: { id: assignment.id }, data: { status: 'working' } })
+    const working = await loadAgentSpecialistGraph(prisma, seeded.payload.actorContext, scope.agentId,
+      { rootRunId: seeded.runId })
+    assert.equal(working.assignments.find(row => row.invocationId === assignment.id)?.worker?.resultState, null,
+      'a model report cannot display completion before physical worker settlement')
+    await prisma.agentDelegation.update({ where: { id: assignment.id }, data: { status: 'failed' } })
+    const failed = await loadAgentSpecialistGraph(prisma, seeded.payload.actorContext, scope.agentId,
+      { rootRunId: seeded.runId })
+    assert.equal(failed.assignments.find(row => row.invocationId === assignment.id)?.worker?.resultState, 'blocked')
   } finally {
     const runs = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId } },
       select: { id: true } })
