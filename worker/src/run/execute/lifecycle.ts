@@ -533,6 +533,12 @@ export const loadRunContext = async (
     run: {
       id: run.id,
       goalBudgetRootRunId: run.goalBudgetRootRunId,
+      goalOwnerKind: run.goalOwnerKind,
+      goalOwnerId: run.goalOwnerId,
+      goalRevision: run.goalRevision,
+      contextStrategy: run.contextStrategy === "agent_managed" ? "agent_managed" : "standard",
+      contextPolicyRevision: run.contextPolicyRevision,
+      contextViewRevision: run.contextViewRevision,
       outcomeJobId: run.outcomeJobId,
       outcomeProfileRevisionId: run.outcomeProfileRevisionId,
       outcomeModelProvider: run.outcomeModelProvider,

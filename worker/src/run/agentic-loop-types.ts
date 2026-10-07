@@ -70,6 +70,10 @@ export type AgenticLoopInput = {
    * the turns are either durable in the transcript or still waiting.
    */
   deliverSteering?: (stateWith: (turns: ProviderMessage[]) => LoopResumeState) => Promise<ProviderMessage[]>
+  contextController?: {
+    prepare: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
+    maintain: (messages: ProviderMessage[], targetTokens: number) => Promise<ProviderMessage[]>
+  }
   compactContext?: (input: {
     messages: ProviderMessage[]
     targetTokens: number

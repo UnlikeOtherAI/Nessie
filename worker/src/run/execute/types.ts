@@ -83,6 +83,8 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  assertContextSources?: () => Promise<void>
+  workerModelSnapshot?: import("@nessie/schemas").WorkerModelSnapshot
   agent: {
     agentKind: 'personal_assistant' | 'shared'
     systemManaged?: boolean
@@ -222,6 +224,12 @@ export type RunContext = {
   run: {
     id: string
     goalBudgetRootRunId?: string | null
+    goalOwnerKind?: string | null
+    goalOwnerId?: string | null
+    goalRevision?: number | null
+    contextStrategy?: import("@nessie/schemas").AgentContextStrategy
+    contextPolicyRevision?: string | null
+    contextViewRevision?: number
     outcomeJobId?: string | null
     outcomeProfileRevisionId?: string | null
     outcomeModelProvider?: string | null

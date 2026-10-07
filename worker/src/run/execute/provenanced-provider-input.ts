@@ -15,6 +15,7 @@ export type ProviderInputSourceAdapter =
   | 'global_catalogue'
   | 'loop_instruction'
   | 'memory'
+  | 'managed_view'
   // The assistant turn a pressed card button's prepared call stands in for
   // (`prepared-card-call.ts`): written by the agent when it posted the card.
   | 'prepared_action'
