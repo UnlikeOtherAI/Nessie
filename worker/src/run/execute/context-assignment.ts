@@ -15,7 +15,7 @@ export const runContextScope = (payload: RunExecuteJobPayload, context: RunConte
 
 /** Recheck the actual owner and every retained revision at every inference boundary. */
 export const readRunGoalAssignment = async (deps: ExecutionDependencies,
-  payload: RunExecuteJobPayload, context: RunContext) => {
+  payload: RunExecuteJobPayload, context: RunContext, expectedRevision?: number) => {
   const binding = !context.run.goalOwnerId && context.run.goalBudgetRootRunId
     ? await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.goalBudgetRootRunId },
       select: { goalOwnerKind: true, goalOwnerId: true, goalRevision: true } }) : context.run
@@ -25,7 +25,8 @@ export const readRunGoalAssignment = async (deps: ExecutionDependencies,
     throw new ContextDurabilityError('Goal assignment owner mapping is incomplete')
   }
   return loadGoalAssignment(deps.prisma, payload.actorContext,
-    { kind: goalOwnerKind, id: goalOwnerId }, goalRevision ?? undefined)
+    { kind: goalOwnerKind, id: goalOwnerId }, expectedRevision
+      ?? (context.run.goalOwnerId ? goalRevision ?? undefined : undefined))
 }
 
 export const goalContextBlocks = (assignment: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>>,
@@ -39,7 +40,10 @@ export const goalContextBlocks = (assignment: NonNullable<Awaited<ReturnType<typ
 /** The child keeps actual identity and rechecks sources; parent snapshots grant nothing. */
 export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext) => {
-  const parentId = context.run.continuationOfRunId ?? context.run.restartOfRunId ?? context.run.delegationRootRunId
+  const delegation = context.run.delegationInvocationId ? await deps.prisma.agentDelegation.findFirstOrThrow({
+    where: { id: context.run.delegationInvocationId, targetAgentId: context.agent.id,
+      organizationId: context.channel.organizationId }, select: { parentRunId: true } }) : null
+  const parentId = context.run.continuationOfRunId ?? context.run.restartOfRunId ?? delegation?.parentRunId
   if (!parentId || parentId === context.run.id) return null
   const inherited = await readContextView(deps.prisma, parentId)
   if (!inherited) throw new ContextDurabilityError('Required parent assignment manifest is unavailable')

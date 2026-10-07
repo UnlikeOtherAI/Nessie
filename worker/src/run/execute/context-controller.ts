@@ -62,13 +62,13 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     return state.sourceReceipts.filter(receipt => wanted.has(receipt.source.id))
   }
   const authorize = async (state: StoredContextView): Promise<void> => {
-    await readRunGoalAssignment(deps, payload, context)
+    await readRunGoalAssignment(deps, payload, context, goal?.revision)
     await authorizeContextSources(deps, payload, context, receiptsFor(state))
   }
   context.assertContextSources = async () => {
     if (view) await authorize(view)
     else {
-      await readRunGoalAssignment(deps, payload, context)
+      await readRunGoalAssignment(deps, payload, context, goal?.revision)
       await authorizeContextSources(deps, payload, context, [currentContextSourceReceipt(context)])
     }
   }
