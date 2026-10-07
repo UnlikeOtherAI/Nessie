@@ -840,6 +840,38 @@ skips; 40 typecheck and 40 lint tasks; and headless provider-denial, masked
 synthetic-key recovery and Cancel checks. The focused API gate rebuilt the
 worker prerequisite. These remain fixture/source evidence until deployment.
 
+The first natural correction was then sent once in a fresh Hotel conversation:
+“Our buyer spotted problems in the UK hotel linen comparison you saved for
+Willow Hotels. Johnsons’ homepage names customers, and Hospitality Linen
+Services appears to be owned by Apex. Please check the saved report against
+their websites and correct it. Don’t rank providers using figures measured
+over different periods, and label anything you can’t verify. Keep the
+corrected copy in our documents and briefly tell me what changed. Do not
+contact anyone.” Thread `1f4c4d4b-64f0-4e52-bdc3-faf7030f9a2f`, run
+`00a9ab80-415e-4d4e-90b0-63820683aa6b`, found and read the correct saved report
+before failing with **An admitted document version was revoked**. The user
+saw only a generic assistant-service error. No correction or improvement is
+credited. Its five main calls used DeepSeek V4 Flash; no provider switch or
+external contact occurred.
+
+Source diagnosis found that the read projection omitted `sourceContentHash`.
+It therefore recorded a hash of the derived HTML, while subsequent source
+revalidation correctly expected the persisted Markdown byte hash. The source
+repair `69cc313e8` selects that scalar and leaves authority checks unchanged.
+Minis' real PostgreSQL gate passed 6/6 with zero skips, including the complete
+Markdown-read-to-provider-revalidation path and changed-hash, deletion and
+sibling-team refusal; worker lint/typecheck each passed 32 tasks. The original
+published report and saved document session remain intact. Root independently
+confirmed the session was already `saved` with 3,824 characters despite the
+stale writing UI. The separate preview diagnosis found an em dash in the
+filename was emitted raw into an HTTP response header.
+
+The combined worker build at `766baf5b3` passed 32 tasks. Its full unit gate
+passed 2,090 of 2,093 tests, zero skips, with three DeepCRM fixture failures
+also reproduced in CI: the old fake omitted `project.findMany` required by
+selected-team scoping. This failed run is preserved; focused fixture repair
+and final integrated CI must pass before delivery.
+
 Supplementary regressions ran on Windows Minis at
 `40262657adb75f36519d61b1dfdc8a54c7a97404`, sequentially with Turbo concurrency
 1 and the isolated migrated `fullsend_deepwater_20261007` database. The Goal,

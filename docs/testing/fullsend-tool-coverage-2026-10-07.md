@@ -271,9 +271,9 @@ still failed; no completed research result is claimed.
 | `kb_list` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L99) | PASS — Willow run `6c7ddb89`, receipt `9f27b41e`, reachable private agent Documents space |
 | `kb_note_add` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L92) | NOT_RUN |
 | `kb_page_diff` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L78) | NOT_RUN |
-| `kb_page_read` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L45) | NOT_RUN |
+| `kb_page_read` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L45) | PARTIAL — correction run `00a9ab80`, receipt `3807a1b0` returned saved Markdown, then source-hash revalidation falsely refused it; source repair awaits live retest |
 | `kb_publish_request` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L312) | NOT_RUN |
-| `kb_search` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L9) | NOT_RUN |
+| `kb_search` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L9) | PASS — correction run `00a9ab80`, receipt `0936018c`, found the saved Willow report subsequently read by exact page id |
 | `kb_space_create` | knowledge | PA, Operator, Live human | [builtin-project-operator-tools.ts](../../packages/runtime/src/builtin-project-operator-tools.ts#L117) | NOT_RUN |
 | `memory_save` | knowledge | Default | [builtin-memory-tools.ts](../../packages/runtime/src/builtin-memory-tools.ts#L47) | NOT_RUN |
 | `memory_search` | knowledge | Default | [builtin-memory-tools.ts](../../packages/runtime/src/builtin-memory-tools.ts#L20) | NOT_RUN |
