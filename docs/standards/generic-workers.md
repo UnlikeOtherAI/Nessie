@@ -72,6 +72,9 @@ exchanges. Durable reads bind the original requester, selected team, coordinator
 root and the assignment's canonical physical child runs; inline reads bind the actual outer tool archive and
 its server-generated context key. Every read rechecks current lineage/source
 access and stored content hashes. No caller supplies an arbitrary run or key.
+Physical-run queries also apply the existing live channel/team predicate before
+aggregating receipts or listing archives, so an old assignment reference cannot
+retain access to a run whose current channel belongs to another team.
 
 ## Delivery proof
 

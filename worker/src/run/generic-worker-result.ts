@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { GenericWorkerAssignmentSchema, GenericWorkerResultSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, GenericWorkerAssignmentSchema, GenericWorkerResultSchema } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 import { requireConsumedSources } from './pa-tools/tool-message-basis.js'
 import { lockDelegationJob } from './delegation/records.js'
@@ -47,7 +47,8 @@ export const runWorkerReportTool = async (
     if (result.state === 'needs_capability' && !result.missingCapabilityIds.length) {
       throw new Error('needs_capability must name exact catalogue ids required to continue.')
     }
-    const platform = await workerReceiptPlatformDetails(tx, context.run.id, record.id)
+    const platform = await workerReceiptPlatformDetails(tx, context.run.id, record.id,
+      AuthorizedActionContextSchema.parse(record.actorContext).tenant.teamId)
     await tx.agentDelegation.update({ where: { id: record.id }, data: {
       workerResult: { ...result, provenance: { assignmentId: record.id, runId: context.run.id,
         rootRunId: record.rootRunId, model: assignment.model },

@@ -135,12 +135,29 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     await prisma.tokenLedgerEvent.create({ data: { ...ledgerData, runId: priorPhysical.id,
       inferenceInvocationId: randomUUID(), metadata: ledgerData.metadata! } })
     const { workerReceiptPlatformDetails } = await import('../../src/run/worker-receipt-platform.js')
-    const refreshed = await prisma.$transaction(tx => workerReceiptPlatformDetails(tx, childRun.id, assignment.id))
+    const refreshed = await prisma.$transaction(tx => workerReceiptPlatformDetails(tx, childRun.id,
+      assignment.id, returnedPayload.actorContext.tenant.teamId))
     const groupedUsage = refreshed.usage as Array<{ invocationCount: number }>
     assert.equal(groupedUsage.reduce((count, row) => count + row.invocationCount, 0), usage.length + 1,
       'usage includes earlier physical runs without including peer assignments')
     assert.equal(refreshed.retainedEvidenceCount, returnedReceipt.retainedEvidenceCount + 1,
       'assignment archives include earlier physical runs rather than only the latest target')
+    const otherProject = await prisma.project.create({ data: {
+      organizationId: scope.organizationId, name: 'Other team fixture' } })
+    const otherTeam = await prisma.team.create({ data: { projectId: otherProject.id, name: 'Other team' } })
+    const otherChannel = await prisma.channel.create({ data: {
+      organizationId: scope.organizationId, projectId: otherProject.id, teamId: otherTeam.id,
+      label: 'Other team', slug: `other-${randomUUID()}` } })
+    const otherThread = await prisma.thread.create({ data: { channelId: otherChannel.id } })
+    await prisma.run.update({ where: { id: priorPhysical.id }, data: { threadId: otherThread.id } })
+    await assert.rejects(readReturnedWorkerEvidence({ ...readInput, evidenceId: priorArchive.id }),
+      /absent from this assignment/)
+    const scoped = await prisma.$transaction(tx => workerReceiptPlatformDetails(tx, childRun.id,
+      assignment.id, returnedPayload.actorContext.tenant.teamId))
+    assert.equal(scoped.retainedEvidenceCount, returnedReceipt.retainedEvidenceCount,
+      'current team scope excludes an earlier physical run moved to another team')
+    assert.equal((scoped.usage as Array<{ invocationCount: number }>).reduce(
+      (count, row) => count + row.invocationCount, 0), usage.length)
     await assert.rejects(listReturnedWorkerEvidence({ ...readInput, cursor: randomUUID() }), /outside this returned/)
 
     await assert.rejects(readReturnedWorkerEvidence({ ...readInput, evidenceId: randomUUID() }),
