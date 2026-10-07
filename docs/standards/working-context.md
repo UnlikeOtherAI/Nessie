@@ -307,3 +307,7 @@ its existing terminal capture. The loop checks before maintenance/provider work
 and after closed tool batches; this exit preserves completed work without
 inventing a cancellation, pause or budget exhaustion. The owner lifecycle
 suppresses further completion-review inference once that work is settled.
+For queued ordered tools, a strong owner-state probe refuses remaining effects
+with an explicit undispatched-work notice. Read failures fail closed. Already
+admitted parallel effects retain their measured or uncertain liabilities; this
+probe does not pretend to undo an effect already in flight.

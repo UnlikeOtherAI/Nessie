@@ -165,6 +165,8 @@ export const executeToolBatch = async (input: {
    * waited out all five. A call already sent still runs to its end.
    */
   stopRequested?: () => Promise<boolean>
+  /** Strong owner-state probe before queued dispatch. Failure cannot authorize an effect. */
+  workSettled?: () => Promise<boolean>
   toolCalls: ProviderToolCall[]
   /** The error a timed-out call answers with; given the provider's call id. */
   toolTimeoutError?: (toolName: string, toolCallId: string) => Error | null
@@ -362,11 +364,12 @@ export const executeToolBatch = async (input: {
   let inOrder: Promise<unknown> = Promise.resolve()
   const settled = await Promise.allSettled(prepared.map((call) => {
     if (!input.dispatchesInOrder?.(call.toolCall.toolName)) return runPrepared(call)
-    const queued = inOrder.then(async () => (
-      await input.stopRequested?.().catch(() => false)
-        ? stoppedBeforeDispatch(call)
-        : runPrepared(call)
-    ))
+    const queued = inOrder.then(async () => {
+      if (await input.stopRequested?.().catch(() => false)) return stoppedBeforeDispatch(call)
+      if (await input.workSettled?.()) return { ...stoppedBeforeDispatch(call),
+        output: 'This call was not dispatched because the assigned work is already settled.' }
+      return runPrepared(call)
+    })
     inOrder = queued
     return queued
   }))
