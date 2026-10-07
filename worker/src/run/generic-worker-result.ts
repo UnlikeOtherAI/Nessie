@@ -20,14 +20,18 @@ export const runWorkerReportTool = async (
     const current = await tx.agentDelegation.findUniqueOrThrow({ where: { id: record.id } })
     if (current.targetRunId !== context.run.id || current.status === 'cancelled') throw new Error('Worker was cancelled or resumed.')
     for (const evidence of result.evidence) {
+      const attachment = evidence.kind === 'artifact' ? await tx.attachment.findFirst({
+        where: { id: evidence.id, organizationId: record.organizationId }, select: { messageId: true },
+      }) : null
       const valid = evidence.kind === 'tool_call'
         ? await tx.toolCall.count({ where: { id: evidence.id, runId: context.run.id, endedAt: { not: null }, success: true } })
         : evidence.kind === 'run'
           ? Number(evidence.id === context.run.id)
           : evidence.kind === 'message'
             ? await tx.message.count({ where: { id: evidence.id, threadId: context.run.threadId } })
-            : await tx.attachment.count({ where: { id: evidence.id, organizationId: record.organizationId,
-              message: { threadId: context.run.threadId } } })
+            : attachment?.messageId ? await tx.message.count({ where: {
+              id: attachment.messageId, threadId: context.run.threadId,
+            } }) : 0
       if (!valid) throw new Error(`Worker evidence is unavailable in this assignment: ${evidence.kind} ${evidence.id}`)
     }
     if (result.state === 'complete' && !result.evidence.length) {

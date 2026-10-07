@@ -12,6 +12,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('worker receipt records exact persisted fixture effects and rejects another assignment evidence', async () => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
+  let browserOwnerId: string | undefined
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Generic worker receipt fixture' } })
     const project = await prisma.project.create({ data: { organizationId, name: 'Worker fixture' } })
@@ -36,6 +37,7 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
         executionIdentity: 'temporary_agent', model: { version: 1, lane: 'cloud', provider: 'openai',
           model: 'fixture-model', effort: 'high' } },
     } })
+    await prisma.run.update({ where: { id: child.id }, data: { delegationInvocationId: assignment.id } })
     const call = await prisma.toolCall.create({ data: { runId: child.id, agentId: worker.id,
       toolName: 'fixture_thread_rename', inputSummary: 'Připraveno', startedAt: new Date() } })
     // A real database effect precedes the persisted dispatch receipt. This is
@@ -44,7 +46,7 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
     await prisma.toolCall.update({ where: { id: call.id }, data: { endedAt: new Date(), success: true,
       outputPreview: JSON.stringify({ threadId: thread.id, title: 'Připraveno' }) } })
     const context = { prisma, agentId: worker.id, channel, consumedSources: createConsumedSourceSink(),
-      run: { id: child.id, threadId: thread.id, messageId: randomUUID() } } as BuiltinToolRuntimeContext
+      run: { id: child.id, threadId: thread.id, messageId: randomUUID() } } as unknown as BuiltinToolRuntimeContext
     await runWorkerReportTool(context, { version: 1, state: 'complete', summary: 'Title persisted: Připraveno.',
       evidence: [{ kind: 'tool_call', id: call.id }] })
     const stored = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
@@ -69,6 +71,19 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
     await prisma.agentDelegation.update({ where: { id: assignment.id }, data: { status: 'awaiting_input' } })
     await prisma.runCheckpoint.create({ data: { organizationId, runId: child.id, agentId: worker.id,
       threadId: thread.id, reason: 'needs_capability', note: 'Same assignment working state.' } })
+    const owner = await prisma.user.create({ data: { email: `worker-browser-${randomUUID()}@example.test`,
+      displayName: 'Unbound local fixture owner' } })
+    browserOwnerId = owner.id
+    const connection = await prisma.cloudBrowserConnection.create({ data: { organizationId,
+      scope: 'organization', createdByUserId: owner.id, apiKeyRef: 'fixture-not-a-secret' } })
+    const browser = await prisma.cloudBrowser.create({ data: { organizationId, connectionId: connection.id,
+      sessionKind: 'private', status: 'active', expiresAt: new Date(Date.now() + 60_000) } })
+    const originGate = { authenticatedOrigins: ['https://form.example.test'],
+      currentUrl: 'https://form.example.test/approved', touchedAuthenticated: true }
+    const browserSession = await prisma.cloudBrowserSession.create({ data: { organizationId,
+      browserId: browser.id, runId: child.id, agentId: worker.id, threadId: thread.id,
+      sessionKind: 'private', status: 'active', expiresAt: new Date(Date.now() + 60_000),
+      originGate, tabHandles: { 'form-target': 'tab_fixture1' }, selectedTargetId: 'form-target' } })
     const parentContext = { ...context, agentId: agent.id,
       run: { id: root.id, threadId: thread.id, messageId: trigger.id } } as BuiltinToolRuntimeContext
     const resumed = await extendGenericWorkerAssignment(parentContext, {
@@ -79,6 +94,13 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
     assert.equal(after.targetRunId, continued.runId)
     assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: continued.runId } })).continuationOfRunId, child.id)
     assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: child.id } })).consumedByRunId, continued.runId)
+    const resumedSession = await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: browserSession.id } })
+    assert.equal(resumedSession.runId, continued.runId)
+    assert.equal(resumedSession.browserId, browser.id)
+    assert.equal(resumedSession.agentId, worker.id)
+    assert.deepEqual(resumedSession.originGate, originGate)
+    assert.deepEqual(resumedSession.tabHandles, { 'form-target': 'tab_fixture1' })
+    assert.equal(resumedSession.selectedTargetId, 'form-target')
     assert.deepEqual((after.workerAssignment as { capabilityIds: string[] }).capabilityIds, ['channels', 'knowledge'])
     await assert.rejects(extendGenericWorkerAssignment(parentContext, {
       assignmentId: assignment.id, capabilityIds: ['knowledge'],
@@ -87,6 +109,7 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
     await assert.rejects(runWorkerReportTool(context, { version: 1, state: 'partial', summary: 'Late report.', evidence: [] }))
   } finally {
     await prisma.organization.deleteMany({ where: { id: organizationId } })
+    if (browserOwnerId) await prisma.user.deleteMany({ where: { id: browserOwnerId } })
     await prisma.$disconnect()
   }
 })
