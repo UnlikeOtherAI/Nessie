@@ -17,7 +17,7 @@ This is a real production browser evaluation using the explicitly named test acc
 - Model-ready signal received: Yes; root directed me to send the creation request.
 - Selected account and team verified: Yes; account menu and team switcher show Ondrej Rafaj and FullSend.
 - Agent name and ID: no Hotel Operations Scout was created or verified
-- Conversation URL/ID: Personal Assistant home `https://app.nessie.works/channels/3b94487f-22ff-43fe-886b-d6ea7b872d1e`; no new conversation yet
+- Conversation URLs/IDs: PA attempt `https://app.nessie.works/channels/3b94487f-22ff-43fe-886b-d6ea7b872d1e/threads/3cdd1a34-2e0c-49b1-83c1-f5ca1b6b449b`; separate Agent Designer attempt `https://app.nessie.works/channels/dd29cc95-cb8c-49bf-be3c-76d08ad1905f/threads/30c93f09-8415-4bdc-b280-e38889b447cd`.
 
 ## Scenario transcript and observations
 
@@ -33,6 +33,8 @@ Prompt (verbatim):
 - Reply and any tool operations: visible PA refusal: “The provider refused this model for this account. Refresh models after changing your plan. Refresh models in Connected accounts or choose another model for this agent. — this request was not run.” No successful tool operation or agent creation observed.
 - Reopened result: conversation remained visible; the two refusal cards remained visible.
 - Concurrent/cross-talk observation: the same thread also showed a separate user message requesting a Packaging Scout and two refusal cards. I did not send that prompt. Root reported another evaluator saw the same thread; browser mutations are paused pending isolation.
+- Recovery route: opened Admin › Agents › Built-in › Agent Designer › Open conversation, which created a separate blank conversation. Agent Designer About reported `No model chosen` before the request.
+- Repeated the exact approved Willow setup prompt once in this distinct thread. Agent Designer replied: “The model provider is overloaded. Please try again in a few minutes.” No agent was created. Stopped without retrying.
 
 ### 2. Ask for an input form
 
@@ -76,7 +78,7 @@ Prompt (verbatim):
 
 | Capability | Prompt/trigger | Visible UI result | Durable or reopened proof | Status |
 | --- | --- | --- | --- | --- |
-| Agent setup/model selection | Scenario 1 | provider refusal card; no agent created | no agent ID or selected model to reopen | Failed: requested model unavailable to account |
+| Agent setup/model selection | Scenario 1 via PA and Agent Designer | PA: provider refusal card; Designer: provider overload reply; no agent created | no agent ID or selected model to reopen | Failed: V4 Flash was not verified |
 | Research/search tools | Scenario 3 | pending | pending | pending |
 | Display structured research data | Scenario 3 | pending | pending | pending |
 | Build and submit a form | Scenario 2 | pending | pending | pending |
@@ -88,7 +90,7 @@ Prompt (verbatim):
 ## Findings and defects
 
 - Confirmed working: pending
-- Failed or undiscoverable capabilities: provider rejected DeepSeek V4 Flash for this account; agent setup did not run.
+- Failed or undiscoverable capabilities: PA refused DeepSeek V4 Flash as unavailable to the account; Agent Designer returned a provider-overloaded response. Agent setup did not run in either path.
 - Tool execution errors: pending
 - Prompt or product-prompt change requests for root: pending
-- Follow-up evidence needed: isolate browser/runtime and verify selected agent model before continuing other scenarios.
+- Follow-up evidence needed: verify provider state, successfully create Hotel Operations Scout, and confirm its persisted model before continuing other scenarios.
