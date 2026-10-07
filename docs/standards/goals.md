@@ -151,3 +151,5 @@ Provider and tool execution share the same cumulative root active-time allowance
 A repeated tool reservation is an identity collision, not proof of a cached effect. The canonical effect ledger returns confirmed cached receipts before execution; a replay that reaches the execution boundary must fail closed and cannot execute with a zero timeout.
 
 A technical root identity alone never enables Goal lifecycle behavior. Ordinary runs and helpers share technical metering while retaining their existing continuation path; only a physical run with an explicit Goal owner uses the Goal continuation dispatcher.
+
+The owner lock gives a human Pause precedence over a concurrent model completion or blocker report. A model cannot replace that pause with a terminal or waiting state; the person must Resume or Stop.
