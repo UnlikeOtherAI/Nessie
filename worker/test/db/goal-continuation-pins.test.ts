@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { createConversationGoal, initialGoalBudget, runContinuationContextSelect } from '@nessie/team-admin'
+import { createConversationGoal, initialGoalBudget, runContinuationContextSelect, updateGoal,
+  reserveRootToolCall, settleRootToolCall } from '@nessie/team-admin'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
-import { dispatchGoalContinuation } from '../../src/run/outcome-jobs/goal-dispatch.js'
+import { returnDelegationResults } from '../../src/run/delegation/return.js'
+import { dispatchGoalContinuation, settleGoalTurn } from '../../src/run/outcome-jobs/goal-dispatch.js'
 import { runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
@@ -59,6 +61,79 @@ for (const lane of ['cloud', 'local'] as const) {
       assert.equal(goalRevision, 1)
       assert.equal(await dispatchGoalContinuation(prisma, { owner: goal.owner, revision: 1,
         cursor: 0, sourceRunId: source.runId, actorContext: source.payload.actorContext }), null)
+    } finally {
+      try { await cleanupScope(prisma, pipeline.pool, scope, runIds) }
+      finally { await pipeline.stop() }
+    }
+  })
+}
+
+for (const terminal of ['completed', 'failed', 'cancelled'] as const) {
+  runDatabaseTest(`Goal helper ${terminal} uses one canonical return and suppresses independent Goal successors`, async () => {
+    const pipeline = await startMockPipeline({ workers: 0 })
+    const { prisma } = pipeline
+    const scope = await seedScope(prisma, `goal-helper-${terminal}`)
+    const runIds: string[] = []
+    try {
+      const source = await seedRun(prisma, scope, 'Collect delegated eclipse evidence.')
+      runIds.push(source.runId)
+      await prisma.run.update({ where: { id: source.runId }, data: {
+        triggerMessageId: source.messageId, goalBudgetState: initialGoalBudget(),
+        contextStrategy: 'agent_managed', contextPolicyRevision: 'agent-managed:1',
+      } })
+      await pipeline.enqueueRun(source.payload)
+      const goal = await createConversationGoal(prisma, source.payload.actorContext, {
+        sourceRunId: source.runId, spec: { schemaVersion: 1, objective: 'Integrate delegated evidence',
+          criteria: [{ id: 'result', requirement: 'Supply the integrated result', required: true }] },
+      })
+      const helper = await prisma.agentDelegation.create({ data: { organizationId: scope.organizationId,
+        rootRunId: source.runId, parentRunId: source.runId, coordinatorAgentId: source.payload.agentId,
+        targetAgentId: source.payload.agentId, requestingUserId: scope.userId, returnThreadId: source.payload.threadId,
+        actorContext: source.payload.actorContext, depth: 1, kind: 'specialist', status: 'working',
+        correlationKey: randomUUID(), brief: 'Find eclipse evidence.' } })
+      assert.equal((await updateGoal(prisma, source.payload.actorContext, goal.owner, {
+        action: 'waiting', revision: 1, suspension: { reason: 'helper', dependencyId: helper.id,
+          detail: 'Await the admitted helper.' },
+      }, 'model', source.runId)).state, 'waiting')
+      const child = await prisma.run.create({ data: { agentId: source.payload.agentId,
+        threadId: source.payload.threadId, principalUserId: scope.userId, status: 'completed',
+        goalBudgetRootRunId: source.runId, delegationRootRunId: source.runId, delegationInvocationId: helper.id } })
+      runIds.push(child.id)
+      await prisma.agentDelegation.update({ where: { id: helper.id }, data: { targetRunId: child.id } })
+      const toolCallId = randomUUID()
+      await reserveRootToolCall(prisma, { rootRunId: source.runId, runId: child.id, toolCallId, child: true })
+      await settleRootToolCall(prisma, { rootRunId: source.runId, runId: child.id, toolCallId,
+        status: 'confirmed', activeMs: 1 })
+      await prisma.run.update({ where: { id: source.runId }, data: { status: 'completed' } })
+      await prisma.runCheckpoint.create({ data: { organizationId: scope.organizationId, runId: source.runId,
+        agentId: source.payload.agentId, threadId: source.payload.threadId, reason: 'wound_down',
+        note: 'Durable delegated work awaiting the canonical fan-in.' } })
+      await settleGoalTurn(prisma, source.payload, { toolCalls: 1 })
+      assert.equal(await prisma.queueJob.count({ where: { topic: 'goal.dispatch',
+        payload: { path: ['sourceRunId'], equals: source.runId } } }), 0)
+      const dispatch = { owner: goal.owner, revision: 1, cursor: 0, sourceRunId: source.runId,
+        actorContext: source.payload.actorContext }
+      assert.equal(await dispatchGoalContinuation(prisma, dispatch), null)
+      assert.equal(await prisma.run.count({ where: { continuationOfRunId: source.runId } }), 0)
+      const settled = await prisma.agentDelegation.update({ where: { id: helper.id }, data: {
+        status: terminal, resultText: terminal === 'completed' ? 'Verified eclipse evidence.' : null,
+        error: terminal === 'failed' ? 'Evidence unavailable.' : null,
+      } })
+      const [staleGoalResult] = await Promise.all([dispatchGoalContinuation(prisma, dispatch),
+        returnDelegationResults(prisma, settled), returnDelegationResults(prisma, settled)])
+      assert.equal(staleGoalResult, null, 'a racing stale Goal wake cannot claim the helper successor')
+      await returnDelegationResults(prisma, settled)
+      const successors = await prisma.run.findMany({ where: { continuationOfRunId: source.runId } })
+      runIds.push(...successors.map(run => run.id))
+      assert.equal(successors.length, 1)
+      const successor = successors[0]!
+      assert.equal(successor.goalBudgetRootRunId, source.runId)
+      assert.equal(successor.goalOwnerId, goal.owner.id)
+      assert.equal(successor.contextStrategy, 'agent_managed')
+      assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: source.runId } })).consumedByRunId,
+        successor.id)
+      assert.equal(await dispatchGoalContinuation(prisma, dispatch), null)
+      assert.equal(await prisma.run.count({ where: { continuationOfRunId: source.runId } }), 1)
     } finally {
       try { await cleanupScope(prisma, pipeline.pool, scope, runIds) }
       finally { await pipeline.stop() }

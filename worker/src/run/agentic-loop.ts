@@ -188,9 +188,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     toolCallsUsed, toolMs: totalToolMs, wallclockMs: elapsed(), woundDown },
   exhaustedBudget, finalText, cancelled, pendingApproval, pendingInput, incompleteReason)
   }
-  // A cooperative-cancel probe. Between iterations and after each tool batch the
-  // loop asks whether a cancel was requested; if so it stops with any partial
-  // answer already captured in `lastAssistantText`.
+  // Cooperative cancellation preserves the partial answer at every safe boundary.
   const cancellationRequested = async (): Promise<boolean> =>
     input.checkCancelled ? input.checkCancelled() : false
   // Pause is read where cancel is, after it, so a cancel requested as well
@@ -366,6 +364,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         lastAssistantText = safeOutputText
       }
 
+      if (await cancellationRequested()) return finish(null, lastAssistantText, true)
+      if (await pauseRequested()) return paused()
+      if (await input.checkWorkSettled?.()) return finish(null)
       const spendStop = stopAfterInference(budget, spend)
       if (spendStop) return stop(spendStop)
 
@@ -390,9 +391,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         return finish(null, completion.text, false, null, null, completion.incompleteReason)
       }
 
-      // The turn's reasoning travels with it: DeepSeek refuses the tool-result
-      // round (HTTP 400) unless every assistant turn's `reasoning_content` is
-      // passed back, and the connector drops it for dialects with no such field.
+      // Preserve reasoning required by the provider for the following tool-result round.
       messages.push(coverProviderInputComponent(redactMessageContent({
         content: safeOutputText || null,
         ...(result.reasoningText ? { reasoning: result.reasoningText } : {}),
@@ -420,7 +419,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       signatureCounts,
       // The same cooperative probe, between the batch's in-order calls too.
       ...(input.checkCancelled ? { stopRequested: cancellationRequested } : {}),
-      ...(input.checkWorkSettled ? { workSettled: input.checkWorkSettled } : {}),
+      ...(input.checkWorkSettled ? { workSettled: () => input.checkWorkSettled!('effects') } : {}),
       toolCalls,
       toolTimeoutError: input.toolTimeoutError,
       toolTimeoutMsFor: (toolName) => input.toolTimeoutMsFor?.(toolName) ?? budget.toolTimeoutMs,
