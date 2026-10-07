@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { sweepAgentDelegations } from '../../src/run/delegation/reconcile.js'
 import { dispatchGoalContinuation } from '../../src/run/outcome-jobs/goal-dispatch.js'
 import { catalogTurn, startOneOnOneHarness } from './one-on-one-run-fixture.js'
@@ -56,8 +55,7 @@ runDatabaseTest('a real Goal turn with two helpers returns once without manufact
     await h.executeRunJob(h.pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload), { attempt: 1, maxAttempts: 3 })
     assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: helper.targetRunId } })).status, 'completed')
   }
-  const settled = await h.prisma.agentDelegation.findUniqueOrThrow({ where: { id: helpers[0]!.id } })
-  await Promise.all([returnDelegationResults(h.prisma, settled), returnDelegationResults(h.prisma, settled),
+  await Promise.all([sweepAgentDelegations(h.prisma), sweepAgentDelegations(h.prisma),
     dispatchGoalContinuation(h.prisma, dispatch)])
   const successors = await h.prisma.run.findMany({ where: { continuationOfRunId: parent.id } })
   assert.equal(successors.length, 1)
