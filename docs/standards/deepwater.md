@@ -841,3 +841,5 @@ early summary availability. Existing selected-team, private-author, live
 entitlement and destination/source-disclosure rules still govern all reads and
 imports. Final delivery remains the existing once-only claim and billing
 settlement remains Ledger/UOA's authority.
+
+Report and early-summary pages use the canonical safe Markdown-to-HTML document projection; the exact Markdown attachment remains available. Headings, tables and links retain structure. Unsupported `report-visual` fences stay escaped code: interactive chart/map rendering remains an explicit acceptance gap.
