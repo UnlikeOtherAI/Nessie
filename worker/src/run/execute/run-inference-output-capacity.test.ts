@@ -48,6 +48,7 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
   } }
   const prisma = { $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(tx),
     $queryRaw: async () => [], run: { findUnique: async () => ({ delegationRootRunId: null }) },
+    inferenceProvider: { findFirst: async () => null },
     modelPricingProfile: { findMany: async () => [] }, budgetReservation: { deleteMany: async () => ({ count: 0 }) },
     tokenLedgerEvent: { createMany: async () => ({ count: 1 }) },
   } as unknown as ExecutionDependencies['prisma']
