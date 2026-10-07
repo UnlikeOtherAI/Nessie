@@ -60,9 +60,8 @@ const SCENARIO = {
       usage: { inputTokens: 120, outputTokens: 20 },
     },
     {
-      // Long enough that a drain landing anywhere in this call still expires
-      // before the provider answers.
-      latencyMs: 1_500,
+      // Receipt delivery is controlled by the fixture's explicit barrier.
+      latencyMs: 0,
       text: 'The sub-agent is on it; here is the summary so far.',
       usage: { inputTokens: 180, outputTokens: 16 },
     },
@@ -95,14 +94,14 @@ const useHarness = async (): Promise<Harness> => {
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** Hold the actual post-tool response until the fixture permits receipt delivery.
- * A drained worker cannot settle capacity merely because its lease ended. */
 const deferred = () => {
   let resolve!: () => void
   const promise = new Promise<void>(done => { resolve = done })
   return { promise, resolve }
 }
 
+/** Hold the actual post-tool response until the fixture permits receipt delivery.
+ * A drained worker cannot settle capacity merely because its lease ended. */
 const holdPostToolResponse = (harnessed: Harness, loseReceipt = false) => {
   const original = globalThis.fetch
   const entered = deferred()
@@ -116,8 +115,8 @@ const holdPostToolResponse = (harnessed: Harness, loseReceipt = false) => {
         && message.tool_call_id === 'mock-call-spawn-subtask-1')
     if (!matches || held) return original(...args)
     held = true
-    entered.resolve()
     const response = await original(...args)
+    entered.resolve()
     await release.promise
     if (loseReceipt) {
       await response.body?.cancel()
