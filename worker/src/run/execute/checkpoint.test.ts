@@ -170,6 +170,7 @@ test('a reply leaves a checkpoint its person may not read for one who may', asyn
 
 test('the injected block is explicitly untrusted and lists sources verbatim', () => {
   const injection = buildCheckpointInjection({
+    sourceRunId: 'run-1',
     basisScopes: [],
     disclosureSources: [],
     hostOutputScopes: [],

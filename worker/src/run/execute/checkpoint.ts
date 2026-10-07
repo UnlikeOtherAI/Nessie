@@ -21,6 +21,7 @@ import type { RunEndReason } from './budget-stop.js'
 export type CheckpointSource = { title?: string; url: string }
 
 export type LoadedRunCheckpoint = {
+  sourceRunId: string
   createdAt: Date
   generation: number
   id: string
@@ -125,6 +126,7 @@ export const loadRunCheckpointForRun = async (
     principalUserId: string | null
     /** The person whose own live turn this run is, as the viewer reading for them; null for any other run. */
     resumer: DisclosureViewer | null
+    ordinaryReplyOnly?: boolean
     rootMessageId: string | null
     runId: string
     threadId: string
@@ -144,7 +146,8 @@ export const loadRunCheckpointForRun = async (
       agentId: input.agentId,
       consumedByRunId: null,
       rootMessageId: input.rootMessageId,
-      run: { principalUserId: input.principalUserId },
+      run: { principalUserId: input.principalUserId,
+        ...(input.ordinaryReplyOnly ? { goalOwnerKind: null, goalOwnerId: null } : {}) },
       threadId: input.threadId,
     },
     orderBy: { createdAt: 'desc' },
@@ -177,6 +180,7 @@ const completeCheckpoint = async (
   ])
 
   return {
+    sourceRunId: row.runId,
     basisScopes,
     disclosureSources,
     hostOutputScopes,
