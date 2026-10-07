@@ -140,7 +140,8 @@ export const prepareRunStop = async (
   )
 
   const willAutoContinue = checkpointId !== null
-    && shouldAutoContinue({ generation, payload, goalBound: Boolean(context.run.goalBudgetRootRunId) })
+    && shouldAutoContinue({ generation, payload,
+      goalBound: Boolean(context.run.goalOwnerId && context.run.goalOwnerKind) })
   const continuation: StopContinuation = willAutoContinue
     ? { kind: 'auto', part: generation + 1 }
     : checkpointId !== null && isInteractiveRun(payload)
@@ -298,7 +299,7 @@ export const applyRunStopContinuation = async (
   context: RunContext,
   plan: RunStopPlan,
 ): Promise<void> => {
-  if (context.run.goalBudgetRootRunId) {
+  if (context.run.goalOwnerId && context.run.goalOwnerKind) {
     await settleGoalTurn(deps.prisma, payload, { toolCalls: plan.goalToolCallsUsed ?? 0 })
     return
   }
