@@ -320,6 +320,13 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
         id: assignment.authorityAgentId, organizationId: record.organizationId, deletedAt: null,
       } })
       if (!source) throw new Error('The worker principal is no longer available.')
+      const parent = await prisma.run.findUniqueOrThrow({
+        where: { id: record.parentRunId }, include: { thread: true },
+      })
+      if (parent.principalUserId && !await prisma.agentBinding.count({ where: {
+        agentId: source.id, channelId: parent.thread.channelId, principalUserId: parent.principalUserId,
+        channel: { members: { some: { userId: parent.principalUserId } } },
+      } })) throw new Error('The supervising Personal Assistant presence is no longer active.')
       // Actual local/subscription grants are revalidated by their admission services on every resume.
       await assertDelegationLineageReadable(prisma, record, delegationLineage(record))
       return
