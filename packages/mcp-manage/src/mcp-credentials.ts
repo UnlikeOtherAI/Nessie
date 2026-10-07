@@ -74,7 +74,7 @@ export type CredentialRefResolution = {
 
 const CREDENTIAL_RESOLUTION_ORDER: Array<{
   principalType: McpCredentialPrincipalType
-  field: keyof CredentialResolutionContext
+  field: keyof Omit<CredentialResolutionContext, 'expectedInstanceScope'>
 }> = [
   { principalType: 'user', field: 'userId' },
   { principalType: 'agent', field: 'agentId' },
