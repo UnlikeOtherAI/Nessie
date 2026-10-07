@@ -74,6 +74,7 @@ export const makeMcpPrisma = (
     credentialOverrideUserId?: string
     onConnectorUsage?: () => void
     onCredentialOverrideLookup?: () => void
+    onCredentialInstanceLookup?: () => void
   } = {},
 ): PrismaClient => {
   return {
@@ -146,6 +147,7 @@ export const makeMcpPrisma = (
     agent: { findUnique: async () => ({ toolPolicy: options.agentPolicy?.() ?? null }) },
     mcpServerInstance: {
       findUnique: async ({ where }: { where: { id: string } }) => {
+        options.onCredentialInstanceLookup?.()
         const row = rows.find((candidate) => `inst-${candidate.id}` === where.id)
         return {
           id: where.id,
