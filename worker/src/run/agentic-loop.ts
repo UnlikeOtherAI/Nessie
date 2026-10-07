@@ -419,7 +419,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       signatureCounts,
       // The same cooperative probe, between the batch's in-order calls too.
       ...(input.checkCancelled ? { stopRequested: cancellationRequested } : {}),
-      ...(input.checkWorkSettled ? { workSettled: input.checkWorkSettled } : {}),
+      ...(input.checkWorkSettled ? { workSettled: () => input.checkWorkSettled!('effects') } : {}),
       toolCalls,
       toolTimeoutError: input.toolTimeoutError,
       toolTimeoutMsFor: (toolName) => input.toolTimeoutMsFor?.(toolName) ?? budget.toolTimeoutMs,
