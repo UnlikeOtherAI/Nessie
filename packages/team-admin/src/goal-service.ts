@@ -167,6 +167,9 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     const view = goalView(owner, current.status, goal)
     if (['complete', 'cancelled'].includes(view.state)) throw new OutcomeJobError('GOAL_CLOSED',
       'The goal is closed', 409)
+    if (mode === 'model' && goal.suspension?.reason === 'user_pause') {
+      throw new OutcomeJobError('GOAL_USER_PAUSED', 'A model cannot overwrite user pause', 409)
+    }
     let status = current.status
     if (input.action === 'pause') {
       goal.suspension = { reason: 'user_pause',
@@ -192,8 +195,6 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
         goalBudgetRootRunId: goal.budgetRootRunId, cancelledByUserId: context.actor.actorId })
     }
     else if (input.action === 'blocked' || input.action === 'waiting') {
-      if (goal.suspension?.reason === 'user_pause') throw new OutcomeJobError('GOAL_USER_PAUSED',
-        'A model cannot overwrite user pause', 409)
       if (!input.suspension || input.action === 'waiting' && !input.suspension.dependencyId) {
         throw new OutcomeJobError('GOAL_WAIT_REQUIRED', 'Name the precise blocker or durable awaited dependency', 400)
       }
