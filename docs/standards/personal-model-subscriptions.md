@@ -241,6 +241,9 @@ Focused durable evaluation: export a migrated disposable `DATABASE_URL`, then ru
 `pnpm exec turbo run test:model-discovery` with filters for runtime,
 model-subscriptions, team-admin, worker and api. It covers native catalogue parsing,
 cache generations, model-specific refusals, shared selection and run context pins.
+The API gate also exercises real owner/member access to the Personal Assistant's
+model list, team catalogue controls and model-tier inheritance. Model-route fixtures
+parse the production model configuration schema, including its required provider.
 The existing headless `@nessie/admin test:e2e:model-subscription-deepseek` evaluation
 also covers exact model IDs, provider additions/removals, successful refresh and transient refresh failure
 on phone and desktop viewports. These fixtures do not prove a live account's tier.
