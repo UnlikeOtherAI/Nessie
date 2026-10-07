@@ -67,4 +67,3 @@ read-grant SQL mutation authority and a stale published OpenAPI schema. PR #24
 corrected those source defects and retained the remote-revocation-before-COMMIT
 race and real deployed two-replica UOA acceptance as release blockers. Production
 memory remains disabled and its migration ceiling remains 010.
-

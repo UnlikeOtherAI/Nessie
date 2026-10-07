@@ -168,8 +168,43 @@ not the dashboard tool family. The card unnecessarily says Waiting with a
 Got it action, and the final message repeats it. The model's claim that every
 guest can be placed is unsupported by aggregate counts alone; it also treats
 each maintenance job as a room without that input. The saved-sheet title in
-the card is plain text, not a usable document link. Update/reopen and correction
-are separate remaining checks.
+the card is plain text, not a usable document link. The spreadsheet was independently reopened through Documents → Agents →
+Hotel Operations Scout. Values persist, but default column widths clip labels
+and occupancy appears as `0.7` rather than a percentage. Update and correction
+remain separate checks.
+
+### Reminder baseline and cleanup
+
+The unchanged ordinary ten-minute reminder request ran in thread
+`fd721a5a-6e48-426c-aa4e-44abfa9f9891`, run
+`3c5a2496-9f76-48e9-8534-b93571f7077f`, on deployed `64aad9507`. Seven actual
+DeepSeek V4 Flash main calls loaded scheduling, read an empty schedule list,
+then failed `schedule_task` with “schedule.at must be in the future.” The exact
+rejected timestamp was not retained in the bounded receipt preview. The agent
+recovered with `check_back_in`, persisting reminder
+`0f6a0400-a008-4a28-ab21-4d3da52ff55a` due at 21:49:28 UTC, exactly ten minutes
+after creation. It acknowledged that reminder in chat but invented a claim that
+the person supplied an hour. This is an agent self-wake without an effective
+human identity, not a successfully created person-owned scheduled task.
+
+The exact follow-up, “Cancel that linen-volume reminder. We don't need it any
+more.”, started run `10956fdd-6e71-4f99-908f-95a17b5679eb` and failed before tools
+with the known missing `reasoning_content` HTTP 400. Source review found a
+separate gap: the scheduled-task list/cancel operations cover AgentTrigger;
+AgentReminder cancellation is available only for ticket work. Conversation
+Details offered no reminder control. Root administratively cancelled only this
+synthetic row before it became due, guarded by reminder/thread/agent/creating
+run ids and pending state: one row became `cancelled`, reason `person`. This
+cleanup is not evidence of a working cancellation tool or UI. No recurring
+schedule was created; no reminder delivery or external contact occurred.
+
+The source supplies a clock rounded down to the hour and tells the model to
+resolve relative times against it. At 21:39, adding ten minutes to that supplied
+21:00 clock yields a past time; this establishes the faulty clock contract,
+without claiming the unavailable exact argument. Root prompt correction
+`61cef70dc` supplies the exact preparation instant outside the stable anchor.
+Focused verification and the unchanged live reminder/cancel retest remain open.
+Conversation self-reminder visibility and cancellation remain a separate gap.
 
 ### Explicit goals and context
 
@@ -473,4 +508,3 @@ checks do not close the agent-created checklist or chat-card requirements.
 The full tool, researcher, report, goal-compaction and memory-improvement
 acceptance remains open. A correct failure message and a static regression
 pass do not close any of those successful-work requirements.
-

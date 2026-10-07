@@ -242,4 +242,3 @@ recall with persisted evidence is durable memory; self-improvement requires an
 actual versioned candidate/promotion with independent fresh-task evidence.
 If background learning is disabled or its evidence is inaccessible, record that
 precisely rather than silently enabling it or calling memory policy evolution.
-
