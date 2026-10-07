@@ -305,7 +305,7 @@ export const mergeBootstrap = (
   // could not see. An entry that has applied nothing has nothing to regress,
   // so adopting is always safe there.
   const holdsNothing = entry.appliedSeq === 0 && entry.markdown.length === 0
-  const adopt = watermark > entry.appliedSeq
+  const adopt = options.snapshot || watermark > entry.appliedSeq
     || (holdsNothing && bootstrap.markdown.length > 0)
   let merged: DocumentStreamEntry =
     adopt
@@ -318,7 +318,7 @@ export const mergeBootstrap = (
         }
       : { ...entry, needsBootstrap: false }
 
-  if (options.snapshot && adopt) {
+  if (options.snapshot) {
     return { entry: merged, needsRefetch: buffered.length > 0 }
   }
 

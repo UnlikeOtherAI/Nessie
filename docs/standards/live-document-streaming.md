@@ -56,3 +56,12 @@ restriction barrier, connector enrichment, lane details, cancellation, SSE
 events and REST surface — are in
 [docs/live-document-streaming.md](../live-document-streaming.md). Spec:
 [docs/plans/2026-08-13-live-document-streaming/overview.md](../plans/2026-08-13-live-document-streaming/overview.md).
+
+An edited document's authorized REST detail is a complete durable snapshot;
+its advisory `lastSeq: 0` cannot order live splices. The client always adopts
+that snapshot and never replays buffered edits into it. Frames received during
+the read require a later, bounded snapshot read, so new edits remain visible
+without duplicating an already included replacement. Saving requests one final
+authorized snapshot, including when an earlier read is still pending: the
+Saved popup must show the bytes that were retained. Per-thread lifetime guards
+and source authorization apply to every such read.

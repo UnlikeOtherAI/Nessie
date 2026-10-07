@@ -177,14 +177,15 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
               )
           const buffered = bufferedRef.current.get(sessionId) ?? []
           bufferedRef.current.delete(sessionId)
+          const snapshot = snapshotSessionsRef.current.has(sessionId) || detail.session.status === 'saved'
           const merged = mergeBootstrap(
             base,
             { lastSeq: detail.lastSeq, markdown: detail.markdown, offset: detail.offset },
             buffered,
-            { snapshot: snapshotSessionsRef.current.has(sessionId) },
+            { snapshot },
           )
           if (merged.needsRefetch) {
-            bufferedRef.current.set(sessionId, buffered)
+            if (!snapshot) bufferedRef.current.set(sessionId, buffered)
           } else {
             detailAttemptsRef.current.set(sessionId, 0)
           }
@@ -276,11 +277,12 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
           snapshotSessionsRef.current.add(sessionId)
         }
       }
+      if (event === 'stream.document.done' || event === 'stream.document.error') {
+        snapshotSessionsRef.current.add(sessionId)
+        detailAttemptsRef.current.delete(sessionId)
+        if (pendingDetailRef.current.has(sessionId)) refreshAfterDetailRef.current.add(sessionId)
+      }
       if (data.restricted) {
-        // Completion cannot be lost behind an earlier in-flight snapshot.
-        if ((event === 'stream.document.done' || event === 'stream.document.error')
-          && pendingDetailRef.current.has(sessionId)) refreshAfterDetailRef.current.add(sessionId)
-
         // This frame is thread-wide because the live lane cannot filter by
         // viewer. Resolve the session through the viewer-authorized REST route:
         // entitled readers receive the durable document and a 404 drops it.
@@ -380,6 +382,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
           },
           true,
         )
+        requestDetail(sessionId)
         return
       }
 
