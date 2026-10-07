@@ -40,7 +40,7 @@ window.__reminderFixture = { calls, pending: () => pending }
 const channel = {
   id: '44444444-4444-4444-8444-444444444444', label: 'Report chat',
   type: 'dm', visibility: 'private', systemChannelType: null,
-} as ChannelRecord
+} as unknown as ChannelRecord
 
 const Fixture = () => {
   const [details, setDetails] = useState(false)
