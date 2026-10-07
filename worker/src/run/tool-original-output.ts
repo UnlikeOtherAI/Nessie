@@ -25,6 +25,10 @@ export const retainToolOriginalOutput = (value: string): void => {
 export const collectToolOriginalOutputs = <T extends AgenticToolResult>(work: () => Promise<T>): Promise<T & { originalOutputs?: string[] }> =>
   originals.run({ values: new Set(), bytes: 0 }, async () => {
     const result = await work()
-    const values = [...new Set([...(result.originalOutputs ?? []), ...originals.getStore()!.values])]
+    const values = [...new Set([...(result.originalOutputs ?? []), ...originals.getStore()!.values]
+      .map(redactDetectedSecrets))]
+    if (values.reduce((bytes, value) => bytes + Buffer.byteLength(value, 'utf8'), 0) > MAX_ORIGINAL_BYTES) {
+      throw new ToolOriginalEvidenceError('Combined tool original evidence exceeds its durable allowance')
+    }
     return values.length ? { ...result, originalOutputs: values } : result
   })
