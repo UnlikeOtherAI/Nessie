@@ -3,7 +3,7 @@ import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { GoalMetadata } from '@nessie/schemas'
-import { admitInitialGoalBudget, initialGoalBudget, reserveGoalInference, settleGoalInference,
+import { admitInitialGoalBudget, initialGoalBudget, initializeRootBudget, reserveGoalInference, settleGoalInference,
   reserveRootInference, reserveRootToolCall, reserveGoalToolCall, type GoalBudgetState } from '../src/goal-budget.js'
 
 const fixture = () => {
@@ -24,7 +24,7 @@ const fixture = () => {
       update: async ({ data }: { data: { goalBudgetState: GoalBudgetState } }) => { root.goalBudgetState = structuredClone(data.goalBudgetState) } },
     outcomeJob: { findUniqueOrThrow: async () => structuredClone(owner),
       update: async ({ data }: { data: { goalMetadata: GoalMetadata } }) => { owner.goalMetadata = structuredClone(data.goalMetadata) } } }
-  const prisma = { $transaction: async <T>(fn: (client: unknown) => Promise<T>) => {
+  const prisma = { run: tx.run, $transaction: async <T>(fn: (client: unknown) => Promise<T>) => {
     const before = tail; let release!: () => void
     tail = new Promise<void>((resolve) => { release = resolve }); await before
     try { return await fn(tx) } finally { release() }
@@ -127,4 +127,31 @@ test('explicit first Goal admission retains ordinary root unknown liabilities', 
     tokens: 100, calls: 1, toolCalls: 0, activeMs: 1000 })
   const goal = admitInitialGoalBudget(prior)
   assert.deepEqual(goal.reservations, prior.reservations)
+})
+
+test('child capacity denial preserves the final parent inference', async () => {
+  const f = fixture()
+  await f.reserve(randomUUID(), 90)
+  await assert.rejects(reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
+    inputTokens: 1, maxOutputTokens: 9, activeMs: 1, child: true }), { code: 'GOAL_CHILD_CAPACITY' })
+  assert.equal(f.owner.goalMetadata.suspension, null)
+  const final = await reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
+    inputTokens: 1, maxOutputTokens: 9, activeMs: 1 })
+  assert.equal(final.maxOutputTokens, 9)
+})
+
+test('eager initialization captures proven baseline once without dummy inference spend', async () => {
+  const f = fixture()
+  Object.assign(f.root, { goalOwnerKind: null, goalOwnerId: null, goalBudgetState: null,
+    createdAt: new Date(), status: 'pending' })
+  await initializeRootBudget(f.prisma, { rootRunId: f.rootId, initialLimits: {
+    maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000, maxWallMs: 100000 },
+    initialUsage: { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 } })
+  assert.equal(f.root.goalBudgetState.reservations.length, 1)
+  assert.equal(f.root.goalBudgetState.reservations[0]?.calls, 0)
+  assert.equal(f.root.goalBudgetState.reservations[0]?.invocationId, 'prior-root-usage')
+})
+
+test('explicit goal admission refuses unknown historical baseline', () => {
+  assert.throws(() => admitInitialGoalBudget(null), { code: 'ROOT_ALLOWANCE_MISSING' })
 })

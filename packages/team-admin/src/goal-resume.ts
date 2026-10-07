@@ -22,7 +22,9 @@ export const admitGoalResume = async (tx: Prisma.TransactionClient, binding: Goa
   const wait = metadata.suspension
   if (wait && settledDependencyId && wait.dependencyId === settledDependencyId) {
     const settled = wait.reason === 'helper' ? await tx.agentDelegation.findFirst({ where: {
-      id: settledDependencyId, parentRun: { goalBudgetRootRunId: metadata.budgetRootRunId }, status: 'completed',
+      id: settledDependencyId, parentRun: { goalBudgetRootRunId: metadata.budgetRootRunId },
+      OR: [{ status: 'completed' }, { status: 'awaiting_input',
+        workerResult: { path: ['state'], equals: 'needs_capability' } }],
     }, select: { id: true } }) : wait.reason === 'approval' ? await tx.approvalRequest.findFirst({ where: {
       id: settledDependencyId, status: 'approved', run: { goalOwnerKind: owner.kind, goalOwnerId: owner.id },
     }, select: { id: true } }) : wait.reason === 'question' ? await tx.agentCard.findFirst({ where: {
