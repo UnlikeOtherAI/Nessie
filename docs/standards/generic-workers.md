@@ -85,3 +85,9 @@ agent effort, maps any enabled effort to thinking, and records temperature null
 for that lane. Silent task execution suppresses visible streaming only; it keeps
 the same thinking setting. Unsupported backend settings are not claimed as
 provider-enforced settings.
+
+All approval, card, access and checkpoint continuations share
+`packages/team-admin/src/run-resume-core.ts`. API callers and worker capability
+extension use that same checkpoint claim and live browser transfer; there is no
+API-only implementation or second worker resumer. The shared core carries exact
+subscription/local pins and the root technical allowance to the continuation.
