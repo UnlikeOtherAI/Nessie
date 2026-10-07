@@ -13,11 +13,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import type {
   DocumentStreamDetailResponse,
   DocumentStreamListResponse,
-  DocumentStreamRetargetBody,
 } from '@nessie/schemas'
 import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -90,6 +88,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
   const bufferedRef = useRef(new Map<string, DocumentFrame[]>())
   const detailAttemptsRef = useRef(new Map<string, number>())
   const pendingDetailRef = useRef(new Set<string>())
+  const refreshAfterDetailRef = useRef(new Set<string>())
   const startedAtRef = useRef(new Map<string, number>())
   // Edit sessions persist a whole-document snapshot rather than an append log,
   // which changes what a bootstrap may do with buffered frames.
@@ -209,6 +208,10 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         })
         .finally(() => {
           pendingDetailRef.current.delete(sessionId)
+          if (!cancelledRef.current && refreshAfterDetailRef.current.delete(sessionId)) {
+            detailAttemptsRef.current.delete(sessionId)
+            requestDetail(sessionId)
+          }
         })
     },
     [fetchDetail, publish, setEntry, threadId],
@@ -271,6 +274,10 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         }
       }
       if (data.restricted) {
+        // Completion cannot be lost behind an earlier in-flight snapshot.
+        if ((event === 'stream.document.done' || event === 'stream.document.error')
+          && pendingDetailRef.current.has(sessionId)) refreshAfterDetailRef.current.add(sessionId)
+
         // This frame is thread-wide because the live lane cannot filter by
         // viewer. Resolve the session through the viewer-authorized REST route:
         // entitled readers receive the durable document and a 404 drops it.
@@ -449,6 +456,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
     bufferedRef.current = new Map()
     detailAttemptsRef.current = new Map()
     pendingDetailRef.current = new Set()
+    refreshAfterDetailRef.current = new Set()
     startedAtRef.current = new Map()
     retryTimersRef.current = new Map()
     setDocumentSessions([])
@@ -476,25 +484,4 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
   return { bootstrapDocuments, documentSessions, documentStore, handleDocumentFrame }
 }
 
-export type RetargetDocumentInput = DocumentStreamRetargetBody & { sessionId: string }
-
-/**
- * The address bar's write. Before the save it re-aims where the file will land;
- * after it, the API moves the page it already created — one behaviour from the
- * user's seat.
- */
-export const useRetargetDocumentStream = (threadId?: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation<unknown, Error, RetargetDocumentInput>({
-    mutationFn: (input) =>
-      apiClient.post(`/api/threads/${threadId}/document-streams/${input.sessionId}/target`, {
-        parentPageId: input.parentPageId ?? null,
-        spaceId: input.spaceId,
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: threadKeys.documentStreams(threadId) })
-    },
-  })
-}
+export { useRetargetDocumentStream, type RetargetDocumentInput } from './document-stream-retarget'

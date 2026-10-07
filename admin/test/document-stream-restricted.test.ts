@@ -196,3 +196,33 @@ test('completion repairs a live session and exposes the final saved document', a
     assert.equal(entry?.markdown, markdown)
   })
 })
+
+test('completion waits for a pending earlier detail then refreshes the final state', async () => {
+  let release: ((value: DocumentStreamDetailResponse) => void) | undefined
+  let calls = 0
+  const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
+    assert.equal(path, detailPath)
+    calls += 1
+    if (calls === 1) {
+      return new Promise<DocumentStreamDetailResponse>((resolve) => { release = resolve }) as Promise<TData>
+    }
+    return {
+      ...detail,
+      session: { ...detail.session, status: 'saved', pageId: 'page-1', versionNumber: 1 },
+    } as TData
+  }
+  await withController(get, async (controller) => {
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.start', { restricted: true, runId, sessionId })
+      await settle()
+    })
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.done', { restricted: true, runId, sessionId })
+      release?.(detail)
+      await settle()
+      await settle()
+    })
+    assert.equal(calls, 2)
+    assert.equal(controller().documentStore.read(sessionId)?.status, 'saved')
+  })
+})
