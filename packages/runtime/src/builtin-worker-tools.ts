@@ -118,4 +118,3 @@ export const DELEGATE_TOOL_DEFINITION: BuiltinToolDefinition = {
   // delegation to automated review in organisations whose policy asks for it.)
   safe: false,
 }
-
