@@ -95,7 +95,7 @@ export const sendPublicOriginError = (reply: Parameters<typeof sendApiError>[0])
   )
 }
 
-/** Local dev admin origin. Ports are fixed by CLAUDE.md: admin is 5455. */
+/** Local dev admin origin. Ports are fixed by AGENTS.md: admin is 5455. */
 const LOCAL_ADMIN_ORIGIN = 'http://localhost:5455'
 
 /**

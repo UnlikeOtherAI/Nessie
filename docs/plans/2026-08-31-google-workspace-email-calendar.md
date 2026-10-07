@@ -517,5 +517,5 @@ Intent fixtures must include non-English, slang and misspelled inputs.
 `docs/plans/2026-08-11-disclosure-boundaries-build.md` (register the new read
 paths in its sink inventory), `docs/external-tool-integration.md`,
 `docs/deployment.md` (Google Cloud OAuth client + the exact internal-use
-conditions), `CLAUDE.md` → "Individual Communications Connector", `AGENTS.md` →
+conditions), `AGENTS.md` → "Individual Communications Connector", `AGENTS.md` →
 the comms bullet (capability catalog + the structural send gate).

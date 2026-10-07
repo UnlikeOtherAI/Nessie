@@ -28,6 +28,10 @@ export const executorKeys = {
   /** Every live lease on one machine, for its administrators. */
   machineLeases: (executorId: string) => ['executors', executorId, 'leases'] as const,
   myWorkspaceReviews: ['executors', 'workspace-reviews', 'mine'] as const,
+  /** How many computers the reader set up themselves, whichever page of the list is on screen. */
+  ownCount: ['executors', 'own-count'] as const,
+  /** Running sessions the reader can open, counted per computer for the Computers list. */
+  runningSessions: ['executors', 'running-sessions'] as const,
   pairingOptions: ['executors', 'pairing-options'] as const,
   pairingStatus: (executorId: string | null) =>
     ['executors', executorId ?? 'none', 'pairing-status'] as const,

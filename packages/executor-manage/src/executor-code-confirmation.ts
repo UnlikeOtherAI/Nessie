@@ -10,6 +10,7 @@ import {
 } from './executor-code-proof.js'
 import { canonicalExecutorJson } from './executor-canonical-json.js'
 import type { PairingAudit } from './executor-code-pairing.js'
+import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
 
 export type PairingNames = (executor: Executor) => Promise<{
   organization: { id: string; name: string }; team: { id: string; name: string } | null
@@ -34,33 +35,48 @@ export const pollExecutorCodePairing = async (
   if (!pairing) pairingUnavailable()
   const { signature, ...payload } = input
   assertPairingProof(pairing.machinePublicKey, 'nessie.executor.pairing.poll.v1', payload, signature)
+  // A claim activates the executor, so a claimed code reads `confirmed` and
+  // the machine saves its pairing on this answer; nothing waits on it.
   const status = pairing.rejectedAt || pairing.executor?.status === 'revoked' ? 'rejected'
     : pairing.confirmedAt ? 'confirmed'
-      : pairing.expiresAt <= now ? 'expired'
-        : pairing.executorId ? 'awaiting_confirmation' : 'waiting'
+      : pairing.expiresAt <= now ? 'expired' : 'waiting'
   return {
     pairingId: pairing.id, fingerprint: pairing.fingerprint, expiresAt: pairing.expiresAt.toISOString(), status,
-    ...(pairing.executor && pairing.claimDigest && (status === 'awaiting_confirmation' || status === 'confirmed')
+    ...(pairing.executor && pairing.claimDigest && status === 'confirmed'
       ? { claim: await claimFor(pairing.executor, pairing.claimDigest, names) } : {}),
   }
 }
 
+/** A machine's answer, and the executor whose status it changed, for the caller to announce. */
+export type ExecutorPairingDecision = { response: ExecutorPairingPollResponse; changedExecutorId: string | null }
+
+/**
+ * The machine's own word on a pairing. `confirm` adds nothing any more — the
+ * claim activated the executor — but clients released before that may still
+ * send it after a claim, so an activated claim with the matching digest
+ * answers `confirmed` again, idempotently. `reject` and `cancel` close the
+ * pairing: before a claim they retire the code; after one they revoke the
+ * executor the claim created, as the computer's sign-off does, because from
+ * the person's side both mean "this computer said no to that team".
+ */
 export const decideExecutorCodePairing = async (
   prisma: PrismaClient, input: ExecutorPairingDecisionRequest | ExecutorPairingPollRequest,
-  action: 'confirm' | 'reject' | 'cancel', names: PairingNames, audit: PairingAudit, now = new Date(),
-): Promise<ExecutorPairingPollResponse> => {
+  action: 'confirm' | 'reject' | 'cancel', names: PairingNames, audit: PairingAudit,
+  onLeasesEnded?: ExecutorPairingLeaseNotice, now = new Date(),
+): Promise<ExecutorPairingDecision> => {
   assertPairingTimestamp(input.timestamp, now)
-  // Resolve the names before activation. If the claiming person's live identity
-  // is revoked or UOA unavailable, confirmation cannot create an active pairing.
   const initial = await prisma.executorPairingCode.findUnique({
     where: { id: input.pairingId }, include: { executor: true },
   })
   if (!initial) pairingUnavailable()
   const { signature, ...payload } = input
   assertPairingProof(initial.machinePublicKey, `nessie.executor.pairing.${action}.v1`, payload, signature)
+  // Names resolve live through the claimant's identity before the answer, so a
+  // revoked membership is never told it is connected.
   const claim = initial.executor && initial.claimDigest && action === 'confirm'
     ? await claimFor(initial.executor, initial.claimDigest, names) : undefined
-  return prisma.$transaction(async (tx) => {
+  let ended: ExecutorLeaseRef[] = []
+  const decision = await prisma.$transaction(async (tx): Promise<ExecutorPairingDecision> => {
     await lockPairing(tx, input.pairingId)
     const pairing = await tx.executorPairingCode.findUnique({
       where: { id: input.pairingId }, include: { executor: true },
@@ -70,50 +86,33 @@ export const decideExecutorCodePairing = async (
     if (action !== 'cancel' && (
       !('executorId' in input) || input.executorId !== executor?.id || input.claimDigest !== pairing.claimDigest
     )) pairingUnavailable()
-    if (pairing.confirmedAt && action !== 'confirm') pairingUnavailable()
-    if (action === 'confirm' && (pairing.rejectedAt || (!pairing.confirmedAt && pairing.expiresAt <= now))) {
-      pairingUnavailable()
-    }
+    const answer = (status: 'confirmed' | 'rejected'): ExecutorPairingPollResponse => ({
+      pairingId: pairing.id, fingerprint: pairing.fingerprint, expiresAt: pairing.expiresAt.toISOString(), status,
+      ...(claim && status === 'confirmed' ? { claim } : {}),
+    })
     if (action === 'confirm') {
-      if (!executor || !claim || executor.status === 'revoked') pairingUnavailable()
-      if (!pairing.confirmedAt) {
-        await tx.$executeRaw(Prisma.sql`
-          SELECT pg_advisory_xact_lock(hashtextextended(${`executor-key:${pairing.fingerprint}`}, 0))
-        `)
-        await tx.$executeRaw(Prisma.sql`
-          SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${executor.id}`}, 0))
-        `)
-        const current = await tx.executor.findUnique({ where: { id: executor.id } })
-        if (!current || current.status !== 'pending_pairing') pairingUnavailable()
-        const collision = await tx.executor.findUnique({ where: { machineKeyFingerprint: pairing.fingerprint } })
-        if (collision) pairingUnavailable()
-        await tx.executor.update({ where: { id: executor.id }, data: {
-          machinePublicKey: pairing.machinePublicKey, machineKeyFingerprint: pairing.fingerprint,
-          status: 'offline', statusDetail: 'Awaiting authenticated executor connection.',
-        } })
-        await tx.executorPairingCode.update({ where: { id: pairing.id }, data: { confirmedAt: now } })
-        await audit(tx, {
-          action: 'executor.pairing.confirmed', executorId: executor.id,
-          organizationId: executor.organizationId, userId: executor.pairingOwnerUserId,
-        })
+      if (!executor || !claim || !pairing.confirmedAt || pairing.rejectedAt || executor.status === 'revoked') {
+        pairingUnavailable()
       }
-    } else if (!pairing.rejectedAt) {
-      if (executor) {
-        // Only an unconfirmed pairing gets here: its executor has never
-        // connected, so no lease can be on it and none needs announcing.
-        await revokePairingExecutor(tx, executor.id)
-        await audit(tx, {
-          action: 'executor.pairing.rejected', executorId: executor.id,
-          organizationId: executor.organizationId, userId: executor.pairingOwnerUserId,
-        })
-      }
-      await tx.executorPairingCode.update({ where: { id: pairing.id }, data: { rejectedAt: now } })
+      return { response: answer('confirmed'), changedExecutorId: null }
     }
-    return {
-      pairingId: pairing.id, fingerprint: pairing.fingerprint, expiresAt: pairing.expiresAt.toISOString(),
-      status: action === 'confirm' ? 'confirmed' : 'rejected', ...(claim ? { claim } : {}),
+    if (pairing.rejectedAt) return { response: answer('rejected'), changedExecutorId: null }
+    let changedExecutorId: string | null = null
+    if (executor && executor.status !== 'revoked') {
+      // An activated executor may already have connected and hold leases;
+      // their holders hear once this commits.
+      ended = await revokePairingExecutor(tx, executor.id)
+      changedExecutorId = executor.id
+      await audit(tx, {
+        action: 'executor.pairing.rejected', executorId: executor.id,
+        organizationId: executor.organizationId, userId: executor.pairingOwnerUserId,
+      })
     }
+    await tx.executorPairingCode.update({ where: { id: pairing.id }, data: { rejectedAt: now } })
+    return { response: answer('rejected'), changedExecutorId }
   })
+  if (ended.length > 0) await onLeasesEnded?.(ended)
+  return decision
 }
 
 export const readExecutorPairingConnection = async (

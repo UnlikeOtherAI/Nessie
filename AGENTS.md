@@ -1,5 +1,8 @@
 # Nessie Agent Standards
 
+When designing any page or building any UI in the admin or in Nessie, consult
+[the UI design skill](skills/ui-design/SKILL.md).
+
 ## Rule zero — a capability is not done until a person can reach it
 
 This is the standard every other one serves. Nessie's recurring failure is not
@@ -206,11 +209,11 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 Every change must keep documentation and stated goals in sync with the code. This is part of the definition of done, not a follow-up.
 
 - When behaviour, architecture, or a public contract changes, update the affected `docs/` document(s) in the same turn.
-- When a change alters a project goal or scope, update the goal where it is stated (`docs/brief.md`, the relevant spec, and this file / `CLAUDE.md` if the standard itself changes).
+- When a change alters a project goal or scope, update the goal where it is stated (`docs/brief.md`, the relevant spec, and this file if the standard itself changes).
 - When a feature is removed or superseded, delete or move its doc to `docs/done/` — do not leave stale specs describing code that no longer exists.
-- A change that touches the MCP surface, ports, build steps, or workflow must update `CLAUDE.md`/`AGENTS.md` accordingly.
+- A change that touches the MCP surface, ports, build steps, or workflow must update `AGENTS.md` accordingly.
 - If a change has no documentation impact, that is fine — but the decision to skip must be deliberate, not forgotten.
-- **This file and `CLAUDE.md` carry only what every session needs.** A rule
+- **This file carries only what every session needs.** A rule
   that belongs to one subsystem or one activity lives in its own file —
   `docs/standards/` for standards, `docs/` for guides and specs — and appears
   here as a one-sentence signpost plus a link. Growing an inline section
