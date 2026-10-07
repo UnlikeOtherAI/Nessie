@@ -9,6 +9,12 @@ import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../.
 import { coverProviderInputComponent as cover } from '../../src/run/execute/provenanced-provider-input.js'
 import { runDatabaseTest } from './support.js'
 
+process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
+process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-controller-fixture'
+process.env['OPENAI_API_KEY'] = 'unavailable-controller-fixture'
+process.env['NESSIE_MODEL_BASE_URL'] = 'http://127.0.0.1:9/v1'
+process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
+
 // This is a product-controller/database contract test. It makes no provider calls
 // and does not claim to measure a model's ability to write useful compacted notes.
 for (const strategy of ['standard', 'agent_managed'] as const) {
@@ -123,8 +129,8 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
         })
       })
     } finally {
-      await cleanupScope(prisma, pipeline.pool, scope, runIds)
-      await pipeline.stop()
+      try { await cleanupScope(prisma, pipeline.pool, scope, runIds) }
+      finally { await pipeline.stop() }
     }
   })
 }
