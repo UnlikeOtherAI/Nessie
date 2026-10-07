@@ -78,3 +78,10 @@ maintainer supplies the exact catalogue revision and marks reviewed metadata
 validated; discovery discards it when the live operation revision differs. The
 connection probe may populate only factual candidate metadata. Neither candidate
 nor validated metadata changes permissions or chooses task relevance.
+
+Local inference exposes its backend's thinking switch, rather than cloud effort
+levels or an application temperature override. The snapshot retains the selected
+agent effort, maps any enabled effort to thinking, and records temperature null
+for that lane. Silent task execution suppresses visible streaming only; it keeps
+the same thinking setting. Unsupported backend settings are not claimed as
+provider-enforced settings.

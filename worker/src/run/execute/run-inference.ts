@@ -139,7 +139,8 @@ export const createRunInference = (
   const route = !options.local && !options.subscription
     ? buildDirectRoute(runModel, runtimeModelConfig).stages[0]! : null
   const workerModelSnapshot: WorkerModelSnapshot = {
-    version: 1, effort: context.agent.effort, temperature: runtimeModelConfig.temperature ?? null,
+    version: 1, effort: context.agent.effort,
+    temperature: options.local ? null : runtimeModelConfig.temperature ?? null,
     provider: options.local ? 'local/ollama' : options.subscription?.fundingPin.provider ?? route!.provider,
     model: options.local?.binding.modelName ?? options.subscription?.fundingPin.model ?? route!.model,
     lane: options.local ? 'local' : options.subscription ? 'subscription' : 'cloud',
