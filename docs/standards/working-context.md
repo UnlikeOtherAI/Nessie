@@ -240,6 +240,15 @@ without multiplying duplicate receipt references on each condensed group.
 Reusing archived bytes merges complete distinct authority receipts. A later
 receipt with the same source ID cannot replace an earlier version or weaken its
 live access dependencies; every retained receipt is revalidated on retrieval.
+Conversation admission also records each turn's own receipt beside the complete
+run accumulator. Redaction and image transformations preserve that private adapter
+metadata. A carried original task therefore depends on its exact message lineage,
+not on another prompt component's private agent instructions. Delegation selects
+only the receipts of carried blocks, resolving exact span dependencies transitively;
+generated working material retains its full admitted dependencies. Access checks
+and live source-version validation apply unchanged to every selected receipt.
+An unresolved dependency leaf or cyclic span lineage fails closed before inherited
+blocks or evidence can be admitted; absence never becomes an empty access basis.
 
 The database acceptance gate exercises the existing canonical Agent record writer
 and reader, then the actual `run.execute` queue admission trigger: an Agent mode
@@ -253,3 +262,12 @@ manifest with the same principal/team and shared technical root. Cycles, missing
 manifests and changed scope fail closed. A technical root marker alone never
 exposes sibling runs, and inline worker keys do not inherit the parent's archive
 directory. Every returned archive still passes its own current source/hash gate.
+
+A reclaimed running physical turn without a crash snapshot restores its own
+validated durable working view through the explicit executor takeover path.
+Rebuilt prompts cannot replace admitted history; an ordinary transcript mismatch
+still fails closed. Canonical tool-effect claims continue to answer repeated
+call identities. Every normal terminal boundary saves the closed interaction
+view and meaningful final assistant work before pause or completion, without
+utility inference. Calls awaiting approval or not dispatched remain in their
+separate prepared-action/effect state; they never become invented tool results.

@@ -351,7 +351,7 @@ const runJobUnderFence = async (
             + `(iteration ${resumeState.iterations}, `
             + `${Object.keys(resumeState.toolResults).length} tool result(s) recorded)`
           : `[worker] re-claimed run ${context.run.id} has no crash checkpoint; `
-            + 'starting it again from the prompt',
+            + 'recovering its durable working view if admitted',
       )
     }
     // Plans persist the prompt in both their goal and root-step payload. Stamp
@@ -384,7 +384,8 @@ const runJobUnderFence = async (
 
     terminalOutcome = await executeClaimedRun(deps, payload, context, {
       funding, handoffLocator, deepWaterHandoffGuard, prompt, planContext,
-      claimToken: claim.token, resumeState, ...(options.signal ? { signal: options.signal } : {}),
+      claimToken: claim.token, resumeState,
+      recoverDurableView: claim.priorStatus === 'running' && !resumeState, ...(options.signal ? { signal: options.signal } : {}),
       invocations, streamStarted, documentStream, executionDeps, thinkingRecorder,
       onLoopResult: (result) => { loop.result = result },
     })

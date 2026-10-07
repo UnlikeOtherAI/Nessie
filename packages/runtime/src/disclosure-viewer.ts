@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, listVisibleAgentIdsForUser, projectInTeamWhere } from '@nessie/db'
+import { agentBoundProjectWhere, channelInTeamWhere, listVisibleAgentIdsForUser, projectInTeamWhere } from '@nessie/db'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { BasisScopeRow, DisclosureViewer } from './disclosure-predicate.js'
 import {
@@ -70,6 +70,9 @@ const agentScopes = async (
     },
   })
   if (!agent) return { kind: 'denied' }
+  const projects = teamId ? await prisma.project.findMany({
+    where: { organizationId, ...agentBoundProjectWhere(agentId, teamId) }, select: { id: true },
+  }) : []
   const ownTeam = teamId !== null && agent.teamId === teamId
   return {
     agentId,
@@ -78,7 +81,7 @@ const agentScopes = async (
     scopes: [
       ...agent.bindings.map((binding) => ({ scopeId: binding.channelId, scopeType: 'channel' })),
       ...(ownTeam ? [{ scopeId: teamId, scopeType: 'team' }] : []),
-      ...(ownTeam && agent.projectId ? [{ scopeId: agent.projectId, scopeType: 'project' }] : []),
+      ...projects.map(project => ({ scopeId: project.id, scopeType: 'project' })),
       { scopeId: organizationId, scopeType: 'organization' },
       { scopeId: agent.id, scopeType: 'agent' },
     ],

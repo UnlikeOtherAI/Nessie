@@ -6,7 +6,8 @@ import type {
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { resolveLoopCompletion } from './loop-completion.js'
 import { redactMessageContent } from './message-redaction.js'
-import { appendClosedToolExchange, createLoopContextMaintenance, createLoopTranscript } from './loop-working-context.js'
+import { appendClosedToolExchange, createLoopContextMaintenance, createLoopTranscript, persistLoopTerminalContext }
+  from './loop-working-context.js'
 import {
   createDrainGate,
   createToolExecutionRecorder,
@@ -173,21 +174,20 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     ...(resume?.toolResults ? { restored: resume.toolResults } : {}),
   })
 
-  // Single construction point for every exit path, so the running totals
-  // (including per-stage timing) are captured identically whether the loop
-  // completes naturally, trips a budget cap, or is cancelled.
-  const finish = (
+  // Every exit saves the admitted working transcript and physical totals.
+  const finish = async (
     exhaustedBudget: BudgetExhaustionReason | null,
     finalText: string = lastAssistantText,
     cancelled = false,
     pendingApproval: ToolApprovalSuspension | null = null,
     pendingInput: AgentCardSuspension | null = null,
     incompleteReason: LoopResult['incompleteReason'] = null,
-  ): LoopResult => buildLoopResult({ spend, invocations: allInvocations, iterations, messages,
+  ): Promise<LoopResult> => {
+    await persistLoopTerminalContext(input, messages, finalText)
+    return buildLoopResult({ spend, invocations: allInvocations, iterations, messages,
     toolCallsUsed, toolMs: totalToolMs, wallclockMs: elapsed(), woundDown },
   exhaustedBudget, finalText, cancelled, pendingApproval, pendingInput, incompleteReason)
-
-
+  }
   // A cooperative-cancel probe. Between iterations and after each tool batch the
   // loop asks whether a cancel was requested; if so it stops with any partial
   // answer already captured in `lastAssistantText`.
@@ -197,7 +197,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   // wins. The caller turns the exit into a checkpointed handover (`run-stop.ts`).
   const pauseRequested = async (): Promise<boolean> =>
     input.checkPaused ? input.checkPaused() : false
-  const paused = (): LoopResult => ({ ...finish(null), paused: true })
+  const paused = async (): Promise<LoopResult> => ({ ...await finish(null), paused: true })
 
   const stop = async (reason: BudgetExhaustionReason): Promise<LoopResult> => {
     await callbacks.onBudgetExhausted(reason)
@@ -430,6 +430,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     const toolResults = batch.results
 
     toolCallsUsed += toolResults.length
+    appendClosedToolExchange(messages, toolResults)
     if (batch.pendingApproval) {
       return finish(null, lastAssistantText, false, batch.pendingApproval)
     }
@@ -441,7 +442,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     }
     pendingToolResults = toolResults.map(({ acknowledgeDelivery: _ack, ...rest }) => rest)
 
-    appendClosedToolExchange(messages, toolResults)
     // The batch is closed: every result is in the transcript, so from here a
     // snapshot resumes at the next iteration rather than re-entering this one.
     markDispatchBoundary(null)
@@ -480,7 +480,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       preparedBatchPending = false
       if (toolResults.every((result) => result.success)
         && await (input.confirmPrepared?.(toolCalls, toolResults) ?? false)) {
-        return { ...finish(null, ''), preparedCompleted: true }
+        return { ...await finish(null, ''), preparedCompleted: true }
       }
     }
 

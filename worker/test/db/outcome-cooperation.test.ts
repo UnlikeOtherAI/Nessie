@@ -13,10 +13,18 @@ process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 runDatabaseTest('one approved outcome team returns through the original chat after nested work', async () => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let scenario: MockScenario = parseScenario({ name: 'idle', turns: [{ text: 'Ready.', latencyMs: 0 }] })
-  const server = await createMockLlmServer({ scenario, mainScenarioResolver: () => scenario })
+  let admittedOffset: number | null = null
+  const server = await createMockLlmServer({ scenario, mainScenarioResolver: ({ messages, isMain }) => {
+    if (!isMain) return scenario
+    admittedOffset ??= messages.filter(message => message.role === 'assistant').length
+    const unused = Array.from({ length: admittedOffset }, () => ({ text: 'Unused prior turn.', latencyMs: 0 }))
+    return parseScenario({ ...scenario, turns: [...unused, ...scenario.turns] })
+  } })
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
   const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
+  const { readContextView } = await import('../../src/run/execute/context-state-store.js')
+  const { receiptsForContextBlocks } = await import('../../src/run/execute/context-source-dependencies.js')
   const { sweepAgentDelegations } = await import('../../src/run/delegation/reconcile.js')
   const { ensurePrivateAgentHome } = await import('@nessie/team-admin')
   const pipeline = await startMockPipeline({ workers: 0 })
@@ -36,11 +44,6 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       text: '', latencyMs: 0, toolCalls: [{ toolCallId: `${toolName}-${Date.now()}`, toolName, arguments: args }],
     })
     const execute = async (runId: string, turns: unknown[]) => {
-      const run = await prisma.run.findUniqueOrThrow({ where: { id: runId },
-        select: { threadId: true } })
-      const priorAssistantTurns = await prisma.message.count({ where: {
-        threadId: run.threadId, role: 'assistant',
-      } })
       const requested = [...new Set(turns.flatMap((turn) => {
         const calls = (turn as { toolCalls?: Array<{ toolName: string }> }).toolCalls ?? []
         return calls.map((entry) => entry.toolName).filter((name) => name !== 'tool_catalog')
@@ -48,10 +51,10 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       const catalogLoad = requested.length ? [call('tool_catalog', {
         action: 'load', operationIds: requested,
       })] : []
-      // The mock selects a scripted turn by counting assistant messages in the
-      // conversation. A continuation already has earlier assistant replies.
-      const unused = Array.from({ length: priorAssistantTurns }, () => ({ text: 'Unused prior turn.', latencyMs: 0 }))
-      scenario = parseScenario({ name: `outcome-${runId}`, turns: [...unused, ...catalogLoad, ...turns] })
+      // A durable continuation also carries admitted tool interactions, beyond
+      // persisted chat replies. Align once to its actual first main request.
+      admittedOffset = null
+      scenario = parseScenario({ name: `outcome-${runId}`, turns: [...catalogLoad, ...turns] })
       const queued = await prisma.queueJob.findFirstOrThrow({
         where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
       })
@@ -79,9 +82,26 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     const job = await prisma.outcomeJob.findUniqueOrThrow({ where: { rootRunId: seeded.runId } })
     const managerDesign = await assignmentFrom(seeded.runId, 'lead')
     assert.equal(managerDesign.targetAgentId, job.leadAgentId)
+    const parentContext = await readContextView(prisma, seeded.runId)
+    assert(parentContext)
+    assert(parentContext.sourceReceipts.some(receipt => receipt.versions.some(source => source.kind === 'knowledge_version')))
+    const originalTask = parentContext.manifest.blocks.filter(block => block.kind === 'request')
+    assert(originalTask.length > 0)
+    const taskReceipts = receiptsForContextBlocks(parentContext, originalTask)
+    assert(taskReceipts.some(receipt => receipt.versions.some(source => source.id === seeded.messageId)))
+    assert(taskReceipts.every(receipt => receipt.versions.every(source => source.kind !== 'knowledge_version')),
+      'the person’s original task must not inherit private core documents used by another prompt component')
     await execute(managerDesign.targetRunId, [call('outcome_job_design', {
       jobId: job.id, brief: 'Design a job-only librarian to verify the plan, with temporary workers if useful.',
     }), ...answer('Waiting for the proposed setup.')])
+    const childContext = await readContextView(prisma, managerDesign.targetRunId)
+    assert(childContext)
+    for (const block of originalTask) {
+      const inherited = childContext.manifest.blocks.find(candidate => candidate.id === block.id)
+      assert(inherited)
+      assert.deepEqual(inherited.messages, block.messages)
+      assert.deepEqual(inherited.sources, block.sources, 'carried task keeps only its exact admitted lineage')
+    }
     const designer = await assignmentFrom(managerDesign.targetRunId, 'design')
     const ordinaryBefore = await prisma.agent.count({ where: {
       organizationId: scope.organizationId, systemManaged: false, parentAgentId: null,
@@ -144,6 +164,9 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       } },
     }))
     await execute(approvalRun.id, answer('The agreed team is starting.'))
+    const approved = await prisma.toolCall.findFirst({ where: { runId: approvalRun.id,
+      toolName: 'outcome_job_approve' }, orderBy: { startedAt: 'desc' } })
+    assert.equal(approved?.success, true, `approval execution failed: ${approved?.outputPreview ?? 'no call'}`)
     const member = await prisma.outcomeJobSpecialist.findFirstOrThrow({ where: { outcomeJobId: job.id } })
     assert.equal(member.lifetime, 'job_only')
     assert.equal(await prisma.agentSpecialist.count({ where: { organizationId: scope.organizationId } }), 0,
