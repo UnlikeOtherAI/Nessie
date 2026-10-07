@@ -4,7 +4,10 @@ import { PrismaClient } from '@prisma/client'
 import {
   cancelAgentTodo, releaseAgentTodosForTerminalRun, startAgentTodoForRun, updateAgentTodoStep,
 } from '@nessie/team-admin'
-import { parseOrganizationId, type RunExecuteJobPayload } from '@nessie/schemas'
+import {
+  parseAgentId, parseOrganizationId, parseRunId, parseTaskId, parseTeamId, parseThreadId,
+  type RunExecuteJobPayload,
+} from '@nessie/schemas'
 
 import { completeRunExecution } from '../../src/run/execute/completion.js'
 import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
@@ -60,11 +63,11 @@ const seedFixture = async (
   const payload: RunExecuteJobPayload = {
     actorContext: {
       actor: { actorId: userId, actorType: 'user' },
-      actionContext: { requestId: randomUUID(), teamId: team.id, threadId: thread.id },
-      tenant: { organizationId: parseOrganizationId(organizationId), teamId: team.id },
+      actionContext: { requestId: randomUUID(), teamId: parseTeamId(team.id), threadId: parseThreadId(thread.id) },
+      tenant: { organizationId: parseOrganizationId(organizationId), teamId: parseTeamId(team.id) },
     },
-    agentId: agent.id, interactive: true, messageId: randomUUID(),
-    runId: run.id, taskId: task.id, threadId: thread.id,
+    agentId: parseAgentId(agent.id), interactive: true, messageId: randomUUID(),
+    runId: parseRunId(run.id), taskId: parseTaskId(task.id), threadId: parseThreadId(thread.id),
   }
   const context = {
     agent: { agentKind: agent.agentKind, id: agent.id, effort: 'medium', executionMode: 'inference',
@@ -86,7 +89,7 @@ const seedFixture = async (
   const complete = async (execution = { run, task }) => {
     const nextContext = { ...context, run: { ...context.run, id: execution.run.id,
       createdAt: execution.run.createdAt }, task: { id: execution.task.id } }
-    const nextPayload = { ...payload, runId: execution.run.id, taskId: execution.task.id }
+    const nextPayload = { ...payload, runId: parseRunId(execution.run.id), taskId: parseTaskId(execution.task.id) }
     await completeRunExecution({ prisma } as ExecutionDependencies, nextPayload, nextContext,
       { planId: randomUUID(), rootStepId: randomUUID() },
       { invocations: [], iterations: 1, memories: [], responseText: 'The supplier comparison is ready.',
