@@ -91,7 +91,7 @@ isolated named databases, never the shared development database.
 | Full worker regression | Earlier full unit collection: 2038/2042; full database collection: 623/648, one optional browser canary skipped. A correctly configured follow-up of the affected database paths passed 29/38 | Initial database run lacked the CI timezone/encryption fixture settings. Nine remaining context/delegation regressions were assigned to their existing owners; final all-green proof pending |
 | Model and portable configuration | At `bf0fcc24e`: runtime model discovery 12/12 and Agent Store 199/199, zero skips | Confirms exact explicit Kimi effort and context-strategy round trips; not model-quality evidence |
 | Shared inline workers | At `eeef22600`: 101/101 focused tests, zero skips; 66 build/lint tasks passed | Actual canonical adapter cancellation/deadline and retained receipts; no guarantee for an external transport that ignores cancellation |
-| Durable pause and reply | At `5d6371331`: worker 30/30 and team-admin 17/17, zero skips | Existing Continue and human-reply routes preserve exact original and meaningful paused work, source authority and the same budget root; later Goal boundary changes await combined verification |
+| Durable pause and reply | At `fdb038366`: exact Continue/reply, text-only Goal Pause and live amendment cases pass in the focused Windows database gate | Exact original and meaningful working bytes survive; paused classification, source authority and budget reservations remain intact |
 | Goal controls | Headless desktop 1280 and phone 390 controls; screenshots and request assertions retained | Component/API fixture, not a full authenticated Task Details journey |
 | Worker results | Headless desktop 1280 and phone 390, seven locales, exact run doorway, partial/capability state, revocation and overflow checks | API fixture; actual queue/effect separately tested |
 | Advanced setting | Headless desktop 1280 and phone 390: Standard/Agent-managed save/redraw, Simple/Advanced preservation, built-in/read-only refusal; no browser errors | UI fixture; separate canonical service/database save and queue-pin regression added |
@@ -168,3 +168,32 @@ conservative upper bound because this initial report did not capture the root
 reservation before cleanup. The harness now retains that state and redacted
 error diagnostics before deleting its own fixtures. Future experiments must
 account for this uncertainty rather than silently reset an allowance.
+
+## Goal lifecycle boundary verification
+
+The Windows Minis gate at `fdb038366` used the isolated
+`nessie_goals_sol_20261007` database with:
+
+```sh
+pnpm exec turbo run test:goals build typecheck lint --filter=@nessie/worker --filter=@nessie/team-admin --concurrency=2
+```
+
+Build, typecheck and lint passed. Team-admin passed 17/17; worker passed 67/68,
+with zero skipped tests. Actual runner/database cases passed for same-run Goal
+creation and replay, answer evidence and completion, waiting and blocking without
+another inference, classified Pause during a text-only provider response, live
+amendment with an immutable predecessor, exact original and meaningful work on
+Continue and human reply, revocable intermediate archives, and two sibling
+helpers admitted in one batch. Completed, failed and cancelled helper returns
+raced two fan-in calls and a stale Goal dispatch and persisted one successor,
+its context/model/root pins and the existing checkpoint claim. A real parent
+turn with no handover checkpoint also returned once after failed/cancelled helpers.
+
+The one failure was the additional successful-child pipeline fixture: both child
+runs completed, but the fixture called fan-in before the canonical reconciler
+projected their terminal delegation states. `f2a335b3b` corrects that fixture to
+race the actual reconciler and stale Goal dispatch. It is integrated in
+`31873c0df`; this correction was not rerun in the Goal worktree gate. The final
+integrated parent gate at `3efbe7c37` owns verification of that exact correction
+and the full combined branch. These mock-provider/database checks do not claim a
+live-provider economics comparison or deployment.
