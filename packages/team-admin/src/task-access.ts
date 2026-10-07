@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { projectInTeamWhere, taskInTeamWhere } from '@nessie/db'
+import { agentBoundProjectWhere, taskInTeamWhere } from '@nessie/db'
+export { agentBoundProjectWhere } from '@nessie/db'
 import type { TaskEventOrigin } from '@nessie/schemas'
 
 import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
@@ -116,18 +117,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** A path id that is not a uuid names nothing; Postgres would 500 on the cast. */
 export const isUuid = (value: string): boolean => UUID.test(value)
-
-/**
- * The projects an agent with no person behind it reaches: those of the live
- * (neither deleted nor archived) channels it is bound to. A project of its
- * own is not reached this way — only a binding is — and neither is a project
- * of another team than the run's.
- */
-export const agentBoundProjectWhere = (agentId: string, teamId: string): Prisma.ProjectWhereInput => ({
-  deletedAt: null,
-  channels: { some: { deletedAt: null, archivedAt: null, agentBindings: { some: { agentId } } } },
-  AND: [projectInTeamWhere(teamId)],
-})
 
 const accessibleTaskWhere = async (
   prisma: PrismaClient,
