@@ -83,7 +83,8 @@ export const admitRunFunding = async (
 
   const budgetGate = await applyBudgetGate(deps, context, payload, {
     subscriptionPinned: subscriptionBinding !== null || localLane.kind === 'local',
-    outcomeRoutePinned: Boolean(context.run.outcomeProfileRevisionId || context.workerModelSnapshot),
+    outcomeRoutePinned: Boolean(context.run.outcomeProfileRevisionId || context.workerModelSnapshot
+      || context.run.outcomeModelProvider && context.run.outcomeModel),
     ...(handoffLocator
       ? {
           beforeBlockedRunTerminalization: async () => {
