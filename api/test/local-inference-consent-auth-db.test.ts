@@ -50,7 +50,10 @@ const fixture = async (transport: 'desktop' | 'executor') => {
   ), keys.privateKey).toString('base64url')
   const app = Fastify({ logger: false })
   registerGlobalAuthHook(app, {
-    config: { api: { rateLimit: { publicRouteIp: { max: 100, windowMs: 60_000 } } } } as never,
+    config: { api: { rateLimit: {
+      publicRouteIp: { max: 100, windowMs: 60_000 },
+      agentWriteIp: { max: 100, windowMs: 60_000 },
+    } } } as never,
     prisma,
     rateLimiter: new RateLimiter(prisma),
     authenticateRequest: async (_request, reply) => {

@@ -155,6 +155,17 @@ vacuous or fail closed on every load. Stopping a daemon closes its
 parent-liveness pipe and waits the same ten seconds as every other host; a
 sandbox daemon is never force-killed.
 
+Private JSON, receipt and lease writes use the helper's
+`secure-owner-only-file` command before publication. It first proves the
+existing private DACL and creator ownership, then stamps the account's SID
+without changing that DACL. This keeps state written by an elevated CLI
+readable by the same person's ordinary tray. Verification remains read-only.
+For state written by an older elevated executor, run the signed helper's
+`secure-owner-only-file <absolute-file-path>` from that account's elevated
+shell, then restart the tray. The command refuses another account's file,
+a broad DACL, directories and symlinks; it does not grant access to a new user.
+This repair command is machine-only; normal writes apply it automatically.
+
 ### Releases, and how they are signed
 
 `.github/workflows/desktop-windows.yml` builds every Windows artifact on a

@@ -1,7 +1,7 @@
 import { open, lstat, readFile, unlink } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-import { assertOwnerOnlyStatePath } from './state-security.js'
+import { assertOwnerOnlyStatePath, secureOwnerOnlyStateFile } from './state-security.js'
 
 /**
  * The lease sits inside the executor's state directory. On POSIX its own uid
@@ -57,6 +57,7 @@ export const acquireExecutorProcessLease = async (
       const handle = await open(path, 'wx', 0o600)
       try {
         await handle.writeFile(`${process.pid}\n`, 'utf8')
+        await secureOwnerOnlyStateFile(path)
         const metadata = await assertOwnerOnlyLease(path)
         return {
           release: async () => {
