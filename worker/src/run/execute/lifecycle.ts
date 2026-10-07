@@ -11,7 +11,7 @@ import {
   type RunStatus,
   type TaskStatus,
 } from '@nessie/schemas'
-import type { ReplyPlacement } from './types.js'
+import type { ReplyPlacement, RunContext } from './types.js'
 import { cleanupRunResumeState, cleanupTerminalRun } from './terminal-cleanup.js'
 /**
  * This executor no longer owns the run: another one claimed it (our heartbeat
