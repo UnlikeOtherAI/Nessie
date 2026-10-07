@@ -3,7 +3,7 @@ import {
   writeTicketWorkThreadRow,
 } from '@nessie/executor-manage'
 import {
-  AuthorizedActionContextSchema,
+  AuthorizedActionContextSchema, GoalMetadataSchema, goalView,
   TICKET_WORK_PURPOSE,
   TicketWorkKickoffMetadataSchema,
   withActionContext,
@@ -167,8 +167,12 @@ export const queueTicketWorkRun = async (
   await lockThreadRunSlot(tx, { agentId: trigger.agentId, threadId: work.threadId })
   const record = await tx.agentTicketWork.findUniqueOrThrow({
     where: { id: work.id },
-    select: { wakeCount: true },
+    select: { wakeCount: true, status: true, goalMetadata: true },
   })
+  if (record.goalMetadata && goalView({ kind: 'ticket_work', id: work.id }, record.status,
+    GoalMetadataSchema.parse(record.goalMetadata)).state !== 'active') {
+    return { kind: 'folded', messageId: work.id }
+  }
   const touch = { lastWakeAt: new Date(), lastWakeReason: input.event.reason }
   const row = () => writeTicketWorkThreadRow(tx, {
     threadId: work.threadId,

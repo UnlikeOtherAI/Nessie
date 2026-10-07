@@ -403,7 +403,9 @@
     "fileTooLarge_other": "Soubory {{files}} překračují limit {{maxSize}}.",
     "fileTooLarge": "Soubory {{files}} překračují limit {{maxSize}}.",
     "fileTooLarge_few": "Soubory {{files}} překračují limit {{maxSize}}.",
-    "fileTooLarge_many": "Souborů {{files}} překračuje limit {{maxSize}}."
+    "fileTooLarge_many": "Souborů {{files}} překračuje limit {{maxSize}}.",
+    "setGoal": "Nastavit cíl",
+    "goalRequest": "Nastav cíl a pokračuj až do jeho dokončení: {{objective}}"
   },
   "child": {
     "rename": {

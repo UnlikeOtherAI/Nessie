@@ -221,6 +221,7 @@ export type RunContext = {
   ticketWorkScope?: import('./ticket-work-standing-gate.js').TicketWorkScope
   run: {
     id: string
+    goalBudgetRootRunId?: string | null
     outcomeJobId?: string | null
     outcomeProfileRevisionId?: string | null
     outcomeModelProvider?: string | null
