@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { PrismaClient } from '@prisma/client'
+import { startAgentTodoForRun, updateAgentTodoStep } from '@nessie/team-admin'
+import { parseOrganizationId, type RunExecuteJobPayload } from '@nessie/schemas'
+
+import { completeRunExecution } from '../../src/run/execute/completion.js'
+import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
+import { runDatabaseTest } from './support.js'
+
+const withFixture = async (
+  personal: boolean,
+  work: (fixture: Awaited<ReturnType<typeof seedFixture>>) => Promise<void>,
+): Promise<void> => {
+  const prisma = new PrismaClient()
+  const organizationId = randomUUID()
+  const userId = randomUUID()
+  try {
+    await work(await seedFixture(prisma, organizationId, userId, personal))
+  } finally {
+    await prisma.queueJob.deleteMany({ where: { organizationId } })
+    await prisma.organization.deleteMany({ where: { id: organizationId } })
+    await prisma.user.deleteMany({ where: { id: userId } })
+    await prisma.$disconnect()
+  }
+}
+
+const seedFixture = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  userId: string,
+  personal: boolean,
+) => {
+  await prisma.organization.create({ data: { id: organizationId, name: 'Todo completion fixture' } })
+  await prisma.user.create({ data: { id: userId, email: `${userId}@test.invalid`, displayName: 'Fixture' } })
+  const project = await prisma.project.create({ data: { organizationId, name: 'Work' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
+  const agent = await prisma.agent.create({ data: {
+    organizationId, name: 'Researcher', todosEnabled: true,
+    ...(personal ? { agentKind: 'personal_assistant', systemManaged: true } : {
+      projectId: project.id, teamId: team.id,
+    }),
+  } })
+  const channel = await prisma.channel.create({ data: {
+    organizationId, projectId: project.id, teamId: team.id, label: 'Work', slug: `todos-${randomUUID()}`,
+    ...(personal ? { visibility: 'private', type: 'dm', systemChannelType: 'personal_assistant',
+      dmKey: `pa:${organizationId}:${userId}:${team.id}` } : {}),
+  } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'pending' } })
+  const task = await prisma.task.create({ data: { agentId: agent.id, organizationId, runId: run.id } })
+  const payload: RunExecuteJobPayload = {
+    actorContext: {
+      actor: { actorId: userId, actorType: 'user' },
+      actionContext: { requestId: randomUUID(), teamId: team.id, threadId: thread.id },
+      tenant: { organizationId: parseOrganizationId(organizationId), teamId: team.id },
+    },
+    agentId: agent.id, interactive: true, messageId: randomUUID(),
+    runId: run.id, taskId: task.id, threadId: thread.id,
+  }
+  const context = {
+    agent: { agentKind: agent.agentKind, id: agent.id, effort: 'medium', executionMode: 'inference',
+      model: null, name: agent.name, parentAgentId: null, provider: null, systemPrompt: null },
+    boundAgentIds: [], channel, consumedSources: createConsumedSourceSink(),
+    run: { createdAt: run.createdAt, id: run.id, replyPlacement: null, threadId: thread.id },
+    task: { id: task.id },
+  } satisfies RunContext
+  const identity = { agentId: agent.id, organizationId, teamId: team.id,
+    principalUserId: personal ? userId : null }
+  const start = (title: string) => startAgentTodoForRun(prisma, {
+    ...identity, runId: run.id, threadId: thread.id, title,
+    steps: [{ title: 'Check evidence', instructions: 'Read the source and save the result.' }],
+  })
+  const finish = (todo: Awaited<ReturnType<typeof start>>) => updateAgentTodoStep(prisma, {
+    ...identity, actor: { id: agent.id, type: 'agent' }, todoId: todo.id,
+    key: todo.steps[0]!.key, requiredLiveRunId: run.id, status: 'completed', note: 'Evidence saved.',
+  })
+  const complete = async () => {
+    await completeRunExecution({ prisma } as ExecutionDependencies, payload, context,
+      { planId: randomUUID(), rootStepId: randomUUID() },
+      { invocations: [], iterations: 1, memories: [], responseText: 'The supplier comparison is ready.',
+        toolCallsUsed: 0 })
+    const message = await prisma.message.findFirstOrThrow({ where: { threadId: thread.id, role: 'assistant' } })
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).goalOwnerId, null)
+    assert.equal(await prisma.outcomeJob.count({ where: { organizationId } }), 0)
+    return (message.metadata as { todoRef?: { todoId: string } } | null)?.todoRef?.todoId
+  }
+  return { prisma, organizationId, team, agent, thread, run, identity, start, finish, complete }
+}
+
+for (const personal of [false, true]) {
+  runDatabaseTest(`${personal ? 'private' : 'shared'} completion attaches current work after a completed checklist`,
+    async () => withFixture(personal, async (fixture) => {
+      await withRunExecutorFence(fixture.run.id, async () => {
+        assert.equal((await claimRunForExecution(fixture.prisma, fixture.run.id)).claimed, true)
+        const earlier = await fixture.start('Find suppliers')
+        await assert.rejects(fixture.start('Compare suppliers'), /already working/)
+        await fixture.finish(earlier)
+        const current = await fixture.start('Compare suppliers')
+        // Even a later human edit of the finished checklist must not displace live work.
+        await fixture.prisma.agentTodo.update({ where: { id: earlier.id },
+          data: { updatedAt: new Date('2099-01-01T00:00:00Z') } })
+        assert.equal(await fixture.complete(), current.id)
+        const persisted = await fixture.prisma.agentTodo.findUniqueOrThrow({ where: { id: current.id } })
+        assert.equal(persisted.status, 'running')
+        assert.equal(persisted.activeRunId, fixture.run.id)
+        assert.equal(persisted.principalUserId, fixture.identity.principalUserId)
+        assert.equal(persisted.teamId, fixture.team.id)
+        assert.equal((await fixture.prisma.agentTodoStep.findFirstOrThrow({
+          where: { todoId: earlier.id },
+        })).note, 'Evidence saved.')
+      })
+    }))
+}
+
+runDatabaseTest('completion shows the latest finished checklist when all work is complete', async () =>
+  withFixture(false, async (fixture) => {
+    await withRunExecutorFence(fixture.run.id, async () => {
+      assert.equal((await claimRunForExecution(fixture.prisma, fixture.run.id)).claimed, true)
+      await fixture.finish(await fixture.start('Find suppliers'))
+      const current = await fixture.start('Compare suppliers')
+      await fixture.finish(current)
+      assert.equal(await fixture.complete(), current.id)
+      assert.equal((await fixture.prisma.agentTodo.findUniqueOrThrow({ where: { id: current.id } })).status,
+        'completed')
+    })
+  }))
+
+runDatabaseTest('reply association excludes another run and another team', async () =>
+  withFixture(false, async (fixture) => {
+    const { prisma, identity, agent, thread, organizationId } = fixture
+    const otherTeam = await prisma.team.create({ data: { projectId: fixture.team.projectId, name: 'Other team' } })
+    const otherRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
+    await startAgentTodoForRun(prisma, { ...identity, runId: otherRun.id, threadId: thread.id,
+      title: 'Other work', steps: [{ title: 'Other step', instructions: 'Separate work.' }] })
+    // The FK allows this row, but selected-team predicates must still exclude it.
+    await prisma.agentTodo.create({ data: {
+      agentId: agent.id, organizationId, teamId: otherTeam.id, activeRunId: fixture.run.id,
+      threadId: thread.id, title: 'Different team', status: 'running',
+    } })
+    await withRunExecutorFence(fixture.run.id, async () => {
+      assert.equal((await claimRunForExecution(prisma, fixture.run.id)).claimed, true)
+      assert.equal(await fixture.complete(), undefined)
+    })
+  }))
+
+runDatabaseTest('private reply association never adopts another principal or a shared row', async () =>
+  withFixture(true, async (fixture) => {
+    const { prisma, agent, organizationId, team, thread } = fixture
+    const otherUserId = randomUUID()
+    await prisma.user.create({ data: { id: otherUserId, email: `${otherUserId}@test.invalid`, displayName: 'Other' } })
+    try {
+      for (const principalUserId of [null, otherUserId]) {
+        await prisma.agentTodo.create({ data: {
+          agentId: agent.id, organizationId, teamId: team.id, principalUserId,
+          activeRunId: fixture.run.id, threadId: thread.id, title: 'Not this person', status: 'running',
+        } })
+      }
+      await withRunExecutorFence(fixture.run.id, async () => {
+        assert.equal((await claimRunForExecution(prisma, fixture.run.id)).claimed, true)
+        assert.equal(await fixture.complete(), undefined)
+      })
+    } finally {
+      await prisma.agentTodo.deleteMany({ where: { principalUserId: otherUserId } })
+      await prisma.user.deleteMany({ where: { id: otherUserId } })
+    }
+  }))
