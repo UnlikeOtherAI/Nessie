@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { catalogPurposeFixture } from './catalog-purpose-fixture.js'
 
 import type { McpClientManager, McpToolDescriptor } from '@nessie/mcp-client'
 import type { PinnedFetch } from '@nessie/runtime'
@@ -216,6 +217,7 @@ const xeroEntry = { id: 'xero-entry', name: 'xero', organizationId: null, visibi
   authMethod: 'oauth2', authConfig: XERO_AUTH, defaultTransportConfig: FIRST_PARTY }
 
 const probePrisma = () => {
+  const purpose = catalogPurposeFixture(firstPartyInstance.catalogEntryId)
   const updates: Array<Record<string, unknown>> = []
   const { tx: projection, upserts } = projectionTx(null)
   const tx = {
@@ -230,22 +232,23 @@ const probePrisma = () => {
         return { ...firstPartyInstance, ...args.data }
       },
     },
-    mcpCatalogEntry: { findFirst: async () => xeroEntry },
+    mcpCatalogEntry: { findFirst: async () => xeroEntry, updateMany: purpose.updateMany },
     mcpServerCredentialOverride: { findUnique: async () => null },
   }
   const prisma = { ...tx, $transaction: async <T>(run: (client: typeof tx) => Promise<T>) => run(tx) }
-  return { prisma: prisma as unknown as PrismaClient, updates, upserts }
+  return { prisma: prisma as unknown as PrismaClient, updates, upserts, purpose }
 }
 
 test('testInstance on a first-party connection probes in-process and projects the manifest', async () => {
   const xero = scriptedXero(200, ORGANISATION)
-  const { prisma, updates, upserts } = probePrisma()
+  const { prisma, updates, upserts, purpose } = probePrisma()
   const tested = await testInstance(prisma, ORG, firstPartyInstance.id, {
     probeUserId: MEMBER, firstPartyHttp: xero.http,
     secretResolver: { resolve: async () => 'access-token' },
     managerFactory: () => { throw new Error('a first-party probe opens no MCP connection') },
   })
   assert.equal(tested.lifecycleState, 'active')
+  assert.ok(purpose.read(), 'first-party discovery persists its candidate purpose')
   assert.equal((updates[0]?.discoveredTools as unknown[]).length, 10)
   assert.equal(upserts.length, 10)
   assert.ok(upserts.every((upsert) => firstPartyToolClassFromMetadata(upsert.create.metadata) !== null))

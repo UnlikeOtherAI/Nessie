@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { getGoal } from '@nessie/team-admin'
+import { getGoal, updateGoal } from '@nessie/team-admin'
 import { readContextView } from '../../src/run/execute/context-state-store.js'
 import { catalogTurn, startOneOnOneHarness, type OneOnOneHarness, type ScriptedTurn } from './one-on-one-run-fixture.js'
 import { runDatabaseTest } from './support.js'
@@ -84,4 +84,48 @@ for (const action of ['waiting', 'blocked'] as const) {
       && message.content?.includes(`"state":"${action}"`))))
   })
 }
+runDatabaseTest('a live amendment closes the old physical turn while retaining its immutable assignment and current wake', async t => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, ORIGINAL)
+  let protectedBefore: Array<{ id: string; hash: string }> = []
+  const work = 'Recorded meaningful eclipse work before the amendment boundary Ω.'
+  h.script([
+    catalogTurn('Loading Goal controls.', randomUUID(), { action: 'load', operationIds: ['create_goal'] }),
+    call('create_goal', { spec: SPEC }),
+    { text: work },
+  ], async (_body, index) => {
+    if (index !== 2) return
+    const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+    assert(run.goalOwnerId)
+    const before = await readContextView(h.prisma, started.runId)
+    assert(before)
+    protectedBefore = before.manifest.blocks.filter(block => block.retention === 'protected')
+      .map(({ id, hash }) => ({ id, hash }))
+    await updateGoal(h.prisma, started.payload.actorContext, { kind: 'outcome_job', id: run.goalOwnerId },
+      { revision: 1, action: 'amend', sourceRunId: started.runId,
+        spec: { ...SPEC, schemaVersion: 1, objective: 'Explain eclipses and safe viewing',
+          criteria: [...SPEC.criteria, { id: 'safety', requirement: 'Explain safe viewing.', required: true }] } })
+  })
+  await h.pipeline.enqueueRun(started.payload)
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+  const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+  assert.equal(run.status, 'completed', 'superseded work finishes gracefully rather than failing assignment admission')
+  assert(run.goalOwnerId)
+  const goal = await getGoal(h.prisma, started.payload.actorContext, { kind: 'outcome_job', id: run.goalOwnerId })
+  assert.equal(goal.revision, 2)
+  assert.equal(goal.state, 'active')
+  assert.equal(h.requests.length, 3)
+  assert.equal(h.inferenceRequests.length, 3, 'the old assignment gets no further main or review inference')
+  const view = await readContextView(h.prisma, started.runId)
+  assert(view)
+  assert.equal(view.goalRevision, 1)
+  assert.deepEqual(view.manifest.blocks.filter(block => block.retention === 'protected')
+    .map(({ id, hash }) => ({ id, hash })), protectedBefore)
+  assert(view.manifest.blocks.some(block => block.messages.some(message => message.content === work)))
+  assert(await h.prisma.queueJob.findFirst({ where: { topic: 'goal.dispatch', AND: [
+    { payload: { path: ['owner', 'id'], equals: run.goalOwnerId } },
+    { payload: { path: ['revision'], equals: 2 } },
+  ] } }), 'the canonical current revision wake remains durable')
+})
 runDatabaseTest('first-use Goal harness teardown', async () => { await harness?.close(); harness = null })
