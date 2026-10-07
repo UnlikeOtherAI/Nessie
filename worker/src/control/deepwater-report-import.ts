@@ -9,6 +9,7 @@ import {
   ensureProjectDocumentsSpace,
   knowledgeEmbeddingJobKey,
   markdownToHtml,
+  readCanonicalMarkdownAttachment,
 } from '@nessie/knowledge'
 import {
   completeLedgerAttribution,
@@ -341,6 +342,11 @@ export const ensureDeepWaterReportPage = async (
     // A report landing in a watched space is a new document there, like any other.
     onVersionCreated: documentTriggerOnVersionCreated,
   })
+  const source = await readCanonicalMarkdownAttachment(
+    async (attachmentId, organizationId) =>
+      (await deps.fileService.openStream(attachmentId, organizationId))?.stream ?? null,
+    input.reportFileId, run.organizationId,
+  )
   const notes = reportNotes(input.report).map((note) => `> ${note}`)
   try {
     const page = await provider.createPage({
@@ -350,7 +356,7 @@ export const ensureDeepWaterReportPage = async (
       teamId: run.teamId,
       spaceId: input.destination.spaceId,
       title: input.title,
-      body: markdownToHtml([...notes, ...(notes.length > 0 ? [''] : []), input.report.reportMarkdown].join('\n')),
+      body: markdownToHtml([...notes, ...(notes.length > 0 ? [''] : []), source.content].join('\n')),
       origin: 'agent_authored',
       trust: 'unverified_import',
       labels: ['deep-water'],
