@@ -130,3 +130,31 @@ export const walkTurnEventEndsReplying = async (page) => {
   await replying.waitFor({ state: 'detached' })
   await dialog.getByText('I’ll focus on the UK', { exact: false }).waitFor()
 }
+
+/** A cancelled brief stops working even if its last planner snapshot still says replying. */
+export const walkCancelEndsReplying = async (page, snap, viewport) => {
+  await card(page, DRAFT).getByRole('button', { name: 'Continue the brief' }).click()
+  const dialog = page.getByTestId('research-brief-dialog')
+  await dialog.getByRole('textbox', { name: /^Reply to / }).fill('Focus on small hotels, please.')
+  await dialog.getByRole('button', { name: 'Send' }).click()
+  const replying = dialog.getByTestId('research-brief-replying')
+  await replying.waitFor()
+  await snap(page, `25-planner-before-discard-${viewport}.png`)
+  await dialog.getByRole('button', { name: 'Discard brief' }).click()
+  await dialog.getByTestId('research-brief-cancelling').waitFor()
+  const cancels = await page.evaluate((id) => window.__research.calls.filter((call) =>
+    call.method === 'POST' && call.path.endsWith(`${id}/cancel`)), DRAFT)
+  assert.equal(cancels.length, 1, 'the discard is submitted once')
+  // The fixture keeps the old plannerTurn on purpose, as a cancelled production brief does.
+  await page.evaluate((id) => window.__research.cancelSettles(id), DRAFT)
+  await dialog.getByText('This research was cancelled.').waitFor()
+  await replying.waitFor({ state: 'detached' })
+  assert.equal(await dialog.getByRole('textbox').count(), 0, 'the cancelled brief cannot accept another reply')
+  assert.equal(await dialog.getByTestId('research-brief-start').count(), 0)
+  await snap(page, `26-planner-after-discard-${viewport}.png`)
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await card(page, DRAFT).getByRole('button', { name: 'View brief' }).click()
+  await dialog.getByText('This research was cancelled.').waitFor()
+  assert.equal(await dialog.getByTestId('research-brief-replying').count(), 0,
+    'reopening the cancelled brief does not restore a stale working marker')
+}
