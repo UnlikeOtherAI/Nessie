@@ -3,6 +3,7 @@ import { channelInTeamWhere } from '@nessie/db'
 import { ContextDurabilityError, readContextEvidence, readContextView,
   type ContextSourceReceipt } from './context-state-store.js'
 import { admitContextPredecessor } from './context-predecessor-admission.js'
+import { listContextEvidencePage } from './context-evidence-directory.js'
 import type { ContextScope } from '@deep/agent'
 
 /** Physical continuations retain only their persisted predecessor chain, never root-budget peers. */
@@ -39,30 +40,21 @@ const evidenceScopes = async (prisma: PrismaClient, runId: string, contextKey: s
 type Input = { prisma: PrismaClient; runId: string; contextKey: string; scope: ContextScope;
   authorize: (receipts: ContextSourceReceipt[]) => Promise<void> }
 
+/** Return the validated physical origin alongside its immutable payload for nested receipt resolution. */
 export const readInheritedContextEvidenceEnvelope = async (input: Input & { evidenceId: string }) => {
   const locations = await evidenceScopes(input.prisma, input.runId, input.contextKey, input.scope)
   const row = await input.prisma.runContextEvidence.findFirst({ where: { id: input.evidenceId, OR: locations },
     select: { runId: true, contextKey: true } })
   if (!row) throw new ContextDurabilityError('Evidence is absent from this admitted predecessor lineage')
-  const value = await readContextEvidence({ prisma: input.prisma, ...row,
+  const evidence = await readContextEvidence({ prisma: input.prisma, ...row,
     evidenceId: input.evidenceId, authorize: input.authorize })
-  return { ...row, value }
+  return { ...row, evidence }
 }
 
 export const readInheritedContextEvidence = async (input: Input & { evidenceId: string }) =>
-  (await readInheritedContextEvidenceEnvelope(input)).value
+  (await readInheritedContextEvidenceEnvelope(input)).evidence
 
 export const listInheritedContextEvidence = async (input: Input & { cursor?: string; limit: number }) => {
   const locations = await evidenceScopes(input.prisma, input.runId, input.contextKey, input.scope)
-  if (input.cursor && !await input.prisma.runContextEvidence.findFirst({
-    where: { id: input.cursor, OR: locations }, select: { id: true },
-  })) throw new ContextDurabilityError('Evidence cursor is outside this admitted predecessor lineage')
-  const rows = await input.prisma.runContextEvidence.findMany({ where: { OR: locations,
-    ...(input.cursor ? { id: { gt: input.cursor } } : {}) }, orderBy: { id: 'asc' }, take: input.limit + 1,
-    select: { id: true, runId: true, contextKey: true } })
-  const selected = rows.slice(0, input.limit)
-  for (const row of selected) await readContextEvidence({ prisma: input.prisma, ...row,
-    evidenceId: row.id, authorize: input.authorize })
-  return { refs: selected.map(row => row.id), nextCursor: rows.length > input.limit ? selected.at(-1)!.id : null,
-    count: await input.prisma.runContextEvidence.count({ where: { OR: locations } }) }
+  return listContextEvidencePage({ ...input, where: { OR: locations } })
 }
