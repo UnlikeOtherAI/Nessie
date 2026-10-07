@@ -15,7 +15,7 @@ export const runContextScope = (payload: RunExecuteJobPayload, context: RunConte
   team: context.channel.owningTeamId ?? context.channel.teamId, work: context.run.id }
 }
 
-/** Recheck the actual owner and every retained revision at every inference boundary. */
+/** Recheck the actual owner and each active admitted revision at every inference boundary. */
 export const readRunGoalAssignment = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext, expectedRevision?: number) => {
   if (!context.run.goalOwnerId && context.run.goalBudgetRootRunId) {
