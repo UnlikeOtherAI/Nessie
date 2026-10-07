@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
+import { extendGenericWorkerAssignment } from './generic-worker-continuation.js'
 import { runWorkerReportTool } from './generic-worker-result.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -19,26 +20,30 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
       label: 'Worker assignment', slug: `worker-${randomUUID()}` } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Before effect' } })
     const agent = await prisma.agent.create({ data: { organizationId, name: 'Fixture worker', teamId: team.id } })
+    const worker = await prisma.agent.create({ data: { organizationId, name: 'Child fixture worker',
+      teamId: team.id, parentAgentId: agent.id } })
+    const trigger = await prisma.message.create({ data: { threadId: thread.id, role: 'system', content: 'Rename fixture thread.' } })
     const root = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
-    const child = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running',
-      delegationRootRunId: root.id, delegationDepth: 1 } })
+    const child = await prisma.run.create({ data: { agentId: worker.id, threadId: thread.id, status: 'running',
+      delegationRootRunId: root.id, delegationDepth: 1, triggerMessageId: trigger.id } })
     const assignment = await prisma.agentDelegation.create({ data: {
       organizationId, rootRunId: root.id, parentRunId: root.id, coordinatorAgentId: agent.id,
-      targetAgentId: agent.id, targetRunId: child.id, returnThreadId: thread.id, kind: 'temporary',
-      status: 'working', correlationKey: randomUUID(), depth: 1, brief: 'Rename fixture thread', actorContext: {},
+      targetAgentId: worker.id, targetRunId: child.id, returnThreadId: thread.id, kind: 'temporary',
+      status: 'working', correlationKey: randomUUID(), depth: 1, brief: 'Rename fixture thread', actorContext: { actor: { actorType: 'agent', actorId: agent.id },
+        tenant: { organizationId, teamId: team.id }, actionContext: { requestId: randomUUID() } },
       workerAssignment: { version: 1, task: 'Rename the thread to Připraveno.', capabilityIds: ['channels'],
         expectedOutput: 'Exact persisted title and tool receipt', authorityAgentId: agent.id,
         executionIdentity: 'temporary_agent', model: { version: 1, lane: 'cloud', provider: 'openai',
           model: 'fixture-model', effort: 'high' } },
     } })
-    const call = await prisma.toolCall.create({ data: { runId: child.id, agentId: agent.id,
+    const call = await prisma.toolCall.create({ data: { runId: child.id, agentId: worker.id,
       toolName: 'fixture_thread_rename', inputSummary: 'Připraveno', startedAt: new Date() } })
     // A real database effect precedes the persisted dispatch receipt. This is
     // fixture-effect proof, not a real-provider or model-selection evaluation.
     await prisma.thread.update({ where: { id: thread.id }, data: { title: 'Připraveno' } })
     await prisma.toolCall.update({ where: { id: call.id }, data: { endedAt: new Date(), success: true,
       outputPreview: JSON.stringify({ threadId: thread.id, title: 'Připraveno' }) } })
-    const context = { prisma, agentId: agent.id, channel, consumedSources: createConsumedSourceSink(),
+    const context = { prisma, agentId: worker.id, channel, consumedSources: createConsumedSourceSink(),
       run: { id: child.id, threadId: thread.id, messageId: randomUUID() } } as BuiltinToolRuntimeContext
     await runWorkerReportTool(context, { version: 1, state: 'complete', summary: 'Title persisted: Připraveno.',
       evidence: [{ kind: 'tool_call', id: call.id }] })
@@ -57,6 +62,27 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
       evidence: [{ kind: 'tool_call', id: foreign.id }] }), /unavailable in this assignment/)
     assert.equal((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })).resultText,
       'Title persisted: Připraveno.')
+    const request = await runWorkerReportTool(context, { version: 1, state: 'needs_capability',
+      summary: 'Need the permitted document capability.', evidence: [], missingCapabilityIds: ['knowledge'] })
+    assert.deepEqual(request.pendingInput, { workerAssignmentId: assignment.id })
+    await prisma.run.update({ where: { id: child.id }, data: { status: 'waiting_input' } })
+    await prisma.agentDelegation.update({ where: { id: assignment.id }, data: { status: 'awaiting_input' } })
+    await prisma.runCheckpoint.create({ data: { organizationId, runId: child.id, agentId: worker.id,
+      threadId: thread.id, reason: 'needs_capability', note: 'Same assignment working state.' } })
+    const parentContext = { ...context, agentId: agent.id,
+      run: { id: root.id, threadId: thread.id, messageId: trigger.id } } as BuiltinToolRuntimeContext
+    const resumed = await extendGenericWorkerAssignment(parentContext, {
+      assignmentId: assignment.id, capabilityIds: ['knowledge'],
+    })
+    const continued = JSON.parse(resumed.outputPreview) as { runId: string }
+    const after = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
+    assert.equal(after.targetRunId, continued.runId)
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: continued.runId } })).continuationOfRunId, child.id)
+    assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: child.id } })).consumedByRunId, continued.runId)
+    assert.deepEqual((after.workerAssignment as { capabilityIds: string[] }).capabilityIds, ['channels', 'knowledge'])
+    await assert.rejects(extendGenericWorkerAssignment(parentContext, {
+      assignmentId: assignment.id, capabilityIds: ['knowledge'],
+    }), /parked needs_capability/)
     await prisma.agentDelegation.update({ where: { id: assignment.id }, data: { status: 'cancelled' } })
     await assert.rejects(runWorkerReportTool(context, { version: 1, state: 'partial', summary: 'Late report.', evidence: [] }))
   } finally {
