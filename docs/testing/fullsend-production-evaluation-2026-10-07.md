@@ -139,8 +139,11 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [x] Find the Memory integration and inspect its production configuration status.
 - [ ] Review Remember's missing production migrations, legacy-data impact and
   backup/verification plan before its identity cutover and learning setup.
-- [ ] Repair Remember's automatic deployment so its canonical migrations run
-  with an explicit failure gate before a deployment is considered healthy.
+- [x] Repair Remember's silent migration-runner failure; PR #23 passed its
+  regression/build gate and merged. The live preflight now refuses pending
+  migration 012 before image build, SQL application or service restart.
+- [ ] Complete Remember's identity-impact review and learning-isolation repair
+  before raising the reviewed migration ceiling and enabling live memory.
 - [ ] Configure the authorized Nessie/Remember service pairing and verify read/write health.
 - [ ] Record an initial result before feedback in each industry workflow.
 - [ ] Give a plain-language correction and verify the next result applies it.
@@ -242,7 +245,8 @@ applied (6–7 August), with no learning tables in any schema and no
 `organization_tenants`. The pending migration `012_uoa_authority_cutover.sql`
 quarantines existing collections, scrubs copied human profile fields, revokes
 legacy human keys and deletes local human refresh/membership/invitation state;
-`013`–`015` add the learning registry and later changes. This needs an explicit
+The current Remember source contains `013`–`020` for the learning registry and
+later changes. This needs an explicit
 impact and migration review, not just enabling connection settings. The UOA
 memory mapping form was inspected and an unsubmitted draft discarded; no new
 delegation, signer, migration or restart was performed for Remember.
@@ -252,7 +256,8 @@ Packaging run `5198c774-a35d-4fea-b9ab-36f133cc4760` and Market run
 `e53c9d92-1597-4ff9-8c78-3e1390d41b8e` exhausted their root execution allowance
 without creating their researchers. Their generic unexpected-error replies
 misclassified that stop. The [reference discovery repair](../plans/2026-10-07-designer-reference-discovery.md)
-and typed allowance-stop repair are in progress, not deployed.
+and typed allowance-stop repair merged in PR #1148; production verification is
+still pending.
 
 Hotel creation did succeed after its proposal was accepted and its queued
 continuation ran. Agent `8174522d-bc8b-4506-9b6f-90de661d9580` is private and
@@ -264,6 +269,44 @@ tool selection and hotel work remain open. The [Market record](fullsend-live-mar
 separates its own eventual failure from an earlier global notification.
 
 ### Production retest and remaining work
+
+PR [#1148](https://github.com/UnlikeOtherAI/Nessie/pull/1148) merged at
+`03b4f698d89bc927dc596920d8c4f50018c2dcd7` after CI `37649792061` and Desktop
+CI `37649791995` passed on source `9f84a6b0f`. That source also passed 227/227
+combined PostgreSQL/provider cases and all 96 build/typecheck/lint tasks on
+Minis. The first promotion attempt `37653232431` stopped at the verification
+gate; a merge is not evidence that these fixes are live.
+
+Remember [PR #23](https://github.com/UnlikeOtherAI/remember.ninja/pull/23)
+merged at `e3d5e70a` after PR CI `37650985987` passed. Main Deploy
+`37651141770` reached the corrected runner and failed explicitly on pending
+`012_uoa_authority_cutover.sql` beyond the reviewed `010` ceiling. Image build,
+SQL application and restart were skipped. The original API/admin containers
+remain healthy with their 2 October start times. Source ownership and genuine
+restricted-login tests now reproduce the separate learning-isolation failure;
+its correction and exact-team maintenance contract are in progress. No live
+memory configuration, signer or delegation was installed.
+
+The next Hotel attempt starts with a verified empty To-dos surface (zero
+to-dos/templates). Its unchanged request is staged, unsent, in conversation
+`d2eb7c7c-b780-4a15-a448-927b0303c64b`. The unchanged Packaging setup request
+is staged, unsent, in `d12d2608-18b5-4410-afbe-52fc3cfe8dae`. Send only after
+the production revision is verified.
+
+Independent acceptance review keeps the following transitions explicit:
+
+- Reopen long ordinary work and reconcile the same task IDs, progress and
+  results; no duplicated work or implicit Goal activation.
+- Submit missing inputs and verify exactly which dependent steps unblock;
+  independent research should not wait unnecessarily.
+- Link Goal amendment, pause/resume/stop and helper status to one original
+  root and immutable revision history; inspect post-stop execution.
+- Record an actual compaction event, then retrieve exact archived evidence
+  and compare protected assignment bytes, criteria, source and authority.
+- Verify actual parent and worker inference routes, then change settings and
+  distinguish an existing pinned assignment from a newly admitted run.
+- Compare feedback on a different task and fresh conversation against saved
+  memory/provenance, then edit/forget and retest. Policy improvement is separate.
 
 At 13:16 UTC, all four production Nessie containers were healthy at
 `e1d6fbb173ce142b1e294cebb4b67b9e7300e65c` (the documentation-only PR #1145).
