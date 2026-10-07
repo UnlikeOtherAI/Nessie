@@ -263,7 +263,7 @@ const readResearch = async (
     runId: run.id,
     status: parsed.data,
   }))
-  if (applied.applied && parsed.data.summaryReady && applied.run.scopeState?.outputTier === 'full') {
+  if (applied.applied && parsed.data.summaryReady && needsDeepWaterSummary(applied.run)) {
     const summary = await saveDeepWaterSummary(deps, applied.run)
     if (summary === 'identity') return blockOnIdentity(deps, applied.run)
     if (summary === 'blocked') return
@@ -391,7 +391,7 @@ export const watchDeepWaterRun = async (deps: DeepWaterWatchDeps, run: DeepWater
     }
     return
   }
-  if (['completed', 'failed', 'cancelled'].includes(run.status) && needsDeepWaterSummary(run)) {
+  if (run.status === 'cancelled' && run.deliveredAt === null && needsDeepWaterSummary(run)) {
     const summary = await saveDeepWaterSummary(deps, run)
     if (summary === 'identity') return blockOnIdentity(deps, run)
     if (summary === 'retry') return retryLater(deps, run, { outcome: 'unavailable', reason: 'Verified summary is not saved yet' })

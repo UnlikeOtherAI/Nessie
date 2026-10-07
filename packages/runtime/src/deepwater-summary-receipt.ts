@@ -44,7 +44,8 @@ export const recordDeepWaterSummaryPage = async (
 
 /** A verified full-run summary that still owes its separate document. */
 export const needsDeepWaterSummary = (run: DeepWaterBriefRun): boolean =>
-  run.scopeState?.outputTier === 'full'
+  run.summaryCaptureFailure == null
+  && run.scopeState?.outputTier === 'full'
   && !run.scopeState.summary?.pageId
   && run.scopeState.stages?.some((stage) => stage.id === 'summary' && stage.state === 'completed') === true
 

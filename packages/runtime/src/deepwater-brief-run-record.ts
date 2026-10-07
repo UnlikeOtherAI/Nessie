@@ -81,6 +81,7 @@ export type DeepWaterBriefRun = {
   sourceScopes: DeepWaterSourceScope[]
   disclosureSources: DeepWaterDisclosureSource[]
   failureCode: string | null
+  summaryCaptureFailure: 'report_malformed' | 'report_expired' | null
   reportKind: DeepWaterReportKind | null
   reportTruncated: boolean
   reportFileId: string | null
@@ -158,6 +159,9 @@ export const toDeepWaterBriefRun = (row: ProductIntegrationRun): DeepWaterBriefR
   sourceScopes: DeepWaterSourceScopesSchema.parse(row.sourceScopes),
   disclosureSources: DeepWaterDisclosureSourcesSchema.parse(row.disclosureSources),
   failureCode: row.failureCode,
+  summaryCaptureFailure: row.result !== null && typeof row.result === 'object' && !Array.isArray(row.result)
+    && (row.result.summaryCaptureFailure === 'report_malformed' || row.result.summaryCaptureFailure === 'report_expired')
+    ? row.result.summaryCaptureFailure : null,
   reportKind: row.reportKind === null ? null : DeepWaterReportKindSchema.parse(row.reportKind),
   reportTruncated: row.reportTruncated,
   reportFileId: row.reportFileId,

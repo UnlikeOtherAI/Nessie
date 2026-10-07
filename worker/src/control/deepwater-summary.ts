@@ -25,21 +25,19 @@ import {
 
 const captureRefusal = async (
   deps: DeepWaterDeliveryDeps, run: DeepWaterBriefRun, code: 'report_expired' | 'report_malformed',
-): Promise<'blocked'> => {
+): Promise<'refused'> => {
   await deps.prisma.$transaction((tx) => recordDeepWaterSummaryCaptureFailure(tx, {
     organizationId: run.organizationId, runId: run.id, code,
   }))
   console.warn(`[deep-water] summary capture ${run.id}: ${code}`)
-  await blockDeepWaterDeliveryAttempt(deps, run,
-    ['running', 'needs_setup'].includes(run.status) ? 'ledger_unavailable' : code)
-  return 'blocked'
+  return 'refused'
 }
 
 /** Save a verified summary without completing, alerting, or waking the research's caller. */
 export const saveDeepWaterSummary = async (
   deps: DeepWaterDeliveryDeps,
   run: DeepWaterBriefRun,
-): Promise<'ready' | 'identity' | 'retry' | 'blocked'> => {
+): Promise<'ready' | 'identity' | 'retry' | 'blocked' | 'refused'> => {
   if (run.scopeState?.summary?.pageId) return 'ready'
   if (!run.externalRunId || !run.connectorId || !run.uoaIdentity) return 'retry'
   if (!run.scopeState?.stages?.some((stage) => stage.id === 'summary' && stage.state === 'completed')) return 'retry'

@@ -155,16 +155,47 @@ withFixture('a locally cancelled run remains claimable solely to save its verifi
   assert.equal(fixture.ledger.calls.filter((call) => call.toolName === 'research_status').length, 1)
 })
 
-withFixture('a definitive malformed summary blocks capture without completing active paid research', async (fixture, runId) => {
+withFixture('a definitive malformed summary suppresses only capture while final delivery remains reachable', async (fixture, runId) => {
   fixture.ledger.answer('research_report', { report_markdown: null })
   await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
   const held = await fixture.read(runId)
   assert.equal(held.status, 'running')
   assert.equal(held.deliveredAt, null)
-  assert.equal(held.deliveryBlockedReason, 'ledger_unavailable')
+  assert.equal(held.deliveryBlockedReason, null)
   const row = await fixture.prisma.productIntegrationRun.findUniqueOrThrow({ where: { id: runId } })
   assert.equal((row.result as { summaryCaptureFailure: string }).summaryCaptureFailure, 'report_malformed')
-  const before = fixture.ledger.calls.length
-  await watchDeepWaterRun(fixture.deps, held)
-  assert.equal(fixture.ledger.calls.length, before)
+  const before = fixture.ledger.calls.filter((call) => call.args.kind === 'summary').length
+  const rs = held.externalRunId
+  fixture.ledger.answer('research_status', { id: rs, status: 'complete', stages: stages.map((stage) => ({
+    ...stage, state: 'completed',
+  })), stages_at: '2026-10-08T00:00:04Z', output_tier: 'full', summary_ready: true })
+  fixture.ledger.answer('research_report', { ...report, report_kind: 'full' })
+  await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
+  const final = await fixture.read(runId)
+  assert.equal(final.status, 'completed')
+  assert.ok(final.knowledgePageId)
+  assert.ok(final.deliveredAt)
+  assert.equal(fixture.ledger.calls.filter((call) => call.args.kind === 'summary').length, before)
+})
+
+withFixture('summary catch-up then final completion delivers each artifact exactly once', async (fixture, runId, rs) => {
+  fixture.ledger.answer('research_status', { id: rs, status: 'complete', stages: stages.map((stage) => ({
+    ...stage, state: 'completed',
+  })), stages_at: '2026-10-08T00:00:04Z', output_tier: 'full', summary_ready: true })
+  fixture.ledger.answer('research_report', { error: 'not_ready', status_code: 409 }, false)
+  await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
+  assert.equal((await fixture.read(runId)).status, 'running')
+  fixture.ledger.answer('research_report', (args) => ({ ...report, report_kind: args.kind === 'summary' ? 'summary' : 'full' }))
+  await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
+  const delivered = await fixture.read(runId)
+  assert.equal(delivered.status, 'completed')
+  assert.ok(delivered.deliveredAt)
+  assert.ok(delivered.knowledgePageId)
+  assert.ok(delivered.scopeState?.summary?.pageId)
+  const pageCount = await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } })
+  assert.equal(pageCount, 2)
+  const callCount = fixture.ledger.calls.length
+  await watchDeepWaterRun(fixture.deps, delivered)
+  assert.equal(fixture.ledger.calls.length, callCount)
+  assert.equal(await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } }), pageCount)
 })
