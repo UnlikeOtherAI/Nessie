@@ -3,13 +3,14 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { BROWSER_LOGIN_REQUEST_TOOL_ID } from '@nessie/runtime'
-import { AgentCardSpecSchema } from '@nessie/schemas'
+import { AgentCardSpecSchema, type RunExecuteJobPayload } from '@nessie/schemas'
 import { createAgentRecord, renderAgentCardPlainText } from '@nessie/team-admin'
 
 import { cloudBrowserTool } from '../../src/run/browser-cloud/browser-tools.js'
 import { requestBrowserLogin } from '../../src/run/browser-cloud/login-request.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import type { RunContext } from '../../src/run/execute/types.js'
+import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
+import { suspendRunForCard } from '../../src/run/execute/card-suspend.js'
 import { postAgentCard } from '../../src/run/pa-tools/agent-card-post.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
@@ -306,13 +307,27 @@ runDatabaseTest('generic worker login waits in its parent conversation with the 
   await prisma.run.update({ where: { id: s.runId }, data: {
     delegationRootRunId: parent.id, delegationInvocationId: assignment.id, delegationDepth: 1,
   } })
+  context.runContext!.run.delegationInvocationId = assignment.id
+  context.runContext!.run.delegationRootRunId = parent.id
   const result = await cloudBrowserTool(BROWSER_LOGIN_REQUEST_TOOL_ID,
     { reason: 'Vyplň schválený formulář.', service: 'Example' },
     { ...context, cloudBrowser: browserDeps(prisma) })
   assert.equal(result?.success, true, result?.output)
+  const task = await prisma.task.create({ data: { organizationId: s.organizationId,
+    projectId: s.projectId, agentId: s.agentId, runId: s.runId, title: 'Generic login wait' } })
+  context.runContext!.task.id = task.id
   const card = await prisma.agentCard.findFirstOrThrow({ where: { runId: s.runId } })
+  const checkpoint = await prisma.runCheckpoint.create({ data: { organizationId: s.organizationId,
+    runId: s.runId, agentId: s.agentId, threadId: s.threadId, reason: 'card_response', note: 'Waiting for login.' } })
+  await suspendRunForCard({ prisma, realtimeTransport: context.realtimeTransport } as unknown as ExecutionDependencies,
+    { runId: s.runId, agentId: s.agentId, channelId: s.homeId, threadId: s.threadId,
+      actorContext: context.actorContext, messageId: context.run.messageId,
+      interactive: true } as RunExecuteJobPayload,
+    context.runContext!, { cardId: card.id, checkpointId: checkpoint.id, invocations: [], responseText: '' })
+  const waitingCard = await prisma.agentCard.findUniqueOrThrow({ where: { id: card.id } })
   assert.equal(card.threadId, parentThread.id)
-  assert.equal(card.waitRunId, s.runId)
+  assert.equal(waitingCard.waitRunId, s.runId)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: s.runId } })).status, 'waiting_input')
   assert.deepEqual(card.respondentUserIds, [s.ownerId])
   assert.deepEqual(result?.pendingInput, { cardId: card.id })
   await runWorkerReportTool(context, { version: 1, state: 'waiting', summary: 'Čekám na přihlášení.', evidence: [] })

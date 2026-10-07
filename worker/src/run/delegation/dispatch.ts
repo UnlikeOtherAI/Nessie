@@ -314,7 +314,8 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
   } else {
     const assignment = record.workerAssignment ? GenericWorkerAssignmentSchema.parse(record.workerAssignment) : null
     if (assignment?.executionIdentity === 'same_principal') {
-      if (record.targetAgentId !== assignment.authorityAgentId || record.coordinatorAgentId !== assignment.authorityAgentId
+      if (record.targetAgentId !== assignment.authorityAgentId
+        || record.coordinatorAgentId !== assignment.authorityAgentId
         || record.depth !== 1) throw new Error('The worker principal binding is invalid.')
       const source = await prisma.agent.findFirst({ where: {
         id: assignment.authorityAgentId, organizationId: record.organizationId, deletedAt: null,
