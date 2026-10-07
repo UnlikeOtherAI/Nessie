@@ -1,3 +1,4 @@
+import { extendGenericWorkerAssignment } from './generic-worker-continuation.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { stripProtectedExplicitToolPolicy } from '@nessie/runtime'
@@ -17,9 +18,12 @@ const normalizeSubtaskRole = (value: unknown): string => {
 /** Temporary identities share the same durable job as reusable specialists. */
 export const runSpawnSubtaskTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { role?: unknown; task?: unknown; capabilityIds?: unknown; expectedOutput?: unknown },
+  input: { role?: unknown; task?: unknown; capabilityIds?: unknown; expectedOutput?: unknown; assignmentId?: unknown },
 ): Promise<ToolExecutionResult> => {
   requireConsumedSources(context)
+  if (input.assignmentId !== undefined) return extendGenericWorkerAssignment(context, {
+    assignmentId: input.assignmentId, capabilityIds: input.capabilityIds,
+  })
   const task = typeof input.task === 'string' ? input.task.trim() : ''
   if (!task || task.length > 8_000) throw new Error('task must contain between 1 and 8000 characters.')
   const role = normalizeSubtaskRole(input.role)
