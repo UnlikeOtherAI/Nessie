@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { modelFundingOptions } from '../src/components/features/agents/designer/model-funding-options.js'
 
-const sharedDefault = { model: 'meta/muse-spark-1.3-contributor', provider: 'deepseek',
-  displayName: 'meta/muse-spark-1.3-contributor', providerDisplayName: 'deepseek', source: 'ledger' as const }
+const sharedDefault = { model: 'meta/muse-spark-1.3-contributor', provider: 'openrouter',
+  displayName: 'meta/muse-spark-1.3-contributor', providerDisplayName: 'openrouter', source: 'ledger' as const }
 const current = { model: 'kimi-for-coding', provider: 'subscription/kimi', displayName: 'Kimi for Coding',
   providerDisplayName: 'Kimi', source: 'subscription' as const, selectionDisabled: true }
 const builtIn = { model: undefined, provider: undefined, systemManaged: true }

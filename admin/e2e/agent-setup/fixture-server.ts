@@ -27,8 +27,8 @@ import {
 const params = new URLSearchParams(location.search)
 const levels = params.get('levels') ?? 'three'
 const superAdmin = params.get('super') !== '0'
-const sharedDefault = { model: 'meta/muse-spark-1.3-contributor', provider: 'deepseek',
-  displayName: 'meta/muse-spark-1.3-contributor', providerDisplayName: 'DeepSeek', source: 'ledger' as const }
+const sharedDefault = { model: 'meta/muse-spark-1.3-contributor', provider: 'openrouter',
+  displayName: 'meta/muse-spark-1.3-contributor', providerDisplayName: 'openrouter', source: 'ledger' as const }
 const staleGrant = { model: 'kimi-for-coding', provider: 'subscription/kimi', displayName: 'Kimi for Coding',
   providerDisplayName: 'Kimi for Coding', source: 'subscription' as const,
   modelSubscriptionId: '99999999-1111-4111-8111-999999999999', selectionDisabled: true }
