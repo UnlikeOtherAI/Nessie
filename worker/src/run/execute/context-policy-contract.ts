@@ -27,6 +27,8 @@ export type ContextPolicyFixtureProgram = {
   /** A server-owned outcome oracle, independent of the tested model's assertions. */
   evaluate: (input: { fixture: PolicyFixture; runId: string }) => Promise<z.infer<typeof PolicyOutcome>>
 }
+// Code-owned startup function directory, never experiment, membership or execution authority.
+// eslint-disable-next-line no-restricted-syntax -- executable fixtures cannot be serialized; all experiment state is durable
 const programs = new Map<string, ContextPolicyFixtureProgram>()
 /** Register code-owned frozen programs at startup, not model-generated code or client verdicts. */
 export const registerContextPolicyFixture = (program: ContextPolicyFixtureProgram): void => {

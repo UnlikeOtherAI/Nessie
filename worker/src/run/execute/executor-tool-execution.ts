@@ -1,5 +1,6 @@
 import { IMPLEMENTED_EXECUTOR_OPERATION_KEYS, type AuthorizedActionContext } from '@nessie/schemas'
 
+import { collectToolOriginalOutputs } from '../tool-original-output.js'
 import { isCodingSessionToolName } from '../coding-session-tools.js'
 import type { CodingSessionHooks } from '../executor-coding-sessions.js'
 import { executorToolName, type ExecutorToolset } from '../executor-toolset.js'
@@ -34,7 +35,7 @@ export const createExecutorToolExecution = (
   toolCallId: string,
   toolActorContext: AuthorizedActionContext,
   signal?: AbortSignal, expiresBy?: Date,
-): Promise<AgenticToolResult> => {
+): Promise<AgenticToolResult> => collectToolOriginalOutputs(async () => {
   signal?.throwIfAborted()
   if (toolset.codingSessions && isCodingSessionToolName(toolName)) {
     return toolset.codingSessions.execute(toolName, args, toolCallId, hooks)
@@ -69,4 +70,4 @@ export const createExecutorToolExecution = (
     ? await resolveExecutorResultImages(deps.prisma, context.run.id, result)
     : undefined
   return presentExecutorResultForModel(operationKey, args, result, images)
-}
+})

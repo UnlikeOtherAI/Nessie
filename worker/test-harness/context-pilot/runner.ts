@@ -30,7 +30,9 @@ export const createContextPilot = async (input: {
     throw new Error('Context pilot requires its own explicitly named local fixture database')
   }
   const secrets = createInMemorySubscriptionSecretStore()
-  const pipeline = await startMockPipeline({ workers: 0, systemComponent: 'context-policy-pilot', subscriptionSecrets: secrets })
+  const pipeline = await startMockPipeline({
+    workers: 0, systemComponent: 'context-policy-pilot', subscriptionSecrets: secrets,
+  })
   const scope = await seedScope(pipeline.prisma, 'context-policy-pilot')
   const runIds: string[] = []
   const failures = new Map<string, string>()
@@ -88,7 +90,8 @@ export const createContextPilot = async (input: {
     pages.set(fixture.id, created)
   }
   const resetAndRun = async (trial: {
-    experimentId: string; rootRunId: string; fixture: Pick<ContextPilotFixture, 'id' | 'split' | 'resetHash' | 'outcomeHash'>;
+    experimentId: string; rootRunId: string;
+    fixture: Pick<ContextPilotFixture, 'id' | 'split' | 'resetHash' | 'outcomeHash'>;
     policy: ContextPolicy; repeat: number; configurationHash: string; strategy?: AgentContextStrategy
   }) => {
     if (trial.rootRunId !== root.runId) throw new Error('Trial root differs from the admitted pilot allowance')
@@ -135,7 +138,9 @@ export const createContextPilot = async (input: {
     const view = await readContextView(prisma, run.id)
     const protectedOriginal = view?.manifest?.blocks?.some(block => block.kind === 'request'
       && block.messages.some(item => item.content === admitted.prompt)) ?? false
-    const usage = await prisma.tokenLedgerEvent.findMany({ where: { runId: trial.runId }, orderBy: { occurredAt: 'asc' } })
+    const usage = await prisma.tokenLedgerEvent.findMany({
+      where: { runId: trial.runId }, orderBy: { occurredAt: 'asc' },
+    })
     const evidence = await prisma.runContextEvidence.count({ where: { runId: trial.runId } })
     const actualEdits = Object.keys(view?.appliedEdits ?? {}).length
     const context = await loadRunContext(prisma, admitted.seeded.payload)
@@ -150,7 +155,8 @@ export const createContextPilot = async (input: {
         const originals = await Promise.all(rows.map(row => readContextEvidence({ prisma, runId: run.id,
           evidenceId: row.id, authorize: receipts => authorizeContextSources(
             pipeline.deps, admitted.seeded.payload, context, receipts) })))
-        evidenceVerified = originals.some(original => JSON.stringify(original).includes(admitted.fixture.answer.checksum))
+        evidenceVerified = originals.some(original => JSON.stringify(original)
+          .includes(admitted.fixture.answer.checksum))
       } catch { /* A failed independent access/hash check is a failed observation. */ }
     }
     const toolCalls = await prisma.toolCall.findMany({ where: { runId: run.id }, orderBy: { startedAt: 'asc' },
@@ -160,7 +166,8 @@ export const createContextPilot = async (input: {
       try { return (JSON.parse(call.inputSummary) as { action?: string }).action === 'evidence' }
       catch { return false }
     })
-    return { runId: trial.runId, failure: failures.get(trial.runId) ?? null, status: run.status, correct: run.status === 'completed' && answer.correct,
+    return { runId: trial.runId, failure: failures.get(trial.runId) ?? null, status: run.status,
+      correct: run.status === 'completed' && answer.correct,
       sourceReferencesVerified: answer.sources, originalAssignmentVerified: protectedOriginal,
       currentAuthorityVerified: authorityVerified, retainedEvidenceVerified: evidenceVerified, toolCalls,
       managedEditObserved: actualEdits > 0, modelRetrievedEvidence, evidenceRecords: evidence,
@@ -176,7 +183,8 @@ export const createContextPilot = async (input: {
         inputTokens: row.inputTokens, outputTokens: row.outputTokens, cachedInputTokens: row.cachedInputTokens,
         cacheReadTokens: row.cacheReadTokens, cacheWriteTokens: row.cacheWriteTokens,
         billingSource: row.billingSource, providerCostAmount: row.providerCostAmount?.toString() ?? null,
-        providerCostCurrency: row.providerCostCurrency, wire: (row.metadata as { providerWire?: unknown } | null)?.providerWire ?? null,
+        providerCostCurrency: row.providerCostCurrency,
+        wire: (row.metadata as { providerWire?: unknown } | null)?.providerWire ?? null,
         latencyMs: (row.metadata as { latencyMs?: unknown } | null)?.latencyMs ?? null })),
       answerHash: pilotHash(message?.content ?? ''), assignmentHash: pilotHash(admitted.prompt) }
   }

@@ -55,6 +55,7 @@ runDatabaseTest('context commits preserve exact assignments and evidence recheck
       const workerKey = 'inline:fixed-tool-call'
       const isolated = structuredClone(state)
       isolated.manifest = createContextManifest({ ...isolated.manifest,
+        revision: 1,
         scope: { ...scope, work: `${run.id}:${workerKey}` },
         blocks: [{ ...block, scope: { ...scope, work: `${run.id}:${workerKey}` } }] })
       await commitContextView(prisma, run.id, 0, isolated, workerKey)

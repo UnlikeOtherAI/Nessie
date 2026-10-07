@@ -71,7 +71,7 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
   }
   const retainResult = async (toolCallId: string, result: AgenticToolResult) => {
     const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: parent.run.id, contextKey,
-      payload: { toolCallId, output: result.output, ...('imageRefs' in result ? { imageRefs: result.imageRefs } : {}) }, sourceReceipts: [currentContextSourceReceipt(context)] })
+      payload: { toolCallId, output: result.output, originalOutputs: result.originalOutputs ?? [], ...('imageRefs' in result ? { imageRefs: result.imageRefs } : {}) }, sourceReceipts: [currentContextSourceReceipt(context)] })
     return { ...result, evidenceRef }
   }
   return { controller: { prepare: controller.prepare,

@@ -8,7 +8,10 @@ import { runRootBudgetedTool } from '../../src/run/execute/root-tool-admission.j
 runDatabaseTest('tool active time is settled once, replay cannot execute and abort retains liability', async () => {
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `tool-time-${randomUUID()}` } })
-  const channel = await prisma.channel.create({ data: { organizationId: org.id, label: 'time', slug: randomUUID() } })
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'time' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'time' } })
+  const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
+    teamId: team.id, label: 'time', slug: randomUUID() } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const agent = await prisma.agent.create({ data: { organizationId: org.id, name: 'time' } })
   const root = await prisma.run.create({ data: { threadId: thread.id, agentId: agent.id,
