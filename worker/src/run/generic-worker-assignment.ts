@@ -14,7 +14,8 @@ export const assertGenericWorkerParent = async (
   const assignment = await prisma.agentDelegation.findUniqueOrThrow({
     where: { id: parent.delegationInvocationId },
   })
-  if (assignment.workerAssignment || !((assignment.kind === 'specialist' && (assignment.relationshipId || assignment.outcomeJobId))
+  const namedSpecialist = assignment.kind === 'specialist' && (assignment.relationshipId || assignment.outcomeJobId)
+  if (assignment.workerAssignment || !((namedSpecialist)
       || (assignment.kind === 'lead' && assignment.outcomeJobId))
     || !assignment.targetRunId || assignment.targetAgentId !== parent.agentId
     || assignment.rootRunId !== parent.delegationRootRunId || assignment.status === 'cancelled') {
