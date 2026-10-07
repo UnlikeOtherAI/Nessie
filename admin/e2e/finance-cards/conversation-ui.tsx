@@ -2,7 +2,7 @@ import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/clien
 import type { AgentCardPresenter } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { createMemoryRouter, Outlet, RouterProvider, useLocation, useNavigate } from 'react-router-dom'
 import { AgentPageHeader } from '../../src/components/features/agents/page/AgentPageHeader'
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { ThreadReplyPanel } from '../../src/components/features/channels/thread-panel/ThreadReplyPanel'
@@ -95,17 +95,22 @@ const Reply = () => {
     meAvatar={{}} meDisplayName="Employee" meUserId={id('5')} mentionEntities={[]} pendingMessages={[]}
     renderContent={(text) => text} thread={thread} token={null} />
 }
+const Frame = () => <LocalBackProvider><ToastProvider>
+  <main className="h-screen bg-[var(--main)] text-[var(--tx)]">
+    <RootSwitch /><Outlet />
+    <div data-testid="standalone-form" className="max-w-lg p-4">
+      <AgentCardMessage metadata={{ agentCard: { cardId: laundryCard, schemaVersion: 1 } }} />
+    </div>
+  </main>
+</ToastProvider></LocalBackProvider>
+const router = createMemoryRouter([{ element: <Frame />, children: [
+  { path: '/admin/agents/:agentId', element: <AgentPageHeader agent={agent} builtIn={false} canEdit={false} onBack={() => undefined} /> },
+  { path: '/channels/:channelId/threads/:threadId/replies/:rootMessageId', element: <Reply /> },
+  { path: '/channels/:channelId', element: <p>Agent conversation home</p> },
+] }], { initialEntries: [`/admin/agents/${agent.id}`] })
 export const mountConversationUi = () => createRoot(document.getElementById('root')!).render(
   <AuthSessionContext.Provider value={session}><QueryClientProvider client={new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } },
-  })}><ApiClientProvider client={client}><MemoryRouter initialEntries={[`/admin/agents/${agent.id}`]}>
-    <LocalBackProvider><ToastProvider><main className="h-screen bg-[var(--main)] text-[var(--tx)]">
-      <RootSwitch /><Routes>
-        <Route path="/admin/agents/:agentId" element={<AgentPageHeader agent={agent} builtIn={false} canEdit={false} onBack={() => undefined} />} />
-        <Route path="/channels/:channelId/threads/:threadId/replies/:rootMessageId" element={<Reply />} />
-        <Route path="/channels/:channelId" element={<p>Agent conversation home</p>} />
-      </Routes>
-      <div data-testid="standalone-form" className="max-w-lg p-4"><AgentCardMessage metadata={{ agentCard: { cardId: laundryCard, schemaVersion: 1 } }} /></div>
-    </main></ToastProvider></LocalBackProvider>
-  </MemoryRouter></ApiClientProvider></QueryClientProvider></AuthSessionContext.Provider>,
+  })}><ApiClientProvider client={client}><RouterProvider router={router} />
+  </ApiClientProvider></QueryClientProvider></AuthSessionContext.Provider>,
 )
