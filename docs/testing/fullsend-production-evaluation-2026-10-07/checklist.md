@@ -262,6 +262,14 @@ Researching with no report artifact or failure; reopening recovered the same
 run. Water's earlier snapshot had completed core research while the full report
 was still synthesising, demonstrating the need for early-summary access.
 
+On 8 October the same production card reached Finished with 19 sources and
+report/source download controls. Its Documents link opened saved page
+`179cee76-da67-5d43-a663-4d373d390fe2` in My Docs. Delivery and the doorway work,
+but the report renders as one plain-text paragraph with literal Markdown,
+tables and `report-visual` data. It is also far longer than the requested short
+comparison with two or three useful sources. Treat this as partial acceptance;
+formatted rendering, concise output and downloads still need verification.
+
 - [ ] Display Setup, Search, Research, Compile summary and Compile final report in
   one shared progress card, using real backend state.
 - [ ] Show a spinner only for active work and ticks only for completed work.
@@ -280,9 +288,11 @@ was still synthesising, demonstrating the need for early-summary access.
 - [x] Show coarse running status and elapsed time in the Nessie card; detailed
   stage progress and early summary remain unimplemented.
 - [x] Reopen the conversation mid-job and recover the same running card.
-- [ ] Show the completed report and sources in the correct card/result surface.
-- [ ] Open the report from its card and verify the actual report content.
-- [ ] Save the report in Documents when requested and verify persistence.
+- [x] Show the completed report and source count in the card; download controls
+  are present, but downloaded bytes have not yet been checked.
+- [x] Open the report from its card and inspect the actual content; formatting
+  and requested brevity fail and remain repair requirements.
+- [x] Save the report in Documents and verify the persisted page is reachable.
 - [ ] Verify error/cancel states and absence of a false completed-report claim.
 
 ### Memory and improvement throughout
