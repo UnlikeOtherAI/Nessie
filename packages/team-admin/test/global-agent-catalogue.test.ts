@@ -9,9 +9,11 @@ import {
 } from '@nessie/schemas'
 
 import type { GlobalAgentExecutorFacts } from '@nessie/executor-manage'
+import { ToolCatalog } from '@nessie/runtime'
 
 import { buildGlobalAgentCatalogueBlock,
   buildGlobalAgentCatalogueSections } from '../src/global-agent-catalogue.js'
+import { buildGlobalAgentReferenceGuide } from '../src/global-agent-reference-catalogue.js'
 import { listGlobalAgentBlueprints } from '../src/global-agent-blueprints.js'
 import { RELEASED_TRIGGER_TYPES } from '../src/trigger-type-availability.js'
 import type { AgentToolCatalog } from '../src/agent-tool-catalog.js'
@@ -119,6 +121,37 @@ test('generated tool groups and the complete form block use the same facts', () 
     /model catalogue/i)
   assert.ok(sections.find((section) => section.id === 'proposal'))
   assert.ok(sections.find((section) => section.id === 'write-surface'))
+})
+
+test('a large generated catalogue opens the workflow and models before unrelated tools', () => {
+  const manyTools = Array.from({ length: 250 }, (_, index) => ({
+    allowMode: true, defaultEnabled: false, group: `Connector set ${Math.floor(index / 25)}`,
+    key: `tool-${index}`, kind: 'connector' as const, label: `Tool ${index}`,
+    summary: `Perform task ${index} with the connected service.`,
+  }))
+  const facts = { catalogue: catalogue({ togglable: manyTools }), executors: [],
+    models: null, writeSurface: 'agent_tools' as const }
+  const guide = buildGlobalAgentReferenceGuide(facts)
+  const catalog = new ToolCatalog([], undefined, [guide])
+  const root = catalog.execute({ action: 'open', capabilityId: 'agent-design' })
+  assert.equal(root.success, true)
+  assert.ok(new TextEncoder().encode(root.output).length <= 8_000)
+  assert.doesNotMatch(root.output, /tool-249/)
+  assert.match(root.output, /Proposing an agent or a team/)
+  assert.match(root.output, /You can create and change agents yourself/)
+  const models = catalog.execute({ action: 'open', capabilityId: 'agent-design', groupId: 'models' })
+  assert.equal(models.success, true)
+  assert.match(models.output, /model/i)
+  assert.doesNotMatch(models.output, /tool-249/)
+  const allReferences = guide.entries.map((entry) => entry.guide).join('\n')
+  for (const section of buildGlobalAgentCatalogueSections(facts)) {
+    for (const line of section.lines.filter(Boolean)) {
+      assert.ok(allReferences.includes(line), `${section.id}: ${line.slice(0, 60)}`)
+    }
+  }
+  assert.equal(catalog.execute({ action: 'load', capabilityId: 'agent-design',
+    groupId: 'models' }).success, false)
+  assert.deepEqual(catalog.snapshot().activeIds, [])
 })
 
 test('tools nobody may grant are named with the reason, never offered', () => {
