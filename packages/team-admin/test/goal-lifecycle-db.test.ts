@@ -120,10 +120,20 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.deepEqual(activeAssignment.criteria.map(criterion => criterion.id), ['answer', 'frequency', 'safety'])
     assert.equal((await loadArchivedGoalRevision(prisma, context, goal.owner, 2,
       activeAssignment.archivedBlocks[0]!.sha256)).bytes, activeAssignment.archivedBlocks[0]!.bytes)
-    assert.equal((await loadInheritedArchivedGoalRevision(prisma, context, resumedChild.id, 2,
+    await assert.rejects(loadInheritedArchivedGoalRevision(prisma, context, resumedChild.id, 2,
+      activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_NOT_FOUND' })
+    // Amendment cancelled the earlier helper. A newly admitted helper may read the current owner archive.
+    const archiveChild = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
+      goalBudgetRootRunId: root.id, status: 'running', triggerMessageId: childMessage.id,
+      principalUserId: user.id } })
+    await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: root.id,
+      parentRunId: root.id, coordinatorAgentId: agent.id, targetAgentId: agent.id, targetRunId: archiveChild.id,
+      kind: 'specialist', status: 'working', depth: 1, correlationKey: randomUUID(), brief: 'Explain safe eclipses',
+      actorContext: context, returnThreadId: thread.id } })
+    assert.equal((await loadInheritedArchivedGoalRevision(prisma, context, archiveChild.id, 2,
       activeAssignment.archivedBlocks[0]!.sha256)).bytes, activeAssignment.archivedBlocks[0]!.bytes)
     await assert.rejects(loadInheritedArchivedGoalRevision(prisma, { ...context,
-      tenant: { ...context.tenant, teamId: randomUUID() } }, resumedChild.id, 2,
+      tenant: { ...context.tenant, teamId: randomUUID() } }, archiveChild.id, 2,
     activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_NOT_FOUND' })
     await prisma.message.update({ where: { id: amendmentMessage.id }, data: { deletedAt: new Date() } })
     await assert.rejects(loadArchivedGoalRevision(prisma, context, goal.owner, 2,
