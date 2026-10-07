@@ -237,6 +237,9 @@ Each page and full read rechecks current source authority.
 Compaction and note edits deduplicate exact source identities (ID, immutable
 version and hash). Repeated maintenance retains the same authority dependency
 without multiplying duplicate receipt references on each condensed group.
+Reusing archived bytes merges complete distinct authority receipts. A later
+receipt with the same source ID cannot replace an earlier version or weaken its
+live access dependencies; every retained receipt is revalidated on retrieval.
 
 The database acceptance gate exercises the existing canonical Agent record writer
 and reader, then the actual `run.execute` queue admission trigger: an Agent mode
