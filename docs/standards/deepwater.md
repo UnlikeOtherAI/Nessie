@@ -450,9 +450,6 @@ connector, and the same projection applies every answer.
   team and whose `Project.teamId` is the selected real team. The normal thread
   access predicate still refuses another team's or another person's private
   home without disclosing it; an archived conversation cannot start research.
-  The brief dialog shows the planner's working marker only while the research
-  is drafting; a terminal research status takes precedence over a retained
-  planner-turn snapshot, including after reopening a cancelled brief.
 - **The worker carries a person's action out**
   (`worker/src/control/deepwater-brief-action.ts`): one Ledger call per action
   — `research_scope_start`, `_reply`, `_launch` or `research_cancel` — signed as
@@ -859,6 +856,9 @@ the screen it goes to that conversation, which opens the brief itself.
   over the conversation it was asked in (its card, or its brief over that
   thread); Knowledge › Research, the Threads inbox and a brief over another
   conversation say "the conversation it was asked in" (`researchShownIn`).
+  The planner's working marker appears only while the research is drafting;
+  a terminal research status takes precedence over a retained planner-turn
+  snapshot, including after reopening a cancelled brief.
 - **Edits are local until they ride on an action** (contract D4,
   amendments-fable F8). A setting is sent only when it differs from what
   DeepWater holds, because every key sent is a lock; pillars ride as a whole
