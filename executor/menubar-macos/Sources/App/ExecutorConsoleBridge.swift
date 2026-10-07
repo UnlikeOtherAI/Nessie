@@ -170,6 +170,9 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         let controller = try selected(args)
         controller.pairing.shutdown()
         let directory = controller.stateDirectory
+        // A claim in Nessie completes the pairing; the status check that finds
+        // an open attempt paired is the moment its daemon starts.
+        let wasPending = ExecutorStateDiscovery.pendingAttemptBlocksStart(in: directory)
         let invocation: ExecutorCLIInvocation
         switch command {
         case "executor_pairing_start":
@@ -178,16 +181,12 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
             ).get()
             try ExecutorPaths.prepare(directory)
             invocation = try ExecutorCLI.pairingStart(apiBaseUrl: origin, replace: false, stateDirectory: directory)
-        case "executor_pairing_confirm":
-            invocation = ExecutorCLI.pairingConfirm(
-                stateDirectory: directory, claimDigest: try text(args, "claimDigest")
-            )
         case "executor_pairing_cancel": invocation = ExecutorCLI.pairingCancel(stateDirectory: directory)
         default: invocation = ExecutorCLI.pairingStatus(stateDirectory: directory)
         }
         let result = try await json(invocation, controller: controller)
         let paired = (result as? [String: Any])?["status"] as? String == "paired"
-        controller.refresh(startWhenPaired: command == "executor_pairing_confirm" && paired)
+        controller.refresh(startWhenPaired: wasPending && paired)
         return result
     }
 

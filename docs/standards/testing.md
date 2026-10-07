@@ -89,7 +89,9 @@ to dispatch it. The main CI workflow retains builds, lint, type checks,
 package tests and non-browser integration smoke checks.
 
 Use the existing `pnpm --filter @nessie/admin test:e2e:<suite>` scripts; their
-individual guides describe database and fixture flags. For example,
+individual guides describe database and fixture flags, and
+[the browser suite catalogue](../testing/browser-suites.md) says which suite
+covers what. For example,
 `test:e2e:browser-cloud` uses the managed API, admin, Postgres and Chromium
 lifecycle with a deterministic mediated-provider fixture. Screenshots remain
 local artifacts. In a disposable worktree, set

@@ -109,11 +109,7 @@ final class ExecutorCLIInvocationTests: XCTestCase {
         )
     }
 
-    func testConfirmationPinsTheClaimThePersonSaw() {
-        XCTAssertEqual(
-            ExecutorCLI.pairingConfirm(stateDirectory: stateDirectory, claimDigest: "reviewed-claim").arguments,
-            ["pairing-confirm", "--json", "--state-dir", stateDirectory, "--claim-digest", "reviewed-claim"]
-        )
+    func testPairingStatusAndCancelAreTheOnlyAttemptCommands() {
         XCTAssertEqual(
             ExecutorCLI.pairingStatus(stateDirectory: stateDirectory).arguments,
             ["pairing-status", "--json", "--state-dir", stateDirectory]

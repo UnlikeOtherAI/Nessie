@@ -93,7 +93,7 @@ file is the rule**.
   the audit trail on day one. Audit transitions are content-free and
   state-accurate: a held draft, an Undo, a final delivery, and an ambiguous
   provider outcome are separate records; an audit outage never changes the
-  mail state. Details: `CLAUDE.md` → the Google bullets.
+  mail state. Details: `AGENTS.md` → the Google bullets.
 - **An attachment is read or saved as the mailbox's owner, and only saving
   keeps a file.** `gmail_attachment_read` returns an attachment's text and
   stores nothing; a PDF or any other binary answers with its size.

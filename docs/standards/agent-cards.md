@@ -45,12 +45,12 @@ file is the rule**.
   `browser_secret_request` writes it (`card_post` refuses it), the press seals
   it into its own row, and the worker enters it by id — see "A password for a
   page" below. Details:
-  `CLAUDE.md` → "Agent chat cards"; spec:
+  `AGENTS.md` → "Agent chat cards"; spec:
   `docs/plans/2026-09-01-agent-chat-cards.md`.
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Agent chat cards — one card system, not an eighth look-alike".
+Moved verbatim out of the former `AGENTS.md` → "Agent chat cards — one card system, not an eighth look-alike".
 
 
 Every agent that can talk can post an **interactive card** into a conversation

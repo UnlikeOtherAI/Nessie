@@ -13,18 +13,12 @@ const checkedAttributes = new Set([
 // explicit file list keeps that debt from exempting every future screen in
 // the directory. Remove a file when its visible copy joins the catalogs.
 const legacyExecutorUiFiles = new Set([
-  'pages/ExecutorDetailPage.tsx',
-  'components/features/executors/ExecutorActivityPanel.tsx',
   'components/features/executors/ExecutorCodingAgents.tsx',
-  'components/features/executors/ExecutorCodingSessions.tsx',
   'components/features/executors/ExecutorDesktopCompanionPanel.tsx',
-  'components/features/executors/ExecutorDetailPanels.tsx',
   'components/features/executors/ExecutorGrantedSuite.tsx',
   'components/features/executors/ExecutorLocalMcpPanel.tsx',
   'components/features/executors/ExecutorMcpServers.tsx',
-  'components/features/executors/ExecutorOverviewPanel.tsx',
   'components/features/executors/ExecutorPairingPendingNotice.tsx',
-  'components/features/executors/ExecutorPermissionsPanel.tsx',
   'components/features/executors/ExecutorPermittedPrograms.tsx',
   'components/features/executors/ExecutorReachableFolders.tsx',
   'components/features/executors/ExecutorReviewedPolicy.tsx',

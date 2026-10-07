@@ -1,0 +1,249 @@
+{
+  "title": "Computers",
+  "titlePersonal": "Your computers",
+  "description": "Your own Macs, PCs and Linux machines that agents may work on, with Nessie Computer installed.",
+  "appName": "Nessie Computer",
+  "addComputer": "Add a computer",
+  "connectThisComputer": "Connect this computer",
+  "sessions": "Sessions",
+  "cancel": "Cancel",
+  "back": "Back",
+  "close": "Close",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyAddress": "Copy {{address}}",
+  "othersSetUp": "You can use all of these; other people set them up. To add a computer of your own, start here:",
+  "team": {
+    "yours": "your team"
+  },
+  "os": {
+    "linux": "Linux",
+    "macos": "Mac",
+    "windows": "Windows PC",
+    "unknown": "Computer"
+  },
+  "presence": {
+    "offline": {
+      "label": "Offline",
+      "title": "Asleep, or Nessie Computer is not running there. Work waits until it is back."
+    },
+    "online": {
+      "label": "Online",
+      "title": "Connected. Agents you allow can use it now."
+    },
+    "paused": {
+      "label": "Turned off",
+      "title": "Paused here in Nessie. Agents cannot use it until someone turns it back on."
+    },
+    "disconnected": {
+      "label": "Disconnected",
+      "title": "No longer connected to Nessie. Add it again to use it."
+    },
+    "error": {
+      "label": "Problem",
+      "title": "It reported a problem. Open it to see what happened."
+    }
+  },
+  "ago": {
+    "never": "not seen yet",
+    "now": "just now"
+  },
+  "access": {
+    "yours": "Yours",
+    "person": "Shared by {{name}}",
+    "team": "Everyone in {{team}}",
+    "project": "Project: {{project}}",
+    "privateProject": "a private project"
+  },
+  "tabs": {
+    "label": "Computers sections",
+    "install": "Step 1 · Install",
+    "cli": "Command line",
+    "computers": "Computers"
+  },
+  "help": {
+    "title": "Help",
+    "show": "Show help",
+    "hide": "Hide help",
+    "guide": "Read the full guide",
+    "canDo": {
+      "title": "What agents can do on a computer",
+      "read": "Read files in the folders you share",
+      "edit": "Edit a copy of a folder, which you approve before the real files change",
+      "run": "Run the programs you allow",
+      "browse": "Use the websites you allow, in a browser of its own",
+      "code": "Run coding assistants (Claude Code, Codex) that you can watch",
+      "apps": "Use apps on that computer that you allow"
+    },
+    "decides": {
+      "title": "Who decides",
+      "body": "You do, on the computer: which folders, programs and websites agents may use is set in Nessie Computer on that machine, and only there. Here you choose which agents and which people may use the computer at all."
+    },
+    "connects": {
+      "title": "How it connects",
+      "body": "Your computer connects out to Nessie; nothing can reach into it. Turn it off or disconnect it at any time, on the computer or from here."
+    },
+    "words": {
+      "title": "What the words mean",
+      "online": "— connected, agents can use it now.",
+      "offline": "— asleep or Nessie Computer is not running; work waits.",
+      "paused": "— paused here in Nessie until someone turns it back on.",
+      "disconnected": "— its connection to Nessie was ended; add it again to use it.",
+      "error": "— it reported a problem; open it to see what."
+    }
+  },
+  "drafts": {
+    "notice_one": "A folder edit on {{computer}} is waiting for your approval. The agent worked on a copy; your real files stay unchanged until you approve.",
+    "notice_other": "{{count}} folder edits on {{computer}} are waiting for your approval. Agents worked on copies; your real files stay unchanged until you approve.",
+    "noticeAnywhere_one": "A folder edit is waiting for your approval. The agent worked on a copy; your real files stay unchanged until you approve.",
+    "noticeAnywhere_other": "{{count}} folder edits are waiting for your approval. Agents worked on copies; your real files stay unchanged until you approve.",
+    "review": "Review edits"
+  },
+  "empty": {
+    "body": "No computers yet. Install Nessie Computer on a machine, then add it here.",
+    "action": "Show me how"
+  },
+  "table": {
+    "label": "Computers",
+    "computer": "Computer",
+    "access": "Access",
+    "sessions": "Sessions",
+    "lastSeen": "last seen {{when}}",
+    "running_one": "{{count}} running",
+    "running_other": "{{count}} running",
+    "open": "Open {{name}}"
+  },
+  "connectRow": {
+    "body": "Open <strong>Nessie Computer</strong> on that machine and choose <strong>Add team</strong>. When it asks for Nessie’s web address, enter <addr/>. It then shows an eight-digit code: press Add a computer here and type the code in.",
+    "then": "Then connect it",
+    "step2": "Step 2 · Connect it to Nessie"
+  },
+  "example": {
+    "start": "start",
+    "clock": "12:00"
+  },
+  "terminal": {
+    "installWith": "Install with",
+    "title": "Terminal — install Nessie Computer"
+  },
+  "download": {
+    "comingSoon": "{{label}} — coming soon",
+    "thisComputer": "This computer",
+    "mac": {
+      "label": "Download for Mac",
+      "folder": "Applications",
+      "requirement": "Apple-chip Macs (M1 or newer), macOS 15+ · Intel Macs are not supported yet"
+    },
+    "windows": {
+      "label": "Download for Windows",
+      "requirement": "Windows 10 or 11 · 64-bit"
+    }
+  },
+  "install": {
+    "desktop": {
+      "title": "You are reading this in Nessie Desktop on this {{os}}.",
+      "body": "Nessie Desktop already includes Nessie Computer, so there is nothing to download for this machine."
+    },
+    "intro": {
+      "lead": "An agent in Nessie has no computer of its own. To open files, run programs or use a website, it needs one of yours.",
+      "app": "Install <strong>Nessie Computer</strong> on the Mac, PC or Linux machine the agent should use — every computer needs its own copy. It is a separate app from Nessie itself: look for the icon with the plus.",
+      "choose": "You choose which folders, programs and websites it may use, on that computer. Nothing changes until you approve it."
+    },
+    "phone": "On a phone? Do the install on the computer itself. Come back here afterwards to type in its code.",
+    "anotherComputer": "Install on another computer",
+    "terminalLead": "Linux, or prefer a terminal?",
+    "terminalLink": "Install from the command line"
+  },
+  "cli": {
+    "lead": "Install Nessie Computer from a terminal on that machine.",
+    "body": "Pick the system, press Copy, and paste the lines into a terminal on the computer the agent should use. Linux has no Homebrew build: its packages come signed from Nessie’s own repository."
+  },
+  "add": {
+    "title": "Add a computer",
+    "steps": {
+      "label": "Steps",
+      "installed": "Installed?",
+      "code": "Get a code",
+      "enter": "Enter it",
+      "testing": "Testing",
+      "connected": "Connected",
+      "share": "Share"
+    },
+    "installed": {
+      "title": "Have you installed Nessie Computer on the computer you want to add?",
+      "text": "Nessie Computer is a separate app from Nessie itself — the one with the plus. It has to be on the Mac, PC or Linux machine the agent should use, not in this browser.",
+      "desktop": "You are in Nessie Desktop on this {{os}}. It already includes Nessie Computer.",
+      "connecting": "Connecting…",
+      "terminal": "Linux, or prefer the command line?",
+      "notYet": "Not yet — show me how",
+      "yes": "Yes, it is installed"
+    },
+    "code": {
+      "title": "Get a code from Nessie Computer",
+      "text": "On that computer, not here:",
+      "steps": {
+        "open": "Open <strong>Nessie Computer</strong> — the icon with the plus.",
+        "addTeam": "Choose <strong>Add team</strong> — that is how the app joins your Nessie team.",
+        "address": "When it asks for Nessie’s web address, enter <addr/>.",
+        "copy": "It shows an eight-digit code with a <strong>Copy</strong> button. Press it."
+      },
+      "exampleCaption": "Example of what Nessie Computer shows. Your code will be different.",
+      "exampleLabel": "Your code",
+      "exampleCopy": "Copy code",
+      "cli": "On the command line, <code>nessie-executor login</code> prints the same code.",
+      "next": "I have the code"
+    },
+    "enter": {
+      "title": "Enter the code here",
+      "text": "Paste the code you copied, or type its eight digits.",
+      "label": "Eight-digit code from Nessie Computer",
+      "checking": "Checking…",
+      "connect": "Connect"
+    },
+    "refusal": {
+      "invalid": "That code did not work. Codes last ten minutes and work once: choose Add team again on the computer for a new one.",
+      "tooMany": "Too many tries in a row. Wait a minute, then try again.",
+      "noTeam": "Choose a team in Nessie first, then add the computer to it.",
+      "unavailable": "Nessie could not check the code just now. Try again."
+    },
+    "testing": {
+      "title": "Testing the connection to {{machine}}…",
+      "text": "Nothing to do on the computer. This takes a few seconds.",
+      "waiting": "Waiting for {{machine}} to answer…",
+      "slow": {
+        "title": "{{machine}} has not answered yet",
+        "text": "The code worked, so the computer is added; it just has not been in touch yet. Check:",
+        "stillOpen": "Nessie Computer is still open on {{machine}}.",
+        "awake": "{{machine}} is awake and connected to the internet.",
+        "wait": "Keep waiting",
+        "openComputer": "Open {{machine}}"
+      },
+      "cancelled": {
+        "title": "{{machine}} stopped the connection",
+        "text": "Nessie Computer on {{machine}} removed this team before it finished connecting. Get a new code on the computer and try again.",
+        "again": "Get a new code"
+      }
+    },
+    "connected": {
+      "title": "Computer connected",
+      "text": "{{machine}} · {{os}} · online now. Here is what it lets agents use, as set in Nessie Computer on it.",
+      "folders": "Folders agents may use",
+      "programs": "Programs agents may run",
+      "none": "none yet",
+      "change": "Change these any time in Nessie Computer on {{machine}}; Nessie follows.",
+      "continue": "Continue"
+    },
+    "share": {
+      "title": "Share {{machine}} with your team?",
+      "text": "Only you can use it so far. Let the whole team use it, or name people. You can change this later on its page.",
+      "everyone": "Everyone in {{team}} can use it",
+      "people": "Or name people",
+      "search": "Search people",
+      "failed": "Sharing could not be saved. Try again, or share it later from its page.",
+      "next": "Next: on its page, choose which agents may use it.",
+      "onlyMe": "Only me for now",
+      "save": "Save and choose agents",
+      "saving": "Saving…"
+    }
+  }
+}

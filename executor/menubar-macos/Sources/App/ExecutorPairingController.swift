@@ -46,16 +46,6 @@ final class ExecutorPairingController: ObservableObject {
         }
     }
 
-    /// This is reached only by the local confirmation button, never by polling.
-    func confirm(_ displayed: ExecutorPairing) {
-        guard displayed.status == .confirmation, let claimDigest = displayed.claimDigest,
-              let expiration = displayed.expiration, expiration > Date() else { return }
-        perform(
-            ExecutorCLI.pairingConfirm(stateDirectory: stateDirectory, claimDigest: claimDigest),
-            startWhenPaired: true
-        )
-    }
-
     func cancel() {
         perform(ExecutorCLI.pairingCancel(stateDirectory: stateDirectory))
     }
@@ -65,7 +55,7 @@ final class ExecutorPairingController: ObservableObject {
         pollTimer = nil
     }
 
-    private func perform(_ invocation: ExecutorCLIInvocation, startWhenPaired: Bool = false) {
+    private func perform(_ invocation: ExecutorCLIInvocation) {
         guard !busy else { return }
         guard let runner else {
             failure = "Nessie Executor needs to be reinstalled before this Mac can pair."
@@ -89,11 +79,13 @@ final class ExecutorPairingController: ObservableObject {
                 self.busy = false
                 switch result {
                 case let .success(state):
-                    let recoveredConfirmation = self.state?.isPending == true && state.isPaired
+                    // The claim in Nessie completed the pairing: the poll that
+                    // first reads it paired starts the daemon.
+                    let completed = self.state?.isPending == true && state.isPaired
                     self.state = state
                     self.updatePolling()
                     self.onChanged?()
-                    if state.isPaired, startWhenPaired || recoveredConfirmation { self.onPaired?() }
+                    if completed { self.onPaired?() }
                 case let .failure(refusal):
                     self.failure = refusal.message
                 }

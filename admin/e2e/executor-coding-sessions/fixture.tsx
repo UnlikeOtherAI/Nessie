@@ -6,7 +6,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
-import { ExecutorDetailContent } from '../../src/pages/ExecutorDetailPage'
+import { ComputerDetailContent } from '../../src/pages/ComputerDetailPage'
 import { ExecutorSessionPage } from '../../src/pages/ExecutorSessionPage'
 import { ExecutorSessionsPage } from '../../src/pages/ExecutorSessionsPage'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -15,10 +15,9 @@ import '../../src/styles.css'
 await initializeLocalization()
 
 /**
- * The coding sessions open on a machine, drawn by the real executor page on
- * its Sessions tab — the Local apps section, the coding bridge's status
- * and its session list with Close — over the real facade hooks and API
- * client. Every API answer is the runner's
+ * The coding sessions open on a machine, drawn by the real computer page on
+ * its Sessions tab — running now and earlier, with Close — over the real
+ * facade hooks and API client. Every API answer is the runner's
  * (docs/executor-protocol/host-coding-sessions.md → "The executor page"), so
  * who may Close and which agent a reader may see are the API route tests'
  * decisions; here the pairing owner and another administrator differ only in
@@ -46,7 +45,8 @@ createRoot(root).render(
           <PhoneNavigationProvider>
           <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
             <Routes>
-              <Route path="/admin/computers/:executorId" element={<ExecutorDetailContent />} />
+              <Route path="/admin/computers/:executorId" element={<ComputerDetailContent teamId={undefined}
+                teamName="Team" viewerUserId="11111111-1111-4111-8111-111111111111" />} />
               <Route path="/admin/computers/:executorId/sessions/:sessionId" element={<ExecutorSessionPage />} />
               <Route path="/admin/computers/sessions" element={<ExecutorSessionsPage />} />
             </Routes>

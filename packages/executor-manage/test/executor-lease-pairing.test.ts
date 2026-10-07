@@ -6,7 +6,7 @@ import { ExecutorPairingStartRequestSchema } from '@nessie/schemas'
 import {
   assertExecutorCommandBindingCurrent,
   carryForwardExecutorBindings,
-  expireExecutorCodePairings,
+  decideExecutorCodePairing,
   startExecutorCodePairing,
   type ExecutorLeaseRef,
   type PairingAudit,
@@ -29,8 +29,9 @@ import {
  * The pairing paths revoke an executor row with the same fence a management
  * revoke uses, so they end its conversation leases in the same transaction
  * (docs/executor-protocol/conversation-leases.md §3): a machine that pairs
- * again, and a pairing code that runs out. A lease left live on a revoked row
- * would keep the holder's composer promising reach for up to two hours.
+ * again, and a machine that cancels a pairing already claimed. A lease left
+ * live on a revoked row would keep the holder's composer promising reach for
+ * up to two hours.
  */
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -137,22 +138,32 @@ dbTest('a machine that pairs again ends the leases on its previous executor, and
   })
 })
 
-dbTest('a pairing code that runs out revokes its executor row and whatever lease is on it', async () => {
+dbTest('a machine that cancels after its code was claimed revokes the executor and ends its leases', async () => {
   await withWorld(async (world, pairingIds) => {
-    // Artificial on purpose: an unconfirmed pairing's executor never connects,
-    // so no lease can reach it. The revoke still owns the invariant rather
-    // than relying on that.
+    // A claim activates the executor at once, so it may connect and carry a
+    // lease before the machine's cancel arrives; the revoke ends that lease.
     const { launch } = await carried(world)
-    await world.prisma.executor.update({ where: { id: world.executorId }, data: { status: 'pending_pairing' } })
+    const key = generateKeyPairSync('ed25519')
+    const machinePublicKey = rawPublicKey(key.publicKey)
     const pairingId = randomUUID()
     pairingIds.push(pairingId)
+    const now = new Date()
     await world.prisma.executorPairingCode.create({ data: {
       id: pairingId, codeVerifier: `lease-test-${pairingId}`, requestDigest: 'lease test', machineName: 'Minis',
-      machinePublicKey: 'unclaimed', fingerprint: `lease-test-${pairingId}`, descriptor: {},
-      executorId: world.executorId, expiresAt: new Date(Date.now() - 1_000),
+      machinePublicKey, fingerprint: pairingDigest(machinePublicKey), descriptor: {},
+      executorId: world.executorId, claimedAt: now, confirmedAt: now, claimDigest: `sha256:${'a'.repeat(64)}`,
+      expiresAt: new Date(now.getTime() + 600_000),
     } })
-    await expireExecutorCodePairings(world.prisma, world.organizationId, noAudit)
+    const payload = { pairingId, timestamp: now.toISOString() }
+    const told: ExecutorLeaseRef[][] = []
+    const result = await decideExecutorCodePairing(world.prisma, {
+      ...payload, signature: signature(key.privateKey, 'nessie.executor.pairing.cancel.v1', payload),
+    }, 'cancel', async () => { throw new Error('a cancel never resolves names') }, noAudit, async (leases) => {
+      told.push(leases)
+    })
+    assert.deepEqual([result.response.status, result.changedExecutorId], ['rejected', world.executorId])
     assert.equal((await world.prisma.executor.findUniqueOrThrow({ where: { id: world.executorId } })).status, 'revoked')
     await assertRevokedByPairing(world, launch.lease.id)
+    assert.equal(told.length, 1, 'the holder is told once the cancel has committed')
   })
 })

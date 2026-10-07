@@ -100,8 +100,8 @@ shrinks.
 | Agent Store (`AgentStorePage`) | `view` | `browse` · `yours` |
 | an agent listing (`AgentListingPage`) | `tab` | `about` · `inside` · `checks` · `versions` · `manage` (as authority allows) |
 | an app (`AppDetailPage`) | `tab` | `about` · `connect` · `accounts` · `agents` · `manage` (as the app offers: Accounts once an account is connected, Manage for an organisation's administrators) |
-| a computer (`ExecutorDetailPage`) | `tab` | `overview` · `agents` · `sharing` · `sessions` · `activity` |
-| the computers list (`ExecutorsPage`, Your computers) | `filter` | `mine` · `shared` |
+| a computer (`ComputerPage`) | `tab` | `overview` · `agents` · `people` · `sessions` · `activity` |
+| the Computers home (`ComputersHome`; Admin › Computers, Your computers) | `tab` | `install` · `cli` (while a terminal install is published) · `computers`; its terminal's own strip (`InstallTerminal`) writes `system`: `homebrew` · `apt` · `dnf` |
 | Automations (`AutomationsPage`) | `tab` | `triggers` · `batch-jobs` · `workflows`; a change clears the list's own search, filters, selection and page |
 | Admin › Security (`OrganizationSecurityPage`) | `tab` | `audit` · `programs` (default: `audit` for an owner, `programs` otherwise); a change drops the audit log's filters and page |
 | Security's audit log (`AuditLogPage`) | `outcome` | `all` · `success` · `denied` · `error`; a change drops the list's page. Its other filters (`actor`, `action`, `from`, `to`, `team`, `project`) are plain state params beside it |
