@@ -52,7 +52,8 @@ test('review labels and format diagnostics reach the first durable metering writ
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   const scenario = parseScenario({ name: 'review-metering', turns: [{ text: 'Main answer.',
     usage: { inputTokens: 20, outputTokens: 10 } }],
-    utility: { text: '{"verdict":"allow","reason":"Routine review."}' } })
+    utility: { text: '{"verdict":"allow","reason":"Routine review."}',
+      usage: { inputTokens: 20, outputTokens: 10 } } })
   const server = await createMockLlmServer({ scenario })
   t.after(() => server.close())
   for (const [key, value] of Object.entries({ NESSIE_MODEL_PROVIDER: 'openai',
