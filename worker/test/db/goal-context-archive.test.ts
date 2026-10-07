@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { createConversationGoal, initialGoalBudget, loadGoalAssignment, updateGoal } from '@nessie/team-admin'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { createRunContextController } from '../../src/run/execute/context-controller.js'
-import { readContextView } from '../../src/run/execute/context-state-store.js'
+import { contextSourceReceiptHash } from '../../src/run/execute/context-source-receipt.js'
+import { readContextView, type ContextSourceReceipt } from '../../src/run/execute/context-state-store.js'
 import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { coverProviderInputComponent as cover } from '../../src/run/execute/provenanced-provider-input.js'
 import { runDatabaseTest } from './support.js'
@@ -26,7 +27,13 @@ runDatabaseTest('Goal intermediates remain exact revocable archives outside the 
     const context = await loadRunContext(prisma, seeded.payload)
     assert(context)
     const controller = await createRunContextController(pipeline.deps, seeded.payload, context)
-    await controller.prepare([cover({ role: 'system', content: 'Follow the admitted task.' }, 'prompt_system'),
+    const instructionReceipt: ContextSourceReceipt = { source: { id: 'shared-instruction-receipt-id',
+      version: '1', hash: '' }, versions: [], privateSources: [], sharedScopes: [],
+    basis: seeded.runId === original.runId ? [{ scopeType: 'project', scopeId: scope.projectId }]
+      : [{ scopeType: 'channel', scopeId: scope.channelId }] }
+    instructionReceipt.source.hash = contextSourceReceiptHash(instructionReceipt)
+    await controller.prepare([cover({ role: 'system', content: 'Follow the admitted task.' }, 'prompt_system',
+      [instructionReceipt]),
       cover({ role: 'user', content: 'Admitted source instructions.' }, 'direct_prompt')])
   })
   try {
@@ -75,6 +82,8 @@ runDatabaseTest('Goal intermediates remain exact revocable archives outside the 
       assert(messages.some(message => message.content === assignment.admittedBlocks[0]!.bytes))
       assert(messages.some(message => message.content === assignment.admittedBlocks[1]!.bytes))
       const active = (await readContextView(prisma, next.runId))!
+      assert.equal(active.sourceReceipts.filter(receipt => receipt.source.id === 'shared-instruction-receipt-id')
+        .length, 2, 'frozen instruction sources preserve different immutable receipts sharing an ID')
       for (const block of active.manifest.blocks.filter(item => item.id.startsWith('assignment:'))) {
         assert.equal(block.sources.length, 1)
         const receipt = active.sourceReceipts.find(item => item.source.id === block.sources[0]!.id)
