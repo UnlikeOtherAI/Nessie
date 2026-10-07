@@ -216,6 +216,19 @@ entry, and `/api/ready` returns HTTP 200. No credential value is evidence.
 Designer now performs real OpenRouter inference and tool calls. Nessie's
 separate Remember pairing remains absent and unverified.
 
+At 15:40–15:49 UTC the Hotel agent's Instructions → Memories doorway showed
+its switch off and “The memory service is not connected on this Nessie yet.”
+Its Open Memory settings link reached Apps → Memory, which correctly showed
+“Not set up” and disabled Check connection. The fresh UOA delegation list had
+seven mappings and no Nessie → Remember mapping. Read-only host checks found
+no `NESSIE_REMEMBER_URL` on the API/worker and no `RN_LEARNING_*` settings on
+Remember. The running Remember image contains the learning runtime and its
+fixed-origin, source-domain, signer-file and maintenance settings; its presence
+does not prove a configured or working connection. No memory permission or
+service configuration was changed during this inspection. Existing local
+Thought capture/recall, Remember persistence and context-policy improvement
+remain distinct acceptance cases.
+
 Fresh setup attempts expose an oversized, 97-part Agent Designer reference.
 Packaging run `5198c774-a35d-4fea-b9ab-36f133cc4760` and Market run
 `e53c9d92-1597-4ff9-8c78-3e1390d41b8e` exhausted their root execution allowance
