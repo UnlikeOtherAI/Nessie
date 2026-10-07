@@ -55,7 +55,7 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Inventory built-in tools, conditional descriptors and landing-page claims.
 - [x] Record initial failures with durable run ids and zero-tool-call evidence.
 - [x] Verify the live credit top-up: 100,000 added, 211 corrected usage, 99,789 remaining.
-- [ ] Restore the existing Nessie-to-UOA billing reservation configuration.
+- [x] Restore the existing Nessie-to-UOA billing reservation configuration; host installation, parsed configuration and Ledger readiness verified at 14:43 UTC.
 - [ ] Verify prepaid DeepSeek admission supports the real agentic request shape.
 - [ ] Select DeepSeek V4 Flash for each researcher and prove actual main calls.
 - [ ] Prove failures do not silently switch provider, model or billing account.
@@ -63,7 +63,7 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 ### Ordinary employee workflows
 
 - [ ] Create Packaging Scout through conversation and open its own chat.
-- [ ] Create Hotel Operations Scout through conversation and open its own chat.
+- [x] Create Hotel Operations Scout through conversation and open its own chat; persisted DeepSeek V4 Flash selection verified.
 - [ ] Create Market Scout through conversation and open its own chat.
 - [ ] Research useful supplier/service/product comparisons with checkable sources.
 - [ ] Display comparison data correctly in the conversation.
@@ -187,8 +187,7 @@ checks; they do not close the uncoached production scenarios above.
   without admitting later unrelated, deleted or disclosure-bearing messages.
 - [x] Expose the existing superuser-only Ledger runtime-key lifecycle in UOA's
   selected-product Billing panel; verify the one-time secret is not cached.
-- [ ] Integrate the reviewed fixes, pass each repository's checks, merge and verify
-  its deployed revision before repeating the affected production cases.
+- [x] Integrate the reviewed memory/checklist and UOA fixes, pass each repository's checks, merge and verify its deployed revision before production retesting.
 
 The integrated checklist gate passed 43/43 PostgreSQL cases on Minis, with zero
 skips; worker build/lint/typecheck passed 96/96 tasks and the new test fixture
@@ -209,24 +208,43 @@ actual exported XLSX. Its £745 total reconciles. The independent render clips
 labels at the saved default widths. This is supporting manual UI/export proof,
 not agent-generated research or automatic artifact selection.
 
-The fresh prerequisite check still finds no Nessie entry in Ledger's runtime-key
-configuration. Nessie/Remember's bilateral pairing settings are also absent.
-An already-open UOA policy table shows no Nessie-to-Remember mapping, but a
-separate fresh tab requires sign-in, so that table is not current server proof.
-The original tab and its unrelated unsaved delegation draft remain intact.
-No credential or delegation policy was created during this check.
+The missing Nessie billing-runtime binding was repaired with explicit user
+approval. The scoped UOA key was installed only in Ledger's host configuration;
+Ledger API restarted at 14:43:35 UTC on the unchanged image and became healthy.
+The mounted runtime configuration parses both Nessie and the existing DeepWater
+entry, and `/api/ready` returns HTTP 200. No credential value is evidence.
+Designer now performs real OpenRouter inference and tool calls. Nessie's
+separate Remember pairing remains absent and unverified.
+
+Fresh setup attempts expose an oversized, 97-part Agent Designer reference.
+Packaging run `5198c774-a35d-4fea-b9ab-36f133cc4760` and Market run
+`e53c9d92-1597-4ff9-8c78-3e1390d41b8e` exhausted their root execution allowance
+without creating their researchers. Their generic unexpected-error replies
+misclassified that stop. The [reference discovery repair](../plans/2026-10-07-designer-reference-discovery.md)
+and typed allowance-stop repair are in progress, not deployed.
+
+Hotel creation did succeed after its proposal was accepted and its queued
+continuation ran. Agent `8174522d-bc8b-4506-9b6f-90de661d9580` is private and
+saved with `deepseek/deepseek-v4-flash`, low effort and Standard context. Its
+[first uncoached business request](fullsend-live-hotel-2026-10-07.md) failed
+before any tools: Ledger's DeepSeek dispatch rejected the tariff/request bound.
+The attempted model route is verified; successful DeepSeek inference, useful
+tool selection and hotel work remain open. The [Market record](fullsend-live-market-2026-10-07.md)
+separates its own eventual failure from an earlier global notification.
 
 ### Production retest and remaining work
 
 At 13:16 UTC, all four production Nessie containers were healthy at
 `e1d6fbb173ce142b1e294cebb4b67b9e7300e65c` (the documentation-only PR #1145).
-The follow-up memory/checklist fixes below are not yet deployed.
+This is historical deployment evidence. The follow-up memory/checklist fixes
+were subsequently deployed through PR #1146 at `262e21e87`; live container
+revision and readiness were verified at 14:31:55 UTC.
 
 Nessie PR #1144 merged as `d9d8060e79125c97db8ff25bd34a1e6a51f2ea3d`.
 Deployment #37615851488 succeeded; API, worker, admin and web run that image
 tag, API readiness is HTTP 200. Ledger PR #55 merged/deployed as `2ee4e08`;
 five running-container source hashes matched the reviewed implementation.
-Its missing Nessie runtime key remains independently confirmed.
+The missing runtime key was confirmed then and repaired at 14:43 UTC, as recorded above.
 
 The original Packaging Scout request was repeated without coaching in fresh
 Designer conversation `a47ab70d-9d75-4c10-8f86-948a6110a4af`. Run
