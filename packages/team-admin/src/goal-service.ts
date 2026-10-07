@@ -33,11 +33,12 @@ export const getGoal = async (prisma: PrismaClient, context: AuthorizedActionCon
   const metadata = parseGoalMetadata(row.goalMetadata)
   if (!metadata) throw new OutcomeJobError('GOAL_NOT_FOUND', 'This work has no explicit goal', 404)
   let view = goalView(owner, row.status, metadata)
-  if (view.state === 'active') {
+  if (!['complete', 'cancelled'].includes(view.state)) {
     const root = await prisma.run.findUnique({ where: { id: metadata.budgetRootRunId },
       select: { goalBudgetState: true } })
     const blocker = root?.goalBudgetState ? goalBudgetBlocker(root.goalBudgetState) : 'The goal budget root is unavailable'
-    if (blocker) view = { ...view, state: 'budget_limited', blocker, canResume: false }
+    if (blocker) view = { ...view, state: view.state === 'paused' ? 'paused' : 'budget_limited',
+      blocker, canResume: false }
   }
   try { await loadGoalAssignment(prisma, context, owner) } catch (error) {
     if (!(error instanceof OutcomeJobError) || !['GOAL_SOURCE_REVOKED',
