@@ -453,6 +453,11 @@ actual customer spend and limits come from UOA credits and credit budgets.
   that page's `refs`, `count` and `countScope: "page"`. A full page's `nextCursor`
   permits a bounded next-page probe which may be empty. There is no archive total,
   unvalidated lookahead or assertion that more readable evidence exists.
+  Ordinary message-version reads also require the source's current channel to
+  remain inside the selected team, even when unchanged bytes have no disclosure
+  basis. Explicitly shared room posts retain their separate live grant check.
+  The focused regression route is `DATABASE_URL=… pnpm exec turbo run
+  test:context-evidence --filter=@nessie/worker`.
 - **Three kinds of checkpoint, one row per run.** All three live on
   `run_checkpoints`, which is unique on `run_id`; they never collide because
   they occupy different columns.
