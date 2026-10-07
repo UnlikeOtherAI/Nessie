@@ -47,6 +47,8 @@ export type ToolExecutionResult = {
 // a throw. Lives here rather than in `tools.ts` so the per-domain dispatchers
 // can type themselves without importing the main dispatcher.
 export type AgenticToolResult = {
+  /** Transient pre-presentation text, committed only through the current work's source-gated evidence writer. */
+  originalOutputs?: string[]
   acknowledgeDelivery?: () => void
   connectorUsage?: ToolExecutionUsage
   /**

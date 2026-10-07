@@ -3,6 +3,7 @@ import {
   executorMcpServerNameIsLegal,
 } from '@nessie/schemas'
 
+import { retainToolOriginalOutput } from './tool-original-output.js'
 import { toolImageLabel, type ToolImageRef } from './tool-images.js'
 import type { AgenticToolResult } from './tools.js'
 
@@ -100,6 +101,7 @@ const frameProgramOutput = (server: string, quoted: string, lead?: string): stri
 const capProgramOutput = (body: string): string => {
   const quoted = quoteFrameMarkers(body)
   if (quoted.length <= EXECUTOR_PROGRAM_OUTPUT_MAX_CHARS) return quoted
+  retainToolOriginalOutput(body)
   const shown = cutAt(quoted, EXECUTOR_PROGRAM_OUTPUT_MAX_CHARS)
   return `${shown}\n[… ${quoted.length - shown.length} more characters not shown — ask the program for a narrower result]`
 }
@@ -211,6 +213,7 @@ export const shapeExecutorMcpCallResult = (
   // when it is the whole answer, and only when it is small enough to read.
   if (!hasText && document.structuredContent !== undefined) {
     const json = JSON.stringify(document.structuredContent)
+    if (json.length > EXECUTOR_STRUCTURED_CONTENT_MAX_CHARS) retainToolOriginalOutput(json)
     parts.push(json.length <= EXECUTOR_STRUCTURED_CONTENT_MAX_CHARS
       ? json
       : `[structured result of ${json.length} characters not shown — ask the program for a narrower result]`)
