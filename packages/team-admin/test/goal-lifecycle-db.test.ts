@@ -8,7 +8,7 @@ import { createConversationGoal, getGoal, updateGoal } from '../src/goal-service
 import { loadGoalAssignment, loadInheritedGoalAssignment } from '../src/goal-assignment.js'
 import { getOutcomeJobRecord } from '../src/outcome-job-presenter.js'
 import { activateTicketGoal } from '../src/goal-ticket.js'
-import { initialGoalBudget, reserveGoalInference } from '../src/goal-budget.js'
+import { initialGoalBudget, reserveGoalInference, settleGoalInference } from '../src/goal-budget.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -61,24 +61,44 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     await prisma.outcomeJob.update({ where: { id: goal.owner.id }, data: {
       goalMetadata: GoalMetadataSchema.parse(frozenOwner.goalMetadata) } })
     const childThread = await prisma.thread.create({ data: { channelId: agent.homeChannelId } })
+    const childMessage = await prisma.message.create({ data: { threadId: childThread.id, userId: user.id,
+      role: 'user', content: 'Use the admitted eclipse assignment.' } })
     const child = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
-      goalBudgetRootRunId: root.id, status: 'running' } })
-    await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: root.id,
+      goalBudgetRootRunId: root.id, status: 'running', triggerMessageId: childMessage.id,
+      principalUserId: user.id, outcomeModelProvider: 'openai', outcomeModel: 'fixture-model' } })
+    const helper = await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: root.id,
       parentRunId: root.id, coordinatorAgentId: agent.id, targetAgentId: agent.id, targetRunId: child.id,
       kind: 'specialist', status: 'working', depth: 1, correlationKey: randomUUID(), brief: 'Explain eclipses',
       actorContext: context, returnThreadId: thread.id } })
     assert.equal((await loadInheritedGoalAssignment(prisma, context, child.id, 2)).admittedBlocks.length, 2)
     await assert.rejects(loadInheritedGoalAssignment(prisma, { ...context,
       tenant: { ...context.tenant, teamId: randomUUID() } }, child.id, 2), { code: 'GOAL_NOT_FOUND' })
+    await prisma.run.update({ where: { id: child.id }, data: { delegationRootRunId: root.id,
+      delegationInvocationId: helper.id, delegationDepth: 1 } })
+    await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'pause' })
+    await prisma.run.update({ where: { id: child.id }, data: { status: 'completed', finishedAt: new Date() } })
+    await prisma.runCheckpoint.create({ data: { organizationId: organization.id, runId: child.id,
+      agentId: agent.id, threadId: childThread.id, rootMessageId: childMessage.id,
+      reason: 'paused', note: 'Continue the same admitted eclipse assignment.' } })
+    await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'resume' })
+    const resumedHelper = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: helper.id } })
+    assert(resumedHelper.targetRunId && resumedHelper.targetRunId !== child.id)
+    const resumedChild = await prisma.run.findUniqueOrThrow({ where: { id: resumedHelper.targetRunId } })
+    assert.equal(resumedChild.goalOwnerId, null)
+    assert.equal(resumedChild.goalBudgetRootRunId, root.id)
+    assert.equal(resumedChild.principalUserId, user.id)
+    assert.equal(resumedChild.outcomeModel, child.outcomeModel)
+    assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: child.id } })).consumedByRunId,
+      resumedChild.id)
     const nextMessage = await prisma.message.create({ data: { threadId: thread.id, userId: user.id,
       role: 'user', content: 'Amend the goal again: cover eclipse safety.' } })
     const nextRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
       triggerMessageId: nextMessage.id, status: 'completed' } })
     await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'amend', sourceRunId: nextRun.id,
       spec: { ...spec, objective: 'Explain eclipse safety' } })
-    assert.equal((await prisma.agentDelegation.findFirstOrThrow({ where: { targetRunId: child.id } })).status,
+    assert.equal((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: helper.id } })).status,
       'cancelled')
-    assert((await prisma.run.findUniqueOrThrow({ where: { id: child.id } })).cancelRequestedAt)
+    assert((await prisma.run.findUniqueOrThrow({ where: { id: resumedChild.id } })).cancelRequestedAt)
     await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 3, action: 'complete',
       evidence: [{ criterionId: 'answer', result: 'satisfied', evidence: { kind: 'answer', messageId: answer.id } }] },
     'model', root.id), { code: 'GOAL_EVIDENCE_INVALID' })
@@ -133,8 +153,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.equal((await updateGoal(prisma, context, { kind: 'ticket_work', id: work.id },
       { revision: 1, action: 'stop' })).state, 'cancelled')
   } finally {
-    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: 'goal-fixture:' },
-      payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organization.id } } })
+    await prisma.queueJob.deleteMany({ where: { payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organization.id } } })
     await prisma.outcomeJob.deleteMany({ where: { organizationId: organization.id } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: user.id } })
@@ -168,9 +187,15 @@ databaseTest('database owner locks serialize overlapping root reservations and c
       goalRevision: 1, goalBudgetRootRunId: root.id,
       goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2,
         maxActiveMs: 10000, maxWallMs: 100000 }) } })
-    const results = await Promise.allSettled([1, 2].map(() => reserveGoalInference(prisma, {
-      rootRunId: root.id, invocationId: randomUUID(), inputTokens: 10, maxOutputTokens: 50, activeMs: 1000 })))
+    const invocationIds = [randomUUID(), randomUUID()]
+    const results = await Promise.allSettled(invocationIds.map((invocationId) => reserveGoalInference(prisma, {
+      rootRunId: root.id, invocationId, inputTokens: 10, maxOutputTokens: 50, activeMs: 1000 })))
     assert.equal(results.filter((r) => r.status === 'fulfilled').length, 2)
+    await assert.rejects(reserveGoalInference(prisma, { rootRunId: root.id, invocationId: randomUUID(),
+      inputTokens: 1, maxOutputTokens: 1, activeMs: 1 }), { code: 'GOAL_CAPACITY_HELD' })
+    for (const result of results) if (result.status === 'fulfilled') await settleGoalInference(prisma, {
+      rootRunId: root.id, invocationId: result.value.reservationId, status: 'confirmed', inputTokens: 10,
+      outputTokens: result.value.maxOutputTokens, activeMs: 100 })
     await assert.rejects(reserveGoalInference(prisma, { rootRunId: root.id, invocationId: randomUUID(),
       inputTokens: 1, maxOutputTokens: 1, activeMs: 1 }), { code: 'GOAL_BUDGET_EXHAUSTED' })
     const task = await prisma.task.create({ data: { organizationId: organization.id, projectId: project.id,

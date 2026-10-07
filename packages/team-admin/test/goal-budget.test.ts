@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { GoalMetadata } from '@nessie/schemas'
 import { admitInitialGoalBudget, initialGoalBudget, initializeRootBudget, reserveGoalInference, settleGoalInference,
-  reserveRootInference, reserveRootToolCall, reserveGoalToolCall, type GoalBudgetState } from '../src/goal-budget.js'
+  reserveRootInference, reserveRootToolCall, settleRootToolCall, reserveGoalToolCall, type GoalBudgetState } from '../src/goal-budget.js'
 
 const fixture = () => {
   const rootId = randomUUID(), ownerId = randomUUID()
@@ -14,14 +14,14 @@ const fixture = () => {
       sourceMessageId: randomUUID(), sourceRunId: rootId, basis: [], privateSources: [],
     } }], cursor: 0, noProgressTurns: 0, suspension: null, pausedAt: null, settledRunIds: [],
       evidence: [], budgetRootRunId: rootId }
-  const root = { id: rootId, goalOwnerKind: 'outcome_job', goalOwnerId: ownerId,
+  const root = { id: rootId, goalBudgetRootRunId: rootId, goalOwnerKind: 'outcome_job', goalOwnerId: ownerId,
     goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000,
       maxWallMs: 100000 }) }
   const owner = { id: ownerId, status: 'working', goalMetadata: metadata }
   let tail = Promise.resolve()
   const tx = { $executeRaw: async () => 1,
     run: { findUniqueOrThrow: async () => structuredClone(root),
-      update: async ({ data }: { data: { goalBudgetState: GoalBudgetState } }) => { root.goalBudgetState = structuredClone(data.goalBudgetState) } },
+      update: async ({ data }: { data: { goalBudgetState: GoalBudgetState } }) => { Object.assign(root, structuredClone(data)) } },
     outcomeJob: { findUniqueOrThrow: async () => structuredClone(owner),
       update: async ({ data }: { data: { goalMetadata: GoalMetadata } }) => { owner.goalMetadata = structuredClone(data.goalMetadata) } } }
   const prisma = { run: tx.run, $transaction: async <T>(fn: (client: unknown) => Promise<T>) => {
@@ -39,6 +39,11 @@ test('concurrent callers include outstanding root reservations even with no dele
   const results = await Promise.allSettled([f.reserve(), f.reserve()])
   assert.equal(results.filter((r) => r.status === 'fulfilled').length, 2)
   assert.equal(f.root.goalBudgetState.reservations.reduce((sum, r) => sum + r.tokens, 0), 100)
+  await assert.rejects(f.reserve(), { code: 'GOAL_CAPACITY_HELD' })
+  assert.equal(f.owner.goalMetadata.suspension, null)
+  for (const r of f.root.goalBudgetState.reservations) await settleGoalInference(f.prisma, {
+    rootRunId: f.rootId, invocationId: r.invocationId, status: 'confirmed', inputTokens: 10,
+    outputTokens: r.tokens - 10, activeMs: 100 })
   await assert.rejects(f.reserve(), { code: 'GOAL_BUDGET_EXHAUSTED' })
 })
 test('missing authoritative usage retains liability and blocks new inference', async () => {
@@ -78,7 +83,11 @@ test('negative components cannot cancel each other; tool dispatch counts idempot
   const runId = randomUUID(), toolCallId = randomUUID()
   await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId })
   await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId })
-  await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: randomUUID() })
+  await settleRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId, status: 'confirmed', activeMs: 1 })
+  const second = randomUUID()
+  await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: second })
+  await settleRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: second,
+    status: 'confirmed', activeMs: 1 })
   await assert.rejects(reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId,
     toolCallId: randomUUID() }), { code: 'GOAL_TOOL_LIMIT' })
   assert.equal(f.root.goalBudgetState.reservations.length, 2)
@@ -143,10 +152,11 @@ test('child capacity denial preserves the final parent inference', async () => {
 test('eager initialization captures proven baseline once without dummy inference spend', async () => {
   const f = fixture()
   Object.assign(f.root, { goalOwnerKind: null, goalOwnerId: null, goalBudgetState: null,
-    createdAt: new Date(), status: 'pending' })
+    createdAt: new Date(), status: 'pending', goalBudgetRootRunId: null })
   await initializeRootBudget(f.prisma, { rootRunId: f.rootId, initialLimits: {
     maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000, maxWallMs: 100000 },
     initialUsage: { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 } })
+  assert.equal(f.root.goalBudgetRootRunId, f.rootId)
   assert.equal(f.root.goalBudgetState.reservations.length, 1)
   assert.equal(f.root.goalBudgetState.reservations[0]?.calls, 0)
   assert.equal(f.root.goalBudgetState.reservations[0]?.invocationId, 'prior-root-usage')
@@ -154,4 +164,46 @@ test('eager initialization captures proven baseline once without dummy inference
 
 test('explicit goal admission refuses unknown historical baseline', () => {
   assert.throws(() => admitInitialGoalBudget(null), { code: 'ROOT_ALLOWANCE_MISSING' })
+})
+
+test('parallel tools share active time, settle during pause, and preserve receipt replay', async () => {
+  const f = fixture(), runId = randomUUID(), first = randomUUID(), second = randomUUID()
+  f.root.goalBudgetState.limits.maxToolCalls = 10
+  const a = await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: first, activeMs: 6000 })
+  const b = await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: second, activeMs: 6000 })
+  assert.deepEqual([a.maxActiveMs, b.maxActiveMs], [6000, 4000])
+  await assert.rejects(reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId,
+    toolCallId: randomUUID() }), { code: 'GOAL_CAPACITY_HELD' })
+  assert.equal(f.owner.goalMetadata.suspension, null)
+  f.owner.status = 'stopped'
+  await assert.rejects(reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId,
+    toolCallId: first }), { code: 'GOAL_NOT_ACTIVE' })
+  for (const [toolCallId, activeMs] of [[first, 1000], [second, 2000]] as const) {
+    await settleRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId, status: 'confirmed', activeMs })
+  }
+  f.owner.status = 'working'
+  const replay = await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: first })
+  assert.equal(replay.replay, true)
+  assert.equal(replay.maxActiveMs, 0)
+  const third = randomUUID()
+  const remaining = await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: third })
+  assert.equal(remaining.maxActiveMs, 7000)
+  await settleRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: third, status: 'confirmed' })
+  assert.equal(f.root.goalBudgetState.reservations.at(-1)?.state, 'unknown')
+})
+test('orchestration waiting never doubles nested active work; known tool overrun remains known', async () => {
+  const f = fixture(), runId = randomUUID(), outer = randomUUID(), inner = randomUUID()
+  f.root.goalBudgetState.limits.maxToolCalls = 10
+  await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: outer, orchestration: true })
+  const provider = randomUUID()
+  await f.reserve(provider)
+  await settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: provider,
+    status: 'confirmed', inputTokens: 10, outputTokens: 10, activeMs: 500 })
+  await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: inner, activeMs: 1000 })
+  await settleRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: inner,
+    status: 'confirmed', activeMs: 1001 })
+  await settleRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: outer,
+    status: 'confirmed', activeMs: 9000 })
+  assert.equal(f.root.goalBudgetState.reservations.reduce((sum, r) => sum + r.activeMs, 0), 1501)
+  assert.ok(f.root.goalBudgetState.reservations.every((r) => r.state === 'confirmed'))
 })
