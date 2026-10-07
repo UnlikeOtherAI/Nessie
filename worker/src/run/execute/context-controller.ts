@@ -206,7 +206,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       }
       const candidates = [view.priorProjection, lastProjection, {
         hash: messageHash(projected(view.manifest)), length: projected(view.manifest).length }]
-      const prior = candidates.find(candidate => candidate && messageHash(messages.slice(0,
+      // An earlier raw prompt can also prefix its longer admitted projection. Consume the fullest match.
+      const prior = candidates.sort((a, b) => (b?.length ?? 0) - (a?.length ?? 0))
+        .find(candidate => candidate && messageHash(messages.slice(0,
         candidate.length)) === candidate.hash)
       if (!prior) throw new ContextDurabilityError('Working transcript does not match its durable admitted revision')
       const appended = messages.slice(prior.length)
