@@ -65,6 +65,27 @@ test('http: 401 surfaces as AUTH error', async () => {
   }
 })
 
+test('http: API key 403 retains the response status without reading response prose', async () => {
+  const fake = await startHttpFake({ requireApiKey: 'sekret', rejectStatusCode: 403 })
+  const mgr = new McpClientManager()
+  try {
+    await assert.rejects(
+      () => mgr.open({
+        transport: 'http', url: fake.url, headers: { 'x-api-key': 'stale' }, fetchImpl: globalThis.fetch,
+      }),
+      (err: unknown) => err instanceof McpAuthError && err.statusCode === 403,
+    )
+
+    const id = await mgr.open({
+      transport: 'http', url: fake.url, headers: { 'x-api-key': 'sekret' }, fetchImpl: globalThis.fetch,
+    })
+    assert.ok((await mgr.listTools(id)).length > 0)
+    await mgr.close(id)
+  } finally {
+    await fake.close()
+  }
+})
+
 test('the transport refuses a private address when no fetch override is given', async () => {
   // Production callers get the SSRF-safe, IP-pinned fetch by default. The tests
   // above opt out explicitly because their fixture is on loopback; without that
