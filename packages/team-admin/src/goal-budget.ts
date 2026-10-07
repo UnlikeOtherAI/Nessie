@@ -279,6 +279,9 @@ export const goalBudgetBlocker = (raw: unknown): string | null => {
     ? 'The shared goal execution allowance is exhausted' : null
 }
 
+export const goalBudgetHasUnknownUsage = (raw: unknown): boolean =>
+  Budget.parse(raw).reservations.some((reservation) => reservation.state === 'unknown')
+
 const reservationUsage = (reservations: GoalBudgetState['reservations']) => reservations.reduce((total, row) => ({
   tokens: total.tokens + row.tokens, calls: total.calls + row.calls,
   toolCalls: total.toolCalls + row.toolCalls, activeMs: total.activeMs + row.activeMs,

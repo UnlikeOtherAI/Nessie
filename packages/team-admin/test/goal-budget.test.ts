@@ -6,6 +6,7 @@ import type { GoalMetadata } from '@nessie/schemas'
 import { admitInitialGoalBudget, initialGoalBudget, initializeRootBudget, reserveGoalInference, settleGoalInference,
   resumeOrdinaryRootPause, reserveRootInference, reserveRootToolCall, settleRootToolCall,
   reserveGoalToolCall, settleRootInference, type GoalBudgetState } from '../src/goal-budget.js'
+import { admitGoalResume } from '../src/goal-resume.js'
 
 const fixture = () => {
   const rootId = randomUUID(), ownerId = randomUUID()
@@ -33,7 +34,7 @@ const fixture = () => {
   const reserve = (id = randomUUID(), tokens = 60) => reserveGoalInference(prisma, {
     rootRunId: rootId, invocationId: id, inputTokens: 10, maxOutputTokens: tokens - 10, activeMs: 1000,
   })
-  return { prisma, root, rootId, owner, reserve }
+  return { prisma, root, rootId, owner, reserve, tx }
 }
 test('concurrent callers include outstanding root reservations even with no delegation row', async () => {
   const f = fixture()
@@ -54,6 +55,19 @@ test('missing authoritative usage retains liability and blocks new inference', a
   assert.equal(f.root.goalBudgetState.reservations[0]!.state, 'unknown')
   assert.equal(f.root.goalBudgetState.reservations[0]!.tokens, 60)
   await assert.rejects(f.reserve(), { code: 'GOAL_USAGE_UNKNOWN' })
+})
+
+test('Goal helper return reports actual unknown root usage with the existing typed failure', async () => {
+  const f = fixture(), invocationId = randomUUID()
+  await f.reserve(invocationId)
+  await settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'unknown' })
+  const binding = { goalOwnerKind: 'outcome_job', goalOwnerId: f.owner.id,
+    goalRevision: 1, goalBudgetRootRunId: f.rootId }
+  await assert.rejects(admitGoalResume(f.tx as unknown as Prisma.TransactionClient, binding),
+    { code: 'GOAL_USAGE_UNKNOWN' })
+  f.owner.goalMetadata.suspension = { reason: 'user_pause', detail: 'Paused by owner' }
+  await assert.rejects(admitGoalResume(f.tx as unknown as Prisma.TransactionClient, binding),
+    { code: 'GOAL_NOT_ACTIVE' }, 'a user pause is not relabelled as unknown usage')
 })
 test('observed overage retains larger liability; cancellation releases only confirmed unused work', async () => {
   const f = fixture(), invocationId = randomUUID()
