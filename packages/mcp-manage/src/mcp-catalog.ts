@@ -234,7 +234,7 @@ export const getAccessibleCatalogEntry = async (
 export const canManageEntry = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-  entry: McpCatalogEntryRow,
+  entry: Pick<McpCatalogEntryRow, 'ownerUserId' | 'organizationId'>,
 ): Promise<boolean> => {
   if (entry.ownerUserId !== null && entry.ownerUserId === actorContext.actor.actorId) {
     return true

@@ -30,6 +30,9 @@ file is the rule**.
   restating it, so a member-readable surface can never name an agent
   `GET /api/agents` would withhold. Spec:
   `docs/plans/2026-08-29-apps-catalogue/overview.md`.
+  The custom Manage decision separately reads only owner, organisation and
+  source, never connector configuration. Its boolean is the sole addition to
+  the member-safe app detail record.
 - **App Store connect orchestrates the existing OAuth/instance machinery; it is
   never a second stack.** `POST /api/apps/:slug/connect` sequences
   `createInstance` → probe → `startOAuth`. PKCE must be present on BOTH legs —
