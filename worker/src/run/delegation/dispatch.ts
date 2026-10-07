@@ -1,3 +1,4 @@
+import { assertGenericWorkerParent } from '../generic-worker-assignment.js'
 import { randomUUID } from 'node:crypto'
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -315,8 +316,9 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
     const assignment = record.workerAssignment ? GenericWorkerAssignmentSchema.parse(record.workerAssignment) : null
     if (assignment?.executionIdentity === 'same_principal') {
       if (record.targetAgentId !== assignment.authorityAgentId
-        || record.coordinatorAgentId !== assignment.authorityAgentId
-        || record.depth !== 1) throw new Error('The worker principal binding is invalid.')
+        || record.coordinatorAgentId !== assignment.authorityAgentId) throw new Error('The worker principal binding is invalid.')
+      const admittedParent = await assertGenericWorkerParent(prisma, record.parentRunId)
+      if (record.depth !== admittedParent.delegationDepth + 1) throw new Error('The worker depth changed.')
       const source = await prisma.agent.findFirst({ where: {
         id: assignment.authorityAgentId, organizationId: record.organizationId, deletedAt: null,
       } })

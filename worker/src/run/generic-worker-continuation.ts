@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, GenericWorkerAssignmentSchema } from '@nessie/schemas'
 import { resumeSuspendedRun } from '@nessie/team-admin'
+import { assertGenericWorkerParent } from './generic-worker-assignment.js'
 import { effectiveUserIdOfActor } from './pa-tools/access.js'
 import { revalidateSpecialist } from './delegation/dispatch.js'
 import { delegationLineage, assertDelegationLineageReadable, lockDelegationJob } from './delegation/records.js'
@@ -12,9 +13,8 @@ export const extendGenericWorkerAssignment = async (
 ): Promise<ToolExecutionResult> => {
   if (typeof input.assignmentId !== 'string') throw new Error('assignmentId must name an existing worker assignment.')
   const resumed = await context.prisma.$transaction(async (tx) => {
-    const parent = await tx.run.findUniqueOrThrow({ where: { id: context.run.id } })
+    const parent = await assertGenericWorkerParent(tx, context.run.id)
     if (parent.cancelRequestedAt || parent.status === 'cancelled') throw new Error('The coordinator was cancelled.')
-    if (parent.delegationInvocationId) throw new Error('Nested generic workers are disabled.')
     const record = await tx.agentDelegation.findFirstOrThrow({ where: {
       id: input.assignmentId as string, organizationId: context.channel.organizationId,
       coordinatorAgentId: context.agentId, rootRunId: parent.delegationRootRunId ?? parent.id,
