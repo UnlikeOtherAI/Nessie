@@ -56,6 +56,13 @@ try {
       const surface = screen.dialog ? page.getByRole('dialog') : page.locator('main')
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       await page.waitForTimeout(250)
+      if (width === 1280 && !screen.dialog && !screen.query.includes('help=0')) {
+        const [heading, rail] = await Promise.all([
+          page.locator('main h1').first().boundingBox(), page.getByTestId('help-rail').boundingBox(),
+        ])
+        assert.ok(heading && rail && rail.y <= heading.y + heading.height + 20,
+          `${screen.name}: Help starts beside the page header`)
+      }
       await page.screenshot({ animations: 'disabled', fullPage: !screen.dialog && !screen.viewport, path: resolve(output, `${screen.name}-${width}.png`) })
     }
 

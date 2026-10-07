@@ -210,7 +210,12 @@ export const ModelProfilesScreen = ({
     : null
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <HelpRailLayout
+      onClose={() => help.setOpen(false)}
+      open={help.open}
+      rail={<ProfilesHelpRail onClose={() => help.setOpen(false)} />}
+      wide={help.wide}
+    >
       <ScreenHeader
         actions={actions}
         backLabel={t('profiles.back')}
@@ -226,12 +231,7 @@ export const ModelProfilesScreen = ({
             {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
         </div>
-        <HelpRailLayout
-          onClose={() => help.setOpen(false)}
-          open={help.open}
-          rail={<ProfilesHelpRail onClose={() => help.setOpen(false)} />}
-          wide={help.wide}
-        >
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           {notice}
           {starters.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
@@ -263,7 +263,7 @@ export const ModelProfilesScreen = ({
             rowKey={(row) => row.id}
             rows={profiles}
           />
-        </HelpRailLayout>
+        </div>
       </div>
 
       <Dialog
@@ -351,6 +351,6 @@ export const ModelProfilesScreen = ({
           </form>
         ) : null}
       </Dialog>
-    </div>
+    </HelpRailLayout>
   )
 }
