@@ -25,7 +25,8 @@ const programs = new Map<string, ContextPolicyFixtureProgram>()
 /** Register code-owned frozen programs at startup, not model-generated code or client verdicts. */
 export const registerContextPolicyFixture = (program: ContextPolicyFixtureProgram): void => {
   const existing = programs.get(program.fixture.id)
-  if (existing && JSON.stringify(existing.fixture) !== JSON.stringify(program.fixture)) {
+  if (existing && (JSON.stringify(existing.fixture) !== JSON.stringify(program.fixture)
+    || existing.resetAndRun !== program.resetAndRun || existing.evaluate !== program.evaluate)) {
     throw new Error('Frozen context policy fixture changed')
   }
   programs.set(program.fixture.id, program)

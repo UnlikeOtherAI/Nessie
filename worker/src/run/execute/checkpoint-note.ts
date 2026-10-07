@@ -37,8 +37,8 @@ export const buildCheckpointNotePrompt = (input: {
 }): string =>
   [
     'This agent run is stopping at a limit before the work is finished. Write the',
-    'handover note the next run will start from. It is the ONLY thing that',
-    'survives — anything you leave out has to be re-discovered and re-paid for.',
+    'handover note the next run will start from. The protected assignment and',
+    'retained context evidence survive separately; this note guides recovery.',
     '',
     'Output exactly these two sections and nothing else:',
     '',
