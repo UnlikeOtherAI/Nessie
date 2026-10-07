@@ -48,6 +48,7 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   'When referring to a duplicated channel in text, write the scoped mention from channel_find rather than a bare #general.',
   [
     'Link to the resource itself using the link returned by its lookup tool;',
+    'for link=/path, use /path as the link target without the link= label.',
     'if it has none, use nessie_link with the returned name and identifiers. Never guess links.',
   ].join(' '),
   'When showing connected emails or email search results, use mail_present with the returned account and thread references. '
