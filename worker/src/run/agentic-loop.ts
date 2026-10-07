@@ -441,7 +441,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     appendClosedToolExchange(messages, toolResults)
     // A tool admission can suspend an explicit Goal before the next inference.
     // Close every sibling result first, then stop on the typed denial itself.
-    if (batch.rootAllowanceExhausted) return stop('root_allowance')
+    if (batch.rootAllowanceExhausted) {
+      markDispatchBoundary(null)
+      return stop('root_allowance')
+    }
     if (batch.pendingApproval) {
       return finish(null, lastAssistantText, false, batch.pendingApproval)
     }
