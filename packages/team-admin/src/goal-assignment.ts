@@ -46,7 +46,7 @@ export const requireGoalOwner = async (prisma: PrismaClient, context: Authorized
 
 /** Frozen admitted wording, never reconstructed from a summary or a live mutable source. */
 export const loadGoalAssignment = async (prisma: PrismaClient, context: AuthorizedActionContext,
-  owner: GoalOwner, expectedRevision?: number) => {
+  owner: GoalOwner, expectedRevision?: number, sourceRevision?: number) => {
   const { row, viewer, threadId, agentId } = await requireGoalOwner(prisma, context, owner)
   const metadata = parseGoalMetadata(row.goalMetadata)
   if (!metadata) throw new OutcomeJobError('GOAL_NOT_FOUND', 'This work has no explicit goal', 404)
@@ -71,7 +71,8 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
     }
     const lineage = frozen.sourceLineage
     const block = { revision: frozen.revision, bytes: frozen.bytes, sha256: frozen.sha256, sourceLineage: lineage }
-    if (frozen.revision !== metadata.revisions[0]!.revision && frozen.revision !== revision.revision) {
+    if (sourceRevision !== undefined ? frozen.revision !== sourceRevision
+      : frozen.revision !== metadata.revisions[0]!.revision && frozen.revision !== revision.revision) {
       archivedBlocks.push(block)
       continue // Historical bytes remain durable; retrieval must revalidate their own source grants.
     }
@@ -107,6 +108,17 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
     sourceLineage: revision.sourceLineage, budgetRootRunId: metadata.budgetRootRunId,
     criteria: revision.spec.criteria, effectiveSpec: revision.spec }
 
+}
+
+/** Historical expansion uses the same owner and exact revision source gate as active admission. */
+export const loadArchivedGoalRevision = async (prisma: PrismaClient, context: AuthorizedActionContext,
+  owner: GoalOwner, revision: number, expectedHash: string) => {
+  const assignment = await loadGoalAssignment(prisma, context, owner, undefined, revision)
+  const block = assignment.admittedBlocks.find(item => item.revision === revision)
+  if (!block) throw new OutcomeJobError('GOAL_NOT_FOUND', 'Archived assignment revision is unavailable', 404)
+  if (block.sha256 !== expectedHash) throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT',
+    'Archived assignment does not match its admitted evidence', 409)
+  return block
 }
 
 /** Called only at explicit creation/amendment. Persist the exact admitted source once. */
