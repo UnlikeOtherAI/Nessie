@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { claimCheckpointForRun } from '../execute/checkpoint.js'
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
@@ -29,10 +29,11 @@ export const settleGoalTurn = async (prisma: PrismaClient, payload: RunExecuteJo
     await lockGoal(tx, owner)
     const row = await readGoalRow(tx, owner)
     const goal = parseGoalMetadata(row.goalMetadata)
-    if (!goal || row.goalRevision !== run.goalRevision || ['completed', 'stopped', 'done', 'cancelled'].includes(row.status)) return
+    if (!goal || row.goalRevision !== run.goalRevision || ['completed', 'stopped', 'done',
+      'cancelled'].includes(row.status)) return
     if (goal.settledRunIds.includes(run.id)) return
     const next = accountGoalTurn(goal, { runId: run.id, toolCalls: input.toolCalls,
-      stateChanged: goal.cursor !== 0 && goal.revisions.at(-1)!.revision !== run.goalRevision,
+      stateChanged: false, // Explicit waits and dispatched tools are the structural progress receipts.
       registeredWait: Boolean(goal.suspension) })
     await writeGoalMetadata(tx, owner, next, row.goalRevision)
     if (goalView(owner, row.status, next).state === 'active') await enqueueGoalDispatch(tx, {
@@ -44,18 +45,15 @@ export const settleGoalTurn = async (prisma: PrismaClient, payload: RunExecuteJo
 /** A human question owns its ordinary turn; completion then wakes the existing assignment. */
 const wakeGoalAfterConversationTurn = async (prisma: PrismaClient, threadId: string, eventRunId: string) => {
   const outcome = await prisma.outcomeJob.findFirst({ where: { originThreadId: threadId,
-    goalMetadata: { not: null }, status: { notIn: ['completed', 'stopped'] } } })
+    goalMetadata: { not: Prisma.DbNull }, status: { notIn: ['completed', 'stopped'] } } })
   const ticket = outcome ? null : await prisma.agentTicketWork.findFirst({ where: { threadId,
-    goalMetadata: { not: null }, status: { notIn: ['done', 'cancelled'] } } })
+    goalMetadata: { not: Prisma.DbNull }, status: { notIn: ['done', 'cancelled'] } } })
   const row = outcome ?? ticket
   if (!row) return
   const owner = GoalOwnerSchema.parse({ kind: outcome ? 'outcome_job' : 'ticket_work', id: row.id })
   const metadata = parseGoalMetadata(row.goalMetadata)
   if (!metadata || goalView(owner, row.status, metadata).state !== 'active') return
-  const rootJob = await prisma.queueJob.findFirst({ where: { topic: 'run.execute',
-    payload: { path: ['runId'], equals: metadata.budgetRootRunId } }, orderBy: { enqueuedAt: 'desc' } })
-  if (!rootJob) throw new Error('GOAL_ROOT_PAYLOAD_MISSING')
-  const root = RunExecuteJobPayloadSchema.parse(rootJob.payload)
+  const root = RunExecuteJobPayloadSchema.parse(metadata.admissionPayload)
   await prisma.$transaction(async (tx) => {
     await lockGoal(tx, owner)
     const current = await readGoalRow(tx, owner)
@@ -71,10 +69,8 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
   const input = Dispatch.parse(raw)
   const assignment = await loadGoalAssignment(prisma, input.actorContext, input.owner, input.revision)
   const source = await prisma.run.findUniqueOrThrow({ where: { id: input.sourceRunId } })
-  const rootJob = await prisma.queueJob.findFirst({ where: { topic: 'run.execute',
-    payload: { path: ['runId'], equals: assignment.budgetRootRunId } }, orderBy: { enqueuedAt: 'desc' } })
-  if (!rootJob) throw new Error('GOAL_ROOT_PAYLOAD_MISSING')
-  const rootPayload = RunExecuteJobPayloadSchema.parse(rootJob.payload)
+  const rootRow = await readGoalRow(prisma, input.owner)
+  const rootPayload = RunExecuteJobPayloadSchema.parse(parseGoalMetadata(rootRow.goalMetadata)?.admissionPayload)
   return prisma.$transaction(async (tx) => {
     await lockGoal(tx, input.owner)
     const row = await readGoalRow(tx, input.owner)
@@ -83,9 +79,9 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
       || goalView(input.owner, row.status, goal).state !== 'active') return null
     const slot = { agentId: source.agentId, threadId: source.threadId,
       ...(source.principalUserId ? { principalUserId: source.principalUserId } : {}) }
-    if (await isThreadRunSlotBusy(tx, slot)) return null
+    if (await isThreadRunSlotBusy(tx, slot)) throw new Error('GOAL_THREAD_BUSY')
     if (await tx.runThreadPendingMessage.count({ where: { agentId: slot.agentId,
-      threadId: slot.threadId, interactive: true } })) return null
+      threadId: slot.threadId, interactive: true } })) throw new Error('GOAL_HUMAN_TURN_PENDING')
     const run = await tx.run.create({ data: { agentId: source.agentId, threadId: source.threadId,
       principalUserId: source.principalUserId, continuationOfRunId: source.id,
       replyPlacement: source.replyPlacement, triggerMessageId: rootPayload.messageId,
@@ -107,7 +103,8 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
       ...(source.principalUserId ? { principalUserId: source.principalUserId } : {}),
       ...(rootPayload.creditBudgetIntent ? { creditBudgetIntent: rootPayload.creditBudgetIntent } : {}),
       actorContext: withActionContext(rootPayload.actorContext, { agentId: parseAgentId(source.agentId),
-        channelId: parseChannelId(thread.channelId), taskId: parseTaskId(task.id), threadId: parseThreadId(source.threadId) }),
+        channelId: parseChannelId(thread.channelId), taskId: parseTaskId(task.id),
+          threadId: parseThreadId(source.threadId) }),
     }, `goal:${input.owner.kind}:${input.owner.id}:${input.revision}:${input.cursor}`)
     goal.cursor += 1
     await writeGoalMetadata(tx, input.owner, goal, row.goalRevision)

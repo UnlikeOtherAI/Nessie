@@ -305,3 +305,8 @@ test('a waiting continuation starts once its thread is free', async () => {
   assert.equal(slot.created.length, 1)
   assert.deepEqual(slot.waits(), [])
 })
+
+test('only explicit goal binding permits automatic interactive checkpoint continuation', () => {
+  assert.equal(shouldAutoContinue({ generation: 1, payload: payload(true) }), false)
+  assert.equal(shouldAutoContinue({ generation: 100, payload: payload(true), goalBound: true }), true)
+})
