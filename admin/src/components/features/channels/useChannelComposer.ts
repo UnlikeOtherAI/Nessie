@@ -474,7 +474,8 @@ export const useChannelComposer = ({
     [releaseSecret, sendAsFile, sendText],
   )
 
-  const isDeliveringCurrentAttempt = deliveringAttempt?.context === activeDraftContextRef.current
+  const isDeliveringCurrentAttempt = deliveringAttempt !== null
+    && deliveringAttempt.context === activeDraftContextRef.current
     && deliveringAttempt.clientMessageId === draft.draft.sendAttempt?.clientMessageId
 
   return {
