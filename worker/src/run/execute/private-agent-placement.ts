@@ -63,7 +63,9 @@ export const assertPrivateAgentExecutionPlacement = async (
   ])
   if (!child || !parent || child.agentId !== context.agent.id || child.threadId !== context.run.threadId
     || child.delegationInvocationId !== assignment.id || child.delegationRootRunId !== assignment.rootRunId
-    || child.delegationDepth !== assignment.depth || parent.cancelRequestedAt
+    || child.delegationDepth !== assignment.depth || parent.cancelRequestedAt || parent.status === 'cancelled'
+    || assignment.depth !== parent.delegationDepth + 1
+    || assignment.rootRunId !== (parent.delegationRootRunId ?? parent.id)
     || parent.threadId !== assignment.returnThreadId || parent.threadId === child.threadId
     || parent.thread.channelId !== child.thread.channelId || child.thread.channelId !== context.channel.id
     || child.thread.channel.type !== 'dm' || child.thread.channel.visibility !== 'private'
