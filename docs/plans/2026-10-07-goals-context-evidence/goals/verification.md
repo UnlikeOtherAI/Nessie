@@ -64,3 +64,53 @@ The create_goal runtime refreshes the live RunContext from its canonical persist
 A settled or parked Goal owner closes the physical run through the existing loop finish and terminal capture, preserving its owner disposition without fake cancellation. The canonical completion review is skipped after owner settlement; technical budget wind-down retains its existing classified checkpoint path. The first-use mock provider regression covers actual create_goal, answer evidence, complete and helper wait/blocked tool paths.
 
 Historical helper archive reads retain persisted delegation/owner linkage and current source/identity checks after helper cancellation; they grant no active work or controls. Active inherited assignment admission remains restricted to active helper states. A changed owner revision also closes the old physical turn at the existing boundary, preserving its immutable assignment pin.
+
+## CI continuation repair on Windows
+
+The original CI failures exposed legacy fixture assumptions rather than a reason
+to release an unresolved liability or admit a stopped run with zero usage.
+`b06b078da` makes the drain test distinguish a live in-flight provider call from
+an OS process kill: redelivery cannot dispatch while that call owns capacity,
+and resumes only after its authoritative receipt settles. The resumed transcript
+retains the claimed message, one claim and the same root clock/reservation prefix.
+The API paused fixture now supplies explicitly known finite historical usage;
+a separate missing-baseline case proves Continue leaves its checkpoint unclaimed.
+Windows focused results at that revision: worker 74/74 and API pause 7/7,
+zero skips, using the isolated `nessie_goals_sol_20261007` database.
+
+Shared checkpoint fixtures now execute their source through the actual worker,
+creating a protected manifest, observed usage and meaningful closed work before
+the canonical checkpoint writer runs. A manifest principal is provenance; an
+entitled teammate may continue ordinary shared cloud work through the existing
+checkpoint claim and persisted predecessor edge. The same predecessor predicate
+serves assignment inheritance and evidence lineage. Actual caller identity,
+selected team, private/personal/local boundaries, Goal ownership and delegation
+identity remain intact. Copied scopes change; original bytes, source receipts
+and source manifests do not. Each carried source and evidence read is authorized
+for the actual successor. Managed-to-Standard Agent changes retain the old policy.
+The additive pending-successor migration was deployed successfully on the
+isolated Windows database; ordinary queued-policy immutability remains enforced.
+
+`b26d80617` passed worker Goals 83/83 and context-state 51/51 with zero skips,
+32/32 Turbo tasks in each gate. The latter includes actual inherited inline
+archive expansion with exact original outer origin, forged-call rejection and
+revocation. Archive directory follow-up was transferred to the context owner;
+this result does not claim that owner's later listing changes were tested here.
+
+The stricter denied cases exposed a production bypass: setup repeated the
+conversation checkpoint claim after early source/Goal refusal. `ef923b8f9` makes
+setup read only an already canonical claim. Its real database tests show revoked
+and Goal-owned checkpoints remain unconsumed while an ordinary reply may proceed.
+Private agents, PA principal pins, subscription/local pin fragments, delegation
+roots, malformed predecessor edges and cross-team scopes remain denied.
+Windows at this revision: worker lint/typecheck/build 96/96 Turbo tasks and
+Goals 85/85, zero skips.
+
+`3113dee66` shares `pinnedRunCloudModelFields` between normal loading and early
+reply adoption before funding. Its actual provider request retains the source
+cloud model (`gpt-4o-mini`) after the Agent switches to `gpt-4o`, with the original
+managed policy, root and exact work. Resume adds no checkpoint or compaction
+summary inference; the existing completion review remains permitted. Windows
+at this exact revision: lint/typecheck/build 96/96 tasks and Goals 85/85,
+zero skips. Stable logs: `Nessie-artifacts/goals-ci-compile-3113.log` and
+`Nessie-artifacts/goals-ci-worker-3113.log`.
