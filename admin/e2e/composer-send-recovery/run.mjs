@@ -50,6 +50,7 @@ try {
   })
   await page.getByText('notes.txt', { exact: true }).waitFor()
   await page.getByLabel('Run credit cap (optional)', { exact: true }).fill('25.125')
+  await page.screenshot({ path: join(screenshots, 'set-goal-phone.png'), fullPage: true })
   await page.getByTestId('set-goal').click()
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
   const existingFirst = (await fixtureState()).messageRequests[0]
