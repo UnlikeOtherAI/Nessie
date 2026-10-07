@@ -4,7 +4,7 @@ import { loadRunContextPolicy } from './context-policy-store.js'
 import {
   admitContextBlock, applyManagedContextEdit, assembleContextManifest, createContextManifest,
   hashContextContent, hashJsonValue, inspectManagedContext,
-  type ContextBlock, type ContextManifest, type ManagedContextEdit, type ManagedContextSourceText,
+  type ContextBlock, type ContextManifest, type ContextSource, type ManagedContextEdit, type ManagedContextSourceText,
 } from '@deep/agent'
 import type { ProviderMessage, ToolSchemaDescriptor } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -52,6 +52,8 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
 const projected = (manifest: ContextManifest): ProviderMessage[] => manifest.blocks
   .filter(block => block.retention !== 'archived').flatMap(block => block.messages)
 const messageHash = (messages: ProviderMessage[]): string => hashJsonValue(messages)
+const distinctSources = (sources: ContextSource[]): ContextSource[] => [...new Map(sources.map(source =>
+  [`${source.id}:${source.version}:${source.hash}`, source])).values()]
 
 /** One admission/evidence/assembly path; Standard and Agent-managed differ only in edit policy. */
 export const createRunContextController = async (deps: ExecutionDependencies,
@@ -274,10 +276,10 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     }
     return applyManagedContextEdit({
     manifest: view!.manifest, edit, admittedTexts: await textSourcesForEdit(edit),
-    invocationSources: [...view!.manifest.blocks.flatMap(block => block.sources),
+    invocationSources: distinctSources([...view!.manifest.blocks.flatMap(block => block.sources),
       ...(view!.spanSources ?? []).filter(span => span.format === 'json' || view!.manifest.blocks.some(block =>
         span.source.id === `block:${block.id}`))
-        .map(span => span.source)],
+        .map(span => span.source)]),
     archivedBlockIds: new Set(view!.manifest.blocks.filter(block => block.evidenceRef).map(block => block.id)),
     maxNoteBytes: policy.maxNoteBytes, maxBlocks: policy.maxBlocks,
   })
@@ -325,8 +327,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       block.messages)
     const compacted = await runContextCompaction({ messages: working, targetTokens: allowance, generateNote })
     const nextMessages = compacted ?? trimConversationToFit(working, allowance)
-    const sources = state.manifest.blocks.filter(block => block.retention !== 'archived').flatMap(block =>
-      block.sources)
+    const sources = distinctSources(state.manifest.blocks.filter(block => block.retention !== 'archived')
+      .flatMap(block => block.sources))
     const blocks: ContextBlock[] = []
     for (const [index, group] of groupMessages(nextMessages).entries()) {
       blocks.push(admitContextBlock({ id: `compact:${state.manifest.revision + 1}:${index}`, scope,

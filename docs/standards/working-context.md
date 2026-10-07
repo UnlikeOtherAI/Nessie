@@ -233,3 +233,7 @@ physical root view or an inline worker's exact key; full retrieval can resolve
 any archive in that fixed scope, including older originals absent from the
 compact latest-reference hint. IDs, runs and keys outside that scope fail closed.
 Each page and full read rechecks current source authority.
+
+Compaction and note edits deduplicate exact source identities (ID, immutable
+version and hash). Repeated maintenance retains the same authority dependency
+without multiplying duplicate receipt references on each condensed group.
