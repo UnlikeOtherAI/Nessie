@@ -200,6 +200,10 @@ runDatabaseTest('a real Goal turn admits two sibling helpers and returns once wi
     data: { status: 'failed', error: 'Required source unavailable.' } })
   const cancelled = await h.prisma.agentDelegation.update({ where: { id: helpers[1]!.id },
     data: { status: 'cancelled', error: 'The helper was cancelled.' } })
+  for (const helper of [failed, cancelled]) {
+    if (helper.targetRunId) await h.prisma.run.update({ where: { id: helper.targetRunId },
+      data: { status: helper.status === 'failed' ? 'failed' : 'cancelled', finishedAt: new Date() } })
+  }
   const [stale] = await Promise.all([dispatchGoalContinuation(h.prisma, dispatch),
     returnDelegationResults(h.prisma, failed), returnDelegationResults(h.prisma, cancelled)])
   assert.equal(stale, null)
@@ -211,4 +215,4 @@ runDatabaseTest('a real Goal turn admits two sibling helpers and returns once wi
     payload: { path: ['runId'], equals: successors[0]!.id } } })
   assert.equal(RunExecuteJobPayloadSchema.parse(queued.payload).runId, successors[0]!.id)
 })
-runDatabaseTest('first-use Goal harness teardown' , async () => { await harness?.close(); harness = null })
+runDatabaseTest('first-use Goal harness teardown', async () => { await harness?.close(); harness = null })
