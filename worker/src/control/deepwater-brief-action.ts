@@ -104,6 +104,7 @@ const ledgerCall = (
       args: {
         id,
         revision: action.revision,
+        ...(action.outputTier !== undefined ? { output_tier: action.outputTier } : {}),
         ...(action.pillars !== undefined ? { pillars: action.pillars } : {}),
         ...(action.settings !== undefined ? { settings: toLedgerBriefSettings(action.settings) } : {}),
         // Only a person publishes, and only when they chose to (overview §8).

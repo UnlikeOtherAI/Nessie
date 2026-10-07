@@ -252,6 +252,7 @@ export const registerResearchRunActionRoutes = (app: FastifyInstance, deps: Rout
             ...(body.pillars !== undefined ? { pillars: body.pillars } : {}),
             ...(body.settings !== undefined ? { settings: body.settings } : {}),
             public: body.public === true,
+            ...(body.outputTier !== undefined ? { outputTier: body.outputTier } : {}),
           },
         },
         precondition: (locked) => {

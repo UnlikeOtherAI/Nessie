@@ -227,6 +227,11 @@ export const toDeepWaterResearchRunView = (
       blockedReason: run.deliveryBlockedReason,
     },
     progress: progressOf(run, status),
+    stages: run.scopeState?.stages ?? null,
+    outputTier: run.scopeState?.outputTier ?? 'full',
+    summary: run.scopeState?.summary
+      ? { spaceId: run.scopeState.summary.spaceId, pageId: run.scopeState.summary.pageId }
+      : null,
     viewer: deepWaterViewerActions(run, context.viewer, context.now),
   })
 }
