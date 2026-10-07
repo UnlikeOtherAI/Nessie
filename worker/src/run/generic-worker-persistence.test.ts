@@ -45,7 +45,7 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
     await prisma.toolCall.update({ where: { id: call.id }, data: { endedAt: new Date(), success: true,
       outputPreview: JSON.stringify({ threadId: thread.id, title: 'Připraveno' }) } })
     const context = { prisma, agentId: worker.id, channel, consumedSources: createConsumedSourceSink(),
-      run: { id: child.id, threadId: thread.id, messageId: randomUUID() } } as BuiltinToolRuntimeContext
+      run: { id: child.id, threadId: thread.id, messageId: randomUUID() } } as unknown as BuiltinToolRuntimeContext
     await runWorkerReportTool(context, { version: 1, state: 'complete', summary: 'Title persisted: Připraveno.',
       evidence: [{ kind: 'tool_call', id: call.id }] })
     const stored = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
