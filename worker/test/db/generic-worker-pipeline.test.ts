@@ -69,9 +69,15 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     assert.equal(returned.agentId, scope.agentId)
     assert.equal(returned.goalBudgetRootRunId, seeded.runId)
     assert((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })).deliveredAt)
-    const usage = await prisma.tokenLedgerEvent.findMany({ where: { runId: assignment.targetRunId }, select: { model: true } })
+    const usage = await prisma.tokenLedgerEvent.findMany({ where: { runId: assignment.targetRunId },
+      select: { model: true, metadata: true } })
     assert(usage.length > 0)
-    assert(usage.every(row => row.model === 'parent-selected-model'))
+    const taskUsage = usage.filter(row => !(row.metadata as { utilityPurpose?: string } | null)?.utilityPurpose)
+    assert(taskUsage.length > 0, 'the task itself must have physical provider usage')
+    assert(taskUsage.every(row => row.model === 'parent-selected-model'))
+    for (const row of usage.filter(row => row.model !== 'parent-selected-model')) {
+      assert.equal((row.metadata as { utilityPurpose?: string } | null)?.utilityPurpose, 'follow_up_review')
+    }
     const sameRun = await prisma.run.create({ data: { agentId: scope.agentId, threadId: seeded.threadId,
       status: 'completed', delegationRootRunId: seeded.runId, goalBudgetRootRunId: seeded.runId } })
     const same = await prisma.agentDelegation.create({ data: {

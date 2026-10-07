@@ -18,7 +18,9 @@ export const runWorkerReportTool = async (
   await context.prisma.$transaction(async (tx) => {
     await lockDelegationJob(tx, record.rootRunId)
     const current = await tx.agentDelegation.findUniqueOrThrow({ where: { id: record.id } })
-    if (current.targetRunId !== context.run.id || current.status === 'cancelled') throw new Error('Worker was cancelled or resumed.')
+    if (current.targetRunId !== context.run.id || current.status === 'cancelled') {
+      throw new Error('Worker was cancelled or resumed.')
+    }
     for (const evidence of result.evidence) {
       const attachment = evidence.kind === 'artifact' ? await tx.attachment.findFirst({
         where: { id: evidence.id, organizationId: record.organizationId }, select: { messageId: true },
