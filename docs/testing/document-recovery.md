@@ -5,6 +5,8 @@ Export `DATABASE_URL` for a dedicated migrated database, then run
 This covers Unicode HTTP download headers and signed URLs, canonical tool
 receipts, real database compose completion and executor fences, authorized live
 session hydration, and document redirects/navigation classification.
+Delayed detail and bootstrap responses from a previous thread cannot populate
+the newly selected thread or schedule further reads into it.
 
 The existing claim cases are divided between save admission/settlement in
 `document-session-claim.test.ts` and recorder replacement/shutdown in

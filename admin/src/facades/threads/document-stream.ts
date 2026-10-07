@@ -93,7 +93,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
   // Edit sessions persist a whole-document snapshot rather than an append log,
   // which changes what a bootstrap may do with buffered frames.
   const snapshotSessionsRef = useRef(new Set<string>())
-  const cancelledRef = useRef(false)
+  const threadScope = useMemo(() => ({ active: false }), [threadId])
   // Pending `requestDetail` retries, keyed by session, cancelled on thread switch.
   const retryTimersRef = useRef(new Map<string, number>())
 
@@ -149,7 +149,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
    */
   const requestDetail = useCallback(
     (sessionId: string) => {
-      if (!threadId || pendingDetailRef.current.has(sessionId)) {
+      if (!threadScope.active || !threadId || pendingDetailRef.current.has(sessionId)) {
         return
       }
       const attempts = detailAttemptsRef.current.get(sessionId) ?? 0
@@ -161,7 +161,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
 
       void fetchDetail(sessionId)
         .then((detail) => {
-          if (cancelledRef.current) {
+          if (!threadScope.active) {
             return
           }
           const current = entriesRef.current.get(sessionId)
@@ -191,6 +191,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
           setEntry(merged.entry, true)
           if (merged.needsRefetch) {
             retryTimersRef.current.set(sessionId, window.setTimeout(() => {
+              if (!threadScope.active) return
               retryTimersRef.current.delete(sessionId)
               requestDetail(sessionId)
             }, DETAIL_RETRY_MS))
@@ -199,7 +200,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         .catch(() => {
           // A session the viewer cannot read (or that never existed) is not a
           // session: drop it rather than leaving a stuck popup behind.
-          if (cancelledRef.current) {
+          if (!threadScope.active) {
             return
           }
           entriesRef.current.delete(sessionId)
@@ -207,14 +208,15 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
           publish()
         })
         .finally(() => {
+          if (!threadScope.active) return
           pendingDetailRef.current.delete(sessionId)
-          if (!cancelledRef.current && refreshAfterDetailRef.current.delete(sessionId)) {
+          if (refreshAfterDetailRef.current.delete(sessionId)) {
             detailAttemptsRef.current.delete(sessionId)
             requestDetail(sessionId)
           }
         })
     },
-    [fetchDetail, publish, setEntry, threadId],
+    [fetchDetail, publish, setEntry, threadId, threadScope],
   )
 
   /**
@@ -263,6 +265,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
 
   const handleDocumentFrame = useCallback(
     (event: string, data: DocumentFrameData) => {
+      if (!threadScope.active) return
       const sessionId = data.sessionId
       if (!sessionId) {
         return
@@ -394,7 +397,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         )
       }
     },
-    [applyDelta, applyEdit, requestDetail, setEntry],
+    [applyDelta, applyEdit, requestDetail, setEntry, threadScope],
   )
 
   /**
@@ -405,7 +408,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
    * thinking bootstrap protects a just-started run.
    */
   const bootstrapDocuments = useCallback(() => {
-    if (!threadId) {
+    if (!threadScope.active || !threadId) {
       return
     }
     const requestedAt = Date.now()
@@ -419,7 +422,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         staleTime: 0,
       })
       .then((response) => {
-        if (cancelledRef.current) {
+        if (!threadScope.active) {
           return
         }
         const protectedSessionIds = new Set(
@@ -445,12 +448,12 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         // Best effort: a failed bootstrap only costs a late joiner its popup
         // until the next reconnect.
       })
-  }, [apiClient, publish, queryClient, requestDetail, threadId])
+  }, [apiClient, publish, queryClient, requestDetail, threadId, threadScope])
 
   // Opening another thread starts from nothing — a session belongs to the
   // conversation it was written in.
   useEffect(() => {
-    cancelledRef.current = false
+    threadScope.active = true
     entriesRef.current = new Map()
     listenersRef.current = new Map()
     bufferedRef.current = new Map()
@@ -458,13 +461,14 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
     pendingDetailRef.current = new Set()
     refreshAfterDetailRef.current = new Set()
     startedAtRef.current = new Map()
+    snapshotSessionsRef.current = new Set()
     retryTimersRef.current = new Map()
     setDocumentSessions([])
     return () => {
-      cancelledRef.current = true
+      threadScope.active = false
       for (const timer of retryTimersRef.current.values()) window.clearTimeout(timer)
     }
-  }, [threadId])
+  }, [threadScope])
 
   const documentStore = useMemo<DocumentStreamStore>(
     () => ({
