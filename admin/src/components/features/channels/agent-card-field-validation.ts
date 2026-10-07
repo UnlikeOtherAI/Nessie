@@ -13,7 +13,7 @@ export const missingAgentCardFields = (
     const value = values[block.key]
     return value === undefined || value === null || value === '' ? [block.key] : []
   }
-  if ((submits || collectsValues) && !collectsValues && block.type === 'secret') {
+  if (submits && !collectsValues && block.type === 'secret') {
     return !secrets[block.key]?.trim() ? [block.key] : []
   }
   return []

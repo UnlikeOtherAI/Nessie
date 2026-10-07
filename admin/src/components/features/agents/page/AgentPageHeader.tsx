@@ -65,9 +65,9 @@ export const AgentPageHeader = ({
       return
     }
     conversationDoorway.open(agent.id, (error) => pushToast({
-        body: formErrorMessage(error, t('header.openConversationFailed')),
-        title: t('header.noConversationOpened'),
-      }))
+      body: formErrorMessage(error, t('header.openConversationFailed')),
+      title: t('header.noConversationOpened'),
+    }))
   }
   const copyAgent = () => {
     cloneAgent.mutate(agent.id, {
