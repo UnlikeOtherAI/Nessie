@@ -234,7 +234,7 @@ export const ModelsHome = ({
   const rail = <ModelsHelpRail onClose={() => help.setOpen(false)} scope={scope} />
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} rail={rail} wide={help.wide}>
       <ScreenHeader leading={<PageIcon name="aiModels" />} title={pagesT('adminPages.models')} />
       <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
         {/* Below the header's rule, like every page: the sentence that says what this is, then the strip,
@@ -248,7 +248,7 @@ export const ModelsHome = ({
             {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
         </div>
-        <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} rail={rail} wide={help.wide}>
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           {notice}
 
           {/* Set once, revisited rarely: each row says where it stands and opens its own page. */}
@@ -395,7 +395,7 @@ export const ModelsHome = ({
               rows={catalogue.rows}
             />
           </Section>
-        </HelpRailLayout>
+        </div>
       </div>
       <PageFooter>
         <PaginationFooter
@@ -410,6 +410,6 @@ export const ModelsHome = ({
           pageSize={catalogue.pageSize}
         />
       </PageFooter>
-    </div>
+    </HelpRailLayout>
   )
 }

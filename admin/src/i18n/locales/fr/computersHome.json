@@ -85,11 +85,11 @@
     },
     "words": {
       "title": "Ce que les mots veulent dire",
-      "online": "— connecté, les agents peuvent l’utiliser maintenant.",
-      "offline": "— en veille ou Nessie Computer ne tourne pas ; le travail attend.",
-      "paused": "— mis en pause ici dans Nessie jusqu’à ce que quelqu’un le réactive.",
-      "disconnected": "— sa connexion à Nessie a été coupée ; ajoutez-le de nouveau pour l’utiliser.",
-      "error": "— il a signalé un problème ; ouvrez-le pour voir lequel."
+      "online": "connecté, les agents peuvent l’utiliser maintenant.",
+      "offline": "en veille ou Nessie Computer ne tourne pas ; le travail attend.",
+      "paused": "mis en pause ici dans Nessie jusqu’à ce que quelqu’un le réactive.",
+      "disconnected": "sa connexion à Nessie a été coupée ; ajoutez-le de nouveau pour l’utiliser.",
+      "error": "il a signalé un problème ; ouvrez-le pour voir lequel."
     }
   },
   "drafts": {

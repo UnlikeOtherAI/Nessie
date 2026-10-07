@@ -85,11 +85,11 @@
     },
     "words": {
       "title": "Qué significan las palabras",
-      "online": "— conectado, los agentes pueden usarlo ahora.",
-      "offline": "— en reposo o Nessie Computer no se está ejecutando; el trabajo espera.",
-      "paused": "— en pausa aquí en Nessie hasta que alguien lo vuelva a activar.",
-      "disconnected": "— su conexión con Nessie terminó; vuelve a añadirlo para usarlo.",
-      "error": "— ha informado de un problema; ábrelo para ver cuál."
+      "online": "conectado, los agentes pueden usarlo ahora.",
+      "offline": "en reposo o Nessie Computer no se está ejecutando; el trabajo espera.",
+      "paused": "en pausa aquí en Nessie hasta que alguien lo vuelva a activar.",
+      "disconnected": "su conexión con Nessie terminó; vuelve a añadirlo para usarlo.",
+      "error": "ha informado de un problema; ábrelo para ver cuál."
     }
   },
   "drafts": {

@@ -85,11 +85,11 @@
     },
     "words": {
       "title": "Co znamenají slova",
-      "online": "— připojený, agenti ho teď mohou používat.",
-      "offline": "— spí nebo neběží Nessie Computer; práce počká.",
-      "paused": "— pozastavený v Nessie, dokud ho někdo znovu nezapne.",
-      "disconnected": "— jeho připojení k Nessie bylo ukončeno; chcete-li ho používat, přidejte ho znovu.",
-      "error": "— nahlásil problém; otevřete ho a uvidíte jaký."
+      "online": "připojený, agenti ho teď mohou používat.",
+      "offline": "spí nebo neběží Nessie Computer; práce počká.",
+      "paused": "pozastavený v Nessie, dokud ho někdo znovu nezapne.",
+      "disconnected": "jeho připojení k Nessie bylo ukončeno; chcete-li ho používat, přidejte ho znovu.",
+      "error": "nahlásil problém; otevřete ho a uvidíte jaký."
     }
   },
   "drafts": {
