@@ -78,13 +78,16 @@ export const goalAttachedInstructionContext = async (deps: ExecutionDependencies
     if (source.manifest.scope.team !== scope.team || source.manifest.scope.principal !== scope.principal) {
       throw new ContextDurabilityError('Assignment instruction source belongs to another selected team or actor')
     }
-    await authorizeContextSources(deps, payload, context, source.sourceReceipts)
-    for (const receipt of source.sourceReceipts) receipts.set(receipt.source.id, receipt)
     const prefix = `assignment-instructions:${assignment.owner.id}:${runId}:`
     const frozen = source.manifest.blocks.filter(block => block.id.startsWith(prefix))
     const originals = source.manifest.blocks.filter(block => block.kind === 'instructions'
       && block.retention === 'protected' && !block.id.startsWith('assignment-instructions:'))
-    for (const block of frozen.length ? frozen : originals) {
+    const selected = frozen.length ? frozen : originals
+    const dependencies = new Set(selected.flatMap(block => block.sources.map(item => item.id)))
+    const attachedReceipts = source.sourceReceipts.filter(receipt => dependencies.has(receipt.source.id))
+    await authorizeContextSources(deps, payload, context, attachedReceipts)
+    for (const receipt of attachedReceipts) receipts.set(receipt.source.id, receipt)
+    for (const block of selected) {
       blocks.push({ ...structuredClone(block), scope, evidenceRef: undefined,
         id: frozen.length ? block.id : `${prefix}${block.id}` })
     }
