@@ -188,6 +188,8 @@ export const router = createBrowserRouter([
     path: '/login/completing',
     element: <ExternalAuthCompletionPage />,
   },
+  // A redirect has no stack screen; resolve the saved bookmark before mounting the shell.
+  { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
   {
     // A document in a window of its own: the desktop shell's double-tap
     // (lib/document-window.ts) points a new window here, and the route is
@@ -303,7 +305,6 @@ export const router = createBrowserRouter([
         path: '/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId',
         element: lazyElement(ProjectDashboardPage, 'board'),
       },
-      { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
       { path: '/knowledge-base', element: lazyElement(KnowledgeBasePage, 'list') },
       { path: '/knowledge-base/latest', element: lazyElement(KnowledgeBasePage, 'list') },
       { path: '/knowledge-base/shared-with-me', element: lazyElement(KnowledgeBasePage, 'list') },
