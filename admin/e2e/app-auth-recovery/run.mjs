@@ -39,6 +39,18 @@ try {
     () => window.__appConnectScopeFixture.calls.some((call) => call.path.endsWith('/reconnect')),
   )
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'recovery-entry.png') })
+  await page.getByRole('button', { name: 'Add the key' }).click()
+  await page.getByRole('heading', { name: 'Add an API key' }).waitFor()
+  const keyField = page.getByRole('textbox', { name: 'API key or token' })
+  assert.equal(await keyField.getAttribute('type'), 'password')
+  await keyField.fill('fixture-key-only')
+  await page.getByRole('button', { name: 'Save key' }).click()
+  await page.waitForFunction(
+    () => window.__appConnectScopeFixture.calls.some((call) => call.path.endsWith('/secret')),
+  )
+  await page.getByText('KiloTalk fixture is connected and ready to use.').waitFor()
+  assert.equal((await page.locator('body').innerText()).includes('fixture-key-only'), false)
+  await page.screenshot({ fullPage: true, path: resolve(evidence, 'recovery-connected.png') })
 
   await page.goto(`${ADMIN_URL}/e2e/deepcrm-tools/index.html?scenario=app&connect=true`)
   const review = page.getByRole('heading', { name: 'Review connection to DeepCRM' })

@@ -74,6 +74,7 @@ const recoveryApp: AppDetailRecord = {
 }
 
 const calls: Array<{ body: unknown; path: string }> = []
+let secretSaved = false
 const policyCalls: string[] = []
 declare global {
   interface Window {
@@ -110,6 +111,13 @@ const apiClient = {
   },
   post: async (path: string, body: unknown) => {
     calls.push({ body, path })
+    if (path.endsWith('/secret')) {
+      secretSaved = true
+      return { placement: 'personal' }
+    }
+    if (path.endsWith('/reconnect') && secretSaved) {
+      return { connectionId: recoveryConnection.id, status: 'connected', toolCount: 3 }
+    }
     if (path.startsWith('/api/apps/') && path.endsWith('/connect')
       && window.__appConnectScopeFixture.failConnectCode) {
       throw Object.assign(new Error('private upstream response'), {
