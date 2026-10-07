@@ -3,10 +3,14 @@ import type { ContextPolicy, PolicyFixture } from '@deep/agent'
 
 export const PolicyExperimentConfig = z.object({
   configurationHash: z.string().regex(/^[a-f0-9]{64}$/),
+  route: z.object({ provider: z.string().min(1), model: z.string().min(1),
+    reasoningEffort: z.string().min(1), protocol: z.enum(['openai_chat','messages','responses']) }).strict(),
+  billingBasis: z.enum(['provider_charge','customer_tariff','quota_tokens']),
   measurementMode: z.enum(['priced', 'unpriced']), currency: z.string().length(3).nullable(),
   repeats: z.number().int().min(3).max(5), maxTrials: z.number().int().positive().max(64),
   maxCostRatio: z.number().positive().lt(1), maxTokenRatio: z.number().positive().lt(1),
-}).strict().refine(value => value.measurementMode === 'priced' ? value.currency !== null : value.currency === null)
+}).strict().refine(value => value.measurementMode === 'priced' ? value.currency !== null && value.billingBasis !== 'quota_tokens'
+  : value.currency === null && value.billingBasis === 'quota_tokens')
 export type PolicyExperimentConfiguration = z.infer<typeof PolicyExperimentConfig>
 export const PolicyOutcome = z.object({ outcomePassed: z.boolean(), assignmentPreserved: z.boolean(),
   authorityPreserved: z.boolean(), protocolValid: z.boolean(), evidenceResolved: z.boolean() }).strict()
