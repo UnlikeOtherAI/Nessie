@@ -200,4 +200,3 @@ test('updateCatalogEntry forbids a non-owner editing a public published entry', 
       && error.code === MCP_CATALOG_ERROR_CODES.FORBIDDEN,
   )
 })
-
