@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { GoalMetadata } from '@nessie/schemas'
 import { initialGoalBudget, reserveGoalInference, settleGoalInference,
-  reserveGoalToolCall, type GoalBudgetState } from '../src/goal-budget.js'
+  reserveRootInference, reserveRootToolCall, reserveGoalToolCall, type GoalBudgetState } from '../src/goal-budget.js'
 
 const fixture = () => {
   const rootId = randomUUID(), ownerId = randomUUID()
@@ -98,4 +98,25 @@ test('child inference is reduced to root remainder while retaining completion to
   assert.equal(reservation.maxOutputTokens, 80)
   assert.equal(reservation.maxActiveMs, 9000)
   assert.equal(f.root.goalBudgetState.reservations[0]?.tokens, 90)
+})
+
+test('ordinary roots share atomic reservation without a Goal owner and cannot reset initial limits', async () => {
+  const f = fixture()
+  Object.assign(f.root, { goalOwnerKind: null, goalOwnerId: null, goalBudgetState: null,
+    createdAt: new Date(), status: 'running' })
+  const initialLimits = { maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000, maxWallMs: 100000 }
+  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
+    inputTokens: 10, maxOutputTokens: 20, initialLimits }), { code: 'ROOT_ALLOWANCE_MISSING' })
+  const first = await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
+    inputTokens: 10, maxOutputTokens: 80, activeMs: 1000, child: true, initialLimits,
+    initialUsage: { tokens: 30, calls: 1, toolCalls: 0, activeMs: 500 } })
+  assert.equal(first.maxOutputTokens, 50)
+  const next = await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
+    inputTokens: 1, maxOutputTokens: 500, activeMs: 1, initialLimits: { ...initialLimits, maxTokens: 1000 },
+    initialUsage: { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 } })
+  assert.equal(next.maxOutputTokens, 9)
+  assert.equal(f.root.goalBudgetState.limits.maxTokens, 100)
+  Object.assign(f.root, { cancelRequestedAt: new Date() })
+  await assert.rejects(reserveRootToolCall(f.prisma, { rootRunId: f.rootId,
+    runId: randomUUID(), toolCallId: randomUUID() }), { code: 'GOAL_NOT_ACTIVE' })
 })

@@ -178,13 +178,14 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       if (goal.evidence.some((e) => !goal.revisions.at(-1)!.spec.criteria.some((c) => c.id === e.criterionId))) {
         throw new OutcomeJobError('GOAL_CRITERION_UNKNOWN', 'Evidence names an unknown criterion', 400)
       }
-      const unresolvedRuns = await tx.run.count({ where: { goalOwnerKind: owner.kind, goalOwnerId: owner.id,
+      const unresolvedRuns = await tx.run.count({ where: { goalBudgetRootRunId: goal.budgetRootRunId,
         status: { in: ['waiting_input', 'waiting_approval', 'pending', 'running'] },
         ...(executingRunId ? { id: { not: executingRunId } } : {})  } })
       const blocks = owner.kind === 'outcome_job' ? await tx.outcomeJobAccessBlock.count({ where: {
         outcomeJobId: owner.id, status: { in: ['waiting', 'ready', 'resuming'] },
       } }) : 0
-      const helpers = await tx.agentDelegation.count({ where: { rootRunId: goal.budgetRootRunId,
+      const helpers = await tx.agentDelegation.count({ where: { OR: [
+        { rootRunId: goal.budgetRootRunId }, { parentRun: { goalBudgetRootRunId: goal.budgetRootRunId } }],
         deliveredAt: null, status: { notIn: ['cancelled', 'failed'] } } })
       const problems = completionProblems(goal, unresolvedRuns + blocks + helpers)
       if (problems.length) throw new OutcomeJobError('GOAL_CRITERIA_UNMET', problems.join('; '), 409)
@@ -210,11 +211,11 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     }
     if (input.action === 'stop' || input.action === 'pause') {
       const now = new Date()
-      await tx.run.updateMany({ where: { goalOwnerKind: owner.kind, goalOwnerId: owner.id,
+      await tx.run.updateMany({ where: { goalBudgetRootRunId: goal.budgetRootRunId,
         status: 'running' }, data: input.action === 'pause'
         ? { pauseRequestedAt: now, pauseRequestedByUserId: context.actor.actorId }
         : { cancelRequestedAt: now, cancelRequestedByUserId: context.actor.actorId } })
-      const pending = await tx.run.findMany({ where: { goalOwnerKind: owner.kind, goalOwnerId: owner.id,
+      const pending = await tx.run.findMany({ where: { goalBudgetRootRunId: goal.budgetRootRunId,
         status: 'pending' }, select: { id: true } })
       await tx.run.updateMany({ where: { id: { in: pending.map((r) => r.id) } }, data: {
         status: 'cancelled', cancelRequestedAt: now, finishedAt: now } })
