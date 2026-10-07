@@ -818,3 +818,26 @@ examples and HMAC test vector are Nessie's fixture
 The [research UI chapter](deepwater/research-ui.md) owns the shared brief
 dialog, composer doorways, team controls, progress, cancellation and report
 actions. Its requirements are part of this standard.
+
+## Independent research stages and early summary (cross-product contract)
+
+Research status may carry four authoritative independent stage states: `search`,
+`research`, `summary`, and `final_report`. Each is `pending`, `active`,
+`completed`, `failed`, `stopped`, or `skipped`. Search and reading overlap;
+final composition can overlap summary verification. A consumer must not turn
+one active stage into an assumed prefix of completed stages or infer state
+from elapsed time. An older producer with no stage facts yields `stages: null`.
+
+A person's start request may explicitly choose `outputTier: summary`; absent
+means `full`. This is a launch choice, not a negotiated planner setting, and
+travels as `output_tier` through Ledger's exact idempotent launch. Summary-only
+launches never enqueue final composition. A summary becomes available only
+after Water has completed its existing verification gates. Ledger retains it
+separately and offers an owner-authorized summary read while the final report
+continues. Nessie saves a distinct immutable file and Documents page, exposes
+`summary: {spaceId, pageId}`, and keeps that receipt after a later final failure
+or cancellation. It neither terminalizes the research nor wakes the agent on
+early summary availability. Existing selected-team, private-author, live
+entitlement and destination/source-disclosure rules still govern all reads and
+imports. Final delivery remains the existing once-only claim and billing
+settlement remains Ledger/UOA's authority.
