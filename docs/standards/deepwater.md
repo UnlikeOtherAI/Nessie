@@ -849,3 +849,5 @@ A verified summary import retry precedes terminal report delivery. A locally can
 A definitive early summary expiry/format refusal records its exact `summaryCaptureFailure` code in the run result and suppresses only further optional summary capture; normal status reconciliation and final delivery continue. An active upstream run keeps its lifecycle ownership; the capture refusal never marks that paid research completed.
 
 The native body is projected from the exact winning stored Markdown attachment, never a later competing response. Its immutable file receipt and page marker therefore name the same bytes.
+
+Acknowledged cancellation is checked both before final import and inside the atomic delivery claim. A stale completed read cannot overwrite cancelled status or post a final reply/wake; its separately saved summary remains intact.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { clearDeepWaterDeliveryBlock, toDeepWaterResearchRunView } from '@nessie/runtime'
-import { DeepWaterNoticeMessageMetadataSchema } from '@nessie/schemas'
+import { DeepWaterNoticeMessageMetadataSchema, LedgerResearchStatusDtoSchema } from '@nessie/schemas'
 
 import { Readable } from 'node:stream'
 
@@ -207,11 +207,10 @@ withFixture('summary page uses the exact winning stored bytes when a later read 
   const { applyDeepWaterStatusRead, recordDeepWaterSummaryFile } = await import('@nessie/runtime')
   const run = await fixture.read(runId)
   await fixture.prisma.$transaction((tx) => applyDeepWaterStatusRead(tx, {
-    organizationId: fixture.ids.organization, runId, status: {
-      id: run.externalRunId!, status: 'running', errorCode: null, title: null, publicUrl: null,
-      progress: null, stages: stages as NonNullable<typeof run.scopeState>['stages'],
-      stagesAt: '2026-10-08T00:00:02Z', outputTier: 'full', summaryReady: true,
-    },
+    organizationId: fixture.ids.organization, runId, status: LedgerResearchStatusDtoSchema.parse({
+      id: run.externalRunId!, status: 'running', stages,
+      stages_at: '2026-10-08T00:00:02Z', output_tier: 'full', summary_ready: true,
+    }),
   }))
   const { attachment } = await fixture.deps.fileService.store({
     organizationId: run.organizationId, uploaderId: null, filename: 'winning.md', mime: 'text/markdown',
@@ -230,4 +229,43 @@ withFixture('summary page uses the exact winning stored bytes when a later read 
   })
   assert.match(version.body, /Winning summary/u)
   assert.doesNotMatch(version.body, /Different later read/u)
+})
+
+withFixture('acknowledged cancellation fences a stale final delivery while retaining the saved summary', async (fixture, runId, rs) => {
+  await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
+  const summary = (await fixture.read(runId)).scopeState?.summary
+  fixture.ledger.answer('research_status', { id: rs, status: 'complete', stages: stages.map((stage) => ({
+    ...stage, state: 'completed',
+  })), stages_at: '2026-10-08T00:00:04Z', output_tier: 'full', summary_ready: true })
+  fixture.ledger.answer('research_report', { ...report, report_kind: 'full' })
+  let entered!: () => void, release!: () => void
+  const waiting = new Promise<void>((resolve) => { entered = resolve })
+  const barrier = new Promise<void>((resolve) => { release = resolve })
+  const original = fixture.deps.fileService.openStream
+  fixture.deps.fileService.openStream = async (...args) => {
+    entered()
+    await barrier
+    return original(...args)
+  }
+  const delivery = watchDeepWaterRun(fixture.deps, await fixture.read(runId))
+  try {
+    await waiting
+    const { applyDeepWaterStatusRead } = await import('@nessie/runtime')
+    await fixture.prisma.$transaction((tx) => applyDeepWaterStatusRead(tx, {
+      organizationId: fixture.ids.organization, runId,
+      status: LedgerResearchStatusDtoSchema.parse({ id: rs, status: 'cancelled', stages: [
+        ...stages.slice(0, 4), { id: 'final_report', state: 'stopped' },
+      ], stages_at: '2026-10-08T00:00:05Z', output_tier: 'full', summary_ready: true }),
+    }))
+  } finally {
+    release()
+    await delivery
+    fixture.deps.fileService.openStream = original
+  }
+  const ended = await fixture.read(runId)
+  assert.equal(ended.status, 'cancelled')
+  assert.equal(ended.deliveredAt, null)
+  assert.equal(ended.resultMessageId, null)
+  assert.equal(ended.wakeMessageId, null)
+  assert.deepEqual(ended.scopeState?.summary, summary)
 })
