@@ -88,6 +88,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const { addSpecialistJobGraph } = await import('@nessie/team-admin')
     await addSpecialistJobGraph(prisma, seeded.payload.actorContext, graph, seeded.runId)
     assert.equal(graph.nodes.filter(node => node.agentId === scope.agentId).length, 1)
+    assert.equal(graph.nodes.find(node => node.agentId === scope.agentId)?.runId, seeded.runId,
+      'a same-principal helper cannot replace the coordinator node run')
     assert(graph.edges.every(edge => edge.coordinatorAgentId !== edge.specialistAgentId))
     const projected = graph.assignments.find(row => row.invocationId === same.id)
     assert.equal(projected?.worker?.resultState, 'partial')
