@@ -1,6 +1,8 @@
 import { createHash, generateKeyPairSync, randomUUID, verify } from 'node:crypto'
 
-import { createRememberClient, rememberCanonicalJson, rememberRequestHash, type RememberConnection } from '@nessie/memory'
+import {
+  createRememberClient, rememberCanonicalJson, rememberRequestHash, type RememberConnection,
+} from '@nessie/memory'
 import type { UoaDelegatedIdentityService } from '@nessie/runtime'
 import { RememberCohortSchema, type RememberCohort } from '@nessie/schemas'
 
