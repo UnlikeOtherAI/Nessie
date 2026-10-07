@@ -197,8 +197,6 @@ export const resumeSuspendedRun = async (
   if (
     await isThreadRunSlotBusy(tx, {
       agentId: run.agentId,
-      contextStrategy: run.contextStrategy,
-      contextPolicyRevision: run.contextPolicyRevision,
       ...(run.principalUserId ? { principalUserId: run.principalUserId } : {}),
       threadId: run.threadId,
     })
@@ -219,6 +217,8 @@ export const resumeSuspendedRun = async (
       ...goalBinding,
       goalBudgetRootRunId: goalBinding.goalBudgetRootRunId ?? run.goalBudgetRootRunId,
       agentId: run.agentId,
+      contextStrategy: run.contextStrategy,
+      contextPolicyRevision: run.contextPolicyRevision,
       continuationOfRunId: input.runId,
       outcomeJobId: run.outcomeJobId,
       outcomeProfileRevisionId: run.outcomeProfileRevisionId,

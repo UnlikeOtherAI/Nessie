@@ -92,7 +92,10 @@ All approval, card, access and checkpoint continuations share
 `packages/team-admin/src/run-resume-core.ts`. API callers and worker capability
 extension use that same checkpoint claim and live browser transfer; there is no
 API-only implementation or second worker resumer. The shared core carries exact
-subscription/local pins and the root technical allowance to the continuation.
+subscription/local pins, admitted context strategy/revision and the root technical
+allowance to the continuation. A Goal waiting on the exact helper dependency may
+resume its coordinator for an awaiting-input `needs_capability` receipt; this
+receipt never completes the Goal or expands authorization.
 
 The agent Activity page links to the existing Sub-agents job view. Its shared
 assignment rows show generic tasks and their receipt state, including partial
