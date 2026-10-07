@@ -287,3 +287,10 @@ Goal-specific protected revisions remain immutable in the owner's admitted
 revision archive and their previous physical manifests, outside the new prompt.
 Ordinary human steering amendments and source-derived working evidence retain
 their existing selection and live source gates.
+
+Intermediate Goal revisions are also retained in the current physical run's
+existing evidence archive. Their receipts bind the exact owner, revision, byte
+hash and frozen source lineage; every expansion calls the canonical owner/source
+reader with the current actor. These copies never enter the active working view
+or its source accumulator. Revoking an obsolete amendment denies its retrieval
+without reintroducing it into the original/current provider projection.

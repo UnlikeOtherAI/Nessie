@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { promisify } from 'node:util'
 import { gunzip, gzip } from 'node:zlib'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import type { GoalMetadata, GoalOwner } from '@nessie/schemas'
 import type { ContextManifest, ContextSource } from '@deep/agent'
 import { hashJsonValue, validateContextManifest } from '@deep/agent'
 import type { AdmittedSourceVersion, BasisScope, PrivateConversationSource } from './disclosure-basis.js'
@@ -12,6 +13,8 @@ const decompress = promisify(gunzip)
 export const MAX_RUN_EVIDENCE_BYTES = 32_000_000
 export const MAX_WORKING_VIEW_BYTES = 8_000_000
 export type ContextSourceReceipt = {
+  goalRevision?: { owner: GoalOwner; revision: number; sha256: string;
+    sourceLineage: GoalMetadata['revisions'][number]['sourceLineage'] }
   source: ContextSource
   basis: BasisScope[]
   privateSources: PrivateConversationSource[]
