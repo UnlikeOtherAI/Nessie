@@ -158,6 +158,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `settings-nav-items.tsx`) name each page's mark in the icon library. The
   measurements and the model are in
   [the plan](../plans/2026-09-28-sidebar-menu-component.md).
+  Admin's content homes are the deliberate flat exception: each is a direct
+  row, and route-backed destinations use the shared `TabBar` in the screen
+  header rather than a folded sidebar group.
   `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` measures what
   the component promises, and `test:e2e:sidebar-menus` sets a menu beside
   what it was.
@@ -282,9 +285,10 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   decided. The `button, input, select, textarea
   { font: inherit }` reset is still unlayered, so a `text-*` size on a control
   stays inert, as the page-header rule above says.
-- **One segmented strip, everywhere.** Every compact single-select strip in
+- **One selection strip, everywhere.** Every compact single-select strip in
   the admin — detail tabs, page sections, filter segments, and inline form
-  choices — is `components/primitives/TabBar.tsx` (a single sliding pill,
+  choices — is `components/primitives/TabBar.tsx` (`segmented` uses a sliding pill;
+  `underline` marks page sections with a bottom rule, both share keyboard and fit behavior,
   `role="tablist"` or `role="radiogroup"`). `ChoiceGroup` delegates its inline
   form variant to it; explanatory card choices remain cards. Page and filter
   state lives in a URL param written with `replace`, never a history entry;
@@ -305,6 +309,13 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   shorter `compactLabel`; `TabBar` keeps the full `label` as the accessible
   name, so visual economy never makes the control ambiguous to a screen
   reader. This is still `collapse="never"`, not a second mobile tab system.
+  Admin home destinations use the shared underlined variant where they are
+  peer routes. Agents keeps its list first and puts the Agent Store and
+  Automations doorways in vertical `SettingsGroup`/`SettingsRow` sections
+  below it. Settings homes group related controls in those same primitives;
+  the wide settings
+  column centers at 1120px and stacks a label above wide controls when the
+  available column is narrow, while compact action-only rows stay horizontal.
   **`fullWidth` means the inline axis and only the inline axis.**
   `.tabbar-shell-full` is `width: 100%` and carries no `flex-grow`: a row needs
   none, because the default `flex-basis: auto` already resolves to that width,

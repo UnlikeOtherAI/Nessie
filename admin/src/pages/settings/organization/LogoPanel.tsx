@@ -8,11 +8,10 @@ import { getInitials } from '../../../lib/avatar'
 import { uploadAttachment, useAuthedObjectUrl } from '../../../lib/uploads'
 import { CircleImageCropper } from '../../../components/shared/CircleImageCropper'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
-import { Card } from '../../../components/shared/Card'
 import { FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { IdentityTile } from '../../../components/primitives/IdentityTile'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
 
 const ADMIN_ROLES = new Set(['owner', 'admin'])
 
@@ -69,21 +68,19 @@ export const LogoPanel = () => {
 
   if (isLoading || !organization) {
     return (
-      <Card as="section">
-        <SectionLabel>{t('organization.logo')}</SectionLabel>
-        <div className="mt-2 text-sm text-[color:var(--tx2)]">{t('common.loading')}</div>
-      </Card>
+      <SettingsGroup title={t('organization.logo')}>
+        <SettingsRow title={t('organization.logo')}><div className="text-sm text-[color:var(--tx2)]">{t('common.loading')}</div></SettingsRow>
+      </SettingsGroup>
     )
   }
 
   return (
-    <Card as="section">
-      <SectionLabel>{t('organization.logo')}</SectionLabel>
-      <div className="mt-2 text-sm text-[color:var(--tx2)]">
-        {t('organization.logoDescription', { organization: organization.name })}
-      </div>
-
-      <div className="mt-4 flex items-center gap-5">
+    <SettingsGroup
+      description={t('organization.logoDescription', { organization: organization.name })}
+      title={t('organization.logo')}
+    >
+      <SettingsRow title={t('organization.companyLogo')}>
+        <div className="flex w-full flex-wrap items-center gap-4">
         <IdentityTile
           background="var(--accent-soft)"
           border
@@ -94,6 +91,7 @@ export const LogoPanel = () => {
           size={96}
         />
 
+        <div className="min-w-0 flex-1">
         {canEdit ? (
           <div className="flex flex-col gap-2">
             <div className="flex gap-2">
@@ -130,10 +128,11 @@ export const LogoPanel = () => {
             {t('organization.logoPermission')}
           </div>
         )}
+        <FormError className="mt-2">{error}</FormError>
+        {!error ? <FormSuccess className="mt-2">{notice}</FormSuccess> : null}
+        </div>
       </div>
-
-      <FormError className="mt-3">{error}</FormError>
-      {!error ? <FormSuccess className="mt-3">{notice}</FormSuccess> : null}
+      </SettingsRow>
 
       {selectedFile && (
         <CircleImageCropper
@@ -147,6 +146,6 @@ export const LogoPanel = () => {
           title={t('organization.editLogo')}
         />
       )}
-    </Card>
+    </SettingsGroup>
   )
 }

@@ -122,14 +122,19 @@
       "classicHint": "Las conversaciones con un agente aparecen en una columna junto al chat y los documentos se abren en columnas o en una lista.",
       "treeHint": "Las conversaciones aparecen bajo cada agente en el menú de la izquierda y los documentos se abren como un árbol. El chat no tiene columna de conversaciones.",
       "saved": "Guardado.",
-      "saveFailed": "No se pudo guardar esta elección. Inténtalo de nuevo."
+      "saveFailed": "No se pudo guardar esta elección. Inténtalo de nuevo.",
+      "group": "Navegación"
     },
     "theme": {
       "title": "Tema",
       "description": "Elige la paleta de colores de administración para tu cuenta.",
       "legend": "Tema de administración",
       "organisation": "Organización",
-      "organisationDescription": "Los colores de tu organización."
+      "organisationDescription": "Los colores de tu organización.",
+      "group": "Estilo visual",
+      "choose": "Tema",
+      "chooseDescription": "Elige los colores que se usan en la aplicación.",
+      "defaultTheme": "Tema predeterminado"
     },
     "themes": {
       "nessie": {
@@ -187,7 +192,8 @@
     },
     "textSize": {
       "title": "Tamaño del texto",
-      "description": "Establece el tamaño del texto en todas las páginas. Se guarda en tu cuenta."
+      "description": "Establece el tamaño del texto en todas las páginas. Se guarda en tu cuenta.",
+      "group": "Texto"
     },
     "textSizes": {
       "small": {
@@ -207,7 +213,8 @@
       "title": "Icono de la aplicación",
       "description": "Establece el icono de Nessie en la pantalla de inicio de este teléfono.",
       "dark": "Oscuro",
-      "light": "Claro"
+      "light": "Claro",
+      "group": "Pantalla de inicio"
     },
     "custom": {
       "upload": "Subir tema personalizado",

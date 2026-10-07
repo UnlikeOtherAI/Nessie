@@ -21,6 +21,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 export const TeamsPage = () => {
   const { t: commonT } = useTranslation('common')
   const { t } = useTranslation('operations')
+  const { t: settingsT } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const canManage = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
@@ -49,7 +50,7 @@ export const TeamsPage = () => {
         >
           {() => (
             <DataTable columns={[{
-              key: 'team', header: t('adminPages.teams'), render: (team) => (
+              key: 'team', header: settingsT('team.teamName'), render: (team) => (
                 <div className="flex items-center gap-3">
                   <TeamAvatar label={team.name} size={36} teamId={team.id} token={token} />
                   <div className="min-w-0">

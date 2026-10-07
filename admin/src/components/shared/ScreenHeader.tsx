@@ -19,6 +19,8 @@ import {
   type PageHeaderAction,
   type PageHeaderCustomAction,
 } from './ResponsivePageHeader'
+import { AdminSectionTabs } from './AdminSectionTabs'
+import { ADMIN_NAV, isAdminNavItemActive } from '../../layouts/admin-shell/admin-nav-items'
 
 // The one header every screen renders (docs/navigation/overview.md §9, plan §4.9).
 //
@@ -123,6 +125,12 @@ export const ScreenHeader = ({
   // stay mounted under their own location, so several headers publish at
   // once and the shell reads the one for the live route.
   const pathname = location.pathname
+  const ownsAdminDestination = ADMIN_NAV.some((group) =>
+    group.items.some((item) => isAdminNavItemActive(item, pathname)),
+  )
+  const tabsContent = ownsAdminDestination && role === 'screen'
+    ? <AdminSectionTabs pageTabs={tabs} pathname={pathname} />
+    : tabs
   useEffect(() => {
     if (role !== 'screen' || !active) return undefined
     publishScreenTitle(pathname, title)
@@ -189,7 +197,7 @@ export const ScreenHeader = ({
     // agent's avatar, a "System managed" note, the workflow-name field and the
     // board's assignee filter are content, not chrome — and dropping the field
     // would leave no way to rename at all.
-    const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabs || titleInput
+    const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabsContent || titleInput
       || customActions.length > 0
     return (
       <>
@@ -221,7 +229,7 @@ export const ScreenHeader = ({
             {subtitleContent ? <div className="min-w-0">{subtitleContent}</div> : null}
             {titleAside}
             {pageBelow}
-            {tabs ? <div className="min-w-0">{tabs}</div> : null}
+            {tabsContent ? <div className="min-w-0">{tabsContent}</div> : null}
             {customActions.length > 0 ? (
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {customActions.map((action) => (
@@ -241,12 +249,12 @@ export const ScreenHeader = ({
       items={published.bar.items}
       handlers={published.handlers}
       teamLeading={Boolean(root)}
-      below={(!root && subtitle) || subtitleContent || tabs || pageBelow ? (
+      below={(!root && subtitle) || subtitleContent || tabsContent || pageBelow ? (
         <div className="flex min-w-0 flex-col gap-2">
           {!root && subtitle ? <div className="min-w-0">{subtitle}</div> : null}
           {subtitleContent ? <div className="min-w-0">{subtitleContent}</div> : null}
           {pageBelow}
-          {tabs ? <div className="min-w-0">{tabs}</div> : null}
+          {tabsContent ? <div className="min-w-0">{tabsContent}</div> : null}
         </div>
       ) : null}
       eyebrow={eyebrow}

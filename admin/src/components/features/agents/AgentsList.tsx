@@ -1,7 +1,7 @@
 import { PageFooter } from '../../shared/PageBody'
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAgentList, useStartAgentConversation } from '../../../facades/agents/hooks'
 import { useDeleteAgent } from '../../../facades/agents/mutations'
@@ -21,11 +21,14 @@ import { AGENT_LIST_TABS } from './agents-list-tabs'
 import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
 import { conversationPath } from './conversations/AgentConversationList'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
+import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
 
 export const AgentsList = () => {
   const { t } = useTranslation('agents')
   const { t: commonT } = useTranslation('common')
   const { t: storeT } = useTranslation('agentStore')
+  const { t: triggersT } = useTranslation('triggers')
+  const { t: shellT } = useTranslation('shell')
   const navigate = useNavigate()
   const { token } = useAuthSession()
   const [initialState] = useState(loadAgentsListState)
@@ -77,7 +80,7 @@ export const AgentsList = () => {
   const scroll = useScrollMemory(`agents:list:${activeTab}`)
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="settings-page agents-admin-home flex h-full flex-col">
       {/* The Agents root is a Tab host: the scope strip is the header's own
           tabs slot and the scope description its subtitle, so the section
           has one header rather than a hero plus the route's own bar. */}
@@ -89,13 +92,6 @@ export const AgentsList = () => {
           onSelect: () => void navigate('/admin/agents/new'),
           primary: true,
           priority: 100,
-        }, {
-          // The other way to get an agent: one somebody already taught its job.
-          icon: 'agentStore',
-          id: 'agent-store',
-          label: storeT('doorway.store'),
-          onSelect: () => void navigate(AGENT_STORE_PATH),
-          priority: 60,
         }]}
         subtitleContent={
           <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">
@@ -117,22 +113,46 @@ export const AgentsList = () => {
       />
 
       <div
-        className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4"
+        className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)]"
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
-        <AgentsTable
-          agents={list.items}
-          emptyMessage={tabCopy(activeTab).empty}
-          isLoading={isPending}
-          onDelete={(agent) => {
-            setDeleteError(null)
-            setPendingDelete(agent)
-          }}
-          onMessage={openConversation}
-          onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
-          token={token}
-        />
+        <div className="settings-panel-content">
+          <AgentsTable
+            agents={list.items}
+            emptyMessage={tabCopy(activeTab).empty}
+            isLoading={isPending}
+            onDelete={(agent) => {
+              setDeleteError(null)
+              setPendingDelete(agent)
+            }}
+            onMessage={openConversation}
+            onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
+            token={token}
+          />
+          <div className="mt-8 grid gap-7">
+            <SettingsGroup
+              description={shellT('adminNav.adminNavigation.agentsHome.storeDescription')}
+              title={storeT('store.title')}
+            >
+              <SettingsRow title={storeT('store.search')}>
+              <Link className="admin-button admin-button-secondary" to={AGENT_STORE_PATH}>
+                {storeT('store.browse')}
+              </Link>
+              </SettingsRow>
+            </SettingsGroup>
+            <SettingsGroup
+              description={shellT('adminNav.adminNavigation.agentsHome.automationsDescription')}
+              title={triggersT('automations.title')}
+            >
+              <SettingsRow title={triggersT('automations.tabs.triggers')}>
+              <Link className="admin-button admin-button-secondary" to="/admin/automations">
+                {commonT('open')}
+              </Link>
+              </SettingsRow>
+            </SettingsGroup>
+          </div>
+        </div>
       </div>
 
       <ConfirmDialog

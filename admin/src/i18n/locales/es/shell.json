@@ -162,16 +162,20 @@
       "groups": {
         "agents": "Agentes",
         "computers": "Ordenadores",
-        "billing": "Facturación",
+        "billing": "Uso + facturación",
         "security": "Seguridad",
         "keys": "Claves de acceso",
         "connections": "Aplicaciones y conexiones",
         "preferences": "Preferencias",
         "people": "Personas",
         "models": "Modelos de IA",
-        "usage": "Uso y límites",
         "clients": "Herramientas para clientes",
-        "advanced": "Avanzado"
+        "advanced": "Avanzado",
+        "appearance": "Apariencia"
+      },
+      "agentsHome": {
+        "storeDescription": "Explora y añade agentes que tu equipo pueda usar.",
+        "automationsDescription": "Gestiona horarios, activadores, tareas por lotes y flujos de trabajo."
       },
       "items": {
         "agents": "Agentes",
@@ -186,7 +190,6 @@
         "models": "Modelos de IA",
         "companyConnections": "Conexiones de la empresa",
         "keys": "Claves",
-        "usage": "Uso y límites",
         "billing": "Créditos y facturación",
         "security": "Seguridad",
         "toolRegistry": "Registro de herramientas",
@@ -201,8 +204,10 @@
         "sessionDebug": "Depuración de sesión",
         "clientChannels": "Canales",
         "savedReplies": "Respuestas guardadas",
-        "customerRecords": "Fichas de clientes"
-      }
+        "customerRecords": "Fichas de clientes",
+        "operationsUsage": "Uso operativo"
+      },
+      "scopeLabel": "Ámbito"
     }
   },
   "search": {
@@ -361,7 +366,7 @@
       "usage": "Uso",
       "security": "Seguridad",
       "google": "Google",
-      "hubspot": "Sincronización de HubSpot"
+      "hubspot": "HubSpot · solo superusuarios"
     }
   },
   "accounts": {

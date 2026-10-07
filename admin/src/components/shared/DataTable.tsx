@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SectionLabel } from '../primitives/SectionLabel'
 import { SkeletonBlock } from '../primitives/Skeleton'
 import { ExpandableTable } from './ExpandableTable'
 
@@ -171,15 +170,15 @@ export const DataTable = <T,>({
                     onClick={() => onSortChange({ field: column.key, order: nextOrder })}
                     type="button"
                   >
-                    <SectionLabel as="span" size="2xs">
+                    <span className="text-sm font-medium text-[color:var(--tx2)]">
                       {column.header}
-                    </SectionLabel>
+                    </span>
                     {active && sort ? <SortIndicator order={sort.order} /> : null}
                   </button>
                 ) : (
-                  <SectionLabel as="span" size="2xs">
+                  <span className="text-sm font-medium text-[color:var(--tx2)]">
                     {column.header}
-                  </SectionLabel>
+                  </span>
                 )}
               </th>
             )
@@ -278,7 +277,7 @@ export const DataTable = <T,>({
 
   return (
     <ExpandableTable
-      className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
+      className="admin-table-frame"
       expandable={expandable}
       label={label}
     >

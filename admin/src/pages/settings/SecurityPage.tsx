@@ -134,7 +134,7 @@ export const SecurityPage = () => {
   const isLocalAccount = me.auth.providerType === 'local-bootstrap'
   const actions = isLocalAccount ? [{ id: 'change-password', label: t('security.changePassword'),
     onSelect: () => setPasswordOpen(true), priority: 80 }] : []
-  const host = { eyebrow: t('security.yourSettings'), title: t('security.title'), tabs: <TabBar
+  const host = { title: t('security.title'), tabs: <TabBar
     ariaLabel={t('security.sections')} items={[{ value: 'devices' as const, label: t('security.activeSessions') },
       { value: 'programs' as const, label: tc('pairedAgents.programsSignedInAsYou') }]} onChange={selectTab} value={tab} /> }
   return <>

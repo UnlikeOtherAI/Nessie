@@ -72,11 +72,73 @@ const run = async () => {
   })
   try {
     await warmAdmin(browser, '/settings/hubspot')
+    if (process.env.HUBSPOT_SYNC_GATES_ONLY === '1') {
+      const ordinaryFixture = createSyncFixture({ superAdmin: false }),
+        ordinary = await open(browser, ordinaryFixture)
+      try {
+        await visit(ordinary.page, '/comms/crm-settings')
+        await ordinary.page.getByRole('heading', { name: 'Customer CRM', exact: true }).waitFor()
+        assert.equal(
+          await ordinary.page.getByRole('link', { name: 'Configure HubSpot ↔ DeepCRM sync', exact: true }).count(),
+          0,
+        )
+        for (const pathname of ['/settings/hubspot', '/admin/personal/hubspot']) {
+          await visit(ordinary.page, pathname)
+          await ordinary.page.getByText('Instance super-admin access required', { exact: true }).waitFor()
+          assert.equal(await ordinary.page.getByLabel('HubSpot access token', { exact: true }).count(), 0)
+        }
+        assert.equal(ordinaryFixture.calls.filter((call) => call.pathname.startsWith('/api/hubspot-sync')).length, 0)
+      } finally {
+        await ordinary.context.close()
+      }
+
+      const authorizedFixture = createSyncFixture({ superAdmin: true }),
+        authorized = await open(browser, authorizedFixture)
+      try {
+        await visit(authorized.page, '/comms/crm-settings')
+        const doorway = authorized.page.getByRole('link', {
+          name: 'Configure HubSpot ↔ DeepCRM sync', exact: true,
+        })
+        await doorway.waitFor()
+        await doorway.click({ noWaitAfter: true })
+        await authorized.page.waitForURL((url) => url.pathname === '/settings/hubspot')
+        await authorized.page.getByRole('heading', { name: 'HubSpot sync', exact: true }).waitFor()
+        assert.deepEqual(authorized.errors, [])
+      } finally {
+        await authorized.context.close()
+      }
+      console.log('HubSpot super-admin gate browser checks passed.')
+      return
+    }
+    const ordinaryFixture = createSyncFixture({ superAdmin: false }),
+      ordinary = await open(browser, ordinaryFixture)
+    try {
+      await visit(ordinary.page, '/comms/crm-settings')
+      await ordinary.page.getByRole('heading', { name: 'Customer CRM', exact: true }).waitFor()
+      assert.equal(
+        await ordinary.page.getByRole('link', { name: 'Configure HubSpot ↔ DeepCRM sync', exact: true }).count(),
+        0,
+        'ordinary members must not see the HubSpot configuration doorway',
+      )
+      for (const pathname of ['/settings/hubspot', '/admin/personal/hubspot']) {
+        await visit(ordinary.page, pathname)
+        await ordinary.page.getByText('Instance super-admin access required', { exact: true }).waitFor()
+        assert.equal(await ordinary.page.getByLabel('HubSpot access token', { exact: true }).count(), 0)
+      }
+      assert.equal(
+        ordinaryFixture.calls.filter((call) => call.pathname.startsWith('/api/hubspot-sync')).length,
+        0,
+        'the gated page must not request HubSpot sync data',
+      )
+    } finally {
+      await ordinary.context.close()
+    }
     const fixture = createSyncFixture(),
       { context, page, errors } = await open(browser, fixture)
     try {
       await visit(page, '/comms/crm-settings')
-      await page.getByRole('link', { name: 'Configure HubSpot ↔ DeepCRM sync', exact: true }).click()
+      await page.getByRole('link', { name: 'Configure HubSpot ↔ DeepCRM sync', exact: true })
+        .click({ noWaitAfter: true })
       await page.waitForURL(
         (url) => url.pathname === '/settings/hubspot' && url.searchParams.get('team') === fixture.ids.team,
       )

@@ -1,8 +1,7 @@
-import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Notice } from '../../../components/primitives/Notice'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { Select } from '../../../components/shared/FormControls'
+import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
 import { useNavigationStyleSetting } from '../../../facades/auth/hooks'
 import { isNavigationStyle } from '../../../lib/navigation-style'
 
@@ -19,35 +18,31 @@ import { isNavigationStyle } from '../../../lib/navigation-style'
 export const NavigationStylePanel = () => {
   const { t } = useTranslation('settings')
   const { saveFailed, saved, saving, setStyle, style } = useNavigationStyleSetting()
-  const hintId = useId()
 
   return (
-    <section className="admin-card p-4" data-testid="navigation-style-panel">
-      <SectionLabel>{t('appearance.navigationStyle.title')}</SectionLabel>
-      <div className="mt-2 text-sm text-[color:var(--tx2)]">
-        {t('appearance.navigationStyle.description')}
-      </div>
-
-      <div className="mt-4 max-w-md">
+    <div data-testid="navigation-style-panel">
+      <SettingsGroup title={t('appearance.navigationStyle.group')}>
+        <SettingsRow
+          description={style === 'tree'
+            ? t('appearance.navigationStyle.treeHint')
+            : t('appearance.navigationStyle.classicHint')}
+          title={t('appearance.navigationStyle.title')}
+        >
         <Select
-          aria-describedby={hintId}
           aria-label={t('appearance.navigationStyle.title')}
+          className="min-w-48"
           data-testid="navigation-style-select"
           onChange={(event) => {
             if (isNavigationStyle(event.target.value)) setStyle(event.target.value)
           }}
           value={style}
+          size="compact"
         >
           <option value="classic">{t('appearance.navigationStyle.classic')}</option>
           <option value="tree">{t('appearance.navigationStyle.tree')}</option>
         </Select>
-      </div>
-      <p className="mt-2 text-sm text-[color:var(--tx2)]" id={hintId}>
-        {style === 'tree'
-          ? t('appearance.navigationStyle.treeHint')
-          : t('appearance.navigationStyle.classicHint')}
-      </p>
-
+        </SettingsRow>
+      </SettingsGroup>
       {saveFailed ? (
         <Notice className="mt-3" role="alert" size="sm" tone="danger">
           {t('appearance.navigationStyle.saveFailed')}
@@ -62,6 +57,6 @@ export const NavigationStylePanel = () => {
           {saved && !saving ? t('appearance.navigationStyle.saved') : ''}
         </p>
       )}
-    </section>
+    </div>
   )
 }

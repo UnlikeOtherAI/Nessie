@@ -23,8 +23,11 @@ test('personal destinations live under their content and share the account-menu 
     const item = items.find((candidate) => candidate.path === path)!
     if (path === singleComputersHome) continue
     assert.equal(item.scopeHint, 'personal')
-    assert.equal(isAdminNavItemVisible(item, member), !item.path.endsWith('/usage'))
-    assert.equal(isAdminNavItemVisible(item, { ...member, billingAvailable: true }), true)
+    assert.equal(isAdminNavItemVisible(item, member),
+      !item.path.endsWith('/usage') && !item.path.endsWith('/hubspot'))
+    assert.equal(isAdminNavItemVisible(item, {
+      ...member, billingAvailable: true, isSuperAdmin: path.endsWith('/hubspot'),
+    }), true)
     assert.equal(surfaceRootPath(item.path), '/admin')
     assert.equal(surfaceParent(item.path)?.pathname, '/admin')
     assert.equal(activeNavSection(item.path), 'admin')

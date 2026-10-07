@@ -64,6 +64,8 @@ type TabBarProps<T extends string> = {
   size?: 'sm' | 'md'
   /** Use a 44px target where a compact strip controls a scrollable work surface. */
   touchTarget?: boolean
+  /** Segmented switches between views; underline names sections within a page. */
+  variant?: 'segmented' | 'underline'
   value: T
 }
 
@@ -94,6 +96,7 @@ export const TabBar = <T extends string>({
   size = 'md',
   touchTarget = false,
   value,
+  variant = 'segmented',
 }: TabBarProps<T>) => {
   const shellRef = useRef<HTMLDivElement | null>(null)
   const trackRef = useRef<HTMLDivElement | null>(null)
@@ -242,7 +245,7 @@ export const TabBar = <T extends string>({
 
   return (
     <div
-      className={`tabbar-shell${fullWidth ? ' tabbar-shell-full' : ''}`}
+      className={`tabbar-shell tabbar-shell-${variant}${fullWidth ? ' tabbar-shell-full' : ''}`}
       ref={shellRef}
     >
       {collapsed ? (
@@ -252,7 +255,7 @@ export const TabBar = <T extends string>({
             aria-expanded={menuOpen}
             aria-haspopup="listbox"
             aria-label={ariaLabel}
-            className={`tabbar-trigger tabbar-trigger-${size}${touchTarget ? ' tabbar-trigger-touch' : ''}`}
+            className={`tabbar-trigger tabbar-trigger-${size} tabbar-trigger-${variant}${touchTarget ? ' tabbar-trigger-touch' : ''}`}
             onClick={() => setMenuOpen((open) => !open)}
             ref={triggerRef}
             type="button"
@@ -306,12 +309,12 @@ export const TabBar = <T extends string>({
       ) : (
         <div
           aria-label={ariaLabel}
-          className={`tabbar tabbar-${size}${fullWidth ? ' tabbar-full' : ''}${touchTarget ? ' tabbar-touch' : ''}`}
+          className={`tabbar tabbar-${size} tabbar-${variant}${fullWidth ? ' tabbar-full' : ''}${touchTarget ? ' tabbar-touch' : ''}`}
           onKeyDown={onKeyDown}
           ref={trackRef}
           role={role}
         >
-          {pill ? (
+          {pill && variant === 'segmented' ? (
             <span
               aria-hidden="true"
               className="tabbar-indicator"

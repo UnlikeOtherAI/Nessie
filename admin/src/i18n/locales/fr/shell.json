@@ -162,16 +162,20 @@
       "groups": {
         "agents": "Agents",
         "computers": "Ordinateurs",
-        "billing": "Facturation",
+        "billing": "Utilisation + facturation",
         "security": "Sécurité",
         "keys": "Clés d’accès",
         "connections": "Applications et connexions",
         "preferences": "Préférences",
         "people": "Personnes",
         "models": "Modèles d’IA",
-        "usage": "Utilisation et limites",
         "clients": "Outils client",
-        "advanced": "Avancé"
+        "advanced": "Avancé",
+        "appearance": "Apparence"
+      },
+      "agentsHome": {
+        "storeDescription": "Parcourez et ajoutez des agents que votre équipe peut utiliser.",
+        "automationsDescription": "Gérez les horaires, les déclencheurs, les tâches par lots et les workflows."
       },
       "items": {
         "agents": "Agents",
@@ -186,7 +190,6 @@
         "models": "Modèles d’IA",
         "companyConnections": "Connexions de l’entreprise",
         "keys": "Clés",
-        "usage": "Utilisation et limites",
         "billing": "Crédits et facturation",
         "security": "Sécurité",
         "toolRegistry": "Registre des outils",
@@ -201,8 +204,10 @@
         "sessionDebug": "Diagnostic de session",
         "clientChannels": "Canaux",
         "savedReplies": "Réponses enregistrées",
-        "customerRecords": "Fiches clients"
-      }
+        "customerRecords": "Fiches clients",
+        "operationsUsage": "Utilisation opérationnelle"
+      },
+      "scopeLabel": "Portée"
     }
   },
   "search": {
@@ -361,7 +366,7 @@
       "usage": "Utilisation",
       "security": "Sécurité",
       "google": "Google",
-      "hubspot": "Synchronisation HubSpot"
+      "hubspot": "HubSpot · superutilisateurs uniquement"
     }
   },
   "accounts": {
