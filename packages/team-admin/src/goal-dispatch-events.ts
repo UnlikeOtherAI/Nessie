@@ -4,7 +4,8 @@ import type { AuthorizedActionContext, GoalMetadata, GoalOwner } from '@nessie/s
 
 export const GOAL_DISPATCH_TOPIC = 'goal.dispatch'
 export const enqueueGoalDispatch = (tx: Prisma.TransactionClient, input: {
-  owner: GoalOwner; metadata: GoalMetadata; actorContext: AuthorizedActionContext; sourceRunId: string; wakeEventId?: string
+  owner: GoalOwner; metadata: GoalMetadata; actorContext: AuthorizedActionContext;
+  sourceRunId: string; wakeEventId?: string
 }) => enqueueQueueJob(tx, {
   topic: GOAL_DISPATCH_TOPIC,
   idempotencyKey: `goal:wake:${input.owner.kind}:${input.owner.id}:${input.metadata.revisions.at(-1)!.revision}:${input.metadata.cursor}:${input.wakeEventId ?? input.sourceRunId}`,

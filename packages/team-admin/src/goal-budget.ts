@@ -20,16 +20,37 @@ export type GoalBudgetState = z.infer<typeof Budget>
 export const initialGoalBudget = (limits: GoalLimits = DEFAULT_GOAL_LIMITS): GoalBudgetState => ({
   limits, createdAt: new Date().toISOString(), reservations: [],
 })
+/** Explicit first Goal admission keeps all prior/unknown physical-run liabilities. */
+export const admitInitialGoalBudget = (prior: unknown, limits: GoalLimits = DEFAULT_GOAL_LIMITS): GoalBudgetState => {
+  const admitted = initialGoalBudget(limits)
+  if (prior !== null && prior !== undefined) admitted.reservations = Budget.parse(prior).reservations
+  return admitted
+}
 export class GoalBudgetError extends Error {
   constructor(public readonly code: string, message: string) { super(message) }
 }
-const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string) => {
-  // Stop/amend/dispatch and admission use the same owner lock, before the root.
+type RootUsage = { tokens: number; calls: number; toolCalls: number; activeMs: number }
+const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string, initialLimits?: GoalLimits,
+  initialUsage?: RootUsage) => {
   const root = await tx.run.findUniqueOrThrow({ where: { id: rootRunId } })
-  if (!root.goalOwnerKind || !root.goalOwnerId) throw new GoalBudgetError('GOAL_ROOT_MISSING', 'Goal root is missing')
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:${root.goalOwnerKind}:${root.goalOwnerId}`}, 0))`
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal-budget:${rootRunId}`}, 0))`
+  if (root.goalOwnerKind && root.goalOwnerId) {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:${root.goalOwnerKind}:${root.goalOwnerId}`}, 0))`
+  }
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`root-budget:${rootRunId}`}, 0))`
   const current = await tx.run.findUniqueOrThrow({ where: { id: rootRunId } })
+  if (current.goalOwnerId !== root.goalOwnerId || current.goalOwnerKind !== root.goalOwnerKind) {
+    throw new GoalBudgetError('ROOT_OWNER_CHANGED', 'Root ownership changed; retry before dispatch')
+  }
+  if (!root.goalOwnerKind || !root.goalOwnerId) {
+    if (!current.goalBudgetState && (!initialLimits || !initialUsage)) {
+      throw new GoalBudgetError('ROOT_ALLOWANCE_MISSING',
+        'The existing run requires a resolved finite technical allowance')
+    }
+    const budget = current.goalBudgetState ? Budget.parse(current.goalBudgetState)
+      : { ...initialGoalBudget(GoalLimitsSchema.parse(initialLimits)), createdAt: current.createdAt.toISOString(),
+          reservations: [Reservation.parse({ ...initialUsage, invocationId: 'prior-root-usage', state: 'confirmed' })] }
+    return { root: current, budget, owner: null, metadata: null }
+  }
   const owner = root.goalOwnerKind === 'outcome_job'
     ? await tx.outcomeJob.findUniqueOrThrow({ where: { id: root.goalOwnerId } })
     : await tx.agentTicketWork.findUniqueOrThrow({ where: { id: root.goalOwnerId } })
@@ -39,15 +60,18 @@ const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string) => {
 }
 
 /** Technical allowance only. UOA remains the customer-credit authority. */
-export const reserveGoalInference = async (prisma: PrismaClient, input: {
+export const reserveRootInference = async (prisma: PrismaClient, input: {
   rootRunId: string; invocationId: string; inputTokens: number; maxOutputTokens: number;
-  toolCalls?: number; activeMs?: number; child?: boolean
-}): Promise<{ maxOutputTokens: number; maxActiveMs: number; reservationId: string }> => prisma.$transaction(async (tx) => {
-  const { root, budget, owner, metadata } = await lockedRoot(tx, input.rootRunId)
+  toolCalls?: number; activeMs?: number; child?: boolean; initialLimits?: GoalLimits; initialUsage?: RootUsage
+}): Promise<{ maxOutputTokens: number; maxActiveMs: number; reservationId: string }> =>
+prisma.$transaction(async (tx) => {
+  const { root, budget, owner, metadata } = await lockedRoot(tx, input.rootRunId, input.initialLimits,
+    input.initialUsage)
   const previous = budget.reservations.find((r) => r.invocationId === input.invocationId)
   if (previous) throw new GoalBudgetError('GOAL_INVOCATION_REPLAY', 'A dispatched invocation cannot be spent twice')
-  const state = goalView({ kind: root.goalOwnerKind as 'outcome_job' | 'ticket_work', id: owner.id },
-    owner.status, metadata).state
+  const state = owner && metadata ? goalView({ kind: root.goalOwnerKind as 'outcome_job' | 'ticket_work',
+    id: owner.id }, owner.status, metadata).state : root.cancelRequestedAt || root.pauseRequestedAt
+    || ['cancelled', 'failed'].includes(root.status) ? 'blocked' : 'active'
   if (state !== 'active') throw new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal spending is suspended')
   if (Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) {
     throw new GoalBudgetError('GOAL_WALL_LIMIT', 'The goal wall-clock allowance is exhausted')
@@ -74,7 +98,8 @@ export const reserveGoalInference = async (prisma: PrismaClient, input: {
   const amount = Reservation.parse({ invocationId: input.invocationId, state: 'reserved', calls: 1,
     tokens: boundedInput + boundedOutput, toolCalls: input.toolCalls ?? 0,
     activeMs: boundedTime })
-  if (amount.tokens + used.tokens + completionReserve > budget.limits.maxTokens || 1 + used.calls > budget.limits.maxCalls
+  if (amount.tokens + used.tokens + completionReserve > budget.limits.maxTokens
+    || 1 + used.calls > budget.limits.maxCalls
     || amount.toolCalls + used.toolCalls > budget.limits.maxToolCalls
     || amount.activeMs + used.activeMs > budget.limits.maxActiveMs) {
     throw new GoalBudgetError('GOAL_BUDGET_EXHAUSTED', 'The shared goal execution allowance is exhausted')
@@ -88,7 +113,7 @@ export const reserveGoalInference = async (prisma: PrismaClient, input: {
 })
 
 /** Unknown outcomes retain their full liability. Only confirmed non-dispatch releases it. */
-export const settleGoalInference = async (prisma: PrismaClient, input: {
+export const settleRootInference = async (prisma: PrismaClient, input: {
   rootRunId: string; invocationId: string; status: 'confirmed' | 'unknown' | 'unused';
   inputTokens?: number; outputTokens?: number; toolCalls?: number; activeMs?: number
 }): Promise<void> => prisma.$transaction(async (tx) => {
@@ -108,7 +133,10 @@ export const settleGoalInference = async (prisma: PrismaClient, input: {
       toolCalls: input.toolCalls ?? 0, activeMs: input.activeMs ?? 0 })
     if (actual.tokens > reservation.tokens || actual.toolCalls > reservation.toolCalls
       || actual.activeMs > reservation.activeMs) {
-      Object.assign(reservation, { ...actual, state: 'unknown' })
+      Object.assign(reservation, { state: 'unknown',
+        tokens: Math.max(actual.tokens, reservation.tokens), calls: Math.max(actual.calls, reservation.calls),
+        toolCalls: Math.max(actual.toolCalls, reservation.toolCalls),
+        activeMs: Math.max(actual.activeMs, reservation.activeMs) })
       await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
       return // Retain liability; refuse subsequent inference instead of treating overage as zero.
     }
@@ -120,13 +148,15 @@ export const settleGoalInference = async (prisma: PrismaClient, input: {
 })
 
 /** Count tool dispatch before any external effect, idempotent for effect-ledger replays. */
-export const reserveGoalToolCall = async (prisma: PrismaClient, input: {
+export const reserveRootToolCall = async (prisma: PrismaClient, input: {
   rootRunId: string; runId: string; toolCallId: string; child?: boolean
 }): Promise<void> => prisma.$transaction(async (tx) => {
   const { root, budget, owner, metadata } = await lockedRoot(tx, input.rootRunId)
   const invocationId = `tool:${input.runId}:${input.toolCallId}`
-  if (goalView({ kind: root.goalOwnerKind as 'outcome_job' | 'ticket_work', id: owner.id }, owner.status,
-    metadata).state !== 'active') {
+  if (owner && metadata ? goalView({ kind: root.goalOwnerKind as 'outcome_job' | 'ticket_work',
+    id: owner.id }, owner.status,
+      metadata).state !== 'active' : Boolean(root.cancelRequestedAt || root.pauseRequestedAt)
+      || ['cancelled', 'failed'].includes(root.status)) {
     throw new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal tool dispatch is suspended')
   }
   if (Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) {
@@ -160,8 +190,11 @@ export const goalBudgetBlocker = (raw: unknown): string | null => {
 const suspendGoalBudget = async (prisma: PrismaClient, rootRunId: string, error: unknown): Promise<void> => {
   if (!(error instanceof GoalBudgetError) || !['GOAL_BUDGET_EXHAUSTED', 'GOAL_USAGE_UNKNOWN',
     'GOAL_WALL_LIMIT', 'GOAL_TOOL_LIMIT'].includes(error.code)) return
+  const admission = await prisma.run.findUniqueOrThrow({ where: { id: rootRunId } })
+  if (!admission.goalOwnerId || !admission.goalOwnerKind) return
   await prisma.$transaction(async (tx) => {
     const { root, owner, metadata } = await lockedRoot(tx, rootRunId)
+    if (!owner || !metadata) return
     if (metadata.suspension || ['completed', 'stopped', 'done', 'cancelled'].includes(owner.status)) return
     metadata.suspension = { reason: 'budget', detail: error.message }
     const data = { goalMetadata: metadata as Prisma.InputJsonValue }
@@ -169,3 +202,8 @@ const suspendGoalBudget = async (prisma: PrismaClient, rootRunId: string, error:
     else await tx.agentTicketWork.update({ where: { id: owner.id }, data })
   })
 }
+
+// Goal callers use the same root reservation implementation as ordinary helpers.
+export const reserveGoalInference = reserveRootInference
+export const settleGoalInference = settleRootInference
+export const reserveGoalToolCall = reserveRootToolCall
