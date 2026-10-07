@@ -95,7 +95,7 @@ const loadProjections = async (
 export const canEditCustomAppTransport = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-  entry: (McpCatalogEntryRow & { appSource: string }) | null,
+  entry: (Pick<McpCatalogEntryRow, 'ownerUserId' | 'organizationId'> & { appSource: string }) | null,
 ): Promise<boolean> => Boolean(
   entry?.appSource === 'custom'
   && await canManageEntry(prisma, actorContext, entry),
@@ -146,7 +146,10 @@ export const getStoreApp = async (
     row.integratedProducts.map((product) => product.slug),
   )
   const customEntry = row.appSource === 'custom'
-    ? await prisma.mcpCatalogEntry.findUnique({ where: { id: row.id } })
+    ? await prisma.mcpCatalogEntry.findUnique({
+      select: { appSource: true, organizationId: true, ownerUserId: true },
+      where: { id: row.id },
+    })
     : null
 
   return presentAppDetail(row, {
