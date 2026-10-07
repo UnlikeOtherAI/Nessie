@@ -35,10 +35,11 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
   assert.equal(500_000 - targetInputTokens, 473_650, 'the original run allowance exceeds the provider maximum')
 
   type Reservation = { tokens: number; state: string }
+  const runId = '55555555-5555-4555-8555-555555555555'
   let budget = { limits: { maxTokens: 500_000, maxCalls: 1000, maxToolCalls: 2000,
     maxActiveMs: 2_700_000, maxWallMs: 2_700_000 }, createdAt: new Date().toISOString(),
   reservations: [] as Reservation[] }
-  const root = () => ({ id: 'run', createdAt: new Date(), status: 'running',
+  const root = () => ({ id: runId, createdAt: new Date(), status: 'running',
     goalOwnerKind: null, goalOwnerId: null, goalBudgetState: budget })
   const tx = { $executeRaw: async () => 1, run: {
     findUniqueOrThrow: async () => root(),
@@ -61,7 +62,7 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
   const context = { agent: { id: 'agent', agentKind: 'shared', effort: 'low', model: 'deepseek-v4-flash',
     provider: 'deepseek', parentAgentId: null }, channel: { organizationId: 'org' },
   consumedSources: createConsumedSourceSink(),
-  run: { id: 'run', createdAt: new Date(), threadId: 'thread', replyPlacement: null }, task: { id: 'task' },
+  run: { id: runId, createdAt: new Date(), threadId: 'thread', replyPlacement: null }, task: { id: 'task' },
   } as unknown as RunContext
   const options = { budgetModelOverride: null, subscription: null,
     thinkingRecorder: { appendReasoning: async () => {} } as unknown as ThinkingRecorder,
