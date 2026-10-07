@@ -641,6 +641,18 @@ Global agents still cannot create schedules; existing PA schedules require their
 validated personal execution origin. The To-dos tab in each private conversation
 reuses the same instance, template editor and progress-card surfaces.
 
+A normal reply's `todoRef` uses those same agent, organization, selected-team
+and private-home owner predicates. It references open/running work owned by
+the replying run first, otherwise the latest completed result from that run
+(`completedAt`, then update time and id). Cancellation-only work has no
+completion timestamp and ranks after completed results; if no completed result
+exists, the latest updated cancelled instance remains visible. Failed/skipped
+steps retain their recorded status in the existing all-terminal completed-list
+rollup. Finishing one checklist and starting another in the same run must not
+leave the final reply
+pointing at the older completed instance. Terminal cleanup releases unfinished
+work to `open`; a later run must claim it before writing its progress.
+
 
 Model-authored private standalone checklist titles/steps, step notes and a
 step's progress `unit` use the same intrinsic owner/home source predicate as
