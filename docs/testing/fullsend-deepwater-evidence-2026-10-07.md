@@ -98,3 +98,27 @@ guard and desktop/phone regression in the existing brief surface. Ledger's
 separate fix treats the missing runtime credential as a terminal configuration
 refusal, while preserving retries for ordinary transient provider failures.
 Neither fix is deployed or credited as production acceptance yet.
+
+## Source fix verification
+
+Nessie branch `codex/fullsend-deepwater` at
+`e9e7e0812d78313583735253dfe6e613f5396063` was integrated as `5dbabb63e`.
+All execution checks ran on Windows Minis, not the Mac:
+
+- `turbo run test:deepwater-research --filter=@nessie/api --concurrency=1`:
+  30 passed, zero failures/skips, against an isolated migrated database. Real
+  PA and Designer bootstrap cases preserve private-home, selected-team and
+  archived-conversation refusals while accepting the person's own home.
+- API/admin lint and typecheck: 80/80 tasks passed.
+- Complete existing `test:e2e:research-brief`: passed at final branch head,
+  including discard and reopen at 1280 and 390 pixels; no browser page errors.
+- Final admin lint: 11/11 tasks passed. Older browser assertions were aligned
+  with existing translated notices and owner/admin parity; product copy and
+  permissions did not change.
+
+The cancelled screenshots show the terminal summary without a stale working
+marker, timer, reply composer or Start action. Root visually checked both
+widths. The logs, 38 screenshots, command/revision manifest and intermediate
+failures are preserved outside disposable checkouts under this task's
+`fullsend-evidence/deepwater` artifact directory. Production acceptance still
+requires the merged revision to deploy and the live cases to be repeated.
