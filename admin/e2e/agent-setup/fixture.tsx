@@ -9,6 +9,7 @@ import { AgentSettingsTab } from '../../src/components/features/agents/page/Agen
 import { NewAgentFlow } from '../../src/components/features/agents/page/NewAgentFlow'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
 import { agentKeys } from '../../src/facades/agents/keys'
+import { useAgentModelFunding } from '../../src/facades/agents/model-funding'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
@@ -50,10 +51,11 @@ const SettingsForm = ({ agent }: { agent: AgentRecord }) => {
   const reader = params.get('readonly') === '1'
   // As the agent page decides it: only the model is edited where the rest is not the viewer's.
   const modelOnly = builtIn || reader
-  const form = useAgentConfigForm({ agent, coreDocuments: [], modelOnly })
+  const funding = useAgentModelFunding(agent.id, agent.teamId ?? undefined, modelOnly)
+  const form = useAgentConfigForm({ agent, coreDocuments: [], modelOnly, funding: funding.data })
   return (
     <div className="flex h-screen min-h-0 flex-col">
-      {modelOnly ? null : <AgentSaveBar form={form} onSave={() => void form.save()} />}
+      <AgentSaveBar form={form} onSave={() => void form.save()} />
       <div className="flex min-h-0 flex-1 flex-col" data-testid="agent-tab-settings">
         <AgentSettingsTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form} />
       </div>

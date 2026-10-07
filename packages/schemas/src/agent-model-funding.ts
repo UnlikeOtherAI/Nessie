@@ -3,6 +3,8 @@ import { AgentModelOptionSchema } from './agent-model-catalog.js'
 
 export const AgentModelFundingSchema = z.object({
   current: AgentModelOptionSchema.nullable(),
+  /** The built-in's effective shared route; selecting it revokes only the caller's private grant. */
+  sharedDefault: AgentModelOptionSchema.nullable(),
   version: z.string().uuid().nullable(),
   canRevoke: z.boolean(),
   options: AgentModelOptionSchema.array(),

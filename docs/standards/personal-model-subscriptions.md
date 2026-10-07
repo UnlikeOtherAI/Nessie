@@ -319,6 +319,11 @@ removed at the user's request: model replacement belongs only to the existing
 model dropdown. Connection owners still disconnect their account from Connected
 accounts, and authorized ordinary editors can replace personal inference with
 an available Ledger model there. Selecting a built-in's available default model clears the caller's private
-grant through the same dropdown and Save. For readonly shared configuration,
+grant through the same dropdown and Save. The funding read presents the actual
+shared route resolved by the same selection function as worker execution,
+including the deployment default when the built-in's stored model/provider are
+null. It remains a choice even when the private plan's model is unavailable;
+revocation checks the caller's grant version and never edits the shared agent.
+For readonly shared configuration,
 explicit single-grant revocation remains a machine-only funding API operation
 rather than a second assignment interface.
