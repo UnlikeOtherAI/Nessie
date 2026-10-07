@@ -44,7 +44,8 @@ const seedFixture = async (
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
   const agent = await prisma.agent.create({ data: {
     organizationId, name: 'Researcher', todosEnabled: true,
-    ...(personal ? { agentKind: 'personal_assistant', systemManaged: true } : {
+    ...(personal ? { agentKind: 'personal_assistant', systemManaged: true,
+      delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } : {
       projectId: project.id, teamId: team.id,
     }),
   } })
