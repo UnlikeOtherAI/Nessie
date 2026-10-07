@@ -1,7 +1,39 @@
-import { GenericWorkerAssignmentSchema, type GenericWorkerAssignment } from '@nessie/schemas'
-import type { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema, GenericWorkerAssignmentSchema, type GenericWorkerAssignment } from '@nessie/schemas'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { assertOutcomeJobLeadInvocation } from '@nessie/team-admin'
+import { delegationViewerActor } from './delegation/records.js'
 import type { RunContext } from './execute/types.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS } from './inline-worker-policy.js'
+
+/** A named specialist may use its first helper; a generic helper cannot branch again. */
+export const assertGenericWorkerParent = async (
+  prisma: PrismaClient | Prisma.TransactionClient, runId: string,
+) => {
+  const parent = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+  if (!parent.delegationInvocationId) return parent
+  const assignment = await prisma.agentDelegation.findUniqueOrThrow({
+    where: { id: parent.delegationInvocationId },
+  })
+  const namedSpecialist = assignment.kind === 'specialist' && (assignment.relationshipId || assignment.outcomeJobId)
+  if (assignment.workerAssignment || !((namedSpecialist)
+      || (assignment.kind === 'lead' && assignment.outcomeJobId))
+    || !assignment.targetRunId || assignment.targetAgentId !== parent.agentId
+    || assignment.rootRunId !== parent.delegationRootRunId || assignment.status === 'cancelled') {
+    throw new Error('Nested generic workers are disabled. Return needs_capability or remaining work to your parent.')
+  }
+  const current = await prisma.run.findUniqueOrThrow({ where: { id: assignment.targetRunId } })
+  if (current.delegationInvocationId !== assignment.id || current.agentId !== parent.agentId
+    || current.delegationRootRunId !== parent.delegationRootRunId
+    || current.delegationDepth !== parent.delegationDepth || current.cancelRequestedAt) {
+    throw new Error('The named specialist parent lineage is no longer active.')
+  }
+  if (assignment.kind === 'lead') await assertOutcomeJobLeadInvocation(prisma, {
+    actorContext: delegationViewerActor(AuthorizedActionContextSchema.parse(assignment.actorContext)),
+    outcomeJobId: assignment.outcomeJobId!, coordinatorAgentId: assignment.coordinatorAgentId,
+    managerAgentId: assignment.targetAgentId,
+  })
+  return parent
+}
 
 /** One assignment owner, for both temporary identities and permitted same-principal lanes. */
 export const admitGenericWorkerContext = async (
@@ -14,8 +46,13 @@ export const admitGenericWorkerContext = async (
   if (!record.workerAssignment) return null
   const assignment = GenericWorkerAssignmentSchema.parse(record.workerAssignment)
   if (record.targetRunId !== context.run.id || record.targetAgentId !== context.agent.id
-    || record.depth !== 1 || record.status === 'cancelled') {
+    || record.status === 'cancelled') {
     throw new Error('The worker assignment is no longer active.')
+  }
+  const parent = await assertGenericWorkerParent(prisma, record.parentRunId)
+  if (record.depth !== parent.delegationDepth + 1
+    || record.rootRunId !== (parent.delegationRootRunId ?? parent.id)) {
+    throw new Error('The worker assignment depth or root changed.')
   }
   const model = assignment.model
   if (assignment.executionIdentity === 'same_principal') {
