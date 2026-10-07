@@ -90,3 +90,26 @@ for (const disposition of ['paused', 'cancelled', 'settled'] as const) {
     assert.equal(reviews, 0)
   })
 }
+
+test('the ordered effect probe identifies its boundary without settling sibling work', async () => {
+  let completed = 0
+  const observed: Array<'effects' | undefined> = []
+  const result = await runAgenticLoop({ ...base(), dispatchesInOrder: () => true,
+    checkWorkSettled: async boundary => {
+      observed.push(boundary)
+      return boundary !== 'effects' && completed > 0
+    },
+    executeTool: async () => {
+      completed += 1
+      return { output: 'helper admitted', success: true, inputSummary: 'admit helper' }
+    },
+    runInference: async () => ({ outputText: 'Admit both helpers before awaiting their results.', invocations: [],
+      provider: 'openai', model: 'fixture', correlationId: undefined, requestId: 'fixture-sibling-batch',
+      finishReason: undefined, toolCalls: [0, 1].map(index => ({ toolName: 'spawn_subtask', arguments: {},
+        toolCallId: `sibling-${index}` })) }) })
+  assert.equal(completed, 2)
+  assert.equal(observed.filter(boundary => boundary === 'effects').length, 2)
+  assert.equal(result.cancelled, false)
+  assert.notEqual(result.paused, true)
+  assert.equal(result.messages.filter(message => message.role === 'tool').length, 2)
+})
