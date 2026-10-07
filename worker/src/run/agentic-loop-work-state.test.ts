@@ -67,6 +67,28 @@ test('shared root exhaustion during completion review retains the produced answe
   assert.equal(result.finalText, 'I found the packaging requirements.')
 })
 
+for (const ownership of ['ordinary chat', 'explicit Goal'] as const) {
+  test(`${ownership} closes a refused tool batch before the suspended owner can block inference`, async () => {
+    let inferenceCalls = 0
+    const result = await runAgenticLoop({ ...base(),
+      callbacks: { ...base().callbacks, onBudgetExhausted: async () => undefined },
+      runInference: async () => {
+        inferenceCalls += 1
+        return { outputText: 'I checked the available tools.', invocations: [], provider: 'openai',
+          model: 'fixture', correlationId: undefined, requestId: 'root-cap-tool', finishReason: undefined,
+          toolCalls: [{ toolName: 'tool_catalog', arguments: {}, toolCallId: 'catalog-1' }] }
+      },
+      executeTool: async () => {
+        throw new GoalBudgetError('GOAL_TOOL_LIMIT', 'The shared goal tool allowance is exhausted')
+      },
+    })
+    assert.equal(inferenceCalls, 1)
+    assert.equal(result.exhaustedBudget, 'root_allowance')
+    assert.equal(result.finalText, 'I checked the available tools.')
+    assert(result.messages.some(message => message.role === 'tool' && message.toolCallId === 'catalog-1'))
+  })
+}
+
 test('a tool settling its owner retains its closed exchange without another model request', async () => {
   let settled = false
   let requests = 0
