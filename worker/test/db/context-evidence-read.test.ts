@@ -21,6 +21,7 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
   const pipeline = await startMockPipeline({ workers: 0 })
   const scope = await seedScope(pipeline.prisma, 'evidence-range')
   const seeded = await seedRun(pipeline.prisma, scope, 'Preserve this assignment.')
+  const runIds = [seeded.runId]
   try {
     await pipeline.prisma.run.update({ where: { id: seeded.runId }, data: { contextStrategy: 'agent_managed' } })
     await withRunExecutorFence(seeded.runId, async () => {
@@ -79,11 +80,41 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
         sourceReceipts: [currentContextSourceReceipt(context)] })
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId: child.evidenceRef,
         parentEvidenceId: wrong }, 'wrong-call'), /another|not returned/)
+      await pipeline.prisma.run.update({ where: { id: seeded.runId }, data: { goalBudgetRootRunId: seeded.runId } })
+      const next = await seedRun(pipeline.prisma, scope, 'Continue the exact admitted work.')
+      const peer = await seedRun(pipeline.prisma, scope, 'A separate assignment under the same technical root.')
+      runIds.push(next.runId, peer.runId)
+      await pipeline.prisma.run.update({ where: { id: next.runId }, data: {
+        continuationOfRunId: seeded.runId, goalBudgetRootRunId: seeded.runId,
+      } })
+      await pipeline.prisma.run.update({ where: { id: peer.runId }, data: { goalBudgetRootRunId: seeded.runId } })
+      await pipeline.enqueueRun(next.payload)
+      await withRunExecutorFence(next.runId, async () => {
+        assert.equal((await claimRunForExecution(pipeline.prisma, next.runId)).claimed, true)
+        const continued = await loadRunContext(pipeline.prisma, next.payload)
+        assert(continued)
+        const successor = await createRunContextController(pipeline.deps, next.payload, continued)
+        await successor.prepare([cover({ role: 'user', content: 'Continue the exact admitted work.' }, 'direct_prompt')])
+        const oldTail = JSON.parse((await successor.execute({ action: 'evidence', evidenceId, offset: start },
+          'inherited-original')).output)
+        assert(oldTail.text.includes('TAIL Ω-009'))
+        const oldDirectory = JSON.parse((await successor.execute({ action: 'evidence_directory' }, 'old-directory')).output)
+        assert(oldDirectory.refs.length > 0)
+      })
+      await withRunExecutorFence(peer.runId, async () => {
+        assert.equal((await claimRunForExecution(pipeline.prisma, peer.runId)).claimed, true)
+        const separate = await loadRunContext(pipeline.prisma, peer.payload)
+        assert(separate)
+        const sibling = await createRunContextController(pipeline.deps, peer.payload, separate)
+        await sibling.prepare([cover({ role: 'user', content: 'A separate assignment under the same technical root.' },
+          'direct_prompt')])
+        await assert.rejects(sibling.execute({ action: 'evidence', evidenceId }, 'peer-original'), /absent/)
+      })
       await pipeline.prisma.message.update({ where: { id: seeded.messageId }, data: { deletedAt: new Date() } })
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId, offset: start }, 'revoked'), /revoked/)
     })
   } finally {
-    try { await cleanupScope(pipeline.prisma, pipeline.pool, scope, [seeded.runId]) }
+    try { await cleanupScope(pipeline.prisma, pipeline.pool, scope, runIds) }
     finally { await pipeline.stop() }
   }
 })
