@@ -116,6 +116,11 @@ input liability. Unknown capacity, or utility images without that utility model'
 capacity, fail before dispatch; encoded image bytes never substitute for a bound.
 Confirmed technical usage counts uncached input, cache reads, cache writes and
 output exactly once; cached usage is not refunded as unused input liability.
+Inline tool effects reserve active time before dispatch and settle elapsed effect
+time through that same root ledger. A deadline or thrown external effect keeps
+unknown liability and fences further spending. The deadline bounds waiting;
+connectors without an abort interface cannot promise cancellation of an already
+dispatched external effect. No late result is treated as a confirmed receipt.
 
 The agent Activity page links to the existing Sub-agents job view. Its shared
 assignment rows show generic tasks and their receipt state, including partial
