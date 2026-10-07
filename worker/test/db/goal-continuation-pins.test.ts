@@ -14,10 +14,15 @@ for (const lane of ['cloud', 'local'] as const) {
     try {
       const source = await seedRun(prisma, scope, 'Continue the exact admitted assignment.')
       runIds.push(source.runId)
+      const subscription = lane === 'cloud' ? await prisma.modelSubscription.create({ data: {
+        organizationId: scope.organizationId, userId: scope.userId,
+        provider: 'kimi', providerAccountId: randomUUID(), credentialEpoch: 7,
+      } }) : null
       await prisma.run.update({ where: { id: source.runId }, data: {
         triggerMessageId: source.messageId, goalBudgetState: initialGoalBudget(),
         contextStrategy: 'agent_managed', contextPolicyRevision: 'agent-managed:1',
-        outcomeModelProvider: lane === 'cloud' ? 'openai' : 'local', outcomeModel: `pinned-${lane}`,
+        modelSubscriptionId: subscription?.id ?? null,
+        outcomeModelProvider: lane === 'cloud' ? 'subscription/kimi' : 'local', outcomeModel: `pinned-${lane}`,
         modelFundingVersion: randomUUID(), modelSubscriptionEpoch: 7, modelSubscriptionModel: 'exact-model',
         modelContextWindowTokens: 32768,
         ...(lane === 'local' ? { localInferenceBindingId: randomUUID(), localInferenceBindingRevision: 4,
