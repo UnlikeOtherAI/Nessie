@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { inheritRunContextFields } from '@nessie/team-admin'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -6,13 +7,14 @@ import { loadRunCheckpointForRun } from './checkpoint.js'
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import { authorizeContextSources } from './context-source-authority.js'
 import { readContextView, ContextDurabilityError } from './context-state-store.js'
-import { runContextScope } from './context-assignment.js'
+import { receiptsForContextBlocks } from './context-source-dependencies.js'
+import { carriedRunContextBlocks, runContextScope } from './context-assignment.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /** A live reply resumes the exact claimed predecessor before funding or setup can spend. */
 export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext): Promise<void> => {
-  if (!payload.interactive || payload.actorContext.actor.actorType !== 'user'
+  if (context.run.status !== 'pending' || !payload.interactive || payload.actorContext.actor.actorType !== 'user'
     || context.run.continuationOfRunId || context.run.restartOfRunId
     || context.run.delegationInvocationId) return
   const userId = payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId
@@ -30,22 +32,40 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
       runId: context.run.id, threadId: context.run.threadId, ordinaryReplyOnly: true,
     })
     if (!checkpoint) return null
-    const source = await tx.run.findUniqueOrThrow({ where: { id: checkpoint.sourceRunId } })
+    const scope = runContextScope(payload, context)
+    const source = await tx.run.findFirstOrThrow({ where: { id: checkpoint.sourceRunId,
+      agentId: context.agent.id, principalUserId: context.run.principalUserId ?? null,
+      threadId: context.run.threadId, replyRootMessageId: context.replyRootMessageId ?? null,
+      thread: { channel: channelInTeamWhere(scope.team) },
+    } })
+    if (source.id === context.run.id) throw new ContextDurabilityError('A reply cannot resume itself')
+    const rootRunId = source.goalBudgetRootRunId ?? source.delegationRootRunId ?? source.id
+    const root = await tx.run.findFirstOrThrow({ where: { id: rootRunId,
+      thread: { channel: channelInTeamWhere(scope.team) } },
+      select: { goalOwnerKind: true, goalOwnerId: true } })
+    if (root.goalOwnerKind || root.goalOwnerId || context.run.goalBudgetRootRunId
+      && context.run.goalBudgetRootRunId !== rootRunId) {
+      throw new ContextDurabilityError('Reply checkpoint requires its original ordinary technical root')
+    }
     if (source.goalOwnerKind || source.goalOwnerId) {
       throw new ContextDurabilityError('A Goal checkpoint requires its explicit owner resume')
     }
     const view = await readContextView(tx as PrismaClient, source.id)
     if (view) {
-      const scope = runContextScope(payload, context)
-      if (view.manifest.scope.team !== scope.team || view.manifest.scope.principal !== scope.principal) {
+      if (view.manifest.scope.work !== source.id || view.manifest.scope.team !== scope.team || view.manifest.scope.principal !== scope.principal) {
         throw new ContextDurabilityError('Paused work belongs to another actor or selected team')
       }
-      await authorizeContextSources(deps, payload, context, view.sourceReceipts)
+      await authorizeContextSources(deps, payload, context, receiptsForContextBlocks(view, carriedRunContextBlocks(view, true)))
     }
     const inherited = { ...inheritRunContextFields(source, source.id), continuationOfRunId: source.id }
     const updated = await tx.run.updateMany({ where: { id: context.run.id,
-      continuationOfRunId: null, status: { in: ['pending', 'running'] } }, data: inherited })
-    if (updated.count !== 1) throw new ContextDurabilityError('Reply predecessor binding lost its admission race')
+      continuationOfRunId: null, status: 'pending' }, data: inherited })
+    if (updated.count !== 1) {
+      const current = await tx.run.findUniqueOrThrow({ where: { id: context.run.id } })
+      if (current.continuationOfRunId !== source.id || current.goalBudgetRootRunId !== rootRunId) {
+        throw new ContextDurabilityError('Reply predecessor binding lost its admission race')
+      }
+    }
     return inherited
   })
   if (fields) Object.assign(context.run, fields)
