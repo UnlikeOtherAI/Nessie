@@ -173,6 +173,7 @@ started from Nessie.
 | Hosted inference fails before provider execution | AI models → DeepSeek `deepseek-v4-flash` → Test returns HTTP 503, `Ledger reservation runtime key is unavailable for nessie` | DeepSeek research cannot start |
 | Chat error misidentifies infrastructure failure | Designer shows “The model provider is overloaded”; its `run.failed` event contains the Ledger runtime-key error | Retrying or changing a prompt cannot repair this failure |
 | Designer inherited model is not the requested research model | Failed main ledger calls use `openrouter` / `meta/muse-spark-1.3-contributor` | Setup routing must be reported separately from research-model proof |
+| Shared setup model has a further prepaid admission constraint | Ledger's `prepaidRawCostBound` returns null for OpenRouter; UOA may refuse an unbounded prepaid request | Source-confirmed downstream risk, currently masked by the missing runtime key. A credit top-up does not establish PAYG authority; do not silently change funding or the shared agent model. |
 | Memory service is not connected | Apps → Memory reports not set up; production Nessie lacks `NESSIE_REMEMBER_URL` | Durable learned-memory recall cannot be accepted from this deployment |
 | DeepWater rejects the assistant's home as another team | FullSend selected; PA channel's hidden system team differs from its project's owning FullSend team; `resolveBriefOrigin` compares the hidden team | Research from a PA conversation is blocked before a brief is created |
 | Project Research creates a brief but the planner handoff stalls | Nessie brief `757d13f0-b4df-4a97-82e6-277b733354fe`; Ledger scope turn remains dispatching with 21 attempts and no accepted timestamp | No plan, launched report or completed progress card yet |
@@ -201,6 +202,13 @@ produced. A missing Nessie billing runtime credential caused the dispatch loop.
 The cancelled dialog still claimed its planner was replying; the existing
 surface now has a fix undergoing desktop/phone verification. Detailed IDs,
 timestamps and proof limits remain in the DeepWater evidence record.
+
+Repairing the runtime key alone is therefore not a promise that all chat setup
+will work. The hosted Designer currently resolves through OpenRouter, whereas
+the scoped admission repair covers DeepSeek text chat. The account's actual
+UOA funding decision still needs authoritative verification after configuration
+is restored. No shared default, personal funding account or PAYG setting was
+changed to bypass this distinction.
 
 ## Approved ordinary employee scenarios
 

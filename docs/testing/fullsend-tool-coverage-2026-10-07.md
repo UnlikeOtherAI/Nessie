@@ -10,6 +10,8 @@ Each built-in below is deferred behind `tool_catalog`: list capabilities, open i
 
 Actual availability also depends on the organisation registry, agent policy, selected team, live requester, private audience, account grants, provider setup, and run role. PA means Personal Assistant; Designer means an identity-delegated built-in specialist. A configured permission is not proof of remote access. Capability guides and `project_operator` are not callable operations. The PA About count is a role-specific projection, not this static union.
 
+The [production app inventory](fullsend-apps-evidence-2026-10-07.md) separately records 67 Linear and 142 KiloSupport names exposed by their existing connections. DeepCRM advertises 75 capabilities but FullSend has not selected it as the team's CRM, and GitLab has no available catalogue after its connection error. None of these counts is execution proof or a reason to call unrelated live-customer operations.
+
 User prompts must describe ordinary work and must not mention tool names, schemas, discovery actions or API routes. The orchestrator alone authors or revises prompts. Record the first unassisted result and any subsequent ordinary clarification separately. Do not count a coached tool invocation as discoverability success.
 
 ## Scenario groups and acceptance
