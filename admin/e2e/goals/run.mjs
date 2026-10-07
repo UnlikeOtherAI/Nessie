@@ -7,7 +7,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const screenshots = resolve(process.env.NESSIE_GOALS_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'goals')
 await mkdir(screenshots, { recursive: true })
-const server = await startAdmin()
+const server = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   for (const width of [1280, 390]) {
@@ -20,7 +20,7 @@ try {
     await goal.getByRole('button', { name: 'Resume', exact: true }).click()
     await goal.getByRole('button', { name: 'Pause', exact: true }).waitFor()
     await page.getByTestId('revoked').getByRole('button', { name: 'Stop', exact: true }).click()
-    await page.getByTestId('revoked').getByRole('button').waitFor({ state: 'hidden' })
+    await page.getByTestId('revoked').getByRole('button', { name: 'Stop', exact: true }).waitFor({ state: 'hidden' })
     await page.getByTestId('ticket').getByRole('button', { name: 'Pause', exact: true }).waitFor()
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
     await page.screenshot({ path: resolve(screenshots, `goals-${width}.png`), fullPage: true })

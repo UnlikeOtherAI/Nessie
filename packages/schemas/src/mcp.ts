@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CapabilityPurposeDescriptorSchema } from './capability-purpose.js'
 
 /**
  * MCP universal client + connector plugin system — type contracts (Slice B).
@@ -276,6 +277,7 @@ export const McpCatalogEntrySchema = z.object({
   name: z.string().min(1),
   label: z.string().min(1),
   description: z.string().default(''),
+  purposeDescriptor: CapabilityPurposeDescriptorSchema.nullable().optional(),
   protocol: McpCatalogProtocolSchema,
   authMethod: McpCatalogAuthMethodSchema,
   authConfig: McpServerAuthConfigSchema,

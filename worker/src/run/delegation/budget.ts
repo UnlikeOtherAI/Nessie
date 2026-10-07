@@ -139,7 +139,7 @@ export const assertOutcomeJobInferencePrice = async (
 /** Called while holding the root lock, so parallel tool calls cannot exceed fan-out. */
 export const assertDelegationCapacity = async (
   tx: Prisma.TransactionClient,
-  input: { depth: number; parentRunId: string; rootRunId: string; targetAgentId: string },
+  input: { depth: number; parentRunId: string; rootRunId: string; targetAgentId: string; samePrincipal?: boolean },
 ): Promise<void> => {
   if (input.depth > MAX_DELEGATION_DEPTH) throw new Error('This job reached its delegation depth limit.')
   const records = await tx.agentDelegation.findMany({ where: { rootRunId: input.rootRunId } })
@@ -152,7 +152,10 @@ export const assertDelegationCapacity = async (
       where: { id: runId }, select: { agentId: true, delegationInvocationId: true },
     })
     if (!run) break
-    if (run.agentId === input.targetAgentId) throw new Error('A delegation cannot call an agent already supervising this branch.')
+    if (run.agentId === input.targetAgentId && !(input.samePrincipal && input.depth === 1
+      && runId === input.parentRunId && !run.delegationInvocationId)) {
+      throw new Error('A delegation cannot call an agent already supervising this branch.')
+    }
     runId = records.find((record) => record.id === run.delegationInvocationId)?.parentRunId ?? null
   }
   const { reason } = await delegationBudgetState(tx, input.rootRunId)

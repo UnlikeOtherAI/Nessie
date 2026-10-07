@@ -34,7 +34,9 @@ export type RegistryRow = {
     scopeType: string
     scopeId: string
     transportConfig: unknown
+    catalogueRevision?: string | null
     catalogEntry: {
+      purposeDescriptor?: unknown
       label: string
       name: string
       /** Null for an instance-wide entry, which no tenant can author. */
@@ -104,8 +106,9 @@ export const mcpRegistryRowSelect = (agentId: string) => ({
   mcpInstanceId: true,
   mcpInstance: {
     select: {
-      credentialRef: true, scopeType: true, scopeId: true, transportConfig: true,
+      credentialRef: true, scopeType: true, scopeId: true, transportConfig: true, catalogueRevision: true,
       catalogEntry: { select: { label: true, name: true, organizationId: true, visibility: true,
+        purposeDescriptor: true,
         integratedProducts: { select: { slug: true } }, authMethod: true,
         authConfig: true, defaultTransportConfig: true } },
     },

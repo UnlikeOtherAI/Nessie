@@ -84,8 +84,7 @@ import {
   runWebFetchTool,
   runWebSearchTool,
 } from './content-tools.js'
-import { runSpawnSubtaskTool } from './subtask-tools.js'
-import { runAgentSpecialistDelegateTool, runAgentSpecialistStatusTool } from './delegation/tools.js'
+import { dispatchDelegationTool } from './delegation/tools.js'
 import { dispatchOutcomeJobTool } from './outcome-jobs/dispatch.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
@@ -151,6 +150,8 @@ const executeBuiltinToolUncorrected = async (
   if (executorTool) return wrapTool(inputSummary, executorTool)
   const agentTool = agentManagementTool(toolName, args, context)
   if (agentTool) return wrapTool(inputSummary, agentTool)
+  const delegationTool = dispatchDelegationTool(toolName, context, args)
+  if (delegationTool) return wrapTool(inputSummary, delegationTool)
   const outcomeJobTool = dispatchOutcomeJobTool(toolName, context, args)
   if (outcomeJobTool) return wrapTool(inputSummary, outcomeJobTool)
   const connectorTool = connectorManagementTool(toolName, args, context)
@@ -225,10 +226,6 @@ const executeBuiltinToolUncorrected = async (
       )
     case 'agent_peer_delegate':
       return wrapTool(inputSummary, () => runAgentPeerDelegateTool(context, args))
-    case 'agent_specialist_delegate':
-      return wrapTool(inputSummary, () => runAgentSpecialistDelegateTool(context, args))
-    case 'agent_specialist_status':
-      return wrapTool(inputSummary, () => runAgentSpecialistStatusTool(context, args))
     case 'workflow_transform_preview':
       return wrapTool(inputSummary, () =>
         runWorkflowTransformPreviewTool(
@@ -467,13 +464,6 @@ const executeBuiltinToolUncorrected = async (
       )
     case 'document_read':
       return wrapTool(inputSummary, () => runDocumentReadTool(String(args.query ?? '')))
-    case 'spawn_subtask':
-      return wrapTool(inputSummary, () =>
-        runSpawnSubtaskTool(context, {
-          role: args.role,
-          task: args.task,
-        }),
-      )
     case 'deep_water_run_update':
       return wrapTool(inputSummary, () => runDeepWaterRunUpdateTool(context, args))
     case 'comms_connect_card':

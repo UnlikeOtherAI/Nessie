@@ -3910,6 +3910,9 @@ model AgentDelegation {
   returnThreadId           String    @map("return_thread_id") @db.Uuid
   dependencies             Json      @default("[]")
   rootAgentLimits          Json?     @map("root_agent_limits")
+  /// Generic assignment configuration, captured from the resolved parent run.
+  workerAssignment         Json?     @map("worker_assignment")
+  workerResult             Json?     @map("worker_result")
   continuationRunId        String?   @map("continuation_run_id") @db.Uuid
   deliveredAt              DateTime? @map("delivered_at")
   createdAt                DateTime  @default(now()) @map("created_at")
@@ -5862,6 +5865,7 @@ model McpCatalogEntry {
   label                  String
   description            String
   protocol               McpCatalogProtocol
+  purposeDescriptor      Json?                @map("purpose_descriptor")
   authMethod             McpCatalogAuthMethod @map("auth_method")
   authConfig             Json                 @default("{}") @map("auth_config")
   defaultTransportConfig Json                 @default("{}") @map("default_transport_config")
@@ -6342,6 +6346,7 @@ model McpServerInstance {
   credentialRef             String?                 @map("credential_ref")
   transportConfig           Json                    @default("{}") @map("transport_config")
   discoveredTools           Json                    @default("[]") @map("discovered_tools")
+  catalogueRevision         String?                 @map("catalogue_revision")
   /// This connection's tools are default-OFF and need an explicit per-agent
   /// grant (`worker` `isExposed`). Set when the App Store creates the
   /// connection, because installing an app and letting an agent use it are two
