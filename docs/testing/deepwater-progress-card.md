@@ -1,14 +1,16 @@
 # DeepWater progress card
 
 The existing research chat card, Knowledge research row and brief dialog own
-research progress. The requested stages are Search, Research, Compile summary
-and Compile final report. A summary-only request has three stages. Saved
+research progress. The requested stages are Setup, Search, Research, Compile
+summary and Compile final report. A summary-only request has four stages.
+Setup describes actual preparation and planning before source acquisition; it
+requires upstream evidence like every other stage. Saved
 summaries remain reachable while the final report is compiled and after its
 failure or cancellation, subject to the existing viewer authority.
 
 ## Preview
 
-The existing research-brief fixture accepts `?stagePreview=search`, `research`,
+The existing research-brief fixture accepts `?stagePreview=setup`, `search`, `research`,
 `summary`, `overlap`, `final`, `completed`, `summary-only`, `failed` or `cancelled`.
 It renders the shared stage list with mock state; opening a summary uses the
 shared dialog and Markdown renderer. This preview does not prove backend
@@ -21,6 +23,8 @@ in every state that carries one. `RESEARCH_CARD_SCREENSHOT_DIR` optionally
 keeps screenshots outside a disposable checkout. The preview contains no
 timer-generated progress. Stages render independently: multiple stages may
 be active together, and an active stage never implies earlier stages finished.
+The badge names the active work, including final compilation while the saved
+summary remains available.
 
 The focused rendering and reconciliation gate is
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/admin --concurrency=2`.
