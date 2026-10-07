@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { ModelConfigSchema } from '@nessie/config'
+
 import Fastify, { type FastifyReply } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import {
@@ -231,7 +233,9 @@ const withApp = async (run: (call: Call, context: Harness) => Promise<void>) => 
     return false
   }
   const deps = {
-    config: { model: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' } },
+    config: { model: ModelConfigSchema.parse({
+      provider: 'openai', apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai',
+    }) },
     isAgentAccessibleToActor: async (_context: AuthorizedActionContext, agentId: string) =>
       agentId !== hiddenAgentId,
     ledgerIdentity: null,
