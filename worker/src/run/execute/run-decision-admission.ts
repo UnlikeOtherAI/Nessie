@@ -43,7 +43,8 @@ export const createAdmittedRunDecision = (
   const poll = startCancellationPoll({ always: true, documentStream: undefined, prisma,
     runId: context.run.id, onCancelled: () => cancellation.abort(new Error('Run cancelled')) })
   try {
-    const result = await client.evaluate({ ...input, state, signal: cancellation.signal,
+    const result = await client.evaluate({ ...input, state,
+      signal: AbortSignal.any([cancellation.signal, AbortSignal.timeout(reservation.maxActiveMs)]),
       onBeforeRequest: async (wire) => {
         try {
           if (wire.body !== body) throw new Error('The finite decision request changed after admission.')
