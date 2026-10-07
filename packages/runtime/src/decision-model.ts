@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import type { WorkflowClassifierProviderAnswer, WorkflowClassifierQuestion } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -198,6 +198,9 @@ export const createLedgerDecisionClient = (options: {
       invocationId: randomUUID(), requestId, provider: JEV_LEDGER_SERVICE,
       model: result.model ?? DECISION_MODEL_ID, operationType: 'other',
       usage: result.usage, latencyMs: Date.now() - startedAt,
+      metadata: { utilityPurpose: 'decision', wireProtocol: 'jev_evaluate',
+        providerInputBodyHash: createHash('sha256').update(input.body).digest('hex'),
+        providerInputBodyBytes: new TextEncoder().encode(input.body).length },
     }], attribution).catch(() => undefined)
     await input.onUsage?.(result.usage)
     return result.answers

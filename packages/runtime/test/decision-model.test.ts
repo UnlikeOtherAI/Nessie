@@ -53,6 +53,9 @@ test('Ledger evaluation preserves enum options, signed attribution, and input/ou
     }),
     recordUsage: async (invocations, attribution) => {
       assert.equal(invocations[0]?.provider, 'vercel')
+      assert.equal(invocations[0]?.metadata?.['utilityPurpose'], 'decision')
+      assert.equal(invocations[0]?.metadata?.['wireProtocol'], 'jev_evaluate')
+      assert.match(String(invocations[0]?.metadata?.['providerInputBodyHash']), /^[a-f0-9]{64}$/)
       assert.deepEqual(invocations[0]?.usage, { inputTokens: 300, outputTokens: 32 })
       assert.equal(attribution.actorId, 'user')
       metered = true
