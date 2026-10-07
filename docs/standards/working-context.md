@@ -54,3 +54,9 @@ Policy evolution remains inactive until finite, frozen paired evaluation and
 heldout gates pass with whole learning costs included. Source tests, database
 proof, browser proof and live-provider economics are separate acceptance tiers in
 [the delivery ledger](../plans/2026-10-07-goals-context-delivery.md).
+
+A worker reporting `needs_capability` closes and durably admits its report
+exchange before parking with `{workerAssignmentId}`. The owning parent may extend
+its permitted discovery through the one existing suspension/resume service. It
+gets no new grants, model or budget. The wait writes a bounded machine-owned note
+without a paid utility call; source-gated working state remains in the manifest.
