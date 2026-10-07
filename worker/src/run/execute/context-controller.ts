@@ -107,6 +107,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       view ? receiptsFor(view) : [currentContextSourceReceipt(context)])
   }
   const save = async (next: StoredContextView): Promise<void> => {
+    next.sourceReceipts = [...new Map(next.sourceReceipts.map(receipt => [hashJsonValue(receipt), receipt])).values()]
     const spans = new Map((next.spanSources ?? []).map(span => [span.source.id, span]))
     for (const block of next.manifest.blocks) {
       block.evidenceRef ??= await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
