@@ -64,6 +64,8 @@ test('review labels and format diagnostics reach the first durable metering writ
   }
   const originalFetch = globalThis.fetch
   const requestModels: string[] = []
+  let rejectProvider = false
+  const diagnosticSecret = `sk-${'x'.repeat(48)}`
   globalThis.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     assert.ok(url.startsWith(`${server.url}/`), 'inference must stay on the mock provider')
@@ -71,6 +73,9 @@ test('review labels and format diagnostics reach the first durable metering writ
       const body = JSON.parse(init.body) as { model?: string }
       if (body.model) requestModels.push(body.model)
     }
+    if (rejectProvider) return new Response(JSON.stringify({ error: {
+      message: `Primary fixture rejection ${diagnosticSecret}`, type: 'invalid_request_error', code: 'invalid_request',
+    } }), { status: 400, headers: { 'content-type': 'application/json' } })
     const response = await originalFetch(input, init)
     if (!response.headers.get('content-type')?.includes('application/json')) return response
     const body = await response.json() as { usage?: { prompt_tokens_details?: { cached_tokens: number } } }
@@ -80,7 +85,7 @@ test('review labels and format diagnostics reach the first durable metering writ
   t.after(() => { globalThis.fetch = originalFetch })
   // Production captures configuration on import; bind it to this test server first.
   const { createRunInference } = await import('./run-inference.js')
-  type Row = { inferenceInvocationId: string; totalTokens: number; metadata: Record<string, unknown> }
+  type Row = { inferenceInvocationId: string; totalTokens: number | null; metadata: Record<string, unknown> }
   const ledger = new Map<string, Row>()
   let technicalBudget = { limits: { maxTokens: 500_000, maxCalls: 1000,
     maxToolCalls: 2000, maxActiveMs: 2_700_000, maxWallMs: 2_700_000 },
@@ -170,6 +175,31 @@ test('review labels and format diagnostics reach the first durable metering writ
   assert.equal(requestModels.length, requestsBeforeContention, 'held capacity cannot dispatch or downgrade')
   assert.equal(ledger.size, 5)
   technicalBudget.reservations.pop()
+  rejectProvider = true
+  const requestsBeforeFailure = requestModels.length
+  const { callInferenceWithRetry } = await import('../inference-retry.js')
+  let primary: Error & { invocation?: InvocationRecord; rootInferenceUsageUnknown?: boolean } | undefined
+  await assert.rejects(callInferenceWithRetry(messages, msgs => inference.runMain(msgs, []),
+    { remaining: 6, total: 6 }, 1000), error => {
+    assert(error instanceof Error)
+    primary = error
+    assert.match(error.message, /Primary fixture rejection/)
+    assert(!error.message.includes(diagnosticSecret))
+    return true
+  })
+  assert.equal(requestModels.length, requestsBeforeFailure + 1, 'unknown liability never retries or reviews')
+  assert.equal(primary?.rootInferenceUsageUnknown, true)
+  assert(primary?.invocation)
+  assert.deepEqual(primary.invocation.usage, {}, 'unknown usage stays unknown rather than fabricated zero')
+  const failed = ledger.get(primary.invocation.invocationId)!
+  assert.equal(failed.totalTokens, null)
+  assert.match(String(failed.metadata.errorMessage), /Primary fixture rejection/)
+  assert(!JSON.stringify(failed.metadata).includes(diagnosticSecret))
+  assert.equal(ledger.size, 6, 'the failed physical request reaches the canonical ledger before throwing')
+  await persistInvocationLedgerEvents(prisma, { actorContext: payload.actorContext,
+    agentId: context.agent.id, runId: context.run.id, invocations: [primary.invocation] })
+  assert.equal(ledger.size, 6, 'terminal recovery cannot duplicate the failed request')
+  assert.equal((technicalBudget.reservations.at(-1) as { state: string }).state, 'unknown')
 })
 
 test('a local-device pin cannot fall through to the Ledger provider resolver', async () => {

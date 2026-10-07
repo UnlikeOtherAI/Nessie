@@ -5,6 +5,7 @@ import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
 import {
   attributionFromActorContext,
+  redactDetectedSecrets,
   EMPTY_TOOL_CATALOG_SNAPSHOT,
   type InferenceResult,
   type JsonObjectResponseFormat,
@@ -21,7 +22,7 @@ import {
 } from '@nessie/schemas'
 import { KB_DOCUMENT_COMPOSE_TOOL_ID } from '@nessie/runtime'
 import type { DelegateToolResultCapture } from '../delegate.js'
-import { buildDirectRoute, runInferenceGraph, type PrepareProviderMessages } from '../inference.js'
+import { buildDirectRoute, persistInvocationLedgerEvents, runInferenceGraph, type PrepareProviderMessages } from '../inference.js'
 import {
   startCancellationPoll,
 } from './document-cancel-poll.js'
@@ -422,6 +423,21 @@ export const createRunInference = (
       if (rootRunId && reserved) await settleRootInference(deps.prisma, {
         rootRunId, invocationId: reservationId, status: 'unknown',
       })
+      if (error instanceof Error) {
+        error.message = redactDetectedSecrets(error.message).slice(0, 2_000)
+        if (rootRunId && reserved) Object.assign(error, { rootInferenceUsageUnknown: true })
+        const failure = error as Error & { invocation?: InvocationRecord }
+        if (failure.invocation) {
+          const invocation = { ...failure.invocation, metadata: { ...failure.invocation.metadata,
+            ...(typeof failure.invocation.metadata?.errorMessage === 'string'
+              ? { errorMessage: redactDetectedSecrets(failure.invocation.metadata.errorMessage).slice(0, 2_000) } : {}),
+            ...(utilityOptions?.utilityPurpose ? { utilityPurpose: utilityOptions.utilityPurpose } : {}),
+          } }
+          failure.invocation = invocation
+          await persistInvocationLedgerEvents(deps.prisma, { actorContext: payload.actorContext,
+            agentId: context.agent.id, runId: context.run.id, invocations: [invocation] })
+        }
+      }
       throw error
     }
   }

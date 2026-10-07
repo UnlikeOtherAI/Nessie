@@ -156,3 +156,11 @@ self-edge; their exact run opens through the existing Run details dialog. The
 coordinator node keeps its own status and run when a same-principal child changes.
 The authenticated activity socket invalidates entitled job snapshots on run changes;
 the old five-second job poller is removed.
+
+Failed physical provider requests retain their original invocation in the same
+idempotent ledger before the error leaves the inference boundary. Unknown usage
+remains unknown, and the root reservation retains its liability. Such failures
+reach failed-run handling directly: neither a paid retry nor an answer-shaped
+synthetic error may start completion review and hide the primary diagnostic.
+Primary error text and ledger diagnostic text use the existing secret redactor
+and bounded message size; credentials and full provider bodies are not logged.
