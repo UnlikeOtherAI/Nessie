@@ -208,8 +208,8 @@ export const executeStage = async (
     stage: RouteStage
     stageIndex: number
     stream: boolean
-    // Sets an explicit operational ceiling for bounded utility work. Main
-    // conversational calls leave this absent and rely on provider defaults.
+    // The caller's real root/purpose allowance. Advertised completion capacity
+    // may only narrow it. Calls without an allowance omit optional fields.
     maxOutputTokensOverride?: number
     admittedOutputCapacity?: InferenceOutputCapacity
     toolChoice?: 'auto' | 'none' | 'required'
