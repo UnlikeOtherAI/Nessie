@@ -169,10 +169,12 @@ test('root navigation keeps the selected Finder view and sort', () => {
 
 test('returning to the Knowledge root route clears the previously selected root', () => {
   const page = readSource('../src/pages/KnowledgeBasePage.tsx')
+  const directory = readSource('../src/components/features/knowledge/useKnowledgeRootDirectory.ts')
 
-  assert.match(page, /pathname !== '\/knowledge-base'/)
-  assert.match(page, /selectedRoot !== null \|\| activeProductView !== undefined/)
-  assert.match(page, /selectVirtual\(null\)/)
+  assert.match(page, /useKnowledgeRootDirectory\(\{/)
+  assert.match(directory, /pathname !== '\/knowledge-base'/)
+  assert.match(directory, /selectedRoot !== null \|\| activeProductView !== undefined/)
+  assert.match(directory, /selectVirtual\(null\)/)
 })
 
 test('every folder view renders the shared inline folder row in place', () => {
