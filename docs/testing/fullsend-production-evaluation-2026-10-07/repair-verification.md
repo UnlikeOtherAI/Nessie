@@ -100,6 +100,19 @@ bytes have not been checked. No new paid DeepWater run was started.
 
 ### Earlier parallel repair and app checks
 
+The unchanged opening-dependencies request was rerun in fresh conversation
+`22ebccc0-6f06-41e1-8b5f-c292110ca126`, message
+`f43e71df-5408-4872-88af-1618432f09cb`, run
+`312b26b7-ab60-4946-8461-c0a917fae014`. It completed with one V4 Flash main
+call, zero tool calls and no persisted to-do. It invented a floor-plan to
+checklist to linen-volume chain and offered tracking only as a next step.
+The persisted context contains both the existing tracking pointer and its
+missing-input instruction, so this is a model behavior failure despite admitted
+guidance. Root revised that existing pointer to distinguish real deliverables
+from planning steps and require useful tracking before replying. No permissions
+or deterministic intent matching changed. The same request needs a fresh
+post-deployment retest; no behavioral pass is claimed for the prompt edit.
+
 Integration branch `codex/fullsend-parallel-worker-acceptance` contains the
 reviewed worker accounting/history, conversation UI and MCP connection fixes.
 Combined revision `766baf5b3` includes the rendered auth regression, coherent

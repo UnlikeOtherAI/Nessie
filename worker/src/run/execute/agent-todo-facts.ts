@@ -12,9 +12,10 @@ import {
 import type { AgentTodoPromptFacts } from '@nessie/team-admin'
 
 const TODO_FACTS_HEADING = 'To-do facts:'
-const TODO_CAPABILITY_POINTER = 'When authorized work needs tracking across steps or turns, '
-  + 'use To-dos through `tool_catalog` to start or reuse a checklist as you work. '
-  + 'Keep missing inputs pending; do not invent dependencies or mark unfinished work complete.'
+const TODO_CAPABILITY_POINTER = 'Use To-dos through `tool_catalog` to start or reuse tracking '
+  + 'for authorized multi-step work before replying, rather than offering to make it later. '
+  + 'Track the person\'s unfinished deliverables, not your steps for writing a plan. '
+  + 'Keep missing inputs pending, preserve only stated dependencies, and complete a step only when its deliverable is done.'
 const ACTIVE_TEMPLATES_HEADING = 'Active templates:'
 const OPEN_INSTANCES_HEADING = 'Open instances:'
 const PROPOSAL_DRAFTS_HEADING = 'Proposal drafts:'
