@@ -86,6 +86,8 @@ export type AgenticToolResult = {
 }
 
 export type BuiltinToolRuntimeContext = {
+  signal?: AbortSignal
+  expiresBy?: Date
   subscriptionSecrets?: SubscriptionSecretStore | null
   agentId: string
   agentKind: 'personal_assistant' | 'shared'

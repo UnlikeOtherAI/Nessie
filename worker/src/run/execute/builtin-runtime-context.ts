@@ -10,6 +10,8 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  * are never derived from a model-provided tool payload.
  */
 export type GmailSendAuthorization = {
+  signal?: AbortSignal
+  expiresBy?: Date
   disclosureShareAuthorized?: true
   gmailDraftSendApproved?: true
   gmailDraftSendStandingAuthorized?: true
@@ -108,12 +110,14 @@ export const createBuiltinToolExecutor = ({
     toolActorContext: ToolActorContext,
     toolCallId: string,
     authorization?: GmailSendAuthorization,
-  ) =>
-    collectToolOriginalOutputs(() => executeBuiltinTool(
+  ) => {
+    authorization?.signal?.throwIfAborted()
+    return collectToolOriginalOutputs(() => executeBuiltinTool(
       toolName,
       args,
       buildContext(toolActorContext, toolCallId, authorization),
     ))
+  }
 
   return {
     execute,

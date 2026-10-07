@@ -79,6 +79,7 @@ export type DelegateExecuteContext = {
     toolActorContext: ToolActorContext,
     gmailDraftSendApproved?: true,
     gmailDraftSendStandingAuthorized?: true,
+    signal?: AbortSignal, expiresBy?: Date,
   ) => Promise<AgenticToolResult>
   builtinNames: ReadonlySet<string>
   recordMcpGuidePage?: (output: string) => Promise<void>
@@ -236,6 +237,7 @@ export const runDelegate = async (
           authorization.toolActorContext,
           authorization.gmailDraftSendApproved,
           authorization.gmailDraftSendStandingAuthorized,
+          effectSignal, expiresBy,
         )
         return dispatch()
       }
