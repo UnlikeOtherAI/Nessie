@@ -8,7 +8,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 const states = ['search', 'research', 'summary', 'overlap', 'final', 'completed', 'summary-only', 'failed', 'cancelled']
 const shots = resolve(process.env.RESEARCH_CARD_SCREENSHOT_DIR ?? resolve(REPO_ROOT, '.evidence/research-card-preview'))
 await mkdir(shots, { recursive: true })
-const server = await startAdmin({ reuseExisting: false })
+const server = await startAdmin({ reuseExisting: process.env.RESEARCH_CARD_USE_PREVIEW === '1' })
 const browser = await launchBrowser()
 try {
   for (const width of [1280, 390]) {
