@@ -56,7 +56,9 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Record initial failures with durable run ids and zero-tool-call evidence.
 - [x] Verify the live credit top-up: 100,000 added, 211 corrected usage, 99,789 remaining.
 - [x] Restore the existing Nessie-to-UOA billing reservation configuration; host installation, parsed configuration and Ledger readiness verified at 14:43 UTC.
-- [ ] Verify prepaid DeepSeek admission supports the real agentic request shape.
+- [x] Verify prepaid DeepSeek admission for real main chat/tool requests;
+  `ae9c6be5` made five successful DeepSeek V4 Flash calls on deployed `03b4f698d`.
+  Parallel worker accounting and subsequent-turn replay failed separately.
 - [ ] Select DeepSeek V4 Flash for each researcher and prove actual main calls.
 - [ ] Prove failures do not silently switch provider, model or billing account.
 
@@ -70,7 +72,11 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Save a sourced report in Documents; reopen it and update it through chat.
 - [ ] Create an Excel spreadsheet in Documents with researched values/formulas.
 - [ ] Export/reopen the spreadsheet and independently reconcile the totals.
-- [ ] Render a data-entry form; validate, submit and recover its saved state.
+- [x] Render a data-entry form, reject an empty submission, save fictional
+  values and recover its answered state after reload (`1fb8a4de`).
+- [ ] Give field-specific validation guidance and complete the agent's
+  follow-up after form submission; the current generic error and DeepSeek
+  history rejection remain defects.
 - [ ] Render secure secret capture; save a synthetic trial value through it.
 - [ ] Verify saved secret metadata and absence of the value from chat/receipts.
 - [ ] Create, display and update durable to-dos; verify done/pending states.
@@ -178,7 +184,9 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [x] Remove stale planner activity after cancellation; desktop/phone browser suite passed; deployed.
 - [x] Retest the corrected DeepWater doorway; record the remaining terminal-delivery delay separately.
 - [ ] Resolve the DeepWater terminal-delivery delay (deferred).
-- [ ] Correct DeepSeek prepaid admission and current tariff evidence without billing bypass.
+- [x] Correct the DeepSeek request bound without billing bypass; main calls
+  and an agent-generated form now execute. Subsequent-turn compatibility is
+  a separate outstanding repair.
 - [x] Verify the integrated Nessie fixes with targeted code checks and rendered flows on Windows Minis.
 - [ ] Give every tool a result or a precise applicability/prerequisite disposition.
 - [x] Audit every requested requirement against actual evidence and remaining gaps; live acceptance remains incomplete.
@@ -620,6 +628,36 @@ actual versioned candidate/promotion with independent fresh-task evidence.
 If background learning is disabled or its evidence is inaccessible, record that
 precisely rather than silently enabling it or calling memory policy evolution.
 
+## Live retest after PR #1148
+
+Main `03b4f698d89bc927dc596920d8c4f50018c2dcd7` passed CI
+`37653232329` on its third attempt. All substantive first-attempt jobs passed,
+but GitHub failed the queued aggregate job; its individual retry had a startup
+failure. The full retry passed. Deploy `37657530367` succeeded, and API,
+worker, admin and public-web containers plus public API health were verified
+before the unchanged Hotel and Packaging requests were sent at 17:22 UTC.
+
+| Case | Observed result and durable evidence |
+| --- | --- |
+| Hotel's unchanged long-work request | Run `ae9c6be5-9d70-42f8-b564-0bff04db42d2` made five successful main calls on `deepseek/deepseek-v4-flash`, discovered web/delegation tools and attempted three parallel `delegate` calls without being told to delegate. All three failed; two reported unknown execution usage and one exhausted child capacity. The parent stopped honestly and created no Goal. This proves spontaneous selection, not completed research or inherited worker routing. Two child ledger labels say `deepseek-flash`; their exact requested route remains under investigation. |
+| Ordinary form follow-up in that conversation | Run `a1637635-62a6-4253-a337-45722e28203a` failed on its first main request, before tools: DeepSeek required missing `reasoning_content` in prior assistant history. Original message and failure remain intact. |
+| Same form request in a fresh conversation | Thread `e86339b4-8679-4020-9114-6f40bf6d5c07`, run `6e7136d5-4210-4597-a046-527d07259b51`, produced card `1fb8a4de-ff56-468c-85cc-0db459dea302`. Empty submission was rejected with a generic error. Fictional property, 600 kg/week, £900/week, Monday/Wednesday/Friday and a no-contact note were saved at 17:38 UTC. Database readback and reload verified the immutable answered card. The generated reply thread then hit the same DeepSeek rejection, so continuation is not a pass. |
+| Packaging's unchanged setup request | Run `92e4d1ee-bfbd-4a40-81eb-3bf46597be17` used selective reference groups and real `agent_tool_catalog` calls, avoiding the former repeated full-reference paging failure. It then timed out during inference before posting a proposal or creating an agent. The ordinary recovery message “Please try again.” was sent separately; it is not a rewritten baseline. |
+
+The form request was: “Can you put a short form in this chat so our hotel
+manager can give you the laundry details? Ask about weekly linen volume,
+budget and collection days.” This explicit capability probe is separate from
+the initial uncoached business request.
+
+Nessie PR [#1149](https://github.com/UnlikeOtherAI/Nessie/pull/1149) merged
+as `64aad9507561e286414caadd453236ab86848ffe` after all required checks.
+The push-triggered deploy `37659642426` actually shipped `03b4f698d` again;
+its successful event title is not proof that the memory-token change is live.
+Remember's independent source review found stale pending-index authority,
+read-grant SQL mutation authority and a stale published OpenAPI schema; all
+three require correction before that source tranche is submitted. Production
+memory remains disabled and its migration ceiling remains 010.
+
 ## Completion criteria
 
 Supplementary regressions ran on Windows Minis at
@@ -635,9 +673,10 @@ fixed oracles. They establish controller invariants, not live model quality,
 production recall or measured self-improvement. The wider worker learned-recall
 database integration was not run in this supplemental set.
 
-The integration audit found no successful researcher-creation run, no executed
-tool workflow, no DeepWater report and no proved memory improvement. Those
-requirements remain open above. Source fixes cover model-picker recovery,
+The current audit verifies Hotel researcher creation, actual main DeepSeek
+calls and a generated form with persisted answers. It does not yet verify a
+completed research workflow, successful workers, a DeepWater report or memory
+improvement. Those requirements remain open above. Source fixes cover model-picker recovery,
 DeepSeek wire compatibility, truthful terminal billing errors, same-team
 DeepWater origins and cancelled-card rendering. The separate Ledger branch
 owns tariff admission, exact cache accounting and planner dispatch refusal.
