@@ -80,8 +80,9 @@ export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
       content: message.content, messageId: message.id, role: 'assistant',
       ...(message.basis.length ? { restricted: true } : {}),
     })
-    return result('update_goal', { answerMessageId: message.id,
-      next: 'Name each satisfied criterion with evidence kind answer and this persisted messageId, then complete.' })
+    return { ...result('update_goal', { answerMessageId: message.id,
+      next: 'Name each satisfied criterion with evidence kind answer and this persisted messageId, then complete.' }),
+    deliveredToConversation: true }
   }
   const update = { ...args }
   delete update.owner
