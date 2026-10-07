@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { Icon } from '../../primitives/icons/Icon'
 
-export type ResearchStageState = 'pending' | 'active' | 'completed' | 'stopped'
+export type ResearchStageState = 'pending' | 'active' | 'completed' | 'failed' | 'skipped'
 export type ResearchStage = {
   id: string
   label: string
   state: ResearchStageState
+  stateLabel: string
   action?: ReactNode
 }
 
@@ -23,10 +24,11 @@ export const ResearchStages = ({ stages }: { stages: ResearchStage[] }) => (
         <span className={stage.state === 'pending' ? 'text-[color:var(--tx3)]' : 'text-[color:var(--accent)]'}>
           {stage.state === 'completed' ? <Icon name="check" /> : stage.state === 'active' ? (
             <Icon className="animate-spin motion-reduce:animate-none" name="loader" />
-          ) : <Icon name={stage.state === 'stopped' ? 'circleAlert' : 'clock'} />}
+          ) : <Icon name={stage.state === 'failed' ? 'circleAlert' : 'clock'} />}
         </span>
         <span className={stage.state === 'pending' ? 'text-[color:var(--tx3)]' : 'text-[color:var(--tx)]'}>
           {stage.label}
+          <span className="sr-only">: {stage.stateLabel}</span>
         </span>
         {stage.action ? <span className="ml-auto">{stage.action}</span> : null}
       </li>
