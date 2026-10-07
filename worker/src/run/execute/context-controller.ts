@@ -19,7 +19,8 @@ import {
 import { coverProviderInputComponent, providerInputAdapterOf } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
-const EditSchema = z.object({ expectedRevision: z.number().int().nonnegative(), blocks: z.array(z.discriminatedUnion('type', [
+const EditSchema = z.object({ expectedRevision: z.number().int().nonnegative(),
+  blocks: z.array(z.discriminatedUnion('type', [
   z.object({ type: z.literal('retain'), id: z.string().min(1) }).strict(),
   z.object({ type: z.literal('note'), content: z.string().min(1) }).strict(),
   z.object({ type: z.literal('span'), sourceId: z.string().min(1), start: z.number().int().nonnegative(),
@@ -82,7 +83,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       goal = current
       for (const block of current.admittedBlocks) {
         context.consumedSources.addAll(block.sourceLineage.basis)
-        for (const source of block.sourceLineage.privateSources) context.consumedSources.addPrivateConversationSource(source)
+        for (const source of block.sourceLineage.privateSources) {
+          context.consumedSources.addPrivateConversationSource(source)
+        }
       }
     }
   }
@@ -102,7 +105,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         payload: { id: block.id, messages: block.messages }, sourceReceipts: next.sourceReceipts })
       const content = block.messages.map(message => message.content ?? '').join('\n')
       spans.set(`block:${block.id}`, { source: { id: `block:${block.id}`, version: block.hash,
-        hash: hashContextContent(content) }, dependencies: block.sources, evidenceRef: block.evidenceRef, length: content.length })
+        hash: hashContextContent(content) }, dependencies: block.sources, evidenceRef: block.evidenceRef,
+          length: content.length })
     }
     // PostgreSQL JSONB reorders object keys and drops undefined properties. Seal the
     // same JSON representation that will actually survive a restart, after evidence references exist.
@@ -119,7 +123,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     for (const group of groupMessages(messages)) {
       const adapter = providerInputAdapterOf(group[0]!)
       if (group.some(message => !providerInputAdapterOf(message))) throw new ContextDurabilityError('Unclassified context admission')
-      const platform = group[0]!.role === 'system' && ['prompt_system', 'global_catalogue', 'wind_down', 'loop_instruction']
+      const platform = group[0]!.role === 'system' && ['prompt_system', 'global_catalogue', 'wind_down',
+        'loop_instruction']
         .includes(adapter ?? '')
       const protectedRequest = offset === request || adapter === 'steering_message' || adapter === 'direct_prompt'
       const normalizedRaw: ProviderMessage[] = group.map(message => message.role === 'system' && !platform
@@ -142,12 +147,14 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     const receipt = currentContextSourceReceipt(context)
     const attached = await goalAttachedInstructionContext(deps, payload, context, goal, scope)
     const blocks = [...attached.blocks, ...goalContextBlocks(goal, scope, [receipt])]
-      .filter(block => !view!.manifest.blocks.some(existing => existing.id === block.id && existing.hash === block.hash))
+      .filter(block => !view!.manifest.blocks.some(existing => existing.id === block.id
+        && existing.hash === block.hash))
     if (!blocks.length) return
     const priorProjection = view.priorProjection ?? lastProjection
       ?? { hash: messageHash(projected(view.manifest)), length: projected(view.manifest).length }
     await save({ ...view, goalRevision: goal.revision, priorProjection,
-      sourceReceipts: [...view.sourceReceipts, ...attached.sourceReceipts, receipt], manifest: createContextManifest({ ...view.manifest,
+      sourceReceipts: [...view.sourceReceipts, ...attached.sourceReceipts, receipt],
+        manifest: createContextManifest({ ...view.manifest,
         revision: view.manifest.revision + 1, blocks: [...view.manifest.blocks, ...blocks] }) })
   }
   context.admitProviderContext = async messages => {
@@ -156,7 +163,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     await authorize(view)
     const missing = view.manifest.blocks.filter(block => block.retention === 'protected' && block.kind !== 'directory'
       && !groupMessages(messages).some(group => messageHash(group) === block.hash))
-      .flatMap(block => block.messages.map(message => coverProviderInputComponent(structuredClone(message), 'managed_view')))
+      .flatMap(block => block.messages.map(message => coverProviderInputComponent(structuredClone(message),
+        'managed_view')))
     if (!missing.length) return messages
     // Keep native platform instructions at the front and exact admitted requirements before working input.
     const firstData = messages.findIndex(message => message.role !== 'system')
@@ -175,7 +183,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const inheritedBlocks = (inherited?.blocks ?? []).filter(block => !goals.some(next => next.id === block.id))
       const blocks = [...incoming.filter(block => block.retention === 'protected'), ...inheritedBlocks,
         ...goals, ...incoming.filter(block => block.retention !== 'protected')]
-      await save({ version: 1, ...(goal ? { goalRevision: goal.revision } : {}), manifest: createContextManifest({ revision: 1, strategy, scope, blocks,
+      await save({ version: 1, ...(goal ? { goalRevision: goal.revision } : {}),
+        manifest: createContextManifest({ revision: 1, strategy, scope, blocks,
         policyRevision: context.run.contextPolicyRevision ?? `${strategy}:1` }), sourceReceipts: sources,
         priorProjection: { hash: messageHash(messages), length: messages.length } })
     } else {
@@ -184,7 +193,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       }
       const candidates = [view.priorProjection, lastProjection, {
         hash: messageHash(projected(view.manifest)), length: projected(view.manifest).length }]
-      const prior = candidates.find(candidate => candidate && messageHash(messages.slice(0, candidate.length)) === candidate.hash)
+      const prior = candidates.find(candidate => candidate && messageHash(messages.slice(0,
+        candidate.length)) === candidate.hash)
       if (!prior) throw new ContextDurabilityError('Working transcript does not match its durable admitted revision')
       const appended = messages.slice(prior.length)
       if (appended.length || view.priorProjection) {
@@ -197,7 +207,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       }
     }
     await authorize(view!)
-    const result = projected(view!.manifest).map(message => coverProviderInputComponent(structuredClone(message), 'managed_view'))
+    const result = projected(view!.manifest).map(message => coverProviderInputComponent(structuredClone(message),
+      'managed_view'))
     lastProjection = { hash: messageHash(result), length: result.length }
     return result
   }
@@ -208,7 +219,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const span = view?.spanSources?.find(item => item.source.id === selection.sourceId)
       if (!span) throw new ContextDurabilityError('Span names an unadmitted source')
       const evidence = await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
-        evidenceId: span.evidenceRef, authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
+        evidenceId: span.evidenceRef, authorize: receipts => authorizeContextSources(deps, payload, context,
+          receipts) })
       const messages = z.object({ messages: z.array(z.object({ content: z.string().nullable() }).passthrough()) })
         .parse(evidence).messages
       const content = messages.map(message => message.content ?? '').join('\n')
@@ -218,17 +230,20 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   }
   const editedView = async (edit: ManagedContextEdit): Promise<ContextManifest> => {
     const retained = new Set(edit.blocks.filter(block => block.type === 'retain').map(block => block.id))
-    for (const block of view!.manifest.blocks.filter(block => block.retention === 'editable' && !retained.has(block.id))) {
+    for (const block of view!.manifest.blocks.filter(block => block.retention === 'editable'
+      && !retained.has(block.id))) {
       if (!block.evidenceRef) throw new ContextDurabilityError('Evidence did not commit before eviction')
       const evidence = await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
-        evidenceId: block.evidenceRef, authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
+        evidenceId: block.evidenceRef, authorize: receipts => authorizeContextSources(deps, payload, context,
+          receipts) })
       if (!evidence || typeof evidence !== 'object' || !('messages' in evidence)
         || hashJsonValue(evidence.messages) !== block.hash) throw new ContextDurabilityError('Evicted group evidence does not resolve')
     }
     return applyManagedContextEdit({
     manifest: view!.manifest, edit, admittedTexts: await textSourcesForEdit(edit),
     invocationSources: [...view!.manifest.blocks.flatMap(block => block.sources),
-      ...(view!.spanSources ?? []).filter(span => view!.manifest.blocks.some(block => span.source.id === `block:${block.id}`))
+      ...(view!.spanSources ?? []).filter(span => view!.manifest.blocks.some(block =>
+        span.source.id === `block:${block.id}`))
         .map(span => span.source)],
     archivedBlockIds: new Set(view!.manifest.blocks.filter(block => block.evidenceRef).map(block => block.id)),
     maxNoteBytes: policy.maxNoteBytes, maxBlocks: policy.maxBlocks,
@@ -253,7 +268,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const proposalBudget = targetTokens - estimateMessagesTokens(protectedBlocks.flatMap(block => block.messages))
         - estimateMessagesTokens([instruction])
       if (proposalBudget <= 0) throw new ContextDurabilityError('Context edit metadata exceeds the proposal allowance')
-      const working = state.manifest.blocks.filter(block => block.retention !== 'protected').flatMap(block => block.messages)
+      const working = state.manifest.blocks.filter(block => block.retention !== 'protected').flatMap(block =>
+        block.messages)
       const proposalMessages = [...protectedBlocks.flatMap(block => block.messages),
         ...trimConversationToFit(working, proposalBudget), instruction]
         .map(message => coverProviderInputComponent(structuredClone(message), 'managed_view'))
@@ -265,29 +281,35 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       lastProjection = { hash: messageHash(result), length: result.length }
       return result
     }
-    const working = state.manifest.blocks.filter(block => block.retention !== 'protected').flatMap(block => block.messages)
+    const working = state.manifest.blocks.filter(block => block.retention !== 'protected').flatMap(block =>
+      block.messages)
     const compacted = await runContextCompaction({ messages: working, targetTokens: allowance, generateNote })
     const nextMessages = compacted ?? trimConversationToFit(working, allowance)
-    const sources = state.manifest.blocks.filter(block => block.retention !== 'archived').flatMap(block => block.sources)
+    const sources = state.manifest.blocks.filter(block => block.retention !== 'archived').flatMap(block =>
+      block.sources)
     const blocks: ContextBlock[] = []
     for (const [index, group] of groupMessages(nextMessages).entries()) {
       blocks.push(admitContextBlock({ id: `compact:${state.manifest.revision + 1}:${index}`, scope,
         kind: 'working', retention: 'editable', trust: 'derived', sources,
-        messages: group.map(message => message.role === 'system' ? { role: 'user', content: message.content } : message) }))
+        messages: group.map(message => message.role === 'system' ? { role: 'user',
+          content: message.content } : message) }))
     }
     await save({ ...state, manifest: createContextManifest({ ...state.manifest,
       revision: state.manifest.revision + 1, blocks: [...protectedBlocks, ...blocks] }) })
-    const result = projected(view!.manifest).map(message => coverProviderInputComponent(structuredClone(message), 'managed_view'))
+    const result = projected(view!.manifest).map(message => coverProviderInputComponent(structuredClone(message),
+      'managed_view'))
     lastProjection = { hash: messageHash(result), length: result.length }
     return result
   }
   const execute = async (args: Record<string, unknown>, callId: string) => {
     if (!view) throw new ContextDurabilityError('Context has not been admitted')
     await authorize(view)
-    if (args.action === 'inspect') return { output: JSON.stringify({ ...inspectManagedContext(view.manifest), spanSources: view.spanSources }), success: true }
+    if (args.action === 'inspect') return { output: JSON.stringify({ ...inspectManagedContext(view.manifest),
+      spanSources: view.spanSources }), success: true }
     if (args.action === 'evidence' && typeof args.evidenceId === 'string') return { success: true,
       output: JSON.stringify(await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
-        evidenceId: args.evidenceId, authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })) }
+        evidenceId: args.evidenceId, authorize: receipts => authorizeContextSources(deps, payload, context,
+          receipts) })) }
     if (args.action !== 'edit' || strategy !== 'agent_managed') return { output: 'This context action is unavailable.', success: false }
     const edit: ManagedContextEdit = EditSchema.parse({ expectedRevision: args.expectedRevision, blocks: args.blocks })
     const hash = hashJsonValue(edit)
@@ -297,7 +319,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       return { output: JSON.stringify({ revision: prior.revision, durable: true }), success: true }
     }
     const next = await editedView(edit)
-    const priorProjection = lastProjection ?? { hash: messageHash(projected(view.manifest)), length: projected(view.manifest).length }
+    const priorProjection = lastProjection ?? { hash: messageHash(projected(view.manifest)),
+      length: projected(view.manifest).length }
     await save({ ...view, manifest: next, priorProjection,
       appliedEdits: { ...view.appliedEdits, [callId]: { hash, revision: next.revision } } })
     return { output: JSON.stringify({ revision: next.revision, durable: true }), success: true }

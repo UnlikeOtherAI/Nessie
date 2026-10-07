@@ -9,7 +9,7 @@ import {
 } from '@nessie/schemas'
 import type { Pool } from 'pg'
 
-import { createContextAdmissionFixture } from './context-admission.fixture.js'
+import { createContextAdmissionFixture, createContextCheckpointFixture } from './context-admission.fixture.js'
 import { registerExecutorFence, withRunExecutorFence } from './lifecycle.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
@@ -429,10 +429,7 @@ export const runLoop = async (input: {
       budget: { maxIterations: 6, maxToolCalls: 4, maxWallclockMs: 10_000 },
       cacheReadWeight: 1,
       checkBudgetBlocked: async () => false,
-      // Crash checkpoints are exercised in `worker/test/db/`; these cases are
-      // about authorization, so the writer records nothing and says so (false:
-      // nothing became durable).
-      crashCheckpoint: { write: async () => false, writeWithin: async () => false },
+      crashCheckpoint: createContextCheckpointFixture(RUN_ID),
       deepWaterHandoffGuard: quietGuard(),
       executorToolset,
       identityToolIds: new Set<string>(),

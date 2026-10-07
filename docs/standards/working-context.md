@@ -164,3 +164,23 @@ the reservation lock, before any effect. Evidence exceeding its finite durable
 allowance is a fatal execution condition; it cannot become an ordinary tool error.
 Policy training revalidation compares frozen hashes against newly admitted exact
 fixture receipts, without treating stored audit hashes as caller input.
+
+`pnpm --filter @nessie/admin test:e2e:context-strategy` verifies the existing
+Advanced Settings at desktop and phone widths: both choices, canonical fixture
+write/read, and disabled built-in/reader controls. It is browser fixture proof;
+database durability and provider behavior require the separate worker gates.
+Transient original-output fields are removed after archive retention, before
+tool exchanges or crash checkpoints receive the presentation result.
+
+Generic worker admission resolves its saved assignment/model snapshot while
+loading the run, before funding-lane selection. Both permitted tool sets omit
+nested worker creation; capability discovery uses the exact assignment projection
+while retaining the intrinsic worker report operation.
+An organization degradation budget blocks a pinned generic worker rather than
+changing its resolved parent model route.
+
+Frozen experiment configuration may pin one exact route per server-assigned
+auxiliary purpose (utility, reviewer or follow-up review). Untagged main work
+must use the main route; unknown purposes or changed model/effort/protocol fail
+closed. Every auxiliary bill remains in full learning costs. Nested collectors
+also enforce the aggregate original-byte allowance after combining their results.

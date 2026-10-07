@@ -36,7 +36,8 @@ export const admitPolicyTraining = async (prisma: PrismaClient, actor: AgentEdit
 }
 
 export const verifyPolicyTraining = async (prisma: PrismaClient, actor: AgentEditActor,
-  input: { rootRunId: string; fixtures: PolicyFixture[]; config: PolicyExperimentConfiguration; training: unknown }) => {
+  input: { rootRunId: string; fixtures: PolicyFixture[];
+    config: PolicyExperimentConfiguration; training: unknown }) => {
   const expected = StoredTraining.parse(input.training)
   const actual = await admitPolicyTraining(prisma, actor, { ...input,
     baselineRevision: expected.baselineRevision,

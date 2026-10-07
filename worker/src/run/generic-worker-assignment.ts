@@ -14,7 +14,9 @@ export const admitGenericWorkerContext = async (
   if (!record.workerAssignment) return null
   const assignment = GenericWorkerAssignmentSchema.parse(record.workerAssignment)
   if (record.targetRunId !== context.run.id || record.targetAgentId !== context.agent.id
-    || record.depth !== 1 || record.status === 'cancelled') throw new Error('The worker assignment is no longer active.')
+    || record.depth !== 1 || record.status === 'cancelled') {
+    throw new Error('The worker assignment is no longer active.')
+  }
   const model = assignment.model
   if (assignment.executionIdentity === 'same_principal') {
     if (context.agent.id !== assignment.authorityAgentId) throw new Error('Worker principal changed.')
@@ -33,5 +35,5 @@ export const admitGenericWorkerContext = async (
 /** Discovery restriction is not an authorization grant, including for same-identity children. */
 export const genericWorkerOperationIds = (
   assignment: GenericWorkerAssignment | null, allowed: ReadonlySet<string>,
-): ReadonlySet<string> => assignment
-  ? new Set([...allowed].filter((id) => !INLINE_WORKER_DENIED_TOOL_IDS.has(id))) : allowed
+): Set<string> => assignment
+  ? new Set([...allowed].filter((id) => !INLINE_WORKER_DENIED_TOOL_IDS.has(id))) : new Set(allowed)

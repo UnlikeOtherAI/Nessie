@@ -51,7 +51,8 @@ const admitTrial = async (prisma: PrismaClient, actor: AgentEditActor, id: strin
 }
 
 export const startContextPolicyExperiment = async (prisma: PrismaClient, actor: AgentEditActor,
-  input: { agentId: string; rootRunId: string; config: unknown; fixtures: PolicyFixture[]; trainingReceipts: ContextPolicyTrainingReceipt[] }) => {
+  input: { agentId: string; rootRunId: string; config: unknown; fixtures: PolicyFixture[];
+    trainingReceipts: ContextPolicyTrainingReceipt[] }) => {
   const agent = await requireContextPolicyOwner(prisma, actor, input.agentId)
   if (!agent.contextLearningEnabled) throw new Error('Explicitly enable context learning before an experiment')
   const config = PolicyExperimentConfig.parse(input.config)
@@ -76,7 +77,8 @@ export const proposeContextPolicyCandidate = async (prisma: PrismaClient, actor:
   experimentId: string, propose: (input: { rootRunId: string; trainingRunIds: string[];
     baseline: ContextPolicy }) => Promise<{ policy: unknown; run: PolicyRunResult }>): Promise<string> => {
   const { experiment, agent, config, fixtures } = await loadExperiment(prisma, actor, experimentId)
-  const baseline = agent.activeContextPolicyRevision ? ContextPolicySchema.parse((await prisma.agentContextPolicyRevision
+  const baseline = agent.activeContextPolicyRevision ? ContextPolicySchema.parse((await prisma
+    .agentContextPolicyRevision
     .findUniqueOrThrow({ where: { revision: agent.activeContextPolicyRevision } })).policy) : DEFAULT_CONTEXT_POLICY
   const training = await verifyPolicyTraining(prisma, actor, { rootRunId: experiment.rootRunId,
     fixtures, config, training: experiment.trainingRunIds })
@@ -123,16 +125,19 @@ const runTrial = async (prisma: PrismaClient, actor: AgentEditActor, experimentI
     const ids = new Set(receipts.flatMap(receipt => receipt.run.inferenceInvocationIds))
     if (receipts.some(receipt => receipt.run.runId === run.runId)
       || run.inferenceInvocationIds.some(id => ids.has(id))) throw new Error('Trial was not reset to a fresh physical run')
-    receipts.push({ fixtureId: fixture.id, repeat, policyRevision: policy.revision, run, ledgerHash: evidence.ledgerHash })
+    receipts.push({ fixtureId: fixture.id, repeat, policyRevision: policy.revision, run,
+      ledgerHash: evidence.ledgerHash })
     await tx.contextPolicyExperiment.update({ where: { id: experimentId }, data: { receipts: json(receipts) } })
   })
 }
 
 /** Rebuild split gates from frozen fixture programs and immutable ledger receipts after restart. */
-export const verifyContextPolicyExperiment = async (prisma: PrismaClient, actor: AgentEditActor, experimentId: string, requiredSplit?: 'dev') => {
+export const verifyContextPolicyExperiment = async (prisma: PrismaClient, actor: AgentEditActor,
+  experimentId: string, requiredSplit?: 'dev') => {
   const { experiment, config, fixtures } = await loadExperiment(prisma, actor, experimentId)
   const root = await requirePolicyRunReadable(prisma, actor, experiment.rootRunId)
-  const liability = z.object({ reservations: z.array(z.object({ state: z.string() }).passthrough()) }).passthrough().parse(root.goalBudgetState)
+  const liability = z.object({ reservations: z.array(z.object({ state: z.string() }).passthrough()) })
+    .passthrough().parse(root.goalBudgetState)
   if (liability.reservations.some(entry => entry.state === 'reserved' || entry.state === 'unknown')) {
     throw new Error('Experiment still has in-flight or unknown spending liability')
   }
@@ -152,9 +157,11 @@ export const verifyContextPolicyExperiment = async (prisma: PrismaClient, actor:
     if (!await contextPolicyFixtureProgram(fixture).verifyReset({ fixture, runId: receipt.run.runId })) {
       throw new Error('Frozen trial reset provenance changed')
     }
-    const evidence = await readPolicyRunEvidence(prisma, actor, experiment.rootRunId, receipt.run, config, receipt.policyRevision)
+    const evidence = await readPolicyRunEvidence(prisma, actor, experiment.rootRunId, receipt.run, config,
+      receipt.policyRevision)
     if (evidence.ledgerHash !== receipt.ledgerHash) throw new Error('Actual trial receipt changed')
-    const outcome = PolicyOutcome.parse(await contextPolicyFixtureProgram(fixture).evaluate({ fixture, runId: receipt.run.runId }))
+    const outcome = PolicyOutcome.parse(await contextPolicyFixtureProgram(fixture).evaluate({ fixture,
+      runId: receipt.run.runId }))
     trials.push({ fixtureId: fixture.id, repeat: receipt.repeat, policyRevision: receipt.policyRevision,
       configurationHash: config.configurationHash, resetHash: fixture.resetHash, outcomeHash: fixture.outcomeHash,
       ...evidence, ...outcome })
@@ -163,7 +170,8 @@ export const verifyContextPolicyExperiment = async (prisma: PrismaClient, actor:
   const usage = await readRootPolicyUsage(prisma, actor, experiment.rootRunId, config)
   const previousGates = z.object({ developmentUsage: z.unknown().optional() }).passthrough()
     .parse(experiment.gateReceipts ?? {})
-  if (requiredSplit === 'dev' && receipts.some(receipt => fixtures.find(f => f.id === receipt.fixtureId)?.split === 'heldout')) {
+  if (requiredSplit === 'dev' && receipts.some(receipt => fixtures.find(f =>
+    f.id === receipt.fixtureId)?.split === 'heldout')) {
     throw new Error('Development spending must be frozen before heldout execution')
   }
   const developmentUsage = previousGates.developmentUsage
@@ -173,7 +181,8 @@ export const verifyContextPolicyExperiment = async (prisma: PrismaClient, actor:
   const gateFor = (split: 'dev' | 'heldout') => {
     const selected = trials.filter(trial => fixtures.find(f => f.id === trial.fixtureId)?.split === split)
     const accounting = split === 'dev' ? developmentUsage : usage
-    const learningTokens = accounting.allTokens - selected.reduce((sum, trial) => sum + trial.totalInputTokens + trial.outputTokens, 0)
+    const learningTokens = accounting.allTokens - selected.reduce((sum, trial) =>
+      sum + trial.totalInputTokens + trial.outputTokens, 0)
     const learningCostCents = config.measurementMode === 'priced'
       ? accounting.allCost - selected.reduce((sum, trial) => sum + (trial.costCents ?? 0), 0) : null
     return { selected, gate: evaluateContextPolicyGate({ fixtures, split, ...config,
@@ -184,7 +193,8 @@ export const verifyContextPolicyExperiment = async (prisma: PrismaClient, actor:
     if (!dev.gate.accepted) throw new Error(`Development gate failed: ${dev.gate.reasons.join('; ')}`)
     await prisma.contextPolicyExperiment.update({ where: { id: experimentId }, data: {
       gateReceipts: json({ developmentUsage, dev: dev.gate }) } })
-    return { revision: candidate.revision, previousRevision: baseline.revision, status: 'candidate' as const, heldoutReceiptHash: '' }
+    return { revision: candidate.revision, previousRevision: baseline.revision, status: 'candidate' as const,
+      heldoutReceiptHash: '' }
   }
   const heldout = gateFor('heldout')
   const promotion = proposeContextPolicyPromotion({ baseline, candidate, dev: dev.gate, heldout: heldout.gate,
@@ -192,7 +202,8 @@ export const verifyContextPolicyExperiment = async (prisma: PrismaClient, actor:
   await prisma.contextPolicyExperiment.update({ where: { id: experimentId }, data: {
     gateReceipts: json({ developmentUsage, promotion, dev: dev.gate, heldout: heldout.gate,
       allTokens: usage.allTokens, allCost: usage.allCost,
-      fixturesHash: hashJsonValue(fixtures), configHash: hashJsonValue(config), receiptsHash: hashJsonValue(receipts) }) } })
+      fixturesHash: hashJsonValue(fixtures), configHash: hashJsonValue(config),
+        receiptsHash: hashJsonValue(receipts) }) } })
   return promotion
 }
 
@@ -209,9 +220,11 @@ export const evaluateContextPolicyCandidate = async (prisma: PrismaClient, actor
       where: { revision: candidate.parentRevision! } })).policy)
   try {
     for (const split of ['dev', 'heldout'] as const) {
-      for (const fixture of fixtures.filter(f => f.split === split)) for (let repeat = 0; repeat < config.repeats; repeat += 1) {
-        await runTrial(prisma, actor, experimentId, fixture, repeat, baseline)
-        await runTrial(prisma, actor, experimentId, fixture, repeat, candidate)
+      for (const fixture of fixtures.filter(f => f.split === split)) {
+        for (let repeat = 0; repeat < config.repeats; repeat += 1) {
+          await runTrial(prisma, actor, experimentId, fixture, repeat, baseline)
+          await runTrial(prisma, actor, experimentId, fixture, repeat, candidate)
+        }
       }
       if (split === 'dev') await verifyContextPolicyExperiment(prisma, actor, experimentId, 'dev')
     }

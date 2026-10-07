@@ -53,8 +53,10 @@ export const activateContextPolicy = async (prisma: PrismaClient, actor: AgentEd
   await prisma.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`context-policy:${input.agentId}`}, 0))`
     const agent = await requireContextPolicyOwner(tx, actor, input.agentId)
-    const currentCandidate = await tx.agentContextPolicyRevision.findUniqueOrThrow({ where: { revision: input.revision } })
-    const currentExperiment = await tx.contextPolicyExperiment.findUniqueOrThrow({ where: { id: revision.experimentId } })
+    const currentCandidate = await tx.agentContextPolicyRevision.findUniqueOrThrow({
+      where: { revision: input.revision } })
+    const currentExperiment = await tx.contextPolicyExperiment.findUniqueOrThrow({
+      where: { id: revision.experimentId } })
     if (currentCandidate.status !== 'candidate' || currentExperiment.status !== 'candidate') {
       throw new Error('Policy candidate changed before activation')
     }
@@ -62,7 +64,8 @@ export const activateContextPolicy = async (prisma: PrismaClient, actor: AgentEd
       || revision.parentRevision !== (input.expectedRevision ?? DEFAULT_CONTEXT_POLICY.revision)) {
       throw new Error('Context policy activation changed or learning is disabled')
     }
-    if (input.expectedRevision) await tx.agentContextPolicyRevision.update({ where: { revision: input.expectedRevision },
+    if (input.expectedRevision) await tx.agentContextPolicyRevision.update({
+      where: { revision: input.expectedRevision },
       data: { status: 'retired' } })
     await tx.agentContextPolicyRevision.update({ where: { revision: input.revision }, data: { status: 'active' } })
     await tx.agent.update({ where: { id: input.agentId }, data: { activeContextPolicyRevision: input.revision } })
@@ -78,7 +81,8 @@ export const rollbackContextPolicy = async (prisma: PrismaClient, actor: AgentEd
     const agent = await requireContextPolicyOwner(tx, actor, input.agentId)
     if (agent.activeContextPolicyRevision !== input.expectedRevision) throw new Error('Context policy changed before rollback')
     const current = await tx.agentContextPolicyRevision.findFirstOrThrow({ where: {
-      revision: input.expectedRevision, agentId: input.agentId, organizationId: actor.organizationId, teamId: actor.teamId! } })
+      revision: input.expectedRevision, agentId: input.agentId, organizationId: actor.organizationId,
+        teamId: actor.teamId! } })
     const previous = current.parentRevision === DEFAULT_CONTEXT_POLICY.revision ? null : current.parentRevision
     if (previous) {
       const prior = await tx.agentContextPolicyRevision.findFirstOrThrow({ where: { revision: previous,
