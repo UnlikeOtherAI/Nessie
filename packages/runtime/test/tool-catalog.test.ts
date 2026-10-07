@@ -248,7 +248,7 @@ test('load with a groupId and no operationIds loads that whole group', () => {
   assert.deepEqual(everywhere.snapshot().activeIds, ['files_read', 'read'])
 
   const unknown = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'archive' })
-  assert.deepEqual(unknown, { output: 'Unknown or unavailable operation group. Open the capability first.',
+  assert.deepEqual(unknown, { output: 'Unknown or unavailable group. Open the capability first.',
     success: false, correctable: true })
 
   const explicit = new ToolCatalog([grouped('read', 'inbox'), grouped('send', 'outbox')])
