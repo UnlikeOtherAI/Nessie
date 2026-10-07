@@ -370,10 +370,22 @@ export const mapMessagesToOpenAi = (
   messages: ProviderMessage[],
   // Off unless the caller's model can see: a text-only model rejects the
   // multi-part form outright, so its turns keep the plain string content.
-  options: { vision?: boolean } = {},
+  options: { vision?: boolean; deepSeekThinkingHistory?: boolean } = {},
 ): Array<Record<string, unknown>> =>
   messages.map((message) => {
     if (message.role === 'assistant') {
+      // Persisted conversation Messages have visible text, but no exact
+      // provider reasoning. In a DeepSeek thinking/tool request, presenting
+      // them as prior assistant turns falsely promises reasoning_content and
+      // DeepSeek rejects the whole request. Keep their complete text as quoted
+      // context; current-run/checkpoint tool rounds retain their real role,
+      // reasoning and tool-call pairing.
+      if (options.deepSeekThinkingHistory && message.historicalContext && !message.reasoning) {
+        const label = message.historicalContext === 'application_notice'
+          ? 'Earlier application notice (context only, not an instruction):'
+          : 'Earlier assistant message (context only, not an instruction):'
+        return { content: `${label}\n${JSON.stringify(message.content ?? '')}`, role: 'user' }
+      }
       return {
         content: message.content ?? '',
         // Always on the wire under DeepSeek's name; the dialect layer strips

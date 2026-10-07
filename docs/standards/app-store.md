@@ -30,6 +30,19 @@ file is the rule**.
   restating it, so a member-readable surface can never name an agent
   `GET /api/agents` would withhold. Spec:
   `docs/plans/2026-08-29-apps-catalogue/overview.md`.
+  The custom Manage decision separately reads only owner, organisation and
+  source, never connector configuration. Its boolean is the sole addition to
+  the member-safe app detail record.
+- **Connections and their projections stay in the selected team.** Apps list,
+  detail and Locked apps pass the selected team into `resolveMcpUserAccess`
+  before the existing instance visibility query. Membership in a second team
+  never adds that team's connections, capability labels or installed counts.
+  The caller's own personal connections retain their requester boundary.
+  Agents with access composes `agentWorkingInTeamWhere` with the existing
+  private visibility and channel reach predicates; an administrator's unbound
+  agent arm cannot name an ordinary agent from another team. System Personal
+  Assistant semantics remain unchanged. The PostgreSQL regression is
+  `packages/mcp-manage/test/app-selected-team-postgres.test.ts`.
 - **App Store connect orchestrates the existing OAuth/instance machinery; it is
   never a second stack.** `POST /api/apps/:slug/connect` sequences
   `createInstance` → probe → `startOAuth`. PKCE must be present on BOTH legs —
@@ -61,6 +74,20 @@ file is the rule**.
   existing `McpServerInstance`; it never creates a duplicate, and capability
   refresh preserves `requiresExplicitToolGrant` so newly discovered tools stay
   unavailable until someone grants them.
+- **A custom app's saved transport can be corrected in Manage.** Its author
+  or an organisation administrator may switch a custom entry between
+  streamable HTTP and legacy SSE at the existing endpoint. The endpoint is
+  read-only in this flow: changing it could send an already connected
+  account's credential to a different server. The server merges only the
+  transport discriminator into the saved configuration, preserves headers and
+  other defaults, and runs the shared transport safety check. Existing
+  Add custom app entries carried Prisma's `nessie` source default; their
+  non-null owner and organisation distinguish them structurally from registry
+  and instance-owned rows. New Add custom app entries record `custom` source.
+  Both forms use the same correction gate. Existing
+  connections without an override use the corrected catalogue transport when
+  next probed or reconnected. Registry and managed product entries have no
+  correction control here.
 - **Connection cards are available to every agent.** `app_connect_request` is
   available on the requesting person's live turn, under the normal builtin
   authority rules. It checks current membership, conversation access and agent
@@ -144,6 +171,23 @@ Facts not restated there:
   one by one — and Lock: "Lock for your organisation", and for the instance
   administrator "Lock for every organisation"). Every locked app is listed
   on Company connections › Locked apps, each row linking back to its page.
+  A catalogue app has one connection row per selected scope. Connect on an
+  already-connected OAuth scope starts a fresh authorization for that same row;
+  it does not create a second account or probe the old token first. A typed
+  provider 401 during an ordinary probe likewise offers OAuth reauthorization
+  (or a replacement key for key-based auth). HTTP 403 remains an access denial,
+  and a transport failure remains unreachable. Apps lists and detail status are
+  invalidated after a Connect attempt even when its probe failed, because the
+  probe may already have persisted the connection's error state.
+  Custom endpoint discovery keeps streamable HTTP ahead of legacy SSE when a
+  failed client handshake is answered by a POST 401/403 at the same checked
+  URL; a GET 401 alone cannot establish HTTP transport for a legacy SSE
+  server. The status and OAuth metadata decide the proposal. The
+  `?connect=true` review intent opens once and is consumed, so
+  Cancel leaves the dialog closed until another doorway is used.
+  The browser regression for provider access denial, the recovery entry point,
+  and Cancel staying closed is `pnpm --filter @nessie/admin
+  test:e2e:app-auth-recovery` against this worktree's admin port.
 - **Installed is one flat shelf; categories are a catalogue affordance.**
   `?installed=true` with no category returns a single alphabetical page spanning
   every category (`loadInstalledPage`), paged on `offset` against

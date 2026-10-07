@@ -122,7 +122,10 @@ actual customer spend and limits come from UOA credits and credit budgets.
   - **A run opens with what the run before it opened with.** `buildModelPrompt`
     puts the stable anchor first, then the conversation, then everything that
     is this run's alone — recalled memory, checkpoint notes, the clock, machine
-    reach, the reply plan — then the delivery fact and the request. Nothing
+    reach, the reply plan — then the delivery fact and the request. The trailing
+    clock preserves the exact run-preparation instant: rounding it down to the
+    hour made short relative schedules resolve into the past. It is labeled as
+    preparation time and remains outside the stable anchor and its cache key. Nothing
     that changes per run may sit in front of the conversation: recalled memory
     did, and no conversation ever matched a provider's prompt cache. The
     conversation itself is the newest 20 to 39 messages
@@ -706,6 +709,23 @@ follow [generic workers](generic-workers.md). General task helpers use the
 parent's admitted model and effort; `NESSIE_UTILITY_MODEL` applies only to
 identified utility work. A shared root reservation may enforce a real output
 bound independently of communication-length guidance.
+Concurrent inline helpers reserve inference against the same root before each
+provider dispatch. A child waits for a sibling's temporary reservation only at
+that admission boundary, with a finite deadline and the same invocation identity;
+it never replays an already entered delegate or resets the allowance. Once
+confirmed usage settles, the next child can use the released headroom. Sibling
+waiting counts toward the existing wall deadline; active provider time starts
+only after successful root admission, beside the provider's active deadline.
+Confirmed in-budget provider usage therefore remains confirmed after contention.
+If the
+remaining allowance cannot support a child, that helper returns a failed tool
+result while admitted siblings finish. The entered outer delegate costs its
+known orchestration tool call even when child admission fails; nested inference
+and effects retain their separate reservations. Unconfirmed provider or tool
+effects remain unknown liabilities and block further spending until reconciled.
+On Goal helper return, an actual unknown root reservation keeps the existing
+usage-specific failure reason and member message; a user pause or other Goal
+suspension is not described as unknown spend.
 
 Task-set item processors use that same physical-run root admission before their
 first model dispatch. Recovery reuses its persisted reservations; completed
@@ -735,6 +755,12 @@ response still owns the capacity. Only its authoritative usage settlement makes
 that capacity reusable; a process kill or lost receipt never becomes zero usage.
 Pause/Continue fixtures must carry the same finite root admission and observed
 usage as a real worker, and a legacy checkpoint without that allowance fails closed.
+Crash-takeover fixtures also hold the outstanding provider receipt explicitly:
+the first takeover receives the existing delayed queue retry without dispatch,
+and only confirmed settlement permits the next attempt against the same root.
+An unavailable receipt retains its full unknown liability and fails closed.
+The database crash-resume suite verifies this alongside once-only first inference
+and tool effects; elapsed mock latency alone does not prove that boundary.
 
 Ordinary shared cloud work may continue under another currently entitled teammate.
 The original manifest principal records provenance; it does not confer a new grant.

@@ -1,4 +1,4 @@
-import { McpClientManager, type McpToolDescriptor } from '@nessie/mcp-client'
+import { McpAuthError, McpClientManager, type McpToolDescriptor } from '@nessie/mcp-client'
 import {
   McpTransportConfigSchema,
   type McpTransportConfig,
@@ -116,6 +116,8 @@ export const resolveProbeTransport = async (
 export type McpProbeResult = {
   ok: boolean
   error?: string
+  /** Only a typed HTTP response can establish that credentials or access were refused. */
+  authStatusCode?: 401 | 403
   latencyMs: number
   toolCount?: number
   descriptors?: McpToolDescriptor[]
@@ -162,6 +164,9 @@ export const probeConnection = async (
     return {
       ok: false,
       error: stringifyError(error),
+      ...(error instanceof McpAuthError && (error.statusCode === 401 || error.statusCode === 403)
+        ? { authStatusCode: error.statusCode }
+        : {}),
       latencyMs: Date.now() - startedAt,
     }
   } finally {

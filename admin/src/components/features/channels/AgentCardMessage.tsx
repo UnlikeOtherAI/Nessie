@@ -5,7 +5,7 @@ import {
   type AgentCardPresenter,
 } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useNavigate } from 'react-router-dom'
@@ -30,6 +30,7 @@ import {
 import { hasChoiceAnswer, type AgentCardChoiceAnswer, type AgentCardChoiceBlock } from './AgentCardChoice'
 import { AgentCardSignIn, signInDoorwayHere, signInPill, signInState } from './AgentCardSignIn'
 import { ChatCardShell } from './ChatCardShell'
+import { missingAgentCardFields, refusedAgentCardFields } from './agent-card-field-validation'
 
 const statusKey: Record<AgentCardPresenter['status'], string> = {
   cancelled: 'child.agentCard.cancelled',
@@ -101,6 +102,9 @@ export const AgentCardMessage = ({
   metadata: Record<string, unknown> | undefined
 }) => {
   const { t, i18n } = useTranslation('channels')
+  const { t: commonT } = useTranslation('common')
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const parsed = AgentCardMessageMetadataSchema.safeParse(metadata)
   const cardId = parsed.success ? parsed.data.agentCard.cardId : undefined
   const navigate = useNavigate()
@@ -149,6 +153,17 @@ export const AgentCardMessage = ({
   const submitAction = card.actions.find((action) => action.submits && !action.href)
   const quickChoice = card.status === 'open' && submitAction ? findQuickAnswerChoice(card.blocks) : null
 
+  const focusField = (key: string | undefined) => {
+    const control = [...(bodyRef.current?.querySelectorAll<HTMLElement>('[data-agent-card-field]') ?? [])]
+      .find((element) => element.dataset.agentCardField === key)
+    control?.focus()
+  }
+  const clearFieldError = (key: string) => setFieldErrors((current) => {
+    const next = { ...current }
+    delete next[key]
+    return next
+  })
+
   const press = (
     actionKey: string,
     submits: boolean,
@@ -160,6 +175,12 @@ export const AgentCardMessage = ({
     },
   ) => {
     setSubmissionError(null)
+    const missing = missingAgentCardFields(card.blocks, answered.values, secrets, submits, Boolean(collectsValues))
+    setFieldErrors(Object.fromEntries(missing.map((key) => [key, commonT('required')])))
+    if (missing.length > 0) {
+      focusField(missing[0])
+      return
+    }
     const typed = Object.fromEntries(
       Object.entries(answered.ownAnswers)
         .map(([key, text]) => [key, text.trim()] as const)
@@ -182,6 +203,11 @@ export const AgentCardMessage = ({
         // Keep the API-authored refusal by the still-open form. A toast leaves
         // before a person can correct a masked field and offers no context.
         onError: (error) => {
+          const refused = refusedAgentCardFields(error, card.blocks)
+          if (refused.length > 0) {
+            setFieldErrors(Object.fromEntries(refused.map((key) => [key, commonT('forms.invalidField')])))
+            focusField(refused[0])
+          }
           // A sign-in card's Done waits for the sign-in and a closed browser;
           // each refusal says which, in the reader's language.
           const refusal = error instanceof ApiClientError
@@ -190,6 +216,7 @@ export const AgentCardMessage = ({
           setSubmissionError(refusal ? t(refusal) : formErrorMessage(error, t('child.agentCard.actionError')))
         },
         onSuccess: (result) => {
+          setFieldErrors({})
           setSecrets({})
           setSubmissionError(null)
           if (result.status === 'open') setExecutorReview(result.executorReview)
@@ -275,11 +302,12 @@ export const AgentCardMessage = ({
         </div>
       </header>
 
-      <div className="agent-card-body">
+      <div className="agent-card-body" ref={bodyRef}>
         <AgentCardBlocks
           agentName={agentName}
           blocks={card.blocks}
           disabled={!canRespond || respond.isPending}
+          fieldErrors={fieldErrors}
           onChoiceChange={changeChoice}
           onQuickAnswer={(block, answer) => {
             if (!submitAction) return
@@ -293,12 +321,14 @@ export const AgentCardMessage = ({
           onSecretChange={(key, value) =>
             {
               setSubmissionError(null)
+              clearFieldError(key)
               setSecrets((current) => ({ ...current, [key]: value }))
             }
           }
           onValueChange={(key, value) =>
             {
               setSubmissionError(null)
+              clearFieldError(key)
               setValues((current) => ({ ...(current ?? seedValues(card)), [key]: value }))
             }
           }

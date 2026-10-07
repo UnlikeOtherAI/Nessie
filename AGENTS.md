@@ -99,6 +99,7 @@ before changing their data, publishers, actions or layout.
 - Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](docs/testing/agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](docs/plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
+- Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](docs/testing/document-recovery.md).
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
@@ -605,6 +606,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/accounts.md`](docs/standards/accounts.md)
   before writing code here.
 - User-authored MCP connectors may use HTTP/SSE remote endpoints only. Cloud-side stdio process execution is disabled at catalog, instance, dispatch, and worker boundaries; HTTP/SSE/OAuth URLs must pass the SSRF guard. Use remote MCP runners for private networks or local machines.
+- Custom-app transport correction keeps the saved endpoint and credentials fixed; its owner/admin rule and shared SSRF check are in [MCP connector management](docs/standards/mcp-connectors.md) and [the App Store](docs/standards/app-store.md).
 - **Model availability — the owner decides, and the decision is real.** The
   Models page lists Ledger's live catalogue left-joined to the organisation's
   own rows, an absent row means available, and a row it writes is a container
@@ -641,6 +643,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.
   The separately installed DeepCRM endpoint is an instance-level setting documented there.
+  Personal MCP destination/source-author checks use the focused `test:app-recovery` Turbo gate documented there.
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
   Enabling DeepWater provisions a team-scoped tool-projecting instance routed
   through Ledger; every research is agreed as a brief with DeepWater's planner

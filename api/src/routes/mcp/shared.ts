@@ -155,9 +155,13 @@ export const sendMcpError = (reply: FastifyReply, error: unknown): boolean => {
           : error.code === MCP_INSTANCE_ERROR_CODES.DUPLICATE_SCOPE
               || error.code === MCP_INSTANCE_ERROR_CODES.MANAGED_BY_INTEGRATION
           ? 409
+          : error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED
+          ? 424
+          : error.code === MCP_INSTANCE_ERROR_CODES.PROBE_ACCESS_DENIED
+          ? 424
           : error.code === MCP_INSTANCE_ERROR_CODES.PROBE_FAILED
-            ? 502
-            : 400
+          ? 502
+          : 400
     sendApiError(reply, status, error.code, error.message)
     return true
   }

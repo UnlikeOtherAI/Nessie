@@ -100,6 +100,27 @@ test('private conversation still blocks a standalone MCP connector', async () =>
   assert.equal(deniedOutput(harness.result, 'mcp_publish')['reason'], 'private_conversation_disclosure_required')
 })
 
+test('main MCP admits the private author\'s own account without treating names as read authority', async () => {
+  const harness = await runLoop({
+    mcpTools: { mcp_publish: { inputSummary: 'publish', output: 'done', success: true } },
+    privateConversation: true,
+    personalMcpOwnerUserId: '99999999-9999-4999-8999-999999999999',
+    toolName: 'mcp_publish',
+  })
+  assert.deepEqual(harness.dispatchedMcp, ['mcp_publish'])
+})
+
+test('main MCP refuses a foreign account despite a read-shaped name', async () => {
+  const harness = await runLoop({
+    mcpTools: { mcp_get_workspace: { inputSummary: 'read', output: 'done', success: true } },
+    privateConversation: true,
+    personalMcpOwnerUserId: 'foreign-user',
+    toolName: 'mcp_get_workspace',
+  })
+  assert.deepEqual(harness.dispatchedMcp, [])
+  assert.equal(deniedOutput(harness.result, 'mcp_get_workspace')['reason'], 'private_conversation_disclosure_required')
+})
+
 test('main executor: a policy deny intercepts before dispatch and is audited', async () => {
   const harness = await runLoop({
     executorTools: {

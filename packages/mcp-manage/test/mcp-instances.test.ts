@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { McpConnectionId, McpToolDescriptor } from '@nessie/mcp-client'
+import { McpAuthError, type McpConnectionId, type McpToolDescriptor } from '@nessie/mcp-client'
 import type { PrismaClient } from '@prisma/client'
 import type { McpInstanceRow } from '../src/index.js'
 import {
@@ -43,6 +43,24 @@ test('testInstance keeps lifecycleState off "active" when probe fails', async ()
   // Task #27: lastError must be populated with the probe failure message so
   // the admin UI can render it alongside `lifecycleState='error'`.
   assert.equal((failureUpdate as { lastError?: unknown }).lastError, '401 invalid token')
+})
+
+test('typed 401 and 403 probes persist error but keep distinct safe result codes', async () => {
+  for (const [statusCode, expected] of [
+    [401, MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED],
+    [403, MCP_INSTANCE_ERROR_CODES.PROBE_ACCESS_DENIED],
+  ] as const) {
+    const { prisma, updates } = makeStubPrisma(baseInstance, catalogEntryStub)
+    const { factory } = makeFakeManagerFactory({
+      listTools: () => Promise.reject(new McpAuthError('private response body', { statusCode })),
+    })
+    await assert.rejects(testInstance(prisma, 'org-1', baseInstance.id,
+      { probeUserId: PROBE_USER_ID, managerFactory: factory }),
+    (error: unknown) => error instanceof McpInstanceError
+      && error.code === expected && !error.message.includes('private response body'))
+    assert.equal(updates.length, 1)
+    assert.equal((updates[0]?.data as { lifecycleState?: string }).lifecycleState, 'error')
+  }
 })
 
 test('testInstance transitions to active and projects tools on a successful probe', async () => {

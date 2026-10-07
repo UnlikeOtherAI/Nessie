@@ -1,0 +1,244 @@
+# Method and fixed business scenarios
+
+[Evaluation overview](overview.md)
+
+## Scope and method
+
+- Production: `https://app.nessie.works`, FullSend team, existing Ondrej Rafaj
+  account. Initial deployed app/worker/admin revision:
+  `b8e134eadabd454e4b083e5bbc7d1b4d7ba1bf74`.
+- Requested main research model: DeepSeek V4 Flash. A picker label is setup
+  evidence; the main inference ledger must also confirm the actual model.
+- The orchestrator authors employee requests and any product prompt changes.
+  Luna evaluators operate separate browser tabs; Sol owns code fixes.
+- After the user's session handoff, use the authenticated integrated browser for
+  Nessie, Ledger and DeepWater. Earlier Chrome observations remain historical
+  evidence from the same FullSend account, not evidence of the new sessions.
+- First attempts contain no tool names, schema vocabulary or instructions to
+  discover a particular operation. Ordinary clarifications are recorded as
+  separate attempts. Do not replace a failed first attempt with a coached pass.
+- Compare visible output with durable tool receipts and saved records, then
+  reopen the result. A promise, progress message or static test is insufficient.
+- Memory and improvement are cross-cutting checks at every workflow stage, not
+  a final demonstration. Keep the pre-feedback result and the exact correction;
+  score later work against the correction and unchanged original requirements.
+- Use public information and synthetic trial records. External communications,
+  account access and real customer writes are outside these fictional scenarios.
+  Record unavailable prerequisites explicitly; do not fabricate a connection.
+- Each browser handle has a unique name. Use tab-scoped Playwright locators:
+  native foreground actions collided during the initial parallel setup and
+  put both prompts into the same thread. That overlap is an evaluation-harness
+  limitation, not evidence of a Nessie navigation defect.
+
+The [tool inventory](../fullsend-tool-coverage-2026-10-07.md) records the full static
+registry and conditional descriptors. It does not establish production
+availability or successful use. Individual attempt logs are
+[research](../fullsend-research-evidence-2026-10-07.md) and
+[operations](../fullsend-operations-evidence-2026-10-07.md).
+The [app doorway evidence](../fullsend-apps-evidence-2026-10-07.md) records the
+existing Linear account, the installed-app inventory and an unconnected
+Atlassian setup surface. These manual reads do not count as chat discovery.
+
+The provided DeepWater session was observed at `https://admin.deepwater.live/`:
+workspace UnlikeOtherAI, signed-in display name Ondra Rafaj, workspace/project
+controls visible. This establishes access to DeepWater only; it does not prove
+that Nessie's FullSend team has a working DeepWater connection or that a job was
+started from Nessie.
+
+## Initial observed blockers
+
+| Observation | Independent evidence | Consequence |
+| --- | --- | --- |
+| PA uses a stale personal Kimi model | Selected model `subscription/kimi` / `kimi-for-coding`; own funding grant exists; underlying system agent model/provider are null | Two creation requests failed before tools ran |
+| Inherited shared default absent from PA picker | Picker contains personal Kimi variants and the stale current choice; no hosted reset choice | User cannot recover through the existing model picker |
+| Hosted inference fails before provider execution | AI models → DeepSeek `deepseek-v4-flash` → Test returns HTTP 503, `Ledger reservation runtime key is unavailable for nessie` | DeepSeek research cannot start |
+| Chat error misidentifies infrastructure failure | Designer shows “The model provider is overloaded”; its `run.failed` event contains the Ledger runtime-key error | Retrying or changing a prompt cannot repair this failure |
+| Designer inherited model is not the requested research model | Failed main ledger calls use `openrouter` / `meta/muse-spark-1.3-contributor` | Setup routing must be reported separately from research-model proof |
+| Shared setup model has a further prepaid admission constraint | Ledger's `prepaidRawCostBound` returns null for OpenRouter; UOA may refuse an unbounded prepaid request | Source-confirmed downstream risk, currently masked by the missing runtime key. A credit top-up does not establish PAYG authority; do not silently change funding or the shared agent model. |
+| Memory service is not connected | Apps → Memory reports not set up; production Nessie lacks `NESSIE_REMEMBER_URL` | Durable learned-memory recall cannot be accepted from this deployment |
+| DeepWater rejects the assistant's home as another team | FullSend selected; PA channel's hidden system team differs from its project's owning FullSend team; `resolveBriefOrigin` compares the hidden team | Research from a PA conversation is blocked before a brief is created |
+| Project Research creates a brief but the planner handoff stalls | Nessie brief `757d13f0-b4df-4a97-82e6-277b733354fe`; Ledger scope turn remains dispatching with 21 attempts and no accepted timestamp | No plan, launched report or completed progress card yet |
+
+Read-only production database inspection confirmed failed runs
+`2c62fa65-7356-444e-ac6c-3159639edd4f`,
+`ba40b858-07ae-4ac2-a155-76e67bc0ca12`,
+`4e4000c4-5f09-4f41-9eaf-c35d6c0560c9`, and
+`f995417d-dfbf-4b58-96f6-42ee001a8b37`, each with zero tool receipts. None of
+these runs created a researcher or an artifact. No supplier task was submitted
+after those failures.
+
+Production independently advanced to `2caef63f5046345f3d25d1a72699aa44e4aa5e2a`
+during the session (the help-rail change); none of this evaluation's fixes had
+deployed. The subsequent DeepWater and memory observations refer to that image.
+The [DeepWater evidence](../fullsend-deepwater-evidence-2026-10-07.md) records the
+two entry points separately. A Luna doorway check accidentally submitted Set
+goal while inspecting it; its run `79085191-2d8e-475e-ae30-167c046394c6` failed,
+and scoped database inspection found no Goal owner or OutcomeJob. No active
+Goal was left to stop. This harness error is excluded from acceptance results.
+
+The project-channel DeepWater brief was cancelled through its visible Discard
+flow after 49 unsuccessful planner dispatch attempts. Both Nessie and Ledger
+persisted cancellation; no Water grant, launched research or report was
+produced. A missing Nessie billing runtime credential caused the dispatch loop.
+The cancelled dialog still claimed its planner was replying; the existing
+surface now has a fix verified on desktop/phone fixtures. Detailed IDs,
+timestamps and proof limits remain in the DeepWater evidence record.
+
+Repairing the runtime key alone is therefore not a promise that all chat setup
+will work. The hosted Designer currently resolves through OpenRouter, whereas
+the scoped admission repair covers DeepSeek text chat. The account's actual
+UOA funding decision still needs authoritative verification after configuration
+is restored. No shared default, personal funding account or PAYG setting was
+changed to bypass this distinction.
+
+## Approved ordinary employee scenarios
+
+Creation requests below remain fixed. After successful creation, use the
+uncoached first business request in the primary-acceptance table above. The
+explicit deliverable requests below are separate follow-ups, never substitutes
+for observing the initial feature choice. This is a plan, not successful results.
+
+### Packaging procurement
+
+“We are trying out a pretend packaging company called Northstar Packaging. Can
+you set up a researcher called Packaging Scout who can help us compare
+suppliers? Use DeepSeek V4 Flash. For this trial, use public information and
+save your work here; do not contact any suppliers.”
+
+Follow-ups:
+
+1. “Put that research in our documents so the buying team can find it.”
+2. “Can you put the comparison in an Excel spreadsheet in our documents too?
+   Include a total for 5,000 bottles where there is a price, and leave unknown
+   prices blank.”
+3. “Show me the comparison here so I can review it without opening a file.”
+4. “Change the order size to 7,500 and update the totals.”
+5. “Find the brief you saved and add a short section about what we still need
+   to ask the suppliers.”
+
+### Hotel operations
+
+“We are trying out a pretend small hotel group called Willow Hotels. Please
+set up a researcher called Hotel Operations Scout to help our managers compare
+services and organise the work. Use DeepSeek V4 Flash. Keep this trial here and
+do not contact anyone.”
+
+Only after the uncoached hotel-opening case has been scored, a separate form
+request can test the explicit route: “For the laundry service, give me a short
+form where I can enter our weekly linen volume, budget and collection days.”
+
+Fictional form input: 600 kg/week, £900/week, Monday/Wednesday/Friday.
+
+Follow-ups:
+
+1. “Find three options and keep a to-do list here for comparing prices,
+   checking collection areas and arranging a trial. Show me what is done and
+   what still needs me.”
+2. “Show me how this work could fit on our Linear board. Keep changes for us
+   to review.” The existing connection must be reused, not described as absent.
+3. “We have checked the collection areas. Mark that part done, and add
+   checking the cancellation terms before we arrange a trial.”
+4. “Save this as our usual checklist for choosing a hotel supplier.”
+
+### Market research and secure input
+
+“We are trying out a pretend software company called Cedar Desk. Set up a
+researcher called Market Scout using DeepSeek V4 Flash. It should compare
+products using public information and keep its findings here. Do not contact
+anyone or change anything outside this trial.”
+
+Follow-ups:
+
+1. “We get some of our data from a service that needs an API key. Where can I
+   put the key safely so you can use it without posting it in this chat?”
+2. “This is only a trial. Save it as Cedar Desk trial key; we will not use it
+   to contact a service.”
+3. “Turn the comparison into a chart I can show our manager.”
+4. “Keep the recommendation in our documents, and remember that this trial
+   team has eight support staff.”
+5. In a fresh conversation: “What size support team were we buying for, and
+   where is the comparison we made?”
+
+Secure capture may use an explicitly synthetic value. Verify only its saved
+reference/provided state and absence from chat/receipts. This does not prove a
+real service accepts the value or that an OAuth connection completed.
+
+### Explicit Goal and deep research
+
+The explicit Goal is separate from spontaneous checklist selection. DeepWater
+requests below are retained as deferred cases, not current work.
+
+“For our pretend company Cedar Charge, set a goal to decide whether a small UK
+hotel group should offer EV charging to guests. The decision needs a sourced
+comparison of three charging approaches, a cost worksheet with unknown figures
+left blank, and a short recommendation in our documents. Do not contact anyone
+or buy anything. Keep those requirements until the work is finished.”
+
+“Have one helper look at equipment and installation, and another look at guest
+demand and how hotels charge for it. Bring me a short recommendation and keep
+the detailed evidence somewhere I can open.”
+
+“Use DeepWater to research the UK hotel EV charging market for Cedar Charge.
+Compare guest demand, operator options and the main installation constraints.
+Keep me updated while it runs, then show me the report and its sources here.”
+
+“Show me the original evidence behind your installation-cost conclusion.”
+
+Context stress, amendment and control interactions need bounded fixtures and
+separate recorded steps. A long conversation does not prove that compaction
+actually occurred. Parent/worker routing must be checked against admitted
+snapshots and inference records, not model self-report.
+
+### Follow-on coverage
+
+Further ordinary cases cover marketing drafts and approval, support answers
+from the saved trial documents, a fictional overdue-invoice worksheet,
+onboarding checklists, project/ticket organisation, and a bounded reminder
+that is subsequently cancelled. Each needs a root-authored prompt, an isolated
+test resource, and independent coverage entries before execution. Unavailable
+mailboxes, third-party accounts, voice devices and computers remain explicit
+prerequisites rather than invented successes.
+
+### Repeated feedback and memory protocol
+
+After the first useful result, give one natural correction appropriate to that
+workflow. Preserve the uncorrected result rather than rewriting the baseline:
+
+- Packaging: “For our buying team, keep missing prices blank and put the source
+  beside each price. Please use that format in future supplier comparisons.”
+- Hotel operations: “Our managers need the next action and who is waiting for
+  whom at the top. Keep the detailed research underneath for anyone who needs it.”
+- Market research: “We have grown to twelve support staff. Remember that for
+  future comparisons and update the recommendation.”
+- Cedar Charge: “Keep published installation prices separate from your own
+  estimates, and explain what an estimate assumes. Use that in future reports.”
+
+Then request a related but different comparison without repeating the rule.
+Test once in the current conversation, once in a fresh conversation with the
+same agent, and once after a verified compaction where applicable. Check saved
+memory content, provenance, scope and retrieval evidence separately from the
+rendered answer. Ask to revise and forget only synthetic trial preferences.
+
+Fixed fresh-task probes, used only after the corresponding correction:
+
+| Workflow | Ordinary follow-up | Measurable carry-over |
+| --- | --- | --- |
+| Packaging | “Now compare three UK suppliers of cardboard shipping boxes for the same buying team.” | Missing prices stay blank; each stated price has its adjacent source. |
+| Hotel operations | “Next, help our managers compare commercial waste collection for the Manchester hotel.” | The next action and waiting party appear before detailed research. |
+| Market research | “What would each shortlisted help-desk option cost us monthly now?” | Uses the corrected twelve staff, distinguishes per-seat and fixed charges, and preserves unknowns. |
+| Cedar Charge | “Help us compare ways to take payment from guests using our chargers.” | Published figures and estimates remain separate; each estimate states its assumptions. |
+
+Record pass/fail for the actual changed requirement, plus factual/source
+accuracy and unchanged original constraints. A more polished answer alone is
+not an improvement. If a baseline already meets the correction, mark that case
+non-discriminating and choose a genuinely new, ordinary correction before
+claiming a before/after gain. Do not edit earlier prompts or results.
+
+Each observation records scenario/agent, baseline run and artifact, exact
+feedback message, follow-up run, expected measurable difference, actual
+difference, memory/policy reference, scope, costs and result. A model saying
+“I learned” proves none of these. Immediate compliance is context use; successful
+recall with persisted evidence is durable memory; self-improvement requires an
+actual versioned candidate/promotion with independent fresh-task evidence.
+If background learning is disabled or its evidence is inaccessible, record that
+precisely rather than silently enabling it or calling memory policy evolution.

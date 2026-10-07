@@ -24,6 +24,7 @@ const REPO_ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 const ROUTER_FILE = 'admin/src/router.tsx'
 const SURFACE_FILES = [
   'admin/src/navigation/surfaces.ts',
+  'admin/src/navigation/knowledge-surfaces.ts',
   'admin/src/navigation/admin-surfaces.ts',
   'admin/src/navigation/admin-organization-surfaces.ts',
   'admin/src/navigation/settings-surfaces.ts',

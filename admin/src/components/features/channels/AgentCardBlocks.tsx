@@ -1,4 +1,6 @@
 import type { PresentedAgentCardBlock } from '@nessie/schemas'
+import { useId } from 'react'
+import { fieldErrorAria, renderFieldError } from '../../shared/FormFieldError'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -227,6 +229,7 @@ export const AgentCardBlocks = ({
   agentName,
   blocks,
   disabled,
+  fieldErrors = {},
   onChoiceChange,
   onQuickAnswer,
   onValueChange,
@@ -242,6 +245,7 @@ export const AgentCardBlocks = ({
   agentName: string
   blocks: PresentedAgentCardBlock[]
   disabled: boolean
+  fieldErrors?: Record<string, string>
   onChoiceChange: (block: AgentCardChoiceBlock, answer: AgentCardChoiceAnswer) => void
   /** Answers the card from an option press or a sent own answer. */
   onQuickAnswer: (block: AgentCardChoiceBlock, answer: AgentCardChoiceAnswer) => void
@@ -259,6 +263,7 @@ export const AgentCardBlocks = ({
   values: Record<string, AgentCardFieldValue>
 }) => {
   const { t } = useTranslation('channels')
+  const fieldPrefix = useId()
   return (
   <div className="agent-card-blocks">
     {blocks.map((block, index) => {
@@ -321,6 +326,7 @@ export const AgentCardBlocks = ({
             agentName={agentName}
             block={block}
             disabled={disabled}
+            error={fieldErrors[block.key]}
             key={block.key}
             onChange={(value) => onSecretChange(block.key, value)}
             value={secrets[block.key] ?? ''}
@@ -329,7 +335,13 @@ export const AgentCardBlocks = ({
       }
 
       const value = values[block.key]
+      const fieldId = `${fieldPrefix}-${block.key}`
+      const error = fieldErrors[block.key]
       const common = {
+        ...fieldErrorAria(fieldId, error),
+        'data-agent-card-field': block.key,
+        id: fieldId,
+        'aria-required': Boolean(block.required),
         disabled,
         onClick: (event: { stopPropagation: () => void }) => event.stopPropagation(),
       }
@@ -401,7 +413,7 @@ export const AgentCardBlocks = ({
               onChange={(event) =>
                 onValueChange(
                   block.key,
-                  block.input === 'number' ? Number(event.target.value) : event.target.value,
+                  block.input === 'number' && event.target.value !== '' ? Number(event.target.value) : event.target.value,
                 )
               }
               {...(block.input === 'text' ? { maxLength: block.maxLength ?? 500 } : {})}
@@ -410,6 +422,7 @@ export const AgentCardBlocks = ({
               value={String(value ?? '')}
             />
           )}
+          {renderFieldError(fieldId, error)}
         </label>
       )
     })}

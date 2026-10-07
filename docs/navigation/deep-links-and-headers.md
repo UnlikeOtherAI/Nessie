@@ -230,3 +230,12 @@ Replying from a phone thread returns to that thread, then its chat origin; a
 cold compose link returns to the account while preserving account filter and
 page-size state. The phone account owns the message list; reading owns its
 separate thread route. Split layouts retain the list and reader together.
+
+Generated document receipts use `/knowledge-base/spaces/<spaceId>?pageId=<pageId>`.
+Existing `/knowledge-base/pages/<pageId>` bookmarks replace their route with
+Knowledge's shared `?pageId=` intent. The ordinary authorized lookup resolves
+the current home, so a saved chat link also survives moving the document.
+Like the landing redirect, this resolves outside the shell: a redirect has no
+screen for the navigation stack to retain.
+The root directory clears the prior selection on entry; it preserves the
+authorized page-only intent's subsequent document selection.

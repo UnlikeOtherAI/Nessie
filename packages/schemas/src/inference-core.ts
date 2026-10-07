@@ -100,6 +100,7 @@ export const ProviderMessageSchema = z.discriminatedUnion('role', [
     // (DeepSeek's tool rounds). Optional here so a checkpoint written before
     // the field existed still parses.
     reasoning: z.string().optional(),
+    historicalContext: z.enum(['assistant', 'application_notice']).optional(),
   }),
   z.object({
     role: z.literal('tool'),

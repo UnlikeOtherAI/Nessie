@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, LockedAppListResponse } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/team-admin'
 
 import {
   catalogLockedForOrganizationWhere,
@@ -7,7 +8,7 @@ import {
 } from '../mcp-catalog-effective-lock.js'
 import { catalogLockScopes, loadCatalogLockStanding } from '../mcp-catalog-locking.js'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
-import { listInstancesVisibleToUser } from '../mcp-instances.js'
+import { listInstancesVisibleToUser, resolveMcpUserAccess } from '../mcp-instances.js'
 import { deriveConnectionStatus, groupConnectionsByApp } from './app-connections.js'
 import { loadUnreachableAppIds } from './app-health.js'
 import { presentLockedApp, STORE_CATALOG_SELECT } from './app-presenter.js'
@@ -40,7 +41,9 @@ export const listLockedStoreApps = async (
     select: STORE_CATALOG_SELECT,
   })
   const [instances, locks, unreachable, standing] = await Promise.all([
-    listInstancesVisibleToUser(prisma, organizationId, actorContext.actor.actorId),
+    resolveMcpUserAccess(prisma, organizationId, actorContext.actor.actorId,
+      selectedTeamIdOf(actorContext.tenant)).then((access) =>
+      listInstancesVisibleToUser(prisma, organizationId, actorContext.actor.actorId, access)),
     loadCatalogLocks(prisma, organizationId, rows),
     loadUnreachableAppIds(prisma, rows.map((row) => row.id)),
     loadCatalogLockStanding(prisma, actorContext),
