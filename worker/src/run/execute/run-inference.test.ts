@@ -11,8 +11,25 @@ import { CompletionReviewFormatError, reviewFollowUp } from '../follow-up-review
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { reviewProposedToolAction } from './auto-review.js'
 
+let localTechnicalBudget = {
+  limits: { maxTokens: 500_000, maxCalls: 1000, maxToolCalls: 2000,
+    maxActiveMs: 2_700_000, maxWallMs: 2_700_000 },
+  createdAt: new Date().toISOString(), reservations: [] as unknown[],
+}
+
 const deps = {
-  prisma: { run: { findUnique: async () => ({ delegationRootRunId: null }) } },
+  prisma: { run: { findUnique: async () => ({ delegationRootRunId: null }) },
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
+      $executeRaw: async () => 1, run: {
+        findUniqueOrThrow: async () => ({ id: 'run', createdAt: new Date(), status: 'running',
+          goalOwnerKind: null, goalOwnerId: null, goalBudgetState: localTechnicalBudget }),
+        update: async ({ data }: { data: { goalBudgetState: typeof localTechnicalBudget } }) => {
+          localTechnicalBudget = data.goalBudgetState
+          return {}
+        },
+      },
+    }),
+  },
 } as unknown as ExecutionDependencies
 const payload = {
   actorContext: {
@@ -52,14 +69,31 @@ test('review labels and format diagnostics reach the first durable metering writ
       const body = JSON.parse(init.body) as { model?: string }
       if (body.model) requestModels.push(body.model)
     }
-    return originalFetch(input, init)
+    const response = await originalFetch(input, init)
+    if (!response.headers.get('content-type')?.includes('application/json')) return response
+    const body = await response.json() as { usage?: { prompt_tokens_details?: { cached_tokens: number } } }
+    if (body.usage) body.usage.prompt_tokens_details = { cached_tokens: 7 }
+    return new Response(JSON.stringify(body), { status: response.status, headers: response.headers })
   }
   t.after(() => { globalThis.fetch = originalFetch })
   // Production captures configuration on import; bind it to this test server first.
   const { createRunInference } = await import('./run-inference.js')
   type Row = { inferenceInvocationId: string; totalTokens: number; metadata: Record<string, unknown> }
   const ledger = new Map<string, Row>()
+  let technicalBudget = { limits: { maxTokens: 500_000, maxCalls: 1000,
+    maxToolCalls: 2000, maxActiveMs: 2_700_000, maxWallMs: 2_700_000 },
+  createdAt: new Date().toISOString(), reservations: [] as unknown[] }
+  const technicalRoot = () => ({ id: 'run', createdAt: new Date(), status: 'running',
+    goalOwnerKind: null, goalOwnerId: null, goalBudgetState: technicalBudget })
+  const budgetTx = { $executeRaw: async () => 1, run: {
+    findUniqueOrThrow: async () => technicalRoot(),
+    update: async ({ data }: { data: { goalBudgetState: typeof technicalBudget } }) => {
+      technicalBudget = data.goalBudgetState
+      return technicalRoot()
+    },
+  } }
   const prisma = {
+    $transaction: async (work: (tx: typeof budgetTx) => Promise<unknown>) => work(budgetTx),
     $queryRaw: async () => [],
     run: { findUnique: async () => ({ delegationRootRunId: null, modelSubscription: null }) },
     inferenceProvider: { findFirst: async () => null },
@@ -94,6 +128,15 @@ test('review labels and format diagnostics reach the first durable metering writ
   assert.equal(requestModels.at(-1), 'parent-selected', 'task workers never substitute the utility model')
   assert.equal(workerInference.workerModelSnapshot.effort, 'high')
   assert.equal(ledger.get(child.invocations[0]!.invocationId)!.metadata.taskWorker, true)
+  assert.equal(technicalBudget.reservations.length, 2, 'main utility and task worker spend the same admitted root')
+  await assert.rejects(workerInference.runWorker([{ role: 'user', content: 'Inspect this image.',
+    images: [{ mime: 'image/png', dataBase64: 'AA==' }] }], []), /no verified input capacity/)
+  assert.equal(technicalBudget.reservations.length, 2, 'unknown image capacity cannot reserve or dispatch')
+  assert.equal(child.invocations[0]!.usage.cacheReadTokens, 7)
+  assert.equal(child.invocations[0]!.usage.inputTokens, 13)
+  // Canonical input excludes cache reads. Settlement must still count all 30.
+  const firstReservation = technicalBudget.reservations[0] as { tokens: number }
+  assert.equal(firstReservation.tokens, 30, 'confirmed ordinary input/output releases only unused liability')
   for (const [text, format] of [['invalid json', 'invalid_json'], ['{}', 'invalid_schema']]) {
     scenario.completionReview = { text: text!, latencyMs: 0, usage: { inputTokens: 20, outputTokens: 10 } }
     await assert.rejects(reviewFollowUp(inference.runUtility, messages, 'Disk: 1 TB.', sink, null,

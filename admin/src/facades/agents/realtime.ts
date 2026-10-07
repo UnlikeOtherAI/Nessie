@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AgentStatusResponse } from '@nessie/schemas'
 import type { AgentRecord } from '../../lib/api-client'
+import { specialistTeamKeys } from '../specialist-teams/keys'
 import { outcomeJobKeys } from '../outcome-jobs/keys'
 import { agentCardKeys } from '../agent-cards/keys'
 import { appConnectionRequestKeys } from '../app-connection-requests/keys'
@@ -171,11 +172,13 @@ export const useAgentRealtime = (input: {
     // conversation. Re-read the entitled agent records before leaving that
     // stale doorway on another signed-in person's screen.
     if (message.event === 'agent.updated') {
+      void queryClient.invalidateQueries({ queryKey: specialistTeamKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       return
     }
 
     if (message.event === 'run.updated') {
+      void queryClient.invalidateQueries({ queryKey: specialistTeamKeys.all })
       void queryClient.invalidateQueries({ queryKey: outcomeJobKeys.all })
       invalidateAgentCaches(message.data.agentId)
       return

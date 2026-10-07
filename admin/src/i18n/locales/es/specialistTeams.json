@@ -150,5 +150,12 @@
     },
     "runTicket": "Ejecutar como objetivo",
     "amendHint": "Pide en esta conversación que se modifique el objetivo."
+  },
+  "workerOutcome": {
+    "complete": "Completado",
+    "partial": "Parcialmente completado",
+    "blocked": "Bloqueado",
+    "waiting": "Esperando una respuesta",
+    "needs_capability": "Necesita otra capacidad"
   }
 }

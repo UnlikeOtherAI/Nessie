@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { GenericWorkerResultSchema } from './generic-workers.js'
 
 /** One viewer-authorized projection shared by chat and the agent page. */
 export const AgentSpecialistNodeSchema = z.object({
@@ -40,6 +41,10 @@ export const AgentSpecialistGraphSchema = z.object({
     coordinatorAgentId: z.string().uuid(),
     runId: z.string().uuid().nullable(),
     status: z.string(),
+    worker: z.object({
+      executionIdentity: z.enum(['temporary_agent', 'same_principal']), task: z.string(),
+      resultState: GenericWorkerResultSchema.shape.state.nullable(),
+    }).strict().optional(),
   }).strict()).default([]),
   jobs: z.array(z.object({
     rootRunId: z.string().uuid(),

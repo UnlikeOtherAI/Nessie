@@ -103,6 +103,7 @@ export const runSpawnSubtaskTool = async (
     toolName: 'spawn_subtask', inputSummary: `temporary ${role}`,
     outputPreview: `Temporary worker queued. agentId=${record.targetAgentId} invocationId=${record.id}. `
       + 'Finish this turn when you need its result; your coordinator turn resumes automatically when all assignments settle. '
+      + `Inspect this exact worker job: /admin/agents/${context.agentId}?tab=sub-agents&job=${record.rootRunId}. `
       + 'This worker is job history and does not change your configured specialist team.',
   }
 }
