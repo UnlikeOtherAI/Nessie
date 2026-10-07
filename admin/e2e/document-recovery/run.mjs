@@ -48,6 +48,10 @@ try {
     const context = await browser.newContext({ viewport })
     await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), seed.token)
     const page = await context.newPage()
+    page.on('pageerror', (error) => console.error('document-recovery browser error', error))
+    page.on('console', (entry) => {
+      if (entry.type() === 'error') console.error('document-recovery console error', entry.text())
+    })
     activePage = page
     page.setDefaultTimeout(30_000)
     page.setDefaultNavigationTimeout(120_000)
