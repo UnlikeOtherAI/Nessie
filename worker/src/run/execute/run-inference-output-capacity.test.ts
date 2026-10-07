@@ -61,7 +61,7 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
   } } as unknown as RunExecuteJobPayload
   const context = { agent: { id: 'agent', agentKind: 'shared', effort: 'low', model: 'deepseek-v4-flash',
     provider: 'deepseek', parentAgentId: null }, channel: { organizationId: 'org' },
-  consumedSources: createConsumedSourceSink(),
+  boundAgentIds: [], consumedSources: createConsumedSourceSink(),
   run: { id: runId, createdAt: new Date(), threadId: 'thread', replyPlacement: null }, task: { id: 'task' },
   } as unknown as RunContext
   const options = { budgetModelOverride: null, subscription: null,
