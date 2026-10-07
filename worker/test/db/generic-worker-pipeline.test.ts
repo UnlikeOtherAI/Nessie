@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { MockScenario } from '@nessie/mock-llm'
-import { AgentSpecialistGraphSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
@@ -89,10 +89,9 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
         executionIdentity: 'same_principal', task: 'Read the permitted account and return a partial receipt.' },
       workerResult: { version: 1, state: 'partial', summary: 'Partial fixture receipt.', evidence: [] },
     } })
-    const graph = AgentSpecialistGraphSchema.parse({ rootAgentId: scope.agentId, revision: randomUUID(),
-      nodes: [], edges: [], canEdit: true, truncated: false, jobs: [] })
-    const { addSpecialistJobGraph } = await import('@nessie/team-admin')
-    await addSpecialistJobGraph(prisma, seeded.payload.actorContext, graph, seeded.runId)
+    const { loadAgentSpecialistGraph } = await import('@nessie/team-admin')
+    const graph = await loadAgentSpecialistGraph(prisma, seeded.payload.actorContext, scope.agentId,
+      { rootRunId: seeded.runId })
     assert.equal(graph.nodes.filter(node => node.agentId === scope.agentId).length, 1)
     assert.equal(graph.nodes.find(node => node.agentId === scope.agentId)?.runId, seeded.runId,
       'a same-principal helper cannot replace the coordinator node run')

@@ -80,7 +80,8 @@ export type ExecutorToolset = {
    */
   codingSessions: ExecutorCodingSessions | null
   descriptors: ToolSchemaDescriptor[]
-  dispatch: (toolName: string, args: Record<string, unknown>, providerToolCallId: string, options?: { signal?: AbortSignal; expiresBy?: Date }) => Promise<AgenticToolResult>
+  dispatch: (toolName: string, args: Record<string, unknown>, providerToolCallId: string,
+    options?: { signal?: AbortSignal; expiresBy?: Date }) => Promise<AgenticToolResult>
   handledNames: Set<string>
   /**
    * A local program's whole catalog, walked page by page through `mcp.tools`

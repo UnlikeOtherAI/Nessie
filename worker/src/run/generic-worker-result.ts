@@ -26,7 +26,8 @@ export const runWorkerReportTool = async (
         where: { id: evidence.id, organizationId: record.organizationId }, select: { messageId: true },
       }) : null
       const valid = evidence.kind === 'tool_call'
-        ? await tx.toolCall.count({ where: { id: evidence.id, runId: context.run.id, endedAt: { not: null }, success: true } })
+        ? await tx.toolCall.count({ where: { id: evidence.id, runId: context.run.id,
+          endedAt: { not: null }, success: true } })
         : evidence.kind === 'run'
           ? Number(evidence.id === context.run.id)
           : evidence.kind === 'message'
