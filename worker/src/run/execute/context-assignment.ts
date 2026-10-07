@@ -1,8 +1,10 @@
-import { admitContextBlock, hashContextContent, type ContextBlock, type ContextScope } from '@deep/agent'
+import { admitContextBlock, hashContextContent, hashJsonValue, type ContextBlock, type ContextScope } from '@deep/agent'
 import { loadGoalAssignment, loadInheritedGoalAssignment } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { goalRevisionReceipt } from './context-goal-archive.js'
 import { authorizeContextSources } from './context-source-authority.js'
-import { ContextDurabilityError, readContextView, type ContextSourceReceipt } from './context-state-store.js'
+import { receiptsForContextBlocks } from './context-source-dependencies.js'
+import { ContextDurabilityError, readContextView, type ContextSourceReceipt, type StoredContextView } from './context-state-store.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 export const runContextScope = (payload: RunExecuteJobPayload, context: RunContext): ContextScope => {
@@ -13,7 +15,7 @@ export const runContextScope = (payload: RunExecuteJobPayload, context: RunConte
   team: context.channel.owningTeamId ?? context.channel.teamId, work: context.run.id }
 }
 
-/** Recheck the actual owner and every retained revision at every inference boundary. */
+/** Recheck the actual owner and each active admitted revision at every inference boundary. */
 export const readRunGoalAssignment = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext, expectedRevision?: number) => {
   if (!context.run.goalOwnerId && context.run.goalBudgetRootRunId) {
@@ -35,16 +37,22 @@ export const readRunGoalAssignment = async (deps: ExecutionDependencies,
 }
 
 export const goalContextBlocks = (assignment: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>>,
-  scope: ContextScope, sources: ContextSourceReceipt[]): ContextBlock[] => assignment.admittedBlocks.map(block => {
+  scope: ContextScope): ContextBlock[] => assignment.admittedBlocks.map(block => {
   if (hashContextContent(block.bytes) !== block.sha256) throw new ContextDurabilityError('Assignment bytes changed')
   return admitContextBlock({ id: `assignment:${assignment.owner.kind}:${assignment.owner.id}:${block.revision}`,
     kind: block.revision === 1 ? 'assignment' : 'amendment', retention: 'protected', trust: 'user', scope,
-    sources: sources.map(receipt => receipt.source), messages: [{ role: 'user', content: block.bytes }] })
+    sources: [goalRevisionReceipt(assignment.owner, block).source], messages: [{ role: 'user', content: block.bytes }] })
 })
+
+/** One selection policy for continuation admission and inherited assignment assembly. */
+export const carriedRunContextBlocks = (view: StoredContextView, keepWorking: boolean): ContextBlock[] =>
+  view.manifest.blocks.filter(block => ['request', 'assignment', 'amendment'].includes(block.kind)
+    || keepWorking && block.retention !== 'protected' && block.retention !== 'archived')
 
 /** The child keeps actual identity and rechecks sources; parent snapshots grant nothing. */
 export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
-  payload: RunExecuteJobPayload, context: RunContext) => {
+  payload: RunExecuteJobPayload, context: RunContext,
+  activeGoal?: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>> | null) => {
   const delegation = context.run.delegationInvocationId ? await deps.prisma.agentDelegation.findFirstOrThrow({
     where: { id: context.run.delegationInvocationId, targetAgentId: context.agent.id,
       organizationId: context.channel.organizationId }, select: { parentRunId: true } }) : null
@@ -56,13 +64,17 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
   if (inherited.manifest.scope.team !== scope.team || inherited.manifest.scope.principal !== scope.principal) {
     throw new ContextDurabilityError('Parent assignment belongs to another actor or selected team')
   }
-  await authorizeContextSources(deps, payload, context, inherited.sourceReceipts)
   const keepWorking = !!(context.run.continuationOfRunId || context.run.restartOfRunId)
-  const blocks = inherited.manifest.blocks.filter(block => ['request', 'assignment', 'amendment'].includes(block.kind)
-    || keepWorking && block.retention !== 'protected' && block.retention !== 'archived')
+  const activeGoalIds = activeGoal ? new Set(goalContextBlocks(activeGoal, scope).map(block => block.id)) : null
+  const blocks = carriedRunContextBlocks(inherited, keepWorking)
+    // Reconcile only in this new physical manifest. Earlier protected revisions
+    // remain immutable in the owner archive and their source run's evidence.
+    .filter(block => !activeGoalIds || !block.id.startsWith('assignment:') || activeGoalIds.has(block.id))
     .map(block => ({ ...structuredClone(block), scope, evidenceRef: undefined,
-      sources: inherited.sourceReceipts.map(receipt => receipt.source) }))
-  return { blocks, sourceReceipts: inherited.sourceReceipts }
+      sources: receiptsForContextBlocks(inherited, [block]).map(receipt => receipt.source) }))
+  const sourceReceipts = receiptsForContextBlocks(inherited, blocks)
+  await authorizeContextSources(deps, payload, context, sourceReceipts)
+  return { blocks, sourceReceipts }
 }
 
 /** Frozen admitted source instructions, not a reload of mutable agent/document settings. */
@@ -83,10 +95,9 @@ export const goalAttachedInstructionContext = async (deps: ExecutionDependencies
     const originals = source.manifest.blocks.filter(block => block.kind === 'instructions'
       && block.retention === 'protected' && !block.id.startsWith('assignment-instructions:'))
     const selected = frozen.length ? frozen : originals
-    const dependencies = new Set(selected.flatMap(block => block.sources.map(item => item.id)))
-    const attachedReceipts = source.sourceReceipts.filter(receipt => dependencies.has(receipt.source.id))
+    const attachedReceipts = receiptsForContextBlocks(source, selected)
     await authorizeContextSources(deps, payload, context, attachedReceipts)
-    for (const receipt of attachedReceipts) receipts.set(receipt.source.id, receipt)
+    for (const receipt of attachedReceipts) receipts.set(hashJsonValue(receipt), receipt)
     for (const block of selected) {
       blocks.push({ ...structuredClone(block), scope, evidenceRef: undefined,
         id: frozen.length ? block.id : `${prefix}${block.id}` })

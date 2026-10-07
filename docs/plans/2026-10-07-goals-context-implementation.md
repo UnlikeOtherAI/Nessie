@@ -29,7 +29,7 @@ not delivered. Goals and context strategy are independent mechanisms.
 - [x] Tool/image protocols remain whole through edits, compaction and overflow.
 - [x] Evidence commits and resolves before truncation/eviction; crash-write failure
   is surfaced and cannot acknowledge a durable managed view.
-- [ ] Standard/Agent-managed choice propagates through every canonical reader and
+- [x] Standard/Agent-managed choice propagates through every canonical reader and
   writer, prepared runs, Agent Store and delegation; builtins stay read-only.
 - [ ] Goal lifecycle/dispatcher has exact owner mapping, consent, criterion-linked
   completion, finite root budget, user-input priority and idempotent continuation.
@@ -150,3 +150,21 @@ The unchecked cross-tranche items above remain the orchestrator's integrated
 acceptance audit. No worktree-local artifact is the sole record of browser proof:
 the sixteen screenshots are committed. Learning remains disabled; synthetic
 policy database receipts prove gates and rollback, not provider quality or costs.
+
+The final context regression tranche fixes exact source dependencies during
+canonical lead/design delegation, restores the durable own view on executor
+takeover, and saves meaningful closed terminal work before pause. New physical
+Goal manifests reconcile original/current effective requirements; intermediate
+revisions remain exact source-gated evidence outside the active view. The actual
+controller/archive database fixture checks active bytes, immutable predecessor
+state and current-source revocation. Verification for this tranche is pending.
+
+At `a385611a5`, the Windows isolated database gate passed 96 compile/lint/type
+tasks. Context state passed 49 of 51 tests and existing-path integration passed
+36 of 38, with zero skips. Both failures reached the new generic temporary
+worker's private placement boundary after successful named delegation; that
+separate worker-owned correction is pending. Ticket work, actual crash takeover
+without a crash snapshot, completed effect replay, meaningful pause/Continue/reply
+work, source-gated archived Goal bytes, disclosure/memory paths and both 60-turn
+context strategies passed. Latest exact per-revision/instruction receipt checks
+and graceful explicit owner settlement are being verified separately.

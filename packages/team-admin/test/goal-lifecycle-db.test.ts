@@ -5,7 +5,8 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, GoalMetadataSchema } from '@nessie/schemas'
 import { createAgentRecord } from '../src/agent-create.js'
 import { createConversationGoal, getGoal, updateGoal } from '../src/goal-service.js'
-import { loadGoalAssignment, loadInheritedGoalAssignment } from '../src/goal-assignment.js'
+import { loadArchivedGoalRevision, loadGoalAssignment, loadInheritedArchivedGoalRevision,
+  loadInheritedGoalAssignment } from '../src/goal-assignment.js'
 import { getOutcomeJobRecord } from '../src/outcome-job-presenter.js'
 import { activateTicketGoal } from '../src/goal-ticket.js'
 import { initialGoalBudget, reserveGoalInference, settleGoalInference } from '../src/goal-budget.js'
@@ -13,6 +14,10 @@ import { initialGoalBudget, reserveGoalInference, settleGoalInference } from '..
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 databaseTest('goal revisions retain original bytes, reject stale evidence and keep safe controls after revocation', async () => {
+  // This fixture exercises local installation authority independently of ambient CI UOA discovery.
+  const uoa = { domain: process.env.UOA_DOMAIN, config: process.env.UOA_CONFIG_URL }
+  delete process.env.UOA_DOMAIN
+  delete process.env.UOA_CONFIG_URL
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `goal-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `goal-${randomUUID()}@example.test`, displayName: 'Goal owner' } })
@@ -48,7 +53,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const amendmentRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
       triggerMessageId: amendmentMessage.id, status: 'completed' } })
     await updateGoal(prisma, context, goal.owner, { revision: 1, action: 'amend', sourceRunId: amendmentRun.id,
-      spec: { ...spec, objective: 'Explain eclipse frequencies' } })
+      spec: { ...spec, objective: 'Explain eclipse frequencies', criteria: [...spec.criteria,
+        { id: 'frequency', requirement: 'Explain different frequencies', required: true }] } })
     const assignment = await loadGoalAssignment(prisma, context, goal.owner, 2)
     assert.equal(assignment.admittedBlocks.length, 2)
     assert(assignment.bytes.includes(message.content))
@@ -97,7 +103,43 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const nextRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
       triggerMessageId: nextMessage.id, status: 'completed' } })
     await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'amend', sourceRunId: nextRun.id,
-      spec: { ...spec, objective: 'Explain eclipse safety' } })
+      spec: { ...spec, objective: 'Explain eclipse safety', criteria: [...spec.criteria,
+        { id: 'frequency', requirement: 'Explain different frequencies', required: true },
+        { id: 'safety', requirement: 'Explain safe viewing', required: true }] } })
+    const activeAssignment = await loadGoalAssignment(prisma, context, goal.owner, 3)
+    assert.deepEqual(activeAssignment.admittedBlocks.map(block => block.revision), [1, 3])
+    assert.deepEqual(activeAssignment.archivedBlocks.map(block => block.revision), [2])
+    assert(activeAssignment.bytes.includes(message.content))
+    assert(activeAssignment.bytes.includes(nextMessage.content))
+    assert(!activeAssignment.bytes.includes(amendmentMessage.content))
+    assert(activeAssignment.archivedBlocks[0]!.bytes.includes(amendmentMessage.content))
+    assert.deepEqual(activeAssignment.criteria.map(criterion => criterion.id), ['answer', 'frequency', 'safety'])
+    assert.equal((await loadArchivedGoalRevision(prisma, context, goal.owner, 2,
+      activeAssignment.archivedBlocks[0]!.sha256)).bytes, activeAssignment.archivedBlocks[0]!.bytes)
+    await assert.rejects(loadInheritedGoalAssignment(prisma, context, resumedChild.id, 3),
+      { code: 'GOAL_NOT_FOUND' })
+    assert.equal((await loadInheritedArchivedGoalRevision(prisma, context, resumedChild.id, 2,
+      activeAssignment.archivedBlocks[0]!.sha256)).bytes, activeAssignment.archivedBlocks[0]!.bytes)
+    // Amendment cancels active work, while historical reads still require exact lineage and current source access.
+    const archiveChild = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
+      goalBudgetRootRunId: root.id, status: 'running', triggerMessageId: childMessage.id,
+      principalUserId: user.id } })
+    await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: root.id,
+      parentRunId: root.id, coordinatorAgentId: agent.id, targetAgentId: agent.id, targetRunId: archiveChild.id,
+      kind: 'specialist', status: 'working', depth: 1, correlationKey: randomUUID(), brief: 'Explain safe eclipses',
+      actorContext: context, returnThreadId: thread.id } })
+    assert.equal((await loadInheritedArchivedGoalRevision(prisma, context, archiveChild.id, 2,
+      activeAssignment.archivedBlocks[0]!.sha256)).bytes, activeAssignment.archivedBlocks[0]!.bytes)
+    await assert.rejects(loadInheritedArchivedGoalRevision(prisma, { ...context,
+      tenant: { ...context.tenant, teamId: randomUUID() } }, archiveChild.id, 2,
+    activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_NOT_FOUND' })
+    await prisma.message.update({ where: { id: amendmentMessage.id }, data: { deletedAt: new Date() } })
+    await assert.rejects(loadArchivedGoalRevision(prisma, context, goal.owner, 2,
+      activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_SOURCE_REVOKED' })
+    await assert.rejects(loadInheritedArchivedGoalRevision(prisma, context, resumedChild.id, 2,
+      activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_SOURCE_REVOKED' })
+    assert.deepEqual((await loadGoalAssignment(prisma, context, goal.owner, 3)).admittedBlocks
+      .map(block => block.revision), [1, 3], 'a revoked obsolete source cannot re-enter the active prompt')
     assert.equal((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: helper.id } })).status,
       'cancelled')
     assert((await prisma.run.findUniqueOrThrow({ where: { id: resumedChild.id } })).cancelRequestedAt)
@@ -160,10 +202,16 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
+    if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
+    if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
   }
 })
 
 databaseTest('database owner locks serialize overlapping root reservations and cross-owner thread claims', async () => {
+  // This fixture exercises local installation authority independently of ambient CI UOA discovery.
+  const uoa = { domain: process.env.UOA_DOMAIN, config: process.env.UOA_CONFIG_URL }
+  delete process.env.UOA_DOMAIN
+  delete process.env.UOA_CONFIG_URL
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `goal-lock-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `goal-lock-${randomUUID()}@example.test`, displayName: 'Goal lock owner' } })
@@ -210,5 +258,7 @@ databaseTest('database owner locks serialize overlapping root reservations and c
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
+    if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
+    if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
   }
 })

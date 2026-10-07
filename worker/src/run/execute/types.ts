@@ -313,6 +313,8 @@ export type ReplyPlacement = {
 }
 
 export type StoredConversationMessage = {
+  /** Exact turn lineage admitted by the conversation adapter; never serialized to a provider. */
+  contextSourceReceipts?: import('./context-state-store.js').ContextSourceReceipt[]
   content: string
   role: 'assistant' | 'system' | 'user'
   /**

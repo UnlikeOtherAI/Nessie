@@ -3,7 +3,7 @@ import type { AgenticLoopInput } from './agentic-loop-types.js'
 import type { ExecutedToolResult } from './tool-batch.js'
 import { redactMessageContent } from './message-redaction.js'
 import { normalizeLegacyCompactionNotes } from './context-compaction.js'
-import { estimateMessagesTokens, trimConversationToFit } from './context-management.js'
+import { estimateMessagesTokens, groupMessages, trimConversationToFit } from './context-management.js'
 import { buildToolImagesMessage } from './tool-images.js'
 import { truncateToolResult } from './tool-util.js'
 import { MAX_COMPACTIONS_PER_RUN, type ContextPlan, type CompactionGovernor } from './context-window.js'
@@ -45,6 +45,27 @@ export const appendClosedToolExchange = (messages: ProviderMessage[], toolResult
   const toolImages = buildToolImagesMessage(toolResults)
   if (toolImages) messages.push(coverProviderInputComponent(toolImages, 'tool_images'))
 
+}
+
+/** Persist a closed terminal view without a utility call or invented tool result. */
+export const persistLoopTerminalContext = async (input: AgenticLoopInput,
+  messages: ProviderMessage[], finalText: string): Promise<void> => {
+  if (!input.contextController) return
+  // Approval/cancellation can stop a batch before all calls dispatch. The
+  // separate prepared-action/effect state owns those calls; an open group
+  // cannot enter a working manifest as a completed interaction.
+  const closed = groupMessages(messages).filter(group => {
+    const calls = group[0]?.role === 'assistant' ? group[0].toolCalls ?? [] : []
+    return calls.every(call => group.some(message => message.role === 'tool'
+      && message.toolCallId === call.toolCallId))
+  }).flat()
+  const last = closed.at(-1)
+  if (finalText && (last?.role !== 'assistant' || last.content !== finalText)) {
+    closed.push(coverProviderInputComponent({ role: 'assistant', content: finalText }, 'assistant_output'))
+  }
+  const capture = input.contextController.captureTerminal ?? input.contextController.prepare
+  const prepared = await capture(closed)
+  messages.splice(0, messages.length, ...prepared)
 }
 
 export const createLoopContextMaintenance = (input: AgenticLoopInput, options: {

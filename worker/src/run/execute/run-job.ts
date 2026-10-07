@@ -1,5 +1,6 @@
 import { admitRunFunding } from './run-funding-admission.js'
 import { executeClaimedRun } from './claimed-run-execution.js'
+import { admitReplyCheckpoint } from './reply-checkpoint-admission.js'
 import { initializeRunTechnicalRoot } from './root-technical-admission.js'
 import { completeModelReplacementProbe } from './model-replacement-probe.js'
 import {
@@ -51,7 +52,7 @@ import { createRunRecorders } from './run-recorders.js'
 import { handleRunFailurePath } from './run-failure-path.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { assertGlobalAgentRunPlacement } from './global-agent-placement.js'
-import { assertPrivateAgentRunPlacement } from './private-agent-placement.js'
+import { assertPrivateAgentExecutionPlacement } from './private-agent-placement.js'
 import { resolveRunKickoffPrompt } from './run-kickoff-prompt.js'
 import { loadCrashCheckpoint } from './crash-checkpoint.js'
 import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
@@ -246,7 +247,7 @@ const runJobUnderFence = async (
     // Malformed saved lineage goes through the terminal failure path as well.
     await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
     payload = await revalidateChannelPolicyRun(deps.prisma, payload, context)
-    assertPrivateAgentRunPlacement(context)
+    await assertPrivateAgentExecutionPlacement(deps.prisma, context, payload)
     assertGlobalAgentRunPlacement(context)
     // External-agent turns bypass the inference loop entirely: the driver
     // proxies the message to the external product. Placement is still checked
@@ -275,10 +276,10 @@ const runJobUnderFence = async (
     }
     await validateRunActorContext(deps.prisma, payload.actorContext, context)
 
+    if (!handoffLocator) await admitReplyCheckpoint(deps, payload, context)
     const funding = await admitRunFunding(deps, payload, context, handoffLocator)
     if (!funding) return
     const { subscriptionBinding } = funding
-
     const claim = await claimRunForExecution(deps.prisma, context.run.id)
     if (!claim.claimed) {
       if (handoffLocator) {
@@ -336,9 +337,7 @@ const runJobUnderFence = async (
       metadata: message.metadata,
       prompt,
     })
-    // Whatever this run had already worked out before its previous executor
-    // died. Absent for a run starting normally, which is the ordinary case and
-    // says so in the log rather than reading as a fault.
+    // Only a reclaimed running turn restores its own crash snapshot or working view.
     const resumeState = claim.priorStatus === 'running'
       ? await loadCrashCheckpoint(deps.prisma, context.run.id)
       : null
@@ -349,7 +348,7 @@ const runJobUnderFence = async (
             + `(iteration ${resumeState.iterations}, `
             + `${Object.keys(resumeState.toolResults).length} tool result(s) recorded)`
           : `[worker] re-claimed run ${context.run.id} has no crash checkpoint; `
-            + 'starting it again from the prompt',
+            + 'recovering its durable working view if admitted',
       )
     }
     // Plans persist the prompt in both their goal and root-step payload. Stamp
@@ -382,7 +381,8 @@ const runJobUnderFence = async (
 
     terminalOutcome = await executeClaimedRun(deps, payload, context, {
       funding, handoffLocator, deepWaterHandoffGuard, prompt, planContext,
-      claimToken: claim.token, resumeState, ...(options.signal ? { signal: options.signal } : {}),
+      claimToken: claim.token, resumeState,
+      recoverDurableView: claim.priorStatus === 'running' && !resumeState, ...(options.signal ? { signal: options.signal } : {}),
       invocations, streamStarted, documentStream, executionDeps, thinkingRecorder,
       onLoopResult: (result) => { loop.result = result },
     })

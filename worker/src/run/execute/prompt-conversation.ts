@@ -2,7 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
 import { partitionByDisclosure, resolveRoomSharedMessages, WITHHELD_MESSAGE_PLACEHOLDER,
   type DisclosureViewer, type FileService, type ProviderImage, type ProviderMessage } from '@nessie/runtime'
-import type { BasisScope, ConsumedSourceSink } from './disclosure-basis.js'
+import { createConsumedSourceSink, type BasisScope, type ConsumedSourceSink } from './disclosure-basis.js'
+import { sourceReceiptFromSink } from './context-source-receipt.js'
 import { describeAttachments, loadInlineImages, loadMessageAttachments } from '../message-attachments.js'
 import { loadMessageCardNotes } from '../message-cards.js'
 import { conversationWindowSize } from './conversation-window.js'
@@ -33,7 +34,7 @@ export const toPersonTurn = (
   content: withMessageNotes(message),
   role: 'user',
   ...(message.images?.length ? { images: message.images } : {}),
-}, adapter)
+}, adapter, message.contextSourceReceipts)
 
 /**
  * The window's turns shared into its room, and who shared each
@@ -198,21 +199,26 @@ export const loadConversation = async (
   // launder a restricted turn into an unrestricted one in a single turn. Every
   // admitted turn's basis therefore joins the run's sink, and anything this run
   // writes inherits it.
+  const turnReceipts = new Map<string, StoredConversationMessage['contextSourceReceipts']>()
   for (const message of readable) {
     const lineage = conversationTurnLineage(message, message.thread.channel)
     const sharedBy = roomShared.get(message.id)
-    input.consumedSources.recordAdmittedVersion?.({ kind: 'message', id: message.id,
-      version: '1', hash: hashJsonValue(message.content),
-      ...(sharedBy ? { sharedIntoChannelId: message.thread.channel.id, sharedByUserId: sharedBy } : {}),
-    })
-    if (sharedBy) {
-      input.consumedSources.addRoomSharedTurn(lineage, sharedBy)
-      continue
+    const turnSink = createConsumedSourceSink()
+    for (const sink of [input.consumedSources, turnSink]) {
+      sink.recordAdmittedVersion?.({ kind: 'message', id: message.id,
+        version: '1', hash: hashJsonValue(message.content),
+        ...(sharedBy ? { sharedIntoChannelId: message.thread.channel.id, sharedByUserId: sharedBy } : {}),
+      })
+      if (sharedBy) {
+        sink.addRoomSharedTurn(lineage, sharedBy)
+        continue
+      }
+      sink.addAll(lineage.basisScopes)
+      for (const source of lineage.disclosureSources) {
+        sink.addPrivateConversationSource(source)
+      }
     }
-    input.consumedSources.addAll(lineage.basisScopes)
-    for (const source of lineage.disclosureSources) {
-      input.consumedSources.addPrivateConversationSource(source)
-    }
+    turnReceipts.set(message.id, [sourceReceiptFromSink(`conversation-source:${message.id}`, turnSink)])
   }
 
   // Attachments and inlined images are loaded only for admitted turns — a
@@ -235,6 +241,7 @@ export const loadConversation = async (
     return {
       content: message.content,
       id: message.id,
+      contextSourceReceipts: turnReceipts.get(message.id),
       role: message.role,
       authorAgentId: message.agentId,
       authorAgentName: message.agent?.name ?? null,

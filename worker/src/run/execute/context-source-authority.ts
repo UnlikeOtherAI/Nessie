@@ -6,16 +6,11 @@ import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import type { ContextSourceReceipt } from './context-state-store.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { authorizeGoalRevisionReceipt } from './context-goal-archive.js'
+import { contextSourceReceiptHash, sourceReceiptFromSink } from './context-source-receipt.js'
 
-export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt => {
-  const basis = context.consumedSources.list()
-  const privateSources = context.consumedSources.privateConversationSources()
-  const versions = context.consumedSources.admittedVersions?.() ?? []
-  const sharedScopes = context.consumedSources.roomSharedScopes().map(row => row.scope)
-  const hash = hashJsonValue({ basis, privateSources, versions, sharedScopes })
-  return { source: { id: `run-source:${context.run.id}:${hash}`, version: '1', hash }, basis, privateSources,
-    versions, sharedScopes }
-}
+export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt =>
+  sourceReceiptFromSink(`run-source:${context.run.id}`, context.consumedSources)
 
 /** Re-resolve current UOA/team reach for each provider boundary; a saved source is no grant. */
 export const authorizeContextSources = async (
@@ -39,6 +34,7 @@ export const authorizeContextSources = async (
     })
   const provider = createNativeKnowledgeProvider(deps.prisma)
   for (const receipt of receipts) {
+    await authorizeGoalRevisionReceipt(deps, payload, context, receipt)
     const basis = BasisScopeSchema.array().parse(receipt.basis)
     const privateSources = PrivateConversationSourceSchema.array().parse(receipt.privateSources)
     const shared = receipt.versions.filter(source => source.sharedIntoChannelId)
@@ -57,8 +53,7 @@ export const authorizeContextSources = async (
     }
     const impliedByShares = new Set(receipt.sharedScopes.map(scope => `${scope.scopeType}:${scope.scopeId}`))
     if (receipt.source.version !== '1'
-      || receipt.source.hash !== hashJsonValue({ basis, privateSources, versions: receipt.versions,
-        sharedScopes: receipt.sharedScopes })
+      || receipt.source.hash !== contextSourceReceiptHash({ ...receipt, basis, privateSources })
       || !viewerSatisfiesBasis(basis, viewer, shared.length ? impliedByShares : new Set())
       || privateSources.some(source => source.sourceAuthorUserId === null
         || !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {

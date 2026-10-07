@@ -30,6 +30,7 @@ export const executeClaimedRun = async (
     planContext: RunPlanContext
     claimToken: string
     resumeState: Awaited<ReturnType<typeof loadCrashCheckpoint>>
+    recoverDurableView: boolean
     signal?: AbortSignal
     invocations: InvocationRecord[]
     streamStarted: boolean
@@ -37,7 +38,7 @@ export const executeClaimedRun = async (
   },
 ) => {
   const { funding: { localLane, subscriptionBinding, budgetGate }, handoffLocator, deepWaterHandoffGuard,
-    prompt, planContext, claimToken, resumeState, signal, invocations, streamStarted, onLoopResult,
+    prompt, planContext, claimToken, resumeState, recoverDurableView, signal, invocations, streamStarted, onLoopResult,
     documentStream, executionDeps, thinkingRecorder } = input
   const setup = await prepareRunExecution(deps, payload, context, {
     deepWaterHandoffGuard,
@@ -101,6 +102,7 @@ export const executeClaimedRun = async (
     allowedToolIds: setup.allowedToolIds,
     ...(signal ? { drainSignal: signal } : {}),
     ...(resumeState ? { resumeState } : {}),
+    recoverDurableView,
     crashCheckpoint: createCrashCheckpointWriter(
       deps.prisma,
       {

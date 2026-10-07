@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { GoalMetadata } from '@nessie/schemas'
 import { admitInitialGoalBudget, initialGoalBudget, initializeRootBudget, reserveGoalInference, settleGoalInference,
-  reserveRootInference, reserveRootToolCall, settleRootToolCall, reserveGoalToolCall, type GoalBudgetState } from '../src/goal-budget.js'
+  resumeOrdinaryRootPause, reserveRootInference, reserveRootToolCall, settleRootToolCall,
+  reserveGoalToolCall, type GoalBudgetState } from '../src/goal-budget.js'
 
 const fixture = () => {
   const rootId = randomUUID(), ownerId = randomUUID()
@@ -206,4 +207,24 @@ test('orchestration waiting never doubles nested active work; known tool overrun
     status: 'confirmed', activeMs: 9000 })
   assert.equal(f.root.goalBudgetState.reservations.reduce((sum, r) => sum + r.activeMs, 0), 1501)
   assert.ok(f.root.goalBudgetState.reservations.every((r) => r.state === 'confirmed'))
+})
+
+test('child Resume cannot reopen an ordinary coordinator pause; same-work continuations can', async () => {
+  const rootId = randomUUID(), childId = randomUUID(), continuationId = randomUUID()
+  const root = { id: rootId, goalBudgetRootRunId: rootId, goalOwnerKind: null, goalOwnerId: null,
+    status: 'completed', pauseRequestedAt: new Date(), pauseRequestedByUserId: randomUUID(),
+    goalBudgetState: initialGoalBudget() }
+  const ledger = structuredClone(root.goalBudgetState)
+  const rows = new Map([[childId, { continuationOfRunId: null, delegationInvocationId: randomUUID() }],
+    [continuationId, { continuationOfRunId: rootId, delegationInvocationId: null }]])
+  const tx = { $executeRaw: async () => 1, run: {
+    findUniqueOrThrow: async () => root,
+    findUnique: async ({ where }: { where: { id: string } }) => rows.get(where.id) ?? null,
+    update: async ({ data }: { data: object }) => Object.assign(root, data),
+  } } as unknown as Prisma.TransactionClient
+  await resumeOrdinaryRootPause(tx, rootId, childId)
+  assert(root.pauseRequestedAt, 'resuming only a helper preserves the parent pause')
+  await resumeOrdinaryRootPause(tx, rootId, continuationId)
+  assert.equal(root.pauseRequestedAt, null)
+  assert.deepEqual(root.goalBudgetState, ledger)
 })
