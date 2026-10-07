@@ -125,3 +125,5 @@ A person can request an amendment in the owning conversation. The explicit goal 
 Inherited worker lookup uses the persisted exact delegation and parent/root binding. It compares the current actor, read-as subject and selected team, then revalidates the canonical owner admission with the caller’s current UOA identity. This read-only lookup never makes the child a goal owner.
 
 An authorized amendment cancels obsolete helper assignments through the existing delegation cancellation service, scoped by their actual parent goal root. Their cards, approvals and pending child runs close through that same path; old helper waits cannot keep the revised goal parked forever.
+
+Focused verification uses `DATABASE_URL=… pnpm exec turbo run test:goals --filter=@nessie/schemas --filter=@nessie/team-admin --filter=@nessie/worker --concurrency=2`; it includes the existing run-stop, continuation and delegation thought-log paths. The headless control fixture is `pnpm --filter @nessie/admin test:e2e:goals` and does not claim real-provider or authenticated-stack proof.
