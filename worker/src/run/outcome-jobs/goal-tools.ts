@@ -28,8 +28,10 @@ export const runCreateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
     spec: args.spec, sourceRunId: context.run.id,
   })
   if (context.runContext) {
-    context.runContext.run.outcomeJobId = view.owner.id
-    context.runContext.run.goalBudgetRootRunId = context.run.id
+    const binding = await context.prisma.run.findUniqueOrThrow({ where: { id: context.run.id },
+      select: { outcomeJobId: true, goalBudgetRootRunId: true } })
+    Object.assign(context.runContext.run, binding, { goalOwnerKind: view.owner.kind,
+      goalOwnerId: view.owner.id, goalRevision: view.revision })
   }
   if (!context.runContext) throw new Error('The originating conversation is unavailable')
   const clientMessageId = `goal-owner:${view.owner.kind}:${view.owner.id}`
