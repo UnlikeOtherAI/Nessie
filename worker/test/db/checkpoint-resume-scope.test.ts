@@ -238,7 +238,8 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
         scopeId: s.organizationId, tokenLimit: 1, mode: 'degrade', blockHumansWhenOver: true,
         degradeProvider: 'openai', degradeModel: 'gpt-4o' } })
       const blocked = await ask(s, { asUserId: s.bobId, question: 'Continue the public comparison.',
-        replyPlacement: 'channel', text: 'The organization budget cannot run this job on its approved model route' })
+        replyPlacement: 'channel', expectedStatus: 'failed',
+        text: '⚠️ The organization budget cannot run this job on its approved model route — this request was not run.' })
       assert.equal(blocked.requests.length, 0, 'budget rejection dispatches no main or utility provider request')
       const successor = await prisma.run.findUniqueOrThrow({ where: { id: blocked.runId } })
       assert.equal(successor.outcomeModel, source.outcomeModel)
