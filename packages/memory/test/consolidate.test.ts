@@ -144,6 +144,13 @@ test('selectConsolidationCandidates emits bounded typed episodic and semantic me
   )
 })
 
+test('a quiet run does not claim an earlier thread answer as its own outcome', () => {
+  const priorRunMessages = messages.map((message) => ({ ...message }))
+  const candidates = selectConsolidationCandidates(runContext, priorRunMessages, [])
+
+  assert.equal(candidates.length, 0)
+})
+
 test('captures in the PA channel, stamped with the home’s team, while billing the immutable launch origin', async () => {
   const insertedParams: unknown[][] = []
   const modelUsage: LedgerAttribution[] = []
