@@ -32,8 +32,9 @@ const assertNoResumeSummary = (requests: string[]) => {
 
 type Fixture = Room & { aliceId: string; bobId: string; planningId: string }
 
-// Alice asked the agent in the room; it answered in the room itself and
-// stopped at its token limit, leaving its working notes. `restricted` stamps
+// Alice's real source execution admits exact context, measured usage and
+// meaningful progress in the room. The fixture then persists an unfinished
+// checkpoint through the canonical writer. `restricted` stamps
 // them with the private planning room Alice drew on — which the schedule's
 // owner is also in, and Bob is not.
 const seedStoppedRun = async (
