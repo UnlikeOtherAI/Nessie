@@ -223,12 +223,14 @@ test('other agents\' turns are name-prefixed; the acting agent\'s own turns are 
     (message) => message.role === 'assistant' && message.content === 'I checked the deploy.',
   )
   assert.ok(ownTurn, 'acting agent\'s own turn should be unprefixed')
+  assert.equal(ownTurn.role === 'assistant' && ownTurn.historicalContext, 'assistant')
 
   const otherTurn = messages.find(
     (message) =>
       message.role === 'assistant' && message.content === 'Boron: The migration is still pending.',
   )
   assert.ok(otherTurn, 'other agent\'s turn should be prefixed with its name')
+  assert.equal(otherTurn.role === 'assistant' && otherTurn.historicalContext, 'assistant')
 
   assert.match(systemContent(messages), /prefixed with its author's name/)
 })
@@ -251,6 +253,17 @@ test('shared-thread guidance is unconditional; a single-agent thread still gets 
   assert.match(systemContent(messages), /prefixed with its author's name/)
   const assistantTurn = messages.find((message) => message.role === 'assistant')
   assert.equal(assistantTurn?.content, 'pong')
+})
+
+test('a typed application notice remains distinct from an unrecoverable assistant reply', () => {
+  const conversation: StoredConversationMessage[] = [
+    { content: 'Please continue.', role: 'user' },
+    { content: 'The previous run stopped.', role: 'assistant', applicationNotice: true },
+    { content: 'I posted a form.', role: 'assistant' },
+  ]
+  const messages = buildModelPrompt(conversation, makeContext('Aria'), 'next', null)
+  const assistant = messages.filter(message => message.role === 'assistant')
+  assert.deepEqual(assistant.map(message => message.historicalContext), ['application_notice', 'assistant'])
 })
 
 test('rename is reflected: prefix uses the live author name, not a stale one', () => {

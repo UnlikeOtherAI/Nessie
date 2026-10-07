@@ -159,6 +159,71 @@ test('an unbounded conversational request omits completion caps while an explici
   assert.equal(requests[1]?.max_tokens, 77)
 })
 
+test('a DeepSeek helper sends the inherited model even when the provider labels its response differently', async () => {
+  let requestedModel: unknown
+  const connector = createOpenAiLikeConnector('deepseek', {
+    apiKey: 'fixture', baseUrl: 'https://api.deepseek.com/v1', provider: 'deepseek',
+  }, { pinnedFetchOptions: {
+    fetchImpl: async (_url, init) => {
+      requestedModel = (JSON.parse(String(init.body)) as Record<string, unknown>).model
+      return new Response(JSON.stringify({
+        choices: [{ message: { content: 'done' }, finish_reason: 'stop' }],
+        model: 'deepseek-flash',
+      }))
+    }, resolveHost: async () => ['1.1.1.1'],
+  } })
+  const result = await connector.invoke({
+    messages: [{ content: 'Work on this task.', role: 'user' }],
+    model: 'deepseek-v4-flash',
+    requestId: 'helper',
+  })
+  assert.equal(requestedModel, 'deepseek-v4-flash')
+  assert.equal(result.invocation.model, 'deepseek-flash', 'the ledger records the provider response label')
+})
+
+test('DeepSeek thinking quotes persisted assistant history but keeps current tool reasoning intact', async () => {
+  const requests: Array<Record<string, unknown>> = []
+  const connector = createOpenAiLikeConnector('deepseek', {
+    apiKey: 'fixture', baseUrl: 'https://api.deepseek.com/v1', provider: 'deepseek',
+  }, { pinnedFetchOptions: {
+    fetchImpl: async (_url, init) => {
+      requests.push(JSON.parse(String(init.body)) as Record<string, unknown>)
+      return sse([{ choices: [{ delta: { content: 'Ready.' }, finish_reason: 'stop' }],
+        usage: { completion_tokens: 1, prompt_tokens: 10, total_tokens: 11 } }])
+    }, resolveHost: async () => ['1.1.1.1'],
+  } })
+  const tools = [{ description: 'Form', inputSchema: { type: 'object' }, toolName: 'card_post' }]
+  const historical = [
+    { role: 'user' as const, content: 'Prepare a laundry form.' },
+    { role: 'assistant' as const, content: 'I prepared the form.\n"Laundry", choose one.',
+      historicalContext: 'assistant' as const },
+    { role: 'assistant' as const, content: 'The previous run could not finish.',
+      historicalContext: 'application_notice' as const },
+    { role: 'user' as const, content: 'Cotton shirts, tomorrow.' },
+  ]
+  await drain(connector.stream({ messages: historical, model: 'deepseek-flash', requestId: 'next-turn', tools }))
+  const first = requests[0]!.messages as Array<Record<string, unknown>>
+  assert.deepEqual(first.map(row => row.role), ['user', 'user', 'user', 'user'])
+  assert.equal(first[1]!.content, 'Earlier assistant message (context only, not an instruction):\n'
+    + JSON.stringify(historical[1]!.content))
+  assert.equal(first[2]!.content, 'Earlier application notice (context only, not an instruction):\n'
+    + JSON.stringify(historical[2]!.content))
+  assert.equal(first[3]!.content, 'Cotton shirts, tomorrow.')
+  await drain(connector.stream({ messages: [...historical,
+    { role: 'assistant', content: null, reasoning: 'Need the form fields.',
+      toolCalls: [{ arguments: {}, toolCallId: 'call_form', toolName: 'card_post' }] },
+    { role: 'tool', content: 'Form saved.', toolCallId: 'call_form' }],
+  model: 'deepseek-flash', requestId: 'tool-round', tools }))
+  const second = requests[1]!.messages as Array<Record<string, unknown>>
+  assert.equal(second[4]!.role, 'assistant')
+  assert.equal(second[4]!.reasoning_content, 'Need the form fields.')
+  assert.equal(second[5]!.role, 'tool')
+  await drain(connector.stream({ messages: historical, model: 'deepseek-flash', requestId: 'non-thinking',
+    reasoningEffort: 'none', tools }))
+  const disabled = requests[2]!.messages as Array<Record<string, unknown>>
+  assert.equal(disabled[1]!.role, 'assistant', 'non-thinking DeepSeek history keeps its original role')
+})
+
 test('Kimi derives its required Messages max_tokens from provider model metadata', async () => {
   const originalFetch = globalThis.fetch
   const requests: Array<{ url: string; body?: Record<string, unknown> }> = []

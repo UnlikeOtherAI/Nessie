@@ -18,6 +18,17 @@ test('small state remains readable JSON and replacing an archive clears its enco
   assert.deepEqual(JSON.parse(encoded.json!), state)
 })
 
+test('a checkpoint preserves exact current tool reasoning beside historical context markers', async () => {
+  const state = { messages: [
+    { role: 'assistant', content: 'Earlier answer.', historicalContext: 'assistant' },
+    { role: 'assistant', content: null, reasoning: 'Call the form tool.',
+      toolCalls: [{ toolCallId: 'call_form', toolName: 'card_post', arguments: {} }] },
+    { role: 'tool', content: 'Form saved.', toolCallId: 'call_form' },
+  ] }
+  const encoded = await encodeCrashState(state)
+  assert.deepEqual(JSON.parse(encoded.json!), state)
+})
+
 test('state above the durable budget and corrupt archives fail explicitly', async () => {
   await assert.rejects(encodeCrashState({ content: 'x'.repeat(MAX_CRASH_STATE_BYTES) }), /durable-state budget/)
   await assert.rejects(decodeCrashArchive(Buffer.from('invalid gzip')))

@@ -706,6 +706,19 @@ follow [generic workers](generic-workers.md). General task helpers use the
 parent's admitted model and effort; `NESSIE_UTILITY_MODEL` applies only to
 identified utility work. A shared root reservation may enforce a real output
 bound independently of communication-length guidance.
+Concurrent inline helpers reserve inference against the same root before each
+provider dispatch. A child waits for a sibling's temporary reservation only at
+that admission boundary, with a finite deadline and the same invocation identity;
+it never replays an already entered delegate or resets the allowance. Once
+confirmed usage settles, the next child can use the released headroom. If the
+remaining allowance cannot support a child, that helper returns a failed tool
+result while admitted siblings finish. The entered outer delegate costs its
+known orchestration tool call even when child admission fails; nested inference
+and effects retain their separate reservations. Unconfirmed provider or tool
+effects remain unknown liabilities and block further spending until reconciled.
+On Goal helper return, an actual unknown root reservation keeps the existing
+usage-specific failure reason and member message; a user pause or other Goal
+suspension is not described as unknown spend.
 
 Task-set item processors use that same physical-run root admission before their
 first model dispatch. Recovery reuses its persisted reservations; completed
