@@ -261,8 +261,10 @@ runDatabaseTest('a re-claimed run resumes in place: no repeated inference, no re
     )
   } finally {
     response.release()
-    try { await waitForSettlement(harnessed, seeded.runId) } finally { response.restore() }
-    await finish(harnessed, seeded.threadId, scope, [seeded.runId])
+    try { await waitForSettlement(harnessed, seeded.runId) } finally {
+      response.restore()
+      await finish(harnessed, seeded.threadId, scope, [seeded.runId])
+    }
   }
 })
 
@@ -343,8 +345,10 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
     assert.equal(await childAgentCount(harnessed, scope.agentId), 1)
   } finally {
     response.release()
-    try { await waitForSettlement(harnessed, seeded.runId) } finally { response.restore() }
-    await finish(harnessed, seeded.threadId, scope, [seeded.runId])
+    try { await waitForSettlement(harnessed, seeded.runId) } finally {
+      response.restore()
+      await finish(harnessed, seeded.threadId, scope, [seeded.runId])
+    }
   }
 })
 
@@ -371,7 +375,8 @@ runDatabaseTest('a lost post-drain provider receipt retains unknown liability an
       held.reservations.find(reservation => reservation.invocationId === missing.invocationId),
       'unconfirmed usage retains the full original reservation')
     const requests = { ...harnessed.server.stats().turnCounts }
-    await harnessed.runJob.executeRunJob(harnessed.pipeline.deps, seeded.payload, { attempt: 2, maxAttempts: 4 })
+    await assert.rejects(() => harnessed.runJob.executeRunJob(harnessed.pipeline.deps, seeded.payload,
+      { attempt: 2, maxAttempts: 4 }), { code: 'GOAL_USAGE_UNKNOWN' })
     assert.equal((await harnessed.pipeline.prisma.run.findUniqueOrThrow({ where: { id: seeded.runId } })).status,
       'failed', 'unknown provider usage fails closed rather than dispatching again')
     assert.deepEqual(harnessed.server.stats().turnCounts, requests)
@@ -380,8 +385,10 @@ runDatabaseTest('a lost post-drain provider receipt retains unknown liability an
     assert.equal(await childAgentCount(harnessed, scope.agentId), 1)
   } finally {
     response.release()
-    try { await waitForSettlement(harnessed, seeded.runId, 'unknown') } finally { response.restore() }
-    await finish(harnessed, seeded.threadId, scope, [seeded.runId])
+    try { await waitForSettlement(harnessed, seeded.runId, 'unknown') } finally {
+      response.restore()
+      await finish(harnessed, seeded.threadId, scope, [seeded.runId])
+    }
   }
 })
 
