@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { revalidateCompletedDelegationResult } from '../delegation/dispatch.js'
@@ -7,11 +8,13 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 /** A parent can expand only exact platform references from its own returned assignment. */
-export const readReturnedWorkerEvidence = async (input: {
+type ReturnedEvidenceInput = {
   deps: ExecutionDependencies; payload: RunExecuteJobPayload; context: RunContext;
-  assignmentId: string; evidenceId: string;
+  assignmentId: string;
   authorize: (receipts: ContextSourceReceipt[]) => Promise<void>
-}): Promise<unknown> => {
+}
+
+const returnedScope = async (input: ReturnedEvidenceInput) => {
   const { deps, payload, context } = input
   const assignment = await deps.prisma.agentDelegation.findUnique({ where: { id: input.assignmentId } })
   const rootId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
@@ -25,15 +28,40 @@ export const readReturnedWorkerEvidence = async (input: {
     || !original.tenant.teamId || original.tenant.teamId !== payload.actorContext.tenant.teamId) {
     throw new ContextDurabilityError('Returned worker evidence principal or selected team changed')
   }
-  const receipt = assignment.workerResult as { retainedEvidence?: Array<{
-    evidenceId: string; runId: string; contextKey: string
-  }> }
-  const ref = receipt.retainedEvidence?.find(row => row.evidenceId === input.evidenceId)
-  if (!ref || ref.runId !== assignment.targetRunId) {
-    throw new ContextDurabilityError('Evidence was not returned by this worker assignment')
+  const receipt = assignment.workerResult as { provenance?: { runId?: string } }
+  if (!receipt.provenance?.runId || receipt.provenance.runId !== assignment.targetRunId) {
+    throw new ContextDurabilityError('Returned worker evidence has no exact physical run scope')
   }
   await revalidateCompletedDelegationResult(deps.prisma, assignment)
   await assertDelegationLineageReadable(deps.prisma, assignment, delegationLineage(assignment, true))
-  return readContextEvidence({ prisma: deps.prisma, runId: ref.runId, contextKey: ref.contextKey,
-    evidenceId: ref.evidenceId, authorize: input.authorize })
+  return { runId: receipt.provenance.runId, contextKey: 'root' }
+}
+
+export const readReturnedWorkerEvidence = async (input: ReturnedEvidenceInput & {
+  evidenceId: string
+}): Promise<unknown> => {
+  const scope = await returnedScope(input)
+  return readContextEvidence({ prisma: input.deps.prisma, ...scope,
+    evidenceId: input.evidenceId, authorize: input.authorize })
+}
+
+/** A finite directory preserves access to originals omitted from the compact sixteen-reference hint. */
+export const listReturnedWorkerEvidence = async (input: ReturnedEvidenceInput & {
+  cursor?: string; limit?: number
+}) => {
+  const scope = await returnedScope(input)
+  const limit = z.number().int().min(1).max(16).parse(input.limit ?? 16)
+  if (input.cursor && !await input.deps.prisma.runContextEvidence.findFirst({
+    where: { id: input.cursor, ...scope }, select: { id: true } })) {
+    throw new ContextDurabilityError('Evidence directory cursor is outside this returned assignment')
+  }
+  const rows = await input.deps.prisma.runContextEvidence.findMany({
+    where: { ...scope, ...(input.cursor ? { id: { gt: input.cursor } } : {}) },
+    orderBy: { id: 'asc' }, take: limit + 1, select: { id: true } })
+  const page = rows.slice(0, limit)
+  for (const row of page) await readContextEvidence({ prisma: input.deps.prisma, ...scope,
+    evidenceId: row.id, authorize: input.authorize })
+  return { ...scope, refs: page.map(row => row.id),
+    nextCursor: rows.length > limit ? page.at(-1)!.id : null,
+    count: await input.deps.prisma.runContextEvidence.count({ where: scope }) }
 }
