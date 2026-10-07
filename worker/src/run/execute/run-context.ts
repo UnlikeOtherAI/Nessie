@@ -1,3 +1,4 @@
+import { pinnedRunCloudModelFields } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import { resolveSoleReaderScopes, soleReaderCandidateOf, soleReaderOfChannel } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -131,9 +132,7 @@ export const loadRunContext = async (
   const context: RunContext = {
     agent: {
       ...agent,
-      ...(run.outcomeModelProvider && run.outcomeModel
-        ? { provider: run.outcomeModelProvider, model: run.outcomeModel,
-          localInferenceBindingId: null, modelSubscriptionId: null } : {}),
+      ...pinnedRunCloudModelFields(run),
       runLimits: parseAgentRunLimits(agent.runLimits),
     },
     coreDocuments,

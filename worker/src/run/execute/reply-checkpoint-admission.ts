@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
-import { inheritRunContextFields, resumeOrdinaryRootPause } from '@nessie/team-admin'
+import { inheritRunContextFields, pinnedRunCloudModelFields, resumeOrdinaryRootPause } from '@nessie/team-admin'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { admitContextPredecessor } from './context-predecessor-admission.js'
@@ -81,9 +81,6 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     Object.assign(context.run, fields)
     // loadRunContext ran before the reply acquired its predecessor. Apply the
     // same existing cloud-route projection before funding or provider setup.
-    if (fields.outcomeModelProvider && fields.outcomeModel) Object.assign(context.agent, {
-      provider: fields.outcomeModelProvider, model: fields.outcomeModel,
-      localInferenceBindingId: null, modelSubscriptionId: null,
-    })
+    Object.assign(context.agent, pinnedRunCloudModelFields(fields))
   }
 }

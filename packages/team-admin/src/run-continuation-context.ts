@@ -44,3 +44,10 @@ export const inheritRunContextFields = (run: Snapshot, sourceRunId: string) => (
   localInferenceModelDigest: run.localInferenceModelDigest,
   modelContextWindowTokens: run.modelContextWindowTokens,
 })
+
+/** One live-agent projection for an existing cloud pin, including pre-funding reply adoption. */
+export const pinnedRunCloudModelFields = (run: Pick<Snapshot, 'outcomeModelProvider' | 'outcomeModel'>) =>
+  run.outcomeModelProvider && run.outcomeModel ? {
+    provider: run.outcomeModelProvider, model: run.outcomeModel,
+    localInferenceBindingId: null, modelSubscriptionId: null,
+  } : {}
