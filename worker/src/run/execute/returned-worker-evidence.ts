@@ -1,10 +1,10 @@
-import { z } from 'zod'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { channelInTeamWhere } from '@nessie/db'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { revalidateCompletedDelegationResult } from '../delegation/dispatch.js'
 import { assertDelegationLineageReadable, delegationLineage } from '../delegation/records.js'
 import { ContextDurabilityError, readContextEvidence, type ContextSourceReceipt } from './context-state-store.js'
+import { listContextEvidencePage } from './context-evidence-directory.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -61,18 +61,6 @@ export const listReturnedWorkerEvidence = async (input: ReturnedEvidenceInput & 
 }) => {
   const scope = await returnedScope(input)
   const where = { runId: { in: scope.runIds }, contextKey: scope.contextKey }
-  const limit = z.number().int().min(1).max(16).parse(input.limit ?? 16)
-  if (input.cursor && !await input.deps.prisma.runContextEvidence.findFirst({
-    where: { id: input.cursor, ...where }, select: { id: true } })) {
-    throw new ContextDurabilityError('Evidence directory cursor is outside this returned assignment')
-  }
-  const rows = await input.deps.prisma.runContextEvidence.findMany({
-    where: { ...where, ...(input.cursor ? { id: { gt: input.cursor } } : {}) },
-    orderBy: { id: 'asc' }, take: limit + 1, select: { id: true, runId: true } })
-  const page = rows.slice(0, limit)
-  for (const row of page) await readContextEvidence({ prisma: input.deps.prisma, runId: row.runId,
-    contextKey: scope.contextKey, evidenceId: row.id, authorize: input.authorize })
-  return { ...scope, refs: page.map(row => row.id),
-    nextCursor: rows.length > limit ? page.at(-1)!.id : null,
-    count: await input.deps.prisma.runContextEvidence.count({ where }) }
+  return listContextEvidencePage({ prisma: input.deps.prisma, where, cursor: input.cursor,
+    limit: input.limit ?? 16, authorize: input.authorize })
 }

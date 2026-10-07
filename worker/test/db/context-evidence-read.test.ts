@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import { hashJsonValue } from '@deep/agent'
+import { listContextEvidencePage } from '../../src/run/execute/context-evidence-directory.js'
+import { contextSourceReceiptHash } from '../../src/run/execute/context-source-receipt.js'
+import { authorizeContextSources } from '../../src/run/execute/context-source-authority.js'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { createIsolatedWorkerContextController } from '../../src/run/execute/isolated-worker-context.js'
 import type { RunInference } from '../../src/run/execute/run-inference.js'
@@ -66,6 +69,9 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
       const directory = JSON.parse((await controller.execute({ action: 'evidence_directory',
         parentEvidenceId: parent.evidenceRef }, 'directory')).output)
       assert.equal(directory.refs.length, 16)
+      assert.equal(directory.count, directory.refs.length)
+      assert.equal(directory.countScope, 'page')
+      assert.equal(directory.hasMore, undefined)
       assert(directory.nextCursor)
       const nextPage = JSON.parse((await controller.execute({ action: 'evidence_directory',
         parentEvidenceId: parent.evidenceRef, cursor: directory.nextCursor }, 'next-directory')).output)
@@ -100,6 +106,21 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
         assert(oldTail.text.includes('TAIL Ω-009'))
         const oldDirectory = JSON.parse((await successor.execute({ action: 'evidence_directory' }, 'old-directory')).output)
         assert(oldDirectory.refs.length > 0)
+        assert.equal(oldDirectory.count, oldDirectory.refs.length)
+        const inheritedInline = JSON.parse((await successor.execute({ action: 'evidence',
+          evidenceId: child.evidenceRef, parentEvidenceId: parent.evidenceRef, offset: start },
+        'inherited-inline')).output)
+        assert(inheritedInline.text.includes('TAIL Ω-009'))
+        const inheritedDirectory = JSON.parse((await successor.execute({ action: 'evidence_directory',
+          parentEvidenceId: parent.evidenceRef }, 'inherited-inline-directory')).output)
+        assert.deepEqual(inheritedDirectory, directory)
+        const forged = await retainContextEvidence({ prisma: pipeline.prisma, runId: next.runId,
+          payload: { toolCallId: workerKey, workerEvidence },
+          sourceReceipts: [currentContextSourceReceipt(continued)] })
+        await assert.rejects(successor.execute({ action: 'evidence', evidenceId: child.evidenceRef,
+          parentEvidenceId: forged }, 'forged-origin'), /not returned/)
+        await assert.rejects(successor.execute({ action: 'evidence', evidenceId: child.evidenceRef,
+          parentEvidenceId: wrong }, 'inherited-wrong-key'), /not returned/)
       })
       await withRunExecutorFence(peer.runId, async () => {
         assert.equal((await claimRunForExecution(pipeline.prisma, peer.runId)).claimed, true)
@@ -109,12 +130,60 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
         await sibling.prepare([cover({ role: 'user', content: 'A separate assignment under the same technical root.' },
           'direct_prompt')])
         await assert.rejects(sibling.execute({ action: 'evidence', evidenceId }, 'peer-original'), /absent/)
+        await assert.rejects(sibling.execute({ action: 'evidence', evidenceId: child.evidenceRef,
+          parentEvidenceId: parent.evidenceRef }, 'peer-inline'), /absent/)
       })
       await pipeline.prisma.message.update({ where: { id: seeded.messageId }, data: { deletedAt: new Date() } })
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId, offset: start }, 'revoked'), /revoked/)
     })
   } finally {
     try { await cleanupScope(pipeline.prisma, pipeline.pool, scope, runIds) }
+    finally { await pipeline.stop() }
+  }
+})
+
+runDatabaseTest('archive pages disclose only validated rows and revalidate replayed cursors', async () => {
+  const pipeline = await startMockPipeline({ workers: 0 })
+  const scope = await seedScope(pipeline.prisma, 'directory-authority')
+  const seeded = await seedRun(pipeline.prisma, scope, 'Inspect only readable evidence.')
+  try {
+    await withRunExecutorFence(seeded.runId, async () => {
+      assert.equal((await claimRunForExecution(pipeline.prisma, seeded.runId)).claimed, true)
+      const context = await loadRunContext(pipeline.prisma, seeded.payload)
+      assert(context)
+      const records = []
+      for (const content of ['First original.', 'Second original.']) {
+        const message = await pipeline.prisma.message.create({ data: { threadId: seeded.threadId,
+          role: 'user', authorUserId: scope.userId, content } })
+        const receipt = { ...currentContextSourceReceipt(context), versions: [{ kind: 'message' as const,
+          id: message.id, version: '1', hash: hashJsonValue(content) }] }
+        receipt.source = { id: `directory-source:${message.id}`, version: '1', hash: contextSourceReceiptHash(receipt) }
+        const id = await retainContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+          contextKey: 'directory-fixture', payload: { content }, sourceReceipts: [receipt] })
+        records.push({ id, messageId: message.id })
+      }
+      records.sort((left, right) => left.id < right.id ? -1 : 1)
+      const first = records[0]!
+      const second = records[1]!
+      const input = { prisma: pipeline.prisma, where: { runId: seeded.runId, contextKey: 'directory-fixture' },
+        limit: 1, authorize: (receipts: Parameters<typeof authorizeContextSources>[3]) =>
+          authorizeContextSources(pipeline.deps, seeded.payload, context, receipts) }
+      const page = await listContextEvidencePage(input)
+      assert.deepEqual(page, { refs: [first.id], count: 1, countScope: 'page', nextCursor: first.id })
+      await pipeline.prisma.message.update({ where: { id: second.messageId }, data: { deletedAt: new Date() } })
+      assert.deepEqual(await listContextEvidencePage(input), page,
+        'unreadable later evidence cannot affect the disclosed count or continuation probe')
+      await assert.rejects(listContextEvidencePage({ ...input, cursor: first.id }), /revoked/)
+      await pipeline.prisma.message.update({ where: { id: first.messageId }, data: { deletedAt: new Date() } })
+      await assert.rejects(listContextEvidencePage({ ...input, cursor: first.id }), /revoked/)
+      await pipeline.prisma.message.updateMany({ where: { id: { in: records.map(row => row.messageId) } },
+        data: { deletedAt: null } })
+      await pipeline.prisma.runContextEvidence.update({ where: { id: first.id }, data: { contentHash: '0'.repeat(64) } })
+      await assert.rejects(listContextEvidencePage({ ...input, cursor: first.id }), /hash changed/)
+      await assert.rejects(listContextEvidencePage(input), /hash changed/)
+    })
+  } finally {
+    try { await cleanupScope(pipeline.prisma, pipeline.pool, scope, [seeded.runId]) }
     finally { await pipeline.stop() }
   }
 })

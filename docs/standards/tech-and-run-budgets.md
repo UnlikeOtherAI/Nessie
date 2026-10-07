@@ -443,6 +443,16 @@ actual customer spend and limits come from UOA credits and credit budgets.
   threaded through `runAgenticLoop`, so a failed run's tokens stay attributable
   (idempotent on `inferenceInvocationId`). Owners read spend by run outcome at
   `GET /api/ledger/tokens/by-outcome`.
+- **Retained evidence directories.** The single `context_view` reader resolves
+  predecessor originals through persisted continuation edges and current source
+  authority. An inline worker's outer receipt must originate in that authorized
+  chain; its recorded physical run and `inline:<tool-call hash>` key must match
+  the immutable outer archive. A technical-root peer is never a predecessor.
+  All three directory routes (inherited, returned worker and inline) read at most
+  sixteen rows, revalidate each row and any supplied cursor, and disclose only
+  that page's `refs`, `count` and `countScope: "page"`. A full page's `nextCursor`
+  permits a bounded next-page probe which may be empty. There is no archive total,
+  unvalidated lookahead or assertion that more readable evidence exists.
 - **Three kinds of checkpoint, one row per run.** All three live on
   `run_checkpoints`, which is unique on `run_id`; they never collide because
   they occupy different columns.
