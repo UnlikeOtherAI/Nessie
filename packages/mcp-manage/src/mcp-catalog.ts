@@ -1,6 +1,9 @@
 import { isAdminActor } from '@nessie/schemas'
+import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
+  CapabilityPurposeDescriptorSchema,
+  type CapabilityPurposeDescriptor,
   McpServerAuthConfigSchema,
   ORGANIZATION_ADMIN_ROLES,
   type AuthorizedActionContext,
@@ -50,6 +53,7 @@ export type McpCatalogEntryRow = {
   name: string
   label: string
   description: string
+  purposeDescriptor?: unknown
   protocol: McpCatalogProtocol
   authMethod: McpCatalogAuthMethod
   authConfig: unknown
@@ -77,6 +81,7 @@ export type CreateCatalogEntryInput = {
   name: string
   label: string
   description?: string
+  purposeDescriptor?: CapabilityPurposeDescriptor | null
   protocol: McpCatalogProtocol
   authMethod: McpCatalogAuthMethod
   /**
@@ -95,6 +100,7 @@ export type CreateCatalogEntryInput = {
 export type UpdateCatalogEntryInput = Partial<{
   label: string
   description: string
+  purposeDescriptor: CapabilityPurposeDescriptor | null
   protocol: McpCatalogProtocol
   authMethod: McpCatalogAuthMethod
   authConfig: unknown
@@ -288,6 +294,8 @@ export const updateCatalogEntry = async (
     data: {
       ...(input.label !== undefined ? { label: input.label } : {}),
       ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.purposeDescriptor !== undefined ? { purposeDescriptor: input.purposeDescriptor === null
+        ? Prisma.DbNull : CapabilityPurposeDescriptorSchema.parse(input.purposeDescriptor) } : {}),
       ...(input.protocol !== undefined ? { protocol: input.protocol } : {}),
       ...(input.authMethod !== undefined ? { authMethod: input.authMethod } : {}),
       ...(input.authConfig !== undefined

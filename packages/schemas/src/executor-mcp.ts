@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CapabilityPurposeDescriptorSchema } from './capability-purpose.js'
 
 import {
   EXECUTOR_CODING_SESSION_REPORT_MAXIMUM,
@@ -130,6 +131,7 @@ export const ExecutorMcpToolCatalogSchema = z
   .object({
     server: ExecutorMcpServerNameSchema,
     serverVersion: z.string().max(64).optional(),
+    purposeDescriptor: CapabilityPurposeDescriptorSchema.optional(),
     tools: z.array(ExecutorMcpToolSchema).max(EXECUTOR_MCP_TOOL_MAXIMUM),
     /**
      * `sha256:…` over the canonical catalog. The control plane re-reads a
