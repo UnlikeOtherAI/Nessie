@@ -1,8 +1,8 @@
 # FullSend live hotel trial — 7 October 2026
 
-This is a production UI evaluation using fictional hotel details. The creation
-attempt did not produce a saved researcher, so the business workflow was not
-started.
+This is a production UI evaluation using fictional hotel details. The proposal
+was accepted and a creation continuation was queued, but the researcher is not
+yet verified as saved, so the business workflow has not started.
 
 ## Creation attempt
 
@@ -29,18 +29,26 @@ started.
   “Accept by Ondrej Rafaj · 15:54.” Designer then posted message
   `msg-e223adfa-11f1-40d0-8d98-c180593d47a9`: “We have posted the proposal card
   above — pressing Accept will create the private Hotel Operations Scout trial
-  on DeepSeek V4 Flash, kept here with no outside contact.” No creation success
-  or create-operation receipt followed; the run stopped.
-- Read-only Settings verification at [Admin → Agents → Mine](https://app.nessie.works/admin/agents?scope=mine)
-  showed only the built-in Personal Assistant. The Shared scope showed zero
-  agents. Hotel Operations Scout was absent, so creation failed despite the
-  accepted card. The UI did not expose a run ID.
+  on DeepSeek V4 Flash, kept here with no outside contact.”
+- Subsequent durable-state inspection by the orchestrator clarified that the
+  first Designer run, `f4b99123`, completed at 14:54:42 UTC. Accepting the card
+  queued a creation continuation, run
+  `81ad6205-0f99-4e59-9025-6c0335533348`, in the same thread. That continuation
+  is pending behind Market Scout's active setup run. This is queued work, not
+  proof the researcher has been saved.
+- Before that durable-state clarification, read-only Settings at
+  [Admin → Agents → Mine](https://app.nessie.works/admin/agents?scope=mine)
+  showed only the built-in Personal Assistant; Shared showed zero agents. This
+  was an observation before the queued continuation ran and does not establish
+  its eventual result.
 
 ## Business workflow and proof limits
 
-The exact first business request was **not sent** because Settings did not
-confirm creation. No hotel research, sources, tasks, forms, artifacts, workers,
-or hotel work states were observed. Their behavior remains unevaluated. The
-thread and Settings pages are direct production UI evidence; proposal text and
-thought-process progress alone do not prove saved configuration or tool
-execution. No external contact or real-world action was taken.
+The exact first business request was **not sent** because creation and model
+were not verified in Settings. No hotel research, sources, tasks, forms,
+artifacts, workers, or hotel work states were observed. Their behavior remains
+unevaluated. Proposal text and thought-process progress alone do not prove
+saved configuration or tool execution. On continuation, the CUA browser binding
+was unavailable, so I could not observe the queued run in the UI; the
+orchestrator will follow that run. No external contact or real-world action
+was taken.
