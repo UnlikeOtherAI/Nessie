@@ -122,6 +122,22 @@ const withController = async (
   }
 }
 
+test('public composition paints live deltas without fetching an edit snapshot', async () => {
+  const get: ApiClient['get'] = async () => {
+    throw new Error('Public composition must not wait for a snapshot read')
+  }
+  await withController(get, async (controller) => {
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.start', { mode: 'compose', runId, sessionId })
+      controller().handleDocumentFrame('stream.document.delta', { content: '# Title', offset: 0, seq: 1, sessionId })
+      controller().handleDocumentFrame('stream.document.delta', { content: '\n\nBody', offset: 7, seq: 2, sessionId })
+      await settle()
+    })
+    assert.equal(controller().documentStore.read(sessionId)?.markdown, '# Title\n\nBody')
+    assert.equal(controller().documentStore.read(sessionId)?.status, 'streaming')
+  })
+})
+
 test('an entitled viewer hydrates a restricted frame from authorised detail', async () => {
   const calls: string[] = []
   const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
