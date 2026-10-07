@@ -24,6 +24,8 @@ export type BudgetExhaustionReason =
   | 'cost'
   | 'iterations'
   | 'loop_detected'
+  // The cumulative technical allowance shared by a root and its continuations.
+  | 'root_allowance'
   // The organization/project/team `Budget` gate started refusing this run
   // mid-flight (see budget-gate.ts `createBudgetBlockedProbe`).
   | 'org_budget_blocked'

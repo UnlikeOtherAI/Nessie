@@ -101,15 +101,19 @@ export const prepareRunStop = async (
 
   let checkpointId: string | null = null
   try {
-    const { note, sources } = await generateCheckpointNote(
-      input.inference,
-      input.invocationSink,
-      {
-        goal: input.goal,
-        lastAssistantText: input.loopResult.finalText,
-        messages: input.loopResult.messages,
-      },
-    )
+    // The cumulative root is already out of capacity. Do not attempt another
+    // paid model call for the note; preserve the transcript with a mechanical one.
+    const { note, sources } = input.loopResult.exhaustedBudget === 'root_allowance'
+      ? mechanicalCheckpointNote({ goal: input.goal, lastAssistantText: input.loopResult.finalText })
+      : await generateCheckpointNote(
+        input.inference,
+        input.invocationSink,
+        {
+          goal: input.goal,
+          lastAssistantText: input.loopResult.finalText,
+          messages: input.loopResult.messages,
+        },
+      )
     checkpointId = await persistRunCheckpoint(deps.prisma, {
       agentId: context.agent.id,
       // The note is built from the run's raw transcript including verbatim tool
@@ -139,12 +143,13 @@ export const prepareRunStop = async (
     checkpointId,
   )
 
-  const willAutoContinue = checkpointId !== null
+  const canContinue = input.loopResult.exhaustedBudget !== 'root_allowance'
+  const willAutoContinue = canContinue && checkpointId !== null
     && shouldAutoContinue({ generation, payload,
       goalBound: Boolean(context.run.goalOwnerId && context.run.goalOwnerKind) })
   const continuation: StopContinuation = willAutoContinue
     ? { kind: 'auto', part: generation + 1 }
-    : checkpointId !== null && isInteractiveRun(payload)
+    : canContinue && checkpointId !== null && isInteractiveRun(payload)
       ? { kind: 'reply' }
       : { kind: 'none' }
 
@@ -160,7 +165,7 @@ export const prepareRunStop = async (
     ),
     runStopMetadata: {
       ...(checkpointId ? { checkpointId } : {}),
-      continuable: checkpointId !== null && continuation.kind === 'reply',
+      continuable: canContinue && checkpointId !== null && continuation.kind === 'reply',
       runId: context.run.id,
       stopReason,
     },

@@ -211,3 +211,27 @@ test('technical root binding alone preserves ordinary continuation; an explicit 
     else process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = previous
   }
 })
+
+test('shared root exhaustion saves a mechanical checkpoint but cannot auto-continue either owner', async () => {
+  const events: Array<{ data: { eventType: string; payload: Record<string, unknown> } }> = []
+  const upserts: Array<{ create: { reason: string; note: string } }> = []
+  const noInference = { runUtility: async () => assert.fail('exhausted allowance cannot fund a note') }
+    as unknown as RunInference
+  for (const goalBound of [false, true]) {
+    const runContext = { ...context, run: { ...context.run,
+      ...(goalBound ? { goalOwnerKind: 'outcome_job', goalOwnerId: 'goal-owner' } : {}) } } as RunContext
+    const plan = await prepareRunStop(depsWith({ events: events as unknown[],
+      upsert: async arg => { upserts.push(arg as { create: { reason: string; note: string } })
+        return { id: 'checkpoint-root' } } }),
+    { interactive: true } as RunExecuteJobPayload, runContext,
+    { goal: 'Package the app', hadPartialText: false, inference: noInference, invocationSink: [],
+      loopResult: { ...loopResult(), exhaustedBudget: 'root_allowance' }, priorGeneration: 0 })
+    assert.equal(plan.continuation.kind, 'none')
+    assert.equal(plan.runStopMetadata.continuable, false)
+    assert.match(plan.notice, /shared execution allowance/)
+    assert.doesNotMatch(plan.notice, /Reply to continue|Continuing automatically/)
+  }
+  assert.equal(upserts.length, 2)
+  assert(upserts.every(row => row.create.reason === 'root_allowance'))
+  assert.equal(events.filter(event => event.data.eventType === 'run.budget_exhausted').length, 2)
+})
