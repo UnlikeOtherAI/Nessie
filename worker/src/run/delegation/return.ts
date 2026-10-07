@@ -69,6 +69,9 @@ export const returnDelegationResults = async (
       },
     })
     if (parent.status !== 'completed' && parent.status !== 'failed' && parent.status !== 'cancelled') return
+    if (parent.agentId !== source.coordinatorAgentId || parent.threadId !== source.returnThreadId
+      || (parent.delegationRootRunId ?? parent.id) !== source.rootRunId
+      || (parent.principalUserId && parent.principalUserId !== source.requestingUserId)) return
     // Goal lock -> delegation root -> existing checkpoint. The same durable
     // checkpoint fences every resumer, including a stale Goal dispatch job.
     await tx.$queryRaw(Prisma.sql`SELECT id FROM run_checkpoints WHERE run_id = ${parent.id}::uuid FOR UPDATE`)
