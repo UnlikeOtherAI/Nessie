@@ -154,7 +154,7 @@ runDatabaseTest('archive pages disclose only validated rows and revalidate repla
       const records = []
       for (const content of ['First original.', 'Second original.']) {
         const message = await pipeline.prisma.message.create({ data: { threadId: seeded.threadId,
-          role: 'user', authorUserId: scope.userId, content } })
+          role: 'user', userId: scope.userId, content } })
         const receipt = { ...currentContextSourceReceipt(context), versions: [{ kind: 'message' as const,
           id: message.id, version: '1', hash: hashJsonValue(content) }] }
         receipt.source = { id: `directory-source:${message.id}`, version: '1', hash: contextSourceReceiptHash(receipt) }
@@ -178,7 +178,8 @@ runDatabaseTest('archive pages disclose only validated rows and revalidate repla
       await assert.rejects(listContextEvidencePage({ ...input, cursor: first.id }), /revoked/)
       await pipeline.prisma.message.updateMany({ where: { id: { in: records.map(row => row.messageId) } },
         data: { deletedAt: null } })
-      await pipeline.prisma.runContextEvidence.update({ where: { id: first.id }, data: { contentHash: '0'.repeat(64) } })
+      await pipeline.prisma.runContextEvidence.update({ where: { id: first.id },
+        data: { contentHash: '0'.repeat(64) } })
       await assert.rejects(listContextEvidencePage({ ...input, cursor: first.id }), /hash changed/)
       await assert.rejects(listContextEvidencePage(input), /hash changed/)
     })
