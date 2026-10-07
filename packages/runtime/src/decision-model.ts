@@ -33,6 +33,8 @@ export interface DecisionModelClient {
      * than one whose configured work does.
      */
     timeoutMs?: number
+    /** Physical provider usage for an enclosing run admission, independent of billing. */
+    onUsage?: (usage: { inputTokens: number; outputTokens: number }) => Promise<void>
   }): Promise<Record<string, DecisionAnswer>>
 }
 
@@ -169,6 +171,7 @@ export const createLedgerDecisionClient = (options: {
     systemComponent: string
     timeoutMs?: number
     usage: LedgerAttribution
+    onUsage?: (usage: { inputTokens: number; outputTokens: number }) => Promise<void>
   }): Promise<Record<string, Answer>> => {
     const attribution = completeLedgerAttribution(input.usage, input.systemComponent)
     const signedHeaders = await options.requestHeaders?.(attribution)
@@ -196,6 +199,7 @@ export const createLedgerDecisionClient = (options: {
       model: result.model ?? DECISION_MODEL_ID, operationType: 'other',
       usage: result.usage, latencyMs: Date.now() - startedAt,
     }], attribution).catch(() => undefined)
+    await input.onUsage?.(result.usage)
     return result.answers
   }
 
@@ -205,6 +209,7 @@ export const createLedgerDecisionClient = (options: {
         body: serializeDecisionRequest(DECISION_MODEL_ID, input.state, input.questions),
         response: ChoiceResponseSchema,
         systemComponent: 'channel-decisions',
+        onUsage: input.onUsage,
         timeoutMs: input.timeoutMs,
         usage: input.usage,
       })
