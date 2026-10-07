@@ -181,8 +181,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     const cut = firstData < 0 ? messages.length : firstData
     return [...messages.slice(0, cut), ...missing, ...messages.slice(cut)]
   }
-  const prepare = async (messages: ProviderMessage[]): Promise<ProviderMessage[]> => {
-    await ensureGoalBlocks()
+  const prepareView = async (messages: ProviderMessage[], terminal: boolean): Promise<ProviderMessage[]> => {
+    if (!terminal) await ensureGoalBlocks()
     const receipt = currentContextSourceReceipt(context)
     if (!view) {
       const sources = [...(inherited?.sourceReceipts ?? []), receipt]
@@ -218,7 +218,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
             blocks: [...view.manifest.blocks, ...blocks.blocks] }) })
       }
     }
-    await authorize(view!)
+    if (terminal) await authorizeContextSources(deps, payload, context, receiptsFor(view!))
+    else await authorize(view!)
     const result = projected(view!.manifest).map(message => coverProviderInputComponent(structuredClone(message),
       'managed_view'))
     lastProjection = { hash: messageHash(result), length: result.length }
@@ -440,6 +441,11 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       appliedEdits: { ...view.appliedEdits, [callId]: { hash, revision: next.revision } } })
     return { output: JSON.stringify({ revision: next.revision, durable: true }), success: true }
   }
+  const prepare = (messages: ProviderMessage[]) => prepareView(messages, false)
+  const captureTerminal = (messages: ProviderMessage[]) => {
+    if (!view) throw new ContextDurabilityError('Terminal capture requires a durable admitted view')
+    return prepareView(messages, true)
+  }
   const assertCapacity = async (inputTokens: number, schemaTokens: number): Promise<void> => {
     if (!view) throw new ContextDurabilityError('Context has not been admitted')
     await authorize(view)
@@ -448,5 +454,5 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     assembleContextManifest({ manifest: view.manifest, inputTokens, schemaTokens,
       estimate: estimateMessagesTokens, isSourceAllowed: source => allowed.has(source.id) })
   }
-  return { prepare, restore, maintain, execute, assertCapacity, strategy }
+  return { prepare, captureTerminal, restore, maintain, execute, assertCapacity, strategy }
 }

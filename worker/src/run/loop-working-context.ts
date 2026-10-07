@@ -63,7 +63,8 @@ export const persistLoopTerminalContext = async (input: AgenticLoopInput,
   if (finalText && (last?.role !== 'assistant' || last.content !== finalText)) {
     closed.push(coverProviderInputComponent({ role: 'assistant', content: finalText }, 'assistant_output'))
   }
-  const prepared = await input.contextController.prepare(closed)
+  const capture = input.contextController.captureTerminal ?? input.contextController.prepare
+  const prepared = await capture(closed)
   messages.splice(0, messages.length, ...prepared)
 }
 

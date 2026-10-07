@@ -394,7 +394,7 @@ export const runExecutionAgentLoop = async (
       }
       : {}),
     contextPlan,
-    contextController: { prepare: workingContext.prepare, maintain: (messages, targetTokens) =>
+    contextController: { prepare: workingContext.prepare, captureTerminal: workingContext.captureTerminal, maintain: (messages, targetTokens) =>
       workingContext.maintain(messages, targetTokens, async prompt => {
         const result = await input.inference.runUtility([{ role: 'user', content: prompt }], [])
         input.invocationSink.push(...result.invocations)

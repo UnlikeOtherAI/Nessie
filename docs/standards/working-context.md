@@ -311,3 +311,10 @@ For queued ordered tools, a strong owner-state probe refuses remaining effects
 with an explicit undispatched-work notice. Read failures fail closed. Already
 admitted parallel effects retain their measured or uncertain liabilities; this
 probe does not pretend to undo an effect already in flight.
+
+Terminal capture is a separate operation on the existing admitted view. It
+retains that physical turn's pinned protected blocks after an owner amendment
+and appends only the already-closed work. Canonical per-revision archive readers
+revalidate the exact older sources; no current specification is injected into
+the older view. Normal preparation and every provider admission still require
+the live effective revision, and successors reconcile into a new manifest.
