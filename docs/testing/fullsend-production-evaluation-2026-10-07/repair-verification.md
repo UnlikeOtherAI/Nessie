@@ -4,7 +4,32 @@
 
 ## Completion criteria
 
-### Current parallel repair and app checks
+### Deployed repair and current acceptance
+
+PR [#1151](https://github.com/UnlikeOtherAI/Nessie/pull/1151) merged at
+`7ba5ccfbeb9b66a8cfdbeb26e6de8fc98ad87f0e`. All twelve required checks passed
+on the identical-tree branch revision `71ac0832a`; CI `37695360962` and
+Desktop CI `37695360971` succeeded. Worker unit coverage was 2,099/2,099 with
+zero skips, and both worker database shards passed. Deploy `37698736416`
+succeeded; API, worker, admin and web image tags match the merge revision.
+The public `/api/health` and `/api/health/ready` checks confirm API health,
+database readiness and worker up. This establishes release health, not a pass
+for every live acceptance case below.
+
+On 8 October (Europe/London), the unchanged onboarding correction was resent
+as message `a458c763-61ae-4055-822a-45b8ef947e29`. A fresh explicit Cedar Charge
+goal was submitted through Set goal in conversation
+`16db1f23-fd6b-469a-b417-6b9862f7b78c`, message
+`25b28e53-186b-4779-8ae6-969488a463bf`. Both were visibly running; completion,
+protected assignments, worker inheritance and actual compaction still require
+independent verification.
+
+The new integration branch is `codex/fullsend-research-progress`. Separate Sol
+worktrees own the requested DeepWater card, its actual backend stage/summary
+contract, and the everyday pending-reminder list/cancel gap. Root owns prompt
+wording and live acceptance. No new changes are deployed yet.
+
+### Earlier parallel repair and app checks
 
 Integration branch `codex/fullsend-parallel-worker-acceptance` contains the
 reviewed worker accounting/history, conversation UI and MCP connection fixes.
@@ -26,7 +51,8 @@ Sentry is also being tested read-only. Linear's existing token was rejected by
 the provider but misreported as an unreachable server. Two independent Sol
 tranches now address typed authentication recovery and owner-scoped private
 conversation access. Luna continues unchanged read-only business prompts.
-DeepWater remains deferred.
+DeepWater was deferred at this earlier checkpoint; the checklist records the
+later narrowly reopened test and progress-card requirement.
 
 Independent source review found one further accounting defect: active provider
 time started before the newly added sibling-capacity wait. A 45-second wait
