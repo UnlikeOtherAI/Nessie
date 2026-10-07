@@ -105,3 +105,10 @@ Terminal ticket goals reuse `endTicketWork` and the existing session release,
 clock, reminder, queue-position and audit teardown. Their explicit completion
 and stop reasons extend the shared vocabulary; no parallel ticket teardown is
 introduced. Completed conversation goals record the owning job completion time.
+
+Ordinary delegated work and goals share `reserveRootInference`,
+`settleRootInference` and `reserveRootToolCall`; the goal names refer to that
+same implementation. No Goal is assigned to ordinary chat or helpers. The
+ordinary root's existing Run stores its finite resolved allowance and known
+prior usage once. Missing prior usage refuses admission; later callers cannot
+raise the captured limits. UOA retains all financial authority.
