@@ -148,6 +148,14 @@
       "complete": "Completato",
       "cancelled": "Interrotto"
     },
-    "runTicket": "Esegui come obiettivo"
+    "runTicket": "Esegui come obiettivo",
+    "amendHint": "Chiedi in questa conversazione di modificare l’obiettivo."
+  },
+  "workerOutcome": {
+    "complete": "Completato",
+    "partial": "Parzialmente completato",
+    "blocked": "Bloccato",
+    "waiting": "In attesa di una risposta",
+    "needs_capability": "Richiede un’altra capacità"
   }
 }

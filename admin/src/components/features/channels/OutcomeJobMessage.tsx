@@ -56,7 +56,7 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="font-semibold">{job.title}</h3>
-            <p className="text-[color:var(--tx2)]">{job.outcome}</p>
+            <p className="text-[color:var(--tx2)]">{job.goal?.objective ?? job.outcome}</p>
           </div>
           <span className="text-xs font-medium text-[color:var(--tx2)]">{t(`outcome.status.${job.status}`)}</span>
         </div>

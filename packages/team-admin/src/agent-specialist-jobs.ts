@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
+import { GenericWorkerAssignmentSchema, GenericWorkerResultSchema } from '@nessie/schemas'
 import type { AgentSpecialistGraph, AuthorizedActionContext } from '@nessie/schemas'
 import { AgentSpecialistError, resolveSpecialistViewer } from './agent-specialist-access.js'
 
@@ -140,11 +141,16 @@ export const addSpecialistJobGraph = async (
       node.status = assignment.status
     }
     reached.add(target.id)
+    const worker = assignment.workerAssignment ? GenericWorkerAssignmentSchema.parse(assignment.workerAssignment) : null
+    const resultState = GenericWorkerResultSchema.shape.state.safeParse(
+      (assignment.workerResult as { state?: unknown } | null)?.state)
     graph.assignments.push({
       invocationId: assignment.id, agentId: target.id, coordinatorAgentId: assignment.coordinatorAgentId,
       runId: assignment.targetRunId, status: assignment.status,
+      ...(worker ? { worker: { executionIdentity: worker.executionIdentity, task: worker.task,
+        resultState: resultState.success ? resultState.data : null } } : {}),
     })
-    if (!graph.edges.some((edge) =>
+    if (assignment.coordinatorAgentId !== target.id && !graph.edges.some((edge) =>
       edge.coordinatorAgentId === assignment.coordinatorAgentId && edge.specialistAgentId === target.id)) {
       if (graph.edges.length >= 160) { graph.truncated = true; continue }
       graph.edges.push({

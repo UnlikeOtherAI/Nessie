@@ -148,6 +148,14 @@
       "complete": "Complete",
       "cancelled": "Cancelled"
     },
-    "runTicket": "Run as goal"
+    "runTicket": "Run as goal",
+    "amendHint": "Ask in this conversation to amend the goal."
+  },
+  "workerOutcome": {
+    "complete": "Complete",
+    "partial": "Partially complete",
+    "blocked": "Blocked",
+    "waiting": "Waiting for an answer",
+    "needs_capability": "Needs another capability"
   }
 }

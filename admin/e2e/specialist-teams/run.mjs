@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
@@ -10,10 +10,12 @@ await assertFreshServersAvailable()
 const admin = await startAdmin()
 const browser = await launchBrowser()
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/specialist-teams')
+let activePage
+const errors = []
 try {
   await mkdir(screenshots, { recursive: true })
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } })
-  const errors = []
+  activePage = page
   page.on('pageerror', (error) => errors.push(error.message))
   page.setDefaultTimeout(30_000)
   await page.goto(`${ADMIN_URL}/e2e/specialist-teams/index.html`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
@@ -71,7 +73,7 @@ try {
   await tab.locator('.node').nth(6).waitFor()
   await tab.locator('.team-diagram-temporary').first().waitFor()
   assert.equal(await tab.locator('.team-diagram-temporary').count(), 2)
-  assert.equal(await tab.getByTestId('specialist-assignment').count(), 5, 'repeated calls retain separate assignments')
+  assert.equal(await tab.getByTestId('specialist-assignment').count(), 7, 'repeated calls and same-principal workers retain separate assignments')
   assert.equal(await tab.getByTestId('specialist-assignment').last().getByRole('button').count(), 0,
     'a queued assignment has no run to open yet')
   await tab.getByTestId('specialist-job-runs').getByRole('button', { name: 'Run details', exact: true }).first().click()
@@ -86,6 +88,16 @@ try {
   assert.match(await page.getByTestId('last-tool-path').textContent(), /000000000002\/runs\/.*000000000054\/tools$/)
   await page.keyboard.press('Escape')
   await page.getByRole('dialog').waitFor({ state: 'detached' })
+  const generic = tab.getByTestId('specialist-assignment').nth(4)
+  await generic.getByText('Partially complete', { exact: true }).waitFor()
+  await generic.getByText('Vyplň schválený formulář a vrať přesné hodnoty.', { exact: true }).waitFor()
+  await generic.getByRole('button', { name: 'Run details', exact: true }).click()
+  await page.getByRole('dialog').getByText('No tool calls recorded for this agent yet.', { exact: true }).waitFor()
+  assert.match(await page.getByTestId('last-tool-path').textContent(), /000000000001\/runs\/.*000000000055\/tools$/)
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+  await tab.getByTestId('specialist-assignment').nth(5).getByText('Needs another capability', { exact: true }).waitFor()
+  await tab.screenshot({ path: resolve(screenshots, 'generic-worker-receipts.png') })
   await tab.getByRole('button', { name: 'Stop job', exact: true }).click()
   await tab.getByRole('button', { name: 'Stop job', exact: true }).waitFor({ state: 'detached' })
   await tab.screenshot({ path: resolve(screenshots, 'job-temporary-workers.png') })
@@ -128,6 +140,15 @@ try {
   assert.doesNotMatch(await saved.innerHTML(), /Documentation researcher|architecture and implementation evidence/)
   assert.deepEqual(errors, [])
   console.log(`Specialist team browser checks passed; screenshots: ${screenshots}`)
+} catch (error) {
+  if (activePage) {
+    await activePage.screenshot({ path: resolve(screenshots, 'failure.png'), fullPage: true })
+    await writeFile(resolve(screenshots, 'failure.json'), JSON.stringify({
+      url: activePage.url(), errors, failure: String(error),
+      body: await activePage.locator('body').innerText(), server: admin.output(),
+    }, null, 2))
+  }
+  throw error
 } finally {
   await browser.close()
   await stopProcess(admin)

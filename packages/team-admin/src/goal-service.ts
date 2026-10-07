@@ -11,7 +11,9 @@ import { captureGoalAdmission, admitGoalRevision, loadGoalAssignment, requireGoa
 import { completionProblems, goalView, parseGoalMetadata } from './goal-policy.js'
 import { goalBudgetBlocker, admitInitialGoalBudget } from './goal-budget.js'
 import { enqueueGoalDispatch } from './goal-dispatch-events.js'
+import { cancelAgentDelegations } from './agent-delegation-cancel.js'
 import { stopOutcomeJob } from './outcome-job-lifecycle.js'
+import { resumeGoalPausedHelpers } from './run-resume-core.js'
 
 export const lockGoal = (tx: Prisma.TransactionClient, owner: GoalOwner) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:${owner.kind}:${owner.id}`}, 0))`
@@ -32,11 +34,13 @@ export const getGoal = async (prisma: PrismaClient, context: AuthorizedActionCon
   const metadata = parseGoalMetadata(row.goalMetadata)
   if (!metadata) throw new OutcomeJobError('GOAL_NOT_FOUND', 'This work has no explicit goal', 404)
   let view = goalView(owner, row.status, metadata)
-  if (view.state === 'active') {
+  if (!['complete', 'cancelled'].includes(view.state)) {
     const root = await prisma.run.findUnique({ where: { id: metadata.budgetRootRunId },
       select: { goalBudgetState: true } })
-    const blocker = root?.goalBudgetState ? goalBudgetBlocker(root.goalBudgetState) : 'The goal budget root is unavailable'
-    if (blocker) view = { ...view, state: 'budget_limited', blocker, canResume: false }
+    const blocker = root?.goalBudgetState ? goalBudgetBlocker(root.goalBudgetState)
+      : 'The goal budget root is unavailable'
+    if (blocker) view = { ...view, state: view.state === 'paused' ? 'paused' : 'budget_limited',
+      blocker, canResume: false }
   }
   try { await loadGoalAssignment(prisma, context, owner) } catch (error) {
     if (!(error instanceof OutcomeJobError) || !['GOAL_SOURCE_REVOKED',
@@ -50,13 +54,15 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
   raw: z.infer<typeof CreateGoalSchema>): Promise<GoalView> => {
   const input = CreateGoalSchema.parse(raw)
   const source = await prisma.run.findUniqueOrThrow({ where: { id: input.sourceRunId },
-    select: { agentId: true, threadId: true, outcomeJobId: true, goalOwnerId: true, goalOwnerKind: true } })
+    select: { agentId: true, threadId: true, outcomeJobId: true, goalOwnerId: true, goalOwnerKind: true, goalBudgetState: true } })
   if (source.goalOwnerId && source.goalOwnerKind) return getGoal(prisma, context,
     GoalOwnerSchema.parse({ kind: source.goalOwnerKind, id: source.goalOwnerId }))
   if (await prisma.agentTicketWork.findFirst({ where: { threadId: source.threadId }, select: { id: true } })) {
     throw new OutcomeJobError('GOAL_TICKET_OWNER_REQUIRED',
       'Use Run as goal on the ticket; its existing work remains the owner', 409)
   }
+  if (!source.goalBudgetState) throw new OutcomeJobError('GOAL_ADMISSION_UNAVAILABLE',
+    'The existing root requires authoritative usage admission before creating a goal', 409)
   const admissionPayload = await captureGoalAdmission(prisma, input.sourceRunId)
   const revision = await admitGoalRevision(prisma, context, {
     sourceRunId: input.sourceRunId, threadId: source.threadId, agentId: source.agentId, revision: 1, spec: input.spec,
@@ -132,6 +138,9 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
   raw: z.infer<typeof UpdateGoalSchema>, mode: 'user' | 'model' = 'user',
     executingRunId?: string): Promise<GoalView> => {
   const input = UpdateGoalSchema.parse(raw)
+  if (mode === 'user' && context.actor.actorType !== 'user') {
+    throw new OutcomeJobError('GOAL_USER_CONTROL_REQUIRED', 'A person authorizes goal controls', 403)
+  }
   const { row, threadId, agentId } = await requireGoalOwner(prisma, context, owner, true)
   if (mode === 'model' && !['complete', 'blocked', 'waiting'].includes(input.action)) {
     throw new OutcomeJobError('GOAL_USER_CONTROL_REQUIRED',
@@ -142,11 +151,18 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
   const amendment = input.action === 'amend' && input.spec && input.sourceRunId
     ? await admitGoalRevision(prisma, context, { sourceRunId: input.sourceRunId,
         threadId, agentId, revision: input.revision + 1, spec: input.spec }) : null
+  if (amendment && owner.kind === 'ticket_work' && 'taskId' in row && row.taskId) {
+    const task = await prisma.task.findUniqueOrThrow({ where: { id: row.taskId }, select: { updatedAt: true } })
+    amendment.sourceLineage.sourceTaskId = row.taskId
+    amendment.sourceLineage.sourceTaskRevision = task.updatedAt.toISOString()
+  }
   await prisma.$transaction(async (tx) => {
     await lockGoal(tx, owner)
     const current = await readGoalRow(tx, owner)
     const goal = parseGoalMetadata(current.goalMetadata)
-    if (!goal || current.goalRevision !== input.revision) throw new OutcomeJobError('GOAL_REVISION_CHANGED', 'Goal revision changed', 409)
+    if (!goal || current.goalRevision !== input.revision) {
+      throw new OutcomeJobError('GOAL_REVISION_CHANGED', 'Goal revision changed', 409)
+    }
     const view = goalView(owner, current.status, goal)
     if (['complete', 'cancelled'].includes(view.state)) throw new OutcomeJobError('GOAL_CLOSED',
       'The goal is closed', 409)
@@ -157,12 +173,23 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     } else if (input.action === 'resume') {
       if (view.state === 'active') return // Double Resume is an idempotent control.
       if (!view.canResume) throw new OutcomeJobError('GOAL_NOT_RESUMABLE', 'This goal cannot resume', 409)
+      const root = await tx.run.findUniqueOrThrow({ where: { id: goal.budgetRootRunId },
+        select: { goalBudgetState: true } })
+      const spendingBlocker = goalBudgetBlocker(root.goalBudgetState)
+      if (spendingBlocker) throw new OutcomeJobError('GOAL_NOT_RESUMABLE', spendingBlocker, 409)
       goal.suspension = null; goal.pausedAt = null; goal.noProgressTurns = 0
     } else if (input.action === 'amend') {
       if (!amendment) throw new OutcomeJobError('GOAL_AMENDMENT_REQUIRED',
         'An authorized specification and source turn are required', 400)
       goal.revisions.push(amendment); goal.evidence = []; goal.noProgressTurns = 0
-    } else if (input.action === 'stop') status = owner.kind === 'outcome_job' ? 'stopped' : 'cancelled'
+      await cancelAgentDelegations(tx, { organizationId: current.organizationId,
+        goalBudgetRootRunId: goal.budgetRootRunId, cancelledByUserId: context.actor.actorId })
+      if (goal.suspension?.reason === 'helper') goal.suspension = null
+    } else if (input.action === 'stop') {
+      status = owner.kind === 'outcome_job' ? 'stopped' : 'cancelled'
+      await cancelAgentDelegations(tx, { organizationId: current.organizationId,
+        goalBudgetRootRunId: goal.budgetRootRunId, cancelledByUserId: context.actor.actorId })
+    }
     else if (input.action === 'blocked' || input.action === 'waiting') {
       if (goal.suspension?.reason === 'user_pause') throw new OutcomeJobError('GOAL_USER_PAUSED',
         'A model cannot overwrite user pause', 409)
@@ -211,10 +238,10 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
         reason: completed ? 'goal_completed' : 'goal_stopped',
         by: context.actor.actorType === 'user' ? context.actor.actorId : `agent:${context.actor.actorId}` })
     }
-    if (input.action === 'stop' || input.action === 'pause') {
+    if (input.action === 'stop' || input.action === 'pause' || input.action === 'amend') {
       const now = new Date()
       await tx.run.updateMany({ where: { goalBudgetRootRunId: goal.budgetRootRunId,
-        status: 'running' }, data: input.action === 'pause'
+        status: 'running' }, data: input.action !== 'stop'
         ? { pauseRequestedAt: now, pauseRequestedByUserId: context.actor.actorId }
         : { cancelRequestedAt: now, cancelRequestedByUserId: context.actor.actorId } })
       const pending = await tx.run.findMany({ where: { goalBudgetRootRunId: goal.budgetRootRunId,
@@ -225,5 +252,10 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     }
   })
   if (input.action === 'stop' && owner.kind === 'outcome_job') await stopOutcomeJob(prisma, context, row.id)
+  if (input.action === 'resume') {
+    const current = await readGoalRow(prisma, owner)
+    const goal = parseGoalMetadata(current.goalMetadata)
+    if (goal) await resumeGoalPausedHelpers(prisma, { goalBudgetRootRunId: goal.budgetRootRunId, actorContext: context })
+  }
   return getGoal(prisma, context, owner)
 }
