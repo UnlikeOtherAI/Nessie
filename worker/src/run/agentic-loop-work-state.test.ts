@@ -41,7 +41,7 @@ test('a tool settling its owner retains its closed exchange without another mode
     runInference: async () => {
       requests += 1
       return { outputText: 'Verified work is complete.', invocations: [], provider: 'openai', model: 'fixture',
-        correlationId: undefined, requestId: undefined, finishReason: undefined,
+        correlationId: undefined, requestId: 'fixture-work-1', finishReason: undefined,
         toolCalls: [{ toolName: 'complete_work', arguments: {}, toolCallId: 'complete-1' }] }
     } })
   assert.equal(requests, 1)
