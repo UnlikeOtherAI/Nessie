@@ -142,7 +142,7 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
           contextKey: 'root', scope: runContextScope(next.payload, continued), evidenceId, authorize }), /revoked/)
         await assert.rejects(successor.prepare([cover({ role: 'user', content: 'Continue the exact admitted work.' },
           'direct_prompt')]), /revoked/)
-        await assert.rejects(controller.prepare([cover({ role: 'user', content: original.content },
+        await assert.rejects(context.admitProviderContext!([cover({ role: 'user', content: original.content },
           'direct_prompt')]), /revoked/)
         await pipeline.prisma.message.update({ where: { id: seeded.messageId }, data: { threadId: original.threadId } })
         assert.equal(typeof await readInheritedContextEvidence({ prisma: pipeline.prisma, runId: next.runId,
