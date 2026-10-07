@@ -243,3 +243,10 @@ and reader, then the actual `run.execute` queue admission trigger: an Agent mode
 save persists, later Agent changes do not alter the queued run's strategy/revision,
 and built-in projections remain Standard with edits rejected. This is separate
 from browser fixture persistence.
+
+Ordinary and Goal physical continuations/restarts can inspect and recover archives
+from their persisted predecessor chain. Each predecessor must have an admitted
+manifest with the same principal/team and shared technical root. Cycles, missing
+manifests and changed scope fail closed. A technical root marker alone never
+exposes sibling runs, and inline worker keys do not inherit the parent's archive
+directory. Every returned archive still passes its own current source/hash gate.
