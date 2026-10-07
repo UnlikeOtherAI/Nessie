@@ -211,6 +211,30 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
     })
   })
 
+  await t.test('ordinary replies cannot claim a checkpoint owned by an explicit Goal', async (st) => {
+    await withFixture(st, async (s) => {
+      const checkpointId = await seedStoppedRun(harness, s, { restricted: false })
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+      const sourceJob = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+        payload: { path: ['runId'], equals: checkpoint.runId } } })
+      const source = RunExecuteJobPayloadSchema.parse(sourceJob.payload)
+      const { createConversationGoal } = await import('@nessie/team-admin')
+      try {
+        await createConversationGoal(prisma, source.actorContext, { sourceRunId: checkpoint.runId,
+          spec: { schemaVersion: 1, objective: 'Compare vendors',
+            criteria: [{ id: 'comparison', requirement: 'Compare the remaining prices.', required: true }] } })
+        const reply = await ask(s, { asUserId: s.bobId, question: 'Start separate shared work.',
+          replyPlacement: 'channel', text: 'Starting the separate comparison.' })
+        const current = await prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
+        assert.equal(current.goalOwnerId, null)
+        assert.equal(current.continuationOfRunId, null)
+        assert.equal(await consumedBy(checkpointId), null)
+      } finally {
+        await prisma.outcomeJob.deleteMany({ where: { organizationId: s.organizationId } })
+      }
+    })
+  })
+
   await t.test('revoked admitted sources roll back an automatic reply checkpoint claim', async (st) => {
     await withFixture(st, async (s) => {
       const checkpointId = await seedStoppedRun(harness, s, { restricted: false })
