@@ -1130,6 +1130,7 @@
     "header": "Promemoria ({{count}})",
     "due": "Previsto per {{time}}",
     "cancel": "Annulla",
+    "more": "Mostra altri promemoria",
     "loadFailed": "Impossibile caricare i promemoria. Riapri questa conversazione.",
     "cancelFailed": "Impossibile annullare questo promemoria. Potrebbe essere già iniziato."
   },

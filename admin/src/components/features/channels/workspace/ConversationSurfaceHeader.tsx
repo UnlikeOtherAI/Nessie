@@ -28,7 +28,7 @@ export const ConversationSurfaceHeader = ({ surface }: { surface: ChannelConvers
     chatToolAgents={surface.chatToolAgents}
     selfBrowser={surface.selfBrowser}
     conversationRename={surface.conversationRename}
-    pendingReminderCount={reminders.data?.reminders.length ?? 0}
+    pendingReminderCount={reminders.data?.pages.flatMap((page) => page.reminders).length ?? 0}
     onCallButton={surface.onCallButton}
     onOpenChatTool={surface.onOpenChatTool}
     onJoin={surface.onJoin}

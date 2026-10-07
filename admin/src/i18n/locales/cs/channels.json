@@ -1132,6 +1132,7 @@
     "header": "Připomenutí ({{count}})",
     "due": "Čas: {{time}}",
     "cancel": "Zrušit",
+    "more": "Zobrazit další připomenutí",
     "loadFailed": "Připomenutí se nepodařilo načíst. Otevřete tuto konverzaci znovu.",
     "cancelFailed": "Připomenutí se nepodařilo zrušit. Možná už začalo."
   },
