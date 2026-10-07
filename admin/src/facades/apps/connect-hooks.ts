@@ -124,6 +124,7 @@ const readMarker = (key: string | null, now: number) => {
  */
 export const useConnectApp = (slug: string) => {
   const apiClient = useApiClient()
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (scope: AppConnectScope) => {
@@ -131,6 +132,11 @@ export const useConnectApp = (slug: string) => {
         ? { scopeId: scope.scopeId, scopeType: scope.scopeType }
         : { scopeType: scope.scopeType }
       return apiClient.post<unknown>(`/api/apps/${encodeURIComponent(slug)}/connect`, body)
+    },
+    onSettled: () => {
+      // A failed probe may already have changed the connection's persisted
+      // health, so refresh the Apps status even when Connect rejects.
+      void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
     },
   })
 }
