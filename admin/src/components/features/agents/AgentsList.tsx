@@ -66,9 +66,9 @@ export const AgentsList = () => {
       return
     }
     conversationDoorway.open(agent.id, (error) => pushToast({
-          body: formErrorMessage(error, t('list.conversationFailed')),
-          title: t('list.conversationFailedTitle'),
-      }))
+      body: formErrorMessage(error, t('list.conversationFailed')),
+      title: t('list.conversationFailedTitle'),
+    }))
   }
 
   const scroll = useScrollMemory(`agents:list:${activeTab}`)
