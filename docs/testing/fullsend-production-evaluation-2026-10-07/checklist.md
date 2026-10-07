@@ -203,8 +203,11 @@ resolve relative times against it. At 21:39, adding ten minutes to that supplied
 21:00 clock yields a past time; this establishes the faulty clock contract,
 without claiming the unavailable exact argument. Root prompt correction
 `61cef70dc` supplies the exact preparation instant outside the stable anchor.
-Focused verification and the unchanged live reminder/cancel retest remain open.
-Conversation self-reminder visibility and cancellation remain a separate gap.
+Minis worker build and typecheck each passed 32 tasks; the focused model and
+scheduling gate passed 73/73 with zero skips, alongside lint and Markdown checks
+at `768555a3c` (final `5e8b2c882` changes only EOF whitespace). The unchanged live
+reminder/cancel retest remains open. Conversation self-reminder visibility and
+cancellation remain a separate gap.
 
 ### Explicit goals and context
 

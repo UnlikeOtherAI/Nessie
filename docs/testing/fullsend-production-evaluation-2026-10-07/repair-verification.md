@@ -209,6 +209,34 @@ are isolated while personal accounts and the system PA retain their intended
 behavior. Final lint/typecheck passed all 38 tasks on Minis. Integrated CI
 verification and production acceptance remain pending.
 
+Further historical CI failures exposed two distinct fixture assumptions. The
+shared Unicode filename fix now supplies both ASCII and RFC 5987 filename
+parameters. `0f4678019` updates two literal header expectations in the existing
+artifact-download test and includes that suite in the existing API document
+recovery gate. All 14 tests and 36 Turbo tasks passed on Minis, preserving
+private access, source content and missing-byte assertions. This is shared
+attachment regression coverage; no live DeepWater research or deferred feature
+branch was resumed.
+
+The crash-resume fixture could reclaim immediately while its post-tool provider
+response still held root capacity. A controlled real HTTP response barrier at
+`3966b50ed` reproduced both failures; the revised fixture at `9c7dba96d` asserts
+the actual queue retry, no new dispatch or ledger change while held, observed
+response settlement, same-root continuation and no repeated first inference or
+spawned tool. A lost-response case retains unknown liability and refuses new
+inference. All 18 focused crash/checkpoint/root-tool database cases passed with
+zero skips on Minis. Runtime accounting and provider history logic are unchanged
+by this fixture correction; its remaining static gate and integrated CI are
+separate requirements. The older API access failure at `9245ca0e9` predates the
+already integrated `f89ee5b20` repair and is not a fresh regression.
+
+Independent review of `0bc782493` found no additional high-severity cross-change
+issue. It identified a remaining custom-app case: an endpoint declared with no
+authentication can produce an upstream 401 and generic “Nothing was saved” copy,
+even after connection health changes. The tested Sentry entry uses OAuth, so
+this does not demonstrate or block that specific recovery path. Keep the custom
+authentication discovery case open alongside conversation reminder cancellation.
+
 Supplementary regressions ran on Windows Minis at
 `40262657adb75f36519d61b1dfdc8a54c7a97404`, sequentially with Turbo concurrency
 1 and the isolated migrated `fullsend_deepwater_20261007` database. The Goal,
