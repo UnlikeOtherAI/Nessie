@@ -154,7 +154,7 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **CI delivery:** every CI run that builds the production images saves them
   (main for three days, a branch for one; the hourly purge deletes what Deploy can no longer use sooner) for gated promotion without
   rebuilding; [redeploying](../deployment/redeploying.md) defines the contract.
-  CI splits the package suites into seven test legs on their own runners and
+  CI splits the package suites into eight test legs on their own runners and
   databases through `scripts/ci-tests.mjs`, behind the required `Test` check.
   Branch runs skip test legs, smoke checks and image builds whose inputs did not
   change; main builds every image for Deploy;
