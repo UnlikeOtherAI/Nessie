@@ -122,6 +122,16 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.equal((await loadInheritedGoalAssignment(prisma, childActor, ticketChild.id, 1)).owner.id, work.id)
     await assert.rejects(loadGoalAssignment(prisma, childActor, { kind: 'ticket_work', id: work.id }, 1),
       { code: 'GOAL_NOT_FOUND' }) // Read-only inherited lookup never grants direct owner control authority.
+    const unknownBudget = initialGoalBudget()
+    unknownBudget.reservations.push({ invocationId: 'unknown-ticket-provider', state: 'unknown',
+      tokens: 10, calls: 1, toolCalls: 0, activeMs: 100 })
+    await prisma.run.update({ where: { id: ticketRoot.id }, data: { goalBudgetState: unknownBudget } })
+    const ticketOwner = { kind: 'ticket_work' as const, id: work.id }
+    const paused = await updateGoal(prisma, context, ticketOwner, { revision: 1, action: 'pause' })
+    assert.equal(paused.canResume, false)
+    await assert.rejects(updateGoal(prisma, context, ticketOwner, { revision: 1, action: 'resume' }),
+      { code: 'GOAL_NOT_RESUMABLE' })
+    assert.equal((await updateGoal(prisma, context, ticketOwner, { revision: 1, action: 'stop' })).state, 'cancelled')
   } finally {
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: 'goal-fixture:' },
       payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organization.id } } })
