@@ -1125,6 +1125,14 @@
     "agentCount": "{{count}} agenti",
     "agentCount_few": "{{count}} agenti"
   },
+  "reminders": {
+    "title": "Promemoria di controllo",
+    "header": "Promemoria ({{count}})",
+    "due": "Previsto per {{time}}",
+    "cancel": "Annulla",
+    "loadFailed": "Impossibile caricare i promemoria. Riapri questa conversazione.",
+    "cancelFailed": "Impossibile annullare questo promemoria. Potrebbe essere già iniziato."
+  },
   "emailCard": {
     "showWhole": "Mostra tutta l’email",
     "unknownSender": "Mittente sconosciuto",
