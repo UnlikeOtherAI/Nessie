@@ -280,3 +280,10 @@ outcome-team and ticket-work database journeys against the shared context engine
 Use an isolated migrated database and the deterministic encryption fixture values
 from the CI test environment, as required by the testing standard. A focused
 manifest pass does not replace these existing-runner integration checks.
+
+When the Goal owner advances its effective specification, a new physical manifest
+carries the original assignment and the current effective amendment only. Older
+Goal-specific protected revisions remain immutable in the owner's admitted
+revision archive and their previous physical manifests, outside the new prompt.
+Ordinary human steering amendments and source-derived working evidence retain
+their existing selection and live source gates.
