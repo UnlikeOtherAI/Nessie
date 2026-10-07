@@ -19,11 +19,17 @@ export const registerThreadReminderRoutes = (app: FastifyInstance, deps: RouteDe
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const { threadId } = request.params as { threadId: string }
+    const { cursor } = request.query as { cursor?: string }
     if (!isUuid(threadId)) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
     }
+    if (cursor && !isUuid(cursor)) {
+      sendApiError(reply, 400, 'INVALID_CURSOR', 'Invalid reminder cursor')
+      return reply
+    }
     const reminders = await listPendingConversationReminders(prisma, {
+      ...(cursor ? { cursor } : {}),
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       threadId,
@@ -34,7 +40,7 @@ export const registerThreadReminderRoutes = (app: FastifyInstance, deps: RouteDe
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
     }
-    return createApiResponse(ConversationReminderListSchema.parse({ reminders }))
+    return createApiResponse(ConversationReminderListSchema.parse(reminders))
   })
 
   app.delete('/api/threads/:threadId/reminders/:reminderId', async (request, reply) => {

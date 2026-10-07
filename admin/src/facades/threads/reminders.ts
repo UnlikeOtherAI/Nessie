@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { ConversationReminderListSchema } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -6,11 +6,13 @@ import { threadKeys } from './keys'
 
 export const useConversationReminders = (threadId: string | null, enabled = true) => {
   const apiClient = useApiClient()
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: threadKeys.reminders(threadId ?? undefined),
-    queryFn: async () => ConversationReminderListSchema.parse(
-      await apiClient.get(`/api/threads/${threadId}/reminders`),
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) => ConversationReminderListSchema.parse(
+      await apiClient.get(`/api/threads/${threadId}/reminders${pageParam ? `?cursor=${pageParam}` : ''}`),
     ),
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: enabled && Boolean(threadId),
     refetchInterval: 30_000,
   })

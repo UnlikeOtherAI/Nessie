@@ -9,6 +9,7 @@ export const ConversationReminderSchema = z.object({
 
 export const ConversationReminderListSchema = z.object({
   reminders: z.array(ConversationReminderSchema),
+  nextCursor: z.string().uuid().nullable(),
 })
 
 export type ConversationReminder = z.infer<typeof ConversationReminderSchema>

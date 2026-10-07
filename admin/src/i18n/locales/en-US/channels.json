@@ -1130,6 +1130,7 @@
     "header": "Reminders ({{count}})",
     "due": "Due {{time}}",
     "cancel": "Cancel",
+    "more": "Show more reminders",
     "loadFailed": "Reminders could not be loaded. Try opening this conversation again.",
     "cancelFailed": "This reminder could not be canceled. It may have already started."
   },

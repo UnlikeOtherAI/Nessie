@@ -11,7 +11,9 @@ type Viewer = {
   uoaIdentity?: UoaSessionIdentity
 }
 
-type ReminderScope = Viewer & { threadId: string; agentId?: string }
+type ReminderScope = Viewer & { threadId: string; agentId?: string; cursor?: string }
+
+const PAGE_SIZE = 50
 
 export type PendingConversationReminder = {
   id: string
@@ -51,7 +53,7 @@ const canControlThread = async (
 export const listPendingConversationReminders = async (
   prisma: PrismaClient,
   scope: ReminderScope,
-): Promise<PendingConversationReminder[] | null> => {
+): Promise<{ reminders: PendingConversationReminder[]; nextCursor: string | null } | null> => {
   if (!(await canControlThread(prisma, scope))) return null
   const rows = await prisma.agentReminder.findMany({
     where: {
@@ -61,15 +63,20 @@ export const listPendingConversationReminders = async (
       status: 'pending',
     },
     orderBy: [{ dueAt: 'asc' }, { id: 'asc' }],
+    take: PAGE_SIZE + 1,
+    ...(scope.cursor ? { cursor: { id: scope.cursor }, skip: 1 } : {}),
     select: { id: true, agentId: true, dueAt: true, note: true, createdByRunId: true },
   })
   const visible: PendingConversationReminder[] = []
-  for (const row of rows) {
+  for (const row of rows.slice(0, PAGE_SIZE)) {
     if (await canReadOrigin(prisma, scope, row.createdByRunId)) {
       visible.push({ id: row.id, agentId: row.agentId, dueAt: row.dueAt, note: row.note })
     }
   }
-  return visible
+  return {
+    reminders: visible,
+    nextCursor: rows.length > PAGE_SIZE ? rows[PAGE_SIZE - 1]!.id : null,
+  }
 }
 
 export const cancelPendingConversationReminder = async (
@@ -90,27 +97,27 @@ export const cancelPendingConversationReminder = async (
   })
   if (!before || !(await canReadOrigin(prisma, scope, before.createdByRunId))) return 'not_found'
   return prisma.$transaction(async (tx) => {
-  if (!(await canControlThread(tx, scope))) return 'thread_not_found'
-  const reminder = await tx.agentReminder.findFirst({
-    where: {
-      id: scope.reminderId,
-      threadId: scope.threadId,
-      ...(scope.agentId ? { agentId: scope.agentId } : {}),
-      workId: null,
-      status: 'pending',
-    },
-    select: { createdByRunId: true },
-  })
-  if (!reminder || reminder.createdByRunId !== before.createdByRunId) return 'not_found'
-  const changed = await tx.agentReminder.updateMany({
-    where: {
-      id: scope.reminderId, threadId: scope.threadId,
-      ...(scope.agentId ? { agentId: scope.agentId } : {}),
-      createdByRunId: before.createdByRunId,
-      workId: null, status: 'pending',
-    },
-    data: { status: 'cancelled', cancelledReason: 'person' },
-  })
-  return changed.count === 1 ? 'cancelled' : 'not_found'
+    if (!(await canControlThread(tx, scope))) return 'thread_not_found'
+    const reminder = await tx.agentReminder.findFirst({
+      where: {
+        id: scope.reminderId,
+        threadId: scope.threadId,
+        ...(scope.agentId ? { agentId: scope.agentId } : {}),
+        workId: null,
+        status: 'pending',
+      },
+      select: { createdByRunId: true },
+    })
+    if (!reminder || reminder.createdByRunId !== before.createdByRunId) return 'not_found'
+    const changed = await tx.agentReminder.updateMany({
+      where: {
+        id: scope.reminderId, threadId: scope.threadId,
+        ...(scope.agentId ? { agentId: scope.agentId } : {}),
+        createdByRunId: before.createdByRunId,
+        workId: null, status: 'pending',
+      },
+      data: { status: 'cancelled', cancelledReason: 'person' },
+    })
+    return changed.count === 1 ? 'cancelled' : 'not_found'
   })
 }

@@ -61,19 +61,20 @@ dbTest('conversation reminders stay in their team, author and originating run', 
     agentId: agent.id, threadId: thread.id, dueAt, note: 'unknown author',
   } })
   const scope = { organizationId: org.id, teamId: team.id, threadId: thread.id, userId: author.id }
-  assert.deepEqual((await listPendingConversationReminders(prisma, scope))?.map((row) => row.id), [current.id])
+  assert.deepEqual((await listPendingConversationReminders(prisma, scope))?.reminders.map((row) => row.id), [current.id])
   assert.equal(await listPendingConversationReminders(prisma, { ...scope, teamId: otherTeam.id }), null)
   assert.equal(await listPendingConversationReminders(prisma, { ...scope, userId: outsider.id }), null)
   assert.equal(await cancelPendingConversationReminder(prisma, { ...scope, reminderId: unknown.id }), 'not_found')
   assert.equal(await cancelPendingConversationReminder(prisma, { ...scope, reminderId: privateReminder.id }), 'not_found')
   assert.equal(await listPendingConversationReminders(prisma, { ...scope, threadId: privateThread.id, userId: peer.id }), null)
   assert.deepEqual((await listPendingConversationReminders(prisma,
-    { ...scope, threadId: privateThread.id }))?.map((row) => row.id), [privateReminder.id])
+    { ...scope, threadId: privateThread.id }))?.reminders.map((row) => row.id), [privateReminder.id])
 
   await prisma.runBasisScope.create({ data: {
     runId: run.id, organizationId: org.id, scopeType: 'user', scopeId: author.id,
   } })
-  assert.deepEqual(await listPendingConversationReminders(prisma, { ...scope, userId: peer.id }), [])
+  assert.deepEqual(await listPendingConversationReminders(prisma, { ...scope, userId: peer.id }),
+    { reminders: [], nextCursor: null })
   assert.equal(await cancelPendingConversationReminder(prisma,
     { ...scope, userId: peer.id, reminderId: current.id }), 'not_found')
   assert.equal(await cancelPendingConversationReminder(prisma,
@@ -98,4 +99,16 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   const raced = await prisma.agentReminder.findUniqueOrThrow({ where: { id: racing.id } })
   assert.equal(raced.status === 'cancelled' || raced.status === 'fired', true)
   assert.equal(await cancelPendingConversationReminder(prisma, { ...scope, reminderId: racing.id }), 'not_found')
+
+  await prisma.agentReminder.createMany({ data: Array.from({ length: 51 }, (_, index) => ({
+    agentId: agent.id, threadId: thread.id,
+    dueAt: new Date(dueAt.getTime() + index + 1),
+    note: `page ${index}`, createdByRunId: run.id,
+  })) })
+  const firstPage = await listPendingConversationReminders(prisma, scope)
+  assert.equal(firstPage?.reminders.length, 49)
+  assert.ok(firstPage?.nextCursor)
+  const secondPage = await listPendingConversationReminders(prisma, { ...scope, cursor: firstPage.nextCursor })
+  assert.equal(secondPage?.reminders.length, 2)
+  assert.equal(secondPage.nextCursor, null)
 })

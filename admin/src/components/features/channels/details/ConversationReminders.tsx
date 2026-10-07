@@ -6,8 +6,8 @@ export const ConversationReminders = ({ threadId }: { threadId: string }) => {
   const { t } = useTranslation('channels')
   const query = useConversationReminders(threadId)
   const cancel = useCancelConversationReminder(threadId)
-  const reminders = query.data?.reminders ?? []
-  if (query.isPending || (reminders.length === 0 && !query.isError)) return null
+  const reminders = query.data?.pages.flatMap((page) => page.reminders) ?? []
+  if (query.isPending || (reminders.length === 0 && !query.isError && !query.hasNextPage)) return null
   return (
     <section aria-label={t('reminders.title')} className="border-t border-[color:var(--sep)] pt-5">
       <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('reminders.title')}</h2>
@@ -31,6 +31,10 @@ export const ConversationReminders = ({ threadId }: { threadId: string }) => {
           ))}
         </ul>
       )}
+      {query.hasNextPage ? <button className="min-h-11 text-sm text-[color:var(--accent)]"
+        disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} type="button">
+        {t('reminders.more')}
+      </button> : null}
       {cancel.isError ? <p className="text-sm text-[color:var(--danger)]">{t('reminders.cancelFailed')}</p> : null}
     </section>
   )

@@ -1130,6 +1130,7 @@
     "header": "Rappels ({{count}})",
     "due": "Prévu le {{time}}",
     "cancel": "Annuler",
+    "more": "Afficher plus de rappels",
     "loadFailed": "Impossible de charger les rappels. Rouvrez cette conversation.",
     "cancelFailed": "Impossible d’annuler ce rappel. Il a peut-être déjà commencé."
   },
