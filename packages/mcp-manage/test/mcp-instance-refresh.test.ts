@@ -4,7 +4,7 @@ import type { McpToolDescriptor } from '@nessie/mcp-client'
 import type { McpInstanceRow } from '../src/index.js'
 import {
   MCP_INSTANCE_ERROR_CODES, McpInstanceError, descriptorDiffersFromEntry,
-  healthcheckInstance, probeConnection, refreshInstance,
+  healthcheckInstance, refreshInstance,
   testInstance,
 } from '../src/index.js'
 import {
