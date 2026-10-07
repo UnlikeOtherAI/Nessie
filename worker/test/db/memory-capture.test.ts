@@ -133,6 +133,8 @@ const completedRun = async (
 ) => {
   const thread = await prisma.thread.create({ data: { channelId: input.channelId, title: 'capture' } })
   const ids: string[] = []
+  let triggerMessageId: string | null = null
+  let replyMessageId: string | null = null
   const start = Date.now() - 60_000
   for (const [index, turn] of input.turns.entries()) {
     const message = await prisma.message.create({
@@ -144,10 +146,18 @@ const completedRun = async (
       },
     })
     ids.push(message.id)
+    if (turn.from) triggerMessageId = message.id
+    else replyMessageId = message.id
   }
   const run = await prisma.run.create({
-    data: { agentId: input.agentId, finishedAt: new Date(), status: 'completed', threadId: thread.id },
+    data: { agentId: input.agentId, finishedAt: new Date(), status: 'completed', threadId: thread.id, triggerMessageId },
   })
+  if (replyMessageId) {
+    await prisma.message.update({
+      data: { clientMessageId: `run-reply:${run.id}` },
+      where: { id: replyMessageId },
+    })
+  }
   const task = await prisma.task.create({
     data: { agentId: input.agentId, organizationId: s.organizationId, projectId: s.projectId, runId: run.id, title: 'capture' },
   })

@@ -6,6 +6,7 @@ import {
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 import type { InvocationRecord } from '@nessie/runtime'
+import { agentTodoScopeWhere } from '@nessie/team-admin'
 
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { createAgentMessage } from './agent-message.js'
@@ -18,6 +19,7 @@ import { foldWatchStatus } from './watch-status.js'
 import { DONE_REACTION } from './one-on-one-plan.js'
 import { setAgentReaction } from './working-marker.js'
 import { recordDelegationCompletion } from '../delegation/completion.js'
+import { resolveRunAgentTodoScope } from './delegated-run-scopes.js'
 
 export const completeRunExecution = async (
   deps: ExecutionDependencies,
@@ -113,13 +115,25 @@ export const completeRunExecution = async (
                 : null)
             : null
         const rootMessageId = delegatedOwnerId ? undefined : context.replyRootMessageId
-        const activeTodo = await tx.agentTodo.findFirst({
-          select: { id: true },
-          where: {
+        const todoScope = resolveRunAgentTodoScope(context, payload.actorContext)
+        const todoWhere = todoScope ? {
+            ...agentTodoScopeWhere(todoScope),
+            agentId: context.agent.id,
+            organizationId: context.channel.organizationId,
             activeRunId: context.run.id,
             activeRun: { is: { status: { notIn: ['completed', 'failed', 'cancelled'] } } },
-          },
-        })
+          } satisfies Prisma.AgentTodoWhereInput : null
+        const todoOrder: Prisma.AgentTodoOrderByWithRelationInput[] = [{ updatedAt: 'desc' }, { id: 'asc' }]
+        // Finished instances keep their run link until terminal cleanup. The
+        // next checklist's live work must win over those older reply cards.
+        const activeTodo = todoWhere ? await tx.agentTodo.findFirst({
+          select: { id: true }, orderBy: todoOrder,
+          where: { ...todoWhere, status: { in: ['open', 'running'] } },
+        }) ?? await tx.agentTodo.findFirst({
+          select: { id: true },
+          orderBy: [{ completedAt: { sort: 'desc', nulls: 'last' } }, ...todoOrder],
+          where: { ...todoWhere, status: { notIn: ['open', 'running'] } },
+        }) : null
         // Jev placed this answer in the main chat with a link back to the
         // earlier message it is about; the admin draws that link.
         const earlier = context.oneOnOnePlan?.earlier
