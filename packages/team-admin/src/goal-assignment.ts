@@ -60,6 +60,14 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
     if (goalHash(frozen.bytes) !== frozen.sha256) {
       throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'The admitted assignment hash does not match', 409)
     }
+    let admittedSpec: unknown
+    try { admittedSpec = (JSON.parse(frozen.bytes) as { specification?: unknown }).specification } catch {
+      throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'The admitted assignment format is invalid', 409)
+    }
+    const parsedSpec = GoalSpecSchema.safeParse(admittedSpec)
+    if (!parsedSpec.success || JSON.stringify(parsedSpec.data) !== JSON.stringify(frozen.spec)) {
+      throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'Criteria do not match the exact admitted bytes', 409)
+    }
     const lineage = frozen.sourceLineage
     if (!await prisma.message.findFirst({ where: { id: lineage.sourceMessageId, deletedAt: null }, select: { id: true } })) {
       throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'The assignment source message is unavailable', 403)

@@ -133,3 +133,5 @@ Focused verification uses `DATABASE_URL=… pnpm exec turbo run test:goals --fil
 Goal Stop uses the same canonical delegation cancellation scope for both conversation and ticket owners, including helpers first spawned from a later continuation.
 
 The existing conversation card and ticket goal controls show the latest admitted objective after amendment; the original assignment remains frozen in the durable revision history.
+
+Assignment lookup validates both the exact byte hash and the effective specification against the specification inside those admitted bytes. A separately altered criterion/objective cannot become an admitted requirement.
