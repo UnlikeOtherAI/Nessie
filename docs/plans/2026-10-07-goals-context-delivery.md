@@ -119,8 +119,11 @@ Headless Windows specialist-team UI verification passed at `617f94368` using
 the existing mock API fixture: task/partial/capability-wait rows, exact run
 details, all seven locales, revocation and desktop/mobile overflow checks.
 This proves rendered fixture behavior, not a live worker or durable database
-effect. The following source adds a phone-specific worker screenshot and a
-persisted verification receipt; its rerun is pending.
+effect. The rerun passed at `2feb59ebd` with desktop 1280×1000 and phone 390×844
+viewports. Its [persisted receipt](2026-10-07-goals-context-evidence/generic-workers/verification.json)
+and [desktop](2026-10-07-goals-context-evidence/generic-workers/generic-worker-receipts.png)
+and [phone](2026-10-07-goals-context-evidence/generic-workers/generic-worker-receipts-phone.png)
+screenshots record that fixture tier. Both screenshots were visually inspected.
 
 A Windows Turbo build and focused database run is in progress at `2feb59ebd`
 against the dedicated migrated `nessie_generic_workers_sol` database.
