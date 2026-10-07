@@ -3,7 +3,8 @@ import test from 'node:test'
 import { PolicyExperimentConfig, contextPolicyFixtureProgram, registerContextPolicyFixture } from './context-policy-contract.js'
 
 test('policy trials require bounded repeats, a finite slot limit and comparable accounting', () => {
-  const config = { configurationHash: 'a'.repeat(64), measurementMode: 'priced', currency: 'USD',
+  const config = { configurationHash: 'a'.repeat(64), measurementMode: 'priced', currency: 'USD', billingBasis: 'provider_charge',
+    route: { provider: 'kimi', model: 'k3', reasoningEffort: 'high', protocol: 'messages' },
     repeats: 3, maxTrials: 13, maxCostRatio: .9, maxTokenRatio: .9 }
   assert.deepEqual(PolicyExperimentConfig.parse(config), config)
   for (const invalid of [{ repeats: 1 }, { maxTrials: Infinity }, { currency: null },
