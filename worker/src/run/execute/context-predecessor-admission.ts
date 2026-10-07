@@ -21,9 +21,14 @@ export const admitContextPredecessor = async (input: {
   const checkpoint = await prisma.runCheckpoint.findFirst({ where: {
     runId: sourceRunId, consumedByRunId: successorRunId,
   }, select: { id: true } })
+  if (!scope.principal.startsWith('user:')) {
+    throw new ContextDurabilityError('Shared work requires a currently entitled human continuation')
+  }
   const ordinary = (row: NonNullable<typeof source>) => !row.principalUserId
     && !row.goalOwnerKind && !row.goalOwnerId && !row.delegationInvocationId && !row.delegationRootRunId
-    && !row.modelSubscriptionId && !row.localInferenceBindingId
+    && !row.modelSubscriptionId && !row.modelSubscriptionEpoch && !row.modelSubscriptionModel
+    && !row.localInferenceBindingId && !row.localInferenceBindingRevision && !row.localInferenceHostEpoch
+    && !row.localInferenceHostId && !row.localInferenceModelDigest
     && row.agent.agentKind === 'shared' && row.agent.visibility === 'team'
     && row.thread.channel?.type === 'standard'
   const bound = successor?.continuationOfRunId === sourceRunId
