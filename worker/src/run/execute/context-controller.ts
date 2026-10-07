@@ -51,7 +51,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const strategy = context.run.contextStrategy ?? 'standard'
   const scope = runContextScope(payload, context)
   const inherited = view ? null : await inheritProtectedRunContext(deps, payload, context)
-  const goal = await readRunGoalAssignment(deps, payload, context)
+  let goal = await readRunGoalAssignment(deps, payload, context, view?.goalRevision)
   let lastProjection: { hash: string; length: number } | null = null
   const receiptsFor = (state: StoredContextView): typeof state.sourceReceipts => {
     const wanted = new Set(state.manifest.blocks.filter(block => block.retention !== 'archived')
@@ -61,16 +61,24 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     }
     return state.sourceReceipts.filter(receipt => wanted.has(receipt.source.id))
   }
+  const refreshGoal = async (): Promise<void> => {
+    const current = await readRunGoalAssignment(deps, payload, context, view?.goalRevision ?? goal?.revision)
+    if (current) {
+      goal = current
+      for (const block of current.admittedBlocks) {
+        context.consumedSources.addAll(block.sourceLineage.basis)
+        for (const source of block.sourceLineage.privateSources) context.consumedSources.addPrivateConversationSource(source)
+      }
+    }
+  }
   const authorize = async (state: StoredContextView): Promise<void> => {
-    await readRunGoalAssignment(deps, payload, context, goal?.revision)
+    await refreshGoal()
     await authorizeContextSources(deps, payload, context, receiptsFor(state))
   }
   context.assertContextSources = async () => {
-    if (view) await authorize(view)
-    else {
-      await readRunGoalAssignment(deps, payload, context, goal?.revision)
-      await authorizeContextSources(deps, payload, context, [currentContextSourceReceipt(context)])
-    }
+    await refreshGoal()
+    await authorizeContextSources(deps, payload, context,
+      view ? receiptsFor(view) : [currentContextSourceReceipt(context)])
   }
   const save = async (next: StoredContextView): Promise<void> => {
     const spans = new Map((next.spanSources ?? []).map(span => [span.source.id, span]))
@@ -109,7 +117,34 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     }
     return blocks
   }
+  const ensureGoalBlocks = async (): Promise<void> => {
+    await refreshGoal()
+    if (!goal || !view) return
+    const receipt = currentContextSourceReceipt(context)
+    const blocks = goalContextBlocks(goal, scope, [receipt])
+      .filter(block => !view!.manifest.blocks.some(existing => existing.id === block.id && existing.hash === block.hash))
+    if (!blocks.length) return
+    const priorProjection = view.priorProjection ?? lastProjection
+      ?? { hash: messageHash(projected(view.manifest)), length: projected(view.manifest).length }
+    await save({ ...view, goalRevision: goal.revision, priorProjection,
+      sourceReceipts: [...view.sourceReceipts, receipt], manifest: createContextManifest({ ...view.manifest,
+        revision: view.manifest.revision + 1, blocks: [...view.manifest.blocks, ...blocks] }) })
+  }
+  context.admitProviderContext = async messages => {
+    await ensureGoalBlocks()
+    if (!view) throw new ContextDurabilityError('Provider input requires an admitted assignment')
+    await authorize(view)
+    const missing = view.manifest.blocks.filter(block => ['request', 'assignment', 'amendment'].includes(block.kind)
+      && !groupMessages(messages).some(group => messageHash(group) === block.hash))
+      .flatMap(block => block.messages.map(message => coverProviderInputComponent(structuredClone(message), 'managed_view')))
+    if (!missing.length) return messages
+    // Keep native platform instructions at the front and exact admitted requirements before working input.
+    const firstData = messages.findIndex(message => message.role !== 'system')
+    const cut = firstData < 0 ? messages.length : firstData
+    return [...messages.slice(0, cut), ...missing, ...messages.slice(cut)]
+  }
   const prepare = async (messages: ProviderMessage[]): Promise<ProviderMessage[]> => {
+    await ensureGoalBlocks()
     const receipt = currentContextSourceReceipt(context)
     if (!view) {
       const sources = [...(inherited?.sourceReceipts ?? []), receipt]
@@ -118,7 +153,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const inheritedBlocks = (inherited?.blocks ?? []).filter(block => !goals.some(next => next.id === block.id))
       const blocks = [...incoming.filter(block => block.retention === 'protected'), ...inheritedBlocks,
         ...goals, ...incoming.filter(block => block.retention !== 'protected')]
-      await save({ version: 1, manifest: createContextManifest({ revision: 1, strategy, scope, blocks,
+      await save({ version: 1, ...(goal ? { goalRevision: goal.revision } : {}), manifest: createContextManifest({ revision: 1, strategy, scope, blocks,
         policyRevision: context.run.contextPolicyRevision ?? `${strategy}:1` }), sourceReceipts: sources,
         priorProjection: { hash: messageHash(messages), length: messages.length } })
     } else {

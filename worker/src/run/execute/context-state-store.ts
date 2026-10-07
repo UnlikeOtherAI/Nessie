@@ -20,6 +20,7 @@ export type ContextSourceReceipt = {
 }
 export type StoredContextView = {
   version: 1
+  goalRevision?: number
   manifest: ContextManifest
   sourceReceipts: ContextSourceReceipt[]
   spanSources?: Array<{ source: ContextSource; dependencies: ContextSource[]; evidenceRef: string; length: number }>
