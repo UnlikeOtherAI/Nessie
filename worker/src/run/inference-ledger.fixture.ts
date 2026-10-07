@@ -58,3 +58,10 @@ export const ledgerInferenceCatalogResponse = (url: string | URL, init?: Request
     service: { id: provider, name: provider }, endpoints: ['chat/completions'], max_output_tokens: maximum,
   })) })
 }
+
+export const ledgerInferenceSse = (model: string, content: string): Response => new Response([
+  `data: ${JSON.stringify({ id: 'fixture', model, choices: [{ delta: { content }, finish_reason: null }] })}\n\n`,
+  `data: ${JSON.stringify({ id: 'fixture', model, choices: [{ delta: {}, finish_reason: 'stop' }],
+    usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } })}\n\n`,
+  'data: [DONE]\n\n',
+].join(''), { headers: { 'Content-Type': 'text/event-stream' } })

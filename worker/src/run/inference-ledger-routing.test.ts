@@ -11,7 +11,7 @@ import { runInferenceGraph } from './inference.js'
 import { createProviderRequestHeadersResolver } from './inference-identity.js'
 
 import {
-  AGENT_ID, ORGANIZATION_ID, actorContext, attribution, ledgerInferenceCatalogResponse, modelConfig,
+  AGENT_ID, ORGANIZATION_ID, actorContext, attribution, ledgerInferenceCatalogResponse, ledgerInferenceSse, modelConfig,
 } from './inference-ledger.fixture.js'
 
 test('provider-record Ledger URL signs complete identity after route resolution', async () => {
@@ -59,14 +59,7 @@ test('provider-record Ledger URL signs complete identity after route resolution'
       headers: new Headers(init?.headers),
       url: url.toString(),
     }
-    const body = [
-      'data: {"id":"chatcmpl-1","model":"gpt-5-mini","choices":[{"delta":{"content":"signed"},"finish_reason":null}]}\n\n',
-      'data: {"id":"chatcmpl-1","model":"gpt-5-mini","choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":1,"completion_tokens":1,"total_tokens":2}}\n\n',
-      'data: [DONE]\n\n',
-    ].join('')
-    return new Response(body, {
-      headers: { 'Content-Type': 'text/event-stream' },
-    })
+    return ledgerInferenceSse('gpt-5-mini', 'signed')
   }) as typeof fetch
 
   try {
@@ -183,14 +176,7 @@ test('a deployment with no signer dispatches its Ledger route on the bearer alon
       headers: new Headers(init?.headers),
       url: url.toString(),
     }
-    const body = [
-      'data: {"id":"chatcmpl-1","model":"deepseek-v4-flash","choices":[{"delta":{"content":"bearer"},"finish_reason":null}]}\n\n',
-      'data: {"id":"chatcmpl-1","model":"deepseek-v4-flash","choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":1,"completion_tokens":1,"total_tokens":2}}\n\n',
-      'data: [DONE]\n\n',
-    ].join('')
-    return new Response(body, {
-      headers: { 'Content-Type': 'text/event-stream' },
-    })
+    return ledgerInferenceSse('deepseek-v4-flash', 'bearer')
   }) as typeof fetch
 
   try {
