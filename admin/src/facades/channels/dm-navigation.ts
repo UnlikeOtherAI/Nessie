@@ -52,21 +52,17 @@ export const useNavigateToDm = (): ((userId: string) => void) => {
  * also used by ordinary channels, so the server's stable DM key is the only
  * authority for resolving this destination.
  */
-export const useNavigateToAgentDm = (): ((agentId: string) => void) => {
+export const useAgentDmDoorway = () => {
   const navigate = useNavigate()
   const startConversation = useStartChannelConversation()
-
-  return useCallback(
-    (agentId: string) => {
-      startConversation.mutate(
-        { agentIds: [agentId] },
-        {
-          onSuccess: (channel) => {
-            void navigate(`/channels/${channel.id}`)
-          },
-        },
-      )
-    },
-    [navigate, startConversation],
-  )
+  const open = useCallback((agentId: string, onError?: (error: Error) => void) => {
+    startConversation.mutate({ agentIds: [agentId] }, {
+      onError,
+      onSuccess: (channel) => { void navigate(`/channels/${channel.id}`) },
+    })
+  }, [navigate, startConversation])
+  return { open, isPending: startConversation.isPending }
 }
+
+/** Retains the mentions' callable doorway while sharing its pending/error flow. */
+export const useNavigateToAgentDm = (): ((agentId: string) => void) => useAgentDmDoorway().open

@@ -60,7 +60,8 @@ export const useThreadMessage = (threadId?: string, messageId?: string) => {
   const apiClient = useApiClient()
 
   return useQuery<ThreadMessageDetail>({
-    placeholderData: keepPreviousData,
+    // Root identity changes must never borrow another reply thread's message.
+    placeholderData: undefined,
     queryKey: threadKeys.message(threadId, messageId),
     queryFn: () => apiClient.get(`/api/threads/${threadId}/messages/${messageId}`),
     enabled: Boolean(threadId) && Boolean(messageId),

@@ -135,7 +135,10 @@ const HandoffHost = () => {
   )
 }
 
-createRoot(document.getElementById('root')!).render(
+if (new URLSearchParams(location.search).get('scenario') === 'conversation-ui') {
+  const { mountConversationUi } = await import('./conversation-ui')
+  mountConversationUi()
+} else createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}>
       <MemoryRouter
