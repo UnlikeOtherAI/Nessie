@@ -62,15 +62,15 @@ export const createKimiConnector = (
     model ?? config.modelName ?? DEFAULT_KIMI_MODEL
 
   // Kimi serves K2.8 when K3 thinking is disabled. Keep the chosen K3 model
-  // even for silent utility calls; the lowest supported effort replaces none.
-  const thinkingForRequest = (model: string, request: ProviderInvocationRequest, silent: boolean) => {
+  // for every transport mode; the lowest supported effort replaces none.
+  const thinkingForRequest = (model: string, request: ProviderInvocationRequest) => {
     if (!ledgerRouted && (model === 'k3' || model === 'k3-256k')) {
-      const effort = silent || request.reasoningEffort === 'none' ? 'low'
+      const effort = request.reasoningEffort === 'none' ? 'low'
         : request.reasoningEffort === 'low' ? 'low'
           : 'high'
       return { thinking: { type: 'enabled' }, reasoning_effort: effort }
     }
-    return silent || request.reasoningEffort === 'none' || request.responseFormat
+    return request.reasoningEffort === 'none' || request.responseFormat
       || request.toolChoice === 'required' || typeof request.toolChoice === 'object'
       ? { thinking: { type: 'disabled' } } : {}
   }
@@ -164,7 +164,7 @@ export const createKimiConnector = (
           ...payload,
           ...nativeToolChoice(request),
           model,
-          ...thinkingForRequest(model, request, true),
+          ...thinkingForRequest(model, request),
           temperature: request.temperature,
         }, request.requestHeaders, request.signal, request)
 
@@ -232,7 +232,7 @@ export const createKimiConnector = (
           ...nativeToolChoice(request),
           model,
           stream: true,
-          ...thinkingForRequest(model, request, false),
+          ...thinkingForRequest(model, request),
           temperature: request.temperature,
         }, request.requestHeaders, request.signal, request)
 
