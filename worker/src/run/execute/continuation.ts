@@ -111,9 +111,12 @@ export const startAutoContinuation = async (
       return null
     }
 
+    const prior = await tx.run.findUniqueOrThrow({ where: { id: stoppedRun.id },
+      select: { goalBudgetRootRunId: true, delegationRootRunId: true } })
     const run = await tx.run.create({
       data: {
         agentId: stoppedRun.agentId,
+        goalBudgetRootRunId: prior.goalBudgetRootRunId ?? prior.delegationRootRunId ?? stoppedRun.id,
         continuationOfRunId: stoppedRun.id,
         principalUserId: stoppedRun.principalUserId,
         // A continuation has the same conversation delivery contract as the
