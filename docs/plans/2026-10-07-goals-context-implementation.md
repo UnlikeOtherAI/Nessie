@@ -152,7 +152,8 @@ and the final source freeze are recorded below. No verification services remaine
 from that baseline.
 The Mac performed source edits and Git operations only.
 
-The evidence tiers above remain the orchestrator's integrated acceptance audit. No worktree-local artifact is the sole record of browser proof:
+The evidence tiers above remain the orchestrator's integrated acceptance audit.
+No worktree-local artifact is the sole record of browser proof:
 the sixteen screenshots are committed. Learning remains disabled; synthetic
 policy database receipts prove gates and rollback, not provider quality or costs.
 
