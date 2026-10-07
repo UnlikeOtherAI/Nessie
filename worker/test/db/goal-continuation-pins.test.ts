@@ -109,6 +109,8 @@ for (const terminal of ['completed', 'failed', 'cancelled'] as const) {
         agentId: source.payload.agentId, threadId: source.payload.threadId, reason: 'wound_down',
         note: 'Durable delegated work awaiting the canonical fan-in.' } })
       await settleGoalTurn(prisma, source.payload, { toolCalls: 1 })
+      assert.equal(await prisma.queueJob.count({ where: { topic: 'goal.dispatch',
+        payload: { path: ['sourceRunId'], equals: source.runId } } }), 0)
       const dispatch = { owner: goal.owner, revision: 1, cursor: 0, sourceRunId: source.runId,
         actorContext: source.payload.actorContext }
       assert.equal(await dispatchGoalContinuation(prisma, dispatch), null)
