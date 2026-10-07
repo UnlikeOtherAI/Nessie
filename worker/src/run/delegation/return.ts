@@ -98,7 +98,8 @@ export const returnDelegationResults = async (
     for (const item of items) {
       if (!available.has(item.id) || !item.workerAssignment || !item.workerResult || !item.targetRunId) continue
       const updated = { ...(item.workerResult as object),
-        ...await workerReceiptPlatformDetails(tx, item.targetRunId, item.id) }
+        ...await workerReceiptPlatformDetails(tx, item.targetRunId, item.id,
+          AuthorizedActionContextSchema.parse(item.actorContext).tenant.teamId) }
       await tx.agentDelegation.update({ where: { id: item.id }, data: {
         workerResult: updated as Prisma.InputJsonValue } })
       item.workerResult = updated as Prisma.JsonValue

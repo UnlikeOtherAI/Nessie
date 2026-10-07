@@ -1,12 +1,15 @@
 import { Prisma } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 
 /** Only the platform supplies usage and the scoped archive directory in a returned receipt. */
 export const workerReceiptPlatformDetails = async (
-  tx: Prisma.TransactionClient, runId: string, assignmentId?: string,
+  tx: Prisma.TransactionClient, runId: string, assignmentId: string, teamId: string | undefined,
 ) => {
-  const runs = assignmentId ? await tx.run.findMany({ where: { delegationInvocationId: assignmentId },
-    select: { id: true } }) : []
-  const runIds = [...new Set([runId, ...runs.map(row => row.id)])]
+  if (!teamId) throw new Error('Worker receipt requires the admitted selected team.')
+  const runs = await tx.run.findMany({ where: { delegationInvocationId: assignmentId,
+    thread: { channel: channelInTeamWhere(teamId) } }, select: { id: true } })
+  const runIds = runs.map(row => row.id)
+  if (!runIds.includes(runId)) throw new Error('Worker receipt is unavailable in the selected team.')
   const runScope = { runId: { in: runIds } }
   const usage = await tx.tokenLedgerEvent.findMany({ where: runScope,
     select: { provider: true, model: true, providerId: true, modelSubscriptionId: true,

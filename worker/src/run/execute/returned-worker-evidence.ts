@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { channelInTeamWhere } from '@nessie/db'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { revalidateCompletedDelegationResult } from '../delegation/dispatch.js'
 import { assertDelegationLineageReadable, delegationLineage } from '../delegation/records.js'
@@ -34,9 +35,12 @@ const returnedScope = async (input: ReturnedEvidenceInput) => {
   }
   await revalidateCompletedDelegationResult(deps.prisma, assignment)
   await assertDelegationLineageReadable(deps.prisma, assignment, delegationLineage(assignment, true))
-  const runs = await deps.prisma.run.findMany({ where: { delegationInvocationId: assignment.id },
-    select: { id: true } })
-  return { runIds: [...new Set([receipt.provenance.runId, ...runs.map(run => run.id)])], contextKey: 'root' }
+  const runs = await deps.prisma.run.findMany({ where: { delegationInvocationId: assignment.id,
+    thread: { channel: channelInTeamWhere(original.tenant.teamId) } }, select: { id: true } })
+  if (!runs.some(run => run.id === receipt.provenance!.runId)) {
+    throw new ContextDurabilityError('Returned worker evidence is unavailable in the selected team')
+  }
+  return { runIds: runs.map(run => run.id), contextKey: 'root' }
 }
 
 export const readReturnedWorkerEvidence = async (input: ReturnedEvidenceInput & {
