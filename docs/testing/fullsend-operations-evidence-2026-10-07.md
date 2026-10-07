@@ -91,7 +91,13 @@ Prompt (verbatim):
 ## Findings and defects
 
 - Confirmed working: pending
-- Failed or undiscoverable capabilities: PA refused DeepSeek V4 Flash as unavailable to the account; Agent Designer returned a provider-overloaded response. Root separately observed the DeepSeek UI Test fail with HTTP 503 because the Ledger reservation runtime key was unavailable for Nessie. Agent setup did not run in either path.
+- Failed or undiscoverable capabilities: PA's setup run used its stale personal
+  Kimi selection (`subscription/kimi`, `kimi-for-coding`) and was refused. The
+  requested future researcher's DeepSeek selection was never created or tested
+  by that run. Agent Designer used the inherited OpenRouter route and returned
+  a provider-overloaded response. Root separately observed the DeepSeek UI Test
+  fail with HTTP 503 because the Ledger reservation runtime key was unavailable
+  for Nessie. Agent setup did not run in either path.
 - Tool execution errors: pending
 - Prompt or product-prompt change requests for root: pending
 - Follow-up evidence needed: after infrastructure repair, successfully create Hotel Operations Scout and confirm its persisted model before continuing other scenarios.
