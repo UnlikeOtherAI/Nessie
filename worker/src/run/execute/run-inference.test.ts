@@ -227,6 +227,7 @@ test('a local-device pin cannot fall through to the Ledger provider resolver', a
 })
 
 test('a local timeout keeps its classification and unknown liability after secret redaction', async () => {
+  localTechnicalBudget = { ...localTechnicalBudget, createdAt: new Date().toISOString(), reservations: [] }
   const { createRunInference } = await import('./run-inference.js')
   const { callInferenceWithRetry } = await import('../inference-retry.js')
   const secret = `sk-${'x'.repeat(48)}`
