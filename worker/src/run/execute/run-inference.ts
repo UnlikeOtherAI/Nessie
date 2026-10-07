@@ -1,6 +1,7 @@
 import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
 import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
+import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import {
   attributionFromActorContext,
   EMPTY_TOOL_CATALOG_SNAPSHOT,
@@ -47,7 +48,7 @@ export type RunUtilityOptions = {
   responseFormat?: JsonObjectResponseFormat
   toolResults?: DelegateToolResultCapture[]
   signal?: AbortSignal
-  utilityPurpose?: 'follow_up_review' | 'reviewer'
+  utilityPurpose?: 'utility' | 'follow_up_review' | 'reviewer'
   /** Non-content diagnostics, computed before the first durable usage write. */
   invocationMetadata?: (outputText: string) => Record<string, unknown>
 }
@@ -376,7 +377,7 @@ export const createRunInference = (
         rootRunId, invocationId: reservationId, inputTokens,
         maxOutputTokens: args[5] ?? 16_384,
         child: utilityOptions?.child || Boolean(context.run.delegationInvocationId),
-      })
+      }).catch(rethrowRootBudgetAdmission)
       reserved = true
       args[5] = reservation.maxOutputTokens
       const deadline = AbortSignal.timeout(reservation.maxActiveMs)
@@ -441,7 +442,7 @@ export const createRunInference = (
     },
     runUtility: (messages, tools, utilityOptions) =>
       call(
-        utilityOptions,
+        { ...utilityOptions, utilityPurpose: utilityOptions?.utilityPurpose ?? 'utility' },
         // Utility calls assemble model-generated prompts outside the main
         // transcript adapters. Mark them at their one construction boundary;
         // the dispatcher still rejects any component an adapter forgot.
