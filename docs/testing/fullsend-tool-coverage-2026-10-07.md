@@ -22,7 +22,7 @@ go first. Explicit requests for a checklist, form or artifact are separate
 follow-up cases. Manual controls and synthetic UI fixtures do not change any
 tool's execution status. The original billing-runtime refusal was repaired. Designer inference and setup
 tools now run. After deployed `03b4f698d`, actual DeepSeek main calls and form
-creation pass admission. A masked secret card also persisted a synthetic key without its value entering chat. A supplied-data sheet was created and read back; rendered/export checks remain separate. Three spontaneous parallel helpers failed in root
+creation pass admission. A masked secret card also persisted a synthetic key without its value entering chat. A supplied-data sheet was created, read back, exported and reopened in native Excel with correct formulas/totals; its default columns clip some headings. Export was a manual UI action, not a `sheet_export` tool receipt. An explicit Goal was admitted with protected original bytes and five required criteria. Three spontaneous parallel helpers failed in root
 execution accounting, and subsequent turns fail DeepSeek history replay.
 These are separately recorded defects, not blanket failures of every feature.
 DeepWater cases are deferred at the user's request.
@@ -130,7 +130,7 @@ still failed; no completed research result is claimed.
 | `agent_trigger_update` | agents | Identity specialist, Operator | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
 | `agent_unbind_channel` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
 | `agent_update` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L182) | NOT_RUN |
-| `create_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L11) | NOT_RUN |
+| `create_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L11) | PASS_SETUP: run 026f80b7 admitted owner 34bad232, five required criteria and verified original-byte hash; completion/compaction remain open |
 | `delegate` | agents | Default | [builtin-worker-tools.ts](../../packages/runtime/src/builtin-worker-tools.ts#L81) | FAILED: spontaneously chosen three times in ae9c6be5; held-capacity and unknown-usage failures |
 | `get_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L18) | NOT_RUN |
 | `outcome_job_access_block` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L132) | NOT_RUN |
@@ -184,7 +184,7 @@ still failed; no completed research result is claimed.
 | `agent_communications_list` | conversation | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L105) | NOT_RUN |
 | `agent_conversation_send` | conversation | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L81) | NOT_RUN |
 | `authored_message_search` | conversation | PA | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L122) | NOT_RUN |
-| `card_post` | conversation | Default | [builtin-card-tools.ts](../../packages/runtime/src/builtin-card-tools.ts#L18) | PARTIAL: proposal accepted; form 1fb8a4de rendered, rejected empty input and persisted answers after reload; continuation failed; secrets pending |
+| `card_post` | conversation | Default | [builtin-card-tools.ts](../../packages/runtime/src/builtin-card-tools.ts#L18) | PARTIAL: form 1fb8a4de and masked synthetic-secret card 4e82235f persisted answers after reload; continuation failed; proposal 58cbf084 did not prevent premature and duplicate creation |
 | `conversation_reference` | conversation | Default | [builtin-navigation-tools.ts](../../packages/runtime/src/builtin-navigation-tools.ts#L19) | NOT_RUN |
 | `event_result_submit` | conversation | Default | [builtin-internal-event-tools.ts](../../packages/runtime/src/builtin-internal-event-tools.ts#L16) | NOT_RUN |
 | `history_lookup` | conversation | Default | [builtin-history-tools.ts](../../packages/runtime/src/builtin-history-tools.ts#L66) | NOT_RUN |
@@ -320,13 +320,13 @@ still failed; no completed research result is claimed.
 | `social_comment_hide` | social | Shared, Approval | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L83) | NOT_RUN |
 | `social_comment_reply` | social | Shared, Approval | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L60) | NOT_RUN |
 | `social_comments_list` | social | Shared | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L38) | NOT_RUN |
-| `sheet_create` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L345) | NOT_RUN |
+| `sheet_create` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L345) | PASS_SETUP: receipt a6561f7c in run 6f3ed664 created page 57628822 after one missing-space refusal; formulas/fictional data verified in UI and exported XLSX |
 | `sheet_describe` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L40) | NOT_RUN |
 | `sheet_export` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L384) | NOT_RUN |
 | `sheet_filter` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L279) | NOT_RUN |
 | `sheet_find` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L91) | NOT_RUN |
 | `sheet_format_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L195) | NOT_RUN |
-| `sheet_read_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L53) | NOT_RUN |
+| `sheet_read_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L53) | PASS_SETUP: receipt acea905c in run 6f3ed664 read Quotes A1:D9; values/formulas independently reconciled |
 | `sheet_replace` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L124) | NOT_RUN |
 | `sheet_structure` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L233) | NOT_RUN |
 | `sheet_tabs` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L320) | NOT_RUN |
