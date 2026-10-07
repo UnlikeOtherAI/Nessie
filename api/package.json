@@ -12,6 +12,7 @@
     "db:validate": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma validate --schema prisma/schema.prisma",
     "lint": "eslint src --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
+    "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance-protocol.test.ts test/agent-memories-routes.test.ts test/agent-memories-team-boundary-db.test.ts test/agent-memories-forget-db.test.ts",
     "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"test/deepwater-research-*.test.ts\" test/team-boundary-homes-db.test.ts",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/agent-card-choice-press.test.ts test/agent-card-chat-answer.test.ts test/agent-card-waiting-expiry.test.ts test/agent-card-browser-field.test.ts test/run-pause.test.ts test/app-connection-continuation.test.ts test/app-connection-announce.test.ts test/app-connection-request-actions.test.ts test/app-connection-request-presenter.test.ts test/at-rest-secret-rotation.test.ts test/attachment-signed-download.test.ts test/attachment-unlinked-access.test.ts test/uploads-authorization.test.ts test/finance-guidance-migration.test.ts",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",
