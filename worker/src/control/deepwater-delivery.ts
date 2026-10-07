@@ -162,7 +162,8 @@ export const deliverDeepWaterResearch = async (
   if (liveIdentity) await renewDeepWaterIdentity(deps, { ...input, identity: liveIdentity })
   const run = await readDeepWaterBriefRun(deps.prisma, input)
   // Launcher runs (no captured identity) are delivered by their own handoff.
-  if (!run?.uoaIdentity || !run.externalRunId || run.deliveredAt || run.deliveryBlockedReason) return 'already'
+  if (!run?.uoaIdentity || !run.externalRunId || run.deliveredAt || run.deliveryBlockedReason
+    || run.status === 'cancelled') return 'already'
   if (input.terminal.status !== 'complete') return deliverFailure(deps, run, input.terminal)
   if (!run.connectorId) {
     // A brief is bound to its connector at creation and a disable waits for
