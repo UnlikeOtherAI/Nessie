@@ -17,7 +17,6 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
   const expiresBy = reservation.orchestration ? undefined : new Date(Date.now() + reservation.maxActiveMs)
   const timer = expiresBy ? setTimeout(() => controller.abort(new Error('Shared root tool active-time limit reached')),
     reservation.maxActiveMs) : null
-  timer?.unref()
   let rejectAbort: () => void = () => undefined
   const abort = new Promise<never>((_resolve, reject) => {
     rejectAbort = () => reject(controller.signal.reason ?? new Error('Tool execution aborted'))
