@@ -1,8 +1,10 @@
-import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
+import { createHash, generateKeyPairSync, randomUUID, verify } from 'node:crypto'
 
-import { createRememberClient, rememberRequestHash, type RememberConnection } from '@nessie/memory'
+import {
+  createRememberClient, rememberCanonicalJson, rememberRequestHash, type RememberConnection,
+} from '@nessie/memory'
 import type { UoaDelegatedIdentityService } from '@nessie/runtime'
-import type { RememberCohort } from '@nessie/schemas'
+import { RememberCohortSchema, type RememberCohort } from '@nessie/schemas'
 
 import { createLearnedMemoryService } from '../../src/run/learned-memory.js'
 
@@ -28,6 +30,7 @@ export type StandInMemory = {
 
 export type StandInRequest = {
   binding: Record<string, unknown> | null
+  maintenance?: Record<string, unknown>
   body: Record<string, unknown>
   endpoint: string
 }
@@ -75,6 +78,8 @@ export const createRememberStandIn = (options: {
   const memories: StandInMemory[] = []
   const requests: StandInRequest[] = []
   const fences = new Set<string>()
+  const fenceKey = (body: Record<string, unknown>) =>
+    rememberCanonicalJson({ cohort: body.cohort, epoch: body.epoch, reviewId: body.reviewId, window: body.window })
   const readableIn = (memory: StandInMemory, places: readonly string[]) =>
     memory.scopeKeys.length > 0 && memory.scopeKeys.every((key) => places.includes(key))
 
@@ -84,8 +89,33 @@ export const createRememberStandIn = (options: {
     const body = JSON.parse(String(init.body)) as Record<string, unknown>
     const headers = new Headers(init.headers)
     if (endpoint === 'fence') {
-      requests.push({ binding: null, body, endpoint })
-      fences.add(String(body.reviewId))
+      const [header, payload, signature] = (headers.get('x-nessie-memory-maintenance') ?? '').split('.')
+      let claims: Record<string, unknown> | null = null
+      try {
+        if (header && payload && signature
+          && verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), keys.publicKey,
+            Buffer.from(signature, 'base64url'))) {
+          claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Record<string, unknown>
+        }
+      } catch { /* A malformed or unsigned request grants no fence. */ }
+      const parsedCohort = RememberCohortSchema.safeParse(body.cohort)
+      if (!parsedCohort.success) {
+        return envelope(403, { error: { code: 'learning_maintenance_denied' }, status: 'forbidden' })
+      }
+      const cohort = parsedCohort.data
+      const seconds = Math.floor(Date.now() / 1000)
+      if (!claims || !cohort?.teamId || claims.teamId !== cohort.teamId
+        || claims.organizationId !== cohort.organizationId || claims.endpoint !== endpoint
+        || claims.bodyHash !== rememberRequestHash({ body, endpoint })
+        || claims.sub !== standInConnection.maintenanceSubject || claims.scope !== 'memory.maintain'
+        || claims.iss !== standInConnection.nessieIssuer || claims.aud !== standInConnection.origin
+        || claims.eventId !== `${body.reviewId}:${body.epoch}:fence` || typeof claims.jti !== 'string'
+        || typeof claims.iat !== 'number' || typeof claims.exp !== 'number'
+        || claims.iat > seconds || claims.exp <= seconds || claims.exp - claims.iat > 300) {
+        return envelope(403, { error: { code: 'learning_maintenance_denied' }, status: 'forbidden' })
+      }
+      requests.push({ binding: null, body, endpoint, maintenance: claims })
+      fences.add(fenceKey(body))
       return envelope(200, { data: { acknowledged: true }, status: 'success' })
     }
     const token = headers.get('x-nessie-memory-context') ?? ''
@@ -143,7 +173,7 @@ export const createRememberStandIn = (options: {
       }
       case 'admit': {
         if (options.failAdmit?.()) return envelope(503, { error: { code: 'unavailable' }, status: 'error' })
-        if (!fences.has(String(body.reviewId))) {
+        if (!fences.has(fenceKey(body))) {
           return envelope(409, { error: { code: 'admission_fence_lost' }, status: 'rejected' })
         }
         const proposal = body.proposal as {
@@ -191,6 +221,7 @@ export const createRememberStandIn = (options: {
     },
     memories,
     requests,
+    fetch,
     service,
   }
 }

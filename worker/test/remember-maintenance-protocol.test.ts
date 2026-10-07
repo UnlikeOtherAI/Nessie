@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict'
+import { generateKeyPairSync } from 'node:crypto'
+import test from 'node:test'
+import { createRememberClient, rememberRequestHash } from '@nessie/memory'
+import { signWithUoaConfigKey } from '@nessie/runtime'
+import type { RememberCohort } from '@nessie/schemas'
+import { createRememberStandIn, standInConnection as connection } from './db/remember-fixture.js'
+
+test('maintenance refuses wrong or absent team claims, changed bodies and sibling fence reuse', async () => {
+  const receiver = createRememberStandIn()
+  const cohort: RememberCohort = { organizationId: 'external-org', teamId: 'external-team-a',
+    agentId: 'agent', scope: 'shared', subject: null }
+  const body = { cohort, epoch: 1, reviewId: 'same-review', expiresAt: Date.now() + 60_000,
+    window: { afterSequence: 0, throughSequence: 1, manifestHash: 'a'.repeat(64),
+      policyVersion: 'fixture-v1', streamId: 'original-stream' } }
+  const issuedAt = Math.floor(Date.now() / 1000) - 5
+  const claims: Record<string, unknown> = {
+    aud: connection.origin, bodyHash: rememberRequestHash({ body, endpoint: 'fence' }),
+    endpoint: 'fence', eventId: 'same-review:1:fence', exp: issuedAt + 35, iat: issuedAt,
+    iss: connection.nessieIssuer, jti: 'fixture-event', organizationId: cohort.organizationId,
+    scope: 'memory.maintain', sub: connection.maintenanceSubject, teamId: cohort.teamId,
+  }
+  const send = async (proof: Record<string, unknown>, wire: unknown = body, forged = false) => {
+    const key = forged ? generateKeyPairSync('rsa', { modulusLength: 2048,
+      privateKeyEncoding: { format: 'pem', type: 'pkcs8' }, publicKeyEncoding: { format: 'pem', type: 'spki' } })
+      .privateKey : connection.signing.privateKeyPem
+    return receiver.fetch(`${connection.origin}/v1/learning/fence`, {
+      method: 'POST', body: JSON.stringify(wire), headers: {
+        'X-Nessie-Memory-Maintenance': signWithUoaConfigKey({ ...connection.signing, privateKeyPem: key }, proof),
+      },
+    })
+  }
+  const missingTeam = { ...claims }
+  delete missingTeam.teamId
+  for (const invalid of [
+    missingTeam, { ...claims, teamId: 'external-team-b' }, { ...claims, organizationId: 'different-org' },
+    { ...claims, endpoint: 'seal' }, { ...claims, bodyHash: 'b'.repeat(64) },
+  ]) {
+    assert.equal((await send(invalid)).status, 403)
+  }
+  assert.equal((await send(claims, { ...body, window: { ...body.window, streamId: 'changed' } })).status, 403)
+  assert.equal((await send(claims, { ...body, cohort: { ...cohort, teamId: 'external-team-b' } })).status, 403)
+  assert.equal((await send(claims, body, true)).status, 403, 'a decoded unsigned claim is no authority')
+  assert.equal(receiver.requests.length, 0, 'refused requests must create no fence')
+
+  const client = createRememberClient({ connection, fetch: receiver.fetch,
+    delegation: { requestHeaders: async () => ({ 'X-UOA-Delegation': 'uoa.memory.write' }) } as never })
+  assert.deepEqual(await client.fence(body), { acknowledged: true })
+  assert.equal(receiver.requests[0]?.maintenance?.teamId, 'external-team-a')
+  for (const changed of [
+    { ...body, cohort: { ...cohort, teamId: 'external-team-b' } },
+    { ...body, epoch: 2 },
+    { ...body, cohort: { ...cohort, agentId: 'another-agent' } },
+    { ...body, window: { ...body.window, streamId: 'changed-admission' } },
+  ]) {
+    await assert.rejects(client.human('admit', changed, {
+      actor: { actionContext: { requestId: 'fixture', uoaIdentity: { subject: 'person',
+        organizationId: changed.cohort.organizationId, teamId: changed.cohort.teamId, tokenVersion: 1 } },
+        actor: { actorType: 'user', actorId: 'person' }, tenant: { organizationId: 'local-org', teamId: 'local-team' },
+      } as never,
+      agentId: changed.cohort.agentId!, destinationId: 'channel:local-channel',
+    }), /admission_fence_lost/, 'another cohort or epoch cannot borrow this review ID')
+  }
+})
