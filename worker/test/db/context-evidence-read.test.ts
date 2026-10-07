@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { hashJsonValue } from '@deep/agent'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
+import { createIsolatedWorkerContextController } from '../../src/run/execute/isolated-worker-context.js'
+import type { RunInference } from '../../src/run/execute/run-inference.js'
+import { retainRunToolEvidence } from '../../src/run/execute/context-tool-evidence.js'
 import { createRunContextController } from '../../src/run/execute/context-controller.js'
 import { currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
 import { readContextView, retainContextEvidence } from '../../src/run/execute/context-state-store.js'
@@ -44,6 +47,27 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
         blocks: [{ type: 'span', sourceId: head.sourceId, start, end: start + 'TAIL Ω-009'.length }] }, 'span')
       const stored = (await readContextView(pipeline.prisma, seeded.runId))!
       assert(stored.manifest.blocks.some(block => block.messages.some(message => message.content?.includes('TAIL Ω-009'))))
+      const workerKey = 'inline-outer-tool'
+      const inline = await createIsolatedWorkerContextController(pipeline.deps, seeded.payload, context, {
+        workerKey, inference: {} as RunInference,
+      })
+      await inline.controller.prepare([cover({ role: 'user', content: 'Inspect the archive.' }, 'direct_prompt')])
+      const child = await inline.retainResult('inner-read', { output: evidence.output, success: true, inputSummary: 'read' })
+      const workerEvidence = await inline.evidenceReceipt()
+      const archive = retainRunToolEvidence(pipeline.deps, context, { executeTool: () => Promise.resolve({
+        output: 'Worker completed with exact archive references.', success: true, inputSummary: 'worker', workerEvidence,
+      }) })
+      const parent = await archive.executeTool('delegate', {}, workerKey)
+      assert(parent.evidenceRef)
+      await assert.rejects(controller.execute({ action: 'evidence', evidenceId: child.evidenceRef }, 'wrong-scope'), /absent/)
+      const returned = JSON.parse((await controller.execute({ action: 'evidence', evidenceId: child.evidenceRef,
+        parentEvidenceId: parent.evidenceRef, offset: start }, 'returned-tail')).output)
+      assert(returned.text.includes('TAIL Ω-009'))
+      const wrong = await retainContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+        payload: { toolCallId: 'different-outer-tool', workerEvidence },
+        sourceReceipts: [currentContextSourceReceipt(context)] })
+      await assert.rejects(controller.execute({ action: 'evidence', evidenceId: child.evidenceRef,
+        parentEvidenceId: wrong }, 'wrong-call'), /another|not returned/)
       await pipeline.prisma.message.update({ where: { id: seeded.messageId }, data: { deletedAt: new Date() } })
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId, offset: start }, 'revoked'), /revoked/)
     })
