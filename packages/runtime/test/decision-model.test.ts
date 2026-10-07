@@ -34,10 +34,12 @@ const base = { baseUrl: 'https://ledger.unlikeotherai.com/v1/openai', apiKey: 's
 
 test('Ledger evaluation preserves enum options, signed attribution, and input/output usage', async () => {
   let metered = false
+  let archived = false
   const client = createLedgerDecisionClient({
     ...base,
     requestHeaders: async (attribution) => {
       assert.equal(attribution.actorId, 'user')
+      assert.equal(archived, true, 'exact wire archival precedes credential headers')
       return { 'X-Test-Provenance': 'signed' }
     },
     transport: transport(async (url, init) => {
@@ -55,6 +57,7 @@ test('Ledger evaluation preserves enum options, signed attribution, and input/ou
       assert.equal(invocations[0]?.provider, 'vercel')
       assert.equal(invocations[0]?.metadata?.['utilityPurpose'], 'decision')
       assert.equal(invocations[0]?.metadata?.['wireProtocol'], 'jev_evaluate')
+      assert.equal(invocations[0]?.metadata?.['providerInputEvidenceRef'], 'fixture-evidence')
       assert.match(String(invocations[0]?.metadata?.['providerInputBodyHash']), /^[a-f0-9]{64}$/)
       assert.deepEqual(invocations[0]?.usage, { inputTokens: 300, outputTokens: 32 })
       assert.equal(attribution.actorId, 'user')
@@ -62,7 +65,12 @@ test('Ledger evaluation preserves enum options, signed attribution, and input/ou
     },
   })
   let rootSettled = false
-  assert.equal((await client.evaluate({ ...request, onUsage: async (usage) => {
+  assert.equal((await client.evaluate({ ...request, onBeforeRequest: async (wire) => {
+    assert.deepEqual(JSON.parse(wire.body).questions, request.questions)
+    assert(wire.requestId)
+    archived = true
+    return 'fixture-evidence'
+  }, onUsage: async (usage) => {
     assert.deepEqual(usage, { inputTokens: 300, outputTokens: 32 })
     rootSettled = true
   } })).decision?.choice, 'proposed')
