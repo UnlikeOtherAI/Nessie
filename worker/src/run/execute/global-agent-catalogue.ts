@@ -5,7 +5,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { CatalogGuide, LedgerIdentityService } from '@nessie/runtime'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import {
-  buildGlobalAgentCatalogueBlock,
+  buildGlobalAgentCatalogueSections,
   getGlobalAgentBlueprint,
   ledgerAgentModelCatalogRequestHeaders,
   listAgentModelOptionsForUser,
@@ -109,7 +109,7 @@ export const loadGlobalAgentCatalogueBlock = async (
       : null,
   ])
 
-  const reference = buildGlobalAgentCatalogueBlock({
+  const sections = buildGlobalAgentCatalogueSections({
     // What the run actually resolved, never what the blueprint hopes for: a
     // grant verb withheld for this run must not be described as available.
     protectedAccess: {
@@ -131,17 +131,40 @@ export const loadGlobalAgentCatalogueBlock = async (
     models: modelOptions ? modelOptions.options : null,
     writeSurface,
   })
+  const section = (id: string): string[] => sections.find((item) => item.id === id)?.lines ?? []
+  const reference = (ids: string[]): string => ids.flatMap(section).join('\n').trimEnd()
+  const grouped = [
+    { id: 'parameters', label: 'Agent parameters', ids: ['parameters'] },
+    { id: 'models', label: 'Model choices', ids: ['models'] },
+    { id: 'computers', label: 'Computers', ids: ['computers'] },
+    { id: 'triggers', label: 'Triggers and work',
+      ids: ['triggers', 'ticket-work', 'document-triggers'] },
+    { id: 'access', label: 'Access and restrictions',
+      ids: ['grantable', 'grants', 'held', 'restricted', 'limits'] },
+    { id: 'browser', label: 'Cloud browser setup', ids: ['browser'] },
+    { id: 'deepcrm', label: 'DeepCRM tools', ids: ['deepcrm'] },
+    ...sections.filter((item) => item.id.startsWith('tools:')).map((item) => ({
+      id: item.id, label: item.label, ids: [item.id],
+    })),
+  ]
   return {
-    brief: 'Agent design reference is available through tool_catalog. Open agent-design to inspect '
-      + 'current tool options, model choices, computers, setup limits and design workflow. '
+    brief: 'Agent design reference is available in tool_catalog under agent-design. Its '
+      + 'overview explains this conversation\'s authority and proposal workflow; open '
+      + 'the relevant group for model choices, parameters, tools, computers or triggers. '
+      + 'Read what this design needs. '
       + (writeSurface === 'agent_tools'
         ? 'This private conversation can apply the design verbs it has been granted.'
         : 'In this shared conversation, discuss the design and hand creation or edits to the private Designer.'),
     guide: { capabilityId: 'agent-design', capabilityLabel: 'Agent design reference',
       capabilityBrief: 'Inspect available agent tool options, model choices, computers, setup prerequisites '
         + 'and access limits. This reference grants no design operation.',
-      entries: [{ id: 'agent-design-reference', summary: 'Current agent design guide',
-        guide: reference }] },
+      entries: [
+        { id: 'agent-design-overview', summary: 'Design workflow and conversation authority',
+          guide: reference(['tools-heading', 'proposal', 'write-surface']) },
+        ...grouped.filter((group) => group.ids.some((id) => section(id).length > 0))
+          .map((group) => ({ id: `agent-design-${group.id}`, summary: group.label,
+            guide: reference(group.ids), groupId: group.id, groupLabel: group.label })),
+      ] },
     sourceUserId: requesterUserId,
   }
 }
