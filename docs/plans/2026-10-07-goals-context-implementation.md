@@ -21,13 +21,13 @@ not delivered. Goals and context strategy are independent mechanisms.
 
 ## Source and structural acceptance
 
-- [ ] Shared manifest protects exact admitted redacted bytes, hashes and ordering.
-- [ ] Atomic working edits support notes, exact spans, whole-group reordering and
+- [x] Shared manifest protects exact admitted redacted bytes, hashes and ordering.
+- [x] Atomic working edits support notes, exact spans, whole-group reordering and
   evidence eviction/retrieval, with server-assigned lineage and revision guards.
-- [ ] Nessie admission persists immutable bytes and source/version references;
+- [x] Nessie admission persists immutable bytes and source/version references;
   revocation gates every inference/resume, including dependent notes.
-- [ ] Tool/image protocols remain whole through edits, compaction and overflow.
-- [ ] Evidence commits and resolves before truncation/eviction; crash-write failure
+- [x] Tool/image protocols remain whole through edits, compaction and overflow.
+- [x] Evidence commits and resolves before truncation/eviction; crash-write failure
   is surfaced and cannot acknowledge a durable managed view.
 - [ ] Standard/Agent-managed choice propagates through every canonical reader and
   writer, prepared runs, Agent Store and delegation; builtins stay read-only.
@@ -42,9 +42,9 @@ not delivered. Goals and context strategy are independent mechanisms.
   root allowance; capabilities project discovery without granting authority.
 - [ ] Questions, resumed assignments, cancellation and result/evidence retrieval
   bind the exact actor/account/assignment; safe local/subscription lanes are covered.
-- [ ] Wire instrumentation records hashes, cache usage, latency and priced/unpriced
+- [x] Wire instrumentation records hashes, cache usage, latency and priced/unpriced
   usage without sensitive payload logging.
-- [ ] Versioned policy evolution enforces train/dev/heldout and finite budgets,
+- [x] Versioned policy evolution enforces train/dev/heldout and finite budgets,
   rejects failed gates, supports rollback and defaults to inactive.
 
 ## User-flow and model proof
@@ -63,13 +63,14 @@ not delivered. Goals and context strategy are independent mechanisms.
 No quality improvement, measured savings, deployment or live-provider success is
 claimed by this checklist. The orchestrator owns integration and final PR delivery.
 
-## Context tranche verification in progress
+## Context tranche verification
 
 The deep.agent Windows gate passed 203 tests and a restricted fresh Git consumer
 installation. Nessie has source integration for exact assignment/source receipts,
 atomic fenced working edits, pre-presentation original evidence, isolated inline
 worker state, coherent strategy pins, actual wire metrics and inactive bounded
-policy experiments. These remain pending their final integrated acceptance gates.
+policy experiments. The focused context acceptance gates are recorded below; broader integrated
+acceptance and real-provider evidence remain separate.
 
 The first Nessie context database gate passed 25 cases with five failures and no
 skips. Three own fixture/revalidation errors were corrected: strict stored training
@@ -88,8 +89,11 @@ The `9f95bf1f0` context gate passed 36 of 38 cases with zero skips, including th
 Managed 60-turn lifecycle, full policy DB gate/rollback and nested-output bounds.
 Two remaining failures were corrected: newly read JSON span sources now enter the
 admitted source set, and Standard compaction deduplicates immutable source triples
-instead of multiplying the same dependency on every retained group. The current
-`d58cc70e5` Windows typecheck/build/context/lint gate is running; its pass is not inferred.
+instead of multiplying the same dependency on every retained group. At
+`d58cc70e5`, Windows typecheck/build/context passed 65 Turbo tasks and all 38
+context cases with zero skips. Both Standard and Agent-managed completed 60 turns,
+maintenance, reload, physical continuation and revocation. Two lint line-length
+errors were corrected in later commits.
 
 Production generic admission/discovery hooks were restored in `7b5f8ef6d`, before
 funding selection. Pinned workers cannot take a budget-degraded model route.
@@ -113,3 +117,36 @@ current executor/source fence before dispatch. Their physical usage callback
 settles the same root, and frozen policy evidence requires an explicit native
 `decision` route. Missing usage retains conservative liability. Final integrated
 native-call and continuation coverage remain the orchestrator's acceptance gate.
+
+At `3af9f71b2`, Windows worker lint, typecheck, worker build and the focused
+context gate passed: 65 Turbo tasks, 39 tests, zero skips. The added canonical
+Agent persistence case proves durable strategy save/read and actual queue-trigger
+pinning; a later Agent change cannot alter the queued run. Its built-in fixture
+respects the existing owner constraint. The raw evidence case also proves
+continuation/restart recovery through persisted predecessor scope, denies a
+peer sharing only a technical budget root, and recovers inline originals beyond
+the latest-reference hint through the bounded directory.
+
+The final archive reuse correction `db49bd539` preserves distinct complete
+authority receipts, including versions sharing a source ID. Its Windows rerun
+passed worker lint and all 65 typecheck/build/context Turbo tasks, with 39 tests
+and zero skips. The archive reuse regression verifies that the original receipt
+still reaches the access callback after a newer receipt is appended.
+
+Final commands ran in the isolated Windows verification worktree with
+`DATABASE_URL` and `NESSIE_DB_URL` exported for `sol_context_checkpoint`:
+
+```text
+pnpm --filter @nessie/worker exec eslint src test/db/context-evidence-read.test.ts \
+  test/db/context-strategy-persistence.test.ts test/db/run-context-storage.test.ts --max-warnings 0
+pnpm exec turbo run typecheck build test:context-state --filter=@nessie/worker --concurrency=2
+```
+
+Source is frozen at this tested commit; the final checklist-only commit adds no
+runtime changes. There are no running verification services owned by this tranche.
+The Mac performed source edits and Git operations only.
+
+The unchecked cross-tranche items above remain the orchestrator's integrated
+acceptance audit. No worktree-local artifact is the sole record of browser proof:
+the sixteen screenshots are committed. Learning remains disabled; synthetic
+policy database receipts prove gates and rollback, not provider quality or costs.
