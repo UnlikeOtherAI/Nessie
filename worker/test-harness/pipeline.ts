@@ -18,6 +18,7 @@ import {
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { executeRunJob } from '../src/run/execute.js'
 import type { ExecutionDependencies } from '../src/run/execute/types.js'
 
@@ -195,7 +196,7 @@ export type MockPipeline = {
 // subscribers — the same table-claim loop separate worker replicas run — so
 // the load mode exposes queue-claim and row-lock contention.
 export const startMockPipeline = async (
-  input: { workers?: number } = {},
+  input: { workers?: number; systemComponent?: string; subscriptionSecrets?: SubscriptionSecretStore } = {},
 ): Promise<MockPipeline> => {
   const config = loadConfig()
   const databaseUrl = process.env.DATABASE_URL ?? config.database.url
@@ -204,7 +205,7 @@ export const startMockPipeline = async (
   const queueProvider = new PgQueueProvider(pool)
   const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
   const modelClient = createModelClient(config.model, {
-    systemComponent: 'mock-llm-harness',
+    systemComponent: input.systemComponent ?? 'mock-llm-harness',
   })
 
   const deps: ExecutionDependencies = {
@@ -213,6 +214,7 @@ export const startMockPipeline = async (
     queueProvider,
     realtimeTransport,
     searchConfig: { modelClient, pool },
+    ...(input.subscriptionSecrets ? { subscriptionSecrets: input.subscriptionSecrets } : {}),
   }
 
   const abort = new AbortController()

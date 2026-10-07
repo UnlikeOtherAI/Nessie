@@ -4698,7 +4698,7 @@ model RunContextEvidence {
   createdAt   DateTime @default(now()) @map("created_at")
   run         Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
 
-  @@unique([runId, contextKey, contentHash])
+  @@unique([runId, contextKey, contentHash], map: "run_context_evidence_run_context_hash")
   @@map("run_context_evidence")
 }
 
