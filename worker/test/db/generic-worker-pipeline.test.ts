@@ -56,6 +56,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     await prisma.agent.update({ where: { id: assignment.targetAgentId },
       data: { model: 'edited-after-admission', provider: 'openai', effort: 'none' } })
     await execute(assignment.targetRunId, [call('tool_catalog', { action: 'list' }),
+      { ...call('tool_catalog', { action: 'list' }), toolCalls: Array.from({ length: 20 }, (_, cursor) =>
+        call('tool_catalog', { action: 'list', cursor, limit: 1 }).toolCalls[0]) },
       call('tool_catalog', { action: 'load', operationIds: ['schedule_task', 'worker_report'] }),
       call('schedule_task', { name: 'Generic worker reminder', instructions: 'Post the fixture reminder.',
         schedule: { at: '2031-01-01T09:00:00Z', kind: 'once' } }),
@@ -96,15 +98,30 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const { loadRunContext } = await import('../../src/run/execute/run-context.js')
     const parentContext = await loadRunContext(prisma, returnedPayload)
     assert(parentContext)
-    const { readReturnedWorkerEvidence } = await import('../../src/run/execute/returned-worker-evidence.js')
+    const { readReturnedWorkerEvidence, listReturnedWorkerEvidence } = await import('../../src/run/execute/returned-worker-evidence.js')
     const { authorizeContextSources } = await import('../../src/run/execute/context-source-authority.js')
     const evidenceId = returnedReceipt.retainedEvidence[0]!.evidenceId
     const readInput = { deps: pipeline.deps, payload: returnedPayload, context: parentContext,
       assignmentId: assignment.id, evidenceId, authorize: (receipts: Parameters<typeof authorizeContextSources>[3]) =>
         authorizeContextSources(pipeline.deps, returnedPayload, parentContext, receipts) }
     assert.equal(typeof await readReturnedWorkerEvidence(readInput), 'object')
+    assert(returnedReceipt.retainedEvidenceCount > 16, 'real worker tool exchanges exceed the compact hint')
+    const directoryIds: string[] = []
+    let cursor: string | undefined
+    do {
+      const page = await listReturnedWorkerEvidence({ ...readInput, cursor, limit: 16 })
+      assert(page.refs.length <= 16)
+      directoryIds.push(...page.refs)
+      cursor = page.nextCursor ?? undefined
+    } while (cursor)
+    assert.equal(new Set(directoryIds).size, returnedReceipt.retainedEvidenceCount)
+    const earlierId = directoryIds.find(id => !returnedReceipt.retainedEvidence.some(ref => ref.evidenceId === id))
+    assert(earlierId, 'bounded directory exposes an earlier original omitted from the compact hint')
+    assert.equal(typeof await readReturnedWorkerEvidence({ ...readInput, evidenceId: earlierId }), 'object')
+    await assert.rejects(listReturnedWorkerEvidence({ ...readInput, cursor: randomUUID() }), /outside this returned/)
+
     await assert.rejects(readReturnedWorkerEvidence({ ...readInput, evidenceId: randomUUID() }),
-      /not returned by this worker/)
+      /absent from this assignment/)
     await assert.rejects(readReturnedWorkerEvidence({ ...readInput, assignmentId: randomUUID() }), /unavailable/)
     await assert.rejects(readReturnedWorkerEvidence({ ...readInput, payload: { ...returnedPayload,
       actorContext: { ...returnedPayload.actorContext, tenant: { ...returnedPayload.actorContext.tenant,
