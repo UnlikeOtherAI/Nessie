@@ -1,18 +1,21 @@
-import { GenericWorkerAssignmentSchema, type GenericWorkerAssignment } from '@nessie/schemas'
-import type { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema, GenericWorkerAssignmentSchema, type GenericWorkerAssignment } from '@nessie/schemas'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { assertOutcomeJobLeadInvocation } from '@nessie/team-admin'
+import { delegationViewerActor } from './delegation/records.js'
 import type { RunContext } from './execute/types.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS } from './inline-worker-policy.js'
 
 /** A named specialist may use its first helper; a generic helper cannot branch again. */
 export const assertGenericWorkerParent = async (
-  prisma: Pick<PrismaClient, 'run' | 'agentDelegation'>, runId: string,
+  prisma: PrismaClient | Prisma.TransactionClient, runId: string,
 ) => {
   const parent = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
   if (!parent.delegationInvocationId) return parent
   const assignment = await prisma.agentDelegation.findUniqueOrThrow({
     where: { id: parent.delegationInvocationId },
   })
-  if (assignment.workerAssignment || assignment.kind !== 'specialist' || !assignment.relationshipId
+  if (assignment.workerAssignment || !((assignment.kind === 'specialist' && (assignment.relationshipId || assignment.outcomeJobId))
+      || (assignment.kind === 'lead' && assignment.outcomeJobId))
     || !assignment.targetRunId || assignment.targetAgentId !== parent.agentId
     || assignment.rootRunId !== parent.delegationRootRunId || assignment.status === 'cancelled') {
     throw new Error('Nested generic workers are disabled. Return needs_capability or remaining work to your parent.')
@@ -23,6 +26,11 @@ export const assertGenericWorkerParent = async (
     || current.delegationDepth !== parent.delegationDepth || current.cancelRequestedAt) {
     throw new Error('The named specialist parent lineage is no longer active.')
   }
+  if (assignment.kind === 'lead') await assertOutcomeJobLeadInvocation(prisma, {
+    actorContext: delegationViewerActor(AuthorizedActionContextSchema.parse(assignment.actorContext)),
+    outcomeJobId: assignment.outcomeJobId!, coordinatorAgentId: assignment.coordinatorAgentId,
+    managerAgentId: assignment.targetAgentId,
+  })
   return parent
 }
 
