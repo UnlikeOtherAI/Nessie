@@ -81,7 +81,8 @@ const validateEvidence = async (tx: Prisma.TransactionClient, owner: GoalOwner,
         { metadata: { path: ['goalRevision'], equals: revision } }],
     }, select: { id: true } }) : ref.kind === 'artifact' && owner.kind === 'outcome_job'
       ? await tx.outcomeJobArtifact.findFirst({ where: { id: ref.artifactId, outcomeJobId: owner.id,
-          verifiedAt: { not: null } }, select: { id: true } })
+          verifiedAt: { not: null }, producedByRun: { goalOwnerKind: owner.kind,
+            goalOwnerId: owner.id, goalRevision: revision } }, select: { id: true } })
       : ref.kind === 'receipt' ? await tx.toolCall.findFirst({ where: { id: ref.toolCallId,
           runId: ref.runId, success: true, endedAt: { not: null },
           run: { goalOwnerKind: owner.kind, goalOwnerId: owner.id, goalRevision: revision } }, select: { id: true } }) : null
@@ -111,6 +112,7 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     if (input.action === 'pause') {
       goal.suspension = { reason: 'user_pause', detail: 'Paused by the person' }; goal.pausedAt = new Date().toISOString()
     } else if (input.action === 'resume') {
+      if (view.state === 'active') return // Double Resume is an idempotent control.
       if (!view.canResume) throw new OutcomeJobError('GOAL_NOT_RESUMABLE', 'This goal cannot resume', 409)
       goal.suspension = null; goal.pausedAt = null; goal.noProgressTurns = 0
     } else if (input.action === 'amend') {
@@ -121,6 +123,9 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       if (goal.suspension?.reason === 'user_pause') throw new OutcomeJobError('GOAL_USER_PAUSED', 'A model cannot overwrite user pause', 409)
       if (!input.suspension || input.action === 'waiting' && !input.suspension.dependencyId) {
         throw new OutcomeJobError('GOAL_WAIT_REQUIRED', 'Name the precise blocker or durable awaited dependency', 400)
+      }
+      if (mode === 'model' && ['user_pause', 'budget'].includes(input.suspension.reason)) {
+        throw new OutcomeJobError('GOAL_USER_CONTROL_REQUIRED', 'This suspension belongs to a user control or the budget authority', 403)
       }
       goal.suspension = input.suspension
     } else if (input.action === 'complete') {

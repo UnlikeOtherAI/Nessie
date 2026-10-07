@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
+import { claimCheckpointForRun } from '../execute/checkpoint.js'
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
 import {
   AuthorizedActionContextSchema, GoalOwnerSchema, RunExecuteJobPayloadSchema,
@@ -63,6 +64,12 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
       outcomeJobId: input.owner.kind === 'outcome_job' ? input.owner.id : null,
       goalOwnerKind: input.owner.kind, goalOwnerId: input.owner.id, goalRevision: input.revision,
       goalBudgetRootRunId: assignment.budgetRootRunId, status: 'pending' } })
+    const checkpoint = await tx.runCheckpoint.findUnique({ where: { runId: source.id },
+      select: { id: true, consumedByRunId: true } })
+    if (checkpoint && !checkpoint.consumedByRunId
+      && !await claimCheckpointForRun(tx, { checkpointId: checkpoint.id, runId: run.id })) {
+      throw new Error('CHECKPOINT_ALREADY_CONSUMED')
+    }
     const task = await tx.task.create({ data: { organizationId: row.organizationId,
       agentId: source.agentId, runId: run.id, status: 'inbox', purpose: 'Continue the explicit goal' } })
     const thread = await tx.thread.findUniqueOrThrow({ where: { id: source.threadId }, select: { channelId: true } })
