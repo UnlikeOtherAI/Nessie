@@ -357,10 +357,12 @@ They run locally on request, never in GitHub Actions; the rules are in
   (the planner answering, a launch landing, a revision conflict, DeepWater's
   progress pushes as `integration.run.updated` frames) and pins the whole
   person brief, a running card streaming each push with no request between
-  two, the dialog leaving "replying" as its turn lands, the artifact actions
+  two, the dialog leaving "replying" as its turn lands or the brief is discarded
+  (including a retained planner snapshot and reopening, at 1280 and 390 px), the artifact actions
   and their clipboard fallback, an
   older card's action, an agent's read-only brief and its discard (accepted,
-  then settled by `cancelSettles`), the not-ready doorways and a verdict the
+  then settled by `cancelSettles`), member refusal and owner/admin management
+  doorways (including the admin turning DeepWater on), and a verdict the
   admin cannot read, the owner's cancel of a research that blocks turning
   DeepWater off (requested, still refusing, then stopped; refused by DeepWater
   through `cancelRefused` and offered again; unseen by an owner who may not
