@@ -42,8 +42,28 @@ RUN pnpm --filter @nessie/api exec prisma generate --schema prisma/schema.prisma
 # generated Prisma types peaks around 2.2 GB, and Turbo's default
 # concurrency ran the hosted image builder out of memory.
 ENV TURBO_CONCURRENCY=2
-RUN pnpm exec turbo run lint --filter=@nessie/api --filter=@nessie/worker \
+
+# CI points these at the Turbo cache its other jobs share, so a package one of
+# them has already linted or compiled from the same inputs is restored instead
+# of compiled again: the 36 builds here were 20 of this image's 26 minutes
+# (docs/standards/testing.md → "Turbo's cache in CI"). Turbo's task hashes are
+# the same inside this build as on the runner, and a package whose files
+# differ in this context misses and is built here. Without them — a local
+# build, Deploy's legacy path, CI's nightly run — everything is built here.
+ARG TURBO_API=""
+ARG TURBO_TEAM=""
+RUN --mount=type=secret,id=turbo_token \
+  if [ -n "$TURBO_API" ] && [ -s /run/secrets/turbo_token ]; then \
+    export TURBO_TOKEN="$(cat /run/secrets/turbo_token)"; \
+  else \
+    unset TURBO_API TURBO_TEAM; \
+  fi \
+  && pnpm exec turbo run lint --filter=@nessie/api --filter=@nessie/worker \
   && pnpm exec turbo run build --filter=@nessie/api --filter=@nessie/worker
+
+# What the two containers start. A build restored from the cache must have
+# put its output back, not only reported a hit.
+RUN test -s api/dist/index.js && test -s worker/dist/index.js
 
 ENV NODE_ENV=production
 

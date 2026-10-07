@@ -80,6 +80,18 @@ test('Deploy downloads from the selected trusted run, with no rebuild on artifac
   assert.equal(publish.env.IMAGE_SOURCE_SHA, '${{ needs.gate.outputs.source_sha }}')
   const ci = parse(await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'))
   const upload = ci.jobs.images.steps.find((step) => step.uses === 'actions/upload-artifact@v4')
+  // The app image may restore what other jobs compiled, never on the nightly
+  // run, and builds everything itself when no cache is handed to it.
+  const shared = ci.jobs.images.steps.find((step) => step.id === 'turbo')
+  assert.match(shared.uses, /caching-for-turbo@[0-9a-f]{40}$/)
+  assert.ok(shared.if.includes("matrix.name == 'app' && github.event_name != 'schedule'"))
+  const image = ci.jobs.images.steps.find((step) => String(step.uses).startsWith('docker/build-push-action@'))
+  assert.equal(image.with.network, 'host')
+  assert.ok(image.with['build-args'].includes("steps.turbo.outcome == 'success' && format('TURBO_API={0}', env.TURBO_API)"))
+  const dockerfile = await readFile(new URL('../infrastructure/docker/Dockerfile.app', import.meta.url), 'utf8')
+  assert.ok(dockerfile.includes('ARG TURBO_API=""'))
+  assert.ok(dockerfile.includes('unset TURBO_API TURBO_TEAM'))
+  assert.ok(!dockerfile.includes('ARG TURBO_TOKEN'))
   // Each built image is saved. Main always builds all three; a branch can
   // provide tree-verification artifacts only when all three inputs changed.
   assert.equal(upload.if, "steps.scope.outputs[format('image_{0}', matrix.name)] == '1'")
