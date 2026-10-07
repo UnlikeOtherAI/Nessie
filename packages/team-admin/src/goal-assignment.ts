@@ -57,11 +57,14 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
   }
   const lineage = revision.sourceLineage
   if (viewer.userId === null) {
-    if (!lineage.sourceTaskId || lineage.basis.some((b) => b.scopeType !== 'project' || b.scopeId !== row.projectId)
+    if (!lineage.sourceTaskId || !('taskId' in row) || lineage.sourceTaskId !== row.taskId || lineage.basis.some((b) => b.scopeType !== 'project' || b.scopeId !== row.projectId)
       || lineage.privateSources.length) throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'Ticket source is outside this actor’s authority', 403)
     return { owner, revision: revision.revision, bytes: revision.bytes, sha256: revision.sha256,
       sourceMessageId: lineage.sourceMessageId, sourceRunId: lineage.sourceRunId,
       sourceLineage: lineage, budgetRootRunId: metadata.budgetRootRunId, criteria: revision.spec.criteria }
+  }
+  if (!await prisma.message.findFirst({ where: { id: lineage.sourceMessageId, deletedAt: null }, select: { id: true } })) {
+    throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'The assignment source message is unavailable', 403)
   }
   if (!await canUserReadRunDerivedRecord(prisma, {
     organizationId: row.organizationId, userId: viewer.userId,
