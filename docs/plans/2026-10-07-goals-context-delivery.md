@@ -126,23 +126,30 @@ and [desktop](2026-10-07-goals-context-evidence/generic-workers/generic-worker-r
 and [phone](2026-10-07-goals-context-evidence/generic-workers/generic-worker-receipts-phone.png)
 screenshots record that fixture tier. Both screenshots were visually inspected.
 
-Windows worker builds passed at `95c954368` and `4684542e7`; the latter focused
-DB gate passed 48 cases with no skips and two fixture failures. Those fixtures
-have been corrected and strengthened: the real queue pipeline edits the child
-model after admission, checks discovery scope, creates one persisted reminder,
-validates platform usage and returns the exact worker receipt to its parent.
-The generic login fixture now invokes canonical card suspension before checking
-its exact physical waiter. Existing browser session transfer, source denial,
-secret-entry, cancellation and canonical technical-budget fixtures passed.
-The shared catalogue purpose/bounded loading gate passed 21 cases at `f874de17b`.
+Windows worker build and focused database verification passed at `db9728f71`:
+90 worker cases and 39 runtime catalogue/native-decision cases, with no failures
+or skips. The actual queue pipeline edits the child model after admission,
+checks discovery scope, creates one persisted reminder, validates platform usage
+and returns the exact worker receipt to its parent. The generic login fixture
+invokes canonical card suspension before checking its exact physical waiter.
+Existing browser session transfer, source denial, secret-entry, cancellation,
+local binding, subscription pin and canonical technical-budget fixtures passed.
 
-Production model restoration and capability-scoped discovery hooks were restored
-in `7b5f8ef6d`; cloud funding admission pins the inherited route in `a41c40721`.
-Every utility call labels its actual purpose before ledger writes. Continuations
-reuse one technical/context projection, without copying identity or credentials.
-The expanded latest Windows gate is pending; these source changes are not final
-queue/effect proof yet. Live local/subscription providers, live Browserbase login,
-whole-task model quality and deployment remain unverified by this worker tranche.
+Production model restoration and capability-scoped discovery hooks are present;
+cloud funding admission pins the inherited route. Every utility call labels its
+actual purpose before ledger writes. Native Jev decisions use the same root
+reservation, protected/source admission and exact wire archive before dispatch,
+then settle actual provider usage. Continuations reuse one technical/context
+projection, without copying identity or credentials. Main output allowance comes
+from real root/provider capacity rather than an arbitrary application ceiling.
+
+Final receipt source changes aggregate exact route/currency usage across all
+physical runs of one assignment and expose complete scoped archives through a
+bounded directory. The expanded regression includes more than sixteen real tool
+exchanges and an earlier physical run's archive and ledger usage. Its latest
+Windows gate is pending; the earlier 90-case gate does not claim this new proof.
+Live local/subscription providers, live Browserbase login, whole-task model quality
+and deployment remain unverified by this worker tranche.
 
 Deep.agent [PR 9](https://github.com/UnlikeOtherAI/deep.agent/pull/9) merged as
 `da9a2cb7df3fc92cc000d5cfdaa9d90e4111405b`. The tested dependency revision is
