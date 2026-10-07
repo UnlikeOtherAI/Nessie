@@ -2,6 +2,7 @@ import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
 import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
+import { createAdmittedRunDecision } from './run-decision-admission.js'
 import {
   attributionFromActorContext,
   EMPTY_TOOL_CATALOG_SNAPSHOT,
@@ -270,7 +271,7 @@ export const createRunInference = (
         baseMessages: messages,
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokensOverride: maxOutputTokens }),
         modelConfig: { ...runtimeModelConfig,
-          temperature: workerModelSnapshot.temperature ?? runtimeModelConfig.temperature },
+          temperature: workerModelSnapshot.temperature ?? undefined },
         subscription: options.subscription
           ? {
             epoch: options.subscription.epoch,
@@ -375,7 +376,7 @@ export const createRunInference = (
         new TextEncoder().encode(JSON.stringify({ messages: args[0], tools: args[1] })).length + 4096
       const reservation = await reserveRootInference(deps.prisma, {
         rootRunId, invocationId: reservationId, inputTokens,
-        maxOutputTokens: args[5] ?? 16_384,
+        maxOutputTokens: args[5] ?? Number.MAX_SAFE_INTEGER,
         child: utilityOptions?.child || Boolean(context.run.delegationInvocationId),
       }).catch(rethrowRootBudgetAdmission)
       reserved = true
@@ -425,7 +426,7 @@ export const createRunInference = (
   return {
     workerModelSnapshot,
     decide: decisionClient
-      ? (input) => decisionClient.evaluate({ ...input, usage: { ...attribution, systemComponent: 'run-decisions' } })
+      ? createAdmittedRunDecision(deps.prisma, context, decisionClient, attribution)
       : null,
     consumeStreamedFlag: () => {
       const streamed = currentTurnStreamed

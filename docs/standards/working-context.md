@@ -184,3 +184,6 @@ auxiliary purpose (utility, reviewer or follow-up review). Untagged main work
 must use the main route; unknown purposes or changed model/effort/protocol fail
 closed. Every auxiliary bill remains in full learning costs. Nested collectors
 also enforce the aggregate original-byte allowance after combining their results.
+Image compaction keeps or removes the complete closed tool exchange with its
+image turn. A valid whole batch may fit near a note boundary; the invariant is
+no orphan image/result plus the actual retained-group allowance.
