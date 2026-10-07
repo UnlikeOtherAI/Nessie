@@ -153,9 +153,10 @@ Facts not restated there:
   invalidated after a Connect attempt even when its probe failed, because the
   probe may already have persisted the connection's error state.
   Custom endpoint discovery keeps streamable HTTP ahead of legacy SSE when a
-  failed client handshake is answered by an HTTP 401/403 at the same checked
-  URL; the status and OAuth metadata decide the proposal, not an error-message
-  substring. The `?connect=true` review intent opens once and is consumed, so
+  failed client handshake is answered by a POST 401/403 at the same checked
+  URL; a GET 401 alone cannot establish HTTP transport for a legacy SSE
+  server. The status and OAuth metadata decide the proposal. The
+  `?connect=true` review intent opens once and is consumed, so
   Cancel leaves the dialog closed until another doorway is used.
 - **Installed is one flat shelf; categories are a catalogue affordance.**
   `?installed=true` with no category returns a single alphabetical page spanning
