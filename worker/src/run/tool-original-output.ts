@@ -22,7 +22,9 @@ export const retainToolOriginalOutput = (value: string): void => {
 }
 
 /** Inner builtin/executor scopes preserve each worker's own originals through its existing evidence writer. */
-export const collectToolOriginalOutputs = <T extends AgenticToolResult>(work: () => Promise<T>): Promise<T & { originalOutputs?: string[] }> =>
+export const collectToolOriginalOutputs = <T extends AgenticToolResult>(
+  work: () => Promise<T>,
+): Promise<T & { originalOutputs?: string[] }> =>
   originals.run({ values: new Set(), bytes: 0 }, async () => {
     const result = await work()
     const values = [...new Set([...(result.originalOutputs ?? []), ...originals.getStore()!.values]

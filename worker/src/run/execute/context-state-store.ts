@@ -31,6 +31,7 @@ export type StoredContextView = {
 /** No model-facing success is emitted when this durable write loses its fence. */
 export class ContextDurabilityError extends Error {
   override readonly name = 'ContextDurabilityError'
+  readonly fatalToolExecution = true
 }
 export const holdContextExecutor = async (tx: Prisma.TransactionClient, runId: string): Promise<void> => {
   const token = currentExecutorToken(runId)
