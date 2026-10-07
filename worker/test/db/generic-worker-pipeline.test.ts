@@ -128,8 +128,15 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
       sources: originalArchive.sources!, contentHash: originalArchive.contentHash,
       bytes: originalArchive.bytes, metadataBytes: originalArchive.metadataBytes } })
     assert.equal(typeof await readReturnedWorkerEvidence({ ...readInput, evidenceId: priorArchive.id }), 'object')
+    const ledgerRow = await prisma.tokenLedgerEvent.findFirstOrThrow({ where: { runId: childRun.id } })
+    const ledgerData = { ...ledgerRow, id: randomUUID() }
+    await prisma.tokenLedgerEvent.create({ data: { ...ledgerData, runId: priorPhysical.id,
+      inferenceInvocationId: randomUUID(), metadata: ledgerData.metadata! } })
     const { workerReceiptPlatformDetails } = await import('../../src/run/worker-receipt-platform.js')
     const refreshed = await prisma.$transaction(tx => workerReceiptPlatformDetails(tx, childRun.id, assignment.id))
+    const groupedUsage = refreshed.usage as Array<{ invocationCount: number }>
+    assert.equal(groupedUsage.reduce((count, row) => count + row.invocationCount, 0), usage.length + 1,
+      'usage includes earlier physical runs without including peer assignments')
     assert.equal(refreshed.retainedEvidenceCount, returnedReceipt.retainedEvidenceCount + 1,
       'assignment archives include earlier physical runs rather than only the latest target')
     await assert.rejects(listReturnedWorkerEvidence({ ...readInput, cursor: randomUUID() }), /outside this returned/)
