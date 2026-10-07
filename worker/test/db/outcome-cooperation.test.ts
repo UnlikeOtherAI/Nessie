@@ -26,6 +26,7 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
   const { readContextView } = await import('../../src/run/execute/context-state-store.js')
   const { receiptsForContextBlocks } = await import('../../src/run/execute/context-source-dependencies.js')
   const { sweepAgentDelegations } = await import('../../src/run/delegation/reconcile.js')
+  const { assertGenericWorkerParent } = await import('../../src/run/generic-worker-assignment.js')
   const { ensurePrivateAgentHome } = await import('@nessie/team-admin')
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
@@ -82,6 +83,7 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     const job = await prisma.outcomeJob.findUniqueOrThrow({ where: { rootRunId: seeded.runId } })
     const managerDesign = await assignmentFrom(seeded.runId, 'lead')
     assert.equal(managerDesign.targetAgentId, job.leadAgentId)
+    assert.equal((await assertGenericWorkerParent(prisma, managerDesign.targetRunId)).id, managerDesign.targetRunId)
     const parentContext = await readContextView(prisma, seeded.runId)
     assert(parentContext)
     assert(parentContext.sourceReceipts.some(receipt => receipt.versions.some(source => source.kind === 'knowledge_version')))
@@ -176,6 +178,7 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       agentId: member.specialistAgentId, brief: 'Verify the constraints and return a concise plan.',
     }), ...answer('Waiting for the librarian.')])
     const specialist = await assignmentFrom(managerWork.targetRunId, 'specialist')
+    assert.equal((await assertGenericWorkerParent(prisma, specialist.targetRunId)).id, specialist.targetRunId)
     await execute(specialist.targetRunId, [call('spawn_subtask', {
       role: 'researcher', task: 'Independently verify access preservation and durable queue reuse.',
     }), ...answer('Waiting for the independent check.')])

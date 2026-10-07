@@ -22,7 +22,7 @@ const returnedScope = async (input: ReturnedEvidenceInput) => {
   if (!assignment || !assignment.workerAssignment || !assignment.workerResult || !assignment.deliveredAt
     || assignment.organizationId !== payload.actorContext.tenant.organizationId
     || assignment.rootRunId !== rootId || assignment.coordinatorAgentId !== context.agent.id
-    || context.run.delegationInvocationId) throw new ContextDurabilityError('Returned worker evidence is unavailable')
+    || context.workerAssignment) throw new ContextDurabilityError('Returned worker evidence is unavailable')
   const original = AuthorizedActionContextSchema.parse(assignment.actorContext)
   const requestingUser = effectiveUserIdOfActor(original)
   if (!requestingUser || requestingUser !== effectiveUserIdOfActor(payload.actorContext)

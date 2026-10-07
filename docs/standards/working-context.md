@@ -271,3 +271,30 @@ call identities. Every normal terminal boundary saves the closed interaction
 view and meaningful final assistant work before pause or completion, without
 utility inference. Calls awaiting approval or not dispatched remain in their
 separate prepared-action/effect state; they never become invented tool results.
+
+## Existing-path integration gate
+
+`DATABASE_URL=… TZ=UTC pnpm exec turbo run test:context-integration --filter=@nessie/worker --concurrency=2`
+runs the existing disclosure, memory, paused work, effect recovery, named-specialist,
+outcome-team and ticket-work database journeys against the shared context engine.
+Use an isolated migrated database and the deterministic encryption fixture values
+from the CI test environment, as required by the testing standard. A focused
+manifest pass does not replace these existing-runner integration checks.
+
+When the Goal owner advances its effective specification, a new physical manifest
+carries the original assignment and the current effective amendment only. Older
+Goal-specific protected revisions remain immutable in the owner's admitted
+revision archive and their previous physical manifests, outside the new prompt.
+Ordinary human steering amendments and source-derived working evidence retain
+their existing selection and live source gates.
+
+Intermediate Goal revisions are also retained in the current physical run's
+existing evidence archive. Their receipts bind the exact owner, revision, byte
+hash and frozen source lineage; every expansion calls the canonical owner/source
+reader with the current actor. These copies never enter the active working view
+or its source accumulator. Revoking an obsolete amendment denies its retrieval
+without reintroducing it into the original/current provider projection.
+Active Goal blocks use the same exact per-revision receipts, independently of
+agent instruction and working-output dependencies. Attached instructions keep
+their own frozen source checks; a task's source receipt cannot acquire unrelated
+private prompt dependencies merely by sharing a run accumulator.

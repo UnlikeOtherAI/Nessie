@@ -6,7 +6,8 @@ import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import type { ContextSourceReceipt } from './context-state-store.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
-import { sourceReceiptFromSink } from './context-source-receipt.js'
+import { authorizeGoalRevisionReceipt } from './context-goal-archive.js'
+import { contextSourceReceiptHash, sourceReceiptFromSink } from './context-source-receipt.js'
 
 export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt =>
   sourceReceiptFromSink(`run-source:${context.run.id}`, context.consumedSources)
@@ -33,6 +34,7 @@ export const authorizeContextSources = async (
     })
   const provider = createNativeKnowledgeProvider(deps.prisma)
   for (const receipt of receipts) {
+    await authorizeGoalRevisionReceipt(deps, payload, context, receipt)
     const basis = BasisScopeSchema.array().parse(receipt.basis)
     const privateSources = PrivateConversationSourceSchema.array().parse(receipt.privateSources)
     const shared = receipt.versions.filter(source => source.sharedIntoChannelId)
@@ -51,8 +53,7 @@ export const authorizeContextSources = async (
     }
     const impliedByShares = new Set(receipt.sharedScopes.map(scope => `${scope.scopeType}:${scope.scopeId}`))
     if (receipt.source.version !== '1'
-      || receipt.source.hash !== hashJsonValue({ basis, privateSources, versions: receipt.versions,
-        sharedScopes: receipt.sharedScopes })
+      || receipt.source.hash !== contextSourceReceiptHash({ ...receipt, basis, privateSources })
       || !viewerSatisfiesBasis(basis, viewer, shared.length ? impliedByShares : new Set())
       || privateSources.some(source => source.sourceAuthorUserId === null
         || !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {

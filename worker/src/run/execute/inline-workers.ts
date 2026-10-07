@@ -75,7 +75,8 @@ export const createInlineWorkerExecutor = (input: {
         channelId: typeof args['channelId'] === 'string' && args['channelId'].trim()
           ? args['channelId'].trim() : input.channelId,
         definitions: input.definitions,
-        executeBuiltinTool: (tool, values, id, actor) => input.builtin.execute(tool, values, actor, id),
+        executeBuiltinTool: (tool, values, id, actor, signal, expiresBy) =>
+          input.builtin.execute(tool, values, actor, id, { signal, expiresBy }),
         runInference: input.inference.runWorker,
       })
       : await runDelegate(args, {
@@ -92,13 +93,15 @@ export const createInlineWorkerExecutor = (input: {
         onToolStep: input.onToolStep,
         runInference: input.inference.runWorker,
         authorizeSubAgentTool: input.authorize(mcpNames),
-        executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved, gmailDraftSendStandingAuthorized) =>
+        executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved, gmailDraftSendStandingAuthorized,
+          signal, expiresBy) =>
           input.builtin.execute(tool, values, actor, id, {
-              gmailDraftSendApproved, gmailDraftSendStandingAuthorized,
+              gmailDraftSendApproved, gmailDraftSendStandingAuthorized, signal, expiresBy,
             }),
         builtinNames: new Set(definitions.map((definition) => definition.id)),
       })
     input.invocationSink.push(...result.invocations)
-    return { inputSummary: result.inputSummary, output: result.output, success: result.success }
+    return { inputSummary: result.inputSummary, output: result.output, success: result.success,
+      ...(result.workerEvidence ? { workerEvidence: result.workerEvidence } : {}) }
   }
 }
