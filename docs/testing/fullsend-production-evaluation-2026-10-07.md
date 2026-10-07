@@ -133,6 +133,8 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 ### Memory and improvement throughout
 
 - [x] Find the Memory integration and inspect its production configuration status.
+- [ ] Review Remember's missing production migrations, legacy-data impact and
+  backup/verification plan before its identity cutover and learning setup.
 - [ ] Configure the authorized Nessie/Remember service pairing and verify read/write health.
 - [ ] Record an initial result before feedback in each industry workflow.
 - [ ] Give a plain-language correction and verify the next result applies it.
@@ -228,6 +230,16 @@ does not prove a configured or working connection. No memory permission or
 service configuration was changed during this inspection. Existing local
 Thought capture/recall, Remember persistence and context-policy improvement
 remain distinct acceptance cases.
+
+A subsequent read-only database check found only migrations `v1/001`–`v1/010`
+applied (6–7 August), with no learning tables in any schema and no
+`organization_tenants`. The pending migration `012_uoa_authority_cutover.sql`
+quarantines existing collections, scrubs copied human profile fields, revokes
+legacy human keys and deletes local human refresh/membership/invitation state;
+`013`–`015` add the learning registry and later changes. This needs an explicit
+impact and migration review, not just enabling connection settings. The UOA
+memory mapping form was inspected and an unsubmitted draft discarded; no new
+delegation, signer, migration or restart was performed for Remember.
 
 Fresh setup attempts expose an oversized, 97-part Agent Designer reference.
 Packaging run `5198c774-a35d-4fea-b9ab-36f133cc4760` and Market run
