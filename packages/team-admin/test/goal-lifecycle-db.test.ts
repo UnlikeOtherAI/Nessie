@@ -39,7 +39,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const goal = await createConversationGoal(prisma, context, { spec, sourceRunId: root.id })
     const answer = await prisma.message.create({ data: { threadId: thread.id, agentId: agent.id,
       role: 'assistant', content: 'A solar eclipse covers the Sun. A lunar eclipse shadows the Moon.',
-      metadata: { goalOwnerKind: goal.owner.kind, goalOwnerId: goal.owner.id, goalRevision: 1 } } })
+      metadata: { goalOwnerKind: goal.owner.kind, goalOwnerId: goal.owner.id, goalRevision: 1, runId: root.id } } })
     const amendmentMessage = await prisma.message.create({ data: { threadId: thread.id, userId: user.id,
       role: 'user', content: 'Amend the goal: also explain their different frequencies.' } })
     const amendmentRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,

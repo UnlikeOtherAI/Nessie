@@ -92,3 +92,11 @@ Inference output/time envelopes shrink to available root capacity. Children
 retain parent completion capacity in tokens, calls, active time and tool calls.
 An exhausted or unknown allowance commits budget suspension after rolling back
 an attempted reservation; Stop/settlement remain available.
+
+Card, approval and helper continuations use `admitGoalResume` at their existing
+claim boundary, before delegation and thread locks. It carries the current
+revision/root onto the existing continuation and clears only the exact durable
+resolved dependency. User pause, budget suspension and cancellation remain
+stronger controls. Generic Restart cannot renew goal work. Completion evidence
+rechecks its producer's current disclosure authority and waits for undelivered
+required delegations as well as active/waiting runs.
