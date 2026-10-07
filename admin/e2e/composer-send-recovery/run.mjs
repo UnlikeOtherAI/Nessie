@@ -41,16 +41,24 @@ try {
     sizeBytes: '9', createdAt: '2026-10-05T08:00:00.000Z',
   } } }))
   const existingEditor = page.locator('form.admin-compose [contenteditable="true"]').last()
-  await existingEditor.fill('Retry this existing conversation message')
+  await existingEditor.fill('@Goal')
+  await page.getByRole('button').filter({ hasText: 'Goal helper' }).click()
+  await existingEditor.press('End')
+  await existingEditor.pressSequentially(' Retry this existing conversation message')
   await page.locator('input[type="file"]').last().setInputFiles({
     name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('synthetic'),
   })
   await page.getByText('notes.txt', { exact: true }).waitFor()
   await page.getByLabel('Run credit cap (optional)', { exact: true }).fill('25.125')
-  await existingEditor.press('Enter')
+  await page.getByTestId('set-goal').click()
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
   const existingFirst = (await fixtureState()).messageRequests[0]
   assert.ok(existingFirst?.body.clientMessageId)
+  assert.match(existingFirst.body.content, /^Set a goal and continue until it is finished:/)
+  assert.deepEqual(existingFirst.body.agentMentions, [{
+    agentId: '30000000-0000-4000-8000-000000000007',
+    principalUserId: '30000000-0000-4000-8000-000000000008',
+  }])
   assert.deepEqual(existingFirst.body.creditBudgetIntent, { limitCredits: '25.125' })
   assert.deepEqual(existingFirst.body.attachmentIds, ['fixture-upload'])
   await page.goto(`${fixtureUrl}?path=%2Fexisting`, { waitUntil: 'domcontentloaded' })

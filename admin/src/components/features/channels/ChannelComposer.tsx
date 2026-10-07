@@ -262,7 +262,8 @@ export const ChannelComposer = ({
               #
             </button>
             {canSetGoal ? <button className={toolbarButtonClass} disabled={!canSend || composerLocked} type="button"
-              data-testid="set-goal" onClick={() => onSubmitText(t('composer.goalRequest', { objective: message }), [])}
+              data-testid="set-goal" onClick={() => onSubmitText(t('composer.goalRequest', { objective: message }),
+                mentionRef.current?.getAgentMentions() ?? [])}
               title={t('composer.setGoal')} aria-label={t('composer.setGoal')}>{t('composer.setGoal')}</button> : null}
             {researchButton ? (
               <button
