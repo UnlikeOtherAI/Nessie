@@ -104,6 +104,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       spans.set(`block:${block.id}`, { source: { id: `block:${block.id}`, version: block.hash,
         hash: hashContextContent(content) }, dependencies: block.sources, evidenceRef: block.evidenceRef, length: content.length })
     }
+    // PostgreSQL JSONB reorders object keys and drops undefined properties. Seal the
+    // same JSON representation that will actually survive a restart, after evidence references exist.
+    next.manifest = createContextManifest(JSON.parse(JSON.stringify(next.manifest)) as ContextManifest)
     next.spanSources = [...spans.values()]
     await commitContextView(deps.prisma, context.run.id, view?.manifest.revision ?? 0, next, contextKey)
     view = next
@@ -119,8 +122,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const platform = group[0]!.role === 'system' && ['prompt_system', 'global_catalogue', 'wind_down', 'loop_instruction']
         .includes(adapter ?? '')
       const protectedRequest = offset === request || adapter === 'steering_message' || adapter === 'direct_prompt'
-      const normalized: ProviderMessage[] = group.map(message => message.role === 'system' && !platform
+      const normalizedRaw: ProviderMessage[] = group.map(message => message.role === 'system' && !platform
         ? { content: message.content, role: 'user' } : structuredClone(message))
+      const normalized = JSON.parse(JSON.stringify(normalizedRaw)) as ProviderMessage[]
       const id = `group:${hashContextContent(JSON.stringify(normalized))}:${view?.manifest.revision ?? 0}:${offset}`
       const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
         payload: { id, messages: normalized }, sourceReceipts: [receipt] })

@@ -78,9 +78,14 @@ before execution and remain spent on uncertain failures. Every run uses the
 existing runner and shared root allowance. Ledger receipts must include physical
 retries, exact wire evidence, cache usage, latency and comparable full provider or
 configured customer bills. Unknown or incomplete usage cannot promote a policy.
-The development gate passes before heldout execution; final gates charge all
-proposal/search/evaluation usage and recompute from retained receipts after
-restart. Candidate activation is an explicit compare-and-swap; rollback selects
+Training admission requires exact registered train-fixture reset provenance and
+complete physical ledger receipts from the same finite root; development and
+heldout traces cannot be supplied as training. The development gate freezes its
+actual spending scope before heldout execution and revalidates those receipts
+after restart. The final heldout gate charges every root proposal, training,
+development, heldout, retry and auxiliary call. Future heldout bills are never
+retroactively assigned to the development gate. Configuration, training bindings
+and the frozen development spending scope are immutable in the database. Candidate activation is an explicit compare-and-swap; rollback selects
 its immutable ancestor for subsequent runs. Existing runs retain admitted pins.
 Interrupted experiments retain evidence/liability and require a fresh bounded
 experiment rather than replaying an uncertain trial. No live economics is claimed
@@ -129,3 +134,8 @@ admission. Its presence alone does not mean Goal mode: assignment lookup reads
 the root's actual owner mapping before requiring inherited Goal authority.
 Kimi's K3 and kimi-for-coding transports preserve explicit supported effort in
 both streamed and non-streamed requests.
+
+Context commits compare canonical JSON structure, independent of PostgreSQL
+JSONB key ordering, and seal the persisted representation after assigning archive
+references. Inline worker maintenance inference uses the child controller's
+returned admitted messages, including exact child requirements on retry.
