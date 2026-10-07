@@ -77,5 +77,13 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     if (error instanceof ContextDurabilityError) return null
     throw error
   })
-  if (fields) Object.assign(context.run, fields)
+  if (fields) {
+    Object.assign(context.run, fields)
+    // loadRunContext ran before the reply acquired its predecessor. Apply the
+    // same existing cloud-route projection before funding or provider setup.
+    if (fields.outcomeModelProvider && fields.outcomeModel) Object.assign(context.agent, {
+      provider: fields.outcomeModelProvider, model: fields.outcomeModel,
+      localInferenceBindingId: null, modelSubscriptionId: null,
+    })
+  }
 }

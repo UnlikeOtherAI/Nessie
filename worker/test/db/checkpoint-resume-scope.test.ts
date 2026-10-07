@@ -40,12 +40,12 @@ type Fixture = Room & { aliceId: string; bobId: string; planningId: string }
 const seedStoppedRun = async (
   harness: RoomHarness,
   s: Fixture,
-  input: { agentId?: string; restricted: boolean },
+  input: { agentId?: string; restricted: boolean; cloudModelPin?: { provider: string; model: string } },
 ): Promise<string> => {
   const { prisma } = harness
   const { persistRunCheckpoint } = await import('../../src/run/execute/checkpoint.js')
   const agentId = input.agentId ?? s.agentId
-  const stopped = await harness.ask(s, { agentId, asUserId: s.aliceId,
+  const stopped = await harness.ask(s, { agentId, asUserId: s.aliceId, cloudModelPin: input.cloudModelPin,
     question: 'Which vendor should we pick?', replyPlacement: 'channel',
     text: WORK })
   const run = await prisma.run.findUniqueOrThrow({ where: { id: stopped.runId } })
@@ -170,21 +170,26 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
   await t.test('a readable teammate inherits exact managed work and evidence despite changed Agent settings', async (st) => {
     await withFixture(st, async (s) => {
       await prisma.agent.update({ where: { id: s.agentId }, data: { contextStrategy: 'agent_managed' } })
-      const checkpointId = await seedStoppedRun(harness, s, { restricted: false })
+      const checkpointId = await seedStoppedRun(harness, s, { restricted: false,
+        cloudModelPin: { provider: 'openai', model: 'gpt-4o-mini' } })
       const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
       const original = await prisma.run.findUniqueOrThrow({ where: { id: checkpoint.runId } })
       const evidence = await prisma.runContextEvidence.findMany({ where: { runId: original.id, contextKey: 'root' } })
       assert.ok(evidence.length, 'actual source work has durable original evidence')
-      await prisma.agent.update({ where: { id: s.agentId }, data: { contextStrategy: 'standard' } })
+      await prisma.agent.update({ where: { id: s.agentId },
+        data: { contextStrategy: 'standard', provider: 'openai', model: 'gpt-4o' } })
       const resumed = await ask(s, { asUserId: s.bobId, question: 'Continue the public comparison.',
         replyPlacement: 'channel', text: 'Completing the pricing checks.' })
       assertNoResumeSummary(resumed.requests)
+      assert.equal(JSON.parse(resumed.requests[0]!).model, 'gpt-4o-mini', 'the provider receives the original cloud pin')
       assert.ok(resumed.sent.includes('Which vendor should we pick?'))
       assert.ok(resumed.sent.includes(WORK))
       assert.ok(resumed.sent.includes(NOTE))
       const successor = await prisma.run.findUniqueOrThrow({ where: { id: resumed.runId } })
       assert.equal(successor.contextStrategy, original.contextStrategy)
       assert.equal(successor.contextPolicyRevision, original.contextPolicyRevision)
+      assert.equal(successor.outcomeModel, original.outcomeModel)
+      assert.equal(successor.outcomeModelProvider, original.outcomeModelProvider)
       assert.equal(successor.goalBudgetRootRunId, original.id)
       assert.equal(successor.continuationOfRunId, original.id)
       assert.equal(await consumedBy(checkpointId), resumed.runId)

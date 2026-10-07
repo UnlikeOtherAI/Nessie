@@ -265,6 +265,7 @@ export const startRoomHarness = async (options: {
      */
     ask: async (room: Room, input: {
       agentId?: string
+      cloudModelPin?: { provider: string; model: string }
       expectedStatus?: 'completed' | 'failed' | 'cancelled'
       asUserId: string
       question: string
@@ -282,6 +283,8 @@ export const startRoomHarness = async (options: {
       const run = await prisma.run.create({
         data: {
           agentId,
+          ...(input.cloudModelPin ? { outcomeModelProvider: input.cloudModelPin.provider,
+            outcomeModel: input.cloudModelPin.model } : {}),
           ...(input.replyPlacement ? { replyPlacement: input.replyPlacement } : {}),
           threadId: room.roomThreadId,
           triggerMessageId: asked.id,
