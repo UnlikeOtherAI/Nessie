@@ -2,6 +2,7 @@ import { admitContextBlock, hashContextContent, type ContextBlock, type ContextS
 import { loadGoalAssignment, loadInheritedGoalAssignment } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { authorizeContextSources } from './context-source-authority.js'
+import { receiptsForContextBlocks } from './context-source-dependencies.js'
 import { ContextDurabilityError, readContextView, type ContextSourceReceipt } from './context-state-store.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -56,13 +57,14 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
   if (inherited.manifest.scope.team !== scope.team || inherited.manifest.scope.principal !== scope.principal) {
     throw new ContextDurabilityError('Parent assignment belongs to another actor or selected team')
   }
-  await authorizeContextSources(deps, payload, context, inherited.sourceReceipts)
   const keepWorking = !!(context.run.continuationOfRunId || context.run.restartOfRunId)
   const blocks = inherited.manifest.blocks.filter(block => ['request', 'assignment', 'amendment'].includes(block.kind)
     || keepWorking && block.retention !== 'protected' && block.retention !== 'archived')
     .map(block => ({ ...structuredClone(block), scope, evidenceRef: undefined,
-      sources: inherited.sourceReceipts.map(receipt => receipt.source) }))
-  return { blocks, sourceReceipts: inherited.sourceReceipts }
+      sources: receiptsForContextBlocks(inherited, [block]).map(receipt => receipt.source) }))
+  const sourceReceipts = receiptsForContextBlocks(inherited, blocks)
+  await authorizeContextSources(deps, payload, context, sourceReceipts)
+  return { blocks, sourceReceipts }
 }
 
 /** Frozen admitted source instructions, not a reload of mutable agent/document settings. */
@@ -83,8 +85,7 @@ export const goalAttachedInstructionContext = async (deps: ExecutionDependencies
     const originals = source.manifest.blocks.filter(block => block.kind === 'instructions'
       && block.retention === 'protected' && !block.id.startsWith('assignment-instructions:'))
     const selected = frozen.length ? frozen : originals
-    const dependencies = new Set(selected.flatMap(block => block.sources.map(item => item.id)))
-    const attachedReceipts = source.sourceReceipts.filter(receipt => dependencies.has(receipt.source.id))
+    const attachedReceipts = receiptsForContextBlocks(source, selected)
     await authorizeContextSources(deps, payload, context, attachedReceipts)
     for (const receipt of attachedReceipts) receipts.set(receipt.source.id, receipt)
     for (const block of selected) {

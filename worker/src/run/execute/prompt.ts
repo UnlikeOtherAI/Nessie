@@ -92,11 +92,12 @@ const toProviderConversationMessage = (
   }
 
   if (!isOtherAgent) {
-    return coverProviderInputComponent({ content, role: message.role }, 'conversation')
+    return coverProviderInputComponent({ content, role: message.role }, 'conversation', message.contextSourceReceipts)
   }
 
   const authorName = message.authorAgentName?.trim() || 'Another agent'
-  return coverProviderInputComponent({ content: `${authorName}: ${content}`, role: 'assistant' }, 'conversation')
+  return coverProviderInputComponent({ content: `${authorName}: ${content}`, role: 'assistant' }, 'conversation',
+    message.contextSourceReceipts)
 }
 
 export const buildModelPrompt = (

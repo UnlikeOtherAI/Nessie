@@ -240,6 +240,13 @@ without multiplying duplicate receipt references on each condensed group.
 Reusing archived bytes merges complete distinct authority receipts. A later
 receipt with the same source ID cannot replace an earlier version or weaken its
 live access dependencies; every retained receipt is revalidated on retrieval.
+Conversation admission also records each turn's own receipt beside the complete
+run accumulator. Redaction and image transformations preserve that private adapter
+metadata. A carried original task therefore depends on its exact message lineage,
+not on another prompt component's private agent instructions. Delegation selects
+only the receipts of carried blocks, resolving exact span dependencies transitively;
+generated working material retains its full admitted dependencies. Access checks
+and live source-version validation apply unchanged to every selected receipt.
 
 The database acceptance gate exercises the existing canonical Agent record writer
 and reader, then the actual `run.execute` queue admission trigger: an Agent mode
