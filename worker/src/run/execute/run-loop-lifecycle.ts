@@ -48,7 +48,7 @@ export const createRunLoopLifecycle = (
   })
   return {
     ...(deliverSteering ? { deliverSteering } : {}),
-    checkWorkSettled: () => goalWorkSettled(deps.prisma, context),
+    checkWorkSettled: (boundary?: 'effects') => goalWorkSettled(deps.prisma, context, boundary),
     reviewCompletion: async (messages, outputText, options) => {
       if (await goalWorkSettled(deps.prisma, context)) {
         return { needsFollowUp: false, reason: 'The Goal owner settled this work turn.', invocations: [] }
