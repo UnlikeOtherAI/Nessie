@@ -20,14 +20,57 @@ On 8 October (Europe/London), the unchanged onboarding correction was resent
 as message `a458c763-61ae-4055-822a-45b8ef947e29`. A fresh explicit Cedar Charge
 goal was submitted through Set goal in conversation
 `16db1f23-fd6b-469a-b417-6b9862f7b78c`, message
-`25b28e53-186b-4779-8ae6-969488a463bf`. Both were visibly running; completion,
-protected assignments, worker inheritance and actual compaction still require
-independent verification.
+`25b28e53-186b-4779-8ae6-969488a463bf`. Both started successfully. Their
+subsequent results are recorded below; actual compaction and completed research
+deliverables remain unverified.
 
 The new integration branch is `codex/fullsend-research-progress`. Separate Sol
 worktrees own the requested DeepWater card, its actual backend stage/summary
 contract, and the everyday pending-reminder list/cancel gap. Root owns prompt
 wording and live acceptance. No new changes are deployed yet.
+
+### First post-deployment results
+
+- Onboarding run `aa907616-3d72-439d-b2d6-beabb5a516cf` completed ten actual
+  DeepSeek V4 Flash main calls. It read and edited the existing document,
+  saved version 2 and posted an update form with all four workstreams open.
+  The canonical Documents page reopens with clean text. The live Saved preview
+  contains overlapping text fragments, so preview fidelity fails. The old
+  completed planning to-do remains; no new actionable to-do was created.
+  Submitting this model-designed form empty was accepted because its input
+  was optional; it is not evidence of required-field validation.
+- Cedar Charge root `9abf776d-7715-4341-a2ca-41bf61b403a1` created Goal
+  `d7a14a60-ebb8-4b12-8a39-1e8864e346aa`, five criteria and an open five-step
+  checklist, then delegated three research angles. All 15 worker requests and
+  six parent requests carry `deepseek-v4-flash` and Low effort in their stored
+  provider-wire metadata. Workers' reported `deepseek-flash` is the response
+  alias, not a different requested route. Workers searched and fetched pages
+  but did not complete their assignments. The root stopped at shared budget
+  admission: 59 confirmed reservations, no unknown reservations, 199,569
+  tokens and 21 inference calls against a 256,000-token ceiling. Remaining
+  capacity could not admit the next call. No worksheet or recommendation was
+  delivered. Root context revision 9 and 91 archived evidence rows establish
+  persistence, not a compaction or archive-retrieval pass.
+- Dashboard update `77a34d12-0ffc-4b44-9048-cee3d86058e7` failed after three
+  V4 Flash calls with `Context authority was revoked`; no sheet mutation was
+  attempted. An unchanged retry then updated the same spreadsheet
+  `992b8ddc-750f-414c-b082-a657949c5f6f`. Reopening through the returned URL
+  visibly shows 28 booked, 34 ready, two open jobs and recalculated rows.
+  Headings still clip, occupancy remains `0.7`, and the new card repeats the
+  unsupported claim that aggregate readiness guarantees room allocation.
+  The unchanged retry was `9e2bac3a-2449-44ff-90f2-5bf4cbd12b53`. A natural
+  follow-up correcting those assumptions and requesting readable headings and
+  percentage formatting failed again: `1a2efc30-000b-4943-979f-28cedbb1a76b`,
+  `Context authority was revoked`, after four catalogue calls. No correction
+  was applied. The intermittent access failure remains a reliability defect;
+  source diagnosis is queued behind the reminder verification.
+
+The requested research-card fixture passed 18 desktop/phone states on Minis,
+including opening the early summary while the final stage remains active.
+The preview was shown to the user and layout approval requested under the UI
+skill before production wiring. Backend contract work and the separate live
+document-preview repair continue in parallel. No production acceptance credit
+is assigned to these fixture screenshots.
 
 ### Earlier parallel repair and app checks
 

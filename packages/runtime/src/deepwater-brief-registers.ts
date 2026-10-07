@@ -250,7 +250,7 @@ export const applyScopeResultToState = (
 
   const pendingChanged = pendingAction !== state.pendingAction
   return {
-    state: { brief, turn, turnAuthors, pendingAction, progress: state.progress },
+    state: { ...state, brief, turn, turnAuthors, pendingAction },
     briefAdvanced,
     turnAdvanced,
     pendingActionCleared,
