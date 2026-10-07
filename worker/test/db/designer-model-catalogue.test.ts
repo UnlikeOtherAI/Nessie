@@ -182,6 +182,9 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
     ]),
   })
   assert.ok(home)
+  assert.equal(home.sourceUserId, value.ownerId)
+  assert.equal(home.guide.capabilityId, 'agent-design')
+  assert.equal(home.guide.entries.find((entry) => entry.groupId === 'models')?.groupId, 'models')
   assert.match(home.brief, /tool_catalog under agent-design/)
   assert.doesNotMatch(home.brief, /subscription\/kimi|Tools you can give an agent/)
   const homeGuide = home.guide.entries.find((entry) => entry.groupId === 'models')!.guide
