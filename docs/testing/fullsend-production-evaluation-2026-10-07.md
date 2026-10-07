@@ -147,13 +147,13 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 
 ### Fixes and delivery
 
-- [x] Fix inherited-model recovery in the existing picker; verify versioned reset on desktop/phone fixtures (not deployed).
+- [x] Fix inherited-model recovery in the existing picker; verify versioned reset on desktop/phone fixtures and the live default doorway.
 - [ ] Repeat the inherited-model reset on the live account after deployment.
-- [x] Remove unsupported DeepSeek cache-key hints at the provider dialect boundary; runtime/API checks pass (not deployed).
-- [x] Implement accurate missing billing-runtime refusal; 23 focused tests and worker build passed on Minis (not deployed).
-- [x] Stop retries for exact unsupported tariff/prepaid refusals; 21 focused tests and worker rebuild passed on Minis (not deployed).
-- [x] Fix DeepWater rejecting same-team assistant homes; 30 database regressions passed on Minis (not deployed).
-- [x] Remove stale planner activity after cancellation; full desktop/phone browser suite passed (not deployed).
+- [x] Remove unsupported DeepSeek cache-key hints at the provider dialect boundary; runtime/API checks pass; deployed.
+- [x] Implement accurate missing billing-runtime refusal; Minis checks and fresh live Designer refusal verified.
+- [x] Stop retries for exact unsupported tariff/prepaid refusals; focused tests and worker rebuild passed; deployed.
+- [x] Fix DeepWater rejecting same-team assistant homes; 30 database regressions and live PA brief creation verified.
+- [x] Remove stale planner activity after cancellation; desktop/phone browser suite passed; deployed.
 - [ ] Retest the corrected DeepWater doorway and cancellation state in production.
 - [ ] Resolve the DeepWater planner handoff that stays in dispatching without a useful error.
 - [ ] Correct DeepSeek prepaid admission and current tariff evidence without billing bypass.
@@ -161,9 +161,47 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Give every tool a result or a precise applicability/prerequisite disposition.
 - [x] Audit every requested requirement against actual evidence and remaining gaps; live acceptance remains incomplete.
 - [x] Integrate scoped fixes, push and open Nessie PR #1144; Ledger fixes are PR #55 in its own repository.
-- [ ] Merge only after required checks pass; verify the deployed revision separately.
+- [x] Merge initial fixes only after required checks pass; verify deployed Nessie d9d8060e and Ledger 2ee4e08 separately.
 - [ ] Repeat affected cases in fresh production conversations after deployment.
 - [ ] Preserve evidence, remove completed worktrees/branches safely, report limitations.
+
+### Production retest and remaining work
+
+Nessie PR #1144 merged as `d9d8060e79125c97db8ff25bd34a1e6a51f2ea3d`.
+Deployment #37615851488 succeeded; API, worker, admin and web run that image
+tag, API readiness is HTTP 200. Ledger PR #55 merged/deployed as `2ee4e08`;
+five running-container source hashes matched the reviewed implementation.
+Its missing Nessie runtime key remains independently confirmed.
+
+The original Packaging Scout request was repeated without coaching in fresh
+Designer conversation `a47ab70d-9d75-4c10-8f86-948a6110a4af`. Run
+`13f5ff53-85e0-41ce-8d4e-3d468a3f8a16` failed at 12:00:03 UTC with zero tool
+calls. Its visible answer correctly says the billing configuration needs
+repair. The deployed model picker now exposes the actual shared OpenRouter
+route. It was inspected without selecting it or changing the shared default.
+
+The same Cedar Charge request now creates brief
+`ee526f33-5398-4b7d-907f-a7d894abaabe` from the PA home in FullSend. Ledger job
+`rs_fc9c532858b2c0ec` and turn `5d1532e4-0aeb-4bbf-b22c-c0fe4c6fd418` fail
+promptly with `billing_configuration`; the turn was never accepted, and its
+dispatch-attempt counter stays zero. No report, launch or delivery exists.
+Discard then exposed another gap: Ledger was already terminal, while Nessie
+kept drafting until its idle reconciliation. A focused follow-up must route
+the action's terminal answer through the existing result-delivery path.
+
+Ledger's current official DeepSeek tariff was reviewed and applied through
+its existing UI as version `2026.10.1`. Four model rows persist all six exact
+peak/offpeak rates and official-source evidence captured at 11:40:00 UTC.
+The official pricing page identifies `deepseek-v4-flash` as an accepted legacy
+alias now served by V4.1 Flash; actual inference routing still needs proof.
+Post-apply inspection found rounded cache prices and incorrect per-token unit
+labels. Ledger PR #57 fixes those existing table/preview displays; nine unit
+tests and three headless fixture flows passed on Minis before its green merge.
+Its live display retest is pending deployment.
+
+The full tool, researcher, report, goal-compaction and memory-improvement
+acceptance remains open. A correct failure message and a static regression
+pass do not close any of those successful-work requirements.
 
 ## Scope and method
 
