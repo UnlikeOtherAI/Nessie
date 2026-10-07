@@ -103,7 +103,10 @@ The previous receipt is retained in the continuation event before clearing the
 active assignment receipt for the next physical run.
 
 Main, utility and task-worker inference reserve from the same admitted root
-technical allowance. Inline worker tool dispatch reserves there before effects.
+technical allowance. Each utility ledger write carries an explicit `utility`,
+`reviewer` or `follow_up_review` purpose so authorized auxiliary routes can be
+checked against their admitted route without treating them as task workers.
+Inline worker tool dispatch reserves there before effects.
 Disposable task and history adapters receive an isolated canonical context
 controller keyed by the outer tool call, with its own durable view and crash state.
 The child keeps exact task/query bytes and the inherited protected assignment;
