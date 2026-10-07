@@ -14,7 +14,6 @@
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
     "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance-protocol.test.ts test/agent-memories-routes.test.ts test/agent-memories-team-boundary-db.test.ts test/agent-memories-forget-db.test.ts",
     "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"test/deepwater-research-*.test.ts\" test/team-boundary-homes-db.test.ts",
-    "test:artifact-downloads": "node --test --test-concurrency=1 --import tsx test/deepwater-artifact-routes.test.ts",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/agent-card-choice-press.test.ts test/agent-card-chat-answer.test.ts test/agent-card-waiting-expiry.test.ts test/agent-card-browser-field.test.ts test/run-pause.test.ts test/app-connection-continuation.test.ts test/app-connection-announce.test.ts test/app-connection-request-actions.test.ts test/app-connection-request-presenter.test.ts test/at-rest-secret-rotation.test.ts test/attachment-signed-download.test.ts test/attachment-unlinked-access.test.ts test/uploads-authorization.test.ts test/finance-guidance-migration.test.ts",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",
     "test:run-credit-cap": "node --test --test-concurrency=1 --import tsx test/agent-run-limits.test.ts test/agent-documents-route.test.ts test/held-run-credit-budgets.test.ts test/outcome-job-customer-projection.test.ts test/outcome-job-routes.test.ts",
@@ -46,7 +45,7 @@
     "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\"",
     "test:custom-themes": "node --test --import tsx test/custom-theme-*.test.ts",
     "test:context-integration": "node --test --test-concurrency=1 --import tsx test/auth-login-origin.test.ts test/auth-login-team-target.test.ts test/auth-rate-limit-routes.test.ts test/auth-rate-limit.test.ts test/cors-origin.test.ts test/global-rate-limit-hook.test.ts test/local-auth-mode-gate.test.ts test/local-membership-mode-gate.test.ts test/profile-avatar-patch-gate.test.ts test/run-pause.test.ts test/auth-login-team-recovery-fence.test.ts test/delegated-system-dm-enqueue-sites.test.ts test/voice-call-record.test.ts test/voice-tool-catalog.test.ts",
-    "test:document-recovery": "node --test --test-concurrency=1 --import tsx test/attachment-signed-download.test.ts"
+    "test:document-recovery": "node --test --test-concurrency=1 --import tsx test/attachment-signed-download.test.ts test/deepwater-artifact-routes.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
