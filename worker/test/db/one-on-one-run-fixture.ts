@@ -49,7 +49,7 @@ const offersTools = (body: string): boolean => {
   }
 }
 
-const startProxy = async (target: string, onMain: (body: string) => Promise<void>) => {
+const startProxy = async (target: string, onRequest: (body: string) => void, onMain: (body: string) => Promise<void>) => {
   const upstream = new URL(target)
   const server = createServer((incoming, outgoing) => {
     const chunks: Buffer[] = []
@@ -70,6 +70,7 @@ const startProxy = async (target: string, onMain: (body: string) => Promise<void
         })
         proxied.end(body)
       }
+      if ((incoming.url ?? '').includes('/chat/completions')) onRequest(text)
       const main = (incoming.url ?? '').includes('/chat/completions') && offersTools(text)
       ;(main ? onMain(text) : Promise.resolve()).then(forward, (error: unknown) => {
         outgoing.writeHead(500)
@@ -195,8 +196,9 @@ export const startOneOnOneHarness = async () => {
     utilityResponder: () => CHECKPOINT_NOTE,
   })
   const requests: string[] = []
+  const inferenceRequests: string[] = []
   let beforeMain: ((body: string, index: number) => Promise<void>) | null = null
-  const proxy = await startProxy(mock.url, async (body) => {
+  const proxy = await startProxy(mock.url, body => inferenceRequests.push(body), async (body) => {
     requests.push(body)
     await beforeMain?.(body, requests.length - 1)
   })
@@ -238,6 +240,8 @@ export const startOneOnOneHarness = async () => {
     RunDrainedError,
     /** Every main inference request since the last `script`, in order. */
     requests,
+    /** All provider calls, including utility calls, since the last script. */
+    inferenceRequests,
     /** Every thread-stream event since the last `script`, in order. */
     sse,
 
@@ -246,6 +250,7 @@ export const startOneOnOneHarness = async () => {
       turns = next
       beforeMain = hook
       requests.length = 0
+      inferenceRequests.length = 0
       sse.length = 0
     },
 
