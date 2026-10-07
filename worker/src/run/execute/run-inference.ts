@@ -1,4 +1,4 @@
-import { redactDetectedSecrets } from '@nessie/security'
+import { redactDetectedSecrets } from '@nessie/schemas'
 import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
 import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
