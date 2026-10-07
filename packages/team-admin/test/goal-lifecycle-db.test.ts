@@ -73,6 +73,23 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.equal((await loadInheritedGoalAssignment(prisma, context, child.id, 2)).admittedBlocks.length, 2)
     await assert.rejects(loadInheritedGoalAssignment(prisma, { ...context,
       tenant: { ...context.tenant, teamId: randomUUID() } }, child.id, 2), { code: 'GOAL_NOT_FOUND' })
+    await prisma.run.update({ where: { id: child.id }, data: { delegationRootRunId: root.id,
+      delegationInvocationId: helper.id, delegationDepth: 1 } })
+    await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'pause' })
+    await prisma.run.update({ where: { id: child.id }, data: { status: 'completed', finishedAt: new Date() } })
+    await prisma.runCheckpoint.create({ data: { organizationId: organization.id, runId: child.id,
+      agentId: agent.id, threadId: childThread.id, rootMessageId: childMessage.id,
+      reason: 'paused', note: 'Continue the same admitted eclipse assignment.' } })
+    await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'resume' })
+    const resumedHelper = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: helper.id } })
+    assert(resumedHelper.targetRunId && resumedHelper.targetRunId !== child.id)
+    const resumedChild = await prisma.run.findUniqueOrThrow({ where: { id: resumedHelper.targetRunId } })
+    assert.equal(resumedChild.goalOwnerId, null)
+    assert.equal(resumedChild.goalBudgetRootRunId, root.id)
+    assert.equal(resumedChild.principalUserId, user.id)
+    assert.equal(resumedChild.outcomeModel, child.outcomeModel)
+    assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: child.id } })).consumedByRunId,
+      resumedChild.id)
     const nextMessage = await prisma.message.create({ data: { threadId: thread.id, userId: user.id,
       role: 'user', content: 'Amend the goal again: cover eclipse safety.' } })
     const nextRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
