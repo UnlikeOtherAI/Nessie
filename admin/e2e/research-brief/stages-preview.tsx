@@ -22,8 +22,9 @@ export const ResearchStagesPreview = ({ state }: { state: string }) => {
   const stages: ResearchStage[] = LABELS.slice(0, summaryOnly ? 3 : 4).map((label, position) => ({
     id: IDS[position]!,
     label,
-    state: completed || position < index ? 'completed' : position === index ? stopped ? 'stopped' : 'active' : 'pending',
-    action: (position === 2 && (index > 2 || completed)) || (position === 3 && completed) ? (
+    state: state === 'overlap' && position >= 2 ? 'active'
+      : completed || position < index ? 'completed' : position === index ? stopped ? 'stopped' : 'active' : 'pending',
+    action: (position === 2 && (index > 2 || completed) && state !== 'overlap') || (position === 3 && completed) ? (
       <button
         className="admin-button admin-button-secondary admin-button-compact min-h-11"
         onClick={() => setDocument(position === 2 ? 'summary' : 'report')}

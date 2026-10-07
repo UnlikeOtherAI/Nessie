@@ -5,7 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-const states = ['search', 'research', 'summary', 'final', 'completed', 'summary-only', 'failed', 'cancelled']
+const states = ['search', 'research', 'summary', 'overlap', 'final', 'completed', 'summary-only', 'failed', 'cancelled']
 const shots = resolve(process.env.RESEARCH_CARD_SCREENSHOT_DIR ?? resolve(REPO_ROOT, '.evidence/research-card-preview'))
 await mkdir(shots, { recursive: true })
 const server = await startAdmin({ reuseExisting: false })
@@ -26,7 +26,7 @@ try {
       const rows = card.locator('[data-stage]')
       assert.equal(await rows.count(), state === 'summary-only' ? 3 : 4)
       assert.equal(await card.locator('[data-state="active"]').count(),
-        ['completed', 'summary-only', 'failed', 'cancelled'].includes(state) ? 0 : 1)
+        state === 'overlap' ? 2 : ['completed', 'summary-only', 'failed', 'cancelled'].includes(state) ? 0 : 1)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       await page.screenshot({ path: resolve(shots, `${state}-${width}.png`) })
       if (['final', 'completed', 'summary-only', 'failed', 'cancelled'].includes(state)) {
@@ -42,7 +42,7 @@ try {
     }
     await context.close()
   }
-  console.log(`Research card preview: 16 states passed; screenshots ${shots}`)
+  console.log(`Research card preview: 18 states passed; screenshots ${shots}`)
 } finally {
   await browser.close()
   if (process.env.RESEARCH_CARD_KEEP_PREVIEW !== '1') await stopProcess(server)
