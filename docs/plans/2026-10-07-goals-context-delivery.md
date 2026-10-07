@@ -86,14 +86,14 @@ isolated named databases, never the shared development database.
 | Shared deep.agent core | Parent lint, build, typecheck and 203 tests at `b5b73fecf604efd369b47aa9aa3a40cd74085958`: 194 agent, 3 memory, 6 identity; zero skips | Shared-core contracts do not alone prove product integration |
 | Restricted Git consumer | Fresh Windows dependency store; Remember fetching unavailable; exact immutable dependency installed and exports exercised | No credential scope broadening or copied SDK |
 | Integrated focused suite | At `0dd63db0f`: schemas Goal 5/5, team-admin Goal 16/16 including database cases, worker Goal 23/23, task sets 19/19, generic worker 90/90, runtime discovery/native Jev 39/39; zero skips | Actual persisted queue/effect and mock HTTP transport, not live browser/provider proof |
-| Context persistence | At `0dd63db0f`: 37/38; Agent-managed sixty-turn maintenance/reload/continuation passed; Standard exposed duplicate source growth | Exact-source deduplication integrated in `386a0b8b3`; final rerun pending |
+| Context persistence | At `d58cc70e5`: 38/38, zero skips, including both sixty-turn maintenance/reload/continuation cases after exact-source deduplication | Later predecessor-archive and canonical setting persistence regressions awaiting final gate |
 | Build and harness | At `0dd63db0f`: worker dependency closure 32/32, live-pilot typecheck and CI policy ratchet 16/16 passed | Final merged checks pending |
 | Full worker regression | Earlier Windows unit pass 2038/2042 with four identified regressions, now corrected; full database CI leg running | Not yet a final all-green report |
 | Goal controls | Headless desktop 1280 and phone 390 controls; screenshots and request assertions retained | Component/API fixture, not a full authenticated Task Details journey |
 | Worker results | Headless desktop 1280 and phone 390, seven locales, exact run doorway, partial/capability state, revocation and overflow checks | API fixture; actual queue/effect separately tested |
 | Advanced setting | Headless desktop 1280 and phone 390: Standard/Agent-managed save/redraw, Simple/Advanced preservation, built-in/read-only refusal; no browser errors | UI fixture; separate canonical service/database save and queue-pin regression added |
 | Policy evolution | Persisted frozen train/dev/heldout separation, finite trials, complete cost receipts, heldout rejection, activation CAS and rollback passed in focused suite | Synthetic transport receipts; no learned policy activated and no savings claim |
-| Real-model economics | Bounded canonical-runner probe prepared; no observations yet | Unpriced personal subscription quota; no dollar savings inferred |
+| Real-model economics | At `386a0b8b3`: two failed first Standard observations, one each on K3/K2.8; no tool output or usage ledger; unknown-liability guard stopped follow-up | No completed comparison or savings claim; original failed-invocation diagnostics must survive the canonical ledger |
 
 Screenshots were visually inspected. Durable evidence lives in
 [Goal controls](2026-10-07-goals-context-evidence/goals/verification.md),
@@ -110,7 +110,7 @@ strongest proof and remaining limitations explicitly.
 | Case | Contract proof | Remaining empirical proof |
 | --- | --- | --- |
 | 1 Ordinary weather stays ordinary | Goal creation is explicit; ordinary technical roots have no owner, and ordinary continuation stays on its existing path | No fifty-turn weather model trial |
-| 2 Exact assignment over long work | Sixty-turn controller/database fixture, Unicode/hash checks, three maintenance boundaries, reconstructed controller and physical successor | Final Standard dedup rerun; actual killed/restarted OS worker not simulated by the controller reload |
+| 2 Exact assignment over long work | Sixty-turn controller/database fixture, Unicode/hash checks, three maintenance boundaries, reconstructed controller and physical successor | Actual killed/restarted OS worker not simulated by the controller reload |
 | 3 Question and amendment | Canonical owner revision/source checks, pending-human priority and stale continuation refusal; original revision retained | No live-model unrelated-question journey |
 | 4 Pause/Stop races | Atomic root reservations, pause precedence, settlement/replay and durable helper cancellation tests | No live external effect cancellation claim where transport cannot abort |
 | 5 Revocation | Current selected-team/source checks on resume, notes, evidence and returned worker lineage | Live signed-in browser account revocation not exercised |
@@ -118,7 +118,7 @@ strongest proof and remaining limitations explicitly.
 | 7 Worker inheritance | Real queued worker fixture mutates child settings after admission and verifies frozen model, discovery scope, persisted effect and parent receipt; local/subscription grant tests | Real direct-versus-worker quality/cost comparison not completed |
 | 8 Browser/form wait | Existing browser reattach/principal/secret-entry tests and canonical durable login/card continuation tests; parent archives bounded and retrievable | Live Browserbase login/form and OS restart not exercised |
 | 9 Shared cap | Concurrent reservation, partial capacity, unknown liability, continuation pin and once-only effect accounting tests | Subscription price remains unknown, never zero |
-| 10 Model-managed edits | Broad reorder/note/span, atomic tool/image groups, ranged tail retrieval and exact source checks | Live-model edit/retrieval probe pending |
+| 10 Model-managed edits | Broad reorder/note/span, atomic tool/image groups, ranged tail retrieval and exact source checks | First live probe failed before edits; no successful model-edit proof yet |
 | 11 Malicious note | Harness fixes role and source authority; malicious retained note cannot alter protected blocks or Goal ownership | Model susceptibility is not measured by deterministic enforcement tests |
 | 12 Honest completion | Required dependency/evidence checks, text-result support and structural no-progress tests | No real-model long-work completion benchmark |
 | 13 Heldout rejection | Database promotion revalidation rejects failed heldout work; prior policy and rollback remain available | No policy trained or promoted from real-provider outcome evidence |
@@ -155,6 +155,13 @@ A read-only model-list request with the existing Kimix credential succeeded on
 7 October: `k3`, `k3-256k`, `kimi-for-coding`, and `kimi-for-coding-highspeed`.
 The [official model configuration](https://www.kimi.com/code/docs/en/kimi-code/models.html)
 identifies K3 and K2.8 Preview as distinct models. Availability is preparation,
-not a completed live trial or a billing claim. No live evaluation was launched
-at this checkpoint. Use the actual Nessie runner and frozen resettable fixtures;
-report subscription usage separately from priced API cost.
+not a completed live trial or a billing claim. The first bounded probe then failed before useful output on both models.
+[Its complete result](2026-10-07-goals-context-evidence/pilot/initial.json) records
+failed runs, missing usage, intact admitted requests and successful fixture cleanup.
+The run-level unknown-liability gate stopped further spending on each model.
+No subsequent paid probe has been launched. Missing usage is neither zero spend
+nor a successful comparison; the full originally admitted allowance remains the
+conservative upper bound because this initial report did not capture the root
+reservation before cleanup. The harness now retains that state and redacted
+error diagnostics before deleting its own fixtures. Future experiments must
+account for this uncertainty rather than silently reset an allowance.
