@@ -32,7 +32,7 @@ try {
   await page.getByText('The app refused access. Check this account’s permissions, then try again.').waitFor()
   assert.equal(await page.getByText('We couldn’t reach the server listed for KiloTalk fixture.').count(), 0)
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'provider-access-denied.png') })
-  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.getByRole('dialog').locator('.create-channel-header button').click()
   await page.getByRole('button', { name: 'Reconnect', exact: true }).click()
   await page.getByRole('heading', { name: 'Reconnect KiloTalk fixture' }).waitFor()
   await page.getByText('API key required').waitFor()
