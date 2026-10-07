@@ -7,6 +7,8 @@ import { catalogLockScopes, loadCatalogLockStanding } from '../mcp-catalog-locki
 import { listInstancesVisibleToUser, resolveMcpUserAccess } from '../mcp-instances.js'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
+import { canManageEntry, type McpCatalogEntryRow } from '../mcp-catalog.js'
+import { isEditableCustomTransportSource } from '../mcp-catalog-transport.js'
 import {
   listAgentsWithAppAccess,
   type AppAccessRegistryRow,
@@ -90,6 +92,16 @@ const loadProjections = async (
   })
 }
 
+/** The Manage doorway reads the catalogue's own owner/admin decision. */
+export const canEditCustomAppTransport = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+  entry: (Pick<McpCatalogEntryRow, 'ownerUserId' | 'organizationId'> & { appSource: string }) | null,
+): Promise<boolean> => Boolean(
+  entry && isEditableCustomTransportSource(entry)
+  && await canManageEntry(prisma, actorContext, entry),
+)
+
 export const getStoreApp = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
@@ -134,8 +146,15 @@ export const getStoreApp = async (
     row,
     row.integratedProducts.map((product) => product.slug),
   )
+  const customEntry = row.appSource === 'custom' || row.appSource === 'nessie'
+    ? await prisma.mcpCatalogEntry.findUnique({
+      select: { appSource: true, organizationId: true, ownerUserId: true },
+      where: { id: row.id },
+    })
+    : null
 
   return presentAppDetail(row, {
+    canEditTransport: !managed && await canEditCustomAppTransport(prisma, actorContext, customEntry),
     // What locks it for this caller's organisation, and which of those locks
     // this caller's own control sets or lifts.
     locks: locks.get(row.id) ?? [],

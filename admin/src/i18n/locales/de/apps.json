@@ -333,6 +333,17 @@
     "eyebrow": "Agenten"
   },
   "manage": {
+    "transportTitle": "Serververbindung",
+    "transportExplanation": "Nur die Verbindungsmethode ändert sich. Die gespeicherte Adresse und die Zugangsdaten bleiben bei dieser App.",
+    "transportAddress": "Serveradresse",
+    "transportLabel": "Verbindungsmethode",
+    "transportHttp": "Streamable HTTP",
+    "transportSse": "Älteres SSE",
+    "transportSave": "Methode speichern",
+    "transportSaving": "Wird gespeichert…",
+    "transportLoading": "Verbindung wird geladen…",
+    "transportLoadFailed": "Verbindung konnte nicht geladen werden.",
+    "transportSaveFailed": "Verbindungsmethode konnte nicht gespeichert werden.",
     "ownerOnly": "Nur ein Organisationsinhaber oder Administrator prüft neue Funktionen.",
     "checking": "Neue Funktionen werden geprüft…",
     "checkFailed": "Neue Funktionen konnten nicht geprüft werden.",

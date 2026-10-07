@@ -53,6 +53,7 @@ const detail = (overrides: Partial<AppDetailRecord> = {}): AppDetailRecord => ({
   agentsWithAccess: [],
   aliases: [],
   appSource: 'nessie',
+  canEditTransport: false,
   capabilities: { tools: [] },
   categories: ['development'],
   connectionCount: 0,
@@ -108,6 +109,13 @@ test('Accounts appears only once there is an account to list', () => {
     appDetailTabs(connected).find((tab) => tab.id === 'accounts'),
     { count: 2, id: 'accounts', label: 'Accounts' },
   )
+})
+
+test('a custom-app owner can reach Manage without organisation administration', () => {
+  const custom = detail({ appSource: 'custom', canEditTransport: true })
+  assert.equal(appDetailTabs(custom, { administers: false }).some((tab) => tab.id === 'manage'), true)
+  assert.equal(appDetailTabs(detail({ appSource: 'custom' }), { administers: false })
+    .some((tab) => tab.id === 'manage'), false)
 })
 
 test('Manage is an organisation administrator\u2019s tab and nobody else\u2019s', () => {

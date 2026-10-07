@@ -241,6 +241,12 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "test:app-transport": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "test:hubspot-sync": {
       "dependsOn": ["^build"],
       "cache": false,

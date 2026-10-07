@@ -30,6 +30,9 @@ file is the rule**.
   restating it, so a member-readable surface can never name an agent
   `GET /api/agents` would withhold. Spec:
   `docs/plans/2026-08-29-apps-catalogue/overview.md`.
+  The custom Manage decision separately reads only owner, organisation and
+  source, never connector configuration. Its boolean is the sole addition to
+  the member-safe app detail record.
 - **App Store connect orchestrates the existing OAuth/instance machinery; it is
   never a second stack.** `POST /api/apps/:slug/connect` sequences
   `createInstance` → probe → `startOAuth`. PKCE must be present on BOTH legs —
@@ -61,6 +64,20 @@ file is the rule**.
   existing `McpServerInstance`; it never creates a duplicate, and capability
   refresh preserves `requiresExplicitToolGrant` so newly discovered tools stay
   unavailable until someone grants them.
+- **A custom app's saved transport can be corrected in Manage.** Its author
+  or an organisation administrator may switch a custom entry between
+  streamable HTTP and legacy SSE at the existing endpoint. The endpoint is
+  read-only in this flow: changing it could send an already connected
+  account's credential to a different server. The server merges only the
+  transport discriminator into the saved configuration, preserves headers and
+  other defaults, and runs the shared transport safety check. Existing
+  Add custom app entries carried Prisma's `nessie` source default; their
+  non-null owner and organisation distinguish them structurally from registry
+  and instance-owned rows. New Add custom app entries record `custom` source.
+  Both forms use the same correction gate. Existing
+  connections without an override use the corrected catalogue transport when
+  next probed or reconnected. Registry and managed product entries have no
+  correction control here.
 - **Connection cards are available to every agent.** `app_connect_request` is
   available on the requesting person's live turn, under the normal builtin
   authority rules. It checks current membership, conversation access and agent

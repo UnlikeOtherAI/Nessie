@@ -333,6 +333,17 @@
     "eyebrow": "Agenti"
   },
   "manage": {
+    "transportTitle": "Připojení k serveru",
+    "transportExplanation": "Mění se pouze způsob připojení. Uložená adresa a přihlašovací údaje účtu zůstávají u této aplikace.",
+    "transportAddress": "Adresa serveru",
+    "transportLabel": "Způsob připojení",
+    "transportHttp": "Streamable HTTP",
+    "transportSse": "Starší SSE",
+    "transportSave": "Uložit způsob",
+    "transportSaving": "Ukládání…",
+    "transportLoading": "Načítání připojení…",
+    "transportLoadFailed": "Připojení se nepodařilo načíst.",
+    "transportSaveFailed": "Způsob připojení se nepodařilo uložit.",
     "ownerOnly": "Nové funkce kontroluje pouze vlastník nebo správce organizace.",
     "checking": "Kontrolují se nové funkce…",
     "checkFailed": "Nové funkce se nepodařilo zkontrolovat.",

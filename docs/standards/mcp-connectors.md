@@ -9,6 +9,9 @@ file is the rule**.
   credentials, secret store, library, discovery, OAuth) lives in
   `@nessie/mcp-manage` and is shared by the API routes and the worker's
   personal-assistant `connector_*` tools — do not fork it into either side.
+  Custom-app HTTP/SSE correction follows the same owner/admin catalogue gate,
+  keeps the existing endpoint and headers server-side, and rechecks the
+  resulting URL with the shared SSRF guard; see [the App Store](app-store.md).
   Scope rules: owners manage all install scopes, admins the shared scopes,
   members their own user scope; user-scope tools auto-activate and surface only
   in runs the installing user requested — there any agent they talk to (their
