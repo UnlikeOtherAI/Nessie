@@ -137,8 +137,9 @@ export const runHistoryLookup = async (
   const signal = inlineWorkerSignal(HISTORY_LOOKUP_BUDGET.maxWallclockMs, ctx.signal)
   const executeWorkerTool = async (
     toolName: string, toolArgs: Record<string, unknown>, toolCallId: string,
+    boundedSignal = signal,
   ): Promise<AgenticToolResult> => {
-      signal.throwIfAborted()
+      AbortSignal.any([signal, boundedSignal]).throwIfAborted()
       if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
         inputSummary: summarizeToolInput(toolArgs),
         ...await ctx.workerContext.executeContextView(toolArgs, toolCallId),
@@ -185,7 +186,7 @@ export const runHistoryLookup = async (
       ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
-      const dispatch = () => executeWorkerTool(toolName, toolArgs, toolCallId)
+      const dispatch = (boundedSignal?: AbortSignal) => executeWorkerTool(toolName, toolArgs, toolCallId, boundedSignal)
       const result = ctx.wrapToolCall ? await ctx.wrapToolCall(toolName, toolArgs, dispatch) : await dispatch()
       return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },

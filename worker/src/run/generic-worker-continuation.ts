@@ -19,7 +19,7 @@ export const extendGenericWorkerAssignment = async (
       id: input.assignmentId as string, organizationId: context.channel.organizationId,
       coordinatorAgentId: context.agentId, rootRunId: parent.delegationRootRunId ?? parent.id,
     } })
-    if (record.requestingUserId && effectiveUserIdOfActor(context) !== record.requestingUserId) {
+    if (record.requestingUserId && effectiveUserIdOfActor(context.actorContext) !== record.requestingUserId) {
       throw new Error('Only the original assignment principal may extend its discovery scope.')
     }
     const result = record.workerResult as { state?: string; missingCapabilityIds?: string[] } | null
