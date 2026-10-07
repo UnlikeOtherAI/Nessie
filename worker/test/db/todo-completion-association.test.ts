@@ -161,12 +161,20 @@ runDatabaseTest('private reply association never adopts another principal or a s
     const otherUserId = randomUUID()
     await prisma.user.create({ data: { id: otherUserId, email: `${otherUserId}@test.invalid`, displayName: 'Other' } })
     try {
-      for (const principalUserId of [null, otherUserId]) {
-        await prisma.agentTodo.create({ data: {
-          agentId: agent.id, organizationId, teamId: team.id, principalUserId,
-          activeRunId: fixture.run.id, threadId: thread.id, title: 'Not this person', status: 'running',
-        } })
-      }
+      await assert.rejects(prisma.agentTodo.create({ data: {
+        agentId: agent.id, organizationId, teamId: team.id, principalUserId: null,
+        activeRunId: fixture.run.id, threadId: thread.id, title: 'Unscoped row', status: 'running',
+      } }), /agent_todo_principal_required/)
+      const otherHome = await prisma.channel.create({ data: {
+        organizationId, projectId: team.projectId, teamId: team.id,
+        label: 'Other private home', slug: `other-${randomUUID()}`, visibility: 'private', type: 'dm',
+        systemChannelType: 'personal_assistant', dmKey: `pa:${organizationId}:${otherUserId}:${team.id}`,
+      } })
+      const otherThread = await prisma.thread.create({ data: { channelId: otherHome.id } })
+      await prisma.agentTodo.create({ data: {
+        agentId: agent.id, organizationId, teamId: team.id, principalUserId: otherUserId,
+        activeRunId: fixture.run.id, threadId: otherThread.id, title: 'Not this person', status: 'running',
+      } })
       await withRunExecutorFence(fixture.run.id, async () => {
         assert.equal((await claimRunForExecution(prisma, fixture.run.id)).claimed, true)
         assert.equal(await fixture.complete(), undefined)
