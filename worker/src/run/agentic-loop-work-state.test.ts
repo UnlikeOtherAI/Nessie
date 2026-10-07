@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { runAgenticLoop } from './agentic-loop.js'
 import type { AgenticLoopInput } from './agentic-loop-types.js'
+import { GoalBudgetError } from '@nessie/team-admin'
 
 const base = (): AgenticLoopInput => ({
   budget: { maxIterations: 100, maxToolCalls: 100, maxWallclockMs: 60_000,
@@ -25,6 +26,31 @@ test('a settled work owner stops spending and captures the terminal view', async
   assert.notEqual(result.paused, true)
   assert.equal(result.exhaustedBudget, null)
   assert.equal(prepares, 1, 'the existing terminal path persists the closed view')
+})
+
+for (const ownership of ['ordinary chat', 'explicit Goal'] as const) {
+  test(`${ownership} preserves work when the shared root allowance refuses the next inference`, async () => {
+    const stops: string[] = []
+    let persisted = ''
+    const result = await runAgenticLoop({ ...base(),
+      callbacks: { ...base().callbacks, onBudgetExhausted: async reason => { stops.push(reason) } },
+      contextController: { prepare: async messages => { persisted = JSON.stringify(messages); return messages },
+        maintain: async messages => messages },
+      runInference: async () => {
+        throw new GoalBudgetError('GOAL_BUDGET_EXHAUSTED', 'The shared goal execution allowance is exhausted')
+      },
+    })
+    assert.equal(result.exhaustedBudget, 'root_allowance')
+    assert.deepEqual(stops, ['root_allowance'])
+    assert.equal(result.iterations, 1)
+    assert.match(persisted, /Keep the admitted task/)
+  })
+}
+
+test('unknown shared-root usage remains a failure instead of a continuable budget stop', async () => {
+  await assert.rejects(runAgenticLoop({ ...base(), runInference: async () => {
+    throw new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown execution usage')
+  } }), (error: unknown) => error instanceof GoalBudgetError && error.code === 'GOAL_USAGE_UNKNOWN')
 })
 
 test('a tool settling its owner retains its closed exchange without another model request', async () => {

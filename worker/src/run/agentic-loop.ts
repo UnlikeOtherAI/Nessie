@@ -16,6 +16,7 @@ import {
   type LoopResumeState,
 } from './loop-resume.js'
 import { createRetryBudget } from './error-classification.js'
+import { isRootAllowanceExhausted } from './root-allowance-stop.js'
 import { callInferenceWithRetry } from './inference-retry.js'
 import { estimateToolSchemaTokens } from './context-management.js'
 import { resolveOutputAdmission } from './output-admission.js'
@@ -356,7 +357,11 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         ),
         retryBudget,
         contextPlan.targetTokens,
-      ))
+      )).catch((error: unknown) => {
+        if (isRootAllowanceExhausted(error)) return null
+        throw error
+      })
+      if (!result) return stop('root_allowance')
       allInvocations.push(...result.invocations)
       spend = meterSpend(allInvocations, cacheReadWeight)
       const safeOutputText = redactDetectedSecrets(result.outputText)
