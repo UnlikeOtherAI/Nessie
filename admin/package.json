@@ -19,6 +19,7 @@
     "test:e2e:computers-home": "node e2e/computers-home/run.mjs",
     "test:e2e:executor-detail": "node e2e/executor-detail/run.mjs",
     "test:e2e:executor-run-launcher": "node e2e/executor-run-launcher/run.mjs",
+    "test:e2e:conversation-ui": "node e2e/finance-cards/conversation-run.mjs",
     "test:e2e:finance-cards": "node e2e/finance-cards/run.mjs",
     "test:e2e:billing-budget-admission": "node e2e/billing-budget-admission/run.mjs",
     "test:e2e:executor-lease": "node e2e/executor-lease/run.mjs",
