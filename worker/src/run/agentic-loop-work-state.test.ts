@@ -53,6 +53,20 @@ test('unknown shared-root usage remains a failure instead of a continuable budge
   } }), (error: unknown) => error instanceof GoalBudgetError && error.code === 'GOAL_USAGE_UNKNOWN')
 })
 
+test('shared root exhaustion during completion review retains the produced answer as partial work', async () => {
+  const result = await runAgenticLoop({ ...base(),
+    callbacks: { ...base().callbacks, onBudgetExhausted: async () => undefined },
+    reviewCompletion: async () => {
+      throw new GoalBudgetError('GOAL_WALL_LIMIT', 'The goal wall-clock allowance is exhausted')
+    },
+    runInference: async () => ({ outputText: 'I found the packaging requirements.', invocations: [],
+      provider: 'openai', model: 'fixture', correlationId: undefined, requestId: 'root-cap-review',
+      finishReason: undefined, toolCalls: [] }),
+  })
+  assert.equal(result.exhaustedBudget, 'root_allowance')
+  assert.equal(result.finalText, 'I found the packaging requirements.')
+})
+
 test('a tool settling its owner retains its closed exchange without another model request', async () => {
   let settled = false
   let requests = 0
