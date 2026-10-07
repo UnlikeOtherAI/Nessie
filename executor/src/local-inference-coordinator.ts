@@ -7,7 +7,9 @@ import { setTimeout as delay } from 'node:timers/promises'
 import type { LocalInferenceResourceControl, LocalInferenceTermination } from '@nessie/schemas'
 import { LocalInferenceTerminationSchema } from '@nessie/schemas'
 
-import { ensureOwnerOnlyStateDirectory, assertOwnerOnlyStatePath, type StateSecurityDeps } from './state-security.js'
+import {
+  ensureOwnerOnlyStateDirectory, assertOwnerOnlyStatePath, secureOwnerOnlyStateFile, type StateSecurityDeps,
+} from './state-security.js'
 
 type CoordinatorState = {
   capacity: number; controlRevision: number; paused: boolean; resourceId: string | null
@@ -84,7 +86,7 @@ export class LocalInferenceCoordinator {
         }))
         await file.sync()
       } finally { await file.close() }
-      await assertOwnerOnlyStatePath(temporary, 'file', security)
+      await secureOwnerOnlyStateFile(temporary, security)
       // Publishing only a complete key avoids a second process reading the
       // empty interval between exclusive creation and the first write.
       await link(temporary, path)
@@ -262,7 +264,7 @@ export class LocalInferenceCoordinator {
     try { await file.writeFile(`${JSON.stringify(value)}\n`); await file.sync() }
     finally { await file.close() }
     try {
-      await assertOwnerOnlyStatePath(temporary, 'file', this.security)
+      await secureOwnerOnlyStateFile(temporary, this.security)
       await rename(temporary, path)
     } finally { await unlink(temporary).catch(() => undefined) }
   }
