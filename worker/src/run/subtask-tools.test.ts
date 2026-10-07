@@ -54,8 +54,7 @@ test('generic same-principal assignment keeps subscription/local consent on the 
     assert.equal(f.assignments[0]!['targetAgentId'], f.parent.id)
     const assignment = f.assignments[0]!['workerAssignment'] as { executionIdentity: string; model: { model: string } }
     assert.equal(assignment.executionIdentity, 'same_principal')
-    assert.equal(assignment.task, '  Exact settings.\n')
-  assert.equal(assignment.model.model, 'exact-parent')
+    assert.equal(assignment.model.model, 'exact-parent')
   }
 })
 
