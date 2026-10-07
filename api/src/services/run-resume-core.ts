@@ -1,3 +1,4 @@
+import { admitGoalResume } from '@nessie/team-admin'
 import { type Prisma } from '@prisma/client'
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
 import {
@@ -115,6 +116,7 @@ export const resumeSuspendedRun = async (
 
   const run = await tx.run.findFirst({
     select: {
+      goalOwnerKind: true, goalOwnerId: true, goalRevision: true, goalBudgetRootRunId: true,
       agentId: true,
       delegationRootRunId: true,
       delegationInvocationId: true,
@@ -140,6 +142,12 @@ export const resumeSuspendedRun = async (
   if (!run || !run.triggerMessageId || run.triggerMessageId !== input.triggerMessageId) {
     throw new ResumeRollback('invalid_resume_state')
   }
+  let goalBinding
+  try {
+    goalBinding = await admitGoalResume(tx, run,
+      typeof input.eventPayload?.fromApprovalId === 'string' ? input.eventPayload.fromApprovalId
+        : typeof input.eventPayload?.fromCardId === 'string' ? input.eventPayload.fromCardId : undefined)
+  } catch { throw new ResumeRollback('run_not_waiting') }
   if (run.delegationRootRunId) {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-delegation:${run.delegationRootRunId}`}, 0))`
     const root = await tx.run.findFirst({
@@ -194,6 +202,7 @@ export const resumeSuspendedRun = async (
 
   const continuation = await tx.run.create({
     data: {
+      ...goalBinding,
       agentId: run.agentId,
       continuationOfRunId: input.runId,
       outcomeJobId: run.outcomeJobId,

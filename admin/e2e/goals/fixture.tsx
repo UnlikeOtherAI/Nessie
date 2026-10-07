@@ -1,0 +1,49 @@
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import type { GoalView } from '@nessie/schemas'
+import { initializeLocalization } from '../../src/i18n/i18n'
+import { GoalControls } from '../../src/components/features/channels/GoalControls'
+import { TicketGoalControls } from '../../src/components/features/ticket-work/TicketGoalControls'
+import { useGoalView } from '../../src/facades/outcome-jobs/goal-hooks'
+import '../../src/styles.css'
+
+const id = '11111111-1111-4111-8111-111111111111'
+const ticket = '22222222-2222-4222-8222-222222222222'
+const revoked = '33333333-3333-4333-8333-333333333333'
+const goals = new Map<string, GoalView>([id, ticket, revoked].map((key) => [key, {
+  owner: { kind: key === ticket ? 'ticket_work' : 'outcome_job', id: key }, revision: 2,
+  objective: key === revoked ? 'Goal assignment unavailable' : 'Explain eclipses',
+  criteria: key === revoked ? [] : [{ id: 'answer', requirement: 'Explain lunar and solar eclipses', required: true }],
+  state: 'active', blocker: key === revoked ? 'Assignment source access was revoked' : null,
+  canPause: true, canResume: false, canStop: true,
+}]))
+declare global { interface Window { __goalPosts: Array<{ path: string; body: unknown }> } }
+window.__goalPosts = []
+const client = {
+  get: async (path: string) => goals.get(path.split('/').at(-1)!),
+  post: async (path: string, body: { action?: string }) => {
+    window.__goalPosts.push({ path, body })
+    const key = path.split('/').at(-1)!
+    const goal = goals.get(key)!
+    const state = body.action === 'pause' ? 'paused' : body.action === 'stop' ? 'cancelled' : 'active'
+    const next = { ...goal, state, canPause: state === 'active', canResume: state === 'paused',
+      canStop: state !== 'cancelled' }
+    goals.set(key, next as GoalView)
+    return next
+  },
+} as unknown as ApiClient
+const cache = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const Case = ({ goalId }: { goalId: string }) => {
+  const query = useGoalView({ kind: 'outcome_job', id: goalId }, true)
+  return query.data ? <GoalControls goal={query.data} /> : null
+}
+await initializeLocalization()
+createRoot(document.getElementById('root')!).render(<MemoryRouter><ApiClientProvider client={client}>
+  <QueryClientProvider client={cache}><main className="mx-auto grid max-w-xl gap-5 p-5">
+    <h1 className="text-xl font-semibold">Conversation and ticket goals</h1>
+    <section data-testid="conversation"><h2>Conversation goal</h2><Case goalId={id} /></section>
+    <section data-testid="revoked"><h2>Source access revoked</h2><Case goalId={revoked} /></section>
+    <section data-testid="ticket"><h2>Ticket goal</h2><TicketGoalControls id={ticket} enabled canEdit /></section>
+  </main></QueryClientProvider></ApiClientProvider></MemoryRouter>)

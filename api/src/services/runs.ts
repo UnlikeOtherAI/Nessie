@@ -314,6 +314,7 @@ export const restartRun = async (
     userId: actorContext.actor.actorId,
   })
   if (!run) return { kind: 'not_found' }
+  if (run.goalOwnerId) return { kind: 'not_restartable', status: run.status }
 
   // A PA presence represents one person in a shared room. A colleague may be
   // able to read the room, but cannot restart work under that person's PA.

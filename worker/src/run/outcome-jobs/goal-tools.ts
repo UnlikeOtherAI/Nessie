@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { createConversationGoal, getGoal, updateGoal } from '@nessie/team-admin'
+import { createConversationGoal, getGoal, updateGoal, publishConversationUpdated } from '@nessie/team-admin'
 import { GoalSpecSchema, UpdateGoalSchema, GoalOwnerSchema } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { createAgentMessage } from '../execute/agent-message.js'
@@ -9,10 +9,12 @@ import { loadGoalAssignment } from '@nessie/team-admin'
 
 const Create = z.object({ spec: GoalSpecSchema }).strict()
 const Get = z.object({ owner: GoalOwnerSchema.optional() }).strict()
-const Update = UpdateGoalSchema.extend({ owner: GoalOwnerSchema.optional(), answer: z.string().min(1).max(16000).optional() })
+const Update = UpdateGoalSchema.extend({ owner: GoalOwnerSchema.optional(),
+  answer: z.string().min(1).max(16000).optional() })
 const boundOwner = async (context: BuiltinToolRuntimeContext) => {
   const run = await context.prisma.run.findUniqueOrThrow({ where: { id: context.run.id } })
-  return run.goalOwnerId && run.goalOwnerKind ? GoalOwnerSchema.parse({ kind: run.goalOwnerKind, id: run.goalOwnerId }) : null
+  return run.goalOwnerId && run.goalOwnerKind ? GoalOwnerSchema.parse({ kind: run.goalOwnerKind,
+    id: run.goalOwnerId }) : null
 }
 const result = (name: string, value: unknown): ToolExecutionResult => ({
   toolName: name, inputSummary: 'explicit goal', outputPreview: JSON.stringify(value),
@@ -30,8 +32,12 @@ export const runCreateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
     context.runContext.run.goalBudgetRootRunId = context.run.id
   }
   if (!context.runContext) throw new Error('The originating conversation is unavailable')
+  const clientMessageId = `goal-owner:${view.owner.kind}:${view.owner.id}`
+  if (await context.prisma.message.findUnique({ where: { threadId_clientMessageId: {
+    threadId: context.run.threadId, clientMessageId,
+  } }, select: { id: true } })) return result('create_goal', view)
   const message = await createAgentMessage(context.prisma, context.runContext, {
-    agentId: context.agentId, content: view.objective, role: 'assistant', threadId: context.run.threadId,
+    clientMessageId, agentId: context.agentId, content: view.objective, role: 'assistant', threadId: context.run.threadId,
     metadata: { outcomeJobId: view.owner.id, goalOwnerId: view.owner.id },
   })
   await publishMessageCreated(context.realtimeTransport, context.runContext, {
@@ -45,8 +51,12 @@ export const runGetGoalTool = async (context: BuiltinToolRuntimeContext, input: 
   const owner = args.owner ?? await boundOwner(context)
   if (!owner) return result('get_goal', { goal: null })
   const assignment = await loadGoalAssignment(context.prisma, context.actorContext, owner)
-  requireConsumedSources(context).addAll(assignment.sourceLineage.basis)
-  for (const source of assignment.sourceLineage.privateSources) requireConsumedSources(context).addPrivateConversationSource(source)
+  for (const block of assignment.admittedBlocks) {
+    requireConsumedSources(context).addAll(block.sourceLineage.basis)
+    for (const source of block.sourceLineage.privateSources) {
+      requireConsumedSources(context).addPrivateConversationSource(source)
+    }
+  }
   return result('get_goal', await getGoal(context.prisma, context.actorContext, owner))
 }
 export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, input: Record<string, unknown>) => {
@@ -58,7 +68,8 @@ export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
   if (args.answer && args.action === 'complete' && context.runContext) {
     const message = await createAgentMessage(context.prisma, context.runContext, {
       agentId: context.agentId, content: args.answer, role: 'assistant', threadId: context.run.threadId,
-      metadata: { goalOwnerKind: owner.kind, goalOwnerId: owner.id, goalRevision: args.revision, runId: context.run.id },
+      metadata: { goalOwnerKind: owner.kind, goalOwnerId: owner.id, goalRevision: args.revision,
+        runId: context.run.id },
     })
     await publishMessageCreated(context.realtimeTransport, context.runContext, {
       content: message.content, messageId: message.id, role: 'assistant',
@@ -68,5 +79,9 @@ export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
       next: 'Name each satisfied criterion with evidence kind answer and this persisted messageId, then complete.' })
   }
   const { owner: _owner, answer: _answer, ...update } = args
-  return result('update_goal', await updateGoal(context.prisma, context.actorContext, owner, update, 'model', context.run.id))
+  const view = await updateGoal(context.prisma, context.actorContext, owner, update, 'model', context.run.id)
+  if (context.runContext) await publishConversationUpdated(context.realtimeTransport, {
+    agentId: context.agentId, threadId: context.run.threadId, channelId: context.runContext.channel.id,
+  }).catch(() => { console.warn('[worker] goal state committed; conversation announcement failed') })
+  return result('update_goal', view)
 }

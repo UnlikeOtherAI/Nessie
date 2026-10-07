@@ -135,7 +135,8 @@ export const endTicketWork = async (
   },
 ): Promise<boolean> => {
   const endedAt = new Date()
-  const before = await tx.agentTicketWork.findUnique({ where: { id: input.work.id }, select: { status: true, goalMetadata: true } })
+  const before = await tx.agentTicketWork.findUnique({ where: { id: input.work.id },
+    select: { status: true, goalMetadata: true } })
   const goal = parseGoalMetadata(before?.goalMetadata)
   if (input.status === 'done' && goal && completionProblems(goal, 0).length) {
     await tx.agentTicketWork.update({ where: { id: input.work.id }, data: { status: 'parked',

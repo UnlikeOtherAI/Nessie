@@ -12,15 +12,18 @@ const fixture = () => {
     criteria: [{ id: 'answer', requirement: 'Answer', required: true }] }, bytes: 'Answer', sha256: 'a'.repeat(64),
     authorizedByUserId: randomUUID(), admittedAt: new Date().toISOString(), sourceLineage: {
       sourceMessageId: randomUUID(), sourceRunId: rootId, basis: [], privateSources: [],
-    } }], cursor: 0, noProgressTurns: 0, suspension: null, pausedAt: null, settledRunIds: [], evidence: [], budgetRootRunId: rootId }
+    } }], cursor: 0, noProgressTurns: 0, suspension: null, pausedAt: null, settledRunIds: [],
+      evidence: [], budgetRootRunId: rootId }
   const root = { id: rootId, goalOwnerKind: 'outcome_job', goalOwnerId: ownerId,
-    goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000, maxWallMs: 100000 }) }
+    goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000,
+      maxWallMs: 100000 }) }
   const owner = { id: ownerId, status: 'working', goalMetadata: metadata }
   let tail = Promise.resolve()
   const tx = { $executeRaw: async () => 1,
     run: { findUniqueOrThrow: async () => structuredClone(root),
       update: async ({ data }: { data: { goalBudgetState: GoalBudgetState } }) => { root.goalBudgetState = structuredClone(data.goalBudgetState) } },
-    outcomeJob: { findUniqueOrThrow: async () => structuredClone(owner) } }
+    outcomeJob: { findUniqueOrThrow: async () => structuredClone(owner),
+      update: async ({ data }: { data: { goalMetadata: GoalMetadata } }) => { owner.goalMetadata = structuredClone(data.goalMetadata) } } }
   const prisma = { $transaction: async <T>(fn: (client: unknown) => Promise<T>) => {
     const before = tail; let release!: () => void
     tail = new Promise<void>((resolve) => { release = resolve }); await before
@@ -34,8 +37,9 @@ const fixture = () => {
 test('concurrent callers include outstanding root reservations even with no delegation row', async () => {
   const f = fixture()
   const results = await Promise.allSettled([f.reserve(), f.reserve()])
-  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
-  assert.equal(f.root.goalBudgetState.reservations.length, 1)
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 2)
+  assert.equal(f.root.goalBudgetState.reservations.reduce((sum, r) => sum + r.tokens, 0), 100)
+  await assert.rejects(f.reserve(), { code: 'GOAL_BUDGET_EXHAUSTED' })
 })
 test('missing authoritative usage retains liability and blocks new inference', async () => {
   const f = fixture(), invocationId = randomUUID()
@@ -75,6 +79,23 @@ test('negative components cannot cancel each other; tool dispatch counts idempot
   await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId })
   await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId })
   await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: randomUUID() })
-  await assert.rejects(reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: randomUUID() }), { code: 'GOAL_TOOL_LIMIT' })
+  await assert.rejects(reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId,
+    toolCallId: randomUUID() }), { code: 'GOAL_TOOL_LIMIT' })
   assert.equal(f.root.goalBudgetState.reservations.length, 2)
+})
+
+test('negative settlement components cannot cancel each other into plausible usage', async () => {
+  const f = fixture(), invocationId = randomUUID()
+  await f.reserve(invocationId)
+  await assert.rejects(settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId,
+    status: 'confirmed', inputTokens: -10, outputTokens: 20, activeMs: 500 }))
+  assert.equal(f.root.goalBudgetState.reservations[0]?.state, 'reserved')
+})
+test('child inference is reduced to root remainder while retaining completion tokens calls and time', async () => {
+  const f = fixture()
+  const reservation = await reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
+    inputTokens: 10, maxOutputTokens: 85, activeMs: 10000, child: true })
+  assert.equal(reservation.maxOutputTokens, 80)
+  assert.equal(reservation.maxActiveMs, 9000)
+  assert.equal(f.root.goalBudgetState.reservations[0]?.tokens, 90)
 })
