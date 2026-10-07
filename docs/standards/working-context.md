@@ -109,3 +109,10 @@ allowance. Full nested results commit before truncation. A broad edit resolves
 each omitted group's original archive before acknowledging eviction. Goal source
 instructions are copied from the source run's immutable admitted protected blocks,
 with current source gates; mutable agent/document settings are never substituted.
+
+A policy experiment freezes the actual provider/model/reasoning/transport tuple.
+Content-free final wire receipts expose that resolved tuple for comparison; a
+trial on another route fails the gate. Accounting explicitly distinguishes an
+observed provider charge, a configured customer tariff on actual usage, and
+unpriced subscription/local quota tokens. They cannot be mixed or relabelled as
+one another, and a known priced route cannot use a quota-only gate.

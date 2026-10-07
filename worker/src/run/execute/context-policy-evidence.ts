@@ -6,7 +6,8 @@ import { z } from 'zod'
 import type { PolicyExperimentConfiguration, PolicyRunResult } from './context-policy-contract.js'
 
 const Wire = z.object({ version: z.literal(1), payloadHash: z.string().regex(/^[a-f0-9]{64}$/),
-  payloadBytes: z.number().int().positive(), requestId: z.string().min(1),
+  payloadBytes: z.number().int().positive(), model: z.string().min(1), reasoningEffort: z.string().min(1),
+  protocol: z.enum(['openai_chat','messages','responses']), requestId: z.string().min(1),
   messageOrderHash: z.string().regex(/^[a-f0-9]{64}$/), toolSchemaHash: z.string().regex(/^[a-f0-9]{64}$/),
   systemHash: z.string().regex(/^[a-f0-9]{64}$/), cacheHintsHash: z.string().regex(/^[a-f0-9]{64}$/),
 }).passthrough()
@@ -51,18 +52,23 @@ export const readPolicyRunEvidence = async (prisma: PrismaClient, actor: AgentEd
   for (const row of rows) {
     const metadata = Metadata.parse(row.metadata)
     if (metadata.invocationId !== row.inferenceInvocationId) throw new Error('Wire receipt belongs to another request')
+    if (row.provider !== config.route.provider || row.model !== config.route.model
+      || metadata.providerWire.model !== config.route.model || metadata.providerWire.protocol !== config.route.protocol
+      || metadata.providerWire.reasoningEffort !== config.route.reasoningEffort) {
+      throw new Error('Policy trial changed the frozen actual provider/model/reasoning/transport route')
+    }
     const read = count(row.cacheReadTokens ?? 0); const write = count(row.cacheWriteTokens ?? 0)
     totalInputTokens += count(row.inputTokens) + read + write
     outputTokens += count(row.outputTokens); cacheReadTokens += read; cacheWriteTokens += write
     latencyMs += metadata.latencyMs
-    const amount = row.providerCostAmount ?? row.estimatedCostAmount
-    const currency = row.providerCostAmount !== null ? row.providerCostCurrency : row.estimatedCostCurrency
+    const amount = config.billingBasis === 'provider_charge' ? row.providerCostAmount : row.estimatedCostAmount
+    const currency = config.billingBasis === 'provider_charge' ? row.providerCostCurrency : row.estimatedCostCurrency
     if (config.measurementMode === 'priced') {
       if (amount === null || currency !== config.currency) throw new Error('Comparable full policy bill is unavailable')
       const cents = Number(amount) * 100
       if (!Number.isFinite(cents) || cents < 0) throw new Error('Invalid actual policy bill')
       costCents += cents
-    } else if (amount !== null) throw new Error('Priced route cannot use a token-only gate')
+    } else if (row.providerCostAmount !== null || row.estimatedCostAmount !== null) throw new Error('Priced route cannot use a token-only gate')
   }
   return { totalInputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, latencyMs,
     costCents: config.measurementMode === 'priced' ? costCents : null, actualWire: true,

@@ -5,6 +5,8 @@ export type ProviderWireReceipt = {
   version: 1
   requestId: string
   protocol: 'openai_chat' | 'messages' | 'responses'
+  model: string
+  reasoningEffort: string
   payloadHash: string
   payloadBytes: number
   messageOrderHash: string
@@ -38,7 +40,12 @@ export const serializeProviderWire = (request: ProviderInvocationRequest,
     }
   }
   visit(body)
+  const reasoning = body.reasoning && typeof body.reasoning === 'object' ? body.reasoning as Record<string, unknown> : {}
+  const thinking = body.thinking && typeof body.thinking === 'object' ? body.thinking as Record<string, unknown> : {}
+  const effort = typeof body.reasoning_effort === 'string' ? body.reasoning_effort
+    : typeof reasoning.effort === 'string' ? reasoning.effort : thinking.type === 'disabled' ? 'none' : 'unspecified'
   const receipt: ProviderWireReceipt = { version: 1, requestId: request.requestId, protocol,
+    model: typeof body.model === 'string' ? body.model : request.model, reasoningEffort: effort,
     payloadHash: hash(serialized), payloadBytes: Buffer.byteLength(serialized, 'utf8'),
     messageOrderHash: hash(messages), toolSchemaHash: hash(tools),
     systemHash: hash(body.system ?? body.instructions ?? leading), cacheHintsHash: hash(cacheControls),
