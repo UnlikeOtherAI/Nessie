@@ -22,7 +22,7 @@ go first. Explicit requests for a checklist, form or artifact are separate
 follow-up cases. Manual controls and synthetic UI fixtures do not change any
 tool's execution status. The original billing-runtime refusal was repaired. Designer inference and setup
 tools now run. After deployed `03b4f698d`, actual DeepSeek main calls and form
-creation pass admission. Three spontaneous parallel helpers failed in root
+creation pass admission. A masked secret card also persisted a synthetic key without its value entering chat. A supplied-data sheet was created and read back; rendered/export checks remain separate. Three spontaneous parallel helpers failed in root
 execution accounting, and subsequent turns fail DeepSeek history replay.
 These are separately recorded defects, not blanket failures of every feature.
 DeepWater cases are deferred at the user's request.

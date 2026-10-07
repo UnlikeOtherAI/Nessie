@@ -644,6 +644,26 @@ before the unchanged Hotel and Packaging requests were sent at 17:22 UTC.
 | Same form request in a fresh conversation | Thread `e86339b4-8679-4020-9114-6f40bf6d5c07`, run `6e7136d5-4210-4597-a046-527d07259b51`, produced card `1fb8a4de-ff56-468c-85cc-0db459dea302`. Empty submission was rejected with a generic error. Fictional property, 600 kg/week, £900/week, Monday/Wednesday/Friday and a no-contact note were saved at 17:38 UTC. Database readback and reload verified the immutable answered card. The generated reply thread then hit the same DeepSeek rejection, so continuation is not a pass. |
 | Packaging's unchanged setup request | Run `92e4d1ee-bfbd-4a40-81eb-3bf46597be17` used selective reference groups and real `agent_tool_catalog` calls, avoiding the former repeated full-reference paging failure. It then timed out during inference before posting a proposal or creating an agent. The ordinary recovery message “Please try again.” was sent separately; it is not a rewritten baseline. |
 
+Further live results at 17:43–18:05 UTC:
+
+| Case | Result |
+| --- | --- |
+| Secure input | Hotel run `f1eb4768-212b-41ef-863d-cb72ce504dc8` found and posted a masked personal-secret card without tool-name coaching. Card `4e82235f-b164-4476-8cf4-7af02c2e504f` resolved at 17:50 UTC; a synthetic noncredential was saved as `WILLOW_HOTELS_TRIAL_KEY`. Readback found active personal metadata, empty ordinary resolution values, zero fixture-value occurrences in the conversation and posting tool receipts. Reload showed “provided” only. The automatic reply again failed DeepSeek history replay. |
+| Packaging recovery and acceptance | Retry run `a608dec1-5424-49e9-966e-b0f935dd9368` posted proposal `58cbf084-377e-445f-9e65-11bee73b47f0`, then created agent `112f16e0-6b4b-4c23-b159-09ca543e1b48` at 17:47:54 while the card was still pending. Acceptance at 17:49:50 triggered `f670a578-4ef3-4561-8e30-c29a6ccf8d7f`, which created duplicate `7a35daf0-b84f-4447-9a92-8ff8a22e81fe` at 17:51:04. Both saved DeepSeek V4 Flash. Root corrected the Designer prompt to suspend on its proposal and reuse previously created setup; live retest remains open. |
+| Linear discovery | Thread `5b2629af-fb95-4d88-840a-5a11dca252b6`, run `4392250a-aba7-421a-b010-3aef99605913`, discovered installed Linear and attempted workspace/team/project reads. All three were refused by the private-context destination boundary. The response reported no writes and offered a long placeholder draft; no login popup or completed Linear action was verified. |
+| Supplied-data spreadsheet | Independent Luna thread `29e984b6-6432-4fd7-a9ee-173230d4c6c1`, run `6f3ed664-7d6a-489b-9143-00f7e025f898`, created a sheet and read its range after recovering from a missing space id. Fictional £250/£220/£275 weekly values and 52 weeks were supplied in the prompt. Artifact/export inspection is pending; this does not establish researched-data quality. |
+| Conversation UI | Opening the secret card's replies initially retained the previous laundry root card; reload corrected it. Packaging's saved agent page Open conversation returned to idle without opening a thread. Both remain tracked with the generic required-field error for a separate rendered-flow repair. |
+
+The exact-team Nessie change is now live: main CI `37659642860` and deploy
+`37662178770` succeeded; API, worker, admin and web report image
+`64aad9507561e286414caadd453236ab86848ffe`. Remember authority follow-up passed
+60 API and 8 client/schema tests with zero skips on Minis. Its integration tree
+matches the tested branch and PR #24 is open; production memory remains disabled.
+
+The fixed Cedar Charge brief was submitted using **Set goal** in fresh thread
+`46bed1a3-f80f-40a0-ac1b-e6ab3ab40180`. Admission, protected requirements and
+lifecycle outcomes are pending observation.
+
 The form request was: “Can you put a short form in this chat so our hotel
 manager can give you the laundry details? Ask about weekly linen volume,
 budget and collection days.” This explicit capability probe is separate from
