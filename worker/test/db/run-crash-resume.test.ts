@@ -182,7 +182,8 @@ const finish = async (
   // queued run and this suite's own per-test topic — `cleanupScope` only knows
   // the run ids it was handed, and a global `LIKE` would match other suites.
   await harnessed.pipeline.pool.query(
-    `DELETE FROM queue_jobs WHERE payload->>'threadId' = $1`,
+    `DELETE FROM queue_jobs WHERE payload->>'threadId' = $1
+     OR (topic = 'run.completion.followup' AND payload->'source'->>'threadId' = $1)`,
     [threadId],
   )
   await harnessed.harnessModule.cleanupScope(
