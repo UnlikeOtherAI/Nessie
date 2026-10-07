@@ -35,6 +35,7 @@ Prompt (verbatim):
 - Concurrent/cross-talk observation: the same thread also showed a separate user message requesting a Packaging Scout and two refusal cards. I did not send that prompt. Root reported another evaluator saw the same thread; browser mutations are paused pending isolation.
 - Recovery route: opened Admin › Agents › Built-in › Agent Designer › Open conversation, which created a separate blank conversation. Agent Designer About reported `No model chosen` before the request.
 - Repeated the exact approved Willow setup prompt once in this distinct thread. Agent Designer replied: “The model provider is overloaded. Please try again in a few minutes.” No agent was created. Stopped without retrying.
+- Infrastructure context from root's separate UI test observation (not from this conversation): DeepSeek UI Test returned HTTP 503 with `Ledger reservation runtime key is unavailable for nessie`. This is recorded as a root-observed infrastructure blocker and does not prove either conversational attempt used DeepSeek V4 Flash.
 
 ### 2. Ask for an input form
 
@@ -90,7 +91,7 @@ Prompt (verbatim):
 ## Findings and defects
 
 - Confirmed working: pending
-- Failed or undiscoverable capabilities: PA refused DeepSeek V4 Flash as unavailable to the account; Agent Designer returned a provider-overloaded response. Agent setup did not run in either path.
+- Failed or undiscoverable capabilities: PA refused DeepSeek V4 Flash as unavailable to the account; Agent Designer returned a provider-overloaded response. Root separately observed the DeepSeek UI Test fail with HTTP 503 because the Ledger reservation runtime key was unavailable for Nessie. Agent setup did not run in either path.
 - Tool execution errors: pending
 - Prompt or product-prompt change requests for root: pending
-- Follow-up evidence needed: verify provider state, successfully create Hotel Operations Scout, and confirm its persisted model before continuing other scenarios.
+- Follow-up evidence needed: after infrastructure repair, successfully create Hotel Operations Scout and confirm its persisted model before continuing other scenarios.
