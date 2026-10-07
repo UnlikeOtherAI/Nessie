@@ -92,11 +92,16 @@ const toProviderConversationMessage = (
   }
 
   if (!isOtherAgent) {
-    return coverProviderInputComponent({ content, role: message.role }, 'conversation', message.contextSourceReceipts)
+    return coverProviderInputComponent({ content, role: message.role,
+      ...(message.role === 'assistant' ? {
+        historicalContext: message.applicationNotice ? 'application_notice' as const : 'assistant' as const,
+      } : {}),
+    }, 'conversation', message.contextSourceReceipts)
   }
 
   const authorName = message.authorAgentName?.trim() || 'Another agent'
-  return coverProviderInputComponent({ content: `${authorName}: ${content}`, role: 'assistant' }, 'conversation',
+  return coverProviderInputComponent({ content: `${authorName}: ${content}`, role: 'assistant',
+    historicalContext: message.applicationNotice ? 'application_notice' : 'assistant' }, 'conversation',
     message.contextSourceReceipts)
 }
 

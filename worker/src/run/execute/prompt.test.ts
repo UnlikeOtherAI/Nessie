@@ -223,12 +223,14 @@ test('other agents\' turns are name-prefixed; the acting agent\'s own turns are 
     (message) => message.role === 'assistant' && message.content === 'I checked the deploy.',
   )
   assert.ok(ownTurn, 'acting agent\'s own turn should be unprefixed')
+  assert.equal(ownTurn.role === 'assistant' && ownTurn.historicalContext, 'assistant')
 
   const otherTurn = messages.find(
     (message) =>
       message.role === 'assistant' && message.content === 'Boron: The migration is still pending.',
   )
   assert.ok(otherTurn, 'other agent\'s turn should be prefixed with its name')
+  assert.equal(otherTurn.role === 'assistant' && otherTurn.historicalContext, 'assistant')
 
   assert.match(systemContent(messages), /prefixed with its author's name/)
 })
