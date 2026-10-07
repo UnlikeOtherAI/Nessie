@@ -34,6 +34,8 @@ const PA_SYSTEM_PROJECT_ID = '00000000-0000-4000-8000-00000000000a'
 const PA_SYSTEM_TEAM_ID = '00000000-0000-4000-8000-00000000000b'
 const OTHER_MESSAGE_ID = '00000000-0000-4000-8000-000000000015'
 const DELETED_MESSAGE_ID = '00000000-0000-4000-8000-000000000016'
+const OTHER_THREAD_ID = '00000000-0000-4000-8000-000000000017'
+const OTHER_THREAD_REPLY_ID = '00000000-0000-4000-8000-000000000018'
 /** The team whose channel root holds the assistant's home (`Project.teamId`). */
 const HOME_TEAM_ID = '00000000-0000-4000-8000-00000000000f'
 const SYSTEM_AGENT_ID = '09a86284-7325-5194-8163-0b5d813407f6'
@@ -229,7 +231,10 @@ runDatabaseTest('consolidation reads the exact committed reply after the run cut
       at: `2026-05-31T09:59:${String(index + 1).padStart(2, '0')}.000Z`,
       deleted: null,
     }))
-    for (const row of [
+    const rows: Array<{
+      id: string; key: string | null; content: string; at: string
+      deleted: string | null; threadId?: string
+    }> = [
       { id: messages[0]!.id, key: null, content: 'Earlier request', at: '2026-05-31T09:58:00.000Z', deleted: null },
       { id: messages[1]!.id, key: 'run-reply:prior-run', content: 'Earlier answer', at: '2026-05-31T09:59:00.000Z', deleted: null },
       ...fillerRows,
@@ -237,13 +242,17 @@ runDatabaseTest('consolidation reads the exact committed reply after the run cut
         content: 'This run’s answer', at: '2026-05-31T10:00:01.000Z', deleted: null },
       { id: OTHER_MESSAGE_ID, key: null, content: 'Later unrelated answer',
         at: '2026-05-31T10:00:02.000Z', deleted: null },
+      { id: OTHER_THREAD_REPLY_ID, key: `run-reply:${SOURCE_RUN_ID}`,
+        content: 'Another thread’s answer', at: '2026-05-31T10:00:04.000Z',
+        deleted: null, threadId: OTHER_THREAD_ID },
       { id: DELETED_MESSAGE_ID, key: null, content: 'Deleted correction',
         at: '2026-05-31T09:59:30.000Z', deleted: '2026-05-31T10:00:03.000Z' },
-    ]) {
+    ]
+    for (const row of rows) {
       await pool.query(`INSERT INTO messages
         (id, thread_id, role, content, agent_id, user_id, client_message_id, created_at, deleted_at)
         VALUES ($1::uuid, $2::uuid, $3, $4, $5::uuid, $6::uuid, $7, $8::timestamptz, $9::timestamptz)`,
-      [row.id, THREAD_ID, row.id === messages[0]!.id ? 'user' : 'assistant', row.content,
+      [row.id, row.threadId ?? THREAD_ID, row.id === messages[0]!.id ? 'user' : 'assistant', row.content,
         row.id === messages[0]!.id ? null : PA_AGENT_ID,
         row.id === messages[0]!.id ? USER_ID : null, row.key, row.at, row.deleted])
     }
@@ -251,9 +260,16 @@ runDatabaseTest('consolidation reads the exact committed reply after the run cut
     assert.equal(tail.length, 12)
     assert.ok(tail.some((message) => message.id === messages[0]!.id))
     assert.ok(tail.some((message) => message.content === 'This run’s answer'))
-    assert.ok(!tail.some((message) => message.id === OTHER_MESSAGE_ID || message.id === DELETED_MESSAGE_ID))
+    assert.ok(!tail.some((message) => [OTHER_MESSAGE_ID, DELETED_MESSAGE_ID, OTHER_THREAD_REPLY_ID]
+      .includes(message.id)))
     assert.deepEqual(selectConsolidationCandidates(runContext, tail, [])[0]?.sourceMessageIds,
       [messages[0]!.id, '00000000-0000-4000-8000-000000000014'])
+
+    await pool.query('INSERT INTO message_basis_scopes (message_id) VALUES ($1::uuid)',
+      ['00000000-0000-4000-8000-000000000014'])
+    const restrictedTail = await loadThreadTail(runContext, 12, { pool })
+    assert.ok(!restrictedTail.some((message) => message.content === 'This run’s answer'))
+    assert.deepEqual(selectConsolidationCandidates(runContext, restrictedTail, []), [])
   } finally {
     await pool.end()
   }
