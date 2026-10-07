@@ -82,6 +82,33 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const usage = await prisma.tokenLedgerEvent.findMany({ where: { runId: assignment.targetRunId },
       select: { model: true, metadata: true } })
     assert(usage.length > 0)
+    const returnedReceipt = (await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } }))
+      .workerResult as { usage: unknown[]; retainedEvidence: Array<{
+        evidenceId: string; runId: string; contextKey: string
+      }>; retainedEvidenceCount: number }
+    assert.equal(returnedReceipt.usage.length, usage.length, 'returned usage includes the entire ended worker')
+    assert(returnedReceipt.retainedEvidence.length > 0 && returnedReceipt.retainedEvidence.length <= 16)
+    assert(returnedReceipt.retainedEvidenceCount >= returnedReceipt.retainedEvidence.length)
+    const queuedReturn = await prisma.queueJob.findFirstOrThrow({ where: {
+      topic: 'run.execute', payload: { path: ['runId'], equals: returned.id },
+    } })
+    const returnedPayload = RunExecuteJobPayloadSchema.parse(queuedReturn.payload)
+    const { loadRunContext } = await import('../../src/run/execute/run-context.js')
+    const parentContext = await loadRunContext(prisma, returnedPayload)
+    assert(parentContext)
+    const { readReturnedWorkerEvidence } = await import('../../src/run/execute/returned-worker-evidence.js')
+    const { authorizeContextSources } = await import('../../src/run/execute/context-source-authority.js')
+    const evidenceId = returnedReceipt.retainedEvidence[0]!.evidenceId
+    const readInput = { deps: pipeline.deps, payload: returnedPayload, context: parentContext,
+      assignmentId: assignment.id, evidenceId, authorize: (receipts: Parameters<typeof authorizeContextSources>[3]) =>
+        authorizeContextSources(pipeline.deps, returnedPayload, parentContext, receipts) }
+    assert.equal(typeof await readReturnedWorkerEvidence(readInput), 'object')
+    await assert.rejects(readReturnedWorkerEvidence({ ...readInput, evidenceId: randomUUID() }),
+      /not returned by this worker/)
+    await assert.rejects(readReturnedWorkerEvidence({ ...readInput, assignmentId: randomUUID() }), /unavailable/)
+    await assert.rejects(readReturnedWorkerEvidence({ ...readInput, payload: { ...returnedPayload,
+      actorContext: { ...returnedPayload.actorContext, tenant: { ...returnedPayload.actorContext.tenant,
+        teamId: randomUUID() as typeof returnedPayload.actorContext.tenant.teamId } } } }), /selected team changed/)
     const taskUsage = usage.filter(row => !(row.metadata as { utilityPurpose?: string } | null)?.utilityPurpose)
     assert(taskUsage.length > 0, 'the task itself must have physical provider usage')
     assert(taskUsage.every(row => row.model === 'parent-selected-model'))
@@ -102,6 +129,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const { loadAgentSpecialistGraph } = await import('@nessie/team-admin')
     const graph = await loadAgentSpecialistGraph(prisma, seeded.payload.actorContext, scope.agentId,
       { rootRunId: seeded.runId })
+    assert.equal(graph.nodes.find(node => node.agentId === assignment.targetAgentId)?.model, 'parent-selected-model',
+      'worker graph model describes admitted execution rather than mutable settings')
     assert.equal(graph.nodes.filter(node => node.agentId === scope.agentId).length, 1)
     assert.equal(graph.nodes.find(node => node.agentId === scope.agentId)?.runId, seeded.runId,
       'a same-principal helper cannot replace the coordinator node run')
@@ -109,6 +138,15 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const projected = graph.assignments.find(row => row.invocationId === same.id)
     assert.equal(projected?.worker?.resultState, 'partial')
     assert.equal(projected?.runId, sameRun.id)
+    await prisma.agentDelegation.update({ where: { id: assignment.id }, data: { status: 'working' } })
+    const working = await loadAgentSpecialistGraph(prisma, seeded.payload.actorContext, scope.agentId,
+      { rootRunId: seeded.runId })
+    assert.equal(working.assignments.find(row => row.invocationId === assignment.id)?.worker?.resultState, null,
+      'a model report cannot display completion before physical worker settlement')
+    await prisma.agentDelegation.update({ where: { id: assignment.id }, data: { status: 'failed' } })
+    const failed = await loadAgentSpecialistGraph(prisma, seeded.payload.actorContext, scope.agentId,
+      { rootRunId: seeded.runId })
+    assert.equal(failed.assignments.find(row => row.invocationId === assignment.id)?.worker?.resultState, 'blocked')
   } finally {
     const runs = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId } },
       select: { id: true } })

@@ -46,7 +46,10 @@ export type ToolExecutionResult = {
 // What the agentic loop receives back from a tool call: a settled result, never
 // a throw. Lives here rather than in `tools.ts` so the per-domain dispatchers
 // can type themselves without importing the main dispatcher.
+export type WorkerEvidenceReceipt = { runId: string; contextKey: string; refs: string[]; count: number }
+
 export type AgenticToolResult = {
+  workerEvidence?: WorkerEvidenceReceipt
   /** Transient pre-presentation text, committed only through the current work's source-gated evidence writer. */
   originalOutputs?: string[]
   acknowledgeDelivery?: () => void
