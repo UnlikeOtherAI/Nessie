@@ -1,3 +1,4 @@
+import { createIsolatedWorkerContextController } from './isolated-worker-context.js'
 import { reserveRootToolCall } from '@nessie/team-admin'
 import type { RunExecutionAgentLoopInput } from './agent-loop-contract.js'
 import { CONTEXT_VIEW_TOOL, contextViewDescriptor, createRunContextController } from './context-controller.js'
@@ -232,6 +233,8 @@ export const runExecutionAgentLoop = async (
       )
 
   const executeInlineWorker = createInlineWorkerExecutor({
+    createWorkerContext: workerKey => createIsolatedWorkerContextController(deps, payload, context, {
+      workerKey, inference: input.inference }),
     contextWindowTokens: context.run.modelContextWindowTokens,
     authorize: authorizeSubAgentTool,
     builtin: builtinToolExecutor,
@@ -302,7 +305,7 @@ export const runExecutionAgentLoop = async (
     if (toolName === 'react') {
       input.onReacted?.()
     }
-    const inlineResult = await executeInlineWorker(toolName, args, signal)
+    const inlineResult = await executeInlineWorker(toolName, args, signal, toolCallId)
     if (inlineResult) return inlineResult
     if (mcpExposedNames.has(toolName)) {
       return input.mcpToolset.dispatch(toolName, args, toolCallId)
