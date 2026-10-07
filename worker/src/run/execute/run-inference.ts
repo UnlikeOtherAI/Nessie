@@ -438,7 +438,9 @@ export const createRunInference = (
         rootRunId, invocationId: reservationId, status: 'unknown',
       })
       if (error instanceof Error) {
-        error.message = redactDetectedSecrets(error.message).slice(0, 2_000)
+        Object.defineProperty(error, 'message', {
+          configurable: true, value: redactDetectedSecrets(error.message).slice(0, 2_000), writable: true,
+        })
         if (rootRunId && reserved) Object.assign(error, { rootInferenceUsageUnknown: true })
         const failure = error as Error & { invocation?: InvocationRecord }
         if (failure.invocation) {

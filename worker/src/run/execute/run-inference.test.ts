@@ -226,6 +226,37 @@ test('a local-device pin cannot fall through to the Ledger provider resolver', a
   )
 })
 
+test('a local timeout keeps its classification and unknown liability after secret redaction', async () => {
+  const { createRunInference } = await import('./run-inference.js')
+  const { callInferenceWithRetry } = await import('../inference-retry.js')
+  const secret = `sk-${'x'.repeat(48)}`
+  const timeout = new DOMException(`Local request timed out ${secret}`, 'TimeoutError')
+  let dispatches = 0
+  const timedOutDeps = Object.create(deps) as ExecutionDependencies
+  Object.defineProperty(timedOutDeps, 'atRestEncryptionKeyRing', { get: () => {
+    dispatches += 1
+    throw timeout
+  } })
+  const inference = createRunInference(timedOutDeps, payload, context, {
+    budgetModelOverride: null,
+    local: { binding: { bindingId: 'local-binding', hostEpoch: 1, hostId: 'host',
+      manifestDigest: 'a'.repeat(64), modelName: 'only-local', numCtx: 8192, revision: 1 }, runFence: 'fence' },
+    subscription: null, thinkingRecorder: {} as ThinkingRecorder, utilityModel: null,
+  })
+  const messages = [coverProviderInputComponent({ content: 'Connection check.', role: 'user' }, 'direct_prompt')]
+  await assert.rejects(callInferenceWithRetry(messages, input => inference.runMain(input, []),
+    { remaining: 6, total: 6 }, 1000), error => {
+    assert.equal(error, timeout)
+    assert.equal(timeout.name, 'TimeoutError')
+    assert.match(timeout.message, /Local request timed out/)
+    assert(!timeout.message.includes(secret))
+    assert.equal((timeout as Error & { rootInferenceUsageUnknown?: boolean }).rootInferenceUsageUnknown, true)
+    return true
+  })
+  assert.equal(dispatches, 1, 'unknown liability must not dispatch a retry')
+  assert.equal((localTechnicalBudget.reservations.at(-1) as { state: string }).state, 'unknown')
+})
+
 test('a revoked retained source fences task workers before local credential dispatch', async () => {
   const { createRunInference } = await import('./run-inference.js')
   let checks = 0
