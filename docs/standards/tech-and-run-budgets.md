@@ -759,6 +759,10 @@ Crash-takeover fixtures also hold the outstanding provider receipt explicitly:
 the first takeover receives the existing delayed queue retry without dispatch,
 and only confirmed settlement permits the next attempt against the same root.
 An unavailable receipt retains its full unknown liability and fails closed.
+Native timeout and cancellation errors retain their classification while their
+messages are redacted. A getter-only `DOMException.message` must not replace the
+original timeout with a secondary handler error; unknown usage still prevents
+another physical inference request.
 The database crash-resume suite verifies this alongside once-only first inference
 and tool effects; elapsed mock latency alone does not prove that boundary.
 
