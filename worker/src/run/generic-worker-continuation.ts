@@ -41,7 +41,7 @@ export const extendGenericWorkerAssignment = async (
       resumeActorContext: AuthorizedActionContextSchema.parse(record.actorContext),
       queueKeyPrefix: 'run:worker-capability',
       eventPayload: { workerAssignmentId: record.id, capabilityIds: extended.capabilityIds,
-        previousWorkerReceipt: record.workerResult },
+        ...(record.workerResult === null ? {} : { previousWorkerReceipt: record.workerResult }) },
       entitledToClaim: async () => {
         await revalidateSpecialist(tx as unknown as PrismaClient, record)
         await assertDelegationLineageReadable(tx as unknown as PrismaClient, record, delegationLineage(record))
