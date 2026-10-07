@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName } from '../../../primitives/icons'
-import { SectionLabel } from '../../../primitives/SectionLabel'
+import { HelpRail, HelpRailGuideLink, HelpRailSection, HelpRailTerms } from '../../../shared/HelpRail'
 
 // The same capabilities the run launcher offers, in the words a first-time
 // reader used when asked what they thought each one meant.
@@ -21,25 +21,15 @@ type ComputersHelpRailProps = {
 }
 
 /**
- * The side column: what a computer is for, who decides what it may do, how it
- * connects, what the status words mean. On a wide screen it slides in beside
- * the content and pushes it; where the page cannot give up the width it slides
- * over the content as a drawer. The help icon at the right end of the
- * tab-strip row brings it back once closed.
+ * What a computer is for, who decides what it may do, how it connects, and
+ * what the status words mean. The shared HelpRail owns the heading, controls
+ * and sections; HelpRailLayout places it beside the whole page or in a drawer.
  */
 export const ComputersHelpRail = ({ guideHref, onClose }: ComputersHelpRailProps) => {
   const { t } = useTranslation('computersHome')
   return (
-    <aside aria-labelledby="computers-help-heading" className="grid content-start gap-6">
-      <div className="flex items-center justify-between gap-2">
-        <SectionLabel as="h2" id="computers-help-heading" size="sm">{t('help.title')}</SectionLabel>
-        <button aria-label={t('help.hide')} className="admin-button admin-button-secondary !px-2 !py-1" onClick={onClose}
-          type="button">
-          <Icon name="x" size="sm" />
-        </button>
-      </div>
-      <div className="grid gap-3">
-        <SectionLabel as="div" size="sm">{t('help.canDo.title')}</SectionLabel>
+    <HelpRail id="computers-help-heading" onClose={onClose}>
+      <HelpRailSection title={t('help.canDo.title')}>
         <ul className="grid gap-2.5">
           {CAN_DO.map((item) => (
             <li className="flex items-start gap-2.5 text-sm text-[color:var(--tx2)]" key={item.key}>
@@ -51,31 +41,15 @@ export const ComputersHelpRail = ({ guideHref, onClose }: ComputersHelpRailProps
             </li>
           ))}
         </ul>
-      </div>
-      <div className="grid gap-2">
-        <SectionLabel as="div" size="sm">{t('help.decides.title')}</SectionLabel>
-        <p className="text-sm text-[color:var(--tx2)]">{t('help.decides.body')}</p>
-      </div>
-      <div className="grid gap-2">
-        <SectionLabel as="div" size="sm">{t('help.connects.title')}</SectionLabel>
-        <p className="text-sm text-[color:var(--tx2)]">{t('help.connects.body')}</p>
-      </div>
-      <div className="grid gap-2">
-        <SectionLabel as="div" size="sm">{t('help.words.title')}</SectionLabel>
-        <dl className="grid gap-1.5 text-sm text-[color:var(--tx2)]">
-          {WORDS.map((word) => (
-            <div key={word}>
-              <dt className="inline font-medium text-[color:var(--tx)]">{t(`presence.${word}.label`)}</dt>{' '}
-              <dd className="inline">{t(`help.words.${word}`)}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-      <a className="inline-flex items-center gap-1.5 text-sm text-[color:var(--lnk)] hover:underline" href={guideHref}
-        rel="noreferrer" target="_blank">
-        {t('help.guide')}
-        <Icon name="arrowUpRight" size="sm" />
-      </a>
-    </aside>
+      </HelpRailSection>
+      <HelpRailSection title={t('help.decides.title')}>{t('help.decides.body')}</HelpRailSection>
+      <HelpRailSection title={t('help.connects.title')}>{t('help.connects.body')}</HelpRailSection>
+      <HelpRailSection title={t('help.words.title')}>
+        <HelpRailTerms terms={WORDS.map((word) => ({
+          meaning: t(`help.words.${word}`), term: t(`presence.${word}.label`),
+        }))} />
+      </HelpRailSection>
+      <HelpRailGuideLink href={guideHref} />
+    </HelpRail>
   )
 }
