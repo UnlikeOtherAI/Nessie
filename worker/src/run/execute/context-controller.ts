@@ -1,6 +1,6 @@
 import { fenceUntrusted } from '@deep/agent'
 import { listReturnedWorkerEvidence, readReturnedWorkerEvidence } from './returned-worker-evidence.js'
-import { listInheritedContextEvidence, readInheritedContextEvidence } from './inherited-context-evidence.js'
+import { listInheritedContextEvidence, readInheritedContextEvidence, readInheritedContextEvidenceEnvelope } from './inherited-context-evidence.js'
 import { goalRevisionReceipt, retainGoalRevisionArchives } from './context-goal-archive.js'
 import { loadRunContextPolicy } from './context-policy-store.js'
 import {
@@ -246,16 +246,17 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     return result
   }
   const inlineEvidenceScope = async (parentEvidenceId: string) => {
+    const outer = await readInheritedContextEvidenceEnvelope({ prisma: deps.prisma,
+      runId: context.run.id, contextKey, scope, evidenceId: parentEvidenceId,
+      authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
     const parent = z.object({ toolCallId: z.string(), workerEvidence: z.object({ runId: z.string(),
       contextKey: z.string(), refs: z.array(z.string()).max(16), count: z.number().int().nonnegative() }) })
-      .parse(await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
-        evidenceId: parentEvidenceId,
-        authorize: receipts => authorizeContextSources(deps, payload, context, receipts) }))
-    if (parent.workerEvidence.runId !== context.run.id
+      .parse(outer.value)
+    if (parent.workerEvidence.runId !== outer.runId
       || parent.workerEvidence.contextKey !== `inline:${hashJsonValue(parent.toolCallId)}`) {
       throw new ContextDurabilityError('Evidence was not returned by this inline worker')
     }
-    return { runId: context.run.id, contextKey: parent.workerEvidence.contextKey }
+    return { runId: outer.runId, contextKey: parent.workerEvidence.contextKey }
   }
   const resolveEvidence = async (evidenceId: string,
     route: { assignmentId?: string; parentEvidenceId?: string },

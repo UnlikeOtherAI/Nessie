@@ -215,7 +215,8 @@ export const startRoomHarness = async (options: {
       orderBy: { createdAt: 'desc' },
       include: { basisScopes: true, disclosureSources: true },
     })
-    return { posted, runId, triggerMessageId: run.triggerMessageId, sent: requests.join('\n') }
+    return { posted, runId, triggerMessageId: run.triggerMessageId, sent: requests.join('\n'),
+      requests: [...requests] }
   }
 
   return {
