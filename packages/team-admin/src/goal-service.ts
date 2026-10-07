@@ -12,6 +12,7 @@ import { completionProblems, goalView, parseGoalMetadata } from './goal-policy.j
 import { goalBudgetBlocker, admitInitialGoalBudget } from './goal-budget.js'
 import { enqueueGoalDispatch } from './goal-dispatch-events.js'
 import { stopOutcomeJob } from './outcome-job-lifecycle.js'
+import { resumeGoalPausedHelpers } from './run-resume-core.js'
 
 export const lockGoal = (tx: Prisma.TransactionClient, owner: GoalOwner) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:${owner.kind}:${owner.id}`}, 0))`
@@ -225,5 +226,10 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     }
   })
   if (input.action === 'stop' && owner.kind === 'outcome_job') await stopOutcomeJob(prisma, context, row.id)
+  if (input.action === 'resume') {
+    const current = await readGoalRow(prisma, owner)
+    const goal = parseGoalMetadata(current.goalMetadata)
+    if (goal) await resumeGoalPausedHelpers(prisma, { goalBudgetRootRunId: goal.budgetRootRunId, actorContext: context })
+  }
   return getGoal(prisma, context, owner)
 }
