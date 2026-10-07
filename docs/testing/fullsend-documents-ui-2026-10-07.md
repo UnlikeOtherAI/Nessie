@@ -5,7 +5,7 @@
 Supporting production UI evidence plus a separately sourced, read-only
 production persistence check recorded below. This does not complete an
 agent-authored research workflow or close the primary acceptance items in
-[`fullsend-production-evaluation-2026-10-07.md`](fullsend-production-evaluation-2026-10-07.md).
+[`fullsend-production-evaluation-2026-10-07/overview.md`](fullsend-production-evaluation-2026-10-07/overview.md).
 All entered supplier names and figures were synthetic and explicitly labelled
 fictional for UI testing. No prompts were sent to a model, no external service
 was contacted, and no existing draft was changed.
