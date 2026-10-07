@@ -63,6 +63,7 @@ export const cloneAgentRecord = async (
       agentKind: true,
       delegationMode: true,
       effort: true,
+      contextStrategy: true,
       model: true,
       name: true,
       organizationId: true,
@@ -109,6 +110,7 @@ export const cloneAgentRecord = async (
   // owner-only home atomically instead of silently widening its visibility.
   return createAgentRecord(prisma, {
     effort: source.effort,
+    contextStrategy: source.contextStrategy === 'agent_managed' ? 'agent_managed' : 'standard',
     model: clonesSubscription || clonesLocalInference ? undefined : source.model ?? undefined,
     name: `${source.name} (copy)`,
     organizationId: source.organizationId,

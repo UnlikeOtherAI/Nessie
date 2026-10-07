@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import {
   AgentEffortSchema,
+  AgentContextStrategySchema,
   AgentInstallToolSchema,
   AgentListingModelHintSchema,
   AgentStoreGrantNeedSchema,
@@ -49,6 +50,7 @@ const SnapshotAppSchema = z.object({
 
 export const AgentSnapshotConfigSchema = z.object({
   effort: AgentEffortSchema,
+  contextStrategy: AgentContextStrategySchema.default('standard'),
   /** A wish: the installing side keeps its owner-or-admin gate on it. */
   todosEnabled: z.boolean(),
   voiceName: z.string().min(1).max(64).nullable(),

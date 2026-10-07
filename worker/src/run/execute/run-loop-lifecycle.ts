@@ -1,4 +1,5 @@
 import type { InvocationRecord } from '@nessie/runtime'
+import { ContextDurabilityError } from './context-state-store.js'
 import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { AgenticLoopInput } from '../agentic-loop-types.js'
 import { runContextCompaction } from '../context-compaction.js'
@@ -202,13 +203,13 @@ export const createRunLoopLifecycle = (
       onBudgetExhausted: async (reason) => {
         console.warn(`[worker] Agentic loop budget exhausted: ${reason} for run ${context.run.id}`)
       },
-      // The writer says whether the state actually became durable; the loop has
-      // nothing to do with the answer beyond not proceeding as if it had (the
-      // per-iteration fence probe below is what stops a fenced-out execution),
-      // and the writer has already said so in the log.
+      // A model-facing context edit is durable only with its matching transcript.
+      // Refuse progression when the lease or storage write cannot prove that.
       onCheckpoint: async (state) => {
         await persistCurrentRunBasis(deps.prisma, context)
-        await input.crashCheckpoint.write(state)
+        if (!await input.crashCheckpoint.write(state)) {
+          throw new ContextDurabilityError('The working transcript could not be checkpointed')
+        }
       },
     },
   }

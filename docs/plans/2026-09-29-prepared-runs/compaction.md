@@ -206,3 +206,9 @@ scripted decider by item id, and once with a decider that times out, so
 every rung is walked without Jev on the wire; the mock-LLM harness has no Jev
 and proves only the fallback. Real Jev quality is what the shadow gate
 measures.
+
+The [goals/context plan](../2026-10-07-goals-context-and-learning.md) and
+[working-context standard](../../standards/working-context.md) own exact protected
+assignment admission, working-view edits, evidence retention and strategy pins
+overlapping this seam. Existing preparation, memory and source authority remain
+owned here; compaction does not replace those contracts.

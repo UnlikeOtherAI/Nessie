@@ -363,7 +363,7 @@ and `docs/standards/personal-assistant-tools.md` for the two new verbs.
 | Who may drive | `packages/browser-cloud/src/session-control.ts` (`userMayClaimCloudBrowserSessionControl`, `isPrivateBrowserHome`) |
 | The presenter | `api/src/services/agent-cards.ts` (`presentAgentCard`, :132-229) |
 | A person resumes an agent's browser | `POST /api/threads/:threadId/agents/:agentId/browser/resume`; ends with `DELETE /api/browser-sessions/:sessionId` |
-| Resume of a parked run | `api/src/services/run-resume-core.ts` (:169-216) |
+| Resume of a parked run | `packages/team-admin/src/run-resume-core.ts` (:169-216) |
 | The secret destinations | `api/src/services/agent-card-secret-placement.ts` (`resolveAgentCardSecretPlacements` :113-337 — a new kind goes **before** the connector fall-through — and `storeAgentCardSecrets` :340-470) |
 | The page channel and typing | `packages/browser-cloud/src/target-page.ts` (`PAGE_COMMANDS`), `browser-actions.ts` (`observeBrowser` :95, `type` = `DOM.focus` + one `Input.insertText` :163-166, `renderObservation` :211-227) |
 | The session lock | `withCloudBrowserSessionControlLock` (`session-control.ts`) |

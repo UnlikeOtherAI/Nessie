@@ -1,3 +1,5 @@
+import type { AgentContextStrategy } from '@nessie/schemas'
+
 import { randomUUID } from 'node:crypto'
 import { randomInt } from 'node:crypto'
 
@@ -110,6 +112,7 @@ export type CreateAgentRecordInput = {
   agentKind?: 'personal_assistant' | 'shared'
   avatarAttachmentId?: string
   avatarBackgroundColor?: AgentAvatarBackgroundColor
+  contextStrategy?: AgentContextStrategy
   effort?: AgentEffort
   defaultRunCreditCap?: string | null
   model?: string
@@ -250,6 +253,7 @@ export const createAgentRecord = async (
     avatarBackgroundColor: input.avatarBackgroundColor ?? randomAgentAvatarBackgroundColor(),
     delegationMode: 'none',
     effort: input.effort ?? 'medium',
+    contextStrategy: input.contextStrategy ?? 'standard',
     defaultRunCreditCap: input.defaultRunCreditCap === undefined
       ? undefined : input.defaultRunCreditCap === null
         ? null : new Prisma.Decimal(input.defaultRunCreditCap),

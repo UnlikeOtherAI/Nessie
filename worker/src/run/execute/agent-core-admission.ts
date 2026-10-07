@@ -222,6 +222,7 @@ export const admitRunAgentCore = async (input: {
             },
           },
           sourceContentHash: true,
+          versionNumber: true,
         },
       },
     },
@@ -264,6 +265,8 @@ export const admitRunAgentCore = async (input: {
     if (source.sourceContentHash !== snapshot.version.sourceContentHash) {
       throw new Error(`Core snapshot ${snapshot.role} no longer matches its approved version`)
     }
+    consumedSources.recordAdmittedVersion?.({ kind: 'knowledge_version', id: snapshot.version.id,
+      version: String(snapshot.version.versionNumber), hash: snapshot.version.sourceContentHash })
     return { markdown: source.content, role: snapshot.role, versionId: snapshot.version.id }
   }))
   const estimate = estimateAgentCoreTokens(coreDocuments)

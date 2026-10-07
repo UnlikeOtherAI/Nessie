@@ -1,27 +1,22 @@
-import { reserveGoalToolCall } from '@nessie/team-admin'
+import { reserveRootToolCall } from '@nessie/team-admin'
+import type { RunExecutionAgentLoopInput } from './agent-loop-contract.js'
+import { CONTEXT_VIEW_TOOL, contextViewDescriptor, createRunContextController } from './context-controller.js'
+import { retainRunToolEvidence } from './context-tool-evidence.js'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   TOOL_CATALOG_NAME,
-  type CatalogGuide,
-  type InvocationRecord,
-  type ProviderMessage,
 } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { runAgenticLoop, type BudgetLimits, type LoopResult } from '../agentic-loop.js'
+import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
 import { WIND_DOWN_FRACTION } from '../loop-budget.js'
-import type { LoopResumeState } from '../loop-resume.js'
-import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, restoreRunCatalog } from '../tool-catalog-adapter.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
 import { createInlineWorkerExecutor, inlineWorkerTimeoutMs } from './inline-workers.js'
 import { meterDelegationInlineTool } from '../delegation/inference.js'
-import type { ExecutorToolset } from '../executor-toolset.js'
 import { createDelegateGate } from '../run-budget.js'
-import type { McpToolset } from '../mcp-toolset.js'
-import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildBrowserActApprovalHook } from '../browser-cloud/act-approval-gate.js'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
@@ -37,8 +32,6 @@ import { reviewProposedToolAction } from './auto-review.js'
 import { createExecutorToolExecution } from './executor-tool-execution.js'
 import { fileServiceFor } from '../file-service.js'
 import { createToolImageInference } from './tool-image-inference.js'
-import type { RunInference } from './run-inference.js'
-import type { ThinkingRecorder } from './thinking-recorder.js'
 import { createToolProgressDescriber } from './tool-progress.js'
 import { createToolEffectLedger, externalDispatchPredicate } from './tool-effect-ledger.js'
 import {
@@ -51,64 +44,13 @@ export const runExecutionAgentLoop = async (
   deps: ExecutionDependencies,
   payload: RunExecuteJobPayload,
   context: RunContext,
-  input: {
-    allowedToolIds: Set<string>
-    budget: BudgetLimits
-    // Fraction of the input price a cache read costs on this run's model
-    // (resolved once per run in run-job). Cache reads are metered at this
-    // weight against the token budget instead of at full input price.
-    cacheReadWeight: number
-    // Mid-run org-`Budget` probe (throttled by its factory in budget-gate.ts).
-    checkBudgetBlocked: () => Promise<boolean>
-    /**
-     * Where the loop's working state goes at every safe boundary, so a run
-     * whose worker dies is resumed in place. See `crash-checkpoint.ts`.
-     */
-    crashCheckpoint: CrashCheckpointWriter
-    deepWaterHandoffGuard: DeepWaterHandoffGuard
-    /** The queue's per-job abort signal; a drain stops the loop through it. */
-    drainSignal?: AbortSignal
-    /** State from this run's own crash checkpoint, when it is being resumed. */
-    resumeState?: LoopResumeState
-    executorToolset: ExecutorToolset
-    /**
-     * D3 identity-tool admission, resolved once at run setup. Empty for every
-     * ordinary run; a non-empty set means a DM-homed global agent on its own
-     * home DM, on an interactive turn from a live human requester.
-     */
-    identityToolIds: ReadonlySet<string>
-    projectDelegatedToolIds: ReadonlySet<string>
-    projectOperatorToolIds: ReadonlySet<string>
-    liveRequester: boolean
-    initialMessages: ProviderMessage[]
-    catalogGuides?: readonly CatalogGuide[]
-    catalogGuideSourceUserId?: string | null
-    inference: RunInference
-    /** DeepWater turns retain their own recovery matrix and never suspend. */
-    isHandoffTurn: boolean
-    // Caller-owned accumulator: every main-loop, sub-agent AND compaction
-    // invocation is pushed here live, so the run's spend is attributable even if
-    // the loop throws before returning (see run-job's failure path).
-    invocationSink: InvocationRecord[]
-    mcpToolset: McpToolset
-    /** Called when the run reacts, so the terminal path knows it already spoke. */
-    onReacted?: () => void
-    resolvedToolIds: Set<string>
-    selectedOperationIds: ReadonlySet<string> | null
-    // Durable thought log + coalesced live thinking events for the main agent.
-    // A delegate sub-agent's reasoning stays silent; its tool steps get lines.
-    thinkingRecorder: ThinkingRecorder
-    toolPolicy: Record<string, boolean> | null
-    // Wind-down instruction for the main loop, or null to disable (delegate
-    // sub-agents and DeepWater handoff turns; non-interactive runs keep the
-    // silent checkpoint + auto-continue path instead of a chat handover).
-    windDownInstruction: string | null
-  },
+  input: RunExecutionAgentLoopInput,
 ): Promise<LoopResult> => {
   // Run setup may have admitted memory, checkpoint or transcript material after
   // the initial plan record was created. Make that complete basis durable before
   // this loop can write a thought, a tool record, or any model-derived state.
   await persistCurrentRunBasis(deps.prisma, context)
+  const workingContext = await createRunContextController(deps, payload, context)
   const allowedBuiltinDefinitions = BUILTIN_TOOL_DEFINITIONS.filter((definition) =>
     input.resolvedToolIds.has(definition.id),
   )
@@ -119,13 +61,16 @@ export const runExecutionAgentLoop = async (
     additionalGuides: input.catalogGuides,
     selectedOperationIds: input.selectedOperationIds,
   })
+  catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
+    capabilityBrief: 'Maintain exact assignments, inspect the current working view and retrieve retained evidence.',
+    summary: 'Inspect, edit or recover working context', descriptor: contextViewDescriptor(workingContext.strategy === 'agent_managed') }])
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
   const describeTool = createToolProgressDescriber({ catalog, mcpEntries: input.mcpToolset.entries })
   const mcpExposedNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
   const mcpView = { handledNames: mcpExposedNames, dispatch: input.mcpToolset.dispatch }
-  const builtinMetaNames = [TOOL_CATALOG_NAME]
+  const builtinMetaNames = [TOOL_CATALOG_NAME, CONTEXT_VIEW_TOOL]
   const unregisteredToolNames = new Set([
     ...mcpExposedNames,
     ...input.executorToolset.handledNames,
@@ -269,8 +214,9 @@ export const runExecutionAgentLoop = async (
           // unreachable today — it stays correct if that ever changes.)
           // Nor are the project-operator verbs, for the same reason.
           resolvedBuiltinToolIds: input.resolvedToolIds,
-          unregisteredToolNames: new Set([...mcpNames, ...builtinMetaNames]),
+          unregisteredToolNames: new Set([...mcpNames, ...input.executorToolset.handledNames, ...builtinMetaNames]),
           externalContentToolNames: new Set(mcpNames),
+          executorToolNames: input.executorToolset.handledNames,
           mcpEntries: input.mcpToolset.entries,
           maySuspendForApproval: false,
           parentAgentId: context.agent.parentAgentId,
@@ -293,6 +239,8 @@ export const runExecutionAgentLoop = async (
     definitions: allowedBuiltinDefinitions,
     gate: delegateGate,
     inference: input.inference,
+    executorToolset: input.executorToolset,
+    executeExecutorTool,
     invocationSink: input.invocationSink,
     mcpToolset: input.mcpToolset,
     selectedOperationIds: input.selectedOperationIds,
@@ -315,10 +263,12 @@ export const runExecutionAgentLoop = async (
     signal?: AbortSignal,
   ) => {
     signal?.throwIfAborted()
-    if (context.run.goalBudgetRootRunId) await reserveGoalToolCall(deps.prisma, {
-      rootRunId: context.run.goalBudgetRootRunId, runId: context.run.id, toolCallId,
+    await reserveRootToolCall(deps.prisma, {
+      rootRunId: context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id, runId: context.run.id, toolCallId,
       child: Boolean(context.run.delegationRootRunId),
     })
+    if (toolName === CONTEXT_VIEW_TOOL) return { inputSummary: summarizeToolInput(args),
+      ...await workingContext.execute(args, toolCallId) }
     if (toolName === TOOL_CATALOG_NAME) {
       if (args.action === 'open' && args.capabilityId === 'local-computers'
         && typeof args.server === 'string') {
@@ -375,6 +325,7 @@ export const runExecutionAgentLoop = async (
   // run actually offers, so a genuinely unknown name still fails as unknown.
   const isOfferedToolName = (name: string): boolean =>
     name === TOOL_CATALOG_NAME
+    || name === CONTEXT_VIEW_TOOL
     || name === 'react'
     || name === 'delegate'
     || input.resolvedToolIds.has(name)
@@ -416,6 +367,7 @@ export const runExecutionAgentLoop = async (
     runId: context.run.id,
   }, mainDispatch)
 
+  const retainedEffects = retainRunToolEvidence(deps, context, effects)
   // A pressed card button's prepared call runs before the model is asked anything.
   const loopResult = await runAgenticLoop({
     ...preparedLoopInput(prepared, input.inference.decide),
@@ -433,6 +385,16 @@ export const runExecutionAgentLoop = async (
       }
       : {}),
     contextPlan,
+    contextController: { prepare: workingContext.prepare, maintain: (messages, targetTokens) =>
+      workingContext.maintain(messages, targetTokens, async prompt => {
+        const result = await input.inference.runUtility([{ role: 'user', content: prompt }], [])
+        input.invocationSink.push(...result.invocations)
+        return result.outputText
+      }, async messages => {
+        const result = await input.inference.runMain(messages, [], { stream: false })
+        input.invocationSink.push(...result.invocations)
+        return result.outputText
+      }) },
     contextPlanForTools: (schemaTokens) => buildContextPlan({
       model: context.agent.model, toolSchemaTokens: schemaTokens,
       contextWindowTokens: context.run.modelContextWindowTokens,
@@ -444,17 +406,21 @@ export const runExecutionAgentLoop = async (
       invocationSink: input.invocationSink, isHandoffTurn: input.isHandoffTurn,
       thinkingRecorder: input.thinkingRecorder, normalizeToolName,
     }),
-    executeTool: effects.executeTool,
+    executeTool: retainedEffects.executeTool,
     initialMessages: input.initialMessages,
     invocationSink: input.invocationSink,
-    ...(effects.prepareTool ? { prepareTool: effects.prepareTool } : {}),
+    ...(retainedEffects.prepareTool ? { prepareTool: retainedEffects.prepareTool } : {}),
     // The run's tool images are read in only here, per call, from references.
-    runInference: (messages, _captured, options, snapshot) => toolImages.infer((prepareMessages) =>
-      input.inference.runMain(
+    runInference: async (messages, _captured, options, snapshot) => {
+      const active = snapshot ?? catalog.snapshot()
+      await workingContext.assertCapacity(buildContextPlan({ model: context.agent.model,
+        contextWindowTokens: context.run.modelContextWindowTokens, toolSchemaTokens: active.schemaTokens }).availableTokens, 0)
+      return toolImages.infer((prepareMessages) => input.inference.runMain(
         messages,
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,
         { prepareMessages },
-      )),
+      ))
+    },
     // Executor tools go in call order, on their command TTL plus a margin, and
     // a timeout is the TTL's own fatal unknown outcome, never a retriable one.
     dispatchesInOrder: (name) => input.executorToolset.handledNames.has(normalizeToolName(name))

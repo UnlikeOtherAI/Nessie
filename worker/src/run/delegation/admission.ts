@@ -40,6 +40,17 @@ export const admitDelegationRun = async (
         outcomeProfileRevisionId: parent.outcomeProfileRevisionId,
         outcomeModelProvider: parent.outcomeModelProvider,
         outcomeModel: parent.outcomeModel,
+        goalBudgetRootRunId: parent.goalBudgetRootRunId,
+        modelSubscriptionId: parent.modelSubscriptionId,
+        modelSubscriptionEpoch: parent.modelSubscriptionEpoch,
+        modelFundingVersion: parent.modelFundingVersion,
+        modelSubscriptionModel: parent.modelSubscriptionModel,
+        localInferenceBindingId: parent.localInferenceBindingId,
+        localInferenceBindingRevision: parent.localInferenceBindingRevision,
+        localInferenceHostEpoch: parent.localInferenceHostEpoch,
+        localInferenceHostId: parent.localInferenceHostId,
+        localInferenceModelDigest: parent.localInferenceModelDigest,
+        modelContextWindowTokens: parent.modelContextWindowTokens,
       } })
       if (parent.delegationInvocationId) await tx.agentDelegation.updateMany({
         where: {

@@ -151,5 +151,12 @@
     },
     "runTicket": "Spustit jako cíl",
     "amendHint": "O změnu cíle požádejte v této konverzaci."
+  },
+  "workerOutcome": {
+    "complete": "Dokončeno",
+    "partial": "Částečně dokončeno",
+    "blocked": "Blokováno",
+    "waiting": "Čeká na odpověď",
+    "needs_capability": "Potřebuje další schopnost"
   }
 }

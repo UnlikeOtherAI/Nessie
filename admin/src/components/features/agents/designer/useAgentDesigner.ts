@@ -1,3 +1,4 @@
+import type { AgentContextStrategy } from '@nessie/schemas'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { draftKey, useDraft } from '../../../../navigation/useDraft'
 import type { AgentModelOption } from '../../../../lib/api-client'
@@ -16,6 +17,7 @@ import type {
 // the worker applies to `Agent.toolPolicy`.
 const DEFAULT_STATE: AgentFormState = {
   effort: 'medium',
+  contextStrategy: 'standard',
   model: '',
   localInferenceHostId: '',
   localManifestDigest: '',
@@ -52,6 +54,8 @@ const reducer = (state: AgentFormState, action: AgentDesignerAction): AgentFormS
         modelSubscriptionId: action.option.modelSubscriptionId ?? '',
         provider: action.option.provider,
       }
+    case 'set_context_strategy':
+      return { ...state, contextStrategy: action.value }
     case 'set_effort':
       return { ...state, effort: action.effort }
     case 'set_default_run_credit_cap':
@@ -69,7 +73,7 @@ const reducer = (state: AgentFormState, action: AgentDesignerAction): AgentFormS
     case 'set_visibility':
       return { ...state, visibility: action.visibility }
     case 'restore':
-      return { ...action.state, streamingField: null }
+      return { ...action.state, contextStrategy: action.state.contextStrategy ?? 'standard', streamingField: null }
     case 'set_streaming':
       return { ...state, streamingField: action.field }
     case 'clear_streaming':
@@ -190,6 +194,9 @@ export const useAgentDesigner = (
     (option: AgentModelOption) => dispatch({ option, type: 'set_model_selection' }),
     [],
   )
+  const setContextStrategy = useCallback(
+    (value: AgentContextStrategy) => dispatch({ type: 'set_context_strategy', value }), [],
+  )
   const setEffort = useCallback(
     (effort: AgentEffortValue) => dispatch({ type: 'set_effort', effort }),
     [],
@@ -275,6 +282,7 @@ export const useAgentDesigner = (
     applyToolCall,
     dispatch,
     setEffort,
+    setContextStrategy,
     setModelSelection,
     setName,
     setRole,
