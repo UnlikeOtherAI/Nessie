@@ -119,6 +119,11 @@ const runTrial = async (prisma: PrismaClient, actor: AgentEditActor, experimentI
 /** Rebuild split gates from frozen fixture programs and immutable ledger receipts after restart. */
 export const verifyContextPolicyExperiment = async (prisma: PrismaClient, actor: AgentEditActor, experimentId: string, requiredSplit?: 'dev') => {
   const { experiment, config, fixtures } = await loadExperiment(prisma, actor, experimentId)
+  const root = await requirePolicyRunReadable(prisma, actor, experiment.rootRunId)
+  const liability = z.object({ reservations: z.array(z.object({ state: z.string() }).passthrough()) }).passthrough().parse(root.goalBudgetState)
+  if (liability.reservations.some(entry => entry.state === 'reserved' || entry.state === 'unknown')) {
+    throw new Error('Experiment still has in-flight or unknown spending liability')
+  }
   const candidateRow = await prisma.agentContextPolicyRevision.findFirstOrThrow({ where: { experimentId } })
   const candidate = ContextPolicySchema.parse(candidateRow.policy)
   if (contextPolicyHash(candidate) !== candidateRow.policyHash) throw new Error('Candidate policy integrity failed')

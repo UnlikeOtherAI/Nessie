@@ -29,6 +29,7 @@ export const readPolicyRunEvidence = async (prisma: PrismaClient, actor: AgentEd
   if (run.id !== rootRunId && run.goalBudgetRootRunId !== rootRunId && run.delegationRootRunId !== rootRunId) {
     throw new Error('Policy trial is outside its admitted budget root')
   }
+  if (policyRevision && run.status !== 'completed') throw new Error('Trial has not completed its durable product outcome')
   if (policyRevision && (run.contextStrategy !== 'agent_managed' || run.contextPolicyRevision !== policyRevision)) {
     throw new Error('Policy trial did not use the exact admitted revision')
   }
