@@ -34,7 +34,7 @@ runDatabaseTest('create_goal binds the live controller before its next model bou
       const context = await loadRunContext(prisma, original.payload)
       assert(context)
       const controller = await createRunContextController(pipeline.deps, original.payload, context)
-      const messages = await controller.prepare([
+      let messages = await controller.prepare([
         cover({ role: 'system', content: 'Follow the admitted task.' }, 'prompt_system'),
         cover({ role: 'user', content: 'Admitted source instructions.' }, 'direct_prompt'),
       ])
@@ -52,6 +52,7 @@ runDatabaseTest('create_goal binds the live controller before its next model bou
         assert.equal(context.run.goalBudgetRootRunId, original.runId)
         const assignment = await loadGoalAssignment(prisma, original.payload.actorContext, view.owner, view.revision)
         const next = await controller.prepare(messages)
+        messages = next
         assert(next.some(message => message.content === assignment.admittedBlocks[0]!.bytes))
         const stored = await readContextView(prisma, original.runId)
         assert(stored?.manifest.blocks.some(block => block.retention === 'protected'
