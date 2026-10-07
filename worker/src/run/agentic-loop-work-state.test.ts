@@ -28,24 +28,22 @@ test('a settled work owner stops spending and captures the terminal view', async
   assert.equal(prepares, 1, 'the existing terminal path persists the closed view')
 })
 
-for (const ownership of ['ordinary chat', 'explicit Goal'] as const) {
-  test(`${ownership} preserves work when the shared root allowance refuses the next inference`, async () => {
-    const stops: string[] = []
-    let persisted = ''
-    const result = await runAgenticLoop({ ...base(),
-      callbacks: { ...base().callbacks, onBudgetExhausted: async reason => { stops.push(reason) } },
-      contextController: { prepare: async messages => { persisted = JSON.stringify(messages); return messages },
-        maintain: async messages => messages },
-      runInference: async () => {
-        throw new GoalBudgetError('GOAL_BUDGET_EXHAUSTED', 'The shared goal execution allowance is exhausted')
-      },
-    })
-    assert.equal(result.exhaustedBudget, 'root_allowance')
-    assert.deepEqual(stops, ['root_allowance'])
-    assert.equal(result.iterations, 1)
-    assert.match(persisted, /Keep the admitted task/)
+test('ordinary chat preserves work when its shared root refuses the next inference', async () => {
+  const stops: string[] = []
+  let persisted = ''
+  const result = await runAgenticLoop({ ...base(),
+    callbacks: { ...base().callbacks, onBudgetExhausted: async reason => { stops.push(reason) } },
+    contextController: { prepare: async messages => { persisted = JSON.stringify(messages); return messages },
+      maintain: async messages => messages },
+    runInference: async () => {
+      throw new GoalBudgetError('GOAL_BUDGET_EXHAUSTED', 'The shared goal execution allowance is exhausted')
+    },
   })
-}
+  assert.equal(result.exhaustedBudget, 'root_allowance')
+  assert.deepEqual(stops, ['root_allowance'])
+  assert.equal(result.iterations, 1)
+  assert.match(persisted, /Keep the admitted task/)
+})
 
 test('unknown shared-root usage remains a failure instead of a continuable budget stop', async () => {
   await assert.rejects(runAgenticLoop({ ...base(), runInference: async () => {
@@ -67,27 +65,39 @@ test('shared root exhaustion during completion review retains the produced answe
   assert.equal(result.finalText, 'I found the packaging requirements.')
 })
 
-for (const ownership of ['ordinary chat', 'explicit Goal'] as const) {
-  test(`${ownership} closes a refused tool batch before the suspended owner can block inference`, async () => {
-    let inferenceCalls = 0
-    const result = await runAgenticLoop({ ...base(),
-      callbacks: { ...base().callbacks, onBudgetExhausted: async () => undefined },
-      runInference: async () => {
-        inferenceCalls += 1
-        return { outputText: 'I checked the available tools.', invocations: [], provider: 'openai',
-          model: 'fixture', correlationId: undefined, requestId: 'root-cap-tool', finishReason: undefined,
-          toolCalls: [{ toolName: 'tool_catalog', arguments: {}, toolCallId: 'catalog-1' }] }
-      },
-      executeTool: async () => {
-        throw new GoalBudgetError('GOAL_TOOL_LIMIT', 'The shared goal tool allowance is exhausted')
-      },
-    })
-    assert.equal(inferenceCalls, 1)
-    assert.equal(result.exhaustedBudget, 'root_allowance')
-    assert.equal(result.finalText, 'I checked the available tools.')
-    assert(result.messages.some(message => message.role === 'tool' && message.toolCallId === 'catalog-1'))
+test('explicit Goal stops after tool-cap suspension with every sibling result closed', async () => {
+  let inferenceCalls = 0
+  let ownerSuspended = false
+  let checksAfterSuspension = 0
+  const result = await runAgenticLoop({ ...base(),
+    callbacks: { ...base().callbacks, onBudgetExhausted: async () => undefined },
+    checkWorkSettled: async () => {
+      if (ownerSuspended) checksAfterSuspension += 1
+      return ownerSuspended
+    },
+    runInference: async () => {
+      inferenceCalls += 1
+      return { outputText: 'I checked the available tools.', invocations: [], provider: 'openai',
+        model: 'fixture', correlationId: undefined, requestId: 'root-cap-tool', finishReason: undefined,
+        toolCalls: [
+          { toolName: 'tool_catalog', arguments: {}, toolCallId: 'catalog-1' },
+          { toolName: 'read_status', arguments: {}, toolCallId: 'status-1' },
+        ] }
+    },
+    executeTool: async (toolName) => {
+      if (toolName === 'read_status') return { output: 'status confirmed', inputSummary: 'status', success: true }
+      ownerSuspended = true
+      throw new GoalBudgetError('GOAL_TOOL_LIMIT', 'The shared goal tool allowance is exhausted')
+    },
   })
-}
+  assert.equal(inferenceCalls, 1)
+  assert.equal(checksAfterSuspension, 0, 'the suspended owner cannot turn the stop into a silent completion')
+  assert.equal(result.exhaustedBudget, 'root_allowance')
+  assert.equal(result.finalText, 'I checked the available tools.')
+  assert(result.messages.some(message => message.role === 'tool' && message.toolCallId === 'catalog-1'))
+  assert(result.messages.some(message => message.role === 'tool' && message.toolCallId === 'status-1'
+    && message.content === 'status confirmed'))
+})
 
 test('a tool settling its owner retains its closed exchange without another model request', async () => {
   let settled = false
