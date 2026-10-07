@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { ZodError } from 'zod'
+import { retainToolOriginalOutput, ToolOriginalEvidenceError } from './tool-original-output.js'
 
 import type { AgenticToolResult, ToolExecutionUsage, AgentCardSuspension } from './tool-types.js'
 
@@ -29,8 +30,10 @@ export const MAX_RAW_BODY_CHARS = 12_000
 /** Final chokepoint: applied to every tool result before it enters context. */
 export const MAX_TOOL_RESULT_CHARS = 32_000
 
-export const truncate = (value: string, maxLength = MAX_PREVIEW_LENGTH): string =>
-  value.length <= maxLength ? value : `${value.slice(0, maxLength - 1)}…`
+export const truncate = (value: string, maxLength = MAX_PREVIEW_LENGTH): string => {
+  if (value.length > maxLength) retainToolOriginalOutput(value)
+  return value.length <= maxLength ? value : `${value.slice(0, maxLength - 1)}…`
+}
 
 // Marker embedded in any tool result that overflows a cap. The explicit
 // dropped-character count tells the model the result is partial (so it can
@@ -55,6 +58,7 @@ export const truncateToolResult = (
   // that already bounds every builtin, MCP and delegated result.
   const redacted = redactDetectedSecrets(output)
   if (redacted.length <= maxChars) return redacted
+  retainToolOriginalOutput(redacted)
   if (TOOL_RESULT_TRUNCATION_MARKER.test(redacted)) return redacted
   const removed = redacted.length - maxChars
   const headChars = Math.floor(maxChars * TRUNCATION_HEAD_SHARE)
@@ -91,6 +95,7 @@ export const wrapTool = async (
       success: true,
     }
   } catch (error) {
+    if (error instanceof ToolOriginalEvidenceError) throw error
     return {
       ...(error instanceof ZodError ? { failureKind: 'invalid_arguments' as const } : {}),
       inputSummary,

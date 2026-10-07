@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { runAgenticLoop } from './agentic-loop.js'
+import type { AgenticLoopInput } from './agentic-loop-types.js'
+
+const base = (): AgenticLoopInput => ({
+  budget: { maxIterations: 100, maxToolCalls: 100, maxWallclockMs: 60_000,
+    maxTokens: 1_000_000, maxCostCents: 1000, toolTimeoutMs: 1000 },
+  callbacks: { onIterationStart: async () => undefined, onTextDelta: async () => undefined,
+    onToolCallStart: async () => undefined, onToolCallEnd: async () => undefined,
+    onBudgetExhausted: async () => assert.fail('settled work is not budget exhaustion') },
+  initialMessages: [{ role: 'user', content: 'Keep the admitted task and its completed work.' }], tools: [],
+  executeTool: async () => ({ output: 'settled', success: true, inputSummary: 'settled' }),
+  runInference: async () => { throw new Error('settled work must not ask the provider') },
+})
+
+test('a settled work owner stops spending and captures the terminal view', async () => {
+  let prepares = 0
+  const input = base()
+  const result = await runAgenticLoop({ ...input, checkWorkSettled: async () => true,
+    contextController: { prepare: async messages => { prepares += 1; return messages },
+      maintain: async () => { throw new Error('no utility inference after settlement') } } })
+  assert.equal(result.iterations, 0)
+  assert.equal(result.cancelled, false)
+  assert.notEqual(result.paused, true)
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(prepares, 1, 'the existing terminal path persists the closed view')
+})
+
+test('a tool settling its owner retains its closed exchange without another model request', async () => {
+  let settled = false
+  let requests = 0
+  let saved = ''
+  const result = await runAgenticLoop({ ...base(), checkWorkSettled: async () => settled,
+    contextController: { prepare: async messages => { saved = JSON.stringify(messages); return messages },
+      maintain: async messages => messages },
+    executeTool: async () => {
+      settled = true
+      return { output: 'Owner completed', inputSummary: 'complete owner', success: true }
+    },
+    runInference: async () => {
+      requests += 1
+      return { outputText: 'Verified work is complete.', invocations: [], provider: 'openai', model: 'fixture',
+        correlationId: undefined, requestId: 'fixture-work-1', finishReason: undefined,
+        toolCalls: [{ toolName: 'complete_work', arguments: {}, toolCallId: 'complete-1' }] }
+    } })
+  assert.equal(requests, 1)
+  assert.equal(result.finalText, 'Verified work is complete.')
+  assert.equal(result.cancelled, false)
+  assert.notEqual(result.paused, true)
+  assert.equal(result.exhaustedBudget, null)
+  assert(result.messages.some(message => message.role === 'tool' && message.toolCallId === 'complete-1'))
+  assert(saved.includes('Owner completed'))
+  assert(saved.includes('Verified work is complete.'))
+})
+
+test('settlement observed during preparation prevents the following physical provider call', async () => {
+  let settled = false
+  const result = await runAgenticLoop({ ...base(), checkWorkSettled: async () => settled,
+    contextController: { prepare: async messages => { settled = true; return messages },
+      maintain: async messages => messages } })
+  assert.equal(result.cancelled, false)
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(result.invocations.length, 0)
+})
+
+for (const disposition of ['paused', 'cancelled', 'settled'] as const) {
+  test(`a ${disposition} owner observed after the provider stops before review or new effects`, async () => {
+    let changed = false
+    let tools = 0
+    let reviews = 0
+    const result = await runAgenticLoop({ ...base(),
+      checkPaused: async () => changed && disposition === 'paused',
+      checkCancelled: async () => changed && disposition === 'cancelled',
+      checkWorkSettled: async () => changed && disposition === 'settled',
+      executeTool: async () => { tools += 1; return { output: 'ran', success: true, inputSummary: 'ran' } },
+      reviewCompletion: async () => { reviews += 1; throw new Error('work changed before review') },
+      runInference: async () => {
+        changed = true
+        return { outputText: 'Meaningful work before the owner changed.', invocations: [], provider: 'openai',
+          model: 'fixture', correlationId: undefined, requestId: 'fixture-owner-changed', finishReason: undefined,
+          toolCalls: disposition === 'paused' ? []
+            : [{ toolName: 'new_effect', arguments: {}, toolCallId: 'undispatched-effect' }] }
+      } })
+    assert.equal(result.paused === true, disposition === 'paused')
+    assert.equal(result.cancelled, disposition === 'cancelled')
+    assert.equal(result.finalText, 'Meaningful work before the owner changed.')
+    assert.equal(result.exhaustedBudget, null)
+    assert.equal(tools, 0)
+    assert.equal(reviews, 0)
+  })
+}
+
+test('the ordered effect probe identifies its boundary without settling sibling work', async () => {
+  let completed = 0
+  const observed: Array<'effects' | undefined> = []
+  const result = await runAgenticLoop({ ...base(), dispatchesInOrder: () => true,
+    checkWorkSettled: async boundary => {
+      observed.push(boundary)
+      return boundary !== 'effects' && completed > 0
+    },
+    executeTool: async () => {
+      completed += 1
+      return { output: 'helper admitted', success: true, inputSummary: 'admit helper' }
+    },
+    runInference: async () => ({ outputText: 'Admit both helpers before awaiting their results.', invocations: [],
+      provider: 'openai', model: 'fixture', correlationId: undefined, requestId: 'fixture-sibling-batch',
+      finishReason: undefined, toolCalls: [0, 1].map(index => ({ toolName: 'spawn_subtask', arguments: {},
+        toolCallId: `sibling-${index}` })) }) })
+  assert.equal(completed, 2)
+  assert.equal(observed.filter(boundary => boundary === 'effects').length, 2)
+  assert.equal(result.cancelled, false)
+  assert.notEqual(result.paused, true)
+  assert.equal(result.messages.filter(message => message.role === 'tool').length, 2)
+})

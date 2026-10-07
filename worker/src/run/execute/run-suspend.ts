@@ -32,7 +32,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  * from the other; each composes them with its own reason and notice.
  */
 
-export type SuspendReason = 'approval_required' | 'card_response' | 'access_required'
+export type SuspendReason = 'approval_required' | 'card_response' | 'access_required' | 'capability_required'
 
 /**
  * The same checkpoint shape a budget stop writes, classified by why the run
@@ -51,9 +51,12 @@ export const persistSuspensionCheckpoint = async (
     messages: Parameters<typeof generateCheckpointNote>[2]['messages']
     priorGeneration: number
     reason: SuspendReason
+    /** Bounded machine-owned wait needs no paid summary: the exact working view is durable. */
+    workingNote?: string
   },
 ): Promise<string> => {
-  const { note, sources } = await generateCheckpointNote(input.inference, input.invocationSink, {
+  const { note, sources } = input.workingNote !== undefined ? { note: input.workingNote, sources: [] }
+    : await generateCheckpointNote(input.inference, input.invocationSink, {
     goal: input.goal,
     lastAssistantText: input.lastAssistantText,
     messages: input.messages,

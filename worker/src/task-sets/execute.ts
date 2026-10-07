@@ -145,7 +145,7 @@ export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSigna
             outcome = await processTaskSetItem({
               ...deps,
               searchTools: deps.searchTools ?? ((entry, context) => buildTaskSetSearchTools(deps, entry, context)),
-            }, admitted, execution.token, signal)
+            }, admitted, execution.token, execution.priorStatus, signal)
           } catch (error) {
             if (error instanceof RunFencedError || signal?.aborted) throw error
             outcome = classify(error)

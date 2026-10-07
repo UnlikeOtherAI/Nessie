@@ -87,7 +87,7 @@ actual customer spend and limits come from UOA credits and credit budgets.
   - Main conversational turns do not set an application output-token cap.
     The common system prompt asks for complete, proportionate communication;
     real context and run/org spend budgets remain independent safeguards.
-    Shared utility and delegate inference also omit the former blanket 2,048
+    Shared utility and task-worker inference also omit the former blanket 2,048
     output cap. Purpose-specific extraction limits remain explicit at their
     callers. Metering includes utility calls; a run budget can still overshoot
     by the cost of its last provider call before the next budget check.
@@ -95,6 +95,7 @@ actual customer spend and limits come from UOA credits and credit budgets.
     catalogue's advertised maximum. Kimi's Messages lane discovers `/v1/models`
     and uses `max_output_tokens`, or its advertised `context_length` when Kimi
     exposes no separate output maximum.
+
   - Normal text-only completion is checked by a metered utility-model
     `{needsFollowUp, reason}` decision. A true decision continues the same run
     at most twice, without changing its permissions or replaying completed
@@ -442,6 +443,21 @@ actual customer spend and limits come from UOA credits and credit budgets.
   threaded through `runAgenticLoop`, so a failed run's tokens stay attributable
   (idempotent on `inferenceInvocationId`). Owners read spend by run outcome at
   `GET /api/ledger/tokens/by-outcome`.
+- **Retained evidence directories.** The single `context_view` reader resolves
+  predecessor originals through persisted continuation edges and current source
+  authority. An inline worker's outer receipt must originate in that authorized
+  chain; its recorded physical run and `inline:<tool-call hash>` key must match
+  the immutable outer archive. A technical-root peer is never a predecessor.
+  All three directory routes (inherited, returned worker and inline) read at most
+  sixteen rows, revalidate each row and any supplied cursor, and disclose only
+  that page's `refs`, `count` and `countScope: "page"`. A full page's `nextCursor`
+  permits a bounded next-page probe which may be empty. There is no archive total,
+  unvalidated lookahead or assertion that more readable evidence exists.
+  Ordinary message-version reads also require the source's current channel to
+  remain inside the selected team, even when unchanged bytes have no disclosure
+  basis. Explicitly shared room posts retain their separate live grant check.
+  The focused regression route is `DATABASE_URL=… pnpm exec turbo run
+  test:context-evidence --filter=@nessie/worker`.
 - **Three kinds of checkpoint, one row per run.** All three live on
   `run_checkpoints`, which is unique on `run_id`; they never collide because
   they occupy different columns.
@@ -494,9 +510,11 @@ actual customer spend and limits come from UOA credits and credit budgets.
     so a fenced-out executor's write matches zero rows. `updateRunStatus` sheds
     the crash state on every terminal *and* suspended transition — a row that
     only ever held crash state is deleted, one a stop or suspension has since
-    written its note into keeps everything but the crash columns. A transcript
-    over 4 MB (inlined images) is not checkpointed at all: the run degrades to
-    replay, and the log line says which run. A tool's images never count
+    written its note into keeps everything but the crash columns. State up to
+    4 MB of UTF-8 bytes uses JSON; larger state uses lossless gzip in the same
+    checkpoint row and under the same executor fence. A 64 MB decoded-state
+    budget bounds both encoding and archive reads. A write failure returns
+    false and must never acknowledge a durable managed edit. A tool's images never count
     toward it: the transcript, and a recorded tool result, hold them as
     attachment refs, and a resumed or re-entered run reads them again from
     `FileService` when it next builds a provider input
@@ -674,3 +692,65 @@ credential epoch on the run. Context planning, compaction, delegates and history
 lookup honor the run pin. Kimi metadata that does not confirm capacity uses
 262,144 tokens conservatively; a documented one-million-token tier alone never
 grants that budget. See [personal model subscriptions](personal-model-subscriptions.md#account-model-discovery).
+
+Task-worker model inheritance, durable assignment identity and lane restrictions
+follow [generic workers](generic-workers.md). General task helpers use the
+parent's admitted model and effort; `NESSIE_UTILITY_MODEL` applies only to
+identified utility work. A shared root reservation may enforce a real output
+bound independently of communication-length guidance.
+
+Task-set item processors use that same physical-run root admission before their
+first model dispatch. Recovery reuses its persisted reservations; completed
+journal receipts do not dispatch or charge again. The existing ordered task-set
+driver and its customer-credit admission remain the owners of row progress and
+billing authority.
+
+A Goal coordinator awaiting helpers uses the existing delegation fan-in as its
+only successor authority. Undelivered helper outcomes suppress independent Goal
+settlement wakes and stale dispatch jobs, including failed and cancelled outcomes.
+The parent wait derives from its durable assignments; the shared technical root remains
+active so admitted helpers can finish. The Goal card derives waiting from those
+same undelivered assignments. Canonical return claims the predecessor checkpoint
+and preserves the existing context/model/root pins before marking results delivered.
+
+After a provider response, the loop records observed usage and its meaningful text, then checks cancellation, pause and settled work in that order before completion review or new tool dispatch. A pause retains the canonical checkpoint classification; an amended or settled Goal closes its old physical turn normally.
+
+Working transcript admission consumes the longest matching prior admitted projection before appending new interactions. A shorter raw prompt that prefixes a larger inherited view cannot cause already admitted exchanges to be admitted twice; duplicate tool-call identifiers still fail protocol validation.
+
+New model-derived exchanges and terminal work retain the exact source receipts of their admitted working input, including pinned Goal revisions. Raw human requests retain only their own component receipts. Omitting a superseded protected revision in a later physical projection does not erase its dependency from work derived from that revision.
+
+The settled-work probe distinguishes queued effect dispatch from a physical inference boundary. A parent waiting for helper results closes its physical turn after the admitted batch; the wait alone does not block sibling helper spawns in that batch. Explicit owner completion, blocking and revision changes still stop queued effects.
+
+A live executor drain can return its lease before a provider response settles.
+The retained root reservation prevents a successor from dispatching while that
+response still owns the capacity. Only its authoritative usage settlement makes
+that capacity reusable; a process kill or lost receipt never becomes zero usage.
+Pause/Continue fixtures must carry the same finite root admission and observed
+usage as a real worker, and a legacy checkpoint without that allowance fails closed.
+
+Ordinary shared cloud work may continue under another currently entitled teammate.
+The original manifest principal records provenance; it does not confer a new grant.
+A handover requires the existing checkpoint claim and same agent, selected team,
+room, reply root and technical root. Carried bytes and source receipts remain
+immutable, with current source authorization before admission and each evidence
+read. Only copied block scopes change to the actual successor actor. Private
+agents, personal assistants, personal subscriptions, local devices, Goals and
+delegated assignments retain their exact actor/owner boundaries. A never-executed
+pending reply may adopt its claimed predecessor's context/model pins atomically;
+changing Agent settings does not rewrite paused work or permit generic queued
+policy mutation.
+
+Checkpoint setup only reads a claim already committed by canonical predecessor
+admission or Continue. It never repeats a conversation candidate claim after
+early source or owner admission refused it. Rejected Goal-owned and revoked
+checkpoints stay unconsumed while an ordinary new reply may proceed.
+
+When early reply admission acquires existing cloud model pins after the RunContext
+was loaded, it applies the same `pinnedRunCloudModelFields` projection used by
+normal RunContext loading before funding. Persisted pins and the actual provider
+request therefore agree even after the Agent model changes.
+
+An existing complete cloud provider/model pin is also a pinned route at budget
+admission without an Outcome profile. A degrade verdict blocks before dispatch
+instead of silently substituting another model; ordinary unpinned work keeps
+its existing degrade policy.

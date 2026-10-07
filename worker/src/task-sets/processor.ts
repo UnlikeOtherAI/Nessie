@@ -26,6 +26,7 @@ import type { ExecutionDependencies, RunContext } from '../run/execute/types.js'
 import { TaskSetBlocked, TaskSetWait } from './state.js'
 import { taskSetJournalStep } from './journal.js'
 import { checkTaskSetBudget } from './budget.js'
+import { initializeRunTechnicalRoot } from '../run/execute/root-technical-admission.js'
 
 export type TaskSetClaim = { set: TaskSet; item: TaskSetItem; attempt: TaskSetAttempt }
 export type TaskSetSearchTools = {
@@ -83,7 +84,7 @@ export const buildTaskSetRunContext = async (deps: ExecutionDependencies, claim:
 }
 
 export const processTaskSetItem = async (
-  deps: TaskSetProcessorDeps, claim: TaskSetClaim, fence: string, signal?: AbortSignal,
+  deps: TaskSetProcessorDeps, claim: TaskSetClaim, fence: string, priorStatus: string, signal?: AbortSignal,
 ): Promise<{ result: string; disclosure: TaskSetDisclosure }> => {
   const { set, item, attempt } = claim
   const actorContext = AuthorizedActionContextSchema.parse(set.launchOrigin)
@@ -142,6 +143,7 @@ export const processTaskSetItem = async (
       if (recovered) return complete(recovered)
     }
   }
+  await initializeRunTechnicalRoot(deps, { actorContext }, context, priorStatus)
   const local = await resolveRunLocalInferenceBinding(deps, context)
   if (local.kind === 'unavailable') {
     const binding = processor.localInferenceBindingId

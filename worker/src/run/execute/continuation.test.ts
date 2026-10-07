@@ -16,6 +16,15 @@ import {
 import { resolveReplyRootMessageId } from './reply-placement.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
+const persistedPins = {
+  goalBudgetRootRunId: null, delegationRootRunId: null, contextStrategy: null, contextPolicyRevision: null,
+  outcomeJobId: null, outcomeProfileRevisionId: null, outcomeModelProvider: null, outcomeModel: null,
+  modelSubscriptionId: null, modelSubscriptionEpoch: null, modelFundingVersion: null,
+  modelSubscriptionModel: null, localInferenceBindingId: null, localInferenceBindingRevision: null,
+  localInferenceHostEpoch: null, localInferenceHostId: null, localInferenceModelDigest: null,
+  modelContextWindowTokens: null, goalOwnerId: null, goalOwnerKind: null,
+}
+
 const payload = (interactive?: boolean): RunExecuteJobPayload =>
   ({ ...(interactive === undefined ? {} : { interactive }) }) as RunExecuteJobPayload
 
@@ -92,7 +101,9 @@ test('peer continuations retain channel placement and the original requester', a
         return { id }
       },
       findFirst: async () => null,
-      // The stopped run's boundary, which the continuation inherits.
+      findUniqueOrThrow: async () => ({ ...persistedPins, goalBudgetRootRunId: ids.run,
+        contextStrategy: 'managed', contextPolicyRevision: 'policy-revision',
+        outcomeModelProvider: 'openai', outcomeModel: 'pinned-model', modelContextWindowTokens: 128000 }),
     },
     runCheckpoint: {
       findUnique: async () => ({ consumedByRunId: null }),
@@ -138,6 +149,12 @@ test('peer continuations retain channel placement and the original requester', a
   // Both parts resolve top-level against the hidden brief instead of silently
   // threading their visible outcome under that private message.
   for (const created of creates) {
+    assert.equal(created.goalBudgetRootRunId, ids.run)
+    assert.equal(created.goalOwnerId, undefined)
+    assert.equal(created.contextStrategy, 'managed')
+    assert.equal(created.contextPolicyRevision, 'policy-revision')
+    assert.equal(created.outcomeModel, 'pinned-model')
+    assert.equal(created.modelContextWindowTokens, 128000)
     assert.equal(
       resolveReplyRootMessageId(
         { id: ids.trigger, rootMessageId: null },
@@ -242,7 +259,7 @@ const continuationOf = (attempt: number): RunAutoContinuationJobPayload => ({
   },
 })
 
-const slotWith = (input: { busy: boolean; consumedByRunId: string | null }) => {
+const slotWith = (input: { busy: boolean; consumedByRunId: string | null; goalOwned?: boolean }) => {
   const statements: Array<{ values?: unknown[] }> = []
   const created: unknown[] = []
   const tx = {
@@ -257,7 +274,8 @@ const slotWith = (input: { busy: boolean; consumedByRunId: string | null }) => {
         return { id: '00000000-0000-4000-8000-0000000000b1' }
       },
       findFirst: async () => (input.busy ? { id: '00000000-0000-4000-8000-0000000000b2' } : null),
-      // The stopped run's boundary, which the continuation inherits.
+      findUniqueOrThrow: async () => ({ ...persistedPins,
+        goalOwnerId: input.goalOwned ? 'goal-owner' : null, goalOwnerKind: input.goalOwned ? 'outcome_job' : null }),
     },
     runCheckpoint: {
       findUnique: async () => ({ consumedByRunId: input.consumedByRunId }),
@@ -304,4 +322,15 @@ test('a waiting continuation starts once its thread is free', async () => {
   )
   assert.equal(slot.created.length, 1)
   assert.deepEqual(slot.waits(), [])
+})
+
+test('only explicit goal binding permits automatic interactive checkpoint continuation', () => {
+  assert.equal(shouldAutoContinue({ generation: 1, payload: payload(true) }), false)
+  assert.equal(shouldAutoContinue({ generation: 100, payload: payload(true), goalBound: true }), true)
+})
+
+test('an old auto-continuation job cannot bypass newly admitted Goal ownership', async () => {
+  const slot = slotWith({ busy: false, consumedByRunId: null, goalOwned: true })
+  assert.equal(await startAutoContinuation(slot.prisma as never, continuationOf(1)), null)
+  assert.deepEqual(slot.created, [])
 })

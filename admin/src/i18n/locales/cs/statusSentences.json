@@ -193,7 +193,8 @@
     "policy_suspended": "jeho trvalý přístup byl pozastaven",
     "ticket_left_flow": "jeho tiket se dostal do koncového sloupce",
     "trigger_changed": "jeho spouštěč byl změněn nebo vypnut",
-    "work_limit": "dosáhl některého ze svých pracovních limitů"
+    "work_limit": "dosáhl některého ze svých pracovních limitů",
+    "goal_completed": "jeho výslovný cíl byl splněn"
   },
   "companion": {
     "awaiting_confirmation": "Čeká, až ho na tomto počítači potvrdíte",

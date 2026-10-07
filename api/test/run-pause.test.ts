@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient, type Prisma } from '@prisma/client'
 import Fastify from 'fastify'
+import { DEFAULT_GOAL_LIMITS, initializeRootBudget } from '@nessie/team-admin'
 import {
   parseOrganizationId,
   parseProjectId,
@@ -206,6 +207,12 @@ runDatabaseTest('continue: a paused run resumes from the checkpoint its pause wr
   // What the worker leaves behind for a paused run (`prepareRunPause`): the
   // run completed with a `paused` checkpoint nobody has claimed.
   const run = await createRun(prisma, seed, 'completed')
+  // Match the worker's finite root admission with known fixture usage, not a
+  // fabricated zero baseline for already completed work.
+  await initializeRootBudget(prisma, { rootRunId: run.id, initialLimits: DEFAULT_GOAL_LIMITS,
+    initialUsage: { tokens: 71, calls: 1, toolCalls: 0, activeMs: 10 } })
+  await prisma.run.update({ where: { id: run.id }, data: { pauseRequestedAt: new Date() } })
+  const admitted = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
   const checkpoint = await prisma.runCheckpoint.create({
     data: {
       agentId: seed.agentId,
@@ -226,10 +233,29 @@ runDatabaseTest('continue: a paused run resumes from the checkpoint its pause wr
   const continuation = await prisma.run.findUniqueOrThrow({ where: { id: resumed.runId } })
   assert.equal(continuation.continuationOfRunId, run.id)
   assert.equal(continuation.triggerMessageId, run.triggerMessageId)
+  assert.equal(continuation.goalBudgetRootRunId, run.id)
+  const root = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
+  assert.deepEqual(root.goalBudgetState, admitted.goalBudgetState, 'Continue preserves usage and the original clock')
+  assert.equal(root.pauseRequestedAt, null)
   assert.equal(
     (await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpoint.id } })).consumedByRunId,
     resumed.runId,
   )
+})
+
+
+runDatabaseTest('continue: a legacy paused checkpoint cannot invent a missing root allowance', async t => {
+  const prisma = new PrismaClient()
+  const seed = await seedTeam(prisma, t)
+  const run = await createRun(prisma, seed, 'completed')
+  const checkpoint = await prisma.runCheckpoint.create({ data: { agentId: seed.agentId,
+    generation: 1, note: 'Unreconciled earlier work.', organizationId: seed.organizationId,
+    reason: 'paused', runId: run.id, taskId: run.taskId, threadId: seed.threadId } })
+  await assert.rejects(() => continueRun(prisma, actorFor(seed), {
+    organizationId: seed.organizationId, runId: run.id }),
+  (error: unknown) => error instanceof Error && 'code' in error && error.code === 'ROOT_ALLOWANCE_MISSING')
+  assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpoint.id } })).consumedByRunId, null)
+  assert.equal(await prisma.run.count({ where: { continuationOfRunId: run.id } }), 0)
 })
 
 runDatabaseTest('continue: a stopped run keeps nothing, so it cannot be continued', async (t) => {

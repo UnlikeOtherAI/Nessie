@@ -380,7 +380,7 @@ export const ChannelAgentInfoDrawer = ({
             </div>
           </div>
 
-          <ChannelComposer
+          <ChannelComposer canSetGoal
             creditCap={creditCap}
             canSetCreditCap={canSetCreditCap}
             onCreditCapChange={setCreditCap}

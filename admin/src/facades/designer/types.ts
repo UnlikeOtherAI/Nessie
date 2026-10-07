@@ -1,4 +1,5 @@
 import type { Dispatch } from 'react'
+import type { AgentContextStrategy } from '@nessie/schemas'
 import type { AgentModelOption } from '../../lib/api-client'
 
 /**
@@ -14,6 +15,7 @@ export type AgentEffortValue = 'none' | 'low' | 'medium' | 'high' | 'xhigh'
 export type AgentVisibilityValue = 'private' | 'team'
 
 export type AgentFormState = {
+  contextStrategy: AgentContextStrategy
   effort: AgentEffortValue
   model: string
   /** Exact own-host observation for a local/ollama selection. */
@@ -53,6 +55,7 @@ export type AgentDesignerAction =
   | { field: string; type: 'clear_streaming' }
   | { field: string; type: 'set_streaming' }
   | { effort: AgentEffortValue; type: 'set_effort' }
+  | { value: AgentContextStrategy; type: 'set_context_strategy' }
   // Model and provider are one decision: the form resolves its selection by
   // matching both, so a half-applied pair reads as no model at all.
   | { option: AgentModelOption; type: 'set_model_selection' }
@@ -73,6 +76,7 @@ export type AgentDesignerAction =
 export type AgentDesignerActions = {
   applyToolCall: (name: string, args: Record<string, unknown>) => void
   dispatch: Dispatch<AgentDesignerAction>
+  setContextStrategy: (value: AgentContextStrategy) => void
   setEffort: (effort: AgentEffortValue) => void
   setModelSelection: (option: AgentModelOption) => void
   setName: (name: string) => void

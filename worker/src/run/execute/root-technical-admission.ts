@@ -1,0 +1,34 @@
+import { initializeRootBudget } from '@nessie/team-admin'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { resolveRunJobBudget } from '../run-budget.js'
+import { ContextDurabilityError } from './context-state-store.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
+
+/** Admit the existing physical run envelope once, before any setup inference or tool. */
+export const initializeRunTechnicalRoot = async (deps: ExecutionDependencies,
+  payload: Pick<RunExecuteJobPayload, 'actorContext'>, context: RunContext, priorStatus: string): Promise<void> => {
+  const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
+  const root = await deps.prisma.run.findUniqueOrThrow({ where: { id: rootRunId }, select: { goalBudgetState: true } })
+  if (root.goalBudgetState) {
+    context.run.goalBudgetRootRunId = rootRunId
+    return
+  }
+  // A child cannot invent a zero baseline for a parent that has already worked.
+  if (rootRunId !== context.run.id || priorStatus !== 'pending') {
+    throw new ContextDurabilityError('An existing root needs its authoritative prior usage before more work')
+  }
+  const [ledger, physicalTools, checkpoint] = await Promise.all([
+    deps.prisma.tokenLedgerEvent.count({ where: { runId: rootRunId } }),
+    deps.prisma.toolCall.count({ where: { runId: rootRunId } }),
+    deps.prisma.runCheckpoint.count({ where: { runId: rootRunId } }),
+  ])
+  if (ledger || physicalTools || checkpoint) throw new ContextDurabilityError('Prior root work cannot be admitted as zero usage')
+  const budget = resolveRunJobBudget(context.agent.runLimits, payload.actorContext)
+  if (!budget.maxTokens) throw new ContextDurabilityError('A root requires a finite technical token envelope')
+  await initializeRootBudget(deps.prisma, { rootRunId,
+    initialLimits: { maxTokens: budget.maxTokens, maxCalls: budget.maxIterations,
+      maxToolCalls: budget.maxToolCalls, maxActiveMs: budget.maxWallclockMs, maxWallMs: budget.maxWallclockMs },
+    initialUsage: { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 },
+  })
+  context.run.goalBudgetRootRunId = rootRunId
+}

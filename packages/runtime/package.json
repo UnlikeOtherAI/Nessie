@@ -26,6 +26,7 @@
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
+    "test:generic-workers": "node --test --test-concurrency=1 --import tsx test/capability-purpose.test.ts test/tool-catalog.test.ts test/decision-model.test.ts test/tool-catalog-dynamic.test.ts",
     "test:run-billing-origin": "node --test --test-concurrency=1 --import tsx test/run-billing-origin.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/provider-model-discovery.test.ts test/deepseek-personal-wire.test.ts",

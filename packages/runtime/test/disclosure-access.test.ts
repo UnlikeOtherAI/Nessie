@@ -1,51 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, projectInTeamWhere } from '@nessie/db'
 import {
   resolveDisclosureViewer,
   resolveGrantedDisclosureScopeKeys,
   resolveGrantedScopeKeysForMessages,
-  type DisclosureAccessPrisma,
 } from '../src/disclosure-access.js'
 import { viewerSatisfiesBasis } from '../src/disclosure-predicate.js'
-
-const buildPrisma = (
-  visibleAgentIds: readonly string[],
-  options: { agentExists?: boolean; liveMembership?: boolean } = {},
-) => {
-  const agentQueries: unknown[] = []
-  const prisma = {
-    agent: {
-      findFirst: async () => options.agentExists === false ? null : ({
-        bindings: [], id: 'agent-1', projectId: null, teamId: null,
-      }),
-      findMany: async (args: unknown) => {
-        agentQueries.push(args)
-        return visibleAgentIds.map((id) => ({ id }))
-      },
-    },
-    channel: { findMany: async () => [] },
-    channelMember: {
-      findMany: async () => [{ channelId: 'channel-1' }],
-    },
-    organization: {
-      findUnique: async () => ({ externalOrgId: null }),
-    },
-    organizationMember: {
-      findFirst: async () => options.liveMembership === false ? null : { id: 'membership-1' },
-    },
-    projectMember: {
-      findMany: async () => [{ projectId: 'project-1' }],
-    },
-    productAccountLink: { findUnique: async () => null },
-    team: { findMany: async () => [] },
-    teamMember: {
-      findMany: async () => [{ teamId: 'team-1' }],
-    },
-  } as unknown as DisclosureAccessPrisma
-  return { agentQueries, prisma }
-}
+import { buildGrantPrisma, buildPrisma } from './disclosure-access-fixture.js'
 
 test('resolved viewers carry agent scopes for exactly the agents they can see', async () => {
   const { agentQueries, prisma } = buildPrisma(['agent-1', 'agent-2'])
@@ -134,57 +97,6 @@ test('a fresh entitlement proof is reusable only for its exact human and organiz
  * two queries plus one resolution per *distinct granter*, so the cost stops
  * following the page size.
  */
-const buildGrantPrisma = (input: {
-  messageGrants?: Array<{ grantedByUserId: string; messageId: string }>
-  scopeGrants?: Array<{
-    agentId: string
-    grantedByUserId: string
-    sourceScopeId: string
-    sourceScopeType: string
-  }>
-  channels?: Array<{ id: string; visibility: string }>
-  publicDestination?: boolean
-} = {}) => {
-  const calls: string[] = []
-  const messageGrantQueries: unknown[] = []
-  const prisma = {
-    agent: { findMany: async () => [] },
-    channel: {
-      // The room's own team, in which every granter is judged.
-      findFirst: async () => ({ projectId: 'project-1', project: { channelRoot: false } }),
-      findMany: async () => {
-        calls.push('channel')
-        return input.channels ?? (input.publicDestination ? [{ id: 'channel-1', visibility: 'public' }] : [])
-      },
-    },
-    channelMember: { findMany: async () => { calls.push('channelMember'); return [{ channelId: 'channel-1' }, { channelId: 'private-channel' }, { channelId: 'public-channel' }] } },
-    project: { findUnique: async () => ({ teamId: 'team-1', teams: [] }) },
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
-    disclosureGrant: {
-      findMany: async (args: unknown) => {
-        calls.push('disclosureGrant')
-        messageGrantQueries.push(args)
-        return input.messageGrants ?? []
-      },
-    },
-    organizationMember: {
-      findFirst: async () => { calls.push('organizationMember'); return { id: 'membership-1' } },
-    },
-    // Every granter here is a live member of the project the basis names, so a
-    // grant they made genuinely lifts it.
-    projectMember: {
-      findMany: async () => { calls.push('projectMember'); return [{ projectId: 'project-1' }] },
-    },
-    productAccountLink: { findUnique: async () => null },
-    scopeDisclosureGrant: {
-      findMany: async () => { calls.push('scopeDisclosureGrant'); return input.scopeGrants ?? [] },
-    },
-    teamMember: { findMany: async () => { calls.push('teamMember'); return [] } },
-    team: { findMany: async () => [] },
-  } as unknown as DisclosureAccessPrisma
-  return { calls, messageGrantQueries, prisma }
-}
-
 const withheldPage = (count: number) =>
   Array.from({ length: count }, (_unused, index) => ({
     agentId: `agent-${index}`,
@@ -499,4 +411,26 @@ test('a partial private-lineage backfill cannot authorize an uncovered private b
   })
 
   assert.deepEqual([...granted], [])
+})
+
+
+test('autonomous disclosure uses live bound projects, never the configured project as a grant', async () => {
+  let live = true
+  let query: unknown
+  const { prisma } = buildPrisma([])
+  prisma.agent.findFirst = (async () => ({ id: 'agent-1', teamId: 'team-1',
+    projectId: 'unbound-project', bindings: [] })) as typeof prisma.agent.findFirst
+  prisma.project.findMany = (async (args: unknown) => {
+    query = args
+    return live ? [{ id: 'bound-project' }] : []
+  }) as typeof prisma.project.findMany
+  const viewer = await resolveDisclosureViewer(prisma, 'org-1', null, { agentId: 'agent-1', teamId: 'team-1' })
+  assert.equal(viewerSatisfiesBasis([{ scopeType: 'project', scopeId: 'bound-project' }], viewer), true)
+  assert.equal(viewerSatisfiesBasis([{ scopeType: 'project', scopeId: 'unbound-project' }], viewer), false)
+  assert.deepEqual(query, { where: { organizationId: 'org-1', deletedAt: null,
+    channels: { some: { deletedAt: null, archivedAt: null, agentBindings: { some: { agentId: 'agent-1' } } } },
+    AND: [projectInTeamWhere('team-1')] }, select: { id: true } })
+  live = false
+  const revoked = await resolveDisclosureViewer(prisma, 'org-1', null, { agentId: 'agent-1', teamId: 'team-1' })
+  assert.equal(viewerSatisfiesBasis([{ scopeType: 'project', scopeId: 'bound-project' }], revoked), false)
 })

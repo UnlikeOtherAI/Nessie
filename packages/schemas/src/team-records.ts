@@ -1,5 +1,5 @@
 import { z } from 'zod'
-
+import { AgentContextStrategySchema } from './agent-context.js'
 import {
   AgentEffortSchema,
   AgentStatusSchema,
@@ -430,7 +430,7 @@ export const AgentRecordSchema = z.object({
   modelSubscriptionId: z.string().uuid().optional(),
   /** Exact local-device consent selected by the Designer Save transaction. */
   localInferenceBindingId: z.string().uuid().optional(),
-  effort: AgentEffortSchema.optional(),
+  effort: AgentEffortSchema.optional(), contextStrategy: AgentContextStrategySchema.optional(),
   /** Customer default enforced in UOA for each newly admitted paid run. */
   defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   todosEnabled: z.boolean(),

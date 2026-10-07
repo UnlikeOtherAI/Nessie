@@ -219,6 +219,8 @@ Every change must keep documentation and stated goals in sync with the code. Thi
   here as a one-sentence signpost plus a link. Growing an inline section
   instead of routing it is the defect this structure exists to prevent.
 
+Explicit goal ownership, root technical admission and criterion-linked completion follow [the goals standard](docs/standards/goals.md). Goal tools never grant authority or enable ordinary-chat continuation.
+
 ## Verification
 
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](docs/testing/agent-store-real.md) also describes its real-stack browser evaluation.
@@ -263,6 +265,7 @@ file first. Standards files live in `docs/standards/` and are authoritative;
 when one changes, the same turn updates it, not this section.
 
 - All standards, specs, and design decisions live in `docs/`.
+- Generic task workers, purpose metadata, inherited model lanes and their durable receipt/resume contract follow [generic workers](docs/standards/generic-workers.md).
 - Agent Store publication, preparation, review and independent installation follow [the Agent Store standard](docs/standards/agent-store.md).
 - When a document is finished, move it to `docs/done/`.
 - New code goes into `api/`, `admin/`, `web/`, `worker/`, `packages/`;
@@ -847,3 +850,5 @@ The CFO and its selectable drafts or full bookkeeping workflow use the existing 
 homes, cards, browser grants and Xero connection. See
 [the finance plan](docs/plans/2026-10-05-finance-agent/overview.md) and
 [global agents](docs/standards/global-agents.md#cfo).
+
+Admitted working context, strategy settings, exact assignment protection and evidence follow [working context](docs/standards/working-context.md).

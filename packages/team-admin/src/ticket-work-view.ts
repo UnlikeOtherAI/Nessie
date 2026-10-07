@@ -255,7 +255,7 @@ export const loadTaskTicketWork = async (
       thread: { select: { channelId: true, id: true } },
       trigger: { select: { config: true } },
       triggerId: true,
-      wakeCount: true,
+      wakeCount: true, goalMetadata: true,
       awaitingAnswerAt: true,
       executor: { select: { lastSeenAt: true } },
       reminders: {
@@ -284,6 +284,7 @@ export const loadTaskTicketWork = async (
   const refusals = await loadMachineRefusals(prisma, picked)
   const records: TicketWorkChipRecord[] = picked.map((row) => ({
     id: row.id,
+    goalEnabled: Boolean(row.goalMetadata),
     triggerId: row.triggerId,
     agent: { id: parseAgentId(row.agent.id), name: row.agent.name },
     status: TicketWorkStatusSchema.parse(row.status),

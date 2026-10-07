@@ -1,3 +1,5 @@
+import { GoalControls } from './GoalControls'
+import { useGoalView } from '../../../facades/outcome-jobs/goal-hooks'
 import { Link } from 'react-router-dom'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -41,6 +43,7 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
   const resume = useResumeOutcomeJobAccess()
   const [actionError, setActionError] = useState<string | null>(null)
   const job = query.data
+  const safeGoal = useGoalView({ kind: 'outcome_job', id }, query.isError)
   // Supplied only for an ordinary agent page the current viewer may open.
   const graphHref = (job as typeof job & { teamHref?: string })?.teamHref ?? null
   const originHref = conversation.data
@@ -48,15 +51,16 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
     : null
   const waitingAccess = job?.accessBlocks.filter((block) =>
     block.status === 'waiting' || block.status === 'ready' || block.status === 'resuming') ?? []
-  return <QueryState query={query} loadingLabel={t('outcome.loading')} errorLabel={t('outcome.unavailable')}>
+  return <><QueryState query={query} loadingLabel={t('outcome.loading')} errorLabel={t('outcome.unavailable')}>
       {() => job ? <div className="grid gap-3 text-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="font-semibold">{job.title}</h3>
-            <p className="text-[color:var(--tx2)]">{job.outcome}</p>
+            <p className="text-[color:var(--tx2)]">{job.goal?.objective ?? job.outcome}</p>
           </div>
           <span className="text-xs font-medium text-[color:var(--tx2)]">{t(`outcome.status.${job.status}`)}</span>
         </div>
+        {job.goal ? <GoalControls goal={job.goal} /> : null}
         {job.setup ? <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3">
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[color:var(--tx2)]">
             <span>{t('outcome.setup', { status: t(`outcome.setupStatus.${job.setup.status}`) })}</span>
@@ -105,7 +109,7 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
           {job.canFinish ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={finish.isPending}
             onClick={() => { setActionError(null); finish.mutate(id, { onError: (error) => setActionError(formErrorMessage(error, t('outcome.finishError'))) }) }}
             type="button">{t(finish.isPending ? 'outcome.finishing' : 'outcome.finish')}</button> : null}
-          {job.canStop ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={stop.isPending}
+          {job.canStop && !job.goal ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={stop.isPending}
             onClick={() => { setActionError(null); stop.mutate(job.id, {
               onError: (error) => setActionError(formErrorMessage(error, t('outcome.stopError'))),
               onSuccess: () => void query.refetch(),
@@ -114,6 +118,8 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
         {actionError ? <p className="text-[color:var(--danger-text)]" role="alert">{actionError}</p> : null}
       </div> : null}
     </QueryState>
+    {query.isError && safeGoal.data ? <GoalControls goal={safeGoal.data} /> : null}
+  </>
 }
 
 /** Chat stores only an opaque id; current access decides every rendered detail. */

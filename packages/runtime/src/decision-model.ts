@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import type { WorkflowClassifierProviderAnswer, WorkflowClassifierQuestion } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -33,6 +33,10 @@ export interface DecisionModelClient {
      * than one whose configured work does.
      */
     timeoutMs?: number
+    /** Physical provider usage for an enclosing run admission, independent of billing. */
+    onUsage?: (usage: { inputTokens: number; outputTokens: number }) => Promise<void>
+    onBeforeRequest?: (wire: { body: string; requestId: string }) => Promise<string | void>
+    signal?: AbortSignal
   }): Promise<Record<string, DecisionAnswer>>
 }
 
@@ -79,7 +83,7 @@ const CLASSIFIER_QUESTION_ID = 'answer'
 /** The Ledger service that routes Jev's evaluation protocol. */
 export const JEV_LEDGER_SERVICE = 'vercel'
 
-const serializeDecisionRequest = (
+export const serializeDecisionRequest = (
   model: string,
   state: ClassifierState,
   questions: Record<string, WorkflowClassifierQuestion>,
@@ -169,11 +173,17 @@ export const createLedgerDecisionClient = (options: {
     systemComponent: string
     timeoutMs?: number
     usage: LedgerAttribution
+    onUsage?: (usage: { inputTokens: number; outputTokens: number }) => Promise<void>
+    onBeforeRequest?: (wire: { body: string; requestId: string }) => Promise<string | void>
+    signal?: AbortSignal
   }): Promise<Record<string, Answer>> => {
+    input.signal?.throwIfAborted()
+    const requestId = randomUUID()
+    const evidenceRef = await input.onBeforeRequest?.({ body: input.body, requestId })
+    input.signal?.throwIfAborted()
     const attribution = completeLedgerAttribution(input.usage, input.systemComponent)
     const signedHeaders = await options.requestHeaders?.(attribution)
     const startedAt = Date.now()
-    const requestId = randomUUID()
     const response = await pinnedFetch(`${baseUrl}/evaluate`, {
       method: 'POST',
       headers: {
@@ -182,7 +192,8 @@ export const createLedgerDecisionClient = (options: {
         ...signedHeaders,
       },
       body: input.body,
-      signal: AbortSignal.timeout(input.timeoutMs ?? DEFAULT_EVALUATION_TIMEOUT_MS),
+      signal: AbortSignal.any([AbortSignal.timeout(input.timeoutMs ?? DEFAULT_EVALUATION_TIMEOUT_MS),
+        ...(input.signal ? [input.signal] : [])]),
     }, options.transport)
     if (!response.ok) {
       throw await providerHttpError({
@@ -195,7 +206,13 @@ export const createLedgerDecisionClient = (options: {
       invocationId: randomUUID(), requestId, provider: JEV_LEDGER_SERVICE,
       model: result.model ?? DECISION_MODEL_ID, operationType: 'other',
       usage: result.usage, latencyMs: Date.now() - startedAt,
+      metadata: { utilityPurpose: 'decision', wireProtocol: 'jev_evaluate',
+        providerInputModel: DECISION_MODEL_ID, providerInputReasoningEffort: 'none', providerRequestId: requestId,
+        ...(evidenceRef ? { providerInputEvidenceRef: evidenceRef } : {}),
+        providerInputBodyHash: createHash('sha256').update(input.body).digest('hex'),
+        providerInputBodyBytes: new TextEncoder().encode(input.body).length },
     }], attribution).catch(() => undefined)
+    await input.onUsage?.(result.usage)
     return result.answers
   }
 
@@ -205,6 +222,8 @@ export const createLedgerDecisionClient = (options: {
         body: serializeDecisionRequest(DECISION_MODEL_ID, input.state, input.questions),
         response: ChoiceResponseSchema,
         systemComponent: 'channel-decisions',
+        onUsage: input.onUsage,
+        onBeforeRequest: input.onBeforeRequest, signal: input.signal,
         timeoutMs: input.timeoutMs,
         usage: input.usage,
       })

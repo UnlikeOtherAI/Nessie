@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import {
+  parseGoalMetadata, completionProblems,
   TICKET_WORK_LIVE_STATUSES,
   TICKET_WORK_THREAD_EVENT_LABELS,
   type TicketWorkActivityEventType,
@@ -134,7 +135,16 @@ export const endTicketWork = async (
   },
 ): Promise<boolean> => {
   const endedAt = new Date()
-  const before = await tx.agentTicketWork.findUnique({ where: { id: input.work.id }, select: { status: true } })
+  const before = await tx.agentTicketWork.findUnique({ where: { id: input.work.id },
+    select: { status: true, goalMetadata: true } })
+  const goal = parseGoalMetadata(before?.goalMetadata)
+  if (input.status === 'done' && goal && completionProblems(goal, 0).length) {
+    await tx.agentTicketWork.update({ where: { id: input.work.id }, data: { status: 'parked',
+      goalMetadata: { ...goal, suspension: { reason: 'blocked',
+        detail: 'The ticket workflow ended, but required goal criteria still lack evidence.' } } as Prisma.InputJsonValue } })
+    await syncTicketWorkClock(tx, input.work.id, endedAt)
+    return false
+  }
   const { count } = await tx.agentTicketWork.updateMany({
     where: { id: input.work.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
     data: {

@@ -1,0 +1,113 @@
+import {
+  failDeepWaterHandoffStart, findDeepWaterHandoffRun, type DeepWaterHandoffRunLocator,
+} from '@nessie/runtime'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { DeepWaterHandoffInvariantError } from '../deepwater-handoff-guard.js'
+import { applyBudgetGate, terminalizeBudgetBlockedRun } from './budget-gate.js'
+import { localInferenceUnavailableNotice, persistRunLocalInferenceBinding,
+  resolveRunLocalInferenceBinding } from './local-inference-binding.js'
+import { persistRunSubscriptionBinding, resolveRunSubscriptionBinding,
+  subscriptionUnavailableNotice } from './subscription-binding.js'
+import { subscriptionReplacementCard } from './subscription-replacement-card.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
+
+/** Resolve and pin the existing funding lane before claiming this run. */
+export const admitRunFunding = async (
+  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
+  handoffLocator: DeepWaterHandoffRunLocator | null,
+) => {
+  // Which purse this run spends, decided once and pinned. Resolved BEFORE
+  // the budget gate because the gate's verdict depends on the answer: an
+  // organization cost or token cap exists to protect the organization's
+  // spend, and must not block a run the organization is not paying for.
+  const localLane = await resolveRunLocalInferenceBinding(deps, context)
+  if (localLane.kind === 'unavailable') {
+    await terminalizeBudgetBlockedRun(
+      deps,
+      payload,
+      context,
+      localInferenceUnavailableNotice({
+        isOwnerViewing:
+          context.agent.ownerUserId !== null && context.agent.ownerUserId ===
+            payload.actorContext.actionContext.effectiveUserId,
+        reason: localLane.reason,
+      }),
+      {
+        terminalMessageMetadata: {
+          runRestart: { restartable: true, runId: context.run.id },
+        },
+      },
+    )
+    return null
+  }
+  const subscriptionLane = localLane.kind === 'local'
+    ? { kind: 'ledger' as const }
+    : await resolveRunSubscriptionBinding(deps, context)
+  if (subscriptionLane.kind === 'unavailable') {
+    // Never a quiet fallback to Ledger: that would move a person's spend onto
+    // the organization without anyone agreeing to it. Fail with the remedy.
+    await terminalizeBudgetBlockedRun(
+      deps,
+      payload,
+      context,
+      subscriptionUnavailableNotice({
+        isOwnerViewing:
+          (subscriptionLane.ownerUserId ?? context.agent.ownerUserId) ===
+            (payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId),
+        reason: subscriptionLane.reason,
+        remedy: subscriptionLane.remedy,
+      }),
+      { replacementCard: await subscriptionReplacementCard(deps, payload, context, subscriptionLane.replacement) },
+    )
+    return null
+  }
+  const subscriptionBinding =
+    subscriptionLane.kind === 'subscription' ? subscriptionLane.binding : null
+  if (localLane.kind === 'local') {
+    await persistRunLocalInferenceBinding(deps.prisma, {
+      binding: localLane.binding,
+      runId: context.run.id,
+    })
+  }
+  if (subscriptionBinding) {
+    await persistRunSubscriptionBinding(deps, {
+      binding: subscriptionBinding,
+      runId: context.run.id,
+    })
+    context.run.modelFundingVersion = subscriptionBinding.fundingPin.version
+    context.run.modelSubscriptionModel = subscriptionBinding.fundingPin.model
+    context.run.modelSubscriptionId = subscriptionBinding.subscriptionId
+    context.run.modelSubscriptionEpoch = subscriptionBinding.epoch
+    context.run.modelContextWindowTokens = subscriptionBinding.contextWindowTokens ?? null
+  }
+
+  const budgetGate = await applyBudgetGate(deps, context, payload, {
+    subscriptionPinned: subscriptionBinding !== null || localLane.kind === 'local',
+    outcomeRoutePinned: Boolean(context.run.outcomeProfileRevisionId || context.workerModelSnapshot
+      || context.run.outcomeModelProvider && context.run.outcomeModel),
+    ...(handoffLocator
+      ? {
+          beforeBlockedRunTerminalization: async () => {
+            const failed = await failDeepWaterHandoffStart(deps.prisma, {
+              ...handoffLocator,
+              runId: handoffLocator.runId,
+            })
+            if (failed) return
+            const lookup = await findDeepWaterHandoffRun(
+              deps.prisma,
+              handoffLocator,
+            )
+            if (lookup.kind === 'found' && lookup.run.status === 'failed') return
+            throw new DeepWaterHandoffInvariantError(handoffLocator.runId)
+          },
+        }
+      : {}),
+  })
+  if (budgetGate.blocked) {
+    return null
+  }
+
+  return { localLane, subscriptionBinding, budgetGate }
+}
+
+export type AdmittedRunFunding = NonNullable<Awaited<ReturnType<typeof admitRunFunding>>>

@@ -93,7 +93,8 @@ const startHarness = async () => {
   const harnessModule = await import('../../test-harness/pipeline.js')
   const pipeline = await harnessModule.startMockPipeline({ workers: 0 })
   const runJob = await import('../../src/run/execute.js')
-  return { harnessModule, pipeline, runJob, server }
+  const { readContextView } = await import('../../src/run/execute/context-state-store.js')
+  return { harnessModule, pipeline, runJob, server, readContextView }
 }
 
 // One server and one pipeline for the file: the first worker import freezes the
@@ -239,7 +240,7 @@ runDatabaseTest(
 )
 
 runDatabaseTest(
-  'a `completed` claim answers a resume that has no checkpoint at all, and a terminal run sheds its claims',
+  'a takeover restores its durable view without a checkpoint, replays completed claims and sheds terminal claims',
   async () => {
     const harnessed = await useHarness()
     const { pipeline } = harnessed
@@ -264,9 +265,11 @@ runDatabaseTest(
 
       // Take the checkpoint away entirely. This is the cross-process case the
       // ledger exists for: a worker that died before its checkpoint write
-      // landed, or a successor that never saw one. The run replays from the
-      // prompt, the model asks for the same tool call id again — and the claim
-      // must answer it instead of the tool running a second time.
+      // landed, or a successor that never saw one. The run restores its
+      // durable working view; the scripted model asks for the same call id
+      // again. The canonical effect claim must answer without another effect.
+      const before = await harnessed.readContextView(pipeline.prisma, seeded.runId)
+      assert(before, 'the admitted working view is durable independently of the crash snapshot')
       await pipeline.pool.query('DELETE FROM run_checkpoints WHERE run_id = $1::uuid', [
         seeded.runId,
       ])
@@ -290,6 +293,17 @@ runDatabaseTest(
         'the resumed run read the claim: the schedule was created once, not twice',
       )
       assert.equal(await runStatus(harnessed, seeded.runId), 'completed')
+      const after = await harnessed.readContextView(pipeline.prisma, seeded.runId)
+      assert(after)
+      for (const block of before.manifest.blocks) {
+        assert.deepEqual(after.manifest.blocks.find(candidate => candidate.id === block.id), block,
+          'takeover preserves every already admitted protected and working interaction')
+      }
+      const scheduleCalls = await pipeline.prisma.toolCall.findMany({
+        where: { runId: seeded.runId, toolName: 'schedule_task' },
+      })
+      assert.equal(scheduleCalls.length, 2, 'the model requested the same effect again after takeover')
+      assert(scheduleCalls.every(call => call.success), 'the second request received the canonical completed receipt')
       assert.deepEqual(
         await effectRows(harnessed, seeded.runId),
         [],
