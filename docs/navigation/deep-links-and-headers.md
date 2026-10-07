@@ -237,3 +237,5 @@ Knowledge's shared `?pageId=` intent. The ordinary authorized lookup resolves
 the current home, so a saved chat link also survives moving the document.
 Like the landing redirect, this resolves outside the shell: a redirect has no
 screen for the navigation stack to retain.
+The root directory clears the prior selection on entry; it preserves the
+authorized page-only intent's subsequent document selection.
