@@ -47,6 +47,26 @@ the provider reused a prefix.
 
 ## Verification ledger
 
+### Consolidation audit
+
+The user's explicit acceptance rule is that this replaces or improves existing
+behaviour rather than adding a competing implementation. These are the concrete
+entry points to audit again after integration:
+
+| Existing path | Required final ownership | Current evidence |
+| --- | --- | --- |
+| `delegate`, `history_lookup`, `spawn_subtask` | One agent loop; task workers inherit the resolved parent model; inline and durable adapters retain only their lifetime differences | Worker branch extends these paths; final call-site and runtime tests pending |
+| Named peer/specialist delegation | Existing durable named-agent ownership and authority; shared execution/budget primitives | Must remain distinct from temporary-worker identity; regression proof pending |
+| `OutcomeJob`, `AgentTicketWork`, completion follow-up and run-stop continuation | Existing owners, queue and run slots; explicit goals share one completion/control policy | Goal contracts integrated through `d3668fbc8`; existing stop and continuation paths now route goal-bound work to the goal policy; tests pending |
+| Automatic compaction, emergency trimming, checkpoint resume and Agent-managed edits | One protected manifest and source-validation boundary; policy selects working-context edits | Consumer wiring pending; an exported helper alone is insufficient |
+| Tool catalogue and operation loading | Existing `ToolCatalog` remains the state owner; richer descriptions and scoped projection | No second tool-set manager permitted; final discovery proof pending |
+| Root technical limits and existing delegation accounting | One technical admission boundary per invocation/tool; existing UOA billing authority | Shared runner wiring and concurrent-budget tests pending |
+
+Separate utility classifiers and compactors may keep their existing specialised
+model contract; task-performing helpers may not silently use that cheaper lane.
+The final audit must show reachable legacy callers were migrated, not merely
+that new callers invoke the new helpers.
+
 | Capability | Evidence recorded so far | Remaining delivery proof |
 | --- | --- | --- |
 | Protected context manifest and atomic managed edits | Shared-core source reviewed; Sol reports Windows lint/build/typecheck and 198 passing package tests, no skips, at `44256374597628cf7a31783cb501bb4d56a3dfe8` | Consumer adapter, durable restart, overflow, source revocation and image-group acceptance |
