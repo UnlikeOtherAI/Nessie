@@ -76,3 +76,10 @@ checkpoint claim, fencing the ordinary automatic continuation bypass.
 
 Focused contract checks run through `turbo run test:goals` for schemas and
 team-admin, with `DATABASE_URL` exported.
+
+Goal ticket wakes and helpers capture the existing UOA billing origin by the
+validated root Run identity; mismatched team/project origins do not produce a
+commercial admission snapshot. No goal code settles customer credit locally.
+`test:e2e:goals` exercises the shared controls headlessly at desktop/phone widths
+and records screenshots. Its fixture proves rendering and typed requests;
+database lifecycle checks separately prove persisted revisions and revocation.

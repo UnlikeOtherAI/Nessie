@@ -127,3 +127,14 @@ export const reserveGoalToolCall = async (prisma: PrismaClient, input: {
   budget.reservations.push({ invocationId, state: 'confirmed', tokens: 0, calls: 0, toolCalls: 1, activeMs: 0 })
   await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
 })
+
+export const goalBudgetBlocker = (raw: unknown): string | null => {
+  const budget = Budget.parse(raw)
+  if (budget.reservations.some((r) => r.state === 'unknown')) return 'Provider usage must be reconciled before spending'
+  if (Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) return 'The goal wall-clock allowance is exhausted'
+  const used = budget.reservations.reduce((sum, r) => ({ tokens: sum.tokens + r.tokens, calls: sum.calls + r.calls,
+    tools: sum.tools + r.toolCalls, activeMs: sum.activeMs + r.activeMs }), { tokens: 0, calls: 0, tools: 0, activeMs: 0 })
+  return used.tokens >= budget.limits.maxTokens || used.calls >= budget.limits.maxCalls
+    || used.tools >= budget.limits.maxToolCalls || used.activeMs >= budget.limits.maxActiveMs
+    ? 'The shared goal execution allowance is exhausted' : null
+}
