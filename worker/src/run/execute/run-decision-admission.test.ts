@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import type { DecisionModelClient } from '@nessie/runtime'
+import { serializeDecisionRequest, type DecisionModelClient } from '@nessie/runtime'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
 import type { RunContext } from './types.js'
 
@@ -48,8 +48,18 @@ test('finite decisions retain protected state and settle physical root usage bef
   await assert.rejects(evaluate({ ...input, state: { oversized: 'x'.repeat(50_000) } }),
     error => error instanceof Error && error.name === 'DecisionInputLimitError')
   assert.equal(budget.reservations.length, 1, 'oversized exact state must fail before reserving')
+  let checks = 0
+  context.assertContextSources = async () => { if (++checks === 2) throw new Error('Source revoked before wire') }
+  client.evaluate = async (request) => {
+    await request.onBeforeRequest?.({ requestId: 'fixture-request',
+      body: serializeDecisionRequest('typesafe-ai/jev', request.state, request.questions) })
+    throw new Error('Unreachable provider effect')
+  }
+  await assert.rejects(evaluate(input), /Source revoked before wire/)
+  assert.equal(budget.reservations[1]?.state, 'unused')
+  assert.equal(budget.reservations[1]?.tokens, 0)
   context.assertContextSources = async () => { throw new Error('Source revoked') }
   await assert.rejects(evaluate(input), /Source revoked/)
   assert.equal(calls, 1)
-  assert.equal(budget.reservations.length, 1, 'revoked source cannot reserve or dispatch')
+  assert.equal(budget.reservations.length, 2, 'revoked source cannot reserve or dispatch')
 })
