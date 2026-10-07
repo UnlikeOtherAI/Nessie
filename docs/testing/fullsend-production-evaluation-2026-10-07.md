@@ -171,6 +171,30 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [ ] Repeat affected cases in fresh production conversations after deployment.
 - [ ] Preserve evidence, remove completed worktrees/branches safely, report limitations.
 
+### Parallel follow-up repairs
+
+The next repair pass uses separate worktrees for checklist completion, memory
+consolidation and the UOA billing control. These are implementation and regression
+checks; they do not close the uncoached production scenarios above.
+
+- [ ] Select the current checklist for a reply when one run finishes an earlier
+  checklist and starts another; verify private owner and selected-team scope.
+- [ ] Verify unfinished checklists can be explicitly reclaimed by a continuation
+  without granting that continuation another run's write authority.
+- [ ] Bind automatic episodic memories to the run's exact triggering message and
+  committed reply. A quiet run must not claim a previous reply as its own outcome.
+- [ ] Retain the exact reply when it was committed after the recorded finish time,
+  without admitting later unrelated, deleted or disclosure-bearing messages.
+- [ ] Expose the existing superuser-only Ledger runtime-key lifecycle in UOA's
+  selected-product Billing panel; verify the one-time secret is not cached.
+- [ ] Integrate the reviewed fixes, pass each repository's checks, merge and verify
+  its deployed revision before repeating the affected production cases.
+
+The fresh prerequisite check still finds no Nessie entry in Ledger's runtime-key
+configuration. Nessie/Remember's bilateral pairing settings are also absent, and
+the authenticated UOA Delegation policies table lists no Nessie-to-Remember
+mapping. No credential or delegation policy was created during this check.
+
 ### Production retest and remaining work
 
 Nessie PR #1144 merged as `d9d8060e79125c97db8ff25bd34a1e6a51f2ea3d`.
