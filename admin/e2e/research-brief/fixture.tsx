@@ -20,6 +20,7 @@ import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
 import { CHANNEL, DM_CHANNEL, DM_THREAD, RUN, THREAD } from './fixture-data'
 import { createFixtureServer } from './fixture-server'
+import { ResearchStagesPreview } from './stages-preview'
 
 /**
  * DeepWater research in the admin, over a stubbed API (Water plan nessie.md
@@ -218,7 +219,11 @@ createRoot(document.getElementById('root')!).render(
             <div data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>
               <LocationProbe />
               <Routes>
-                <Route element={<Thread />} path="/channels/:channelId" />
+                <Route
+                  element={params.has('stagePreview')
+                    ? <ResearchStagesPreview state={params.get('stagePreview')!} /> : <Thread />}
+                  path="/channels/:channelId"
+                />
                 <Route element={<Thread />} path="/channels/:channelId/threads/:threadId" />
                 <Route element={<Thread />} path="/channels/:channelId/threads/:threadId/replies/:rootMessageId" />
                 <Route element={<Inbox />} path="/threads" />

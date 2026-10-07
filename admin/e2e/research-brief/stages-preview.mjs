@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+const states = ['search', 'research', 'summary', 'final', 'completed', 'summary-only', 'failed', 'cancelled']
+const shots = resolve(process.env.RESEARCH_CARD_SCREENSHOT_DIR ?? resolve(REPO_ROOT, '.evidence/research-card-preview'))
+await mkdir(shots, { recursive: true })
+const server = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+try {
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 } })
+    await context.route('**/api/**', (route) => route.fulfill({
+      contentType: 'application/json', body: '{"error":{"message":"preview only"}}', status: 404,
+    }))
+    for (const state of states) {
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto(`${ADMIN_URL}/e2e/research-brief/index.html?stagePreview=${state}`)
+      const card = page.getByTestId('research-stage-preview')
+      await card.waitFor()
+      const rows = card.locator('[data-stage]')
+      assert.equal(await rows.count(), state === 'summary-only' ? 3 : 4)
+      assert.equal(await card.locator('[data-state="active"]').count(),
+        ['completed', 'summary-only', 'failed', 'cancelled'].includes(state) ? 0 : 1)
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+      await page.screenshot({ path: resolve(shots, `${state}-${width}.png`) })
+      if (['final', 'completed', 'summary-only', 'failed', 'cancelled'].includes(state)) {
+        await card.getByRole('button', { name: 'Open summary', exact: true }).click()
+        const dialog = page.getByRole('dialog', { name: 'Summary' })
+        await dialog.getByRole('table').waitFor()
+        await page.screenshot({ path: resolve(shots, `summary-open-${state}-${width}.png`) })
+        await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+        await dialog.waitFor({ state: 'detached' })
+      }
+      assert.deepEqual(errors, [])
+      await page.close()
+    }
+    await context.close()
+  }
+  console.log(`Research card preview: 16 states passed; screenshots ${shots}`)
+} finally {
+  await browser.close()
+  if (process.env.RESEARCH_CARD_KEEP_PREVIEW !== '1') await stopProcess(server)
+}
