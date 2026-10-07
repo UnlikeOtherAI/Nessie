@@ -69,3 +69,12 @@ remaining integrated budget, browser restart/login and real-model discovery
 evaluations. Unknown monetary cost is unknown, never zero. Root usage includes
 discovery, retries, browser charges and abandoned attempts, with per-inference
 reservations and output/time bounds owned by the shared root budget service.
+
+Connector purpose metadata is maintained through the existing connector catalogue
+create/update API, under its existing ownership and review gates. This is an
+intentional machine-facing field: the owning surface remains the connector
+catalogue and the person-facing discovery directory uses the descriptor. A
+maintainer supplies the exact catalogue revision and marks reviewed metadata
+validated; discovery discards it when the live operation revision differs. The
+connection probe may populate only factual candidate metadata. Neither candidate
+nor validated metadata changes permissions or chooses task relevance.
