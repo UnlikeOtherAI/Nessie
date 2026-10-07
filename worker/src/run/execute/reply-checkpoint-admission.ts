@@ -14,7 +14,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 /** A live reply resumes the exact claimed predecessor before funding or setup can spend. */
 export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext): Promise<void> => {
-  if (context.run.status !== 'pending' || !payload.interactive || payload.actorContext.actor.actorType !== 'user'
+  if (!payload.interactive || payload.actorContext.actor.actorType !== 'user'
     || context.run.continuationOfRunId || context.run.restartOfRunId
     || context.run.delegationInvocationId) return
   const userId = payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId
@@ -26,6 +26,8 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     context.channel.owningTeamId ?? context.channel.teamId, entitlements)
   if (viewer.kind === 'denied') return
   const fields = await deps.prisma.$transaction(async tx => {
+    const admitted = await tx.run.findUniqueOrThrow({ where: { id: context.run.id }, select: { status: true } })
+    if (admitted.status !== 'pending') return null
     const checkpoint = await loadRunCheckpointForRun(tx as PrismaClient, {
       agentId: context.agent.id, principalUserId: context.run.principalUserId ?? null,
       resumer: viewer, rootMessageId: context.replyRootMessageId ?? null,
