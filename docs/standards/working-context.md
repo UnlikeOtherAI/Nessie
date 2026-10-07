@@ -60,3 +60,28 @@ exchange before parking with `{workerAssignmentId}`. The owning parent may exten
 its permitted discovery through the one existing suspension/resume service. It
 gets no new grants, model or budget. The wait writes a bounded machine-owned note
 without a paid utility call; source-gated working state remains in the manifest.
+
+Queue admission captures a coherent strategy and policy revision for ordinary runs, restarts, continuations and delegated children. Later agent setting changes do not alter this pair. Kimi transport streaming does not change the resolved reasoning effort. Goal children read the canonical assignment through persisted delegation authority, without owner controls.
+
+The bounded policy research API is deliberately machine-only:
+`@nessie/worker/context-policy`. Importing it starts no worker. Explicit agent edit
+authority and selected-team access govern enabling, proposals, experiments,
+activation and rollback; `contextLearningEnabled` defaults to false. Registered
+server-owned train/dev/heldout fixture programs reset fresh product runs and judge
+outcomes independently. The proposer receives training run references only, and
+can return bounded prompt/note/block policy fields; revision and ancestry are
+server-assigned. No generated code, grant or executable policy is accepted.
+
+An experiment declares repeated pairs, frozen reset/oracle hashes, configuration,
+accounting mode and a finite trial count before starting. Trial slots commit
+before execution and remain spent on uncertain failures. Every run uses the
+existing runner and shared root allowance. Ledger receipts must include physical
+retries, exact wire evidence, cache usage, latency and comparable full provider or
+configured customer bills. Unknown or incomplete usage cannot promote a policy.
+The development gate passes before heldout execution; final gates charge all
+proposal/search/evaluation usage and recompute from retained receipts after
+restart. Candidate activation is an explicit compare-and-swap; rollback selects
+its immutable ancestor for subsequent runs. Existing runs retain admitted pins.
+Interrupted experiments retain evidence/liability and require a fresh bounded
+experiment rather than replaying an uncertain trial. No live economics is claimed
+by these source contracts or structural tests.
