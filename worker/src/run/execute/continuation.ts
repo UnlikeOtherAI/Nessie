@@ -112,7 +112,8 @@ export const startAutoContinuation = async (
     }
 
     const prior = await tx.run.findUniqueOrThrow({ where: { id: stoppedRun.id },
-      select: { goalBudgetRootRunId: true, delegationRootRunId: true } })
+      select: { goalBudgetRootRunId: true, delegationRootRunId: true, goalOwnerId: true, goalOwnerKind: true } })
+    if (prior.goalOwnerId && prior.goalOwnerKind) return null // The existing Goal dispatcher owns this checkpoint.
     const run = await tx.run.create({
       data: {
         agentId: stoppedRun.agentId,
