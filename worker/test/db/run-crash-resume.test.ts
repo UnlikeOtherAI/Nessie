@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import type { GoalBudgetState } from '@nessie/team-admin'
 
 import { runDatabaseTest } from './support.js'
 
@@ -93,22 +94,43 @@ const useHarness = async (): Promise<Harness> => {
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** Wait until the run's crash checkpoint records a tool it actually executed. */
-const waitForRecordedTool = async (
-  harnessed: Harness,
-  runId: string,
-  timeoutMs = 30_000,
-): Promise<void> => {
-  const deadline = Date.now() + timeoutMs
-  while (Date.now() < deadline) {
-    const state = await harnessed.crashCheckpoint.loadCrashCheckpoint(
-      harnessed.pipeline.prisma,
-      runId,
-    )
-    if (state && state.toolResults['mock-call-spawn-subtask-1']) return
-    await sleep(10)
+/** Hold the actual post-tool response until the fixture permits receipt delivery.
+ * A drained worker cannot settle capacity merely because its lease ended. */
+const holdPostToolResponse = (harnessed: Harness) => {
+  const original = globalThis.fetch
+  const entered = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
+  let held = false
+  globalThis.fetch = async (...args) => {
+    const body = typeof args[1]?.body === 'string'
+      ? JSON.parse(args[1].body) as { messages?: Array<{ role?: string; tool_call_id?: string }> } : null
+    const matches = String(args[0]) === `${harnessed.server.url}/v1/chat/completions`
+      && body?.messages?.some(message => message.role === 'tool'
+        && message.tool_call_id === 'mock-call-spawn-subtask-1')
+    if (!matches || held) return original(...args)
+    held = true
+    entered.resolve()
+    const response = await original(...args)
+    await release.promise
+    return response
   }
-  throw new Error(`run ${runId} never recorded a tool result in its crash checkpoint`)
+  return { entered: entered.promise, release: () => release.resolve(), restore: () => { globalThis.fetch = original } }
+}
+
+const rootBudget = async (harnessed: Harness, runId: string): Promise<GoalBudgetState> =>
+  (await harnessed.pipeline.prisma.run.findUniqueOrThrow({ where: { id: runId },
+    select: { goalBudgetState: true } })).goalBudgetState as unknown as GoalBudgetState
+
+const waitForSettlement = async (harnessed: Harness, runId: string): Promise<GoalBudgetState> => {
+  const deadline = Date.now() + 30_000
+  let budget = await rootBudget(harnessed, runId)
+  while (budget.reservations.some(reservation => reservation.state === 'reserved') && Date.now() < deadline) {
+    await sleep(10)
+    budget = await rootBudget(harnessed, runId)
+  }
+  assert.ok(budget.reservations.every(reservation => reservation.state === 'confirmed'),
+    'only authoritative observed usage makes the held capacity reusable')
+  return budget
 }
 
 const childAgentCount = (harnessed: Harness, parentAgentId: string): Promise<number> =>
@@ -148,12 +170,13 @@ runDatabaseTest('a re-claimed run resumes in place: no repeated inference, no re
     'Delegate the detail and summarise.',
   )
   const turnZeroBefore = turnRequests(harnessed, 0)
+  const response = holdPostToolResponse(harnessed)
 
   try {
     // Execution 1 — stopped as soon as the tool has really run, which is the
     // state a worker dies in: one tool executed, one inference paid for.
     const abort = new AbortController()
-    const stopWhenToolRan = waitForRecordedTool(harnessed, seeded.runId)
+    const stopWhenToolRan = response.entered
       .then(() => abort.abort())
     await assert.rejects(
       () => harnessed.runJob.executeRunJob(
@@ -208,6 +231,9 @@ runDatabaseTest('a re-claimed run resumes in place: no repeated inference, no re
       'the completed run sheds its crash checkpoint',
     )
   } finally {
+    response.release()
+    await waitForSettlement(harnessed, seeded.runId)
+    response.restore()
     await finish(harnessed, seeded.threadId, scope, [seeded.runId])
   }
 })
@@ -222,6 +248,7 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
     'Delegate the detail and summarise.',
   )
   const turnZeroBefore = turnRequests(harnessed, 0)
+  const response = holdPostToolResponse(harnessed)
 
   try {
     // The real `PgQueueProvider` claim/settle machinery, so the nack is the
@@ -245,7 +272,7 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
       },
       { pollIntervalMs: 25, signal: abort.signal },
     )
-    await waitForRecordedTool(harnessed, seeded.runId)
+    await response.entered
     abort.abort()
     await subscription.done
 
@@ -292,6 +319,9 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
     assert.equal(turnRequests(harnessed, 0) - turnZeroBefore, 1)
     assert.equal(await childAgentCount(harnessed, scope.agentId), 1)
   } finally {
+    response.release()
+    await waitForSettlement(harnessed, seeded.runId)
+    response.restore()
     await finish(harnessed, seeded.threadId, scope, [seeded.runId])
   }
 })
