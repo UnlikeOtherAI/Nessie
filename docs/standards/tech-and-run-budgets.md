@@ -689,3 +689,5 @@ first model dispatch. Recovery reuses its persisted reservations; completed
 journal receipts do not dispatch or charge again. The existing ordered task-set
 driver and its customer-credit admission remain the owners of row progress and
 billing authority.
+
+After a provider response, the loop records observed usage and its meaningful text, then checks cancellation, pause and settled work in that order before completion review or new tool dispatch. A pause retains the canonical checkpoint classification; an amended or settled Goal closes its old physical turn normally.
