@@ -14,7 +14,7 @@ const base = (): AgenticLoopInput => ({
   runInference: async () => { throw new Error('settled work must not ask the provider') },
 })
 
-test('a settled work owner stops before preparation, maintenance or provider spending', async () => {
+test('a settled work owner stops spending and captures the terminal view', async () => {
   let prepares = 0
   const input = base()
   const result = await runAgenticLoop({ ...input, checkWorkSettled: async () => true,
@@ -41,7 +41,7 @@ test('a tool settling its owner retains its closed exchange without another mode
     runInference: async () => {
       requests += 1
       return { outputText: 'Verified work is complete.', invocations: [], provider: 'openai', model: 'fixture',
-        correlationId: undefined, requestId: undefined, finishReason: undefined,
+        correlationId: undefined, requestId: 'fixture-work-1', finishReason: undefined,
         toolCalls: [{ toolName: 'complete_work', arguments: {}, toolCallId: 'complete-1' }] }
     } })
   assert.equal(requests, 1)

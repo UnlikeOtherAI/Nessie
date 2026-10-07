@@ -103,6 +103,29 @@ runDatabaseTest('Goal intermediates remain exact revocable archives outside the 
       await controller.prepare(messages)
       assert.deepEqual((await loadGoalAssignment(prisma, original.payload.actorContext, goal.owner, 3))
         .admittedBlocks.map(block => block.revision), [1, 3])
+      const fourth = await seedRun(prisma, scope, 'A human changes the current specification again.')
+      runIds.push(fourth.runId)
+      await prisma.run.update({ where: { id: fourth.runId }, data: {
+        threadId: original.threadId, triggerMessageId: fourth.messageId } })
+      await prisma.message.update({ where: { id: fourth.messageId }, data: { threadId: original.threadId } })
+      fourth.payload.threadId = original.threadId
+      fourth.payload.actorContext.actionContext.threadId = original.threadId
+      await admit(fourth)
+      const protectedBefore = (await readContextView(prisma, next.runId))!.manifest.blocks
+        .filter(block => block.retention === 'protected')
+      await updateGoal(prisma, original.payload.actorContext, goal.owner, { revision: 3,
+        action: 'amend', sourceRunId: fourth.runId, spec: { ...spec, objective: 'A newly scoped task' } })
+      await assert.rejects(controller.prepare(messages), /revision changed/)
+      const captured = await controller.captureTerminal([...messages,
+        cover({ role: 'assistant', content: 'Meaningful work from the previous admitted specification.' },
+          'assistant_output')])
+      const closed = (await readContextView(prisma, next.runId))!
+      assert.equal(closed.goalRevision, 3)
+      assert.deepEqual(closed.manifest.blocks.filter(block => block.retention === 'protected'), protectedBefore)
+      assert(captured.some(message => message.content === 'Meaningful work from the previous admitted specification.'))
+      assert(!captured.some(message => message.content?.includes('A newly scoped task')))
+      await assert.rejects(context.admitProviderContext!(captured), /revision changed/)
+
     })
   } finally {
     try { await cleanupScope(prisma, pipeline.pool, scope, runIds) }

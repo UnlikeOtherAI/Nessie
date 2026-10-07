@@ -12,6 +12,8 @@ import { runSpawnSubtaskTool } from '../../src/run/subtask-tools.js'
 import { runTicketCreateTool } from '../../src/run/pa-tools/tickets.js'
 import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../../src/run/tool-policy.js'
 import { assertPersonalAssistantPresenceRunPlacement } from '../../src/run/execute/personal-assistant-presence-placement.js'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { assertPrivateAgentExecutionPlacement } from '../../src/run/execute/private-agent-placement.js'
 import { specialistFixture } from './specialist-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
@@ -84,6 +86,16 @@ runDatabaseTest('a private named specialist can branch temporary work and cancel
     assert.equal(temporary.depth, 2)
     const generic = await f.childContext(temporary)
     assert.equal(generic.runContext!.workerAssignment!.model.model, 'economical-specialist')
+    const queued = await prisma.queueJob.findFirstOrThrow({
+      where: { idempotencyKey: `specialist-assignment:${temporary.id}` },
+    })
+    const payload = RunExecuteJobPayloadSchema.parse(queued.payload)
+    await assertPrivateAgentExecutionPlacement(prisma, generic.runContext!, payload)
+    const otherThread = await prisma.thread.create({ data: { channelId: f.team.channelId } })
+    await prisma.run.update({ where: { id: generic.run.id }, data: { threadId: otherThread.id } })
+    await assert.rejects(assertPrivateAgentExecutionPlacement(prisma, generic.runContext!, payload), /Private agents/)
+    await prisma.run.update({ where: { id: generic.run.id }, data: { threadId: generic.run.threadId } })
+
     const continued = await prisma.run.create({ data: { agentId: specialist.agentId,
       threadId: specialist.run.threadId, continuationOfRunId: specialist.run.id,
       delegationInvocationId: assignment.id, delegationRootRunId: f.team.runId, delegationDepth: 1,

@@ -186,3 +186,10 @@ through the canonical outer tool result. Nested builtins receive the combined
 child cancellation signal and root tool deadline; an aborted signal refuses
 dispatch. Passing a signal does not claim cancellation of a completed external
 effect or make an uncooperative handler cancellable.
+
+A private generic helper may run only in its persisted assignment’s isolated
+thread in the supervising parent’s current private channel. Before provider work,
+placement rechecks the exact physical target, root/depth, selected team, parent
+return thread and current delegation authorization. A moved target or changed
+audience refuses admission; ordinary private home and trigger placement remain
+unchanged.
