@@ -69,7 +69,11 @@ test('review labels and format diagnostics reach the first durable metering writ
       const body = JSON.parse(init.body) as { model?: string }
       if (body.model) requestModels.push(body.model)
     }
-    return originalFetch(input, init)
+    const response = await originalFetch(input, init)
+    if (!response.headers.get('content-type')?.includes('application/json')) return response
+    const body = await response.json() as { usage?: { prompt_tokens_details?: { cached_tokens: number } } }
+    if (body.usage) body.usage.prompt_tokens_details = { cached_tokens: 7 }
+    return new Response(JSON.stringify(body), { status: response.status, headers: response.headers })
   }
   t.after(() => { globalThis.fetch = originalFetch })
   // Production captures configuration on import; bind it to this test server first.
@@ -128,8 +132,9 @@ test('review labels and format diagnostics reach the first durable metering writ
   await assert.rejects(workerInference.runWorker([{ role: 'user', content: 'Inspect this image.',
     images: [{ mime: 'image/png', dataBase64: 'AA==' }] }], []), /no verified input capacity/)
   assert.equal(technicalBudget.reservations.length, 2, 'unknown image capacity cannot reserve or dispatch')
-  // The Anthropic dialect reports cached tokens separately from uncached input.
-  // Exercise settlement at the provider boundary, rather than refunding cache use.
+  assert.equal(child.invocations[0]!.usage.cacheReadTokens, 7)
+  assert.equal(child.invocations[0]!.usage.inputTokens, 13)
+  // Canonical input excludes cache reads. Settlement must still count all 30.
   const firstReservation = technicalBudget.reservations[0] as { tokens: number }
   assert.equal(firstReservation.tokens, 30, 'confirmed ordinary input/output releases only unused liability')
   for (const [text, format] of [['invalid json', 'invalid_json'], ['{}', 'invalid_schema']]) {
