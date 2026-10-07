@@ -133,7 +133,10 @@ export const settleRootInference = async (prisma: PrismaClient, input: {
       toolCalls: input.toolCalls ?? 0, activeMs: input.activeMs ?? 0 })
     if (actual.tokens > reservation.tokens || actual.toolCalls > reservation.toolCalls
       || actual.activeMs > reservation.activeMs) {
-      Object.assign(reservation, { ...actual, state: 'unknown' })
+      Object.assign(reservation, { state: 'unknown',
+        tokens: Math.max(actual.tokens, reservation.tokens), calls: Math.max(actual.calls, reservation.calls),
+        toolCalls: Math.max(actual.toolCalls, reservation.toolCalls),
+        activeMs: Math.max(actual.activeMs, reservation.activeMs) })
       await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
       return // Retain liability; refuse subsequent inference instead of treating overage as zero.
     }
