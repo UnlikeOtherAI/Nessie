@@ -28,7 +28,8 @@ runIfDatabase('custom transport correction persists at the same endpoint for an 
   const endpoint = 'https://1.1.1.1/mcp'
   const entry = await prisma.mcpCatalogEntry.create({
     data: {
-      appSource: 'custom',
+      // Existing Add custom app rows inherited the old Prisma source default.
+      appSource: 'nessie',
       authMethod: 'none',
       createdBy: owner.id,
       defaultTransportConfig: { transport: 'sse', url: endpoint, headers: { 'X-Fixture': 'unchanged' } },

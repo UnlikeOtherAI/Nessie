@@ -19,7 +19,6 @@ import {
   duplicateNameError,
   isUniqueViolation,
   toJsonRecord,
-  transportConfigError,
 } from './mcp-catalog-guards.js'
 import { catalogTenancyWhere } from './mcp-catalog-visibility.js'
 import { assertCatalogLifecycleIsUserManaged } from './managed-products.js'
@@ -245,7 +244,7 @@ export const canManageEntry = async (
   return isSuperAdminUser(prisma, actorContext)
 }
 
-const requireManageable = async (
+export const requireManageable = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   id: string,
@@ -311,65 +310,6 @@ export const updateCatalogEntry = async (
       ...(input.signature !== undefined ? { signature: input.signature } : {}),
     },
   })
-}
-
-/** Correct a custom app's transport without changing where existing credentials go. */
-export const updateCustomCatalogTransport = async (
-  prisma: PrismaClient,
-  actorContext: AuthorizedActionContext,
-  id: string,
-  transport: 'http' | 'sse',
-): Promise<McpCatalogEntryRow | null> => {
-  const existing = await requireManageable(prisma, actorContext, id)
-  if (!existing) return null
-  if (existing.status === 'pending_approval') {
-    throw new McpCatalogError(
-      MCP_CATALOG_ERROR_CODES.INVALID_TRANSITION,
-      'Cannot edit a catalog entry while it is under review; retract the submission first',
-    )
-  }
-  const source = await prisma.mcpCatalogEntry.findUnique({
-    select: { appSource: true },
-    where: { id },
-  })
-  if (source?.appSource !== 'custom') {
-    throw new McpCatalogError(
-      MCP_CATALOG_ERROR_CODES.FORBIDDEN,
-      'Only a custom app can change its transport here',
-    )
-  }
-  const current = toJsonRecord(existing.defaultTransportConfig)
-  if (
-    (current.transport !== 'http' && current.transport !== 'sse')
-    || typeof current.url !== 'string'
-  ) {
-    throw transportConfigError('This app has no editable remote transport')
-  }
-  const next = { ...current, transport }
-  await assertCatalogSecurity({ protocol: transport, defaultTransportConfig: next })
-  // The URL and credential headers were read before the DNS check. Compare
-  // the observed row at write time so a concurrent edit cannot be overwritten
-  // by this old copy of its config.
-  const changed = await prisma.mcpCatalogEntry.updateMany({
-    data: { protocol: transport, defaultTransportConfig: next },
-    where: {
-      id,
-      appSource: 'custom',
-      organizationId: existing.organizationId,
-      ownerUserId: existing.ownerUserId,
-      status: existing.status,
-      protocol: existing.protocol,
-      updatedAt: existing.updatedAt,
-      defaultTransportConfig: { equals: existing.defaultTransportConfig as Prisma.InputJsonValue },
-    },
-  })
-  if (changed.count !== 1) {
-    throw new McpCatalogError(
-      MCP_CATALOG_ERROR_CODES.INVALID_TRANSITION,
-      'This app changed while you were editing. Reload it and try again.',
-    )
-  }
-  return prisma.mcpCatalogEntry.findUnique({ where: { id } })
 }
 
 export const deleteCatalogEntry = async (

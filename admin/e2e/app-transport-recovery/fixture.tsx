@@ -14,7 +14,7 @@ const calls: Array<{ path: string; body: unknown }> = []
 const saved = (): 'http' | 'sse' => sessionStorage.getItem(storageKey) === 'http' ? 'http' : 'sse'
 
 const app: AppDetailRecord = {
-  agentsWithAccess: [], aliases: [], appSource: 'custom', authMethod: 'oauth2',
+  agentsWithAccess: [], aliases: [], appSource: 'nessie', authMethod: 'oauth2',
   canEditTransport: true, canLock: false, capabilities: { tools: [] }, categories: ['development'],
   connectionCount: 1, connections: [{
     canDisconnect: true, canReconnect: true, canRefreshCapabilities: true,

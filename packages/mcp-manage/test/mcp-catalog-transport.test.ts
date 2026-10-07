@@ -32,6 +32,15 @@ test('custom transport correction preserves the destination and connection defau
   if (resolved.transport === 'http') assert.equal(resolved.url, 'https://1.1.1.1/mcp')
 })
 
+test('a legacy human-authored app can correct its saved SSE transport', async () => {
+  const row = makeRow({
+    defaultTransportConfig: { transport: 'sse', url: 'https://1.1.1.1/mcp' },
+  })
+  const { prisma, rows } = makeStub([row], [], 'nessie')
+  await updateCustomCatalogTransport(prisma, actorCtx(USER_A), row.id, 'http')
+  assert.equal(rows.get(row.id)?.protocol, 'http')
+})
+
 test('custom transport correction refuses other owners and registry entries', async () => {
   const row = makeRow({
     status: 'published', visibility: 'public', ownerUserId: USER_A,

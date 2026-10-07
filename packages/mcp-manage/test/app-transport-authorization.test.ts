@@ -30,3 +30,16 @@ test('an organisation admin cannot edit an instance-global custom app through Ma
     superAdmin.prisma, actorCtx(ADMIN, ['owner']), global,
   ), true)
 })
+
+test('legacy human-authored rows are editable without including registry or system rows', async () => {
+  const legacy = { ...makeRow({ organizationId: ORG_A, ownerUserId: USER_A }), appSource: 'nessie' }
+  const { prisma } = makeStub([legacy])
+  assert.equal(await canEditCustomAppTransport(prisma, actorCtx(USER_A), legacy), true)
+  assert.equal(await canEditCustomAppTransport(prisma, actorCtx(ADMIN, ['owner']), legacy), true)
+  assert.equal(await canEditCustomAppTransport(prisma, actorCtx(USER_A), {
+    ...legacy, ownerUserId: null,
+  }), false)
+  assert.equal(await canEditCustomAppTransport(prisma, actorCtx(ADMIN, ['owner']), {
+    ...legacy, organizationId: null,
+  }), false)
+})
