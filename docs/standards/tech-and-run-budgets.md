@@ -716,6 +716,9 @@ result while admitted siblings finish. The entered outer delegate costs its
 known orchestration tool call even when child admission fails; nested inference
 and effects retain their separate reservations. Unconfirmed provider or tool
 effects remain unknown liabilities and block further spending until reconciled.
+On Goal helper return, an actual unknown root reservation keeps the existing
+usage-specific failure reason and member message; a user pause or other Goal
+suspension is not described as unknown spend.
 
 Task-set item processors use that same physical-run root admission before their
 first model dispatch. Recovery reuses its persisted reservations; completed
