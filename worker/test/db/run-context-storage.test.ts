@@ -47,9 +47,18 @@ runDatabaseTest('context commits preserve exact assignments and evidence recheck
       const id = await retainContextEvidence({ prisma, runId: run.id, payload, sourceReceipts: [receipt] })
       const stricter = { ...receipt, source: { ...receipt.source, id: 'restricted-source' } }
       assert.equal(await retainContextEvidence({ prisma, runId: run.id, payload, sourceReceipts: [stricter] }), id)
+      const anotherVersion = { ...receipt, source: { ...receipt.source, version: '2', hash: 'another-hash' } }
+      assert.equal(await retainContextEvidence({ prisma, runId: run.id, payload,
+        sourceReceipts: [anotherVersion, receipt] }), id)
       const evidence = await readContextEvidence({ prisma, runId: run.id, evidenceId: id,
-        authorize: async receipts => assert.deepEqual(receipts.map(row => row.source.id), ['source', 'restricted-source']) })
+        authorize: async receipts => assert.deepEqual(receipts.map(row => row.source),
+          [receipt.source, stricter.source, anotherVersion.source]) })
       assert.deepEqual(evidence, payload)
+      await assert.rejects(readContextEvidence({ prisma, runId: run.id, evidenceId: id,
+        authorize: async receipts => {
+          assert(receipts.some(row => row.source.version === '1' && row.source.id === 'source'))
+          throw new Error('original receipt revoked despite newer receipt')
+        } }), /original receipt revoked/)
       await assert.rejects(readContextEvidence({ prisma, runId: run.id, evidenceId: id,
         authorize: async () => { throw new Error('revoked') } }), /revoked/)
       await assert.rejects(readContextEvidence({ prisma, runId: randomUUID(), evidenceId: id,
