@@ -5,6 +5,12 @@ import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-
 import { dispatchGoalContinuation } from '../../src/run/outcome-jobs/goal-dispatch.js'
 import { runDatabaseTest } from './support.js'
 
+process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
+process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-goal-pins-fixture'
+process.env['OPENAI_API_KEY'] = 'unavailable-goal-pins-fixture'
+process.env['NESSIE_MODEL_BASE_URL'] = 'http://127.0.0.1:9/v1'
+process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
+
 for (const lane of ['cloud', 'local'] as const) {
   runDatabaseTest(`Goal dispatch persists ${lane} successor context and model pins`, async () => {
     const pipeline = await startMockPipeline({ workers: 0 })
