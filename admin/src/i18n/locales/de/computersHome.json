@@ -85,11 +85,11 @@
     },
     "words": {
       "title": "Was die Begriffe bedeuten",
-      "online": "— verbunden, Agenten können ihn jetzt nutzen.",
-      "offline": "— im Ruhezustand oder Nessie Computer läuft nicht; die Arbeit wartet.",
-      "paused": "— hier in Nessie pausiert, bis ihn jemand wieder einschaltet.",
-      "disconnected": "— seine Verbindung zu Nessie wurde beendet; fügen Sie ihn erneut hinzu, um ihn zu nutzen.",
-      "error": "— er hat ein Problem gemeldet; öffnen Sie ihn, um zu sehen, welches."
+      "online": "verbunden, Agenten können ihn jetzt nutzen.",
+      "offline": "im Ruhezustand oder Nessie Computer läuft nicht; die Arbeit wartet.",
+      "paused": "hier in Nessie pausiert, bis ihn jemand wieder einschaltet.",
+      "disconnected": "seine Verbindung zu Nessie wurde beendet; fügen Sie ihn erneut hinzu, um ihn zu nutzen.",
+      "error": "er hat ein Problem gemeldet; öffnen Sie ihn, um zu sehen, welches."
     }
   },
   "drafts": {

@@ -85,11 +85,11 @@
     },
     "words": {
       "title": "Cosa significano le parole",
-      "online": "— connesso, gli agenti possono usarlo ora.",
-      "offline": "— in stop oppure Nessie Computer non è in esecuzione; il lavoro attende.",
-      "paused": "— in pausa qui in Nessie finché qualcuno non lo riattiva.",
-      "disconnected": "— la sua connessione a Nessie è stata chiusa; aggiungilo di nuovo per usarlo.",
-      "error": "— ha segnalato un problema; aprilo per vedere quale."
+      "online": "connesso, gli agenti possono usarlo ora.",
+      "offline": "in stop oppure Nessie Computer non è in esecuzione; il lavoro attende.",
+      "paused": "in pausa qui in Nessie finché qualcuno non lo riattiva.",
+      "disconnected": "la sua connessione a Nessie è stata chiusa; aggiungilo di nuovo per usarlo.",
+      "error": "ha segnalato un problema; aprilo per vedere quale."
     }
   },
   "drafts": {

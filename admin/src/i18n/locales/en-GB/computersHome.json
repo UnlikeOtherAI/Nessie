@@ -85,11 +85,11 @@
     },
     "words": {
       "title": "What the words mean",
-      "online": "— connected, agents can use it now.",
-      "offline": "— asleep or Nessie Computer is not running; work waits.",
-      "paused": "— paused here in Nessie until someone turns it back on.",
-      "disconnected": "— its connection to Nessie was ended; add it again to use it.",
-      "error": "— it reported a problem; open it to see what."
+      "online": "connected, agents can use it now.",
+      "offline": "asleep or Nessie Computer is not running; work waits.",
+      "paused": "paused here in Nessie until someone turns it back on.",
+      "disconnected": "its connection to Nessie was ended; add it again to use it.",
+      "error": "it reported a problem; open it to see what."
     }
   },
   "drafts": {
