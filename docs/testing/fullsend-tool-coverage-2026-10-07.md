@@ -4,7 +4,7 @@ Source inventory at `b8e134eadabd454e4b083e5bbc7d1b4d7ba1bf74`. This is the init
 
 ## Inventory boundaries and discovery
 
-The static system registry contains **263 entries: 258 conversational built-ins, four workflow-only tools, and one non-callable capability grant** across 21 categories. `tool_catalog` is the initially exposed discovery gateway. A fresh catalog has no active operations; a resumed run may restore previously loaded operations. Built-ins, connected MCP apps, DeepCRM and permitted computer operations enter the same scoped directory. Opening/loading does not grant authority.
+The static system registry contains **263 entries: 258 conversational built-ins, four workflow-only tools, and one non-callable capability grant** across 21 categories. The table has **264 rows** because it also includes `tool_catalog`, the initially exposed discovery gateway. A fresh catalog has no active operations; a resumed run may restore previously loaded operations. Built-ins, connected MCP apps, DeepCRM and permitted computer operations enter the same scoped directory. Opening/loading does not grant authority.
 
 Each built-in below is deferred behind `tool_catalog`: list capabilities, open its named category, inspect all pages, then load the exact operation. Schema selection is bounded to 24,000 bytes / 6,000 estimated tokens, with at most 20 operation IDs per load call; release operations when necessary. Connected apps add runtime names and groups, so a static source list alone cannot close the complete production inventory.
 
@@ -93,6 +93,16 @@ V4 Flash calls, selected three helpers spontaneously, and generated a form in
 a separate fresh conversation. Helper completion and post-form continuation
 still failed; no completed research result is claimed.
 
+A later audit of fourteen exact test conversations also confirms two setup
+receipts in Packaging run `a608dec1-5424-49e9-966e-b0f935dd9368`:
+`agent_design_discover` returned the FullSend project, board and provider
+capabilities (`8831fc68-4f98-4bce-970e-4b16e2975578`), and `message_history`
+returned 23 messages with thread/reply links
+(`de050389-afe9-4b5e-8676-085e18d241ea`). These establish discovery and retrieval,
+not correct acceptance handling: the enclosing setup still created an agent
+before acceptance and duplicated it afterward. They do not prove archived
+context retrieval or continuity after compaction.
+
 ## Static built-ins
 
 `Default` means no special declaration in the definition, not unconditional runtime admission. `PA` names the assistant admission; a shipped specialist can also receive an exact id through its blueprint. `Identity specialist` means `identityDelegatedOnly`: the PA automatic arm is closed, and the specialist needs that exact blueprint identity tool id in its own human-requested home run. `Operator` is a separate explicit project grant on a live requester turn. All callable rows use the category's `tool_catalog` guide. `Workflow` is deterministic step dispatch. `Grant` is a non-callable permission.
@@ -111,7 +121,7 @@ still failed; no completed research result is claimed.
 | `agent_create` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L76) | PASS_SETUP: Hotel Operations Scout saved with requested model |
 | `agent_deepwater_access_set` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L333) | NOT_RUN |
 | `agent_delete` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
-| `agent_design_discover` | agents | Identity specialist, Live human | [builtin-agent-design-tools.ts](../../packages/runtime/src/builtin-agent-design-tools.ts#L4) | NOT_RUN |
+| `agent_design_discover` | agents | Identity specialist, Live human | [builtin-agent-design-tools.ts](../../packages/runtime/src/builtin-agent-design-tools.ts#L4) | PASS_SETUP: Packaging run `a608dec1`, receipt `8831fc68`, scoped project, board and provider discovery; full acceptance flow remains partial |
 | `agent_handoff` | agents | Default | [builtin-handoff-tools.ts](../../packages/runtime/src/builtin-handoff-tools.ts#L28) | NOT_RUN |
 | `agent_list` | agents | PA | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L41) | PASS_SETUP: scoped setup lookup; populated-list coverage pending |
 | `agent_peer_delegate` | agents | Shared, Explicit grant | [builtin-peer-delegation-tools.ts](../../packages/runtime/src/builtin-peer-delegation-tools.ts#L5) | NOT_RUN |
@@ -190,7 +200,7 @@ still failed; no completed research result is claimed.
 | `history_lookup` | conversation | Default | [builtin-history-tools.ts](../../packages/runtime/src/builtin-history-tools.ts#L66) | NOT_RUN |
 | `message_delete` | conversation | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L376) | NOT_RUN |
 | `message_edit` | conversation | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L320) | NOT_RUN |
-| `message_history` | conversation | Default | [builtin-history-tools.ts](../../packages/runtime/src/builtin-history-tools.ts#L18) | NOT_RUN |
+| `message_history` | conversation | Default | [builtin-history-tools.ts](../../packages/runtime/src/builtin-history-tools.ts#L18) | PARTIAL: Packaging run `a608dec1`, receipt `de050389`, 23 messages and canonical reply links returned; prior acceptance still mishandled, no compaction or archive retrieval proof |
 | `message_search` | conversation | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L288) | NOT_RUN |
 | `message_send` | conversation | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L59) | NOT_RUN |
 | `nessie_link` | conversation | Default | [builtin-navigation-tools.ts](../../packages/runtime/src/builtin-navigation-tools.ts#L52) | NOT_RUN |
