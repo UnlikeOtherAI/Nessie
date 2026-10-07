@@ -453,17 +453,16 @@ it.
   only runs its owner requested, and an unattended run has no requester, so
   it never spends an individual's browser-hours.
 
-### 4.6 Credentials — decided: no injection, ever
+### 4.6 Credentials — user entry without model access
 
-Decision (2026-09-02): **there is no credential storage or automated
-credential entry in this integration, in any phase.** The precedent is every
-"here's a browser" agent product — you get a browser; when a session expires
-you sign in again, in the browser, yourself. What matters is not avoiding
-the login, it's that once the person *is* logged in, the session outlives
-the browser process and follows them across devices — which Contexts give us
-for free, because the browser and its state are cloud-side and any of the
-person's devices can open the same live view and any run can attach the same
-context.
+The original no-injection decision was narrowed on 2026-10-05: a person may
+type a password on a secure-entry card for the worker to enter once into a
+password field on the named origin. It is sealed until use, never retained
+past the browser session, and never given to the model. See
+[secure entry](2026-10-05-finance-agent/handoff-and-secure-entry.md) and
+[step 6 as built](2026-10-01-personal-browser-grants-and-shared-profile.md).
+Ordinary sign-in remains a person taking the browser controls; the provider's
+saved context lets that signed-in session follow them across devices.
 
 **Session restore is server-side and involves no client storage.** Restarting
 the browser is the worker attaching the stored context id at session create

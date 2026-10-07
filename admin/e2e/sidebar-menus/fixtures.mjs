@@ -295,9 +295,15 @@ const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevC
  * `/api/auth/me` and change when `PATCH /api/auth/me/preferences` says so, as
  * the account's would. `groupDmWithAgent` adds a group DM of people and the
  * Designer alone, holding three conversations: the one DM the menu has no
- * agent row for, so no tree.
+ * agent row for, so no tree. `session` has the last word on what
+ * `/api/auth/me` answers, for a suite that needs another kind of sign-in over
+ * the same organisation.
  */
-export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigationStyle = 'tree' } = {}) => {
+export const createSidebarMenuFixtures = ({
+  groupDmWithAgent = false,
+  navigationStyle = 'tree',
+  session = (account) => account,
+} = {}) => {
   const calls = []
   const conversationQueries = []
   const patches = []
@@ -309,7 +315,7 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     ...me.user.preferences,
     ...(navigationStyle ? { navigationStyle } : {}),
   }
-  const currentMe = () => ({ ...me, user: { ...me.user, preferences: { ...preferences } } })
+  const currentMe = () => session({ ...me, user: { ...me.user, preferences: { ...preferences } } })
   const groupTitles = ['Pricing question', 'Launch notes', 'Copy review']
   const channelList = groupDmWithAgent
     ? [...channels, dm(ids.agentGroupDm, 36, 'Jakub Rafaj and Designer', { isGroupDm: true })]

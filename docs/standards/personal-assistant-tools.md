@@ -37,7 +37,7 @@ file is the rule**.
   that resolves it**: in the UI the owner picks the agent from a list, so
   `agent_list` (→ `listAgentsForUser`, `GET /api/agents`'s own entitlement
   scoping) is what makes `agent_bind_channel` / `agent_trigger_create` usable on
-  an agent the user merely named. Details: `CLAUDE.md` → "Personal assistant —
+  an agent the user merely named. Details: `AGENTS.md` → "Personal assistant —
   team provisioning".
 - **The Personal Assistant holds every builtin, whatever its policy says.**
   It is its person's own delegate, so its policy neither removes a builtin
@@ -264,7 +264,7 @@ and `admin/test/alert-row-trigger-machine-access.test.ts`; the Access tab entry
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Personal assistant — team provisioning".
+Moved verbatim out of the former `AGENTS.md` → "Personal assistant — team provisioning".
 
 
 Seven `personalAssistantOnly` builtins reach the PA
@@ -493,6 +493,22 @@ model remain managed by Nessie. Global specialists such as Agent Designer
 retain their fixed toolsets. Connection discovery grants nothing and does not
 change browser scope or model billing.
 
+## Secure entry into a page
+
+`browser_secret_request` and `browser_secret_fill` ride the Browser switch:
+they follow `browser_open`'s grant and neither is granted on its own. The
+request belongs to a live person's turn — a run nobody started in the
+conversation is refused, and so is a team browser outside that person's
+private conversation with the agent — and it posts the server-written
+"Password for `<host>`" card to that person alone, then parks the run.
+`card_post` refuses the card's `browser_field` destination, so no model names
+an origin. The continuation's card note says only "provided for `<origin>`,
+fill id `<uuid>`", and `browser_secret_fill` takes that id and the field's
+`nodeId`, never a value; it answers in one sentence and types once, into a
+password field on that origin. The card, the sealed row and its lifetime are
+in [agent cards](agent-cards.md); what a model can and cannot read back —
+the scrub, the withheld password values, the download refusal — is in
+[disclosure boundaries](disclosure-boundaries.md).
 
 ## Integration setup on demand
 
@@ -508,6 +524,16 @@ uses `agent_handoff` to the Agent Designer; the Designer's protected verbs do
 not become direct PA authority. Existing email, communication, app, secret and
 permission cards remain the in-conversation doors; Settings remains their
 owning surface.
+
+Reference entries can belong to a catalogue group. Opening a capability lists
+its ungrouped references and group doorways; opening a group pages its references
+alongside any operations in that group. A reference-only group has no operation
+to load, and a mixed group load activates only the operations. The Agent
+Designer's `agent-design` capability uses a short workflow and authority overview,
+with generated parameters, models, computers, triggers, access, browser setup,
+and tool groups available on demand. Its form assistant still receives the
+complete shared fact block. Opening any `agent-design` group records the
+requester's user source for disclosure; grouped references never grant a tool.
 
 The shared catalogue gateway gives every tool-using agent, including inline
 and history workers, one discovery and recovery instruction: load exact

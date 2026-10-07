@@ -1,0 +1,313 @@
+import type { PrismaClient } from '@prisma/client'
+import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord } from '@nessie/runtime'
+import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
+import {
+  buildDisclosureReadableThreadWhere,
+  channelInTeamWhere,
+  isAgentVisibleToUser,
+  isTaskAccessibleToUser,
+} from '@nessie/team-admin'
+
+import { canAccessDashboardSourceAttachment } from './dashboard-attachment-access.js'
+import { canReadDashboardConversation } from './dashboard-conversations.js'
+
+/**
+ * Who may read a stored file — the one predicate.
+ *
+ * Every door that serves or hands on an `Attachment` asks this: the API's
+ * download, thumbnail and link routes, and the worker when a run reads a file
+ * for the person it acts for (`attachment_read`). It lives here, rather than
+ * beside its sibling predicates in `@nessie/team-admin`, because two of its
+ * arms are dashboard questions and `@nessie/dashboard` already depends on
+ * `@nessie/team-admin`: this is the lowest package that can ask every arm and
+ * that both the API and the worker import. Never copy an arm out of it.
+ */
+
+export type AttachmentAccessRow = {
+  id: string
+  organizationId: string
+  messageId: string | null
+  knowledgePageId: string | null
+  emailMessageId: string | null
+  taskId: string | null
+  executorCommandId: string | null
+  uploaderId: string | null
+}
+
+/**
+ * A message-less attachment is only legitimately readable org-wide once it has
+ * been *published* as an avatar, a brand logo, or attached to feedback. A blob
+ * that is merely uploaded — a draft attachment, or one whose message send was
+ * abandoned — has no such reference, and handing those to any org member on a
+ * bare id is exactly the leak this guards.
+ *
+ * The caller has already confirmed the attachment is in the viewer's org, and
+ * each of these references can only be created by someone who could reach the
+ * attachment, so a reference implies same-org visibility.
+ */
+const isPublishedOrgAsset = async (
+  prisma: PrismaClient,
+  attachmentId: string,
+  organizationId: string,
+): Promise<boolean> => {
+  const [userAvatars, agentAvatars, projectAvatars, orgLogos, feedback] = await Promise.all([
+    prisma.user.count({ where: { avatarAttachmentId: attachmentId } }),
+    prisma.agent.count({ where: { avatarAttachmentId: attachmentId } }),
+    prisma.project.count({ where: { avatarAttachmentId: attachmentId } }),
+    prisma.organization.count({
+      where: { id: organizationId, logoAttachmentId: attachmentId },
+    }),
+    prisma.feedback.count({ where: { attachmentId, organizationId } }),
+  ])
+  return userAvatars > 0 || agentAvatars > 0 || projectAvatars > 0 || orgLogos > 0 || feedback > 0
+}
+
+export const canAccessMessageAttachment = async (
+  prisma: PrismaClient,
+  input: {
+    messageId: string
+    organizationId: string
+    /** The selected team: a public channel is public within its own team. */
+    teamId: string
+    userId: string
+    uoaIdentity?: UoaSessionIdentity
+  },
+): Promise<boolean> => {
+  const message = await prisma.message.findFirst({
+    where: {
+      id: input.messageId,
+      thread: {
+        channel: {
+          organizationId: input.organizationId,
+          deletedAt: null,
+          ...channelInTeamWhere(input.teamId),
+          OR: [
+            { visibility: 'public' },
+            { members: { some: { userId: input.userId } } },
+          ],
+        },
+      },
+    },
+    select: { id: true, agentId: true,
+      basisScopes: { select: { scopeType: true, scopeId: true } },
+      disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+      thread: { select: { channel: { select: { id: true, dashboardId: true } } } } },
+  })
+  if (!message) return false
+  if (message.basisScopes.length > 0 && !await canUserReadDisclosureBasis(prisma, {
+    agentId: message.agentId, basis: message.basisScopes, channelId: message.thread.channel.id,
+    disclosureSources: message.disclosureSources, messageId: message.id,
+    organizationId: input.organizationId, uoaIdentity: input.uoaIdentity, userId: input.userId,
+  })) return false
+  if (message.thread.channel.dashboardId) return canReadDashboardConversation(prisma, {
+    ...input, dashboardId: message.thread.channel.dashboardId,
+  })
+  return Boolean(message)
+}
+
+/**
+ * A hosted-mailbox email attachment is readable by exactly whoever can read the
+ * mailbox — the SAME question `readableMailboxForAgent` asks, deliberately.
+ *
+ * The obvious shortcut is the backing channel's public-or-membership predicate,
+ * the way a message attachment works. That is a *different* question, and the
+ * two answers can disagree: a mailbox on an agent whose visibility narrows
+ * (a private agent, or one whose steward is deactivated) stops being readable
+ * through every conversation route while channel membership stays put, leaving
+ * the blobs reachable by bare id after the mail around them went dark. Asking
+ * agent visibility here keeps the conversation surface and the byte surface
+ * closing together.
+ *
+ * `retiredAt` is part of it for the same reason: retiring a mailbox 404s every
+ * read route, and its attachments must go with them.
+ */
+export const canAccessEmailAttachment = async (
+  prisma: PrismaClient,
+  input: {
+    emailMessageId: string
+    organizationId: string
+    teamId: string
+    userId: string
+  },
+): Promise<boolean> => {
+  const email = await prisma.emailMessage.findFirst({
+    where: {
+      id: input.emailMessageId,
+      mailbox: { retiredAt: null },
+      organizationId: input.organizationId,
+    },
+    select: { mailbox: { select: { agentId: true, agent: { select: { teamId: true } } } } },
+  })
+  if (!email?.mailbox || email.mailbox.agent.teamId !== input.teamId) return false
+  // A saved mailbox file stays within the reader’s selected team.
+  return isAgentVisibleToUser(prisma, {
+    agentId: email.mailbox.agentId,
+    organizationId: input.organizationId,
+    teamId: email.mailbox.agent.teamId,
+    userId: input.userId,
+  })
+}
+
+/**
+ * An image a local program returned in an executor command is that program's
+ * output, and host program output is the launch conversation's
+ * (docs/standards/disclosure-boundaries.md): it is readable by exactly whoever
+ * may read the command's run. That is two questions, both asked:
+ *
+ * - the run's conversation, read the way every disclosure-bearing agent read
+ *   reads it — a DM or system room by its participants only, a deleted
+ *   channel by nobody, and no owner-wide shortcut into a private room;
+ * - the run's own provenance (`canUserReadRunDerivedRecord`): its trigger's
+ *   basis and the basis the run consumed, so a screenshot taken while the run
+ *   held a private source is withheld exactly as the reply built on it is.
+ *
+ * The uploader — the person the command ran for — gets no shortcut: they are
+ * admitted by the same two questions, which their own launch always answers.
+ */
+export const canAccessExecutorCommandAttachment = async (
+  prisma: PrismaClient,
+  input: ExecutorImageReader & { executorCommandId: string },
+): Promise<boolean> => {
+  const command = await prisma.executorCommand.findUnique({
+    where: { id: input.executorCommandId },
+    select: { toolCall: { select: { runId: true } } },
+  })
+  if (!command) return false
+  return canReadRunExecutorImages(prisma, { ...input, runId: command.toolCall.runId })
+}
+
+type ExecutorImageReader = {
+  organizationId: string
+  /** The selected team: a run in another team's conversation shows nothing here. */
+  teamId: string
+  uoaIdentity: UoaSessionIdentity | undefined
+  userId: string
+}
+
+/**
+ * The run-level half of the arm above: may this person read the images of
+ * this run's executor commands. A surface that lists a run's screenshots asks
+ * exactly this, once per run, so it never names a picture the attachment
+ * routes would then refuse (`tool-call-attachments.ts`).
+ */
+export const canReadRunExecutorImages = async (
+  prisma: PrismaClient,
+  input: ExecutorImageReader & { runId: string },
+): Promise<boolean> => {
+  const inConversation = await prisma.run.findFirst({
+    where: {
+      id: input.runId,
+      thread: buildDisclosureReadableThreadWhere({
+        organizationId: input.organizationId,
+        teamId: input.teamId,
+        userId: input.userId,
+      }),
+    },
+    select: { id: true },
+  })
+  if (!inConversation) return false
+  return canUserReadRunDerivedRecord(prisma, {
+    organizationId: input.organizationId,
+    runId: input.runId,
+    uoaIdentity: input.uoaIdentity,
+    userId: input.userId,
+  })
+}
+
+/**
+ * Whether an attachment may be linked somewhere new — a logo, an avatar, a
+ * feedback item. Every such surface serves the file on its own authority,
+ * and the organisation logo does so to anyone at all through
+ * `/api/brand/logo`. An executor command's image is readable only by whoever
+ * may read its run, so it is never re-linked: a new link would publish a
+ * private room's screenshot past that. Each link path asks this beside
+ * `canAccessAttachment`, which only answers whether the caller may read it.
+ */
+export const isRelinkableAttachment = (attachment: { executorCommandId?: string | null }): boolean =>
+  !attachment.executorCommandId
+
+const isOrganizationAdmin = async (
+  prisma: PrismaClient,
+  input: { organizationId: string; userId: string },
+): Promise<boolean> => {
+  const member = await prisma.organizationMember.findUnique({
+    where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
+    select: { role: true, deactivatedAt: true },
+  })
+  return Boolean(member && !member.deactivatedAt && isAdminRole(member.role))
+}
+
+export const canAccessAttachment = async (
+  prisma: PrismaClient,
+  attachment: AttachmentAccessRow,
+  input: {
+    organizationId: string
+    /**
+     * The reader's selected team. A message's or a ticket's file follows its
+     * channel or ticket into that team; another team's is refused as missing.
+     */
+    teamId: string
+    userId: string
+    /** From the verified request when the caller has it; otherwise read from the membership. */
+    isOrganizationAdmin?: boolean
+    /** The request's UOA assertion, for the disclosure checks; absent without an IdP. */
+    uoaIdentity?: UoaSessionIdentity
+  },
+): Promise<boolean> => {
+  if (attachment.organizationId !== input.organizationId) return false
+  // Before every other arm, and answering alone: an executor command's image
+  // is never re-linked, and its uploader must not read it past the run's own
+  // disclosure.
+  if (attachment.executorCommandId) {
+    return canAccessExecutorCommandAttachment(prisma, {
+      executorCommandId: attachment.executorCommandId,
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      uoaIdentity: input.uoaIdentity,
+      userId: input.userId,
+    })
+  }
+  const dashboardSourceAccess = await canAccessDashboardSourceAttachment(prisma, attachment.id, input)
+  if (dashboardSourceAccess !== null) return dashboardSourceAccess
+  if (attachment.messageId) {
+    return canAccessMessageAttachment(prisma, {
+      messageId: attachment.messageId,
+      uoaIdentity: input.uoaIdentity,
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.userId,
+    })
+  }
+  if (attachment.emailMessageId) {
+    return canAccessEmailAttachment(prisma, {
+      emailMessageId: attachment.emailMessageId,
+      teamId: input.teamId,
+      organizationId: input.organizationId,
+      userId: input.userId,
+    })
+  }
+  // A file on a ticket is readable by exactly whoever can read the ticket —
+  // the one predicate the comment and attachment doors ask too.
+  if (attachment.taskId) {
+    return isTaskAccessibleToUser(prisma, {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.userId,
+      isOrganizationAdmin: input.isOrganizationAdmin ?? await isOrganizationAdmin(prisma, input),
+    }, attachment.taskId)
+  }
+  // Knowledge-base blobs (drawer attachments or file-node version objects) are
+  // space-access-controlled and must only be served via the KB download routes,
+  // which enforce canReadSpace. Deny them on this generic org-scoped endpoint so
+  // a bare attachment id cannot bypass per-space ACLs.
+  if (attachment.knowledgePageId) return false
+  const kbVersion = await prisma.knowledgePageVersion.findFirst({
+    where: { attachmentId: attachment.id },
+    select: { id: true },
+  })
+  if (kbVersion) return false
+  // The uploader can always fetch their own pending upload; everyone else only
+  // once it has been published as an avatar, logo or feedback attachment.
+  if (attachment.uploaderId && attachment.uploaderId === input.userId) return true
+  return isPublishedOrgAsset(prisma, attachment.id, input.organizationId)
+}

@@ -1,7 +1,7 @@
 # Theming and the design system
 
 Authoritative standard, moved verbatim out of
-[`CLAUDE.md`](../../CLAUDE.md) so it is read when the work touches this area
+the former `CLAUDE.md` so it is read when the work touches this area
 rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
@@ -51,28 +51,34 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   foreground so the message remains legible.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
-  navy (`#232646`) for the sidebars, and a white work surface. The text tokens are global — the sidebar draws `--tx` on `--sb`
-  — so a theme whose chrome and surface differ in lightness cannot be one
-  block. Its `[data-theme="nessie"]` block holds the surface's tokens, and a
-  `:where([data-theme="nessie"])` rule beside focus mode re-scopes the navy
-  tokens onto the chrome elements. `:where()` keeps that rule at focus mode's
-  specificity, and focus mode is declared after it, so focus mode still wins.
-  Overlays render outside the shell and take the surface palette.
-  Knowledge's Tree hierarchy is navigation inside the main work area, so its
-  `.knowledge-sidebar-tree-panel` takes the same navy chrome palette while the
-  document pane beside it remains the white work surface.
+  navy (`#232646`) for the sidebars, and a white work surface. Contextual phone
+  navigation roots share this palette; their screen header uses the rail colour.
+  The text tokens are global, so chrome with a different lightness needs its own
+  palette scope. Nessie declares root `--navigation-*` variables and the shared
+  navigation selector assigns them to chrome tokens. Uploaded themes use that
+  same scope, optionally authoring a complete independently checked navigation
+  palette; otherwise their root palette supplies navigation too. Explicit focus
+  guards keep the neutral focus palette in charge. Body portals retain the
+  work-surface palette. The Knowledge Tree hierarchy is navigation within the
+  main work area, so `.knowledge-sidebar-tree-panel` uses the same chrome scope
+  while the document pane remains the work surface.
   Focus mode changes those registered colour tokens over one 300ms transition.
   A pinned menu inherits that in-flight palette from its sidebar wrapper; a
   sidebar rendered as a phone root or in a portalled drawer is itself the one
   transition owner. `SidebarTreePanel` inherits the animated `--sb` from that
   owner — it must not add a second background transition, which doubles and
   lengthens the curve while text, icons and separators finish on time.
-- **One theme is data, not CSS: the organisation's own.** An organisation
+- **Theme palettes are data.** The organisation seed palette and uploaded
+  team/organisation themes share the Appearance grid and one runtime style
+  path. [Custom themes](../custom-themes.md) defines the strict ZIP manifest,
+  editable safe typography/radii/gutter/motion tokens, account inheritance and
+  explicit scope defaults. The seed editor below remains colours-only.
+  An organisation
   administrator authors a palette on `/admin/organisation?tab=appearance`; it
   appears as one more card on the per-user Colours panel, labelled with the
   organisation's name, and is the default for anyone who has not chosen. It is
-  **colours only** — type, radii, spacing and motion are `:root`
-  in `styles.css` and are not authorable, which the `.strict()` four-field seed
+  **colours only** — type, radii, spacing and motion remain at their `:root`
+  defaults for this editor, which the `.strict()` four-field seed
   schema enforces at the wire. The admin authors four seeds
   (appearance, accent, surface, optional sidebar) and `@nessie/schemas`
   `organization-theme.ts` derives the other forty-eight tokens; that derivation
@@ -93,7 +99,15 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   design, formulas and contrast floors:
   [docs/plans/2026-09-05-organisation-custom-theme.md](../plans/2026-09-05-organisation-custom-theme.md).
 - **Document titles** use the self-hosted Source Serif 4 variable font at
-  regular (400) weight in both editing and reading views through
+  regular (400) weight by default. Uploaded custom themes may select another
+  built-in font family through their validated typography settings; personal
+  text scaling still applies. ZIP upload, team/organisation defaults, supported
+  token ranges and the shared first-paint/native style path follow
+  [custom themes](../custom-themes.md). This extends the seed palette's
+  colours-only boundary with explicit safe settings and bounded static PNG
+  organisation/team logos; arbitrary CSS, other assets and
+  layout overrides remain unsupported.
+  Document titles use this font in both editing and reading views through
   `--font-family-document-title` in `admin/src/styles.css`. Headings inside
   the body retain their own styling.
 - **Navigation and action marks are one outline family.** Sidebar destinations
@@ -604,3 +618,33 @@ On coarse pointers, the shared `admin-button` and `Dialog` close control have
 at least a 44px target. The close control reserves its own space beside a
 shrinkable title. Inline form choices pass the existing `TabBar.touchTarget`
 option, as do billing and usage filters. Desktop geometry is unchanged.
+
+## The help rail
+
+An admin page that a first-time person must understand carries its help in a
+rail (`components/shared/HelpRail.tsx`: `HelpRail`, `HelpRailLayout`,
+`useHelpRail`, `HelpButton`), not in the page's own prose. On a wide screen
+(`lg` and up) `HelpRailLayout` wraps the whole page shell: `ScreenHeader`,
+scrolling body and optional `PageFooter`. The rail starts at the page's top
+edge, beside the header, and scrolls independently of the body. It opens the
+first time and pushes the page as it slides in and out; below `lg` it slides over the
+content as a drawer with a scrim. Closing it is remembered per page
+(`nessie.help.<page>` in `localStorage`); while it is closed, the help icon
+at the right end of the page's tab-strip row is the one way back, so the icon
+is drawn there exactly while the rail is closed. The rail is rendered once, in
+whichever home the viewport gives it, so its heading exists a single time in
+the document. `ComputersHelpRail` supplies only its page-specific passages to
+the shared rail, rather than drawing a second rail and drawer.
+
+The rail explains what the thing is for, who decides what, how it connects and
+what the status words mean. It never repeats the page: a sentence the page
+already says is not written again in the rail. Its words are the person's,
+never the mechanism's (`skills/ui-design/SKILL.md` § 3). AI models is the
+first page drawn this way (`ModelsHelpRail`); Computers follows.
+
+## Catalogue surfaces
+
+Apps and the [Agent Store](agent-store.md) share
+`admin/src/components/shared/catalogue/` for shelves, grids and their search
+and category controls. Their card class constants preserve the Apps markup
+without adding wrapper elements. Domain actions remain in their own cards.

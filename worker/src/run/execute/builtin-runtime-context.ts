@@ -1,4 +1,5 @@
 import { parseOrganizationId, type RunExecuteJobPayload } from '@nessie/schemas'
+import { collectToolOriginalOutputs } from '../tool-original-output.js'
 import { executeBuiltinTool } from '../tools.js'
 import { summarizeToolInput } from '../tool-util.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './tool-authorization.js'
@@ -9,6 +10,8 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  * are never derived from a model-provided tool payload.
  */
 export type GmailSendAuthorization = {
+  signal?: AbortSignal
+  expiresBy?: Date
   disclosureShareAuthorized?: true
   gmailDraftSendApproved?: true
   gmailDraftSendStandingAuthorized?: true
@@ -107,12 +110,14 @@ export const createBuiltinToolExecutor = ({
     toolActorContext: ToolActorContext,
     toolCallId: string,
     authorization?: GmailSendAuthorization,
-  ) =>
-    executeBuiltinTool(
+  ) => {
+    authorization?.signal?.throwIfAborted()
+    return collectToolOriginalOutputs(() => executeBuiltinTool(
       toolName,
       args,
       buildContext(toolActorContext, toolCallId, authorization),
-    )
+    ))
+  }
 
   return {
     execute,
@@ -121,11 +126,13 @@ export const createBuiltinToolExecutor = ({
       args: Record<string, unknown>,
       toolCallId: string,
       authorization: Extract<ToolAuthorizationDecision, { decision: 'allow' }>,
+      execution?: { signal?: AbortSignal; expiresBy?: Date },
     ) =>
       execute(toolName, args, authorization.toolActorContext, toolCallId, {
         gmailDraftSendApproved: authorization.gmailDraftSendApproved,
         gmailDraftSendStandingAuthorized: authorization.gmailDraftSendStandingAuthorized,
         disclosureShareAuthorized: authorization.disclosureShareAuthorized,
+        signal: execution?.signal, expiresBy: execution?.expiresBy,
       }),
   }
 }

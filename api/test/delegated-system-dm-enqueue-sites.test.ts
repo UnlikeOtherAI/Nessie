@@ -41,7 +41,7 @@ const ENQUEUE_RUN_EXECUTION_SITES: Record<string, 'stamps' | 'inherits' | 'unatt
   'api/src/services/integration-handoffs.ts': 'stamps',
   // The one continuation enqueue: the Continue press, the approval resume and
   // the card resume all reach the queue through it.
-  'api/src/services/run-resume-core.ts': 'stamps',
+  'packages/team-admin/src/run-resume-core.ts': 'stamps',
   'api/src/services/runs.ts': 'stamps',
   'api/src/services/trigger-dispatch.ts': 'unattended',
   'packages/db/src/thread-serialization.ts': 'inherits',
@@ -62,6 +62,9 @@ const ENQUEUE_RUN_EXECUTION_SITES: Record<string, 'stamps' | 'inherits' | 'unatt
   // actor context and interactive:false, even when its home is a system DM.
   'worker/src/run/delegation/return.ts': 'unattended',
   'worker/src/run/execute/continuation.ts': 'unattended',
+  // Goal continuations reuse the admitted root actor and always enqueue an
+  // unattended run; their owner cannot impersonate a person currently in a DM.
+  'worker/src/run/outcome-jobs/goal-dispatch.ts': 'unattended',
   // Conversational replies inherit the stamped decide job. Configured policy
   // work uses a revalidated policy authorizer and always runs unattended.
   'worker/src/run/orchestrate-dispatch.ts': 'inherits',

@@ -1,4 +1,5 @@
 import type { AgentEffortValue } from '../../../../facades/designer/types'
+import { AgentContextStrategySchema } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Switch } from '../../../primitives/Switch'
 import { FormField } from '../../../shared/FormField'
@@ -29,10 +30,17 @@ type FieldsProps = {
 const highlight = (form: AgentConfigForm, field: string): string =>
   form.state.streamingField === field ? STREAMING_HIGHLIGHT_CLASS : ''
 
-export const AgentNameRoleFields = ({ form, readOnly }: FieldsProps) => {
+export const AgentNameRoleFields = ({
+  form,
+  readOnly,
+  sideBySide = false,
+}: FieldsProps & { /** Simple setup's row: the two short fields share a line from `md`. */ sideBySide?: boolean }) => {
   const { t } = useTranslation('agentPage')
   return (
-  <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>
+  <fieldset
+    className={['grid gap-5 border-0 p-0', sideBySide ? 'md:grid-cols-2' : ''].filter(Boolean).join(' ')}
+    disabled={readOnly}
+  >
     <FormField id="agent-name" label={t('config.name')}>
       <Input
         autoComplete="off"
@@ -137,6 +145,15 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
               {`${effort.label} — ${effort.hint}`}
             </option>
           ))}
+        </Select>
+      </FormField>
+      <FormField id="agent-context-strategy" label={t('config.contextStrategy')} help={t('config.contextHelp')}>
+        <Select
+          value={form.state.contextStrategy}
+          onChange={(event) => form.actions.setContextStrategy(AgentContextStrategySchema.parse(event.target.value))}
+        >
+          <option value="standard">{t('config.contextStandard')}</option>
+          <option value="agent_managed">{t('config.contextManaged')}</option>
         </Select>
       </FormField>
     </fieldset>

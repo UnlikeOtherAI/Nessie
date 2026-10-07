@@ -1,4 +1,10 @@
+import { redactDetectedSecrets } from '@nessie/schemas'
 import { loadConfig } from '@nessie/config'
+import { randomUUID } from 'node:crypto'
+import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
+import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
+import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
+import { createAdmittedRunDecision } from './run-decision-admission.js'
 import {
   attributionFromActorContext,
   EMPTY_TOOL_CATALOG_SNAPSHOT,
@@ -13,10 +19,13 @@ import {
   parseRunId,
   reasoningEffortForAgentEffort,
   type RunExecuteJobPayload,
+  type WorkerModelSnapshot,
 } from '@nessie/schemas'
 import { KB_DOCUMENT_COMPOSE_TOOL_ID } from '@nessie/runtime'
 import type { DelegateToolResultCapture } from '../delegate.js'
-import { buildDirectRoute, runInferenceGraph, type PrepareProviderMessages } from '../inference.js'
+import {
+  buildDirectRoute, persistInvocationLedgerEvents, runInferenceGraph, type PrepareProviderMessages,
+} from '../inference.js'
 import {
   startCancellationPoll,
 } from './document-cancel-poll.js'
@@ -39,10 +48,12 @@ import {
 const runtimeModelConfig = loadConfig().model
 
 export type RunUtilityOptions = {
+  /** Structural child attribution for root reservations, never model-supplied authority. */
+  child?: true
   responseFormat?: JsonObjectResponseFormat
   toolResults?: DelegateToolResultCapture[]
   signal?: AbortSignal
-  utilityPurpose?: 'follow_up_review' | 'reviewer'
+  utilityPurpose?: 'utility' | 'follow_up_review' | 'reviewer'
   /** Non-content diagnostics, computed before the first durable usage write. */
   invocationMetadata?: (outputText: string) => Record<string, unknown>
 }
@@ -57,6 +68,7 @@ export const hasDocumentComposeTool = (tools: ToolSchemaDescriptor[]): boolean =
  * attribution. Only the model id and the streaming callbacks differ.
  */
 export type RunInference = {
+  workerModelSnapshot: WorkerModelSnapshot
   /** True when the current main turn already streamed text to the thread. */
   consumeStreamedFlag: () => boolean
   runMain: (
@@ -78,6 +90,10 @@ export type RunInference = {
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
     options?: RunUtilityOptions,
+  ) => Promise<InferenceResult>
+  /** Task workers preserve this run's admitted route, model, effort and principal. */
+  runWorker: (
+    messages: ProviderMessage[], tools: ToolSchemaDescriptor[], options?: RunUtilityOptions,
   ) => Promise<InferenceResult>
   /**
    * Jev, for the utility judgements it can answer first. Null when the
@@ -126,6 +142,50 @@ export const createRunInference = (
     model: options.budgetModelOverride?.model ?? context.agent.model,
     provider: options.budgetModelOverride?.provider ?? context.agent.provider,
   }
+  const route = !options.local && !options.subscription
+    ? buildDirectRoute(runModel, runtimeModelConfig).stages[0]! : null
+  const workerModelSnapshot: WorkerModelSnapshot = {
+    version: 1, effort: context.agent.effort,
+    temperature: options.local ? null : runtimeModelConfig.temperature ?? null,
+    provider: options.local ? 'local/ollama' : options.subscription?.fundingPin.provider ?? route!.provider,
+    model: options.local?.binding.modelName ?? options.subscription?.fundingPin.model ?? route!.model,
+    lane: options.local ? 'local' : options.subscription ? 'subscription' : 'cloud',
+    contextStrategy: (context.run as { contextStrategy?: WorkerModelSnapshot['contextStrategy'] }).contextStrategy ?? 'standard',
+    contextPolicyRevision: (context.run as { contextPolicyRevision?: string | null }).contextPolicyRevision ?? null,
+    ...(options.subscription ? {
+      subscriptionId: options.subscription.subscriptionId, subscriptionEpoch: options.subscription.epoch,
+      fundingVersion: options.subscription.fundingPin.version,
+    } : {}),
+    ...(options.local ? {
+      localBindingId: options.local.binding.bindingId, localBindingRevision: options.local.binding.revision,
+      localHostEpoch: options.local.binding.hostEpoch, localManifestDigest: options.local.binding.manifestDigest,
+      localHostId: options.local.binding.hostId, localContextWindowTokens: options.local.binding.numCtx,
+    } : {}),
+  }
+  const inherited = (context as RunContext & {
+    workerAssignment?: { model: WorkerModelSnapshot }
+  }).workerAssignment?.model
+  if (inherited) {
+    workerModelSnapshot.temperature = inherited.temperature
+    workerModelSnapshot.contextStrategy = inherited.contextStrategy
+    workerModelSnapshot.contextPolicyRevision = inherited.contextPolicyRevision
+    if (JSON.stringify(workerModelSnapshot) !== JSON.stringify(inherited)) {
+      // Object order is not authority; compare all admitted settings explicitly.
+      for (const key of Object.keys(inherited) as Array<keyof WorkerModelSnapshot>) {
+        if (workerModelSnapshot[key] !== inherited[key]) throw new Error(`Worker model binding changed: ${key}. No alternate route is allowed.`)
+      }
+    }
+  }
+  if (!options.local && workerModelSnapshot.temperature === null) {
+    throw new Error('The admitted non-local route has no resolved temperature; settings cannot be substituted.')
+  }
+  Object.assign(context, { workerModelSnapshot })
+
+  const subscription = options.subscription ? {
+    epoch: options.subscription.epoch, ownerUserId: options.subscription.ownerUserId,
+    fundingPin: options.subscription.fundingPin, secretStore: deps.subscriptionSecrets ?? null,
+    subscriptionId: options.subscription.subscriptionId,
+  } : null
 
   const unmeteredCall = async (
     messages: ProviderMessage[],
@@ -137,6 +197,7 @@ export const createRunInference = (
     signal?: AbortSignal,
     prepareMessages?: PrepareProviderMessages,
     responseFormat?: JsonObjectResponseFormat,
+    admittedOutputCapacity?: InferenceOutputCapacity,
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
     const activeRoute = options.local || options.subscription ? null
@@ -180,7 +241,7 @@ export const createRunInference = (
           prepareMessages ? await prepareMessages(messages, { supportsVision: false }) : messages,
         ),
         runFence: options.local.runFence, signal,
-        thinking: streaming && reasoningEffort !== 'none',
+        thinking: reasoningEffort !== 'none',
         tools: tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
       })
       if (!allowEmptySuccess && !result.outputText && result.toolCalls.length === 0) {
@@ -221,18 +282,11 @@ export const createRunInference = (
           provider: agentModel.provider,
           routingProfileId: null,
         },
-        baseMessages: messages,
+        baseMessages: messages, admittedOutputCapacity,
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokensOverride: maxOutputTokens }),
-        modelConfig: runtimeModelConfig,
-        subscription: options.subscription
-          ? {
-            epoch: options.subscription.epoch,
-            ownerUserId: options.subscription.ownerUserId,
-            fundingPin: options.subscription.fundingPin,
-            secretStore: deps.subscriptionSecrets ?? null,
-            subscriptionId: options.subscription.subscriptionId,
-          }
-          : null,
+        modelConfig: { ...runtimeModelConfig,
+          temperature: workerModelSnapshot.temperature! },
+        subscription,
         onInferenceAttempt: ({ invocationId }) => {
           documentStream?.beginInvocation(invocationId)
         },
@@ -300,11 +354,53 @@ export const createRunInference = (
     }
   }
 
-  const call = (
+  const call = async (
     utilityOptions: RunUtilityOptions | undefined,
     ...args: Parameters<typeof unmeteredCall>
-  ): Promise<InferenceResult> =>
-    meterDelegationInference(deps.prisma, payload.actorContext, {
+  ): Promise<InferenceResult> => {
+    const protectedContext = context as RunContext & {
+      admitProviderContext?: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
+      assertContextSources?: () => Promise<void>
+    }
+    args[0] = await protectedContext.admitProviderContext?.(args[0]) ?? args[0]
+    await protectedContext.assertContextSources?.()
+    args[6]?.throwIfAborted()
+    if (!options.local) {
+      const selected = buildDirectRoute(args[2], runtimeModelConfig).stages[0]!
+      args[9] = await resolveRunOutputCapacity(deps.prisma, { modelConfig: runtimeModelConfig,
+        organizationId: context.channel.organizationId, providerKey: selected.provider,
+        requestedModel: selected.model, requestHeadersForProvider, subscription })
+      args[5] = resolveStageOutputTokens({ capabilityMaxOutputTokens: args[9].maxOutputTokens,
+        requiresProviderOutputLimit: true, requestedMaxOutputTokens: args[5] })
+      args[6]?.throwIfAborted()
+    }
+    const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
+    const reservationId = randomUUID()
+    const startedAt = Date.now()
+    let reserved = false
+    if (rootRunId) {
+      const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
+      const inputCapacity = options.local?.binding.numCtx ?? context.run.modelContextWindowTokens
+      if (hasImages && (!inputCapacity || !Number.isSafeInteger(inputCapacity) || inputCapacity <= 0
+        || (!options.local && args[2].model !== workerModelSnapshot.model))) {
+        throw new Error('This multimodal call has no verified input capacity for its exact model.')
+      }
+      // Image encoding/URL length cannot bound visual tokens. Admit the entire
+      // verified window as input liability; text uses conservative UTF-8 bytes.
+      const inputTokens = hasImages ? inputCapacity! :
+        new TextEncoder().encode(JSON.stringify({ messages: args[0], tools: args[1] })).length + 4096
+      const reservation = await reserveRootInference(deps.prisma, {
+        rootRunId, invocationId: reservationId, inputTokens,
+        maxOutputTokens: args[5] ?? Number.MAX_SAFE_INTEGER,
+        child: utilityOptions?.child || Boolean(context.run.delegationInvocationId),
+      }).catch(rethrowRootBudgetAdmission)
+      reserved = true
+      args[5] = reservation.maxOutputTokens
+      const deadline = AbortSignal.timeout(reservation.maxActiveMs)
+      args[6] = args[6] ? AbortSignal.any([args[6], deadline]) : deadline
+    }
+    try {
+      const result = await meterDelegationInference(deps.prisma, payload.actorContext, {
       agentId: context.agent.id, runId: context.run.id,
     }, async () => {
       const result = await unmeteredCall(...args)
@@ -318,11 +414,49 @@ export const createRunInference = (
       return { ...result, invocations: result.invocations.map((invocation) => ({
         ...invocation, metadata: { ...invocation.metadata, ...metadata },
       })) }
-    })
+      })
+      if (rootRunId && reserved) {
+        const usage = result.invocations.map((invocation) => invocation.usage)
+        const complete = usage.length > 0 && usage.every((entry) =>
+          typeof entry.inputTokens === 'number' && typeof entry.outputTokens === 'number')
+        await settleRootInference(deps.prisma, { rootRunId, invocationId: reservationId,
+          status: complete ? 'confirmed' : 'unknown',
+          ...(complete ? {
+            inputTokens: usage.reduce((sum, entry) => sum + (entry.inputTokens ?? 0)
+              + (entry.cacheReadTokens ?? 0) + (entry.cacheWriteTokens ?? 0), 0),
+            outputTokens: usage.reduce((sum, entry) => sum + (entry.outputTokens ?? 0), 0),
+            activeMs: Date.now() - startedAt,
+          } : {}),
+        })
+      }
+      return result
+    } catch (error) {
+      if (rootRunId && reserved) await settleRootInference(deps.prisma, {
+        rootRunId, invocationId: reservationId, status: 'unknown',
+      })
+      if (error instanceof Error) {
+        error.message = redactDetectedSecrets(error.message).slice(0, 2_000)
+        if (rootRunId && reserved) Object.assign(error, { rootInferenceUsageUnknown: true })
+        const failure = error as Error & { invocation?: InvocationRecord }
+        if (failure.invocation) {
+          const invocation = { ...failure.invocation, metadata: { ...failure.invocation.metadata,
+            ...(typeof failure.invocation.metadata?.errorMessage === 'string'
+              ? { errorMessage: redactDetectedSecrets(failure.invocation.metadata.errorMessage).slice(0, 2_000) } : {}),
+            ...(utilityOptions?.utilityPurpose ? { utilityPurpose: utilityOptions.utilityPurpose } : {}),
+          } }
+          failure.invocation = invocation
+          await persistInvocationLedgerEvents(deps.prisma, { actorContext: payload.actorContext,
+            agentId: context.agent.id, runId: context.run.id, invocations: [invocation] })
+        }
+      }
+      throw error
+    }
+  }
 
   return {
+    workerModelSnapshot,
     decide: decisionClient
-      ? (input) => decisionClient.evaluate({ ...input, usage: { ...attribution, systemComponent: 'run-decisions' } })
+      ? createAdmittedRunDecision(deps.prisma, context, decisionClient, attribution)
       : null,
     consumeStreamedFlag: () => {
       const streamed = currentTurnStreamed
@@ -339,7 +473,7 @@ export const createRunInference = (
     },
     runUtility: (messages, tools, utilityOptions) =>
       call(
-        utilityOptions,
+        { ...utilityOptions, utilityPurpose: utilityOptions?.utilityPurpose ?? 'utility' },
         // Utility calls assemble model-generated prompts outside the main
         // transcript adapters. Mark them at their one construction boundary;
         // the dispatcher still rejects any component an adapter forgot.
@@ -352,5 +486,12 @@ export const createRunInference = (
         false,
         undefined, utilityOptions?.signal, undefined, utilityOptions?.responseFormat,
       ),
+    runWorker: (messages, tools, workerOptions) => call(
+      { ...workerOptions, child: true, invocationMetadata: (output) => ({
+        ...workerOptions?.invocationMetadata?.(output), taskWorker: true,
+      }) },
+      options.local ? coverGeneratedUtilityInput(messages) : messages,
+      tools, runModel, true, false, undefined, workerOptions?.signal, undefined, workerOptions?.responseFormat,
+    ),
   }
 }

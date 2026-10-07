@@ -32,6 +32,10 @@ export const callInferenceWithRetry = async (
       if (isInferenceAbortedError(error)) {
         throw error
       }
+      // An unknown dispatched liability forbids another paid attempt or a synthetic
+      // answer that would trigger paid completion review and hide the primary failure.
+      if (error instanceof Error
+        && (error as Error & { rootInferenceUsageUnknown?: boolean }).rootInferenceUsageUnknown) throw error
       const reason = classifyError(error)
       const recovery = resolveRecovery(reason, attempt, retryBudget)
 

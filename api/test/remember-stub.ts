@@ -2,7 +2,9 @@ import { createHash, createPublicKey, generateKeyPairSync, randomUUID, sign, ver
 
 import type { FastifyInstance } from 'fastify'
 import { rememberCanonicalJson, rememberRequestHash, type RememberConnection } from '@nessie/memory'
-import type { RememberCohort, RememberRevision, RememberSource, RememberSourceDecision } from '@nessie/schemas'
+import {
+  RememberCohortSchema, type RememberCohort, type RememberRevision, type RememberSource, type RememberSourceDecision,
+} from '@nessie/schemas'
 
 /**
  * A stand-in for remember.ninja's `/v1/learning/*` that holds Nessie to the
@@ -75,6 +77,7 @@ export type StubRequest = {
   body: Record<string, unknown>
   delegation: string | null
   endpoint: string
+  maintenance?: Record<string, unknown>
 }
 
 export type StubCallback = { decision: RememberSourceDecision | null; status: number }
@@ -136,6 +139,8 @@ export const createRememberStub = (input: {
   const revisions: RememberRevision[] = []
   const forgotten = new Set<string>()
   const fences = new Set<string>()
+  const fenceKey = (body: Record<string, unknown>) =>
+    rememberCanonicalJson({ cohort: body.cohort, epoch: body.epoch, reviewId: body.reviewId, window: body.window })
   const requests: StubRequest[] = []
   const callbacks: StubCallback[] = []
 
@@ -188,13 +193,23 @@ export const createRememberStub = (input: {
     const body = JSON.parse(String(init?.body)) as Record<string, unknown>
     const bodyHash = rememberRequestHash({ body, endpoint })
     if (endpoint === 'fence') {
-      const claims = verifyNessieJwt(headers.get('x-nessie-memory-maintenance') ?? undefined)
-      if (claims.bodyHash !== bodyHash || claims.sub !== 'nessie-memory-maintenance'
-        || claims.eventId !== `${body.reviewId}:${body.epoch}:fence` || claims.scope !== 'memory.maintain') {
+      let claims: Record<string, unknown>
+      try {
+        claims = verifyNessieJwt(headers.get('x-nessie-memory-maintenance') ?? undefined)
+      } catch {
         return fail(403, 'learning_maintenance_denied')
       }
-      requests.push({ binding: null, body, delegation: null, endpoint })
-      fences.add(String(body.reviewId))
+      const parsedCohort = RememberCohortSchema.safeParse(body.cohort)
+      if (!parsedCohort.success) return fail(403, 'learning_maintenance_denied')
+      const cohort = parsedCohort.data
+      if (claims.bodyHash !== bodyHash || claims.sub !== 'nessie-memory-maintenance'
+        || claims.eventId !== `${body.reviewId}:${body.epoch}:fence` || claims.scope !== 'memory.maintain'
+        || !cohort?.teamId || claims.teamId !== cohort.teamId || claims.organizationId !== cohort.organizationId
+        || claims.endpoint !== endpoint) {
+        return fail(403, 'learning_maintenance_denied')
+      }
+      requests.push({ binding: null, body, delegation: null, endpoint, maintenance: claims })
+      fences.add(fenceKey(body))
       return ok({ acknowledged: true })
     }
     let binding: Record<string, unknown>
@@ -273,8 +288,14 @@ export const createRememberStub = (input: {
         return ok({ dependencies: [], estimatedTokens: 10, revision, sourceGraph: [], status: 'materialised' })
       }
       case 'admit': {
-        if (!fences.has(String(body.reviewId))) return fail(409, 'admission_fence_lost')
-        const proposal = body.proposal as Record<string, unknown> & { evidence: RememberRevision['evidence']; markdown: string }
+        if (!fences.has(fenceKey(body))) return fail(409, 'admission_fence_lost')
+        const proposal = body.proposal as Record<string, unknown> & {
+          cardSlot?: RememberRevision['cardSlot']
+          evidence: RememberRevision['evidence']
+          markdown: string
+          recordId: string
+          role: RememberRevision['role']
+        }
         const base = revisions.find((value) => value.revisionId === proposal.expectedRevisionId)
         const sources = [...(body.sources as RememberRevision['evidence']), ...proposal.evidence].map((e) => e.source)
         const result = await callback(binding, {
@@ -292,9 +313,15 @@ export const createRememberStub = (input: {
         if (!authority?.mayEdit || authority.markdownHash !== sha256(proposal.markdown)
           || authority.role !== proposal.role || authority.risk !== proposal.risk) return fail(403, 'revision_not_authorized')
         if (!result.decision.mayProcess) return fail(403, 'processor_not_consented')
+        // A new record is the one the proposal names, learned from what it cites.
         const draft: RememberRevision = {
-          ...(base
-            ?? revisionOf({ cohort: body.cohort as RememberCohort, markdown: proposal.markdown, scopeKeys: [] })),
+          ...(base ?? {
+            ...revisionOf({
+              cardSlot: proposal.cardSlot, cohort: body.cohort as RememberCohort, markdown: proposal.markdown,
+              recordId: proposal.recordId, role: proposal.role, scopeKeys: [],
+            }),
+            evidence: proposal.evidence,
+          }),
           canonicalHash: sha256(proposal.markdown), createdAt: Date.now(), markdown: proposal.markdown,
           parentRevisionId: base?.revisionId ?? null, revisionId: randomUUID(),
           state: authority.mayActivate ? 'active' : 'candidate', support: authority.support,

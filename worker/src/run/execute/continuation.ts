@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { exponentialBackoffMs } from '@nessie/runtime'
+import { inheritRunContextFields, runContinuationContextSelect } from '@nessie/team-admin'
 import {
   parseAgentId,
   parseChannelId,
@@ -31,10 +32,11 @@ export const isInteractiveRun = (payload: RunExecuteJobPayload): boolean =>
 
 export const shouldAutoContinue = (input: {
   generation: number
+  goalBound?: boolean
   payload: RunExecuteJobPayload
 }): boolean =>
-  !isInteractiveRun(input.payload)
-  && input.generation <= resolveAutoContinuations()
+  input.goalBound === true || (!isInteractiveRun(input.payload)
+    && input.generation <= resolveAutoContinuations())
 
 // How many times a continuation tries for a busy slot before it leaves the
 // stopped work to a person's Continue press or reply, and how long it waits
@@ -110,9 +112,13 @@ export const startAutoContinuation = async (
       return null
     }
 
+    const prior = await tx.run.findUniqueOrThrow({ where: { id: stoppedRun.id },
+      select: { ...runContinuationContextSelect, goalOwnerId: true, goalOwnerKind: true } })
+    if (prior.goalOwnerId && prior.goalOwnerKind) return null // The existing Goal dispatcher owns this checkpoint.
     const run = await tx.run.create({
       data: {
         agentId: stoppedRun.agentId,
+        ...inheritRunContextFields(prior, stoppedRun.id),
         continuationOfRunId: stoppedRun.id,
         principalUserId: stoppedRun.principalUserId,
         // A continuation has the same conversation delivery contract as the

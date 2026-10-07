@@ -19,4 +19,27 @@ final class RestartBackoffTests: XCTestCase {
         XCTAssertEqual(waits.wait, 5)
         XCTAssertEqual(waits.next, 10)
     }
+
+    func testARestartIsDueOnlyAfterItsWaitAndFiresOnce() {
+        let stopped = Date(timeIntervalSince1970: 1_000)
+        var schedule = RestartSchedule()
+        XCTAssertFalse(schedule.takeDue(now: stopped))
+        schedule.schedule(ran: 1, now: stopped)
+        XCTAssertEqual(schedule.dueAt, stopped.addingTimeInterval(5))
+        XCTAssertFalse(schedule.takeDue(now: stopped.addingTimeInterval(4)))
+        XCTAssertTrue(schedule.takeDue(now: stopped.addingTimeInterval(5)))
+        XCTAssertFalse(schedule.takeDue(now: stopped.addingTimeInterval(6)))
+    }
+
+    func testRepeatedStopsWaitLongerUntilAPersonStopsTheConnection() {
+        let stopped = Date(timeIntervalSince1970: 1_000)
+        var schedule = RestartSchedule()
+        schedule.schedule(ran: 1, now: stopped)
+        schedule.schedule(ran: 1, now: stopped)
+        XCTAssertEqual(schedule.dueAt, stopped.addingTimeInterval(10))
+        schedule.cancel()
+        XCTAssertNil(schedule.dueAt)
+        schedule.schedule(ran: 1, now: stopped)
+        XCTAssertEqual(schedule.dueAt, stopped.addingTimeInterval(5))
+    }
 }

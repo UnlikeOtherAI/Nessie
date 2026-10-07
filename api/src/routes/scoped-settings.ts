@@ -15,7 +15,12 @@ import {
   type SettingScope,
 } from '@nessie/runtime'
 
-import { MODEL_TIERS_SETTING_KEY } from '@nessie/schemas'
+import {
+  MODEL_HOSTING_REGIONS_SETTING_KEY,
+  MODEL_TIERS_SETTING_KEY,
+  ModelHostingRegionsSettingValueSchema,
+  THEME_CATALOG_KEY,
+} from '@nessie/schemas'
 
 import {
   ResolvedSettingListSchema,
@@ -34,6 +39,7 @@ import type { RouteDeps } from './types.js'
 const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // A level must name a model the scope may use, read from the live catalogue.
   [MODEL_TIERS_SETTING_KEY, 'PUT /api/inference/model-tiers/settings'],
+  [THEME_CATALOG_KEY, '/api/themes'],
 ])
 
 /**
@@ -178,6 +184,10 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
 
     const query = request.query as { keys?: string; scope?: string; teamId?: string; userId?: string }
     const keys = (query.keys ?? '').split(',').map((key) => key.trim()).filter(Boolean)
+    if (keys.includes(THEME_CATALOG_KEY)) {
+      sendApiError(reply, 403, 'RESERVED_SETTING', 'Read themes through /api/themes.')
+      return reply
+    }
     const scope = (query.scope ?? 'user') as SettingScope
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
@@ -282,6 +292,19 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
     }
     const body = parseInput(WriteScopedSettingBodySchema, request.body, reply)
     if (!body) return reply
+    // The hosting regions are a list of at most the three regions, each once;
+    // the generic write would otherwise store any JSON under the key.
+    if (key === MODEL_HOSTING_REGIONS_SETTING_KEY) {
+      if (body.scope === 'user') {
+        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Hosting regions are set for the organisation or a team, not a person.')
+        return reply
+      }
+      if (body.value !== null && body.value !== undefined
+        && !ModelHostingRegionsSettingValueSchema.safeParse(body.value).success) {
+        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose from Europe, the United States and China, each at most once.')
+        return reply
+      }
+    }
 
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId

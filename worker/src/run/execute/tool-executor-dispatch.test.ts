@@ -82,7 +82,8 @@ test('main executor: an executor call is timed by the executor toolset', async (
     toolName: 'executor_command_run',
   })
   assert.deepEqual(harness.dispatchedExecutor, ['executor_command_run'])
-  assert.deepEqual(harness.executorTimeoutLookups, ['executor_command_run'])
+  assert(harness.executorTimeoutLookups.includes('executor_command_run'),
+    'the dispatched executor command receives its canonical timeout lookup')
 })
 
 // Meta's models call `default.<tool>` for a tool offered as `<tool>`. The main

@@ -12,6 +12,7 @@
   "scripts": {
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
+    "test:finance-core": "node --test --test-concurrency=1 --import tsx test/mcp-oauth.test.ts test/mcp-oauth-dynamic.test.ts test/oauth-client-resolution.test.ts test/app-card-state.test.ts",
     "test": "node --test --test-concurrency=4 --import tsx test/**/*.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },
@@ -22,7 +23,8 @@
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",
     "zod": "^3.25.76",
-    "@nessie/board-sources": "workspace:*"
+    "@nessie/board-sources": "workspace:*",
+    "@nessie/xero-connect": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.19.24"

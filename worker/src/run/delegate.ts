@@ -12,11 +12,14 @@ import { DELEGATE_BUDGET } from './run-budget.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS, inlineWorkerSignal } from './inline-worker-policy.js'
 import { isConnectorGuidePage } from './mcp-disclosure.js'
 import type { McpToolset } from './mcp-toolset.js'
+import type { ExecutorToolset } from './executor-toolset.js'
+import type { createLocalProgramRun } from './local-program-catalog.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool-authorization.js'
 import { AGENT_SECRET_SAFETY_INSTRUCTION } from './execute/prompt.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
+import type { IsolatedWorkerContext } from './execute/isolated-worker-context.js'
 
 const SUB_AGENT_SYSTEM_PROMPT = `You are a focused sub-agent dispatched by another agent to complete a single task using external tools (MCP).
 
@@ -41,14 +44,22 @@ export type DelegateRunner = (
 ) => Promise<InferenceResult>
 
 export type DelegateExecuteContext = {
+  workerContext?: IsolatedWorkerContext
   contextWindowTokens?: number | null
   signal?: AbortSignal
   wrapToolCall?: (
-    name: string, args: Record<string, unknown>, work: () => Promise<AgenticToolResult>,
+    name: string, args: Record<string, unknown>,
+    work: (signal?: AbortSignal, expiresBy?: Date) => Promise<AgenticToolResult>,
   ) => Promise<AgenticToolResult>
   mcpToolset: McpToolset
   /** Independent child projection over freshly authorized operations. */
   catalog: ToolCatalog
+  localPrograms?: Awaited<ReturnType<typeof createLocalProgramRun>>
+  executorToolset?: ExecutorToolset
+  executeExecutorTool?: (
+    name: string, args: Record<string, unknown>, id: string, actor: ToolActorContext,
+    signal?: AbortSignal, expiresBy?: Date,
+  ) => Promise<AgenticToolResult>
   /** Bound to call runInferenceGraph with sub-agent-specific tools each turn. */
   runInference: DelegateRunner
   /**
@@ -68,6 +79,7 @@ export type DelegateExecuteContext = {
     toolActorContext: ToolActorContext,
     gmailDraftSendApproved?: true,
     gmailDraftSendStandingAuthorized?: true,
+    signal?: AbortSignal, expiresBy?: Date,
   ) => Promise<AgenticToolResult>
   builtinNames: ReadonlySet<string>
   recordMcpGuidePage?: (output: string) => Promise<void>
@@ -96,7 +108,7 @@ const buildInitialMessages = (task: string, hint: string | undefined): ProviderM
   ]
   const userParts = [`Task:\n${task}`]
   if (hint && hint.trim()) {
-    userParts.push(`Hint: ${hint.trim()}`)
+    userParts.push(`Hint: ${hint}`)
   }
   messages.push(coverProviderInputComponent(
     { role: 'user', content: userParts.join('\n\n') },
@@ -109,12 +121,12 @@ export const runDelegate = async (
   args: Record<string, unknown>,
   ctx: DelegateExecuteContext,
 ): Promise<DelegateResult> => {
-  const task = typeof args['task'] === 'string' ? (args['task'] as string).trim() : ''
+  const task = typeof args['task'] === 'string' ? args['task'] : ''
   const hintRaw = args['hint']
-  const hint = typeof hintRaw === 'string' ? hintRaw.trim() : undefined
+  const hint = typeof hintRaw === 'string' ? hintRaw : undefined
   const inputSummary = summarizeToolInput({ task: task.slice(0, 160), hint })
 
-  if (!task) {
+  if (!task.trim() || task.length > 8_000 || (hint?.length ?? 0) > 8_000) {
     return {
       inputSummary,
       output: 'delegate failed: "task" is required.',
@@ -128,6 +140,13 @@ export const runDelegate = async (
 
   const signal = inlineWorkerSignal(DELEGATE_BUDGET.maxWallclockMs, ctx.signal)
   ctx.catalog.dropOperations([...INLINE_WORKER_DENIED_TOOL_IDS])
+  if (ctx.workerContext) {
+    const descriptor = ctx.workerContext.toolDescriptor
+    ctx.catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
+      capabilityBrief: 'Inspect and maintain this isolated worker context.', descriptor,
+      summary: descriptor.description }])
+    ctx.catalog.execute({ action: 'load', operationIds: [descriptor.toolName] })
+  }
   const tools = ctx.catalog.snapshot().descriptors
 
   if (tools.length === 0) {
@@ -144,19 +163,29 @@ export const runDelegate = async (
 
   const mcpExposedNames = new Set(ctx.mcpToolset.entries.map((entry) => entry.exposedName))
 
-  const loopResult = await runAgenticLoop({
-    budget: DELEGATE_BUDGET,
-    checkCancelled: async () => signal.aborted,
-    callbacks: {
-      onIterationStart: async () => undefined,
-      onToolCallStart: async (toolName, toolArgs) => { await ctx.onToolStep?.(toolName, toolArgs) },
-      onToolCallEnd: async () => undefined,
-      onTextDelta: async () => undefined,
-      onBudgetExhausted: async () => undefined,
-    },
-    executeTool: async (toolName, toolArgs, toolCallId) => {
-      signal.throwIfAborted()
+  const executeWorkerTool = async (
+    toolName: string, toolArgs: Record<string, unknown>, toolCallId: string,
+    boundedSignal = signal, expiresBy?: Date,
+  ): Promise<AgenticToolResult> => {
+      const effectSignal = AbortSignal.any([signal, boundedSignal])
+      effectSignal.throwIfAborted()
+      if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
+        inputSummary: summarizeToolInput(toolArgs),
+        ...await ctx.workerContext.executeContextView(toolArgs, toolCallId),
+      }
       if (toolName === TOOL_CATALOG_NAME) {
+        if (toolArgs.action === 'open' && toolArgs.capabilityId === 'local-computers' && toolArgs.server) {
+          const source = ctx.localPrograms?.sourceFor(toolArgs)
+          if (!source || typeof source === 'string') return {
+            inputSummary: summarizeToolInput(toolArgs), success: false,
+            output: typeof source === 'string' ? source : 'Local program discovery is unavailable.',
+          }
+          const answer = await ctx.localPrograms!.inspect(source, toolCallId, Number(toolArgs.cursor) || 0)
+          if (answer.toolCallRecordId) await ctx.executorToolset?.finishCatalogRead(
+            answer.toolCallRecordId, answer.success, source.executorId,
+          )
+          return { inputSummary: summarizeToolInput(toolArgs), ...answer }
+        }
         const { loaded, ...result } = ctx.catalog.execute(toolArgs)
         if (result.success && toolArgs.action === 'open'
           && isConnectorGuidePage(toolArgs.capabilityId)) {
@@ -180,7 +209,8 @@ export const runDelegate = async (
       // Gate before dispatch: the sub-agent's builtins and MCP calls pass the
       // same registry/policy/approval evaluation as the main loop, with the
       // authorization context rebuilt for this nested tool name.
-      const authorization = await ctx.authorizeSubAgentTool(toolName, toolArgs)
+      const canonical = ctx.localPrograms?.canonical(toolName, toolArgs) ?? { name: toolName, args: toolArgs }
+      const authorization = await ctx.authorizeSubAgentTool(canonical.name, canonical.args)
       if (authorization.decision !== 'allow') {
         return authorization.decision === 'deny'
           ? authorization.result
@@ -191,8 +221,13 @@ export const runDelegate = async (
           }
       }
       if (mcpExposedNames.has(toolName)) {
-        const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId)
-        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
+        const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId, effectSignal)
+        return dispatch()
+      }
+      if (ctx.executorToolset?.handledNames.has(canonical.name) && ctx.executeExecutorTool) {
+        const dispatch = () => ctx.executeExecutorTool!(canonical.name, canonical.args,
+          toolCallId, authorization.toolActorContext, effectSignal, expiresBy)
+        return dispatch()
       }
       if (ctx.builtinNames.has(toolName)) {
         const dispatch = () => ctx.executeBuiltinTool(
@@ -202,24 +237,46 @@ export const runDelegate = async (
           authorization.toolActorContext,
           authorization.gmailDraftSendApproved,
           authorization.gmailDraftSendStandingAuthorized,
+          effectSignal, expiresBy,
         )
-        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
+        return dispatch()
       }
       return {
         inputSummary: summarizeToolInput(toolArgs),
         output: `Sub-agent attempted to call a tool not in its toolset: ${toolName}`,
         success: false,
       }
+  }
+
+  const loopResult = await runAgenticLoop({
+    budget: DELEGATE_BUDGET,
+    ...(ctx.workerContext ? { contextController: ctx.workerContext.controller,
+      invocationSink: ctx.workerContext.invocationSink,
+      ...(ctx.workerContext.resume ? { resume: ctx.workerContext.resume } : {}) } : {}),
+    checkCancelled: async () => signal.aborted,
+    callbacks: {
+      onIterationStart: async () => undefined,
+      onToolCallStart: async (toolName, toolArgs) => { await ctx.onToolStep?.(toolName, toolArgs) },
+      onToolCallEnd: async () => undefined,
+      onTextDelta: async () => undefined,
+      onBudgetExhausted: async () => undefined,
+      ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
+    },
+    executeTool: async (toolName, toolArgs, toolCallId) => {
+      const dispatch = (boundedSignal?: AbortSignal, expiresBy?: Date) =>
+        executeWorkerTool(toolName, toolArgs, toolCallId, boundedSignal, expiresBy)
+      const result = ctx.wrapToolCall ? await ctx.wrapToolCall(toolName, toolArgs, dispatch) : await dispatch()
+      return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },
     initialMessages: buildInitialMessages(task, hint),
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
       contextWindowTokens: ctx.contextWindowTokens,
       toolSchemaTokens: schemaTokens }),
     getToolSnapshot: () => ctx.catalog.snapshot(),
-    runInference: (messages, captured, _options, snapshot) => {
+    runInference: async (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()
       return ctx.runInference(
-        messages,
+        await ctx.workerContext?.admitProviderContext(messages) ?? messages,
         (snapshot ?? ctx.catalog.snapshot()).descriptors,
         {
           signal,
@@ -242,9 +299,11 @@ export const runDelegate = async (
     ? finalText
     : `delegate exhausted budget (${loopResult.exhaustedBudget ?? 'unknown'}) without producing an answer.`
 
+  const evidence = await ctx.workerContext?.evidenceReceipt?.()
   return {
     inputSummary,
-    output,
+    ...(evidence ? { workerEvidence: evidence } : {}),
+    output: evidence ? `${JSON.stringify({ workerEvidence: evidence })}\n${output}` : output,
     success,
     invocations: loopResult.invocations,
     iterations: loopResult.iterations,

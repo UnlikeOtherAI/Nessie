@@ -3,6 +3,9 @@ import { z } from 'zod'
 import { AppAuthMethodSchema, AppTrustLevelSchema } from './apps.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 
+/** Content-free socket invalidation; the presenter supplies all viewer-scoped state. */
+export const AppConnectionUpdatedEventSchema = z.object({ requestId: z.string().uuid() }).strict()
+
 /**
  * The state machine for a connection a person approves from an agent-authored
  * chat card. This belongs to app setup only; executor setup has a separate
@@ -12,6 +15,8 @@ export const AgentAppConnectionRequestStatusSchema = z.enum([
   'offered',
   'connecting',
   'needs_secret',
+  /** The app needs the person's own API client before anybody can sign in. */
+  'needs_client',
   'selecting_resources',
   'awaiting_scope_upgrade',
   'awaiting_grant',
@@ -57,6 +62,11 @@ export type AppSetupCard = z.infer<typeof AppSetupCardSchema>
 export const AppConnectRequestToolInputSchema = z.object({
   candidateCatalogEntryIds: z.array(z.string().uuid()).min(1).max(3),
   reason: z.string().trim().min(1).max(500),
+  /**
+   * Park the run until the connection is usable, fails for good or expires,
+   * and continue it then. Without it the card is offered and the run goes on.
+   */
+  wait: z.boolean().optional(),
 }).strict()
 export type AppConnectRequestToolInput = z.infer<typeof AppConnectRequestToolInputSchema>
 
@@ -112,6 +122,7 @@ export const BeginAppConnectionRequestResponseSchema = z.discriminatedUnion('sta
   z.object({ status: z.literal('connected') }).strict(),
   z.object({ authorizationUrl: z.string().url(), status: z.literal('authorize') }).strict(),
   z.object({ status: z.literal('needs_secret') }).strict(),
+  z.object({ status: z.literal('needs_client') }).strict(),
 ])
 export type BeginAppConnectionRequestResponse = z.infer<
   typeof BeginAppConnectionRequestResponseSchema
@@ -158,6 +169,20 @@ export const AppSetupCardPresenterSchema = z.object({
   detail: z.string().max(500).nullable(),
   expiresAt: TimestampSchema,
   failureCode: z.string().max(100).nullable(),
+  /**
+   * The redirect URI the person registers in their own API app. Present while
+   * the request needs a client, and after a redirect mismatch.
+   */
+  redirectUri: z.string().url().nullable().optional(),
+  /**
+   * What the person chooses between while the request is
+   * `selecting_resources` — a Xero connection that authorised several
+   * organisations. Labels only; an id is opaque.
+   */
+  resources: z.array(z.object({
+    id: z.string().min(1).max(200),
+    label: NonEmptyStringSchema,
+  }).strict()).max(50).optional(),
   recovery: z.object({
     failedAt: TimestampSchema,
     pausedRoutineCount: z.number().int().nonnegative(),
@@ -174,4 +199,42 @@ export type AppSetupCardPresenter = z.infer<typeof AppSetupCardPresenterSchema>
 export const AppConnectionRequestSecretSchema = z.object({
   secret: z.string().trim().min(1).max(8192),
 }).strict()
+
+/**
+ * A person's own API client for an app that needs one
+ * (`POST /api/agent-app-connection-requests/:id/client`). The secret goes
+ * from the masked form to the sealed store and nowhere else; the answer is
+ * the same shape Begin gives, because saving the client starts the sign-in.
+ */
+export const AppConnectionRequestClientSchema = z.object({
+  clientId: z.string().trim().min(1).max(200),
+  clientSecret: z.string().trim().min(1).max(8192),
+}).strict()
+export type AppConnectionRequestClient = z.infer<typeof AppConnectionRequestClientSchema>
+
+/** `POST /api/agent-app-connection-requests/:id/resource`: the organisation chosen. */
+export const AppConnectionRequestResourceSchema = z.object({
+  resourceId: z.string().min(1).max(200),
+}).strict()
+export type AppConnectionRequestResource = z.infer<typeof AppConnectionRequestResourceSchema>
+
+/**
+ * Why a sign-in failed, when the reason is one a person can fix. The card
+ * words each and offers the action that fixes it; any other failure keeps its
+ * raw code in the details fold.
+ */
+export const APP_CONNECTION_FAILURE_CODES = [
+  /** The provider did not accept the client id and secret. */
+  'oauth_invalid_client',
+  /** The redirect URI registered in the person's app does not match. */
+  'oauth_redirect_mismatch',
+  /** The person cancelled at the provider. */
+  'oauth_access_denied',
+  /** The sign-in succeeded and no organisation was authorised. */
+  'oauth_no_organisation',
+] as const
+export type AppConnectionFailureCode = (typeof APP_CONNECTION_FAILURE_CODES)[number]
+
+export const isAppConnectionFailureCode = (value: string | null | undefined): value is AppConnectionFailureCode =>
+  (APP_CONNECTION_FAILURE_CODES as readonly string[]).includes(value ?? '')
 export const AppConnectionRecoveryResultSchema = z.object({ resumedCount: z.number().int().nonnegative() }).strict()

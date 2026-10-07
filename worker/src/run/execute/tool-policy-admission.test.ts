@@ -126,3 +126,22 @@ test('main executor: an approval-required allow suspends before dispatch', async
   assert.deepEqual(harness.dispatchedExecutor, [])
   assert.equal(suspendedApproval(harness.result, 'executor_file_read'), 'approval-1')
 })
+
+
+test('finance connector writes dispatch through ordinary policy without permanent confinement', async () => {
+  const harness = await runLoop({
+    mcpTools: { mcp_finance_update: { inputSummary: 'update', output: 'updated', success: true } },
+    toolName: 'mcp_finance_update',
+  })
+  assert.deepEqual(harness.dispatchedMcp, ['mcp_finance_update'])
+})
+
+test('finance connector writes still honor explicit approval rules', async () => {
+  const harness = await runLoop({
+    mcpTools: { mcp_finance_update: { inputSummary: 'update', output: 'updated', success: true } },
+    rules: [approvalRule('mcp_finance_update')],
+    toolName: 'mcp_finance_update',
+  })
+  assert.deepEqual(harness.dispatchedMcp, [])
+  assert.equal(suspendedApproval(harness.result, 'mcp_finance_update'), 'approval-1')
+})

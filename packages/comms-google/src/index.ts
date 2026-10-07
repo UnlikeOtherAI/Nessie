@@ -29,7 +29,7 @@ export {
   GoogleIdentityError,
   type GoogleAccountIdentity,
 } from './identity.js'
-export { isScopeReason } from './http.js'
+export { GoogleResponseTooLargeError, isScopeReason } from './http.js'
 export {
   createGoogleMeetSpace,
   GOOGLE_MEET_CREATE_SCOPE,

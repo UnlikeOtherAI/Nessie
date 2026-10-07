@@ -7,6 +7,7 @@ import {
   readLiveRefreshSession,
   type SignedInScope,
 } from './signed-in-scope.js'
+import { isSoleTeamInItsOrganisation, tenantTeamOrigin } from './tenant-host-address.js'
 
 /** Where a team is entered once the app has it; the same path every switch lands on. */
 const TEAM_LANDING_PATH = '/channels'
@@ -28,6 +29,8 @@ export type LandingTeamsDeps = {
 type LandingCandidate = {
   active: boolean
   avatarImageUrl?: string
+  /** The UOA organisation that team is in; absent for a local team. */
+  externalOrgId?: string
   /** The UOA team id whose address the link may use; absent for a local team. */
   externalTeamId?: string
   key: string
@@ -48,6 +51,7 @@ const uoaCandidates = (scope: Extract<SignedInScope, { kind: 'uoa' }>): LandingC
   (scope.uoaTeams ?? []).map((team) => ({
     active: team.active,
     ...(team.avatarImageUrl ? { avatarImageUrl: team.avatarImageUrl } : {}),
+    externalOrgId: team.organizationId,
     externalTeamId: team.teamId,
     key: `uoa:${team.organizationId}:${team.teamId}`,
     label: team.label,
@@ -83,6 +87,8 @@ const toLandingTeam = async (
   candidate: LandingCandidate,
   deps: LandingTeamsDeps,
   fallbackHref: string | null,
+  /** Every UOA team listed, across all of this browser's sign-ins. */
+  listed: ReadonlyArray<{ organizationId: string; teamId: string }>,
 ): Promise<LandingTeam | null> => {
   // The address has to come from `resolveTeamAddress`, not from the labels in
   // the directory, even though UOA sends those so a product "can build the
@@ -103,8 +109,17 @@ const toLandingTeam = async (
   const address = deps.teamHostBaseDomain && candidate.externalTeamId
     ? await deps.resolveTeamAddress(candidate.externalTeamId)
     : null
-  const href = address
-    ? `https://${address.teamSlug}.${address.orgSlug}.${deps.teamHostBaseDomain}${TEAM_LANDING_PATH}`
+  // The only team listed in its organisation is entered at the organisation's
+  // own address. Counted across every sign-in on purpose: with two accounts in
+  // one organisation, that address would open whichever account is current,
+  // which need not be the one whose team was clicked.
+  const href = address && deps.teamHostBaseDomain && candidate.externalTeamId
+    ? `${tenantTeamOrigin({
+      baseDomain: deps.teamHostBaseDomain,
+      orgSlug: address.orgSlug,
+      soleInOrganisation: isSoleTeamInItsOrganisation(listed, candidate.externalTeamId),
+      teamSlug: address.teamSlug,
+    })}${TEAM_LANDING_PATH}`
     : fallbackHref
   if (!href) return null
   return {
@@ -147,8 +162,12 @@ export const readLandingTeams = async (
     (left, right) => Number(right.active) - Number(left.active),
   )
   const fallbackHref = appHref(deps.adminOrigin)
+  const listed = ordered.flatMap((candidate) =>
+    candidate.externalOrgId && candidate.externalTeamId
+      ? [{ organizationId: candidate.externalOrgId, teamId: candidate.externalTeamId }]
+      : [])
   const teams = await Promise.all(
-    ordered.map((candidate) => toLandingTeam(candidate, deps, fallbackHref)),
+    ordered.map((candidate) => toLandingTeam(candidate, deps, fallbackHref, listed)),
   )
   return teams.filter((team): team is LandingTeam => team !== null)
 }

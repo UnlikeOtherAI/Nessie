@@ -434,6 +434,42 @@ Each step is one PR and leaves a person with something they can reach.
    the person's own personal session, in the team its conversation resolves
    to (`browserAccessWaitMet`).
 
+   **As built — secure entry (finance plan slice 2, wave 2.B).** For a
+   password re-prompt, where handing over the whole browser is more than the
+   moment needs, two more verbs follow the same one browser grant
+   (`explicitGrantKey`) and the same session lock
+   ([design](2026-10-05-finance-agent/handoff-and-secure-entry.md)).
+   `browser_secret_request {nodeId, label, tab?, session?}` reads from the DOM
+   agent — never the accessibility role — that the node is an
+   `<input type="password">` in a same-origin frame of an `https:` page, needs
+   a live requester (`run.interactive` and the turn's person), and refuses a
+   throwaway browser, somebody else's personal browser, and the team browser
+   anywhere but the requester's private home; it then posts the server-written
+   "Password for `<host>`" card (`browser_field` destination, the requester
+   alone, fifteen minutes) and parks the run without releasing the browser.
+   `browser_secret_fill {fillId, nodeId, tab?, session?}` checks, in order,
+   that the entry exists, is unexpired and unused and is this agent's and this
+   store's; that the tab's top-level origin is the entry's; and that the node
+   is a password input in a same-origin frame. A failed check enters nothing,
+   counts against the entry and the third burns it; then one conditional
+   UPDATE claims the entry for the session — committed before anything is
+   typed — and the worker focuses the field, selects what it held and types
+   the value with one `Input.insertText`. The result is "Entered into the
+   password field on `<host>`." Both verbs are effectful builtins, so the
+   tool-effect ledger claims them and a crash-resume never types twice; a
+   standing ticket run is withheld them. What every verb returns is scrubbed of
+   the session's entered values (`secure-entry-output.ts`), an observation
+   withholds password inputs' values, a saved tab is scrubbed before it is
+   kept, the origin gate persists origins only, and `browser_download` refuses
+   on the document a value went into until the tab navigates. Migration
+   `20261005173100_browser_secret_fills` adds the sealed entries; an owner's
+   release and a browser's stop delete what was entered into them. Proven
+   against a real Chrome and four canary pages by
+   `worker/test/db/secure-entry-chrome.test.ts` and, through the real admin, by
+   `pnpm --filter @nessie/admin test:e2e:secure-entry`, both on the test-only
+   CDP provider (`localCdpProviderFromEnv`,
+   `NESSIE_BROWSER_CLOUD_TEST_CDP_ENDPOINT`, local mode only).
+
 ## Existing data
 
 This is a greenfield install with test teams only: existing agent login

@@ -1,3 +1,4 @@
+import { admitGenericWorkerContext } from '../../src/run/generic-worker-assignment.js'
 import { randomUUID } from 'node:crypto'
 import type { AgentDelegation, PrismaClient } from '@prisma/client'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
@@ -10,9 +11,12 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 export const specialistFixture = async (prisma: PrismaClient) => {
   const team = await seed(prisma)
   await prisma.agent.update({ where: { id: team.agentId }, data: {
-    ownerUserId: team.ownerId, visibility: 'private', runLimits: { maxTokens: 50_000 },
+    ownerUserId: team.ownerId, visibility: 'private', provider: 'openai', model: 'fixture-parent',
+    effort: 'medium', runLimits: { maxTokens: 50_000 },
   } })
   const context = buildContext(prisma, team)
+  Object.assign(context.runContext!, { workerModelSnapshot: { version: 1, lane: 'cloud',
+    provider: 'openai', model: 'fixture-parent', effort: 'medium', temperature: 0.4 } })
   context.channel.projectId = team.projectId
   context.channel.teamId = team.teamId
   const addSpecialist = async (name: string, coordinatorAgentId = team.agentId, shared = false) => {
@@ -52,6 +56,13 @@ export const specialistFixture = async (prisma: PrismaClient) => {
     next.run.messageId = payload.messageId
     next.runContext!.channel = run.thread.channel
     next.runContext!.run = { ...next.runContext!.run, ...run }
+    const agent = await prisma.agent.findUniqueOrThrow({ where: { id: current.targetAgentId } })
+    Object.assign(next.runContext!.agent, { id: agent.id, model: agent.model, provider: agent.provider,
+      effort: agent.effort, parentAgentId: agent.parentAgentId, visibility: agent.visibility,
+      ownerUserId: agent.ownerUserId })
+    Object.assign(next.runContext!, { workerModelSnapshot: { version: 1, lane: 'cloud',
+      provider: agent.provider, model: agent.model, effort: agent.effort, temperature: 0.4 } })
+    await admitGenericWorkerContext(prisma, next.runContext!)
     return next
   }
   const complete = async (from: BuiltinToolRuntimeContext, text: string) => {

@@ -372,6 +372,42 @@ test('signed in through UOA: the directory, active team first, each linking to i
 })
 
 /**
+ * An organisation with a single team is entered by its own name, so the only
+ * team listed in an organisation links to the organisation's address
+ * (docs/standards/team-hosts.md, "An organisation's address").
+ */
+test('the only team listed in an organisation links to the organisation address', async () => {
+  clearUoaTeamDirectoryCache()
+  rememberUoaTeamDirectory(USER_A, {
+    entries: [
+      { organizationId: 'uoa-org-acme', teamId: 'uoa-team-design', label: 'Design', orgName: 'Acme' },
+      { organizationId: 'uoa-org-other', teamId: 'uoa-team-elsewhere', label: 'Elsewhere', orgName: 'Other' },
+    ],
+    pendingInvites: [],
+  })
+  const app = await buildApp(
+    createFakePrisma({ tokens: [tokenRow('raw-a', { providerId: 'uoa', providerType: 'uoa' })], uoa: true }),
+    { teamHostBaseDomain: 'nessie.works' },
+  )
+  try {
+    const response = await get(app, { origin: LANDING, cookie: `${REFRESH_COOKIE_NAME}=raw-a` })
+    assert.equal(response.statusCode, 200)
+    const hrefs = Object.fromEntries(
+      (response.json().data.teams as Array<{ label: string; href: string }>)
+        .map((team) => [team.label, team.href]),
+    )
+    assert.deepEqual(hrefs, {
+      Design: 'https://acme.nessie.works/channels',
+      // No address known: the app's canonical origin, sole or not.
+      Elsewhere: `${APP}/channels`,
+    })
+  } finally {
+    clearUoaTeamDirectoryCache()
+    await app.close()
+  }
+})
+
+/**
  * A link this deployment cannot serve is worse than the app-wide one.
  *
  * UOA sends a team's two address labels in the directory "so a product can

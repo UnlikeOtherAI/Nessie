@@ -1,3 +1,4 @@
+import { resolveFixedOAuthClient } from './fixed-oauth-client.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
   AuthorizedActionContext,
@@ -60,11 +61,6 @@ export * from './mcp-oauth-state.js'
  *   pick a client through the one preference order in
  *   `oauth-client-resolution.ts` (pre-registered → client-ID metadata document
  *   → RFC 7591 registration → operator-supplied).
- *
- * Both modes run authorization-code **with PKCE (S256)** and the RFC 8707
- * `resource` indicator. Static mode had neither until the App Store connect
- * flow; a pre-registered client is not a reason to redeem a stolen code
- * without proof of possession.
  *
  * State is one-shot and Postgres-backed (`mcp_oauth_states`) so a flow minted
  * by one process (e.g. the worker's personal assistant) can be completed by
@@ -290,6 +286,7 @@ export type StartOAuthInput = {
    * exactly what every existing caller already gets.
    */
   clientResolution?: OAuthClientResolutionConfig
+  secretResolver?: import('./secret-resolver.js').SecretResolver
 }
 
 export type StartOAuthResult = {
@@ -363,31 +360,21 @@ export const startOAuth = async (
 
   const token = generateState()
 
-  if (hasStaticOAuthConfig(parsed)) {
+  if (parsed.authorizationUrl && parsed.tokenUrl
+    && (parsed.clientId || parsed.clientSource === 'operator_or_instance')) {
     try {
       await assertMcpAuthUrlsSafe(parsed, { resolveHost: input.resolveHost })
     } catch (error) {
       mapOAuthSecurityError(error)
     }
 
-    // Tier 1 of the one preference order: a client registered for this app by
-    // a human, so no discovered mechanism can outrank it.
-    const strategy = resolveOAuthClientStrategy({
-      preRegistered: { clientId: parsed.clientId, clientSecret: parsed.clientSecret },
-      config: input.clientResolution,
+    const { clientId, clientSecretRef } = await resolveFixedOAuthClient({
+      config: parsed, tokenUrl: parsed.tokenUrl, transportConfig: instance.transportConfig,
+      clientResolution: input.clientResolution, secretStore: input.secretStore, secretResolver: input.secretResolver,
     })
-    if (strategy.source !== 'pre_registered') {
-      throw new McpOAuthError(
-        MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED,
-        'Static OAuth client could not be resolved for this catalog entry',
-      )
-    }
 
-    // PKCE (RFC 7636) is not optional here just because the client was
-    // pre-registered: without it a stolen authorization code is redeemable by
-    // anyone who reaches the token endpoint.
     const pkce = generatePkcePair()
-    const resource = staticResourceIndicator(instance, catalogEntry)
+    const resource = parsed.resourceIndicator === false ? undefined : staticResourceIndicator(instance, catalogEntry)
     const transport = resolveInstanceTransport(instance, catalogEntry)
     const transportUrl = transport.transport === 'http' || transport.transport === 'sse'
       ? transport.url : undefined
@@ -398,6 +385,7 @@ export const startOAuth = async (
       actorId: actorContext.actor.actorId,
       expiresAt: Date.now() + STATE_TTL_MS,
       mode: 'static',
+      ...(!parsed.clientId || clientSecretRef ? { clientId, clientSecretRef, tokenEndpoint: parsed.tokenUrl } : {}),
       redirectUri: callbackUrl,
       codeVerifier: pkce.verifier,
       ...(resource ? { resource } : {}),
@@ -407,14 +395,11 @@ export const startOAuth = async (
     // Per RFC 6749 §4.1.1 the authorization request MUST carry `client_id`.
     const authUrl = new URL(parsed.authorizationUrl)
     authUrl.searchParams.set('response_type', 'code')
-    authUrl.searchParams.set('client_id', strategy.clientId)
+    authUrl.searchParams.set('client_id', clientId)
     authUrl.searchParams.set('state', token)
     authUrl.searchParams.set('redirect_uri', callbackUrl)
     authUrl.searchParams.set('code_challenge', pkce.challenge)
     authUrl.searchParams.set('code_challenge_method', 'S256')
-    // RFC 8707: bind the token to this MCP server. An authorization server
-    // that has never heard of the parameter MUST ignore it (RFC 6749 §3.1),
-    // so this is safe against the vendors that predate the indicator.
     if (resource) {
       authUrl.searchParams.set('resource', resource)
     }

@@ -1,5 +1,6 @@
 import { IMPLEMENTED_EXECUTOR_OPERATION_KEYS, type AuthorizedActionContext } from '@nessie/schemas'
 
+import { collectToolOriginalOutputs } from '../tool-original-output.js'
 import { isCodingSessionToolName } from '../coding-session-tools.js'
 import type { CodingSessionHooks } from '../executor-coding-sessions.js'
 import { executorToolName, type ExecutorToolset } from '../executor-toolset.js'
@@ -33,11 +34,13 @@ export const createExecutorToolExecution = (
   args: Record<string, unknown>,
   toolCallId: string,
   toolActorContext: AuthorizedActionContext,
-): Promise<AgenticToolResult> => {
+  signal?: AbortSignal, expiresBy?: Date,
+): Promise<AgenticToolResult> => collectToolOriginalOutputs(async () => {
+  signal?.throwIfAborted()
   if (toolset.codingSessions && isCodingSessionToolName(toolName)) {
     return toolset.codingSessions.execute(toolName, args, toolCallId, hooks)
   }
-  const result = await toolset.dispatch(toolName, args, toolCallId)
+  const result = await toolset.dispatch(toolName, args, toolCallId, { signal, expiresBy })
   if (toolName === executorToolName('browser.act') || toolName === executorToolName('command.run')) {
     const metadata = toolName === executorToolName('browser.act')
       ? {
@@ -67,4 +70,4 @@ export const createExecutorToolExecution = (
     ? await resolveExecutorResultImages(deps.prisma, context.run.id, result)
     : undefined
   return presentExecutorResultForModel(operationKey, args, result, images)
-}
+})

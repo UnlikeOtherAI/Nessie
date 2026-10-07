@@ -1,3 +1,4 @@
+import { browserSignInProof } from './browser-sign-in-progress.js'
 import { isAdminActor } from '@nessie/schemas'
 import { ExecutorError } from '@nessie/executor-manage'
 import { Prisma } from '@prisma/client'
@@ -20,9 +21,9 @@ import {
   findTicketWorkThread,
   inheritAgentCardResponseBasis,
 } from '@nessie/team-admin'
+import type { AgentCardValue } from '@nessie/team-admin'
 import { toInputJson } from '../db/prisma-json.js'
 import {
-  AgentCardResumeStateSchema,
   AgentCardValueError,
   buildCardOrchestrationPayload,
   buildResponseContent,
@@ -31,6 +32,7 @@ import {
   validateSubmission,
   type LoadedAgentCard,
 } from './agent-cards.js'
+import { claimOpenAgentCard, resumeRunWaitingOnCard } from './agent-card-claim.js'
 import {
   AgentCardSecretPlacementError,
   resolveAgentCardSecretPlacements,
@@ -41,7 +43,7 @@ import {
 import { announceAgentCardResponse } from './agent-card-response-announce.js'
 import { executorReviewOf, pressExecutorReviewCard } from './agent-card-executor-review.js'
 import { applyExecutorAccessAnswer, isExecutorAccessAnswer } from './agent-card-executor-access.js'
-import { ResumeRollback, resumeSuspendedRun } from './run-resume-core.js'
+import { ResumeRollback } from '@nessie/team-admin'
 import type { RouteDeps } from "../routes/types.js";
 import { prepareModelReplacementAnswer, ModelReplacementAnswerError } from './agent-card-model-replacement.js'
 type ResponseDeps = Pick<
@@ -73,9 +75,10 @@ type PreparedResponse = {
   card: LoadedAgentCard;
   actionKey: string;
   content: string;
+  ownAnswers: Record<string, string>;
   secretPlacements: AgentCardSecretPlacements;
   secretKeys: string[];
-  values: Record<string, string | number | boolean>;
+  values: Record<string, AgentCardValue>;
 };
 const storeBrowserConnectionSecret = (deps: ResponseDeps) =>
   async (tx: Prisma.TransactionClient, apiKey: string): Promise<string> =>
@@ -89,6 +92,7 @@ const prepareResponse = async (
     actionKey: string;
     card: LoadedAgentCard;
     isOrganizationAdmin: boolean;
+    ownAnswers: Record<string, string>;
     secrets: Record<string, string>;
     teamId: string;
     userId: string;
@@ -117,6 +121,7 @@ const prepareResponse = async (
   try {
     submission = validateSubmission({
       actionKey: input.actionKey,
+      ownAnswers: input.ownAnswers,
       secrets: input.secrets,
       spec: spec.data,
       values: input.values,
@@ -132,9 +137,12 @@ const prepareResponse = async (
     }
     throw error;
   }
-  const intercepted = Object.entries(submission.values).find(
-    ([, value]) => typeof value === "string" && detectSecrets(value).length > 0,
-  );
+  // A person's own answer to a choice is free text like any input, and lands
+  // in the same places, so it passes the same interception.
+  const intercepted = [
+    ...Object.entries(submission.values),
+    ...Object.entries(submission.ownAnswers),
+  ].find(([, value]) => typeof value === "string" && detectSecrets(value).length > 0);
   if (intercepted) {
     throw new AgentCardResponseError(
       422,
@@ -166,10 +174,12 @@ const prepareResponse = async (
       card,
       content: buildResponseContent({
         actionKey: input.actionKey,
+        ownAnswers: submission.ownAnswers,
         secretKeys: Object.keys(submission.secrets),
         spec: spec.data,
         values: submission.values,
       }),
+      ownAnswers: submission.ownAnswers,
       secretKeys: Object.keys(submission.secrets),
       secretPlacements,
       values: submission.values,
@@ -200,30 +210,17 @@ const assertBrowserSignInDone = async (
 ): Promise<void> => {
   const signIn = readBrowserSignIn(card.browserLogin);
   if (!signIn) return;
-  const [signedIn, stillOpen] = await Promise.all([
-    // Signed in since the agent asked: a login from before the card is what
-    // the agent already had, so it is not what the card asked for.
-    deps.prisma.agentBrowserLogin.count({
-      where: { agentBrowserId: signIn.agentBrowserId, userId, lastSignedInAt: { gte: card.createdAt } },
-    }),
-    deps.prisma.cloudBrowserSession.count({
-      where: {
-        browser: { agentBrowserId: signIn.agentBrowserId },
-        agentId: null,
-        requestedByUserId: userId,
-        status: { in: ["allocating", "active", "releasing"] },
-        expiresAt: { gt: new Date() },
-      },
-    }),
-  ]);
-  if (signedIn === 0) {
+  const progress = await browserSignInProof(deps.prisma, {
+    agentBrowserId: signIn.agentBrowserId, agentId: card.agentId, userId, createdAt: card.createdAt,
+  });
+  if (!progress.signedIn) {
     throw new AgentCardResponseError(
       409,
       "BROWSER_SIGN_IN_MISSING",
       `Sign in first: open your browser on the ${signIn.session} session, take the controls and sign in, then press Done.`,
     );
   }
-  if (stillOpen > 0) {
+  if (progress.state === 'open') {
     throw new AgentCardResponseError(
       409,
       "BROWSER_SIGN_IN_STILL_OPEN",
@@ -238,6 +235,7 @@ export const respondToAgentCard = async (
     actionKey: string;
     card: LoadedAgentCard;
     actorContext: AuthorizedActionContext;
+    ownAnswers?: Record<string, string>;
     secrets?: Record<string, string>;
     values?: Record<string, unknown>;
   },
@@ -259,6 +257,7 @@ export const respondToAgentCard = async (
     actionKey: input.actionKey,
     card: input.card,
     isOrganizationAdmin: isAdminActor(input.actorContext),
+    ownAnswers: input.ownAnswers ?? {},
     secrets: input.secrets ?? {},
     teamId: selectedTeamIdOf(input.actorContext.tenant),
     userId,
@@ -297,28 +296,26 @@ export const respondToAgentCard = async (
   };
   try {
     outcome = await deps.prisma.$transaction(async (tx) => {
-      const claimed = await tx.agentCard.updateMany({
-        data: {
-          resolutionValues: toInputJson(prepared.values),
-          resolvedActionKey: prepared.actionKey,
-          resolvedAt: new Date(),
-          resolvedByUserId: userId,
-          status: "resolved",
-        },
-        where: {
-          id: prepared.card.id,
-          status: "open",
-          ...(prepared.card.expiresAt ? { expiresAt: { gt: new Date() } } : {}),
-        },
+      const claimed = await claimOpenAgentCard(tx, prepared.card, {
+        ...(Object.keys(prepared.ownAnswers).length > 0
+          ? { resolutionOwnAnswers: toInputJson(prepared.ownAnswers) }
+          : {}),
+        resolutionValues: toInputJson(prepared.values),
+        resolvedActionKey: prepared.actionKey,
+        resolvedAt: new Date(),
+        resolvedByUserId: userId,
+        status: "resolved",
       });
-      if (claimed.count !== 1) throw new ResumeRollback("run_not_waiting");
+      if (!claimed) throw new ResumeRollback("run_not_waiting");
       await replaceModel?.(tx);
       if (executorAccessAnswer) await applyExecutorAccessAnswer(tx, input.actorContext, prepared.card);
       const secretOutcomes = await storeAgentCardSecrets(tx, {
         browserCloud: {
           storeSecret: storeBrowserConnectionSecret(deps),
         },
+        card: { agentId: prepared.card.agentId, id: prepared.card.id },
         dashboardCredentials: deps.dashboardCredentials,
+        encryptionKeyRing: deps.encryptionKeyRing,
         mcpSecretStore: deps.mcpSecretStore,
         organizationId: prepared.card.organizationId,
         placements: prepared.secretPlacements,
@@ -354,48 +351,22 @@ export const respondToAgentCard = async (
         },
         where: { id: prepared.card.id },
       });
-      if (prepared.card.waitRunId) {
-        const resumeState = AgentCardResumeStateSchema.safeParse(
-          prepared.card.resumeState,
+      // A parked run carries on with the answer; otherwise the answer wakes
+      // the card's agent through the one structural orchestrator path.
+      if (!(await resumeRunWaitingOnCard(tx, prepared.card, userId))) {
+        await enqueueOrchestrateDecide(
+          tx,
+          buildCardOrchestrationPayload({
+            actorContext: input.actorContext,
+            agent: prepared.card.agent,
+            channelId: prepared.card.channelId,
+            content: prepared.content,
+            messageId: message.id,
+            threadId: prepared.card.threadId,
+          }),
+          `orchestrate:card:${prepared.card.id}`,
         );
-        if (resumeState.success) {
-          const resumed = await resumeSuspendedRun(tx, {
-            eventPayload: { fromCardId: prepared.card.id },
-            interactive: resumeState.data.interactive,
-            organizationId: prepared.card.organizationId,
-            queueKeyPrefix: "run:card",
-            resumeActorContext: resumeState.data.actorContext,
-            // The respondent, who need not be whoever the parked run acted as.
-            resumedByUserId: userId,
-            runId: prepared.card.waitRunId,
-            suspendedStatus: "waiting_input",
-            triggerMessageId: resumeState.data.messageId,
-          });
-          await tx.agentCard.update({
-            data: { resumedByRunId: resumed.runId },
-            where: { id: prepared.card.id },
-          });
-          return {
-            replyMetadata,
-            responseMessageId: message.id,
-            responseRestricted: prepared.card.message.basisScopes.length > 0,
-            rootMessageId,
-            secretOutcomes,
-          };
-        }
       }
-      await enqueueOrchestrateDecide(
-        tx,
-        buildCardOrchestrationPayload({
-          actorContext: input.actorContext,
-          agent: prepared.card.agent,
-          channelId: prepared.card.channelId,
-          content: prepared.content,
-          messageId: message.id,
-          threadId: prepared.card.threadId,
-        }),
-        `orchestrate:card:${prepared.card.id}`,
-      );
       return {
         replyMetadata,
         responseMessageId: message.id,
@@ -439,7 +410,8 @@ export const respondToAgentCard = async (
     secretKeys: prepared.secretKeys,
     secretOutcomes: outcome.secretOutcomes,
     userId,
-    valueKeys: Object.keys(prepared.values),
+    // Which fields were answered — an own answer is an answer too.
+    valueKeys: [...new Set([...Object.keys(prepared.values), ...Object.keys(prepared.ownAnswers)])],
   });
   return {
     cardId: prepared.card.id,

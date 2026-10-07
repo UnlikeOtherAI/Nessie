@@ -28,6 +28,8 @@ type AgentScreenViewerProps = {
   claimOnLive?: boolean
   threadId?: string | null
   onDone?: () => void
+  /** What Done is called while a sign-in card waits: "Hand back to <agent>". */
+  doneLabel?: string | undefined
   /** Null or absent for the person's own browser, which has no agent. */
   agent?: { id: string; visibility?: 'team' | 'private' } | null
   control: BrowserControl
@@ -84,6 +86,7 @@ export const AgentScreenViewer = ({
   agent,
   claimOnLive = false,
   control,
+  doneLabel,
   onDone,
   sessionId,
   threadId = null,
@@ -416,7 +419,7 @@ export const AgentScreenViewer = ({
             ) : null}
             {resumed && canDrive ? (
               <button className="admin-button admin-button-primary admin-button-compact" disabled={endResumed.isPending} onClick={() => endResumed.mutate(sessionId, { onSuccess: onDone })} type="button">
-                {endResumed.isPending ? t('viewer.saving') : t('viewer.done')}
+                {endResumed.isPending ? t('viewer.saving') : doneLabel ?? t('viewer.done')}
               </button>
             ) : session.data?.canControl ? (
               <button

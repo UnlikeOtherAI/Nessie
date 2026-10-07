@@ -170,6 +170,22 @@ export const AgentTodoTemplateRecordSchema = z.object({
 })
 export type AgentTodoTemplateRecord = z.infer<typeof AgentTodoTemplateRecordSchema>
 
+export const AGENT_TODO_STEP_PROGRESS_MAX = 1_000_000
+export const AGENT_TODO_STEP_PROGRESS_UNIT_MAX = 24
+
+/**
+ * How far a step has got, as counts. A count is a structural fact about the
+ * work — "37 of 61, 3 failed" — where a note is prose about it.
+ */
+export const AgentTodoStepProgressSchema = z.object({
+  done: z.number().int().min(0).max(AGENT_TODO_STEP_PROGRESS_MAX),
+  total: z.number().int().min(0).max(AGENT_TODO_STEP_PROGRESS_MAX).optional(),
+  failed: z.number().int().min(0).max(AGENT_TODO_STEP_PROGRESS_MAX).optional(),
+  /** What is counted, in the person's language: "found", "invoices". */
+  unit: z.string().trim().min(1).max(AGENT_TODO_STEP_PROGRESS_UNIT_MAX).optional(),
+}).strict()
+export type AgentTodoStepProgress = z.infer<typeof AgentTodoStepProgressSchema>
+
 export const AgentTodoStepRecordSchema = z.object({
   id: z.string().uuid(),
   todoId: z.string().uuid(),
@@ -179,6 +195,8 @@ export const AgentTodoStepRecordSchema = z.object({
   instructions: z.string().max(AGENT_TODO_STEP_INSTRUCTIONS_MAX),
   status: AgentTodoStepStatusSchema,
   note: z.string().max(AGENT_TODO_STEP_NOTE_MAX).nullable(),
+  /** Absent from a server that predates counted steps. */
+  progress: AgentTodoStepProgressSchema.nullable().optional(),
   updatedByActorType: AgentTodoActorTypeSchema.nullable(),
   updatedByActorId: z.string().uuid().nullable(),
   completedAt: TimestampSchema.nullable(),

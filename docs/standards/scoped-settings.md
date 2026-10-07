@@ -23,6 +23,18 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   person switches team
   ([the reasoning](../plans/2026-09-05-organisation-custom-theme.md)). The day
   such a setting gains an organisation or team level, it moves here.
+- **An installation-wide default sits above the cascade, in its own table.**
+  `ScopedSetting` rows carry an organisation on every row, which the
+  installation has none of, so a default the instance operator sets for every
+  organisation is one `InstallationSetting` row (`installation_settings`, no
+  tenant column, written only by `User.superAdmin`) under the same key. It is
+  composed in front of the cascade, never beside it as a second ordering: its
+  lock is the answer for everybody, otherwise the organisation-and-team walk
+  answers and the installation's value fills in where nothing below set one,
+  and the answer names `installation` as where it came from. The simple model
+  choices are the one such key today
+  ([model availability](inference-model-availability.md#simple-model-choices));
+  no generic installation-settings route exists.
 - **A lock may carry no value.** A row that sets only `locked` pins whatever
   resolved above it. That is how a setting whose value lives in its own table —
   the cloud browser's credential rows — is governed by this cascade instead of

@@ -69,6 +69,23 @@ export const useProfileModelSearch = (search: string) => {
   })
 }
 
+/**
+ * The models a profile may run on — switched on at the organisation — in one
+ * read of up to a hundred pairs, for an editor that filters as the person
+ * types. A catalogue past that is narrowed by the search above it.
+ */
+export const useEnabledModelOptions = (enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled,
+    queryKey: inferenceProfileKeys.modelSearch(''),
+    queryFn: async () => {
+      const response = await api.getPage<DeploymentModelRecord[]>('/api/inference/model-catalog?limit=100')
+      return response.data.filter((model) => model.enabled)
+    },
+  })
+}
+
 export const useSaveCuratedProfile = () => {
   const api = useApiClient()
   const cache = useQueryClient()

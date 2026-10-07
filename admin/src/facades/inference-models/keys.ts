@@ -25,4 +25,7 @@ export const inferenceModelKeys = {
   // is one key whichever team the caller happened to hold.
   modelTierSettings: (scope: 'organization' | 'team', teamId?: string) =>
     ['inference-models', 'model-tiers', 'settings', scope, scope === 'team' ? teamId ?? null : null] as const,
+  // The installation's default levels, which every organisation's ladder and
+  // every estimate resolves from — so it sits under the same prefix.
+  installationModelTiers: ['inference-models', 'model-tiers', 'installation'] as const,
 }

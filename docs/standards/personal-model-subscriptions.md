@@ -108,7 +108,7 @@ Rationale, field lessons and phasing:
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Personal model subscriptions — run your own agents on your own plan".
+Moved verbatim out of the former `AGENTS.md` → "Personal model subscriptions — run your own agents on your own plan".
 
 
 A person links a plan or API balance they control and the agents **they own**
@@ -241,6 +241,9 @@ Focused durable evaluation: export a migrated disposable `DATABASE_URL`, then ru
 `pnpm exec turbo run test:model-discovery` with filters for runtime,
 model-subscriptions, team-admin, worker and api. It covers native catalogue parsing,
 cache generations, model-specific refusals, shared selection and run context pins.
+The API gate also exercises real owner/member access to the Personal Assistant's
+model list, team catalogue controls and model-tier inheritance. Model-route fixtures
+parse the production model configuration schema, including its required provider.
 The existing headless `@nessie/admin test:e2e:model-subscription-deepseek` evaluation
 also covers exact model IDs, provider additions/removals, successful refresh and transient refresh failure
 on phone and desktop viewports. These fixtures do not prove a live account's tier.
@@ -319,6 +322,11 @@ removed at the user's request: model replacement belongs only to the existing
 model dropdown. Connection owners still disconnect their account from Connected
 accounts, and authorized ordinary editors can replace personal inference with
 an available Ledger model there. Selecting a built-in's available default model clears the caller's private
-grant through the same dropdown and Save. For readonly shared configuration,
+grant through the same dropdown and Save. The funding read presents the actual
+shared route resolved by the same selection function as worker execution,
+including the deployment default when the built-in's stored model/provider are
+null. It remains a choice even when the private plan's model is unavailable;
+revocation checks the caller's grant version and never edits the shared agent.
+For readonly shared configuration,
 explicit single-grant revocation remains a machine-only funding API operation
 rather than a second assignment interface.

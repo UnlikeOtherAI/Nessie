@@ -139,6 +139,38 @@ export const EmbeddingConfigSchema = z.object({
 })
 export type EmbeddingConfig = z.infer<typeof EmbeddingConfigSchema>
 
+/**
+ * `NESSIE_AGENT_STORE_REVIEW_MODEL`: the model that rewrites and checks an
+ * agent before it is published in the Agent Store
+ * (docs/plans/2026-10-05-agent-store/02-preparation-and-checks.md → "The
+ * model"). Written `provider/model` and split at the first `/`, so a model id
+ * may itself contain one; the provider is the Ledger service segment, as
+ * `model.serviceId` is. The check is the deployment's, never an
+ * organisation's: it is used whether or not the publishing organisation has
+ * this model switched on. Defaults to DeepSeek's default model
+ * (`DEFAULT_MODELS.deepseek` in `@nessie/runtime`'s inference catalog). A
+ * deployment that does not route through Ledger names a provider it holds a
+ * key for.
+ */
+export const DEFAULT_AGENT_STORE_REVIEW_MODEL = { provider: 'deepseek', model: 'deepseek-v4-flash' } as const
+
+const splitProviderModel = (value: string): unknown => {
+  const slash = value.indexOf('/')
+  return slash === -1 ? { provider: value.trim(), model: '' } : {
+    model: value.slice(slash + 1).trim(),
+    provider: value.slice(0, slash).trim(),
+  }
+}
+
+export const AgentStoreReviewModelSchema = z.preprocess(
+  (value) => (typeof value === 'string' ? splitProviderModel(value) : value),
+  z.object({
+    provider: z.string().regex(/^[A-Za-z0-9._-]+$/, 'must be written provider/model, e.g. deepseek/deepseek-v4-flash'),
+    model: z.string().regex(/^\S+$/, 'must be written provider/model, e.g. deepseek/deepseek-v4-flash'),
+  }).strict(),
+)
+export type AgentStoreReviewModel = z.infer<typeof AgentStoreReviewModelSchema>
+
 const RateLimitRuleSchema = z.object({
   max: z.number().int().positive(),
   windowMs: z.number().int().positive(),
@@ -211,6 +243,9 @@ export const NessieConfigSchema = z.object({
   }),
   model: ModelConfigSchema,
   embedding: EmbeddingConfigSchema.default({}),
+  agentStore: z.object({
+    reviewModel: AgentStoreReviewModelSchema.default(DEFAULT_AGENT_STORE_REVIEW_MODEL),
+  }).default({}),
   api: z.object({
     host: z.string().min(1).default('0.0.0.0'),
     port: z.number().int().positive().default(5454),

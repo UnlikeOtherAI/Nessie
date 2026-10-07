@@ -14,12 +14,14 @@ const member = {
 test('personal destinations live under their content and share the account-menu catalog', () => {
   const items = ADMIN_NAV.flatMap((group) => group.items)
   const personalPaths = SETTINGS_NAV.map(({ path }) => personalSettingsPath(path, '/admin/personal/profile'))
+  const singleComputersHome = personalSettingsPath('/settings/computers', '/admin/personal/profile')
   assert.deepEqual(
     items.filter(({ path }) => personalPaths.includes(path)).map(({ path }) => path).sort(),
-    personalPaths.slice().sort(),
+    personalPaths.filter((path) => path !== singleComputersHome).sort(),
   )
   for (const path of personalPaths) {
     const item = items.find((candidate) => candidate.path === path)!
+    if (path === singleComputersHome) continue
     assert.equal(item.scopeHint, 'personal')
     assert.equal(isAdminNavItemVisible(item, member), !item.path.endsWith('/usage'))
     assert.equal(isAdminNavItemVisible(item, { ...member, billingAvailable: true }), true)
@@ -27,17 +29,27 @@ test('personal destinations live under their content and share the account-menu 
     assert.equal(surfaceParent(item.path)?.pathname, '/admin')
     assert.equal(activeNavSection(item.path), 'admin')
   }
+  assert.equal(items.some(({ path }) => path === singleComputersHome), false,
+    'Computers is one shared list in Admin; do not duplicate it with a Personal doorway')
+  assert.equal(personalSettingsPath('/settings/computers', '/admin/personal/profile'), singleComputersHome,
+    'the existing personal Computers URL remains routable for its account-menu doorway')
+  assert.equal(surfaceRootPath(singleComputersHome), '/admin')
+  assert.equal(surfaceParent(singleComputersHome)?.pathname, '/admin')
+  assert.equal(activeNavSection(singleComputersHome), 'admin')
 })
 
 test('all existing Admin destinations appear once in the new content groups', () => {
-  const personalPaths = SETTINGS_NAV.map(({ path }) => personalSettingsPath(path, '/admin/personal/profile'))
+  const personalPaths = SETTINGS_NAV
+    .map(({ path }) => personalSettingsPath(path, '/admin/personal/profile'))
+    .filter((path) => path !== '/admin/personal/computers')
   const existingAdminPaths = [
-    '/admin/agents', '/admin/apps', '/admin/computers', '/admin/automations',
+    '/admin/agents', '/admin/agent-store', '/admin/apps', '/admin/computers', '/admin/automations',
     '/admin/overview', '/admin/people', '/admin/teams', '/admin/organisation',
     '/admin/models', '/admin/connections', '/admin/keys', '/admin/usage', '/admin/billing',
     '/admin/security', '/admin/advanced/tools', '/admin/advanced/access-rules',
-    '/admin/advanced/pricing', '/admin/advanced/telemetry', '/admin/advanced/announcements',
-    '/admin/advanced/health', '/admin/advanced/push', '/admin/advanced/debug',
+    '/admin/advanced/pricing', '/admin/advanced/model-levels', '/admin/advanced/telemetry', '/admin/advanced/announcements',
+    '/admin/advanced/health', '/admin/advanced/agent-store-review',
+    '/admin/advanced/push', '/admin/advanced/debug',
     '/comms/accounts', '/comms/saved-replies', '/comms/crm-settings',
   ]
   const paths = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.path))

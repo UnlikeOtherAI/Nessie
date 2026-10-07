@@ -68,12 +68,16 @@ top-level Back returns to Admin, and rail/native tab selection follows Admin.
 Businesses, Locations, contact lists and merge suggestions remain Clients.
 The settings sidebar and rail derive this ownership from the same registry.
 
-Admin's sidebar is grouped by content, such as Computers, Billing, Security,
-Access keys, Apps and connections, Preferences, and People and organisation.
-Where a resource has separate personal and team or organisation destinations,
-they sit under the same content heading with a localized scope hint. Pages that
-already select a team or organisation keep their existing in-page scope switch.
-The menu retains each destination's existing entitlement gate and route, so
-reorganization does not grant access or change what the page displays.
+Admin's sidebar is grouped by content: Agents (including Agent Store),
+Computers, Billing, Security, Access keys, Apps and connections, Preferences,
+People, AI models, Usage and limits, Client tools, and Advanced. Separate
+personal and organisation destinations sit under their content heading with a
+scope hint. Computers is one shared Admin doorway because Admin and Your
+settings show the same set of computers the reader can use; the existing
+`/admin/personal/computers` route remains available and activates that shared
+Computers group. The AI models home owns its scope switch and links to model
+choices and profiles, while Agent Store review remains a super-admin-only
+Advanced destination. The menu retains existing routes and entitlement gates,
+so reorganization does not grant access or change what a page displays.
 
 Modal-owned phone action sheets read the enclosing overlay owner just as popovers do. They keep sheet motion and a focus trap, and use the modal-owned menu layer and Back precedence so the dialog underneath cannot intercept a menu choice.

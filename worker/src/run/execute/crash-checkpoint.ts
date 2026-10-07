@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { LoopResumeState } from '../loop-resume.js'
+import { decodeCrashArchive, encodeCrashState } from './crash-state-codec.js'
 
 // The third kind of checkpoint (horizontal scaling, phase 3.1).
 //
@@ -24,21 +25,7 @@ import type { LoopResumeState } from '../loop-resume.js'
 
 export const CRASH_CHECKPOINT_REASON = 'crash'
 
-/**
- * Above this, the state is not written at all.
- *
- * A transcript carrying inlined images (base64 in a `user` turn) can reach many
- * megabytes, and rewriting that at every iteration boundary would cost more
- * than the replay it prevents. Skipping degrades the run to today's behaviour —
- * re-execution from the prompt — which is a known outcome rather than a new
- * failure, and the log line says which run it happened to.
- */
-export const MAX_CRASH_STATE_BYTES = 4_000_000
-
-const serializeState = (state: LoopResumeState): string | null => {
-  const encoded = JSON.stringify(state)
-  return encoded.length > MAX_CRASH_STATE_BYTES ? null : encoded
-}
+export { MAX_CRASH_STATE_BYTES } from './crash-state-codec.js'
 
 export type CrashCheckpointTarget = {
   agentId: string
@@ -77,19 +64,12 @@ export type CrashCheckpointTarget = {
  * reachable only by the executor that holds the run.
  */
 export const persistCrashCheckpoint = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   target: CrashCheckpointTarget,
   executorToken: string,
   state: LoopResumeState,
 ): Promise<number> => {
-  const encoded = serializeState(state)
-  if (encoded === null) {
-    console.warn(
-      `[worker] run ${target.runId} crash state exceeds ${MAX_CRASH_STATE_BYTES} bytes; `
-      + 'not checkpointed — a re-claim will replay this run from the prompt',
-    )
-    return 0
-  }
+  const encoded = await encodeCrashState(state)
   return prisma.$executeRaw`
     WITH held AS (
       SELECT r.id
@@ -99,17 +79,18 @@ export const persistCrashCheckpoint = async (
     )
     INSERT INTO run_checkpoints (
       id, organization_id, run_id, task_id, agent_id, thread_id, root_message_id,
-      generation, reason, note, crash_state, crash_executor_token, crash_updated_at,
+      generation, reason, note, crash_state, crash_state_archive, crash_executor_token, crash_updated_at,
       created_at
     )
     SELECT
       gen_random_uuid(), ${target.organizationId}::uuid, ${target.runId}::uuid,
       ${target.taskId}::uuid, ${target.agentId}::uuid, ${target.threadId}::uuid,
       ${target.rootMessageId}::uuid, 1, ${CRASH_CHECKPOINT_REASON}, '',
-      ${encoded}::jsonb, ${executorToken}::uuid, now(), now()
+      ${encoded.json}::jsonb, ${encoded.archive}::bytea, ${executorToken}::uuid, now(), now()
     FROM held
     ON CONFLICT (run_id) DO UPDATE
     SET crash_state = EXCLUDED.crash_state,
+        crash_state_archive = EXCLUDED.crash_state_archive,
         crash_executor_token = EXCLUDED.crash_executor_token,
         crash_updated_at = now()
   `
@@ -126,10 +107,10 @@ export const loadCrashCheckpoint = async (
   runId: string,
 ): Promise<LoopResumeState | null> => {
   const row = await prisma.runCheckpoint.findUnique({
-    select: { crashState: true },
+    select: { crashState: true, crashStateArchive: true },
     where: { runId },
   })
-  const raw = row?.crashState
+  const raw = row?.crashStateArchive ? await decodeCrashArchive(row.crashStateArchive) : row?.crashState
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   // A shape check rather than a schema: the only writer is the loop in this
   // same deploy, so the one thing worth guarding against is a row written by an
@@ -183,9 +164,9 @@ export const clearCrashCheckpoint = async (
   `
   await prisma.$executeRaw`
     UPDATE run_checkpoints c
-    SET crash_state = NULL, crash_executor_token = NULL, crash_updated_at = NULL
+    SET crash_state = NULL, crash_state_archive = NULL, crash_executor_token = NULL, crash_updated_at = NULL
     WHERE c.run_id = ${runId}::uuid
-      AND c.crash_state IS NOT NULL
+      AND (c.crash_state IS NOT NULL OR c.crash_state_archive IS NOT NULL)
       AND (
         c.crash_executor_token = ${executorToken}::uuid
         OR EXISTS (
@@ -220,8 +201,8 @@ export const clearCrashCheckpointForUnheldRun = async (
   })
   await prisma.$executeRaw`
     UPDATE run_checkpoints
-    SET crash_state = NULL, crash_executor_token = NULL, crash_updated_at = NULL
-    WHERE run_id = ${runId}::uuid AND crash_state IS NOT NULL
+    SET crash_state = NULL, crash_state_archive = NULL, crash_executor_token = NULL, crash_updated_at = NULL
+    WHERE run_id = ${runId}::uuid AND (crash_state IS NOT NULL OR crash_state_archive IS NOT NULL)
   `
 }
 
@@ -234,6 +215,15 @@ export type CrashCheckpointWriter = {
    * worker dies now.
    */
   write: (state: LoopResumeState) => Promise<boolean>
+  /**
+   * The same fenced write inside the caller's transaction, for a change that
+   * must become durable with this state or not at all: the waiting messages a
+   * run takes mid-run (`run-steering.ts`) are deleted in the transaction that
+   * writes the transcript holding them. Not error-swallowing — the caller's
+   * transaction decides — and false whenever `write` would be, so the caller
+   * rolls its change back.
+   */
+  writeWithin: (tx: Prisma.TransactionClient, state: LoopResumeState) => Promise<boolean>
 }
 
 /**
@@ -285,5 +275,7 @@ export const createCrashCheckpointWriter = (
         return false
       }
     },
+    writeWithin: async (tx, state) =>
+      executorToken !== null && await persistCrashCheckpoint(tx, target, executorToken, state) > 0,
   }
 }

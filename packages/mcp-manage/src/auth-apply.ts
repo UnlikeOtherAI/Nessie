@@ -44,14 +44,15 @@ export const isValidatedMcpApiKeyAuth = (
  * - `none` → transport unchanged.
  *
  * stdio transports are never touched (headers do not apply, and cloud-side
- * stdio is disabled anyway).
+ * stdio is disabled anyway). Neither is a first-party transport: it carries no
+ * headers, and its in-process handler is handed the credential itself.
  */
 export const applyAuthSecretToTransport = (
   transport: McpTransportConfig,
   authConfig: unknown,
   secret: string | null,
 ): McpTransportConfig => {
-  if (!secret || transport.transport === 'stdio') return transport
+  if (!secret || transport.transport === 'stdio' || transport.transport === 'first_party') return transport
   const parsed = McpServerAuthConfigSchema.safeParse(authConfig)
   // Unparseable/absent auth config historically meant "treat the secret as a
   // bearer token" (the pre-auth-config behaviour) — keep that so existing

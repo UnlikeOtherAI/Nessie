@@ -5,158 +5,215 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT, adminMode } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
+/**
+ * The wired Add a computer dialog against controlled API answers: refused and
+ * rate-limited codes, a claim that adds the computer as the reader's own in the
+ * current team with no fingerprint to compare, the wait until it is heard from,
+ * the slow and cancelled waits, what it shares, sharing it, and Nessie
+ * Desktop's own "Connect this computer" — at desktop and phone width.
+ */
 const organizationId = '22222222-2222-4222-8222-222222222222'
 const executorId = '33333333-3333-4333-8333-333333333333'
 const pairingId = '44444444-4444-4444-8444-444444444444'
-const projectId = '11111111-1111-4111-8111-111111111111'
+const teamId = '55555555-5555-4555-8555-555555555555'
+const viewerId = '66666666-6666-4666-8666-666666666666'
+const marekId = '77777777-7777-4777-8777-777777777777'
 const fingerprint = `sha256:${'a'.repeat(64)}`
+const stamp = '2026-10-06T10:00:00.000Z'
 const output = resolve(REPO_ROOT, 'e2e/screenshots/executor-pairing')
+
+const installApi = async (context, world) => context.route('**/api/**', async (route) => {
+  const request = route.request()
+  const url = new URL(request.url())
+  const path = url.pathname
+  const body = request.method() === 'GET' ? null : request.postDataJSON()
+  const respond = (data) => route.fulfill({ json: { data } })
+  if (path === '/api/executor-pairing/options') return respond({
+    organization: { id: organizationId, name: 'UnlikeOtherAI' }, scopes: ['private'],
+    teams: [{ id: 'uoa-product', name: 'Product', projectIds: [] }],
+  })
+  if (path === '/api/executor-pairing/preview') {
+    if (body.code === '88888888') {
+      return route.fulfill({ status: 429, json: { error: { code: 'EXECUTOR_PAIRING_RATE_LIMITED', message: 'Wait' } } })
+    }
+    if (body.code !== '01234567') return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'No' } } })
+    return respond({
+      expiresAt: new Date(Date.now() + 600_000).toISOString(), fingerprint, machineName: 'MINIS', pairingId,
+      platformFacts: { platform: { architecture: 'x64', os: 'windows', osMajorVersion: 19045 },
+        sandboxBackend: 'hyperv', supervisor: 'service' },
+    })
+  }
+  if (path === '/api/executor-pairing/claim') {
+    world.claims.push(body)
+    return respond({ executorId, pairingId, status: 'confirmed' })
+  }
+  if (path === `/api/executors/${executorId}`) return respond({
+    authorizationRevision: 1, createdAt: stamp, id: executorId, label: 'MINIS', profiles: ['workspace_sandbox'],
+    scope: { kind: 'private', organizationId }, status: world.status, updatedAt: stamp,
+  })
+  if (path === `/api/executors/${executorId}/access`) return respond({
+    canManage: true, executorId,
+    effectiveAccess: { organizationRole: 'member', privateAssignment: 'admin', projectRole: null },
+    descriptorRevisions: [{
+      commandAllowlist: ['git *', 'pnpm *'], localPolicyDigest: fingerprint, operationKeys: ['file.read', 'command.run'],
+      profiles: ['workspace_sandbox'], reviewStatus: 'active', revision: 1, workspaceFolders: ['nessie', 'shared'],
+    }],
+  })
+  if (path === `/api/executors/${executorId}/sharing`) {
+    if (request.method() === 'PUT') {
+      world.shares.push(body)
+      return respond({ success: true })
+    }
+    return respond({
+      executorId, teamId, ownerUserId: viewerId, everyone: false, people: [], projects: [],
+      availablePeople: [{ userId: viewerId, name: 'Ondrej Rafaj' }, { userId: marekId, name: 'Marek Novák' }],
+      availableProjects: [],
+    })
+  }
+  if (path === '/api/users') return respond([viewerId, marekId].map((id, index) => ({
+    channelIds: [], createdAt: stamp, displayName: index ? 'Marek Novák' : 'Ondrej Rafaj',
+    email: index ? 'marek@example.com' : 'ondrej@example.com', id, role: 'member', updatedAt: stamp,
+  })))
+  throw new Error(`Unexpected fixture request ${request.method()} ${path}`)
+})
+
+const enterCode = async (page, dialog, code) => {
+  // A clicked box keeps its character, so a second code goes in after Backspace clears the boxes.
+  await dialog.getByRole('textbox').last().click()
+  for (let index = 0; index < 9; index += 1) await page.keyboard.press('Backspace')
+  await page.keyboard.type(code)
+  await dialog.getByRole('button', { name: 'Connect', exact: true }).click()
+}
+
+const openToCode = async (page) => {
+  await page.getByRole('button', { name: 'Add a computer', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'Yes, it is installed', exact: true }).click()
+  await dialog.getByRole('button', { name: 'I have the code', exact: true }).click()
+  return dialog
+}
+
 await assertFreshServersAvailable()
 const admin = await startAdmin()
 const browser = await launchBrowser()
 try {
   if (adminMode() !== 'preview') {
     const served = await fetch(ADMIN_URL).then((response) => response.text())
-    assert.ok(served.includes('@vite/client'), 'Pairing visual must run this worktree’s live Vite source')
+    assert.ok(served.includes('@vite/client'), 'Pairing flow must run this worktree’s live Vite source')
   }
   await mkdir(output, { recursive: true })
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } })
-    let status = 'pending_pairing'
-    let expired = false
-    const claims = []
-    await context.route('**/api/**', async (route) => {
-      const path = new URL(route.request().url()).pathname
-      const data = route.request().method() === 'POST' ? route.request().postDataJSON() : null
-      const respond = (body) => route.fulfill({ json: { data: body } })
-      if (path.endsWith('/options')) return respond({
-        organization: { id: organizationId, name: 'UnlikeOtherAI' },
-        scopes: ['private'],
-        teams: [
-          { id: 'uoa-product', name: 'Product', projectIds: [projectId] },
-        ],
-      })
-      if (path.endsWith('/preview')) {
-        if (data.code === '88888888') return route.fulfill({ status: 429, json: { error: { code: 'EXECUTOR_PAIRING_RATE_LIMITED', message: 'Wait' } } })
-        if (data.code !== '01234567') return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Unavailable' } } })
-        return respond({
-          expiresAt: new Date(Date.now() + (expired ? -1_000 : 600_000)).toISOString(),
-          fingerprint, machineName: 'MINIS', pairingId,
-          platformFacts: { platform: { architecture: 'x64', os: 'windows', osMajorVersion: 19045 }, sandboxBackend: 'hyperv', supervisor: 'service' },
-        })
-      }
-      if (path.endsWith('/claim')) {
-        claims.push(data)
-        return respond({ executorId, pairingId, status: 'awaiting_confirmation' })
-      }
-      if (path === `/api/executors/${executorId}`) return respond({
-        authorizationRevision: 1, createdAt: '2026-09-21T00:00:00.000Z', id: executorId,
-        label: 'MINIS', profiles: [], scope: { kind: 'private', organizationId }, status,
-        updatedAt: '2026-09-21T00:00:00.000Z',
-      })
-      throw new Error(`Unexpected fixture request ${path}`)
-    })
+    const fixture = `${ADMIN_URL}/e2e/executor-pairing/index.html`
+    const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { width, height: 900 } })
+    const world = { claims: [], shares: [], status: 'offline' }
+    await installApi(context, world)
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
-    await page.goto(`${ADMIN_URL}/e2e/executor-pairing/index.html`)
-    await page.getByRole('button', { name: 'Pair a computer', exact: true }).click()
-    await page.getByLabel('Eight-digit code').fill('88888888')
-    await page.getByRole('button', { name: 'Continue', exact: true }).click()
-    await page.getByText('Too many attempts.', { exact: false }).waitFor()
-    await page.getByLabel('Eight-digit code').fill('87654321')
-    await page.getByRole('button', { name: 'Continue', exact: true }).click()
-    await page.getByRole('alert').waitFor()
-    await page.getByLabel('Eight-digit code').fill('01234567')
-    await page.screenshot({ path: resolve(output, `code-${width}.png`) })
-    await page.getByRole('button', { name: 'Continue', exact: true }).click()
-    assert.equal(await page.getByRole('combobox').count(), 0, 'Pairing uses the current team without a selector')
-    assert.ok(await page.getByRole('button', { name: 'Pair computer', exact: true }).isDisabled())
-    await page.getByLabel('The fingerprint matches').check()
-    await page.screenshot({ path: resolve(output, `review-${width}.png`) })
-    await page.getByRole('button', { name: 'Pair computer', exact: true }).click()
-    await page.getByRole('heading', { name: 'Confirm on your computer' }).waitFor()
-    assert.equal(await page.getByRole('button', { name: 'Open computer', exact: true }).count(), 0)
-    assert.equal(claims[0].code, '01234567', 'Leading zero is preserved')
-    assert.equal(claims[0].teamId, 'uoa-product')
-    assert.deepEqual(claims[0].scope, { kind: 'private', organizationId })
-    const copy = await page.locator('body').innerText()
-    assert.doesNotMatch(copy, /--state-dir|--enrollment|https:\/\/api|API|challenge/)
-    status = 'offline'
-    await page.getByRole('heading', { name: 'Computer paired' }).waitFor({ timeout: 12_000 })
-    await page.getByRole('button', { name: 'Open computer', exact: true }).click()
-    await page.getByText('Computer opened', { exact: true }).waitFor()
-    await page.getByRole('button', { name: 'Pair a computer', exact: true }).click()
-    assert.equal(await page.getByLabel('Eight-digit code').inputValue(), '')
-    await page.keyboard.press('Escape')
-    assert.equal(await page.getByRole('dialog').count(), 0)
+    await page.goto(fixture, { timeout: 90_000 })
 
-    // All doorways pair personally into the current team; sharing lives on Permissions.
-    await page.goto(`${ADMIN_URL}/e2e/executor-pairing/index.html?team=1`)
-    await page.getByRole('button', { name: 'Pair a computer', exact: true }).click()
-    await page.getByLabel('Eight-digit code').fill('01234567')
-    await page.getByRole('button', { name: 'Continue', exact: true }).click()
-    assert.equal(await page.getByRole('combobox').count(), 0)
-    await page.keyboard.press('Escape')
+    // Refusals say what to do, and nothing is claimed.
+    let dialog = await openToCode(page)
+    await enterCode(page, dialog, '88888888')
+    await dialog.getByText('Too many tries in a row.', { exact: false }).waitFor()
+    await enterCode(page, dialog, '87654321')
+    await dialog.getByText('That code did not work.', { exact: false }).waitFor()
+    await page.screenshot({ path: resolve(output, `refused-${width}.png`) })
+    assert.equal(world.claims.length, 0)
 
-    // The existing project's doorway pins its actual team and project.
-    await page.goto(`${ADMIN_URL}/e2e/executor-pairing/index.html?project=1`)
-    await page.getByRole('button', { name: 'Pair a computer', exact: true }).click()
-    await page.getByLabel('Eight-digit code').fill('01234567')
-    await page.getByRole('button', { name: 'Continue', exact: true }).click()
-    await page.getByText('UnlikeOtherAI · Product', { exact: true }).waitFor()
-    await page.getByLabel('The fingerprint matches').check()
-    status = 'revoked'
-    await page.getByRole('button', { name: 'Pair computer', exact: true }).click()
-    await page.getByText('Pairing was declined on the computer.', { exact: false }).waitFor()
-    assert.deepEqual(claims[1].scope, { kind: 'private', organizationId })
-    await page.getByRole('button', { name: 'Enter a new code', exact: true }).click()
-    expired = true
-    await page.getByLabel('Eight-digit code').fill('01234567')
-    await page.getByRole('button', { name: 'Continue', exact: true }).click()
-    await page.getByText('The code has expired.', { exact: false }).waitFor()
-    assert.equal(claims.length, 2, 'Expired code never submits a claim')
-    await page.goto(`${ADMIN_URL}/e2e/executor-pairing/index.html?pending=1`)
-    await page.getByText('Open Nessie Executor on your computer to confirm', { exact: false }).waitFor()
-    assert.equal(await page.getByRole('button', { name: 'Confirm fingerprint', exact: true }).count(), 0)
-    await page.screenshot({ path: resolve(output, `pending-${width}.png`) })
-    // Both Desktop platforms use this same surface; the native picker and
-    // confirmation transport are mocked, not the React pairing flow.
+    // The code is the whole proof: claimed for the current team, personal, under the machine's own name.
+    await enterCode(page, dialog, '01234567')
+    await dialog.getByText('Testing the connection to MINIS', { exact: false }).waitFor()
+    assert.deepEqual(world.claims[0], {
+      code: '01234567', fingerprint, label: 'MINIS', scope: { kind: 'private', organizationId }, teamId: 'uoa-product',
+    })
+    assert.doesNotMatch(await dialog.innerText(), /sha256|fingerprint/i, 'nobody is asked to compare a fingerprint')
+    await page.screenshot({ path: resolve(output, `testing-${width}.png`) })
+    world.status = 'online'
+    await dialog.getByText('Computer connected', { exact: true }).waitFor({ timeout: 12_000 })
+    await dialog.getByText('nessie  ·  shared', { exact: true }).waitFor()
+    await dialog.getByText('git *  ·  pnpm *', { exact: true }).waitFor()
+    await page.screenshot({ path: resolve(output, `connected-${width}.png`) })
+
+    // Sharing writes the whole-team switch and each named person, then opens the computer.
+    await dialog.getByRole('button', { name: 'Continue', exact: true }).click()
+    await dialog.getByRole('switch', { name: 'Everyone in Product can use it' }).click()
+    const people = dialog.getByRole('textbox', { name: 'Or name people' })
+    await people.fill('Ondrej')
+    assert.equal(await dialog.getByRole('button', { name: /Ondrej Rafaj/ }).count(), 0, 'the reader is not offered to themselves')
+    await people.fill('Marek')
+    await dialog.getByRole('button', { name: /Marek Novák/ }).click()
+    await page.screenshot({ path: resolve(output, `share-${width}.png`) })
+    await dialog.getByRole('button', { name: 'Save and choose agents', exact: true }).click()
+    await page.getByText(`Opened ${executorId} on agents`, { exact: true }).waitFor()
+    assert.deepEqual(world.shares, [
+      { teamId, change: { kind: 'team', enabled: true } },
+      { teamId, change: { kind: 'person', role: 'use', userId: marekId } },
+    ])
+
+    // A fresh opening starts empty.
+    dialog = await openToCode(page)
+    assert.equal(await dialog.getByRole('textbox').first().inputValue(), '')
+    await dialog.getByRole('textbox').first().focus()
+    await page.keyboard.press('Escape')
+    await page.getByRole('dialog').waitFor({ state: 'detached' })
+
+    // A computer that does not answer: what to check, after about a minute; one that cancels: a new code.
+    await page.clock.install()
+    await page.goto(fixture, { timeout: 90_000 })
+    world.status = 'offline'
+    dialog = await openToCode(page)
+    await enterCode(page, dialog, '01234567')
+    await dialog.getByText('Testing the connection to MINIS', { exact: false }).waitFor()
+    await page.clock.fastForward('01:05')
+    await dialog.getByText('MINIS has not answered yet', { exact: true }).waitFor()
+    await page.screenshot({ path: resolve(output, `slow-${width}.png`) })
+    await dialog.getByRole('button', { name: 'Keep waiting', exact: true }).click()
+    await dialog.getByText('Testing the connection to MINIS', { exact: false }).waitFor()
+    world.status = 'revoked'
+    await page.clock.fastForward('00:04')
+    await dialog.getByText('MINIS stopped the connection', { exact: true }).waitFor()
+    await dialog.getByRole('button', { name: 'Get a new code', exact: true }).click()
+    await dialog.getByRole('heading', { name: 'Get a code from Nessie Computer' }).waitFor()
+    assert.deepEqual(errors, [])
+    await context.close()
+
+    // Nessie Desktop on Windows and Linux connects the computer it runs on: no download, no typing.
     for (const platform of ['windows', 'linux']) {
-      status = 'pending_pairing'
-      expired = false
-      await context.exposeFunction(`confirmed_${platform}`, () => { status = 'offline' })
-      await context.addInitScript((os) => {
-        if (new URLSearchParams(location.search).get('native') !== os) return
+      const desktop = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { width, height: 900 } })
+      const native = { claims: [], shares: [], status: 'offline' }
+      await installApi(desktop, native)
+      await desktop.exposeFunction('confirmedNatively', () => { native.status = 'online' })
+      await desktop.addInitScript((os) => {
         window.__nessieDesktopPlatform = os
         window.__companionCalls = []
         window.__TAURI_INTERNALS__ = { invoke: async (command) => {
           window.__companionCalls.push(command)
-          if (command === 'executor_companion_status') return {
-            availability: 'available', platform: os, executors: [], reason: '',
-          }
+          if (command === 'executor_companion_status') return { availability: 'available', platform: os, executors: [], reason: '' }
           if (command === 'executor_companion_pairing_start') return '01234567'
-          if (command === 'executor_companion_pairing_confirm') await window[`confirmed_${os}`]()
+          if (command === 'executor_companion_pairing_confirm') await window.confirmedNatively()
+          return undefined
         } }
       }, platform)
-      await page.goto(`${ADMIN_URL}/e2e/executor-pairing/index.html?native=${platform}`)
-      await page.getByRole('button', { name: 'Pair a computer', exact: true }).click()
-      await page.getByRole('button', { name: 'Connect this computer', exact: true }).click()
-      assert.equal(await page.getByRole('combobox').count(), 0, 'Desktop pairing also uses the current team')
-      await page.getByLabel('The fingerprint matches').check()
-      await page.screenshot({ path: resolve(output, `desktop-${platform}-${width}.png`) })
-      await page.getByRole('button', { name: 'Pair computer', exact: true }).click()
-      await page.getByRole('heading', { name: 'Computer paired', exact: true }).waitFor()
-      const nativeCalls = await page.evaluate(() => window.__companionCalls)
-      assert.equal(nativeCalls.filter((call) => call === 'executor_companion_pairing_start').length, 1)
-      assert.equal(nativeCalls.filter((call) => call === 'executor_companion_pairing_confirm').length, 1)
-      assert.ok(!nativeCalls.includes('executor_companion_stop'), 'An existing connection is never stopped')
-      await page.getByRole('button', { name: 'Close', exact: true }).last().click()
+      const desktopPage = await desktop.newPage()
+      const desktopErrors = []
+      desktopPage.on('pageerror', (error) => desktopErrors.push(String(error)))
+      await desktopPage.goto(fixture, { timeout: 90_000 })
+      await desktopPage.getByRole('button', { name: 'Add a computer', exact: true }).click()
+      const desktopDialog = desktopPage.getByRole('dialog')
+      await desktopDialog.getByRole('button', { name: 'Connect this computer', exact: true }).click()
+      await desktopDialog.getByText('Computer connected', { exact: true }).waitFor({ timeout: 12_000 })
+      await desktopPage.screenshot({ path: resolve(output, `desktop-${platform}-${width}.png`) })
+      const calls = await desktopPage.evaluate(() => window.__companionCalls)
+      assert.equal(calls.filter((call) => call === 'executor_companion_pairing_start').length, 1)
+      assert.equal(calls.filter((call) => call === 'executor_companion_pairing_confirm').length, 1)
+      assert.ok(!calls.includes('executor_companion_stop'), 'an existing connection is never stopped')
+      assert.equal(native.claims[0].label, 'MINIS')
+      assert.deepEqual(desktopErrors, [])
+      await desktop.close()
     }
-    assert.deepEqual(errors, [])
-    await context.close()
   }
-  console.log(`Executor pairing flows passed; screenshots: ${output}`)
+  console.log(`Add a computer flows passed; screenshots: ${output}`)
 } finally {
   await browser.close()
   await stopProcess(admin)

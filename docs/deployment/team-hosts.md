@@ -1,16 +1,18 @@
-# Serving teams at their own subdomains
+# Serving organisations and teams at their own subdomains
 
 Operator guide. The rule and its reasoning are in
 [docs/standards/team-hosts.md](../standards/team-hosts.md); this is the runbook.
 
-Nothing here is required unless you are turning team hostnames on. With
+Nothing here is required unless you are turning tenant hostnames on. With
 `NESSIE_TEAM_HOST_BASE_DOMAIN` unset, the feature is inert.
 
-## Once, for the deployment
+All of it is done **once, for the deployment**. Founding an organisation or
+creating a team afterwards needs no DNS record and no edge change: the first
+visit to its address has the certificate issued.
 
-### 1. DNS
+## 1. DNS
 
-One wildcard covers every organisation host:
+One wildcard covers every organisation and every team:
 
 ```bash
 curl -s -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/dns_records" \
@@ -23,69 +25,137 @@ curl -s -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/dns_records
 HTTP-01 challenge. Specific records (`api`, `app`, `www`) still win over the
 wildcard, so nothing existing moves.
 
-**That one record is all the DNS you need — including for team hosts.** RFC 1034
-says a wildcard matches exactly one label, and on most providers it does. On
-Cloudflare it does not: `*.nessie.works` answers at any depth. Verified against
-the zone's own authoritative nameserver rather than a public resolver:
+RFC 1034 says a wildcard matches exactly one label, and on most providers it
+does. On Cloudflare it does not: `*.nessie.works` answers at any depth.
+Verified against the zone's own authoritative nameserver rather than a public
+resolver:
 
 ```bash
 NS=$(dig +short NS nessie.works | head -1)
 dig +short A a.b.c.nessie.works "@$NS"   # → 178.105.82.46
 ```
 
-So no `*.<org>.nessie.works` record is needed, and none exist. Re-run that check
-if the zone ever moves to another DNS provider — this is provider behaviour, not
-a standard, and a move would silently break every team address.
+Re-run that check if the zone ever moves to another DNS provider — this is
+provider behaviour, not a standard, and a move would silently break every team
+address.
 
-### 2. Caddy — named hosts, no rebuild
+## 2. Caddy
 
-**Stock `caddy:2-alpine` is enough.** Certificates are issued per hostname over
-HTTP-01, which needs no DNS provider module. This was verified on the shared
-edge: `tenant-test.nessie.works` was issued a Let's Encrypt certificate
-(`CN=tenant-test.nessie.works`) within seconds of the site block being added,
-with no change to the Caddy image.
+Stock `caddy:2-alpine` is enough: certificates are issued per hostname over
+HTTP-01, which needs no DNS provider module.
 
-Add hostnames to the `# === Nessie tenant hosts ===` block:
+Three things in `/srv/infra/caddy/Caddyfile`, and the first is the one that
+looks optional and is not.
+
+### The product's own hosts carry a stanza
+
+Every site block for a one-label hostname of ours — `nessie.works, www`, `app`,
+`api` — carries:
 
 ```caddyfile
-acme.nessie.works, design.acme.nessie.works {
+api.nessie.works {
+	tls force_automate {
+		key_type p256
+	}
 	encode zstd gzip
+	reverse_proxy nessie-api:5554 { ... }
+}
+```
+
+**Without it the wildcard below takes those hosts down** — this is the
+2026-09-06 outage. With only `tls force_automate` they survive the reload and
+fail at Caddy's next restart. The standard has the measurements under
+"The product's own hosts must carry `tls force_automate { key_type p256 }`".
+
+### Organisations and teams are two wildcard blocks
+
+```caddyfile
+*.nessie.works {
+	encode zstd gzip
+	tls {
+		on_demand
+	}
 	reverse_proxy nessie-admin:80 {
 		header_up Host {host}
 		header_up X-Real-IP {remote_host}
 		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+
+*.*.nessie.works {
+	encode zstd gzip
+	tls {
+		on_demand
+	}
+	reverse_proxy nessie-admin:80 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
 	}
 }
 ```
 
-Then validate before reloading — this proxy fronts ~72 site blocks for other
-products, and a malformed file takes all of them down:
+A Caddy wildcard site address matches exactly one label, so both are needed.
+No hostname is listed in either.
+
+### The gate is asked through the dispatcher
+
+`on_demand_tls.ask` is a **single global setting** on a proxy that fronts other
+products, and another product already uses it. It points at a loopback-only
+site block in the same Caddy, which forwards a `nessie.works` name to
+`/api/hosts/tls-check` on `nessie-api` — with the shared secret in the
+`X-Nessie-TLS-Check-Key` header, never the URL — and everything else to the
+endpoint that had the setting before. Nessie must never take that setting for
+itself. The standard covers what the dispatcher must keep doing under
+"One `ask` endpoint, two products".
+
+### Prove it, then reload
+
+Before editing the live file, and **before the edge's Caddy image moves**, run
+the probe. It runs these blocks in a throwaway Caddy through a cold start and a
+restart — a reload alone cannot see the failure:
 
 ```bash
-docker exec caddy caddy validate --config /etc/caddy/Caddyfile
-docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+bash infrastructure/edge/tenant-hosts-probe.sh
+CADDY_IMAGE=caddy:2.12-alpine bash infrastructure/edge/tenant-hosts-probe.sh   # a version you are about to adopt
 ```
 
-**Do not reach for `xcaddy` + `caddy-dns/cloudflare` unless volume forces it.**
-Wildcard certificates can only be issued over DNS-01, which is the only reason
-that rebuild would be needed — and rebuilding the shared edge risks every other
-product on the box. The single thing it buys is escaping Let's Encrypt's ~50
-certificates per registered domain per week, counted across all of
-`nessie.works`. Named hosts spend one certificate per tenant hostname, so that
-ceiling only bites in the hundreds of tenants.
+Then validate a **candidate** copy before reloading. This proxy fronts every
+other product on the host, and a malformed file takes all of them down:
 
-### 3. Tell the API its base domain
+```bash
+cp /srv/infra/caddy/Caddyfile /srv/infra/caddy/Caddyfile.bak-$(date +%Y%m%d-%H%M%S)
+docker cp /srv/infra/caddy/Caddyfile.candidate caddy:/tmp/Caddyfile.candidate
+docker exec caddy caddy validate --config /tmp/Caddyfile.candidate --adapter caddyfile
+# only then put the candidate in place and:
+docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+```
+
+Check the product's own hosts first, straight after the reload, and put the
+backup back if any of them fails:
+
+```bash
+for h in api.nessie.works app.nessie.works www.nessie.works nessie.works; do
+  curl -sS -o /dev/null -w "$h %{http_code}\n" --max-time 10 "https://$h/"
+done
+```
+
+## 3. Tell the API its base domain, and give the gate its key
 
 ```
 NESSIE_TEAM_HOST_BASE_DOMAIN=nessie.works
+NESSIE_TLS_CHECK_KEY=<the same secret the dispatcher sends>
 ```
 
-This is what turns the feature on: it makes `/api/hosts/resolve` answer, and
+The first turns the feature on: it makes `/api/hosts/resolve` answer, and
 admits `https://<org>.nessie.works` and `https://<team>.<org>.nessie.works` as
 CORS origins — by label comparison, so a look-alike domain ending in the same
-string is still refused.
+string is still refused. Without the second the gate refuses everything and no
+certificate is ever issued.
 
-### 4. Declare the product's hostnames to UOA
+## 4. Declare the product's hostnames to UOA
 
 In the signed config Nessie serves at `/api/auth/sso/config`:
 
@@ -100,70 +170,27 @@ In the signed config Nessie serves at `/api/auth/sso/config`:
 no tenant can take a label the product answers on. **A config change only takes
 effect once the product redeploys and serves the new JWT.**
 
-## Per organisation
+## Adding a hostname of our own later
 
-Two things, both once per organisation, both covering every team inside it for
-ever.
+A status page, a docs host — anything one label under the base domain that this
+product serves itself. Before it is used:
 
-### DNS
+1. Its site block carries the `tls force_automate { key_type p256 }` stanza.
+2. Its label is in `PRODUCT_RESERVED_LABELS`
+   (`api/src/routes/team-provisioning.ts`) and in `reserved_labels` above, so
+   it can never resolve as an organisation.
+3. The probe has it in its list and passes.
 
-```bash
-# *.acme.nessie.works -> the host
-curl -sS -X POST \
-  "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/dns_records" \
-  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-  -H 'content-type: application/json' \
-  --data '{"type":"A","name":"*.acme","content":"178.105.82.46","proxied":false}'
-```
+## Why not a wildcard certificate
 
-`proxied:false` matters: DNS-01 issuance needs the record to resolve to the
-origin.
-
-### Caddy
-
-Add the organisation host, and each team host, to the tenant block by name —
-see "Caddy — named hosts" above. No `tls` stanza is needed: HTTP-01 issues
-automatically for a named host.
-
-Then validate and reload, exactly as for any other site block:
-
-```bash
-# Validate a CANDIDATE copy first — never reload an unvalidated file on a
-# proxy that fronts every other product on this host.
-docker cp /srv/infra/caddy/Caddyfile caddy:/tmp/Caddyfile.candidate
-docker exec caddy caddy validate --config /tmp/Caddyfile.candidate --adapter caddyfile
-docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
-```
-
-## Never add a `*.nessie.works` block with `on_demand`
-
-It breaks `api.nessie.works`, `app.nessie.works` and `www.nessie.works` — the
-handshake fails with `tlsv1 alert internal error` even though each has its own
-site block and its own managed certificate. **This took the production API down
-for about two minutes on 2026-09-06.** Reordering the blocks, giving the named
-block an explicit `tls` policy, and having the gate answer yes for `api` were
-all tried against an isolated Caddy; all three still failed.
-
-Team addresses use `*.*.nessie.works`, which is safe because every hostname
-this product serves itself is a single label. Organisation portals are listed
-by name.
-
-## Why not simply a `*.nessie.works` site block for routing
-
-DNS is not the obstacle here — Cloudflare's wildcard already answers at any
-depth (above). Caddy is. A Caddy wildcard **site address** matches exactly one
-label, so `*.nessie.works` would serve `acme.nessie.works` and never reach
-`design.acme.nessie.works`; `*.*.nessie.works` is not a valid site address
-either. And a wildcard *certificate* is a separate obstacle again: it can only
-be issued over DNS-01, which stock `caddy:2-alpine` cannot do.
-
-## Why not on-demand TLS
-
-The shared edge already has `on_demand_tls` configured globally, but its `ask`
-endpoint belongs to another product (`landscaper-app`). `on_demand_tls.ask` is a
-single global setting, so using on-demand for Nessie would mean another
-product's endpoint deciding which Nessie hostnames may exist. Named hosts avoid
-that coupling entirely.
+One certificate for `*.nessie.works` would cover every organisation without
+issuing anything per tenant. It can only be issued over DNS-01, which needs
+`xcaddy` and `caddy-dns/cloudflare` — a rebuild of the shared edge, risking
+every other product on the box. What it buys is escaping Let's Encrypt's ~50
+certificates per registered domain per week, counted across all of
+`nessie.works`. Each organisation and each team spends one, so that ceiling
+bites in the hundreds of tenants, or under somebody founding them on purpose
+(the standard's "Known, and not closed: issuance rate").
 
 ## Checks
 
@@ -171,13 +198,20 @@ that coupling entirely.
 # resolves to the host
 dig +short design.acme.nessie.works
 
+# the gate's answer, asked the way Caddy asks it (on the edge host)
+docker exec caddy wget -q -S -O /dev/null \
+  "http://127.0.0.1:9980/tls-ask?domain=acme.nessie.works" 2>&1 | head -1   # 204 for a real tenant
+
 # certificate covers this exact hostname (one per host, issued over HTTP-01)
 echo | openssl s_client -connect design.acme.nessie.works:443 \
   -servername design.acme.nessie.works 2>/dev/null \
   | openssl x509 -noout -text | grep -A1 'Subject Alternative Name'
 ```
 
-Then open `https://design.acme.nessie.works` signed in: you should land in that
-team without touching the picker. Opening a team you are not a member of should
-leave you in your current team — resolution is a lookup, and the switch that
-follows is the check.
+Then, signed in:
+
+- `https://design.acme.nessie.works` lands in that team without touching the
+  picker. Opening a team you are not a member of leaves you on a branded
+  refusal — resolution is a lookup, and the switch that follows is the check.
+- `https://acme.nessie.works` opens your team there if you have exactly one,
+  and Acme's directory of your teams if you have several.

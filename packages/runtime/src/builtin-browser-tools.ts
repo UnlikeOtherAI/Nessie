@@ -39,6 +39,8 @@ export const BROWSER_CLOSE_TOOL_ID = 'browser_close'
 export const BROWSER_LOGIN_REQUEST_TOOL_ID = 'browser_login_request'
 export const BROWSER_DOWNLOAD_TOOL_ID = 'browser_download'
 export const BROWSER_TABS_TOOL_ID = 'browser_tabs'
+export const BROWSER_SECRET_REQUEST_TOOL_ID = 'browser_secret_request'
+export const BROWSER_SECRET_FILL_TOOL_ID = 'browser_secret_fill'
 
 export const CLOUD_BROWSER_TOOL_IDS = [
   BROWSER_OPEN_TOOL_ID,
@@ -48,6 +50,8 @@ export const CLOUD_BROWSER_TOOL_IDS = [
   BROWSER_LOGIN_REQUEST_TOOL_ID,
   BROWSER_DOWNLOAD_TOOL_ID,
   BROWSER_TABS_TOOL_ID,
+  BROWSER_SECRET_REQUEST_TOOL_ID,
+  BROWSER_SECRET_FILL_TOOL_ID,
 ] as const
 
 export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
@@ -216,9 +220,12 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'and you must never ask for a password in chat. The card names the '
       + "session the login is saved in — the person's personal browser in "
       + 'their private conversation with you, the team browser elsewhere — and '
-      + 'pauses the run until they press Done. Your browser is closed first. '
-      + 'Afterwards browser_open on that session finds the sign-in, and so does '
-      + 'every agent that uses the same session.',
+      + 'pauses the run until they hand the browser back. Open each sign-in page '
+      + 'in a tab of its own first and name those tabs in sites: the person is '
+      + 'taken to exactly those pages. Your browser is closed while they sign '
+      + 'in. Afterwards browser_open on that session brings your tabs back '
+      + 'signed in; observe each one and say what you found. The sign-in also '
+      + 'serves every agent that uses the same session.',
     parameters: {
       type: 'object',
       properties: {
@@ -239,8 +246,99 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
             'Which browser the sign-in belongs in. Defaults to the one '
             + 'browser_open would open here.',
         },
+        sites: {
+          type: 'array',
+          maxItems: 6,
+          description:
+            'The sign-in pages you left open, one per site. The card lists '
+            + 'them; each host is read from the tab, never from you.',
+          items: {
+            type: 'object',
+            properties: {
+              label: {
+                type: 'string',
+                description: 'The site as a person would name it ("Amazon"). At most 40 characters.',
+              },
+              tab: {
+                type: 'string',
+                description: 'One of your own open tabs: a tab handle from browser_tabs.',
+              },
+            },
+            required: ['label', 'tab'],
+          },
+        },
       },
       required: ['service', 'reason'],
+    },
+    requiresExplicitGrant: true,
+    safe: false,
+  },
+  {
+    id: BROWSER_SECRET_REQUEST_TOOL_ID,
+    category: 'browser',
+    label: 'Ask For A Secure Entry',
+    summary: 'Ask the person to type a password that goes straight into the page.',
+    description:
+      'Ask the person who started this run for the password a page is asking '
+      + 'for. Use it when a site you are already signed in to asks for the '
+      + 'password again. The person types into a masked field on a card; the '
+      + 'value goes into the page and you never receive it. It works only for '
+      + 'a password field on an https page. For a first sign-in, a code, or '
+      + 'anything that is not a password field, use browser_login_request. '
+      + 'The run pauses until they answer. When it continues you are given a '
+      + 'fill id: find the field again with browser_observe and call '
+      + 'browser_secret_fill.',
+    parameters: {
+      type: 'object',
+      properties: {
+        nodeId: {
+          type: 'number',
+          description: `The password field: ${NODE_ID_DESCRIPTION}`,
+        },
+        label: {
+          type: 'string',
+          description: 'What is being asked for, as the card should name it ("Amazon password"). At most 80 characters.',
+        },
+        tab: {
+          type: 'string',
+          description: 'The tab the field is in: a handle from browser_tabs. Defaults to the selected tab.',
+        },
+        session: SESSION_PROPERTY,
+      },
+      required: ['nodeId', 'label'],
+    },
+    requiresExplicitGrant: true,
+    safe: false,
+  },
+  {
+    id: BROWSER_SECRET_FILL_TOOL_ID,
+    category: 'browser',
+    label: 'Enter A Secure Entry',
+    summary: 'Enter what the person typed on a secure-entry card into its page.',
+    description:
+      'Enter the value a person gave on a secure-entry card into the password '
+      + 'field it was asked for. You pass the fill id, never the value. It is '
+      + 'entered only into a password field on the same site the card named, '
+      + 'once. Then carry on as the page expects, for example by pressing its '
+      + 'sign-in button with browser_act.',
+    parameters: {
+      type: 'object',
+      properties: {
+        fillId: {
+          type: 'string',
+          description: 'The fill id given when the person answered the card.',
+        },
+        nodeId: {
+          type: 'number',
+          description: `The password field: ${NODE_ID_DESCRIPTION}`,
+        },
+        tab: {
+          type: 'string',
+          description: 'The tab the field is in: a handle from browser_tabs. Defaults to the selected tab.',
+        },
+        session: SESSION_PROPERTY,
+      },
+      required: ['fillId', 'nodeId'],
     },
     requiresExplicitGrant: true,
     safe: false,
@@ -251,9 +349,11 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Download From Browser',
     summary: 'Save a file from the open browser into this team.',
     description:
-      'Download the file a link or image node points at, and save it as an '
-      + 'attachment you can send. Address it by the nodeId from the most recent '
-      + 'browser_observe, exactly as with click.',
+      'Download the file a link or image node points at, and save it as a file '
+      + 'the person you act for owns: read it with attachment_read, or send it '
+      + 'with send_message attachmentIds. A file over 25 MiB is not saved. '
+      + 'Address it by the nodeId from the most recent browser_observe, exactly '
+      + 'as with click.',
     parameters: {
       type: 'object',
       properties: {

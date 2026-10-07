@@ -1,5 +1,8 @@
 # Nessie Agent Standards
 
+When designing any page or building any UI in the admin or in Nessie, consult
+[the UI design skill](skills/ui-design/SKILL.md).
+
 ## Rule zero — a capability is not done until a person can reach it
 
 This is the standard every other one serves. Nessie's recurring failure is not
@@ -63,7 +66,7 @@ before changing their data, publishers, actions or layout.
 ## Workflow
 
 - Worktrees are mandatory. The main project checkout always stays on `main`; never edit it directly. Every task — and every parallel agent/CLI — works in its own git worktree under `.worktrees/` (gitignored), on a task-specific branch. Never reset, clean, or discard another worktree's or agent's work.
-- **`main` is protected: every change lands through a pull request, and only a green one can merge.** Nothing pushes to `main` directly — the branch rejects it, for admins too. When a task is done, push the branch and open a PR (`gh pr create`). Twelve check names are required — Lint, Type Check, Build, Test, Upgrade Path, Mock-LLM Smoke, Multi-Instance Smoke and the three-leg `Production Image {app,admin,web}` matrix from the CI workflow, and Linux Desktop Bundle and Windows Native from the Desktop CI workflow (`desktop-ci.yml`, split out so a desktop build never holds a server deploy) — and both workflows run on the branch push, so the checks are already reporting by the time the PR exists. They run **in parallel** — the one `needs` is `Test`, the check that stands for its seven test legs (API in three shards, worker unit, worker database in two shards, every other package; `scripts/ci-tests.mjs`) — so a red Lint no longer hides whether the tests passed, and the merge gate is the required-check list rather than job ordering. **`Production Image` builds only changed image inputs on a branch, and all three production Dockerfiles on `main`, without pushing them; every run that builds an image saves it (main for seven days, a branch for one), and Deploy publishes the exact images after the gate passes — an identical-tree branch run can promote immediately when it saved all three** (see [redeploying](docs/deployment/redeploying.md)), because every other check compiles the workspace on the runner with the whole repo on disk, while the images build from a partial context each Dockerfile assembles by hand — so anything a context omits used to surface only in Deploy, after merge. An import of `scripts/dev-ports.mjs` added to `admin/vite.config.ts` passed all nine checks, merged, and then broke production promotion. **Browser UI suites do not run in GitHub Actions.** Run relevant headless suites locally through the existing `@nessie/admin` `test:e2e:*` commands when UI verification is needed; see [the testing standard](docs/standards/testing.md). Each job resolves its own scope through `scripts/ci-scope.mjs`: on a branch, Turbo tasks are narrowed with `--affected`; test legs, smoke and upgrade suites, desktop bundles, and each production image build skip their expensive steps when their inputs did not change. Required check names still report. Any root-level change (lockfile, root config, `scripts/`, `.github/`) and every push to `main` forces a full unfiltered run, because `--affected` compares package directories only and would otherwise select nothing; main also needs all three image artifacts for Deploy. Turbo's filesystem cache is restored per job via `actions/cache`, which is what keeps the serial `^typecheck` chain cheap — do not remove that chain to parallelise it, as it is also what puts a package's dependencies into its typecheck cache hash. **No human approval is required: merge as soon as the checks are green** (`gh pr merge --merge`), in the same turn — do not leave finished work parked in a PR unless the user says otherwise or verification is blocked. Then in the main checkout run `git switch main && git pull --ff-only`, remove the worktree (`git worktree remove …`), and delete the merged branch. **Removing a worktree deletes everything inside it, so nothing durable may live there** — the local database once did, as a bind mount under `.nessie/docker/postgres`, and a routine removal destroyed the entire local install without one loud failure. The rule and the one-time migration are in [docs/standards/local-state.md](docs/standards/local-state.md); `pnpm lint` enforces it. Branches are not required to be up to date with `main` before merging: merge traffic is heavy and forcing a re-sync per merge would serialise everything. This gate exists because a stale test once kept `main`'s CI red for 25 consecutive merges while the separate Deploy workflow shipped every one of them.
+- **`main` is protected: every change lands through a pull request, and only a green one can merge.** Nothing pushes to `main` directly — the branch rejects it, for admins too. When a task is done, push the branch and open a PR (`gh pr create`). Twelve check names are required — Lint, Type Check, Build, Test, Upgrade Path, Mock-LLM Smoke, Multi-Instance Smoke and the three-leg `Production Image {app,admin,web}` matrix from the CI workflow, and Linux Desktop Bundle and Windows Native from the Desktop CI workflow (`desktop-ci.yml`, split out so a desktop build never holds a server deploy) — and both workflows run on the branch push, so the checks are already reporting by the time the PR exists. They run **in parallel** — the one `needs` is `Test`, the check that stands for its eight test legs (API in three shards, worker unit, worker database in two shards, the executor packages, every other package; `scripts/ci-tests.mjs`) — so a red Lint no longer hides whether the tests passed, and the merge gate is the required-check list rather than job ordering. **`Production Image` builds only changed image inputs on a branch, and all three production Dockerfiles on `main`, without pushing them; every run that builds an image saves it (main for three days, a branch for one, and the hourly `Purge Artifacts` workflow deletes what Deploy can no longer use well before that), and Deploy publishes the exact images after the gate passes — an identical-tree branch run can promote immediately when it saved all three** (see [redeploying](docs/deployment/redeploying.md)), because every other check compiles the workspace on the runner with the whole repo on disk, while the images build from a partial context each Dockerfile assembles by hand — so anything a context omits used to surface only in Deploy, after merge. An import of `scripts/dev-ports.mjs` added to `admin/vite.config.ts` passed all nine checks, merged, and then broke production promotion. **Browser UI suites do not run in GitHub Actions.** Run relevant headless suites locally through the existing `@nessie/admin` `test:e2e:*` commands when UI verification is needed; see [the testing standard](docs/standards/testing.md). Each job resolves its own scope through `scripts/ci-scope.mjs`: on a branch, Turbo tasks are narrowed with `--affected`; test legs, smoke and upgrade suites, desktop bundles, and each production image build skip their expensive steps when their inputs did not change. Required check names still report. Any root-level change (lockfile, root config, `scripts/`, `.github/`) and every push to `main` forces a full unfiltered run, because `--affected` compares package directories only and would otherwise select nothing; main also needs all three image artifacts for Deploy. Turbo's cache is shared per task across jobs and runs, and a test pass on unchanged inputs is replayed in CI only ([testing](docs/standards/testing.md#turbos-cache-in-ci)), which is what keeps the serial `^typecheck` chain cheap — do not remove that chain to parallelise it, as it is also what puts a package's dependencies into its typecheck cache hash. **No human approval is required: merge as soon as the checks are green** (`gh pr merge --merge`), in the same turn — do not leave finished work parked in a PR unless the user says otherwise or verification is blocked. Then in the main checkout run `git switch main && git pull --ff-only`, remove the worktree (`git worktree remove …`), and delete the merged branch. **Removing a worktree deletes everything inside it, so nothing durable may live there** — the local database once did, as a bind mount under `.nessie/docker/postgres`, and a routine removal destroyed the entire local install without one loud failure. The rule and the one-time migration are in [docs/standards/local-state.md](docs/standards/local-state.md); `pnpm lint` enforces it. Branches are not required to be up to date with `main` before merging: merge traffic is heavy and forcing a re-sync per merge would serialise everything. This gate exists because a stale test once kept `main`'s CI red for 25 consecutive merges while the separate Deploy workflow shipped every one of them.
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
 - **Production promotion is exact-SHA gated.** The serialized Deploy workflow
   promotes the newest commit on `main` that CI has verified — by its own
@@ -93,12 +96,19 @@ before changing their data, publishers, actions or layout.
 - **Private Deep.Agent package access.** CI and Docker use the externally
   managed `DEEP_AGENT_READ_TOKEN` (fine-grained `deep.agent` Contents:Read);
   never commit, log or persist it.
+- Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](docs/testing/agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
+- Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](docs/plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](docs/standards/debug-login.md). Run focused server checks through
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
+
+DeepWater brief origins, actions, visibility and delivery use the focused
+`DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
+gate, with the hosted-mode test encryption ring exported as described in
+[testing](docs/standards/testing.md); see [DeepWater](docs/standards/deepwater.md).
 
 ## Ports
 
@@ -205,18 +215,21 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 Every change must keep documentation and stated goals in sync with the code. This is part of the definition of done, not a follow-up.
 
 - When behaviour, architecture, or a public contract changes, update the affected `docs/` document(s) in the same turn.
-- When a change alters a project goal or scope, update the goal where it is stated (`docs/brief.md`, the relevant spec, and this file / `CLAUDE.md` if the standard itself changes).
+- When a change alters a project goal or scope, update the goal where it is stated (`docs/brief.md`, the relevant spec, and this file if the standard itself changes).
 - When a feature is removed or superseded, delete or move its doc to `docs/done/` — do not leave stale specs describing code that no longer exists.
-- A change that touches the MCP surface, ports, build steps, or workflow must update `CLAUDE.md`/`AGENTS.md` accordingly.
+- A change that touches the MCP surface, ports, build steps, or workflow must update `AGENTS.md` accordingly.
 - If a change has no documentation impact, that is fine — but the decision to skip must be deliberate, not forgotten.
-- **This file and `CLAUDE.md` carry only what every session needs.** A rule
+- **This file carries only what every session needs.** A rule
   that belongs to one subsystem or one activity lives in its own file —
   `docs/standards/` for standards, `docs/` for guides and specs — and appears
   here as a one-sentence signpost plus a link. Growing an inline section
   instead of routing it is the defect this structure exists to prevent.
 
+Explicit goal ownership, root technical admission and criterion-linked completion follow [the goals standard](docs/standards/goals.md). Goal tools never grant authority or enable ordinary-chat continuation.
+
 ## Verification
 
+- Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](docs/testing/agent-store-real.md) also describes its real-stack browser evaluation.
 - Every UI change must be visually verified using Playwright before considering the work complete.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
 - Always run Playwright headless unless the user explicitly requests otherwise.
@@ -258,6 +271,8 @@ file first. Standards files live in `docs/standards/` and are authoritative;
 when one changes, the same turn updates it, not this section.
 
 - All standards, specs, and design decisions live in `docs/`.
+- Generic task workers, purpose metadata, inherited model lanes and their durable receipt/resume contract follow [generic workers](docs/standards/generic-workers.md).
+- Agent Store publication, preparation, review and independent installation follow [the Agent Store standard](docs/standards/agent-store.md).
 - When a document is finished, move it to `docs/done/`.
 - New code goes into `api/`, `admin/`, `web/`, `worker/`, `packages/`;
   reusable concepts are re-implemented in `packages/`.
@@ -275,6 +290,12 @@ when one changes, the same turn updates it, not this section.
   on Jev's doubt; a run's completion review and watch disposition do the same.
   Read [`docs/standards/channel-decision-policy.md`](docs/standards/channel-decision-policy.md)
   before changing classification, policy editing or its execution.
+- **Workflow classifier.** A `classify` step asks a decision model one typed
+  question and each outcome is a path; one contract file names the outcomes for
+  the designer, the validator and the worker, a workflow with one is a tree
+  written depth-first whose paths never join, and nothing names the model.
+  Read [`docs/standards/workflow-classifier.md`](docs/standards/workflow-classifier.md)
+  before changing the step, its branches or its card.
 - **A recurring watch keeps one rolling status message.** A sweep that finds
   nothing edits the watch's own status line in place instead of adding a
   message, so ninety-six quiet sweeps a day stay one line.
@@ -297,7 +318,9 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/tech-and-run-budgets.md`](docs/standards/tech-and-run-budgets.md)
   before writing code here.
   Main response length is guided by the shared prompt, never an application
-  token ceiling; provider protocol requirements and real budgets are documented there.
+  token ceiling; verified provider completion capacity is applied before root
+  reservation and transport. The focused gate is `test:output-capacity`; provider
+  protocol requirements and real budgets are documented there.
 - **UOA owns the org structure, not just the people in it.** Where UOA SSO is
   configured, its organisation and team hierarchy maps **1:1** into Nessie: one
   UOA organisation is one Nessie `Organization` (bound by the unique
@@ -329,14 +352,17 @@ when one changes, the same turn updates it, not this section.
   team switch that follows is the authorization — and matching one is a
   label comparison, never a suffix test, or `evil-nessie.works` passes. On a
   tenant hostname the tenant is the brand, palette included, which is the one
-  carve-out from "the sign-in screen is instance state". A team's certificate is
-  issued on demand, gated by `/api/hosts/tls-check`, which verifies the
-  **team** and not just its organisation because a certificate for a guessed
-  label would burn the whole zone's weekly allowance — but an organisation
-  still needs a line at the edge, because a `*.nessie.works` on-demand block
-  breaks `api.nessie.works` and cost an outage to learn:
-  read [docs/standards/team-hosts.md](docs/standards/team-hosts.md) before
-  touching host routing, CORS, tenant branding, or the edge.
+  carve-out from "the sign-in screen is instance state". An organisation's own
+  address opens the team of somebody with exactly one there — counted from
+  their own directory, never the organisation's — and is the directory of their
+  teams otherwise. Certificates for both kinds of address are issued on
+  demand, gated by `/api/hosts/tls-check`, which verifies the **team** and not
+  just its organisation because a certificate for a guessed label would burn
+  the whole zone's weekly allowance; the `*.nessie.works` block that serves
+  organisations takes `api`, `app` and `www` down unless each carries
+  `tls force_automate` *and* a policy of its own, which cost an outage to
+  learn: read [docs/standards/team-hosts.md](docs/standards/team-hosts.md)
+  before touching host routing, CORS, tenant branding, or the edge.
 - **Multiple signed-in accounts on one device.** Every sign-in keeps its
   refresh family in a cookie slot of its own (`nessie_refresh_<slot>`), named
   per request by `x-nessie-account-slot` through the one helper in
@@ -402,6 +428,10 @@ when one changes, the same turn updates it, not this section.
   card in their own Personal Assistant one. Read
   [`docs/approval-gating-spec.md`](docs/approval-gating-spec.md) → "Core rules"
   before adding an approval kind or a surface that lists them.
+- **Financial work follows editable guidance.** CFO asks drafts or full,
+  researches local rules and independently checks calculations. Authentication
+  is a human handoff; payments need human consent. Read
+  [financial guidance](docs/standards/financial-guidance.md).
 - **Disclosure boundaries — what an agent read decides who may read its answer.**
   Every read that enters a run's context feeds the `ConsumedSourceSink` in the
   same change; an empty basis means unrestricted, so a forgotten read fails
@@ -467,6 +497,14 @@ when one changes, the same turn updates it, not this section.
   from Configure Board Settings; one written workflow guides every ticket type,
   and existing Computers grants govern machine access. Read
   [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md) before changing these paths.
+- **The workflow designer.** Steps keep world coordinates and one bounded
+  viewport (40%–200%) moves the canvas — wheel pans, Ctrl + wheel and a pinch
+  zoom around the pointer, a background drag pans, fit never enlarges — with a
+  step's settings beside the canvas or in a sheet, one grouped step menu
+  reached from the left palette, a right-click or a step's "+", and a Remove
+  that asks first. Read
+  [`docs/standards/workflow-designer.md`](docs/standards/workflow-designer.md)
+  before changing the canvas, a step or its settings.
 - **Document triggers.** Every canonical version write announces itself inside
   the save (`onVersionCreated`); a watched save opens one quiet window per
   (trigger, page), whose review carries metadata only — the agent reads the
@@ -627,6 +665,9 @@ when one changes, the same turn updates it, not this section.
   as the presser.
   Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
   before writing code here.
+- **Xero is a first-party connector.** Named draft tools keep draft semantics;
+  the common sender validates credential targets and tenant scope without a
+  blanket financial-effect restriction. Read [Xero](docs/standards/xero.md).
 - **HubSpot ↔ DeepCRM sync** lives in Your settings with a Clients CRM
   doorway; reviewed transfers act as the current person and email history
   stays in DeepCRM activities. Read [HubSpot sync](docs/hubspot-sync.md) and
@@ -709,7 +750,9 @@ What an agent learned lives in remember.ninja and is shown, corrected and
 forgotten beside its documents (Documents | Memories) as the person looking,
 inside the selected team, filtered by the one memory gate; Memory in Apps ›
 Integrations holds the connection and Check connection, and Remember's source
-callback answers from the same gate, statelessly. Runs recall from it through
+callback answers from the same gate, statelessly. Maintenance fences bind the
+original external UOA team; the focused server gate is `test:remember-protocol`
+with exported `DATABASE_URL` and the hosted test ring. Runs recall from it through
 the one recall entry point under the room's gate, and admit to it after the
 run as the person who asked. Read
 [`docs/standards/agent-memories.md`](docs/standards/agent-memories.md) before
@@ -812,3 +855,10 @@ on dynamic discovery. See [personal checklist scope and catalog verification](do
 
 Board column emoji is optional in the existing column create/update tools and
 travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).
+
+The CFO and its selectable drafts or full bookkeeping workflow use the existing global-agent
+homes, cards, browser grants and Xero connection. See
+[the finance plan](docs/plans/2026-10-05-finance-agent/overview.md) and
+[global agents](docs/standards/global-agents.md#cfo).
+
+Admitted working context, strategy settings, exact assignment protection and evidence follow [working context](docs/standards/working-context.md).

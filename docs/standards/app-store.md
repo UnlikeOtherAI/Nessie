@@ -110,7 +110,7 @@ file is the rule**.
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Apps catalogue".
+Moved verbatim out of the former `AGENTS.md` → "Apps catalogue".
 
 
 Installing an integration should feel like installing an app in Slack, not like
@@ -176,3 +176,10 @@ Facts not restated there:
   cross-origin (`app.` vs `api.`) and on the missing `Authorization` header.
 - Service in `packages/mcp-manage/src/apps/`; seeds
   `pnpm --filter @nessie/api seed:apps` and `sync:registry`.
+
+## Shared catalogue components
+
+Apps and the [Agent Store](agent-store.md) render the shelf, grid, toolbar,
+search input, category select and highlight from
+`admin/src/components/shared/catalogue/`. Keep one implementation. Changes to
+these components run both store suites and the Apps before/after comparison.

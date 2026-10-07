@@ -84,6 +84,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     collapsedByDefault: true,
     items: [
       { path: '/admin/agents', label: 'Agents', leading: { icon: 'person' } },
+      { path: '/admin/agent-store', label: 'Agent Store', leading: { icon: 'agentStore' } },
       { path: '/admin/automations', label: 'Automations', leading: { icon: 'automations' } },
     ],
   },
@@ -92,8 +93,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'Computers',
     collapsedByDefault: true,
     items: [
-      personalAdminItem('computers'),
-      { path: '/admin/computers', label: 'Computers', leading: { icon: 'computer' }, scopeHint: 'team' },
+      { path: '/admin/computers', label: 'Computers', leading: { icon: 'computer' } },
     ],
   },
   {
@@ -230,6 +230,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         leading: { icon: 'accessRules' },
       },
       { path: '/admin/advanced/pricing', label: 'Model pricing', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'pricing' } },
+      // The installation's default levels, which every organisation starts from.
+      {
+        path: '/admin/advanced/model-levels',
+        label: 'Default model levels',
+        visibleTo: (viewer) => viewer.isSuperAdmin,
+        leading: { icon: 'layers' },
+      },
       { path: '/admin/advanced/telemetry', label: 'Telemetry', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'telemetry' } },
       {
         path: '/admin/advanced/announcements',
@@ -244,6 +251,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: 'System health',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
         leading: { icon: 'health' },
+      },
+      {
+        // Public Agent Store submissions waiting for a decision.
+        // `GET /api/agent-store/review` requires `User.superAdmin`.
+        path: '/admin/advanced/agent-store-review',
+        label: 'Agent Store review',
+        visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
+        leading: { icon: 'shieldCheck' },
       },
       {
         path: '/admin/advanced/push',
@@ -270,6 +285,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/comms/saved-replies': 'savedReplies',
   '/comms/crm-settings': 'customerRecords',
   '/admin/agents': 'agents',
+  '/admin/agent-store': 'agentStore',
   '/admin/apps': 'apps',
   '/admin/computers': 'computers',
   '/admin/automations': 'automations',
@@ -286,9 +302,11 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/advanced/tools': 'toolRegistry',
   '/admin/advanced/access-rules': 'accessRules',
   '/admin/advanced/pricing': 'modelPricing',
+  '/admin/advanced/model-levels': 'modelLevels',
   '/admin/advanced/telemetry': 'telemetry',
   '/admin/advanced/announcements': 'announcements',
   '/admin/advanced/health': 'systemHealth',
+  '/admin/advanced/agent-store-review': 'agentStoreReview',
   '/admin/advanced/push': 'mobilePush',
   '/admin/advanced/debug': 'sessionDebug',
 }
@@ -312,8 +330,11 @@ export const isAdminNavGroupVisible = (group: AdminNavGroup, viewer: AdminNavVie
 
 /**
  * Whether `pathname` lights up this item: its own path or anything beneath it,
- * so an agent's page, its designer and its mailbox keep "Agents" active, and a
- * team's page keeps "Teams".
+ * so detail pages keep their content home active. The legacy Your computers
+ * route shares the Admin computers home and keeps that same group discoverable.
  */
 export const isAdminNavItemActive = (item: AdminNavItem, pathname: string): boolean =>
-  pathname === item.path || pathname.startsWith(`${item.path}/`);
+  pathname === item.path
+  || pathname.startsWith(`${item.path}/`)
+  || (item.path === '/admin/computers'
+    && (pathname === '/admin/personal/computers' || pathname.startsWith('/admin/personal/computers/')));

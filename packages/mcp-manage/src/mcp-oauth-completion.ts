@@ -1,3 +1,6 @@
+import { listXeroConnections, type XeroHttpOptions } from '@nessie/xero-connect'
+import { firstPartyProviderOf } from './first-party-providers.js'
+import { writeFirstPartyTenant } from './first-party-tenant.js'
 import { isAdminRole } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { McpOAuth2AuthConfig } from '@nessie/schemas'
@@ -100,6 +103,8 @@ export const defaultTokenExchange: TokenExchangeFn = async ({
     )
   }
   if (!response.ok) {
+    const failure = await response.json().catch(() => null) as { error?: string } | null
+    if (failure?.error === 'invalid_client') throw new McpOAuthError('oauth_invalid_client', 'The provider rejected the OAuth client.')
     throw new McpOAuthError(
       MCP_OAUTH_ERROR_CODES.TOKEN_EXCHANGE_FAILED,
       `Token endpoint returned ${response.status}`,
@@ -139,6 +144,7 @@ export type CompleteOAuthInput = {
    * handshake is exercisable offline instead of only in production.
    */
   managerFactory?: ManagerFactory
+  xeroHttp?: XeroHttpOptions
   state: string
   code: string
   callbackUrl: string
@@ -174,7 +180,7 @@ export type CompleteOAuthResult = {
  * would fork that one writer.
  */
 const probeStoredCredential = async (
-  input: Pick<CompleteOAuthInput, 'prisma' | 'secretResolver' | 'managerFactory'>,
+  input: Pick<CompleteOAuthInput, 'prisma' | 'secretResolver' | 'managerFactory' | 'xeroHttp'>,
   target: { organizationId: string; instanceId: string; probeUserId: string;
     credentialRef: string; transportUrl?: string },
 ): Promise<void> => {
@@ -183,6 +189,7 @@ const probeStoredCredential = async (
       probeUserId: target.probeUserId,
       secretResolver: input.secretResolver,
       managerFactory: input.managerFactory,
+      firstPartyHttp: input.xeroHttp,
       expectedCredentialRef: target.credentialRef,
       expectedTransportUrl: target.transportUrl,
     })
@@ -266,7 +273,7 @@ export const completeOAuth = async (
   }
 
   let exchangeParams: Parameters<TokenExchangeFn>[0]
-  if (record.mode === 'dynamic') {
+  if (record.tokenEndpoint && record.clientId) {
     if (!record.tokenEndpoint || !record.clientId) {
       throw new McpOAuthError(
         MCP_OAUTH_ERROR_CODES.STATE_INVALID,
@@ -334,7 +341,17 @@ export const completeOAuth = async (
     }
   }
 
-  const tokens = await tokenExchange(exchangeParams)
+  let tokens: Awaited<ReturnType<TokenExchangeFn>>
+  try {
+    tokens = await tokenExchange(exchangeParams)
+  } catch (error) {
+    await input.prisma.agentAppConnectionRequest.updateMany({
+      where: { mcpInstanceId: instance.id, status: 'connecting' },
+      data: { status: 'failed', failureCode: error instanceof McpOAuthError && error.code === 'oauth_invalid_client'
+        ? 'oauth_invalid_client' : 'CONNECTION_FAILED' },
+    })
+    throw error
+  }
   const credentialRef = await input.secretStore.put({
     accessToken: tokens.accessToken,
     refreshToken: tokens.refreshToken,
@@ -402,12 +419,41 @@ export const completeOAuth = async (
     await persistCredential(input.prisma, instance)
   }
 
+  const catalog = await getCatalogEntry(input.prisma, record.organizationId, instance.catalogEntryId)
+  if (firstPartyProviderOf(catalog?.defaultTransportConfig) === 'xero') {
+    const listed = await listXeroConnections({ accessToken: tokens.accessToken, http: input.xeroHttp })
+    if (listed.kind !== 'listed') throw new McpOAuthError('CONNECTION_FAILED', 'Xero organisations could not be read.')
+    const resources = listed.connections.map((connection) => ({ id: connection.tenantId, name: connection.tenantName }))
+    if (!resources.length) {
+      await input.prisma.agentAppConnectionRequest.updateMany({
+        where: { mcpInstanceId: instance.id, status: 'connecting' },
+        data: { status: 'failed', failureCode: 'oauth_no_organisation' },
+      })
+      throw new McpOAuthError('oauth_no_organisation', 'No Xero organisation was authorised.')
+    }
+    if (resources.length > 1) {
+      const current = await input.prisma.mcpServerInstance.findUniqueOrThrow({ where: { id: instance.id } })
+      await input.prisma.mcpServerInstance.update({ where: { id: instance.id }, data: {
+        transportConfig: { ...(current.transportConfig as Record<string, Prisma.InputJsonValue>), resources },
+      } })
+      await input.prisma.agentAppConnectionRequest.updateMany({
+        where: { mcpInstanceId: instance.id, status: 'connecting' }, data: { status: 'selecting_resources' },
+      })
+      return { instanceId: instance.id }
+    }
+    await writeFirstPartyTenant(input.prisma, { organizationId: record.organizationId,
+      instanceId: instance.id, tenant: resources[0]! })
+  }
   await probeStoredCredential(input, {
     organizationId: record.organizationId,
     instanceId: record.instanceId,
     probeUserId: record.actorId,
     credentialRef,
     transportUrl: record.transportUrl,
+  })
+  if (firstPartyProviderOf(catalog?.defaultTransportConfig)) await input.prisma.agentAppConnectionRequest.updateMany({
+    where: { mcpInstanceId: record.instanceId, requestedByUserId: record.actorId, status: 'connecting' },
+    data: { status: 'awaiting_grant' },
   })
   return { instanceId: record.instanceId }
 }

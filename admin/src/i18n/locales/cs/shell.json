@@ -28,6 +28,8 @@
       "backKnowledge": "Zpět do znalostní báze",
       "backAdmin": "Zpět do administrace",
       "apps": "Aplikace",
+      "agentStore": "Obchod s agenty",
+      "agentStoreReview": "Kontrola obchodu s agenty",
       "backAgents": "Zpět na agenty",
       "backExecutors": "Zpět na vykonavatele",
       "backTools": "Zpět na nástroje",
@@ -61,7 +63,8 @@
       "backBusinesses": "Zpět na firmy",
       "backRecords": "Zpět na záznamy",
       "backTodos": "Zpět na úkoly",
-      "backConversations": "Zpět na konverzace"
+      "backConversations": "Zpět na konverzace",
+      "backAiModels": "Zpět na AI modely"
     },
     "projectsRail": "Projekty",
     "helpAndFeedback": "Nápověda a zpětná vazba"
@@ -173,6 +176,7 @@
       "items": {
         "agents": "Agenti",
         "apps": "Aplikace",
+        "agentStore": "Obchod s agenty",
         "computers": "Počítače",
         "automations": "Automatizace",
         "overview": "Přehled",
@@ -188,9 +192,11 @@
         "toolRegistry": "Registr nástrojů",
         "accessRules": "Pravidla přístupu",
         "modelPricing": "Ceny modelů",
+        "modelLevels": "Výchozí úrovně modelů",
         "telemetry": "Telemetrie",
         "announcements": "Oznámení",
         "systemHealth": "Stav systému",
+        "agentStoreReview": "Kontrola obchodu s agenty",
         "mobilePush": "Nastavení mobilních oznámení",
         "sessionDebug": "Ladění relace",
         "clientChannels": "Kanály",

@@ -583,6 +583,7 @@ a.announcement-strip-link:hover { text-decoration: underline; }
 .admin-frame > .admin-shell,
 .admin-frame > .admin-shell > aside,
 .admin-frame > .admin-shell > .resizable-sidebar,
+.phone-contextual-root,
 .admin-frame .phone-navigation-screen aside[class~='bg-[color:var(--sb)]'],
 .admin-overlay-root aside[class~='bg-[color:var(--sb)]'] {
   transition:
@@ -616,71 +617,129 @@ a.announcement-strip-link:hover { text-decoration: underline; }
     --scrim-strong 300ms var(--easing-standard);
 }
 
-/* Nessie's navy navigation. Only the chrome is re-scoped: the text tokens are
-   global, so white sidebar text needs its own scope rather than a global --tx.
-   `:where()` keeps these at focus mode's specificity, and focus mode is
-   declared after them, so turning focus on still wins. The sidebar lists are
-   matched by their surface class wherever they render — beside the content
-   on a desktop, as a phone's root page, or in the mobile drawer. */
-:where([data-theme="nessie"]) .admin-frame > .admin-topbar,
-:where([data-theme="nessie"]) .admin-frame > .admin-shell > aside,
-:where([data-theme="nessie"]) .admin-frame > .admin-shell > .resizable-sidebar,
-:where([data-theme="nessie"]) .mobile-tabbar,
-:where([data-theme="nessie"]) .admin-frame > .native-chrome-palette,
-:where([data-theme="nessie"]) aside[class~='bg-[color:var(--sb)]']:not(.focus-mode *):not(.overlays-focus-mode *),
-:where([data-theme="nessie"]) .knowledge-sidebar-tree-panel:not(.focus-mode *):not(.overlays-focus-mode *),
-/* A navigational page is chrome that happens to sit in the content area — see
-   `.admin-nav-surface` below. The focus-mode guards are the aside's: focus mode
-   is declared on an ancestor, and an element-level rule would otherwise beat
-   the palette it inherits. */
-:where([data-theme="nessie"]) .admin-nav-surface:not(.focus-mode *):not(.overlays-focus-mode *) {
-  /* The chrome is dark; the native shell reads this scheme (and every token
-     here) off `.native-chrome-palette` to set its status bar. */
-  color-scheme: dark;
-  --rail: #0b172a;
-  /* A step lighter than the rail and warmed toward violet, so the section
-     rail and the list it opens read as two planes. */
-  --sb: #232646;
-  --sb-active: #2f80ed;
-  --ink: #0b172a;
-  --muted: #8a9ab3;
-  --line: rgba(255, 255, 255, 0.12);
-  --main: #13223b;
-  --main-hover: #16263f;
-  --panel: #13223b;
-  --panel-soft: rgba(47, 128, 237, 0.1);
-  --sep: #1e2e48;
-  --border-strong: #2f4262;
-  --tx: #ffffff;
-  --tx2: #d5deea;
-  --tx3: #9fb0c8;
-  --lnk: #6cb6ff;
-  --accent: #2f80ed;
-  --accent-hover: #4a93f5;
-  --accent-strong: #8cc5ff;
-  --accent-soft: rgba(47, 128, 237, 0.22);
-  --on-accent: #ffffff;
-  --surface-inverse: #ffffff;
-  --surface-inverse-2: #e6ecf5;
-  --thinking: #c4b5fd;
-  /* The surface's greens and amber are sized for white; on navy a running
-     dot would sit below its "thinking" partner, so the chrome takes the dark
-     themes' shades. */
-  --executing: #22c55e;
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --success-text: #86efac;
-  --danger-text: #fca5a5;
-  --warning-text: #fde68a;
-  --info: #38bdf8;
-  --info-text: #7dd3fc;
-  --overlay-weak: rgba(255, 255, 255, 0.06);
-  --overlay: rgba(255, 255, 255, 0.1);
-  --overlay-strong: rgba(255, 255, 255, 0.2);
-  --scrim-weak: rgba(0, 0, 0, 0.1);
-  --scrim: rgba(0, 0, 0, 0.2);
-  --scrim-strong: rgba(0, 0, 0, 0.5);
+:root[data-theme="nessie"] {
+  --navigation-color-scheme: dark;
+  --navigation-rail: #0b172a;
+  --navigation-sb: #232646;
+  --navigation-sb-active: #2f80ed;
+  --navigation-ink: #0b172a;
+  --navigation-muted: #8a9ab3;
+  --navigation-line: rgba(255, 255, 255, 0.12);
+  --navigation-main: #13223b;
+  --navigation-main-hover: #16263f;
+  --navigation-sep: #1e2e48;
+  --navigation-border-strong: #2f4262;
+  --navigation-tx: #ffffff;
+  --navigation-tx2: #d5deea;
+  --navigation-tx3: #9fb0c8;
+  --navigation-lnk: #6cb6ff;
+  --navigation-accent: #2f80ed;
+  --navigation-accent-soft: rgba(47, 128, 237, 0.22);
+  --navigation-danger: var(--danger);
+  --navigation-warning: #f59e0b;
+  --navigation-thinking: #c4b5fd;
+  --navigation-executing: #22c55e;
+  --navigation-panel: #13223b;
+  --navigation-panel-soft: rgba(47, 128, 237, 0.1);
+  --navigation-accent-hover: #4a93f5;
+  --navigation-accent-strong: #8cc5ff;
+  --navigation-on-accent: #ffffff;
+  --navigation-surface-inverse: #ffffff;
+  --navigation-surface-inverse-2: #e6ecf5;
+  --navigation-success: #22c55e;
+  --navigation-success-soft: var(--success-soft);
+  --navigation-success-border: var(--success-border);
+  --navigation-success-text: #86efac;
+  --navigation-danger-soft: var(--danger-soft);
+  --navigation-danger-border: var(--danger-border);
+  --navigation-danger-text: #fca5a5;
+  --navigation-danger-strong: var(--danger-strong);
+  --navigation-warning-soft: var(--warning-soft);
+  --navigation-warning-border: var(--warning-border);
+  --navigation-warning-text: #fde68a;
+  --navigation-info: #38bdf8;
+  --navigation-info-soft: var(--info-soft);
+  --navigation-info-border: var(--info-border);
+  --navigation-info-text: #7dd3fc;
+  --navigation-overlay-weak: rgba(255, 255, 255, 0.06);
+  --navigation-overlay: rgba(255, 255, 255, 0.1);
+  --navigation-overlay-strong: rgba(255, 255, 255, 0.2);
+  --navigation-scrim-weak: rgba(0, 0, 0, 0.1);
+  --navigation-scrim: rgba(0, 0, 0, 0.2);
+  --navigation-scrim-strong: rgba(0, 0, 0, 0.5);
+}
+
+/* One navigation palette scope for built-in and uploaded mixed palettes.
+   Surface portals inherit the root palette. Focus owns its own neutral palette. */
+:where([data-theme="nessie"], [data-theme^="custom:"]) :is(
+  .admin-frame > .admin-topbar,
+  .admin-frame > .admin-shell > aside,
+  .admin-frame > .admin-shell > .resizable-sidebar,
+  .mobile-tabbar,
+  .admin-frame > .native-chrome-palette,
+  aside[class~='bg-[color:var(--sb)]'],
+  .knowledge-sidebar-tree-panel,
+  .phone-contextual-root,
+  .admin-nav-surface
+):not(:where(.focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *)) {
+  color-scheme: var(--navigation-color-scheme);
+  --rail: var(--navigation-rail);
+  --sb: var(--navigation-sb);
+  --sb-active: var(--navigation-sb-active);
+  --ink: var(--navigation-ink);
+  --muted: var(--navigation-muted);
+  --line: var(--navigation-line);
+  --main: var(--navigation-main);
+  --main-hover: var(--navigation-main-hover);
+  --sep: var(--navigation-sep);
+  --border-strong: var(--navigation-border-strong);
+  --tx: var(--navigation-tx);
+  --tx2: var(--navigation-tx2);
+  --tx3: var(--navigation-tx3);
+  --lnk: var(--navigation-lnk);
+  --accent: var(--navigation-accent);
+  --accent-soft: var(--navigation-accent-soft);
+  --danger: var(--navigation-danger);
+  --warning: var(--navigation-warning);
+  --thinking: var(--navigation-thinking);
+  --executing: var(--navigation-executing);
+  --panel: var(--navigation-panel);
+  --panel-soft: var(--navigation-panel-soft);
+  --accent-hover: var(--navigation-accent-hover);
+  --accent-strong: var(--navigation-accent-strong);
+  --on-accent: var(--navigation-on-accent);
+  --surface-inverse: var(--navigation-surface-inverse);
+  --surface-inverse-2: var(--navigation-surface-inverse-2);
+  --success: var(--navigation-success);
+  --success-soft: var(--navigation-success-soft);
+  --success-border: var(--navigation-success-border);
+  --success-text: var(--navigation-success-text);
+  --danger-soft: var(--navigation-danger-soft);
+  --danger-border: var(--navigation-danger-border);
+  --danger-text: var(--navigation-danger-text);
+  --danger-strong: var(--navigation-danger-strong);
+  --warning-soft: var(--navigation-warning-soft);
+  --warning-border: var(--navigation-warning-border);
+  --warning-text: var(--navigation-warning-text);
+  --info: var(--navigation-info);
+  --info-soft: var(--navigation-info-soft);
+  --info-border: var(--navigation-info-border);
+  --info-text: var(--navigation-info-text);
+  --overlay-weak: var(--navigation-overlay-weak);
+  --overlay: var(--navigation-overlay);
+  --overlay-strong: var(--navigation-overlay-strong);
+  --scrim-weak: var(--navigation-scrim-weak);
+  --scrim: var(--navigation-scrim);
+  --scrim-strong: var(--navigation-scrim-strong);
   color: var(--tx);
+}
+
+.phone-contextual-root > header {
+  background: var(--rail);
+}
+
+.focus-mode .phone-contextual-root > header {
+  background: var(--main);
 }
 
 /* Focus is a neutral Slack-style treatment: charcoal navigation frames a
@@ -690,6 +749,7 @@ a.announcement-strip-link:hover { text-decoration: underline; }
 .focus-mode > .admin-shell > aside,
 .focus-mode > .admin-shell > .resizable-sidebar,
 .focus-mode > .native-chrome-palette {
+  color-scheme: dark;
   --rail: #242424;
   --sb: #383838;
   --sb-active: #606062;
@@ -4615,6 +4675,408 @@ button.reaction-pill-active:focus-visible {
   font-weight: var(--font-weight-medium);
 }
 
+/* A choice is a question with its answers listed under it. The fieldset is
+   there for what it says to assistive technology; the browser's own frame and
+   inset are taken off. */
+.agent-card-choice {
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.agent-card-choice-label {
+  padding: 0;
+  color: var(--tx);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+}
+
+.agent-card-choice-hint {
+  margin: 1px 0 6px;
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.agent-card-choice-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Six short options with nothing under them read as a row of pills. */
+.agent-card-choice-chips {
+  flex-flow: row wrap;
+}
+
+.agent-card-choice-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 34px;
+  border: 1px solid var(--sep);
+  border-radius: var(--radius-md);
+  background: var(--overlay-weak);
+  padding: 6px 9px;
+  color: var(--tx);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agent-card-choice-chips .agent-card-choice-option {
+  align-items: center;
+  min-height: 30px;
+  border-radius: 999px;
+  padding: 4px 11px 4px 5px;
+}
+
+.agent-card-choice-option:hover:not(:disabled) {
+  border-color: var(--tx3);
+}
+
+.agent-card-choice-option:focus-visible,
+.agent-card-choice-send:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.agent-card-choice-option[data-selected='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.agent-card-choice-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* The pressed option stays readable while its press settles. */
+.agent-card-choice-option[data-selected='true']:disabled {
+  opacity: 0.85;
+}
+
+/* The letter a person can answer with in the composer: "B". */
+.agent-card-choice-key {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--sep);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--tx3);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+.agent-card-choice-chips .agent-card-choice-key {
+  border-radius: 999px;
+}
+
+.agent-card-choice-option[data-selected='true'] .agent-card-choice-key {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.agent-card-choice-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.agent-card-choice-option-label,
+.agent-card-choice-option-description {
+  overflow-wrap: anywhere;
+}
+
+.agent-card-choice-option-description {
+  color: var(--tx3);
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.agent-card-choice-own {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.agent-card-choice-own .agent-card-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.agent-card-choice-send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.agent-card-choice-send:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* A settled choice: the question, and what was answered under it. */
+.agent-card-choice-answer {
+  display: grid;
+  gap: 2px;
+}
+
+.agent-card-choice-answer > span:first-child {
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.agent-card-choice-answer > span + span {
+  color: var(--tx);
+}
+
+@media (pointer: coarse) {
+  .agent-card-choice-option,
+  .agent-card-choice-chips .agent-card-choice-option {
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .agent-card-choice-own .agent-card-control {
+    min-height: 44px;
+  }
+
+  .agent-card-choice-send {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* A masked field no model receives: a lock, what it is for, and — when it is
+   entered into a page — the site, beside the label where it is read first. */
+.agent-card-secure {
+  display: grid;
+  gap: 4px;
+}
+
+.agent-card-secure-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.agent-card-secure-mark {
+  flex: none;
+  color: var(--tx3);
+}
+
+.agent-card-secure-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--tx);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+}
+
+.agent-card-secure-host {
+  margin-left: auto;
+  padding-left: 8px;
+  overflow-wrap: anywhere;
+  color: var(--tx3);
+  font-size: 11px;
+  text-align: right;
+}
+
+/* A sign-in card's body: the pages to sign in on, then who is and is not
+   watching and whose browser keeps the sign-in. */
+.agent-card-sign-in {
+  display: grid;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.agent-card-sites {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-card-sites li {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.agent-card-sites li > span:first-child {
+  overflow-wrap: anywhere;
+  color: var(--tx);
+}
+
+.agent-card-sites li > span:last-child {
+  overflow-wrap: anywhere;
+  color: var(--tx3);
+}
+
+.agent-card-sign-in-notes {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 7px;
+  border-top: 1px solid var(--sep);
+  padding-top: 8px;
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.agent-card-sign-in-notes .agent-card-secure-mark {
+  margin-top: 2px;
+}
+
+.agent-card-sign-in-notes p {
+  margin: 0;
+}
+
+.agent-card-sign-in-notes p:first-child {
+  color: var(--tx2);
+}
+
+.agent-card-sign-in-notes p + p {
+  margin-top: 2px;
+}
+
+/* The to-do card: a run's steps with their counts, in the chat. */
+.todo-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.todo-card-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todo-card-summary {
+  margin: 2px 0 0;
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.todo-card-steps {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo-card-more > .todo-card-steps {
+  margin-top: 5px;
+}
+
+.todo-card-more {
+  margin-top: 6px;
+}
+
+.todo-card-step {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  column-gap: 7px;
+  align-items: start;
+  color: var(--tx2);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.todo-card-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 18px;
+  color: var(--tx3);
+}
+
+.todo-card-step[data-status='completed'] .todo-card-mark {
+  color: var(--success);
+}
+
+.todo-card-step[data-status='failed'] .todo-card-mark {
+  color: var(--danger);
+}
+
+.todo-card-step[data-status='running'] .todo-card-mark {
+  color: var(--accent);
+}
+
+/* Not started: an empty ring, drawn on the icons' own 1.2px line. */
+.todo-card-ring {
+  width: 10px;
+  height: 10px;
+  border: 1.2px solid currentColor;
+  border-radius: 999px;
+}
+
+.todo-card-step-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.todo-card-step[data-status='running'] .todo-card-step-title {
+  color: var(--tx);
+  font-weight: var(--font-weight-medium);
+}
+
+.todo-card-step[data-status='pending'] .todo-card-step-title,
+.todo-card-step[data-status='skipped'] .todo-card-step-title {
+  color: var(--tx3);
+}
+
+.todo-card-count {
+  color: var(--tx3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.todo-card-count-failed {
+  color: var(--danger);
+}
+
+.todo-card-note {
+  display: -webkit-box;
+  grid-column: 2 / -1;
+  overflow: hidden;
+  color: var(--tx3);
+  font-size: 11px;
+  line-height: 15px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+
+
+
+
+
+
 .gmail-draft-card .gmail-draft-subject {
   margin-top: 8px;
   color: var(--tx);
@@ -5389,6 +5851,14 @@ button.reaction-pill-active:focus-visible {
   height: 8px;
   border-radius: 2px;
   background: currentColor;
+}
+
+/* Pause: two bars on the same 8px mark as Stop's square. */
+.admin-run-pause-glyph {
+  width: 8px;
+  height: 8px;
+  border-right: 3px solid currentColor;
+  border-left: 3px solid currentColor;
 }
 
 .admin-run-stop-button:not([aria-disabled="true"]):hover .admin-run-stop-frame {
@@ -7299,4 +7769,52 @@ button.reaction-pill-active:focus-visible {
 .admin-frame.has-native-ipad-shell .admin-page-body:has(~ .admin-page-footer) {
   padding-bottom: 1.25rem;
   scroll-padding-bottom: 0;
+}
+
+/* Workflow designer: the zoom cluster, a step's handles and its one action are
+   compact under a cursor and 44px under a finger, as every header action is
+   (docs/standards/workflow-designer.md). */
+.workflow-canvas-control {
+  height: 32px;
+  min-width: 32px;
+}
+
+.workflow-node-handle {
+  height: 24px;
+  width: 24px;
+}
+
+.workflow-node-action {
+  height: 28px;
+  width: 28px;
+}
+
+@media (pointer: coarse) {
+  .workflow-canvas-control {
+    height: 44px;
+    min-width: 44px;
+  }
+
+  .workflow-node-handle {
+    height: 32px;
+    width: 32px;
+  }
+
+  .workflow-node-action {
+    height: 44px;
+    width: 44px;
+  }
+}
+
+/* The designer's step palette: a tile per kind of step, taller under a finger. */
+.workflow-palette-item {
+  height: 52px;
+  width: 56px;
+}
+
+@media (pointer: coarse) {
+  .workflow-palette-item {
+    height: 56px;
+    width: 56px;
+  }
 }

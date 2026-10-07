@@ -12,11 +12,12 @@ export const captureTabsOverPoolSocket = async (
   deps: CloudBrowserDeps,
   sessionId: string,
 ): Promise<boolean> => {
-  const pool: SessionPoolDeps = { prisma: deps.prisma }
+  const pool: SessionPoolDeps = { prisma: deps.prisma, ...(deps.connect ? { connect: deps.connect } : {}) }
   try {
     const cdp = await acquireCdp(pool, sessionId)
     if (!cdp) return false
-    return await captureSessionTabs(deps.prisma, { cdp, sessionId })
+    // The ring opens the session's secure entries, so a saved address is scrubbed of them.
+    return await captureSessionTabs(deps.prisma, { cdp, encryptionSecret: deps.encryptionSecret, sessionId })
   } catch {
     return false
   }

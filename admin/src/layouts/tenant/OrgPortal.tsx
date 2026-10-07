@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { fetchTeamHostUrl, type TenantOrganisation } from '../../facades/team/tenant-host'
+import { createApiClient } from '../../lib/api-client'
 import { isNativeShell, resolveTeamSwitchDestination } from '../../lib/tenant-navigation'
 import { teamsFromMe, type Team } from '../../lib/teams'
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { TenantBrandFrame, TenantSignInButton, initialsOf } from './tenant-brand'
 
@@ -20,7 +20,8 @@ import { TenantBrandFrame, TenantSignInButton, initialsOf } from './tenant-brand
  * - **Signed in** — the teams THIS PERSON belongs to inside that organisation,
  *   read from their own session. The list is never derived from the hostname,
  *   so a guessable address can never become a directory of a customer's
- *   internal structure.
+ *   internal structure. Somebody with exactly one team here does not see this
+ *   page at all: `TenantHostGate` opens that team at this address instead.
  *
  * Sign-in itself happens on the product's canonical origin: UOA matches
  * redirect URLs byte-for-byte and tenant hostnames are created at runtime, so
@@ -36,8 +37,7 @@ export const OrgPortal = ({
   signInOrigin: string | null
 }) => {
   const { t } = useTranslation('shell')
-  const apiClient = useApiClient()
-  const { me, sessionState, switchUoaTeam } = useAuthSession()
+  const { me, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
 
   // Only this person's own memberships, and only those inside the organisation
   // whose address they opened.
@@ -72,7 +72,12 @@ export const OrgPortal = ({
         currentHost: window.location.host,
         currentHostIsTenant: true,
         currentHostServesApp: false,
-        fetchTeamUrl: () => fetchTeamHostUrl(apiClient, team.teamId),
+        // Read as the session the switch just produced, with a client made
+        // now. The one this render was given is bound to the team the session
+        // was on before and refuses to run once that has changed, so the
+        // lookup was never sent, read as "no address", and every team picked
+        // here opened on the canonical origin instead of its own.
+        fetchTeamUrl: () => fetchTeamHostUrl(createApiClient(readCurrentToken()), team.teamId),
         inNativeShell: isNativeShell(),
       })
       if (destination.kind === 'document') {

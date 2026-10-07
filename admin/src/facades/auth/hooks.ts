@@ -150,6 +150,29 @@ export const useNavigationStyleSetting = () => {
   }
 }
 
+export type AgentSetupMode = NonNullable<UserPreferences['agentSetupMode']>
+
+/**
+ * Which agent setup the person last used, and the way to change it: Simple
+ * asks a few questions, Advanced shows every option. Absent reads as Simple.
+ *
+ * Shaped like {@link useNavigationStyleSetting}: `mode` answers at once while
+ * the write is in flight and rolls back by itself when it fails, and `setMode`
+ * writes only a change, so a tab strip can call it on every press.
+ */
+export const useAgentSetupModeSetting = () => {
+  const { me } = useAuthSession()
+  const { isPending, mutate, variables } = useUpdatePreferences()
+  const saved = me?.user.preferences?.agentSetupMode
+  const chosen: AgentSetupMode | undefined = isPending ? variables?.agentSetupMode ?? saved : saved
+
+  const setMode = useCallback((next: AgentSetupMode) => {
+    if (next !== (chosen ?? 'simple')) mutate({ agentSetupMode: next })
+  }, [chosen, mutate])
+
+  return { mode: chosen ?? 'simple', setMode }
+}
+
 // The signed-in user's active sessions (one per device/login), with the current
 // one flagged so the UI can label it and avoid surprising self-logout.
 export const useSessions = () => {

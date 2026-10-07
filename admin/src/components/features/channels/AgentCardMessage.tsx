@@ -1,5 +1,6 @@
 import {
   AgentCardMessageMetadataSchema,
+  findQuickAnswerChoice,
   type AgentCardExecutorReview,
   type AgentCardPresenter,
 } from '@nessie/schemas'
@@ -20,7 +21,14 @@ import { FormError } from '../../shared/FormActions'
 import { AppIcon } from '../apps/AppIcon'
 import { ExecutorAccessChangeDialog, ExecutorPromotionDialog } from '../executors/ExecutorReviewDialogs'
 import { Pill, type PillTone } from '../../primitives/Pill'
-import { AgentCardBlocks, AgentCardProse, type AgentCardFieldValue } from './AgentCardBlocks'
+import {
+  AgentCardBlocks,
+  AgentCardProse,
+  choiceAnswerOf,
+  type AgentCardFieldValue,
+} from './AgentCardBlocks'
+import { hasChoiceAnswer, type AgentCardChoiceAnswer, type AgentCardChoiceBlock } from './AgentCardChoice'
+import { AgentCardSignIn, signInDoorwayHere, signInPill, signInState } from './AgentCardSignIn'
 import { ChatCardShell } from './ChatCardShell'
 
 const statusKey: Record<AgentCardPresenter['status'], string> = {
@@ -63,6 +71,17 @@ const SIGN_IN_REFUSALS: Record<string, string> = {
   BROWSER_SIGN_IN_STILL_OPEN: 'child.agentCard.signInStillOpen',
 }
 
+/**
+ * A card answered in words rather than by a press: the pill says so, because
+ * "Answered" beside no values and "Cancelled" beside a reply would both mislead.
+ */
+const chatAnswerKey = (status: AgentCardPresenter['status']): string =>
+  status === 'resolved' ? 'child.agentCard.answeredInChat' : 'child.agentCard.closedInChat'
+
+/** A single choice sends its option value; a multiple choice sends them all. */
+const choiceValue = (block: AgentCardChoiceBlock, answer: AgentCardChoiceAnswer): AgentCardFieldValue | undefined =>
+  block.mode === 'multiple' ? answer.values : answer.values[0]
+
 const destinationWithCard = (href: string, cardId: string): string => {
   const destination = new URL(href, 'https://nessie.invalid')
   destination.searchParams.set('agentCard', cardId)
@@ -92,6 +111,9 @@ export const AgentCardMessage = ({
   const openDm = useOpenDm()
 
   const [values, setValues] = useState<Record<string, AgentCardFieldValue> | null>(null)
+  // A choice's own answer, by key. Kept apart from `values` all the way to the
+  // server, so typed words are never taken for an option's value.
+  const [ownAnswers, setOwnAnswers] = useState<Record<string, string>>({})
   const [submissionError, setSubmissionError] = useState<string | null>(null)
   // Secrets live only here, are never seeded from the server, and are dropped
   // the moment the press succeeds.
@@ -112,17 +134,48 @@ export const AgentCardMessage = ({
   // state — the two are different facts and only one of them is the answer.
   const effectiveValues =
     card.status === 'open' ? values ?? seedValues(card) : card.resolution?.values ?? {}
+  const effectiveOwnAnswers = card.status === 'open' ? ownAnswers : card.resolution?.ownAnswers ?? {}
   const canRespond = card.action === 'respond'
+  const choices = card.blocks.filter((block): block is AgentCardChoiceBlock => block.type === 'choice')
+  // A choice is always answered when its card is submitted.
+  const choicesAnswered = choices.every((block) =>
+    hasChoiceAnswer(choiceAnswerOf(block, effectiveValues, effectiveOwnAnswers)))
+  const agentName = card.agentName ?? t('child.agentCard.theAgent')
+  // A sign-in card's pill and primary action follow the hand-off.
+  const signIn = card.browserLogin ? signInPill(card.browserLogin, card.status) : null
+  const readyToHandBack = card.browserLogin ? signInState(card.browserLogin) === 'signed_in' : false
+  // The card's only field is one single choice: its options answer the card
+  // through the submitting action, whose own button is then not drawn.
+  const submitAction = card.actions.find((action) => action.submits && !action.href)
+  const quickChoice = card.status === 'open' && submitAction ? findQuickAnswerChoice(card.blocks) : null
 
-  const press = (actionKey: string, submits: boolean, collectsValues?: boolean, href?: string) => {
+  const press = (
+    actionKey: string,
+    submits: boolean,
+    collectsValues?: boolean,
+    href?: string,
+    answered: { ownAnswers: Record<string, string>; values: Record<string, AgentCardFieldValue> } = {
+      ownAnswers: effectiveOwnAnswers,
+      values: effectiveValues,
+    },
+  ) => {
     setSubmissionError(null)
+    const typed = Object.fromEntries(
+      Object.entries(answered.ownAnswers)
+        .map(([key, text]) => [key, text.trim()] as const)
+        .filter(([, text]) => text.length > 0),
+    )
     respond.mutate(
       {
         actionKey,
         cardId: card.cardId,
         threadId: card.threadId,
         ...(submits || collectsValues
-          ? { secrets: collectsValues ? {} : secrets, values: effectiveValues }
+          ? {
+              ownAnswers: typed,
+              secrets: collectsValues ? {} : secrets,
+              values: answered.values,
+            }
           : {}),
       },
       {
@@ -131,10 +184,10 @@ export const AgentCardMessage = ({
         onError: (error) => {
           // A sign-in card's Done waits for the sign-in and a closed browser;
           // each refusal says which, in the reader's language.
-          const signIn = error instanceof ApiClientError
+          const refusal = error instanceof ApiClientError
             ? SIGN_IN_REFUSALS[error.code ?? '']
             : undefined
-          setSubmissionError(signIn ? t(signIn) : formErrorMessage(error, t('child.agentCard.actionError')))
+          setSubmissionError(refusal ? t(refusal) : formErrorMessage(error, t('child.agentCard.actionError')))
         },
         onSuccess: (result) => {
           setSecrets({})
@@ -150,17 +203,43 @@ export const AgentCardMessage = ({
     )
   }
 
-  // A sign-in happens in the person's own browser, in their conversation
-  // with themselves, on the session the card names. The conversation is the
-  // one the server finds or makes for them (`POST /api/dm/:userId`).
-  const openOwnBrowser = () => {
-    const signIn = card.browserLogin
-    if (!signIn || !me) return
+  const withChoice = (
+    block: AgentCardChoiceBlock,
+    answer: AgentCardChoiceAnswer,
+  ): { ownAnswers: Record<string, string>; values: Record<string, AgentCardFieldValue> } => {
+    const nextValues = { ...effectiveValues }
+    const value = choiceValue(block, answer)
+    if (value === undefined) delete nextValues[block.key]
+    else nextValues[block.key] = value
+    return { ownAnswers: { ...effectiveOwnAnswers, [block.key]: answer.ownAnswer }, values: nextValues }
+  }
+  const changeChoice = (block: AgentCardChoiceBlock, answer: AgentCardChoiceAnswer) => {
+    const next = withChoice(block, answer)
     setSubmissionError(null)
+    setValues(next.values)
+    setOwnAnswers(next.ownAnswers)
+    return next
+  }
+
+  // "Open computer". Where the card's conversation is the private home of its
+  // agent and this person, it opens that conversation's own Browser tool on
+  // the agent's tabs. Anywhere else the sign-in happens in the person's own
+  // browser, in their conversation with themselves, on the session the card
+  // names — the conversation the server finds or makes (`POST /api/dm/:userId`).
+  const openComputer = () => {
+    const login = card.browserLogin
+    if (!login) return
+    setSubmissionError(null)
+    const here = signInDoorwayHere(login, card.cardId)
+    if (here) {
+      void navigate(here)
+      return
+    }
+    if (!me) return
     openDm.mutate(me.user.id, {
       onError: (error: Error) => setSubmissionError(formErrorMessage(error, t('child.agentCard.browserAccessError'))),
       onSuccess: (channel) => {
-        void navigate(`/channels/${channel.id}/tools/browser?session=${signIn.session}`)
+        void navigate(`/channels/${channel.id}/tools/browser?session=${login.session}`)
       },
     })
   }
@@ -186,8 +265,8 @@ export const AgentCardMessage = ({
             <h3 className="agent-card-title">
               {card.title}
             </h3>
-            <Pill size="sm" tone={statusTone[card.status]}>
-              {t(statusKey[card.status])}
+            <Pill size="sm" tone={signIn?.tone ?? statusTone[card.status]}>
+              {t(card.chatAnswer ? chatAnswerKey(card.status) : signIn?.key ?? statusKey[card.status])}
             </Pill>
           </div>
           {card.subtitle ? (
@@ -198,9 +277,18 @@ export const AgentCardMessage = ({
 
       <div className="agent-card-body">
         <AgentCardBlocks
+          agentName={agentName}
           blocks={card.blocks}
           disabled={!canRespond || respond.isPending}
+          onChoiceChange={changeChoice}
+          onQuickAnswer={(block, answer) => {
+            if (!submitAction) return
+            // The pressed option shows as chosen while the press settles.
+            press(submitAction.key, true, false, undefined, changeChoice(block, answer))
+          }}
+          ownAnswers={effectiveOwnAnswers}
           providedSecretKeys={Object.keys(card.resolution?.secrets ?? {})}
+          quickChoiceKey={quickChoice?.key ?? null}
           settled={card.status !== 'open'}
           onSecretChange={(key, value) =>
             {
@@ -219,10 +307,8 @@ export const AgentCardMessage = ({
         />
       </div>
 
-      {card.browserLogin ? (
-        <div className="agent-card-notice">
-          <p>{t(card.browserLogin.session === 'team' ? 'child.agentCard.signInTeam' : 'child.agentCard.signInPersonal')}</p>
-        </div>
+      {card.browserLogin && card.status === 'open' ? (
+        <AgentCardSignIn agentName={agentName} login={card.browserLogin} />
       ) : null}
 
       <FormError className="agent-card-error">{submissionError}</FormError>
@@ -232,23 +318,26 @@ export const AgentCardMessage = ({
           canRespond ? (
             <>
               {card.browserLogin ? (
+                // The one thing to do next is primary: open the computer, and
+                // once they have signed in and closed it, Done.
                 <button
-                  className={actionClass('secondary')}
+                  className={actionClass(readyToHandBack ? 'secondary' : 'primary')}
+                  data-testid="agent-card-open-computer"
                   disabled={openDm.isPending || respond.isPending}
                   onClick={(event) => {
                     event.stopPropagation()
-                    openOwnBrowser()
+                    openComputer()
                   }}
                   type="button"
                 >
-                  {t('child.agentCard.openOwnBrowser')}
+                  {t('child.agentCard.openComputer')}
                 </button>
               ) : null}
-              {card.actions.map((action) => (
+              {card.actions.filter((action) => !(quickChoice && action === submitAction)).map((action) => (
               <button
-                className={actionClass(action.style)}
+                className={actionClass(card.browserLogin ? (readyToHandBack ? 'primary' : 'secondary') : action.style)}
                 data-testid={`agent-card-action-${action.key}`}
-                disabled={respond.isPending}
+                disabled={respond.isPending || (action.submits && !choicesAnswered)}
                 key={action.key}
                 onClick={(event) => {
                   event.stopPropagation()
@@ -267,6 +356,14 @@ export const AgentCardMessage = ({
                 : t('child.agentCard.waitingForAnswer')}
             </span>
           )
+        ) : card.chatAnswer ? (
+          // Who answered in words, and when. Their message is the answer.
+          <span className="text-xs text-[color:var(--tx2)]">
+            {[card.chatAnswer.byName, new Date(card.chatAnswer.at).toLocaleTimeString(
+              i18n.resolvedLanguage ?? 'en-GB',
+              { hour: '2-digit', minute: '2-digit' },
+            )].filter(Boolean).join(' · ')}
+          </span>
         ) : card.resolution ? (
           // Who and when. The submitted values render in the body above, so
           // repeating them here would say everything twice.

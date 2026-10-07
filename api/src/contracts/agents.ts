@@ -1,6 +1,7 @@
 import {
   AgentAvatarBackgroundColorSchema,
   AgentEffortSchema,
+  AgentContextStrategySchema,
   AgentIdSchema,
   AgentRecordSchema,
   RunCreditLimitSchema,
@@ -53,6 +54,7 @@ export const CreateAgentBodySchema = z.object({
    */
   modelSubscriptionId: z.string().uuid().nullish(),
   effort: AgentEffortSchema.optional(),
+  contextStrategy: AgentContextStrategySchema.optional(),
   defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   visibility: AgentVisibilitySchema.optional(),
   todosEnabled: z.boolean().optional(),
@@ -94,11 +96,13 @@ export const UpdateAgentBodySchema = z.object({
   /** Inactive consent becomes active only as part of this Designer Save. */
   localInferenceBindingId: z.string().uuid().nullish(),
   effort: AgentEffortSchema.optional(),
+  contextStrategy: AgentContextStrategySchema.optional(),
   defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   todosEnabled: z.boolean().optional(),
   voiceName: VoiceNameSchema.nullish(),
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
 }).strict()
+
 
 export const UpdateAgentAvatarBodySchema = z.object({
   avatarAttachmentId: z.string().uuid().nullable(),

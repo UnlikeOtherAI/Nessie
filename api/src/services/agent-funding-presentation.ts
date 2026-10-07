@@ -1,5 +1,7 @@
 import type { AuthorizedActionContext, AgentModelOption } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import type { ModelConfig } from '@nessie/config'
+import { resolveDirectModelSelection } from '@nessie/runtime'
 import { listSubscriptionModelOptions } from '@nessie/team-admin'
 import { parseSubscriptionProviderColumn, findSubscriptionAdapter, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { uoaIdentityDirectory } from './uoa-identity-directory.js'
@@ -38,16 +40,23 @@ export const fundingDisplayNames = async (prisma: PrismaClient, actor: Authorize
 
 export const readAgentModelFunding = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { agentId: string; systemManaged: boolean; teamId: string | null;
+    modelConfig: Pick<ModelConfig, 'provider' | 'serviceId' | 'modelName'>;
     subscriptionSecrets?: SubscriptionSecretStore | null }) => {
   const userId = actor.actor.actorId
   const organizationId = actor.tenant.organizationId
-  const [grant, options, ownNames] = await Promise.all([
+  const [grant, options, ownNames, sharedAgent] = await Promise.all([
     prisma.modelSubscriptionAgentGrant.findUnique({ where: { organizationId_agentId_scopeUserId: {
       organizationId, agentId: input.agentId, scopeUserId: input.systemManaged ? userId : '',
     } } }),
     listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets }),
     fundingDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }),
+    input.systemManaged ? prisma.agent.findUnique({ where: { id: input.agentId },
+      select: { model: true, provider: true } }) : null,
   ])
+  const sharedRoute = sharedAgent ? resolveDirectModelSelection(sharedAgent, input.modelConfig) : null
+  const sharedDefault: AgentModelOption | null = sharedRoute ? {
+    ...sharedRoute, displayName: sharedRoute.model, providerDisplayName: sharedRoute.provider, source: 'ledger',
+  } : null
   const providerKey = grant ? parseSubscriptionProviderColumn(grant.provider) : null
   const current: AgentModelOption | null = grant ? {
     displayName: grant.model, model: grant.model, provider: grant.provider,
@@ -58,6 +67,6 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     modelSubscriptionId: grant.subscriptionId,
     ...await fundingDisplayNames(prisma, actor, { supplierUserId: grant.supplierUserId, teamId: input.teamId }),
   } : null
-  return { current, version: grant?.version ?? null, canRevoke: grant?.supplierUserId === userId,
+  return { current, sharedDefault, version: grant?.version ?? null, canRevoke: grant?.supplierUserId === userId,
     options: options.map((option): AgentModelOption => ({ ...option, ...ownNames })) }
 }

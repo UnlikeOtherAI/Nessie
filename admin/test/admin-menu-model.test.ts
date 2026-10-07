@@ -83,8 +83,7 @@ test('Admin lists content groups and keeps the active group open', () => {
   assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), [
     'agents', 'computers', 'security', 'keys', 'connections', 'preferences', 'clients',
   ])
-  assert.equal(row(model, 'computers', '/admin/personal/computers').hint, 'Personal')
-  assert.equal(row(model, 'computers', '/admin/computers').hint, 'Team')
+  assert.equal(row(model, 'computers', '/admin/computers').hint, undefined)
   assert.equal(row(model, 'keys', '/admin/keys').hint, 'Team · organisation')
   assert.equal(row(model, 'people', '/admin/people').hint, undefined)
   assert.equal(row(model, 'people', '/admin/teams').hint, undefined)
@@ -99,6 +98,7 @@ test('a page is a link with its name and its mark from the library', () => {
     rows(group(model, 'agents')).map((held) => [held.label, held.to, held.leading]),
     [
       ['Agents', '/admin/agents', { icon: 'person' }],
+      ['Agent Store', '/admin/agent-store', { icon: 'agentStore' }],
       ['Automations', '/admin/automations', { icon: 'automations' }],
     ],
   )
@@ -117,6 +117,7 @@ test('a page stays current on everything beneath it', () => {
   // An agent's page, its designer and its mailbox keep Agents lit.
   assert.deepEqual(current('/admin/agents/agent-1/mailbox'), ['/admin/agents'])
   assert.deepEqual(current('/admin/teams/team-1'), ['/admin/teams'])
+  assert.deepEqual(current('/admin/personal/computers'), ['/admin/computers'])
   assert.deepEqual(current('/admin'), [])
 })
 

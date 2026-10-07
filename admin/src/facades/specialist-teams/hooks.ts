@@ -13,7 +13,8 @@ export const useSpecialistTeam = (agentId: string, options?: { revision?: string
     queryFn: () => api.graph(agentId, options),
     // Snapshots still revalidate access on focus and mounting. Never persist a
     // label-filled graph to the offline read cache or retain a prior root's data.
-    refetchInterval: options?.rootRunId ? 5_000 : false,
+    // Live job changes invalidate this query through the authenticated activity socket.
+    refetchInterval: false,
   })
 }
 

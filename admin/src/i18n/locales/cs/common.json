@@ -34,6 +34,13 @@
     "stop": "Zastavit",
     "failed": "Spuštění se nepodařilo zastavit. Zkuste to znovu."
   },
+  "runPause": {
+    "pausing": "Pozastavuje se…",
+    "pausingNamed": "{{name}} se pozastavuje…",
+    "pauseNamed": "Pozastavit: {{name}}",
+    "pause": "Pozastavit",
+    "failed": "Tento běh se nepodařilo pozastavit. Zkuste to znovu."
+  },
   "oversize": {
     "title": "Text je pro chat příliš dlouhý",
     "description": "Vložili jste {{pastedCount}} znaků. Limit chatu je {{limit}}. Dlouhé dokumenty se v chatu špatně čtou a zaplňují kontext modelu. Odešlete text jako soubor nebo vložte zkrácenou verzi.",
@@ -282,5 +289,11 @@
     "thread": "Vlákno",
     "announcement": "Oznámení",
     "backToChannel": "Zpět na kanál"
+  },
+  "helpRail": {
+    "title": "Nápověda",
+    "hide": "Skrýt nápovědu",
+    "show": "Zobrazit nápovědu",
+    "guide": "Přečíst celý průvodce"
   }
 }

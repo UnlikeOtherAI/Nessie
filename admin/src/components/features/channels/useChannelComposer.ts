@@ -22,6 +22,7 @@ import {
   composerDraftIsEmpty,
   emptyComposerDraft,
   isDefinitiveSendRefusal,
+  isSendAccessRefusal,
   reviveComposerDraft,
   settleComposerSendAttempt,
   storableComposerAttachments,
@@ -112,6 +113,10 @@ export const useChannelComposer = ({
   const creditCap = draft.draft.sendAttempt?.creditBudgetIntent?.limitCredits ?? creditCapInput
   const sendInFlightRef = useRef(false)
   const activeDraftContextRef = useRef({ draftKey, generation: 0 })
+  const [deliveringAttempt, setDeliveringAttempt] = useState<{
+    context: typeof activeDraftContextRef.current
+    clientMessageId: string
+  } | null>(null)
   const activeAttemptIdRef = useRef(draft.draft.sendAttempt?.clientMessageId ?? null)
   if (activeDraftContextRef.current.draftKey !== draftKey) {
     activeDraftContextRef.current = {
@@ -264,6 +269,7 @@ export const useChannelComposer = ({
       const attemptDraftContext = activeDraftContextRef.current
       activeAttemptIdRef.current = sendAttempt.clientMessageId
       sendAttemptLockedRef.current = true
+      setDeliveringAttempt({ context: attemptDraftContext, clientMessageId: sendAttempt.clientMessageId })
       const isCurrentAttempt = () =>
         activeDraftContextRef.current === attemptDraftContext
         && activeDraftContextRef.current.draftKey === attemptDraftKey
@@ -355,8 +361,11 @@ export const useChannelComposer = ({
           activeAttemptIdRef.current = null
           sendAttemptLockedRef.current = false
         }
-        setSendError(formErrorMessage(error, t('child.sendError')))
+        setSendError(definitiveRefusal || isSendAccessRefusal(error)
+          ? formErrorMessage(error, t('child.sendError')) : null)
       } finally {
+        setDeliveringAttempt((current) => current?.context === attemptDraftContext
+          && current.clientMessageId === sendAttempt.clientMessageId ? null : current)
         if (!options.ownsSendLock) sendInFlightRef.current = false
       }
     },
@@ -467,6 +476,10 @@ export const useChannelComposer = ({
     [releaseSecret, sendAsFile, sendText],
   )
 
+  const isDeliveringCurrentAttempt = deliveringAttempt !== null
+    && deliveringAttempt.context === activeDraftContextRef.current
+    && deliveringAttempt.clientMessageId === draft.draft.sendAttempt?.clientMessageId
+
   return {
     message,
     creditCap,
@@ -479,8 +492,8 @@ export const useChannelComposer = ({
     oversizePaste,
     setOversizePaste,
     mentionRef,
-    isSendPending: sendMessage.isPending || isSendingAsFile,
-    hasUnresolvedAttempt: Boolean(draft.draft.sendAttempt),
+    isSendPending: sendMessage.isPending || isSendingAsFile || isDeliveringCurrentAttempt,
+    hasUnresolvedAttempt: Boolean(draft.draft.sendAttempt) && !isDeliveringCurrentAttempt,
     sendError,
     attachments,
     insertEmoji,

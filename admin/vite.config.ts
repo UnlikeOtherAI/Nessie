@@ -44,7 +44,7 @@ export default defineConfig(({ command, mode }) => {
   const includeExecutorLocalMcpFixture = env.NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE === '1'
   const includeExecutorPairingFixture = env.NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE === '1'
   const includeExecutorDetailFixture = env.NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE === '1'
-  const includeExecutorAttentionFixture = env.NESSIE_EXECUTOR_ATTENTION_E2E_FIXTURE === '1'
+  const includeComputersHomeFixture = env.NESSIE_COMPUTERS_HOME_E2E_FIXTURE === '1'
   const includeExecutorRunLauncherFixture =
     env.NESSIE_EXECUTOR_RUN_LAUNCHER_E2E_FIXTURE === '1'
   const includeRunStopFixture = env.NESSIE_RUN_STOP_E2E_FIXTURE === '1'
@@ -61,7 +61,12 @@ export default defineConfig(({ command, mode }) => {
   const includeToolScreenshotsFixture = env.NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE === '1'
   const includeResearchBriefFixture = env.NESSIE_RESEARCH_BRIEF_E2E_FIXTURE === '1'
   const includeModelTiersFixture = env.NESSIE_MODEL_TIERS_E2E_FIXTURE === '1'
+  const includeModelsHomeFixture = env.NESSIE_MODELS_HOME_E2E_FIXTURE === '1'
+  const includeAgentSetupFixture = env.NESSIE_AGENT_SETUP_E2E_FIXTURE === '1'
   const includeDeepCrmToolsFixture = env.NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE === '1'
+  const includeFinanceCardsFixture = env.NESSIE_FINANCE_CARDS_E2E_FIXTURE === '1'
+  const includeAgentStoreFixture = env.NESSIE_AGENT_STORE_E2E_FIXTURE === '1'
+  const includeWorkflowDesignerFixture = env.NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE === '1'
 
   return {
     ...(executorApiPublicUrl ? {
@@ -90,10 +95,13 @@ export default defineConfig(({ command, mode }) => {
     || includeResearchBriefFixture
     || includeModelTiersFixture
     || includeDeepCrmToolsFixture
+    || includeFinanceCardsFixture
+    || includeAgentStoreFixture
+    || includeWorkflowDesignerFixture
     || includeExecutorLocalMcpFixture
     || includeExecutorPairingFixture
     || includeExecutorDetailFixture
-    || includeExecutorAttentionFixture
+    || includeComputersHomeFixture
     || includeExecutorRunLauncherFixture
     || includeRunStopFixture
     || includeExecutorLeaseFixture
@@ -146,8 +154,24 @@ export default defineConfig(({ command, mode }) => {
           ...(includeModelTiersFixture ? {
             modelTiers: resolve(__dirname, 'e2e/model-tiers/index.html'),
           } : {}),
+          ...(includeModelsHomeFixture ? {
+            modelsHome: resolve(__dirname, 'e2e/models-home/index.html'),
+          } : {}),
+          ...(includeAgentSetupFixture ? {
+            agentSetup: resolve(__dirname, 'e2e/agent-setup/index.html'),
+          } : {}),
           ...(includeDeepCrmToolsFixture ? {
             deepCrmTools: resolve(__dirname, 'e2e/deepcrm-tools/index.html'),
+          } : {}),
+          ...(includeFinanceCardsFixture ? {
+            financeCards: resolve(__dirname, 'e2e/finance-cards/index.html'),
+            financeCardsConnect: resolve(__dirname, 'e2e/finance-cards/connect.html'),
+          } : {}),
+          ...(includeAgentStoreFixture ? {
+            agentStore: resolve(__dirname, 'e2e/agent-store/index.html'),
+          } : {}),
+          ...(includeWorkflowDesignerFixture ? {
+            workflowDesigner: resolve(__dirname, 'e2e/workflow-designer/index.html'),
           } : {}),
           ...(includeExecutorLocalMcpFixture ? {
             executorLocalMcp: resolve(__dirname, 'e2e/executor-local-mcp/index.html'),
@@ -158,8 +182,8 @@ export default defineConfig(({ command, mode }) => {
           ...(includeExecutorDetailFixture ? {
             executorDetail: resolve(__dirname, 'e2e/executor-detail/index.html'),
           } : {}),
-          ...(includeExecutorAttentionFixture ? {
-            executorAttention: resolve(__dirname, 'e2e/executor-attention/index.html'),
+          ...(includeComputersHomeFixture ? {
+            computersHome: resolve(__dirname, 'e2e/computers-home/index.html'),
           } : {}),
           ...(includeExecutorRunLauncherFixture ? {
             executorRunLauncher: resolve(__dirname, 'e2e/executor-run-launcher/index.html'),

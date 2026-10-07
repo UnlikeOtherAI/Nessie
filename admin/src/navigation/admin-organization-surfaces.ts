@@ -1,7 +1,9 @@
 import type { Surface } from './page-types'
 import {
   toAdmin,
+  toAgentStoreReview,
   toCompanyConnections,
+  toModels,
   toOrganizationSecurity,
   toTeams,
   toToolRegistry,
@@ -74,6 +76,29 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     intent: { state: ['scope', 'status', 'model', 'modelProvider'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/(?:models|connections|keys)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // Simple choices, pushed from AI models at one scope: the ladder people
+    // pick from instead of model names. Back returns to the scope it came from.
+    fillsViewport: true,
+    depth: 2,
+    intent: { state: ['scope'] },
+    parentOf: toModels,
+    pattern: /^\/admin\/models\/choices$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // Model profiles, pushed from AI models: the organisation's named models
+    // for kinds of work, with their approval.
+    fillsViewport: true,
+    depth: 2,
+    parentOf: toModels,
+    pattern: /^\/admin\/models\/profiles$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',
@@ -212,10 +237,34 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     fillsViewport: true,
     depth: 1,
     parentOf: toAdmin,
-    pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|health|push|debug)$/,
+    pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|model-levels|health|push|debug)$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',
+  },
+  {
+    // Public submissions to the Agent Store, for super-admins: waiting or decided.
+    fillsViewport: true,
+    depth: 1,
+    intent: { state: ['status'] },
+    parentOf: toAdmin,
+    pattern: /^\/admin\/advanced\/agent-store-review$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // One submission, read as an installer will see it.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `agent-store-submission:${match[1]}`,
+    intent: { state: ['tab', 'group', 'item'] },
+    keyScope: () => 'agent-store-submission',
+    parentOf: toAgentStoreReview,
+    pattern: /^\/admin\/advanced\/agent-store-review\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
   },
   {
     // Telemetry: the token breakdown and the connection calls each break down

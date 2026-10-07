@@ -1,4 +1,12 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import {
+  allowedHostingRegions,
+  intersectHostingRegions,
+  isHostingRegionAllowed,
+  MODEL_HOSTING_REGIONS,
+  MODEL_HOSTING_REGIONS_SETTING_KEY,
+  type ModelHostingRegion,
+} from '@nessie/schemas'
 
 /**
  * Which Ledger provider/model pairs an organisation owner has switched OFF.
@@ -90,12 +98,43 @@ export const isModelPairDisabled = (
   return disabled.has(modelPairKey(providerKey, modelName))
 }
 
+export const ALL_HOSTING_REGIONS: ReadonlySet<ModelHostingRegion> = new Set(MODEL_HOSTING_REGIONS)
+
 /**
- * Both exception lists one scope answers to: the organisation's, and at a team
- * also the team's own. The organisation stays the upper bound — a team can
- * narrow it, never widen it.
+ * The hosting regions a scope allows (`inference.hostingRegions`,
+ * docs/standards/inference-model-availability.md → "Hosting regions"): the
+ * organisation's list, narrowed by the team's own when the organisation did
+ * not lock it. No row means all three. Read from the rows directly rather
+ * than through the generic resolver, because a team's row must never widen
+ * the organisation's — the cascade's "most specific wins" would let it.
+ */
+export const loadAllowedHostingRegions = async (
+  prisma: Pick<PrismaClient, 'scopedSetting'>,
+  organizationId: string,
+  teamId: string | null | undefined,
+): Promise<ReadonlySet<ModelHostingRegion>> => {
+  const scopes: Prisma.ScopedSettingWhereInput[] = [{ scope: 'organization' }]
+  if (teamId) scopes.push({ scope: 'team', teamId })
+  const rows = await prisma.scopedSetting.findMany({
+    select: { locked: true, scope: true, value: true },
+    where: { key: MODEL_HOSTING_REGIONS_SETTING_KEY, organizationId, OR: scopes },
+  })
+  const organization = rows.find((row) => row.scope === 'organization')
+  const team = rows.find((row) => row.scope === 'team')
+  const allowed = allowedHostingRegions(organization?.value ?? null)
+  if (!team || organization?.locked) return allowed
+  return intersectHostingRegions(allowed, allowedHostingRegions(team.value))
+}
+
+/**
+ * Everything one scope's selection answers to: the organisation's exception
+ * list, at a team also the team's own, and the hosting regions the scope
+ * allows. The organisation stays the upper bound — a team can narrow it,
+ * never widen it.
  */
 export type ScopeDisabledModelPairs = {
+  /** The regions whose hosts may be used here; a host Nessie does not know is never switched off by this. */
+  hostingRegions: ReadonlySet<ModelHostingRegion>
   organization: DisabledModelPairs
   team: DisabledModelPairs
 }
@@ -105,11 +144,12 @@ export const loadScopeDisabledModelPairs = async (
   organizationId: string,
   teamId: string | null | undefined,
 ): Promise<ScopeDisabledModelPairs> => {
-  const [organization, team] = await Promise.all([
+  const [organization, team, hostingRegions] = await Promise.all([
     loadDisabledModelPairs(prisma, organizationId),
     teamId ? loadDisabledTeamModelPairs(prisma, teamId) : new Set<string>(),
+    loadAllowedHostingRegions(prisma, organizationId, teamId),
   ])
-  return { organization, team }
+  return { hostingRegions, organization, team }
 }
 
 /**
@@ -124,3 +164,4 @@ export const isModelPairSelectableAtScope = (
 ): boolean =>
   !isModelPairDisabled(disabled.organization, provider, model)
   && !isModelPairDisabled(disabled.team, provider, model)
+  && isHostingRegionAllowed(disabled.hostingRegions, provider)

@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+const screenshots = resolve(process.env.NESSIE_GOALS_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'goals')
+await mkdir(screenshots, { recursive: true })
+const server = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  browser = await launchBrowser()
+  const html = await (await fetch(ADMIN_URL)).text()
+  assert(html.includes('@vite/client'), 'The dedicated fixture uses the live Vite server')
+  for (const width of [1280, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 } })
+    const errors = []
+    page.on('pageerror', (error) => errors.push(String(error)))
+    await page.goto(`${ADMIN_URL}/e2e/goals/index.html`)
+    const goal = page.getByTestId('conversation')
+    await goal.getByRole('button', { name: 'Pause', exact: true }).click()
+    await goal.getByRole('button', { name: 'Resume', exact: true }).waitFor()
+    assert.equal(await page.evaluate(() => window.__goalPosts.at(-1).body.revision), 2)
+    await goal.getByRole('button', { name: 'Resume', exact: true }).click()
+    await goal.getByRole('button', { name: 'Pause', exact: true }).waitFor()
+    await page.getByTestId('revoked').getByRole('button', { name: 'Stop', exact: true }).click()
+    await page.getByTestId('revoked').getByRole('button', { name: 'Stop', exact: true }).waitFor({ state: 'hidden' })
+    await page.getByTestId('ticket').getByRole('button', { name: 'Pause', exact: true }).waitFor()
+    await page.getByTestId('ticket-activation').getByRole('button', { name: 'Run as goal', exact: true }).click()
+    assert.match(await page.evaluate(() => window.__goalPosts.at(-1).path), /\/activate$/)
+    assert.equal(await goal.getByText('Old objective', { exact: true }).count(), 0)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
+    await page.screenshot({ path: resolve(screenshots, `goals-${width}.png`), fullPage: true })
+    assert.deepEqual(errors, [])
+    await page.close()
+  }
+  console.log('Goal controls: desktop/mobile Pause, Resume, revoked-source Stop and ticket doorway passed')
+} finally { if (browser) await browser.close(); await stopProcess(server) }

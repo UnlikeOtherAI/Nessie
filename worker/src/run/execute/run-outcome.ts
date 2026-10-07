@@ -7,6 +7,7 @@ import { handleCancelStop } from './cancel-stop.js'
 import { completeRunExecution } from './completion.js'
 import { prepareApprovalSuspend, suspendRunForApproval } from './approval-suspend.js'
 import { prepareCardSuspend, suspendRunForCard } from './card-suspend.js'
+import { applySuspendedState, persistSuspensionCheckpoint } from './run-suspend.js'
 import { suspendRunForOutcomeAccess } from './access-suspend.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
 import { handleRunExecutionFailure } from './failure.js'
@@ -16,6 +17,7 @@ import { EmptyProviderResponseError, ProviderOutputLimitError } from '../output-
 import type { RunExecutionSetup } from './run-setup.js'
 import {
   applyRunStopContinuation,
+  prepareRunPause,
   prepareRunStop,
   prepareWindDownHandover,
 } from './run-stop.js'
@@ -77,6 +79,23 @@ export const handleRunLoopOutcome = async (
   }
 
   if (input.loopResult.pendingInput && !input.handoffLocator) {
+    if ('workerAssignmentId' in input.loopResult.pendingInput) {
+      const assignmentId = input.loopResult.pendingInput.workerAssignmentId
+      if (assignmentId !== context.run.delegationInvocationId) throw new Error('Worker wait assignment changed')
+      await input.documentStream.finalizeOutstanding('capability_required')
+      await persistSuspensionCheckpoint(deps, context, {
+        eventPayload: { workerAssignmentId: assignmentId }, reason: 'capability_required',
+        workingNote: 'The exact worker assignment is waiting for the parent to extend permitted capability discovery. '
+          + 'The admitted working view and evidence remain durable; resume this assignment with the expanded projection.',
+        goal: input.prompt, inference: input.inference, invocationSink: input.invocations,
+        lastAssistantText: responseText, messages: input.loopResult.messages,
+        priorGeneration: input.setup.checkpoint?.generation ?? 0,
+      })
+      await applySuspendedState(deps, payload, context, {
+        agentStatus: 'waiting_input', runStatus: 'waiting_input', invocations: input.loopResult.invocations,
+      })
+      return null
+    }
     if ('accessBlockId' in input.loopResult.pendingInput) {
       await input.documentStream.finalizeOutstanding('access_required')
       await suspendRunForOutcomeAccess(deps, payload, context, {
@@ -94,7 +113,9 @@ export const handleRunLoopOutcome = async (
     // half-streamed becomes durable while a person is deciding.
     await input.documentStream.finalizeOutstanding('card_response')
     const suspendPlan = await prepareCardSuspend(deps, context, {
-      cardId: input.loopResult.pendingInput.cardId,
+      cardId: 'appConnectionRequestId' in input.loopResult.pendingInput
+        ? input.loopResult.pendingInput.appConnectionRequestId : input.loopResult.pendingInput.cardId,
+      appConnection: 'appConnectionRequestId' in input.loopResult.pendingInput,
       goal: input.prompt,
       inference: input.inference,
       invocationSink: input.invocations,
@@ -121,6 +142,30 @@ export const handleRunLoopOutcome = async (
       responseText,
     )
     return 'cancelled'
+  }
+
+  // Stop abandons; pause keeps the run's place. It lands only at a settled
+  // boundary, so a document still writing here was stopped by the person.
+  if (input.loopResult.paused && !input.handoffLocator) {
+    await input.documentStream.finalizeOutstanding('cancelled')
+    const hadPartialText = responseText.trim().length > 0
+    const pause = await prepareRunPause(deps, payload, context, {
+      goal: input.prompt,
+      hadPartialText,
+      inference: input.inference,
+      invocationSink: input.invocations,
+      loopResult: input.loopResult,
+      priorGeneration: input.setup.checkpoint?.generation ?? 0,
+    })
+    await completeRunExecution(deps, payload, context, input.planContext, {
+      invocations: input.loopResult.invocations,
+      iterations: input.loopResult.iterations,
+      memories: input.setup.memories,
+      messageMetadata: { runStop: pause.runStopMetadata },
+      responseText: hadPartialText ? `${responseText}\n\n${pause.notice}` : pause.notice,
+      toolCallsUsed: input.loopResult.toolCallsUsed,
+    })
+    return 'completed'
   }
 
   if (input.loopResult.exhaustedBudget && !input.handoffLocator) {
@@ -198,6 +243,7 @@ export const handleRunLoopOutcome = async (
         invocationSink: input.invocations,
         loopResult: input.loopResult,
         priorGeneration: input.setup.checkpoint?.generation ?? 0,
+        reason: 'wound_down',
       })
       : null
   const rollingWatch = await resolveRollingWatch(deps, payload, context, {

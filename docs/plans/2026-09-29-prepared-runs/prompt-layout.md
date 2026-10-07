@@ -188,3 +188,9 @@ miss is paid once per conversation.
 
 The measurement in [delivery.md](delivery.md) is per lane and per inter-run
 gap, because the gain is.
+
+The [goals/context plan](../2026-10-07-goals-context-and-learning.md) and
+[working-context standard](../../standards/working-context.md) own exact protected
+assignment admission, working-view edits, evidence retention and strategy pins
+overlapping this seam. Existing preparation, memory and source authority remain
+owned here; compaction does not replace those contracts.

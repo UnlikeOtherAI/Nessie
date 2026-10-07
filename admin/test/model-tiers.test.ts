@@ -104,6 +104,8 @@ test('the Design Assistant is shown only what the picker offers', () => {
 })
 
 const settings = (overrides: Partial<ModelTiersSettings>): ModelTiersSettings => ({
+  // What a scope would use with no row of its own: nothing above, unless a case says.
+  above: { setAtScope: null, value: null },
   catalogueError: null,
   choices: [],
   own: { locked: false, value: null },

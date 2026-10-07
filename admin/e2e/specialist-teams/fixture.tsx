@@ -9,8 +9,8 @@ import { MessageMarkdown } from '../../src/components/features/channels/MessageM
 import { SpecialistTeamMessage } from '../../src/components/features/channels/SpecialistTeamMessage'
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { OutcomeJobMessage } from '../../src/components/features/channels/OutcomeJobMessage'
-import { ModelAvailabilitySettings } from '../../src/components/features/inference-models/ModelAvailabilitySettings'
 import { operatingCard, respondToOperatingCard } from './operating-proposal'
+import { ModelProfilesScreen } from '../../src/components/features/inference-models/home/ModelProfilesScreen'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
@@ -111,6 +111,12 @@ const client = {
         { invocationId: id(62), agentId: id(7), coordinatorAgentId: id(2), runId: id(52), status: 'failed' },
         { invocationId: id(63), agentId: id(2), coordinatorAgentId: id(1), runId: id(53), status: 'completed' },
         { invocationId: id(64), agentId: id(2), coordinatorAgentId: id(1), runId: id(54), status: 'awaiting_input' },
+        { invocationId: id(66), agentId: id(1), coordinatorAgentId: id(1), runId: id(55), status: 'completed',
+          worker: { executionIdentity: 'same_principal', task: 'Vyplň schválený formulář a vrať přesné hodnoty.',
+            resultState: 'partial' } },
+        { invocationId: id(67), agentId: id(1), coordinatorAgentId: id(1), runId: id(56), status: 'awaiting_input',
+          worker: { executionIdentity: 'same_principal', task: 'Continue the same permitted session after discovery expands.',
+            resultState: 'needs_capability' } },
         { invocationId: id(65), agentId: id(4), coordinatorAgentId: id(3), runId: null, status: 'queued' },
       ],
     })
@@ -188,7 +194,16 @@ const Fixture = () => {
       <OutcomeJobMessage metadata={{ outcomeJobId: id(91) }} />
     </section>
     <section data-testid="curated-profiles" className="my-6 min-w-0">
-      <ModelAvailabilitySettings />
+      {/* Model profiles as AI models opens them, over the stub's one switched-on model. */}
+      <ModelProfilesScreen
+        initialHelpOpen={false}
+        models={[{ displayName: 'Economical model', model: 'economical-model', provider: 'configured-provider',
+          providerDisplayName: 'Configured provider' }]}
+        onApprove={() => undefined}
+        onBack={() => undefined}
+        onSave={() => Promise.resolve(true)}
+        profiles={[]}
+      />
     </section>
     <section data-testid="sub-agents-tab" className="min-w-0">
       <AgentSubAgentsTab agentId={id(1)} />

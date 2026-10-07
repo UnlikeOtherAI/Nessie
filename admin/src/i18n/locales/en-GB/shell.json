@@ -28,6 +28,8 @@
       "backKnowledge": "Back to Knowledge",
       "backAdmin": "Back to Admin",
       "apps": "Apps",
+      "agentStore": "Agent Store",
+      "agentStoreReview": "Agent Store review",
       "backAgents": "Back to Agents",
       "backExecutors": "Back to Executors",
       "backTools": "Back to Tools",
@@ -61,7 +63,8 @@
       "backBusinesses": "Back to Businesses",
       "backRecords": "Back to Records",
       "backTodos": "Back to to-dos",
-      "backConversations": "Back to conversations"
+      "backConversations": "Back to conversations",
+      "backAiModels": "Back to AI models"
     },
     "projectsRail": "Projects",
     "helpAndFeedback": "Help and feedback"
@@ -173,6 +176,7 @@
       "items": {
         "agents": "Agents",
         "apps": "Apps",
+        "agentStore": "Agent Store",
         "computers": "Computers",
         "automations": "Automations",
         "overview": "Overview",
@@ -188,9 +192,11 @@
         "toolRegistry": "Tool registry",
         "accessRules": "Access rules",
         "modelPricing": "Model pricing",
+        "modelLevels": "Default model levels",
         "telemetry": "Telemetry",
         "announcements": "Announcements",
         "systemHealth": "System health",
+        "agentStoreReview": "Agent Store review",
         "mobilePush": "Mobile push setup",
         "sessionDebug": "Session debug",
         "clientChannels": "Channels",

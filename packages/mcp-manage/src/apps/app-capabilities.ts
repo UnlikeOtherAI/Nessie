@@ -13,6 +13,7 @@ import {
 import type { McpInstanceRow } from '../mcp-instances.js'
 import { assertMcpTransportSafe } from '../mcp-security.js'
 import type { SecretResolver } from '../secret-resolver.js'
+import { firstPartyToolDescriptors } from '../first-party-providers.js'
 
 import { recordAppHealth } from './app-health.js'
 
@@ -198,6 +199,22 @@ export const discoverAppCapabilities = async (
   transport: McpTransportConfig,
   options: CapabilityDiscoveryOptions = {},
 ): Promise<AppCapabilityDiscovery> => {
+  // A first-party app is Nessie's own code: what it offers is its manifest,
+  // and there is no server to reach. Its connection's probe is what proves
+  // the sign-in (`testInstance` → `probeFirstPartyConnection`).
+  if (transport.transport === 'first_party') {
+    const descriptors = firstPartyToolDescriptors(transport.provider)
+    return {
+      reachable: true,
+      initializationSuccessful: true,
+      latencyMs: 0,
+      toolCount: descriptors.length,
+      resourceCount: 0,
+      promptCount: 0,
+      descriptors,
+      error: null,
+    }
+  }
   const manager = (options.managerFactory ?? (() => new McpClientManager()))()
   const startedAt = Date.now()
   const elapsed = (): number => Date.now() - startedAt

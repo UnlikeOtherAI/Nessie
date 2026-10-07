@@ -133,5 +133,29 @@
       "sync": "Synchronises",
       "trigger": "Activates"
     }
+  },
+  "goal": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "failed": "Goal action failed",
+    "state": {
+      "active": "Active",
+      "waiting": "Waiting",
+      "paused": "Paused",
+      "blocked": "Blocked",
+      "budget_limited": "Budget limited",
+      "complete": "Complete",
+      "cancelled": "Cancelled"
+    },
+    "runTicket": "Run as goal",
+    "amendHint": "Ask in this conversation to amend the goal."
+  },
+  "workerOutcome": {
+    "complete": "Complete",
+    "partial": "Partially complete",
+    "blocked": "Blocked",
+    "waiting": "Waiting for an answer",
+    "needs_capability": "Needs another capability"
   }
 }

@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { SCREENSHOTS, createHarness } from './harness.mjs'
+import { levelsCases } from './levels.mjs'
+import { newAgentCases } from './new-agent.mjs'
+import { settingsCases } from './settings.mjs'
+import { contextStrategyCases } from './context-strategy.mjs'
+
+/**
+ * Agent setup: Simple and Advanced, in the real components over a stubbed API
+ * (docs/plans/2026-10-05-agent-setup-modes.md → "Verification", cases 1–10).
+ *
+ * What a settled screenshot cannot show, asserted at 1280 and 390 px, with
+ * the bodies the screens post read off the fixture as well as the screen:
+ * New agent's landing tab and the preference it writes (`new-agent.mjs`), the
+ * level cards and what Create and Suggest a setup send; an agent's Settings
+ * tab, its level, its web switch and who gets the switch at all
+ * (`settings.mjs`); and Default model levels and an organisation's choice of
+ * the installation's defaults (`levels.mjs`). Every screen is photographed
+ * into `e2e/screenshots/agent-setup/`.
+ *
+ * Pure fixture (`NESSIE_AGENT_SETUP_E2E_FIXTURE`): no API, no database. The
+ * browser is pinned to en-GB, the catalogue the assertions read.
+ */
+
+const VIEWPORTS = [
+  { height: 900, name: 'desktop', width: 1280 },
+  { height: 844, name: 'phone', width: 390 },
+]
+
+const admin = await startAdmin()
+const browser = await launchBrowser()
+const shots = []
+const problems = []
+try {
+  await mkdir(SCREENSHOTS, { recursive: true })
+  for (const viewport of VIEWPORTS) {
+    const context = await browser.newContext({
+      locale: 'en-GB',
+      viewport: { height: viewport.height, width: viewport.width },
+    })
+    context.setDefaultNavigationTimeout(180_000)
+    const harness = createHarness(context, viewport)
+    try {
+      if (!process.argv.includes('--context-only')) {
+        await newAgentCases(harness)
+        await settingsCases(harness)
+        await levelsCases(harness)
+      }
+      await contextStrategyCases(harness)
+    } finally {
+      shots.push(...harness.shots)
+      problems.push(...harness.problems.map((problem) => `${viewport.name} ${problem}`))
+      await context.close()
+    }
+    console.log(`agent setup at ${viewport.width} px: cases 1–10 passed`)
+  }
+  assert.deepEqual([...new Set(problems)], [], 'no page error, console error or unanswered read')
+  console.log(`Agent setup proofs passed:\n${shots.join('\n')}`)
+} finally {
+  if (problems.length > 0) console.error(`page problems:\n${[...new Set(problems)].join('\n')}`)
+  await browser.close()
+  await stopProcess(admin)
+}

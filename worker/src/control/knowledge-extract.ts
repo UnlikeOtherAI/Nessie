@@ -1,4 +1,3 @@
-import { createRequire } from 'node:module'
 import type { Readable } from 'node:stream'
 import type { PrismaClient } from '@prisma/client'
 import type { FileService, ModelClient } from '@nessie/runtime'
@@ -14,19 +13,8 @@ import {
   type KnowledgeExtractJobPayload,
 } from '@nessie/schemas'
 import mammoth from 'mammoth'
+import { parsePdfText } from '../pdf-text.js'
 import { enqueueQueueJob } from '../queue.js'
-
-// pdf-parse@1.1.1's package root (index.js) runs a debug self-test whenever
-// `!module.parent` — which is always true when a CJS module is pulled in via
-// an ESM `import` (there is no CJS parent module object in that case), so a
-// plain `import pdfParse from 'pdf-parse'` throws ENOENT reading its own test
-// fixture on every load. `createRequire` gives it a real CJS parent, which is
-// the standard Node-documented way to load a CJS package from ESM and the
-// only thing that avoids the bug (verified in worker/test/knowledge-extract.test.ts).
-const require = createRequire(import.meta.url)
-const pdfParseLib = require('pdf-parse') as (
-  buffer: Buffer,
-) => Promise<{ text: string }>
 
 // `knowledge.extract` worker handler — deterministic text extraction for
 // uploaded file-node pages/versions (api/src/routes/knowledge-base-files.ts),
@@ -94,7 +82,7 @@ const readTextStreamCapped = async (stream: Readable): Promise<string> => {
 export type PdfParser = (buffer: Buffer) => Promise<{ text: string }>
 export type DocxTextExtractor = (buffer: Buffer) => Promise<{ value: string }>
 
-const defaultParsePdf: PdfParser = (buffer) => pdfParseLib(buffer)
+const defaultParsePdf: PdfParser = (buffer) => parsePdfText(buffer)
 const defaultExtractDocxText: DocxTextExtractor = (buffer) => mammoth.extractRawText({ buffer })
 
 const extractText = async (

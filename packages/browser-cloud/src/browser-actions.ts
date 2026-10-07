@@ -2,6 +2,7 @@ import type { ExecutorBrowserActArguments } from '@nessie/schemas'
 
 import type { BrowserPageClient } from './target-page.js'
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
+import type { SecureEntryScrub } from './secure-entry.js'
 
 /**
  * The browser verbs, implemented against CDP with exactly the semantics the
@@ -42,9 +43,10 @@ const boundedText = (value: unknown): string => {
   return buffer.subarray(0, MAX_AX_TEXT_BYTES).toString('utf8').replace(/�+$/u, '')
 }
 
-const readAxValue = (node: Record<string, unknown>, key: string): string => {
+/** The whole text of an AX property, unbounded: the scrub runs before the bound. */
+const readAxText = (node: Record<string, unknown>, key: string): string => {
   const holder = node[key] as { value?: unknown } | undefined
-  return boundedText(holder?.value)
+  return typeof holder?.value === 'string' ? holder.value : ''
 }
 
 const KEY_DETAILS: Record<string, { key: string; code: string; keyCode: number }> = {
@@ -92,9 +94,21 @@ const viewportCenter = async (cdp: BrowserPageClient): Promise<{ x: number; y: n
   return { x: width / 2, y: height / 2 }
 }
 
+/**
+ * Read the page for a model.
+ *
+ * Two things here exist for secure entry
+ * (docs/plans/2026-10-05-finance-agent/handoff-and-secure-entry.md): a node
+ * whose DOM element is a password input has its value withheld, whatever
+ * Chrome reports for it, and every node's name and value pass the session's
+ * scrub *before* the byte bound — a bound that cut a filled value in half
+ * would leave a prefix no exact match could find. The address and title are
+ * returned as the page reports them, because the cross-origin write gate
+ * decides on them; they are scrubbed with the rest of the verb's output.
+ */
 export const observeBrowser = async (
   cdp: BrowserPageClient,
-  input: { includeScreenshot?: boolean } = {},
+  input: { includeScreenshot?: boolean; scrub: SecureEntryScrub },
 ): Promise<BrowserObservation> => {
   const [tree, history] = await Promise.all([
     cdp.call('Accessibility.getFullAXTree', {}),
@@ -102,19 +116,27 @@ export const observeBrowser = async (
   ])
 
   const entries = Array.isArray(tree.nodes) ? tree.nodes : []
-  const nodes: ObservedNode[] = []
+  const read: ObservedNode[] = []
   for (const entry of entries) {
-    if (nodes.length === MAX_AX_NODES) break
+    if (read.length === MAX_AX_NODES) break
     const node = entry as Record<string, unknown>
     const backendNodeId = node.backendDOMNodeId
     if (typeof backendNodeId !== 'number') continue
-    const role = readAxValue(node, 'role')
-    const name = readAxValue(node, 'name')
-    const value = readAxValue(node, 'value')
+    const role = boundedText(readAxText(node, 'role'))
+    const name = readAxText(node, 'name')
+    const value = readAxText(node, 'value')
     // A node with no role and nothing to read is noise in the model's window.
     if (!role && !name && !value) continue
-    nodes.push({ nodeId: backendNodeId, role, name, value })
+    read.push({ nodeId: backendNodeId, role, name, value })
   }
+  // Only nodes carrying a value are asked about, all at once: one round trip.
+  const withheld = await Promise.all(read.map((node) =>
+    (node.value ? cdp.isPasswordField(node.nodeId) : Promise.resolve(false))))
+  const nodes = read.map((node, index) => ({
+    ...node,
+    name: boundedText(input.scrub(node.name)),
+    value: withheld[index] ? '' : boundedText(input.scrub(node.value)),
+  }))
 
   const historyEntries = Array.isArray(history.entries) ? history.entries : []
   const currentIndex = typeof history.currentIndex === 'number' ? history.currentIndex : -1

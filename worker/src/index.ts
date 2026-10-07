@@ -17,7 +17,7 @@ import {
   type QueueSubscription,
 } from '@nessie/runtime'
 import { getPrismaClient } from '@nessie/db'
-import { releaseSessionsForRun, type CloudBrowserDeps } from '@nessie/browser-cloud'
+import { localCdpProviderFromEnv, releaseSessionsForRun, type CloudBrowserDeps } from '@nessie/browser-cloud'
 import { captureTabsForRun } from './run/browser-cloud/tab-capture.js'
 import { setCloudBrowserReleaseHook } from './run/browser-cloud/release-hook.js'
 import {
@@ -30,6 +30,7 @@ import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
 import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-integrations.js'
 import { registerWorkerClientsSubscriptions } from './worker-subscriptions-clients.js'
 import { registerWorkerClientsAlertSubscriptions } from './worker-subscriptions-clients-alerts.js'
+import { registerWorkerAgentStoreSubscriptions } from './worker-subscriptions-agent-store.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
 import { startClientsSweeps } from './worker-sweeps-clients.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
@@ -180,6 +181,9 @@ export const startWorker = async (
     // reaper, a sign-in hand-off — write the last state first, by dialling
     // the capability.
     encryptionSecret: encryptionKeyRing,
+    // A Chrome a local test owns, in place of Browserbase; throws — so the
+    // worker does not start — when set outside local mode or in production.
+    ...localCdpProviderFromEnv({ env: process.env, mode: config.mode }),
   }
   setCloudBrowserReleaseHook(async (runId) => {
     // The terminal transition is the last moment the pages exist, and the
@@ -242,6 +246,9 @@ export const startWorker = async (
   })
   registerWorkerClientsAlertSubscriptions({
     abortSignal: abortController.signal, config, encryptionKeyRing, prisma, subscribe,
+  })
+  registerWorkerAgentStoreSubscriptions({
+    abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,
   })
   const clientsSweeps = startClientsSweeps({
     abortSignal: abortController.signal,

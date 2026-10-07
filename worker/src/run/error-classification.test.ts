@@ -7,6 +7,19 @@ import {
   userMessageForFailureReason,
 } from './error-classification.js'
 import { ProviderInvocationError } from '@nessie/runtime'
+import { GoalBudgetError } from '@nessie/team-admin'
+
+test('typed shared-root cap and unknown usage never become generic provider failures', () => {
+  for (const code of ['GOAL_BUDGET_EXHAUSTED', 'GOAL_TOOL_LIMIT', 'GOAL_WALL_LIMIT']) {
+    const reason = classifyError(new GoalBudgetError(code, 'The shared goal execution allowance is exhausted'))
+    assert.equal(reason, 'root_allowance_exhausted')
+    assert.deepEqual(resolveRecovery(reason, 0, { remaining: 0, total: 6 }), { action: 'fail_run' })
+    assert.match(userMessageForFailureReason(reason), /shared execution allowance/)
+  }
+  const unknown = classifyError(new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown execution usage'))
+  assert.equal(unknown, 'root_usage_unknown')
+  assert.deepEqual(resolveRecovery(unknown, 0, { remaining: 0, total: 6 }), { action: 'fail_run' })
+})
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
 
 test('an exhausted empty-provider recovery is terminal', () => {
@@ -51,6 +64,31 @@ test('missing model credentials tell the user how to resolve the problem', () =>
         'No API key is configured for the model provider. Ask a team owner or admin to add the provider credential, then try again.',
     },
   )
+})
+
+test('known Ledger billing configuration refusals stop without retrying or blaming the provider', () => {
+  for (const detail of [
+    'Ledger reservation runtime key is unavailable for nessie',
+    'Ledger reservation runtime keys are misconfigured',
+    'DeepSeek paid dispatch requires current verified tariff and bounded text-chat evidence',
+    'UOA requires a provable prepaid cost bound',
+  ]) {
+    const message = `deepseek chat request failed with HTTP 503: ${detail}`
+    for (const error of [new Error(message), providerFailure(message, 503)]) {
+      assert.equal(classifyError(error), 'billing_configuration')
+      for (const remaining of [6, 0]) {
+        assert.deepEqual(resolveRecovery(classifyError(error), 0, { remaining, total: 6 }), {
+          action: 'fail_run',
+        })
+      }
+      assert.match(userMessageForFailureReason(classifyError(error)), /service administrator to repair/)
+      assert.doesNotMatch(userMessageForFailureReason(classifyError(error)), /overloaded|provider account/)
+    }
+  }
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: Service unavailable')), 'overloaded')
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: UOA reservation is unavailable')), 'overloaded')
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: DeepSeek tariff service unavailable')), 'overloaded')
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: UOA prepaid service unavailable')), 'overloaded')
 })
 
 test('rejected model credentials give a safe, actionable error', () => {

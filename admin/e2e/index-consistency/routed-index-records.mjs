@@ -19,6 +19,7 @@ const triggers = AgentTriggerRecordSchema.array().parse(records((index) => ({
 const computers = ExecutorRecordResponseSchema.array().parse(records((index) => ({
   id: uid(index), label: `Computer ${index + 1}`, authorizationRevision: 1, status: 'online',
   scope: { kind: 'private', organizationId: uid(999) }, pairedByViewer: true, profiles: [],
+  viewerAccess: { kind: 'owner' },
   createdAt: timestamp, updatedAt: timestamp,
 })))
 const projects = ProjectDirectoryEntrySchema.array().parse(records((index) => ({

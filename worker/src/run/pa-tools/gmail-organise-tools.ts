@@ -1,17 +1,23 @@
+import { Readable } from 'node:stream'
+
 import { getGoogleCapability } from '@nessie/schemas'
 import {
   getGmailAttachment,
+  getGmailMessage,
+  GoogleResponseTooLargeError,
   listGmailLabels,
   modifyGmailThread,
   respondToEvent,
   searchGoogleContacts,
   trashGmailThread,
+  type GmailMessageDetail,
 } from '@nessie/comms-google'
 import { loadUserGoogleCommsCredential } from '@nessie/team-admin'
-import { safeFetch } from '@nessie/runtime'
+import { attributionFromActorContext, safeFetch } from '@nessie/runtime'
 import { z } from 'zod'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
+import { FETCHED_FILE_MAX_BYTES, fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   explainGoogleFailure,
@@ -23,7 +29,7 @@ import { serializeMailboxResult } from './mailbox-overflow.js'
 
 /**
  * The tidying and lookup tools: labels, archive, trash, RSVP, contacts, and
- * reading an attachment.
+ * reading or saving an attachment.
  */
 
 /**
@@ -94,6 +100,12 @@ type GmailOrganiseDependencies = {
 type GmailLabelsListDependencies = {
   credentialFor?: typeof credentialFor
   listGmailLabels?: typeof listGmailLabels
+}
+
+type GmailAttachmentSaveDependencies = {
+  credentialFor?: typeof credentialFor
+  getGmailAttachment?: typeof getGmailAttachment
+  getGmailMessage?: typeof getGmailMessage
 }
 
 const OrganiseSchema = z.object({
@@ -207,9 +219,9 @@ export const runGmailOrganiseTool = async (
  * Read an attachment.
  *
  * The bytes are decoded and their text handed back when the file is textual;
- * anything else is reported with its type and size rather than pretending to
- * have read it. Storing binary attachments as durable Nessie files goes through
- * the FileService and is not done here — see the plan's open items.
+ * anything else is reported with its size rather than pretending to have read
+ * it. Nothing is stored: `gmail_attachment_save` keeps a file, which
+ * `attachment_read` then reads — a PDF by page.
  */
 export const runGmailAttachmentReadTool = async (
   context: BuiltinToolRuntimeContext,
@@ -246,6 +258,107 @@ export const runGmailAttachmentReadTool = async (
             + 'person to open it, or work from what the message says about it.',
         }),
     toolName: 'gmail_attachment_read',
+  }
+}
+
+type ListedAttachment = GmailMessageDetail['attachments'][number]
+
+const FETCHED_FILE_MAX_MIB = `${FETCHED_FILE_MAX_BYTES / (1024 * 1024)} MiB`
+
+const tooLargeToSave = (sizeBytes: number | null): Error => new Error(
+  `That attachment is ${sizeBytes === null ? `larger than ${FETCHED_FILE_MAX_MIB}` : `${sizeBytes} bytes`}; `
+  + `a file saved from mail may be at most ${FETCHED_FILE_MAX_BYTES} bytes (${FETCHED_FILE_MAX_MIB}), so `
+  + 'nothing was saved. Ask the person to download it themselves.',
+)
+
+/**
+ * The listed attachment these bytes are. Gmail can mint a fresh attachment id
+ * each time it lists a message, so the id the model read earlier need not be
+ * in this listing — but it still fetches the same bytes, and the listing says
+ * every attachment's size. The part is the one listed at exactly that size;
+ * several at that size must agree on name and type, or which file this is
+ * cannot be told and nothing is guessed.
+ */
+const listedPartOfSize = (attachments: readonly ListedAttachment[], sizeBytes: number): ListedAttachment => {
+  const sameSize = attachments.filter((attachment) => attachment.sizeBytes === sizeBytes)
+  const names = new Set(sameSize.map((attachment) => `${attachment.filename}\0${attachment.mimeType}`))
+  const part = sameSize[0]
+  if (!part) {
+    throw new Error(
+      'That attachment id is not a file this message lists. Read the message with gmail_message_read '
+      + 'and use an attachmentId from it.',
+    )
+  }
+  if (names.size > 1) {
+    throw new Error(
+      `This message lists ${sameSize.length} different files of exactly that size, so which one this is `
+      + 'cannot be told. Nothing was saved; ask the person to save the file they mean themselves.',
+    )
+  }
+  return part
+}
+
+/**
+ * Save an attachment as a file the mailbox's owner holds.
+ *
+ * The bytes come over the credential the reads use and land through the one
+ * `FileService` as a pending upload of the mailbox's owner — the person the
+ * call acts as — so `attachment_read` reads it back and `send_message` can
+ * attach it. Its name and type come from the message, never from the model.
+ * It is a read of the mailbox, so the owner's scope is stamped before a byte
+ * is fetched, exactly as the other reads do; a later `attachment_read` of the
+ * saved file stamps the same person again.
+ */
+export const runGmailAttachmentSaveTool = async (
+  context: BuiltinToolRuntimeContext,
+  input: Record<string, unknown>,
+  dependencies: GmailAttachmentSaveDependencies = {},
+): Promise<ToolExecutionResult> => {
+  const args = AttachmentSchema.parse(input)
+  const userId = resolveGoogleActingUserId(context)
+  const credential = await (dependencies.credentialFor ?? credentialFor)(context, 'gmail.read', userId)
+  recordGoogleRead(context, credential.ownerUserId)
+  const accessToken = credential.credential.accessToken
+
+  const message = await (dependencies.getGmailMessage ?? getGmailMessage)(googleFetch, accessToken, args.messageId)
+  const named = message.attachments.find((attachment) => attachment.attachmentId === args.attachmentId)
+  if (named && named.sizeBytes > FETCHED_FILE_MAX_BYTES) throw tooLargeToSave(named.sizeBytes)
+  let bytes: Buffer
+  try {
+    bytes = await (dependencies.getGmailAttachment ?? getGmailAttachment)(googleFetch, accessToken, {
+      ...args,
+      maxBytes: FETCHED_FILE_MAX_BYTES,
+    })
+  } catch (error) {
+    if (error instanceof GoogleResponseTooLargeError) throw tooLargeToSave(named?.sizeBytes ?? null)
+    throw error
+  }
+  const part = named ?? listedPartOfSize(message.attachments, bytes.byteLength)
+
+  const { attachment } = await fileServiceFor(context.prisma).store({
+    attribution: attributionFromActorContext(context.actorContext),
+    body: Readable.from(bytes),
+    filename: part.filename,
+    mime: part.mimeType || 'application/octet-stream',
+    organizationId: context.channel.organizationId,
+    uploaderId: credential.ownerUserId,
+  })
+  return {
+    connectorUsage: {
+      calls: 1,
+      connectorType: 'storage',
+      metadata: { attachmentId: attachment.id, source: 'worker.gmail_attachment_save' },
+      operation: 'upload',
+      target: 'attachment',
+      unitType: 'bytes',
+      units: Number(attachment.sizeBytes),
+    },
+    inputSummary: `messageId=${args.messageId}`,
+    outputPreview: [
+      `Saved ${attachment.filename} (${attachment.mime}, ${attachment.sizeBytes} bytes) from the mailbox.`,
+      `attachment id=${attachment.id} — read it with attachment_read, or send it with send_message attachmentIds.`,
+    ].join('\n'),
+    toolName: 'gmail_attachment_save',
   }
 }
 

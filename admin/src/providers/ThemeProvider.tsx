@@ -12,9 +12,11 @@ import {
   evaluateOrganizationTheme,
   organizationThemeCss,
   type EvaluatedTheme,
+  customThemeCss, type UploadedTheme,
 } from '@nessie/schemas'
 import { useUpdatePreferences } from '../facades/auth/hooks'
 import { useCurrentOrganization } from '../facades/organization/hooks'
+import { useThemeSettings } from '../facades/organization/themes'
 import { useAuthSession } from './AuthSessionProvider'
 import { DEFAULT_THEME, resolveThemeChoice } from './theme-resolution'
 import { useTenantHost } from '../facades/team/tenant-host'
@@ -43,9 +45,11 @@ export type { Theme } from '../lib/theme-storage'
 
 type ThemeOption = {
   id: Theme
+  custom?: UploadedTheme
 }
 
 type ThemeContextValue = {
+  brand: UploadedTheme | null
   /** The palette in force, when an organisation theme is applied or previewed. */
   organizationTheme: EvaluatedTheme | null
   /**
@@ -58,6 +62,7 @@ type ThemeContextValue = {
   signInTheme: SignInTheme
   theme: Theme
   themes: readonly ThemeOption[]
+  followsDefault: boolean
 }
 
 const BUILT_IN_THEMES = [
@@ -134,6 +139,7 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
   const { me, sessionState } = useAuthSession()
   const { mutate: updatePreferences } = useUpdatePreferences()
   const { data: organization } = useCurrentOrganization()
+  const { data: themeSettings, isLoading: themesLoading } = useThemeSettings()
   // On a tenant hostname the organisation is known before anybody signs in, so
   // the palette is too. Everywhere else this resolves to nothing and the rest
   // of this file behaves exactly as it did.
@@ -180,25 +186,32 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
     serverChoice,
     signedIn,
     systemDark,
+    ...(signedIn ? { defaultChoice: themeSettings?.effectiveDefault,
+      availableCustomThemes: themeSettings?.themes.map((theme) => `custom:${theme.id}`) ?? [] } : {}),
   })
+
+  const customTheme = themeSettings?.themes.find((theme) => `custom:${theme.id}` === applied)
 
   const effective = preview ?? savedEvaluated
 
   useEffect(() => {
     if (typeof document === 'undefined') return
 
-    if (awaitingOrganization && preview === null) return
+    if ((awaitingOrganization || (signedIn && themesLoading)) && preview === null) return
 
-    writeOrganizationStyle(effective ? organizationThemeCss(effective) : null)
+    const css = customTheme ? customThemeCss(customTheme) : effective ? organizationThemeCss(effective) : null
+    writeOrganizationStyle(css)
     // The cache is the SAVED palette, never the draft: a preview is this
     // screen's, and a reload must come back to what the organisation actually
     // has. Written independently of the preview so that saving and reloading
     // without leaving the page still paints from cache.
-    writeOrganizationThemeCss(savedEvaluated ? organizationThemeCss(savedEvaluated) : null)
+    const cachedCss = customTheme ? customThemeCss(customTheme)
+      : savedEvaluated ? organizationThemeCss(savedEvaluated) : null
+    writeOrganizationThemeCss(cachedCss)
 
     document.documentElement.dataset.theme = applied
     writeAppliedTheme(applied)
-  }, [applied, awaitingOrganization, effective, preview, savedEvaluated])
+  }, [applied, awaitingOrganization, effective, preview, savedEvaluated, customTheme, signedIn, themesLoading])
 
   useEffect(() => {
     if (choice !== 'system' || typeof window === 'undefined') return undefined
@@ -218,7 +231,7 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
   useEffect(() => {
     if (!me || transferredTheme.current || serverChoice !== undefined) return
     const stored = readThemeChoice()
-    if (stored) {
+    if (stored && !stored.startsWith('custom:') && stored !== 'team-default') {
       transferredTheme.current = true
       updatePreferences({ theme: stored })
     }
@@ -232,25 +245,29 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
 
   const value = useMemo<ThemeContextValue>(
     () => ({
+      brand: signedIn && !themesLoading && preview === null ? customTheme ?? null : null,
       organizationTheme: effective,
       setPreview,
       setTheme,
       // An organisation palette has no counterpart on UOA's page, so hand it
       // the built-in of the same appearance — the pair `system` already uses.
-      signInTheme: applied === 'organization'
-        ? (effective?.colorScheme === 'light' ? 'daylight' : 'nebula')
-        : applied,
+      signInTheme: applied === 'organization' || applied.startsWith('custom:') || applied === 'team-default'
+        ? ((customTheme?.manifest.appearance ?? effective?.colorScheme) === 'light' ? 'daylight' : 'nebula')
+        : applied as SignInTheme,
       theme: choice,
-      themes: savedEvaluated
+      followsDefault: signedIn ? serverChoice === 'team-default' || serverChoice === undefined
+        : localChoice === 'team-default' || localChoice === null,
+      themes: [...(themeSettings?.themes.map((custom) => ({ id: `custom:${custom.id}` as Theme, custom })) ?? []), ...(savedEvaluated
         ? [
           {
             id: 'organization' as const,
           },
           ...BUILT_IN_THEMES,
         ]
-        : BUILT_IN_THEMES,
+        : BUILT_IN_THEMES)],
     }),
-    [applied, choice, effective, savedEvaluated, setTheme],
+    [applied, choice, effective, savedEvaluated, setTheme, themeSettings,
+      customTheme, serverChoice, localChoice, signedIn, themesLoading, preview],
   )
 
   return (

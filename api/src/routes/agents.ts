@@ -21,9 +21,9 @@ import {
 } from '@nessie/schemas'
 import { canReadSpace, readCanonicalAgentCore, writeCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
+import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { canAccessAttachment, isRelinkableAttachment } from '../services/attachments.js'
 import {
   cloneAgentRecord,
   createAgentRecord,
@@ -246,7 +246,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
         modelSubscriptionId,
         avatarAttachmentId: body.avatarAttachmentId ?? generatedAvatar?.avatarAttachmentId,
         avatarBackgroundColor: generatedAvatar?.avatarBackgroundColor,
-        effort: body.effort,
+        effort: body.effort, contextStrategy: body.contextStrategy,
         defaultRunCreditCap: body.defaultRunCreditCap,
         model: body.model,
         name: body.name,
@@ -569,6 +569,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
         agentId,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId ?? null,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },

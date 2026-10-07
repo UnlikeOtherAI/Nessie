@@ -2,7 +2,7 @@ import { loadConfig } from '@nessie/config'
 import {
   AgentAvatarBackgroundColorSchema,
   AgentAvatarStyleSchema,
-  AgentEffortSchema,
+  AgentEffortSchema, AgentContextStrategySchema,
   RunCreditLimitSchema,
   VoiceNameSchema,
 } from '@nessie/schemas'
@@ -84,6 +84,7 @@ const describeConfig = (
   `local inference binding: ${config.localInferenceBindingId ?? 'none'}`,
   `voice: ${config.voiceName ?? 'default'}`,
   `effort: ${config.effort ?? 'medium'}`,
+  `working context: ${config.contextStrategy ?? 'standard'}`,
   `default run credit budget: ${config.defaultRunCreditCap ?? 'not set'}`,
   `to-dos: ${config.todosEnabled ? 'on (built-in agents keep each requester’s inventory private in their own home)' : 'off'}`,
   `tool policy: ${describeToolPolicy(config.toolPolicy)}`,
@@ -164,6 +165,7 @@ const AgentUpdateInputSchema = z.object({
   modelSubscriptionId: z.string().uuid().nullable().optional(),
   localInferenceBindingId: z.string().uuid().nullable().optional(),
   effort: AgentEffortSchema.optional(),
+  contextStrategy: AgentContextStrategySchema.optional(),
   defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
   todosEnabled: z.boolean().optional(),
@@ -327,11 +329,14 @@ export const runAgentAvatarUpdateTool = async (
   const args = AgentAvatarUpdateInputSchema.parse(input)
   const member = await resolveActingMember(context)
 
+  // Found inside the run's team only, as the agent page finds it: another
+  // team's agent answers as a missing one.
   const agent = await updateAgentAvatar(
     context.prisma,
     args.agentId,
     {
       organizationId: member.organizationId,
+      teamId: member.teamId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },
@@ -456,6 +461,7 @@ export const runAgentAvatarGenerateTool = async (
     args.agentId,
     {
       organizationId: member.organizationId,
+      teamId: member.teamId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },

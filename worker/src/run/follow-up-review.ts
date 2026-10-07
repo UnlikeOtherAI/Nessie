@@ -43,13 +43,13 @@ export class CompletionReviewFormatError extends Error {
 }
 
 /**
- * The turns the person wrote: stored conversation and the run's own prompt.
- * A tool's pictures and a loop instruction are `user` turns too, but they are
- * not the request.
+ * The turns the person wrote: stored conversation, the run's own prompt, and a
+ * message they sent while it worked. A tool's pictures and a loop instruction
+ * are `user` turns too, but they are not the request.
  */
 const isPersonTurn: PersonTurnPredicate = (message) => {
   const adapter = providerInputAdapterOf(message)
-  return adapter === 'conversation' || adapter === 'direct_prompt'
+  return adapter === 'conversation' || adapter === 'direct_prompt' || adapter === 'steering_message'
 }
 
 /** Review evidence, not the agent's persona or unrelated recalled material. */

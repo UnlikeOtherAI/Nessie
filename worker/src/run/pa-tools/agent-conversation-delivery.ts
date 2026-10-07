@@ -86,7 +86,9 @@ export const wakeConversationAgent = async (
   }), { systemChannelType: destination.systemChannelType })
   const claim = await claimThreadRunOrPend(tx, {
     agentId: input.agentId, threadId: input.threadId,
-    pending: { actorContext, channelId: destination.id, interactive: false, messageId: input.messageId },
+    pending: {
+      actorContext, channelId: destination.id, interactive: false, messageId: input.messageId,
+    },
   })
   if (claim !== 'claimed') return claim
   const soleReader = isDelegatedSystemDmChannelType(destination.systemChannelType)

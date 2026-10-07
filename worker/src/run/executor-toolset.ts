@@ -80,7 +80,8 @@ export type ExecutorToolset = {
    */
   codingSessions: ExecutorCodingSessions | null
   descriptors: ToolSchemaDescriptor[]
-  dispatch: (toolName: string, args: Record<string, unknown>, providerToolCallId: string) => Promise<AgenticToolResult>
+  dispatch: (toolName: string, args: Record<string, unknown>, providerToolCallId: string,
+    options?: { signal?: AbortSignal; expiresBy?: Date }) => Promise<AgenticToolResult>
   handledNames: Set<string>
   /**
    * A local program's whole catalog, walked page by page through `mcp.tools`
@@ -375,7 +376,8 @@ export const buildExecutorToolset = async (
   const reachesBridge = (entry: ExecutorEntry | undefined, server: unknown): boolean =>
     entry !== undefined && typeof server === 'string' && entry.codingBridgeNames.has(server)
 
-  const dispatch: ExecutorToolset['dispatch'] = async (toolName, modelArgs, providerToolCallId) => {
+  const dispatch: ExecutorToolset['dispatch'] = async (toolName, modelArgs, providerToolCallId, options) => {
+    options?.signal?.throwIfAborted()
     if (codingSessions && isCodingSessionToolName(toolName)) {
       return codingSessions.execute(toolName, modelArgs, providerToolCallId)
     }
@@ -400,7 +402,7 @@ export const buildExecutorToolset = async (
     if (HOST_OUTPUT_OPERATION_KEYS.has(entry.operationKey) && reachesBridge(entry, args.server)) {
       return bridgeViaGenericPair(args)
     }
-    const outcome = await dispatchCommand(entry, toolName, args, providerToolCallId)
+    const outcome = await dispatchCommand(entry, toolName, args, providerToolCallId, { expiresBy: options?.expiresBy })
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
     return outcome.result
   }

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MODEL_TIER_LEVELS, type ModelTierChoice } from '../../../facades/inference-models/model-tiers'
@@ -16,6 +17,11 @@ type ModelTierLadderProps = {
   levels: readonly LevelDraft[]
   /** Absent renders the ladder read-only: a team that uses its organisation's. */
   onChange?: (index: number, next: LevelDraft) => void
+  /**
+   * One more line under a level, lined up with its name — the installation's
+   * estimate of what credits buy on it. Null leaves the row as it is.
+   */
+  renderExtra?: (row: { index: number; level: number; name: string }) => ReactNode
 }
 
 const asOption = (choice: ModelTierChoice): AgentModelOption => ({ ...choice, source: 'ledger' })
@@ -50,7 +56,7 @@ const METER_INDENT = 'pl-[35px]'
  * level's cost and meaning on the left so the administrator puts a model
  * where its price belongs.
  */
-export const ModelTierLadder = ({ choices, idPrefix, levels, onChange }: ModelTierLadderProps) => {
+export const ModelTierLadder = ({ choices, idPrefix, levels, onChange, renderExtra }: ModelTierLadderProps) => {
   const { t } = useTranslation('modelTiers')
   const options = (choices ?? []).map(asOption)
   const readOnly = !onChange
@@ -78,6 +84,7 @@ export const ModelTierLadder = ({ choices, idPrefix, levels, onChange }: ModelTi
         // names and prices. The level's own model always stays on its list.
         const available = options.filter((option) =>
           !levels.some((other, otherIndex) => otherIndex !== index && samePair(option, other.pair)))
+        const extra = renderExtra?.({ index, level, name }) ?? null
         const remove = draft.pair ? (
           <button
             aria-label={t('settings.removeLevel', { name })}
@@ -146,8 +153,11 @@ export const ModelTierLadder = ({ choices, idPrefix, levels, onChange }: ModelTi
                 className={`col-span-2 text-xs text-[color:var(--warning-text)] md:order-4 md:col-span-3 ${METER_INDENT}`}
                 role="status"
               >
-                {t('settings.modelUnavailable')}
+                {t(readOnly ? 'settings.modelUnavailableReadOnly' : 'settings.modelUnavailableNamed', { model: value?.displayName ?? '', name })}
               </p>
+            ) : null}
+            {extra ? (
+              <div className={`col-span-2 md:order-5 md:col-span-3 ${METER_INDENT}`}>{extra}</div>
             ) : null}
           </li>
         )

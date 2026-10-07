@@ -3,7 +3,10 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { DEEPCRM_CATALOG_ID, seedPublicConnectors } from '../src/db/seed-connectors.js'
+import { McpServerAuthConfigSchema, McpTransportConfigSchema } from '@nessie/schemas'
+import { MANAGED_PRODUCT_SLUGS } from '@nessie/mcp-manage'
+
+import { DEEPCRM_CATALOG_ID, seedPublicConnectors, XERO_CATALOG_ID } from '../src/db/seed-connectors.js'
 
 type UpsertArgs = {
   where: { id: string }
@@ -52,7 +55,7 @@ test('seedPublicConnectors publishes deep.agent crawl as the web scanning templa
 
   const result = await seedPublicConnectors(prisma)
 
-  assert.equal(result.seeded, 3)
+  assert.equal(result.seeded, 4)
   const crawl = upserts.find(
     (entry) => entry.where.id === 'b0c7e6d2-7e2a-4f1a-9c3e-000000000002',
   )
@@ -108,4 +111,64 @@ test('a configured DeepCRM endpoint replaces the catalog URL and leaves the team
     transport: 'http', url: 'https://crm.example.com/mcp', statelessMcp: true,
   })
   assert.deepEqual(instanceWrites, [])
+})
+
+/**
+ * Scopes outside the existing Xero connector catalog: anything that pays,
+ * moves money, journals, runs payroll or reads bank feeds, and the broad
+ * `accounting.transactions` scope that grants payments with invoices.
+ * Written out here rather than imported, so the seed cannot quietly agree
+ * with itself.
+ */
+const NEVER_REQUESTED = [
+  /^accounting\.payments(\.read)?$/,
+  /^accounting\.banktransactions(\.read)?$/,
+  /^accounting\.manualjournals(\.read)?$/,
+  /^accounting\.transactions(\.read)?$/,
+  /^accounting\.settings$/,
+  /^payroll\./,
+  /^bankfeeds/,
+  /^finance\./,
+  /^paymentservices/,
+]
+
+test('the seed writes exactly one Xero entry: first-party, static OAuth, no client, no payment scope', async () => {
+  const { prisma, upserts } = makePrismaStub()
+  await seedPublicConnectors(prisma)
+
+  const xero = upserts.filter((entry) => entry.where.id === XERO_CATALOG_ID || entry.create.name === 'xero')
+  assert.equal(xero.length, 1, 'exactly one Xero entry')
+  const [entry] = xero
+  assert.ok(entry)
+  assert.equal(entry.create.organizationId, null, 'instance-wide')
+  assert.equal(entry.create.ownerUserId, null)
+  for (const write of [entry.create, entry.update]) {
+    assert.equal(write.name, 'xero')
+    assert.equal(write.label, 'Xero')
+    assert.equal(write.visibility, 'public')
+    assert.equal(write.status, 'published')
+    assert.equal(write.locked, false)
+    assert.equal(write.authMethod, 'oauth2')
+    assert.deepEqual(write.defaultTransportConfig, { transport: 'first_party', provider: 'xero' })
+    assert.equal(McpTransportConfigSchema.safeParse(write.defaultTransportConfig).success, true)
+    const auth = McpServerAuthConfigSchema.parse(write.authConfig)
+    assert.equal(auth.method, 'oauth2')
+    if (auth.method !== 'oauth2') continue
+    assert.equal(auth.authorizationUrl, 'https://login.xero.com/identity/connect/authorize')
+    assert.equal(auth.tokenUrl, 'https://identity.xero.com/connect/token')
+    assert.equal(auth.resourceIndicator, false)
+    assert.equal(auth.clientSource, 'operator_or_instance')
+    // The client comes from the operator or the person's own app, never a row every member can read.
+    assert.equal('clientId' in (write.authConfig as object), false)
+    assert.equal('clientSecret' in (write.authConfig as object), false)
+    assert.deepEqual(auth.scopes, [
+      'openid', 'profile', 'email', 'offline_access',
+      'accounting.invoices', 'accounting.contacts', 'accounting.attachments', 'accounting.settings.read',
+    ])
+    for (const scope of auth.scopes) {
+      assert.equal(NEVER_REQUESTED.some((forbidden) => forbidden.test(scope)), false, `${scope} is never requested`)
+    }
+  }
+  // An ordinary catalogue app, connected through the App Store, not a product-managed one.
+  assert.equal((MANAGED_PRODUCT_SLUGS as readonly string[]).includes('xero'), false)
 })

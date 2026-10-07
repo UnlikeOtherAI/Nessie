@@ -35,6 +35,36 @@ The base URL and credential are unchanged: the configured Ledger base URL has
 its path rewritten to the service id, and the same Ledger app key authenticates
 it. An agent's own model selection still outranks the deployment default.
 
+### Ledger's UOA reservation credential
+
+Product-bound paid requests also require a dedicated UOA-issued Ledger runtime
+key for `nessie` in **Ledger's** `UOA_LEDGER_RUNTIME_KEYS_JSON`. This is separate
+from Nessie's `lk_` caller key and its customer billing credentials. A UOA
+superuser provisions it through
+`POST /internal/admin/billing/ledger-runtime-keys`, pinned to product `nessie`,
+the exact Ledger audience, and Nessie's configured UOA source domain. Install
+the returned-once secret only in Ledger's backend secret configuration,
+preserving the other products' entries, and reload that service's configuration.
+Never place it in Nessie's environment, a repository, or logs.
+
+An absent or malformed binding refuses the request before provider dispatch
+with HTTP 503 and `Ledger reservation runtime key is unavailable for nessie`
+or `Ledger reservation runtime keys are misconfigured`. Nessie surfaces this
+as a billing connection configuration problem requiring the service
+administrator; changing the model or retrying cannot repair it. A successful
+model catalogue fetch does not prove this paid admission path works: verify a
+live model test after provisioning.
+
+Ledger also refuses unsupported prepaid admission with HTTP 503 and
+`UOA requires a provable prepaid cost bound`, or unsupported DeepSeek requests
+and missing or expired tariff evidence with `DeepSeek paid dispatch requires
+current verified tariff and bounded text-chat evidence`. These exact service
+refusals terminalize as `billing_configuration` and require administrator
+repair of the hosted billing setup. Nessie preserves the refusal without
+spending model retries; other service HTTP 503 responses remain retryable.
+An account's credit balance alone does not establish its UOA funding mode or
+prove that a selected hosted route has a supported prepaid cost bound.
+
 The service id also selects the connector's reasoning dialect: Ledger's
 `deepseek` service is spoken to in DeepSeek's wire contract and its `alibaba`
 service (Alibaba Cloud Model Studio, DashScope) in DashScope's, while every

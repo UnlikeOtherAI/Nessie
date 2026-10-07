@@ -6,6 +6,7 @@ import { createDesignerToolCatalog } from '../src/services/designer-tool-catalog
 
 import {
   buildDesignerSystemPrompt,
+  DESIGNER_QUICK_SETUP_DIRECTIVE,
   DESIGNER_TOOLS,
   type DesignerChatInput,
 } from '../src/services/designer-prompt.js'
@@ -174,4 +175,31 @@ test('the current designer page limits the assistant to controls a person can re
     rendered,
     /Only call a control-changing tool when[\s\S]*current page lists that/,
   )
+})
+
+/**
+ * Simple setup's "Suggest a setup" is a mode the screen is in. The directive
+ * rides on the flag alone: the same description without it adds nothing, and
+ * nothing in the message can switch it on.
+ */
+test('the quick-setup directive is added only when the client says it is in Simple setup', () => {
+  const plain = prompt()
+  assert.equal(plain.includes(DESIGNER_QUICK_SETUP_DIRECTIVE), false)
+  assert.doesNotMatch(plain, /Simple setup/)
+  assert.equal(prompt({ quickSetup: false }).includes(DESIGNER_QUICK_SETUP_DIRECTIVE), false)
+
+  const quick = prompt({ quickSetup: true })
+  assert.ok(quick.endsWith(DESIGNER_QUICK_SETUP_DIRECTIVE), 'the directive closes this turn’s instructions')
+  assert.ok(quick.startsWith(plain), 'everything else is the ordinary prompt, unchanged')
+})
+
+test('the quick-setup directive asks for the whole draft, the cheapest capable model and the web question', () => {
+  const directive = DESIGNER_QUICK_SETUP_DIRECTIVE.replace(/\s+/g, ' ')
+  assert.match(directive, /without asking a question unless the description is unusable/)
+  assert.match(directive, /Set a short name and a role, and write the agent's instructions/)
+  assert.match(directive, /lowest offered model that can do the work/)
+  assert.match(directive, /cheapest first/)
+  assert.match(directive, /web_search, web_fetch and http_fetch on only if the work needs public or current information/)
+  assert.match(directive, /Change no other tool/)
+  assert.match(directive, /at most two sentences what you chose and why/)
 })

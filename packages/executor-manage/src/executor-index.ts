@@ -3,6 +3,7 @@ import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { executorSharingVisibility } from './executor-shared-access.js'
 import { recordFromRow } from './executor-inventory-record.js'
+import { executorViewerAccess, executorViewerAccessInclude } from './executor-viewer-access.js'
 import { isOrganizationManager, requireHumanActor } from './executor-access.js'
 import { expireStaleExecutorHeartbeats } from './executor-liveness.js'
 
@@ -56,7 +57,10 @@ const readExecutors = async (
   ] } : {}
   const read = prisma.executor.findMany({
     where: query ? { AND: [where, boundary] } : where,
-    include: { teamAccess: { select: { everyone: true } }, _count: { select: { projectAccess: true } } },
+    include: {
+      teamAccess: { select: { everyone: true } }, _count: { select: { projectAccess: true } },
+      ...executorViewerAccessInclude(userId),
+    },
     orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
     ...(query ? { take: resolvePageLimit(query.limit) + 1 } : {}),
   })
@@ -67,11 +71,19 @@ const readExecutors = async (
   return { rows, total, userId }
 }
 
+type ReadRow = Awaited<ReturnType<typeof readExecutors>>['rows'][number]
+
+// A list is always read for one person, so every row says how that person reaches it.
+const listRecord = (row: ReadRow, userId: string | undefined) => ({
+  ...recordFromRow(row, userId),
+  ...(userId ? { viewerAccess: executorViewerAccess(row, userId) } : {}),
+})
+
 export const listVisibleExecutors = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, now = new Date(),
 ) => {
   const result = await readExecutors(prisma, actor, now)
-  return result.rows.map((row) => recordFromRow(row, result.userId))
+  return result.rows.map((row) => listRecord(row, result.userId))
 }
 
 export const listExecutorIndex = async (
@@ -81,5 +93,5 @@ export const listExecutorIndex = async (
   const result = await readExecutors(prisma, actor, now, query)
   const page = buildPage({ rows: result.rows, total: result.total, limit: resolvePageLimit(query.limit),
     direction: query.direction, hasCursor: Boolean(query.cursor) })
-  return { meta: page.meta, data: page.data.map((row) => recordFromRow(row, result.userId)) }
+  return { meta: page.meta, data: page.data.map((row) => listRecord(row, result.userId)) }
 }

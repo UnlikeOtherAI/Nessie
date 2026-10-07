@@ -1,0 +1,46 @@
+import type { PrismaClient } from '@prisma/client'
+import { reserveRootToolCall, settleRootToolCall } from '@nessie/team-admin'
+import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
+
+/** One pre-effect allowance/deadline/settlement path shared by main and inline tools. */
+export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
+  rootRunId: string; runId: string; toolCallId: string; child?: boolean;
+  activeMs?: number; orchestration?: boolean; signal?: AbortSignal
+}, work: (signal: AbortSignal, expiresBy?: Date) => Promise<T>): Promise<T> => {
+  input.signal?.throwIfAborted()
+  const reservation = await reserveRootToolCall(prisma, input).catch(rethrowRootBudgetAdmission)
+  // Cached effect-ledger outcomes return before this boundary. A duplicate reservation
+  // alone never proves that repeating the operation is free or safe after a crash.
+  if (reservation.replay) throw new Error('Root tool reservation replay requires its durable cached outcome')
+  const controller = new AbortController()
+  const forwardAbort = () => controller.abort(input.signal?.reason)
+  input.signal?.addEventListener('abort', forwardAbort, { once: true })
+  // Reservation awaits database locks; cancellation may already have happened while waiting.
+  if (input.signal?.aborted) forwardAbort()
+  const expiresBy = reservation.orchestration ? undefined : new Date(Date.now() + reservation.maxActiveMs)
+  const timer = expiresBy ? setTimeout(() => controller.abort(new Error('Shared root tool active-time limit reached')),
+    reservation.maxActiveMs) : null
+  let rejectAbort: () => void = () => undefined
+  const abort = new Promise<never>((_resolve, reject) => {
+    rejectAbort = () => reject(controller.signal.reason ?? new Error('Tool execution aborted'))
+    controller.signal.addEventListener('abort', rejectAbort, { once: true })
+  })
+  const startedAt = Date.now()
+  try {
+    controller.signal.throwIfAborted()
+    const result = await Promise.race([work(controller.signal, expiresBy), abort])
+    controller.signal.throwIfAborted()
+    await settleRootToolCall(prisma, { ...input, status: 'confirmed',
+      activeMs: reservation.orchestration ? 0 : Date.now() - startedAt })
+    return result
+  } catch (error) {
+    // Cancellation of a client wait is not proof of external effect completion.
+    await settleRootToolCall(prisma, { ...input, status: 'unknown',
+      activeMs: reservation.orchestration ? 0 : Date.now() - startedAt })
+    throw error
+  } finally {
+    if (timer) clearTimeout(timer)
+    input.signal?.removeEventListener('abort', forwardAbort)
+    controller.signal.removeEventListener('abort', rejectAbort)
+  }
+}

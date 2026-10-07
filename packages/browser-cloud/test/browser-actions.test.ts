@@ -3,26 +3,31 @@ import { test } from 'node:test'
 
 import { actInBrowser, observeBrowser, renderObservation } from '../src/browser-actions.js'
 import { createBrowserbaseClient } from '../src/browserbase-client.js'
-import type { CdpClient } from '../src/cdp-client.js'
+import { __testing as secureEntry } from '../src/secure-entry.js'
+import type { BrowserPageClient } from '../src/target-page.js'
 
 type Call = { method: string; params: Record<string, unknown> }
 
+/** Nothing entered in this browser: the scrub every observation takes, unchanged text out. */
+const NO_ENTRIES = { scrub: (text: string) => text }
+
 const fakeCdp = (
   responses: Record<string, Record<string, unknown>> = {},
-): { cdp: CdpClient; calls: Call[] } => {
+  passwordFields: readonly number[] = [],
+): { cdp: BrowserPageClient; calls: Call[]; asked: number[] } => {
   const calls: Call[] = []
-  const cdp: CdpClient = {
+  const asked: number[] = []
+  const cdp: BrowserPageClient = {
     call: async (method, params = {}) => {
       calls.push({ method, params })
       return responses[method] ?? {}
     },
-    pageSessionId: () => 'session-1',
-    attachToPage: async () => 'session-1',
-    targets: async () => [],
-    close: () => {},
-    closed: Promise.resolve(),
+    isPasswordField: async (backendNodeId) => {
+      asked.push(backendNodeId)
+      return passwordFields.includes(backendNodeId)
+    },
   }
-  return { cdp, calls }
+  return { cdp, calls, asked }
 }
 
 const axNode = (id: number, role: string, name: string, value?: string) => ({
@@ -46,7 +51,7 @@ test('observe maps the accessibility tree to node ids the model can act on', asy
     },
   })
 
-  const observation = await observeBrowser(cdp)
+  const observation = await observeBrowser(cdp, NO_ENTRIES)
 
   assert.equal(observation.url, 'https://example.com/login')
   assert.equal(observation.title, 'Login')
@@ -62,7 +67,7 @@ test('observe caps the tree so one page cannot flood the context window', async 
   const nodes = Array.from({ length: 250 }, (_, index) => axNode(index + 1, 'link', `L${index}`))
   const { cdp } = fakeCdp({ 'Accessibility.getFullAXTree': { nodes } })
 
-  const observation = await observeBrowser(cdp)
+  const observation = await observeBrowser(cdp, NO_ENTRIES)
 
   assert.equal(observation.nodes.length, 200)
   assert.equal(observation.truncated, true)
@@ -76,7 +81,7 @@ test('observe drops nodes with nothing readable rather than spending tokens on t
     },
   })
 
-  const observation = await observeBrowser(cdp)
+  const observation = await observeBrowser(cdp, NO_ENTRIES)
 
   assert.deepEqual(observation.nodes.map((node) => node.nodeId), [2])
 })
@@ -87,9 +92,49 @@ test('observe includes a screenshot only when asked', async () => {
     'Page.captureScreenshot': { data: 'AAAA' },
   })
 
-  const withShot = await observeBrowser(cdp, { includeScreenshot: true })
+  const withShot = await observeBrowser(cdp, { ...NO_ENTRIES, includeScreenshot: true })
   assert.equal(withShot.screenshotBase64, 'AAAA')
   assert.ok(calls.some((call) => call.method === 'Page.captureScreenshot'))
+})
+
+// Secure entry: Chrome's own report for a password field is not trusted, and
+// only nodes that carry a value are asked about, all at once.
+test('observe withholds a password field’s value whatever the accessibility tree reports', async () => {
+  const { cdp, asked } = fakeCdp({
+    'Accessibility.getFullAXTree': {
+      nodes: [
+        axNode(21, 'textbox', 'Username', 'pat'),
+        axNode(22, 'textbox', 'Password', 'hunter22-in-the-clear'),
+        axNode(23, 'button', 'Sign in'),
+      ],
+    },
+  }, [22])
+
+  const observation = await observeBrowser(cdp, NO_ENTRIES)
+
+  assert.deepEqual(observation.nodes, [
+    { nodeId: 21, role: 'textbox', name: 'Username', value: 'pat' },
+    { nodeId: 22, role: 'textbox', name: 'Password', value: '' },
+    { nodeId: 23, role: 'button', name: 'Sign in', value: '' },
+  ])
+  assert.deepEqual(asked.sort(), [21, 22], 'the button carries no value and is not asked about')
+  assert.equal(renderObservation(observation).includes('hunter22'), false)
+})
+
+test('observe scrubs names and values before the byte bound, so no prefix of an entry survives', async () => {
+  const canary = 'Canary-0f4c2a5e-77d1-4f0e-9a2e-3d5b1c9e8f00'
+  // A mirroring page: the value lands right where the 256-byte bound would cut it.
+  const name = `${'You typed: '.padEnd(240, '.')}${canary}`
+  const { cdp } = fakeCdp({
+    'Accessibility.getFullAXTree': { nodes: [axNode(31, 'StaticText', name, canary)] },
+  })
+
+  const observation = await observeBrowser(cdp, { scrub: secureEntry.scrubberFor([canary]) })
+  const rendered = renderObservation(observation)
+
+  assert.equal(rendered.includes('Canary-0f4c'), false, rendered)
+  assert.match(observation.nodes[0]?.name ?? '', /\[secure entry\]$/u)
+  assert.equal(observation.nodes[0]?.value, '[secure entry]')
 })
 
 test('click scrolls the node into view, then presses and releases at its centre', async () => {

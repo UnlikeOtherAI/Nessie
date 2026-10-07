@@ -17,7 +17,7 @@ import {
   PreparedExecutorWorkspacePromotionSchema,
 } from '../contracts/executors.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { announceClosedExecutorReviewCards } from '../services/agent-card-executor-review.js'
+import { announceClosedAgentCards } from '../services/agent-card-closed-announce.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { requireFreshExecutorVerification } from './executor-fresh-verification.js'
 import { sendExecutorError } from './executor-route-errors.js'
@@ -145,7 +145,7 @@ export const registerExecutorWorkspacePromotionRoutes = (
         resourceId: confirmed.promotionId,
         resourceType: 'executor_workspace_promotion',
       })
-      await announceClosedExecutorReviewCards(deps, closedReviewCards)
+      await announceClosedAgentCards(deps, closedReviewCards)
       return createApiResponse(confirmed)
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -172,7 +172,7 @@ export const registerExecutorWorkspacePromotionRoutes = (
         resourceId: rejected.promotionId,
         resourceType: 'executor_workspace_promotion',
       })
-      await announceClosedExecutorReviewCards(deps, rejected.closedReviewCards)
+      await announceClosedAgentCards(deps, rejected.closedReviewCards)
       return createApiResponse({ rejected: true })
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply

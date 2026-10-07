@@ -47,8 +47,14 @@ Pairing is not a setting a person types and not a per-person account:
    the destination (`knowledge:<agentId>` from the view, `channel:<id>` from a
    run, which also names its `runId`) and the exact body hash. An edit's
    fence carries Nessie's service token (`X-Nessie-Memory-Maintenance`)
-   instead. Outbound calls go through the pinned `safeFetch` transport and
-   never follow a redirect.
+   instead. Its signed `organizationId` and `teamId` are the original
+   cohort's external UOA references, never the local team UUID. The service
+   token also binds `endpoint: fence`, the review/epoch event and exact body
+   hash. Missing cohort ownership is refused before signing; sibling teams
+   cannot share a fence just because their review IDs coincide. The original
+   sources, cohort, window and epoch are preserved into admission. Nessie
+   sends no `seal` or source-`maintain` request. Outbound calls go through the
+   pinned `safeFetch` transport and never follow a redirect.
 
 **Check connection** (`POST /api/memory/connection/check`) makes one read
 (`health`, `memory.read`) and one write (`writeHealth`, `memory.write`) round
@@ -104,10 +110,32 @@ Removing a person from a source removes its memories from their view.
 - **Correct** (`POST …/memories/:revisionId/revisions`): the person's text
   is saved as a draft revision of the version they read — a fence, then
   `admit` with `expectedRevisionId` — whose admission authority is unverified
-  and never activates; the version in use stays in use.
+  and never activates; the version in use stays in use. So does the thought
+  the memory was admitted from, which keeps giving thought recall that same
+  wording: anything that ever activates a correction must change the thought
+  in the same step.
 - **Forget** (`POST …/memories/:revisionId/forget`): the whole record, every
-  version, for everyone it was kept for. Copies already said in a
-  conversation stay there; nothing follows a legitimate share.
+  version, for everyone it was kept for — and the Nessie thought it was
+  admitted from. What an agent learns is a thought first and a record named
+  by it (`nessie-thought:<id>`, `thoughtRecordId`) second, and thought recall
+  runs whether the agent's switch is on or off, so forgetting only the record
+  left the agent recalling what the person was told it forgot. The thought
+  goes first (`forgetThoughtOfRecord`), retired as a superseded thought is:
+  `deleted_at` takes it out of recall, deduplication, merging and admission,
+  and `remember_admission: forgotten` says why. Then the record is forgotten.
+  If the service does not answer, the agent knows less than the view shows,
+  never more, and pressing Forget again finishes it; the other order could
+  leave the service saying "forgotten" while recall still served the text,
+  with no record left to lead back to the thought. Only a thought of the
+  person's organisation and team that was handed to the service is retired:
+  shared records retire only that agent's thought; personal records retire
+  only a thought learned for that person in the same agent cohort. A string
+  card slot belongs to the global personal cohort and may have been learned
+  by another agent; other personal thoughts remain bound to their learning agent. Malformed thought identifiers retire no local thought,
+  and only after the check below allows the forget; a memory whose thought is
+  already gone, or that names none, is forgotten in the service alone. Copies
+  already said in a conversation stay there; nothing follows a legitimate
+  share.
 
 Who may correct or forget (`memoryCohortWritable`): a person's own personal
 memory — team-wide or this agent's — is theirs; a memory kept for the team
@@ -239,6 +267,21 @@ one callback; use reports are never awaited.
 
 ## Tests
 
+Run `DATABASE_URL=… pnpm exec turbo run test:remember-protocol --filter=@nessie/memory
+--filter=@nessie/worker --filter=@nessie/api --concurrency=2`, with `TZ=UTC` and the
+hosted-mode test encryption ring from the testing standard. The gate builds all
+dependencies and runs the worker database fixtures before the API fixtures.
+
+`packages/memory/test/remember-maintenance.test.ts` verifies the actual RSA
+signature and exact external team/body binding, and rejects missing or malformed
+team ownership before any request. The API and worker maintenance protocol
+tests make both stand-ins refuse wrong/missing team claims, changed bodies and
+forged signatures; each fence is keyed by its full cohort, review, epoch and window.
+The route and consolidation database tests retain original source lineage and
+prove the signed external team differs from local database ownership. These are
+local protocol proofs; Remember's receiver/database isolation and production
+learning require their own verification.
+
 `api/test/agent-memories-routes.test.ts` drives every route against a
 memory-service stand-in (`api/test/remember-stub.ts`) that verifies Nessie's
 signed requests and calls the source callback back with its own signed proof,
@@ -246,6 +289,14 @@ the way Remember does. `api/test/agent-memories-team-boundary-db.test.ts`
 proves, through the real gate on a database, that Team B's readable places
 hold nothing of Team A and that Team A's memory is absent from the view in
 Team B — even from a service that returns it — while present in Team A.
+`api/test/agent-memories-forget-db.test.ts` files a learned thought, admits it
+through the worker's admission, forgets it through the route as a person with
+the Save authority (after refusing one without it) and asks the one recall
+entry point: nobody in the room recalls it afterwards, while a memory learned
+beside it is still recalled; a forget the service
+does not finish leaves the thought out of recall and is finished by pressing
+again; a memory whose thought is gone or that names none is still forgotten;
+and another team's thought is never retired.
 `worker/test/db/memory-learned-recall.test.ts` drives learned recall and
 admission through the real recall entry point and consolidation job against a
 stand-in (`worker/test/db/remember-fixture.ts`) that can return everything:
@@ -255,3 +306,25 @@ thought would and never reaches another team; admission sends scope keys and
 the card slot behind a fence, and a failed one is retried by the next run;
 recall proceeds when the service is slow; and without the connection or with
 the switch off nothing changes.
+
+### Published learning from the Agent Store
+
+An install that selects learned memories files the published text under its new
+agent, in its selected team. A shared agent uses the team audience; a private
+agent uses its own home conversation. Every seed records
+`memory_origin: agent_store_install`, its kind and the listing/version/item
+references. It carries no private conversation lineage. Seeds are restricted to
+the installed agent for recall, so two installations remain independent.
+
+The install stores `includeLearned`: declining this group persists through
+**Load the rest**. Retry is the installer's action on their own agent. A partial
+failure does not undo the install. Source-item identity is unique per installed
+agent, including retired thoughts, so retry neither duplicates nor resurrects
+forgotten learning. The origin's loaded count includes forgotten seeds as
+previously filed, rather than suggesting they are waiting to be restored.
+
+Admission uses the existing learning grant and the installer's next run. A seed
+without message sources supplies one artifact source: the published item, rooted
+in its version, under the seed's current audience scope. The ordinary source
+callback still verifies the cohort, run and source scope; publication creates no
+new grant. Other thoughts without message sources remain inadmissible.

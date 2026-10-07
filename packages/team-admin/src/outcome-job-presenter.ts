@@ -1,3 +1,4 @@
+import { getGoal } from './goal-service.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
@@ -179,6 +180,8 @@ export const getOutcomeJobRecord = async (
     ...(revision.approvedByUserId ? { approvedByUserId: revision.approvedByUserId } : {}),
     ...(revision.approvedAt ? { approvedAt: revision.approvedAt.toISOString() } : {}),
     createdAt: revision.createdAt.toISOString() } : undefined
+  const goal = job.goalMetadata ? await getGoal(prisma, context, { kind: 'outcome_job', id: job.id }) : null
+  const assignmentUnavailable = goal !== null && goal.criteria.length === 0
   return OutcomeJobRecordSchema.parse({
     id: job.id, organizationId: job.organizationId, requesterUserId: job.requesterUserId,
     originThreadId: job.originThreadId, ...(job.rootRunId ? { rootRunId: job.rootRunId } : {}),
@@ -186,9 +189,10 @@ export const getOutcomeJobRecord = async (
     ...(job.savedAt ? { savedAt: job.savedAt.toISOString() } : {}),
     ...(job.projectId ? { projectId: job.projectId } : {}),
     ...(job.taskId ? { taskId: job.taskId } : {}),
-    title: job.title, outcome: job.outcome, status: job.status,
-    ...(setup ? { setup } : {}),
-    accessBlocks: visibleBlocks.map((block) => ({ id: block.id, agentId: block.agentId,
+    title: assignmentUnavailable ? goal!.objective : job.title,
+    outcome: assignmentUnavailable ? goal!.objective : job.outcome, status: job.status,
+    ...(setup && !assignmentUnavailable ? { setup } : {}),
+    accessBlocks: (assignmentUnavailable ? [] : visibleBlocks).map((block) => ({ id: block.id, agentId: block.agentId,
       ...(block.runId ? { runId: block.runId } : {}),
       ...(block.delegationId ? { delegationId: block.delegationId } : {}),
       operation: block.operation, resourceRef: block.resourceRef,
@@ -198,12 +202,14 @@ export const getOutcomeJobRecord = async (
       createdAt: block.createdAt.toISOString(),
       ...(block.resolvedAt ? { resolvedAt: block.resolvedAt.toISOString() } : {}),
     })),
-    artifacts, profileDetails,
+    artifacts: assignmentUnavailable ? [] : artifacts, profileDetails: assignmentUnavailable ? [] : profileDetails,
     ...(ordinaryLead ? { teamHref: `/admin/agents/${ordinaryLead.id}?tab=sub-agents${job.savedLeadAgentId || !job.rootRunId
       ? '' : `&job=${encodeURIComponent(job.rootRunId)}`}` } : {}),
-    canFinish: ['planning', 'working', 'needs_access'].includes(job.status)
+    ...(goal ? { goal } : {}),
+    canFinish: !job.goalMetadata && ['planning', 'working', 'needs_access'].includes(job.status)
       && (!job.currentSetupRevisionId || Boolean(job.approvedSetupRevisionId)),
-    canSaveTeam: Boolean(setupReadable && job.approvedSetupRevisionId && !job.savedLeadAgentId && members.length
+    canSaveTeam: Boolean(!assignmentUnavailable && setupReadable && job.approvedSetupRevisionId
+      && !job.savedLeadAgentId && members.length
       && canEditTeam && routesMatch),
     canStop: !['completed', 'stopped'].includes(job.status),
     createdAt: job.createdAt.toISOString(), updatedAt: job.updatedAt.toISOString(),

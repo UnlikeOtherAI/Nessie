@@ -9,8 +9,8 @@ import {
   OrganizationSummarySchema,
   UpdateOrganizationRequestSchema,
 } from '@nessie/schemas'
+import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { canAccessAttachment, isRelinkableAttachment } from '../services/attachments.js'
 import {
   renameUoaOrganization,
   resolveUoaRosterTeam,

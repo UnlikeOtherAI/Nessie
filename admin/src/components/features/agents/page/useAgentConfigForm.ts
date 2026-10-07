@@ -12,7 +12,9 @@ import type { AgentModelFundingSchema } from '@nessie/schemas'
 import { useAssignAgentModelFunding } from '../../../../facades/agents/model-funding'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { findModelOption, modelOptionSource } from '../designer/model-options'
+import { modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
+import { capabilityOptions } from '../setup/capability-options'
 import { modelCatalogErrorWords } from './model-catalog-error'
 import { saveBlockedReason } from '../designer/save-readiness'
 import { useAgentDesigner } from '../designer/useAgentDesigner'
@@ -36,6 +38,7 @@ type AgentConfigFormInput = {
 // protected grants), so the form never sends a policy it did not change.
 const SAVED_FIELDS = [
   'effort',
+  'contextStrategy',
   'localInferenceHostId',
   'localManifestDigest',
   'model',
@@ -82,15 +85,11 @@ export const useAgentConfigForm = ({
   // on an ordinary model and its Model field becomes the local doorway later.
   const modelOptions = useMemo<AgentModelOption[]>(
     () => (modelOnly
-      ? (allModelOptions ?? []).filter((option) => option.source === 'subscription'
-        || (option.model === agent?.model && option.provider === agent?.provider))
-        .map((option) => option.source === 'subscription' ? option : {
-          ...option, selectionDisabled: !agent?.systemManaged || !funding?.canRevoke,
-        })
+      ? modelFundingOptions(allModelOptions ?? [], agent, funding)
       : isEdit
       ? allModelOptions ?? []
       : (allModelOptions ?? []).filter((option) => modelOptionSource(option) !== 'local')),
-    [allModelOptions, isEdit, modelOnly, agent?.model, agent?.provider, agent?.systemManaged, funding?.canRevoke],
+    [allModelOptions, isEdit, modelOnly, agent, funding],
   )
   // The organisation's simple choices, when they are on. They only shape what
   // is offered and how it is named — availability stays the one authorization
@@ -101,19 +100,27 @@ export const useAgentConfigForm = ({
     () => choosableModelOptions(modelOptions, modelTiers),
     [modelOptions, modelTiers],
   )
+  // The levels in force whether or not the picker is restricted to them: what
+  // Simple setup offers, as the choices this person may actually make here.
+  const modelLadder = modelOnly ? undefined : tiersQuery.data?.ladder
+  const capabilityChoices = useMemo(
+    () => capabilityOptions(modelLadder ?? [], modelOptions),
+    [modelLadder, modelOptions],
+  )
 
   const initialState = useMemo<Partial<AgentFormState> | undefined>(() => {
     if (!agent) return initialVisibility ? { visibility: initialVisibility } : undefined
     return {
       effort: agent.effort ?? 'medium',
+      contextStrategy: agent.systemManaged ? 'standard' : agent.contextStrategy ?? 'standard',
       localInferenceHostId: '',
       localManifestDigest: '',
-      model: (modelOnly ? funding?.current?.model ?? agent.model : agent.model) ?? '',
+      model: (modelOnly ? funding?.current?.model ?? funding?.sharedDefault?.model ?? agent.model : agent.model) ?? '',
       // Which linked account the agent already spends, so an edit that never
       // touches the model cannot re-point it at another one.
       modelSubscriptionId: (modelOnly ? funding?.current?.modelSubscriptionId : agent.modelSubscriptionId) ?? '',
       name: agent.name,
-      provider: (modelOnly ? funding?.current?.provider ?? agent.provider : agent.provider) ?? '',
+      provider: (modelOnly ? funding?.current?.provider ?? funding?.sharedDefault?.provider ?? agent.provider : agent.provider) ?? '',
       role: agent.role,
       defaultRunCreditCap: agent.defaultRunCreditCap ?? '',
       speakingStyle: coreDocuments?.find((document) => document.role === 'working_rules')?.markdown
@@ -141,11 +148,13 @@ export const useAgentConfigForm = ({
   // never asked to pick one. Lead with the catalogue's first model-service
   // entry — never the picker's first row, which is the person's own plan: a
   // default nobody chose must not spend somebody's personal subscription.
-  // With simple choices on that entry is the lowest choice, so the default is
-  // also the cheapest thing the organisation offers — and it waits for the
-  // choices to arrive, or a new agent would start on a model they hide.
+  // Where levels are set, that entry is the lowest level offered, whether or
+  // not the picker is restricted to them: the default is the cheapest thing
+  // the organisation names — and it waits for the levels to arrive, or a new
+  // agent would start on a model they hide.
   const { setModelSelection, setVisibility, dispatch } = actions
-  const leadingModel = choosableModels.find((option) => modelOptionSource(option) === 'ledger')
+  const leadingModel = capabilityChoices[0]?.option
+    ?? choosableModels.find((option) => modelOptionSource(option) === 'ledger')
     ?? choosableModels[0]
   const tiersSettled = !tiersQuery.isLoading
   useEffect(() => {
@@ -228,6 +237,7 @@ export const useAgentConfigForm = ({
         const saved = await updateAgent.mutateAsync({
           agentId: agent.id,
           effort: state.effort,
+          contextStrategy: state.contextStrategy,
           name: state.name.trim(),
           role: state.role.trim() || 'assistant',
           defaultRunCreditCap,
@@ -252,6 +262,7 @@ export const useAgentConfigForm = ({
       const created = await createAgent.mutateAsync({
         avatarAttachmentId,
         effort: state.effort,
+        contextStrategy: state.contextStrategy,
         model: state.model || undefined,
         modelSubscriptionId: selectedModel.modelSubscriptionId ?? null,
         name: state.name.trim(),
@@ -279,6 +290,8 @@ export const useAgentConfigForm = ({
     avatarAttachmentId,
     blocker,
     canSave,
+    /** Simple setup's level cards: the ladder in force, cut to what may be chosen here. */
+    capabilityChoices,
     isDirty,
     isEdit,
     isSaving,
@@ -291,6 +304,12 @@ export const useAgentConfigForm = ({
     /** The simple choices in force, or null when the picker lists every model. */
     modelTiers,
     modelsLoading: modelOptionsQuery.isLoading,
+    /** Whether any scope has set levels at all, usable here or not. */
+    hasModelLadder: (modelLadder?.length ?? 0) > 0,
+    /** The levels have been read (or the read failed): what to draw is known. */
+    modelLadderSettled: tiersSettled,
+    /** The amount of credits the levels' estimates are stated for; null when none is. */
+    referenceCredits: modelOnly ? null : tiersQuery.data?.referenceCredits ?? null,
     onModelSelect,
     save,
     saveError,

@@ -31,6 +31,7 @@ export const CALENDAR_EVENT_RESPOND_TOOL_ID = 'calendar_event_respond'
 export const GMAIL_LABELS_LIST_TOOL_ID = 'gmail_labels_list'
 export const GMAIL_ORGANISE_TOOL_ID = 'gmail_organise'
 export const GMAIL_ATTACHMENT_READ_TOOL_ID = 'gmail_attachment_read'
+export const GMAIL_ATTACHMENT_SAVE_TOOL_ID = 'gmail_attachment_save'
 export const CONTACTS_SEARCH_TOOL_ID = 'contacts_search'
 
 const addressArray = (description: string) => ({
@@ -373,13 +374,40 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GMAIL_ATTACHMENT_READ_TOOL_ID,
     category: 'email-calendar',
-    summary: 'Read the contents of an email attachment.',
+    summary: 'Read the text of an email attachment.',
     label: 'Read Attachment',
     requiresExplicitGrant: true,
     safe: true,
     description:
-      'Fetch an attachment from a message and store it, so its contents can be '
-      + 'read and referred to. Use the attachmentId from gmail_message_read.',
+      'Fetch an attachment from a message and return its text, when the file '
+      + 'is text. It stores nothing. A PDF, an image or any other binary file '
+      + 'answers with its size only: save it with gmail_attachment_save and read '
+      + 'it with attachment_read instead. Use the attachmentId from '
+      + 'gmail_message_read.',
+    parameters: {
+      type: 'object',
+      properties: {
+        messageId: { type: 'string', description: 'The message holding the attachment.' },
+        attachmentId: { type: 'string', description: 'From gmail_message_read.' },
+      },
+      required: ['messageId', 'attachmentId'],
+    },
+  },
+  {
+    id: GMAIL_ATTACHMENT_SAVE_TOOL_ID,
+    category: 'email-calendar',
+    summary: 'Save an email attachment as a file.',
+    label: 'Save Email Attachment',
+    requiresExplicitGrant: true,
+    // A read of the mailbox, like gmail_attachment_read, so no approval; not
+    // `safe`, because it stores a file, as browser_download does.
+    safe: false,
+    description:
+      'Save an attachment from a message as a file the requesting person owns, '
+      + 'named and typed as the message has it, and return its attachment id. '
+      + 'Read it with attachment_read (a PDF reads as text, page by page), or '
+      + 'send it with send_message attachmentIds. A file over 25 MiB is not '
+      + 'saved. Use the attachmentId from gmail_message_read.',
     parameters: {
       type: 'object',
       properties: {

@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { THEME_CATALOG_KEY } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
 import { isAdminAuthoredScopedSettingKey } from './local-inference-policy.js'
@@ -236,6 +237,9 @@ export const writeScopedSetting = async (
   prisma: PrismaClient,
   input: WriteScopedSettingInput,
 ): Promise<ResolvedSetting> => {
+  if (input.key === THEME_CATALOG_KEY) {
+    throw new ScopedSettingError('RESERVED_SETTING', 'Theme catalogs are written through /api/themes only.')
+  }
   const teamId = input.scope === 'team' ? input.teamId ?? null : null
   const userId = input.scope === 'user' ? input.userId ?? null : null
   if ((input.scope === 'team' && !teamId) || (input.scope === 'user' && !userId)) {
@@ -286,10 +290,11 @@ export const writeScopedSetting = async (
       select: { id: true },
     })
 
+    const value = input.value
     const data = {
       locked: input.locked,
       updatedByUserId: input.updatedByUserId,
-      value: input.value === null ? Prisma.DbNull : input.value,
+      value: value === null ? Prisma.DbNull : value,
     }
 
     if (existing) {

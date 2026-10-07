@@ -44,6 +44,9 @@ const open = async (browser, options) => {
     return route.fulfill({ status: 404, json: {} })
   })
   const page = await context.newPage()
+  // The source server compiles a cold route before the page loads; on a busy
+  // machine that outlasts Playwright's 30 s default.
+  page.setDefaultNavigationTimeout(180_000)
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.goto(`${ADMIN_URL}/e2e/run-stop/reactions.html`)
   const first = page.locator('[data-message-id="first"]')

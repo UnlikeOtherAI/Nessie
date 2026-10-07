@@ -7,7 +7,7 @@ import {
   writeFile,
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import test from 'node:test'
 
 import { runFileGlob } from './file-glob.js'
@@ -126,7 +126,7 @@ test('runFileGlob skips matches reached via a symlink that escapes the root', as
 
     for (const match of result.matches) {
       assert.equal(
-        match.startsWith(`${root}/`),
+        match.startsWith(`${root}${sep}`),
         true,
         `match ${match} escaped root ${root}`,
       )

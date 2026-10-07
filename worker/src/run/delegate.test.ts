@@ -16,6 +16,7 @@ import { parseOrganizationId } from '@nessie/schemas'
 import type { ToolAuthorizationDecision } from './execute/tool-authorization.js'
 import type { McpToolset } from './mcp-toolset.js'
 import { resolveAgentTools } from './tool-policy.js'
+import type { IsolatedWorkerContext } from './execute/isolated-worker-context.js'
 
 /**
  * `delegate` is an ordinary builtin for agent runs (spec §9): the model can
@@ -117,7 +118,7 @@ test('a delegate sub-agent is never shown the delegate tool itself', async () =>
     descriptor: { ...webSearchDescriptor, toolName }, summary: `Use ${toolName}.`,
   }))])
   const result = await runDelegate(
-    { task: 'Find the current pricing page.' },
+    { task: '  Najdi aktuální cenu, pls.\n', hint: '  zachovej tuto nápovědu\n' },
     {
       mcpToolset: emptyMcpToolset(),
       catalog,
@@ -140,6 +141,8 @@ test('a delegate sub-agent is never shown the delegate tool itself', async () =>
   )
 
   assert.equal(result.success, true)
+  assert.equal(prompts[0]?.find((message) => message.role === 'user')?.content,
+    'Task:\n  Najdi aktuální cenu, pls.\n\n\nHint:   zachovej tuto nápovědu\n')
   assert.ok([...INLINE_WORKER_DENIED_TOOL_IDS].every((name) => !catalog.hasOperation(name)))
   assert.ok(advertised.length > 0)
   for (const names of advertised) {
@@ -230,7 +233,54 @@ test('inline budget accounting wraps a selected builtin before dispatch', async 
       return inferenceResult({ outputText: 'The job budget prevented this read.' })
     },
   })
-  assert.equal(metered, 1)
+  assert.equal(metered, 2)
   assert.equal(dispatched, 0)
   assert.equal(result.toolCallsUsed, 2)
+})
+
+test('isolated worker retains full tool evidence and transmits its reference after truncation', async () => {
+  const raw = 'začátek\n' + 'x'.repeat(40_000) + '\nkonec'
+  const retained = new Map<string, string>()
+  let admitted = 0
+  let checkpoints = 0
+  let turn = 0
+  const workerContext = {
+    controller: { prepare: async (messages: ProviderMessage[]) => messages,
+      maintain: async (messages: ProviderMessage[]) => messages },
+    resume: null, invocationSink: [],
+    onCheckpoint: async () => { checkpoints += 1 },
+    admitProviderContext: async (messages: ProviderMessage[]) => { admitted += 1; return messages },
+    retainResult: async (id: string, result: { output: string }) => {
+      retained.set(id, result.output)
+      return { ...result, evidenceRef: `evidence:${id}` }
+    },
+    evidenceReceipt: async () => ({ runId: 'root', contextKey: 'inline:fixture',
+      refs: ['evidence:large', 'evidence:read'], count: retained.size }),
+    executeContextView: async () => ({ output: retained.get('large')!, success: true }),
+    toolDescriptor: { toolName: 'context_view', description: 'Read isolated evidence.',
+      inputSchema: { type: 'object', properties: {} } },
+  } as unknown as IsolatedWorkerContext
+  const result = await runDelegate({ task: 'Přečti úplný důkaz.' }, {
+    workerContext, mcpToolset: emptyMcpToolset(), catalog: childCatalog(),
+    authorizeSubAgentTool: allowAll, builtinNames: new Set(['web_search']),
+    executeBuiltinTool: async () => ({ inputSummary: '', output: raw, success: true }),
+    runInference: async messages => {
+      turn += 1
+      if (turn === 1) return inferenceResult({ toolCalls: [{ toolCallId: 'load', toolName: 'tool_catalog',
+        arguments: { action: 'load', operationIds: ['web_search'] } }] })
+      if (turn === 2) return inferenceResult({ toolCalls: [{ toolCallId: 'large', toolName: 'web_search', arguments: {} }] })
+      const evidenceTurn = messages.find(message => message.role === 'tool' && message.toolCallId === 'large')
+      assert.ok(String(evidenceTurn?.content).includes('[Retained evidence: evidence:large]'))
+      assert.ok(String(evidenceTurn?.content).length < raw.length)
+      if (turn === 3) return inferenceResult({ toolCalls: [{ toolCallId: 'read', toolName: 'context_view', arguments: {} }] })
+      return inferenceResult({ outputText: 'Důkaz přečten.' })
+    },
+  })
+  assert.equal(result.success, true)
+  assert.deepEqual(result.workerEvidence?.refs, ['evidence:large', 'evidence:read'])
+  assert.match(result.output, /workerEvidence/)
+  assert.equal(retained.get('large'), raw)
+  assert.equal(retained.get('read'), raw)
+  assert.equal(admitted, 4)
+  assert.ok(checkpoints > 0)
 })

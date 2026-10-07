@@ -1,10 +1,10 @@
 # Live document streaming
 
-The mechanics behind `CLAUDE.md` → "Live document streaming". The
+The mechanics behind `AGENTS.md` → "Live document streaming". The
 invariants themselves are in [standards/live-document-streaming.md](standards/live-document-streaming.md),
 and the spec is
 [plans/2026-08-13-live-document-streaming/overview.md](plans/2026-08-13-live-document-streaming/overview.md).
-Split out of `CLAUDE.md` when that file passed its structure-lint cap; no
+Split out of the former `CLAUDE.md` when that file passed its structure-lint cap; no
 content changed in the move.
 
 ## Live document streaming — watch a document being written

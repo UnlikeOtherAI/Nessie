@@ -14,7 +14,9 @@ import { OverlayPortal } from '../../overlays/OverlayPortal'
 import { useOverlay } from '../../overlays/useOverlay'
 import { SidePanelShell } from '../../shared/SidePanelShell'
 import { THREAD_PANEL_WIDTH_STORAGE_KEY } from '../channels/thread-panel/thread-panel-layout'
+import { useRefreshAgentCard } from '../../../facades/agent-cards/hooks'
 import { AgentScreenViewer } from './AgentScreenViewer'
+import { BrowserHandoffBar, useBrowserHandoff } from './BrowserHandoffBar'
 import { BrowserLastState } from './BrowserLastState'
 
 /**
@@ -104,6 +106,23 @@ export const AgentScreenPanel = ({
       setAwaitingSessionId(null)
     }
   }, [awaitingSessionId, sessionId])
+  // A sign-in card's "Open computer" lands here: the agent's browser comes
+  // back without a second press, and the same intent opens and claims it.
+  const handoff = useBrowserHandoff({
+    agentId: agent?.id ?? null, onResumed: setAwaitingSessionId, sessionId, threadId,
+  })
+  const refreshCard = useRefreshAgentCard()
+  const handoffCardId = handoff?.cardId ?? null
+  const handBackLabel = handoff
+    ? t('handoff.handBackTo', { agent: handoff.agentName ?? t('common.agent') })
+    : undefined
+  // Ending the browser is the hand-back: the server presses the card, and the
+  // reader goes back to the conversation, where the card now says so.
+  const handedBack = useCallback(() => {
+    if (handoffCardId === null) return
+    refreshCard(handoffCardId)
+    onClose()
+  }, [handoffCardId, onClose, refreshCard])
   // The intent is retired when the *session* goes, not when full screen does:
   // a resumed browser is still the reader's to drive once it is a column
   // again, and dropping the intent on the way out was half of why shrinking
@@ -149,6 +168,7 @@ export const AgentScreenPanel = ({
   const finishHandover = () => {
     setClaimForPerson(false)
     overlay.requestClose()
+    handedBack()
   }
 
   // One instance, two shapes: the modal full-screen layer and the side panel.
@@ -195,11 +215,13 @@ export const AgentScreenPanel = ({
           tabIndex={-1}
         >
           {header}
+          {handoff ? <BrowserHandoffBar handoff={handoff} /> : null}
           {sessionId === null ? null : (
             <AgentScreenViewer
               agent={agent}
               claimOnLive={claimForPerson}
               control={control}
+              doneLabel={handBackLabel}
               onDone={finishHandover}
               sessionId={sessionId}
               threadId={threadId}
@@ -224,6 +246,7 @@ export const AgentScreenPanel = ({
       viewportWidth={geometry.viewportWidth}
     >
       {header}
+      {handoff ? <BrowserHandoffBar handoff={handoff} /> : null}
       {sessionId === null ? (
         <BrowserLastState
           allowCookieImport={allowCookieImport}
@@ -240,7 +263,11 @@ export const AgentScreenPanel = ({
           sessionId={sessionId}
           threadId={threadId}
           variant="panel"
-          onDone={() => setClaimForPerson(false)}
+          doneLabel={handBackLabel}
+          onDone={() => {
+            setClaimForPerson(false)
+            handedBack()
+          }}
         />
       )}
     </SidePanelShell>

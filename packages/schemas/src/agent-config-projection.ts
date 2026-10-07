@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { AgentContextStrategySchema } from './agent-context.js'
 
 import { AgentEffortSchema } from './lifecycle.js'
 import { RunCreditLimitSchema } from './jobs.js'
@@ -25,6 +26,7 @@ import { VoiceNameSchema } from './voice.js'
 export const AgentConfigProjectionSchema = z.object({
   agentKind: z.enum(['shared', 'personal_assistant']).optional(),
   effort: AgentEffortSchema.optional(),
+  contextStrategy: AgentContextStrategySchema.optional(),
   id: z.string().uuid(),
   model: z.string().optional(),
   modelSubscriptionId: z.string().uuid().optional(),

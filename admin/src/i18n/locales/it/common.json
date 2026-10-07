@@ -34,6 +34,13 @@
     "stop": "Ferma",
     "failed": "Impossibile interrompere questa esecuzione. Riprova."
   },
+  "runPause": {
+    "pausing": "Messa in pausa…",
+    "pausingNamed": "Messa in pausa di {{name}}…",
+    "pauseNamed": "Metti in pausa {{name}}",
+    "pause": "Pausa",
+    "failed": "Impossibile mettere in pausa questa esecuzione. Riprova."
+  },
   "oversize": {
     "title": "Testo troppo lungo per la chat",
     "description": "Hai incollato {{pastedCount}} caratteri. Il limite della chat è {{limit}}. I documenti lunghi sono difficili da leggere qui e riempiono il contesto del modello. Inviali come file oppure inserisci una versione più breve.",
@@ -282,5 +289,11 @@
     "thread": "Discussione",
     "announcement": "Annuncio",
     "backToChannel": "Torna al canale"
+  },
+  "helpRail": {
+    "title": "Aiuto",
+    "hide": "Nascondi l’aiuto",
+    "show": "Mostra l’aiuto",
+    "guide": "Leggi la guida completa"
   }
 }

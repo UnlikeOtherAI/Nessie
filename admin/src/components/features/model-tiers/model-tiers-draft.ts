@@ -11,9 +11,11 @@ export type ModelPair = { model: string; provider: string }
 export type LevelDraft = { label: string; pair: ModelPair | null }
 
 /**
- * What the section edits. `source` is a team's choice between the
- * organisation's ladder and its own; at the organisation it is always
- * `'own'`. `locked` is the organisation's "teams may not set their own".
+ * What the section edits. `source` is the choice between the ladder from
+ * above and this scope's own: a team's between its organisation's and its
+ * own, an organisation's between the installation's defaults and its own —
+ * which exists only when the installation has set some. `locked` is the
+ * organisation's "teams may not set their own".
  */
 export type TiersDraft = {
   enabled: boolean
@@ -24,7 +26,8 @@ export type TiersDraft = {
 
 export type DraftProblem = 'needsOne' | null
 
-const levelsFrom = (value: ModelTiersValue | null): LevelDraft[] =>
+/** A stored ladder as the five rows the editor draws, a level without a model left blank. */
+export const levelsFrom = (value: ModelTiersValue | null): LevelDraft[] =>
   MODEL_TIER_LEVELS.map((level) => {
     const tier = value?.tiers.find((candidate) => candidate.level === level)
     return {
@@ -33,19 +36,31 @@ const levelsFrom = (value: ModelTiersValue | null): LevelDraft[] =>
     }
   })
 
+/** Whether this scope has a ladder above it to use instead of its own. */
+export const canInherit = (settings: ModelTiersSettings): boolean =>
+  settings.scope === 'team' || settings.above.value !== null
+
 /**
- * The draft a scope starts from. A team that inherits starts its own ladder
- * as a copy of the organisation's, so "set this team's own" is an edit of what
+ * What this scope would use with no ladder of its own. An answer from before
+ * `above` existed has it empty, and then a scope with no row of its own is
+ * already showing what it inherits.
+ */
+export const inheritedValue = (settings: ModelTiersSettings): ModelTiersValue | null =>
+  settings.above.value ?? (settings.own.value === null ? settings.resolved.value : null)
+
+/**
+ * The draft a scope starts from. A scope that inherits starts its own ladder
+ * as a copy of the one above, so "set this team's own" is an edit of what
  * people already see rather than an empty form.
  */
 export const draftFromSettings = (settings: ModelTiersSettings): TiersDraft => {
   const own = settings.own.value
-  const start = own ?? settings.resolved.value
+  const start = own ?? inheritedValue(settings) ?? settings.resolved.value
   return {
     enabled: start?.enabled ?? false,
     levels: levelsFrom(start),
     locked: settings.scope === 'organization' && settings.own.locked,
-    source: settings.scope === 'team' && own === null ? 'inherit' : 'own',
+    source: own === null && canInherit(settings) ? 'inherit' : 'own',
   }
 }
 
@@ -62,14 +77,17 @@ export const draftValue = (draft: TiersDraft): ModelTiersValue => ({
     : []),
 })
 
-/** The write a draft sends. A team that inherits clears its own row. */
+/** The write a draft sends. A scope that inherits clears its own row. */
 export const draftWrite = (
   draft: TiersDraft,
   scope: 'organization' | 'team',
   teamId: string | undefined,
-): WriteModelTiersSettingsBody => scope === 'organization'
-  ? { locked: draft.locked, scope, value: draftValue(draft) }
-  : { scope, ...(teamId ? { teamId } : {}), value: draft.source === 'inherit' ? null : draftValue(draft) }
+): WriteModelTiersSettingsBody => {
+  const value = draft.source === 'inherit' ? null : draftValue(draft)
+  return scope === 'organization'
+    ? { locked: draft.locked, scope, value }
+    : { scope, ...(teamId ? { teamId } : {}), value }
+}
 
 /** Whether two drafts would save the same thing. */
 export const sameDraft = (left: TiersDraft, right: TiersDraft): boolean =>

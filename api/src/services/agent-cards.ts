@@ -1,3 +1,5 @@
+import { isPrivateBrowserHome } from '@nessie/browser-cloud'
+import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { applyReplyBookkeeping, canUserReadDisclosureBasis } from '@nessie/runtime'
 import { z } from 'zod'
@@ -15,10 +17,12 @@ import {
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import {
+  isAgentCardChatAnswer,
   presentAgentCardBlocks,
   renderAgentCardResponseText,
   validateAgentCardSubmission,
   AgentCardValueError,
+  type AgentCardValue,
 } from '@nessie/team-admin'
 
 import { toInputJson } from '../db/prisma-json.js'
@@ -79,7 +83,9 @@ export const loadReadableCard = async (
       },
       messageId: true,
       organizationId: true,
+      resolutionOwnAnswers: true,
       resolutionValues: true,
+      responseMessageId: true,
       browserLogin: true,
       modelReplacement: true,
       resumeState: true,
@@ -188,8 +194,16 @@ export const presentAgentCard = async (
       : []
 
   const secretLabels: Record<string, string> = {}
+  // Where a typed value goes: a credential store, or — for a secure entry —
+  // straight into a page, labelled by the host it is entered on.
+  const secretDelivery: Record<string, 'store' | 'page'> = {}
   for (const block of spec.blocks) {
     if (block.type !== 'secret') continue
+    secretDelivery[block.key] = block.destination.kind === 'browser_field' ? 'page' : 'store'
+    if (block.destination.kind === 'browser_field') {
+      secretLabels[block.key] = new URL(block.destination.origin).host
+      continue
+    }
     if (block.destination.kind === 'vault_secret') {
       // Named, not described: the person is about to save this under a name
       // they will see again on the Secrets screen, so the label is that name.
@@ -228,28 +242,41 @@ export const presentAgentCard = async (
     secretLabels[block.key] = instance?.catalogEntry?.displayName ?? 'the connector'
   }
 
-  const values = (card.resolutionValues ?? {}) as Record<string, string | number | boolean>
+  const values = (card.resolutionValues ?? {}) as Record<string, AgentCardValue>
+  const ownAnswers = (card.resolutionOwnAnswers ?? {}) as Record<string, string>
   const secretOutcomes = (card.secretOutcomes ?? {}) as Record<string, unknown>
+  // Answered in words rather than by a press: no action, so no resolution.
+  const chatAnswer = isAgentCardChatAnswer({ ...card, status })
+    ? { at: (card.resolvedAt ?? new Date()).toISOString(), byName: card.resolvedBy?.displayName ?? null }
+    : null
 
   return {
     action,
     actions: spec.actions,
     agentId: card.agent.id,
     agentName: card.agent.name,
-    blocks: presentAgentCardBlocks(spec, secretLabels),
+    blocks: presentAgentCardBlocks(spec, secretLabels).map((block) =>
+      (block.type === 'secret' ? { ...block, delivery: secretDelivery[block.key] ?? 'store' } : block)),
     browserLogin: action === 'respond'
-      ? (() => {
+      ? await (async () => {
         const signIn = readBrowserSignIn(card.browserLogin)
-        return signIn
-          ? {
-            mode: signIn.mode,
-            service: signIn.service,
-            session: signIn.session,
-          }
-          : null
+        if (!signIn) return null
+        const here = await isPrivateBrowserHome(prisma, {
+          agentId: card.agentId, organizationId: card.organizationId, threadId: card.threadId, userId: viewerUserId,
+        })
+        return {
+          mode: signIn.mode, service: signIn.service, session: signIn.session,
+          sites: signIn.sites ?? [], doorway: here ? 'here' as const : 'self' as const,
+          channelId: here ? card.channelId : null,
+          state: await browserSignInProgress(prisma, {
+            agentBrowserId: signIn.agentBrowserId, agentId: card.agentId,
+            userId: viewerUserId, createdAt: card.createdAt,
+          }),
+        }
       })()
       : null,
     cardId: card.id,
+    chatAnswer,
     expiresAt: card.expiresAt?.toISOString() ?? null,
     ...(spec.message === undefined ? {} : { message: spec.message }),
     messageId: card.messageId,
@@ -263,6 +290,7 @@ export const presentAgentCard = async (
             at: (card.resolvedAt ?? new Date()).toISOString(),
             byName: card.resolvedBy?.displayName ?? null,
             byUserId: card.resolvedBy?.id ?? null,
+            ownAnswers,
             secrets: Object.fromEntries(
               Object.keys(secretOutcomes).map((key) => [key, 'provided' as const]),
             ),
@@ -319,13 +347,15 @@ export { AgentCardValueError }
  */
 export const buildResponseContent = (input: {
   actionKey: string
+  ownAnswers: Record<string, string>
   secretKeys: string[]
   spec: AgentCardSpec
-  values: Record<string, string | number | boolean>
+  values: Record<string, AgentCardValue>
 }): string =>
   renderAgentCardResponseText({
     actionLabel:
       input.spec.actions.find((action) => action.key === input.actionKey)?.label ?? input.actionKey,
+    ownAnswers: input.ownAnswers,
     secretKeys: input.secretKeys,
     spec: input.spec,
     values: input.values,
@@ -347,6 +377,7 @@ export const buildResponseMetadata = (input: {
 
 export const validateSubmission = (input: {
   actionKey: string
+  ownAnswers: Record<string, string>
   secrets: Record<string, string>
   spec: AgentCardSpec
   values: Record<string, unknown>

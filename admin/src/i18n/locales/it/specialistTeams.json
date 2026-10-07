@@ -133,5 +133,29 @@
     "finishError": "Impossibile completare il lavoro.",
     "stopError": "Impossibile interrompere il lavoro.",
     "jobOnlyHint": "Apri un lavoro dalla conversazione originale per esaminare questo gruppo di lavoro."
+  },
+  "goal": {
+    "pause": "Metti in pausa",
+    "resume": "Riprendi",
+    "stop": "Interrompi",
+    "failed": "Impossibile aggiornare l’obiettivo. Riprova.",
+    "state": {
+      "active": "In corso",
+      "paused": "In pausa",
+      "waiting": "In attesa",
+      "blocked": "Bloccato",
+      "budget_limited": "Limite di esecuzione raggiunto",
+      "complete": "Completato",
+      "cancelled": "Interrotto"
+    },
+    "runTicket": "Esegui come obiettivo",
+    "amendHint": "Chiedi in questa conversazione di modificare l’obiettivo."
+  },
+  "workerOutcome": {
+    "complete": "Completato",
+    "partial": "Parzialmente completato",
+    "blocked": "Bloccato",
+    "waiting": "In attesa di una risposta",
+    "needs_capability": "Richiede un’altra capacità"
   }
 }

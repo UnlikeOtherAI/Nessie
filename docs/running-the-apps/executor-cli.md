@@ -82,7 +82,7 @@ account without that folder gets the Nessie folder alone. Change the folders
 at any time, as below.
 
 1. Copy the eight-digit code shown on the computer.
-2. In Nessie, open **Admin › Computers › Pair a computer**. Paste the code,
+2. In Nessie, open **Admin › Computers › Add a computer**. Paste the code,
    select the organisation, team and access scope, and review the fingerprint.
 3. Confirm the claimed organisation and team on the computer.
 4. Check that the executor is online, review its capabilities in Nessie and

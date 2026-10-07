@@ -39,6 +39,7 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
     if (!target) return reply
     return createApiResponse(AgentModelFundingSchema.parse(await readAgentModelFunding(deps.prisma,
       target.actor, { agentId: target.agent.id, systemManaged: target.agent.systemManaged,
+        modelConfig: deps.config.model,
         teamId: target.teamId, subscriptionSecrets: deps.subscriptionSecrets })))
   })
   app.put('/api/agents/:id/model-funding', async (request, reply) => {
@@ -55,6 +56,7 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
         metadata: { fundingAction: body.selection ? 'assigned' : 'revoked', privateSelection: target.agent.systemManaged } })
       return createApiResponse(AgentModelFundingSchema.parse(await readAgentModelFunding(deps.prisma,
         target.actor, { agentId: target.agent.id, systemManaged: target.agent.systemManaged,
+          modelConfig: deps.config.model,
           teamId: target.teamId, subscriptionSecrets: deps.subscriptionSecrets })))
     } catch (error) {
       if (!(error instanceof AgentModelSelectionError)) throw error

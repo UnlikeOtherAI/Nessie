@@ -214,7 +214,8 @@ function run() {
     full: decision.full ? '1' : '',
     ...Object.fromEntries(Object.entries(scopes).map(([key, value]) => [key, value ? '1' : ''])),
     test_leg: ({ api: scopes.test_api, 'worker-unit': scopes.test_worker,
-      'worker-db': scopes.test_worker, other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
+      'worker-db': scopes.test_worker, executors: scopes.test_other,
+      other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
     turbo_scope: decision.full ? '' : '--affected',
   };
 

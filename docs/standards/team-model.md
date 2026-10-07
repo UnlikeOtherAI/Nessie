@@ -132,7 +132,7 @@ Exactly three things live above a team, at the organisation:
 Everything else is team content: projects, channels, direct messages, every
 agent conversation (the Personal Assistant's and a global agent's included),
 agents and what they remember, knowledge, files, boards and tickets, runs,
-approvals, connected accounts, Clients, alerts and search results.
+approvals, connected accounts, Clients, alerts and search results. Published Apps and [Agent Store](agent-store.md) catalogue entries distribute prepared copies at their declared audience; they grant no access to source content. Store drafts, management and installs remain team-scoped.
 
 **"Public" means public within the team.** A public project or channel is
 open to every member of its team and absent for everybody else. Wherever a
@@ -241,7 +241,7 @@ Agents, knowledge, disclosure and memory compose the same fragments:
   writers take the actor's team with the actor), triggers, run lists,
   execution environments, the agents a mention summons, the model "In use"
   counts — through `agentInTeamWhere` or, where a system agent may appear,
-  `agentWorkingInTeamWhere`. The Personal Assistant and global agents are
+  `agentWorkingInTeamWhere`. Deletion, avatar and mailbox mutations check that predicate atomically. The Personal Assistant and global agents are
   organisation rows (code-owned blueprints); their homes, the conversations in
   them and what is learned there are per team (below).
 - **Knowledge.** A space is in its project's team, and an agent's documents
