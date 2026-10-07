@@ -172,6 +172,9 @@ export const createRunInference = (
       }
     }
   }
+  if (!options.local && workerModelSnapshot.temperature === null) {
+    throw new Error('The admitted non-local route has no resolved temperature; settings cannot be substituted.')
+  }
   Object.assign(context, { workerModelSnapshot })
 
   const unmeteredCall = async (
@@ -271,7 +274,7 @@ export const createRunInference = (
         baseMessages: messages,
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokensOverride: maxOutputTokens }),
         modelConfig: { ...runtimeModelConfig,
-          temperature: workerModelSnapshot.temperature ?? undefined },
+          temperature: workerModelSnapshot.temperature! },
         subscription: options.subscription
           ? {
             epoch: options.subscription.epoch,
