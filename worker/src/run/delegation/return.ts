@@ -98,7 +98,7 @@ export const returnDelegationResults = async (
     for (const item of items) {
       if (!available.has(item.id) || !item.workerAssignment || !item.workerResult || !item.targetRunId) continue
       const updated = { ...(item.workerResult as object),
-        ...await workerReceiptPlatformDetails(tx, item.targetRunId) }
+        ...await workerReceiptPlatformDetails(tx, item.targetRunId, item.id) }
       await tx.agentDelegation.update({ where: { id: item.id }, data: {
         workerResult: updated as Prisma.InputJsonValue } })
       item.workerResult = updated as Prisma.JsonValue
@@ -112,7 +112,8 @@ export const returnDelegationResults = async (
       if (item.workerAssignment) {
         const receipt = item.workerResult as { state?: string; summary?: string;
           evidence?: Array<{ kind: string; id: string }>; missingCapabilityIds?: string[];
-          usage?: Array<{ inputTokens?: number | null; outputTokens?: number | null; totalTokens?: number | null }>;
+          usage?: Array<{ invocationCount: number; inputTokens?: number | null;
+            outputTokens?: number | null; totalTokens?: number | null }>;
           retainedEvidence?: Array<{ evidenceId: string; runId: string; contextKey: string }>;
           retainedEvidenceCount?: number;
           provenance?: { runId?: string; rootRunId?: string; model?: unknown } } | null
@@ -124,7 +125,8 @@ export const returnDelegationResults = async (
           retainedEvidence: receipt?.retainedEvidence?.slice(0, 16) ?? [],
           retainedEvidenceCount: receipt?.retainedEvidenceCount ?? 0,
           missingCapabilityIds: receipt?.missingCapabilityIds ?? [], provenance: receipt?.provenance ?? null,
-          usage: { invocationCount: usage.length,
+          usage: { routes: receipt?.usage ?? [],
+            invocationCount: usage.reduce((count, row) => count + row.invocationCount, 0),
             totalTokens: usage.every(row => row.totalTokens !== null && row.totalTokens !== undefined)
               ? usage.reduce((sum, row) => sum + (row.totalTokens ?? 0), 0) : null,
             inputTokens: usage.every((row) => row.inputTokens !== null && row.inputTokens !== undefined)

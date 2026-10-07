@@ -9,7 +9,7 @@ process.env['NESSIE_MODEL_API_KEY'] = 'mock-token'
 process.env['OPENAI_API_KEY'] = 'mock-token'
 process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 
-runDatabaseTest('generic worker executes a real fixture effect and returns its scoped receipt to the parent', async () => {
+runDatabaseTest('generic worker executes a real effect and returns its scoped receipt to the parent', async () => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let scenario: MockScenario = parseScenario({ name: 'idle', turns: [{ text: 'Ready.' }] })
   const server = await createMockLlmServer({ scenario, mainScenarioResolver: () => scenario })
@@ -56,6 +56,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     await prisma.agent.update({ where: { id: assignment.targetAgentId },
       data: { model: 'edited-after-admission', provider: 'openai', effort: 'none' } })
     await execute(assignment.targetRunId, [call('tool_catalog', { action: 'list' }),
+      { ...call('tool_catalog', { action: 'list' }), toolCalls: Array.from({ length: 20 }, (_, cursor) =>
+        call('tool_catalog', { action: 'list', cursor, limit: 1 }).toolCalls[0]) },
       call('tool_catalog', { action: 'load', operationIds: ['schedule_task', 'worker_report'] }),
       call('schedule_task', { name: 'Generic worker reminder', instructions: 'Post the fixture reminder.',
         schedule: { at: '2031-01-01T09:00:00Z', kind: 'once' } }),
@@ -70,7 +72,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const effects = await prisma.agentTrigger.findMany({ where: { agentId: assignment.targetAgentId } })
     assert.equal(effects.length, 1, 'the worker must create exactly one actual fixture reminder')
     const stored = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
-    const receipt = stored.workerResult as { state: string; provenance: { runId: string }; usage: unknown[] }
+    const receipt = stored.workerResult as { state: string; provenance: { runId: string };
+      usage: Array<{ invocationCount: number }> }
     assert.equal(receipt.state, 'complete')
     assert.equal(receipt.provenance.runId, assignment.targetRunId)
     assert(receipt.usage.length > 0, 'usage must come from physical provider ledger rows')
@@ -83,10 +86,11 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
       select: { model: true, metadata: true } })
     assert(usage.length > 0)
     const returnedReceipt = (await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } }))
-      .workerResult as { usage: unknown[]; retainedEvidence: Array<{
+      .workerResult as { usage: Array<{ invocationCount: number }>; retainedEvidence: Array<{
         evidenceId: string; runId: string; contextKey: string
       }>; retainedEvidenceCount: number }
-    assert.equal(returnedReceipt.usage.length, usage.length, 'returned usage includes the entire ended worker')
+    assert.equal(returnedReceipt.usage.reduce((count, row) => count + row.invocationCount, 0), usage.length,
+      'returned usage includes the entire ended worker')
     assert(returnedReceipt.retainedEvidence.length > 0 && returnedReceipt.retainedEvidence.length <= 16)
     assert(returnedReceipt.retainedEvidenceCount >= returnedReceipt.retainedEvidence.length)
     const queuedReturn = await prisma.queueJob.findFirstOrThrow({ where: {
@@ -96,15 +100,51 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const { loadRunContext } = await import('../../src/run/execute/run-context.js')
     const parentContext = await loadRunContext(prisma, returnedPayload)
     assert(parentContext)
-    const { readReturnedWorkerEvidence } = await import('../../src/run/execute/returned-worker-evidence.js')
+    const { readReturnedWorkerEvidence, listReturnedWorkerEvidence } =
+      await import('../../src/run/execute/returned-worker-evidence.js')
     const { authorizeContextSources } = await import('../../src/run/execute/context-source-authority.js')
     const evidenceId = returnedReceipt.retainedEvidence[0]!.evidenceId
     const readInput = { deps: pipeline.deps, payload: returnedPayload, context: parentContext,
       assignmentId: assignment.id, evidenceId, authorize: (receipts: Parameters<typeof authorizeContextSources>[3]) =>
         authorizeContextSources(pipeline.deps, returnedPayload, parentContext, receipts) }
     assert.equal(typeof await readReturnedWorkerEvidence(readInput), 'object')
+    assert(returnedReceipt.retainedEvidenceCount > 16, 'real worker tool exchanges exceed the compact hint')
+    const directoryIds: string[] = []
+    let cursor: string | undefined
+    do {
+      const page = await listReturnedWorkerEvidence({ ...readInput, cursor, limit: 16 })
+      assert(page.refs.length <= 16)
+      directoryIds.push(...page.refs)
+      cursor = page.nextCursor ?? undefined
+    } while (cursor)
+    assert.equal(new Set(directoryIds).size, returnedReceipt.retainedEvidenceCount)
+    const earlierId = directoryIds.find(id => !returnedReceipt.retainedEvidence.some(ref => ref.evidenceId === id))
+    assert(earlierId, 'bounded directory exposes an earlier original omitted from the compact hint')
+    assert.equal(typeof await readReturnedWorkerEvidence({ ...readInput, evidenceId: earlierId }), 'object')
+    const childRun = await prisma.run.findUniqueOrThrow({ where: { id: assignment.targetRunId! } })
+    const priorPhysical = await prisma.run.create({ data: { agentId: childRun.agentId,
+      threadId: childRun.threadId, delegationInvocationId: assignment.id, status: 'completed' } })
+    const originalArchive = await prisma.runContextEvidence.findUniqueOrThrow({ where: { id: earlierId } })
+    const priorArchive = await prisma.runContextEvidence.create({ data: {
+      runId: priorPhysical.id, contextKey: 'root', payload: originalArchive.payload,
+      sources: originalArchive.sources!, contentHash: originalArchive.contentHash,
+      bytes: originalArchive.bytes, metadataBytes: originalArchive.metadataBytes } })
+    assert.equal(typeof await readReturnedWorkerEvidence({ ...readInput, evidenceId: priorArchive.id }), 'object')
+    const ledgerRow = await prisma.tokenLedgerEvent.findFirstOrThrow({ where: { runId: childRun.id } })
+    const ledgerData = { ...ledgerRow, id: randomUUID() }
+    await prisma.tokenLedgerEvent.create({ data: { ...ledgerData, runId: priorPhysical.id,
+      inferenceInvocationId: randomUUID(), metadata: ledgerData.metadata! } })
+    const { workerReceiptPlatformDetails } = await import('../../src/run/worker-receipt-platform.js')
+    const refreshed = await prisma.$transaction(tx => workerReceiptPlatformDetails(tx, childRun.id, assignment.id))
+    const groupedUsage = refreshed.usage as Array<{ invocationCount: number }>
+    assert.equal(groupedUsage.reduce((count, row) => count + row.invocationCount, 0), usage.length + 1,
+      'usage includes earlier physical runs without including peer assignments')
+    assert.equal(refreshed.retainedEvidenceCount, returnedReceipt.retainedEvidenceCount + 1,
+      'assignment archives include earlier physical runs rather than only the latest target')
+    await assert.rejects(listReturnedWorkerEvidence({ ...readInput, cursor: randomUUID() }), /outside this returned/)
+
     await assert.rejects(readReturnedWorkerEvidence({ ...readInput, evidenceId: randomUUID() }),
-      /not returned by this worker/)
+      /absent from this assignment/)
     await assert.rejects(readReturnedWorkerEvidence({ ...readInput, assignmentId: randomUUID() }), /unavailable/)
     await assert.rejects(readReturnedWorkerEvidence({ ...readInput, payload: { ...returnedPayload,
       actorContext: { ...returnedPayload.actorContext, tenant: { ...returnedPayload.actorContext.tenant,
