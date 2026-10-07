@@ -10,11 +10,14 @@ import { commitContextView, readContextEvidence, readContextView, retainContextE
 runDatabaseTest('context commits preserve exact assignments and evidence rechecks authority', async () => {
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `context-${randomUUID()}` } })
-  const channel = await prisma.channel.create({ data: { organizationId: org.id, label: 'context', slug: randomUUID() } })
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'context' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'context' } })
+  const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
+    teamId: team.id, label: 'context', slug: randomUUID() } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const agent = await prisma.agent.create({ data: { organizationId: org.id, name: 'context' } })
   const run = await prisma.run.create({ data: { threadId: thread.id, agentId: agent.id } })
-  const scope = { principal: 'fixture', team: 'fixture', work: run.id }
+  const scope = { principal: 'fixture', team: team.id, work: run.id }
   const receipt: ContextSourceReceipt = { source: { id: 'source', hash: 'hash', version: '1' },
     basis: [], privateSources: [], versions: [], sharedScopes: [] }
   const block = admitContextBlock({ id: 'original', scope, trust: 'user', retention: 'protected', kind: 'request',
@@ -53,6 +56,8 @@ runDatabaseTest('context commits preserve exact assignments and evidence recheck
     await prisma.thread.delete({ where: { id: thread.id } })
     await prisma.channel.delete({ where: { id: channel.id } })
     await prisma.agent.delete({ where: { id: agent.id } })
+    await prisma.team.delete({ where: { id: team.id } })
+    await prisma.project.delete({ where: { id: project.id } })
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.$disconnect()
   }
