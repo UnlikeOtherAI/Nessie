@@ -275,6 +275,12 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     compactionLastIteration = iteration
     // Persist before utility work so a crash cannot repeat recovery spending.
     await checkpoint()
+    if (input.contextController) {
+      const rebuilt = await input.contextController.maintain(messages, targetTokens)
+      messages.splice(0, messages.length, ...rebuilt)
+      await checkpoint()
+      return
+    }
     const compacted = input.compactContext
       ? await input
         .compactContext({ messages, targetTokens })
@@ -342,6 +348,11 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       iterations += 1
       await callbacks.onIterationStart(iterations)
 
+      if (input.contextController) {
+        const prepared = await input.contextController.prepare(messages)
+        messages.splice(0, messages.length, ...prepared)
+        await checkpoint()
+      }
       await maintainContext(iterations)
       // Utility compaction is metered inference. Even a failed compaction call
       // may have usage in the shared sink, so re-check every budget dimension
@@ -505,7 +516,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     }
     // The card is posted and the person owes an answer; nothing further in this
     // generation can usefully run, so the loop exits and the run parks.
-    if (batch.pendingInput) {
+    const workerWait = batch.pendingInput && 'workerAssignmentId' in batch.pendingInput ? batch.pendingInput : null
+    if (batch.pendingInput && !workerWait) {
       return finish(null, lastAssistantText, false, null, batch.pendingInput)
     }
     pendingToolResults = toolResults.map(({ acknowledgeDelivery: _ack, ...rest }) => rest)
@@ -517,7 +529,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       // detected and not re-applied); MCP and delegate results have no other
       // cap, so this is what bounds them (audit F1).
       messages.push(coverProviderInputComponent({
-        content: truncateToolResult(tr.output),
+        content: truncateToolResult(tr.output) + (tr.evidenceRef ? `\n[Retained evidence: ${tr.evidenceRef}]` : ''),
         role: 'tool',
         toolCallId: tr.toolCallId!,
       }, 'tool_result'))
@@ -530,6 +542,16 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // The batch is closed: every result is in the transcript, so from here a
     // snapshot resumes at the next iteration rather than re-entering this one.
     markDispatchBoundary(null)
+    if (workerWait) {
+      // A parent expands this exact assignment through the canonical resume path.
+      // Preserve the completed report exchange, so resumption never reruns it.
+      if (input.contextController) {
+        const prepared = await input.contextController.prepare(messages)
+        messages.splice(0, messages.length, ...prepared)
+      }
+      await checkpoint()
+      return finish(null, lastAssistantText, false, null, workerWait)
+    }
 
     if (batch.loopNudge) {
       messages.push(coverProviderInputComponent({

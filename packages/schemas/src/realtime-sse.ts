@@ -27,6 +27,8 @@ export const DOCUMENT_STREAM_ERROR_REASONS = [
   'access_required',
   /** The run suspended waiting for a person to press a button on a card. */
   'card_response',
+  /** A generic worker needs its parent to extend permitted discovery. */
+  'capability_required',
   'invalid_args',
   'truncated',
   'superseded',

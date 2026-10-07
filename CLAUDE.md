@@ -701,3 +701,5 @@ homes, cards, browser grants and Xero connection. See
 
 Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](docs/plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
 Explicit goal ownership, root technical admission and criterion-linked completion follow [the goals standard](docs/standards/goals.md). Goal tools never grant authority or enable ordinary-chat continuation.
+
+Admitted working context, strategy settings, exact assignment protection and evidence follow [working context](docs/standards/working-context.md).

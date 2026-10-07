@@ -190,6 +190,7 @@ export const agentModelHint = async (
 export const SNAPSHOT_AGENT_SELECT = {
   avatarBackgroundColor: true,
   effort: true,
+  contextStrategy: true,
   id: true,
   model: true,
   modelSubscriptionId: true,
@@ -223,6 +224,7 @@ export const buildSnapshotConfig = async (
     apps,
     avatarBackgroundColor: boundedText(agent.avatarBackgroundColor, 64),
     effort: agent.effort,
+    contextStrategy: agent.contextStrategy === 'agent_managed' ? 'agent_managed' : 'standard',
     grants,
     model,
     todosEnabled: agent.todosEnabled,

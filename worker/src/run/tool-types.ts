@@ -25,7 +25,8 @@ export type ToolExecutionUsage = Omit<ConnectorUsage, 'latencyMs' | 'success'>
  * A tool that opened a durable human-input wait after dispatch: an answerable
  * card or a job access block. Both keep the same run checkpoint until resumed.
  */
-export type AgentCardSuspension = { cardId: string } | { accessBlockId: string } | { appConnectionRequestId: string } | { workerAssignmentId: string }
+export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
+  | { appConnectionRequestId: string } | { workerAssignmentId: string }
 
 export type ToolExecutionResult = {
   connectorUsage?: ToolExecutionUsage
