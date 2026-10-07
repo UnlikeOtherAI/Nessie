@@ -53,6 +53,11 @@ export const activateContextPolicy = async (prisma: PrismaClient, actor: AgentEd
   await prisma.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`context-policy:${input.agentId}`}, 0))`
     const agent = await requireContextPolicyOwner(tx, actor, input.agentId)
+    const currentCandidate = await tx.agentContextPolicyRevision.findUniqueOrThrow({ where: { revision: input.revision } })
+    const currentExperiment = await tx.contextPolicyExperiment.findUniqueOrThrow({ where: { id: revision.experimentId } })
+    if (currentCandidate.status !== 'candidate' || currentExperiment.status !== 'candidate') {
+      throw new Error('Policy candidate changed before activation')
+    }
     if (!agent.contextLearningEnabled || agent.activeContextPolicyRevision !== input.expectedRevision
       || revision.parentRevision !== (input.expectedRevision ?? DEFAULT_CONTEXT_POLICY.revision)) {
       throw new Error('Context policy activation changed or learning is disabled')

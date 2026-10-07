@@ -95,7 +95,7 @@ export const postAgentCard = async (
       if (destination.channelId !== context.channel.id) throw new Error('Worker question audience changed.')
       context = { ...context, run: { ...context.run, threadId: assignment.returnThreadId } }
       runContext = { ...runContext, run: { ...runContext.run, threadId: assignment.returnThreadId },
-        replyRootMessageId: null }
+        replyRootMessageId: undefined }
     }
   }
   const created = await context.prisma.$transaction(async (tx) => {
