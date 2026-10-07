@@ -157,8 +157,8 @@ export const captureGoalAdmission = async (prisma: PrismaClient, rootRunId: stri
 }
 
 /** Read-only child lookup through the existing durable delegation; never grants owner controls. */
-export const loadInheritedGoalAssignment = async (prisma: PrismaClient, context: AuthorizedActionContext,
-  childRunId: string, expectedRevision?: number) => {
+const inheritedGoalReader = async (prisma: PrismaClient, context: AuthorizedActionContext,
+  childRunId: string) => {
   const child = await prisma.run.findUniqueOrThrow({ where: { id: childRunId } })
   const delegation = await prisma.agentDelegation.findFirst({ where: {
     organizationId: context.tenant.organizationId, targetAgentId: child.agentId,
@@ -194,5 +194,18 @@ export const loadInheritedGoalAssignment = async (prisma: PrismaClient, context:
   // Use the caller's fresh identity material. A stored admission cannot resurrect a revoked session.
   const reader = { ...admitted, actionContext: { ...admitted.actionContext,
     uoaIdentity: context.actionContext.uoaIdentity } }
+  return { reader, owner }
+}
+
+export const loadInheritedGoalAssignment = async (prisma: PrismaClient, context: AuthorizedActionContext,
+  childRunId: string, expectedRevision?: number) => {
+  const { reader, owner } = await inheritedGoalReader(prisma, context, childRunId)
   return loadGoalAssignment(prisma, reader, owner, expectedRevision)
+}
+
+/** Historical child reads retain the same persisted delegation and fresh caller authority. */
+export const loadInheritedArchivedGoalRevision = async (prisma: PrismaClient, context: AuthorizedActionContext,
+  childRunId: string, revision: number, expectedHash: string) => {
+  const { reader, owner } = await inheritedGoalReader(prisma, context, childRunId)
+  return loadArchivedGoalRevision(prisma, reader, owner, revision, expectedHash)
 }
