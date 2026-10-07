@@ -16,7 +16,10 @@ export const runContextScope = (payload: RunExecuteJobPayload, context: RunConte
 /** Recheck the actual owner and every retained revision at every inference boundary. */
 export const readRunGoalAssignment = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext) => {
-  const { goalOwnerKind, goalOwnerId, goalRevision } = context.run
+  const binding = !context.run.goalOwnerId && context.run.goalBudgetRootRunId
+    ? await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.goalBudgetRootRunId },
+      select: { goalOwnerKind: true, goalOwnerId: true, goalRevision: true } }) : context.run
+  const { goalOwnerKind, goalOwnerId, goalRevision } = binding
   if (!goalOwnerKind && !goalOwnerId) return null
   if (!goalOwnerId || (goalOwnerKind !== 'outcome_job' && goalOwnerKind !== 'ticket_work')) {
     throw new ContextDurabilityError('Goal assignment owner mapping is incomplete')

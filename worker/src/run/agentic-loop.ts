@@ -516,7 +516,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     }
     // The card is posted and the person owes an answer; nothing further in this
     // generation can usefully run, so the loop exits and the run parks.
-    if (batch.pendingInput) {
+    const workerWait = batch.pendingInput && 'workerAssignmentId' in batch.pendingInput ? batch.pendingInput : null
+    if (batch.pendingInput && !workerWait) {
       return finish(null, lastAssistantText, false, null, batch.pendingInput)
     }
     pendingToolResults = toolResults.map(({ acknowledgeDelivery: _ack, ...rest }) => rest)
@@ -541,6 +542,16 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // The batch is closed: every result is in the transcript, so from here a
     // snapshot resumes at the next iteration rather than re-entering this one.
     markDispatchBoundary(null)
+    if (workerWait) {
+      // A parent expands this exact assignment through the canonical resume path.
+      // Preserve the completed report exchange, so resumption never reruns it.
+      if (input.contextController) {
+        const prepared = await input.contextController.prepare(messages)
+        messages.splice(0, messages.length, ...prepared)
+      }
+      await checkpoint()
+      return finish(null, lastAssistantText, false, null, workerWait)
+    }
 
     if (batch.loopNudge) {
       messages.push(coverProviderInputComponent({
