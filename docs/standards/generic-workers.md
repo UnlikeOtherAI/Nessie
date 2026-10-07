@@ -104,6 +104,11 @@ active assignment receipt for the next physical run.
 
 Main, utility and task-worker inference reserve from the same admitted root
 technical allowance. Inline worker tool dispatch reserves there before effects.
+Disposable task and history adapters receive an isolated canonical context
+controller keyed by the outer tool call, with its own durable view and crash state.
+The child keeps exact task/query bytes and the inherited protected assignment;
+production refuses dispatch when that controller/key is unavailable. It never
+overwrites the parent's working view or starts a second context engine.
 Missing root admission fails before provider dispatch; it is never an unbounded
 fallback. Customer credits remain under UOA and the existing billing meter.
 Multimodal calls reserve the verified exact model context capacity as conservative

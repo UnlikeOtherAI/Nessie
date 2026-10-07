@@ -1,9 +1,8 @@
+import { admitRunFunding } from './run-funding-admission.js'
+import { executeClaimedRun } from './claimed-run-execution.js'
 import { initializeRunTechnicalRoot } from './root-technical-admission.js'
 import { completeModelReplacementProbe } from './model-replacement-probe.js'
-import { subscriptionReplacementCard } from './subscription-replacement-card.js'
 import {
-  failDeepWaterHandoffStart,
-  findDeepWaterHandoffRun,
   markDeepWaterHandoffRecoveryNeeded,
   QueueRetryAfterError,
   type DeepWaterHandoffRunLocator,
@@ -28,33 +27,10 @@ import {
 } from '../tool-execution-errors.js'
 import type { LoopResult } from '../agentic-loop.js'
 import { RunDrainedError } from '../loop-resume.js'
-import { resolveCacheReadWeight, resolveRunJobBudget } from '../run-budget.js'
-import { runExecutionAgentLoop } from './agent-loop.js'
-import {
-  persistRunSubscriptionBinding,
-  resolveRunSubscriptionBinding,
-  subscriptionUnavailableNotice,
-} from './subscription-binding.js'
-import {
-  localInferenceUnavailableNotice,
-  persistRunLocalInferenceBinding,
-  resolveRunLocalInferenceBinding,
-} from './local-inference-binding.js'
-import {
-  applyBudgetGate,
-  createBudgetBlockedProbe,
-  terminalizeBudgetBlockedRun,
-} from './budget-gate.js'
 import { recordRunTimingEvent, summarizeRunTiming } from './run-timing.js'
-import { isInteractiveRun } from './continuation.js'
-import { createRunInference } from './run-inference.js'
-import { prepareRunExecution, runArmToolIds } from './run-setup.js'
-import { WIND_DOWN_INSTRUCTION } from './run-stop.js'
-import { resolveUtilityModel } from './utility-model.js'
 import { markWorking, workingMessageIdForTrigger } from './working-marker.js'
 import { runExternalConversation } from '../external-conversation.js'
 import {
-  assertExecutorHoldsRun,
   claimRunForExecution,
   loadRunContext,
   handBackRunExecutionForRetry,
@@ -76,17 +52,14 @@ import { earlierThreadRoot, readOneOnOnePlan } from './one-on-one-plan.js'
 import { buildScopes } from './scopes.js'
 import { createRunRecorders } from './run-recorders.js'
 import { handleRunFailurePath } from './run-failure-path.js'
-import { handleRunLoopOutcome } from './run-outcome.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
-import { loadGlobalAgentCatalogueBlock } from './global-agent-catalogue.js'
 import { assertGlobalAgentRunPlacement } from './global-agent-placement.js'
 import { assertPrivateAgentRunPlacement } from './private-agent-placement.js'
 import { resolveRunKickoffPrompt } from './run-kickoff-prompt.js'
-import { createCrashCheckpointWriter, loadCrashCheckpoint } from './crash-checkpoint.js'
+import { loadCrashCheckpoint } from './crash-checkpoint.js'
 import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
 import { revalidateChannelPolicyRun } from './channel-policy-admission.js'
 import { persistCurrentRunBasis } from './agent-message.js'
-import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import {
   assertPersonalAssistantPresenceRunPlacement,
   PersonalAssistantPresencePlacementError,
@@ -137,17 +110,8 @@ const runJobUnderFence = async (
   queueAttempt: QueueAttempt,
   options: { signal?: AbortSignal },
 ): Promise<void> => {
-  // Idempotency guard: skip if this run already reached a terminal state.
-  //
-  // We deliberately do NOT skip `running` runs here — but this guard is no
-  // longer what decides whether re-executing one is safe. It used to be: with a
-  // single worker the queue's lock renewal (see PgQueueProvider.withLockRenewal)
-  // meant a re-delivered job for a `running` run could only be a crashed
-  // worker's, so re-execution was the recovery path. With N workers the previous
-  // executor may simply be slow, so the decision moved into
-  // `claimRunForExecution`, which admits a `running` run only once its
-  // executor's heartbeat has gone stale. This read stays because it is cheap and
-  // ends terminal runs before any of the setup below.
+  // Terminal runs need no work. A running run must still reach the fenced
+  // claim below: only a stale executor heartbeat permits crash recovery.
   const existingRun = await deps.prisma.run.findUnique({
     where: { id: payload.runId },
     select: { status: true, finishedAt: true, delegationRootRunId: true, continuationOfRunId: true },
@@ -236,7 +200,7 @@ const runJobUnderFence = async (
   // returns before claiming, which is exactly the set of paths with no claim to
   // keep alive.
   let heartbeat: { stop: () => void } | null = null
-  let loopResult: LoopResult | null = null
+  const loop: { result: LoopResult | null } = { result: null }
   let terminalOutcome: 'completed' | 'failed' | 'cancelled' | null = null
   // Caller-owned invocation accumulator. The agent loop pushes every inference
   // invocation here live, so a run that throws mid-loop (crash/abort) still
@@ -314,95 +278,9 @@ const runJobUnderFence = async (
     }
     await validateRunActorContext(deps.prisma, payload.actorContext, context)
 
-    // Which purse this run spends, decided once and pinned. Resolved BEFORE
-    // the budget gate because the gate's verdict depends on the answer: an
-    // organization cost or token cap exists to protect the organization's
-    // spend, and must not block a run the organization is not paying for.
-    const localLane = await resolveRunLocalInferenceBinding(deps, context)
-    if (localLane.kind === 'unavailable') {
-      await terminalizeBudgetBlockedRun(
-        deps,
-        payload,
-        context,
-        localInferenceUnavailableNotice({
-          isOwnerViewing:
-            context.agent.ownerUserId !== null && context.agent.ownerUserId ===
-              payload.actorContext.actionContext.effectiveUserId,
-          reason: localLane.reason,
-        }),
-        {
-          terminalMessageMetadata: {
-            runRestart: { restartable: true, runId: context.run.id },
-          },
-        },
-      )
-      return
-    }
-    const subscriptionLane = localLane.kind === 'local'
-      ? { kind: 'ledger' as const }
-      : await resolveRunSubscriptionBinding(deps, context)
-    if (subscriptionLane.kind === 'unavailable') {
-      // Never a quiet fallback to Ledger: that would move a person's spend onto
-      // the organization without anyone agreeing to it. Fail with the remedy.
-      await terminalizeBudgetBlockedRun(
-        deps,
-        payload,
-        context,
-        subscriptionUnavailableNotice({
-          isOwnerViewing:
-            (subscriptionLane.ownerUserId ?? context.agent.ownerUserId) ===
-              (payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId),
-          reason: subscriptionLane.reason,
-          remedy: subscriptionLane.remedy,
-        }),
-        { replacementCard: await subscriptionReplacementCard(deps, payload, context, subscriptionLane.replacement) },
-      )
-      return
-    }
-    const subscriptionBinding =
-      subscriptionLane.kind === 'subscription' ? subscriptionLane.binding : null
-    if (localLane.kind === 'local') {
-      await persistRunLocalInferenceBinding(deps.prisma, {
-        binding: localLane.binding,
-        runId: context.run.id,
-      })
-    }
-    if (subscriptionBinding) {
-      await persistRunSubscriptionBinding(deps, {
-        binding: subscriptionBinding,
-        runId: context.run.id,
-      })
-      context.run.modelFundingVersion = subscriptionBinding.fundingPin.version
-      context.run.modelSubscriptionModel = subscriptionBinding.fundingPin.model
-      context.run.modelSubscriptionId = subscriptionBinding.subscriptionId
-      context.run.modelSubscriptionEpoch = subscriptionBinding.epoch
-      context.run.modelContextWindowTokens = subscriptionBinding.contextWindowTokens ?? null
-    }
-
-    const budgetGate = await applyBudgetGate(deps, context, payload, {
-      subscriptionPinned: subscriptionBinding !== null || localLane.kind === 'local',
-      outcomeRoutePinned: Boolean(context.run.outcomeProfileRevisionId),
-      ...(handoffLocator
-        ? {
-            beforeBlockedRunTerminalization: async () => {
-              const failed = await failDeepWaterHandoffStart(deps.prisma, {
-                ...handoffLocator,
-                runId: handoffLocator.runId,
-              })
-              if (failed) return
-              const lookup = await findDeepWaterHandoffRun(
-                deps.prisma,
-                handoffLocator,
-              )
-              if (lookup.kind === 'found' && lookup.run.status === 'failed') return
-              throw new DeepWaterHandoffInvariantError(handoffLocator.runId)
-            },
-          }
-        : {}),
-    })
-    if (budgetGate.blocked) {
-      return
-    }
+    const funding = await admitRunFunding(deps, payload, context, handoffLocator)
+    if (!funding) return
+    const { subscriptionBinding } = funding
 
     const claim = await claimRunForExecution(deps.prisma, context.run.id)
     if (!claim.claimed) {
@@ -505,139 +383,11 @@ const runJobUnderFence = async (
       status: 'thinking',
     })
 
-    const setup = await prepareRunExecution(deps, payload, context, {
-      deepWaterHandoffGuard,
-      isHandoffTurn: handoffLocator !== null,
-      prompt,
-    })
-
-    // A global agent's authority is generated, never written: the design
-    // catalogue renders from the live tool definitions, this organisation's
-    // registry rows and the Ledger model list, so a new tool is in the Agent
-    // Designer's knowledge the deploy it ships. It rides as its own system
-    // message after the cache-stable anchor, exactly as the memory and
-    // checkpoint injections do, and is assembled only for a run whose agent has
-    // a blueprint — every other run pays nothing.
-    const catalogueBlock = await loadGlobalAgentCatalogueBlock(deps.prisma, context, {
-      subscriptionSecrets: deps.subscriptionSecrets,
-      actorContext: payload.actorContext,
-      ledgerIdentity: deps.ledgerIdentity ?? null,
-      resolvedToolIds: setup.resolvedToolIds,
-    })
-    const initialMessages = catalogueBlock
-      ? [
-        setup.initialMessages[0]!,
-        coverProviderInputComponent(
-          { content: catalogueBlock.brief, role: 'system' as const },
-          'global_catalogue',
-        ),
-        ...setup.initialMessages.slice(1),
-      ]
-      : setup.initialMessages
-
-    // Utility model resolution is telemetry-grade: if it cannot be confirmed on
-    // the run's own provider route, the run's own model is used.
-    // A subscription run has no utility model. `NESSIE_UTILITY_MODEL` names a
-    // model from the Ledger catalogue, which a subscription backend may simply
-    // not serve — resolving it would fail every compaction and note call. This
-    // returns null explicitly rather than relying on the org lookup missing.
-    const utilityModel = subscriptionBinding
-      ? null
-      : await resolveUtilityModel(deps.prisma, {
-        organizationId: context.channel.organizationId,
-        providerKey: budgetGate.modelOverride?.provider ?? context.agent.provider,
-      }).catch(() => null)
-
-    const inference = createRunInference(executionDeps, payload, context, {
-      budgetModelOverride: budgetGate.modelOverride,
-      local: localLane.kind === 'local'
-        ? { binding: localLane.binding, runFence: claim.token }
-        : null,
-      subscription: subscriptionBinding,
-      thinkingRecorder,
-      utilityModel,
-    })
-
-    const budgetBlockedProbe = createBudgetBlockedProbe(deps, context, payload, {
-      subscriptionPinned: subscriptionBinding !== null,
-    })
-
-    let reacted = false
-    loopResult = await runExecutionAgentLoop(executionDeps, payload, context, {
-      allowedToolIds: setup.allowedToolIds,
-      ...(options.signal ? { drainSignal: options.signal } : {}),
-      ...(resumeState ? { resumeState } : {}),
-      crashCheckpoint: createCrashCheckpointWriter(
-        deps.prisma,
-        {
-          agentId: context.agent.id,
-          organizationId: String(context.channel.organizationId),
-          rootMessageId: context.replyRootMessageId ?? null,
-          runId: context.run.id,
-          taskId: context.task.id,
-          threadId: context.run.threadId,
-        },
-        claim.token,
-      ),
-      onReacted: () => {
-        reacted = true
-      },
-      budget: resolveRunJobBudget(context.agent.runLimits, payload.actorContext),
-      // Resolved once per run against the model this run will actually use
-      // (the budget gate's degrade override wins over the agent's own).
-      cacheReadWeight: await resolveCacheReadWeight(deps.prisma, {
-        model: budgetGate.modelOverride?.model ?? context.agent.model,
-        organizationId: context.channel.organizationId,
-        provider: budgetGate.modelOverride?.provider ?? context.agent.provider,
-      }),
-      // The loop's per-iteration probe is also where this executor finds out it
-      // has been fenced out: `assertExecutorHoldsRun` throws as soon as a
-      // heartbeat has seen the takeover, so the run is abandoned at the next
-      // iteration boundary instead of running to the end and only then
-      // discovering it cannot write the outcome.
-      checkBudgetBlocked: async () => {
-        assertExecutorHoldsRun(context.run.id)
-        return budgetBlockedProbe()
-      },
-      ...runArmToolIds(setup),
-      inference,
-      isHandoffTurn: handoffLocator !== null,
-      initialMessages,
-      catalogGuides: catalogueBlock ? [catalogueBlock.guide] : [],
-      catalogGuideSourceUserId: catalogueBlock?.sourceUserId ?? null,
-      executorToolset: setup.executorToolset,
-      invocationSink: invocations,
-      deepWaterHandoffGuard,
-      mcpToolset: setup.mcpToolset,
-      resolvedToolIds: setup.resolvedToolIds,
-      selectedOperationIds: setup.selectedOperationIds,
-      thinkingRecorder,
-      toolPolicy: setup.toolPolicy,
-      // Wind-down (spec §3a): interactive, non-handoff runs get told to finish
-      // inside the reserve instead of being cut off. Scheduled/trigger runs
-      // keep the silent checkpoint + auto-continue path, and handoff turns keep
-      // their server-authored prompt byte-identical.
-      windDownInstruction:
-        isInteractiveRun(payload) && !handoffLocator ? WIND_DOWN_INSTRUCTION : null,
-    })
-    // The stream contract is `stream.done` LAST: flush the recorder before any
-    // terminal path publishes it, or a trailing `stream.reasoning` would arrive
-    // after the stream terminator (clients treat the run as live again).
-    await thinkingRecorder.close()
-    await documentStream.close()
-    deepWaterHandoffGuard.assertCompletion()
-
-    terminalOutcome = await handleRunLoopOutcome(deps, payload, context, {
-      documentStream,
-      handoffLocator,
-      inference,
-      invocations,
-      loopResult,
-      planContext,
-      prompt,
-      reacted,
-      setup,
-      streamStarted,
+    terminalOutcome = await executeClaimedRun(deps, payload, context, {
+      funding, handoffLocator, deepWaterHandoffGuard, prompt, planContext,
+      claimToken: claim.token, resumeState, ...(options.signal ? { signal: options.signal } : {}),
+      invocations, streamStarted, documentStream, executionDeps, thinkingRecorder,
+      onLoopResult: (result) => { loop.result = result },
     })
   } catch (caughtError) {
     try {
@@ -733,9 +483,9 @@ const runJobUnderFence = async (
             claimedAt,
             enqueuedAt: context.run.createdAt,
             finishedAt: new Date(),
-            invocations: loopResult?.invocations ?? [],
-            toolCount: loopResult?.toolCallsUsed ?? 0,
-            toolMs: loopResult?.toolMs ?? 0,
+            invocations: loop.result?.invocations ?? [],
+            toolCount: loop.result?.toolCallsUsed ?? 0,
+            toolMs: loop.result?.toolMs ?? 0,
           }),
           taskId: context.task.id,
         })

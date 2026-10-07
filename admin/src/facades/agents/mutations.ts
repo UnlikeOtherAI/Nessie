@@ -19,6 +19,7 @@ export const useCreateAgent = () => {
     mutationFn: (input: {
       avatarAttachmentId?: string
       effort?: 'none' | 'low' | 'medium' | 'high' | 'xhigh'
+      contextStrategy?: 'standard' | 'agent_managed'
       model?: string
       /**
        * Which linked personal subscription a `subscription/<key>` model spends.
@@ -56,6 +57,7 @@ export const useUpdateAgent = () => {
     mutationFn: (input: {
       agentId: string
       effort?: 'none' | 'low' | 'medium' | 'high' | 'xhigh'
+      contextStrategy?: 'standard' | 'agent_managed'
       model?: string
       /** See `useCreateAgent`: which linked account the model spends. */
       modelSubscriptionId?: string | null
