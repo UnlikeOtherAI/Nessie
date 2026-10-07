@@ -121,7 +121,7 @@ level. Commit and push per step.
    restatement: *"Anything that moves a person between screens, opens an
    overlay, or handles Back goes through the navigation framework — read
    `docs/navigation/overview.md` first; it is the only way, and adding a second one is
-   the defect Rule zero names."* The existing prose in `CLAUDE.md` → "Message
+   the defect Rule zero names."* The existing prose in `AGENTS.md` → "Message
    reply threads" about panel widths, and the "One tab bar" / "One dialog
    shell" bullets, are trimmed to point at the rulebook rather than restate
    it; the claim there that `T` opens the focused message's thread is deleted,

@@ -28,11 +28,11 @@ file is the rule**.
   long-dead cron schedule grinds through every missed occurrence. And a fire
   gate must ask exactly what dispatch asks: checking a strict subset let
   triggers pass, create runs, and die at the first inference invisibly. Details:
-  `CLAUDE.md` → "A schedule that stops says so".
+  `AGENTS.md` → "A schedule that stops says so".
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "A schedule that stops says so".
+Moved verbatim out of the former `AGENTS.md` → "A schedule that stops says so".
 
 
 The transition owns the alert — failure classification into a remedy-naming

@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom'
 // the operation, scope and platform vocabulary, api/prisma/schema.prisma and
 // api/src/routes/executor* for the control plane, executor/packaging and
 // docs/running-the-apps/* for the install steps, and
-// admin/src/pages/ExecutorsPage.tsx for what a person actually sees. Where the
+// admin/src/pages/ComputersPage.tsx for what a person actually sees. Where the
 // repository does not yet answer a question a reader would reasonably ask, the
 // page says so in a dashed gap rather than filling it in.
 export const ExecutorsPage = () => (

@@ -1,9 +1,9 @@
 # Google Workspace in Nessie
 
-The operational detail behind `CLAUDE.md` → "Google scopes are a capability
+The operational detail behind `AGENTS.md` → "Google scopes are a capability
 catalog". The invariants themselves are in
 [standards/google-workspace.md](standards/google-workspace.md); this file carries
-the facts that live nowhere else. Split out of `CLAUDE.md` when that file
+the facts that live nowhere else. Split out of the former `CLAUDE.md` when that file
 reached its structure-lint cap.
 
 ### Personal Google page

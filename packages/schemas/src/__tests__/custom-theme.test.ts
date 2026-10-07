@@ -41,3 +41,24 @@ test('logo references accept only fixed PNG names and require matching canonical
   assert.equal(CustomThemeUploadSchema.safeParse({ manifest,
     logos: { team: { data: 'YQ==', width: 2, height: 2 } } }).success, false)
 })
+
+
+test('navigation is an independent complete contrast-checked palette', () => {
+  const manifest = exampleCustomTheme()
+  const navigation = { appearance: 'dark' as const, colors: { ...manifest.colors } }
+  assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest, navigation }).success, true)
+  const invalid = CustomThemeManifestSchema.safeParse({ ...manifest,
+    navigation: { ...navigation, colors: { ...navigation.colors, tx: navigation.colors.sb } } })
+  assert.equal(invalid.success, false)
+  if (!invalid.success) assert.ok(invalid.error.issues.some((issue) => issue.path.join('.') === 'navigation.colors.tx'))
+  const incomplete = { ...navigation.colors }; delete (incomplete as Partial<typeof incomplete>).tx
+  assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest,
+    navigation: { ...navigation, colors: incomplete } }).success, false)
+  assert.equal(CustomThemeManifestSchema.safeParse({ ...manifest,
+    navigation: { ...navigation, css: 'body{display:none}' } }).success, false)
+  const css = customThemeCss({ id: '12345678-1234-1234-1234-123456789abc', scope: 'team',
+    manifest: { ...manifest, navigation } })
+  assert.match(css, /--navigation-color-scheme:dark;/)
+  assert.ok(css.includes(`--navigation-tx:${manifest.colors.tx};`))
+  assert.ok(css.includes(`--main:${manifest.colors.main};`))
+})

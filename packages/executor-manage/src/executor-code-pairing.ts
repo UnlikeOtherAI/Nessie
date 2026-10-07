@@ -112,6 +112,14 @@ export type PairingClaimAuthority = {
   userId: string; options: ExecutorPairingOptions; projectIds: string[]
 }
 
+/**
+ * The person's claim is the whole pairing: there is no second consent on the
+ * machine. In one transaction the claim creates the executor, binds the key
+ * the machine minted the code with, and leaves the row `offline` until the
+ * daemon's first signed connection brings it online. The caller resolved the
+ * claimant's authority live, so a revoked membership never reaches this.
+ * The machine learns the outcome from its next poll, which says `confirmed`.
+ */
 export const claimExecutorCodePairing = async (
   prisma: PrismaClient, secret: string, input: ExecutorPairingClaimRequest,
   authority: PairingClaimAuthority, audit: PairingAudit, now = new Date(),
@@ -141,6 +149,7 @@ export const claimExecutorCodePairing = async (
       throw new ExecutorError(EXECUTOR_ERROR_CODES.FINGERPRINT_NOT_CONFIRMED, 'Confirm this machine’s fingerprint.')
     }
     if (pairing.claimedAt) {
+      // Only the same person's retry of the same claim reads its receipt again.
       const executor = pairing.executor
       const digest = executor ? pairingDigest(canonicalExecutorJson({
         executorId: executor.id, pairingId: pairing.id, organizationId: input.scope.organizationId,
@@ -148,19 +157,28 @@ export const claimExecutorCodePairing = async (
       })) : null
       if (!executor || executor.pairingOwnerUserId !== authority.userId
         || executor.status === 'revoked' || digest !== pairing.claimDigest) pairingUnavailable()
-      return { executorId: executor.id, pairingId: pairing.id, status: 'awaiting_confirmation' }
+      return { executorId: executor.id, pairingId: pairing.id, status: 'confirmed' }
     }
+    // One machine key belongs to one executor row, decided under the key's lock.
+    await tx.$executeRaw(Prisma.sql`
+      SELECT pg_advisory_xact_lock(hashtextextended(${`executor-key:${pairing.fingerprint}`}, 0))
+    `)
+    const collision = await tx.executor.findUnique({
+      where: { machineKeyFingerprint: pairing.fingerprint }, select: { id: true },
+    })
+    if (collision) pairingUnavailable()
     const descriptor = ExecutorSignedDescriptorSchema.parse(pairing.descriptor)
     const executor = await tx.executor.create({ data: {
       label: input.label, organizationId: input.scope.organizationId,
       projectId: input.scope.kind === 'project' ? input.scope.projectId : null,
       scopeKind: input.scope.kind, pairingOwnerUserId: authority.userId, pairingTeamId: input.teamId,
-      profiles: descriptor.descriptor.profiles, status: 'pending_pairing',
+      profiles: descriptor.descriptor.profiles, status: 'offline',
+      machinePublicKey: pairing.machinePublicKey, machineKeyFingerprint: pairing.fingerprint,
       platformFacts: {
         platform: descriptor.descriptor.platform, supervisor: descriptor.descriptor.supervisor,
         sandboxBackend: descriptor.descriptor.sandboxBackend,
       },
-      statusDetail: 'Waiting for confirmation on the machine.',
+      statusDetail: 'Awaiting authenticated executor connection.',
     } })
     if (input.scope.kind === 'private') await tx.executorPrivateAssignment.create({ data: {
       executorId: executor.id, principalKind: 'user', userId: authority.userId, role: 'admin',
@@ -176,12 +194,12 @@ export const claimExecutorCodePairing = async (
       teamId: input.teamId, scope: input.scope, machineName: input.label,
     }))
     await tx.executorPairingCode.update({ where: { id: pairing.id }, data: {
-      executorId: executor.id, claimedAt: now, claimDigest,
+      executorId: executor.id, claimedAt: now, confirmedAt: now, claimDigest,
     } })
-    await audit(tx, {
-      action: 'executor.pairing.claimed', executorId: executor.id,
-      organizationId: executor.organizationId, userId: authority.userId,
-    })
-    return { executorId: executor.id, pairingId: pairing.id, status: 'awaiting_confirmation' }
+    // The person's claim, then the activation it caused, as two audit rows.
+    const event = { executorId: executor.id, organizationId: executor.organizationId, userId: authority.userId }
+    await audit(tx, { action: 'executor.pairing.claimed', ...event })
+    await audit(tx, { action: 'executor.pairing.confirmed', ...event })
+    return { executorId: executor.id, pairingId: pairing.id, status: 'confirmed' }
   })
 }

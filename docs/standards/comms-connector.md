@@ -25,7 +25,7 @@ file is the rule**.
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Individual Communications Connector".
+Moved verbatim out of the former `AGENTS.md` → "Individual Communications Connector".
 
 
 Core rules (adapter registry wired only via `@nessie/comms-providers`

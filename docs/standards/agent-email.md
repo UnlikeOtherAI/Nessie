@@ -66,12 +66,12 @@ file is the rule**.
   runs both pass the last slot. An email attachment asks the same
   agent-visibility question the mailbox reads ask, so the byte surface and the
   conversation surface close together. Deleting a mailbox retires its address
-  permanently. Details: `CLAUDE.md` → "Agent email"; plan:
+  permanently. Details: `AGENTS.md` → "Agent email"; plan:
   `docs/plans/2026-09-02-agent-email.md`; AWS setup: `docs/deployment/configuration.md`.
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Agent email — an agent's own mailbox".
+Moved verbatim out of the former `AGENTS.md` → "Agent email — an agent's own mailbox".
 
 
 Every agent can hold its own address (`support@nessie.works`): people CC it into
