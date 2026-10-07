@@ -37,7 +37,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
       const queued = await prisma.queueJob.findFirstOrThrow({ where: {
         topic: 'run.execute', payload: { path: ['runId'], equals: runId },
       } })
-      await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(queued.payload), { attempt: 1, maxAttempts: 3 })
+      await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(queued.payload),
+        { attempt: 1, maxAttempts: 3 })
       assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: runId } })).status, 'completed')
     }
     await pipeline.enqueueRun(seeded.payload)
@@ -52,11 +53,20 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     assert.equal(admitted.model.model, 'parent-selected-model')
     assert.equal(admitted.model.effort, 'high')
     assert.equal(admitted.task, 'Nastav přesně jednu připomínku na 2031-01-01 a vrať doklad.')
-    await execute(assignment.targetRunId, [call('tool_catalog', { action: 'load', operationIds: ['schedule_task', 'worker_report'] }),
+    await prisma.agent.update({ where: { id: assignment.targetAgentId },
+      data: { model: 'edited-after-admission', provider: 'openai', effort: 'none' } })
+    await execute(assignment.targetRunId, [call('tool_catalog', { action: 'list' }),
+      call('tool_catalog', { action: 'load', operationIds: ['schedule_task', 'worker_report'] }),
       call('schedule_task', { name: 'Generic worker reminder', instructions: 'Post the fixture reminder.',
         schedule: { at: '2031-01-01T09:00:00Z', kind: 'once' } }),
       call('worker_report', { version: 1, state: 'complete', summary: 'One reminder persisted.',
         evidence: [{ kind: 'run', id: assignment.targetRunId }] }), ...answer('One reminder persisted.')])
+    const discovery = await prisma.toolCall.findFirstOrThrow({ where: { runId: assignment.targetRunId,
+      toolName: 'tool_catalog' }, orderBy: { startedAt: 'asc' } })
+    const discovered = JSON.parse(discovery.outputPreview ?? '{}') as { capabilities: { id: string }[] }
+    assert(discovered.capabilities.some(entry => entry.id === 'scheduling'))
+    assert(discovered.capabilities.every(entry => ['scheduling', 'agents', 'working-context'].includes(entry.id)),
+      'worker discovery must not expose an unrelated parent capability')
     const effects = await prisma.agentTrigger.findMany({ where: { agentId: assignment.targetAgentId } })
     assert.equal(effects.length, 1, 'the worker must create exactly one actual fixture reminder')
     const stored = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
@@ -100,7 +110,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     assert.equal(projected?.worker?.resultState, 'partial')
     assert.equal(projected?.runId, sameRun.id)
   } finally {
-    const runs = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId } }, select: { id: true } })
+    const runs = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId } },
+      select: { id: true } })
     await cleanupScope(prisma, pipeline.pool, scope, runs.map(run => run.id))
     await pipeline.stop()
     await server.close()

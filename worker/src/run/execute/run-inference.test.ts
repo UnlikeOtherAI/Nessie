@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { InvocationRecord } from '@nessie/runtime'
+import { QueueRetryAfterError, type InvocationRecord } from '@nessie/runtime'
 
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -159,6 +159,17 @@ test('review labels and format diagnostics reach the first durable metering writ
   })
   assert.equal(ledger.size, 5, 'terminal persistence remains idempotent')
   assert.deepEqual(ledger.get(sink[0]!.invocationId), first)
+  technicalBudget.reservations.push({ invocationId: 'concurrent-tool', state: 'reserved',
+    tokens: 0, calls: 0, toolCalls: 1, activeMs: technicalBudget.limits.maxActiveMs })
+  const requestsBeforeContention = requestModels.length
+  await assert.rejects(workerInference.runWorker(messages, []), error => {
+    assert(error instanceof QueueRetryAfterError)
+    assert.equal((error as QueueRetryAfterError & { fatalToolExecution?: boolean }).fatalToolExecution, true)
+    return true
+  })
+  assert.equal(requestModels.length, requestsBeforeContention, 'held capacity cannot dispatch or downgrade')
+  assert.equal(ledger.size, 5)
+  technicalBudget.reservations.pop()
 })
 
 test('a local-device pin cannot fall through to the Ledger provider resolver', async () => {
