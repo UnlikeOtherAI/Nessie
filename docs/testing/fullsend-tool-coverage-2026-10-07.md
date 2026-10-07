@@ -149,8 +149,8 @@ still failed; no completed research result is claimed.
 | `update_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L23) | NOT_RUN |
 | `worker_report` | agents | Default | [builtin-worker-tools.ts](../../packages/runtime/src/builtin-worker-tools.ts#L6) | NOT_RUN |
 | `account_connections_list` | apps | PA, Live human | [builtin-account-tools.ts](../../packages/runtime/src/builtin-account-tools.ts#L5) | NOT_RUN |
-| `app_connect_request` | apps | Live human | [builtin-app-setup-tools.ts](../../packages/runtime/src/builtin-app-setup-tools.ts#L49) | NOT_RUN |
-| `app_search` | apps | Default | [builtin-app-setup-tools.ts](../../packages/runtime/src/builtin-app-setup-tools.ts#L14) | NOT_RUN |
+| `app_connect_request` | apps | Live human | [builtin-app-setup-tools.ts](../../packages/runtime/src/builtin-app-setup-tools.ts#L49) | PARTIAL — Jira offer card in thread `84db714d-7e8c-4375-9f88-e6d9c9576fc1`; no connection completed. Card says no sign-in while the final answer predicts sign-in. Jira deferred by user. |
+| `app_search` | apps | Default | [builtin-app-setup-tools.ts](../../packages/runtime/src/builtin-app-setup-tools.ts#L14) | PARTIAL — Asana exact lookup returns no app; Jira exact lookup recovers after broad-query misses. Search receipt `ed1d864f-3160-43e9-bbeb-4aa77b29e796` and Jira run `3f05ec56-ec99-415c-a245-122522e0b337`. |
 | `connector_authorize` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L138) | NOT_RUN |
 | `connector_discover` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L61) | NOT_RUN |
 | `connector_install` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L82) | NOT_RUN |

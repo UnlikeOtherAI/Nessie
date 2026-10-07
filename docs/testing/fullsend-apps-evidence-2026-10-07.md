@@ -1,8 +1,9 @@
 # FullSend app discovery evidence — 7 October 2026
 
 Production UI observations through the authenticated Nessie integrated browser.
-These are manual doorway checks, not successful agent discovery or execution.
-No connection, credential, permission or external record was changed.
+The initial section records manual doorway checks. Later sections distinguish
+actual agent discovery and attempted connection from successful execution.
+No external business record has been changed.
 
 ## Catalogue and existing accounts
 
@@ -57,7 +58,75 @@ the actual entry and connection state.
 
 ## Linear operation inventory
 
-Every operation below is **NOT_RUN** through Nessie. Names come from that exact
+### Subsequent production probes
+
+Hotel thread `5b2629af-fb95-4d88-840a-5a11dca252b6`, run
+`4392250a-aba7-421a-b010-3aef99605913`, discovered the existing Linear account.
+Its workspace, team and project reads were refused by the private-context
+destination gate before dispatch. These three operations are **FAIL**, with no
+provider read or write demonstrated. The remaining cached names are NOT_RUN.
+
+At 18:34 UTC, **Connect another account → Just you → Connect Linear** reused
+the same personal instance because account identity is unique by app and scope.
+It probed the saved credential and changed its health state to `error`.
+The server returned `invalid_token`, but the modal rendered
+`SERVER_UNREACHABLE: We couldn't reach Linear's server.` The account and list
+continued to show Connected until a later refresh. No new credential was entered
+or saved. Authentication classification/recovery and stale displayed status are
+tracked for repair. This is not evidence that Linear itself was unreachable.
+
+The user subsequently supplied a UOAI test Linear credential, and read-only
+KiloMayo HubSpot and Sentry credentials. Values are excluded from prompts,
+source and evidence. HubSpot must never be mutated; Sentry is also constrained
+to reads. Credential availability is not a successful Nessie connection.
+
+### Unconnected app discovery
+
+Asana thread `63977e41-9bf9-4598-a0e1-7664c1e47013`, run
+`b9ab33fb-64b4-4fdf-a985-9d4f6f9fee4f`, used the App Store search and honestly
+reported no Asana connector. No login card or external operation occurred.
+
+Jira thread `84db714d-7e8c-4375-9f88-e6d9c9576fc1`, run
+`3f05ec56-ec99-415c-a245-122522e0b337`, initially missed Jira with broad queries,
+then recovered on its own with an exact query. It offered catalogue entry
+`05e65fc7-b6d8-4af9-bda2-0e18bd5c463a` in card message
+`47230ff4-6c1e-45bd-a8cc-7dd9de4cd138`. The card says “No sign-in required”
+while final answer `9ac02dd3-fef5-4231-b873-493536cf5f8b` predicts a Jira sign-in
+window. Neither claim was validated: Connect was not pressed, and the user
+redirected this test to Linear.
+
+Sentry thread `b060ea3c-82ec-4fbe-8d06-4603759aa4bc` returned an honest lack of
+connected data and no matching app, without inventing errors. Root's independent
+exact UI search also returned only unrelated close matches. Sentry's official
+[remote MCP service](https://mcp.sentry.dev/) exists outside this catalogue;
+its documented connection uses OAuth. The supplied API token has not yet been
+used to authenticate Nessie.
+
+Root then used **Add custom app** with the official Sentry endpoint. Catalogue
+entry `e5a540a0-ad03-4353-9513-0ced1ec604da` and personal connection
+`d99d2472-d0e6-45f9-94a2-8bd23399c756` were created. The review correctly
+showed OAuth and Just you. The first attempt displayed `AUTH_CANCELLED`, yet an
+OAuth credential record was created at 18:47:14 UTC; the popup completion was
+not observed, so it is not a verified sign-in UX pass. A single retry failed
+with `SSE error: Non-200 status code (405)`. Discovery saved `sse` for the
+official HTTP `/mcp` endpoint. Closing the error and then pressing Cancel
+reopened the review, independently reproduced with accessibility and Playwright
+controls. Reload dismissed it. These connection-flow defects are assigned for
+repair; no Sentry issue or setting was changed.
+
+HubSpot thread `77c0f4e4-8b3c-44bb-84ff-23f251566609`, run
+`24f47d63-1467-42ac-bfd7-c850efecef7c`, searched the catalogue and attempted
+KiloSupport's `mcp_hubspot_status` twice and `mcp_bb_assistant_ask` once. All
+three were refused before dispatch with `private_conversation_disclosure_required`.
+The broad search returned unrelated deals apps; exact HubSpot returned related
+third-party listings without a direct CRM connection offer. No deal data or
+connection card resulted. After 16 iterations and 29 tool calls, root allowance
+was exhausted (108,552 metered tokens, 303,988 raw tokens). The final answer
+truthfully lacked data and displayed the allowance warning. This is a failed
+CRM review, not a successful read-only HubSpot integration.
+
+Except for the three refused reads above, every operation below is **NOT_RUN**
+through Nessie. Names come from that exact
 private connection's cached metadata, not the static built-in registry. Real
 writes require a disposable external test destination; destructive operations
 must not be exercised against existing user records.
