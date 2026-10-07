@@ -67,6 +67,7 @@ for (const role of ['owner', 'member'] as const) {
       await connect(siblingOnly.id, 'team', second.teamId, 'Second-team only')
       const pa = await p.agent.create({ data: {
         organizationId, name: 'Personal Assistant', agentKind: 'personal_assistant', systemManaged: true,
+        surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user',
       } })
       const actor = (teamId?: string): AuthorizedActionContext => ({
         tenant: { organizationId, teamId, projectId: second.projectId },
