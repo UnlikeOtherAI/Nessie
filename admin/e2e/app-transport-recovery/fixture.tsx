@@ -27,7 +27,7 @@ const app: AppDetailRecord = {
   lockScopes: [], locks: [], longDescription: null, managedByIntegration: false,
   name: 'sentry-fixture', primaryCategory: 'development', promptCount: null,
   repositoryUrl: null, resourceCount: null, setupSurface: null, shortDescription: '',
-  slug: 'sentry-fixture', state: 'server_unreachable', tags: [], toolCount: null,
+  slug: 'sentry-fixture', state: 'error', tags: [], toolCount: null,
   trustLevel: 'community', vendor: null, websiteUrl: null,
 }
 
