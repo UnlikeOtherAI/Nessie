@@ -54,6 +54,7 @@ export type HistoryLookupContext = {
     args: Record<string, unknown>,
     toolCallId: string,
     toolActorContext: ToolActorContext,
+    signal?: AbortSignal, expiresBy?: Date,
   ) => Promise<AgenticToolResult>
   runInference: DelegateRunner
 }
@@ -137,9 +138,10 @@ export const runHistoryLookup = async (
   const signal = inlineWorkerSignal(HISTORY_LOOKUP_BUDGET.maxWallclockMs, ctx.signal)
   const executeWorkerTool = async (
     toolName: string, toolArgs: Record<string, unknown>, toolCallId: string,
-    boundedSignal = signal,
+    boundedSignal = signal, expiresBy?: Date,
   ): Promise<AgenticToolResult> => {
-      AbortSignal.any([signal, boundedSignal]).throwIfAborted()
+      const effectSignal = AbortSignal.any([signal, boundedSignal])
+      effectSignal.throwIfAborted()
       if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
         inputSummary: summarizeToolInput(toolArgs),
         ...await ctx.workerContext.executeContextView(toolArgs, toolCallId),
@@ -167,7 +169,7 @@ export const runHistoryLookup = async (
           }
       }
       const dispatch = () => ctx.executeBuiltinTool(toolName, boundArgs, toolCallId,
-        authorization.toolActorContext)
+        authorization.toolActorContext, effectSignal, expiresBy)
       return dispatch()
   }
 
@@ -186,7 +188,8 @@ export const runHistoryLookup = async (
       ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
-      const dispatch = (boundedSignal?: AbortSignal) => executeWorkerTool(toolName, toolArgs, toolCallId, boundedSignal)
+      const dispatch = (boundedSignal?: AbortSignal, expiresBy?: Date) =>
+        executeWorkerTool(toolName, toolArgs, toolCallId, boundedSignal, expiresBy)
       const result = ctx.wrapToolCall ? await ctx.wrapToolCall(toolName, toolArgs, dispatch) : await dispatch()
       return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },

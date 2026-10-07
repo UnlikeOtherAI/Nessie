@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { BUILTIN_TOOL_DEFINITIONS, HISTORY_LOOKUP_TOOL_ID, type ProviderMessage } from '@nessie/runtime'
+import { createInlineWorkerExecutor } from './inline-workers.js'
+
+for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
+  test(`${name} adapter preserves scoped evidence and builtin cancellation/deadline`, async () => {
+    const parent = new AbortController()
+    const bounded = new AbortController()
+    const expiresBy = new Date(Date.now() + 30_000)
+    const receipt = { runId: 'root', contextKey: 'inline:fixture', refs: ['original'], count: 1 }
+    const operation = name === 'delegate' ? 'web_search' : 'message_history'
+    let turn = 0
+    let executions = 0
+    const input = {
+      channelId: 'channel', definitions: BUILTIN_TOOL_DEFINITIONS,
+      selectedOperationIds: null, invocationSink: [],
+      gate: { tryAcquire: () => true },
+      authorize: () => async () => ({ decision: 'allow', toolActorContext: {} }),
+      mcpToolset: { entries: [], descriptors: [], dispatch: async () => { throw new Error('Unexpected MCP') } },
+      createWorkerContext: async (key: string) => {
+        assert.equal(key, 'outer')
+        return {
+          controller: { prepare: async (messages: ProviderMessage[]) => messages,
+            maintain: async (messages: ProviderMessage[]) => messages },
+          resume: null, invocationSink: [], onCheckpoint: async () => undefined,
+          admitProviderContext: async (messages: ProviderMessage[]) => messages,
+          retainResult: async (_id: string, result: unknown) => result,
+          evidenceReceipt: async () => receipt,
+          toolDescriptor: { toolName: 'context_view', description: 'Evidence', inputSchema: { type: 'object' } },
+        }
+      },
+      wrapToolCall: async (_tool: string, _args: unknown,
+        work: (signal: AbortSignal, expiresBy: Date) => Promise<unknown>) => work(bounded.signal, expiresBy),
+      builtin: { execute: async (_tool: string, _args: unknown, _actor: unknown, _id: string,
+        options: { signal: AbortSignal; expiresBy: Date }) => {
+          executions += 1
+          assert.equal(options.expiresBy, expiresBy)
+          assert.equal(options.signal.aborted, false)
+          bounded.abort()
+          assert.equal(options.signal.aborted, true)
+          return { inputSummary: '', output: 'Persisted original.', success: true }
+        } },
+      inference: { runWorker: async () => {
+        turn += 1
+        return { provider: 'openai', model: 'exact-parent', requestId: 'request', invocations: [],
+          outputText: turn > 2 ? 'Finished.' : '', toolCalls: turn > 2 ? [] : [{
+            toolCallId: `inner-${turn}`, toolName: turn === 1 ? 'tool_catalog' : operation,
+            arguments: turn === 1 ? { action: 'load', operationIds: [operation] } : {},
+          }] }
+      } },
+    } as unknown as Parameters<typeof createInlineWorkerExecutor>[0]
+    const execute = createInlineWorkerExecutor(input)
+    const result = await execute(name, { task: 'Read evidence.', question: 'What happened?' }, parent.signal, 'outer')
+    assert.deepEqual(result?.workerEvidence, receipt)
+    assert.equal(executions, 1)
+    parent.abort()
+    await assert.rejects(execute(name, { task: 'Stopped.', question: 'Stopped?' }, parent.signal, 'outer'))
+    assert.equal(executions, 1)
+  })
+}
