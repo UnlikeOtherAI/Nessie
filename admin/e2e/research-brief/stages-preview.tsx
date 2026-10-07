@@ -5,8 +5,8 @@ import { ResearchStages, type ResearchStage } from '../../src/components/feature
 import { Pill } from '../../src/components/primitives/Pill'
 import { Dialog } from '../../src/components/shared/Dialog'
 
-const LABELS = ['Search', 'Research', 'Compile summary', 'Compile final report']
-const IDS = ['search', 'research', 'summary', 'final_report']
+const LABELS = ['Setup', 'Search', 'Research', 'Compile summary', 'Compile final report']
+const IDS = ['setup', 'search', 'research', 'summary', 'final_report']
 const SUMMARY = '# Heat pumps in Victorian terraced houses\n\n'
   + 'A heat pump can work well when the house is insulated and the radiators are sized for lower temperatures. '
   + 'Compare the installation quote with the likely running cost before choosing.\n\n'
@@ -18,21 +18,21 @@ export const ResearchStagesPreview = ({ state }: { state: string }) => {
   const summaryOnly = state === 'summary-only'
   const completed = state === 'completed' || summaryOnly
   const stopped = state === 'failed' || state === 'cancelled'
-  const index = state === 'search' ? 0 : state === 'research' ? 1 : state === 'summary' ? 2 : 3
-  const stages: ResearchStage[] = LABELS.slice(0, summaryOnly ? 3 : 4).map((label, position) => ({
+  const index = state === 'setup' ? 0 : state === 'search' ? 1 : state === 'research' ? 2 : state === 'summary' ? 3 : 4
+  const stages: ResearchStage[] = LABELS.slice(0, summaryOnly ? 4 : 5).map((label, position) => ({
     id: IDS[position]!,
     label,
-    state: state === 'overlap' && position >= 2 ? 'active'
-      : completed || position < index ? 'completed' : position === index ? stopped ? 'failed' : 'active' : 'pending',
-    stateLabel: state === 'overlap' && position >= 2 ? 'In progress'
+    state: state === 'overlap' && position >= 3 ? 'active'
+      : completed || position < index ? 'completed' : position === index ? stopped ? state === 'cancelled' ? 'stopped' : 'failed' : 'active' : 'pending',
+    stateLabel: state === 'overlap' && position >= 3 ? 'In progress'
       : completed || position < index ? 'Completed' : position === index ? stopped ? 'Stopped' : 'In progress' : 'Not started',
-    action: (position === 2 && (index > 2 || completed) && state !== 'overlap') || (position === 3 && completed) ? (
+    action: (position === 3 && (index > 3 || completed) && state !== 'overlap') || (position === 4 && completed) ? (
       <button
         className="admin-button admin-button-secondary admin-button-compact min-h-11"
-        onClick={() => setDocument(position === 2 ? 'summary' : 'report')}
+        onClick={() => setDocument(position === 3 ? 'summary' : 'report')}
         type="button"
       >
-        {position === 2 ? 'Open summary' : 'Open final report'}
+        {position === 3 ? 'Open summary' : 'Open final report'}
       </button>
     ) : null,
   }))
