@@ -366,6 +366,7 @@ export const resumeGoalPausedHelpers = async (prisma: PrismaClient, input: {
     try {
       const resumed = await prisma.$transaction(async (tx) => {
         const root = await tx.run.findUniqueOrThrow({ where: { id: input.goalBudgetRootRunId } })
+        if (!root.goalOwnerKind || !root.goalOwnerId) throw new ResumeNotEntitled()
         await admitGoalResume(tx, root)
         const record = await tx.agentDelegation.findUniqueOrThrow({ where: { id: candidate.id },
           include: { targetRun: { include: { checkpoint: true } } } })
