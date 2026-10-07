@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 
 /** Only the platform supplies usage and the scoped archive directory in a returned receipt. */
 export const workerReceiptPlatformDetails = async (tx: Prisma.TransactionClient, runId: string, assignmentId?: string) => {
@@ -25,15 +25,17 @@ export const workerReceiptPlatformDetails = async (tx: Prisma.TransactionClient,
   const summaries = [...groups.values()].map(rows => {
     const first = rows[0]!
     const sum = (field: 'inputTokens' | 'outputTokens' | 'totalTokens' | 'cacheReadTokens' | 'cacheWriteTokens'
-      | 'providerCostAmount' | 'estimatedCostAmount') => rows.every(row => row[field] !== null)
+) => rows.every(row => row[field] !== null)
       ? rows.reduce((total, row) => total + Number(row[field]), 0) : null
+    const cost = (field: 'providerCostAmount' | 'estimatedCostAmount') => rows.every(row => row[field] !== null)
+      ? rows.reduce((total, row) => total.add(row[field]!), new Prisma.Decimal(0)).toString() : null
     return { provider: first.provider, model: first.model, providerId: first.providerId,
       modelSubscriptionId: first.modelSubscriptionId, localInferenceBindingId: first.localInferenceBindingId,
       billingSource: first.billingSource, invocationCount: rows.length,
       inputTokens: sum('inputTokens'), outputTokens: sum('outputTokens'), totalTokens: sum('totalTokens'),
       cacheReadTokens: sum('cacheReadTokens'), cacheWriteTokens: sum('cacheWriteTokens'),
-      providerCostAmount: sum('providerCostAmount'), providerCostCurrency: first.providerCostCurrency,
-      estimatedCostAmount: sum('estimatedCostAmount'), estimatedCostCurrency: first.estimatedCostCurrency }
+      providerCostAmount: cost('providerCostAmount'), providerCostCurrency: first.providerCostCurrency,
+      estimatedCostAmount: cost('estimatedCostAmount'), estimatedCostCurrency: first.estimatedCostCurrency }
   })
   return { usage: JSON.parse(JSON.stringify(summaries)) as Prisma.InputJsonValue,
     retainedEvidence: refs.map(row => ({ evidenceId: row.id, runId: row.runId, contextKey: row.contextKey })),

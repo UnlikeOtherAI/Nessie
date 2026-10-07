@@ -124,7 +124,7 @@ export const returnDelegationResults = async (
           retainedEvidence: receipt?.retainedEvidence?.slice(0, 16) ?? [],
           retainedEvidenceCount: receipt?.retainedEvidenceCount ?? 0,
           missingCapabilityIds: receipt?.missingCapabilityIds ?? [], provenance: receipt?.provenance ?? null,
-          usage: { invocationCount: usage.reduce((count, row) => count + row.invocationCount, 0),
+          usage: { routes: receipt?.usage ?? [], invocationCount: usage.reduce((count, row) => count + row.invocationCount, 0),
             totalTokens: usage.every(row => row.totalTokens !== null && row.totalTokens !== undefined)
               ? usage.reduce((sum, row) => sum + (row.totalTokens ?? 0), 0) : null,
             inputTokens: usage.every((row) => row.inputTokens !== null && row.inputTokens !== undefined)
