@@ -253,3 +253,12 @@ manifest with the same principal/team and shared technical root. Cycles, missing
 manifests and changed scope fail closed. A technical root marker alone never
 exposes sibling runs, and inline worker keys do not inherit the parent's archive
 directory. Every returned archive still passes its own current source/hash gate.
+
+## Existing-path integration gate
+
+`DATABASE_URL=… TZ=UTC pnpm exec turbo run test:context-integration --filter=@nessie/worker --concurrency=2`
+runs the existing disclosure, memory, paused work, effect recovery, named-specialist,
+outcome-team and ticket-work database journeys against the shared context engine.
+Use an isolated migrated database and the deterministic encryption fixture values
+from the CI test environment, as required by the testing standard. A focused
+manifest pass does not replace these existing-runner integration checks.
