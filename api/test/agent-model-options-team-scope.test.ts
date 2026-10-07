@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { ModelConfigSchema } from '@nessie/config'
+
 import Fastify from 'fastify'
 
 import { registerAgentRoutes } from '../src/routes/agents.js'
@@ -56,7 +58,9 @@ test('an editing agent id resolves its own team, and a foreign agent is not disc
     },
   }
   registerAgentRoutes(app, {
-    config: { model: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' } },
+    config: { model: ModelConfigSchema.parse({
+      provider: 'openai', apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai',
+    }) },
     isAgentAccessibleToActor: async () => true,
     ledgerIdentity: null,
     prisma: prisma as never,
