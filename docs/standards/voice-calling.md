@@ -143,6 +143,10 @@ the source and rendered verification boundary.
   and live requester checks remain in force across reconnection. Gateway
   selection transitions serialize on the durable session row across API
   instances; reconnect installs only the revision returned by that row.
+  The initial system instruction includes the same catalog's source-labelled
+  capability directory. Its stable gateway schema describes discovery; the
+  directory preserves discoverability of longer work, research and history
+  without duplicating the catalog or treating its entries as permission.
   Gemini's `parameters` use its supported Schema fields, so JSON Schema
   `additionalProperties` is removed at this transport boundary
   ([FunctionDeclaration and Schema](https://ai.google.dev/api/generate-content#FunctionDeclaration)).
