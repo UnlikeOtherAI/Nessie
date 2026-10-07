@@ -271,7 +271,6 @@ export const createRunInference = (
       : null
 
     const streamRedactor = createStreamRedactor()
-
     try {
       const mpr = await runInferenceGraph(deps.prisma, {
         actorContext: payload.actorContext,
