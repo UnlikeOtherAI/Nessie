@@ -96,6 +96,11 @@ subscription/local pins, admitted context strategy/revision and the root technic
 allowance to the continuation. A Goal waiting on the exact helper dependency may
 resume its coordinator for an awaiting-input `needs_capability` receipt; this
 receipt never completes the Goal or expands authorization.
+Goal Resume claims completed helper runs only when they retain an unconsumed
+`paused` checkpoint and the exact root binding. It uses the same source disclosure
+gate and continuation core; question, approval and login waits remain parked.
+The previous receipt is retained in the continuation event before clearing the
+active assignment receipt for the next physical run.
 
 Main, utility and task-worker inference reserve from the same admitted root
 technical allowance. Inline worker tool dispatch reserves there before effects.
