@@ -195,10 +195,21 @@ export const discoverMcpEndpoint = async (
       }
 
       const detail = 'error' in probe ? probe.error ?? null : null
-      const looksAuthFailure = detail !== null && (
+      const messageSignalsAuth = detail !== null && (
         /\b(?:401|403)\b/.test(detail)
         || /(?:^|[^A-Za-z0-9])(?:unauthorized|forbidden)(?:$|[^A-Za-z0-9])/i.test(detail)
       )
+      // Streamable HTTP can fail its SDK handshake before the HTTP status
+      // survives in the error text. A bounded GET to the already-checked URL
+      // asks the endpoint directly, so a modern OAuth /mcp endpoint is not
+      // accidentally catalogued as legacy SSE from the later fallback probe.
+      const signal = transport === 'http' && !messageSignalsAuth
+        ? await fetchAuthSignal(url, fetchImpl, probeTimeoutMs)
+        : null
+      const looksAuthFailure = messageSignalsAuth
+        || ('authStatusCode' in probe && (probe.authStatusCode === 401
+          || probe.authStatusCode === 403))
+        || signal?.status === 401 || signal?.status === 403
       attempts.push({
         url,
         transport,
@@ -221,13 +232,13 @@ export const discoverMcpEndpoint = async (
             note: OAUTH_NOTE,
           }
         } else {
-          const signal = await fetchAuthSignal(url, fetchImpl, probeTimeoutMs)
+          const bearerSignal = signal ?? await fetchAuthSignal(url, fetchImpl, probeTimeoutMs)
           authProposal = {
             url,
             transport,
             authMethod: 'bearer',
             toolNames: [],
-            note: /oauth/i.test(signal?.wwwAuthenticate ?? '')
+            note: /oauth/i.test(bearerSignal?.wwwAuthenticate ?? '')
               ? `${BEARER_NOTE} (The server hints at OAuth support but publishes no usable metadata.)`
               : BEARER_NOTE,
           }
