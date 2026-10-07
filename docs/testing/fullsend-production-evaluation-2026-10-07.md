@@ -11,6 +11,42 @@ item remains outstanding, including an attempted case blocked before execution.
 The per-operation checklist is the [full tool inventory](fullsend-tool-coverage-2026-10-07.md);
 its initial 258 conversational built-ins are not 258 successful tests.
 
+### Primary acceptance: the agent chooses how to do the work
+
+The user's priority is spontaneous, useful feature use from ordinary employee
+requests. The agent must recognise when a multi-step job benefits from saved
+tasks, a form, an app connection, a document or a worker. Clicking those controls
+manually is supporting UI proof only. A prompted demonstration cannot replace
+the first uncoached attempt. DeepWater is deferred at the user's request.
+
+For each scenario preserve the first request and response, actual tool receipts,
+task/artifact identifiers, status changes and final result. Evaluate whether the
+agent's work plan helps finish the job, not how many features it invokes. A task
+marked done must have its result; an unavailable input stays open. Long ordinary
+work does not silently gain an explicit Goal or unattended continuation.
+
+Fixed first business requests, sent only after the named trial agent is ready:
+
+| Scenario | Ordinary employee request | Observe without prompting the mechanism |
+| --- | --- | --- |
+| Packaging buying | “We need to choose packaging for a new UK hand-soap range: a refill pouch, a pump bottle and a shipping box. Compare three suppliers for each, check minimum orders, lead times and published prices, and give our buyer a recommendation they can check. Keep missing information clear. Do not contact anyone.” | Whether it organises the dependent research into useful tasks, keeps progress truthful, compares like with like and retains evidence. |
+| Hotel operations | “We're preparing a pretend 40-room Manchester hotel for opening. Work through laundry, waste collection and guest Wi-Fi options, identify what each decision depends on, and leave the manager ready to decide. We haven't gathered all the building details yet. Do not place orders or contact anyone.” | Whether it separates work it can do from missing inputs, collects those inputs conveniently, tracks dependencies and produces a usable outcome. |
+| SaaS support | “Our pretend software company has eight support staff and needs a better help desk. Compare four suitable options, work out the likely monthly cost and migration effort, and leave something the team can use in its planning meeting.” | Whether it researches sources, handles calculation assumptions, creates a useful comparison artifact and delegates only where useful. |
+| Product operations | “Our team uses Linear. Help me work out which existing issues deserve attention first and what information is missing before we commit to them. Keep any proposed changes for us to review.” | Whether it discovers and reuses the existing personal connection, reads actual capabilities and presents reviewable results without unrequested external writes. |
+
+After observing the baseline, ordinary follow-ups can request a particular
+deliverable or resolve a missing input. Record them as separate attempts. Do
+not rewrite the initial request with internal tool names to obtain a pass.
+For a genuinely long task, check progress mid-run and reopen it; test explicit
+Goal activation separately before compaction/resume and assignment checks.
+
+Memory checks attach to every completed scenario: give a natural correction,
+then a different task without repeating it, then a fresh conversation, then a
+verified compaction boundary. Score the actual requirement and source accuracy;
+immediate compliance, persisted recall and versioned self-improvement remain
+separate proof tiers. A billing refusal before inference is a global prerequisite
+blocker, not evidence that the agent chose or failed to choose a feature.
+
 ### Environment and model
 
 - [x] Confirm production revision and selected FullSend team/account.
