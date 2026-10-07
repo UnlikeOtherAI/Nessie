@@ -58,7 +58,19 @@ wording and live acceptance. No new changes are deployed yet.
   visibly shows 28 booked, 34 ready, two open jobs and recalculated rows.
   Headings still clip, occupancy remains `0.7`, and the new card repeats the
   unsupported claim that aggregate readiness guarantees room allocation.
-  The first access failure remains a separate reliability defect.
+  The unchanged retry was `9e2bac3a-2449-44ff-90f2-5bf4cbd12b53`. A natural
+  follow-up correcting those assumptions and requesting readable headings and
+  percentage formatting failed again: `1a2efc30-000b-4943-979f-28cedbb1a76b`,
+  `Context authority was revoked`, after four catalogue calls. No correction
+  was applied. The intermittent access failure remains a reliability defect;
+  source diagnosis is queued behind the reminder verification.
+
+The requested research-card fixture passed 18 desktop/phone states on Minis,
+including opening the early summary while the final stage remains active.
+The preview was shown to the user and layout approval requested under the UI
+skill before production wiring. Backend contract work and the separate live
+document-preview repair continue in parallel. No production acceptance credit
+is assigned to these fixture screenshots.
 
 ### Earlier parallel repair and app checks
 
