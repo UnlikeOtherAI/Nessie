@@ -100,8 +100,9 @@ actual customer spend and limits come from UOA credits and credit budgets.
     The per-call metadata is carried through main, utility and pinned worker
     dispatch; transport checks the same model identity and cannot increase the
     reserved output. Direct/personal lanes use their own connector metadata.
-    A missing completion field remains unknown, never the context-window size;
-    the existing required Kimi protocol field still fails closed without metadata.
+    A missing hosted completion field remains unknown, never borrowed from its
+    context-window size. Native Kimi discovery retains the protocol contract above;
+    its required output field still fails closed without metadata.
 
   - Normal text-only completion is checked by a metered utility-model
     `{needsFollowUp, reason}` decision. A true decision continues the same run
