@@ -42,6 +42,7 @@ export type AccessibleRun = {
   // runs so the re-run lands where the original one was judged to belong.
   replyPlacement: RunReplyPlacement | null
   promptOverride?: string | null
+  goalOwnerId?: string | null
   delegationRootRunId?: string | null
 }
 
@@ -93,6 +94,7 @@ export const loadRunForActor = async (
       triggerMessageId: true,
       replyPlacement: true,
       promptOverride: true,
+      goalOwnerId: true,
       delegationRootRunId: true,
       thread: {
         select: {
@@ -120,6 +122,7 @@ export const loadRunForActor = async (
     triggerMessageDecision: run.triggerMessage?.channelDecision ?? null,
     replyPlacement: run.replyPlacement,
     promptOverride: run.promptOverride,
+    goalOwnerId: run.goalOwnerId,
     delegationRootRunId: run.delegationRootRunId,
   }
 }

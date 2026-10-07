@@ -1,10 +1,11 @@
 import { closeTicketWorkSessionsInTransaction, syncTicketWorkClock } from '@nessie/executor-manage'
+import { canUserReadRunDerivedRecord, canUserReadDisclosureBasis } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   CreateGoalSchema, UpdateGoalSchema, GoalOwnerSchema, type AuthorizedActionContext, type GoalMetadata,
   type GoalOwner, type GoalView, type GoalEvidenceSchema,
 } from '@nessie/schemas'
-import type { z } from 'zod'
+import { z } from 'zod'
 import { createOutcomeJob, OutcomeJobError } from './outcome-job-authority.js'
 import { captureGoalAdmission, admitGoalRevision, loadGoalAssignment, requireGoalOwner } from './goal-assignment.js'
 import { completionProblems, goalView, parseGoalMetadata } from './goal-policy.js'
@@ -78,7 +79,7 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
 }
 
 const validateEvidence = async (tx: Prisma.TransactionClient, owner: GoalOwner,
-  threadId: string, revision: number, evidence: z.infer<typeof GoalEvidenceSchema>[]) => {
+  threadId: string, revision: number, context: AuthorizedActionContext, evidence: z.infer<typeof GoalEvidenceSchema>[]) => {
   for (const item of evidence) {
     const ref = item.evidence
     const valid = ref.kind === 'answer' ? await tx.message.findFirst({ where: {
@@ -86,13 +87,31 @@ const validateEvidence = async (tx: Prisma.TransactionClient, owner: GoalOwner,
       AND: [{ metadata: { path: ['goalOwnerId'], equals: owner.id } },
         { metadata: { path: ['goalOwnerKind'], equals: owner.kind } },
         { metadata: { path: ['goalRevision'], equals: revision } }],
-    }, select: { id: true } }) : ref.kind === 'artifact' && owner.kind === 'outcome_job'
+    }, select: { id: true, metadata: true } }) : ref.kind === 'artifact' && owner.kind === 'outcome_job'
       ? await tx.outcomeJobArtifact.findFirst({ where: { id: ref.artifactId, outcomeJobId: owner.id,
           verifiedAt: { not: null }, producedByRun: { goalOwnerKind: owner.kind,
-            goalOwnerId: owner.id, goalRevision: revision } }, select: { id: true } })
+            goalOwnerId: owner.id, goalRevision: revision } }, select: { id: true, producedByRunId: true, disclosureBasis: true } })
       : ref.kind === 'receipt' ? await tx.toolCall.findFirst({ where: { id: ref.toolCallId,
           runId: ref.runId, success: true, endedAt: { not: null },
-          run: { goalOwnerKind: owner.kind, goalOwnerId: owner.id, goalRevision: revision } }, select: { id: true } }) : null
+          run: { goalOwnerKind: owner.kind, goalOwnerId: owner.id, goalRevision: revision } }, select: { id: true, runId: true } }) : null
+    if (valid && context.actor.actorType === 'user') {
+      const producer = 'runId' in valid ? valid.runId : 'producedByRunId' in valid ? valid.producedByRunId
+        : z.string().uuid().optional().parse((valid.metadata as Record<string, unknown> | null)?.runId)
+      if (!producer || !await canUserReadRunDerivedRecord(tx, { runId: producer,
+        organizationId: context.tenant.organizationId, userId: context.actor.actorId,
+        uoaIdentity: context.actionContext.uoaIdentity })) {
+        throw new OutcomeJobError('GOAL_EVIDENCE_REVOKED', 'Criterion evidence source access was revoked', 403)
+      }
+      if ('disclosureBasis' in valid) {
+        const basis = z.array(z.object({ scopeType: z.string(), scopeId: z.string() })).parse(valid.disclosureBasis)
+        const thread = await tx.thread.findUniqueOrThrow({ where: { id: threadId }, select: { channelId: true } })
+        if (basis.length && !await canUserReadDisclosureBasis(tx, { basis, channelId: thread.channelId, agentId: null, messageId: null,
+          organizationId: context.tenant.organizationId, userId: context.actor.actorId,
+          uoaIdentity: context.actionContext.uoaIdentity })) {
+          throw new OutcomeJobError('GOAL_EVIDENCE_REVOKED', 'Criterion artifact disclosure was revoked', 403)
+        }
+      }
+    }
     if (!valid) throw new OutcomeJobError('GOAL_EVIDENCE_INVALID', 'The criterion evidence is unavailable or unverified', 409)
   }
 }
@@ -136,7 +155,7 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       }
       goal.suspension = input.suspension
     } else if (input.action === 'complete') {
-      await validateEvidence(tx, owner, threadId, input.revision, input.evidence ?? [])
+      await validateEvidence(tx, owner, threadId, input.revision, context, input.evidence ?? [])
       goal.evidence = input.evidence ?? []
       if (goal.evidence.some((e) => !goal.revisions.at(-1)!.spec.criteria.some((c) => c.id === e.criterionId))) {
         throw new OutcomeJobError('GOAL_CRITERION_UNKNOWN', 'Evidence names an unknown criterion', 400)
@@ -147,7 +166,9 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       const blocks = owner.kind === 'outcome_job' ? await tx.outcomeJobAccessBlock.count({ where: {
         outcomeJobId: owner.id, status: { in: ['waiting', 'ready', 'resuming'] },
       } }) : 0
-      const problems = completionProblems(goal, unresolvedRuns + blocks)
+      const helpers = await tx.agentDelegation.count({ where: { rootRunId: goal.budgetRootRunId,
+        deliveredAt: null, status: { notIn: ['cancelled', 'failed'] } } })
+      const problems = completionProblems(goal, unresolvedRuns + blocks + helpers)
       if (problems.length) throw new OutcomeJobError('GOAL_CRITERIA_UNMET', problems.join('; '), 409)
       status = owner.kind === 'outcome_job' ? 'completed' : 'done'
     }
