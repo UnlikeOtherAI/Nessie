@@ -313,8 +313,8 @@ Facts not restated there:
   material only when the actual admitted credential belongs to every private
   source's original author. This follows the personal-browser rule below,
   without assuming a tool is read-only from its name or upstream hints.
-  User-scoped credentials and the requester's personal override can prove that
-  destination; shared, managed-product and unresolved credentials cannot.
+  A user-scoped instance default and the requester's personal override can prove that
+  destination; shared principal overrides, managed-product and unresolved credentials cannot.
   The worker rechecks live account, connection scope, grants and original
   authors immediately before transport dispatch. A schema loaded earlier is
   not authority, and unknown or foreign private authors remain a refusal.

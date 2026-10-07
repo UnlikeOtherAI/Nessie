@@ -80,6 +80,15 @@ test('a personal override proves the destination, and removing it refuses the ne
   assert.equal(f.calls(), 1)
 })
 
+test('a shared principal override on a personal installation proves no personal credential owner', async () => {
+  const f = await fixture({ row: { ...personalRow(), authMethod: 'api_key',
+    authConfig: { method: 'api_key', headerName: 'X-Key', valuePrefix: '' } },
+  overrides: { credentialOverrideRef: 'synthetic-agent-override', credentialOverrideUserId: 'agent-1' } })
+  assert.equal(f.toolset.entries[0]?.personalCredentialOwnerUserId, null)
+  assert.equal((await f.dispatch()).success, false)
+  assert.equal(f.calls(), 0)
+})
+
 test('a person-scoped installation without an actual credential proves no personal destination', async () => {
   const f = await fixture({ row: { ...personalRow(), authMethod: 'none', authConfig: { method: 'none' },
     credentialRef: null } })
