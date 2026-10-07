@@ -588,6 +588,12 @@ Facts not restated there:
   asked the shorter variant and its memories all stay with its owner. Each
   candidate is filed without a further model call: no per-candidate extraction
   (`skipExtraction`), one batched embedding for the run.
+  The automatic episodic candidate uses only the run's committed reply
+  (`run-reply:<runId>`) and, when visible, its exact triggering user message.
+  Earlier thread turns remain available to the extractor as context, but a
+  quiet, reaction-only, or legacy run with no bound reply does not relabel an
+  earlier agent answer as this run's outcome. Deleted messages are excluded
+  from the consolidation tail.
   - **Widening.** Only a procedure, template or example may go to the team, and
     only after the plain check (`mentionsPrivateSource`,
     `packages/memory/src/consolidation-filing.ts`) finds none of the private
