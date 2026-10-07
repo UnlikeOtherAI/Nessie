@@ -324,6 +324,22 @@ export const startRoomHarness = async (options: {
       return execute(run.id, input.text, input.expectedStatus, input.toolCalls, input.toolCallTurns)
     },
 
+    readEvidence: async (runId: string, evidenceId: string) => {
+      const { loadRunContext } = await import('../../src/run/execute/lifecycle.js')
+      const { runContextScope } = await import('../../src/run/execute/context-assignment.js')
+      const { authorizeContextSources } = await import('../../src/run/execute/context-source-authority.js')
+      const { readInheritedContextEvidence } = await import('../../src/run/execute/inherited-context-evidence.js')
+      const job = await prisma.queueJob.findFirstOrThrow({
+        where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
+      })
+      const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+      const context = await loadRunContext(prisma, payload)
+      assert(context)
+      return readInheritedContextEvidence({ prisma, runId, evidenceId, contextKey: 'root',
+        scope: runContextScope(payload, context),
+        authorize: receipts => authorizeContextSources(pipeline.deps, payload, context, receipts) })
+    },
+
     readableBy: async (
       room: Room,
       userId: string,
