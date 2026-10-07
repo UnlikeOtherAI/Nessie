@@ -182,9 +182,9 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
     ]),
   })
   assert.ok(home)
-  assert.match(home.brief, /Open agent-design/)
+  assert.match(home.brief, /tool_catalog under agent-design/)
   assert.doesNotMatch(home.brief, /subscription\/kimi|Tools you can give an agent/)
-  const homeGuide = home.guide.entries[0]!.guide
+  const homeGuide = home.guide.entries.find((entry) => entry.groupId === 'models')!.guide
   assert.match(homeGuide, /This person's own linked plans \(1\) — a personal model connection, not a connector/)
   assert.match(homeGuide, /- provider subscription\/kimi, model kimi-for-coding — kimi-for-coding/)
   assert.match(homeGuide, /provider subscription\/kimi, model future-coding-id — future-coding-id/)
@@ -199,7 +199,7 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
     resolvedToolIds: new Set(['agent_create', 'agent_update']),
   })
   assert.ok(withoutDiscovery)
-  assert.match(withoutDiscovery.brief, /Open agent-design/)
+  assert.match(withoutDiscovery.brief, /tool_catalog under agent-design/)
   assert.match(withoutDiscovery.guide.entries[0]!.guide, /Tools you can give an agent/)
 
   // A shared room: the Designer advises everyone there and holds no write
@@ -210,8 +210,9 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
     resolvedToolIds: new Set<string>(),
   })
   assert.ok(shared)
-  assert.match(shared.guide.entries[0]!.guide, /No selectable personal models appear in this catalogue/)
-  assert.doesNotMatch(shared.guide.entries[0]!.guide, /subscription\/kimi/)
+  const sharedModels = shared.guide.entries.find((entry) => entry.groupId === 'models')!.guide
+  assert.match(sharedModels, /No selectable personal models appear in this catalogue/)
+  assert.doesNotMatch(sharedModels, /subscription\/kimi/)
 })
 
 runDatabaseTest('agent_create puts an agent on the named one of two linked accounts', async (t) => {

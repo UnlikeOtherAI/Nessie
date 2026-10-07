@@ -18,7 +18,8 @@ export type CatalogGuide = {
   capabilityId: string
   capabilityLabel: string
   capabilityBrief: string
-  entries: Array<{ id: string; summary: string; guide: string }>
+  entries: Array<{ id: string; summary: string; guide: string;
+    groupId?: string; groupLabel?: string; groupBrief?: string }>
 }
 
 /**
@@ -288,27 +289,41 @@ export class ToolCatalog {
         return { output: 'Unknown or unavailable capability. List capabilities first.', success: false, correctable: true }
       }
       const groupId = typeof args['groupId'] === 'string' ? args['groupId'] : null
-      const groups = new Map<string, { label: string; count: number; brief?: string }>()
+      const groups = new Map<string, { label: string; operationCount: number;
+        referenceCount: number; brief?: string }>()
       for (const entry of entries) {
         if (!entry.groupId) continue
         const group = groups.get(entry.groupId)
         groups.set(entry.groupId, { label: entry.groupLabel ?? entry.groupId,
-          count: (group?.count ?? 0) + 1, brief: entry.groupBrief ?? group?.brief })
+          operationCount: (group?.operationCount ?? 0) + 1,
+          referenceCount: group?.referenceCount ?? 0, brief: entry.groupBrief ?? group?.brief })
+      }
+      for (const entry of reference?.entries ?? []) {
+        if (!entry.groupId) continue
+        const group = groups.get(entry.groupId)
+        groups.set(entry.groupId, { label: entry.groupLabel ?? group?.label ?? entry.groupId,
+          operationCount: group?.operationCount ?? 0,
+          referenceCount: (group?.referenceCount ?? 0) + 1,
+          brief: entry.groupBrief ?? group?.brief })
       }
       if (groupId && !groups.has(groupId)) {
         return { output: UNKNOWN_GROUP, success: false, correctable: true }
       }
       const selected = groupId ? entries.filter((entry) => entry.groupId === groupId)
         : entries.filter((entry) => !entry.groupId)
+      const selectedReferences = (reference?.entries ?? [])
+        .filter((entry) => groupId ? entry.groupId === groupId : !entry.groupId)
       const sorted = [
         ...selected.map((entry) => ({ kind: 'operation' as const, id: entry.descriptor.toolName,
           summary: boundedSummary(entry.summary), guide: entry.descriptor.description })),
         ...(!groupId ? [...groups].map(([id, group]) => ({ kind: 'group' as const, groupId: id, id: `group:${id}`,
-          summary: boundedSummary(`${group.label} (${group.count} operations)`
+          summary: boundedSummary(`${group.label} (${group.operationCount} operations`
+            + (group.referenceCount ? `, ${group.referenceCount} references` : '') + ')'
             + (group.brief ? `. ${group.brief}` : '')),
-          guide: `Open ${capabilityId} with groupId=${JSON.stringify(id)} for this group's operations.`,
+          guide: `Open ${capabilityId} with groupId=${JSON.stringify(id)} for this group's `
+            + (group.referenceCount ? 'operations and references.' : 'operations.'),
         })) : []),
-        ...(!groupId ? (reference?.entries ?? []).map((entry) => ({ ...entry, kind: 'reference' as const })) : []),
+        ...selectedReferences.map((entry) => ({ ...entry, kind: 'reference' as const })),
       ].sort((a, b) => compare(a.id, b.id))
       const guide = sorted.flatMap((entry) => {
         const parts = guideParts(entry.guide)

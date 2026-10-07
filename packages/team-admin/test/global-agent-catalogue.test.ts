@@ -10,7 +10,8 @@ import {
 
 import type { GlobalAgentExecutorFacts } from '@nessie/executor-manage'
 
-import { buildGlobalAgentCatalogueBlock } from '../src/global-agent-catalogue.js'
+import { buildGlobalAgentCatalogueBlock,
+  buildGlobalAgentCatalogueSections } from '../src/global-agent-catalogue.js'
 import { listGlobalAgentBlueprints } from '../src/global-agent-blueprints.js'
 import { RELEASED_TRIGGER_TYPES } from '../src/trigger-type-availability.js'
 import type { AgentToolCatalog } from '../src/agent-tool-catalog.js'
@@ -100,6 +101,24 @@ test('a tool added to the registry appears without touching the prompt', () => {
   })
   assert.match(withNewTool, /Deploy service/)
   assert.match(withNewTool, /aaaaaaaa-0000-4000-8000-00000000ffff/)
+})
+
+test('generated tool groups and the complete form block use the same facts', () => {
+  const facts = { catalogue: catalogue({ togglable: [
+    ...catalogue().togglable,
+    { allowMode: true, defaultEnabled: false, group: 'Special tools',
+      key: 'new_tool', kind: 'builtin' as const, label: 'New tool', summary: 'Do new work.' },
+  ] }), executors: [], models: null, writeSurface: 'agent_tools' as const }
+  const sections = buildGlobalAgentCatalogueSections(facts)
+  const complete = buildGlobalAgentCatalogueBlock(facts)
+  assert.equal(complete, ['Agent design catalogue (generated from this team, not remembered):',
+    '', ...sections.flatMap((section) => section.lines)].join('\n'))
+  assert.match(sections.find((section) => section.id === 'tools:Special tools')!.lines.join('\n'),
+    /new_tool \(New tool\)/)
+  assert.match(sections.find((section) => section.id === 'models')!.lines.join('\n'),
+    /model catalogue/i)
+  assert.ok(sections.find((section) => section.id === 'proposal'))
+  assert.ok(sections.find((section) => section.id === 'write-surface'))
 })
 
 test('tools nobody may grant are named with the reason, never offered', () => {
