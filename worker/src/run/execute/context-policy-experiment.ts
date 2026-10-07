@@ -220,10 +220,11 @@ export const evaluateContextPolicyCandidate = async (prisma: PrismaClient, actor
       where: { revision: candidate.parentRevision! } })).policy)
   try {
     for (const split of ['dev', 'heldout'] as const) {
-      for (const fixture of fixtures.filter(f => f.split === split))
+      for (const fixture of fixtures.filter(f => f.split === split)) {
         for (let repeat = 0; repeat < config.repeats; repeat += 1) {
-        await runTrial(prisma, actor, experimentId, fixture, repeat, baseline)
-        await runTrial(prisma, actor, experimentId, fixture, repeat, candidate)
+          await runTrial(prisma, actor, experimentId, fixture, repeat, baseline)
+          await runTrial(prisma, actor, experimentId, fixture, repeat, candidate)
+        }
       }
       if (split === 'dev') await verifyContextPolicyExperiment(prisma, actor, experimentId, 'dev')
     }

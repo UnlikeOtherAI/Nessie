@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { canUserReadRunDerivedRecord, type AgentEditActor } from '@nessie/runtime'
 import { z } from 'zod'
-import type { PolicyExperimentConfiguration, PolicyRunResult } from './context-policy-contract.js'
+import { PolicyUtilityPurpose, type PolicyExperimentConfiguration, type PolicyRunResult } from './context-policy-contract.js'
 
 const Wire = z.object({ version: z.literal(1), payloadHash: z.string().regex(/^[a-f0-9]{64}$/),
   payloadBytes: z.number().int().positive(), model: z.string().min(1), reasoningEffort: z.string().min(1),
@@ -12,7 +12,7 @@ const Wire = z.object({ version: z.literal(1), payloadHash: z.string().regex(/^[
   systemHash: z.string().regex(/^[a-f0-9]{64}$/), cacheHintsHash: z.string().regex(/^[a-f0-9]{64}$/),
 }).passthrough()
 const Metadata = z.object({ invocationId: z.string().min(1), providerWire: Wire,
-  latencyMs: z.number().nonnegative().finite() }).passthrough()
+  latencyMs: z.number().nonnegative().finite(), utilityPurpose: PolicyUtilityPurpose.optional() }).passthrough()
 const count = (value: number | null): number => z.number().int().nonnegative().parse(value)
 
 export const requirePolicyRunReadable = async (prisma: PrismaClient, actor: AgentEditActor, runId: string) => {
@@ -53,9 +53,11 @@ export const readPolicyRunEvidence = async (prisma: PrismaClient, actor: AgentEd
   for (const row of rows) {
     const metadata = Metadata.parse(row.metadata)
     if (metadata.invocationId !== row.inferenceInvocationId) throw new Error('Wire receipt belongs to another request')
-    if (row.provider !== config.route.provider || row.model !== config.route.model
-      || metadata.providerWire.model !== config.route.model || metadata.providerWire.protocol !== config.route.protocol
-      || metadata.providerWire.reasoningEffort !== config.route.reasoningEffort) {
+    // Purpose is server-assigned before the ledger write; main calls cannot opt into a cheap auxiliary route.
+    const route = metadata.utilityPurpose ? config.auxiliaryRoutes?.[metadata.utilityPurpose] ?? config.route : config.route
+    if (row.provider !== route.provider || row.model !== route.model
+      || metadata.providerWire.model !== route.model || metadata.providerWire.protocol !== route.protocol
+      || metadata.providerWire.reasoningEffort !== route.reasoningEffort) {
       throw new Error('Policy trial changed the frozen actual provider/model/reasoning/transport route')
     }
     const read = count(row.cacheReadTokens ?? 0); const write = count(row.cacheWriteTokens ?? 0)
