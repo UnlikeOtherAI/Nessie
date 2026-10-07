@@ -10,6 +10,7 @@ import {
   buildAccessibleChannelWhere,
   selectedTeamIdOf,
   buildAgentVisibilityWhere,
+  agentWorkingInTeamWhere,
 } from '@nessie/team-admin'
 import {
   fingerprintMcpToolDescriptor,
@@ -179,7 +180,7 @@ const visibleChannelWhere = (
  * Entitlement is `GET /api/agents`' rule, not the owner-only tool-policy
  * target list: an agent is reachable through a channel the caller can see it
  * working in, and an owner additionally reaches unbound agents. Nothing
- * narrows by the session's project or team.
+ * narrows by the session's project; every ordinary agent stays in the selected team.
  */
 const accessCandidateWhere = (
   actorContext: AuthorizedActionContext,
@@ -192,6 +193,7 @@ const accessCandidateWhere = (
   return {
     organizationId: actorContext.tenant.organizationId,
     AND: [
+      agentWorkingInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
       // The app detail is member-readable, so it must compose the same private
       // visibility fence as GET /api/agents. In particular, an org owner can
       // reach every channel but never another member's private agent.

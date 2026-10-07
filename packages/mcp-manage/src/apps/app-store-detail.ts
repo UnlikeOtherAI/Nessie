@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hasBoardSourceAdapter } from '@nessie/board-sources'
 import type { AppDetailRecord, AuthorizedActionContext } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/team-admin'
 
 import { loadCatalogLocks } from '../mcp-catalog-effective-lock.js'
 import { catalogLockScopes, loadCatalogLockStanding } from '../mcp-catalog-locking.js'
@@ -123,6 +124,7 @@ export const getStoreApp = async (
     prisma,
     organizationId,
     actorContext.actor.actorId,
+    selectedTeamIdOf(actorContext.tenant),
   )
   const visibleInstances = await listInstancesVisibleToUser(
     prisma,
