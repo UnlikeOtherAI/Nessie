@@ -63,7 +63,7 @@ test('Ledger reservation configuration failures stop without retrying or blaming
       assert.equal(classifyError(error), 'billing_configuration')
       for (const remaining of [6, 0]) {
         assert.deepEqual(resolveRecovery(classifyError(error), 0, { remaining, total: 6 }), {
-          action: 'surface_error', userMessage: userMessageForFailureReason('billing_configuration'),
+          action: 'fail_run',
         })
       }
       assert.match(userMessageForFailureReason(classifyError(error)), /service administrator to repair/)

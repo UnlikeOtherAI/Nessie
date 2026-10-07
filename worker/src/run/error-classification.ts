@@ -270,7 +270,7 @@ export const resolveRecovery = (
     return { action: 'fail_run' }
   }
   if (reason === 'billing_configuration') {
-    return { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+    return { action: 'fail_run' }
   }
 
   if (retryBudget.remaining <= 0 && reason !== 'context_overflow') {
