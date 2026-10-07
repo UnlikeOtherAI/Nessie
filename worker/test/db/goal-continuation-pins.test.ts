@@ -120,7 +120,7 @@ for (const terminal of ['completed', 'failed', 'cancelled'] as const) {
         error: terminal === 'failed' ? 'Evidence unavailable.' : null,
       } })
       const [staleGoalResult] = await Promise.all([dispatchGoalContinuation(prisma, dispatch),
-        returnDelegationResults(prisma, settled)])
+        returnDelegationResults(prisma, settled), returnDelegationResults(prisma, settled)])
       assert.equal(staleGoalResult, null, 'a racing stale Goal wake cannot claim the helper successor')
       await returnDelegationResults(prisma, settled)
       const successors = await prisma.run.findMany({ where: { continuationOfRunId: source.runId } })

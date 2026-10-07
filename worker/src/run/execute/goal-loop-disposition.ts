@@ -5,7 +5,7 @@ import { ContextDurabilityError, readContextView } from './context-state-store.j
 import type { RunContext } from './types.js'
 
 /** Existing Goal owner disposition closes this physical turn without fabricating cancellation. */
-export const goalWorkSettled = async (prisma: PrismaClient, context: RunContext): Promise<boolean> => {
+export const goalWorkSettled = async (prisma: PrismaClient, context: RunContext, boundary?: 'effects'): Promise<boolean> => {
   const rootId = context.run.goalBudgetRootRunId
   if (!rootId) return false
   const root = await prisma.run.findUniqueOrThrow({ where: { id: rootId },
@@ -20,7 +20,7 @@ export const goalWorkSettled = async (prisma: PrismaClient, context: RunContext)
   const state = goalView(owner, record.status, metadata).state
   // Pause and technical wind-down retain their existing classified checkpoint paths.
   if (state === 'paused' || state === 'budget_limited') return false
-  if (context.run.delegationAwaitingResults) return true
+  if (boundary !== 'effects' && context.run.delegationAwaitingResults) return true
   const pinnedRevision = context.run.goalRevision ?? (await readContextView(prisma, context.run.id))?.goalRevision
   return (pinnedRevision != null && record.goalRevision !== pinnedRevision) || state !== 'active'
 }
