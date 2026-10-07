@@ -150,5 +150,12 @@
       "cancelled": "Zrušeno"
     },
     "runTicket": "Spustit jako cíl"
+  },
+  "workerOutcome": {
+    "complete": "Dokončeno",
+    "partial": "Částečně dokončeno",
+    "blocked": "Blokováno",
+    "waiting": "Čeká na odpověď",
+    "needs_capability": "Potřebuje další schopnost"
   }
 }

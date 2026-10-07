@@ -149,5 +149,12 @@
       "cancelled": "Annulé"
     },
     "runTicket": "Exécuter comme objectif"
+  },
+  "workerOutcome": {
+    "complete": "Terminé",
+    "partial": "Partiellement terminé",
+    "blocked": "Bloqué",
+    "waiting": "En attente d’une réponse",
+    "needs_capability": "Nécessite une autre capacité"
   }
 }
