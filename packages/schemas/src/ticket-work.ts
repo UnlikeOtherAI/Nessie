@@ -88,6 +88,8 @@ export const TicketWorkStateReasonSchema = z.enum([
   'limit_cost',
   'limit_daily',
   'left_flow',
+  'goal_completed',
+  'goal_stopped',
   'merged',
   'mover_lost_access',
   'trigger_disabled',
