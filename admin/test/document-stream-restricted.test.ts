@@ -165,3 +165,34 @@ test('an unentitled viewer drops a restricted frame after detail returns 404', a
     assert.equal(container.textContent, '[]')
   })
 })
+
+test('completion repairs a live session and exposes the final saved document', async () => {
+  let saved = false
+  const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
+    assert.equal(path, detailPath)
+    return (saved ? {
+      ...detail,
+      session: {
+        ...detail.session, status: 'saved', pageId: 'page-1', versionNumber: 1, published: true,
+        target: { ...detail.session.target, spaceId: 'space-1', spaceName: 'Documents' },
+      },
+    } : detail) as TData
+  }
+  await withController(get, async (controller) => {
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.start', { restricted: true, runId, sessionId })
+      await settle()
+    })
+    assert.equal(controller().documentStore.read(sessionId)?.status, 'streaming')
+    saved = true
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.done', { restricted: true, runId, sessionId })
+      await settle()
+    })
+    const entry = controller().documentStore.read(sessionId)
+    assert.equal(entry?.status, 'saved')
+    assert.equal(entry?.result?.pageId, 'page-1')
+    assert.equal(entry?.result?.spaceId, 'space-1')
+    assert.equal(entry?.markdown, markdown)
+  })
+})
