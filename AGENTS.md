@@ -846,3 +846,5 @@ The CFO and its selectable drafts or full bookkeeping workflow use the existing 
 homes, cards, browser grants and Xero connection. See
 [the finance plan](docs/plans/2026-10-05-finance-agent/overview.md) and
 [global agents](docs/standards/global-agents.md#cfo).
+
+Admitted working context, strategy settings, exact assignment protection and evidence follow [working context](docs/standards/working-context.md).

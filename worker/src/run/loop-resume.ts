@@ -44,6 +44,7 @@ export class RunDrainedError extends Error {
 
 /** One tool call that already ran, so a resumed batch does not run it again. */
 export type RecordedToolResult = {
+  evidenceRef?: string
   /** Kept so a replayed result is accounted by the breaker as it was the first time. */
   correctable?: true
   /**
@@ -208,6 +209,7 @@ export const createToolExecutionRecorder = (input: {
     results.set(toolCallId, {
       ...(result.correctable ? { correctable: true as const } : {}),
       ...(result.imageRefs?.length ? { imageRefs: result.imageRefs } : {}),
+      ...(result.evidenceRef ? { evidenceRef: result.evidenceRef } : {}),
       inputSummary: result.inputSummary,
       output: result.output,
       success: result.success,

@@ -275,6 +275,12 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     compactionLastIteration = iteration
     // Persist before utility work so a crash cannot repeat recovery spending.
     await checkpoint()
+    if (input.contextController) {
+      const rebuilt = await input.contextController.maintain(messages, targetTokens)
+      messages.splice(0, messages.length, ...rebuilt)
+      await checkpoint()
+      return
+    }
     const compacted = input.compactContext
       ? await input
         .compactContext({ messages, targetTokens })
@@ -342,6 +348,11 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       iterations += 1
       await callbacks.onIterationStart(iterations)
 
+      if (input.contextController) {
+        const prepared = await input.contextController.prepare(messages)
+        messages.splice(0, messages.length, ...prepared)
+        await checkpoint()
+      }
       await maintainContext(iterations)
       // Utility compaction is metered inference. Even a failed compaction call
       // may have usage in the shared sink, so re-check every budget dimension
@@ -517,7 +528,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       // detected and not re-applied); MCP and delegate results have no other
       // cap, so this is what bounds them (audit F1).
       messages.push(coverProviderInputComponent({
-        content: truncateToolResult(tr.output),
+        content: truncateToolResult(tr.output) + (tr.evidenceRef ? `\n[Retained evidence: ${tr.evidenceRef}]` : ''),
         role: 'tool',
         toolCallId: tr.toolCallId!,
       }, 'tool_result'))

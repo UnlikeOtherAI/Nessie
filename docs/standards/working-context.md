@@ -1,0 +1,56 @@
+# Admitted working context
+
+The Standard and Agent-managed strategies share one run admission, source gate,
+evidence store and provider-neutral manifest. The agent's existing Advanced
+settings own the choice; its contextual doorway is the configuration editor.
+Built-in agents stay Standard and read-only. Agent Store snapshots carry the
+choice. Queue admission pins strategy and policy revision; later configuration
+edits do not change an admitted run or its continuation.
+
+The controller admits exact redacted requests, ordered authorized amendments,
+Goal assignment blocks and server instructions as protected blocks. They cannot
+be summarized, silently trimmed or edited by the model. Canonical Goal ownership
+and assignment lookup remain [the Goal service](goals.md), not a parallel store.
+Continuations and generic workers inherit the parent's admitted requirements;
+source snapshots never become grants. Capacity failure stops execution instead
+of shortening protected material. Generic worker discovery remains a capability
+projection of the actual actor's existing access.
+
+The model-facing `context_view` operation is the machine-only home for inspecting
+working block IDs/revisions, retrieving retained evidence, and (only in
+Agent-managed) proposing broad edits: whole group retention/reordering, bounded
+notes and exact spans. The harness assigns roles and source dependencies. It
+preserves complete call/result/image groups, required interactions and protected
+ordering. Standard compaction uses the existing shared compactor with Nessie's
+canonical grouping and image estimator; it has no independent authority path.
+
+Each working view commits through the current run executor fence and revision
+CAS. A lost fence, changed revision or failed crash checkpoint throws before
+continuing; the tool never acknowledges durable success on a failed write. The
+working view has an 8 MB UTF-8 allowance. Available complete redacted tool outputs
+and original admitted groups are archived before the loop's truncation/eviction
+boundary in run-owned `run_context_evidence`, separately from crash/model state.
+Decoded evidence has a concurrent, aggregate 32 MB run allowance. A result already
+shortened inside an upstream reader cannot be reconstructed by this boundary;
+reader-level evidence retention must be verified separately.
+
+Before every main, utility or worker provider call, source authority is resolved
+again with live selected-team/UOA entitlement predicates. Exact immutable document
+versions, conversation snapshots and room-share grants are rechecked. A revoked
+required source parks/fails the run; deleting it from a summary is not permission
+to continue. Derived notes and exact spans retain server-assigned dependencies.
+Evidence retrieval checks its own source lineage before decompression.
+
+Final provider serialization records a content-free receipt in the existing
+invocation/usage metadata: exact serialized payload hash/UTF-8 size, actual message
+ordering, tool schema, system prefix and cache-hint hashes. OpenAI chat receipts
+are taken after dialect transformation; Messages and subscription Responses
+receipts are taken after their native mapping. No message text, image bytes,
+headers or credentials enter receipts. Provider usage, cache reads/writes, latency
+and existing priced/unpriced ledger fields remain the accounting authority.
+Receipt existence is transport evidence, not proof of savings or outcome quality.
+
+Policy evolution remains inactive until finite, frozen paired evaluation and
+heldout gates pass with whole learning costs included. Source tests, database
+proof, browser proof and live-provider economics are separate acceptance tiers in
+[the delivery ledger](../plans/2026-10-07-goals-context-delivery.md).

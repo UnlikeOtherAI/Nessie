@@ -43,7 +43,18 @@ export const PrivateConversationSourceSchema = z.object({
  * checkpoint's basis (and a compaction note's, since compaction only folds turns
  * the sink has already seen) correct without per-turn provenance.
  */
+export type AdmittedSourceVersion = {
+  sharedIntoChannelId?: string
+  sharedByUserId?: string
+  kind: 'knowledge_version' | 'message'
+  id: string
+  version: string
+  hash: string
+}
+
 export type ConsumedSourceSink = {
+  recordAdmittedVersion?: (source: AdmittedSourceVersion) => void
+  admittedVersions?: () => AdmittedSourceVersion[]
   add: (scope: BasisScope) => void
   addAll: (scopes: readonly BasisScope[]) => void
   /** Every source consumed so far, de-duplicated. Order is insertion order. */
@@ -128,6 +139,7 @@ export type RequestedReadAsker = {
 const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
 
 export const createConsumedSourceSink = (): ConsumedSourceSink => {
+  const versions = new Map<string, AdmittedSourceVersion>()
   const seen = new Map<string, BasisScope>()
   const privateConversationSources = new Map<string, PrivateConversationSource>()
   const hostOutput = new Map<string, BasisScope>()
@@ -170,6 +182,8 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
   }
 
   return {
+    recordAdmittedVersion: source => versions.set(`${source.kind}:${source.id}:${source.version}`, { ...source }),
+    admittedVersions: () => [...versions.values()],
     add,
     addAll: (scopes) => {
       for (const scope of scopes) {
