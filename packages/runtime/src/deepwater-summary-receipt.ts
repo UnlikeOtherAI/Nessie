@@ -1,6 +1,7 @@
+import { Prisma } from '@prisma/client'
 import { DeepWaterScopeStateSchema } from '@nessie/schemas'
 
-import { deepWaterBriefJson, lockDeepWaterBriefRun, type DeepWaterBriefDb } from './deepwater-brief-run-record.js'
+import { deepWaterBriefJson, lockDeepWaterBriefRun, type DeepWaterBriefDb, type DeepWaterBriefRun } from './deepwater-brief-run-record.js'
 
 /** The first stored summary owns its file receipt; final delivery never changes it. */
 export const recordDeepWaterSummaryFile = async (
@@ -39,4 +40,26 @@ export const recordDeepWaterSummaryPage = async (
   await tx.productIntegrationRun.update({ where: { id: input.runId },
     data: { scopeJson: deepWaterBriefJson(scopeState) } })
   return true
+}
+
+/** A verified full-run summary that still owes its separate document. */
+export const needsDeepWaterSummary = (run: DeepWaterBriefRun): boolean =>
+  run.scopeState?.outputTier === 'full'
+  && !run.scopeState.summary?.pageId
+  && run.scopeState.stages?.some((stage) => stage.id === 'summary' && stage.state === 'completed') === true
+
+/** Preserve the exact capture refusal without completing still-active research. */
+export const recordDeepWaterSummaryCaptureFailure = async (
+  tx: DeepWaterBriefDb,
+  input: { organizationId: string; runId: string; code: 'report_malformed' | 'report_expired' },
+): Promise<void> => {
+  const locked = await lockDeepWaterBriefRun(tx, input)
+  if (!locked) return
+  await tx.$executeRaw(Prisma.sql`
+    UPDATE "product_integration_runs"
+    SET "result_json" = coalesce("result_json", '{}'::jsonb)
+      || jsonb_build_object('summaryCaptureFailure', CAST(${input.code} AS text))
+    WHERE "id" = CAST(${input.runId} AS uuid)
+      AND "organization_id" = CAST(${input.organizationId} AS uuid)
+  `)
 }
