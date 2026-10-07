@@ -215,8 +215,9 @@ test('technical root binding alone preserves ordinary continuation; an explicit 
 test('shared root exhaustion saves a mechanical checkpoint but cannot auto-continue either owner', async () => {
   const events: Array<{ data: { eventType: string; payload: Record<string, unknown> } }> = []
   const upserts: Array<{ create: { reason: string; note: string } }> = []
-  const noInference = { runUtility: async () => assert.fail('exhausted allowance cannot fund a note') }
-    as unknown as RunInference
+  const noInference = {
+    runUtility: async () => assert.fail('exhausted allowance cannot fund a note'),
+  } as unknown as RunInference
   for (const goalBound of [false, true]) {
     const runContext = { ...context, run: { ...context.run,
       ...(goalBound ? { goalOwnerKind: 'outcome_job', goalOwnerId: 'goal-owner' } : {}) } } as RunContext
