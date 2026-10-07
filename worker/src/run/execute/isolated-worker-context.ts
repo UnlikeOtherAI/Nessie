@@ -74,7 +74,8 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
       payload: { toolCallId, output: result.output, originalOutputs: result.originalOutputs ?? [],
         ...('imageRefs' in result ? { imageRefs: result.imageRefs } : {}) },
           sourceReceipts: [currentContextSourceReceipt(context)] })
-    const { originalOutputs: _originals, ...presentation } = result
+    const presentation = { ...result }
+    delete presentation.originalOutputs
     return { ...presentation, evidenceRef }
   }
   return { controller: { prepare: controller.prepare,

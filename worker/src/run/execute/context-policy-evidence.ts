@@ -45,7 +45,8 @@ export const readPolicyRunEvidence = async (prisma: PrismaClient, actor: AgentEd
   // Failed retries and utility calls are part of the bill. A runner cannot select only successful invocations.
   const all = await prisma.tokenLedgerEvent.findMany({ where: { runId: run.id, organizationId: actor.organizationId,
     teamId: actor.teamId!, inferenceInvocationId: { not: null } }, select: { inferenceInvocationId: true } })
-  if (all.some(row => !row.inferenceInvocationId || !receipt.inferenceInvocationIds.includes(row.inferenceInvocationId))) {
+  if (all.some(row => !row.inferenceInvocationId
+    || !receipt.inferenceInvocationIds.includes(row.inferenceInvocationId))) {
     throw new Error('Policy receipt omitted physical inference usage')
   }
   let totalInputTokens = 0; let outputTokens = 0; let cacheReadTokens = 0; let cacheWriteTokens = 0
@@ -54,7 +55,8 @@ export const readPolicyRunEvidence = async (prisma: PrismaClient, actor: AgentEd
     const metadata = Metadata.parse(row.metadata)
     if (metadata.invocationId !== row.inferenceInvocationId) throw new Error('Wire receipt belongs to another request')
     // Purpose is server-assigned before the ledger write; main calls cannot opt into a cheap auxiliary route.
-    const route = metadata.utilityPurpose ? config.auxiliaryRoutes?.[metadata.utilityPurpose] ?? config.route : config.route
+    const route = metadata.utilityPurpose
+      ? config.auxiliaryRoutes?.[metadata.utilityPurpose] ?? config.route : config.route
     if (row.provider !== route.provider || row.model !== route.model
       || metadata.providerWire.model !== route.model || metadata.providerWire.protocol !== route.protocol
       || metadata.providerWire.reasoningEffort !== route.reasoningEffort) {
