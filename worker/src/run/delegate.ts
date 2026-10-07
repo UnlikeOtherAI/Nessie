@@ -105,7 +105,7 @@ const buildInitialMessages = (task: string, hint: string | undefined): ProviderM
   ]
   const userParts = [`Task:\n${task}`]
   if (hint && hint.trim()) {
-    userParts.push(`Hint: ${hint.trim()}`)
+    userParts.push(`Hint: ${hint}`)
   }
   messages.push(coverProviderInputComponent(
     { role: 'user', content: userParts.join('\n\n') },
