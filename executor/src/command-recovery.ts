@@ -8,7 +8,7 @@ import {
 } from '@nessie/schemas'
 
 import { ExecutorApiError } from './api-client.js'
-import { assertOwnerOnlyStatePath } from './state-security.js'
+import { assertOwnerOnlyStatePath, secureOwnerOnlyStateFile } from './state-security.js'
 import { ensureExecutorRuntimeDirectory } from './state-store.js'
 
 const JOURNAL_FILE = 'command-recovery.json'
@@ -171,7 +171,7 @@ export const createExecutorCommandRecoveryStore = (
         } finally {
           await handle.close()
         }
-        await assertOwnerOnlyStatePath(temporaryPath, 'file')
+        await secureOwnerOnlyStateFile(temporaryPath)
         await rename(temporaryPath, path)
       } finally {
         await unlink(temporaryPath).catch(() => undefined)

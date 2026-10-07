@@ -114,6 +114,11 @@ fn run(command: &Command) -> Result<(), NativeError> {
             });
             Ok(())
         }
+        Command::SecureOwnerOnlyFile(path) => {
+            state_security::secure_owner_only_file(path)?;
+            respond_state_security(&StateSecurityResponse { code: None, status: StateSecurityStatus::Secured });
+            Ok(())
+        }
     }
 }
 
@@ -139,7 +144,8 @@ fn reject(command: Option<&Command>, error: &NativeError) {
         Some(Command::SecureDirectory(_))
         | Some(Command::SecureServiceDirectory(_))
         | Some(Command::VerifyOwnerOnly(_))
-        | Some(Command::VerifyOwnerOnlyFile(_)) => {
+        | Some(Command::VerifyOwnerOnlyFile(_))
+        | Some(Command::SecureOwnerOnlyFile(_)) => {
             respond_state_security(&StateSecurityResponse {
                 code: Some(error.code.to_owned()),
                 status: StateSecurityStatus::Rejected,

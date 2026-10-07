@@ -345,7 +345,7 @@ export const confirmLocalInferenceBinding = async (
         userId: host.custodianUserId,
       }),
   ])
-  if (editorEntitlement.status !== 'allowed' || ownerEntitlement?.status !== 'allowed') {
+  if (editorEntitlement.status !== 'allowed' || (ownerEntitlement !== null && ownerEntitlement.status !== 'allowed')) {
     throw new LocalInferenceBindingError(
       editorEntitlement.status === 'unavailable' || ownerEntitlement?.status === 'unavailable'
         ? 'ENTITLEMENT_UNAVAILABLE'
