@@ -39,6 +39,7 @@ export const returnDelegationResults = async (
     basis: parentNotes.basisScopes, privateSources: parentNotes.disclosureSources,
   })
   const original = await prisma.run.findUniqueOrThrow({ where: { id: source.parentRunId }, select: {
+    goalOwnerKind: true, goalOwnerId: true, goalRevision: true, goalBudgetRootRunId: true,
     triggerMessage: { include: { basisScopes: true, disclosureSources: true } },
   } })
   if (original.triggerMessage) await assertDelegationLineageReadable(prisma, source, {

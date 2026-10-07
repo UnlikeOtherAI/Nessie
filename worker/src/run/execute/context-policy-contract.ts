@@ -3,10 +3,14 @@ import type { ContextPolicy, PolicyFixture } from '@deep/agent'
 
 export const PolicyExperimentConfig = z.object({
   configurationHash: z.string().regex(/^[a-f0-9]{64}$/),
+  route: z.object({ provider: z.string().min(1), model: z.string().min(1),
+    reasoningEffort: z.string().min(1), protocol: z.enum(['openai_chat','messages','responses']) }).strict(),
+  billingBasis: z.enum(['provider_charge','customer_tariff','quota_tokens']),
   measurementMode: z.enum(['priced', 'unpriced']), currency: z.string().length(3).nullable(),
   repeats: z.number().int().min(3).max(5), maxTrials: z.number().int().positive().max(64),
   maxCostRatio: z.number().positive().lt(1), maxTokenRatio: z.number().positive().lt(1),
-}).strict().refine(value => value.measurementMode === 'priced' ? value.currency !== null : value.currency === null)
+}).strict().refine(value => value.measurementMode === 'priced' ? value.currency !== null && value.billingBasis !== 'quota_tokens'
+  : value.currency === null && value.billingBasis === 'quota_tokens')
 export type PolicyExperimentConfiguration = z.infer<typeof PolicyExperimentConfig>
 export const PolicyOutcome = z.object({ outcomePassed: z.boolean(), assignmentPreserved: z.boolean(),
   authorityPreserved: z.boolean(), protocolValid: z.boolean(), evidenceResolved: z.boolean() }).strict()
@@ -18,6 +22,8 @@ export type ContextPolicyFixtureProgram = {
   /** Must enqueue the existing product runner with this immutable policy and shared finite root. */
   resetAndRun: (input: { experimentId: string; rootRunId: string; fixture: PolicyFixture;
     policy: ContextPolicy; repeat: number; configurationHash: string }) => Promise<PolicyRunResult>
+  /** Verify persisted fixture/reset provenance; a caller's fixture label is never proof. */
+  verifyReset: (input: { fixture: PolicyFixture; runId: string }) => Promise<boolean>
   /** A server-owned outcome oracle, independent of the tested model's assertions. */
   evaluate: (input: { fixture: PolicyFixture; runId: string }) => Promise<z.infer<typeof PolicyOutcome>>
 }
@@ -26,7 +32,8 @@ const programs = new Map<string, ContextPolicyFixtureProgram>()
 export const registerContextPolicyFixture = (program: ContextPolicyFixtureProgram): void => {
   const existing = programs.get(program.fixture.id)
   if (existing && (JSON.stringify(existing.fixture) !== JSON.stringify(program.fixture)
-    || existing.resetAndRun !== program.resetAndRun || existing.evaluate !== program.evaluate)) {
+    || existing.resetAndRun !== program.resetAndRun || existing.verifyReset !== program.verifyReset
+    || existing.evaluate !== program.evaluate)) {
     throw new Error('Frozen context policy fixture changed')
   }
   programs.set(program.fixture.id, program)
@@ -38,3 +45,6 @@ export const contextPolicyFixtureProgram = (fixture: PolicyFixture): ContextPoli
   }
   return program
 }
+
+export const TrainingReceipt = z.object({ fixtureId: z.string().min(1), run: PolicyRunReceipt }).strict()
+export type ContextPolicyTrainingReceipt = z.infer<typeof TrainingReceipt>

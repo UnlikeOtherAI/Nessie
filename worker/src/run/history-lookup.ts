@@ -135,20 +135,9 @@ export const runHistoryLookup = async (
   ]
 
   const signal = inlineWorkerSignal(HISTORY_LOOKUP_BUDGET.maxWallclockMs, ctx.signal)
-  const loopResult = await runAgenticLoop({
-    budget: HISTORY_LOOKUP_BUDGET,
-    ...(ctx.workerContext ? { contextController: ctx.workerContext.controller,
-      ...(ctx.workerContext.resume ? { resume: ctx.workerContext.resume } : {}) } : {}),
-    checkCancelled: async () => signal.aborted,
-    callbacks: {
-      onIterationStart: async () => undefined,
-      onToolCallStart: async () => undefined,
-      onToolCallEnd: async () => undefined,
-      onTextDelta: async () => undefined,
-      onBudgetExhausted: async () => undefined,
-      ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
-    },
-    executeTool: async (toolName, toolArgs, toolCallId) => {
+  const executeWorkerTool = async (
+    toolName: string, toolArgs: Record<string, unknown>, toolCallId: string,
+  ): Promise<AgenticToolResult> => {
       signal.throwIfAborted()
       if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
         inputSummary: summarizeToolInput(toolArgs),
@@ -178,17 +167,37 @@ export const runHistoryLookup = async (
       }
       const dispatch = () => ctx.executeBuiltinTool(toolName, boundArgs, toolCallId,
         authorization.toolActorContext)
-      return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, boundArgs, dispatch) : dispatch()
+      return dispatch()
+  }
+
+  const loopResult = await runAgenticLoop({
+    budget: HISTORY_LOOKUP_BUDGET,
+    ...(ctx.workerContext ? { contextController: ctx.workerContext.controller,
+      invocationSink: ctx.workerContext.invocationSink,
+      ...(ctx.workerContext.resume ? { resume: ctx.workerContext.resume } : {}) } : {}),
+    checkCancelled: async () => signal.aborted,
+    callbacks: {
+      onIterationStart: async () => undefined,
+      onToolCallStart: async () => undefined,
+      onToolCallEnd: async () => undefined,
+      onTextDelta: async () => undefined,
+      onBudgetExhausted: async () => undefined,
+      ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
+    },
+    executeTool: async (toolName, toolArgs, toolCallId) => {
+      const dispatch = () => executeWorkerTool(toolName, toolArgs, toolCallId)
+      const result = ctx.wrapToolCall ? await ctx.wrapToolCall(toolName, toolArgs, dispatch) : await dispatch()
+      return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },
     initialMessages,
     getToolSnapshot: () => catalog.snapshot(),
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
       contextWindowTokens: ctx.contextWindowTokens,
       toolSchemaTokens: schemaTokens }),
-    runInference: (messages, captured, _options, snapshot) => {
+    runInference: async (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()
       return ctx.runInference(
-        messages,
+        await ctx.workerContext?.admitProviderContext(messages) ?? messages,
         snapshot?.descriptors ?? catalog.snapshot().descriptors,
         {
           signal,
