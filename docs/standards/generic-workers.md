@@ -19,7 +19,7 @@ uses the same admitted worker model for bounded extraction, rather than a genera
 task worker. Saved specialists retain their explicitly configured models.
 
 The former delegate call to `runUtility` is removed. Utility-model selection
-remains for identified compaction/review/extraction calls. Task workers inherit
+remains for identified compaction/review calls. Task workers inherit
 the parent's resolved provider, route, model, effort, context strategy and policy
 revision captured at admission. They cannot reread edited Agent settings and
 silently change the assignment. Binding snapshots contain stable references and

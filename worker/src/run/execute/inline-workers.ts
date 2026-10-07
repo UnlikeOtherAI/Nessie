@@ -42,7 +42,8 @@ export const createInlineWorkerExecutor = (input: {
   wrapToolCall: NonNullable<DelegateExecuteContext['wrapToolCall']>
 }) => {
   const definitions = input.definitions.filter((tool) => !INLINE_WORKER_DENIED_TOOL_IDS.has(tool.id))
-  const mcpNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
+  const mcpNames = new Set([...input.mcpToolset.entries.map((entry) => entry.exposedName),
+    ...(input.executorToolset?.handledNames ?? [])])
   return async (
     name: string, args: Record<string, unknown>, signal?: AbortSignal,
   ): Promise<AgenticToolResult | null> => {

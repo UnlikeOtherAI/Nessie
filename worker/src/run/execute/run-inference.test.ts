@@ -139,3 +139,22 @@ test('a local-device pin cannot fall through to the Ledger provider resolver', a
     /secure storage/,
   )
 })
+
+test('a revoked retained source fences task workers before local credential dispatch', async () => {
+  const { createRunInference } = await import('./run-inference.js')
+  let checks = 0
+  const fenced = { ...context, assertContextSources: async () => {
+    checks += 1
+    throw new Error('retained-source-revoked')
+  } } as RunContext
+  const inference = createRunInference(deps, payload, fenced, {
+    budgetModelOverride: null,
+    local: { binding: { bindingId: 'local-binding', hostEpoch: 1, hostId: 'host',
+      manifestDigest: 'a'.repeat(64), modelName: 'only-local', numCtx: 8192, revision: 1 }, runFence: 'fence' },
+    subscription: null, thinkingRecorder: {} as ThinkingRecorder, utilityModel: null,
+  })
+  await assert.rejects(inference.runWorker([coverProviderInputComponent(
+    { content: 'Previously permitted source', role: 'user' }, 'direct_prompt',
+  )], []), /retained-source-revoked/)
+  assert.equal(checks, 1)
+})
