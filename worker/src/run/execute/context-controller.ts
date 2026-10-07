@@ -53,7 +53,7 @@ const projected = (manifest: ContextManifest): ProviderMessage[] => manifest.blo
   .filter(block => block.retention !== 'archived').flatMap(block => block.messages)
 const messageHash = (messages: ProviderMessage[]): string => hashJsonValue(messages)
 const distinctSources = (sources: ContextSource[]): ContextSource[] => [...new Map(sources.map(source =>
-  [`${source.id}:${source.version}:${source.hash}`, source])).values()]
+  [hashJsonValue({ id: source.id, version: source.version, hash: source.hash }), source])).values()]
 
 /** One admission/evidence/assembly path; Standard and Agent-managed differ only in edit policy. */
 export const createRunContextController = async (deps: ExecutionDependencies,
