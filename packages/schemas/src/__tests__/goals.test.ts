@@ -26,15 +26,20 @@ test('two nonprogressing turns require attention and replay does not count twice
   const firstRun = randomUUID()
   const first = accountGoalTurn(seed(), { runId: firstRun, toolCalls: 0, stateChanged: false, registeredWait: false })
   assert.equal(first.noProgressTurns, 1)
-  assert.equal(accountGoalTurn(first, { runId: firstRun, toolCalls: 0, stateChanged: false, registeredWait: false }), first)
-  const second = accountGoalTurn(first, { runId: randomUUID(), toolCalls: 0, stateChanged: false, registeredWait: false })
+  assert.equal(accountGoalTurn(first, { runId: firstRun, toolCalls: 0, stateChanged: false,
+    registeredWait: false }), first)
+  const second = accountGoalTurn(first, { runId: randomUUID(), toolCalls: 0, stateChanged: false,
+    registeredWait: false })
   assert.equal(second.suspension?.reason, 'no_progress')
   assert.equal(goalView(owner, 'working', second).state, 'blocked')
 })
 test('registered waits and admitted progress suppress the structural counter', () => {
-  const first = accountGoalTurn(seed(), { runId: randomUUID(), toolCalls: 0, stateChanged: false, registeredWait: false })
-  assert.equal(accountGoalTurn(first, { runId: randomUUID(), toolCalls: 0, stateChanged: true, registeredWait: false }).noProgressTurns, 0)
-  assert.equal(accountGoalTurn(first, { runId: randomUUID(), toolCalls: 0, stateChanged: false, registeredWait: true }).noProgressTurns, 0)
+  const first = accountGoalTurn(seed(), { runId: randomUUID(), toolCalls: 0, stateChanged: false,
+    registeredWait: false })
+  assert.equal(accountGoalTurn(first, { runId: randomUUID(), toolCalls: 0, stateChanged: true,
+    registeredWait: false }).noProgressTurns, 0)
+  assert.equal(accountGoalTurn(first, { runId: randomUUID(), toolCalls: 0, stateChanged: false,
+    registeredWait: true }).noProgressTurns, 0)
 })
 test('a persisted text answer needs no artifact but unresolved dependencies still block completion', () => {
   const goal = seed()

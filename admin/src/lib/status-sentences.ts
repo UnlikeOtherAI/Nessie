@@ -288,6 +288,7 @@ const SESSION_REASON: Record<string, string> = {
   policy_ended: 'its standing access ended',
   policy_suspended: 'its standing access was suspended',
   ticket_left_flow: 'its ticket reached an end column',
+  goal_completed: 'its explicit goal was completed',
   trigger_changed: 'its trigger was changed or turned off',
   work_limit: 'it reached one of its work limits',
 }

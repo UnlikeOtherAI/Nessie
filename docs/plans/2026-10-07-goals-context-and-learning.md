@@ -181,6 +181,18 @@ Initially keep background evolution deployment-controlled and off by default. Fo
 
 ## Delivery and evaluation
 
+Consolidation is a delivery gate. Extend existing owners and execution paths;
+do not leave a second, weaker implementation available beside the replacement.
+`spawn_subtask` remains the durable temporary-worker doorway, and inline
+delegation uses the same agent loop and resolved model settings. Named specialist
+delegation retains its distinct ownership contract, not a competing temporary
+worker engine. Standard and Agent-managed are policies over one context engine;
+the choice must not preserve a legacy path that loses protected assignments.
+Goal continuation uses existing work owners, run slots, queue and control paths.
+Audit old callers, migrate them and remove obsolete branches. Keep separate
+adapters only when their lifetime, owner or authority contract materially differs,
+and document that difference alongside tests of the shared invariants.
+
 Implement the following coherent stages. The optional context pilot must not be delayed behind a wholesale prepared-runs rewrite.
 
 | Stage | Deliverable and ownership | Exit proof |

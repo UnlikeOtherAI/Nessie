@@ -20,6 +20,15 @@ automatically change Nessie's runner. The concrete compatibility change is
 be updated. The adopted pin must be verified through a clean external Git
 consumer, then through Nessie's actual dependency graph.
 
+The newer package also pulled the private Remember SDK solely through a memory
+re-export, although Nessie imports no such client. Nessie's CI credential grants
+read access only to deep.agent. The integration removes that service dependency
+and documents direct canonical SDK imports for products that use Remember.
+No client implementation was copied and no credential scope was broadened.
+Source searches found no affected client imports in Nessie, DeepSignal,
+DeepFinance, DeepTest or SalesNerd. This is still a public export removal for
+other consumers; the migration is recorded in deep.agent's `docs/memory.md`.
+
 Nessie's own `context-window.ts` retains its existing thresholds until deliberately
 changed. Its own emergency trimming and tool-image grouping also remain separate
 from the library. Test those consumer paths; a passing shared-core test is not
@@ -47,14 +56,34 @@ the provider reused a prefix.
 
 ## Verification ledger
 
+### Consolidation audit
+
+The user's explicit acceptance rule is that this replaces or improves existing
+behaviour rather than adding a competing implementation. These are the concrete
+entry points to audit again after integration:
+
+| Existing path | Required final ownership | Current evidence |
+| --- | --- | --- |
+| `delegate`, `history_lookup`, `spawn_subtask` | One agent loop; task workers inherit the resolved parent model; inline and durable adapters retain only their lifetime differences | Worker branch extends these paths; final call-site and runtime tests pending |
+| Named peer/specialist delegation | Existing durable named-agent ownership and authority; shared execution/budget primitives | Must remain distinct from temporary-worker identity; regression proof pending |
+| `OutcomeJob`, `AgentTicketWork`, completion follow-up and run-stop continuation | Existing owners, queue and run slots; explicit goals share one completion/control policy | Goal contracts integrated through `d3668fbc8`; existing stop and continuation paths now route goal-bound work to the goal policy; tests pending |
+| Automatic compaction, emergency trimming, checkpoint resume and Agent-managed edits | One protected manifest and source-validation boundary; policy selects working-context edits | Consumer wiring pending; an exported helper alone is insufficient |
+| Tool catalogue and operation loading | Existing `ToolCatalog` remains the state owner; richer descriptions and scoped projection | No second tool-set manager permitted; final discovery proof pending |
+| Root technical limits and existing delegation accounting | One technical admission boundary per invocation/tool; existing UOA billing authority | Shared runner wiring and concurrent-budget tests pending |
+
+Separate utility classifiers and compactors may keep their existing specialised
+model contract; task-performing helpers may not silently use that cheaper lane.
+The final audit must show reachable legacy callers were migrated, not merely
+that new callers invoke the new helpers.
+
 | Capability | Evidence recorded so far | Remaining delivery proof |
 | --- | --- | --- |
-| Protected context manifest and atomic managed edits | Shared-core source reviewed; Sol reports Windows lint/build/typecheck and 198 passing package tests, no skips, at `44256374597628cf7a31783cb501bb4d56a3dfe8` | Consumer adapter, durable restart, overflow, source revocation and image-group acceptance |
-| Immutable package installation | Parent clean Windows consumer install and export imports passed for integrated core `fd7ff0a2b99bc13aa4d749b09b1fb239d9e96c51`; verifier corrected for Windows `.cmd` launch and fresh fixtures | Final integrated revision and Nessie lockfile adoption |
+| Protected context manifest and atomic managed edits | Shared-core source reviewed; parent Windows frozen install, lint, build, typecheck and 202 package tests passed at `5d988374fa9e435e3085d2039059955fb32fdde6` (193 agent, 3 memory, 6 identity; no skips) | Consumer adapter, durable restart, overflow, source revocation and image-group acceptance |
+| Immutable package installation | Parent clean Windows consumer install and behavioral export smoke passed at `6af3af637cfcd0d73f240b7f601e263d84460bf0`, with fresh dependency store and Remember fetch deliberately unavailable; verifier keeps lifecycle paths short on Windows | Final integrated image-group adapter revision and Nessie lockfile adoption |
 | Explicit goals and bounded continuation | Implementation in progress | Persisted owner state, dispatch races, root budget reservations, ticket actor mapping and reachable controls |
 | Tool descriptions and generic workers | Implementation in progress | Discovery quality, model inheritance, exact receipts, safe local/subscription execution and clarification resume |
 | Advanced context strategy | Implementation in progress | All create/edit/clone/export paths, saved values, headless UI and actual model edits |
-| Bounded context-policy evolution | Implementation in progress | Isolated train/dev/held-out evidence, finite proposal/evaluation spend, rejection and rollback |
+| Bounded context-policy evolution | Shared pure policy gates tested: priced comparisons use the complete bill including learning; additional cheap cached input may win; unpriced lanes use explicit token accounting | Product-owned train/dev/held-out evidence, finite proposal/evaluation spend, activation rejection and rollback |
 | Whole-task quality and economics | No real-model comparison completed | Paired trials with full usage, failures and learning cost; no savings claim is supported yet |
 
 No new capability is recorded as deployed. The plan's thirteen acceptance cases
