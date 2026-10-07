@@ -6,7 +6,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 
 /** Admit the existing physical run envelope once, before any setup inference or tool. */
 export const initializeRunTechnicalRoot = async (deps: ExecutionDependencies,
-  payload: RunExecuteJobPayload, context: RunContext, priorStatus: string): Promise<void> => {
+  payload: Pick<RunExecuteJobPayload, 'actorContext'>, context: RunContext, priorStatus: string): Promise<void> => {
   const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
   const root = await deps.prisma.run.findUniqueOrThrow({ where: { id: rootRunId }, select: { goalBudgetState: true } })
   if (root.goalBudgetState) {
