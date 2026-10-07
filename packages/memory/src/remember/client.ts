@@ -12,11 +12,13 @@ import {
   RememberAckSchema,
   RememberBindingSchema,
   RememberCardOutputSchema,
+  RememberCohortSchema,
   RememberDiscoverOutputSchema,
   RememberMaterialiseOutputSchema,
   RememberReceiptSchema,
   type AuthorizedActionContext,
   type MemoryConnectionFailure,
+  type RememberCohort,
 } from '@nessie/schemas'
 
 import type { RememberConnection } from './connection.js'
@@ -246,12 +248,13 @@ export const createRememberClient = (deps: {
 
     /**
      * Opens the one-use review window an edit is admitted in. A service
-     * token bound to the tenant, the event and the exact body — never a
+     * token bound to the original external team, event and exact body — never a
      * person's delegation.
      */
     async fence(
-      body: { cohort: { organizationId: string }; epoch: number; reviewId: string } & Record<string, unknown>,
+      body: { cohort: RememberCohort; epoch: number; reviewId: string } & Record<string, unknown>,
     ) {
+      RememberCohortSchema.parse(body.cohort)
       const issuedAt = seconds() - CLOCK_SKEW_SECONDS
       return send('fence', body, {
         'X-Nessie-Memory-Maintenance': signWithUoaConfigKey(connection.signing, {
@@ -264,6 +267,7 @@ export const createRememberClient = (deps: {
           iss: connection.nessieIssuer,
           jti: randomUUID(),
           organizationId: body.cohort.organizationId,
+          teamId: body.cohort.teamId,
           scope: 'memory.maintain',
           sub: connection.maintenanceSubject,
         }),

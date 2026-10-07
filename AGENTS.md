@@ -750,6 +750,8 @@ What an agent learned lives in remember.ninja and is shown, corrected and
 forgotten beside its documents (Documents | Memories) as the person looking,
 inside the selected team, filtered by the one memory gate; Memory in Apps ›
 Integrations holds the connection and Check connection, and Remember's source
+maintenance fences bind the original external UOA team; the focused server gate is
+`test:remember-protocol` with exported `DATABASE_URL` and the hosted test ring.
 callback answers from the same gate, statelessly. Runs recall from it through
 the one recall entry point under the room's gate, and admit to it after the
 run as the person who asked. Read
