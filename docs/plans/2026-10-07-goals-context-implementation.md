@@ -209,7 +209,7 @@ injecting the new specification. Pause, Continue, human reply, actual crash
 recovery without a crash snapshot, completed effect replay, ticket work,
 disclosure/memory gates and both 60-turn context strategies passed.
 
-Runtime source is frozen at `fdb038366`. The subsequent sibling-effect boundary
+That verification stage froze runtime source at `fdb038366`. The sibling-effect boundary
 contract (`f168b1ba3`) distinguishes a physical helper wait from queued sibling
 dispatch; Goal lifecycle forwards it through the same owner reader. Final shared
 sibling/fan-in changes are included in that source head. Their exact final combined
@@ -222,3 +222,34 @@ browser and real-provider acceptance remain with the orchestrator.
 Learning is inactive. Mock-provider and database execution prove structure and
 durability; they do not establish model quality, actual provider caching, economic
 savings or deployment.
+
+## Archive retrieval and current source authority follow-up
+
+The single archive reader resolves inline outer receipts through the canonical
+admitted predecessor chain and binds the actual physical origin to the immutable
+tool-call hash and worker context key. Technical-root peers and forged outer
+origins are denied. All three directory routes share one finite page reader:
+each returned row and supplied cursor receives current source and hash checks;
+`countScope: "page"` counts only validated page rows. A full page's cursor permits
+an empty next-page probe, without global counts or unvalidated lookahead.
+
+At `88a07e5551970d91a040f3d661e7a52644cdd881`, Windows passed 96 worker lint,
+typecheck and build tasks, 52 context-state tests and 103 generic-worker tests.
+All tests had zero failures, cancellations and skips. The actual worker journey
+also verified returned archive paging beyond the sixteen-reference compact hint.
+
+The final source correction at `4967d9ec8b4abc53b874dd30961bb5a0d05433bf`
+uses the existing selected-team predicate for ordinary message-version reads.
+Unchanged public source bytes moved into another team are denied by direct and
+inherited evidence reads, successor preparation and root provider admission.
+Explicit room sharing retains its separate live grant: the original is readable
+with the grant and denied after revocation. This exact revision passed all 96
+worker lint/typecheck/build tasks and all five focused `test:context-evidence`
+cases, with zero failures, cancellations or skips. The broader 52/103 test counts
+belong to the earlier revision and were not rerun for this narrow source change.
+
+Both stages used the isolated Windows `goals-context-sol-verify` worktree,
+exclusive `sol_context_checkpoint` database and canonical Turbo routes with
+`DATABASE_URL` exported. Logs remain in that mirror's `.artifacts/archive-88-*`
+and `.artifacts/archive-496-*`. No emitted source JavaScript, verification job,
+server, paid-provider call or new authorization engine was introduced.
