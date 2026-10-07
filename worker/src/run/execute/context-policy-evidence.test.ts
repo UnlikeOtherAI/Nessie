@@ -80,3 +80,23 @@ test('a frozen auxiliary route admits only its server purpose and still counts i
     metadata: { ...metadata, providerWire: { ...metadata.providerWire, reasoningEffort: 'high' } } }),
   actor, 'root', receipt, frozen), /route/)
 })
+
+
+test('native finite decision usage requires its exact frozen protocol and complete wire receipt', async () => {
+  const decision = { provider: 'vercel', model: 'typesafe-ai/jev', reasoningEffort: 'none',
+    protocol: 'jev_evaluate' as const }
+  const metadata = { invocationId: 'physical-1', latencyMs: 20, utilityPurpose: 'decision',
+    wireProtocol: 'jev_evaluate', providerInputBodyHash: 'f'.repeat(64), providerInputBodyBytes: 220,
+    providerInputModel: decision.model, providerInputReasoningEffort: decision.reasoningEffort,
+    providerRequestId: 'native-request' }
+  const overrides = { provider: decision.provider, model: decision.model, metadata }
+  const frozen = { ...config, auxiliaryRoutes: { decision } }
+  assert.equal((await readPolicyRunEvidence(fixture(overrides), actor, 'root', receipt, frozen)).costCents, 2)
+  await assert.rejects(readPolicyRunEvidence(fixture(overrides), actor, 'root', receipt, config), /native auxiliary/)
+  await assert.rejects(readPolicyRunEvidence(fixture({ ...overrides,
+    metadata: { ...metadata, providerInputModel: 'other' } }), actor, 'root', receipt, frozen), /route/)
+  await assert.rejects(readPolicyRunEvidence(fixture({ ...overrides,
+    metadata: { ...metadata, providerInputBodyHash: undefined } }), actor, 'root', receipt, frozen))
+  await assert.rejects(readPolicyRunEvidence(fixture({ ...overrides,
+    metadata: { ...metadata, wireProtocol: 'messages' } }), actor, 'root', receipt, frozen))
+})
