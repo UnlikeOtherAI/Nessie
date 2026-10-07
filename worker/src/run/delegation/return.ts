@@ -112,7 +112,7 @@ export const returnDelegationResults = async (
       if (item.workerAssignment) {
         const receipt = item.workerResult as { state?: string; summary?: string;
           evidence?: Array<{ kind: string; id: string }>; missingCapabilityIds?: string[];
-          usage?: Array<{ inputTokens?: number | null; outputTokens?: number | null }>;
+          usage?: Array<{ inputTokens?: number | null; outputTokens?: number | null; totalTokens?: number | null }>;
           retainedEvidence?: Array<{ evidenceId: string; runId: string; contextKey: string }>;
           retainedEvidenceCount?: number;
           provenance?: { runId?: string; rootRunId?: string; model?: unknown } } | null
@@ -125,6 +125,8 @@ export const returnDelegationResults = async (
           retainedEvidenceCount: receipt?.retainedEvidenceCount ?? 0,
           missingCapabilityIds: receipt?.missingCapabilityIds ?? [], provenance: receipt?.provenance ?? null,
           usage: { invocationCount: usage.length,
+            totalTokens: usage.every(row => row.totalTokens !== null && row.totalTokens !== undefined)
+              ? usage.reduce((sum, row) => sum + (row.totalTokens ?? 0), 0) : null,
             inputTokens: usage.every((row) => row.inputTokens !== null && row.inputTokens !== undefined)
               ? usage.reduce((sum, row) => sum + (row.inputTokens ?? 0), 0) : null,
             outputTokens: usage.every((row) => row.outputTokens !== null && row.outputTokens !== undefined)
