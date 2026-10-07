@@ -8,7 +8,7 @@ import type { z } from 'zod'
 import { createOutcomeJob, OutcomeJobError } from './outcome-job-authority.js'
 import { admitGoalRevision, loadGoalAssignment, requireGoalOwner } from './goal-assignment.js'
 import { completionProblems, goalView, parseGoalMetadata } from './goal-policy.js'
-import { initialGoalBudget } from './goal-budget.js'
+import { goalBudgetBlocker, initialGoalBudget } from './goal-budget.js'
 import { enqueueGoalDispatch } from './goal-dispatch-events.js'
 import { stopOutcomeJob } from './outcome-job-lifecycle.js'
 
@@ -29,7 +29,12 @@ export const getGoal = async (prisma: PrismaClient, context: AuthorizedActionCon
   const { row } = await requireGoalOwner(prisma, context, owner)
   const metadata = parseGoalMetadata(row.goalMetadata)
   if (!metadata) throw new OutcomeJobError('GOAL_NOT_FOUND', 'This work has no explicit goal', 404)
-  const view = goalView(owner, row.status, metadata)
+  let view = goalView(owner, row.status, metadata)
+  if (view.state === 'active') {
+    const root = await prisma.run.findUnique({ where: { id: metadata.budgetRootRunId }, select: { goalBudgetState: true } })
+    const blocker = root?.goalBudgetState ? goalBudgetBlocker(root.goalBudgetState) : 'The goal budget root is unavailable'
+    if (blocker) view = { ...view, state: 'budget_limited', blocker, canResume: false }
+  }
   try { await loadGoalAssignment(prisma, context, owner) } catch (error) {
     if (!(error instanceof OutcomeJobError) || !['GOAL_SOURCE_REVOKED', 'GOAL_ASSIGNMENT_CORRUPT'].includes(error.code)) throw error
     return { ...view, objective: 'Goal assignment unavailable', criteria: [], blocker: error.message }
