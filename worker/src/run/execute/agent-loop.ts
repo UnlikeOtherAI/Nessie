@@ -1,5 +1,5 @@
 import { createIsolatedWorkerContextController } from './isolated-worker-context.js'
-import { reserveRootToolCall } from '@nessie/team-admin'
+import { runRootBudgetedTool } from './root-tool-admission.js'
 import type { RunExecutionAgentLoopInput } from './agent-loop-contract.js'
 import { CONTEXT_VIEW_TOOL, contextViewDescriptor, createRunContextController } from './context-controller.js'
 import { retainRunToolEvidence } from './context-tool-evidence.js'
@@ -265,11 +265,13 @@ export const runExecutionAgentLoop = async (
     authorization: Extract<ToolAuthorizationDecision, { decision: 'allow' }>,
     signal?: AbortSignal,
   ) => {
-    signal?.throwIfAborted()
-    await reserveRootToolCall(deps.prisma, {
-      rootRunId: context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id, runId: context.run.id, toolCallId,
-      child: Boolean(context.run.delegationRootRunId),
-    })
+    return runRootBudgetedTool(deps.prisma, {
+      rootRunId: context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id,
+      runId: context.run.id, toolCallId, child: Boolean(context.run.delegationRootRunId), signal,
+      activeMs: input.executorToolset.timeoutMsFor(toolName) ?? 60000,
+      orchestration: toolName === 'delegate' || toolName === 'history_lookup',
+    }, async (boundedSignal, expiresBy) => {
+      boundedSignal.throwIfAborted()
     if (toolName === CONTEXT_VIEW_TOOL) return { inputSummary: summarizeToolInput(args),
       ...await workingContext.execute(args, toolCallId) }
     if (toolName === TOOL_CATALOG_NAME) {
@@ -305,22 +307,23 @@ export const runExecutionAgentLoop = async (
     if (toolName === 'react') {
       input.onReacted?.()
     }
-    const inlineResult = await executeInlineWorker(toolName, args, signal, toolCallId)
+    const inlineResult = await executeInlineWorker(toolName, args, boundedSignal, toolCallId)
     if (inlineResult) return inlineResult
     if (mcpExposedNames.has(toolName)) {
-      return input.mcpToolset.dispatch(toolName, args, toolCallId)
+      return input.mcpToolset.dispatch(toolName, args, toolCallId, boundedSignal)
     }
     if (localPrograms.calls.has(toolName)) {
       const call = localPrograms.calls.get(toolName)!
       return executeExecutorTool('executor_mcp_call', {
         server: call.server, tool: call.tool, arguments: args,
         ...(call.executorId ? { executorId: call.executorId } : {}),
-      }, toolCallId, authorization.toolActorContext)
+      }, toolCallId, authorization.toolActorContext, boundedSignal, expiresBy)
     }
     if (input.executorToolset.handledNames.has(toolName)) {
-      return executeExecutorTool(toolName, args, toolCallId, authorization.toolActorContext)
+      return executeExecutorTool(toolName, args, toolCallId, authorization.toolActorContext, boundedSignal, expiresBy)
     }
     return builtinToolExecutor.executeAuthorized(toolName, args, toolCallId, authorization)
+    })
   }
   // Meta's tool protocol is namespaced and its models call `default.<tool>` for
   // a tool offered as `<tool>`; OpenAI's legacy shape did the same with

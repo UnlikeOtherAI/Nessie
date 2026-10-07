@@ -88,3 +88,27 @@ for (const stream of [false, true]) {
     })
   }
 }
+
+for (const stream of [false, true]) for (const model of ['k3', 'kimi-for-coding']) {
+  test(`Kimi preserves explicit high effort and model on actual wire (${model}, stream=${stream})`, async () => {
+    const originalFetch = globalThis.fetch
+    const requests: Array<Record<string, unknown>> = []
+    globalThis.fetch = ((_url, init) => {
+      requests.push(JSON.parse(String(init?.body)) as Record<string, unknown>)
+      return Promise.resolve(responseFor([{ type: 'text', text: answer }], stream))
+    }) as typeof fetch
+    try {
+      const connector = createKimiConnector({ apiKey: 'test', provider: 'kimi' })
+      const request: ProviderInvocationRequest = { model, reasoningEffort: 'high', requestId: 'effort',
+        messages: [{ role: 'user', content: 'Check the disk.' }] }
+      if (stream) {
+        const output = connector.stream!(request)
+        let next = await output.next()
+        while (!next.done) next = await output.next()
+      } else await connector.invoke(request)
+      assert.equal(requests[0]?.model, model)
+      assert.equal(requests[0]?.reasoning_effort, 'high')
+      assert.deepEqual(requests[0]?.thinking, { type: 'enabled' })
+    } finally { globalThis.fetch = originalFetch }
+  })
+}

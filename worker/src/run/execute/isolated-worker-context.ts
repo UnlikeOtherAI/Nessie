@@ -57,12 +57,15 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
     })
   }
   const generateNote = async (prompt: string): Promise<string | null> => {
-    const result = await input.inference.runUtility([coverProviderInputComponent({ role: 'user', content: prompt }, 'loop_instruction')], [])
+    const messages = [coverProviderInputComponent({ role: 'user', content: prompt }, 'loop_instruction')]
+    const admitted = await context.admitProviderContext!(messages)
+    const result = await input.inference.runUtility(admitted, [])
     invocationSink.push(...result.invocations)
     return result.outputText || null
   }
   const generateEdit = async (messages: import('@nessie/runtime').ProviderMessage[]): Promise<string> => {
-    const result = await input.inference.runWorker(messages, [])
+    const admitted = await context.admitProviderContext!(messages)
+    const result = await input.inference.runWorker(admitted, [])
     invocationSink.push(...result.invocations)
     return result.outputText
   }
