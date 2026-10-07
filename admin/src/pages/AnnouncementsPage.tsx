@@ -8,6 +8,8 @@ import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { FormActions, FormError, FormSuccess } from '../components/shared/FormActions'
 import { FormField } from '../components/shared/FormField'
 import { Input, Textarea } from '../components/shared/FormControls'
+import { Card } from '../components/shared/Card'
+import { Section } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { createListPageStore } from '../components/shared/list-page-state'
 import { SettingsPanel } from '../components/shared/SettingsPanel'
@@ -49,28 +51,29 @@ const BannerEditor = ({ banner }: { banner: Banner | null }) => {
   }
 
   return (
-    <form className="grid max-w-2xl gap-5" onSubmit={(event) => void submit(event)}>
-      <p className="text-sm text-[color:var(--tx2)]">
-        {t('stripDescription')}
-      </p>
-      <FormField label={t('stripText')} required>
-        <Input maxLength={240} onChange={(event) => setText(event.target.value)} value={text} />
-      </FormField>
-      <FormField help={t('linkHelp')} label={t('linkOptional')}>
-        <Input onChange={(event) => setLinkUrl(event.target.value)} type="text" value={linkUrl} />
-      </FormField>
-      <label className="flex items-center gap-2 text-sm text-[color:var(--tx)]">
-        <input checked={active} onChange={(event) => setActive(event.target.checked)} type="checkbox" />
-        {t('showEveryone')}
-      </label>
-      <FormError>{feedback.error}</FormError>
-      <FormSuccess>{feedback.success}</FormSuccess>
-      <FormActions>
-        <button className="admin-button admin-button-primary" disabled={save.isPending} type="submit">
-          {save.isPending ? t('saving') : t('saveStrip')}
-        </button>
-      </FormActions>
-    </form>
+    <Section description={t('stripDescription')} title={t('stripTab')}>
+      <Card className="grid max-w-2xl gap-4">
+        <form className="grid min-w-0 gap-3" onSubmit={(event) => void submit(event)}>
+          <FormField label={t('stripText')} required>
+            <Input maxLength={240} onChange={(event) => setText(event.target.value)} value={text} />
+          </FormField>
+          <FormField help={t('linkHelp')} label={t('linkOptional')}>
+            <Input onChange={(event) => setLinkUrl(event.target.value)} type="text" value={linkUrl} />
+          </FormField>
+          <label className="flex items-center gap-2 text-sm text-[color:var(--tx)]">
+            <input checked={active} onChange={(event) => setActive(event.target.checked)} type="checkbox" />
+            {t('showEveryone')}
+          </label>
+          <FormError>{feedback.error}</FormError>
+          <FormSuccess>{feedback.success}</FormSuccess>
+          <FormActions>
+            <button className="admin-button admin-button-primary" disabled={save.isPending} type="submit">
+              {save.isPending ? t('saving') : t('saveStrip')}
+            </button>
+          </FormActions>
+        </form>
+      </Card>
+    </Section>
   )
 }
 
