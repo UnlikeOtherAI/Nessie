@@ -298,3 +298,6 @@ Active Goal blocks use the same exact per-revision receipts, independently of
 agent instruction and working-output dependencies. Attached instructions keep
 their own frozen source checks; a task's source receipt cannot acquire unrelated
 private prompt dependencies merely by sharing a run accumulator.
+Frozen instruction attachments deduplicate complete receipt identities rather
+than source ID alone; distinct immutable hashes and access dependencies with
+the same source ID remain individually traceable and revalidated.

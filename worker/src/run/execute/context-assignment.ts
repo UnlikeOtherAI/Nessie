@@ -1,4 +1,4 @@
-import { admitContextBlock, hashContextContent, type ContextBlock, type ContextScope } from '@deep/agent'
+import { admitContextBlock, hashContextContent, hashJsonValue, type ContextBlock, type ContextScope } from '@deep/agent'
 import { loadGoalAssignment, loadInheritedGoalAssignment } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { goalRevisionReceipt } from './context-goal-archive.js'
@@ -97,7 +97,7 @@ export const goalAttachedInstructionContext = async (deps: ExecutionDependencies
     const selected = frozen.length ? frozen : originals
     const attachedReceipts = receiptsForContextBlocks(source, selected)
     await authorizeContextSources(deps, payload, context, attachedReceipts)
-    for (const receipt of attachedReceipts) receipts.set(receipt.source.id, receipt)
+    for (const receipt of attachedReceipts) receipts.set(hashJsonValue(receipt), receipt)
     for (const block of selected) {
       blocks.push({ ...structuredClone(block), scope, evidenceRef: undefined,
         id: frozen.length ? block.id : `${prefix}${block.id}` })
