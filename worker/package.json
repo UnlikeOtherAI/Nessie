@@ -35,7 +35,7 @@
     "test:checklists": "node --test --test-concurrency=1 --import tsx test/ticket-checklists.test.ts test/pa-tools-ticket-activity.test.ts src/run/tool-catalog-adapter.test.ts src/run/execute/run-setup.test.ts test/db/ticket-checklists.test.ts",
     "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\"",
     "test:context-state": "node --test --test-concurrency=1 --import tsx src/run/execute/crash-state-codec.test.ts test/db/run-crash-checkpoint.test.ts test/db/run-context-storage.test.ts",
-    "test:generic-workers": "node --test --test-concurrency=1 --import tsx src/run/subtask-tools.test.ts src/run/generic-worker-assignment.test.ts src/run/generic-worker-result.test.ts src/run/generic-worker-persistence.test.ts src/run/delegate.test.ts src/run/tool-catalog-adapter.test.ts src/run/local-program-catalog.test.ts src/run/execute/run-inference.test.ts"
+    "test:generic-workers": "node --test --test-concurrency=1 --import tsx src/run/subtask-tools.test.ts src/run/generic-worker-assignment.test.ts src/run/generic-worker-result.test.ts src/run/generic-worker-persistence.test.ts src/run/delegate.test.ts src/run/tool-catalog-adapter.test.ts src/run/local-program-catalog.test.ts src/run/execute/run-inference.test.ts test/db/generic-worker-pipeline.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",
