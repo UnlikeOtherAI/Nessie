@@ -306,6 +306,8 @@ runDatabaseTest('generic worker login waits in its parent conversation with the 
   await prisma.run.update({ where: { id: s.runId }, data: {
     delegationRootRunId: parent.id, delegationInvocationId: assignment.id, delegationDepth: 1,
   } })
+  context.runContext!.run.delegationInvocationId = assignment.id
+  context.runContext!.run.delegationRootRunId = parent.id
   const result = await cloudBrowserTool(BROWSER_LOGIN_REQUEST_TOOL_ID,
     { reason: 'Vyplň schválený formulář.', service: 'Example' },
     { ...context, cloudBrowser: browserDeps(prisma) })
