@@ -71,8 +71,9 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
     }
     assert.deepEqual(input.invocationSink.map(row => row.invocationId), ['GOAL_CHILD_CAPACITY', 'GOAL_CAPACITY_HELD'])
     input.inference.runWorker = async () => { throw new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown effect') }
-    await assert.rejects(execute(name, { task: 'Read evidence.' }, parent.signal, 'outer'),
-      { code: 'GOAL_USAGE_UNKNOWN' })
+    const unknown = await execute(name, { task: 'Read evidence.' }, parent.signal, 'outer')
+    assert.equal(unknown?.success, false, 'the loop stops after an unknown root effect')
+    assert.equal(executions, 1, 'unknown usage cannot dispatch another nested tool')
     parent.abort()
     await assert.rejects(execute(name, { task: 'Stopped.', question: 'Stopped?' }, parent.signal, 'outer'))
     assert.equal(executions, 1)
