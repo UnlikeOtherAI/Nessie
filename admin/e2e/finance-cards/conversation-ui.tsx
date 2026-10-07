@@ -59,8 +59,8 @@ const client = {
       return { message: messages.get(root) }
     }
     if (path.startsWith('/api/agent-cards/')) return served.get(path.split('/').at(-1) ?? '')
-    if (path.includes('/integrations/')) return { products: [] }
-    if (path.includes('/settings')) return []
+    if (path.includes('/integrations/')) return []
+    if (path.includes('/settings')) return { settings: [] }
     return []
   },
   getPage: async () => ({ data: [], meta: { hasMore: false } }),
