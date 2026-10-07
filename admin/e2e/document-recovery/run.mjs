@@ -51,9 +51,9 @@ try {
     activePage = page
     page.setDefaultTimeout(30_000)
     page.setDefaultNavigationTimeout(120_000)
-    const preview = page.getByTestId('markdown-file-preview')
+    const layer = page.locator('[data-phone-navigation-layer="current"]')
+    const preview = layer.getByTestId('markdown-file-preview')
     await page.goto(`${ADMIN_URL}/knowledge-base/agents/${created.agent.id}`, { waitUntil: 'domcontentloaded' })
-    const layer = viewport.width < 768 ? page.locator('[data-phone-navigation-layer="current"]') : page
     await layer.locator(`[data-finder-row="${saved.id}"]`).first().click({ timeout: 60_000 })
     await preview.getByRole('cell', { name: 'Test laundry', exact: true }).waitFor()
     await page.screenshot({ path: resolve(screenshots, `agent-folder-${viewport.width}.png`), fullPage: true })
@@ -67,7 +67,7 @@ try {
       waitUntil: 'domcontentloaded',
     })
     const popupPromise = context.waitForEvent('page')
-    await page.getByRole('link', { name: 'Open saved research', exact: true }).click()
+    await layer.getByRole('link', { name: 'Open saved research', exact: true }).click()
     const popup = await popupPromise
     await popup.getByTestId('markdown-file-preview').getByRole('cell', { name: 'Test laundry', exact: true }).waitFor()
     await popup.screenshot({ path: resolve(screenshots, `chat-doorway-${viewport.width}.png`), fullPage: true })
