@@ -68,13 +68,11 @@ test('a pause requested before the first inference stops with a paused result an
 })
 
 test('a pause is honoured after a settled batch and keeps the partial text', async () => {
-  let probes = 0
   let tools = 0
   const result = await runAgenticLoop({
     budget: budget(),
     callbacks: callbacks(),
-    // Not at the first iteration's top; at the boundary after its batch.
-    checkPaused: async () => ++probes >= 2,
+    checkPaused: async () => tools > 0,
     executeTool: async () => {
       tools += 1
       return executeTool()
