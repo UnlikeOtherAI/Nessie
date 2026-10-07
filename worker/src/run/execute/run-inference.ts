@@ -1,3 +1,4 @@
+import { redactDetectedSecrets } from '@nessie/security'
 import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
 import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
@@ -5,7 +6,6 @@ import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
 import {
   attributionFromActorContext,
-  redactDetectedSecrets,
   EMPTY_TOOL_CATALOG_SNAPSHOT,
   type InferenceResult,
   type JsonObjectResponseFormat,
