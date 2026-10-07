@@ -107,12 +107,12 @@ test('review labels and format diagnostics reach the first durable metering writ
   const action = await reviewProposedToolAction(inference.runUtility, { toolName: 'disk', args: {} })
   assert.equal(action.verdict, 'allow')
   assert.equal(ledger.get(action.invocations[0]!.invocationId)?.metadata.utilityPurpose, 'reviewer')
-  assert.equal(ledger.size, 4, 'every review is metered before terminal persistence')
+  assert.equal(ledger.size, 5, 'every review and worker call is metered before terminal persistence')
   await persistInvocationLedgerEvents(prisma, {
     actorContext: payload.actorContext, agentId: context.agent.id, runId: context.run.id,
     invocations: [...sink, ...action.invocations],
   })
-  assert.equal(ledger.size, 4, 'terminal persistence remains idempotent')
+  assert.equal(ledger.size, 5, 'terminal persistence remains idempotent')
   assert.deepEqual(ledger.get(sink[0]!.invocationId), first)
 })
 
