@@ -24,7 +24,7 @@ export type StoredContextView = {
   manifest: ContextManifest
   sourceReceipts: ContextSourceReceipt[]
   spanSources?: Array<{ source: ContextSource; dependencies: ContextSource[]; evidenceRef: string;
-    length: number; format?: 'json' }>
+    length: number; format?: 'json'; assignmentId?: string; parentEvidenceId?: string }>
   priorProjection?: { hash: string; length: number }
   appliedEdits?: Record<string, { hash: string; revision: number }>
 }
