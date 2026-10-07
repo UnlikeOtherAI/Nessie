@@ -42,7 +42,7 @@ try {
   } } }))
   const existingEditor = page.locator('form.admin-compose [contenteditable="true"]').last()
   await existingEditor.fill('@Goal')
-  await page.getByRole('button', { name: 'Goal helper agent', exact: true }).click()
+  await page.getByRole('button').filter({ hasText: 'Goal helper' }).click()
   await existingEditor.press('End')
   await existingEditor.pressSequentially(' Retry this existing conversation message')
   await page.locator('input[type="file"]').last().setInputFiles({
