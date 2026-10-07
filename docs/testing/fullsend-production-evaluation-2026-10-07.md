@@ -68,17 +68,21 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Create Hotel Operations Scout through conversation and open its own chat; persisted DeepSeek V4 Flash selection verified.
 - [ ] Create Market Scout through conversation and open its own chat.
 - [ ] Research useful supplier/service/product comparisons with checkable sources.
-- [ ] Display comparison data correctly in the conversation.
+- [x] Display supplied comparison data correctly in the conversation; the
+  laundry chart probe rendered text bars and a correct cost-per-room table.
+  Rich chart widgets and researched values remain separate cases.
 - [ ] Save a sourced report in Documents; reopen it and update it through chat.
 - [ ] Create an Excel spreadsheet in Documents with researched values/formulas.
-- [ ] Export/reopen the spreadsheet and independently reconcile the totals.
+- [x] Export/reopen a supplied-data spreadsheet and independently reconcile
+  formulas and totals in its XLSX and native Excel. Default narrow columns
+  clip several headings; researched-data and formatting quality remain open.
 - [x] Render a data-entry form, reject an empty submission, save fictional
   values and recover its answered state after reload (`1fb8a4de`).
 - [ ] Give field-specific validation guidance and complete the agent's
   follow-up after form submission; the current generic error and DeepSeek
   history rejection remain defects.
-- [ ] Render secure secret capture; save a synthetic trial value through it.
-- [ ] Verify saved secret metadata and absence of the value from chat/receipts.
+- [x] Render secure secret capture; save a synthetic trial value through it.
+- [x] Verify saved secret metadata and absence of the value from chat/receipts.
 - [ ] Create, display and update durable to-dos; verify done/pending states.
 - [ ] Save/reuse a to-do template in a fresh conversation.
 - [x] Manually create/reopen a private template, persist user step changes after reload, and cancel an unchanged copy (supporting UI proof only).
@@ -95,13 +99,16 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 ### Explicit goals and context
 
 - [x] Reach and submit Set goal from the real composer; record the billing refusal.
-- [ ] Activate an explicit assignment with a persisted Goal owner.
-- [ ] Verify ordinary questions remain ordinary and do not create a Goal.
-- [ ] Persist objective, required criteria, source and immutable assignment bytes.
+- [x] Activate an explicit assignment with a persisted Goal owner (`34bad232`).
+- [x] Verify the ordinary Hotel job and spreadsheet request have no Goal owner.
+- [x] Persist objective, five required criteria, original source and immutable
+  assignment bytes; independently recompute the saved SHA-256.
 - [ ] Force a real compaction boundary in a bounded test and verify exact retention.
 - [ ] Resume the same assignment and verify original root, criteria and authority.
 - [ ] Amend a Goal; preserve original revision and enforce the new requirements.
 - [ ] Exercise Pause/Resume/Stop and verify durable controls and helper behavior.
+  Pause and Stop persisted without changing revision one; Resume remains
+  correctly unavailable for unknown usage. Successful resumed work is open.
 - [ ] Keep unresolved required inputs/approvals from being reported complete.
 - [ ] Verify completion evidence for every required criterion.
 - [ ] Spawn useful workers through ordinary requests; inspect durable assignments.
@@ -148,8 +155,10 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [x] Repair Remember's silent migration-runner failure; PR #23 passed its
   regression/build gate and merged. The live preflight now refuses pending
   migration 012 before image build, SQL application or service restart.
-- [ ] Complete Remember's identity-impact review and learning-isolation repair
-  before raising the reviewed migration ceiling and enabling live memory.
+- [x] Repair Remember's source authority/isolation defects; PR #24 merged after
+  60 API and 8 client/schema tests, zero skips. This is fixture/source proof.
+- [ ] Complete Remember's identity-impact review, remaining revocation-race
+  acceptance and deployed UOA acceptance before raising its migration ceiling.
 - [ ] Configure the authorized Nessie/Remember service pairing and verify read/write health.
 - [x] Bind Nessie's signed maintenance fence to its original external team and
   exact cohort/body. The focused sender/API/worker gate passed 32/32 on Minis,
@@ -651,18 +660,33 @@ Further live results at 17:43–18:05 UTC:
 | Secure input | Hotel run `f1eb4768-212b-41ef-863d-cb72ce504dc8` found and posted a masked personal-secret card without tool-name coaching. Card `4e82235f-b164-4476-8cf4-7af02c2e504f` resolved at 17:50 UTC; a synthetic noncredential was saved as `WILLOW_HOTELS_TRIAL_KEY`. Readback found active personal metadata, empty ordinary resolution values, zero fixture-value occurrences in the conversation and posting tool receipts. Reload showed “provided” only. The automatic reply again failed DeepSeek history replay. |
 | Packaging recovery and acceptance | Retry run `a608dec1-5424-49e9-966e-b0f935dd9368` posted proposal `58cbf084-377e-445f-9e65-11bee73b47f0`, then created agent `112f16e0-6b4b-4c23-b159-09ca543e1b48` at 17:47:54 while the card was still pending. Acceptance at 17:49:50 triggered `f670a578-4ef3-4561-8e30-c29a6ccf8d7f`, which created duplicate `7a35daf0-b84f-4447-9a92-8ff8a22e81fe` at 17:51:04. Both saved DeepSeek V4 Flash. Root corrected the Designer prompt to suspend on its proposal and reuse previously created setup; live retest remains open. |
 | Linear discovery | Thread `5b2629af-fb95-4d88-840a-5a11dca252b6`, run `4392250a-aba7-421a-b010-3aef99605913`, discovered installed Linear and attempted workspace/team/project reads. All three were refused by the private-context destination boundary. The response reported no writes and offered a long placeholder draft; no login popup or completed Linear action was verified. |
-| Supplied-data spreadsheet | Independent Luna thread `29e984b6-6432-4fd7-a9ee-173230d4c6c1`, run `6f3ed664-7d6a-489b-9143-00f7e025f898`, created a sheet and read its range after recovering from a missing space id. Fictional £250/£220/£275 weekly values and 52 weeks were supplied in the prompt. Artifact/export inspection is pending; this does not establish researched-data quality. |
+| Supplied-data spreadsheet | Independent Luna thread `29e984b6-6432-4fd7-a9ee-173230d4c6c1`, run `6f3ed664-7d6a-489b-9143-00f7e025f898`, created page `57628822-1541-46de-a2c7-595c27d29bf0` and read its range after recovering from a missing space id. Fictional £250/£220/£275 weekly values and 52 weeks produced £13,000/£11,440/£14,300. Both the live sheet and exported XLSX retain multiplication and MIN/MAX formulas. Export returned HTTP 200 and a 6,729-byte workbook, SHA-256 `f921db4af0f160b6fec0ea6551a24b22670b7f007a572cd71af46a996cfdfdf2`; native Excel opened Quotes A1:D9. The browser download listener timed out despite the file arriving. Some headings clip in default narrow columns. This proves supplied-data artifact/export correctness, not researched-data or polished formatting. |
+| Supplied-data chart | Luna's unchanged opening-week prompt in thread `1bb37b92-0815-495c-85a6-5be75b6aac32` produced response `cc084210-dc9f-4436-b88c-e4b053ae0f7a`: rendered text-bar charts and a table, fictional labels and correct values. Monday £140/18 = £7.78 per occupied room is highest; other days are £7.50 except Wednesday £7.24. Run `737b91d5-6229-4b9d-8d2a-58f416424e2f` completed with actual main DeepSeek V4 Flash and zero tool calls, so it does not verify a chart tool. |
 | Conversation UI | Opening the secret card's replies initially retained the previous laundry root card; reload corrected it. Packaging's saved agent page Open conversation returned to idle without opening a thread. Both remain tracked with the generic required-field error for a separate rendered-flow repair. |
 
 The exact-team Nessie change is now live: main CI `37659642860` and deploy
 `37662178770` succeeded; API, worker, admin and web report image
 `64aad9507561e286414caadd453236ab86848ffe`. Remember authority follow-up passed
 60 API and 8 client/schema tests with zero skips on Minis. Its integration tree
-matches the tested branch and PR #24 is open; production memory remains disabled.
+matches the tested branch. PR #24 merged as
+`8c055bc18ea85d4baa64062aca10de9341164e9f`; main build `37664210048` passed,
+then its deployment preflight refused pending migration 012 beyond the reviewed
+ceiling 010. Image build, SQL application and restart were skipped. Production
+memory remains disabled, with existing service images unchanged.
 
 The fixed Cedar Charge brief was submitted using **Set goal** in fresh thread
-`46bed1a3-f80f-40a0-ac1b-e6ab3ab40180`. Admission, protected requirements and
-lifecycle outcomes are pending observation.
+`46bed1a3-f80f-40a0-ac1b-e6ab3ab40180`. Run
+`026f80b7-2775-4ae5-bbe3-5137113b08dc` admitted OutcomeJob
+`34bad232-2a32-4e1f-8764-29192692f2bf` with five required criteria and original
+request bytes. Independently recomputed SHA-256
+`c9814e2cd629c934ce533643e29bd52e540e193f73ecc601539bd206fd6055f4`
+matches the saved revision. The run's context manifest marks the assignment
+protected. Three spontaneous helpers failed in the same accounting path and
+the helper return surfaced a generic service error. Pause at 18:08 UTC and
+Stop at 18:11 persisted without changing revision one. The stopped card still
+shows its prior “Paused by the person” detail, a minor presentation defect.
+Forty-nine archive records exist, but neither real compaction nor model-driven
+archive retrieval happened; those checks remain open.
 
 The form request was: “Can you put a short form in this chat so our hotel
 manager can give you the laundry details? Ask about weekly linen volume,
@@ -674,8 +698,9 @@ as `64aad9507561e286414caadd453236ab86848ffe` after all required checks.
 The push-triggered deploy `37659642426` actually shipped `03b4f698d` again;
 its successful event title is not proof that the memory-token change is live.
 Remember's independent source review found stale pending-index authority,
-read-grant SQL mutation authority and a stale published OpenAPI schema; all
-three require correction before that source tranche is submitted. Production
+read-grant SQL mutation authority and a stale published OpenAPI schema. PR #24
+corrected those source defects and retained the remote-revocation-before-COMMIT
+race and real deployed two-replica UOA acceptance as release blockers. Production
 memory remains disabled and its migration ceiling remains 010.
 
 ## Completion criteria
@@ -694,7 +719,9 @@ production recall or measured self-improvement. The wider worker learned-recall
 database integration was not run in this supplemental set.
 
 The current audit verifies Hotel researcher creation, actual main DeepSeek
-calls and a generated form with persisted answers. It does not yet verify a
+calls, generated form and synthetic secret persistence, supplied-data spreadsheet
+creation/export, text-chart accuracy and explicit Goal admission/Pause/Stop.
+It does not yet verify a
 completed research workflow, successful workers, a DeepWater report or memory
 improvement. Those requirements remain open above. Source fixes cover model-picker recovery,
 DeepSeek wire compatibility, truthful terminal billing errors, same-team
