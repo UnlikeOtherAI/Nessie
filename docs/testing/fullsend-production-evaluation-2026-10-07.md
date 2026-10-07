@@ -15,7 +15,7 @@ its initial 258 conversational built-ins are not 258 successful tests.
 
 - [x] Confirm production revision and selected FullSend team/account.
 - [x] Confirm authenticated Nessie and Ledger integrated-browser sessions.
-- [ ] Confirm the provided DeepWater integrated-browser session and its account.
+- [x] Confirm the provided DeepWater integrated-browser session and its account.
 - [x] Inventory built-in tools, conditional descriptors and landing-page claims.
 - [x] Record initial failures with durable run ids and zero-tool-call evidence.
 - [ ] Restore the existing Nessie-to-UOA billing reservation configuration.
@@ -79,6 +79,24 @@ its initial 258 conversational built-ins are not 258 successful tests.
 - [ ] Save the report in Documents when requested and verify persistence.
 - [ ] Verify error/cancel states and absence of a false completed-report claim.
 
+### Memory and improvement throughout
+
+- [ ] Record an initial result before feedback in each industry workflow.
+- [ ] Give a plain-language correction and verify the next result applies it.
+- [ ] Test the same preference on a different task without repeating the correction.
+- [ ] Repeat in a fresh conversation and identify the actual saved memory used.
+- [ ] Repeat across a verified compaction boundary; retain source and scope.
+- [ ] Inspect where saved facts/preferences are visible and editable to the user.
+- [ ] Correct an outdated saved fact and prove later answers use its replacement.
+- [ ] Remove a synthetic saved preference and verify it is no longer recalled.
+- [ ] Verify private feedback stays inside its intended person/agent/team scope.
+- [ ] Verify workers receive relevant approved guidance without changing the Goal.
+- [ ] Distinguish immediate context use, durable memory and versioned policy learning.
+- [ ] Verify managed context alone does not enable background learning.
+- [ ] Inspect learning candidate/promotion/rollback evidence when enabled and available.
+- [ ] Compare before/after quality on a fresh task using independently checked output.
+- [ ] Record failures, regressions and total attempt cost, including learning overhead.
+
 ### Fixes and delivery
 
 - [ ] Fix inherited-model recovery in the existing picker; verify versioned reset.
@@ -108,6 +126,9 @@ its initial 258 conversational built-ins are not 258 successful tests.
   separate attempts. Do not replace a failed first attempt with a coached pass.
 - Compare visible output with durable tool receipts and saved records, then
   reopen the result. A promise, progress message or static test is insufficient.
+- Memory and improvement are cross-cutting checks at every workflow stage, not
+  a final demonstration. Keep the pre-feedback result and the exact correction;
+  score later work against the correction and unchanged original requirements.
 - Use public information and synthetic trial records. External communications,
   account access and real customer writes are outside these fictional scenarios.
   Record unavailable prerequisites explicitly; do not fabricate a connection.
@@ -121,6 +142,12 @@ registry and conditional descriptors. It does not establish production
 availability or successful use. Individual attempt logs are
 [research](fullsend-research-evidence-2026-10-07.md) and
 [operations](fullsend-operations-evidence-2026-10-07.md).
+
+The provided DeepWater session was observed at `https://admin.deepwater.live/`:
+workspace UnlikeOtherAI, signed-in display name Ondra Rafaj, workspace/project
+controls visible. This establishes access to DeepWater only; it does not prove
+that Nessie's FullSend team has a working DeepWater connection or that a job was
+started from Nessie.
 
 ## Initial observed blockers
 
@@ -251,6 +278,35 @@ that is subsequently cancelled. Each needs a root-authored prompt, an isolated
 test resource, and independent coverage entries before execution. Unavailable
 mailboxes, third-party accounts, voice devices and computers remain explicit
 prerequisites rather than invented successes.
+
+### Repeated feedback and memory protocol
+
+After the first useful result, give one natural correction appropriate to that
+workflow. Preserve the uncorrected result rather than rewriting the baseline:
+
+- Packaging: “For our buying team, keep missing prices blank and put the source
+  beside each price. Please use that format in future supplier comparisons.”
+- Hotel operations: “Our managers need the next action and who is waiting for
+  whom at the top. Keep the detailed research underneath for anyone who needs it.”
+- Market research: “We have grown to twelve support staff. Remember that for
+  future comparisons and update the recommendation.”
+- Cedar Charge: “Keep published installation prices separate from your own
+  estimates, and explain what an estimate assumes. Use that in future reports.”
+
+Then request a related but different comparison without repeating the rule.
+Test once in the current conversation, once in a fresh conversation with the
+same agent, and once after a verified compaction where applicable. Check saved
+memory content, provenance, scope and retrieval evidence separately from the
+rendered answer. Ask to revise and forget only synthetic trial preferences.
+
+Each observation records scenario/agent, baseline run and artifact, exact
+feedback message, follow-up run, expected measurable difference, actual
+difference, memory/policy reference, scope, costs and result. A model saying
+“I learned” proves none of these. Immediate compliance is context use; successful
+recall with persisted evidence is durable memory; self-improvement requires an
+actual versioned candidate/promotion with independent fresh-task evidence.
+If background learning is disabled or its evidence is inaccessible, record that
+precisely rather than silently enabling it or calling memory policy evolution.
 
 ## Completion criteria
 
