@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS, HISTORY_LOOKUP_TOOL_ID, type ProviderMessage } from '@nessie/runtime'
+import { createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { createInlineWorkerExecutor } from './inline-workers.js'
 
 for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
@@ -59,3 +60,12 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
     assert.equal(executions, 1)
   })
 }
+
+
+test('the canonical builtin executor refuses aborted dispatch before constructing runtime authority', () => {
+  const cancelled = new AbortController()
+  cancelled.abort()
+  const builtin = createBuiltinToolExecutor({} as Parameters<typeof createBuiltinToolExecutor>[0])
+  assert.throws(() => builtin.execute('web_search', {}, {} as never, 'cancelled', { signal: cancelled.signal }),
+    /abort/i)
+})
