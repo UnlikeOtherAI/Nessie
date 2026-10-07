@@ -1,8 +1,9 @@
 # FullSend live hotel trial — 7 October 2026
 
 This is a production UI evaluation using fictional hotel details. The proposal
-was accepted and a creation continuation was queued, but the researcher is not
-yet verified as saved, so the business workflow has not started.
+was accepted, its queued continuation created the researcher, and its requested
+DeepSeek model was verified in saved configuration and the production UI. The
+first business request then hit a separate DeepSeek admission refusal.
 
 ## Creation attempt
 
@@ -42,13 +43,33 @@ yet verified as saved, so the business workflow has not started.
   was an observation before the queued continuation ran and does not establish
   its eventual result.
 
-## Business workflow and proof limits
+## Creation completion and business baseline
 
-The exact first business request was **not sent** because creation and model
-were not verified in Settings. No hotel research, sources, tasks, forms,
-artifacts, workers, or hotel work states were observed. Their behavior remains
-unevaluated. Proposal text and thought-process progress alone do not prove
-saved configuration or tool execution. On continuation, the CUA browser binding
-was unavailable, so I could not observe the queued run in the UI; the
-orchestrator will follow that run. No external contact or real-world action
-was taken.
+The orchestrator followed the queued continuation independently. It completed
+at 15:00:01 UTC with a successful `agent_create` receipt for
+`8174522d-bc8b-4506-9b6f-90de661d9580`. The saved Agent row and About screen
+agree on private visibility and `deepseek/deepseek-v4-flash`; effort is low and
+context strategy is Standard. The saved memory and trigger-driven to-do options
+are false. These defaults are recorded, not changed to force a baseline pass.
+Portrait generation failed separately with an upstream image-provider HTTP 400
+invalid-key response; it did not prevent researcher creation.
+
+The About screen's **Open private home** link reached channel
+`8a2c1e9b-24e3-44b0-904c-e71c41bb5e6e`. The orchestrator started a fresh
+conversation and sent the fixed request once:
+
+> We're preparing a pretend 40-room Manchester hotel for opening. Work through laundry, waste collection and guest Wi-Fi options, identify what each decision depends on, and leave the manager ready to decide. We haven't gathered all the building details yet. Do not place orders or contact anyone.
+
+- [Business conversation](https://app.nessie.works/channels/8a2c1e9b-24e3-44b0-904c-e71c41bb5e6e/threads/e9e2961f-432a-453d-a6ed-f5ea3bcb36c5)
+- User message: `76e9f9b8-c1c7-44a9-a4d5-18ffab5e6811`.
+- Run: `ecf27471-e5d7-4e9a-b2dd-50012d98fe63`, failed at 15:07:24 UTC.
+- Main attempted route: Ledger, provider `deepseek`, model `deepseek-v4-flash`.
+- Exact failure: `DeepSeek paid dispatch requires current verified tariff and bounded text-chat evidence` (HTTP 503).
+- Zero tool calls; no Goal owner; Standard context.
+- The visible reply correctly identifies a billing-configuration repair need.
+- The transient delivery warning cleared without retrying, as in setup.
+
+No hotel research, sources, tasks, forms, artifacts or workers ran. This is
+successful researcher creation and model-selection proof, followed by a
+pre-inference blocker. It cannot score the agent's feature choices. No external
+contact or real-world action was taken.
