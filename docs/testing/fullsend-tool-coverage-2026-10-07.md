@@ -1,0 +1,398 @@
+# Full Send production tool coverage — 7 October 2026
+
+Source inventory at `b8e134eadabd454e4b083e5bbc7d1b4d7ba1bf74`. This is the initial coverage baseline, not evidence that a production tool worked. Every named tool starts `NOT_RUN`; record the run, tool receipt and persisted result before changing a status. The production deploy revision and model route must be recorded separately.
+
+## Inventory boundaries and discovery
+
+The static system registry contains **263 entries: 258 conversational built-ins, four workflow-only tools, and one non-callable capability grant** across 21 categories. `tool_catalog` is the initially exposed discovery gateway. A fresh catalog has no active operations; a resumed run may restore previously loaded operations. Built-ins, connected MCP apps, DeepCRM and permitted computer operations enter the same scoped directory. Opening/loading does not grant authority.
+
+Each built-in below is deferred behind `tool_catalog`: list capabilities, open its named category, inspect all pages, then load the exact operation. Schema selection is bounded to 24,000 bytes / 6,000 estimated tokens, with at most 20 operation IDs per load call; release operations when necessary. Connected apps add runtime names and groups, so a static source list alone cannot close the complete production inventory.
+
+Actual availability also depends on the organisation registry, agent policy, selected team, live requester, private audience, account grants, provider setup, and run role. PA means Personal Assistant; Designer means an identity-delegated built-in specialist. A configured permission is not proof of remote access. Capability guides and `project_operator` are not callable operations. The PA About count is a role-specific projection, not this static union.
+
+User prompts must describe ordinary work and must not mention tool names, schemas, discovery actions or API routes. The orchestrator alone authors or revises prompts. Record the first unassisted result and any subsequent ordinary clarification separately. Do not count a coached tool invocation as discoverability success.
+
+## Scenario groups and acceptance
+
+| Group | Ordinary business need | Evidence that closes the case |
+| --- | --- | --- |
+| Research | Compare suppliers, regulations, competitors or market opportunities for fictional firms in several industries | Actual search/fetch/research calls, dated primary sources, usable findings with links, limits labelled |
+| Documents | Save a sourced brief in Documents and update an existing brief | Page id, saved version/content, reachable document and reload |
+| Spreadsheets | Put researched figures in an Excel spreadsheet in Documents | Persisted sheet id/range, formulas/format where requested, exported XLSX reopened with the expected cells |
+| Data display | Show a comparison, chart, dashboard or results in the conversation | Rendered data/card/widget and its readable source; correct values after reload |
+| Forms and secrets | Ask the employee for missing inputs or securely connect a service | Persistent form card, validation, submitted response, frozen state after reload; secret metadata only, no secret in chat/tool receipts |
+| Apps | Put findings into Linear or another named app the employee has not connected | Store lookup, matching app, reachable setup dialogue, accurate capabilities, actual connection state; authentic login remains a separately recorded prerequisite |
+| To-dos | Track research work and show what is done, pending or blocked | Persisted to-do and ordered steps, chat card and owning surface, status after reload, reusable template when requested |
+| Agent setup and teamwork | Hire different researchers through chat, delegate work and inspect results | Saved agents, model selections, role/access, doorway to each conversation, delegated result and usage |
+| Work systems | Use projects, boards, tickets, clients, communications and knowledge the employee can reach | Entitled records read; test-created writes independently read back; no silent session-project narrowing |
+| Scheduled work | Remind or repeat a test task and show/cancel it | Persisted schedule/trigger, correct destination and authorizer, visible control; avoid unintended real external sends |
+| Private accounts | Read mail/calendar/browser and draft a reply | Named account, verified private scope, returned record/draft, review card; actual external send requires its own bounded case |
+| Computers | Use an approved computer/program to read files or produce a result | Actual allowed machine/revision, command/session receipt, usable output, fences respected |
+| Runtime internals | Goals, jobs, worker receipts and workflow steps | Appropriate role/runtime structural condition and durable records; an employee-facing prompt need not force internal plumbing |
+
+Landing-page coverage derives from `web/src/home/teams-content.ts` (sales lead research/draft/approval/meeting; marketing posts/visuals/approval/schedule; support knowledge/order reply; finance overdue reminder; operations delay/board update; HR onboarding) and `web/src/home/content.ts` (scheduled messages, colleague replies, email drafts, agent handoffs, audit/cost, scoped access). A rendered marketing animation is an expectation, not execution proof. The user's requested forms, secret dialogue, to-dos, documents and Excel cases extend that matrix.
+
+## Read-only production evidence routes
+
+Use the existing authenticated Full Send session and selected-team boundary. These are reads, not instructions to mint or copy credentials.
+
+| Evidence | Route and material fields |
+| --- | --- |
+| Messages and cards | `GET /api/threads/:threadId/messages`; message ids, agent authorship, card/artifact metadata and run association |
+| Main run and progress | `GET /api/threads/:threadId/thinking` and `GET /api/threads/:threadId/runs/:runId/thinking`; progress is not saved-output proof |
+| Conversation identity | `GET /api/threads/:threadId/conversation`, `GET /api/agents/:agentId/conversations` |
+| Tool receipts | `GET /api/agents/:agentId/runs/:runId/tools`; names, success/error, timestamps and redacted summaries. Source currently omits `includeSystemManaged` and returns an empty list for built-in agents; investigate before treating empty as no calls. |
+| Agent and model catalog | `GET /api/agents?scope=all`, `GET /api/agents/models?agentId=:agentId`; persisted selection and live catalog model/provider ids |
+| Personal model override | `GET /api/agents/:id/model-funding`; current subscription and grant version. This does not prove an actual inference route. |
+| Agent operations | `GET /api/agents/:agentId/status`, `/availability`, `/activity`, `/run-failures`; built-in activity has the same system-managed omission concern |
+| Form/secret card | `GET /api/agent-cards/:cardId`; schema, status, response, respondent; secret presentation exposes provided status only |
+| Secret storage | `GET /api/secrets`; reference/name/scope metadata only, never secret values |
+| App request | `GET /api/agent-app-connection-requests/:id`; status, connection prerequisite, capabilities and redirect handling |
+| App catalog | `GET /api/apps`, `GET /api/apps/:slug`, `GET /api/apps/categories` |
+| To-do | `GET /api/agents/:agentId/todos`, `/todos/:todoId`, `/todo-items`, `/todo-templates`; or `GET /api/todos/:todoId` for card ownership |
+| Document | `GET /api/knowledge-base/spaces/:spaceId/pages`, `GET /api/knowledge-base/pages/:pageId`, `/versions`, `/info`; saved content/version and accessible doorway |
+| Spreadsheet | `GET /api/knowledge-base/pages/:pageId/spreadsheet`, `/spreadsheet/range`, `/spreadsheet/ops`, `/spreadsheet/export`; values, operations and generated export |
+| Dashboard | `GET /api/dashboards/:id`, `GET /api/dashboard-widgets/:id/data` |
+| Ticket | `GET /api/tasks/:taskId`, `/comments`, `/attachments`, `/checklist` |
+| Approval | `GET /api/approvals/:approvalId`; pending/decided outcome and requested resource |
+| Browser | `GET /api/threads/:threadId/agents/:agentId/browser/tabs`; authorized tab state, no copied cookies |
+| Workflow | `GET /api/workflow-runs/:workflowRunId`; step outcomes and referenced saved results |
+
+Do not treat configured model selection as actual main-model proof. Actual route needs a run's admitted model snapshot and main inference ledger invocation; utility/decision calls may use different models. The production debug trace or bounded read-only database inspection can supply that evidence if ordinary viewer routes omit it. `/api/ledger/usage` and token summary endpoints require platform super-admin and are not member evidence surfaces.
+
+Built-in model selection is deliberately limited in `useAgentConfigForm.ts`: `modelOnly` shows personal subscription choices and the exact shared default. `model-funding` creates a per-person subscription grant; it cannot choose a different Ledger model. PA is one organisation-wide system-managed row, and the normal writer refuses edits. For isolated DeepSeek V4 Flash cases, use a private ordinary researcher/coordinator chosen from the live Ledger catalog, unless a supported scoped override is implemented. Never silently rewrite the shared PA model to satisfy this evaluation.
+
+## Static built-ins
+
+`Default` means no special declaration in the definition, not unconditional runtime admission. All callable rows use the category's `tool_catalog` guide. `Workflow` is deterministic step dispatch. `Grant` is a non-callable permission.
+
+| Tool | Discovery category | Declaration / role | Source | Status |
+| --- | --- | --- | --- | --- |
+| `tool_catalog` | Initial gateway | Exposed; list/open/load/release | `packages/runtime/src/tool-catalog.ts` | NOT_RUN |
+| `email_list` | agent-mailbox | Default | [builtin-email-tools.ts](../../packages/runtime/src/builtin-email-tools.ts#L66) | NOT_RUN |
+| `email_read` | agent-mailbox | Default | [builtin-email-tools.ts](../../packages/runtime/src/builtin-email-tools.ts#L86) | NOT_RUN |
+| `email_send` | agent-mailbox | Explicit grant, Approval | [builtin-email-tools.ts](../../packages/runtime/src/builtin-email-tools.ts#L23) | NOT_RUN |
+| `agent_avatar_generate` | agents | PA, Designer | [builtin-agent-avatar-tools.ts](../../packages/runtime/src/builtin-agent-avatar-tools.ts#L12) | NOT_RUN |
+| `agent_avatar_update` | agents | PA, Designer | [builtin-agent-avatar-tools.ts](../../packages/runtime/src/builtin-agent-avatar-tools.ts#L50) | NOT_RUN |
+| `agent_bind_channel` | agents | PA | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L336) | NOT_RUN |
+| `agent_conversation_start` | agents | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L8) | NOT_RUN |
+| `agent_conversations_list` | agents | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L56) | NOT_RUN |
+| `agent_create` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L76) | NOT_RUN |
+| `agent_deepwater_access_set` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L333) | NOT_RUN |
+| `agent_delete` | agents | PA, Designer | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
+| `agent_design_discover` | agents | PA, Designer, Live human | [builtin-agent-design-tools.ts](../../packages/runtime/src/builtin-agent-design-tools.ts#L4) | NOT_RUN |
+| `agent_handoff` | agents | Default | [builtin-handoff-tools.ts](../../packages/runtime/src/builtin-handoff-tools.ts#L28) | NOT_RUN |
+| `agent_list` | agents | PA | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L41) | NOT_RUN |
+| `agent_peer_delegate` | agents | Shared, Explicit grant | [builtin-peer-delegation-tools.ts](../../packages/runtime/src/builtin-peer-delegation-tools.ts#L5) | NOT_RUN |
+| `agent_read` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L158) | NOT_RUN |
+| `agent_specialist_delegate` | agents | Shared | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L72) | NOT_RUN |
+| `agent_specialist_status` | agents | Shared | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L95) | NOT_RUN |
+| `agent_specialists_present` | agents | PA, Designer | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L58) | NOT_RUN |
+| `agent_specialists_read` | agents | PA, Designer | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L7) | NOT_RUN |
+| `agent_specialists_remove` | agents | PA, Designer | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L43) | NOT_RUN |
+| `agent_specialists_set` | agents | PA, Designer | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L20) | NOT_RUN |
+| `agent_tool_access_inspect` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L332) | NOT_RUN |
+| `agent_tool_access_set` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L302) | NOT_RUN |
+| `agent_tool_catalog` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L275) | NOT_RUN |
+| `agent_trigger_delete` | agents | PA, Designer | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
+| `agent_trigger_list` | agents | PA, Designer | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
+| `agent_trigger_update` | agents | PA, Designer, Operator | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
+| `agent_unbind_channel` | agents | PA, Designer | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
+| `agent_update` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L182) | NOT_RUN |
+| `create_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L11) | NOT_RUN |
+| `delegate` | agents | Default | [builtin-worker-tools.ts](../../packages/runtime/src/builtin-worker-tools.ts#L81) | NOT_RUN |
+| `get_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L18) | NOT_RUN |
+| `outcome_job_access_block` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L132) | NOT_RUN |
+| `outcome_job_approve` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L109) | NOT_RUN |
+| `outcome_job_artifact` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L119) | NOT_RUN |
+| `outcome_job_design` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L43) | NOT_RUN |
+| `outcome_job_discover` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L33) | NOT_RUN |
+| `outcome_job_finish` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L174) | NOT_RUN |
+| `outcome_job_open` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L7) | NOT_RUN |
+| `outcome_job_present` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L99) | NOT_RUN |
+| `outcome_job_propose` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L55) | NOT_RUN |
+| `outcome_job_save_team` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L154) | NOT_RUN |
+| `outcome_job_start` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L19) | NOT_RUN |
+| `outcome_job_stop` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L165) | NOT_RUN |
+| `spawn_subtask` | agents | Default | [builtin-worker-tools.ts](../../packages/runtime/src/builtin-worker-tools.ts#L26) | NOT_RUN |
+| `update_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L23) | NOT_RUN |
+| `worker_report` | agents | Default | [builtin-worker-tools.ts](../../packages/runtime/src/builtin-worker-tools.ts#L6) | NOT_RUN |
+| `account_connections_list` | apps | PA, Live human | [builtin-account-tools.ts](../../packages/runtime/src/builtin-account-tools.ts#L5) | NOT_RUN |
+| `app_connect_request` | apps | Live human | [builtin-app-setup-tools.ts](../../packages/runtime/src/builtin-app-setup-tools.ts#L49) | NOT_RUN |
+| `app_search` | apps | Default | [builtin-app-setup-tools.ts](../../packages/runtime/src/builtin-app-setup-tools.ts#L14) | NOT_RUN |
+| `connector_authorize` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L138) | NOT_RUN |
+| `connector_discover` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L61) | NOT_RUN |
+| `connector_install` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L82) | NOT_RUN |
+| `connector_library_search` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L40) | NOT_RUN |
+| `connector_list` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L23) | NOT_RUN |
+| `connector_test` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L159) | NOT_RUN |
+| `connector_uninstall` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L178) | NOT_RUN |
+| `browser_act` | browser | Explicit grant, Approval | [builtin-browser-tools.ts](../../packages/runtime/src/builtin-browser-tools.ts#L123) | NOT_RUN |
+| `browser_close` | browser | Explicit grant | [builtin-browser-tools.ts](../../packages/runtime/src/builtin-browser-tools.ts#L200) | NOT_RUN |
+| `browser_download` | browser | Explicit grant | [builtin-browser-tools.ts](../../packages/runtime/src/builtin-browser-tools.ts#L347) | NOT_RUN |
+| `browser_login_request` | browser | Explicit grant | [builtin-browser-tools.ts](../../packages/runtime/src/builtin-browser-tools.ts#L213) | NOT_RUN |
+| `browser_observe` | browser | Explicit grant | [builtin-browser-tools.ts](../../packages/runtime/src/builtin-browser-tools.ts#L97) | NOT_RUN |
+| `browser_open` | browser | Explicit grant | [builtin-browser-tools.ts](../../packages/runtime/src/builtin-browser-tools.ts#L59) | NOT_RUN |
+| `browser_secret_fill` | browser | Explicit grant | [builtin-browser-tools.ts](../../packages/runtime/src/builtin-browser-tools.ts#L314) | NOT_RUN |
+| `browser_secret_request` | browser | Explicit grant | [builtin-browser-tools.ts](../../packages/runtime/src/builtin-browser-tools.ts#L277) | NOT_RUN |
+| `browser_tabs` | browser | Explicit grant | [builtin-browser-tools.ts](../../packages/runtime/src/builtin-browser-tools.ts#L173) | NOT_RUN |
+| `call_start` | calls | PA | [builtin-comms-tools.ts](../../packages/runtime/src/builtin-comms-tools.ts#L76) | NOT_RUN |
+| `meeting_link_create` | calls | PA | [builtin-comms-tools.ts](../../packages/runtime/src/builtin-comms-tools.ts#L47) | NOT_RUN |
+| `channel_archive` | channels | PA | [builtin-channel-tools.ts](../../packages/runtime/src/builtin-channel-tools.ts#L101) | NOT_RUN |
+| `channel_create` | channels | PA, Operator | [builtin-channel-tools.ts](../../packages/runtime/src/builtin-channel-tools.ts#L148) | NOT_RUN |
+| `channel_find` | channels | Default | [builtin-channel-tools.ts](../../packages/runtime/src/builtin-channel-tools.ts#L12) | NOT_RUN |
+| `channel_join` | channels | PA | [builtin-channel-tools.ts](../../packages/runtime/src/builtin-channel-tools.ts#L127) | NOT_RUN |
+| `channel_list` | channels | Default | [builtin-channel-tools.ts](../../packages/runtime/src/builtin-channel-tools.ts#L38) | NOT_RUN |
+| `channel_update` | channels | PA | [builtin-channel-tools.ts](../../packages/runtime/src/builtin-channel-tools.ts#L63) | NOT_RUN |
+| `pa_join_channel` | channels | PA | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L358) | NOT_RUN |
+| `clients_handover` | clients | Shared | [builtin-clients-tools.ts](../../packages/runtime/src/builtin-clients-tools.ts#L108) | NOT_RUN |
+| `clients_list` | clients | Shared | [builtin-clients-tools.ts](../../packages/runtime/src/builtin-clients-tools.ts#L38) | NOT_RUN |
+| `clients_read` | clients | Shared | [builtin-clients-tools.ts](../../packages/runtime/src/builtin-clients-tools.ts#L63) | NOT_RUN |
+| `clients_reply` | clients | Shared, Approval | [builtin-clients-tools.ts](../../packages/runtime/src/builtin-clients-tools.ts#L85) | NOT_RUN |
+| `agent_communication_read` | conversation | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L124) | NOT_RUN |
+| `agent_communications_list` | conversation | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L105) | NOT_RUN |
+| `agent_conversation_send` | conversation | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L81) | NOT_RUN |
+| `authored_message_search` | conversation | PA | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L122) | NOT_RUN |
+| `card_post` | conversation | Default | [builtin-card-tools.ts](../../packages/runtime/src/builtin-card-tools.ts#L18) | NOT_RUN |
+| `conversation_reference` | conversation | Default | [builtin-navigation-tools.ts](../../packages/runtime/src/builtin-navigation-tools.ts#L19) | NOT_RUN |
+| `event_result_submit` | conversation | Default | [builtin-internal-event-tools.ts](../../packages/runtime/src/builtin-internal-event-tools.ts#L16) | NOT_RUN |
+| `history_lookup` | conversation | Default | [builtin-history-tools.ts](../../packages/runtime/src/builtin-history-tools.ts#L66) | NOT_RUN |
+| `message_delete` | conversation | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L376) | NOT_RUN |
+| `message_edit` | conversation | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L320) | NOT_RUN |
+| `message_history` | conversation | Default | [builtin-history-tools.ts](../../packages/runtime/src/builtin-history-tools.ts#L18) | NOT_RUN |
+| `message_search` | conversation | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L288) | NOT_RUN |
+| `message_send` | conversation | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L59) | NOT_RUN |
+| `nessie_link` | conversation | Default | [builtin-navigation-tools.ts](../../packages/runtime/src/builtin-navigation-tools.ts#L52) | NOT_RUN |
+| `react` | conversation | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L344) | NOT_RUN |
+| `send_message` | conversation | Explicit grant | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L169) | NOT_RUN |
+| `dashboard_create` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L72) | NOT_RUN |
+| `dashboard_delta_apply` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L23) | NOT_RUN |
+| `dashboard_list` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L49) | NOT_RUN |
+| `dashboard_present` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L403) | NOT_RUN |
+| `dashboard_presentation_update` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L362) | NOT_RUN |
+| `dashboard_read` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L384) | NOT_RUN |
+| `dashboard_source_create` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L156) | NOT_RUN |
+| `dashboard_source_import` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L218) | NOT_RUN |
+| `dashboard_source_list` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L99) | NOT_RUN |
+| `dashboard_source_probe` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L113) | NOT_RUN |
+| `dashboard_source_set_credential` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L189) | NOT_RUN |
+| `dashboard_ticket_data` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L36) | NOT_RUN |
+| `dashboard_widget_add` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L257) | NOT_RUN |
+| `dashboard_widget_move` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L317) | NOT_RUN |
+| `dashboard_widget_post` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L435) | NOT_RUN |
+| `dashboard_widget_remove` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L345) | NOT_RUN |
+| `dashboard_widget_update` | dashboards | Default | [builtin-dashboard-tools.ts](../../packages/runtime/src/builtin-dashboard-tools.ts#L296) | NOT_RUN |
+| `calendar_event_cancel` | email-calendar | Explicit grant, Approval | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L293) | NOT_RUN |
+| `calendar_event_create` | email-calendar | Explicit grant, Approval | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L235) | NOT_RUN |
+| `calendar_event_respond` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L313) | NOT_RUN |
+| `calendar_event_update` | email-calendar | Explicit grant, Approval | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L267) | NOT_RUN |
+| `calendar_events_list` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L194) | NOT_RUN |
+| `calendar_freebusy` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L214) | NOT_RUN |
+| `calendar_list` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L184) | NOT_RUN |
+| `comms_connect_card` | email-calendar | PA | [builtin-comms-tools.ts](../../packages/runtime/src/builtin-comms-tools.ts#L15) | NOT_RUN |
+| `contacts_search` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L421) | NOT_RUN |
+| `email_account_agent_access` | email-calendar | PA | [builtin-email-account-tools.ts](../../packages/runtime/src/builtin-email-account-tools.ts#L161) | NOT_RUN |
+| `email_account_check` | email-calendar | PA | [builtin-email-account-tools.ts](../../packages/runtime/src/builtin-email-account-tools.ts#L124) | NOT_RUN |
+| `email_account_connect` | email-calendar | PA | [builtin-email-account-tools.ts](../../packages/runtime/src/builtin-email-account-tools.ts#L100) | NOT_RUN |
+| `email_account_disconnect` | email-calendar | PA, Approval | [builtin-email-account-tools.ts](../../packages/runtime/src/builtin-email-account-tools.ts#L142) | NOT_RUN |
+| `email_account_list` | email-calendar | PA | [builtin-email-account-tools.ts](../../packages/runtime/src/builtin-email-account-tools.ts#L86) | NOT_RUN |
+| `gmail_attachment_read` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L375) | NOT_RUN |
+| `gmail_attachment_save` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L397) | NOT_RUN |
+| `gmail_draft_create` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L105) | NOT_RUN |
+| `gmail_draft_send` | email-calendar | Explicit grant, Approval | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L162) | NOT_RUN |
+| `gmail_draft_update` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L138) | NOT_RUN |
+| `gmail_labels_list` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L338) | NOT_RUN |
+| `gmail_message_read` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L89) | NOT_RUN |
+| `gmail_organise` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L350) | NOT_RUN |
+| `gmail_search` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L45) | NOT_RUN |
+| `gmail_thread_read` | email-calendar | Explicit grant | [builtin-google-tools.ts](../../packages/runtime/src/builtin-google-tools.ts#L71) | NOT_RUN |
+| `mail_present` | email-calendar | Explicit grant | [builtin-mail-presentation-tools.ts](../../packages/runtime/src/builtin-mail-presentation-tools.ts#L16) | NOT_RUN |
+| `mailbox_compose` | email-calendar | Explicit grant | [builtin-mailbox-tools.ts](../../packages/runtime/src/builtin-mailbox-tools.ts#L33) | NOT_RUN |
+| `mailbox_read` | email-calendar | Explicit grant | [builtin-mailbox-tools.ts](../../packages/runtime/src/builtin-mailbox-tools.ts#L93) | NOT_RUN |
+| `mailbox_search` | email-calendar | Explicit grant | [builtin-mailbox-tools.ts](../../packages/runtime/src/builtin-mailbox-tools.ts#L61) | NOT_RUN |
+| `mailbox_send` | email-calendar | Explicit grant, Approval | [builtin-mailbox-tools.ts](../../packages/runtime/src/builtin-mailbox-tools.ts#L114) | NOT_RUN |
+| `executor_agent_access_prepare` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L118) | NOT_RUN |
+| `executor_agent_grant_prepare` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L144) | NOT_RUN |
+| `executor_descriptor_review_prepare` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L96) | NOT_RUN |
+| `executor_drain` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L54) | NOT_RUN |
+| `executor_inspect` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L25) | NOT_RUN |
+| `executor_list` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L12) | NOT_RUN |
+| `executor_pair` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L42) | NOT_RUN |
+| `executor_pause` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L54) | NOT_RUN |
+| `executor_private_assignment_prepare` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L169) | NOT_RUN |
+| `executor_revoke` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L54) | NOT_RUN |
+| `executor_workspace_promotion_prepare` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L193) | NOT_RUN |
+| `attachment_list` | files | Default | [builtin-attachment-tools.ts](../../packages/runtime/src/builtin-attachment-tools.ts#L30) | NOT_RUN |
+| `attachment_read` | files | Default | [builtin-attachment-tools.ts](../../packages/runtime/src/builtin-attachment-tools.ts#L49) | NOT_RUN |
+| `attachment_upload` | files | Default | [builtin-attachment-tools.ts](../../packages/runtime/src/builtin-attachment-tools.ts#L4) | NOT_RUN |
+| `file_glob` | files | Default | [builtin-tools-sandboxed.ts](../../packages/runtime/src/builtin-tools-sandboxed.ts#L184) | NOT_RUN |
+| `file_read` | files | Default | [builtin-tools-sandboxed.ts](../../packages/runtime/src/builtin-tools-sandboxed.ts#L124) | NOT_RUN |
+| `file_write` | files | Default | [builtin-tools-sandboxed.ts](../../packages/runtime/src/builtin-tools-sandboxed.ts#L150) | NOT_RUN |
+| `document_read` | knowledge | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L258) | NOT_RUN |
+| `kb_comment_add` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L31) | NOT_RUN |
+| `kb_comment_reply` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L50) | NOT_RUN |
+| `kb_comment_resolve` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L69) | NOT_RUN |
+| `kb_comments_list` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L7) | NOT_RUN |
+| `kb_document_compose` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L191) | NOT_RUN |
+| `kb_document_edit` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L239) | NOT_RUN |
+| `kb_draft_write` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L130) | NOT_RUN |
+| `kb_file` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L284) | NOT_RUN |
+| `kb_list` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L99) | NOT_RUN |
+| `kb_note_add` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L92) | NOT_RUN |
+| `kb_page_diff` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L78) | NOT_RUN |
+| `kb_page_read` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L45) | NOT_RUN |
+| `kb_publish_request` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L312) | NOT_RUN |
+| `kb_search` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L9) | NOT_RUN |
+| `kb_space_create` | knowledge | PA, Operator, Live human | [builtin-project-operator-tools.ts](../../packages/runtime/src/builtin-project-operator-tools.ts#L117) | NOT_RUN |
+| `memory_save` | knowledge | Default | [builtin-memory-tools.ts](../../packages/runtime/src/builtin-memory-tools.ts#L47) | NOT_RUN |
+| `memory_search` | knowledge | Default | [builtin-memory-tools.ts](../../packages/runtime/src/builtin-memory-tools.ts#L20) | NOT_RUN |
+| `project_create` | projects | PA, Operator | [builtin-team-structure-tools.ts](../../packages/runtime/src/builtin-team-structure-tools.ts#L88) | NOT_RUN |
+| `project_list` | projects | PA, Operator | [builtin-team-structure-tools.ts](../../packages/runtime/src/builtin-team-structure-tools.ts#L27) | NOT_RUN |
+| `project_operator` | projects | Grant; non-callable | [builtin-project-operator-tools.ts](../../packages/runtime/src/builtin-project-operator-tools.ts#L24) | NOT_RUN |
+| `project_structure_read` | projects | PA, Designer, Operator | [builtin-team-structure-tools.ts](../../packages/runtime/src/builtin-team-structure-tools.ts#L58) | NOT_RUN |
+| `team_create` | projects | PA, Operator | [builtin-team-structure-tools.ts](../../packages/runtime/src/builtin-team-structure-tools.ts#L125) | NOT_RUN |
+| `ticket_archive_done` | projects | PA | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L189) | NOT_RUN |
+| `ticket_assign` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L165) | NOT_RUN |
+| `ticket_attachment_add` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L147) | NOT_RUN |
+| `ticket_attachment_list` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L141) | NOT_RUN |
+| `ticket_attachment_remove` | projects | PA | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L153) | NOT_RUN |
+| `ticket_board_column_create` | projects | PA, Operator, Live human | [builtin-project-operator-tools.ts](../../packages/runtime/src/builtin-project-operator-tools.ts#L67) | NOT_RUN |
+| `ticket_board_column_update` | projects | PA, Operator, Live human | [builtin-project-operator-tools.ts](../../packages/runtime/src/builtin-project-operator-tools.ts#L92) | NOT_RUN |
+| `ticket_board_create` | projects | PA, Project delegation, Operator, Explicit grant | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L197) | NOT_RUN |
+| `ticket_board_read` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L76) | NOT_RUN |
+| `ticket_checklist_apply` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L64) | NOT_RUN |
+| `ticket_checklist_read` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L58) | NOT_RUN |
+| `ticket_checklist_step_update` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L70) | NOT_RUN |
+| `ticket_comment_add` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L112) | NOT_RUN |
+| `ticket_comment_delete` | projects | PA | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L135) | NOT_RUN |
+| `ticket_comment_list` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L106) | NOT_RUN |
+| `ticket_comment_update` | projects | PA | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L129) | NOT_RUN |
+| `ticket_create` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L82) | NOT_RUN |
+| `ticket_fields_read` | projects | PA | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L159) | NOT_RUN |
+| `ticket_iteration_set` | projects | PA | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L183) | NOT_RUN |
+| `ticket_label_create` | projects | PA, Project delegation, Operator | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L100) | NOT_RUN |
+| `ticket_labels_read` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L94) | NOT_RUN |
+| `ticket_list` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L28) | NOT_RUN |
+| `ticket_move` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L171) | NOT_RUN |
+| `ticket_people_read` | projects | PA | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L46) | NOT_RUN |
+| `ticket_read` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L52) | NOT_RUN |
+| `ticket_search` | projects | PA | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L34) | NOT_RUN |
+| `ticket_search_remote` | projects | PA | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L40) | NOT_RUN |
+| `ticket_transition` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L177) | NOT_RUN |
+| `ticket_update` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L88) | NOT_RUN |
+| `agent_trigger_create` | scheduling | PA, Operator | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L377) | NOT_RUN |
+| `cancel_scheduled_task` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L101) | NOT_RUN |
+| `check_back_in` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L131) | NOT_RUN |
+| `list_scheduled_tasks` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L86) | NOT_RUN |
+| `schedule_task` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L6) | NOT_RUN |
+| `workflow_trigger_create` | scheduling | PA, Operator, Live human | [builtin-workflow-authoring-tools.ts](../../packages/runtime/src/builtin-workflow-authoring-tools.ts#L160) | NOT_RUN |
+| `social_comment_hide` | social | Shared, Approval | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L83) | NOT_RUN |
+| `social_comment_reply` | social | Shared, Approval | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L60) | NOT_RUN |
+| `social_comments_list` | social | Shared | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L38) | NOT_RUN |
+| `sheet_create` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L345) | NOT_RUN |
+| `sheet_describe` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L40) | NOT_RUN |
+| `sheet_export` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L384) | NOT_RUN |
+| `sheet_filter` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L279) | NOT_RUN |
+| `sheet_find` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L91) | NOT_RUN |
+| `sheet_format_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L195) | NOT_RUN |
+| `sheet_read_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L53) | NOT_RUN |
+| `sheet_replace` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L124) | NOT_RUN |
+| `sheet_structure` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L233) | NOT_RUN |
+| `sheet_tabs` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L320) | NOT_RUN |
+| `sheet_versions` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L413) | NOT_RUN |
+| `sheet_write_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L154) | NOT_RUN |
+| `people_search` | team | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L146) | NOT_RUN |
+| `team_search` | team | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L99) | NOT_RUN |
+| `update_preferences` | team | PA | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L214) | NOT_RUN |
+| `todo_start` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L36) | NOT_RUN |
+| `todo_step_update` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L77) | NOT_RUN |
+| `todo_template_propose` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L5) | NOT_RUN |
+| `change_detect` | web | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L86) | NOT_RUN |
+| `deep_water_run_update` | web | Explicit grant | [builtin-integration-tools.ts](../../packages/runtime/src/builtin-integration-tools.ts#L6) | NOT_RUN |
+| `http_fetch` | web | Default | [builtin-tools-sandboxed.ts](../../packages/runtime/src/builtin-tools-sandboxed.ts#L83) | NOT_RUN |
+| `web_fetch` | web | Default | [builtin-web-tools.ts](../../packages/runtime/src/builtin-web-tools.ts#L49) | NOT_RUN |
+| `web_search` | web | Default | [builtin-web-tools.ts](../../packages/runtime/src/builtin-web-tools.ts#L4) | NOT_RUN |
+| `state_get` | workflows | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L10) | NOT_RUN |
+| `state_put` | workflows | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L32) | NOT_RUN |
+| `task_set_add_items` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L121) | NOT_RUN |
+| `task_set_control` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L140) | NOT_RUN |
+| `task_set_create` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L99) | NOT_RUN |
+| `task_set_item_read` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L87) | NOT_RUN |
+| `task_set_items` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L78) | NOT_RUN |
+| `task_set_list` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L60) | NOT_RUN |
+| `task_set_processors` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L49) | NOT_RUN |
+| `task_set_read` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L67) | NOT_RUN |
+| `task_set_update` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L113) | NOT_RUN |
+| `task_set_update_item` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L130) | NOT_RUN |
+| `workflow_create` | workflows | PA, Operator, Live human | [builtin-workflow-authoring-tools.ts](../../packages/runtime/src/builtin-workflow-authoring-tools.ts#L76) | NOT_RUN |
+| `workflow_install` | workflows | PA, Operator, Live human | [builtin-workflow-authoring-tools.ts](../../packages/runtime/src/builtin-workflow-authoring-tools.ts#L128) | NOT_RUN |
+| `workflow_list` | workflows | Default | [builtin-workflow-authoring-tools.ts](../../packages/runtime/src/builtin-workflow-authoring-tools.ts#L59) | NOT_RUN |
+| `workflow_preview` | workflows | Default | [builtin-workflow-authoring-tools.ts](../../packages/runtime/src/builtin-workflow-authoring-tools.ts#L186) | NOT_RUN |
+| `workflow_run` | workflows | PA, Operator, Live human | [builtin-workflow-authoring-tools.ts](../../packages/runtime/src/builtin-workflow-authoring-tools.ts#L203) | NOT_RUN |
+| `workflow_run_status` | workflows | Default | [builtin-workflow-authoring-tools.ts](../../packages/runtime/src/builtin-workflow-authoring-tools.ts#L223) | NOT_RUN |
+| `workflow_transform_preview` | workflows | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L234) | NOT_RUN |
+| `workflow_update` | workflows | PA, Operator, Live human | [builtin-workflow-authoring-tools.ts](../../packages/runtime/src/builtin-workflow-authoring-tools.ts#L101) | NOT_RUN |
+
+## Conditional computer operations
+
+These are additional runtime descriptors, not registered conversational built-ins. Names derive from `worker/src/run/executor-tool-descriptors.ts`, `worker/src/run/coding-session-tools.ts`, and `packages/schemas/src/executor.ts`. Availability requires a paired machine, a reviewed active capability revision and the relevant owner/agent operation grant. Local MCP discovery is routed through `tool_catalog` and program groups; gateway dispatch names are not normal catalog operations.
+
+| Name | Discovery / runtime condition | Status |
+| --- | --- | --- |
+| `executor_file_list` | local-computers; permitted machine/revision | NOT_RUN |
+| `executor_file_read` | local-computers; permitted machine/revision | NOT_RUN |
+| `executor_file_write` | local-computers; permitted machine/revision | NOT_RUN |
+| `executor_command_run` | local-computers; permitted machine/revision | NOT_RUN |
+| `executor_browser_open` | local-computers; permitted machine/revision | NOT_RUN |
+| `executor_browser_observe` | local-computers; permitted machine/revision | NOT_RUN |
+| `executor_browser_act` | local-computers; permitted machine/revision | NOT_RUN |
+| `executor_browser_connected_open` | Implementation only; control-plane disclosure not advertised | NOT_RUN |
+| `executor_browser_connected_observe` | Implementation only; control-plane disclosure not advertised | NOT_RUN |
+| `executor_browser_connected_act` | Implementation only; control-plane disclosure not advertised | NOT_RUN |
+| `executor_coding_launch` | local-computers; permitted machine/revision | NOT_RUN |
+| `executor_coding_observe` | local-computers; permitted machine/revision | NOT_RUN |
+| `executor_workspace_review` | local-computers; permitted machine/revision | NOT_RUN |
+| `executor_workspace_promote` | Human only; never model-facing | NOT_RUN |
+| `executor_sandbox_stop` | local-computers; permitted machine/revision | NOT_RUN |
+| `executor_mcp_tools` | Program discovery/dispatch gateway; omitted from normal catalog operations | NOT_RUN |
+| `executor_mcp_call` | Program discovery/dispatch gateway; omitted from normal catalog operations | NOT_RUN |
+| `coding_session_queue` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `coding_session_push` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `coding_session_steer` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `coding_session_close` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `coding_session_interrupt` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `coding_session_list` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `coding_session_review` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `coding_session_send` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `coding_session_start` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `coding_session_wait` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `terminal_session_start` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `terminal_session_read` | local-computers; approved coding/terminal bridge | NOT_RUN |
+| `terminal_session_write` | local-computers; approved coding/terminal bridge | NOT_RUN |
+
+## Conditional managed MCP names and dynamic closure
+
+DeepWater's eight brief tools plus legacy `research_start` and DeepCRM's three task follow-ups are statically named. Their model names carry `mcp_` (collision suffixes can apply). Presence in this table does not mean they exist or are entitled in production Full Send.
+
+| Model tool name | Discovery / condition | Status |
+| --- | --- | --- |
+| `mcp_research_scope_start` | connected-apps; managed DeepWater connection/grant; research_start is legacy | NOT_RUN |
+| `mcp_research_scope_reply` | connected-apps; managed DeepWater connection/grant; research_start is legacy | NOT_RUN |
+| `mcp_research_scope_get` | connected-apps; managed DeepWater connection/grant; research_start is legacy | NOT_RUN |
+| `mcp_research_scope_launch` | connected-apps; managed DeepWater connection/grant; research_start is legacy | NOT_RUN |
+| `mcp_research_status` | connected-apps; managed DeepWater connection/grant; research_start is legacy | NOT_RUN |
+| `mcp_research_report` | connected-apps; managed DeepWater connection/grant; research_start is legacy | NOT_RUN |
+| `mcp_research_cancel` | connected-apps; managed DeepWater connection/grant; research_start is legacy | NOT_RUN |
+| `mcp_research_list` | connected-apps; managed DeepWater connection/grant; research_start is legacy | NOT_RUN |
+| `mcp_research_start` | connected-apps; managed DeepWater connection/grant; research_start is legacy | NOT_RUN |
+| `mcp_crm_task_get` | deep-crm; exposed when a run holds a DeepCRM tool | NOT_RUN |
+| `mcp_crm_task_result` | deep-crm; exposed when a run holds a DeepCRM tool | NOT_RUN |
+| `mcp_crm_task_cancel` | deep-crm; exposed when a run holds a DeepCRM tool | NOT_RUN |
+
+**Dynamic production closure is pending.** For every evaluated role, capture the run's complete scoped catalog, following every `nextCursor` and each connected-service/computer group. Append each original and exposed tool name, connector/program, role, prerequisites and result. DeepCRM remote operations, other connected MCP service operations, and executor-local programs are not a closed source constant. An empty or failed inventory read is unknown. An app-store listing is not a connected tool, and a server `tools/list` outside the run is not proof the agent can call it.
+
+## Recording outcomes
+
+Use `PASS`, `FAIL`, `BLOCKED`, `NOT_AVAILABLE` or `NOT_RUN` per tool after the initial baseline. Record prompt text verbatim, role, model evidence, team/thread/run ids, source/deploy SHA, tool receipt, screenshot path, persisted resource/version ids, reload result, and issue/fix/retest references. Discovery, execution, displayed data, durable write, and external side effect are separate outcomes. A prerequisite blockage is not success; a failed write followed by convincing prose stays failed.
+
+No build or test ran for this documentation baseline. Source inspection is the only proof captured here; conversational and rendered production evaluations belong to the orchestrator's results.
