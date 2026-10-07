@@ -54,7 +54,7 @@ import {
  * the sign-in state (a person's brief, and an agent's brief for its
  * requester), a new brief whose answer was lost resent under its key, every
  * artifact action including the clipboard fallback, the not-ready doorways for
- * a member, an admin (who is offered no team control) and an owner, a new
+ * a member, an admin and an owner (both offered team controls), a new
  * brief refused as not ready, an owner updating a team that needs it, a
  * readiness verdict the admin could not read, the owner's cancel of the
  * research that blocks turning DeepWater off (requested, still refusing, then
@@ -287,22 +287,22 @@ try {
   await memberButton.waitFor()
   await memberButton.click()
   const memberReady = member.getByTestId('research-readiness')
-  await memberReady.getByText('Ask a team owner to turn it on.', { exact: false }).waitFor()
+  await memberReady.getByText('Ask a team owner or admin to turn it on.', { exact: false }).waitFor()
   assert.equal(await memberReady.getByRole('link').count(), 0)
   await snap(member, '13-not-ready-member.png')
   await member.close()
 
-  // 13b — an admin may cancel research, but turning DeepWater on is a team owner's: nothing offers it.
+  // 13b — an admin has the same management doorway and team controls as an owner.
   const adminPage = await open(desktop, 'readiness=team_off&admin=1')
   await adminPage.getByTestId('composer-research-button').click()
   const adminReady = adminPage.getByTestId('research-readiness')
-  await adminReady.getByText('Ask a team owner to turn it on.', { exact: false }).waitFor()
-  assert.equal(await adminReady.getByRole('link').count(), 0)
+  await adminReady.getByText('DeepWater is off for this team. Turn it on', { exact: false }).waitFor()
+  await adminReady.getByRole('link', { name: 'Turn on DeepWater' }).waitFor()
   await adminPage.close()
   const adminHero = await open(desktop, 'readiness=team_off&admin=1&at=/admin/apps/deep-water')
   const adminControls = adminHero.getByTestId('deep-water-team-controls')
-  await adminControls.getByText('Ask a team owner to turn it on.', { exact: false }).waitFor()
-  assert.equal(await adminControls.getByRole('button').count(), 0, 'an admin is offered no team control')
+  await adminControls.getByRole('button', { name: 'Turn on DeepWater' }).click()
+  await adminControls.getByRole('button', { name: 'Turn off DeepWater' }).waitFor()
   await snap(adminHero, '13b-not-ready-admin-hero.png')
   await adminHero.close()
 
