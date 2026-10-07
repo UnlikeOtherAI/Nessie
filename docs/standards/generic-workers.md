@@ -121,6 +121,14 @@ time through that same root ledger. A deadline or thrown external effect keeps
 unknown liability and fences further spending. The deadline bounds waiting;
 connectors without an abort interface cannot promise cancellation of an already
 dispatched external effect. No late result is treated as a confirmed receipt.
+The main and inline paths use one `runRootBudgetedTool` boundary. MCP dispatch
+receives its abort signal and executor commands its expiry. For an admitted root,
+delegation accounting no longer recomputes weighted token, call, tool or wall-time
+thresholds from ledger rows. The shared reservation service owns those limits.
+Historical roots without an admitted state retain their earlier checks; resuming
+them still requires a recovered baseline rather than a fabricated zero balance.
+OutcomeJob approved lifetime policy and confirmed USD cost caps remain distinct
+from technical root admission.
 
 The agent Activity page links to the existing Sub-agents job view. Its shared
 assignment rows show generic tasks and their receipt state, including partial
