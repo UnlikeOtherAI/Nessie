@@ -33,3 +33,15 @@ test('Ledger credit exhaustion is thrown to failed-run terminalization, not retu
     (error) => error === refusal,
   )
 })
+
+
+test('an unknown root liability preserves the primary failure without retry or synthetic completion', async () => {
+  const failure = Object.assign(new Error('provider rejected the actual request'),
+    { statusCode: 400, rootInferenceUsageUnknown: true })
+  let calls = 0
+  await assert.rejects(callInferenceWithRetry([{ role: 'user', content: 'hello' }], async () => {
+    calls += 1
+    throw failure
+  }, { remaining: 6, total: 6 }, 1000), error => error === failure)
+  assert.equal(calls, 1)
+})
