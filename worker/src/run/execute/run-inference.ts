@@ -359,9 +359,16 @@ export const createRunInference = (
     const startedAt = Date.now()
     let reserved = false
     if (rootRunId) {
-      // UTF-8 bytes conservatively cover text/schema tokenization; images and
-      // protocol framing remain explicit input liability, not a monetary claim.
-      const inputTokens = new TextEncoder().encode(JSON.stringify({ messages: args[0], tools: args[1] })).length + 4096
+      const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
+      const inputCapacity = options.local?.binding.numCtx ?? context.run.modelContextWindowTokens
+      if (hasImages && (!inputCapacity || !Number.isSafeInteger(inputCapacity) || inputCapacity <= 0
+        || (!options.local && args[2].model !== workerModelSnapshot.model))) {
+        throw new Error('This multimodal call has no verified input capacity for its exact model.')
+      }
+      // Image encoding/URL length cannot bound visual tokens. Admit the entire
+      // verified window as input liability; text uses conservative UTF-8 bytes.
+      const inputTokens = hasImages ? inputCapacity! :
+        new TextEncoder().encode(JSON.stringify({ messages: args[0], tools: args[1] })).length + 4096
       const reservation = await reserveRootInference(deps.prisma, {
         rootRunId, invocationId: reservationId, inputTokens,
         maxOutputTokens: args[5] ?? 16_384,
