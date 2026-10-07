@@ -14,8 +14,10 @@ export const retainRunToolEvidence = (deps: ExecutionDependencies, context: RunC
     const output = redactDetectedSecrets(result.output)
     const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id,
       payload: { toolName: name, toolCallId: callId, success: result.success,
-        output, originalOutputs: result.originalOutputs ?? [], imageRefs: result.imageRefs ?? [] }, sourceReceipts: [currentContextSourceReceipt(context)] })
-    return { ...result, evidenceRef, output: truncateToolResult(output) }
+        output, originalOutputs: result.originalOutputs ?? [], imageRefs: result.imageRefs ?? [] },
+      sourceReceipts: [currentContextSourceReceipt(context)] })
+    const { originalOutputs: _originals, ...presentation } = result
+    return { ...presentation, evidenceRef, output: truncateToolResult(output) }
   }
   return {
     executeTool: async (name: string, args: Record<string, unknown>, callId: string, signal?: AbortSignal) =>
@@ -23,7 +25,8 @@ export const retainRunToolEvidence = (deps: ExecutionDependencies, context: RunC
     prepareTool: dispatch.prepareTool ? async (name: string, args: Record<string, unknown>, callId: string) => {
       const prepared = await dispatch.prepareTool!(name, args, callId)
       return prepared.kind === 'suspend' ? prepared : { kind: 'execute' as const,
-        execute: async (signal?: AbortSignal) => retain(name, callId, await collectToolOriginalOutputs(() => prepared.execute(signal))) }
+        execute: async (signal?: AbortSignal) => retain(name, callId,
+          await collectToolOriginalOutputs(() => prepared.execute(signal))) }
     } : undefined,
   }
 }

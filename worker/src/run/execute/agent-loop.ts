@@ -420,7 +420,8 @@ export const runExecutionAgentLoop = async (
     runInference: async (messages, _captured, options, snapshot) => {
       const active = snapshot ?? catalog.snapshot()
       await workingContext.assertCapacity(buildContextPlan({ model: context.agent.model,
-        contextWindowTokens: context.run.modelContextWindowTokens, toolSchemaTokens: active.schemaTokens }).availableTokens, 0)
+        contextWindowTokens: context.run.modelContextWindowTokens,
+          toolSchemaTokens: active.schemaTokens }).availableTokens, 0)
       return toolImages.infer((prepareMessages) => input.inference.runMain(
         messages,
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,

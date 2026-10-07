@@ -164,3 +164,10 @@ the reservation lock, before any effect. Evidence exceeding its finite durable
 allowance is a fatal execution condition; it cannot become an ordinary tool error.
 Policy training revalidation compares frozen hashes against newly admitted exact
 fixture receipts, without treating stored audit hashes as caller input.
+
+`pnpm --filter @nessie/admin test:e2e:context-strategy` verifies the existing
+Advanced Settings at desktop and phone widths: both choices, canonical fixture
+write/read, and disabled built-in/reader controls. It is browser fixture proof;
+database durability and provider behavior require the separate worker gates.
+Transient original-output fields are removed after archive retention, before
+tool exchanges or crash checkpoints receive the presentation result.
