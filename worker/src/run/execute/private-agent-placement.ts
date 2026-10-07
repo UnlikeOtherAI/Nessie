@@ -42,13 +42,13 @@ export const assertPrivateAgentRunPlacement = (context: RunContext): void => {
 export const assertPrivateAgentExecutionPlacement = async (
   prisma: PrismaClient, context: RunContext, payload: RunExecuteJobPayload,
 ): Promise<void> => {
-  try { assertPrivateAgentRunPlacement(context); return } catch (error) {
-    if (!(error instanceof PrivateAgentPlacementError)) throw error
-  }
-  const teamId = selectedTeamIdOf(payload.actorContext.tenant)
+  if (context.agent.visibility !== 'private') return
   const invocationId = context.run.delegationInvocationId
-  if (!teamId || !invocationId) throw new PrivateAgentPlacementError()
-  const assignment = await prisma.agentDelegation.findUnique({ where: { id: invocationId } })
+  const assignment = invocationId
+    ? await prisma.agentDelegation.findUnique({ where: { id: invocationId } }) : null
+  if (!assignment?.workerAssignment) { assertPrivateAgentRunPlacement(context); return }
+  const teamId = selectedTeamIdOf(payload.actorContext.tenant)
+  if (!teamId) throw new PrivateAgentPlacementError()
   if (!assignment || assignment.kind !== 'temporary' || !assignment.workerAssignment
     || assignment.targetRunId !== context.run.id || assignment.targetAgentId !== context.agent.id
     || assignment.organizationId !== context.channel.organizationId || assignment.status === 'cancelled') {
