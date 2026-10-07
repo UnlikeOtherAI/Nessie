@@ -51,8 +51,12 @@ was contacted, and no existing draft was changed.
 - Export menu offered **Excel workbook (.xlsx) — every sheet** and **CSV
   (.csv) — one sheet, values as displayed**. Selected the default Excel
   workbook option and clicked **Download**; the modal closed and returned to
-  the sheet. The available CUA browser control did not return a download path,
-  so the exported workbook was not independently reopened or reconciled.
+  the sheet. In a follow-up, opened the same sheet in a new browser tab
+  (`816881763`), registered the documented download-event wait before clicking
+  **Download**, and waited 30 seconds. The tool returned
+  `Timed out after 30000ms waiting for download.`; it did not return a path.
+  Therefore the export action was exercised, but no downloaded workbook was
+  captured, reopened, or independently reconciled.
 - Visible URL was the same owning FullSend folder URL above. The UI did not
   expose a separate spreadsheet ID or spreadsheet-specific URL.
 
@@ -60,6 +64,7 @@ was contacted, and no existing draft was changed.
 
 This verifies the normal production UI creation, reopen, reload, rendered
 formula results, GBP formatting, and the visible XLSX export action. It does
-not prove a downloadable XLSX file's contents or provide a file-path artifact
-receipt. No record ID beyond the visible parent-space UUID was available in the
-normal UI; no hidden API or browser fetch was used to discover one.
+not prove that a downloadable XLSX file was produced or establish its contents
+through a file-path artifact receipt. No record ID beyond the visible
+parent-space UUID was available in the normal UI; no hidden API or browser
+fetch was used to discover one.
