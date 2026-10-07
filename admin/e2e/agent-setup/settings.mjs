@@ -167,6 +167,7 @@ export const builtInFundingReset = async (harness) => {
   assert.equal(state.agent.model, undefined, 'the shared model row is unchanged')
   assert.equal(state.agent.provider, undefined, 'the shared provider row is unchanged')
   await expectEventually(() => picker.inputValue(), 'meta/muse-spark-1.3-contributor', 'the effective shared model remains selected')
+  await page.getByText('Runs through openrouter.', { exact: true }).waitFor({ timeout: SETTLE_MS })
   await harness.shoot(page, 'settings-built-in-reset-saved')
   await harness.close(page)
 }

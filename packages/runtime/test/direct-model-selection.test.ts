@@ -4,8 +4,8 @@ import { resolveDirectModelSelection } from '../src/inference/model-selection.js
 
 test('a null built-in model uses the configured route, rather than an invented provider default', () => {
   assert.deepEqual(resolveDirectModelSelection({ model: null, provider: null }, {
-    provider: 'deepseek', modelName: 'meta/muse-spark-1.3-contributor',
-  }), { provider: 'deepseek', model: 'meta/muse-spark-1.3-contributor' })
+    provider: 'deepseek', serviceId: 'openrouter', modelName: 'meta/muse-spark-1.3-contributor',
+  }), { provider: 'openrouter', model: 'meta/muse-spark-1.3-contributor' })
 })
 
 test('Ledger service and explicit agent selection keep their execution precedence', () => {
