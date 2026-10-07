@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { ContextDurabilityError, readContextEvidence, readContextView,
   type ContextSourceReceipt } from './context-state-store.js'
+import { admitContextPredecessor } from './context-predecessor-admission.js'
 import type { ContextScope } from '@deep/agent'
 
 /** Physical continuations retain only their persisted predecessor chain, never root-budget peers. */
@@ -23,11 +24,12 @@ const evidenceScopes = async (prisma: PrismaClient, runId: string, contextKey: s
       continuationOfRunId: true, restartOfRunId: true, goalBudgetRootRunId: true, delegationRootRunId: true,
     } })
     const admitted = await readContextView(prisma, parentId)
-    if (!admitted || admitted.manifest.scope.principal !== scope.principal
-      || admitted.manifest.scope.team !== scope.team
+    if (!admitted || admitted.manifest.scope.team !== scope.team
       || (parent.goalBudgetRootRunId ?? parent.delegationRootRunId ?? parentId) !== rootId) {
       throw new ContextDurabilityError('Predecessor evidence belongs to another admitted actor, team or root')
     }
+    await admitContextPredecessor({ prisma, sourceRunId: parentId,
+      successorRunId: locations.at(-1)!.runId, scope, view: admitted })
     locations.push({ runId: parentId, contextKey: 'root' })
     parentId = parent.continuationOfRunId ?? parent.restartOfRunId
   }

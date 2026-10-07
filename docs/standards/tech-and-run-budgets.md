@@ -712,3 +712,15 @@ response still owns the capacity. Only its authoritative usage settlement makes
 that capacity reusable; a process kill or lost receipt never becomes zero usage.
 Pause/Continue fixtures must carry the same finite root admission and observed
 usage as a real worker, and a legacy checkpoint without that allowance fails closed.
+
+Ordinary shared cloud work may continue under another currently entitled teammate.
+The original manifest principal records provenance; it does not confer a new grant.
+A handover requires the existing checkpoint claim and same agent, selected team,
+room, reply root and technical root. Carried bytes and source receipts remain
+immutable, with current source authorization before admission and each evidence
+read. Only copied block scopes change to the actual successor actor. Private
+agents, personal assistants, personal subscriptions, local devices, Goals and
+delegated assignments retain their exact actor/owner boundaries. A never-executed
+pending reply may adopt its claimed predecessor's context/model pins atomically;
+changing Agent settings does not rewrite paused work or permit generic queued
+policy mutation.

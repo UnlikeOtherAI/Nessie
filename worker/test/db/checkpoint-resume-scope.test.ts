@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { DEFAULT_GOAL_LIMITS, initializeRootBudget } from '@nessie/team-admin'
 
 import { startRoomHarness, type Room, type RoomHarness } from './room-run-harness.js'
 import { runDatabaseTest } from './support.js'
@@ -33,27 +32,13 @@ const seedStoppedRun = async (
   const { prisma } = harness
   const { persistRunCheckpoint } = await import('../../src/run/execute/checkpoint.js')
   const agentId = input.agentId ?? s.agentId
-  const asked = await prisma.message.create({
-    data: { content: 'Which vendor should we pick?', role: 'user', threadId: s.roomThreadId, userId: s.aliceId },
-  })
-  const run = await prisma.run.create({
-    data: {
-      agentId,
-      contextStrategy: 'standard', contextPolicyRevision: 'standard:1',
-      finishedAt: new Date(),
-      replyPlacement: 'channel',
-      status: 'completed',
-      threadId: s.roomThreadId,
-      triggerMessageId: asked.id,
-    },
-  })
-  // The stopped worker already admitted its policy and known fixture usage.
-  // A bare checkpoint is not evidence for a fresh zero root allowance.
-  await initializeRootBudget(prisma, { rootRunId: run.id, initialLimits: DEFAULT_GOAL_LIMITS,
-    initialUsage: { tokens: 100, calls: 1, toolCalls: 1, activeMs: 10 } })
-  const task = await prisma.task.create({
-    data: { agentId, organizationId: s.organizationId, projectId: s.projectId, runId: run.id, title: 'vendors' },
-  })
+  const stopped = await harness.ask(s, { agentId, asUserId: s.aliceId,
+    question: 'Which vendor should we pick?', replyPlacement: 'channel',
+    text: 'Researching the remaining vendors.' })
+  const run = await prisma.run.findUniqueOrThrow({ where: { id: stopped.runId } })
+  const task = await prisma.task.findFirstOrThrow({ where: { runId: run.id } })
+  assert.ok(run.contextView, 'the source executed with its exact durable assignment manifest')
+  assert.ok(run.goalBudgetState, 'the source has observed finite root usage')
   return persistRunCheckpoint(prisma, {
     agentId,
     basis: input.restricted ? [{ scopeId: s.planningId, scopeType: 'channel' }] : [],

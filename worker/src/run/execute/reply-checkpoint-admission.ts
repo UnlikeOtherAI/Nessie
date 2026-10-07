@@ -3,6 +3,7 @@ import { channelInTeamWhere } from '@nessie/db'
 import { inheritRunContextFields, resumeOrdinaryRootPause } from '@nessie/team-admin'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { admitContextPredecessor } from './context-predecessor-admission.js'
 import { loadRunCheckpointForRun } from './checkpoint.js'
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import { authorizeContextSources } from './context-source-authority.js'
@@ -54,12 +55,12 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     }
     const view = await readContextView(tx as PrismaClient, source.id)
     if (view) {
-      if (view.manifest.scope.work !== source.id || view.manifest.scope.team !== scope.team
-        || view.manifest.scope.principal !== scope.principal) {
-        throw new ContextDurabilityError('Paused work belongs to another actor or selected team')
-      }
-      await authorizeContextSources(deps, payload, context,
-        receiptsForContextBlocks(view, carriedRunContextBlocks(view, true)))
+      await admitContextPredecessor({ prisma: tx as PrismaClient, sourceRunId: source.id,
+        successorRunId: context.run.id, scope, view, pendingClaim: true })
+      try {
+        await authorizeContextSources(deps, payload, context,
+          receiptsForContextBlocks(view, carriedRunContextBlocks(view, true)))
+      } catch { throw new ContextDurabilityError('Reply predecessor sources are no longer readable') }
     }
     const inherited = { ...inheritRunContextFields(source, source.id), continuationOfRunId: source.id }
     const updated = await tx.run.updateMany({ where: { id: context.run.id,
@@ -72,6 +73,9 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     }
     if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx, rootRunId, source.id)
     return inherited
+  }).catch(error => {
+    if (error instanceof ContextDurabilityError) return null
+    throw error
   })
   if (fields) Object.assign(context.run, fields)
 }
