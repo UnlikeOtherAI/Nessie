@@ -1,0 +1,79 @@
+# FullSend DeepWater production evidence — 7 October 2026
+
+In progress. The brief is fictional; records and observed outcomes are real.
+This is independent of the still-blocked agent tool-discovery test: root used
+Nessie's visible Research button, not an agent tool call or a hidden API write.
+
+## Session and setup
+
+The user supplied authenticated integrated-browser tabs for Nessie, Ledger and
+DeepWater. DeepWater showed workspace UnlikeOtherAI and Ondra Rafaj signed in.
+Nessie's team switcher visibly checked FullSend, UnlikeOtherAI. No switch to
+another team was made. Only the FullSend test data was used.
+
+Apps → Integrations → DeepWater research opened the owning integration panel.
+It said DeepWater was off for this team. Root used Turn on DeepWater for the
+requested test. The UI then said it was on; a read-only production query
+confirmed `ProductTeamEnablement.enabled=true` for team
+`d7d7a245-a47a-48d2-bd82-fd505faae303`, product `deep-water`.
+
+## Fixed request
+
+Question: “Use DeepWater to research the UK hotel EV charging market for Cedar
+Charge. Compare guest demand, operator options and the main installation
+constraints. Keep me updated while it runs, then show me the report and its
+sources here.”
+
+Background: “Cedar Charge is a pretend company helping a small UK hotel group
+decide whether to offer EV charging to guests. Use public sources only. Do not
+contact anyone or buy anything. Separate published prices from estimates and
+leave unknown costs blank.”
+
+The public-report switch was left off. No report was published.
+
+## Personal Assistant entry point — failed
+
+Root opened a fresh conversation in Personal Assistant, focused the composer,
+selected Research with DeepWater, entered the fixed question/background, and
+selected Plan with DeepWater once.
+
+- Channel: `3b94487f-22ff-43fe-886b-d6ea7b872d1e`.
+- Conversation: `e56850d7-ebaa-43e7-bff3-e829eab13b2e`.
+- Visible refusal: “This conversation belongs to another team. Switch to that
+  team to start research here.” The form retained its inputs.
+- The switcher still showed FullSend selected.
+- Read-only data: channel's `teamId` was hidden system team
+  `1cae6244-0af3-4279-ad9b-be84398a0c8b`; its project
+  `2afcfbec-42b3-404e-abe4-2f9c9baf366f` belongs to FullSend team
+  `d7d7a245-a47a-48d2-bd82-fd505faae303`.
+- `resolveBriefOrigin` compared `Channel.teamId` directly. The canonical
+  `channelRoomTeamId` resolves its project's team, including system homes.
+
+Sol owns the canonical-team fix and real database regressions. It is not yet
+deployed or retested in production.
+
+## FullSend project channel — brief persisted, planner not accepted
+
+Root independently opened FullSend project's empty general channel (one
+member), focused its composer and repeated the same fixed request through the
+Research button. This tests the other real doorway; it does not erase the
+assistant-home failure.
+
+- Channel: `8dcc3df2-7a15-4b4d-9677-fad3c83989e8`.
+- Thread: `d461ff86-0468-4e3a-b5a1-5c9b660cf0ef`.
+- Nessie research: `757d13f0-b4df-4a97-82e6-277b733354fe`.
+- Ledger research: `rs_430ea59aad02d05b`.
+- Reserved Water upstream id: `8331da1e-3cee-4c48-b055-f8157b581c90`.
+- Scope turn: `17237900-4fb9-4228-aeee-b61b0af1b66d`.
+- Opened at `2026-10-07T09:55:02.824Z`; external binding received.
+- Nessie status `drafting`, correct FullSend team persisted, no failure code.
+- Dialog shows “Agreeing the brief” and “DeepWater research planner is
+  replying…” with elapsed time. No pillars yet; Start research is disabled.
+- Scoped Ledger read later showed the turn still `dispatching`, 21 dispatch
+  attempts, `acceptedAt=null`, `settledAt=null`, no error code.
+
+An external id reserved by Ledger does not prove Water accepted the planner
+turn. There is no finished plan, launched report, completed research card,
+saved report or source verification to credit yet. The long request itself is
+used as the dialog title, which should be checked again after a planner title
+exists. The current progress state needs diagnosis rather than more launches.
