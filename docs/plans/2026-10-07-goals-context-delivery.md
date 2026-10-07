@@ -86,11 +86,14 @@ isolated named databases, never the shared development database.
 | Shared deep.agent core | Parent lint, build, typecheck and 203 tests at `b5b73fecf604efd369b47aa9aa3a40cd74085958`: 194 agent, 3 memory, 6 identity; zero skips | Shared-core contracts do not alone prove product integration |
 | Restricted Git consumer | Fresh Windows dependency store; Remember fetching unavailable; exact immutable dependency installed and exports exercised | No credential scope broadening or copied SDK |
 | Integrated focused suite | At `0dd63db0f`: schemas Goal 5/5, team-admin Goal 16/16 including database cases, worker Goal 23/23, task sets 19/19, generic worker 90/90, runtime discovery/native Jev 39/39; zero skips | Actual persisted queue/effect and mock HTTP transport, not live browser/provider proof |
-| Context persistence | The expanded `a385611a5` collection passed 49/51 cases, zero skips: both sixty-turn cases, canonical strategy save, predecessor archives, exact revision retrieval, actual reply progress and effect replay passed | Two existing private delegated-placement regressions remain under repair; final integrated gate pending |
+| Context persistence | At `2b1fb6b88`: 51/51 context cases and 38/38 existing-path integration cases, zero skips; both sixty-turn strategies, exact revision/source checks, private delegation, takeover and effect replay passed | Mock transport and real database; OS process kill and live-provider quality remain unverified |
 | Build and harness | At `0dd63db0f`: worker dependency closure 32/32, live-pilot typecheck and CI policy ratchet 16/16 passed | Final merged checks pending |
-| Full worker regression | Earlier full unit collection: 2038/2042; full database collection: 623/648, one optional browser canary skipped. A correctly configured follow-up of the affected database paths passed 29/38 | Initial database run lacked the CI timezone/encryption fixture settings. Nine remaining context/delegation regressions were assigned to their existing owners; final all-green proof pending |
+| Integrated parent gate | At `3efbe7c37`: worker Goals 68/68, context 51/51, existing-path integration 38/38 and generic workers 103/103; 36/36 focused tasks. Worker build/lint/typecheck 96/96 tasks, pilot typecheck, team-admin Goals 17/17 and runtime 717/717 passed, zero skips | The generic worker count changed because one helper case moved to the Goal collection; no case was removed. Later shared-room compatibility and archive changes require their own focused proof |
+| Full worker regression | Earlier full collections exposed continuation and fixture regressions; the integrated parent focused gate above passes the affected paths. CI at `435127bca` completed worker database shard 1 successfully; shard 2 found shared-checkpoint and steering-fixture regressions | Superseded or cancelled full suites are not recorded as passed. Final complete CI remains required |
+| API compatibility | At `24329c976`: 106/106 focused tests, 36/36 test/build tasks and 72/72 API/dependency lint/typecheck tasks passed, zero skips; pilot typecheck passed without emitted source JavaScript | Auth/SSO, canonical pause, Goal enqueue identity and voice catalog setup/reconnect covered; fixture/runtime proof, not a live voice call |
+| Connector catalogue regressions | At `8a665d8b4`: 501/501 tests and 57/57 build/lint/type/test tasks, zero skips | Existing refresh/purpose metadata fixtures and all original cases preserved after fixture separation |
 | Model and portable configuration | At `bf0fcc24e`: runtime model discovery 12/12 and Agent Store 199/199, zero skips | Confirms exact explicit Kimi effort and context-strategy round trips; not model-quality evidence |
-| Shared inline workers | At `eeef22600`: 101/101 focused tests, zero skips; 66 build/lint tasks passed | Actual canonical adapter cancellation/deadline and retained receipts; no guarantee for an external transport that ignores cancellation |
+| Shared workers | At `f2a335b3b`: 104/104 focused tests and 66/66 build/lint/test tasks, zero skips | Actual inline cancellation, private/named delegation, same-model pins, checkpoint and no-checkpoint fan-in races; no guarantee for an external transport that ignores cancellation |
 | Durable pause and reply | At `fdb038366`: exact Continue/reply, text-only Goal Pause and live amendment cases pass in the focused Windows database gate | Exact original and meaningful working bytes survive; paused classification, source authority and budget reservations remain intact |
 | Goal controls | Headless desktop 1280 and phone 390 controls; screenshots and request assertions retained | Component/API fixture, not a full authenticated Task Details journey |
 | Worker results | Headless desktop 1280 and phone 390, seven locales, exact run doorway, partial/capability state, revocation and overflow checks | API fixture; actual queue/effect separately tested |
@@ -197,3 +200,35 @@ race the actual reconciler and stale Goal dispatch. It is integrated in
 integrated parent gate at `3efbe7c37` owns verification of that exact correction
 and the full combined branch. These mock-provider/database checks do not claim a
 live-provider economics comparison or deployment.
+
+
+## Existing-path compatibility follow-up
+
+The whole-repository CI run also exercised callers outside the initial focused
+collections. Isolated API route mocks now preserve the canonical database export
+surface and override only the effects they fake. The voice setup receives the
+same `ToolCatalog` capability directory as typed execution; moving the briefs
+out of the stable gateway schema must not remove voice discovery. Its tool
+implementation and authorization paths remain the existing ones.
+
+Ordinary shared cloud checkpoints retain their authorized teammate continuation.
+A single predecessor gate serves early reply admission, manifest inheritance and
+archive expansion. The successor keeps its actual actor and must pass current
+source checks. Private agents, personal/local routes, delegated identities and
+Goal ownership retain their strict boundaries. Only a pending, unused run with
+an atomically claimed checkpoint may adopt its predecessor's exact context
+policy; a changed Agent setting cannot silently change ongoing work. This is an
+additive database migration, not a general exception to immutable admitted pins.
+
+
+The parent clean-source API gate at `24329c976` passed all 106 cases and all
+72 lint/typecheck tasks, with zero skips. Its dedicated database applied the
+additive predecessor-policy migration successfully. Pilot typechecking now sets
+`noEmit` in its own configuration; the check passed and left zero generated
+JavaScript files alongside source. Earlier accidental emissions were removed
+only from the parent's verification checkout before this rerun.
+
+The ordinary setup path now reads only an already-admitted checkpoint. Negative
+Goal-owner and source-revocation tests exposed a second candidate-claim call
+there; leaving it in place would bypass an earlier refusal. That duplicate was
+removed from the existing setup path rather than hidden behind another guard.
