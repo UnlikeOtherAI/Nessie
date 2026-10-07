@@ -113,7 +113,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   }
   const admitGroups = async (messages: ProviderMessage[], initial: boolean): Promise<ContextBlock[]> => {
     const receipt = currentContextSourceReceipt(context)
-    const request = initial ? messages.findLastIndex(message => message.role === 'user') : -1
+    const request = initial ? messages.reduce((last, message, index) => message.role === 'user' ? index : last, -1) : -1
     let offset = 0
     const blocks: ContextBlock[] = []
     for (const group of groupMessages(messages)) {
