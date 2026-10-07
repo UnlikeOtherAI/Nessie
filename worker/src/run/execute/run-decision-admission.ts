@@ -51,9 +51,7 @@ export const createAdmittedRunDecision = (
         try {
           if (wire.body !== body) throw new Error('The finite decision request changed after admission.')
           await context.assertContextSources?.()
-          const archive = (context as RunContext & { archiveProviderRequest?: (request: {
-            body: string; requestId: string; model: string; protocol: 'jev_evaluate'
-          }) => Promise<string> }).archiveProviderRequest
+          const archive = context.archiveProviderRequest
           if (!archive) throw new ContextDurabilityError('Finite decisions require canonical request archival')
           return await archive({ ...wire, model: 'typesafe-ai/jev', protocol: 'jev_evaluate' })
         } catch (error) { preDispatchFailure = true; throw error }
