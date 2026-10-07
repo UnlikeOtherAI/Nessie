@@ -42,7 +42,10 @@ runDatabaseTest('first-use create_goal, answer and completion settle in the real
   const provider = JSON.parse(h.requests[2]!) as { messages: Array<{ content?: string }> }
   assert(provider.messages.some(message => message.content?.includes(ORIGINAL)), 'next real request has exact assignment')
   const view = await readContextView(h.prisma, started.runId)
-  assert(view?.manifest.blocks.some(block => block.messages.some(message => message.content === ANSWER)))
+  assert.equal((await h.prisma.message.findUniqueOrThrow({ where: { id: evidence.evidence.messageId } })).content,
+    ANSWER, 'the native answer evidence retains its exact bytes')
+  assert(view?.manifest.blocks.some(block => block.messages.some(message => message.toolCalls
+    ?.some(tool => tool.arguments.answer === ANSWER))), 'the completed answer tool exchange is durable')
   assert(view?.manifest.blocks.some(block => block.messages.some(message => message.role === 'tool'
     && message.content?.includes('"state":"complete"'))), 'completed owner receipt survives terminal capture')
 })
