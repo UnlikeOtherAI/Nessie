@@ -119,6 +119,9 @@ export const addSpecialistJobGraph = async (
     nodes.set(root.agentId, node)
     graph.nodes.push(node)
   }
+  const rootNode = nodes.get(root.agentId)!
+  rootNode.runId = root.id
+  rootNode.status = root.status
   for (const assignment of assignments) {
     if (!reached.has(assignment.coordinatorAgentId)
       || !await canReadRun(prisma, context, assignment.parentRunId)
