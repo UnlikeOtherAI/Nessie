@@ -148,6 +148,7 @@
       "complete": "Complete",
       "cancelled": "Cancelled"
     },
-    "runTicket": "Run as goal"
+    "runTicket": "Run as goal",
+    "amendHint": "Ask in this conversation to amend the goal."
   }
 }
