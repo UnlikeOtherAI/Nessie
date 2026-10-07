@@ -19,7 +19,7 @@ export const DeepWaterOutputTierSchema = z.enum(['full', 'summary'])
 /** Separately retained summary: final delivery never replaces this receipt. */
 export const DeepWaterSavedSummarySchema = z.object({
   fileId: z.string().uuid(),
-  pageId: z.string().uuid(),
-  spaceId: z.string().uuid(),
+  pageId: z.string().uuid().nullable(),
+  spaceId: z.string().uuid().nullable(),
   truncated: z.boolean(),
 }).strict()

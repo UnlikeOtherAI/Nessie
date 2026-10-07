@@ -36,6 +36,7 @@ import {
 import { deliverDeepWaterResearch, type DeepWaterDeliveryDeps } from './deepwater-delivery.js'
 import { deepWaterTopicPreview, ensureDeepWaterResearchCard, postDeepWaterNotice } from './deepwater-messages.js'
 import { handleDeepWaterTurnWake } from './deepwater-turn-wake.js'
+import { saveDeepWaterSummary } from './deepwater-summary.js'
 import { wakeDeepWaterAgent } from './deepwater-wake.js'
 
 /**
@@ -261,6 +262,10 @@ const readResearch = async (
     runId: run.id,
     status: parsed.data,
   }))
+  if (applied.applied && parsed.data.summaryReady && applied.run.scopeState?.outputTier === 'full') {
+    const summary = await saveDeepWaterSummary(deps, applied.run)
+    if (summary === 'identity') return blockOnIdentity(deps, applied.run)
+  }
   await followUp(deps, run, applied)
 }
 

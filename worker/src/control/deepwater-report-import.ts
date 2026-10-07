@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
+import { channelInTeamWhere, enqueueQueueJob } from '@nessie/db'
 import {
   createNativeKnowledgeProvider,
   ensureMyDocsSpace,
@@ -11,7 +11,11 @@ import {
 } from '@nessie/knowledge'
 import {
   completeLedgerAttribution,
+  isDeepWaterRunVisible,
+  loadDeepWaterOriginDestination,
   recordDeepWaterArtifactFile,
+  resolveDisclosureViewer,
+  resolveLiveEntitlements,
   type DeepWaterBriefRun,
   type FileService,
   type LedgerAttribution,
@@ -24,7 +28,7 @@ import {
   type LedgerResearchReference,
   type LedgerResearchReport,
 } from '@nessie/schemas'
-import { documentTriggerOnVersionCreated } from '@nessie/team-admin'
+import { buildViewerThreadWhere, documentTriggerOnVersionCreated } from '@nessie/team-admin'
 
 /**
  * The steps of a delivery that are safe to repeat (Water plan amendments N3
@@ -43,14 +47,14 @@ export type DeepWaterImportDeps = {
 
 const DELIVERY_COMPONENT = 'deep-water.delivery'
 
-const formatUuid = (seed: string): string => {
+export const deepWaterArtifactPageId = (seed: string): string => {
   const hex = createHash('sha256').update(seed).digest('hex')
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`
 }
 
 /** The one Documents page a run's report is imported to. */
 export const deepWaterReportPageId = (organizationId: string, runId: string): string =>
-  formatUuid(`nessie:deep-water:report:${organizationId}:${runId}`)
+  deepWaterArtifactPageId(`nessie:deep-water:report:${organizationId}:${runId}`)
 
 /** Delivery's own attribution: storage accounting and embeddings, for the requester. */
 export const deepWaterDeliveryAttribution = (run: DeepWaterBriefRun): LedgerAttribution => {
@@ -161,8 +165,27 @@ export const resolveDeepWaterReportDestination = async (
   run: DeepWaterBriefRun,
 ): Promise<DeepWaterReportDestination | null> => {
   if (!run.threadId || !run.requestedByUserId) return null
+  const viewer = await resolveDisclosureViewer(prisma, run.organizationId, run.requestedByUserId, {
+    teamId: run.teamId,
+    liveEntitlements: await resolveLiveEntitlements(prisma, {
+      organizationId: run.organizationId,
+      userId: run.requestedByUserId,
+      ...(run.uoaIdentity ? { uoaIdentity: run.uoaIdentity } : {}),
+    }),
+  })
+  const [reachable, originDestination] = await Promise.all([
+    prisma.thread.findFirst({
+      where: { id: run.threadId, ...buildViewerThreadWhere(run.requestedByUserId, run.organizationId, run.teamId) },
+      select: { id: true },
+    }),
+    loadDeepWaterOriginDestination(prisma, { organizationId: run.organizationId, threadId: run.threadId }),
+  ])
+  if (!isDeepWaterRunVisible({ run, viewer, viewerUserId: run.requestedByUserId,
+    originThreadReachable: reachable !== null, originDestination })) return null
   const thread = await prisma.thread.findFirst({
-    where: { id: run.threadId, channel: { organizationId: run.organizationId, deletedAt: null } },
+    where: { id: run.threadId, channel: {
+      organizationId: run.organizationId, deletedAt: null, ...channelInTeamWhere(run.teamId),
+    } },
     select: { channel: { select: { projectId: true, type: true, systemChannelType: true } } },
   })
   if (!thread) return null
@@ -187,7 +210,7 @@ export const resolveDeepWaterReportDestination = async (
 }
 
 const reportNotes = (report: LedgerResearchReport): string[] => [
-  ...(report.reportKind === 'summary'
+  ...(report.reportKind === 'summary' && report.fullReportErrorCode !== null
     ? ['DeepWater could not write the full report for this research. This page holds the research summary.']
     : []),
   ...(report.truncated
@@ -205,9 +228,11 @@ type ReportPageRow = { deletedAt: Date | null; status: string; metadata: unknown
  * deleted, as it does for every Knowledge read; and its marker must still name
  * this run and its stored report.
  */
-const reportPageProblem = (page: ReportPageRow, runId: string, reportFileId: string): 'deleted' | 'changed' | null => {
+const reportPageProblem = (page: ReportPageRow, runId: string, reportFileId: string, artifact = 'report'): 'deleted' | 'changed' | null => {
   if (page.deletedAt !== null || page.status === 'archived') return 'deleted'
-  const marker = (page.metadata as PageMetadata)?.deepWaterReport
+  const marker = artifact === 'summary'
+    ? (page.metadata as { deepWaterSummary?: { runId?: unknown; reportFileId?: unknown } })?.deepWaterSummary
+    : (page.metadata as PageMetadata)?.deepWaterReport
   return marker?.runId === runId && marker.reportFileId === reportFileId ? null : 'changed'
 }
 
@@ -267,16 +292,20 @@ export const ensureDeepWaterReportPage = async (
     reportFileId: string
     report: LedgerResearchReport
     title: string
+    artifact?: 'summary' | 'report'
   },
 ): Promise<{ kind: 'ok'; pageId: string; spaceId: string } | { kind: 'blocked' }> => {
-  const pageId = deepWaterReportPageId(run.organizationId, run.id)
+  const artifact = input.artifact ?? 'report'
+  const pageId = artifact === 'summary'
+    ? deepWaterArtifactPageId(`nessie:deep-water:summary:${run.organizationId}:${run.id}`)
+    : deepWaterReportPageId(run.organizationId, run.id)
   const verify = async () => {
     const existing = await deps.prisma.knowledgePage.findFirst({
       where: { id: pageId, organizationId: run.organizationId },
       select: { deletedAt: true, status: true, metadata: true, spaceId: true },
     })
     if (!existing) return null
-    const problem = reportPageProblem(existing, run.id, input.reportFileId)
+    const problem = reportPageProblem(existing, run.id, input.reportFileId, artifact)
     if (problem === null) return { kind: 'ok' as const, pageId, spaceId: existing.spaceId }
     console.warn(`[deep-water] run ${run.id}: its report page was ${problem} before delivery; Retry import restores it`)
     return { kind: 'blocked' as const }
@@ -324,7 +353,8 @@ export const ensureDeepWaterReportPage = async (
       origin: 'agent_authored',
       trust: 'unverified_import',
       labels: ['deep-water'],
-      metadata: { deepWaterReport: { runId: run.id, reportFileId: input.reportFileId } },
+      metadata: { [artifact === 'summary' ? 'deepWaterSummary' : 'deepWaterReport']:
+        { runId: run.id, reportFileId: input.reportFileId } },
       authorId: run.requestedByUserId,
       authorType: 'user',
       createdBy: run.requestedByUserId,

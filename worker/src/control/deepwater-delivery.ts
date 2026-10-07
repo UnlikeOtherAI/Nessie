@@ -7,6 +7,8 @@ import {
   claimDeepWaterDelivery,
   readDeepWaterBriefRun,
   recordDeepWaterDeliveryMessage,
+  recordDeepWaterSummaryFile,
+  recordDeepWaterSummaryPage,
   refreshDeepWaterRunIdentity,
   type DeepWaterBriefRun,
   type DeepWaterLedgerTerminal,
@@ -216,6 +218,19 @@ export const deliverDeepWaterResearch = async (
     title,
   })
   if (page.kind === 'blocked') return block(deps, run, 'knowledge_destination_unavailable')
+
+  // Summary-only finishes through the normal delivery once and shares its one document.
+  if (run.scopeState?.outputTier === 'summary' && report.reportKind === 'summary') {
+    await runDeepWaterTransaction(deps, async (tx, announce) => {
+      const receipt = await recordDeepWaterSummaryFile(tx, {
+        organizationId: run.organizationId, runId: run.id, researchId: run.externalRunId as string,
+        fileId: files.reportFileId, truncated: report.truncated,
+      })
+      if (receipt.fileId !== files.reportFileId) throw new Error('Summary-only delivery changed its summary file')
+      if (await recordDeepWaterSummaryPage(tx, { organizationId: run.organizationId, runId: run.id,
+        fileId: receipt.fileId, pageId: page.pageId, spaceId: page.spaceId })) announce.run(run)
+    })
+  }
 
   const topic = deepWaterTopicPreview(run)
   const sourceCount = report.references.length
