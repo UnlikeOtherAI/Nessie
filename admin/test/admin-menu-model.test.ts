@@ -11,7 +11,13 @@ import type {
 } from '../src/components/shared/sidebar-menu/model'
 import { buildAdminMenuModel, type AdminMenuInput } from '../src/layouts/admin-shell/admin-menu/buildAdminMenuModel'
 import { buildSettingsMenuModel } from '../src/layouts/admin-shell/admin-menu/buildSettingsMenuModel'
-import type { AdminNavViewer } from '../src/layouts/admin-shell/admin-nav-items'
+import {
+  ADMIN_NAV,
+  getAdminHomeDoorways,
+  getAdminNavHome,
+  isAdminNavGroupVisible,
+  type AdminNavViewer,
+} from '../src/layouts/admin-shell/admin-nav-items'
 import { initializeTestLocalization } from './support/localization-assertions.js'
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
@@ -184,4 +190,38 @@ test('Admin Clients keeps the former settings destinations accessible to members
   const model = admin({ viewer: member, pathname: '/comms/accounts/a1' })
   assert.equal(row(model, 'admin-homes', '/comms/accounts').label, 'Client tools')
   assert.equal(row(model, 'admin-homes', '/comms/accounts').selection, 'current')
+})
+
+test('Admin route groups use vertical home doorways and preserve only true scope switches', () => {
+  const viewers: AdminNavViewer[] = [
+    member,
+    { ...member, billingAvailable: true },
+    owner,
+    { ...member, isAdmin: true },
+    { ...member, isSuperAdmin: true, isAdmin: true, canManageOrganization: true },
+  ]
+  assert.deepEqual(ADMIN_NAV.filter((group) => group.navigationMode === 'scope').map((group) => group.id),
+    ['security', 'keys'])
+
+  for (const viewer of viewers) {
+    const model = admin({ viewer })
+    const menuHomes = rows(group(model, 'admin-homes')).map((item) => item.to)
+    for (const section of ADMIN_NAV.filter((candidate) => isAdminNavGroupVisible(candidate, viewer))) {
+      const home = getAdminNavHome(section, viewer)
+      assert.ok(home, `visible ${section.id} group has no home`)
+      assert.ok(menuHomes?.includes(home.path), `menu omitted ${section.id}'s selected home`)
+      const links = getAdminHomeDoorways(home.path, viewer)
+      assert.deepEqual(links?.destinations.map((item) => item.path) ?? [],
+        section.navigationMode === 'scope'
+          ? []
+          : section.items.filter((item) => item.path !== home.path
+            && (item.visibleTo ? item.visibleTo(viewer) : !item.organizationAdminOnly
+              || viewer.isOwner || viewer.isAdmin)).map((item) => item.path),
+        `${section.id} home links must match the visible nav destinations`)
+      for (const destination of links?.destinations ?? []) {
+        assert.equal(getAdminHomeDoorways(destination.path, viewer), null,
+          `${destination.path} must not render its own siblings again`)
+      }
+    }
+  }
 })

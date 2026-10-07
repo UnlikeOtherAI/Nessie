@@ -71,12 +71,13 @@ The settings sidebar and rail derive this ownership from the same registry.
 Admin uses flat, direct content homes: Agents, Computers, Usage + Billing,
 Security, Access keys, Apps and connections, Preferences, Appearance, People,
 AI models, Client tools and Advanced. Each home has one stable shared-library
-icon. Related destinations appear as route-backed tabs in the screen header;
-Agents keeps the agent list as its primary surface and presents Agent Store
-and Automations as compact settings sections below it. Security and key scope
-choices use a labelled selector beside any page-local tabs. Usage, customer
-billing and operational telemetry keep their existing separate routes, data
-and entitlement gates under the combined home.
+icon. Its other destinations are vertical sections in the owning home body,
+with headings, short descriptions, and actions; they do not become a second
+route-tab strip. Agents keeps the agent list as its primary surface and places
+Agent Store and Automations below it. Security and key scope choices retain a
+labelled Personal/Organisation selector beside the page's own data tabs.
+Usage, customer billing and operational telemetry keep their existing
+separate routes, data and entitlement gates under the combined home.
 Computers is one shared Admin doorway because Admin and Your settings show the
 same set of computers the reader can use; the existing
 `/admin/personal/computers` route remains available and activates that shared

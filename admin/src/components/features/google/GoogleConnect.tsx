@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import { useCommsProviders } from '../../../facades/connections/hooks'
-import { FieldLabel } from '../../primitives/FieldLabel'
 import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
 import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
@@ -42,11 +41,12 @@ export const GoogleConnect = () => {
                 </span>
               )}
               key={id}
-              title={t(`googleCapability.${id}.label`)}
+              title={(
+                <label className="cursor-pointer" htmlFor={`google-capability-${id}`}>
+                  {t(`googleCapability.${id}.label`)}
+                </label>
+              )}
             >
-              <FieldLabel className="sr-only" htmlFor={`google-capability-${id}`}>
-                {t(`googleCapability.${id}.label`)}
-              </FieldLabel>
               <input
                 checked={selected.includes(id)}
                 disabled={!available || start.isPending}

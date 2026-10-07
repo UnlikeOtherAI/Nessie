@@ -3,10 +3,10 @@ import type { TFunction } from 'i18next'
 import type { SidebarMenuModel, SidebarMenuRow } from '../../../components/shared/sidebar-menu'
 import {
   ADMIN_NAV,
+  getAdminNavHome,
   adminNavGroupTranslationKey,
   isAdminNavGroupVisible,
   isAdminNavItemActive,
-  isAdminNavItemVisible,
   type AdminNavViewer,
 } from '../admin-nav-items'
 
@@ -20,7 +20,7 @@ export type AdminMenuInput = {
   viewer: AdminNavViewer
 }
 
-/** Each visible content home is one direct row; its destinations live in page tabs. */
+/** Each visible content home is one direct row; its sibling doorways live on that home. */
 export const buildAdminMenuModel = ({
   failedWorkflowRuns,
   onFullRefresh,
@@ -31,8 +31,7 @@ export const buildAdminMenuModel = ({
   const rows: SidebarMenuRow[] = ADMIN_NAV
     .filter((group) => isAdminNavGroupVisible(group, viewer))
     .flatMap((group) => {
-      const destinations = group.items.filter((item) => isAdminNavItemVisible(item, viewer))
-      const home = destinations[0]
+      const home = getAdminNavHome(group, viewer)
       if (!home) return []
       const active = group.items.some((item) => isAdminNavItemActive(item, pathname))
       return [{

@@ -33,6 +33,7 @@ export type {
 } from './page-header-action-types'
 
 export type ResponsivePageHeaderProps = {
+  className?: string
   items: ScreenBarItem[]
   handlers: ScreenBarHandlers
   customActions?: PageHeaderCustomAction[]
@@ -113,6 +114,7 @@ const actionStyle = (action: HeaderRenderItem): CSSProperties | undefined =>
 // runtime, so the same action declarations remain usable in a wide team,
 // a narrow project tab, and a tablet WebView without brittle viewport rules.
 export const ResponsivePageHeader = ({
+  className,
   items = [],
   handlers = {},
   customActions = [],
@@ -328,7 +330,7 @@ export const ResponsivePageHeader = ({
     // beneath it (subtitle, tab row). The border closes the whole block, so a
     // subtitle is inside the header rather than a second bar under it.
     <header
-      className="relative flex flex-shrink-0 flex-col border-b border-[color:var(--sep)]"
+      className={['relative flex flex-shrink-0 flex-col border-b border-[color:var(--sep)]', className ?? ''].filter(Boolean).join(' ')}
       ref={headerRef}
     >
       <div className={[

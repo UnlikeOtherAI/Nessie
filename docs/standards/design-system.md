@@ -285,11 +285,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   decided. The `button, input, select, textarea
   { font: inherit }` reset is still unlayered, so a `text-*` size on a control
   stays inert, as the page-header rule above says.
+- **One field-label primitive.** Pages and dialogs use
+  `components/primitives/FieldLabel.tsx` for title-case 13px labels; section
+  headings use `SectionLabel` or `SettingsGroup` instead. Do not restyle
+  editable labels per page or use uppercase micro-labels for fields.
 - **One selection strip, everywhere.** Every compact single-select strip in
-  the admin — detail tabs, page sections, filter segments, and inline form
-  choices — is `components/primitives/TabBar.tsx` (`segmented` uses a sliding pill;
-  `underline` marks page sections with a bottom rule, both share keyboard and fit behavior,
-  `role="tablist"` or `role="radiogroup"`). `ChoiceGroup` delegates its inline
+  the admin — data tabs, filter segments, and inline form choices — is
+  `components/primitives/TabBar.tsx` (`segmented` uses a sliding pill with
+  keyboard and fit behavior, `role="tablist"` or `role="radiogroup"`). `ChoiceGroup` delegates its inline
   form variant to it; explanatory card choices remain cards. Page and filter
   state lives in a URL param written with `replace`, never a history entry;
   transient form values do not. The navigation rule against another fork lives
@@ -309,10 +312,11 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   shorter `compactLabel`; `TabBar` keeps the full `label` as the accessible
   name, so visual economy never makes the control ambiguous to a screen
   reader. This is still `collapse="never"`, not a second mobile tab system.
-  Admin home destinations use the shared underlined variant where they are
-  peer routes. Agents keeps its list first and puts the Agent Store and
-  Automations doorways in vertical `SettingsGroup`/`SettingsRow` sections
-  below it. Settings homes group related controls in those same primitives;
+  Admin keeps flat content homes in its shared sidebar. Other destinations
+  appear as vertical `SettingsGroup`/`SettingsRow` sections in the owning
+  scrollable page body, never as a new route-tab strip. Agents keeps its list
+  first and puts the Agent Store and Automations doorways below it. Settings
+  homes group related controls in those same primitives;
   the wide settings
   column centers at 1120px and stacks a label above wide controls when the
   available column is narrow, while compact action-only rows stay horizontal.

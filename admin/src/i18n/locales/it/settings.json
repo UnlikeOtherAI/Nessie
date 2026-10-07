@@ -20,7 +20,8 @@
     "session": "Sessione",
     "sessionId": "ID sessione",
     "issued": "Emessa",
-    "autoRedirect": "Reindirizzamento automatico"
+    "autoRedirect": "Reindirizzamento automatico",
+    "detailsGroup": "Dettagli account"
   },
   "avatar": {
     "saveFailed": "Impossibile salvare la foto",
@@ -107,7 +108,8 @@
     "unmuteFailed": "Impossibile riattivare {{name}}.",
     "budgetPushDescription": "Un budget raggiunge la soglia di avviso o interrompe il lavoro in questo periodo.",
     "mutedLoadFailed": "Impossibile caricare le conversazioni silenziate.",
-    "mutedLoading": "Caricamento delle conversazioni silenziate…"
+    "mutedLoading": "Caricamento delle conversazioni silenziate…",
+    "schedule": "Programmazione"
   },
   "appearance": {
     "title": "Aspetto",
