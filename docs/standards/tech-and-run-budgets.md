@@ -703,3 +703,5 @@ After a provider response, the loop records observed usage and its meaningful te
 Working transcript admission consumes the longest matching prior admitted projection before appending new interactions. A shorter raw prompt that prefixes a larger inherited view cannot cause already admitted exchanges to be admitted twice; duplicate tool-call identifiers still fail protocol validation.
 
 New model-derived exchanges and terminal work retain the exact source receipts of their admitted working input, including pinned Goal revisions. Raw human requests retain only their own component receipts. Omitting a superseded protected revision in a later physical projection does not erase its dependency from work derived from that revision.
+
+The settled-work probe distinguishes queued effect dispatch from a physical inference boundary. A parent waiting for helper results closes its physical turn after the admitted batch; the wait alone does not block sibling helper spawns in that batch. Explicit owner completion, blocking and revision changes still stop queued effects.
