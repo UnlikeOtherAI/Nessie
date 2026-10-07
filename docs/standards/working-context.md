@@ -139,3 +139,14 @@ Context commits compare canonical JSON structure, independent of PostgreSQL
 JSONB key ordering, and seal the persisted representation after assigning archive
 references. Inline worker maintenance inference uses the child controller's
 returned admitted messages, including exact child requirements on retry.
+
+Main and inline tool execution use one shared root reservation/deadline/settlement
+helper. Completed work records measured active time; cancellation or an uncertain
+effect retains liability and prevents further root spending. A reservation replay
+alone cannot re-execute an effect; the effect ledger returns durable cached
+outcomes before admission. Delegate/history orchestration records zero outer
+active time while nested inference and tools spend the same root. Remote MCP
+receives the bounded abort signal and ordinary executor commands receive a
+matching durable expiry. First-party handlers, builtins and coding-session
+transport retain their existing cancellation contracts; an aborted wait for these
+paths remains unknown, never reported as proved external cancellation.
