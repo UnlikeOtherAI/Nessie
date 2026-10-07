@@ -216,7 +216,24 @@ fence apply. Credentials and HTTP headers are never part of this archive.
 Parents expand generic worker archives using the exact returned `assignmentId`
 and `evidenceId`; live saved delegation/person/team lineage and source access
 are rechecked. Inline expansion instead names the outer canonical result's
-`parentEvidenceId` and an exact reference in its platform receipt. That receipt
+`parentEvidenceId` and the platform receipt’s exact completed-work scope. That receipt
 must name the same physical run and the storage key derived from the outer call
 ID. A caller cannot supply an arbitrary run or context key. Expanded JSON sources
 can supply exact spans through the same managed-edit validator.
+
+Context inspection also paginates: `offset` selects complete group metadata and
+`sourceOffset` selects exact span-source metadata, with at most sixteen of each
+per response. `nextOffset` and `nextSourceOffset` expose the remaining inventory.
+Source dependency audit data remains server-side, so inspection JSON stays usable
+through the loop's presentation bound during a long run.
+
+`evidence_directory` pages sixteen source-validated archive IDs using a stable
+UUID cursor. The returned platform receipt fixes a completed generic worker's
+physical root view or an inline worker's exact key; full retrieval can resolve
+any archive in that fixed scope, including older originals absent from the
+compact latest-reference hint. IDs, runs and keys outside that scope fail closed.
+Each page and full read rechecks current source authority.
+
+Compaction and note edits deduplicate exact source identities (ID, immutable
+version and hash). Repeated maintenance retains the same authority dependency
+without multiplying duplicate receipt references on each condensed group.

@@ -1,10 +1,10 @@
 import { fenceUntrusted } from '@deep/agent'
-import { readReturnedWorkerEvidence } from './returned-worker-evidence.js'
+import { listReturnedWorkerEvidence, readReturnedWorkerEvidence } from './returned-worker-evidence.js'
 import { loadRunContextPolicy } from './context-policy-store.js'
 import {
   admitContextBlock, applyManagedContextEdit, assembleContextManifest, createContextManifest,
   hashContextContent, hashJsonValue, inspectManagedContext,
-  type ContextBlock, type ContextManifest, type ManagedContextEdit, type ManagedContextSourceText,
+  type ContextBlock, type ContextManifest, type ContextSource, type ManagedContextEdit, type ManagedContextSourceText,
 } from '@deep/agent'
 import type { ProviderMessage, ToolSchemaDescriptor } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -33,14 +33,15 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
   description: 'Inspect the exact working context revision and evidence references, or retrieve retained evidence. '
     + 'Evidence reads return JSON text in bounded character ranges; continue with nextOffset to reach later content. '
     + 'For returned generic worker references include assignmentId; for inline references include the outer '
-    + 'result parentEvidenceId. Only exactly returned references resolve. '
+    + 'result parentEvidenceId. Returned archive directories stay in the exact completed work scope. '
+    + 'Inspect pages use offset and sourceOffset, at most 16 entries; follow nextOffset/nextSourceOffset. '
     + (managed ? 'Edit the broad working view: retain complete interaction groups in the chosen order, write bounded '
       + 'notes or exact spans. Protected instructions, the original request and amendments cannot be edited. '
       + 'Omitted groups remain recoverable as evidence. Read the current revision before editing.' : ''),
   inputSchema: { type: 'object', properties: {
-    action: { type: 'string', enum: managed ? ['inspect', 'evidence', 'edit'] : ['inspect', 'evidence'] },
-    evidenceId: { type: 'string' }, assignmentId: { type: 'string' }, parentEvidenceId: { type: 'string' }, expectedRevision: { type: 'integer' },
-    offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 4000 },
+    action: { type: 'string', enum: managed ? ['inspect', 'evidence', 'evidence_directory', 'edit'] : ['inspect', 'evidence', 'evidence_directory'] },
+    cursor: { type: 'string' }, evidenceId: { type: 'string' }, assignmentId: { type: 'string' }, parentEvidenceId: { type: 'string' }, expectedRevision: { type: 'integer' },
+    offset: { type: 'integer', minimum: 0 }, sourceOffset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 4000 },
     blocks: { type: 'array', items: { type: 'object', properties: {
       type: { type: 'string', enum: ['retain', 'note', 'span'] }, id: { type: 'string' },
       content: { type: 'string' }, sourceId: { type: 'string' }, start: { type: 'integer' }, end: { type: 'integer' },
@@ -51,6 +52,8 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
 const projected = (manifest: ContextManifest): ProviderMessage[] => manifest.blocks
   .filter(block => block.retention !== 'archived').flatMap(block => block.messages)
 const messageHash = (messages: ProviderMessage[]): string => hashJsonValue(messages)
+const distinctSources = (sources: ContextSource[]): ContextSource[] => [...new Map(sources.map(source =>
+  [hashJsonValue({ id: source.id, version: source.version, hash: source.hash }), source])).values()]
 
 /** One admission/evidence/assembly path; Standard and Agent-managed differ only in edit policy. */
 export const createRunContextController = async (deps: ExecutionDependencies,
@@ -104,6 +107,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       view ? receiptsFor(view) : [currentContextSourceReceipt(context)])
   }
   const save = async (next: StoredContextView): Promise<void> => {
+    next.sourceReceipts = [...new Map(next.sourceReceipts.map(receipt => [hashJsonValue(receipt), receipt])).values()]
     const spans = new Map((next.spanSources ?? []).map(span => [span.source.id, span]))
     for (const block of next.manifest.blocks) {
       block.evidenceRef ??= await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
@@ -223,27 +227,27 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     lastProjection = { hash: messageHash(result), length: result.length }
     return result
   }
+  const inlineEvidenceScope = async (parentEvidenceId: string) => {
+    const parent = z.object({ toolCallId: z.string(), workerEvidence: z.object({ runId: z.string(),
+      contextKey: z.string(), refs: z.array(z.string()).max(16), count: z.number().int().nonnegative() }) })
+      .parse(await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
+        evidenceId: parentEvidenceId,
+        authorize: receipts => authorizeContextSources(deps, payload, context, receipts) }))
+    if (parent.workerEvidence.runId !== context.run.id
+      || parent.workerEvidence.contextKey !== `inline:${hashJsonValue(parent.toolCallId)}`) {
+      throw new ContextDurabilityError('Evidence was not returned by this inline worker')
+    }
+    return { runId: context.run.id, contextKey: parent.workerEvidence.contextKey }
+  }
   const resolveEvidence = async (evidenceId: string,
     route: { assignmentId?: string; parentEvidenceId?: string },
     authorize: (receipts: ContextSourceReceipt[]) => Promise<void>): Promise<unknown> => {
     if (route.assignmentId && route.parentEvidenceId) throw new ContextDurabilityError('Evidence route is ambiguous')
     if (route.assignmentId) return readReturnedWorkerEvidence({ deps, payload, context,
       assignmentId: route.assignmentId, evidenceId, authorize })
-    if (route.parentEvidenceId) {
-      const parent = z.object({ toolCallId: z.string(), workerEvidence: z.object({ runId: z.string(),
-        contextKey: z.string(), refs: z.array(z.string()).max(16), count: z.number().int().nonnegative() }) })
-        .parse(await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
-          evidenceId: route.parentEvidenceId,
-          authorize: receipts => authorizeContextSources(deps, payload, context, receipts) }))
-      if (parent.workerEvidence.runId !== context.run.id
-        || parent.workerEvidence.contextKey !== `inline:${hashJsonValue(parent.toolCallId)}`
-        || !parent.workerEvidence.refs.includes(evidenceId)) {
-        throw new ContextDurabilityError('Evidence was not returned by this inline worker')
-      }
-      return readContextEvidence({ prisma: deps.prisma, runId: context.run.id,
-        contextKey: parent.workerEvidence.contextKey, evidenceId, authorize })
-    }
-    return readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey, evidenceId, authorize })
+    const location = route.parentEvidenceId ? await inlineEvidenceScope(route.parentEvidenceId)
+      : { runId: context.run.id, contextKey }
+    return readContextEvidence({ prisma: deps.prisma, ...location, evidenceId, authorize })
   }
   const textSourcesForEdit = async (edit: ManagedContextEdit): Promise<ManagedContextSourceText[]> => {
     const texts: ManagedContextSourceText[] = []
@@ -273,10 +277,10 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     }
     return applyManagedContextEdit({
     manifest: view!.manifest, edit, admittedTexts: await textSourcesForEdit(edit),
-    invocationSources: [...view!.manifest.blocks.flatMap(block => block.sources),
+    invocationSources: distinctSources([...view!.manifest.blocks.flatMap(block => block.sources),
       ...(view!.spanSources ?? []).filter(span => span.format === 'json' || view!.manifest.blocks.some(block =>
         span.source.id === `block:${block.id}`))
-        .map(span => span.source)],
+        .map(span => span.source)]),
     archivedBlockIds: new Set(view!.manifest.blocks.filter(block => block.evidenceRef).map(block => block.id)),
     maxNoteBytes: policy.maxNoteBytes, maxBlocks: policy.maxBlocks,
   })
@@ -324,8 +328,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       block.messages)
     const compacted = await runContextCompaction({ messages: working, targetTokens: allowance, generateNote })
     const nextMessages = compacted ?? trimConversationToFit(working, allowance)
-    const sources = state.manifest.blocks.filter(block => block.retention !== 'archived').flatMap(block =>
-      block.sources)
+    const sources = distinctSources(state.manifest.blocks.filter(block => block.retention !== 'archived')
+      .flatMap(block => block.sources))
     const blocks: ContextBlock[] = []
     for (const [index, group] of groupMessages(nextMessages).entries()) {
       blocks.push(admitContextBlock({ id: `compact:${state.manifest.revision + 1}:${index}`, scope,
@@ -343,8 +347,45 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const execute = async (args: Record<string, unknown>, callId: string) => {
     if (!view) throw new ContextDurabilityError('Context has not been admitted')
     await authorize(view)
-    if (args.action === 'inspect') return { output: JSON.stringify({ ...inspectManagedContext(view.manifest),
-      spanSources: view.spanSources }), success: true }
+    if (args.action === 'inspect') {
+      const page = z.object({ offset: z.number().int().nonnegative().default(0),
+        sourceOffset: z.number().int().nonnegative().default(0),
+        limit: z.number().int().positive().max(16).default(16) }).parse(args)
+      const inventory = inspectManagedContext(view.manifest)
+      const spans = view.spanSources ?? []
+      return { success: true, output: JSON.stringify({ ...inventory,
+        blocks: inventory.blocks.slice(page.offset, page.offset + page.limit),
+        totalBlocks: inventory.blocks.length,
+        nextOffset: page.offset + page.limit < inventory.blocks.length ? page.offset + page.limit : null,
+        spanSources: spans.slice(page.sourceOffset, page.sourceOffset + page.limit).map(span => ({
+          source: span.source, evidenceRef: span.evidenceRef, length: span.length,
+          assignmentId: span.assignmentId, parentEvidenceId: span.parentEvidenceId,
+        })), totalSpanSources: spans.length,
+        nextSourceOffset: page.sourceOffset + page.limit < spans.length ? page.sourceOffset + page.limit : null,
+      }) }
+    }
+    if (args.action === 'evidence_directory') {
+      const page = z.object({ assignmentId: z.string().uuid().optional(),
+        parentEvidenceId: z.string().uuid().optional(),
+        cursor: z.string().uuid().optional(), limit: z.number().int().positive().max(16).default(16) }).parse(args)
+      if (page.assignmentId && page.parentEvidenceId) throw new ContextDurabilityError('Evidence route is ambiguous')
+      const authorize = (receipts: ContextSourceReceipt[]) => authorizeContextSources(deps, payload, context, receipts)
+      if (page.assignmentId) return { success: true, output: JSON.stringify(await listReturnedWorkerEvidence({
+        deps, payload, context, assignmentId: page.assignmentId, cursor: page.cursor, limit: page.limit, authorize })) }
+      const location = page.parentEvidenceId ? await inlineEvidenceScope(page.parentEvidenceId)
+        : { runId: context.run.id, contextKey }
+      if (page.cursor && !await deps.prisma.runContextEvidence.findFirst({ where: { ...location, id: page.cursor },
+        select: { id: true } })) throw new ContextDurabilityError('Evidence cursor is outside this work')
+      const rows = await deps.prisma.runContextEvidence.findMany({ where: { ...location,
+        ...(page.cursor ? { id: { gt: page.cursor } } : {}) }, orderBy: { id: 'asc' }, take: page.limit + 1,
+        select: { id: true } })
+      const selected = rows.slice(0, page.limit)
+      for (const row of selected) await readContextEvidence({ prisma: deps.prisma, ...location,
+        evidenceId: row.id, authorize })
+      return { success: true, output: JSON.stringify({ refs: selected.map(row => row.id),
+        nextCursor: rows.length > page.limit ? selected.at(-1)!.id : null,
+        count: await deps.prisma.runContextEvidence.count({ where: location }) }) }
+    }
     if (args.action === 'evidence' && typeof args.evidenceId === 'string') {
       const range = z.object({ offset: z.number().int().nonnegative().default(0),
         limit: z.number().int().positive().max(4000).default(4000) }).parse({ offset: args.offset, limit: args.limit })
