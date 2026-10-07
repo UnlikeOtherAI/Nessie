@@ -3,6 +3,23 @@ import type { PrismaClient } from '@prisma/client'
 import type { RunContext } from './execute/types.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS } from './inline-worker-policy.js'
 
+/** A named specialist may use its first helper; a generic helper cannot branch again. */
+export const assertGenericWorkerParent = async (
+  prisma: Pick<PrismaClient, 'run' | 'agentDelegation'>, runId: string,
+) => {
+  const parent = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+  if (!parent.delegationInvocationId) return parent
+  const assignment = await prisma.agentDelegation.findUniqueOrThrow({
+    where: { id: parent.delegationInvocationId },
+  })
+  if (assignment.workerAssignment || assignment.kind !== 'specialist' || !assignment.relationshipId
+    || assignment.targetRunId !== parent.id || assignment.targetAgentId !== parent.agentId
+    || assignment.rootRunId !== parent.delegationRootRunId || assignment.status === 'cancelled') {
+    throw new Error('Nested generic workers are disabled. Return needs_capability or remaining work to your parent.')
+  }
+  return parent
+}
+
 /** One assignment owner, for both temporary identities and permitted same-principal lanes. */
 export const admitGenericWorkerContext = async (
   prisma: PrismaClient, context: RunContext,
@@ -14,8 +31,13 @@ export const admitGenericWorkerContext = async (
   if (!record.workerAssignment) return null
   const assignment = GenericWorkerAssignmentSchema.parse(record.workerAssignment)
   if (record.targetRunId !== context.run.id || record.targetAgentId !== context.agent.id
-    || record.depth !== 1 || record.status === 'cancelled') {
+    || record.status === 'cancelled') {
     throw new Error('The worker assignment is no longer active.')
+  }
+  const parent = await assertGenericWorkerParent(prisma, record.parentRunId)
+  if (record.depth !== parent.delegationDepth + 1
+    || record.rootRunId !== (parent.delegationRootRunId ?? parent.id)) {
+    throw new Error('The worker assignment depth or root changed.')
   }
   const model = assignment.model
   if (assignment.executionIdentity === 'same_principal') {

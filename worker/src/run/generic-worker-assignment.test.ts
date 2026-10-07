@@ -20,9 +20,11 @@ const fixture = (lane: 'cloud' | 'subscription' | 'local' = 'cloud') => {
     model: 'edited-after-admission', provider: 'edited-route', effort: 'none', localInferenceBindingId: binding },
   run: { id: randomUUID(), delegationInvocationId: randomUUID(),
     modelSubscriptionId: binding } } as unknown as RunContext
-  const record = { targetRunId: context.run.id, targetAgentId: context.agent.id,
+  const parentRunId = randomUUID()
+  const record = { parentRunId, rootRunId: parentRunId, targetRunId: context.run.id, targetAgentId: context.agent.id,
     workerAssignment: assignment, status: 'working', depth: 1 }
-  const prisma = { agentDelegation: { findUniqueOrThrow: async () => record } } as unknown as PrismaClient
+  const prisma = { run: { findUniqueOrThrow: async () => ({ id: parentRunId, delegationInvocationId: null,
+    delegationDepth: 0, delegationRootRunId: null }) }, agentDelegation: { findUniqueOrThrow: async () => record } } as unknown as PrismaClient
   return { context, prisma, record, assignment }
 }
 
