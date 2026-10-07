@@ -163,6 +163,7 @@ test('compose auto-publishes an agent-owned document when nothing was consumed',
 
   const result = await compose(harness)
 
+  assert.match(result.outputPreview, /link=\/knowledge-base\/spaces\/space-1\?pageId=page-1/)
   assert.equal(harness.createCalls.length, 1)
   assert.equal(harness.publishCalls.length, 1)
   assert.match(result.outputPreview, /published in that private space/)

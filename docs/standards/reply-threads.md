@@ -375,3 +375,25 @@ that refers to that request. All three room judges use the same guidance (see
 [channel decision policy](channel-decision-policy.md#requested-reply-destination)).
 The reply panel's root is a separate single-message cache: live reaction mutations
 update it alongside channel and reply pages, so its 👀 does not wait for a remount.
+
+Switching reply roots or container conversations retires the panel's transient
+state and pending close timer. Root and reply queries use only the requested
+identity's cache; a slow or refused root read cannot show the previous root's
+card beside the new conversation's replies.
+
+The human **Open conversation** doors on an agent page and Agents list use the
+same per-person DM opener as an agent mention (`POST /api/channels/conversations`).
+The server resolves the stable DM within the selected team and verifies the
+caller's live authority. This permits meeting an entitled newly created agent
+without first placing it in a shared room. Named conversation threads start
+from that DM's existing New conversation door. The generic
+`agent_conversation_start` remains a container-thread operation over existing
+permitted rooms; these human doors do not alter its placement authority.
+
+The focused headless renderer proof is
+`pnpm --filter @nessie/admin test:e2e:conversation-ui`. It reuses the finance
+cards fixture and records desktop/phone required-field focus, human DM success
+and refusal, and same-mounted-hook root changes under slow and failed reads.
+Its stubbed client proves rendered routing and state, not production DM
+entitlement, server persistence, or phone reachability of its external fixture
+navigation buttons. Normal server authorization tests retain those boundaries.

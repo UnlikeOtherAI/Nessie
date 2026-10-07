@@ -50,6 +50,11 @@
         "NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE"
       ]
     },
+    "test:document-recovery": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "test:custom-themes": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],
@@ -236,6 +241,12 @@
       "env": ["DATABASE_URL"]
     },
     "test:app-recovery": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
+    "test:app-transport": {
       "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],

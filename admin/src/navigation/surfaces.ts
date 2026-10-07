@@ -21,13 +21,13 @@
 
 import type { Surface, SurfaceIntent } from './page-types'
 import { createAdminOrganizationSurfaces } from './admin-organization-surfaces'
+import { createKnowledgeSurfaces } from './knowledge-surfaces'
 import { createAdminSurfaces } from './admin-surfaces'
 import { createConnectedMailSurfaces } from './connected-mail-surfaces'
 import { createClientsSurfaces } from './clients-surfaces'
 import { createAdminPersonalSettingsSurfaces, createSettingsSurfaces } from './settings-surfaces'
 import {
   toChannels,
-  toKnowledge,
   toProjects,
 } from './surface-parents'
 
@@ -381,97 +381,7 @@ export const SURFACES: Surface[] = [
     type: 'nested',
   },
 
-  // ── Knowledge ────────────────────────────────────────────────────────────
-  {
-    // No `contextualList`: the Knowledge section no longer has a secondary
-    // sidebar, so on a phone the root screen is the outlet — the Finder's own
-    // root column — exactly as `/dashboards` and `/search` already work.
-    fillsViewport: true,
-    depth: 0,
-    intent: KNOWLEDGE_INTENT,
-    pattern: /^\/knowledge-base$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'root',
-  },
-  {
-    // Latest and Shared with me are listings the server computes, so they are
-    // routes of their own rather than a selection inside the root: a surface
-    // reached by leaving another screen has to be a route, or its state dies
-    // with the popped layer.
-    fillsViewport: true,
-    depth: 1,
-    identityOf: () => 'virtual:latest',
-    intent: KNOWLEDGE_INTENT,
-    parentOf: toKnowledge,
-    pattern: /^\/knowledge-base\/latest$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'detail',
-  },
-  {
-    fillsViewport: true,
-    depth: 1,
-    identityOf: () => 'virtual:shared',
-    intent: KNOWLEDGE_INTENT,
-    parentOf: toKnowledge,
-    pattern: /^\/knowledge-base\/shared-with-me$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'detail',
-  },
-  {
-    fillsViewport: true,
-    depth: 1,
-    identityOf: () => 'virtual:agents',
-    intent: KNOWLEDGE_INTENT,
-    parentOf: toKnowledge,
-    pattern: /^\/knowledge-base\/agents$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'detail',
-  },
-  {
-    fillsViewport: true,
-    depth: 2,
-    identityOf: (match) => `agent-documents:${match[1]}`,
-    keyScope: () => 'agent-documents',
-    intent: KNOWLEDGE_INTENT,
-    parentOf: () => ({
-      label: 'Back to Agents',
-      pathname: '/knowledge-base/agents',
-    }),
-    pattern: /^\/knowledge-base\/agents\/([^/]+)$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'nested',
-  },
-  {
-    // A Knowledge space keeps one screen identity across spaces: the mounted
-    // team swaps its selection rather than remounting the route page.
-    fillsViewport: true,
-    depth: 1,
-    identityOf: () => 'space',
-    keyScope: () => 'space',
-    intent: KNOWLEDGE_INTENT,
-    parentOf: toKnowledge,
-    pattern: /^\/knowledge-base\/spaces\/([^/]+)$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'detail',
-  },
-  {
-    fillsViewport: true,
-    depth: 1,
-    identityOf: (match) => `view:${match[1]}`,
-    keyScope: (identity) => identity,
-    intent: KNOWLEDGE_VIEW_INTENT,
-    parentOf: toKnowledge,
-    pattern: /^\/knowledge-base\/views\/([^/]+)$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'detail',
-  },
+  ...createKnowledgeSurfaces(KNOWLEDGE_ROOT, KNOWLEDGE_INTENT, KNOWLEDGE_VIEW_INTENT),
 
   // ── Admin ────────────────────────────────────────────────────────────────
   ...createAdminSurfaces(ADMIN_ROOT),

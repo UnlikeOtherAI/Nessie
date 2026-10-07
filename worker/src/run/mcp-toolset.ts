@@ -45,6 +45,7 @@ import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolApprovalSuspension } from './tool-batch.js'
 import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
+import { blocksPrivateMcpDestination, personalMcpCredentialOwner } from './mcp-private-destination.js'
 
 export type McpToolPolicy = Record<string, boolean> | null
 
@@ -63,9 +64,9 @@ export type McpToolEntry = {
   connectorLabel: string
   scopeType: string
   scopeId: string
+  personalCredentialOwnerUserId?: string | null
   purposeDescriptor?: unknown
   catalogueRevision?: string
-  /** Present on DeepCRM's entries: its group and access class, or a Task follow-up. */
   deepCrm?: DeepCrmEntryFacts
 }
 
@@ -108,6 +109,7 @@ export const buildMcpToolset = async (
     agentId: string
     agentKind: 'personal_assistant' | 'shared'
     channelId: string
+    selectedTeamId?: string | null
     isPersonalAssistantPresence?: boolean
   },
   // Attribution for operational connector telemetry — every dispatched MCP
@@ -170,6 +172,8 @@ export const buildMcpToolset = async (
     firstParty: McpFirstPartyProvider | null
     originalToolName: string
     instanceId: string
+    scopeType?: string
+    scopeId?: string
     /** Present only when the returned tool output is bound to one user. */
     userCredentialScopeId: string | null
   }
@@ -240,11 +244,7 @@ export const buildMcpToolset = async (
       })
     const credentialRef = credential.credentialRef
     const secret = credentialRef ? await secretResolver.resolve(credentialRef) : null
-    // A connection requiring credentials is not a callable capability for a
-    // person without a usable one. This is particularly important for shared
-    // OAuth installs: another member must not even see a tool backed by
-    // somebody else's personal override, or a stale secret reference whose
-    // plaintext can no longer be resolved.
+    // Never advertise a credential-backed tool without this person's usable secret.
     if (
       !deepWater
       && mcpAuthRequiresCredential(
@@ -255,14 +255,9 @@ export const buildMcpToolset = async (
     ) {
       continue
     }
-    const userCredentialScopeId = !deepWater
-      && runScope.effectiveUserId
-      && (
-        credential.source === 'user_override'
-        || row.mcpInstance.scopeType === 'user'
-      )
-      ? runScope.effectiveUserId
-      : null
+    const userCredentialScopeId = personalMcpCredentialOwner({ managed: deepWater,
+      userId: runScope.effectiveUserId, scopeType: row.mcpInstance.scopeType,
+      credentialSource: credential.source, hasCredential: Boolean(credentialRef && secret) })
 
     try {
       // Merge + parse + apply auth once here so probe (API), the toolset, and
@@ -291,6 +286,7 @@ export const buildMcpToolset = async (
       catalogueRevision: row.mcpInstance.catalogueRevision ?? undefined,
       scopeType: row.mcpInstance.scopeType,
       scopeId: row.mcpInstance.scopeId,
+      personalCredentialOwnerUserId: userCredentialScopeId,
     })
     transportByExposedName.set(exposedName, {
       registryEntryId: row.id,
@@ -300,6 +296,8 @@ export const buildMcpToolset = async (
       firstParty: admission.kind === 'first_party' ? admission.provider : null,
       originalToolName,
       instanceId: row.mcpInstanceId,
+      scopeType: row.mcpInstance.scopeType,
+      scopeId: row.mcpInstance.scopeId,
       userCredentialScopeId,
     })
   }
@@ -369,7 +367,8 @@ export const buildMcpToolset = async (
       // checked again immediately before the external call.
       const { fresh, freshScope, exposed } = await loadFresh({ registryEntryId: target.registryEntryId,
         tool: target.originalToolName, fingerprint: target.fingerprint })
-      if (!exposed || !fresh?.mcpInstance) {
+      if (!exposed || !fresh?.mcpInstance || fresh.mcpInstance.scopeType !== target.scopeType
+        || fresh.mcpInstance.scopeId !== target.scopeId) {
         return { inputSummary, output: 'This connected operation changed or is no longer authorized. '
           + 'Open its capability guide again.', success: false }
       }
@@ -391,9 +390,14 @@ export const buildMcpToolset = async (
       ) && !secret) {
         return { inputSummary, output: 'This connected operation needs a current credential.', success: false }
       }
-      userCredentialScopeId = !target.deepWater && freshScope.effectiveUserId
-        && (credential.source === 'user_override' || fresh.mcpInstance.scopeType === 'user')
-        ? freshScope.effectiveUserId : null
+      userCredentialScopeId = personalMcpCredentialOwner({ managed: target.deepWater,
+        userId: freshScope.effectiveUserId, scopeType: fresh.mcpInstance.scopeType,
+        credentialSource: credential.source, hasCredential: Boolean(usedCredentialRef && secret) })
+      if (blocksPrivateMcpDestination({ agentKind: runtimeContext.agentKind,
+        consumedSources: options.consumedSources, ownerUserId: userCredentialScopeId })) {
+        return { inputSummary, output: 'This run used a private conversation, so it cannot write to that destination.',
+          success: false }
+      }
       sourceScope = { scopeType: fresh.mcpInstance.scopeType, scopeId: fresh.mcpInstance.scopeId }
       const freshInstanceTransport = fresh.mcpInstance.transportConfig
       const currentTransport = buildAuthorizedTransport({
@@ -412,8 +416,7 @@ export const buildMcpToolset = async (
           secret, instanceTransportConfig: freshInstanceTransport, firstPartyOptions: options.firstParty ?? {},
           dispatch: options.dispatchMcpTool, signal })
       }
-      // A launcher handoff turn belongs to its guard; every other DeepWater
-      // call to the run binder (N9.2). The two never see the same call.
+      // Launcher calls belong to the guard; other DeepWater calls to the binder.
       const guarded = target.deepWater && options.deepWaterHandoffGuard?.bound
         ? await options.deepWaterHandoffGuard.dispatchDeepWater(
             target.originalToolName,
@@ -436,10 +439,7 @@ export const buildMcpToolset = async (
               result: await dispatchTarget(toolCallId, args),
             }
       const { deliveryToken, result } = guarded
-      // A user-specific credential can make its tool result private even when
-      // the agent and destination are shared. Record this immediately before
-      // returning model-visible output; every view (main and delegate) shares
-      // this dispatch closure.
+      // Stamp personal output before every view (main and delegate) sees it.
       await recordMcpDisclosure()
       if (transportInvoked) {
         await recordMcpConnectorUsage(prisma, attribution, {

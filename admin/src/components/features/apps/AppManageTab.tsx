@@ -8,6 +8,7 @@ import { mcpInstanceToolsPath } from '../../../facades/tools/mcp-instance-tool-f
 import { useMcpToolRegistry, useSetToolRegistryStatus } from '../../../facades/tool-grants/hooks'
 import { Section } from '../../shared/PageBody'
 import { AppLockControl } from './AppLockControl'
+import { AppTransportControl } from './AppTransportControl'
 import { appIsManagedDeepCrm } from './app-detail-view'
 
 const linkClass = 'text-[color:var(--lnk)] hover:underline'
@@ -98,15 +99,22 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
  * (team-enablement.md → "The app page"); who holds which tool is the Agents
  * tab's. Lock is offered as for any managed entry, which refuses.
  */
-export const AppManageTab = ({ app }: { app: AppDetailRecord }) => (
+export const AppManageTab = ({ app, administers }: { app: AppDetailRecord; administers: boolean }) => (
   <div className="grid gap-6" data-testid="app-manage">
-    {appIsManagedDeepCrm(app) ? null : (
+    {app.canEditTransport ? (
+      <Section title={appText('manage.transportTitle')}>
+        <AppTransportControl app={app} />
+      </Section>
+    ) : null}
+    {!administers || appIsManagedDeepCrm(app) ? null : (
       <Section title={appText('manage.reviewCapabilities')}>
         <ReviewCapabilities app={app} />
       </Section>
     )}
-    <Section title={appText('manage.lock')}>
-      <AppLockControl app={app} />
-    </Section>
+    {administers ? (
+      <Section title={appText('manage.lock')}>
+        <AppLockControl app={app} />
+      </Section>
+    ) : null}
   </div>
 )

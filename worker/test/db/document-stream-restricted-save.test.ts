@@ -203,9 +203,11 @@ runDatabaseTest(
     assert.ok(saved.attachmentId)
     assert.deepEqual(
       published.map((event) => event.event),
-      ['stream.document.start'],
+      ['stream.document.start', 'stream.document.done'],
       'a restricted successful save must not publish document text or metadata',
     )
+    assert.deepEqual(published[1]?.data, { restricted: true, runId: run.id, sessionId: saved.id })
+    assert.equal(recorder.hasOpenSession(), false)
     assert.equal((published[0]?.data as { restricted?: boolean }).restricted, true)
 
     const mismatchedToolCallId = 'restricted-save-mismatch'

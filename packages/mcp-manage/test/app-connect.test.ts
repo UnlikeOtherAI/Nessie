@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { McpToolDescriptor } from '@nessie/mcp-client'
+import { McpAuthError, type McpToolDescriptor } from '@nessie/mcp-client'
 import {
   MCP_OAUTH_ERROR_CODES,
   McpOAuthError,
@@ -161,6 +161,53 @@ test('an OAuth server hands back an authorization URL instead of connecting', as
   // The state token is minted by `startOAuth`; connect neither invents nor
   // rewrites one.
   assert.ok(new URL(outcome.authorizationUrl).searchParams.get('state'))
+})
+
+test('a typed rejected OAuth credential starts sign-in on the same connection', async () => {
+  const { ctx, connection, updates } = makeAppConnectStub({
+    entry: oauthEntry(),
+    credentialRef: 'secret_old',
+    probe: { failWith: new McpAuthError('upstream token body', { statusCode: 401 }) },
+  })
+  ctx.secretResolver = { resolve: async () => 'old-token' }
+  const outcome = await runConnectHandshake(ctx, oauthEntry(), instanceRow())
+  assert.equal(outcome.status, 'authorize')
+  assert.equal(outcome.connectionId, 'instance-1')
+  assert.equal(connection()?.lifecycleState, 'error')
+  assert.equal(updates.length, 1)
+  assert.ok(!JSON.stringify(outcome).includes('upstream token body'))
+})
+
+test('a typed 403 denial does not become reauthorization or a network error', async () => {
+  const { ctx } = makeAppConnectStub({
+    entry: oauthEntry(),
+    credentialRef: 'secret_old',
+    probe: { failWith: new McpAuthError('upstream forbidden body', { statusCode: 403 }) },
+  })
+  ctx.secretResolver = { resolve: async () => 'old-token' }
+  await assert.rejects(runConnectHandshake(ctx, oauthEntry(), instanceRow()),
+    (error: unknown) => {
+      assert.ok(error instanceof AppConnectError)
+      assert.equal(error.code, APP_CONNECT_ERROR_CODES.SERVER_ACCESS_DENIED)
+      assert.equal(error.message,
+        'The app refused access. Check this account’s permissions, then try again.')
+      assert.ok(!error.message.includes('upstream forbidden body'))
+      return true
+    })
+})
+
+test('a registry 401 with no discoverable auth exits after one discovery', async () => {
+  const { ctx, discoveryUrls } = makeAppConnectStub({
+    appSource: 'mcp_registry',
+    discoverAuthMethod: 'none',
+    probe: { failWith: new McpAuthError('invalid_token body', { statusCode: 401 }) },
+  })
+  await assert.rejects(runConnectHandshake(ctx, {
+    id: 'entry-1', label: 'Acme', authMethod: 'none',
+    defaultTransportConfig: { transport: 'http', url: 'https://93.184.216.34/mcp' },
+  }, instanceRow()), (error: unknown) => error instanceof AppConnectError
+    && error.code === APP_CONNECT_ERROR_CODES.CONNECTION_FAILED)
+  assert.deepEqual(discoveryUrls, ['https://93.184.216.34/mcp'])
 })
 
 test('coming back from the provider leaves a connected account, not a spinner', async () => {

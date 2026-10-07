@@ -1,4 +1,5 @@
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
+import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 
 import { type PrismaClient } from '@prisma/client'
 import {
@@ -166,22 +167,27 @@ export const resolveMcpUserAccess = async (
   prisma: PrismaClient,
   organizationId: string,
   userId: string,
+  selectedTeamId?: string | null,
 ): Promise<McpUserAccess> => {
+  const scoped = selectedTeamId !== undefined
   const [membership, teams, channels, projects] = await Promise.all([
     prisma.organizationMember.findUnique({
       where: { organizationId_userId: { organizationId, userId } },
       select: { role: true, deactivatedAt: true },
     }),
     prisma.teamMember.findMany({
-      where: { userId, team: { project: { organizationId } } },
+      where: { userId, ...(scoped ? { teamId: selectedTeamId || { in: [] } } : {}),
+        team: { project: { organizationId } } },
       select: { teamId: true },
     }),
     prisma.channelMember.findMany({
-      where: { userId, channel: { organizationId } },
+      where: { userId, channel: { organizationId,
+        ...(scoped ? channelInTeamWhere(selectedTeamId || '') : {}) } },
       select: { channelId: true },
     }),
     prisma.projectMember.findMany({
-      where: { userId, project: { organizationId } },
+      where: { userId, project: { organizationId,
+        ...(scoped ? projectInTeamWhere(selectedTeamId || '') : {}) } },
       select: { projectId: true },
     }),
   ])

@@ -127,7 +127,13 @@ prisma.$transaction(async (tx) => {
   const boundedTime = Math.min(z.number().int().positive().parse(input.activeMs ?? 60000),
     budget.limits.maxActiveMs - used.activeMs - timeReserve)
   if (boundedOutput <= 0 || boundedTime <= 0 || used.calls + 1 + callReserve > budget.limits.maxCalls) {
-    const code = rootCapacityDenial(budget, Boolean(input.child))
+    const code = rootCapacityDenial(budget, Boolean(input.child), (settled) => {
+      const baseline = reservationUsage(settled)
+      return baseline.tokens + boundedInput + 1 + completionReserve <= budget.limits.maxTokens
+        && baseline.calls + 1 + callReserve <= budget.limits.maxCalls
+        && baseline.activeMs + 1 + timeReserve <= budget.limits.maxActiveMs
+        && baseline.toolCalls + (input.toolCalls ?? 0) <= budget.limits.maxToolCalls
+    })
     throw new GoalBudgetError(code,
       'The shared goal execution allowance is exhausted')
   }
@@ -138,7 +144,13 @@ prisma.$transaction(async (tx) => {
     || 1 + used.calls > budget.limits.maxCalls
     || amount.toolCalls + used.toolCalls > budget.limits.maxToolCalls
     || amount.activeMs + used.activeMs > budget.limits.maxActiveMs) {
-    const code = rootCapacityDenial(budget, Boolean(input.child))
+    const code = rootCapacityDenial(budget, Boolean(input.child), (settled) => {
+      const baseline = reservationUsage(settled)
+      return baseline.tokens + boundedInput + 1 + completionReserve <= budget.limits.maxTokens
+        && baseline.calls + 1 + callReserve <= budget.limits.maxCalls
+        && baseline.activeMs + 1 + timeReserve <= budget.limits.maxActiveMs
+        && baseline.toolCalls + amount.toolCalls <= budget.limits.maxToolCalls
+    })
     throw new GoalBudgetError(code,
       'The shared goal execution allowance is exhausted')
   }
@@ -214,8 +226,10 @@ prisma.$transaction(async (tx) => {
     orchestration: Boolean(previous.orchestration) }
   const used = budget.reservations.reduce((sum, r) => sum + r.toolCalls, 0)
   if (used + (input.child ? 1 : 0) >= budget.limits.maxToolCalls) {
-    const code = input.child && used < budget.limits.maxToolCalls ? 'GOAL_CHILD_CAPACITY'
-      : rootCapacityDenial(budget, false) === 'GOAL_CAPACITY_HELD' ? 'GOAL_CAPACITY_HELD' : 'GOAL_TOOL_LIMIT'
+    const held = rootCapacityDenial(budget, Boolean(input.child), (settled) =>
+      reservationUsage(settled).toolCalls + (input.child ? 1 : 0) < budget.limits.maxToolCalls) === 'GOAL_CAPACITY_HELD'
+    const code = held ? 'GOAL_CAPACITY_HELD'
+      : input.child && used < budget.limits.maxToolCalls ? 'GOAL_CHILD_CAPACITY' : 'GOAL_TOOL_LIMIT'
     throw new GoalBudgetError(code, 'The shared goal tool allowance is exhausted')
   }
   const orchestration = Boolean(input.orchestration)
@@ -224,7 +238,8 @@ prisma.$transaction(async (tx) => {
   const activeMs = orchestration ? 0 : Math.min(z.number().int().positive().parse(input.activeMs ?? 60000),
     budget.limits.maxActiveMs - activeUsed - completionReserve)
   if (!orchestration && activeMs <= 0) {
-    const code = rootCapacityDenial(budget, Boolean(input.child))
+    const code = rootCapacityDenial(budget, Boolean(input.child), (settled) =>
+      reservationUsage(settled).activeMs + 1 + completionReserve <= budget.limits.maxActiveMs)
     throw new GoalBudgetError(code, 'The shared root active execution allowance is exhausted')
   }
   budget.reservations.push({ invocationId, state: 'reserved', tokens: 0, calls: 0, toolCalls: 1, activeMs,
@@ -264,10 +279,20 @@ export const goalBudgetBlocker = (raw: unknown): string | null => {
     ? 'The shared goal execution allowance is exhausted' : null
 }
 
-const rootCapacityDenial = (budget: GoalBudgetState, child: boolean): string => {
+export const goalBudgetHasUnknownUsage = (raw: unknown): boolean =>
+  Budget.parse(raw).reservations.some((reservation) => reservation.state === 'unknown')
+
+const reservationUsage = (reservations: GoalBudgetState['reservations']) => reservations.reduce((total, row) => ({
+  tokens: total.tokens + row.tokens, calls: total.calls + row.calls,
+  toolCalls: total.toolCalls + row.toolCalls, activeMs: total.activeMs + row.activeMs,
+}), { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 })
+
+const rootCapacityDenial = (budget: GoalBudgetState, child: boolean,
+  fitsWithoutReserved?: (settled: GoalBudgetState['reservations']) => boolean): string => {
+  const settled = budget.reservations.filter((r) => r.state !== 'reserved')
+  if (settled.length !== budget.reservations.length && (fitsWithoutReserved
+    ? fitsWithoutReserved(settled) : !goalBudgetBlocker({ ...budget, reservations: settled }))) return 'GOAL_CAPACITY_HELD'
   if (child && !goalBudgetBlocker(budget)) return 'GOAL_CHILD_CAPACITY'
-  if (budget.reservations.some((r) => r.state === 'reserved') && !goalBudgetBlocker({ ...budget,
-    reservations: budget.reservations.filter((r) => r.state !== 'reserved') })) return 'GOAL_CAPACITY_HELD'
   return 'GOAL_BUDGET_EXHAUSTED'
 }
 

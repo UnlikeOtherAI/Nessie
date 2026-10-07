@@ -243,6 +243,9 @@ export const loadConversation = async (
       id: message.id,
       contextSourceReceipts: turnReceipts.get(message.id),
       role: message.role,
+      applicationNotice: message.role === 'assistant' && typeof message.metadata === 'object'
+        && message.metadata !== null && !Array.isArray(message.metadata)
+        && 'orchestrationNotice' in message.metadata,
       authorAgentId: message.agentId,
       authorAgentName: message.agent?.name ?? null,
       ...notesOf(message.id),

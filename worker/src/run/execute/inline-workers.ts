@@ -3,6 +3,7 @@ import {
   type BuiltinToolDefinition,
   type InvocationRecord,
 } from '@nessie/runtime'
+import { GoalBudgetError } from '@nessie/team-admin'
 import { runDelegate, type DelegateExecuteContext } from '../delegate.js'
 import { runHistoryLookup } from '../history-lookup.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS } from '../inline-worker-policy.js'
@@ -65,43 +66,57 @@ export const createInlineWorkerExecutor = (input: {
     const localPrograms = input.executorToolset ? await createLocalProgramRun({
       catalog, toolset: input.executorToolset, selectedOperationIds: input.selectedOperationIds,
     }) : undefined
-    const result = name === HISTORY_LOOKUP_TOOL_ID
-      ? await runHistoryLookup(args, {
-        workerContext,
-        contextWindowTokens: input.contextWindowTokens,
-        signal,
-        wrapToolCall: input.wrapToolCall,
-        authorizeSubAgentTool: input.authorize(new Set()),
-        channelId: typeof args['channelId'] === 'string' && args['channelId'].trim()
-          ? args['channelId'].trim() : input.channelId,
-        definitions: input.definitions,
-        executeBuiltinTool: (tool, values, id, actor, signal, expiresBy) =>
-          input.builtin.execute(tool, values, actor, id, { signal, expiresBy }),
-        runInference: input.inference.runWorker,
-      })
-      : await runDelegate(args, {
-        workerContext,
-        contextWindowTokens: input.contextWindowTokens,
-        signal,
-        wrapToolCall: input.wrapToolCall,
-        catalog, localPrograms,
-        executorToolset: input.executorToolset,
-        executeExecutorTool: input.executeExecutorTool,
-        mcpToolset: input.mcpToolset,
-        recordMcpGuidePage: input.recordMcpGuidePage,
-        recordMcpLoadedSources: input.recordMcpLoadedSources,
-        onToolStep: input.onToolStep,
-        runInference: input.inference.runWorker,
-        authorizeSubAgentTool: input.authorize(mcpNames),
-        executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved, gmailDraftSendStandingAuthorized,
-          signal, expiresBy) =>
-          input.builtin.execute(tool, values, actor, id, {
-              gmailDraftSendApproved, gmailDraftSendStandingAuthorized, signal, expiresBy,
-            }),
-        builtinNames: new Set(definitions.map((definition) => definition.id)),
-      })
-    input.invocationSink.push(...result.invocations)
-    return { inputSummary: result.inputSummary, output: result.output, success: result.success,
-      ...(result.workerEvidence ? { workerEvidence: result.workerEvidence } : {}) }
+    try {
+      const result = name === HISTORY_LOOKUP_TOOL_ID
+        ? await runHistoryLookup(args, {
+          workerContext,
+          contextWindowTokens: input.contextWindowTokens,
+          signal,
+          wrapToolCall: input.wrapToolCall,
+          authorizeSubAgentTool: input.authorize(new Set()),
+          channelId: typeof args['channelId'] === 'string' && args['channelId'].trim()
+            ? args['channelId'].trim() : input.channelId,
+          definitions: input.definitions,
+          executeBuiltinTool: (tool, values, id, actor, signal, expiresBy) =>
+            input.builtin.execute(tool, values, actor, id, { signal, expiresBy }),
+          runInference: input.inference.runWorker,
+        })
+        : await runDelegate(args, {
+          workerContext,
+          contextWindowTokens: input.contextWindowTokens,
+          signal,
+          wrapToolCall: input.wrapToolCall,
+          catalog, localPrograms,
+          executorToolset: input.executorToolset,
+          executeExecutorTool: input.executeExecutorTool,
+          mcpToolset: input.mcpToolset,
+          recordMcpGuidePage: input.recordMcpGuidePage,
+          recordMcpLoadedSources: input.recordMcpLoadedSources,
+          onToolStep: input.onToolStep,
+          runInference: input.inference.runWorker,
+          authorizeSubAgentTool: input.authorize(mcpNames),
+          executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved, gmailDraftSendStandingAuthorized,
+            signal, expiresBy) =>
+            input.builtin.execute(tool, values, actor, id, {
+                gmailDraftSendApproved, gmailDraftSendStandingAuthorized, signal, expiresBy,
+              }),
+          builtinNames: new Set(definitions.map((definition) => definition.id)),
+        })
+      input.invocationSink.push(...result.invocations)
+      return { inputSummary: result.inputSummary, output: result.output, success: result.success,
+        ...(result.workerEvidence ? { workerEvidence: result.workerEvidence } : {}) }
+    } catch (error) {
+      // A later child admission can fail after earlier turns were already
+      // metered. Keep those observed invocations in the parent run's spend;
+      // the root reservations remain authoritative independently.
+      input.invocationSink.push(...workerContext.invocationSink)
+      if (!(error instanceof GoalBudgetError) || !['GOAL_CHILD_CAPACITY', 'GOAL_CAPACITY_HELD'].includes(error.code)) {
+        throw error
+      }
+      return { inputSummary: summarizeToolInput(args), success: false,
+        output: error.code === 'GOAL_CAPACITY_HELD'
+          ? 'This helper could not start before another helper released its reserved capacity.'
+          : 'The shared allowance has too little remaining capacity for this helper.' }
+    }
   }
 }

@@ -34,8 +34,11 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
       activeMs: reservation.orchestration ? 0 : Date.now() - startedAt })
     return result
   } catch (error) {
-    // Cancellation of a client wait is not proof of external effect completion.
-    await settleRootToolCall(prisma, { ...input, status: 'unknown',
+    // An inline orchestrator spends exactly its one outer tool call. Nested
+    // inference and effects have their own reservations, including unknown
+    // liabilities; a rejected child admission cannot make this outer call
+    // unknown or poison already admitted siblings.
+    await settleRootToolCall(prisma, { ...input, status: reservation.orchestration ? 'confirmed' : 'unknown',
       activeMs: reservation.orchestration ? 0 : Date.now() - startedAt })
     throw error
   } finally {

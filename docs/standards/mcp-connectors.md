@@ -9,6 +9,9 @@ file is the rule**.
   credentials, secret store, library, discovery, OAuth) lives in
   `@nessie/mcp-manage` and is shared by the API routes and the worker's
   personal-assistant `connector_*` tools — do not fork it into either side.
+  Custom-app HTTP/SSE correction follows the same owner/admin catalogue gate,
+  keeps the existing endpoint and headers server-side, and rechecks the
+  resulting URL with the shared SSRF guard; see [the App Store](app-store.md).
   Scope rules: owners manage all install scopes, admins the shared scopes,
   members their own user scope; user-scope tools auto-activate and surface only
   in runs the installing user requested — there any agent they talk to (their
@@ -57,8 +60,26 @@ file is the rule**.
   credential use. Unattended runs without a live requester use only their
   bound channel/team/project plus organization/system installs under their
   agent grants. A cross-scope result
-  adds its source scope to the run’s disclosure basis. Loading a schema never
-  creates a grant.
+  adds its source scope to the run’s disclosure basis. A shared agent with
+  private context may call a personal credential only when every private source
+  was authored by that credential’s owner; current account, scope and tool
+  authority are rechecked before dispatch. Shared credentials retain the
+  private-context refusal, including tools labelled read-only.
+  The credential resolver also pins the admitted instance scope on its own
+  fresh read: a scope change between registry and credential reads is refused,
+  so a shared default cannot inherit an earlier personal-destination label.
+  Loading a schema never creates a grant. The focused worker gate is `test:app-recovery` through
+  Turbo with `DATABASE_URL` exported; it includes personal destination changes,
+  source-author refusals and the existing managed DeepWater private boundary.
+  Run setup supplies the channel's owning team, including system homes. Live
+  requester memberships are intersected with that team; project and channel
+  memberships use the canonical owning-team predicates. Being a member of
+  several teams never exposes a sibling team's connector in this run. A
+  person's user-scoped connection still follows its requester as before.
+  Unattended runs prove the bound room and ambient bound project belong to the
+  run's owning team before admitting either scope; a mismatched room admits
+  no team, project or channel connector. An ambient sibling project is never
+  treated as configured authority.
   External-agent products (e.g. DeepSignal) run as a per-user DM channel with
   `Agent.executionMode = external_mcp` — turns proxy straight to the product's
   MCP endpoint with **no Nessie inference**. Load-bearing invariants: the

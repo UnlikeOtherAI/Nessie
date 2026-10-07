@@ -163,6 +163,7 @@ export const ChannelOverlays = ({
   <>
     {replyThread.openRootMessageId && activeChannel ? (
       <ThreadReplyPanel
+        key={`${replyThread.activeThreadId}:${replyThread.openRootMessageId}`}
         activeChannel={activeChannel}
         agentMap={agentMap}
         channelUsers={channelUsers}

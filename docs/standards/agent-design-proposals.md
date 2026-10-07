@@ -95,6 +95,10 @@ to chat for full discovery. Neither draft is a saved team revision.
 
 Accept, Edit and Decline use the ordinary card press and real user response.
 There is no new proposal table, approval lifecycle or execution engine.
+The Designer posts the proposal with `wait: true` and stops for that response.
+A pending proposal is not acceptance, including when the person asked to retry
+an earlier interrupted request. After acceptance it checks which setup this
+request already created and reuses it, so a recovery does not create duplicates.
 Presenting or expanding a proposal creates no agents, grants, connections,
 imports or schedules. The Designer rechecks current access and relevant setup
 after acceptance, then uses normal authorized configuration tools for the

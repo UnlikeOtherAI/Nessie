@@ -29,8 +29,9 @@ import { appIconIsResolvable } from './app-icon-resolve.js'
  * Two independent guarantees keep a secret out of `/api/apps`, because one is
  * a habit and two is a rule:
  *
- * 1. `STORE_CATALOG_SELECT` is the only column list a store read may use. It
- *    names no `authConfig`, `defaultTransportConfig`, `sourceUrl`,
+ * 1. `STORE_CATALOG_SELECT` is the store's content column list. The custom
+ *    app Manage decision separately reads only owner, organisation and source.
+ *    Neither read names `authConfig`, `defaultTransportConfig`, `sourceUrl`,
  *    `signature`, or credential-bearing field. It retains `iconUrl` solely as
  *    a private "one declared icon exists" signal for lazy local resolution.
  * 2. Every record below is assembled field by field. Nothing spreads a row, so
@@ -258,6 +259,7 @@ export const presentLockedApp = (
 })
 
 export type AppDetailContext = AppPresentationContext & {
+  canEditTransport: boolean
   agentsWithAccess: AppAgentAccessRecord[]
   capabilities: AppCapabilities
   connections: AppConnectionSummaryRecord[]
@@ -291,6 +293,7 @@ export const presentAppDetail = (
   context: AppDetailContext,
 ): AppDetailRecord => ({
   ...presentAppSummary(row, context),
+  canEditTransport: context.canEditTransport,
   longDescription: row.longDescription,
   websiteUrl: sanitizeHttpUrl(row.websiteUrl),
   documentationUrl: sanitizeHttpUrl(row.documentationUrl),

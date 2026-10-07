@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { useCloneAgent, useStartAgentConversation } from '../../../../facades/agents/hooks'
+import { useCloneAgent } from '../../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useToasts } from '../../../../providers/ToastProvider'
@@ -9,7 +9,7 @@ import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { useAgentStorePublication } from '../../../../facades/agent-store/publish-hooks'
 import { agentPublishHref } from '../../agent-store/agent-store-view'
-import { conversationPath } from '../conversations/AgentConversationList'
+import { useAgentDmDoorway } from '../../../../facades/channels/dm-navigation'
 import { AgentAvatarQuickEdit, type AgentAvatarContext } from '../AgentAvatarQuickEdit'
 import { AgentIdentityBlock } from '../AgentIdentityBlock'
 import { agentOwnershipLabel } from '../AgentOwnershipState'
@@ -44,7 +44,7 @@ export const AgentPageHeader = ({
   const navigate = useNavigate()
   const viewer = useAgentEditViewer()
   const { pushToast } = useToasts()
-  const startConversation = useStartAgentConversation()
+  const conversationDoorway = useAgentDmDoorway()
   const cloneAgent = useCloneAgent()
   const home = privateAgentHomeChannelId(agent)
   // Only somebody who manages the agent is offered the store; nobody else's page asks.
@@ -64,13 +64,10 @@ export const AgentPageHeader = ({
       void navigate(`/channels/${home}`)
       return
     }
-    startConversation.mutate({ agentId: agent.id }, {
-      onError: (error) => pushToast({
-        body: formErrorMessage(error, t('header.openConversationFailed')),
-        title: t('header.noConversationOpened'),
-      }),
-      onSuccess: (result) => void navigate(conversationPath(result.conversation)),
-    })
+    conversationDoorway.open(agent.id, (error) => pushToast({
+      body: formErrorMessage(error, t('header.openConversationFailed')),
+      title: t('header.noConversationOpened'),
+    }))
   }
   const copyAgent = () => {
     cloneAgent.mutate(agent.id, {
@@ -103,7 +100,7 @@ export const AgentPageHeader = ({
       ...(notPublishableTitle ? { title: notPublishableTitle } : {}),
     } satisfies PageHeaderAction] : []),
     ...(!builtIn || agent.dmAddressable ? [{
-      disabled: startConversation.isPending,
+      disabled: conversationDoorway.isPending,
       id: 'open-conversation',
       label: t('header.openConversation'),
       onSelect: openConversation,

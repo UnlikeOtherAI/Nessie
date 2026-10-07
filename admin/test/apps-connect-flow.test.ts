@@ -357,9 +357,17 @@ test('an unreachable server is the listing, never the named company', () => {
   assert.match(fallback.message, /^Acme Docs didn’t accept the sign-in\./)
 })
 
+test('a provider access denial is distinct from a connection outage', () => {
+  const presentation = connectErrorPresentation('SERVER_ACCESS_DENIED', { appName: 'Linear' })
+  assert.match(presentation.message, /refused access/)
+  assert.match(presentation.message, /permissions/)
+  assert.doesNotMatch(presentation.message, /reach|saved/)
+})
+
 test('every code has a sentence with a next action and a tone', () => {
   const codes = [
-    'AUTH_CANCELLED', 'AUTH_EXPIRED', 'AUTH_FAILED', 'SERVER_UNREACHABLE', 'SERVER_INVALID',
+    'AUTH_CANCELLED', 'AUTH_EXPIRED', 'AUTH_FAILED', 'SERVER_UNREACHABLE',
+    'SERVER_ACCESS_DENIED', 'SERVER_INVALID',
     'MCP_INITIALIZATION_FAILED', 'CAPABILITY_DISCOVERY_FAILED', 'OAUTH_DISCOVERY_FAILED',
     'CLIENT_APPROVAL_REQUIRED', 'CLIENT_REGISTRATION_FAILED', 'CONNECTION_FAILED',
   ] as const

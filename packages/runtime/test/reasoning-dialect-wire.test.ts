@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { createModelClient } from '../src/model.js'
 import { createConnectorRegistry } from '../src/inference/connectors/registry.js'
+import { mapMessagesToOpenAi } from '../src/inference/connectors/openai-chat-protocol.js'
 import {
   applyReasoningDialect,
   resolveReasoningDialect,
@@ -72,6 +73,14 @@ const turnWithReasoning: ProviderMessage[] = [
 
 const assistantOnWire = (body: Record<string, unknown>): Record<string, unknown> =>
   (body.messages as Record<string, unknown>[]).find((m) => m.role === 'assistant')!
+
+test('historical assistant provenance leaves ordinary OpenAI mapping unchanged', () => {
+  const [mapped] = mapMessagesToOpenAi([{ role: 'assistant', content: 'Earlier reply.',
+    historicalContext: 'assistant' }])
+  assert.equal(mapped?.role, 'assistant')
+  assert.equal(mapped?.content, 'Earlier reply.')
+  assert.equal('historicalContext' in mapped!, false)
+})
 
 test('the dialect is resolved from the provider and the Ledger service id only', () => {
   assert.equal(resolveReasoningDialect({ provider: 'deepseek' }), 'deepseek')
