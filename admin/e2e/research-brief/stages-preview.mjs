@@ -22,7 +22,12 @@ try {
       page.on('pageerror', (error) => errors.push(error.message))
       await page.goto(`${ADMIN_URL}/e2e/research-brief/index.html?stagePreview=${state}`)
       const card = page.getByTestId('research-stage-preview')
-      await card.waitFor()
+      try {
+        await card.waitFor()
+      } catch (error) {
+        await page.screenshot({ path: resolve(shots, `render-failed-${width}.png`) })
+        throw new Error(`Preview did not render: ${errors.join('; ') || await page.locator('body').innerText()}`, { cause: error })
+      }
       const rows = card.locator('[data-stage]')
       assert.equal(await rows.count(), state === 'summary-only' ? 3 : 4)
       assert.equal(await card.locator('[data-state="active"]').count(),
