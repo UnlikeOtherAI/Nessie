@@ -225,9 +225,11 @@ the actual queue retry, no new dispatch or ledger change while held, observed
 response settlement, same-root continuation and no repeated first inference or
 spawned tool. A lost-response case retains unknown liability and refuses new
 inference. All 18 focused crash/checkpoint/root-tool database cases passed with
-zero skips on Minis. Runtime accounting and provider history logic are unchanged
-by this fixture correction; its remaining static gate and integrated CI are
-separate requirements. The older API access failure at `9245ca0e9` predates the
+zero skips on Minis; 96 worker build/lint/typecheck tasks also passed at that
+revision. The final `c5a51e039` fixture cleanup additionally removes only its
+own completion-followup jobs by exact source thread. Runtime accounting and
+provider history logic are unchanged by these fixture corrections; final
+cleanup verification and integrated CI remain separate requirements. The older API access failure at `9245ca0e9` predates the
 already integrated `f89ee5b20` repair and is not a fresh regression.
 
 Independent review of `0bc782493` found no additional high-severity cross-change
