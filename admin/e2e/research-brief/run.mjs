@@ -19,7 +19,9 @@ import {
   walkResearchPages,
   walkStartAgain,
 } from './steps.mjs'
-import { walkAgentBriefSignIn, walkLostNewBrief, walkNotReadyNewBrief, walkOutdatedTeam } from './steps-recovery.mjs'
+import {
+  walkAgentBriefSignIn, walkDiscardAlreadyFailed, walkLostNewBrief, walkNotReadyNewBrief, walkOutdatedTeam,
+} from './steps-recovery.mjs'
 import { walkHeroCancelRefused, walkHeroCancelUnseen, walkReadinessUnread } from './steps-hero.mjs'
 import {
   walkCancelEndsReplying,
@@ -220,6 +222,10 @@ try {
   await cancelledPlanner.setViewportSize({ height: 1000, width: 1280 })
   await walkCancelEndsReplying(cancelledPlanner, snap, 'desktop')
   await cancelledPlanner.close()
+  const failedDiscard = await open(desktop, 'brief=opening-failed')
+  await failedDiscard.setViewportSize({ height: 1000, width: 1280 })
+  await walkDiscardAlreadyFailed(failedDiscard, snap, 'desktop')
+  await failedDiscard.close()
 
   // 09 — an agent's brief: read-only for its requester, who may only discard it.
   const agentPage = await open(desktop)
@@ -426,6 +432,9 @@ try {
   const cancelledPhone = await open(phone)
   await walkCancelEndsReplying(cancelledPhone, snap, 'phone')
   await cancelledPhone.close()
+  const failedDiscardPhone = await open(phone, 'brief=opening-failed')
+  await walkDiscardAlreadyFailed(failedDiscardPhone, snap, 'phone')
+  await failedDiscardPhone.close()
   await phone.close()
 
   await desktop.close()

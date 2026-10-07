@@ -9,9 +9,34 @@ import assert from 'node:assert/strict'
 
 const RUNS = '/api/integrations/products/deep-water/research-runs'
 const AGENT_DRAFT = '50000000-0000-4000-8000-000000000002'
+const DRAFT = '50000000-0000-4000-8000-000000000001'
 
 const posts = (page, path) => page.evaluate((target) =>
   window.__research.calls.filter((call) => call.method === 'POST' && call.path === target), path)
+
+/** Discard returns an already failed job: the existing dialog shows its terminal outcome at once. */
+export const walkDiscardAlreadyFailed = async (page, snap, viewport) => {
+  const card = page.locator(`[data-card="${DRAFT}"]`)
+  await card.getByRole('button', { name: 'Continue the brief' }).click()
+  const dialog = page.getByTestId('research-brief-dialog')
+  await dialog.getByText('DeepWater’s research planner couldn’t answer.', { exact: true }).waitFor()
+  await snap(page, `27-failed-planner-before-discard-${viewport}.png`)
+  await dialog.getByRole('button', { name: 'Discard brief' }).click()
+  await dialog.getByRole('group', { name: 'Discard brief' }).getByRole('button', { name: 'Discard' }).click()
+  await dialog.getByTestId('research-brief-cancelling').waitFor()
+  await page.evaluate((id) => window.__research.cancelAlreadyFailed(id), DRAFT)
+  await dialog.getByRole('button', { name: 'Start again' }).waitFor()
+  assert.equal(await dialog.getByTestId('research-brief-cancelling').count(), 0)
+  assert.equal(await dialog.getByTestId('research-brief-replying').count(), 0)
+  assert.equal(await dialog.getByRole('button', { name: 'Discard brief' }).count(), 0)
+  assert.equal(await dialog.getByRole('textbox').count(), 0)
+  assert.equal((await posts(page, `${RUNS}/${DRAFT}/cancel`)).length, 1)
+  await snap(page, `28-failed-planner-after-discard-${viewport}.png`)
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await card.getByRole('button', { name: 'View brief' }).click()
+  await dialog.getByRole('button', { name: 'Start again' }).waitFor()
+  assert.equal(await dialog.getByRole('button', { name: 'Discard brief' }).count(), 0)
+}
 
 /**
  * Opening a brief whose answer was lost after the brief was opened: the form

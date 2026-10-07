@@ -105,7 +105,7 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
 
 DeepWater brief origins, actions, visibility and delivery use the focused
-`DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
+`DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api --filter=@nessie/worker`
 gate, with the hosted-mode test encryption ring exported as described in
 [testing](docs/standards/testing.md); see [DeepWater](docs/standards/deepwater.md).
 

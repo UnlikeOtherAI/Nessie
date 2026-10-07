@@ -87,6 +87,34 @@ withActionFixture('a person cancels their own brief as themselves, and it is the
   assert.deepEqual(await cancelAudits(fixture), [], 'a requester cancelling their own brief is not an owner\'s act')
 })
 
+withActionFixture('discard of an already failed brief delivers its failure immediately and once', async (fixture) => {
+  const { run, rs } = await fixture.openBrief()
+  const cancel = await fixture.begin(run, { kind: 'cancel' })
+  // Ledger has already ended the job before Discard arrives; cancellation
+  // returns that terminal answer rather than changing its reason or status.
+  fixture.ledger.answer('research_cancel', { id: rs, status: 'failed', title: null, error_code: 'billing_configuration' })
+  await fixture.perform(cancel)
+  const after = await fixture.read(run.id)
+  assert.equal(after.status, 'failed', 'no watch or delayed reconciliation is needed')
+  assert.equal(after.failureCode, 'billing_configuration')
+  assert.ok(after.completedAt)
+  assert.ok(after.deliveredAt)
+  assert.equal(after.scopeState?.pendingAction, null)
+  assert.equal(after.launchedAt, null, 'a pre-launch failure never announces a launch')
+  assert.equal(after.cardMessageId, null, 'the private brief is not posted in the shared origin room')
+  assert.equal(viewOf(after).viewer.canCancel, false)
+  const notices = await fixture.prisma.message.findMany({ where: { threadId: fixture.ids.assistantThread } })
+  assert.equal(notices.length, 1, 'the canonical delivery addresses the requester privately')
+  assert.equal(after.resultMessageId, notices[0]?.id)
+  assert.equal(await fixture.prisma.userAlert.count({ where: { messageId: after.resultMessageId ?? '' } }), 1)
+  assert.ok(fixture.realtime.published.some((event) => event.event === 'integration.run.updated'))
+
+  await fixture.perform(cancel)
+  assert.equal(fixture.ledger.calls.length, 1, 'a redelivered action makes no second Ledger call')
+  assert.equal(await fixture.prisma.message.count({ where: { threadId: fixture.ids.assistantThread } }), 1)
+  assert.equal((await fixture.read(run.id)).deliveredAt?.toISOString(), after.deliveredAt?.toISOString())
+})
+
 withActionFixture('an owner cancels someone else\'s research with their own identity, audited once Ledger agrees', async (fixture) => {
   const { run, rs } = await fixture.openBrief()
   const { owner, identity, actor } = await addOwner(fixture, rs)

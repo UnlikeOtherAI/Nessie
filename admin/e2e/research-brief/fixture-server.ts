@@ -309,6 +309,16 @@ export const createFixtureServer = (queryClient: QueryClient) => {
       }
       announce(id)
     },
+    /** Discard reaches a Ledger job that had already failed; its failure is delivered immediately. */
+    cancelAlreadyFailed: (id: string) => {
+      updateBrief(id, (brief) => ({
+        ...brief, pendingAction: null, status: 'failed',
+        failure: { code: 'billing_configuration', message: 'DeepWater stopped before the research finished.' },
+        delivery: { ...brief.delivery, state: 'delivered' },
+        viewer: { ...brief.viewer, canCancel: false, canEdit: false, canStart: false },
+      }))
+      announce(id)
+    },
     /** DeepWater could not be asked to stop a research whose cancel was accepted: it stays open, and says why. */
     cancelRefused: (id: string) => {
       const view = runs.get(id)

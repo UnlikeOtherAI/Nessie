@@ -457,7 +457,12 @@ connector, and the same projection applies every answer.
   system component, tool-call id `brief:<runId>:<actionId>`. The answer goes
   through the shared projection with the action's own id; a successful action
   renews the requester's captured identity and lifts a changed-sign-in block
-  (`refreshDeepWaterRunIdentity`). Ledger's refusal ends the action with the
+  (`refreshDeepWaterRunIdentity`). A terminal answer immediately enters the
+  canonical delivery claim after that projection commits, including Discard
+  returning a job that had already failed. Its existing failure is preserved;
+  it is never rewritten as cancelled or left drafting until the idle watch.
+  Delivery's private notice, alert and terminal state still commit together,
+  and a replay cannot deliver twice. Ledger's refusal ends the action with the
   dialog's code (`busy`, `revision_conflict`, `not_ready`, `brief_limit`,
   `message_limit`, `budget_exceeded`, `forbidden`, `not_drafting`, `rejected`);
   a refused opening fails the brief (it never existed); a `scope_*` refusal of a

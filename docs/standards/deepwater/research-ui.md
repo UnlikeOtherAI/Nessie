@@ -184,7 +184,11 @@ the screen it goes to that conversation, which opens the brief itself.
   `pnpm --filter @nessie/admin test:e2e:research-brief` walks every state over
   a stubbed client — including a running card moving with each progress frame
   and the dialog leaving "replying" as its turn lands, with no request between
-  two frames; `test:e2e:research-brief-real` walks the same doorways
+  two frames. Desktop and phone coverage also discards a brief whose Ledger
+  job already failed: the terminal failure arrives immediately, Discarding
+  ends, editing disappears, and reopening keeps the failure. These rendered
+  fixtures complement the worker's PostgreSQL delivery regression;
+  `test:e2e:research-brief-real` walks the same doorways
   against the real API, worker and database, with Ledger's answers applied
   through the watch's own projection and announcer, because the pinned egress
   cannot reach a loopback Ledger or UOA; DeepWater's push is played on the

@@ -43,6 +43,7 @@ import {
   type DeepWaterCancelOutcome,
 } from './deepwater-cancel-outcome.js'
 import { ensureDeepWaterResearchCard } from './deepwater-messages.js'
+import { deliverDeepWaterResearch } from './deepwater-delivery.js'
 import type { DeepWaterWatchDeps } from './deepwater-watch.js'
 
 /**
@@ -138,8 +139,8 @@ const applyAnswer = async (
   deps: DeepWaterWatchDeps,
   payload: DeepWaterBriefActionJobPayload,
   apply: (tx: Prisma.TransactionClient, announce: DeepWaterAnnouncements) => Promise<DeepWaterProjectionOutcome>,
-): Promise<DeepWaterProjectionOutcome> =>
-  runDeepWaterTransaction(deps, async (tx, announce) => {
+): Promise<DeepWaterProjectionOutcome> => {
+  const outcome = await runDeepWaterTransaction(deps, async (tx, announce) => {
     const outcome = await apply(tx, announce)
     if (payload.actor.role === 'requester') {
       const renewed = await refreshDeepWaterRunIdentity(tx, {
@@ -152,6 +153,18 @@ const applyAnswer = async (
     if (outcome.applied && outcome.changed) announce.run(outcome.run)
     return outcome
   })
+  // A terminal answer already settles the research. Deliver through the
+  // canonical claim now, rather than leaving an idle brief for the watch's
+  // ten-minute backoff. The projection and its identity renewal commit first.
+  if (outcome.applied && outcome.ledgerTerminal) {
+    await deliverDeepWaterResearch(deps, {
+      organizationId: payload.organizationId,
+      runId: payload.runId,
+      terminal: outcome.ledgerTerminal,
+    })
+  }
+  return outcome
+}
 
 const applySuccess = async (
   deps: DeepWaterWatchDeps,
@@ -198,8 +211,8 @@ const applySuccess = async (
   if (!parsed.success) return malformed(deps, run, payload, 'the cancel answer is outside the contract')
   const outcome = await applyAnswer(deps, payload, (tx) =>
     applyDeepWaterStatusRead(tx, { ...target, status: parsed.data }))
-  // A research that finished before the cancel reached it is delivered by the
-  // watch, which the read rescheduled; nothing here posts its result.
+  // If research finished before the cancel reached it, applyAnswer delivered
+  // its actual terminal outcome rather than replacing it with cancellation.
   log(run, payload, outcome.applied ? `cancel answered ${parsed.data.status}` : `not applied (${outcome.reason})`)
 }
 
