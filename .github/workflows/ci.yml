@@ -261,9 +261,22 @@ jobs:
         id: scope
         run: node scripts/ci-scope.mjs
 
+      # The app image compiles the 36 packages every other job compiles. Its
+      # build reaches the cache those jobs share through the runner's own
+      # network, which is where that cache's server listens. The nightly run
+      # is not given it, so once a day the image is built from nothing.
+      - name: Share Turbo's cache
+        id: turbo
+        if: >-
+          matrix.name == 'app' && github.event_name != 'schedule'
+          && steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+
       - name: Set up Buildx
         if: steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
         uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: network=host
 
       - name: Build ${{ matrix.name }} image
         if: steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
@@ -274,14 +287,19 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           push: false
+          network: host
+          allow: network.host
           tags: nessie-ci-${{ matrix.name }}:${{ github.sha }}
           labels: org.opencontainers.image.revision=${{ github.sha }}
           outputs: type=docker,dest=${{ runner.temp }}/image.tar
           build-args: |
             ${{ matrix.build-args }}
             VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
+            ${{ steps.turbo.outcome == 'success' && format('TURBO_API={0}', env.TURBO_API) || '' }}
+            ${{ steps.turbo.outcome == 'success' && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
           secrets: |
             "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
+            ${{ steps.turbo.outcome == 'success' && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: ${{ github.ref == 'refs/heads/main' && format('type=gha,mode=max,scope={0}', matrix.name) || '' }}
 
