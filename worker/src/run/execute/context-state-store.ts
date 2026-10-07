@@ -23,7 +23,8 @@ export type StoredContextView = {
   goalRevision?: number
   manifest: ContextManifest
   sourceReceipts: ContextSourceReceipt[]
-  spanSources?: Array<{ source: ContextSource; dependencies: ContextSource[]; evidenceRef: string; length: number }>
+  spanSources?: Array<{ source: ContextSource; dependencies: ContextSource[]; evidenceRef: string;
+    length: number; format?: 'json' }>
   priorProjection?: { hash: string; length: number }
   appliedEdits?: Record<string, { hash: string; revision: number }>
 }

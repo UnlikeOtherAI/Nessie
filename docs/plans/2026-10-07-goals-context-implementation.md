@@ -9,7 +9,9 @@ not delivered. Goals and context strategy are independent mechanisms.
 ## Frozen source baseline
 
 - Nessie accepted-plan base: `7a91373235ee6278a1d38d9f9a7bd4d937441332`.
-- Nessie worker's existing deep.agent pin: `9a746c62674ebd429658f7d5873fab714634e098`.
+- Pre-upgrade deep.agent control pin: `9a746c62674ebd429658f7d5873fab714634e098`.
+- Integrated immutable dependency pin: `b5b73fecf604efd369b47aa9aa3a40cd74085958`;
+  upstream PR 9 merged as `da9a2cb7df3fc92cc000d5cfdaa9d90e4111405b`.
 - Shared-core source base: `5b96cfa4236dd07c27f9f2dc653434ab6eb6518a`.
 - Dependency diff: 47 files; existing compaction, window arithmetic, prompt layout,
   closed-skill validation, identity/memory packaging and optional learning changed.
@@ -60,3 +62,34 @@ not delivered. Goals and context strategy are independent mechanisms.
 
 No quality improvement, measured savings, deployment or live-provider success is
 claimed by this checklist. The orchestrator owns integration and final PR delivery.
+
+## Context tranche verification in progress
+
+The deep.agent Windows gate passed 203 tests and a restricted fresh Git consumer
+installation. Nessie has source integration for exact assignment/source receipts,
+atomic fenced working edits, pre-presentation original evidence, isolated inline
+worker state, coherent strategy pins, actual wire metrics and inactive bounded
+policy experiments. These remain pending their final integrated acceptance gates.
+
+The first Nessie context database gate passed 25 cases with five failures and no
+skips. Three own fixture/revalidation errors were corrected: strict stored training
+hashes, initial isolated-view revision, and required channel team/project seed.
+Two controller lifecycle cases needed the parent's explicit mock-provider setup.
+The shared authorization fixture now performs a lossless bounded checkpoint write
+and checks its readback under the actual execution fence. Original collectors
+bound combined nested bytes and remove transient originals after archive writes.
+The corrected Windows gate at `f254a3d48` is running; no pass is inferred yet.
+
+Production generic admission/discovery hooks were restored in `7b5f8ef6d`, before
+funding selection. Pinned workers cannot take a budget-degraded model route.
+Temporary outstanding root capacity uses delayed queue redelivery; a reservation
+replay never authorizes a repeated effect. Cancellation after admission and unknown
+external outcomes retain liability. The image-compaction regression asserts a
+whole closed batch and its retained token allowance rather than requiring every
+image near a boundary to be removed.
+
+Advanced Settings browser verification uses the existing real components with a
+fixture API at 1280 and 390 pixels. Its current run is pending; it does not prove a
+database write. Direct classifier/decision calls still require root-admission and
+exact protected-input integration at their canonical runtime request. This open
+seam prevents claiming universal inference accounting or final policy readiness.

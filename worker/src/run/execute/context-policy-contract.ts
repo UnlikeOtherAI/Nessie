@@ -2,13 +2,13 @@ import { z } from 'zod'
 import type { ContextPolicy, PolicyFixture } from '@deep/agent'
 
 const PolicyRoute = z.object({ provider: z.string().min(1), model: z.string().min(1),
-  reasoningEffort: z.string().min(1), protocol: z.enum(['openai_chat','messages','responses']) }).strict()
-export const PolicyUtilityPurpose = z.enum(['utility', 'follow_up_review', 'reviewer'])
+  reasoningEffort: z.string().min(1), protocol: z.enum(['openai_chat','messages','responses','jev_evaluate']) }).strict()
+export const PolicyUtilityPurpose = z.enum(['utility', 'follow_up_review', 'reviewer', 'decision'])
 export const PolicyExperimentConfig = z.object({
   configurationHash: z.string().regex(/^[a-f0-9]{64}$/),
   route: PolicyRoute,
   auxiliaryRoutes: z.object({ utility: PolicyRoute.optional(), follow_up_review: PolicyRoute.optional(),
-    reviewer: PolicyRoute.optional() }).strict().optional(),
+    reviewer: PolicyRoute.optional(), decision: PolicyRoute.optional() }).strict().optional(),
   billingBasis: z.enum(['provider_charge','customer_tariff','quota_tokens']),
   measurementMode: z.enum(['priced', 'unpriced']), currency: z.string().length(3).nullable(),
   repeats: z.number().int().min(3).max(5), maxTrials: z.number().int().positive().max(64),
