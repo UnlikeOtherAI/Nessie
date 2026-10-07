@@ -15,7 +15,7 @@ try {
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
     const errors = []
-    page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('pageerror', (error) => { errors.push(String(error)); console.error(error.stack) })
     await page.goto(`${ADMIN_URL}/e2e/finance-cards/index.html?scenario=conversation-ui`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
     const form = page.getByTestId('standalone-form')
     await form.getByRole('button', { name: 'Send', exact: true }).waitFor({ timeout: 180_000 })
