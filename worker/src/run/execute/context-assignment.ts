@@ -1,6 +1,7 @@
 import { admitContextBlock, hashContextContent, type ContextBlock, type ContextScope } from '@deep/agent'
 import { loadGoalAssignment, loadInheritedGoalAssignment } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { goalRevisionReceipt } from './context-goal-archive.js'
 import { authorizeContextSources } from './context-source-authority.js'
 import { receiptsForContextBlocks } from './context-source-dependencies.js'
 import { ContextDurabilityError, readContextView, type ContextSourceReceipt, type StoredContextView } from './context-state-store.js'
@@ -36,11 +37,11 @@ export const readRunGoalAssignment = async (deps: ExecutionDependencies,
 }
 
 export const goalContextBlocks = (assignment: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>>,
-  scope: ContextScope, sources: ContextSourceReceipt[]): ContextBlock[] => assignment.admittedBlocks.map(block => {
+  scope: ContextScope): ContextBlock[] => assignment.admittedBlocks.map(block => {
   if (hashContextContent(block.bytes) !== block.sha256) throw new ContextDurabilityError('Assignment bytes changed')
   return admitContextBlock({ id: `assignment:${assignment.owner.kind}:${assignment.owner.id}:${block.revision}`,
     kind: block.revision === 1 ? 'assignment' : 'amendment', retention: 'protected', trust: 'user', scope,
-    sources: sources.map(receipt => receipt.source), messages: [{ role: 'user', content: block.bytes }] })
+    sources: [goalRevisionReceipt(assignment.owner, block).source], messages: [{ role: 'user', content: block.bytes }] })
 })
 
 /** One selection policy for continuation admission and inherited assignment assembly. */
@@ -64,7 +65,7 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
     throw new ContextDurabilityError('Parent assignment belongs to another actor or selected team')
   }
   const keepWorking = !!(context.run.continuationOfRunId || context.run.restartOfRunId)
-  const activeGoalIds = activeGoal ? new Set(goalContextBlocks(activeGoal, scope, []).map(block => block.id)) : null
+  const activeGoalIds = activeGoal ? new Set(goalContextBlocks(activeGoal, scope).map(block => block.id)) : null
   const blocks = carriedRunContextBlocks(inherited, keepWorking)
     // Reconcile only in this new physical manifest. Earlier protected revisions
     // remain immutable in the owner archive and their source run's evidence.
