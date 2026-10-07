@@ -121,7 +121,7 @@ test('review labels and format diagnostics reach the first durable metering writ
   assert.equal(ledger.get(child.invocations[0]!.invocationId)!.metadata.taskWorker, true)
   assert.equal(technicalBudget.reservations.length, 2, 'main utility and task worker spend the same admitted root')
   await assert.rejects(workerInference.runWorker([{ role: 'user', content: 'Inspect this image.',
-    images: [{ mimeType: 'image/png', data: 'AA==' }] }], []), /no verified input capacity/)
+    images: [{ mime: 'image/png', dataBase64: 'AA==' }] }], []), /no verified input capacity/)
   assert.equal(technicalBudget.reservations.length, 2, 'unknown image capacity cannot reserve or dispatch')
   for (const [text, format] of [['invalid json', 'invalid_json'], ['{}', 'invalid_schema']]) {
     scenario.completionReview = { text: text!, latencyMs: 0, usage: { inputTokens: 20, outputTokens: 10 } }
