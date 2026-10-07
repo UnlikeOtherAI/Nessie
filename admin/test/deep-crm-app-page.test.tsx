@@ -67,6 +67,7 @@ const render = (element: ReactElement, groups?: DeepCrmToolGroupsResponse): Docu
 const app = (overrides: Partial<AppDetailRecord> = {}): AppDetailRecord => ({
   agentsWithAccess: [],
   aliases: [],
+  canEditTransport: false,
   canLock: false,
   locks: [],
   lockScopes: [],

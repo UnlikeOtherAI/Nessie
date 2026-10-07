@@ -605,6 +605,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/accounts.md`](docs/standards/accounts.md)
   before writing code here.
 - User-authored MCP connectors may use HTTP/SSE remote endpoints only. Cloud-side stdio process execution is disabled at catalog, instance, dispatch, and worker boundaries; HTTP/SSE/OAuth URLs must pass the SSRF guard. Use remote MCP runners for private networks or local machines.
+- Custom-app transport correction keeps the saved endpoint and credentials fixed; its owner/admin rule and shared SSRF check are in [MCP connector management](docs/standards/mcp-connectors.md) and [the App Store](docs/standards/app-store.md).
 - **Model availability — the owner decides, and the decision is real.** The
   Models page lists Ledger's live catalogue left-joined to the organisation's
   own rows, an absent row means available, and a row it writes is a container

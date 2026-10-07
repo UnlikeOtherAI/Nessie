@@ -333,6 +333,17 @@
     "eyebrow": "Agents"
   },
   "manage": {
+    "transportTitle": "Server connection",
+    "transportExplanation": "Only the connection method changes. The saved address and account credentials stay with this app.",
+    "transportAddress": "Server address",
+    "transportLabel": "Connection method",
+    "transportHttp": "Streamable HTTP",
+    "transportSse": "Legacy SSE",
+    "transportSave": "Save method",
+    "transportSaving": "Saving…",
+    "transportLoading": "Loading connection…",
+    "transportLoadFailed": "Could not load this connection.",
+    "transportSaveFailed": "Could not save the connection method.",
     "ownerOnly": "Only an organisation owner or admin reviews new capabilities.",
     "checking": "Checking for new capabilities…",
     "checkFailed": "New capabilities could not be checked.",
