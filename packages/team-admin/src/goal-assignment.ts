@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord } from '@nessie/runtime'
-import { type AuthorizedActionContext, type GoalOwner, GoalRevisionSchema, isAdminActor,
+import { AuthorizedActionContextSchema, type AuthorizedActionContext, type GoalOwner, GoalRevisionSchema, isAdminActor,
   redactDetectedSecrets, GoalSpecSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { requireOutcomeJob, OutcomeJobError } from './outcome-job-authority.js'
 import { parseGoalMetadata } from './goal-policy.js'
@@ -61,6 +61,9 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
       throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'The admitted assignment hash does not match', 409)
     }
     const lineage = frozen.sourceLineage
+    if (!await prisma.message.findFirst({ where: { id: lineage.sourceMessageId, deletedAt: null }, select: { id: true } })) {
+      throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'The assignment source message is unavailable', 403)
+    }
     if (viewer.userId === null) {
       if (!lineage.sourceTaskId || !('taskId' in row) || lineage.sourceTaskId !== row.taskId
         || lineage.basis.some((b) => b.scopeType !== 'project' || b.scopeId !== row.projectId)
@@ -68,9 +71,7 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
         throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'Ticket source is outside this actor’s authority', 403)
       }
     } else {
-      if (!await prisma.message.findFirst({ where: { id: lineage.sourceMessageId, deletedAt: null },
-        select: { id: true } })
-        || !await canUserReadRunDerivedRecord(prisma, { organizationId: row.organizationId,
+      if (!await canUserReadRunDerivedRecord(prisma, { organizationId: row.organizationId,
           userId: viewer.userId, uoaIdentity: context.actionContext.uoaIdentity, runId: lineage.sourceRunId })) {
         throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'A required assignment source is no longer readable', 403)
       }
@@ -126,4 +127,45 @@ export const captureGoalAdmission = async (prisma: PrismaClient, rootRunId: stri
   if (!delivery) throw new OutcomeJobError('GOAL_ADMISSION_UNAVAILABLE',
     'Start an admitted work turn before creating a goal', 409)
   return RunExecuteJobPayloadSchema.parse(delivery.payload)
+}
+
+/** Read-only child lookup through the existing durable delegation; never grants owner controls. */
+export const loadInheritedGoalAssignment = async (prisma: PrismaClient, context: AuthorizedActionContext,
+  childRunId: string, expectedRevision?: number) => {
+  const child = await prisma.run.findUniqueOrThrow({ where: { id: childRunId } })
+  const delegation = await prisma.agentDelegation.findFirst({ where: {
+    organizationId: context.tenant.organizationId, targetAgentId: child.agentId,
+    status: { in: ['queued', 'working', 'awaiting_input'] },
+    OR: [{ targetRunId: child.id }, { invocationRuns: { some: { id: child.id } } }],
+  }, include: { parentRun: true } })
+  const source = delegation ? AuthorizedActionContextSchema.parse(delegation.actorContext) : null
+  const subject = (actor: AuthorizedActionContext) => actor.actionContext.effectiveUserId
+    ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : null)
+  if (!delegation || !source || !child.goalBudgetRootRunId
+    || delegation.parentRun.goalBudgetRootRunId !== child.goalBudgetRootRunId
+    || context.tenant.organizationId !== source.tenant.organizationId
+    || !context.tenant.teamId || context.tenant.teamId !== source.tenant.teamId
+    || subject(context) !== subject(source)
+    || context.actor.actorType !== source.actor.actorType || context.actor.actorId !== source.actor.actorId) {
+    throw new OutcomeJobError('GOAL_NOT_FOUND', 'Inherited goal assignment is unavailable', 404)
+  }
+  const root = await prisma.run.findUniqueOrThrow({ where: { id: child.goalBudgetRootRunId } })
+  if (!root.goalOwnerId || !root.goalOwnerKind) {
+    throw new OutcomeJobError('GOAL_NOT_FOUND', 'Inherited goal assignment is unavailable', 404)
+  }
+  const owner = { kind: root.goalOwnerKind as GoalOwner['kind'], id: root.goalOwnerId }
+  const row = owner.kind === 'outcome_job'
+    ? await prisma.outcomeJob.findUniqueOrThrow({ where: { id: owner.id } })
+    : await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: owner.id } })
+  const metadata = parseGoalMetadata(row.goalMetadata)
+  if (!metadata?.admissionPayload) throw new OutcomeJobError('GOAL_ADMISSION_UNAVAILABLE',
+    'The admitted owner authority is unavailable', 409)
+  const admitted = metadata.admissionPayload.actorContext
+  if (subject(admitted) !== subject(source) || admitted.tenant.teamId !== context.tenant.teamId) {
+    throw new OutcomeJobError('GOAL_NOT_FOUND', 'Inherited goal authority does not match', 404)
+  }
+  // Use the caller's fresh identity material. A stored admission cannot resurrect a revoked session.
+  const reader = { ...admitted, actionContext: { ...admitted.actionContext,
+    uoaIdentity: context.actionContext.uoaIdentity } }
+  return loadGoalAssignment(prisma, reader, owner, expectedRevision)
 }

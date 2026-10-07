@@ -5,8 +5,9 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, GoalMetadataSchema } from '@nessie/schemas'
 import { createAgentRecord } from '../src/agent-create.js'
 import { createConversationGoal, getGoal, updateGoal } from '../src/goal-service.js'
-import { loadGoalAssignment } from '../src/goal-assignment.js'
+import { loadGoalAssignment, loadInheritedGoalAssignment } from '../src/goal-assignment.js'
 import { getOutcomeJobRecord } from '../src/outcome-job-presenter.js'
+import { activateTicketGoal } from '../src/goal-ticket.js'
 import { initialGoalBudget, reserveGoalInference } from '../src/goal-budget.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -52,21 +53,68 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.equal(assignment.admittedBlocks.length, 2)
     assert(assignment.bytes.includes(message.content))
     assert(assignment.bytes.includes(amendmentMessage.content))
-    await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 2, action: 'complete',
+    const childThread = await prisma.thread.create({ data: { channelId: agent.homeChannelId } })
+    const child = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
+      goalBudgetRootRunId: root.id, status: 'running' } })
+    await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: root.id,
+      parentRunId: root.id, coordinatorAgentId: agent.id, targetAgentId: agent.id, targetRunId: child.id,
+      kind: 'specialist', status: 'working', depth: 1, correlationKey: randomUUID(), brief: 'Explain eclipses',
+      actorContext: context, returnThreadId: thread.id } })
+    assert.equal((await loadInheritedGoalAssignment(prisma, context, child.id, 2)).admittedBlocks.length, 2)
+    await assert.rejects(loadInheritedGoalAssignment(prisma, { ...context,
+      tenant: { ...context.tenant, teamId: randomUUID() } }, child.id, 2), { code: 'GOAL_NOT_FOUND' })
+    const nextMessage = await prisma.message.create({ data: { threadId: thread.id, userId: user.id,
+      role: 'user', content: 'Amend the goal again: cover eclipse safety.' } })
+    const nextRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
+      triggerMessageId: nextMessage.id, status: 'completed' } })
+    await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'amend', sourceRunId: nextRun.id,
+      spec: { ...spec, objective: 'Explain eclipse safety' } })
+    assert.equal((await prisma.agentDelegation.findFirstOrThrow({ where: { targetRunId: child.id } })).status,
+      'cancelled')
+    assert((await prisma.run.findUniqueOrThrow({ where: { id: child.id } })).cancelRequestedAt)
+    await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 3, action: 'complete',
       evidence: [{ criterionId: 'answer', result: 'satisfied', evidence: { kind: 'answer', messageId: answer.id } }] },
     'model', root.id), { code: 'GOAL_EVIDENCE_INVALID' })
     await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 1, action: 'pause' }),
       { code: 'GOAL_REVISION_CHANGED' })
     await prisma.message.update({ where: { id: message.id }, data: { deletedAt: new Date() } })
-    await assert.rejects(loadGoalAssignment(prisma, context, goal.owner, 2), { code: 'GOAL_SOURCE_REVOKED' })
+    await assert.rejects(loadGoalAssignment(prisma, context, goal.owner, 3), { code: 'GOAL_SOURCE_REVOKED' })
     const safe = await getGoal(prisma, context, goal.owner)
     assert.equal(safe.objective, 'Goal assignment unavailable')
     assert.equal(safe.canStop, true)
     const presented = await getOutcomeJobRecord(prisma, context, goal.owner.id)
     assert.equal(presented.goal?.criteria.length, 0)
     assert.equal(presented.outcome, safe.objective)
-    assert.equal((await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'pause' })).state, 'paused')
-    assert.equal((await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'stop' })).state, 'cancelled')
+    assert.equal((await updateGoal(prisma, context, goal.owner, { revision: 3, action: 'pause' })).state, 'paused')
+    assert.equal((await updateGoal(prisma, context, goal.owner, { revision: 3, action: 'stop' })).state, 'cancelled')
+    const ticketThread = await prisma.thread.create({ data: { channelId: agent.homeChannelId } })
+    const ticketSource = await prisma.message.create({ data: { threadId: ticketThread.id, userId: user.id,
+      role: 'user', content: 'Run this assigned ticket as a goal.' } })
+    const ticketTask = await prisma.task.create({ data: { organizationId: organization.id, projectId: project.id,
+      title: 'Eclipse ticket', detail: 'Explain eclipses', purpose: 'Explain eclipses', status: 'inbox' } })
+    const work = await prisma.agentTicketWork.create({ data: { organizationId: organization.id,
+      agentId: agent.id, taskId: ticketTask.id, projectId: project.id, threadId: ticketThread.id, status: 'active' } })
+    const ticketRoot = await prisma.run.create({ data: { agentId: agent.id, threadId: ticketThread.id,
+      triggerMessageId: ticketSource.id, status: 'running' } })
+    const ticketActor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: agent.id },
+      tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID(),
+        ticketWorkId: work.id, threadId: ticketThread.id, correlationId: ticketRoot.id } })
+    await prisma.queueJob.create({ data: { topic: 'run.execute', idempotencyKey: `goal-fixture:${ticketRoot.id}`,
+      payload: { actorContext: ticketActor, agentId: agent.id, runId: ticketRoot.id, taskId: ticketTask.id,
+        threadId: ticketThread.id, messageId: ticketSource.id, interactive: false } } })
+    await activateTicketGoal(prisma, context, work.id)
+    const ticketChild = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
+      goalBudgetRootRunId: ticketRoot.id, status: 'running' } })
+    await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: ticketRoot.id,
+      parentRunId: ticketRoot.id, coordinatorAgentId: agent.id, targetAgentId: agent.id,
+      targetRunId: ticketChild.id, kind: 'generic_worker', status: 'working', depth: 1,
+      correlationKey: randomUUID(), brief: 'Explain eclipses', actorContext: ticketActor,
+      returnThreadId: ticketThread.id } })
+    const childActor = { ...ticketActor, actionContext: { ...ticketActor.actionContext,
+      threadId: childThread.id, correlationId: ticketChild.id } }
+    assert.equal((await loadInheritedGoalAssignment(prisma, childActor, ticketChild.id, 1)).owner.id, work.id)
+    await assert.rejects(loadGoalAssignment(prisma, childActor, { kind: 'ticket_work', id: work.id }, 1),
+      { code: 'GOAL_NOT_FOUND' }) // Read-only inherited lookup never grants direct owner control authority.
   } finally {
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: 'goal-fixture:' },
       payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organization.id } } })
@@ -80,11 +128,12 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
 databaseTest('database owner locks serialize overlapping root reservations and cross-owner thread claims', async () => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `goal-lock-${randomUUID()}` } })
-  const user = await prisma.user.create({ data: { email: `goal-lock-${randomUUID()}@example.test` } })
+  const user = await prisma.user.create({ data: { email: `goal-lock-${randomUUID()}@example.test`, displayName: 'Goal lock owner' } })
   try {
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Goal locks' } })
+    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Goal locks' } })
     const channel = await prisma.channel.create({ data: { organizationId: organization.id,
-      projectId: project.id, name: 'Goal locks' } })
+      projectId: project.id, teamId: team.id, label: 'Goal locks', slug: 'goal-locks' } })
     const agent = await prisma.agent.create({ data: { organizationId: organization.id, name: 'Locks',
       role: 'assistant' } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })

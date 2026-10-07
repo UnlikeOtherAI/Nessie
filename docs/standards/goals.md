@@ -119,3 +119,13 @@ ordinary run. Amendments and Resume never replace that captured allowance.
 Consuming helper runs carry only the budget root. Completion and Pause/Stop
 scope those descendants by the actual shared root, including helpers spawned
 from later continuations, while direct owner controls stay on the lead run.
+
+A person can request an amendment in the owning conversation. The explicit goal tool admits only the current interactive human request, retains every prior assignment block, and never renews the root allowance. Amendment cooperatively pauses obsolete running turns and cancels their pending turns; the existing goal continuation queue resumes the latest revision after the thread slot is released. Child-only capacity refusal preserves the reserved parent completion capacity.
+
+Inherited worker lookup uses the persisted exact delegation and parent/root binding. It compares the current actor, read-as subject and selected team, then revalidates the canonical owner admission with the caller’s current UOA identity. This read-only lookup never makes the child a goal owner.
+
+An authorized amendment cancels obsolete helper assignments through the existing delegation cancellation service, scoped by their actual parent goal root. Their cards, approvals and pending child runs close through that same path; old helper waits cannot keep the revised goal parked forever.
+
+Focused verification uses `DATABASE_URL=… pnpm exec turbo run test:goals --filter=@nessie/schemas --filter=@nessie/team-admin --filter=@nessie/worker --concurrency=2`; it includes the existing run-stop, continuation and delegation thought-log paths. The headless control fixture is `pnpm --filter @nessie/admin test:e2e:goals` and does not claim real-provider or authenticated-stack proof.
+
+`initializeRootBudget` captures a caller-proven usage baseline under the same root lock before setup utility or tool effects. It persists no dummy inference reservation and never replaces an existing allowance; late or resumed uninitialized roots need authoritative prior usage rather than an assumed zero.
