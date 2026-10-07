@@ -35,8 +35,9 @@ const fixture = () => {
 test('concurrent callers include outstanding root reservations even with no delegation row', async () => {
   const f = fixture()
   const results = await Promise.allSettled([f.reserve(), f.reserve()])
-  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
-  assert.equal(f.root.goalBudgetState.reservations.length, 1)
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 2)
+  assert.equal(f.root.goalBudgetState.reservations.reduce((sum, r) => sum + r.tokens, 0), 100)
+  await assert.rejects(f.reserve(), { code: 'GOAL_BUDGET_EXHAUSTED' })
 })
 test('missing authoritative usage retains liability and blocks new inference', async () => {
   const f = fixture(), invocationId = randomUUID()
@@ -87,9 +88,11 @@ test('negative settlement components cannot cancel each other into plausible usa
     status: 'confirmed', inputTokens: -10, outputTokens: 20, activeMs: 500 }))
   assert.equal(f.root.goalBudgetState.reservations[0]?.state, 'reserved')
 })
-test('child inference retains root completion headroom', async () => {
+test('child inference is reduced to root remainder while retaining completion tokens calls and time', async () => {
   const f = fixture()
-  await assert.rejects(reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
-    inputTokens: 10, maxOutputTokens: 85, activeMs: 1000, child: true }), { code: 'GOAL_BUDGET_EXHAUSTED' })
-  assert.equal(f.root.goalBudgetState.reservations.length, 0)
+  const reservation = await reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
+    inputTokens: 10, maxOutputTokens: 85, activeMs: 10000, child: true })
+  assert.equal(reservation.maxOutputTokens, 80)
+  assert.equal(reservation.maxActiveMs, 9000)
+  assert.equal(f.root.goalBudgetState.reservations[0]?.tokens, 90)
 })

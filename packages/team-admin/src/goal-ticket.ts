@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { GoalSpecSchema, GoalRevisionSchema, redactDetectedSecrets,
   type AuthorizedActionContext, type GoalOwner, type GoalMetadata, type GoalSpec } from '@nessie/schemas'
-import { requireGoalOwner, goalHash } from './goal-assignment.js'
+import { captureGoalAdmission, requireGoalOwner, goalHash } from './goal-assignment.js'
 import { initialGoalBudget } from './goal-budget.js'
 import { getGoal, lockGoal, readGoalRow, writeGoalMetadata } from './goal-service.js'
 import { OutcomeJobError } from './outcome-job-authority.js'
@@ -22,6 +22,7 @@ export const activateTicketGoal = async (prisma: PrismaClient, context: Authoriz
   const root = await prisma.run.findFirst({ where: { agentId, threadId,
     triggerMessageId: { not: null } }, orderBy: { createdAt: 'desc' } })
   if (!root?.triggerMessageId) throw new OutcomeJobError('GOAL_TICKET_NOT_STARTED', 'The ticket must have an admitted work run first', 409)
+  const admissionPayload = await captureGoalAdmission(prisma, root.id)
   const spec = GoalSpecSchema.parse(JSON.parse(redactDetectedSecrets(JSON.stringify(specification ?? {
     schemaVersion: 1, objective: task.title ?? 'Complete the assigned ticket',
     criteria: [{ id: 'ticket-outcome', requirement: task.detail || task.title || 'Complete the assigned ticket', required: true }],
@@ -37,7 +38,7 @@ export const activateTicketGoal = async (prisma: PrismaClient, context: Authoriz
     await lockGoal(tx, owner)
     const current = await readGoalRow(tx, owner)
     if (current.goalMetadata) return
-    const metadata: GoalMetadata = { revisions: [revision], budgetRootRunId: root.id,
+    const metadata: GoalMetadata = { admissionPayload, revisions: [revision], budgetRootRunId: root.id,
       suspension: null, pausedAt: null, cursor: 0, noProgressTurns: 0, settledRunIds: [], evidence: [] }
     await writeGoalMetadata(tx, owner, metadata, 1)
     await tx.run.update({ where: { id: root.id }, data: { goalOwnerKind: owner.kind,

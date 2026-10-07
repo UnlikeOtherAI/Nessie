@@ -6,7 +6,7 @@ import {
 } from '@nessie/schemas'
 import type { z } from 'zod'
 import { createOutcomeJob, OutcomeJobError } from './outcome-job-authority.js'
-import { admitGoalRevision, loadGoalAssignment, requireGoalOwner } from './goal-assignment.js'
+import { captureGoalAdmission, admitGoalRevision, loadGoalAssignment, requireGoalOwner } from './goal-assignment.js'
 import { completionProblems, goalView, parseGoalMetadata } from './goal-policy.js'
 import { goalBudgetBlocker, initialGoalBudget } from './goal-budget.js'
 import { enqueueGoalDispatch } from './goal-dispatch-events.js'
@@ -52,6 +52,7 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
   if (await prisma.agentTicketWork.findFirst({ where: { threadId: source.threadId }, select: { id: true } })) {
     throw new OutcomeJobError('GOAL_TICKET_OWNER_REQUIRED', 'Use Run as goal on the ticket; its existing work remains the owner', 409)
   }
+  const admissionPayload = await captureGoalAdmission(prisma, input.sourceRunId)
   const revision = await admitGoalRevision(prisma, context, {
     sourceRunId: input.sourceRunId, threadId: source.threadId, agentId: source.agentId, revision: 1, spec: input.spec,
   })
@@ -66,7 +67,7 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
     const current = await readGoalRow(tx, owner)
     if (current.goalMetadata) return
     if (['completed', 'stopped'].includes(current.status)) throw new OutcomeJobError('GOAL_CLOSED', 'Start a new goal in a new turn', 409)
-    const metadata: GoalMetadata = { revisions: [revision], suspension: null, pausedAt: null,
+    const metadata: GoalMetadata = { admissionPayload, revisions: [revision], suspension: null, pausedAt: null,
       cursor: 0, noProgressTurns: 0, settledRunIds: [], evidence: [], budgetRootRunId: input.sourceRunId }
     await writeGoalMetadata(tx, owner, metadata, 1, 'working')
     await tx.run.update({ where: { id: input.sourceRunId }, data: { goalOwnerKind: owner.kind,

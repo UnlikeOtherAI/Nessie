@@ -59,11 +59,19 @@ export const reserveGoalInference = async (prisma: PrismaClient, input: {
     toolCalls: total.toolCalls + r.toolCalls, activeMs: total.activeMs + r.activeMs,
   }), { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 })
   const boundedInput = z.number().int().nonnegative().parse(input.inputTokens)
-  const boundedOutput = z.number().int().positive().parse(input.maxOutputTokens)
+  const requestedOutput = z.number().int().positive().parse(input.maxOutputTokens)
   const completionReserve = input.child ? Math.min(4096, Math.floor(budget.limits.maxTokens / 10)) : 0
+  const callReserve = input.child ? 1 : 0
+  const timeReserve = input.child ? Math.min(60000, Math.floor(budget.limits.maxActiveMs / 10)) : 0
+  const boundedOutput = Math.min(requestedOutput, budget.limits.maxTokens - used.tokens - boundedInput - completionReserve)
+  const boundedTime = Math.min(z.number().int().positive().parse(input.activeMs ?? 60000),
+    budget.limits.maxActiveMs - used.activeMs - timeReserve)
+  if (boundedOutput <= 0 || boundedTime <= 0 || used.calls + 1 + callReserve > budget.limits.maxCalls) {
+    throw new GoalBudgetError('GOAL_BUDGET_EXHAUSTED', 'The shared goal execution allowance is exhausted')
+  }
   const amount = Reservation.parse({ invocationId: input.invocationId, state: 'reserved', calls: 1,
     tokens: boundedInput + boundedOutput, toolCalls: input.toolCalls ?? 0,
-    activeMs: input.activeMs ?? 60000 })
+    activeMs: boundedTime })
   if (amount.tokens + used.tokens + completionReserve > budget.limits.maxTokens || 1 + used.calls > budget.limits.maxCalls
     || amount.toolCalls + used.toolCalls > budget.limits.maxToolCalls
     || amount.activeMs + used.activeMs > budget.limits.maxActiveMs) {
@@ -111,7 +119,7 @@ export const settleGoalInference = async (prisma: PrismaClient, input: {
 
 /** Count tool dispatch before any external effect, idempotent for effect-ledger replays. */
 export const reserveGoalToolCall = async (prisma: PrismaClient, input: {
-  rootRunId: string; runId: string; toolCallId: string
+  rootRunId: string; runId: string; toolCallId: string; child?: boolean
 }): Promise<void> => prisma.$transaction(async (tx) => {
   const { root, budget, owner, metadata } = await lockedRoot(tx, input.rootRunId)
   const invocationId = `tool:${input.runId}:${input.toolCallId}`
@@ -126,7 +134,7 @@ export const reserveGoalToolCall = async (prisma: PrismaClient, input: {
   }
   if (budget.reservations.some((r) => r.invocationId === invocationId)) return
   const used = budget.reservations.reduce((sum, r) => sum + r.toolCalls, 0)
-  if (used >= budget.limits.maxToolCalls) throw new GoalBudgetError('GOAL_TOOL_LIMIT', 'The shared goal tool allowance is exhausted')
+  if (used + (input.child ? 1 : 0) >= budget.limits.maxToolCalls) throw new GoalBudgetError('GOAL_TOOL_LIMIT', 'The shared goal tool allowance is exhausted')
   budget.reservations.push({ invocationId, state: 'confirmed', tokens: 0, calls: 0, toolCalls: 1, activeMs: 0 })
   await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
 }).catch(async (error: unknown) => {

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord } from '@nessie/runtime'
-import { type AuthorizedActionContext, type GoalOwner, GoalRevisionSchema, isAdminActor, redactDetectedSecrets, GoalSpecSchema } from '@nessie/schemas'
+import { type AuthorizedActionContext, type GoalOwner, GoalRevisionSchema, isAdminActor, redactDetectedSecrets, GoalSpecSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { requireOutcomeJob, OutcomeJobError } from './outcome-job-authority.js'
 import { parseGoalMetadata } from './goal-policy.js'
 import { resolveSpecialistViewer } from './agent-specialist-access.js'
@@ -111,4 +111,12 @@ export const admitGoalRevision = async (prisma: PrismaClient, context: Authorize
       privateSources: run.triggerMessage.disclosureSources.map(({ sourceAuthorUserId, sourceChannelId }) =>
         ({ sourceAuthorUserId, sourceChannelId })) },
     authorizedByUserId: context.actor.actorId, admittedAt: new Date().toISOString() })
+}
+
+/** Freeze the already-authorized run admission while its queue delivery exists. */
+export const captureGoalAdmission = async (prisma: PrismaClient, rootRunId: string) => {
+  const delivery = await prisma.queueJob.findFirst({ where: { topic: 'run.execute',
+    payload: { path: ['runId'], equals: rootRunId } }, orderBy: { enqueuedAt: 'desc' } })
+  if (!delivery) throw new OutcomeJobError('GOAL_ADMISSION_UNAVAILABLE', 'Start an admitted work turn before creating a goal', 409)
+  return RunExecuteJobPayloadSchema.parse(delivery.payload)
 }
