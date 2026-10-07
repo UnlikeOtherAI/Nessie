@@ -30,7 +30,7 @@ const client = {
       canSaveTeam: false, canFinish: false, canStop: true }
     return goals.get(path.split('/').at(-1)!)
   },
-  post: async (path: string, body: { action?: string }) => {
+  post: async (path: string, body: { action?: string } = {}) => {
     window.__goalPosts.push({ path, body })
     const key = path.endsWith('/activate') ? path.split('/').at(-2)! : path.split('/').at(-1)!
     const goal = goals.get(key)!
