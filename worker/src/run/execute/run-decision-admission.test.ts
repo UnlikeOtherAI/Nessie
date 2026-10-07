@@ -46,6 +46,9 @@ test('finite decisions retain protected state and settle physical root usage bef
   assert.deepEqual(order, ['protected', 'source', 'provider'])
   assert.equal(budget.reservations[0]?.state, 'confirmed')
   assert.equal(budget.reservations[0]?.tokens, 30)
+  await assert.rejects(evaluate({ ...input, state: { oversized: 'x'.repeat(50_000) } }),
+    error => error instanceof Error && error.name === 'DecisionInputLimitError')
+  assert.equal(budget.reservations.length, 1, 'oversized exact state must fail before reserving')
   context.assertContextSources = async () => { throw new Error('Source revoked') }
   await assert.rejects(evaluate(input), /Source revoked/)
   assert.equal(calls, 1)
