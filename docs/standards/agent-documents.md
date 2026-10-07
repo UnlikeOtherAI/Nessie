@@ -158,3 +158,8 @@ attachment or one already bound to that same page, inside the same organisation.
 Downloads use the existing document authorization route; the generic attachment
 route does not grant access to knowledge files. Ordinary upload routes continue
 to own their existing binding step.
+
+Compose and edit receipts return the canonical named-document destination from
+`buildNessieResourcePath`. After a fenced save, the document recorder announces
+completion without document content; the live dialog hydrates the final saved
+target and status through the authorized document-session detail endpoint.

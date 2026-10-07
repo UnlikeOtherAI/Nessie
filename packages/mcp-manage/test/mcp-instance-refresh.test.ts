@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { McpToolDescriptor } from '@nessie/mcp-client'
+import { McpAuthError, type McpToolDescriptor } from '@nessie/mcp-client'
 import type { McpInstanceRow } from '../src/index.js'
 import {
   MCP_INSTANCE_ERROR_CODES, McpInstanceError, descriptorDiffersFromEntry,
@@ -117,6 +117,18 @@ test('refreshInstance returns the updated row (lifecycleState=error) on probe fa
   const result = await refreshInstance(prisma, 'org-1', baseInstance.id, { probeUserId: PROBE_USER_ID, managerFactory: factory })
   assert.equal(result.lifecycleState, 'error')
   assert.equal(result.healthFailureCount, 1)
+})
+
+test('refreshInstance returns the updated row after a typed rejected credential', async () => {
+  const { prisma, updates } = makeStubPrisma(baseInstance, catalogEntryStub)
+  const { factory } = makeFakeManagerFactory({
+    listTools: () => Promise.reject(new McpAuthError('rejected', { statusCode: 401 })),
+  })
+  await refreshInstance(prisma, 'org-1', baseInstance.id,
+    { probeUserId: PROBE_USER_ID, managerFactory: factory })
+  // This stub records the update but returns its original outer read. The
+  // typed failure must still be handled as a refreshable probe outcome.
+  assert.equal((updates[0]?.data as { lifecycleState?: string }).lifecycleState, 'error')
 })
 
 test('refreshInstance still surfaces non-probe errors (e.g. NOT_FOUND)', async () => {

@@ -8,6 +8,7 @@ import {
 } from '@nessie/runtime'
 
 import type { RunContext } from './types.js'
+import { blocksPrivateMcpDestination } from '../mcp-private-destination.js'
 
 // These durable surfaces have no disclosure basis or original-author grant
 // protocol. Chat delivery and handoff implement their own destination-aware
@@ -62,10 +63,10 @@ const blocksPrivateBrowserWrite = (
 const SAFE_BUILTIN_TOOL_IDS = new Set(BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.safe).map((tool) => tool.id))
 
 /**
- * A standalone MCP call has arbitrary third-party side effects, and these
- * builtin writes do not carry a disclosure basis. A private transcript source
- * therefore closes them for a shared agent until that surface gains a scoped
- * author-consent flow. This boundary is deliberately for shared agents: a
+ * A standalone MCP call may carry private words to its credential's account.
+ * Only that account owner's private words may enter their personal account.
+ * Shared credentials and these builtin writes have no original-author grant.
+ * This boundary is deliberately for shared agents: a
  * person's PA continues using that person's private integrations in its own
  * conversation, whose ordinary reply stays destination-contained. Authorized
  * executor calls use their existing binding and policy, without this second veto.
@@ -73,6 +74,8 @@ const SAFE_BUILTIN_TOOL_IDS = new Set(BUILTIN_TOOL_DEFINITIONS.filter((tool) => 
 export const blocksPrivateConversationWrite = (input: {
   context: RunContext
   isExternal: boolean
+  /** Owner of the actual admitted personal MCP credential, not an agent owner. */
+  personalMcpOwnerUserId?: string | null
   /**
    * The call is a project-operator verb this run was admitted to
    * (`projectOperatorToolIds`). Every one that writes names what it creates
@@ -92,7 +95,8 @@ export const blocksPrivateConversationWrite = (input: {
     : input.context.consumedSources.privateConversationSources().length > 0
   && input.context.agent.agentKind === 'shared'
   && (
-    input.isExternal
+      (input.isExternal && blocksPrivateMcpDestination({ agentKind: input.context.agent.agentKind,
+        consumedSources: input.context.consumedSources, ownerUserId: input.personalMcpOwnerUserId }))
     || UNSCOPED_CONTENT_SINKS.has(input.toolName)
     || (input.operatorVerb === true && !SAFE_BUILTIN_TOOL_IDS.has(input.toolName))
   )

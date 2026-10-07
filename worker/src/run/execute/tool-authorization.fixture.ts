@@ -296,6 +296,7 @@ export const runLoop = async (input: {
   /** The toolset's first-class coding tools; their names join the executor names. */
   codingSessions?: NonNullable<ExecutorToolset['codingSessions']>
   mcpTools?: Record<string, AgenticToolResult>
+  personalMcpOwnerUserId?: string
   executorCatalog?: ExecutorMcpCatalogAnswer
   executorTools?: Record<string, AgenticToolResult>
   reviewer?: 'allow' | 'deny' | 'unavailable' | 'unparseable' | 'require_approval'
@@ -334,6 +335,7 @@ export const runLoop = async (input: {
   const mcpToolset = {
     entries: Object.keys(mcpEntries).map((name) => ({ exposedName: name,
       originalToolName: name, title: name, connectorLabel: 'Test connector', description: `${name} description`,
+      personalCredentialOwnerUserId: input.personalMcpOwnerUserId,
       inputSchema: { properties: {}, type: 'object' }, scopeType: 'organization', scopeId: 'org-1' })),
     dispatch: async (name: string) => {
       dispatchedMcp.push(name)

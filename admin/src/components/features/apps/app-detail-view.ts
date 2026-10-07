@@ -100,7 +100,7 @@ export const appDetailTabs = (
     id: 'agents',
     label: APP_DETAIL_TAB_LABELS.agents,
   })
-  if (viewer.administers) {
+  if (viewer.administers || app.canEditTransport) {
     tabs.push({ count: null, id: 'manage', label: APP_DETAIL_TAB_LABELS.manage })
   }
   return tabs

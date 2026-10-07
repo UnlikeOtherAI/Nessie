@@ -6,6 +6,7 @@ import { ATTACHMENT_THUMBNAIL_TOPIC, detectSecrets, isAdminActor, MESSAGE_UPLOAD
 import {
   type AttachmentDownload,
   attachmentDisposition,
+  fileContentDisposition,
   attributionFromActorContext,
   FileTooLargeError,
   isThumbnailableMime,
@@ -120,8 +121,7 @@ export const sendAttachmentDownload = (
   reply.header('content-security-policy', "default-src 'none'; sandbox")
   reply.header(
     'content-disposition',
-    `${attachmentDisposition(attachment.mime)}; `
-    + `filename="${attachment.filename.replace(/"/g, '')}"`,
+    fileContentDisposition(attachmentDisposition(attachment.mime), attachment.filename),
   )
   return reply.send(download.stream)
 }

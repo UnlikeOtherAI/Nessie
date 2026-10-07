@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/team-admin'
 import {
   APP_CATEGORY_LABELS,
   APP_CATEGORY_ORDER,
@@ -11,7 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import { loadCatalogLocks, type CatalogLock } from '../mcp-catalog-effective-lock.js'
-import { listInstancesVisibleToUser } from '../mcp-instances.js'
+import { listInstancesVisibleToUser, resolveMcpUserAccess } from '../mcp-instances.js'
 import { deriveConnectionStatus, groupConnectionsByApp } from './app-connections.js'
 import { loadUnreachableAppIds } from './app-health.js'
 import {
@@ -396,6 +397,8 @@ export const listStoreApps = async (
     prisma,
     actorContext.tenant.organizationId,
     actorContext.actor.actorId,
+    await resolveMcpUserAccess(prisma, actorContext.tenant.organizationId,
+      actorContext.actor.actorId, selectedTeamIdOf(actorContext.tenant)),
   )
   const connections: ConnectionsByApp = groupConnectionsByApp(instances)
   const connectedIds = [...connections.keys()]

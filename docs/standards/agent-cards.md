@@ -611,3 +611,12 @@ moves the agent to another account or billing lane. Failed discovery and empty
 replacement lists keep the refresh/reconnect notice. Card select options are
 bounded at 200 so live account lists are not silently clipped to twenty.
 Verification: [model replacement recovery](../done/2026-09-30-model-replacement-card/verification.md).
+
+Required card inputs use the shared field-error treatment on an attempted
+submitting press: each absent field is labelled Required, linked to its control
+for assistive technology, and the first receives focus. Numeric zero and an
+explicit checkbox false remain answers. Editing clears that field's feedback;
+Cancel and non-submitting actions remain available. Server `CARD_INVALID_VALUES`
+field keys receive the same linked feedback, while the server retains all type,
+choice and authorization validation. Card reads never borrow another card's
+presenter while its own request is loading.

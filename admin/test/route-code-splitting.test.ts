@@ -41,14 +41,15 @@ const EAGER_PAGES = [
 ]
 
 // Non-page structural elements a route may reference directly (never through
-// lazyElement): the two eager layouts, the redirect primitive, the landing
-// redirect, and the contextual-list root that `/admin` and `/settings` share —
+// lazyElement): the two eager layouts, the redirect primitive, the landing and
+// Knowledge bookmark redirects, and the contextual-list root that `/admin` and `/settings` share —
 // a redirect to the first page on a desktop and nothing on a phone, where the
 // shell's own list is the page. None of them is a page: nothing to code-split.
 const ALLOWED_DIRECT_ELEMENTS = [
   ...EAGER_PAGES,
   'AdminShellLayout',
   'ContextualListRoute',
+  'KnowledgePageRedirect',
   'RedirectRoute',
   'RootLayout',
   'RootRouteRedirect',

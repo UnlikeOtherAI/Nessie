@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { initialGoalBudget } from '@nessie/team-admin'
+import { GoalBudgetError, initialGoalBudget, reserveRootInference, settleRootInference } from '@nessie/team-admin'
 import { runDatabaseTest } from './support.js'
 import { runRootBudgetedTool } from '../../src/run/execute/root-tool-admission.js'
+import { reserveChildInferenceAfterSibling } from '../../src/run/execute/root-budget-retry.js'
 
 runDatabaseTest('tool active time is settled once, replay cannot execute and abort retains liability', async () => {
   const prisma = new PrismaClient()
@@ -38,13 +39,58 @@ runDatabaseTest('tool active time is settled once, replay cannot execute and abo
     await runRootBudgetedTool(prisma, { ...input, toolCallId: 'outer', orchestration: true }, () => Promise.resolve('nested'))
     state = await reservations()
     assert.equal(state.reservations[1]?.activeMs, 0, 'nested work is charged at its actual boundary')
+    await assert.rejects(runRootBudgetedTool(prisma, { ...input, toolCallId: 'denied-child', orchestration: true },
+      () => Promise.reject(new GoalBudgetError('GOAL_CHILD_CAPACITY', 'No child inference was dispatched'))),
+    { code: 'GOAL_CHILD_CAPACITY' })
+    state = await reservations()
+    assert.equal(state.reservations[2]?.state, 'confirmed', 'the entered outer call spent one known tool call')
+    assert.equal(state.reservations[2]?.activeMs, 0)
     await assert.rejects(runRootBudgetedTool(prisma, { ...input, toolCallId: 'timeout', activeMs: 5 }, signal =>
       new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))), /limit reached/)
     state = await reservations()
-    assert.equal(state.reservations[2]?.state, 'unknown')
+    assert.equal(state.reservations[3]?.state, 'unknown')
     await assert.rejects(runRootBudgetedTool(prisma, { ...input, toolCallId: 'after-unknown' }, () => {
       assert.fail('unknown liability must block spending')
     }), /reconciled/)
+    const secondRoot = await prisma.run.create({ data: { threadId: thread.id, agentId: agent.id,
+      status: 'completed', goalBudgetState: initialGoalBudget() } })
+    const childId = randomUUID()
+    await assert.rejects(runRootBudgetedTool(prisma, { rootRunId: secondRoot.id, runId: secondRoot.id,
+      toolCallId: 'unknown-child', orchestration: true }, async () => {
+      await reserveRootInference(prisma, { rootRunId: secondRoot.id, invocationId: childId,
+        inputTokens: 1, maxOutputTokens: 10, activeMs: 1000, child: true })
+      await settleRootInference(prisma, { rootRunId: secondRoot.id, invocationId: childId, status: 'unknown' })
+      throw new Error('Provider result never confirmed')
+    }), /Provider result never confirmed/)
+    const secondState = (await prisma.run.findUniqueOrThrow({ where: { id: secondRoot.id } })).goalBudgetState as unknown as {
+      reservations: Array<{ state: string; invocationId: string; toolCalls: number }>
+    }
+    assert.equal(secondState.reservations.find(row => row.invocationId === 'tool:' + secondRoot.id + ':unknown-child')?.state,
+      'confirmed')
+    assert.equal(secondState.reservations.find(row => row.invocationId === childId)?.state, 'unknown')
+    await assert.rejects(reserveRootInference(prisma, { rootRunId: secondRoot.id, invocationId: randomUUID(),
+      inputTokens: 1, maxOutputTokens: 10, activeMs: 1000, child: true }), { code: 'GOAL_USAGE_UNKNOWN' })
+    const siblingRoot = await prisma.run.create({ data: { threadId: thread.id, agentId: agent.id,
+      status: 'completed', goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 10,
+        maxToolCalls: 10, maxActiveMs: 10000, maxWallMs: 100000 }) } })
+    const completed = await Promise.all(['a', 'b', 'c'].map((name) => runRootBudgetedTool(prisma, {
+      rootRunId: siblingRoot.id, runId: siblingRoot.id, toolCallId: `delegate-${name}`, orchestration: true,
+    }, async (signal) => {
+      const invocationId = randomUUID()
+      await reserveChildInferenceAfterSibling(prisma, { rootRunId: siblingRoot.id, invocationId,
+        inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true }, signal, 5000)
+      await new Promise(resolve => setTimeout(resolve, 30))
+      await settleRootInference(prisma, { rootRunId: siblingRoot.id, invocationId,
+        status: 'confirmed', inputTokens: 20, outputTokens: 5, activeMs: 30 })
+      return name
+    })))
+    assert.deepEqual(completed, ['a', 'b', 'c'])
+    const siblingState = (await prisma.run.findUniqueOrThrow({ where: { id: siblingRoot.id } }))
+      .goalBudgetState as unknown as { reservations: Array<{ state: string; toolCalls: number; tokens: number }> }
+    assert.equal(siblingState.reservations.length, 6)
+    assert(siblingState.reservations.every(row => row.state === 'confirmed'))
+    assert.equal(siblingState.reservations.reduce((sum, row) => sum + row.toolCalls, 0), 3)
+    assert.equal(siblingState.reservations.reduce((sum, row) => sum + row.tokens, 0), 75)
   } finally {
     try {
       if (organizationId) await prisma.organization.delete({ where: { id: organizationId } })

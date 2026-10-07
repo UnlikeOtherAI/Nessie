@@ -99,20 +99,31 @@ const withTimeout = async <T>(promise: Promise<T>, ms: number, label: string): P
 type AuthSignal = { status: number; wwwAuthenticate: string | null } | null
 
 /**
- * Ask the endpoint directly whether it wants credentials. Uses a plain GET
- * with redirects disabled (a redirect could point inside the network, so we
- * never follow one). Any network failure is treated as "no signal".
+ * Ask the endpoint directly whether this transport wants credentials. An HTTP
+ * candidate needs a POST signal: GET 401 alone does not prove that a legacy
+ * SSE endpoint accepts streamable HTTP POST (it may answer POST with 405).
+ * Redirects stay disabled, and any network failure means "no signal".
  */
 const fetchAuthSignal = async (
   url: string,
   fetchImpl: typeof fetch,
   timeoutMs: number,
+  transport: McpLibraryTransport,
 ): Promise<AuthSignal> => {
   try {
     const response = await fetchImpl(url, {
-      method: 'GET',
+      method: transport === 'http' ? 'POST' : 'GET',
       redirect: 'manual',
-      headers: { accept: 'application/json, text/event-stream' },
+      headers: transport === 'http'
+        ? { accept: 'application/json, text/event-stream', 'content-type': 'application/json' }
+        : { accept: 'application/json, text/event-stream' },
+      ...(transport === 'http' ? { body: JSON.stringify({
+        jsonrpc: '2.0', id: 0, method: 'initialize', params: {
+          protocolVersion: '2025-06-18', capabilities: {}, clientInfo: {
+            name: 'nessie-discovery', version: '1',
+          },
+        },
+      }) } : {}),
       signal: AbortSignal.timeout(timeoutMs),
     })
     // Drain nothing: status + headers are all we need.
@@ -195,10 +206,16 @@ export const discoverMcpEndpoint = async (
       }
 
       const detail = 'error' in probe ? probe.error ?? null : null
-      const looksAuthFailure = detail !== null && (
-        /\b(?:401|403)\b/.test(detail)
-        || /(?:^|[^A-Za-z0-9])(?:unauthorized|forbidden)(?:$|[^A-Za-z0-9])/i.test(detail)
-      )
+      // A failed SDK handshake may lose the numeric HTTP status. Ask the same
+      // SSRF-checked URL with this transport's method before considering the
+      // legacy SSE fallback; response prose grants no transport authority.
+      const typedAuth = 'authStatusCode' in probe && (probe.authStatusCode === 401
+        || probe.authStatusCode === 403)
+      const signal = !typedAuth
+        ? await fetchAuthSignal(url, fetchImpl, probeTimeoutMs, transport)
+        : null
+      const looksAuthFailure = typedAuth
+        || signal?.status === 401 || signal?.status === 403
       attempts.push({
         url,
         transport,
@@ -221,13 +238,14 @@ export const discoverMcpEndpoint = async (
             note: OAUTH_NOTE,
           }
         } else {
-          const signal = await fetchAuthSignal(url, fetchImpl, probeTimeoutMs)
+          const bearerSignal = signal
+            ?? await fetchAuthSignal(url, fetchImpl, probeTimeoutMs, transport)
           authProposal = {
             url,
             transport,
             authMethod: 'bearer',
             toolNames: [],
-            note: /oauth/i.test(signal?.wwwAuthenticate ?? '')
+            note: /oauth/i.test(bearerSignal?.wwwAuthenticate ?? '')
               ? `${BEARER_NOTE} (The server hints at OAuth support but publishes no usable metadata.)`
               : BEARER_NOTE,
           }

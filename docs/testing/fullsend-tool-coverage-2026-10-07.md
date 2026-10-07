@@ -4,7 +4,7 @@ Source inventory at `b8e134eadabd454e4b083e5bbc7d1b4d7ba1bf74`. This is the init
 
 ## Inventory boundaries and discovery
 
-The static system registry contains **263 entries: 258 conversational built-ins, four workflow-only tools, and one non-callable capability grant** across 21 categories. `tool_catalog` is the initially exposed discovery gateway. A fresh catalog has no active operations; a resumed run may restore previously loaded operations. Built-ins, connected MCP apps, DeepCRM and permitted computer operations enter the same scoped directory. Opening/loading does not grant authority.
+The static system registry contains **263 entries: 258 conversational built-ins, four workflow-only tools, and one non-callable capability grant** across 21 categories. The table has **264 rows** because it also includes `tool_catalog`, the initially exposed discovery gateway. A fresh catalog has no active operations; a resumed run may restore previously loaded operations. Built-ins, connected MCP apps, DeepCRM and permitted computer operations enter the same scoped directory. Opening/loading does not grant authority.
 
 Each built-in below is deferred behind `tool_catalog`: list capabilities, open its named category, inspect all pages, then load the exact operation. Schema selection is bounded to 24,000 bytes / 6,000 estimated tokens, with at most 20 operation IDs per load call; release operations when necessary. Connected apps add runtime names and groups, so a static source list alone cannot close the complete production inventory.
 
@@ -17,12 +17,14 @@ User prompts must describe ordinary work and must not mention tool names, schema
 Primary acceptance is whether the agent selects useful capabilities itself:
 give it a substantial business job, then observe task creation, missing-input
 collection, progress and evidence without naming the desired mechanism. The
-[fixed baseline requests](fullsend-production-evaluation-2026-10-07.md#primary-acceptance-the-agent-chooses-how-to-do-the-work)
+[fixed baseline requests](fullsend-production-evaluation-2026-10-07/checklist.md#primary-acceptance-the-agent-chooses-how-to-do-the-work)
 go first. Explicit requests for a checklist, form or artifact are separate
 follow-up cases. Manual controls and synthetic UI fixtures do not change any
 tool's execution status. The original billing-runtime refusal was repaired. Designer inference and setup
-tools now run; DeepSeek research still stops at tariff/request-bound admission
-before tools, so that refusal cannot score a feature-choice failure.
+tools now run. After deployed `03b4f698d`, actual DeepSeek main calls and form
+creation pass admission. A masked secret card also persisted a synthetic key without its value entering chat. A supplied-data sheet was created, read back, exported and reopened in native Excel with correct formulas/totals; its default columns clip some headings. Export was a manual UI action, not a `sheet_export` tool receipt. An explicit Goal was admitted with protected original bytes and five required criteria. Three spontaneous parallel helpers failed in root
+execution accounting, and subsequent turns fail DeepSeek history replay.
+These are separately recorded defects, not blanket failures of every feature.
 DeepWater cases are deferred at the user's request.
 
 ## Scenario groups and acceptance
@@ -85,8 +87,21 @@ used `agent_list` and `card_post`; accepting it led to `agent_create` in
 continuation `81ad6205-0f99-4e59-9025-6c0335533348`. Its saved agent and own
 chat were independently verified. See the [Hotel evidence](fullsend-live-hotel-2026-10-07.md)
 and [Market evidence](fullsend-live-market-2026-10-07.md). These setup calls
-used the Designer's shared OpenRouter route. The researcher's attempted
-DeepSeek call failed before tools; there is no successful main research proof.
+used the Designer's shared OpenRouter route. The researcher's initial DeepSeek
+call failed before tools. The later `03b4f698d` retest admitted actual DeepSeek
+V4 Flash calls, selected three helpers spontaneously, and generated a form in
+a separate fresh conversation. Helper completion and post-form continuation
+still failed; no completed research result is claimed.
+
+A later audit of fourteen exact test conversations also confirms two setup
+receipts in Packaging run `a608dec1-5424-49e9-966e-b0f935dd9368`:
+`agent_design_discover` returned the FullSend project, board and provider
+capabilities (`8831fc68-4f98-4bce-970e-4b16e2975578`), and `message_history`
+returned 23 messages with thread/reply links
+(`de050389-afe9-4b5e-8676-085e18d241ea`). These establish discovery and retrieval,
+not correct acceptance handling: the enclosing setup still created an agent
+before acceptance and duplicated it afterward. They do not prove archived
+context retrieval or continuity after compaction.
 
 ## Static built-ins
 
@@ -106,7 +121,7 @@ DeepSeek call failed before tools; there is no successful main research proof.
 | `agent_create` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L76) | PASS_SETUP: Hotel Operations Scout saved with requested model |
 | `agent_deepwater_access_set` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L333) | NOT_RUN |
 | `agent_delete` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
-| `agent_design_discover` | agents | Identity specialist, Live human | [builtin-agent-design-tools.ts](../../packages/runtime/src/builtin-agent-design-tools.ts#L4) | NOT_RUN |
+| `agent_design_discover` | agents | Identity specialist, Live human | [builtin-agent-design-tools.ts](../../packages/runtime/src/builtin-agent-design-tools.ts#L4) | PASS_SETUP: Packaging run `a608dec1`, receipt `8831fc68`, scoped project, board and provider discovery; full acceptance flow remains partial |
 | `agent_handoff` | agents | Default | [builtin-handoff-tools.ts](../../packages/runtime/src/builtin-handoff-tools.ts#L28) | NOT_RUN |
 | `agent_list` | agents | PA | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L41) | PASS_SETUP: scoped setup lookup; populated-list coverage pending |
 | `agent_peer_delegate` | agents | Shared, Explicit grant | [builtin-peer-delegation-tools.ts](../../packages/runtime/src/builtin-peer-delegation-tools.ts#L5) | NOT_RUN |
@@ -119,14 +134,14 @@ DeepSeek call failed before tools; there is no successful main research proof.
 | `agent_specialists_set` | agents | Identity specialist | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L20) | NOT_RUN |
 | `agent_tool_access_inspect` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L332) | NOT_RUN |
 | `agent_tool_access_set` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L302) | NOT_RUN |
-| `agent_tool_catalog` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L275) | NOT_RUN |
+| `agent_tool_catalog` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L275) | PASS_SETUP: full and web/mail-filtered reads in run 92e4d1ee; setup later timed out |
 | `agent_trigger_delete` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
 | `agent_trigger_list` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
 | `agent_trigger_update` | agents | Identity specialist, Operator | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
 | `agent_unbind_channel` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
 | `agent_update` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L182) | NOT_RUN |
-| `create_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L11) | NOT_RUN |
-| `delegate` | agents | Default | [builtin-worker-tools.ts](../../packages/runtime/src/builtin-worker-tools.ts#L81) | NOT_RUN |
+| `create_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L11) | PASS_SETUP: run 026f80b7 admitted owner 34bad232, five required criteria and verified original-byte hash; completion/compaction remain open |
+| `delegate` | agents | Default | [builtin-worker-tools.ts](../../packages/runtime/src/builtin-worker-tools.ts#L81) | FAILED: spontaneously chosen three times in ae9c6be5; held-capacity and unknown-usage failures |
 | `get_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L18) | NOT_RUN |
 | `outcome_job_access_block` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L132) | NOT_RUN |
 | `outcome_job_approve` | agents | Default | [builtin-outcome-job-tools.ts](../../packages/runtime/src/builtin-outcome-job-tools.ts#L109) | NOT_RUN |
@@ -144,8 +159,8 @@ DeepSeek call failed before tools; there is no successful main research proof.
 | `update_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L23) | NOT_RUN |
 | `worker_report` | agents | Default | [builtin-worker-tools.ts](../../packages/runtime/src/builtin-worker-tools.ts#L6) | NOT_RUN |
 | `account_connections_list` | apps | PA, Live human | [builtin-account-tools.ts](../../packages/runtime/src/builtin-account-tools.ts#L5) | NOT_RUN |
-| `app_connect_request` | apps | Live human | [builtin-app-setup-tools.ts](../../packages/runtime/src/builtin-app-setup-tools.ts#L49) | NOT_RUN |
-| `app_search` | apps | Default | [builtin-app-setup-tools.ts](../../packages/runtime/src/builtin-app-setup-tools.ts#L14) | NOT_RUN |
+| `app_connect_request` | apps | Live human | [builtin-app-setup-tools.ts](../../packages/runtime/src/builtin-app-setup-tools.ts#L49) | PARTIAL — Jira offer card in thread `84db714d-7e8c-4375-9f88-e6d9c9576fc1`; no connection completed. Card says no sign-in while the final answer predicts sign-in. Jira deferred by user. |
+| `app_search` | apps | Default | [builtin-app-setup-tools.ts](../../packages/runtime/src/builtin-app-setup-tools.ts#L14) | PARTIAL — Asana exact lookup returns no app; Jira exact lookup recovers after broad-query misses. Search receipt `ed1d864f-3160-43e9-bbeb-4aa77b29e796` and Jira run `3f05ec56-ec99-415c-a245-122522e0b337`. |
 | `connector_authorize` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L138) | NOT_RUN |
 | `connector_discover` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L61) | NOT_RUN |
 | `connector_install` | apps | PA | [builtin-connector-tools.ts](../../packages/runtime/src/builtin-connector-tools.ts#L82) | NOT_RUN |
@@ -179,13 +194,13 @@ DeepSeek call failed before tools; there is no successful main research proof.
 | `agent_communications_list` | conversation | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L105) | NOT_RUN |
 | `agent_conversation_send` | conversation | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L81) | NOT_RUN |
 | `authored_message_search` | conversation | PA | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L122) | NOT_RUN |
-| `card_post` | conversation | Default | [builtin-card-tools.ts](../../packages/runtime/src/builtin-card-tools.ts#L18) | PARTIAL: proposal rendered and accepted; forms/secrets pending |
+| `card_post` | conversation | Default | [builtin-card-tools.ts](../../packages/runtime/src/builtin-card-tools.ts#L18) | PARTIAL: form 1fb8a4de and masked synthetic-secret card 4e82235f persisted answers after reload; continuation failed; proposal 58cbf084 did not prevent premature and duplicate creation |
 | `conversation_reference` | conversation | Default | [builtin-navigation-tools.ts](../../packages/runtime/src/builtin-navigation-tools.ts#L19) | NOT_RUN |
 | `event_result_submit` | conversation | Default | [builtin-internal-event-tools.ts](../../packages/runtime/src/builtin-internal-event-tools.ts#L16) | NOT_RUN |
 | `history_lookup` | conversation | Default | [builtin-history-tools.ts](../../packages/runtime/src/builtin-history-tools.ts#L66) | NOT_RUN |
 | `message_delete` | conversation | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L376) | NOT_RUN |
 | `message_edit` | conversation | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L320) | NOT_RUN |
-| `message_history` | conversation | Default | [builtin-history-tools.ts](../../packages/runtime/src/builtin-history-tools.ts#L18) | NOT_RUN |
+| `message_history` | conversation | Default | [builtin-history-tools.ts](../../packages/runtime/src/builtin-history-tools.ts#L18) | PARTIAL: Packaging run `a608dec1`, receipt `de050389`, 23 messages and canonical reply links returned; prior acceptance still mishandled, no compaction or archive retrieval proof |
 | `message_search` | conversation | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L288) | NOT_RUN |
 | `message_send` | conversation | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L59) | NOT_RUN |
 | `nessie_link` | conversation | Default | [builtin-navigation-tools.ts](../../packages/runtime/src/builtin-navigation-tools.ts#L52) | NOT_RUN |
@@ -259,16 +274,16 @@ DeepSeek call failed before tools; there is no successful main research proof.
 | `kb_comment_reply` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L50) | NOT_RUN |
 | `kb_comment_resolve` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L69) | NOT_RUN |
 | `kb_comments_list` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L7) | NOT_RUN |
-| `kb_document_compose` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L191) | NOT_RUN |
+| `kb_document_compose` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L191) | PARTIAL — Willow run `6c7ddb89`, receipt `c7806f2c`, published page/version persisted; direct link 404, Documents preview unavailable |
 | `kb_document_edit` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L239) | NOT_RUN |
 | `kb_draft_write` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L130) | NOT_RUN |
 | `kb_file` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L284) | NOT_RUN |
-| `kb_list` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L99) | NOT_RUN |
+| `kb_list` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L99) | PASS — Willow run `6c7ddb89`, receipt `9f27b41e`, reachable private agent Documents space |
 | `kb_note_add` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L92) | NOT_RUN |
 | `kb_page_diff` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L78) | NOT_RUN |
-| `kb_page_read` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L45) | NOT_RUN |
+| `kb_page_read` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L45) | PARTIAL — correction run `00a9ab80`, receipt `3807a1b0` returned saved Markdown, then source-hash revalidation falsely refused it; source repair awaits live retest |
 | `kb_publish_request` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L312) | NOT_RUN |
-| `kb_search` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L9) | NOT_RUN |
+| `kb_search` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L9) | PASS — correction run `00a9ab80`, receipt `0936018c`, found the saved Willow report subsequently read by exact page id |
 | `kb_space_create` | knowledge | PA, Operator, Live human | [builtin-project-operator-tools.ts](../../packages/runtime/src/builtin-project-operator-tools.ts#L117) | NOT_RUN |
 | `memory_save` | knowledge | Default | [builtin-memory-tools.ts](../../packages/runtime/src/builtin-memory-tools.ts#L47) | NOT_RUN |
 | `memory_search` | knowledge | Default | [builtin-memory-tools.ts](../../packages/runtime/src/builtin-memory-tools.ts#L20) | NOT_RUN |
@@ -308,20 +323,20 @@ DeepSeek call failed before tools; there is no successful main research proof.
 | `ticket_update` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L88) | NOT_RUN |
 | `agent_trigger_create` | scheduling | PA, Operator | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L377) | NOT_RUN |
 | `cancel_scheduled_task` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L101) | NOT_RUN |
-| `check_back_in` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L131) | NOT_RUN |
-| `list_scheduled_tasks` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L86) | NOT_RUN |
-| `schedule_task` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L6) | NOT_RUN |
+| `check_back_in` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L131) | PARTIAL: run `3c5a2496`, receipt `1eb6fa44`, ten-minute same-thread reminder persisted; delivery untested, root cancelled synthetic row administratively because conversation cancellation has no supported route |
+| `list_scheduled_tasks` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L86) | PARTIAL: run `3c5a2496`, receipt `35e46d85`, empty list returned; populated list remains untested |
+| `schedule_task` | scheduling | Default | [builtin-schedule-tools.ts](../../packages/runtime/src/builtin-schedule-tools.ts#L6) | FAILED: run `3c5a2496`, receipt `cd830ce9`, past-time refusal; source clock rounded down to the hour, repair pending live retest |
 | `workflow_trigger_create` | scheduling | PA, Operator, Live human | [builtin-workflow-authoring-tools.ts](../../packages/runtime/src/builtin-workflow-authoring-tools.ts#L160) | NOT_RUN |
 | `social_comment_hide` | social | Shared, Approval | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L83) | NOT_RUN |
 | `social_comment_reply` | social | Shared, Approval | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L60) | NOT_RUN |
 | `social_comments_list` | social | Shared | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L38) | NOT_RUN |
-| `sheet_create` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L345) | NOT_RUN |
+| `sheet_create` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L345) | PASS_SETUP: receipt a6561f7c in run 6f3ed664 created page 57628822 after one missing-space refusal; formulas/fictional data verified in UI and exported XLSX |
 | `sheet_describe` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L40) | NOT_RUN |
 | `sheet_export` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L384) | NOT_RUN |
 | `sheet_filter` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L279) | NOT_RUN |
 | `sheet_find` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L91) | NOT_RUN |
 | `sheet_format_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L195) | NOT_RUN |
-| `sheet_read_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L53) | NOT_RUN |
+| `sheet_read_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L53) | PASS_SETUP: receipt acea905c in run 6f3ed664 read Quotes A1:D9; values/formulas independently reconciled |
 | `sheet_replace` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L124) | NOT_RUN |
 | `sheet_structure` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L233) | NOT_RUN |
 | `sheet_tabs` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L320) | NOT_RUN |
@@ -330,14 +345,14 @@ DeepSeek call failed before tools; there is no successful main research proof.
 | `people_search` | team | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L146) | NOT_RUN |
 | `team_search` | team | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L99) | NOT_RUN |
 | `update_preferences` | team | PA | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L214) | NOT_RUN |
-| `todo_start` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L36) | NOT_RUN |
-| `todo_step_update` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L77) | NOT_RUN |
+| `todo_start` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L36) | PARTIAL: spontaneous onboarding plan `95bb040c` in run `6f4b35fc`; card and To-dos detail survive reload; actual workstream readiness still needs tracking |
+| `todo_step_update` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L77) | PARTIAL: four planning steps completed and persisted in `95bb040c`; pending-to-ready workstream correction remains open |
 | `todo_template_propose` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L5) | NOT_RUN |
 | `change_detect` | web | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L86) | NOT_RUN |
 | `deep_water_run_update` | web | Explicit grant | [builtin-integration-tools.ts](../../packages/runtime/src/builtin-integration-tools.ts#L6) | NOT_RUN |
 | `http_fetch` | web | Default | [builtin-tools-sandboxed.ts](../../packages/runtime/src/builtin-tools-sandboxed.ts#L83) | NOT_RUN |
-| `web_fetch` | web | Default | [builtin-web-tools.ts](../../packages/runtime/src/builtin-web-tools.ts#L49) | NOT_RUN |
-| `web_search` | web | Default | [builtin-web-tools.ts](../../packages/runtime/src/builtin-web-tools.ts#L4) | NOT_RUN |
+| `web_fetch` | web | Default | [builtin-web-tools.ts](../../packages/runtime/src/builtin-web-tools.ts#L49) | PARTIAL — Willow run `6c7ddb89`, five successful receipts including `efc351f8`; one empty result, factual interpretation errors in report |
+| `web_search` | web | Default | [builtin-web-tools.ts](../../packages/runtime/src/builtin-web-tools.ts#L4) | PASS — Willow run `6c7ddb89`, three successful receipts starting `27e35242`; providers found without tool coaching; report accuracy separately partial |
 | `state_get` | workflows | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L10) | NOT_RUN |
 | `state_put` | workflows | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L32) | NOT_RUN |
 | `task_set_add_items` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L121) | NOT_RUN |

@@ -3,7 +3,7 @@ import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
 import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
 import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
-import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
+import { reserveChildInferenceAfterSibling, rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
 import {
   attributionFromActorContext,
@@ -271,7 +271,6 @@ export const createRunInference = (
       : null
 
     const streamRedactor = createStreamRedactor()
-
     try {
       const mpr = await runInferenceGraph(deps.prisma, {
         actorContext: payload.actorContext,
@@ -376,7 +375,6 @@ export const createRunInference = (
     }
     const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
     const reservationId = randomUUID()
-    const startedAt = Date.now()
     let reserved = false
     if (rootRunId) {
       const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
@@ -389,16 +387,21 @@ export const createRunInference = (
       // verified window as input liability; text uses conservative UTF-8 bytes.
       const inputTokens = hasImages ? inputCapacity! :
         new TextEncoder().encode(JSON.stringify({ messages: args[0], tools: args[1] })).length + 4096
-      const reservation = await reserveRootInference(deps.prisma, {
+      const child = utilityOptions?.child || Boolean(context.run.delegationInvocationId)
+      const admission = {
         rootRunId, invocationId: reservationId, inputTokens,
         maxOutputTokens: args[5] ?? Number.MAX_SAFE_INTEGER,
-        child: utilityOptions?.child || Boolean(context.run.delegationInvocationId),
-      }).catch(rethrowRootBudgetAdmission)
+        child,
+      }
+      const reservation = child
+        ? await reserveChildInferenceAfterSibling(deps.prisma, admission, args[6])
+        : await reserveRootInference(deps.prisma, admission).catch(rethrowRootBudgetAdmission)
       reserved = true
       args[5] = reservation.maxOutputTokens
       const deadline = AbortSignal.timeout(reservation.maxActiveMs)
       args[6] = args[6] ? AbortSignal.any([args[6], deadline]) : deadline
     }
+    const startedAt = Date.now()
     try {
       const result = await meterDelegationInference(deps.prisma, payload.actorContext, {
       agentId: context.agent.id, runId: context.run.id,

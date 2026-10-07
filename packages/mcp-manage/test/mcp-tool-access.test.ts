@@ -124,8 +124,18 @@ test('out-of-scope connections stay unavailable even with current grants', () =>
   }
 })
 
-test('requester membership, not ambient session team and project, selects shared scopes', () => {
-  const ctx = run({ teamId: 'system-pa-team', projectId: 'channel-root',
+test('membership of both teams cannot expose the unselected team with a current tool grant', () => {
+  const ctx = run({ accessibleTeamIds: ['team-1', 'team-2'] })
+  const grants = [{ agentId: 'agent-designer',
+    config: { [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: 'fingerprint' }, state: 'allowed' }]
+  assert.equal(exposed({ ctx, instance: { scopeType: 'team', scopeId: 'team-1' }, grants }), true)
+  assert.equal(exposed({ ctx, instance: { scopeType: 'team', scopeId: 'team-2' }, grants }), false)
+  assert.equal(exposed({ ctx: { ...ctx, teamId: 'team-2' },
+    instance: { scopeType: 'team', scopeId: 'team-2' }, grants }), true)
+})
+
+test('selected team and live membership both select shared scopes, without narrowing to the ambient project', () => {
+  const ctx = run({ teamId: 'team-1', projectId: 'channel-root',
     accessibleTeamIds: ['team-1'], accessibleProjectIds: ['project-1'],
     accessibleChannelIds: ['channel-1'] })
   assert.equal(exposed({ ctx, instance: { scopeType: 'team', scopeId: 'team-1' },
@@ -141,7 +151,7 @@ test('a revoked organization membership removes even a previously connected user
     instance: creatorConnection }), false)
 })
 
-test('scope discovery reads the requester memberships and ignores the PA system placement', async () => {
+test('scope discovery uses the owning team of the PA home instead of its system placement', async () => {
   const reads: string[] = []
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
@@ -155,7 +165,7 @@ test('scope discovery reads the requester memberships and ignores the PA system 
     tenant: { organizationId: 'org-1', teamId: 'system-team', projectId: 'channel-root' },
     actionContext: { effectiveUserId: CREATOR } }
   const scope = await loadMcpRunScopeContext(prisma as never, actorContext as never,
-    { agentKind: 'personal_assistant', channelId: 'pa-system-channel' })
+    { agentKind: 'personal_assistant', channelId: 'pa-system-channel', selectedTeamId: 'team-1' })
   assert.deepEqual(reads.sort(), ['channel', 'project', 'team'])
   assert.equal(exposed({ ctx: scope, instance: { scopeType: 'team', scopeId: 'team-1' },
     requiresExplicitGrant: false }), true)
@@ -183,7 +193,9 @@ test('owner management does not confer unrelated team connector use', async () =
 })
 
 test('unattended agent uses its bound room scope but no unrelated private scopes', async () => {
-  const scope = await loadMcpRunScopeContext({} as never, {
+  const scope = await loadMcpRunScopeContext({
+    channel: { findMany: async () => [{ id: 'channel-1' }] },
+  } as never, {
     actor: { actorType: 'agent', actorId: 'agent-1' }, tenant: { organizationId: 'org-1',
       teamId: 'ambient-team' }, actionContext: { effectiveUserId: null },
   } as never, { agentKind: 'shared', channelId: 'channel-1' })
@@ -227,7 +239,7 @@ const uoaBoundPrisma = () => ({
 
 const scheduledRunFor = (answer: () => Promise<Response>) => loadMcpRunScopeContext(
   uoaBoundPrisma() as never,
-  { actor: { actorType: 'agent', actorId: 'agent-1' }, tenant: { organizationId: 'org-1' },
+  { actor: { actorType: 'agent', actorId: 'agent-1' }, tenant: { organizationId: 'org-1', teamId: 'team-a' },
     actionContext: { effectiveUserId: CREATOR, uoaIdentity } } as never,
   { agentKind: 'shared', channelId: 'channel-1' },
   { fetchImpl: answer as never, resolveHost: async () => ['8.8.8.8'] as never, settings: uoaSettings },
@@ -247,6 +259,25 @@ test('a team UOA no longer places the requester in loses its connector, whatever
   assert.equal(reaches(scope, 'organization', 'org-1'), true)
   assert.equal(reaches(scope, 'project', 'project-1'), true)
   assert.equal(exposed({ ctx: scope, instance: creatorConnection }), true)
+})
+
+test('live UOA membership of both teams stays confined to the selected run team', async () => {
+  const scope = await scheduledRunFor(async () => new Response(JSON.stringify({
+    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a', 'uoa-team-x'] },
+  }), { status: 200 }))
+  assert.deepEqual(scope.accessibleTeamIds, ['team-a'])
+  assert.equal(reaches(scope, 'team', 'team-a'), true)
+  assert.equal(reaches(scope, 'team', 'team-x'), false)
+  assert.equal(exposed({ ctx: scope, instance: creatorConnection }), true)
+})
+
+test('revoked selected-team authority removes project and channel reach from stale local memberships', async () => {
+  const scope = await scheduledRunFor(async () => new Response(JSON.stringify({
+    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-x'] },
+  }), { status: 200 }))
+  assert.equal(reaches(scope, 'team', 'team-a'), false)
+  assert.equal(reaches(scope, 'project', 'project-1'), false)
+  assert.equal(reaches(scope, 'channel', 'channel-1'), false)
 })
 
 test('a UOA refusal or outage reaches no connector, not even the requester\'s own', async () => {

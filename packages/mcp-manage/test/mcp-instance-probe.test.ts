@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { McpConnectionId, McpToolDescriptor } from '@nessie/mcp-client'
+import { McpAuthError, type McpConnectionId, type McpToolDescriptor } from '@nessie/mcp-client'
 import {
   MCP_INSTANCE_ERROR_CODES, McpInstanceError, probeConnection, resolveInstanceTransport,
 } from '../src/index.js'
@@ -123,6 +123,20 @@ test('probeConnection returns ok=false when listTools throws (auth failure)', as
   )
   assert.equal(result.ok, false)
   assert.match(result.error ?? '', /401 Unauthorized/)
+  assert.equal(result.authStatusCode, undefined)
+})
+
+test('probeConnection preserves only typed HTTP 401 and 403 responses', async () => {
+  for (const statusCode of [401, 403] as const) {
+    const { factory } = makeFakeManagerFactory({
+      listTools: () => Promise.reject(new McpAuthError('private upstream detail', { statusCode })),
+    })
+    const result = await probeConnection(
+      { transport: 'http', url: 'https://93.184.216.34/mcp' }, factory,
+    )
+    assert.equal(result.ok, false)
+    assert.equal(result.authStatusCode, statusCode)
+  }
 })
 
 test('probeConnection returns ok=false when listTools returns a non-array (malformed handshake)', async () => {

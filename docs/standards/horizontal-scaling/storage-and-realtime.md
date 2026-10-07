@@ -325,3 +325,7 @@ naming no organization, the revocation) it is dropped and logged, which those
 lanes already survive by re-read. The re-read costs a round trip, so resolution
 is serialised on the transport, or an oversized event lands behind a smaller one
 published later and a forward-only watermark skips it for good.
+Proxied and signed downloads share `fileContentDisposition`: an ASCII quoted
+filename plus the UTF-8 extended filename parameter preserves generated and
+uploaded Unicode names without invalid HTTP headers. Both paths keep their
+existing authorization, MIME disposition, caching and transfer accounting.

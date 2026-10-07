@@ -68,7 +68,7 @@ export const AppDetailPage = () => {
   const connectIntent = useConsumedIntent('connect')
   useEffect(() => {
     if (connectIntent.value === 'true') setConnectScope('user')
-  }, [connectIntent])
+  }, [connectIntent.serial, connectIntent.value])
 
   // Apps owns this detail's immediate parent, and every layout resolves Back
   // through the shell's one ledger-aware action (docs/navigation/overview.md

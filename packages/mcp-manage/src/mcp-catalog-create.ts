@@ -38,7 +38,7 @@ export const createCatalogEntry = async (
    * organisation is refused by the insert itself instead of stranding a
    * private draft that then blocks every retry.
    */
-  options: { publish?: boolean } = {},
+  options: { publish?: boolean; appSource?: 'custom' } = {},
 ): Promise<McpCatalogEntryRow> => {
   const authConfig = ensureAuthConfigMatchesMethod(input.authMethod, input.authConfig)
   await assertCatalogSecurity({
@@ -99,6 +99,7 @@ export const createCatalogEntry = async (
         signature: input.signature ?? null,
         status: options.publish ? 'published' : 'draft',
         visibility: options.publish ? 'public' : 'private',
+        appSource: options.appSource ?? 'nessie',
         // A person wrote this, so it is an app rather than a registry record
         // nobody has looked at. The column defaults to `discovered`, which the
         // store read filters out — leaving the Apps page's own "Add custom MCP
