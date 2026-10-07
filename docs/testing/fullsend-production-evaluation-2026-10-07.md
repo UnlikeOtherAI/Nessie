@@ -40,6 +40,7 @@ its initial 258 conversational built-ins are not 258 successful tests.
 - [ ] Save/reuse a to-do template in a fresh conversation.
 - [ ] Discover Linear from an ordinary work request through the Apps catalogue.
 - [x] Manually verify Linear's catalogue entry, existing personal connection and 67 cached capabilities.
+- [x] Manually open and cancel the unconnected Atlassian app's audience/authentication review pop-up.
 - [ ] Open the actual app setup overlay with accurate capabilities/login state.
 - [ ] Exercise another relevant app discovery case and unavailable-app handling.
 - [ ] Record real OAuth prerequisites separately from a rendered connection offer.
@@ -105,7 +106,9 @@ its initial 258 conversational built-ins are not 258 successful tests.
 
 ### Fixes and delivery
 
-- [ ] Fix inherited-model recovery in the existing picker; verify versioned reset.
+- [x] Fix inherited-model recovery in the existing picker; verify versioned reset on desktop/phone fixtures (not deployed).
+- [ ] Repeat the inherited-model reset on the live account after deployment.
+- [x] Remove unsupported DeepSeek cache-key hints at the provider dialect boundary; runtime/API checks pass (not deployed).
 - [x] Implement accurate missing billing-runtime refusal; 23 focused tests and worker build passed on Minis (not deployed).
 - [ ] Fix DeepWater rejecting same-team assistant homes and retest the production doorway.
 - [ ] Resolve the DeepWater planner handoff that stays in dispatching without a useful error.
