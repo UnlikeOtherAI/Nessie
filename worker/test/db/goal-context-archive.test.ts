@@ -3,6 +3,8 @@ import { createConversationGoal, initialGoalBudget, loadGoalAssignment, updateGo
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { createRunContextController } from '../../src/run/execute/context-controller.js'
 import { contextSourceReceiptHash } from '../../src/run/execute/context-source-receipt.js'
+import { authorizeContextSources } from '../../src/run/execute/context-source-authority.js'
+import { receiptsForContextBlocks } from '../../src/run/execute/context-source-dependencies.js'
 import { readContextView, type ContextSourceReceipt } from '../../src/run/execute/context-state-store.js'
 import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { coverProviderInputComponent as cover } from '../../src/run/execute/provenanced-provider-input.js'
@@ -128,6 +130,16 @@ runDatabaseTest('Goal intermediates remain exact revocable archives outside the 
       assert(captured.some(message => message.content === 'Meaningful work from the previous admitted specification.'))
       assert(!captured.some(message => message.content?.includes('A newly scoped task')))
       await assert.rejects(context.admitProviderContext!(captured), /revision changed/)
+      const derived = closed.manifest.blocks.find(block => block.messages.some(message =>
+        message.content === 'Meaningful work from the previous admitted specification.'))
+      assert(derived)
+      const dependencies = receiptsForContextBlocks(closed, [derived])
+      assert(dependencies.some(receipt => receipt.goalRevision?.revision === 3),
+        'derived work retains its exact specification even if a later projection omits that protected revision')
+      await authorizeContextSources(pipeline.deps, next.payload, context, dependencies)
+      await prisma.message.update({ where: { id: current.messageId }, data: { deletedAt: new Date() } })
+      await assert.rejects(authorizeContextSources(pipeline.deps, next.payload, context, dependencies),
+        /unavailable|revoked/)
 
     })
   } finally {
