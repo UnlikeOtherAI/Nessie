@@ -53,5 +53,7 @@ export const runWorkerReportTool = async (
     } })
   })
   return { toolName: 'worker_report', inputSummary: result.state,
-    outputPreview: `Worker ${record.id} outcome recorded: ${result.state}.` }
+    outputPreview: `Worker ${record.id} outcome recorded: ${result.state}.`,
+    ...(result.state === 'needs_capability' ? { pendingInput: { workerAssignmentId: record.id } } : {}),
+  }
 }

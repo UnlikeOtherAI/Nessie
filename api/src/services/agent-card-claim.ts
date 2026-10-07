@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 
 import { AgentCardResumeStateSchema } from './agent-cards.js'
-import { resumeSuspendedRun } from './run-resume-core.js'
+import { resumeSuspendedRun } from '@nessie/team-admin'
 
 /**
  * Answering a card, in the two halves every way of answering one shares: a

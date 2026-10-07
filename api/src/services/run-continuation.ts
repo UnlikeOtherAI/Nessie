@@ -14,7 +14,7 @@ import {
   ResumeNotEntitled,
   ResumeRollback,
   resumeSuspendedRun,
-} from './run-resume-core.js'
+} from '@nessie/team-admin'
 
 // Why a terminal run cannot be continued. All three map to the single
 // `RUN_NOT_CONTINUABLE` 409; the detail only shapes the message.

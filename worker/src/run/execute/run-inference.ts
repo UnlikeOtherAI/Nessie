@@ -181,7 +181,6 @@ export const createRunInference = (
     prepareMessages?: PrepareProviderMessages,
     responseFormat?: JsonObjectResponseFormat,
   ): Promise<InferenceResult> => {
-    await (context as RunContext & { assertContextSources?: () => Promise<void> }).assertContextSources?.()
     signal?.throwIfAborted()
     const activeRoute = options.local || options.subscription ? null
       : buildDirectRoute(agentModel, runtimeModelConfig).stages[0]
@@ -348,6 +347,13 @@ export const createRunInference = (
     utilityOptions: RunUtilityOptions | undefined,
     ...args: Parameters<typeof unmeteredCall>
   ): Promise<InferenceResult> => {
+    const protectedContext = context as RunContext & {
+      admitProviderContext?: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
+      assertContextSources?: () => Promise<void>
+    }
+    args[0] = await protectedContext.admitProviderContext?.(args[0]) ?? args[0]
+    await protectedContext.assertContextSources?.()
+    args[6]?.throwIfAborted()
     const rootRunId = context.run.goalBudgetRootRunId
     const reservationId = randomUUID()
     const startedAt = Date.now()

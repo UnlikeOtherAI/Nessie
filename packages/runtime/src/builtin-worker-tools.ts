@@ -32,10 +32,12 @@ export const SPAWN_SUBTASK_TOOL: BuiltinToolDefinition = {
       + 'admitted parent model and reasoning settings. Choose capabilityIds from the catalogue directory; '
       + 'they limit discovery and grant no access. Return expectedOutput and exact requirements. '
       + 'The worker can wait for clarification/login and returns its outcome and persisted evidence automatically. '
-      + 'Nested workers are disabled. Short operations may be performed directly.',
+      + 'To extend a parked needs_capability worker, pass its assignmentId and exact requested capabilityIds; '
+      + 'the task, model, principal and checkpoint stay the same. Nested workers are disabled.',
     parameters: {
       type: 'object',
       properties: {
+        assignmentId: { type: 'string', description: 'Existing needs_capability assignment to resume; omit task.' },
         capabilityIds: { type: 'array', items: { type: 'string' },
           description: 'Exact capability ids from tool_catalog; may compose several permitted capabilities.' },
         expectedOutput: { type: 'string', description: 'Required deliverable and evidence/acceptance criteria.' },
@@ -49,7 +51,7 @@ export const SPAWN_SUBTASK_TOOL: BuiltinToolDefinition = {
             'Role for the child agent: researcher, builder, reviewer',
         },
       },
-      required: ['task'],
+      required: [],
     },
     // NOT safe — the same correction `delegate` needed, and for a worse
     // failure. `safe` says a call only reads; this one writes three durable
