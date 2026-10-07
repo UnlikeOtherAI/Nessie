@@ -106,6 +106,10 @@ export const createInlineWorkerExecutor = (input: {
       return { inputSummary: result.inputSummary, output: result.output, success: result.success,
         ...(result.workerEvidence ? { workerEvidence: result.workerEvidence } : {}) }
     } catch (error) {
+      // A later child admission can fail after earlier turns were already
+      // metered. Keep those observed invocations in the parent run's spend;
+      // the root reservations remain authoritative independently.
+      input.invocationSink.push(...workerContext.invocationSink)
       if (!(error instanceof GoalBudgetError) || !['GOAL_CHILD_CAPACITY', 'GOAL_CAPACITY_HELD'].includes(error.code)) {
         throw error
       }
