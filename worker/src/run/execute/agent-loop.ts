@@ -315,10 +315,8 @@ export const runExecutionAgentLoop = async (
     signal?: AbortSignal,
   ) => {
     signal?.throwIfAborted()
-    const goalRun = await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.id },
-      select: { goalBudgetRootRunId: true } })
-    if (goalRun.goalBudgetRootRunId) await reserveGoalToolCall(deps.prisma, {
-      rootRunId: goalRun.goalBudgetRootRunId, runId: context.run.id, toolCallId,
+    if (context.run.goalBudgetRootRunId) await reserveGoalToolCall(deps.prisma, {
+      rootRunId: context.run.goalBudgetRootRunId, runId: context.run.id, toolCallId,
     })
     if (toolName === TOOL_CATALOG_NAME) {
       if (args.action === 'open' && args.capabilityId === 'local-computers'

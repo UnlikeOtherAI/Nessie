@@ -1,4 +1,5 @@
 import { GoalControls } from './GoalControls'
+import { useGoalView } from '../../../facades/outcome-jobs/goal-hooks'
 import { Link } from 'react-router-dom'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -42,6 +43,7 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
   const resume = useResumeOutcomeJobAccess()
   const [actionError, setActionError] = useState<string | null>(null)
   const job = query.data
+  const safeGoal = useGoalView({ kind: 'outcome_job', id }, query.isError)
   // Supplied only for an ordinary agent page the current viewer may open.
   const graphHref = (job as typeof job & { teamHref?: string })?.teamHref ?? null
   const originHref = conversation.data
@@ -49,7 +51,7 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
     : null
   const waitingAccess = job?.accessBlocks.filter((block) =>
     block.status === 'waiting' || block.status === 'ready' || block.status === 'resuming') ?? []
-  return <QueryState query={query} loadingLabel={t('outcome.loading')} errorLabel={t('outcome.unavailable')}>
+  return <><QueryState query={query} loadingLabel={t('outcome.loading')} errorLabel={t('outcome.unavailable')}>
       {() => job ? <div className="grid gap-3 text-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
@@ -116,6 +118,8 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
         {actionError ? <p className="text-[color:var(--danger-text)]" role="alert">{actionError}</p> : null}
       </div> : null}
     </QueryState>
+    {query.isError && safeGoal.data ? <GoalControls goal={safeGoal.data} /> : null}
+  </>
 }
 
 /** Chat stores only an opaque id; current access decides every rendered detail. */

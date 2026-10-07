@@ -20,7 +20,10 @@ const Dispatch = z.object({ owner: GoalOwnerSchema, revision: z.number().int().p
 export const settleGoalTurn = async (prisma: PrismaClient, payload: RunExecuteJobPayload,
   input: { toolCalls: number }): Promise<void> => {
   const run = await prisma.run.findUniqueOrThrow({ where: { id: payload.runId } })
-  if (!run.goalOwnerId || !run.goalOwnerKind || !run.goalRevision) return
+  if (!run.goalOwnerId || !run.goalOwnerKind || !run.goalRevision) {
+    await wakeGoalAfterConversationTurn(prisma, run.threadId, run.id)
+    return
+  }
   const owner = GoalOwnerSchema.parse({ kind: run.goalOwnerKind, id: run.goalOwnerId })
   await prisma.$transaction(async (tx) => {
     await lockGoal(tx, owner)
@@ -35,6 +38,31 @@ export const settleGoalTurn = async (prisma: PrismaClient, payload: RunExecuteJo
     if (goalView(owner, row.status, next).state === 'active') await enqueueGoalDispatch(tx, {
       owner, metadata: next, actorContext: payload.actorContext, sourceRunId: run.id,
     })
+  })
+}
+
+/** A human question owns its ordinary turn; completion then wakes the existing assignment. */
+const wakeGoalAfterConversationTurn = async (prisma: PrismaClient, threadId: string, eventRunId: string) => {
+  const outcome = await prisma.outcomeJob.findFirst({ where: { originThreadId: threadId,
+    goalMetadata: { not: null }, status: { notIn: ['completed', 'stopped'] } } })
+  const ticket = outcome ? null : await prisma.agentTicketWork.findFirst({ where: { threadId,
+    goalMetadata: { not: null }, status: { notIn: ['done', 'cancelled'] } } })
+  const row = outcome ?? ticket
+  if (!row) return
+  const owner = GoalOwnerSchema.parse({ kind: outcome ? 'outcome_job' : 'ticket_work', id: row.id })
+  const metadata = parseGoalMetadata(row.goalMetadata)
+  if (!metadata || goalView(owner, row.status, metadata).state !== 'active') return
+  const rootJob = await prisma.queueJob.findFirst({ where: { topic: 'run.execute',
+    payload: { path: ['runId'], equals: metadata.budgetRootRunId } }, orderBy: { enqueuedAt: 'desc' } })
+  if (!rootJob) throw new Error('GOAL_ROOT_PAYLOAD_MISSING')
+  const root = RunExecuteJobPayloadSchema.parse(rootJob.payload)
+  await prisma.$transaction(async (tx) => {
+    await lockGoal(tx, owner)
+    const current = await readGoalRow(tx, owner)
+    const goal = parseGoalMetadata(current.goalMetadata)
+    if (!goal || goalView(owner, current.status, goal).state !== 'active') return
+    await enqueueGoalDispatch(tx, { owner, metadata: goal, actorContext: root.actorContext,
+      sourceRunId: goal.settledRunIds.at(-1) ?? goal.budgetRootRunId, wakeEventId: eventRunId })
   })
 }
 

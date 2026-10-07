@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { GoalView, GoalOwner } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -15,4 +15,10 @@ export const useGoalControl = () => {
     onSuccess: () => { void cache.invalidateQueries({ queryKey: taskKeys.all })
       return cache.invalidateQueries({ queryKey: outcomeJobKeys.all }) },
   })
+}
+
+export const useGoalView = (owner: GoalOwner, enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({ queryKey: outcomeJobKeys.goal(owner.kind, owner.id), enabled,
+    queryFn: () => api.get<GoalView>(`/api/goals/${owner.kind}/${owner.id}`) })
 }

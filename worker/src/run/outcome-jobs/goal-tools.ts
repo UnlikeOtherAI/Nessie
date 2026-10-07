@@ -25,7 +25,10 @@ export const runCreateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
   const view = await createConversationGoal(context.prisma, context.actorContext, {
     spec: args.spec, sourceRunId: context.run.id,
   })
-  if (context.runContext) context.runContext.run.outcomeJobId = view.owner.id
+  if (context.runContext) {
+    context.runContext.run.outcomeJobId = view.owner.id
+    context.runContext.run.goalBudgetRootRunId = context.run.id
+  }
   if (!context.runContext) throw new Error('The originating conversation is unavailable')
   const message = await createAgentMessage(context.prisma, context.runContext, {
     agentId: context.agentId, content: view.objective, role: 'assistant', threadId: context.run.threadId,

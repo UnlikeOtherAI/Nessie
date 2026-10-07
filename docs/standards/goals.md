@@ -65,3 +65,14 @@ and counts a tool call once by physical run/call identity. These are technical
 limits, never a promise of an exact dollar ceiling. Missing authoritative usage
 or provider overruns remain unknown liability, with the greater observed usage
 retained. A stopped invocation may settle but never renew its allowance.
+
+Original admitted request bytes survive every amendment. Lookup returns ordered
+`admittedBlocks` with independent hashes and live source lineage, alongside the
+effective current specification. Every retained block is checked before inference.
+A human question runs as ordinary conversation; its durable completion wakes the
+existing owner without granting that question an implicit assignment. Goal
+checkpoint continuation goes through the same owner dispatcher and existing
+checkpoint claim, fencing the ordinary automatic continuation bypass.
+
+Focused contract checks run through `turbo run test:goals` for schemas and
+team-admin, with `DATABASE_URL` exported.

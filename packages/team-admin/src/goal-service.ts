@@ -1,7 +1,7 @@
 import { closeTicketWorkSessionsInTransaction, syncTicketWorkClock } from '@nessie/executor-manage'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  CreateGoalSchema, UpdateGoalSchema, type AuthorizedActionContext, type GoalMetadata,
+  CreateGoalSchema, UpdateGoalSchema, GoalOwnerSchema, type AuthorizedActionContext, type GoalMetadata,
   type GoalOwner, type GoalView, type GoalEvidenceSchema,
 } from '@nessie/schemas'
 import type { z } from 'zod'
@@ -41,11 +41,12 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
   raw: z.infer<typeof CreateGoalSchema>): Promise<GoalView> => {
   const input = CreateGoalSchema.parse(raw)
   const source = await prisma.run.findUniqueOrThrow({ where: { id: input.sourceRunId },
-    select: { agentId: true, threadId: true, outcomeJobId: true, goalOwnerId: true } })
+    select: { agentId: true, threadId: true, outcomeJobId: true, goalOwnerId: true, goalOwnerKind: true } })
+  if (source.goalOwnerId && source.goalOwnerKind) return getGoal(prisma, context,
+    GoalOwnerSchema.parse({ kind: source.goalOwnerKind, id: source.goalOwnerId }))
   if (await prisma.agentTicketWork.findFirst({ where: { threadId: source.threadId }, select: { id: true } })) {
     throw new OutcomeJobError('GOAL_TICKET_OWNER_REQUIRED', 'Use Run as goal on the ticket; its existing work remains the owner', 409)
   }
-  if (source.goalOwnerId) return getGoal(prisma, context, { kind: 'outcome_job', id: source.goalOwnerId })
   const revision = await admitGoalRevision(prisma, context, {
     sourceRunId: input.sourceRunId, threadId: source.threadId, agentId: source.agentId, revision: 1, spec: input.spec,
   })

@@ -31,10 +31,11 @@ export const isInteractiveRun = (payload: RunExecuteJobPayload): boolean =>
 
 export const shouldAutoContinue = (input: {
   generation: number
+  goalBound?: boolean
   payload: RunExecuteJobPayload
 }): boolean =>
-  !isInteractiveRun(input.payload)
-  && input.generation <= resolveAutoContinuations()
+  input.goalBound === true || (!isInteractiveRun(input.payload)
+    && input.generation <= resolveAutoContinuations())
 
 // How many times a continuation tries for a busy slot before it leaves the
 // stopped work to a person's Continue press or reply, and how long it waits
