@@ -741,6 +741,14 @@
           "public": {
             "default": false,
             "type": "boolean"
+          },
+          "output_tier": {
+            "default": "full",
+            "type": "string",
+            "enum": [
+              "full",
+              "summary"
+            ]
           }
         },
         "required": [
@@ -789,7 +797,7 @@
     },
     {
       "name": "research_report",
-      "description": "Fetch the citation-grounded report for a completed research job owned by this Ledger proxy token. report_kind says which report this is: full, or the research summary. A run that asked for the full report (the default, and every research brief) gets the summary only when its full report could not be written, and full_report_error_code then says why when DeepWater gave a reason; a summary-tier or on-demand run's report is its summary.",
+      "description": "Choose summary to read the saved research summary as soon as it is ready, or final_report to read the requested final report once it is ready.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -797,6 +805,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "final_report"
+            ]
           }
         },
         "required": [

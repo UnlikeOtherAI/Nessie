@@ -39,8 +39,8 @@ import {
 const LEDGER_CONTRACT_SOURCE = {
   repository: 'UnlikeOtherAI/ledger',
   path: 'docs/contracts/deepwater-mcp-tools.json',
-  commit: '7da4b918313cf0009375163cb4d1ae9cd09d4547',
-  sha256: 'd44ab7784e83feae70eac24a9fd0fce8fd730ce7dd589087fbebf5157f97b9c3',
+  commit: 'c7af4a2b04f9d63df38061da9580754fa61bf063',
+  sha256: 'f8ab7ec67fd304d217ab57de5df92837ff1b1d8b7a2456e82af0680b90a1eddf',
 } as const
 
 type LedgerTool = {
