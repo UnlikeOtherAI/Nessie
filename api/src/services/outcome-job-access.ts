@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { agentBrowserScope, browserTeamForChannel } from '@nessie/browser-cloud'
 import { resolveExecutorAvailability } from '@nessie/executor-manage'
 import {
@@ -154,8 +155,11 @@ export const resumeOutcomeJobAccess = async (
 ) => claimOutcomeJobAccessContinuation(prisma, context, outcomeJobId, blockId, {
   verify: async (tx, block) => {
     if (!block.runId) return false
+    const selectedTeamId = selectedTeamIdOf(context.tenant)
     const run = await tx.run.findFirst({ where: { id: block.runId,
-      outcomeJobId, agentId: block.agentId, status: 'waiting_input' },
+      outcomeJobId, agentId: block.agentId, status: 'waiting_input',
+      thread: { channel: { organizationId: context.tenant.organizationId,
+        ...channelInTeamWhere(selectedTeamId) } } },
     select: { id: true, agentId: true, threadId: true, thread: { select: {
       channelId: true, channel: { select: { projectId: true, teamId: true } },
     } } } })
@@ -169,6 +173,7 @@ export const resumeOutcomeJobAccess = async (
       const scope = await loadMcpRunScopeContext(prisma, context, {
         agentKind: agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'shared',
         channelId: run.thread.channelId,
+        selectedTeamId,
       })
       return verifyConnectorTool(tx, context, block, run, scope)
     }
