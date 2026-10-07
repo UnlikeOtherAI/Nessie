@@ -47,7 +47,8 @@ test('generic same-principal assignment keeps subscription/local consent on the 
     else { f.parent.modelSubscriptionId = bindingId; f.parentRun.modelSubscriptionId = bindingId }
     Object.assign(f.context.runContext!, { workerModelSnapshot: { version: 1, lane,
       provider: f.parent.provider, model: 'exact-parent', effort: 'high',
-      ...(lane === 'local' ? { localBindingId: bindingId } : { subscriptionId: bindingId, subscriptionEpoch: 3 }) } })
+      ...(lane === 'local' ? { localBindingId: bindingId, localBindingRevision: 2, localHostEpoch: 3,
+        localHostId: randomUUID(), localManifestDigest: 'a'.repeat(64), localContextWindowTokens: 8192 } : { subscriptionId: bindingId, subscriptionEpoch: 3, fundingVersion: 'v1' }) } })
     await runSpawnSubtaskTool(f.context, { task: 'Fill the permitted form.', expectedOutput: 'Persisted field values and exact receipt.' })
     assert.equal(f.children.length, 0)
     assert.equal(f.assignments[0]!['targetAgentId'], f.parent.id)

@@ -13,8 +13,9 @@ const fixture = (lane: 'cloud' | 'subscription' | 'local' = 'cloud') => {
     capabilityIds: ['local-computers'], expectedOutput: 'Exact persisted form values and receipt.',
     authorityAgentId, executionIdentity: lane === 'cloud' ? 'temporary_agent' : 'same_principal',
     model: { version: 1, lane, provider: lane === 'cloud' ? 'openai' : lane === 'local' ? 'local/ollama' : 'subscription/codex',
-      model: 'parent-exact', effort: 'high', ...(lane === 'local' ? { localBindingId: binding } : {}),
-      ...(lane === 'subscription' ? { subscriptionId: binding, subscriptionEpoch: 4 } : {}) } })
+      model: 'parent-exact', effort: 'high', ...(lane === 'local' ? { localBindingId: binding, localBindingRevision: 2, localHostEpoch: 3,
+        localHostId: randomUUID(), localManifestDigest: 'a'.repeat(64), localContextWindowTokens: 8192 } : {}),
+      ...(lane === 'subscription' ? { subscriptionId: binding, subscriptionEpoch: 4, fundingVersion: 'v1' } : {}) } })
   const context = { agent: { id: lane === 'cloud' ? randomUUID() : authorityAgentId,
     model: 'edited-after-admission', provider: 'edited-route', effort: 'none', localInferenceBindingId: binding },
   run: { id: randomUUID(), delegationInvocationId: randomUUID(), modelSubscriptionId: binding } } as unknown as RunContext

@@ -14,7 +14,15 @@ export const WorkerModelSnapshotSchema = z.object({
   localBindingId: z.string().uuid().optional(), localBindingRevision: z.number().int().optional(),
   localHostEpoch: z.number().int().optional(), localManifestDigest: z.string().optional(),
   localHostId: z.string().uuid().optional(), localContextWindowTokens: z.number().int().positive().optional(),
-}).strict()
+}).strict().superRefine((model, context) => {
+  const required = model.lane === 'local' ? ['localBindingId', 'localBindingRevision', 'localHostEpoch',
+    'localManifestDigest', 'localHostId', 'localContextWindowTokens'] as const
+    : model.lane === 'subscription' ? ['subscriptionId', 'subscriptionEpoch', 'fundingVersion'] as const : []
+  for (const key of required) {
+    if (model[key] === undefined) context.addIssue({ code: z.ZodIssueCode.custom,
+      path: [key], message: 'The admitted model lane requires its exact binding setting.' })
+  }
+})
 export type WorkerModelSnapshot = z.infer<typeof WorkerModelSnapshotSchema>
 
 export const GenericWorkerAssignmentSchema = z.object({
