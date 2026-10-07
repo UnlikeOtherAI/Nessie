@@ -1,0 +1,247 @@
+# Repair verification and completion criteria
+
+[Evaluation overview](overview.md)
+
+## Completion criteria
+
+### Current parallel repair and app checks
+
+Integration branch `codex/fullsend-parallel-worker-acceptance` contains the
+reviewed worker accounting/history, conversation UI and MCP connection fixes.
+Combined revision `766baf5b3` includes the rendered auth regression, coherent
+credential-scope admission, provider-time accounting and root-authored concise
+to-do tracking guidance; it is not deployed.
+Worker checks on Minis passed: 2,076 unit, 104 generic-worker, 998 team-admin,
+31 model-discovery and 54 real-database context-state tests, all with zero skips;
+these suites overlap and must not be summed. Worker build and scoped lint passed.
+Conversation UI checks passed 2,349 tests plus lint/typecheck and headless
+desktop/phone form, secret and conversation doorway flows. Source verification
+does not yet establish production acceptance; this branch is not deployed.
+
+Additional natural app requests exercised Asana's truthful unavailable result,
+Jira discovery and its unaccepted setup card, and Sentry's truthful lack of
+connected data. The [app evidence](../fullsend-apps-evidence-2026-10-07.md) records
+exact threads and limits. User-supplied HubSpot access is strictly read-only;
+Sentry is also being tested read-only. Linear's existing token was rejected by
+the provider but misreported as an unreachable server. Two independent Sol
+tranches now address typed authentication recovery and owner-scoped private
+conversation access. Luna continues unchanged read-only business prompts.
+DeepWater remains deferred.
+
+Independent source review found one further accounting defect: active provider
+time started before the newly added sibling-capacity wait. A 45-second wait
+followed by a 20-second response could therefore exceed a 60-second active
+reservation and falsely turn observed usage into unknown usage. The integrated
+correction starts active time after admission. Its public worker regression
+simulates the 45-second wait, verifies 20 seconds of confirmed usage, and
+admits the next turn; the focused gate passed 24/24 on Minis, with worker
+build/typecheck and changed-file lint. App auth
+verification also checks the actual pinned SDK against HTTP 401/403 fixtures,
+not only already-classified errors. The fresh supplied-Linear-key request
+produced general vault storage rather than a connected account, and was
+cancelled without a secret; that end-to-end requirement remains open.
+
+The MCP disclosure tranche at `77a15ca3c` passed 104 worker checks, 505 MCP
+checks and 96 build/lint/typecheck tasks on Minis, all test cases with zero
+skips. It includes selected-team SQL fixtures, personal credential provenance
+and a scope change between registry and credential reads. App recovery's
+headless fixture at `1c2dcf954` renders provider denial, enters a synthetic key
+through a masked field, reaches connected state, and keeps Cancel closed.
+These are source/fixture proof; no real Linear or Sentry read is claimed.
+
+At 19:24–19:30 UTC, root saved Hotel's **Agent managed** option, submitted the
+unchanged opening-dependencies request in fresh thread
+`93bb3962-950a-4212-993f-0f5b5f720001`, and observed response
+`11ff66a2-b622-4f8e-9eeb-489be59239d0`. Run
+`bbd89b98-7142-40d2-a809-22e2d4d7a881` persisted `agent_managed`, while the
+Standard comparison and earlier Cedar Charge Goal still persisted `standard`.
+The Goal remained at assignment revision one and context revision eight.
+The managed response again created no tracking, added unlabelled dependencies
+and offered to make a checklist after more input. Both runs finished at context
+revision two; neither exercised compaction. Agent memory and learning remained
+disabled. Standard was restored and the UI confirmed **All changes saved**.
+
+The root changed the existing capability pointer, rather than the employee
+request, to guide starting or reusing to-dos during authorized multi-step work
+and leaving missing inputs pending. Live retests remain open; the prompt change
+adds no permissions or deterministic intent detection.
+
+At 19:32 UTC, Luna submitted the unchanged Willow Hotels request: “For our
+pretend Willow Hotels, find three UK laundry services that say they handle
+hotel linen. Give our manager a short comparison using their own websites,
+with links and any gaps, and keep a copy in our documents. Do not contact
+anyone or get quotes.” Thread `d9895246-1f14-4f4f-bab0-7fdaa7e4ea01`, run
+`6c7ddb89-d25f-4a5e-8d5e-4fba7015aa69`, completed with seven recorded
+DeepSeek V4 Flash main calls, three searches, five fetches, knowledge listing
+and document composition. The separate completion review used DeepSeek Flash.
+No contact or quote request tool ran. The report compared Johnsons, Elis and
+Hospitality Linen Services and saved published file page
+`278ed827-6f09-4e58-bd09-08955fdfd764`, version
+`42ba0879-e7ff-4676-a7db-5a907e9aeb75`, in the agent's private Documents space.
+
+This is **partial**, not a complete research/document pass. Independent
+checks of the linked primary pages found that Johnsons' homepage names
+customers despite the report saying none were named; HLS's own fetched footer
+identifies Apex Hotels Ltd despite the report calling it small/independent;
+and the report ranks scale using peak-period versus weekly item counts.
+Sources: [Johnsons](https://www.johnsonshotellinen.com/),
+[Elis](https://uk.elis.com/en/market-sectors/hospitality), and
+[HLS](https://www.hospitalitylinenservices.co.uk/). A different returned page
+was empty despite its successful fetch receipt. Search/tool execution does
+not establish factual synthesis quality.
+
+Luna verified that the assistant actually supplied
+`/knowledge-base/pages/278ed827-6f09-4e58-bd09-08955fdfd764`; this was not an
+evaluator-constructed link. It opens a readable inline table through the chat
+interceptor, with horizontal scrolling, but direct navigation returns 404.
+The inline overlay incorrectly still said **Still writing** after completion.
+The normal Documents folder lists the saved file and Version 1, but shows
+**Preview unavailable**, including after one Retry. The original version is
+preserved for correction/retention testing. Root assigned the document
+navigation, published preview and progress repair as one Sol tranche.
+
+Final app-auth gates at `19074230b` passed on Minis: 28 MCP-client, 509
+MCP-manage, 104 client-core, 17 focused API and 2,350 admin tests, all with zero
+skips; 40 typecheck and 40 lint tasks; and headless provider-denial, masked
+synthetic-key recovery and Cancel checks. The focused API gate rebuilt the
+worker prerequisite. These remain fixture/source evidence until deployment.
+
+The first natural correction was then sent once in a fresh Hotel conversation:
+“Our buyer spotted problems in the UK hotel linen comparison you saved for
+Willow Hotels. Johnsons’ homepage names customers, and Hospitality Linen
+Services appears to be owned by Apex. Please check the saved report against
+their websites and correct it. Don’t rank providers using figures measured
+over different periods, and label anything you can’t verify. Keep the
+corrected copy in our documents and briefly tell me what changed. Do not
+contact anyone.” Thread `1f4c4d4b-64f0-4e52-bdc3-faf7030f9a2f`, run
+`00a9ab80-415e-4d4e-90b0-63820683aa6b`, found and read the correct saved report
+before failing with **An admitted document version was revoked**. The user
+saw only a generic assistant-service error. No correction or improvement is
+credited. Its five main calls used DeepSeek V4 Flash; no provider switch or
+external contact occurred.
+
+Source diagnosis found that the read projection omitted `sourceContentHash`.
+It therefore recorded a hash of the derived HTML, while subsequent source
+revalidation correctly expected the persisted Markdown byte hash. The source
+repair `69cc313e8` selects that scalar and leaves authority checks unchanged.
+Minis' real PostgreSQL gate passed 6/6 with zero skips, including the complete
+Markdown-read-to-provider-revalidation path and changed-hash, deletion and
+sibling-team refusal; worker lint/typecheck each passed 32 tasks. The original
+published report and saved document session remain intact. Root independently
+confirmed the session was already `saved` with 3,824 characters despite the
+stale writing UI. The separate preview diagnosis found an em dash in the
+filename was emitted raw into an HTTP response header.
+
+The combined worker build at `766baf5b3` passed 32 tasks. Its full unit gate
+passed 2,090 of 2,093 tests, zero skips, with three DeepCRM fixture failures
+also reproduced in CI: the old fake omitted `project.findMany` required by
+selected-team scoping. This failed run is preserved. The corrected DeepCRM fixture set at
+`3a40626df` passed 26/26 with zero skips and 64 lint/typecheck tasks on Minis.
+Final integrated CI remains required before delivery.
+
+The independent Goal access-resume check exposed a sibling-team blocked-room
+gap in addition to an incomplete positive test fixture. The repair at
+`f89ee5b20` verifies current membership and the blocked run channel inside the
+selected team before passing that team into MCP scope resolution. A real
+database counterexample failed before the repair; afterward all three focused
+API cases and 108 build/lint/typecheck tasks passed. Owning-team hidden system
+homes resume exactly once; sibling-team and revoked-member cases remain
+refused. This is source/fixture proof, not a successful production Goal resume.
+
+The prompt regression suite was split along guidance/history responsibilities
+at `f75d047ec` to meet the code-size limit. All 31 test bodies and expectations
+are unchanged; 31/31 cases and 64 lint/typecheck tasks passed on Minis. This
+refactor does not alter the model prompt.
+
+The document recovery tranche at `799b1225f` passed 61/61 focused cases with
+zero skips (25 worker, 19 admin, nine API, eight runtime) and 41 Turbo tasks on
+Minis, including the worker build. The real API/storage headless journey passed
+folder, canonical link, page-only bookmark and chat entry at 1280px and 390px.
+Root inspected the desktop bookmark and phone chat screenshots. The browser
+fixture uploads the saved Markdown file shape; separate PostgreSQL cases prove
+actual composition, fenced save and completion publication. This is not a
+production or model-quality pass. Final typecheck passed 40/40 tasks; combined CI remains open.
+
+The repair uses an ASCII-compatible download header with the original Unicode
+filename parameter, canonical document receipts, and authorized hydration of
+content-free completion events. It also prevents delayed responses from the
+previous conversation populating the current one. The browser tests exposed two
+bookmark issues: the redirect must resolve before the navigation shell mounts,
+and entering the Knowledge directory must not repeatedly clear the home found
+by a page-only lookup. The shared directory entry effect retains normal entry
+and Back behavior; no second document surface was introduced.
+
+The custom-app transport recovery at `f41fc1649` passed 522 MCP, 2,351 admin
+and one focused API case with zero skips, plus 80 lint/typecheck tasks on Minis.
+Headless desktop and phone save/reopen checks passed on the same final source.
+The control changes HTTP/SSE only for eligible owned custom connections and
+retains the endpoint and credential binding. Existing owned legacy entries
+with `appSource=nessie` are covered by a PostgreSQL case. Retry reads the current
+catalogue binding and creates a fresh one-shot MCP manager. No production
+connection has been changed or reclassified as passing from these fixtures.
+
+The pre-integration CI run `37681409788` at `7be242252` was cancelled after its
+executor job stopped producing output during `apt-get update -qq`, before
+application tests began. Its other worker/API/build/image/smoke/static jobs
+passed, but the run is not a green acceptance gate. The earlier executor job
+at `766baf5b3` passed in 2m23s on identical executor package inputs. The final
+integrated revision requires a fresh complete CI run; no checks were bypassed
+and no application-test timeout workaround was added.
+
+The integrated `c45925fe9` source passed a fresh worker build, 62 focused
+cases with zero skips across 42 Turbo tasks, and both headless browser suites
+on Minis. Document folder/canonical/bookmark/chat entry passed at 1280px and
+390px; custom transport save/reopen also passed. Root visually inspected the
+integrated desktop bookmark and phone chat screenshots. Owned servers stopped,
+5784/5785 had zero listeners afterward, and the shared database remained healthy.
+
+CI at that source exposed missing Spanish transport labels and two stale
+source-structure assertions in the broader admin suite. The Spanish-only fix
+`11cdba34d` passed all seven locale checks and 15 translation tests on Minis.
+The assertions now follow the shared Knowledge directory hook and classify the
+pure bookmark redirect as structural (`9245ca0e9`); the full admin Turbo suite
+passed 2,350/2,350, zero skips, plus 22 targeted assertions and changed-file lint
+on Minis. The executor leg succeeded on this fresh runner. A separate review reproduced Apps showing sibling-team connection
+metadata to both-entitled owners and members; its canonical-scope fix at `94f8ef43a` passed all 524 MCP tests with zero
+skips on Minis. The before-fix owner/member cases each exposed three extra
+sibling connections; afterward selected-team connections/capabilities/agents
+are isolated while personal accounts and the system PA retain their intended
+behavior. Final lint/typecheck passed all 38 tasks on Minis. Integrated CI
+verification and production acceptance remain pending.
+
+Supplementary regressions ran on Windows Minis at
+`40262657adb75f36519d61b1dfdc8a54c7a97404`, sequentially with Turbo concurrency
+1 and the isolated migrated `fullsend_deepwater_20261007` database. The Goal,
+generic-worker, context-state and memory gates passed with the counts above;
+counts overlap and must not be summed as distinct tests. Both Standard and
+Agent-managed strategies preserved the exact goal over deterministic 60-turn
+maintenance, reload and continuation. Archive tests checked exact spans and
+live revocation; worker fixtures checked inherited model/effort and actual
+scoped database effects. Managed-policy tests used synthetic receipts and
+fixed oracles. They establish controller invariants, not live model quality,
+production recall or measured self-improvement. The wider worker learned-recall
+database integration was not run in this supplemental set.
+
+The current audit verifies Hotel researcher creation, actual main DeepSeek
+calls, generated form and synthetic secret persistence, supplied-data spreadsheet
+creation/export, text-chart accuracy and explicit Goal admission/Pause/Stop.
+It does not yet verify a
+completed research workflow, successful workers, a DeepWater report or memory
+improvement. Those requirements remain open above. Source fixes cover model-picker recovery,
+DeepSeek wire compatibility, truthful terminal billing errors, same-team
+DeepWater origins and cancelled-card rendering. The separate Ledger branch
+owns tariff admission, exact cache accounting and planner dispatch refusal.
+Existing automated Goal/context/worker/memory checks are supplementary proof;
+they cannot close the real-provider cases blocked by deployment configuration.
+
+Every relevant inventory entry must have a precise disposition: passed with
+run/receipt/result evidence; failed with reproduction and retest; unavailable
+because of a named prerequisite; or structurally inapplicable to the exercised
+role. A workflow-only operation cannot be credited as a conversational tool.
+Do not label an unattempted tool unavailable merely because another test failed.
+
+Code fixes require focused tests and visual checks on the relevant host, one
+integrated green PR, merge, exact deployed revision, then fresh production
+conversations. Local tests, CI, merge and deployment are separate proof tiers.
+Keep the evaluation open until the requested capability matrix has been
+audited; infrastructure repair alone is not the requested outcome.

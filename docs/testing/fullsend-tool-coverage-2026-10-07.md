@@ -17,7 +17,7 @@ User prompts must describe ordinary work and must not mention tool names, schema
 Primary acceptance is whether the agent selects useful capabilities itself:
 give it a substantial business job, then observe task creation, missing-input
 collection, progress and evidence without naming the desired mechanism. The
-[fixed baseline requests](fullsend-production-evaluation-2026-10-07.md#primary-acceptance-the-agent-chooses-how-to-do-the-work)
+[fixed baseline requests](fullsend-production-evaluation-2026-10-07/checklist.md#primary-acceptance-the-agent-chooses-how-to-do-the-work)
 go first. Explicit requests for a checklist, form or artifact are separate
 follow-up cases. Manual controls and synthetic UI fixtures do not change any
 tool's execution status. The original billing-runtime refusal was repaired. Designer inference and setup
