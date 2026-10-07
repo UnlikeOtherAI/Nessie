@@ -61,6 +61,10 @@ RUN --mount=type=secret,id=turbo_token \
   && pnpm exec turbo run lint --filter=@nessie/api --filter=@nessie/worker \
   && pnpm exec turbo run build --filter=@nessie/api --filter=@nessie/worker
 
+# What the two containers start. A build restored from the cache must have
+# put its output back, not only reported a hit.
+RUN test -s api/dist/index.js && test -s worker/dist/index.js
+
 ENV NODE_ENV=production
 
 EXPOSE 5554
