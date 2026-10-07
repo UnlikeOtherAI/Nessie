@@ -35,7 +35,9 @@ try {
   await page.getByRole('dialog').locator('.create-channel-header button').click()
   await page.getByRole('button', { name: 'Reconnect', exact: true }).click()
   await page.getByRole('heading', { name: 'Reconnect KiloTalk fixture' }).waitFor()
-  await page.getByText('API key required').waitFor()
+  await page.waitForFunction(
+    () => window.__appConnectScopeFixture.calls.some((call) => call.path.endsWith('/reconnect')),
+  )
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'recovery-entry.png') })
 
   await page.goto(`${ADMIN_URL}/e2e/deepcrm-tools/index.html?scenario=app&connect=true`)
