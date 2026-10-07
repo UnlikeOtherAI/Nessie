@@ -107,7 +107,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       goalBudgetRootRunId: ticketRoot.id, status: 'running' } })
     await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: ticketRoot.id,
       parentRunId: ticketRoot.id, coordinatorAgentId: agent.id, targetAgentId: agent.id,
-      targetRunId: ticketChild.id, kind: 'generic_worker', status: 'working', depth: 1,
+      targetRunId: ticketChild.id, kind: 'specialist', status: 'working', depth: 1,
       correlationKey: randomUUID(), brief: 'Explain eclipses', actorContext: ticketActor,
       returnThreadId: ticketThread.id } })
     const childActor = { ...ticketActor, actionContext: { ...ticketActor.actionContext,

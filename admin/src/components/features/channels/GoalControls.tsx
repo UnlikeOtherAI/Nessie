@@ -15,6 +15,7 @@ export const GoalControls = ({ goal }: { goal: GoalView }) => {
     })
   }
   return <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3" data-testid="goal-controls">
+    {goal.owner.kind === 'ticket_work' ? <p className="text-sm">{goal.objective}</p> : null}
     <p className="text-xs font-medium">{t(`goal.state.${goal.state}`)}</p>
     {goal.blocker ? <p className="text-xs text-[color:var(--tx2)]">{goal.blocker}</p> : null}
     <ul className="list-inside list-disc text-xs">{goal.criteria.map((criterion) =>
