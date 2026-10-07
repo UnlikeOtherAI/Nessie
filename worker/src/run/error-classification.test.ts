@@ -53,6 +53,27 @@ test('missing model credentials tell the user how to resolve the problem', () =>
   )
 })
 
+test('Ledger reservation configuration failures stop without retrying or blaming the provider', () => {
+  for (const detail of [
+    'Ledger reservation runtime key is unavailable for nessie',
+    'Ledger reservation runtime keys are misconfigured',
+  ]) {
+    const message = `deepseek chat request failed with HTTP 503: ${detail}`
+    for (const error of [new Error(message), providerFailure(message, 503)]) {
+      assert.equal(classifyError(error), 'billing_configuration')
+      for (const remaining of [6, 0]) {
+        assert.deepEqual(resolveRecovery(classifyError(error), 0, { remaining, total: 6 }), {
+          action: 'surface_error', userMessage: userMessageForFailureReason('billing_configuration'),
+        })
+      }
+      assert.match(userMessageForFailureReason(classifyError(error)), /service administrator to repair/)
+      assert.doesNotMatch(userMessageForFailureReason(classifyError(error)), /overloaded|provider account/)
+    }
+  }
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: Service unavailable')), 'overloaded')
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: UOA reservation is unavailable')), 'overloaded')
+})
+
 test('rejected model credentials give a safe, actionable error', () => {
   const error = new Error('Provider responded with status 401: invalid API key')
 

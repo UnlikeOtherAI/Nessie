@@ -19,6 +19,7 @@ export type FailoverReason =
   | 'credits_exhausted'
   | 'requester_identity'
   | 'billing'
+  | 'billing_configuration'
   | 'provider_forbidden'
   | 'provider_rejected'
   | 'image_rejected'
@@ -69,6 +70,8 @@ export const userMessageForFailureReason = (
       return 'I can\'t act for you right now because your sign-in has changed. Sign in again, then ask me again.'
     case 'billing':
       return 'The model provider reported a billing or quota problem. Ask a team owner or admin to review the provider account, then try again.'
+    case 'billing_configuration':
+      return 'The AI service cannot authorize usage because its billing connection is not configured. Ask the service administrator to repair it, then try again.'
     case 'context_overflow':
       return 'This conversation is too long for the configured model. Start a new conversation or ask a shorter follow-up.'
     case 'timeout':
@@ -129,6 +132,16 @@ export const classifyError = (error: unknown): FailoverReason => {
   const statusMatch = message.match(/(?:status|http)[:\s]*(\d{3})/)
   const status = providerFailure?.statusCode
     ?? (statusMatch ? parseInt(statusMatch[1]!, 10) : null)
+
+  // Ledger rejects before provider dispatch when its UOA reservation credential
+  // is absent or malformed. Retrying a different model cannot repair this
+  // deployment setting, and calling it provider overload hides the cause.
+  if (status === 503 && (
+    message.includes('ledger reservation runtime key is unavailable for ')
+    || message.includes('ledger reservation runtime keys are misconfigured')
+  )) {
+    return 'billing_configuration'
+  }
 
   if (
     (message.includes('api key') || message.includes('api_key'))
@@ -255,6 +268,9 @@ export const resolveRecovery = (
   // and an answer-shaped apology would hide it from whoever is owed the result.
   if (reason === 'requester_identity') {
     return { action: 'fail_run' }
+  }
+  if (reason === 'billing_configuration') {
+    return { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
   }
 
   if (retryBudget.remaining <= 0 && reason !== 'context_overflow') {
