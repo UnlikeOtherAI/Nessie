@@ -156,3 +156,5 @@ export const disconnectPrismaClient = async (): Promise<void> => {
   }
 }
 export { agentRealtimeScopes, teamOrOrganizationScope } from './team-scope.js'
+
+export { agentBoundProjectWhere } from './agent-binding-access.js'

@@ -262,3 +262,12 @@ manifest with the same principal/team and shared technical root. Cycles, missing
 manifests and changed scope fail closed. A technical root marker alone never
 exposes sibling runs, and inline worker keys do not inherit the parent's archive
 directory. Every returned archive still passes its own current source/hash gate.
+
+A reclaimed running physical turn without a crash snapshot restores its own
+validated durable working view through the explicit executor takeover path.
+Rebuilt prompts cannot replace admitted history; an ordinary transcript mismatch
+still fails closed. Canonical tool-effect claims continue to answer repeated
+call identities. Every normal terminal boundary saves the closed interaction
+view and meaningful final assistant work before pause or completion, without
+utility inference. Calls awaiting approval or not dispatched remain in their
+separate prepared-action/effect state; they never become invented tool results.

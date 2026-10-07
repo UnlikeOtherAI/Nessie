@@ -164,6 +164,9 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       } },
     }))
     await execute(approvalRun.id, answer('The agreed team is starting.'))
+    const approved = await prisma.toolCall.findFirst({ where: { runId: approvalRun.id,
+      toolName: 'outcome_job_approve' }, orderBy: { startedAt: 'desc' } })
+    assert.equal(approved?.success, true, `approval execution failed: ${approved?.outputPreview ?? 'no call'}`)
     const member = await prisma.outcomeJobSpecialist.findFirstOrThrow({ where: { outcomeJobId: job.id } })
     assert.equal(member.lifetime, 'job_only')
     assert.equal(await prisma.agentSpecialist.count({ where: { organizationId: scope.organizationId } }), 0,

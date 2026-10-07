@@ -220,6 +220,19 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     lastProjection = { hash: messageHash(result), length: result.length }
     return result
   }
+  // Only the executor's explicit same-run takeover path may discard a rebuilt prompt.
+  const restore = async (): Promise<ProviderMessage[] | null> => {
+    if (!view) return null
+    if (view.manifest.scope.principal !== scope.principal || view.manifest.scope.team !== scope.team) {
+      throw new ContextDurabilityError('Working view belongs to another actor or team')
+    }
+    await ensureGoalBlocks()
+    await authorize(view)
+    const result = projected(view.manifest).map(message => coverProviderInputComponent(structuredClone(message),
+      'managed_view'))
+    lastProjection = { hash: messageHash(result), length: result.length }
+    return result
+  }
   const inlineEvidenceScope = async (parentEvidenceId: string) => {
     const parent = z.object({ toolCallId: z.string(), workerEvidence: z.object({ runId: z.string(),
       contextKey: z.string(), refs: z.array(z.string()).max(16), count: z.number().int().nonnegative() }) })
@@ -430,5 +443,5 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     assembleContextManifest({ manifest: view.manifest, inputTokens, schemaTokens,
       estimate: estimateMessagesTokens, isSourceAllowed: source => allowed.has(source.id) })
   }
-  return { prepare, maintain, execute, assertCapacity, strategy }
+  return { prepare, restore, maintain, execute, assertCapacity, strategy }
 }
