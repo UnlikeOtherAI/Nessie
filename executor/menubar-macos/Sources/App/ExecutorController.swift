@@ -16,20 +16,15 @@ final class ExecutorController: ObservableObject {
     let stateDirectory: String
     private let runtime: Result<PackagedRuntime, ExecutorRefusal>
     private let work = DispatchQueue(label: "com.unlikeotherai.nessie.executor.menubar.cli")
-    private var daemon: (process: Process, parentLiveness: FileHandle)?
+    private var daemon: SupervisedDaemon?
     private var refreshTimer: Timer?
     private var startAfterRefresh = false
     /// Whether the person last asked for this connection on. A stop clears it,
     /// so a start already on its way ends as soon as its daemon exists.
     var wantsDaemon = false
-    /// The daemon already asked to stop. A second SIGTERM could cut its
-    /// graceful teardown short, so each daemon is signalled once.
-    private var signalledDaemon: Int32?
-    /// A daemon that stopped without being asked to is started again at
-    /// `restartAt`, when `AutoRestart` is on; see `RestartBackoff`.
-    private var restartAt: Date?
-    private var restartDelay: TimeInterval?
-    private var daemonStartedAt = Date.distantPast
+    /// A daemon that stopped without being asked to is started again when
+    /// `restarts` is due, if `AutoRestart` is on.
+    private var restarts = RestartSchedule()
     /// The start in flight is an automatic restart, so a failed one is retried.
     private var restarting = false
 
@@ -99,8 +94,7 @@ final class ExecutorController: ObservableObject {
 
     private func startIfRequested() {
         guard model.description != nil, model.daemon == .stopped, !busy, !pairingBlocksStart else { return }
-        if let due = restartAt, Date() >= due {
-            restartAt = nil
+        if restarts.takeDue() {
             guard wantsDaemon, AutoRestart.isEnabled else { return }
             restarting = true
             startDaemon()
@@ -115,9 +109,7 @@ final class ExecutorController: ObservableObject {
     /// running. With `AutoRestart` off it stays stopped until they start it.
     private func scheduleRestart(ran: TimeInterval) {
         guard wantsDaemon, AutoRestart.isEnabled else { return }
-        let waits = RestartBackoff.waits(previous: restartDelay, ran: ran)
-        restartDelay = waits.next
-        restartAt = Date().addingTimeInterval(waits.wait)
+        restarts.schedule(ran: ran)
     }
 
     private func apply(
@@ -149,13 +141,11 @@ final class ExecutorController: ObservableObject {
     }
 
     private func currentDaemonState(lease: DaemonLease) -> DaemonState {
-        if let daemon, daemon.process.isRunning { return .running }
+        if let daemon, daemon.isRunning { return .running }
         if let exited = daemon {
             // The child exited on its own; stop holding a handle to it.
             self.daemon = nil
-            if signalledDaemon != exited.process.processIdentifier {
-                scheduleRestart(ran: Date().timeIntervalSince(daemonStartedAt))
-            }
+            if !exited.signalled { scheduleRestart(ran: Date().timeIntervalSince(exited.startedAt)) }
         }
         if leaseBlocksStart(lease, daemonIsLive: { kill($0, 0) == 0 }) { return .stopping }
         return .stopped
@@ -250,92 +240,69 @@ final class ExecutorController: ObservableObject {
             fail("Pair this Mac with Nessie before starting its executor.")
             return
         }
-        if daemon?.process.isRunning == true { return }
+        if daemon?.isRunning == true { return }
         wantsDaemon = true
         if leaseBlocksStart(DaemonLeaseReader.read(in: stateDirectory), daemonIsLive: { kill($0, 0) == 0 }) {
             fail("The prior local daemon is still tearing down. Wait for it to finish before starting again.")
             if automatic { scheduleRestart(ran: 0) }
             return
         }
-        let stateDirectory = self.stateDirectory
+        let launch = ExecutorDaemonLaunch(runner: runner, stateDirectory: stateDirectory)
         busy = true
         work.async { [weak self] in
-            // `connect` first, exactly as the desktop companion does: it is the
-            // call that proves somebody confirmed this executor's fingerprint in
-            // Nessie, and its refusal is the remedy a person needs.
-            let connect = try? runner.run(ExecutorCLI.connect(stateDirectory: stateDirectory))
-            guard let connect, connect.succeeded else {
-                Task { @MainActor [weak self] in
-                    self?.busy = false
-                    self?.fail(connect.map {
-                        ExecutorProcessRunner.refusal(
-                            from: $0,
-                            fallback: "Confirm this executor's fingerprint in Nessie before starting its daemon."
-                        ).message
-                    } ?? "Confirm this executor's fingerprint in Nessie before starting its daemon.")
-                    if automatic { self?.scheduleRestart(ran: 0) }
-                    self?.refresh()
-                }
-                return
-            }
-            let spawned = try? runner.spawnDaemon(stateDirectory: stateDirectory)
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                self.busy = false
-                guard let spawned else {
-                    self.fail("Nessie Executor could not start the executor daemon.")
-                    if automatic { self.scheduleRestart(ran: 0) }
-                    return
-                }
-                self.daemon = spawned
-                self.daemonStartedAt = Date()
-                // Turned off while it was starting: it is tracked until it exits, so a
-                // stop that waited for this start also waits for the daemon to end.
-                if !self.wantsDaemon { self.signalStop(spawned.process) }
-                self.refresh()
-            }
+            let outcome = launch.run()
+            Task { @MainActor [weak self] in self?.finishStart(outcome, automatic: automatic) }
         }
     }
 
-    /// Asks the daemon to stop and waits. It is never killed: a daemon with
-    /// guests still tearing down is waited for and then refused, so a sandbox is
-    /// never abandoned half-torn-down. Quitting uses this blocking form.
+    private func finishStart(_ outcome: ExecutorDaemonLaunch.Outcome, automatic: Bool) {
+        busy = false
+        switch outcome {
+        case let .notConnected(refusal):
+            fail(refusal.message)
+            if automatic { scheduleRestart(ran: 0) }
+            refresh()
+        case .notSpawned:
+            fail("Nessie Executor could not start the executor daemon.")
+            if automatic { scheduleRestart(ran: 0) }
+        case let .started(process, parentLiveness):
+            let spawned = SupervisedDaemon(process: process, parentLiveness: parentLiveness)
+            daemon = spawned
+            // Turned off while it was starting: it is tracked until it exits, so a
+            // stop that waited for this start also waits for the daemon to end.
+            if !wantsDaemon { spawned.signalStop() }
+            refresh()
+        }
+    }
+
+    /// Asks the daemon to stop and waits, then refuses if it is still tearing
+    /// down; see `SupervisedDaemon`. Quitting uses this blocking form.
     @discardableResult
     func stopDaemon() -> Bool {
-        guard let process = beginStop() else { return true }
-        let deadline = Date().addingTimeInterval(10)
-        while process.isRunning, Date() < deadline { Thread.sleep(forTimeInterval: 0.05) }
-        return finishStop(process)
+        guard let stopping = beginStop() else { return true }
+        stopping.waitForExit()
+        return finishStop(stopping)
     }
 
     /// The same stop for the console, awaited without holding the main thread,
     /// so the window stays usable while a saved setting restarts the connection.
     func stopDaemonWithoutBlocking() async -> Bool {
-        guard let process = beginStop() else { return true }
-        let deadline = Date().addingTimeInterval(10)
-        while process.isRunning, Date() < deadline { try? await Task.sleep(nanoseconds: 50_000_000) }
-        return finishStop(process)
+        guard let stopping = beginStop() else { return true }
+        await stopping.waitForExitWithoutBlocking()
+        return finishStop(stopping)
     }
 
-    private func beginStop() -> Process? {
+    private func beginStop() -> SupervisedDaemon? {
         startAfterRefresh = false
         wantsDaemon = false
-        restartAt = nil
-        restartDelay = nil
-        guard let daemon else { return nil }
-        signalStop(daemon.process)
-        return daemon.process
+        restarts.cancel()
+        daemon?.signalStop()
+        return daemon
     }
 
-    private func signalStop(_ process: Process) {
-        guard process.isRunning, signalledDaemon != process.processIdentifier else { return }
-        signalledDaemon = process.processIdentifier
-        kill(process.processIdentifier, SIGTERM)
-    }
-
-    private func finishStop(_ process: Process) -> Bool {
+    private func finishStop(_ stopping: SupervisedDaemon) -> Bool {
         refresh()
-        guard !process.isRunning else {
+        guard !stopping.isRunning else {
             fail("The executor is still stopping. Nessie Executor will not force-kill a sandbox daemon.")
             return false
         }
