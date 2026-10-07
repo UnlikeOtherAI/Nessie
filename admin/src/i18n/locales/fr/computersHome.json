@@ -1,0 +1,249 @@
+{
+  "title": "Ordinateurs",
+  "titlePersonal": "Vos ordinateurs",
+  "description": "Vos propres Mac, PC et machines Linux, avec Nessie Computer installé, sur lesquels les agents peuvent travailler.",
+  "appName": "Nessie Computer",
+  "addComputer": "Ajouter un ordinateur",
+  "connectThisComputer": "Connecter cet ordinateur",
+  "sessions": "Sessions",
+  "cancel": "Annuler",
+  "back": "Retour",
+  "close": "Fermer",
+  "copy": "Copier",
+  "copied": "Copié",
+  "copyAddress": "Copier {{address}}",
+  "othersSetUp": "Vous pouvez utiliser tous ces ordinateurs ; d’autres personnes les ont configurés. Pour ajouter un ordinateur à vous, commencez ici :",
+  "team": {
+    "yours": "votre équipe"
+  },
+  "os": {
+    "linux": "Linux",
+    "macos": "Mac",
+    "windows": "PC Windows",
+    "unknown": "Ordinateur"
+  },
+  "presence": {
+    "offline": {
+      "label": "Hors ligne",
+      "title": "En veille, ou Nessie Computer n’y tourne pas. Le travail attend son retour."
+    },
+    "online": {
+      "label": "En ligne",
+      "title": "Connecté. Les agents que vous autorisez peuvent l’utiliser maintenant."
+    },
+    "paused": {
+      "label": "Désactivé",
+      "title": "Mis en pause ici dans Nessie. Les agents ne peuvent pas l’utiliser tant que personne ne le réactive."
+    },
+    "disconnected": {
+      "label": "Déconnecté",
+      "title": "Il n’est plus connecté à Nessie. Ajoutez-le de nouveau pour l’utiliser."
+    },
+    "error": {
+      "label": "Problème",
+      "title": "Il a signalé un problème. Ouvrez-le pour voir ce qui s’est passé."
+    }
+  },
+  "ago": {
+    "never": "jamais vu",
+    "now": "à l’instant"
+  },
+  "access": {
+    "yours": "À vous",
+    "person": "Partagé par {{name}}",
+    "team": "Tout le monde dans {{team}}",
+    "project": "Projet : {{project}}",
+    "privateProject": "un projet privé"
+  },
+  "tabs": {
+    "label": "Sections de la page Ordinateurs",
+    "install": "Étape 1 · Installer",
+    "cli": "Ligne de commande",
+    "computers": "Ordinateurs"
+  },
+  "help": {
+    "title": "Aide",
+    "show": "Afficher l’aide",
+    "hide": "Masquer l’aide",
+    "guide": "Lire le guide complet",
+    "canDo": {
+      "title": "Ce que les agents peuvent faire sur un ordinateur",
+      "read": "Lire les fichiers des dossiers que vous partagez",
+      "edit": "Modifier une copie d’un dossier, que vous approuvez avant que les vrais fichiers changent",
+      "run": "Lancer les programmes que vous autorisez",
+      "browse": "Utiliser les sites web que vous autorisez, dans un navigateur dédié",
+      "code": "Lancer des assistants de programmation (Claude Code, Codex) que vous pouvez suivre",
+      "apps": "Utiliser les applications de cet ordinateur que vous autorisez"
+    },
+    "decides": {
+      "title": "Qui décide",
+      "body": "Vous, sur l’ordinateur : les dossiers, programmes et sites web que les agents peuvent utiliser se règlent dans Nessie Computer sur cette machine, et uniquement là. Ici, vous choisissez quels agents et quelles personnes peuvent utiliser l’ordinateur."
+    },
+    "connects": {
+      "title": "Comment il se connecte",
+      "body": "Votre ordinateur se connecte vers Nessie ; rien ne peut y accéder depuis l’extérieur. Vous pouvez le désactiver ou le déconnecter à tout moment, sur l’ordinateur ou d’ici."
+    },
+    "words": {
+      "title": "Ce que les mots veulent dire",
+      "online": "— connecté, les agents peuvent l’utiliser maintenant.",
+      "offline": "— en veille ou Nessie Computer ne tourne pas ; le travail attend.",
+      "paused": "— mis en pause ici dans Nessie jusqu’à ce que quelqu’un le réactive.",
+      "disconnected": "— sa connexion à Nessie a été coupée ; ajoutez-le de nouveau pour l’utiliser.",
+      "error": "— il a signalé un problème ; ouvrez-le pour voir lequel."
+    }
+  },
+  "drafts": {
+    "notice_one": "Une modification de dossier sur {{computer}} attend votre approbation. L’agent a travaillé sur une copie ; vos vrais fichiers restent inchangés tant que vous n’approuvez pas.",
+    "notice_other": "{{count}} modifications de dossiers sur {{computer}} attendent votre approbation. Les agents ont travaillé sur des copies ; vos vrais fichiers restent inchangés tant que vous n’approuvez pas.",
+    "noticeAnywhere_one": "Une modification de dossier attend votre approbation. L’agent a travaillé sur une copie ; vos vrais fichiers restent inchangés tant que vous n’approuvez pas.",
+    "noticeAnywhere_other": "{{count}} modifications de dossiers attendent votre approbation. Les agents ont travaillé sur des copies ; vos vrais fichiers restent inchangés tant que vous n’approuvez pas.",
+    "review": "Examiner les modifications"
+  },
+  "empty": {
+    "body": "Aucun ordinateur pour l’instant. Installez Nessie Computer sur une machine, puis ajoutez-la ici.",
+    "action": "Montrez-moi comment"
+  },
+  "table": {
+    "label": "Ordinateurs",
+    "computer": "Ordinateur",
+    "access": "Accès",
+    "sessions": "Sessions",
+    "lastSeen": "vu {{when}}",
+    "running_one": "{{count}} en cours",
+    "running_other": "{{count}} en cours",
+    "open": "Ouvrir {{name}}"
+  },
+  "connectRow": {
+    "body": "Ouvrez <strong>Nessie Computer</strong> sur cette machine et choisissez <strong>Ajouter une équipe</strong>. Quand il demande l’adresse web de Nessie, saisissez <addr/>. Il affiche ensuite un code à huit chiffres : appuyez ici sur Ajouter un ordinateur et saisissez le code.",
+    "then": "Puis connectez-le",
+    "step2": "Étape 2 · Le connecter à Nessie"
+  },
+  "example": {
+    "start": "démarrer",
+    "clock": "12:00"
+  },
+  "terminal": {
+    "installWith": "Installer avec",
+    "title": "Terminal — installer Nessie Computer"
+  },
+  "download": {
+    "comingSoon": "{{label}} — bientôt disponible",
+    "thisComputer": "Cet ordinateur",
+    "mac": {
+      "label": "Télécharger pour Mac",
+      "folder": "Applications",
+      "requirement": "Mac avec puce Apple (M1 ou plus récent), macOS 15+ · les Mac Intel ne sont pas encore pris en charge"
+    },
+    "windows": {
+      "label": "Télécharger pour Windows",
+      "requirement": "Windows 10 ou 11 · 64 bits"
+    }
+  },
+  "install": {
+    "desktop": {
+      "title": "Vous lisez ceci dans Nessie Desktop sur cet ordinateur ({{os}}).",
+      "body": "Nessie Desktop inclut déjà Nessie Computer : il n’y a rien à télécharger pour cette machine."
+    },
+    "intro": {
+      "lead": "Un agent dans Nessie n’a pas d’ordinateur à lui. Pour ouvrir des fichiers, lancer des programmes ou utiliser un site web, il lui faut l’un des vôtres.",
+      "app": "Installez <strong>Nessie Computer</strong> sur le Mac, le PC ou la machine Linux que l’agent doit utiliser — chaque ordinateur a besoin de sa propre copie. C’est une application distincte de Nessie : cherchez l’icône avec le plus.",
+      "choose": "Vous choisissez, sur cet ordinateur, les dossiers, programmes et sites web qu’il peut utiliser. Rien ne change tant que vous n’approuvez pas."
+    },
+    "phone": "Sur un téléphone ? Faites l’installation sur l’ordinateur lui-même. Revenez ensuite ici pour saisir son code.",
+    "anotherComputer": "Installer sur un autre ordinateur",
+    "terminalLead": "Linux, ou vous préférez un terminal ?",
+    "terminalLink": "Installer en ligne de commande"
+  },
+  "cli": {
+    "lead": "Installez Nessie Computer depuis un terminal sur cette machine.",
+    "body": "Choisissez le système, appuyez sur Copier et collez les lignes dans un terminal sur l’ordinateur que l’agent doit utiliser. Linux n’a pas de version Homebrew : ses paquets arrivent signés depuis le dépôt de Nessie."
+  },
+  "add": {
+    "title": "Ajouter un ordinateur",
+    "steps": {
+      "label": "Étapes",
+      "installed": "Installé ?",
+      "code": "Obtenir un code",
+      "enter": "Le saisir",
+      "testing": "Test",
+      "connected": "Connecté",
+      "share": "Partager"
+    },
+    "installed": {
+      "title": "Avez-vous installé Nessie Computer sur l’ordinateur à ajouter ?",
+      "text": "Nessie Computer est une application distincte de Nessie — celle avec le plus. Elle doit être sur le Mac, le PC ou la machine Linux que l’agent doit utiliser, pas dans ce navigateur.",
+      "desktop": "Vous êtes dans Nessie Desktop sur cet ordinateur ({{os}}). Il inclut déjà Nessie Computer.",
+      "connecting": "Connexion…",
+      "terminal": "Linux, ou vous préférez la ligne de commande ?",
+      "notYet": "Pas encore — montrez-moi comment",
+      "yes": "Oui, c’est installé"
+    },
+    "code": {
+      "title": "Obtenir un code de Nessie Computer",
+      "text": "Sur cet ordinateur-là, pas ici :",
+      "steps": {
+        "open": "Ouvrez <strong>Nessie Computer</strong> — l’icône avec le plus.",
+        "addTeam": "Choisissez <strong>Ajouter une équipe</strong> — c’est ainsi que l’application rejoint votre équipe Nessie.",
+        "address": "Quand il demande l’adresse web de Nessie, saisissez <addr/>.",
+        "copy": "Il affiche un code à huit chiffres avec un bouton <strong>Copier</strong>. Appuyez dessus."
+      },
+      "exampleCaption": "Exemple de ce qu’affiche Nessie Computer. Votre code sera différent.",
+      "exampleLabel": "Votre code",
+      "exampleCopy": "Copier le code",
+      "cli": "En ligne de commande, <code>nessie-executor login</code> affiche le même code.",
+      "next": "J’ai le code"
+    },
+    "enter": {
+      "title": "Saisissez le code ici",
+      "text": "Collez le code copié, ou tapez ses huit chiffres.",
+      "label": "Code à huit chiffres de Nessie Computer",
+      "checking": "Vérification…",
+      "connect": "Connecter"
+    },
+    "refusal": {
+      "invalid": "Ce code n’a pas fonctionné. Un code dure dix minutes et ne sert qu’une fois : choisissez de nouveau Ajouter une équipe sur l’ordinateur pour en obtenir un autre.",
+      "tooMany": "Trop d’essais d’affilée. Attendez une minute, puis réessayez.",
+      "noTeam": "Choisissez d’abord une équipe dans Nessie, puis ajoutez-y l’ordinateur.",
+      "unavailable": "Nessie n’a pas pu vérifier le code pour le moment. Réessayez."
+    },
+    "testing": {
+      "title": "Test de la connexion à {{machine}}…",
+      "text": "Rien à faire sur l’ordinateur. Cela prend quelques secondes.",
+      "waiting": "En attente de la réponse de {{machine}}…",
+      "slow": {
+        "title": "{{machine}} n’a pas encore répondu",
+        "text": "Le code a fonctionné, l’ordinateur est donc ajouté ; il ne s’est simplement pas encore manifesté. Vérifiez :",
+        "stillOpen": "Nessie Computer est toujours ouvert sur {{machine}}.",
+        "awake": "{{machine}} est allumé et connecté à Internet.",
+        "wait": "Continuer d’attendre",
+        "openComputer": "Ouvrir {{machine}}"
+      },
+      "cancelled": {
+        "title": "{{machine}} a interrompu la connexion",
+        "text": "Nessie Computer sur {{machine}} a retiré cette équipe avant la fin de la connexion. Obtenez un nouveau code sur l’ordinateur et réessayez.",
+        "again": "Obtenir un nouveau code"
+      }
+    },
+    "connected": {
+      "title": "Ordinateur connecté",
+      "text": "{{machine}} · {{os}} · en ligne. Voici ce qu’il laisse utiliser aux agents, tel que réglé dans Nessie Computer sur cette machine.",
+      "folders": "Dossiers que les agents peuvent utiliser",
+      "programs": "Programmes que les agents peuvent lancer",
+      "none": "aucun pour l’instant",
+      "change": "Modifiez cela à tout moment dans Nessie Computer sur {{machine}} ; Nessie suit.",
+      "continue": "Continuer"
+    },
+    "share": {
+      "title": "Partager {{machine}} avec votre équipe ?",
+      "text": "Pour l’instant, vous seul pouvez l’utiliser. Ouvrez-le à toute l’équipe, ou nommez des personnes. Vous pourrez changer cela plus tard sur sa page.",
+      "everyone": "Tout le monde dans {{team}} peut l’utiliser",
+      "people": "Ou nommez des personnes",
+      "search": "Rechercher des personnes",
+      "failed": "Le partage n’a pas pu être enregistré. Réessayez, ou partagez-le plus tard depuis sa page.",
+      "next": "Ensuite : sur sa page, choisissez quels agents peuvent l’utiliser.",
+      "onlyMe": "Moi seul pour l’instant",
+      "save": "Enregistrer et choisir les agents",
+      "saving": "Enregistrement…"
+    }
+  }
+}

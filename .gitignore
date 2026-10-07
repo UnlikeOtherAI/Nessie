@@ -20,6 +20,8 @@ macos/**/xcshareddata/
 # The Browser column's committed start-page picture is a build input, drawn
 # under the play button for a browser that has never run.
 !admin/src/components/features/browser-cloud/start-page-google.png
+# The Nessie Computer app icon the Computers page draws on its mock desktops.
+!admin/public/nessie-computer-icon.png
 tmp/
 coverage/
 # Labelled captures of the sidebar menus: pictures, outlines and comparison

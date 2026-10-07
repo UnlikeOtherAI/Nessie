@@ -1,7 +1,7 @@
 # Global agents — the Designer agents' mechanics
 
 The invariants live in [standards/global-agents.md](standards/global-agents.md),
-and the map entry in `CLAUDE.md` → "Global agents". This file holds the
+and the map entry in `AGENTS.md` → "Global agents". This file holds the
 mechanics beyond both: what the Designer agents' tools stand on, how a
 capability catalogue is generated, how `agent_handoff` delivers a briefing, and
 how a specialist's owning surface becomes a doorway to its one home DM rather
