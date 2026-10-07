@@ -36,6 +36,15 @@ export const mapHandshakeError: (error: unknown, appName: string) => never = (er
       `We couldn't reach ${appName}'s server.`,
     )
   }
+  if (error instanceof McpInstanceError && (
+    error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED
+    || error.code === MCP_INSTANCE_ERROR_CODES.PROBE_ACCESS_DENIED
+  )) {
+    throw new AppConnectError(
+      APP_CONNECT_ERROR_CODES.CONNECTION_FAILED,
+      `Something went wrong while connecting to ${appName}. Nothing was saved.`,
+    )
+  }
   if (error instanceof McpOAuthError) {
     if (error.code === MCP_OAUTH_ERROR_CODES.URL_UNSAFE) {
       throw new AppConnectError(
