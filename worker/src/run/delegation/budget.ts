@@ -19,6 +19,7 @@ export const delegationBudgetState = async (
   const root = await prisma.run.findUnique({
     where: { id: rootRunId },
     select: { createdAt: true, cancelRequestedAt: true, status: true, outcomeJobId: true,
+      goalBudgetState: true,
       agent: { select: { runLimits: true } } },
   })
   if (!root) throw new Error('This delegated job no longer exists.')
@@ -26,6 +27,7 @@ export const delegationBudgetState = async (
     where: { rootRunId }, orderBy: { createdAt: 'asc' }, select: { rootAgentLimits: true },
   })
   const budget = resolveEffectiveRunBudget(parseAgentRunLimits(first?.rootAgentLimits ?? root.agent.runLimits))
+  const canonicalTechnicalRoot = root.goalBudgetState !== null && root.goalBudgetState !== undefined
   const [usage] = await prisma.$queryRaw<Array<{ cost: number; tokens: number; iterations: number }>>`
     SELECT
       COALESCE(SUM(CASE WHEN upper(e.provider_cost_currency) = 'USD'
@@ -44,15 +46,15 @@ export const delegationBudgetState = async (
   const rootReason = root.cancelRequestedAt || root.status === 'cancelled'
     ? 'The supervising job was cancelled.'
     : options.returningResults ? null
-    : !root.outcomeJobId && Date.now() - root.createdAt.getTime() >= budget.maxWallclockMs
+    : !canonicalTechnicalRoot && !root.outcomeJobId && Date.now() - root.createdAt.getTime() >= budget.maxWallclockMs
       ? 'The supervising job reached its total time limit.'
-      : (usage?.tokens ?? 0) >= (budget.maxTokens ?? Infinity)
+      : !canonicalTechnicalRoot && (usage?.tokens ?? 0) >= (budget.maxTokens ?? Infinity)
         ? 'The supervising job reached its shared token limit.'
         : (usage?.cost ?? 0) >= (budget.maxCostCents ?? Infinity)
           ? 'The supervising job reached its shared cost limit.'
-          : (usage?.iterations ?? 0) >= budget.maxIterations
+          : !canonicalTechnicalRoot && (usage?.iterations ?? 0) >= budget.maxIterations
             ? 'The supervising job reached its shared inference limit.'
-            : toolCalls >= budget.maxToolCalls
+            : !canonicalTechnicalRoot && toolCalls >= budget.maxToolCalls
               ? 'The supervising job reached its shared tool-call limit.'
               : null
   if (rootReason || !root.outcomeJobId) return { budget, reason: rootReason }

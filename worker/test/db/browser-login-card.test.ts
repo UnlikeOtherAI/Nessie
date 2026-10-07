@@ -13,6 +13,7 @@ import type { RunContext } from '../../src/run/execute/types.js'
 import { postAgentCard } from '../../src/run/pa-tools/agent-card-post.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
+import { runWorkerReportTool } from '../../src/run/generic-worker-result.js'
 
 /**
  * `browser_login_request`'s card, against real rows, from a private agent's
@@ -284,6 +285,41 @@ runDatabaseTest('browser_login_request parks its run on the card it posted', asy
 
 // A sign-in is asked only of somebody who could make it, and only for a
 // session that keeps it. Each refusal posts nothing and makes no store.
+runDatabaseTest('generic worker login waits in its parent conversation with the exact child run', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
+  const parentThread = await prisma.thread.create({ data: { channelId: s.homeId } })
+  const parent = await prisma.run.create({ data: { agentId: s.agentId, threadId: parentThread.id, status: 'running' } })
+  const context = homeContext(prisma, s, [])
+  const assignment = await prisma.agentDelegation.create({ data: {
+    organizationId: s.organizationId, rootRunId: parent.id, parentRunId: parent.id,
+    coordinatorAgentId: s.agentId, targetAgentId: s.agentId, targetRunId: s.runId,
+    returnThreadId: parentThread.id, kind: 'temporary', status: 'working', depth: 1,
+    correlationKey: randomUUID(), brief: 'Přihlas se a vyplň schválený formulář.',
+    actorContext: JSON.parse(JSON.stringify(context.actorContext)), requestingUserId: s.ownerId,
+    workerAssignment: { version: 1, task: 'Přihlas se a vyplň schválený formulář.',
+      capabilityIds: ['browser'], expectedOutput: 'Exact form receipt', authorityAgentId: s.agentId,
+      executionIdentity: 'same_principal', model: { version: 1, lane: 'cloud',
+        provider: 'openai', model: 'fixture-model', effort: 'high' } },
+  } })
+  await prisma.run.update({ where: { id: s.runId }, data: {
+    delegationRootRunId: parent.id, delegationInvocationId: assignment.id, delegationDepth: 1,
+  } })
+  const result = await cloudBrowserTool(BROWSER_LOGIN_REQUEST_TOOL_ID,
+    { reason: 'Vyplň schválený formulář.', service: 'Example' },
+    { ...context, cloudBrowser: browserDeps(prisma) })
+  assert.equal(result?.success, true, result?.output)
+  const card = await prisma.agentCard.findFirstOrThrow({ where: { runId: s.runId } })
+  assert.equal(card.threadId, parentThread.id)
+  assert.equal(card.waitRunId, s.runId)
+  assert.deepEqual(card.respondentUserIds, [s.ownerId])
+  assert.deepEqual(result?.pendingInput, { cardId: card.id })
+  await runWorkerReportTool(context, { version: 1, state: 'waiting', summary: 'Čekám na přihlášení.', evidence: [] })
+  await assert.rejects(runWorkerReportTool(context, { version: 1, state: 'complete',
+    summary: 'Done.', evidence: [{ kind: 'run', id: s.runId }] }), /remains unresolved/)
+})
+
 runDatabaseTest('the sign-in request refuses a session the asker cannot sign in', async (t) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)

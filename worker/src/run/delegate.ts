@@ -48,7 +48,8 @@ export type DelegateExecuteContext = {
   contextWindowTokens?: number | null
   signal?: AbortSignal
   wrapToolCall?: (
-    name: string, args: Record<string, unknown>, work: () => Promise<AgenticToolResult>,
+    name: string, args: Record<string, unknown>,
+    work: (signal?: AbortSignal, expiresBy?: Date) => Promise<AgenticToolResult>,
   ) => Promise<AgenticToolResult>
   mcpToolset: McpToolset
   /** Independent child projection over freshly authorized operations. */
@@ -57,6 +58,7 @@ export type DelegateExecuteContext = {
   executorToolset?: ExecutorToolset
   executeExecutorTool?: (
     name: string, args: Record<string, unknown>, id: string, actor: ToolActorContext,
+    signal?: AbortSignal, expiresBy?: Date,
   ) => Promise<AgenticToolResult>
   /** Bound to call runInferenceGraph with sub-agent-specific tools each turn. */
   runInference: DelegateRunner
@@ -162,8 +164,10 @@ export const runDelegate = async (
 
   const executeWorkerTool = async (
     toolName: string, toolArgs: Record<string, unknown>, toolCallId: string,
+    boundedSignal = signal, expiresBy?: Date,
   ): Promise<AgenticToolResult> => {
-      signal.throwIfAborted()
+      const effectSignal = AbortSignal.any([signal, boundedSignal])
+      effectSignal.throwIfAborted()
       if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
         inputSummary: summarizeToolInput(toolArgs),
         ...await ctx.workerContext.executeContextView(toolArgs, toolCallId),
@@ -216,12 +220,12 @@ export const runDelegate = async (
           }
       }
       if (mcpExposedNames.has(toolName)) {
-        const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId)
+        const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId, effectSignal)
         return dispatch()
       }
       if (ctx.executorToolset?.handledNames.has(canonical.name) && ctx.executeExecutorTool) {
         const dispatch = () => ctx.executeExecutorTool!(canonical.name, canonical.args,
-          toolCallId, authorization.toolActorContext)
+          toolCallId, authorization.toolActorContext, effectSignal, expiresBy)
         return dispatch()
       }
       if (ctx.builtinNames.has(toolName)) {
@@ -257,7 +261,8 @@ export const runDelegate = async (
       ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
-      const dispatch = () => executeWorkerTool(toolName, toolArgs, toolCallId)
+      const dispatch = (boundedSignal?: AbortSignal, expiresBy?: Date) =>
+        executeWorkerTool(toolName, toolArgs, toolCallId, boundedSignal, expiresBy)
       const result = ctx.wrapToolCall ? await ctx.wrapToolCall(toolName, toolArgs, dispatch) : await dispatch()
       return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },
