@@ -18,7 +18,8 @@ export type CatalogGuide = {
   capabilityId: string
   capabilityLabel: string
   capabilityBrief: string
-  entries: Array<{ id: string; summary: string; guide: string }>
+  entries: Array<{ id: string; summary: string; guide: string;
+    groupId?: string; groupLabel?: string; groupBrief?: string }>
 }
 
 /**
@@ -53,7 +54,7 @@ const size = (value: unknown): number => new TextEncoder().encode(JSON.stringify
 const RESULT_BUDGET_BYTES = 8_000
 const LOAD_NEEDS_SELECTION = 'Name what to load: operationIds from a capability guide, '
   + 'or a groupId to load that whole group.'
-const UNKNOWN_GROUP = 'Unknown or unavailable operation group. Open the capability first.'
+const UNKNOWN_GROUP = 'Unknown or unavailable group. Open the capability first.'
 const GUIDE_CHUNK_BYTES = 1_500
 const boundedSummary = (value: string): string => value.length > 600
   ? `${value.slice(0, 597)}...` : value
@@ -86,21 +87,19 @@ const tokens = (descriptor: ToolSchemaDescriptor): number => Math.ceil(
 
 const gateway = (): ToolSchemaDescriptor => ({
   toolName: TOOL_CATALOG_NAME,
-  description: 'Use tool_catalog to load exact operations and wait for a successful load before calling them, '
-    + 'opening relevant guides when needed or before declaring an action unavailable; '
-    + 'after "not active", check the catalogue, load the operation if available, and retry once; '
-    + 'report only evidenced blockers, never infer missing permissions or credentials from inactivity, '
-    + 'and respect actual denials and authentication requirements. '
-    + 'Follow nextCursor until null to inspect a complete list or guide. '
-    + 'Only entries with kind=operation are callable; references are instructions and groups use groupId. '
-    + 'Loading grants no access. Inspect the scoped capability directory or call list.',
+  description: 'Discover available capabilities and open relevant groups to inspect operations or references. '
+    + 'Load operation IDs, or an operation group, and wait for success before calling them. '
+    + 'After an operation is not active, check the catalogue, load it if available, and retry once. '
+    + 'References are guidance, not callable tools; loading never grants access. '
+    + 'Read further pages as needed; follow nextCursor to null before claiming a list is complete. '
+    + 'Respect explicit denials and authentication requirements.',
   inputSchema: {
     type: 'object',
     properties: {
       action: { type: 'string', enum: ['list', 'open', 'load', 'release'] },
       capabilityId: { type: 'string', description: 'Exact capability ID from this directory.' },
-      groupId: { type: 'string', description: 'Exact operation group ID from a capability guide. '
-        + 'load with a groupId and no operationIds loads that whole group when it fits.' },
+      groupId: { type: 'string', description: 'Exact group ID from an opened capability. '
+        + 'Open reads the group; load activates its callable operations when they fit.' },
       operationIds: { type: 'array', items: { type: 'string' },
         description: 'Exact operation IDs from a capability guide.' },
       cursor: { type: 'integer', minimum: 0,
@@ -288,27 +287,41 @@ export class ToolCatalog {
         return { output: 'Unknown or unavailable capability. List capabilities first.', success: false, correctable: true }
       }
       const groupId = typeof args['groupId'] === 'string' ? args['groupId'] : null
-      const groups = new Map<string, { label: string; count: number; brief?: string }>()
+      const groups = new Map<string, { label: string; operationCount: number;
+        referenceCount: number; brief?: string }>()
       for (const entry of entries) {
         if (!entry.groupId) continue
         const group = groups.get(entry.groupId)
         groups.set(entry.groupId, { label: entry.groupLabel ?? entry.groupId,
-          count: (group?.count ?? 0) + 1, brief: entry.groupBrief ?? group?.brief })
+          operationCount: (group?.operationCount ?? 0) + 1,
+          referenceCount: group?.referenceCount ?? 0, brief: entry.groupBrief ?? group?.brief })
+      }
+      for (const entry of reference?.entries ?? []) {
+        if (!entry.groupId) continue
+        const group = groups.get(entry.groupId)
+        groups.set(entry.groupId, { label: entry.groupLabel ?? group?.label ?? entry.groupId,
+          operationCount: group?.operationCount ?? 0,
+          referenceCount: (group?.referenceCount ?? 0) + 1,
+          brief: entry.groupBrief ?? group?.brief })
       }
       if (groupId && !groups.has(groupId)) {
         return { output: UNKNOWN_GROUP, success: false, correctable: true }
       }
       const selected = groupId ? entries.filter((entry) => entry.groupId === groupId)
         : entries.filter((entry) => !entry.groupId)
+      const selectedReferences = (reference?.entries ?? [])
+        .filter((entry) => groupId ? entry.groupId === groupId : !entry.groupId)
       const sorted = [
         ...selected.map((entry) => ({ kind: 'operation' as const, id: entry.descriptor.toolName,
           summary: boundedSummary(entry.summary), guide: entry.descriptor.description })),
         ...(!groupId ? [...groups].map(([id, group]) => ({ kind: 'group' as const, groupId: id, id: `group:${id}`,
-          summary: boundedSummary(`${group.label} (${group.count} operations)`
+          summary: boundedSummary(`${group.label} (${group.operationCount} operations`
+            + (group.referenceCount ? `, ${group.referenceCount} references` : '') + ')'
             + (group.brief ? `. ${group.brief}` : '')),
-          guide: `Open ${capabilityId} with groupId=${JSON.stringify(id)} for this group's operations.`,
+          guide: `Open ${capabilityId} with groupId=${JSON.stringify(id)} for this group's `
+            + (group.referenceCount ? 'operations and references.' : 'operations.'),
         })) : []),
-        ...(!groupId ? (reference?.entries ?? []).map((entry) => ({ ...entry, kind: 'reference' as const })) : []),
+        ...selectedReferences.map((entry) => ({ ...entry, kind: 'reference' as const })),
       ].sort((a, b) => compare(a.id, b.id))
       const guide = sorted.flatMap((entry) => {
         const parts = guideParts(entry.guide)

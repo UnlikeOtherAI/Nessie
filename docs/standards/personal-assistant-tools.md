@@ -525,6 +525,16 @@ not become direct PA authority. Existing email, communication, app, secret and
 permission cards remain the in-conversation doors; Settings remains their
 owning surface.
 
+Reference entries can belong to a catalogue group. Opening a capability lists
+its ungrouped references and group doorways; opening a group pages its references
+alongside any operations in that group. A reference-only group has no operation
+to load, and a mixed group load activates only the operations. The Agent
+Designer's `agent-design` capability uses a short workflow and authority overview,
+with generated parameters, models, computers, triggers, access, browser setup,
+and tool groups available on demand. Its form assistant still receives the
+complete shared fact block. Opening any `agent-design` group records the
+requester's user source for disclosure; grouped references never grant a tool.
+
 The shared catalogue gateway gives every tool-using agent, including inline
 and history workers, one discovery and recovery instruction: load exact
 operations and wait for a successful load before calling them; inspect relevant

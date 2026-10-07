@@ -2,6 +2,7 @@ import { redactDetectedSecrets } from '@nessie/schemas'
 import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
 import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
+import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
 import {
@@ -180,6 +181,12 @@ export const createRunInference = (
   }
   Object.assign(context, { workerModelSnapshot })
 
+  const subscription = options.subscription ? {
+    epoch: options.subscription.epoch, ownerUserId: options.subscription.ownerUserId,
+    fundingPin: options.subscription.fundingPin, secretStore: deps.subscriptionSecrets ?? null,
+    subscriptionId: options.subscription.subscriptionId,
+  } : null
+
   const unmeteredCall = async (
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
@@ -190,6 +197,7 @@ export const createRunInference = (
     signal?: AbortSignal,
     prepareMessages?: PrepareProviderMessages,
     responseFormat?: JsonObjectResponseFormat,
+    admittedOutputCapacity?: InferenceOutputCapacity,
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
     const activeRoute = options.local || options.subscription ? null
@@ -274,19 +282,11 @@ export const createRunInference = (
           provider: agentModel.provider,
           routingProfileId: null,
         },
-        baseMessages: messages,
+        baseMessages: messages, admittedOutputCapacity,
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokensOverride: maxOutputTokens }),
         modelConfig: { ...runtimeModelConfig,
           temperature: workerModelSnapshot.temperature! },
-        subscription: options.subscription
-          ? {
-            epoch: options.subscription.epoch,
-            ownerUserId: options.subscription.ownerUserId,
-            fundingPin: options.subscription.fundingPin,
-            secretStore: deps.subscriptionSecrets ?? null,
-            subscriptionId: options.subscription.subscriptionId,
-          }
-          : null,
+        subscription,
         onInferenceAttempt: ({ invocationId }) => {
           documentStream?.beginInvocation(invocationId)
         },
@@ -365,6 +365,15 @@ export const createRunInference = (
     args[0] = await protectedContext.admitProviderContext?.(args[0]) ?? args[0]
     await protectedContext.assertContextSources?.()
     args[6]?.throwIfAborted()
+    if (!options.local) {
+      const selected = buildDirectRoute(args[2], runtimeModelConfig).stages[0]!
+      args[9] = await resolveRunOutputCapacity(deps.prisma, { modelConfig: runtimeModelConfig,
+        organizationId: context.channel.organizationId, providerKey: selected.provider,
+        requestedModel: selected.model, requestHeadersForProvider, subscription })
+      args[5] = resolveStageOutputTokens({ capabilityMaxOutputTokens: args[9].maxOutputTokens,
+        requiresProviderOutputLimit: true, requestedMaxOutputTokens: args[5] })
+      args[6]?.throwIfAborted()
+    }
     const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
     const reservationId = randomUUID()
     const startedAt = Date.now()

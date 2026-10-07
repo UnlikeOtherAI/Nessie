@@ -95,6 +95,14 @@ actual customer spend and limits come from UOA credits and credit budgets.
     catalogue's advertised maximum. Kimi's Messages lane discovers `/v1/models`
     and uses `max_output_tokens`, or its advertised `context_length` when Kimi
     exposes no separate output maximum.
+    Hosted calls read the exact service/model's `max_output_tokens` from the
+    authenticated Ledger catalogue before reserving root inference liability.
+    The per-call metadata is carried through main, utility and pinned worker
+    dispatch; transport checks the same model identity and cannot increase the
+    reserved output. Direct/personal lanes use their own connector metadata.
+    A missing hosted completion field remains unknown, never borrowed from its
+    context-window size. Native Kimi discovery retains the protocol contract above;
+    its required output field still fails closed without metadata.
 
   - Normal text-only completion is checked by a metered utility-model
     `{needsFollowUp, reason}` decision. A true decision continues the same run

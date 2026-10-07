@@ -16,6 +16,7 @@ import {
   type LoopResumeState,
 } from './loop-resume.js'
 import { createRetryBudget } from './error-classification.js'
+import { isRootAllowanceExhausted } from './root-allowance-stop.js'
 import { callInferenceWithRetry } from './inference-retry.js'
 import { estimateToolSchemaTokens } from './context-management.js'
 import { resolveOutputAdmission } from './output-admission.js'
@@ -356,7 +357,11 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         ),
         retryBudget,
         contextPlan.targetTokens,
-      ))
+      )).catch((error: unknown) => {
+        if (isRootAllowanceExhausted(error)) return null
+        throw error
+      })
+      if (!result) return stop('root_allowance')
       allInvocations.push(...result.invocations)
       spend = meterSpend(allInvocations, cacheReadWeight)
       const safeOutputText = redactDetectedSecrets(result.outputText)
@@ -377,7 +382,11 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         projectedInputTokens: currentAdmission.projectedInputTokens,
         requestedOutputTokens: currentAdmission.requestedOutputTokens,
         reviewCompletion: input.reviewCompletion,
-      }))
+      })).catch((error: unknown) => {
+        if (isRootAllowanceExhausted(error)) return null
+        throw error
+      })
+      if (!completion) return stop('root_allowance')
       spend = meterSpend(allInvocations, cacheReadWeight)
       if (completion.kind === 'budget') return stop(completion.reason)
       if (completion.kind === 'cancelled') return finish(null, lastAssistantText, true)
@@ -430,6 +439,12 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
 
     toolCallsUsed += toolResults.length
     appendClosedToolExchange(messages, toolResults)
+    // A tool admission can suspend an explicit Goal before the next inference.
+    // Close every sibling result first, then stop on the typed denial itself.
+    if (batch.rootAllowanceExhausted) {
+      markDispatchBoundary(null)
+      return stop('root_allowance')
+    }
     if (batch.pendingApproval) {
       return finish(null, lastAssistantText, false, batch.pendingApproval)
     }
