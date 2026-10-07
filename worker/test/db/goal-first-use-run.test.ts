@@ -128,4 +128,35 @@ runDatabaseTest('a live amendment closes the old physical turn while retaining i
     { payload: { path: ['revision'], equals: 2 } },
   ] } }), 'the canonical current revision wake remains durable')
 })
+runDatabaseTest('Goal Pause during a text-only provider response keeps its classified checkpoint and notice', async t => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, ORIGINAL)
+  const work = 'Meaningful partial eclipse work retained at the Goal pause boundary Ω.'
+  h.script([
+    catalogTurn('Loading Goal controls.', randomUUID(), { action: 'load', operationIds: ['create_goal'] }),
+    call('create_goal', { spec: SPEC }),
+    { text: work },
+  ], async (_body, index) => {
+    if (index !== 2) return
+    const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+    assert(run.goalOwnerId)
+    await updateGoal(h.prisma, started.payload.actorContext, { kind: 'outcome_job', id: run.goalOwnerId },
+      { revision: 1, action: 'pause' })
+  })
+  await h.pipeline.enqueueRun(started.payload)
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+  const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+  assert.equal(run.status, 'completed')
+  assert(run.goalOwnerId)
+  assert.equal((await getGoal(h.prisma, started.payload.actorContext,
+    { kind: 'outcome_job', id: run.goalOwnerId })).state, 'paused')
+  assert.equal((await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: run.id } })).reason, 'paused')
+  assert.equal(h.requests.length, 3)
+  assert.equal(h.inferenceRequests.length, 3)
+  const view = await readContextView(h.prisma, started.runId)
+  assert(view?.manifest.blocks.some(block => block.messages.some(message => message.content === work)))
+  assert(await h.prisma.message.findFirst({ where: { threadId: room.threadId, role: 'assistant',
+    content: { contains: work }, metadata: { path: ['runStop', 'stopReason'], equals: 'paused' } } }))
+})
 runDatabaseTest('first-use Goal harness teardown', async () => { await harness?.close(); harness = null })

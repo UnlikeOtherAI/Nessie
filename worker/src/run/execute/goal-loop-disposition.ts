@@ -17,9 +17,10 @@ export const goalWorkSettled = async (prisma: PrismaClient, context: RunContext)
     : await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: owner.id } })
   const metadata = parseGoalMetadata(record.goalMetadata)
   if (!metadata) throw new ContextDurabilityError('The bound Goal owner disposition is unavailable')
-  const pinnedRevision = context.run.goalRevision ?? (await readContextView(prisma, context.run.id))?.goalRevision
-  if (pinnedRevision != null && record.goalRevision !== pinnedRevision) return true
   const state = goalView(owner, record.status, metadata).state
-  // Technical allowance wind-down retains its existing classified budget/checkpoint path.
-  return state !== 'active' && state !== 'budget_limited'
+  // Pause and technical wind-down retain their existing classified checkpoint paths.
+  if (state === 'paused' || state === 'budget_limited') return false
+  if (context.run.delegationAwaitingResults) return true
+  const pinnedRevision = context.run.goalRevision ?? (await readContextView(prisma, context.run.id))?.goalRevision
+  return (pinnedRevision != null && record.goalRevision !== pinnedRevision) || state !== 'active'
 }

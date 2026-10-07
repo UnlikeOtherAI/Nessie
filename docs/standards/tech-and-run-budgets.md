@@ -689,3 +689,11 @@ first model dispatch. Recovery reuses its persisted reservations; completed
 journal receipts do not dispatch or charge again. The existing ordered task-set
 driver and its customer-credit admission remain the owners of row progress and
 billing authority.
+
+A Goal coordinator awaiting helpers uses the existing delegation fan-in as its
+only successor authority. Undelivered helper outcomes suppress independent Goal
+settlement wakes and stale dispatch jobs, including failed and cancelled outcomes.
+The parent wait is persisted on its Run; the Goal's shared technical root remains
+active so admitted helpers can finish. The Goal card derives waiting from those
+same undelivered assignments. Canonical return claims the predecessor checkpoint
+and preserves the existing context/model/root pins before marking results delivered.
