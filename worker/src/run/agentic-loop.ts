@@ -382,7 +382,11 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         projectedInputTokens: currentAdmission.projectedInputTokens,
         requestedOutputTokens: currentAdmission.requestedOutputTokens,
         reviewCompletion: input.reviewCompletion,
-      }))
+      })).catch((error: unknown) => {
+        if (isRootAllowanceExhausted(error)) return null
+        throw error
+      })
+      if (!completion) return stop('root_allowance')
       spend = meterSpend(allInvocations, cacheReadWeight)
       if (completion.kind === 'budget') return stop(completion.reason)
       if (completion.kind === 'cancelled') return finish(null, lastAssistantText, true)
