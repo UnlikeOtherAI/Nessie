@@ -180,3 +180,9 @@ capabilities through the existing checkpoint continuation. Its immutable task,
 model, principal and delegation root remain pinned; generic workers cannot extend
 other workers. Private helpers use an isolated thread in their coordinator’s
 existing channel, preserving that channel’s visibility and access gates.
+
+Inline helper adapters preserve the server-populated scoped evidence receipt
+through the canonical outer tool result. Nested builtins receive the combined
+child cancellation signal and root tool deadline; an aborted signal refuses
+dispatch. Passing a signal does not claim cancellation of a completed external
+effect or make an uncooperative handler cancellable.
