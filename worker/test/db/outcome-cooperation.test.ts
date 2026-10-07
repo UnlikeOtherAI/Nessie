@@ -17,6 +17,8 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
   const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
+  const { readContextView } = await import('../../src/run/execute/context-state-store.js')
+  const { receiptsForContextBlocks } = await import('../../src/run/execute/context-source-dependencies.js')
   const { sweepAgentDelegations } = await import('../../src/run/delegation/reconcile.js')
   const { ensurePrivateAgentHome } = await import('@nessie/team-admin')
   const pipeline = await startMockPipeline({ workers: 0 })
@@ -79,9 +81,26 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     const job = await prisma.outcomeJob.findUniqueOrThrow({ where: { rootRunId: seeded.runId } })
     const managerDesign = await assignmentFrom(seeded.runId, 'lead')
     assert.equal(managerDesign.targetAgentId, job.leadAgentId)
+    const parentContext = await readContextView(prisma, seeded.runId)
+    assert(parentContext)
+    assert(parentContext.sourceReceipts.some(receipt => receipt.versions.some(source => source.kind === 'knowledge_version')))
+    const originalTask = parentContext.manifest.blocks.filter(block => block.kind === 'request')
+    assert(originalTask.length > 0)
+    const taskReceipts = receiptsForContextBlocks(parentContext, originalTask)
+    assert(taskReceipts.some(receipt => receipt.versions.some(source => source.id === seeded.messageId)))
+    assert(taskReceipts.every(receipt => receipt.versions.every(source => source.kind !== 'knowledge_version')),
+      'the person’s original task must not inherit private core documents used by another prompt component')
     await execute(managerDesign.targetRunId, [call('outcome_job_design', {
       jobId: job.id, brief: 'Design a job-only librarian to verify the plan, with temporary workers if useful.',
     }), ...answer('Waiting for the proposed setup.')])
+    const childContext = await readContextView(prisma, managerDesign.targetRunId)
+    assert(childContext)
+    for (const block of originalTask) {
+      const inherited = childContext.manifest.blocks.find(candidate => candidate.id === block.id)
+      assert(inherited)
+      assert.deepEqual(inherited.messages, block.messages)
+      assert.deepEqual(inherited.sources, block.sources, 'carried task keeps only its exact admitted lineage')
+    }
     const designer = await assignmentFrom(managerDesign.targetRunId, 'design')
     const ordinaryBefore = await prisma.agent.count({ where: {
       organizationId: scope.organizationId, systemManaged: false, parentAgentId: null,

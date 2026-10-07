@@ -6,6 +6,7 @@ import type { LoopResumeState } from '../loop-resume.js'
 import type { AgenticToolResult } from '../tools.js'
 import { redactToolOriginalOutput } from '../tool-original-output.js'
 import { authorizeContextSources, currentContextSourceReceipt } from './context-source-authority.js'
+import { receiptsForContextBlocks } from './context-source-dependencies.js'
 import { createRunContextController, contextViewDescriptor } from './context-controller.js'
 import { ContextDurabilityError, holdContextExecutor, readContextEvidence, readContextView, retainContextEvidence } from './context-state-store.js'
 import { decodeCrashArchive, encodeCrashState } from './crash-state-codec.js'
@@ -23,14 +24,16 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
   const contextKey = `inline:${hashJsonValue(input.workerKey)}`
   const inherited = await readContextView(deps.prisma, parent.run.id)
   if (!inherited) throw new ContextDurabilityError('Worker needs the parent’s admitted assignment')
-  await authorizeContextSources(deps, payload, parent, inherited.sourceReceipts)
+  const protectedBlocks = inherited.manifest.blocks.filter(block => block.retention === 'protected'
+    && ['request','assignment','amendment'].includes(block.kind))
+  const protectedReceipts = receiptsForContextBlocks(inherited, protectedBlocks)
+  await authorizeContextSources(deps, payload, parent, protectedReceipts)
   const context: RunContext = { ...parent, run: { ...parent.run } }
   const scope = { ...inherited.manifest.scope, work: `${parent.run.id}:${contextKey}` }
   const controller = await createRunContextController(deps, payload, context, { contextKey,
-    inherited: { blocks: inherited.manifest.blocks.filter(block => block.retention === 'protected'
-      && ['request','assignment','amendment'].includes(block.kind)).map(block => ({
+    inherited: { blocks: protectedBlocks.map(block => ({
       ...structuredClone(block), scope, evidenceRef: undefined,
-    })), sourceReceipts: inherited.sourceReceipts } })
+    })), sourceReceipts: protectedReceipts } })
   const row = await deps.prisma.runWorkerContext.findUnique({
     where: { runId_workerKey: { runId: parent.run.id, workerKey: contextKey } } })
   const resumed = row?.crashArchive ? await decodeCrashArchive(row.crashArchive) : row?.crashState
