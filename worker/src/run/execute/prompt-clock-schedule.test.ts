@@ -34,8 +34,12 @@ test('a ten-minute schedule from the 21:39 preparation clock is future and keeps
   const at = new Date(Date.parse(instant) + delayMs).toISOString()
   const prisma = makeFakePrisma()
   const context = makeScheduleContext(prisma)
-  const result = await runScheduleTaskTool(context, { instructions: 'Check the laundry quotes', schedule: { kind: 'once', at } })
-  const created = (prisma.calls['agentTrigger.create'] as Array<{ data: { nextRunAt: Date; config: { at: string } } }>)[0]!
+  const result = await runScheduleTaskTool(context, {
+    instructions: 'Check the laundry quotes', schedule: { kind: 'once', at },
+  })
+  const created = (prisma.calls['agentTrigger.create'] as Array<{
+    data: { nextRunAt: Date; config: { at: string } };
+  }>)[0]!
   assert.equal(at, '2026-10-07T21:49:26.789Z')
   assert.equal(created.data.config.at, at)
   assert.equal(created.data.nextRunAt.getTime() - Date.now(), delayMs)
