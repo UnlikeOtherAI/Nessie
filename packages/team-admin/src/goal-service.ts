@@ -219,7 +219,6 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
         }, select: { parentRunId: true } })
         if (!dependency) throw new OutcomeJobError('GOAL_WAIT_REQUIRED',
           'The awaited helper must belong to this coordinator and Goal root', 409)
-        await tx.run.update({ where: { id: dependency.parentRunId }, data: { delegationAwaitingResults: true } })
         goal.suspension = null // Parent-local wait; helpers continue under the shared root allowance.
       } else goal.suspension = input.suspension
     } else if (input.action === 'complete') {
