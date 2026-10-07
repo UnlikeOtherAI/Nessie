@@ -61,6 +61,16 @@ file is the rule**.
   existing `McpServerInstance`; it never creates a duplicate, and capability
   refresh preserves `requiresExplicitToolGrant` so newly discovered tools stay
   unavailable until someone grants them.
+- **A custom app's saved transport can be corrected in Manage.** Its author
+  or an organisation administrator may switch a custom entry between
+  streamable HTTP and legacy SSE at the existing endpoint. The endpoint is
+  read-only in this flow: changing it could send an already connected
+  account's credential to a different server. The server merges only the
+  transport discriminator into the saved configuration, preserves headers and
+  other defaults, and runs the shared transport safety check. Existing
+  connections without an override use the corrected catalogue transport when
+  next probed or reconnected. Registry and managed product entries have no
+  correction control here.
 - **Connection cards are available to every agent.** `app_connect_request` is
   available on the requesting person's live turn, under the normal builtin
   authority rules. It checks current membership, conversation access and agent

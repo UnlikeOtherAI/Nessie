@@ -333,6 +333,17 @@
     "eyebrow": "Agenti"
   },
   "manage": {
+    "transportTitle": "Connessione al server",
+    "transportExplanation": "Cambia solo il metodo di connessione. L’indirizzo salvato e le credenziali restano associati a questa app.",
+    "transportAddress": "Indirizzo del server",
+    "transportLabel": "Metodo di connessione",
+    "transportHttp": "HTTP streaming",
+    "transportSse": "SSE precedente",
+    "transportSave": "Salva metodo",
+    "transportSaving": "Salvataggio…",
+    "transportLoading": "Caricamento connessione…",
+    "transportLoadFailed": "Impossibile caricare questa connessione.",
+    "transportSaveFailed": "Impossibile salvare il metodo di connessione.",
     "ownerOnly": "Solo un proprietario o amministratore dell’organizzazione può esaminare le nuove funzionalità.",
     "checking": "Controllo delle nuove funzionalità…",
     "checkFailed": "Impossibile controllare le nuove funzionalità.",
