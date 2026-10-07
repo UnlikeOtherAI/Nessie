@@ -14,7 +14,7 @@ const base = (): AgenticLoopInput => ({
   runInference: async () => { throw new Error('settled work must not ask the provider') },
 })
 
-test('a settled work owner stops before preparation, maintenance or provider spending', async () => {
+test('a settled work owner stops spending and captures the terminal view', async () => {
   let prepares = 0
   const input = base()
   const result = await runAgenticLoop({ ...input, checkWorkSettled: async () => true,
