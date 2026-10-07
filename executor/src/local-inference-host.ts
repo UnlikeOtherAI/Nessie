@@ -28,8 +28,8 @@ import {
 } from './ollama-observed.js'
 import { type OllamaFetch } from './ollama-client.js'
 import type { LocalInferenceCoordinator, LocalInferenceCoordinatorLease } from './local-inference-coordinator.js'
+import { encodeLocalInferenceFrames, type LocalInferenceStreamFrameType } from './local-inference-frames.js'
 
-const MAX_FRAME_BYTES = 16 * 1024
 const MAX_OUTPUT_BYTES = 512 * 1024
 const CONTROL_POLL_INTERVAL_MS = 250
 
@@ -82,30 +82,6 @@ const matchesSelectedModel = (
   && model.name === attempt.modelName
   && model.manifestDigest === attempt.modelDigest
 )
-
-type StreamFrameType = 'output_text.delta' | 'reasoning_text.delta'
-
-const framePayload = (type: StreamFrameType, text: string): string => JSON.stringify({ type, text })
-
-const splitFrames = (type: StreamFrameType, text: string): string[] => {
-  const frames: string[] = []
-  let current = ''
-  for (const codePoint of text) {
-    const candidate = current + codePoint
-    if (Buffer.byteLength(framePayload(type, candidate), 'utf8') <= MAX_FRAME_BYTES) {
-      current = candidate
-      continue
-    }
-    if (!current) throw new Error('A local inference output character exceeds the frame limit.')
-    frames.push(current)
-    current = codePoint
-  }
-  if (current) frames.push(current)
-  return frames
-}
-
-const frameData = (type: StreamFrameType, text: string): string =>
-  Buffer.from(framePayload(type, text), 'utf8').toString('base64url')
 
 const capabilityFor = (
   attempt: LocalInferenceAttemptRequest,
@@ -253,8 +229,13 @@ export class LocalInferenceHostLoop {
       return await this.run(lease.attempt, lease.dispatchFence, slot)
     } finally {
       try {
-        if (answered && !pollingReleased) this.#pendingPoll = null
-        if (slot && answered && !bound) await slot.releaseIdle()
+        if (answered && bound && !pollingReleased) this.#pendingPoll = null
+        if (slot && answered && !bound) {
+          // A busy shared mutation can refuse release. Keep its token until
+          // release is durable, so the next poll can settle this same slot.
+          await slot.releaseIdle()
+          this.#pendingPoll = null
+        }
         if (slot && bound && !ran) await slot.finish(true)
         await this.flushTerminations()
         if (this.#stopped && this.#pendingPoll) await this.#pendingPoll.abandonPoll()
@@ -352,11 +333,11 @@ export class LocalInferenceHostLoop {
     let inputTokens: number | null = null
     let outputTokens: number | null = null
     let toolCalls: LocalInferenceResult['toolCalls'] = []
-    const submitStream = async (type: StreamFrameType, text: string): Promise<void> => {
-      for (const frameText of splitFrames(type, text)) {
+    const submitStream = async (type: LocalInferenceStreamFrameType, text: string): Promise<void> => {
+      for (const data of encodeLocalInferenceFrames(type, text)) {
         const frame = {
           attemptId: attempt.attemptId,
-          data: frameData(type, frameText),
+          data,
           dispatchFence,
           sequence: this.nextFrameSequence(attempt.attemptId),
         }
