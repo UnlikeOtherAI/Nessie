@@ -59,7 +59,20 @@ test('review labels and format diagnostics reach the first durable metering writ
   const { createRunInference } = await import('./run-inference.js')
   type Row = { inferenceInvocationId: string; totalTokens: number; metadata: Record<string, unknown> }
   const ledger = new Map<string, Row>()
+  let technicalBudget = { limits: { maxTokens: 500_000, maxCalls: 1000,
+    maxToolCalls: 2000, maxActiveMs: 2_700_000, maxWallMs: 2_700_000 },
+  createdAt: new Date().toISOString(), reservations: [] as unknown[] }
+  const technicalRoot = () => ({ id: 'run', createdAt: new Date(), status: 'running',
+    goalOwnerKind: null, goalOwnerId: null, goalBudgetState: technicalBudget })
+  const budgetTx = { $executeRaw: async () => 1, run: {
+    findUniqueOrThrow: async () => technicalRoot(),
+    update: async ({ data }: { data: { goalBudgetState: typeof technicalBudget } }) => {
+      technicalBudget = data.goalBudgetState
+      return technicalRoot()
+    },
+  } }
   const prisma = {
+    $transaction: async (work: (tx: typeof budgetTx) => Promise<unknown>) => work(budgetTx),
     $queryRaw: async () => [],
     run: { findUnique: async () => ({ delegationRootRunId: null, modelSubscription: null }) },
     inferenceProvider: { findFirst: async () => null },
@@ -94,6 +107,7 @@ test('review labels and format diagnostics reach the first durable metering writ
   assert.equal(requestModels.at(-1), 'parent-selected', 'task workers never substitute the utility model')
   assert.equal(workerInference.workerModelSnapshot.effort, 'high')
   assert.equal(ledger.get(child.invocations[0]!.invocationId)!.metadata.taskWorker, true)
+  assert.equal(technicalBudget.reservations.length, 2, 'main utility and task worker spend the same admitted root')
   for (const [text, format] of [['invalid json', 'invalid_json'], ['{}', 'invalid_schema']]) {
     scenario.completionReview = { text: text!, latencyMs: 0, usage: { inputTokens: 20, outputTokens: 10 } }
     await assert.rejects(reviewFollowUp(inference.runUtility, messages, 'Disk: 1 TB.', sink, null,

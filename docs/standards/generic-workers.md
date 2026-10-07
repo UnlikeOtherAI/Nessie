@@ -97,6 +97,11 @@ allowance to the continuation. A Goal waiting on the exact helper dependency may
 resume its coordinator for an awaiting-input `needs_capability` receipt; this
 receipt never completes the Goal or expands authorization.
 
+Main, utility and task-worker inference reserve from the same admitted root
+technical allowance. Inline worker tool dispatch reserves there before effects.
+Missing root admission fails before provider dispatch; it is never an unbounded
+fallback. Customer credits remain under UOA and the existing billing meter.
+
 The agent Activity page links to the existing Sub-agents job view. Its shared
 assignment rows show generic tasks and their receipt state, including partial
 and needs_capability. Same-principal tasks do not create an agent node or a

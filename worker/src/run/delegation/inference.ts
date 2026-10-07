@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { assertDelegationBudget } from './budget.js'
+import { reserveRootToolCall } from '@nessie/team-admin'
 import type { AgenticToolResult } from '../tool-types.js'
 
 /** Meter before another branch can spend: terminal persistence remains idempotent. */
@@ -35,6 +36,12 @@ export const meterDelegationInlineTool = async (
     inputSummary: 'Inline worker tool call', startedAt,
   }, select: { id: true } })
   try {
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: input.runId },
+      select: { goalBudgetRootRunId: true, delegationRootRunId: true } })
+    await reserveRootToolCall(prisma, {
+      rootRunId: run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId,
+      runId: input.runId, toolCallId: call.id, child: true,
+    })
     const result = await work()
     await prisma.toolCall.update({ where: { id: call.id }, data: {
       success: result.success, endedAt: new Date(), durationMs: Date.now() - startedAt.getTime(),
