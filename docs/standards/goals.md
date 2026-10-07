@@ -135,3 +135,5 @@ Goal Stop uses the same canonical delegation cancellation scope for both convers
 The existing conversation card and ticket goal controls show the latest admitted objective after amendment; the original assignment remains frozen in the durable revision history.
 
 Assignment lookup validates both the exact byte hash and the effective specification against the specification inside those admitted bytes. A separately altered criterion/objective cannot become an admitted requirement.
+
+Pause does not clear a spent or unknown allowance. Resume checks the same root blocker under the owner lock and controls show why it remains unavailable.
