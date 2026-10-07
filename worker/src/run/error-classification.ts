@@ -73,7 +73,7 @@ export const userMessageForFailureReason = (
     case 'root_allowance_exhausted':
       return 'The shared execution allowance for this work is exhausted. This work cannot continue under the same allowance.'
     case 'root_usage_unknown':
-      return 'Execution usage for this work could not be confirmed. Further work is paused until that usage is reconciled.'
+      return 'Execution usage for this work could not be confirmed. Further work is blocked until that usage is reconciled.'
     case 'requester_identity':
       return 'I can\'t act for you right now because your sign-in has changed. Sign in again, then ask me again.'
     case 'billing':
