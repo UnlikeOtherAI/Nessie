@@ -59,6 +59,15 @@ const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string, initi
   return { root: current, budget: Budget.parse(current.goalBudgetState), owner, metadata }
 }
 
+/** Capture a caller-proven baseline before setup utilities/tools; never manufactures an invocation. */
+export const initializeRootBudget = async (prisma: PrismaClient, input: {
+  rootRunId: string; initialLimits: GoalLimits; initialUsage: RootUsage
+}): Promise<void> => prisma.$transaction(async (tx) => {
+  const { root, budget } = await lockedRoot(tx, input.rootRunId, input.initialLimits, input.initialUsage)
+  if (!root.goalBudgetState) await tx.run.update({ where: { id: root.id },
+    data: { goalBudgetState: budget as Prisma.InputJsonValue } })
+})
+
 /** Technical allowance only. UOA remains the customer-credit authority. */
 export const reserveRootInference = async (prisma: PrismaClient, input: {
   rootRunId: string; invocationId: string; inputTokens: number; maxOutputTokens: number;

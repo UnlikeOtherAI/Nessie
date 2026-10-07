@@ -3,7 +3,7 @@ import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { GoalMetadata } from '@nessie/schemas'
-import { admitInitialGoalBudget, initialGoalBudget, reserveGoalInference, settleGoalInference,
+import { admitInitialGoalBudget, initialGoalBudget, initializeRootBudget, reserveGoalInference, settleGoalInference,
   reserveRootInference, reserveRootToolCall, reserveGoalToolCall, type GoalBudgetState } from '../src/goal-budget.js'
 
 const fixture = () => {
@@ -138,4 +138,16 @@ test('child capacity denial preserves the final parent inference', async () => {
   const final = await reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
     inputTokens: 1, maxOutputTokens: 9, activeMs: 1 })
   assert.equal(final.maxOutputTokens, 9)
+})
+
+test('eager initialization captures proven baseline once without dummy inference spend', async () => {
+  const f = fixture()
+  Object.assign(f.root, { goalOwnerKind: null, goalOwnerId: null, goalBudgetState: null,
+    createdAt: new Date(), status: 'pending' })
+  await initializeRootBudget(f.prisma, { rootRunId: f.rootId, initialLimits: {
+    maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000, maxWallMs: 100000 },
+    initialUsage: { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 } })
+  assert.equal(f.root.goalBudgetState.reservations.length, 1)
+  assert.equal(f.root.goalBudgetState.reservations[0]?.calls, 0)
+  assert.equal(f.root.goalBudgetState.reservations[0]?.invocationId, 'prior-root-usage')
 })
