@@ -211,7 +211,9 @@ const Hero = () => (
 )
 
 createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={queryClient}>
+  params.has('stagePreview') ? (
+    <MemoryRouter><ResearchStagesPreview state={params.get('stagePreview')!} /></MemoryRouter>
+  ) : <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>
@@ -219,11 +221,7 @@ createRoot(document.getElementById('root')!).render(
             <div data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>
               <LocationProbe />
               <Routes>
-                <Route
-                  element={params.has('stagePreview')
-                    ? <ResearchStagesPreview state={params.get('stagePreview')!} /> : <Thread />}
-                  path="/channels/:channelId"
-                />
+                <Route element={<Thread />} path="/channels/:channelId" />
                 <Route element={<Thread />} path="/channels/:channelId/threads/:threadId" />
                 <Route element={<Thread />} path="/channels/:channelId/threads/:threadId/replies/:rootMessageId" />
                 <Route element={<Inbox />} path="/threads" />
