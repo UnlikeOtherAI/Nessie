@@ -78,11 +78,16 @@ test('Kimi lists once and resolves K3 capacities without routing it to the codin
     assert.equal(lookups, 1)
     assert.equal(rows.find((row) => row.model === 'k3')?.maxInputTokens, 262_144)
     assert.equal(rows.find((row) => row.model === 'k3')?.source, 'live')
-    await connector.invoke({ model: 'k3', maxOutputTokens: 262_144,
+    await connector.invoke({ model: 'k3', maxOutputTokens: 262_144, reasoningEffort: 'high',
       messages: [{ role: 'user', content: 'hello' }], requestId: 'k3-direct' })
     assert.equal(requests[0]?.model, 'k3')
     assert.deepEqual(requests[0]?.thinking, { type: 'enabled' })
-    assert.equal(requests[0]?.reasoning_effort, 'low')
+    assert.equal(requests[0]?.reasoning_effort, 'high', 'non-streaming invocation preserves the selected effort')
+    await connector.invoke({ model: 'k3', maxOutputTokens: 262_144, reasoningEffort: 'none',
+      messages: [{ role: 'user', content: 'hello' }], requestId: 'k3-minimum' })
+    assert.equal(requests[1]?.model, 'k3')
+    assert.deepEqual(requests[1]?.thinking, { type: 'enabled' })
+    assert.equal(requests[1]?.reasoning_effort, 'low', 'the supported floor must not silently switch models')
   } finally { globalThis.fetch = original }
 })
 
