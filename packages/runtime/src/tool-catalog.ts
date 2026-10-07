@@ -53,7 +53,7 @@ const size = (value: unknown): number => new TextEncoder().encode(JSON.stringify
 const RESULT_BUDGET_BYTES = 8_000
 const LOAD_NEEDS_SELECTION = 'Name what to load: operationIds from a capability guide, '
   + 'or a groupId to load that whole group.'
-const UNKNOWN_GROUP = 'Unknown or unavailable operation group. Open the capability first.'
+const UNKNOWN_GROUP = 'Unknown or unavailable group. Open the capability first.'
 const GUIDE_CHUNK_BYTES = 1_500
 const boundedSummary = (value: string): string => value.length > 600
   ? `${value.slice(0, 597)}...` : value
@@ -86,21 +86,19 @@ const tokens = (descriptor: ToolSchemaDescriptor): number => Math.ceil(
 
 const gateway = (): ToolSchemaDescriptor => ({
   toolName: TOOL_CATALOG_NAME,
-  description: 'Use tool_catalog to load exact operations and wait for a successful load before calling them, '
-    + 'opening relevant guides when needed or before declaring an action unavailable; '
-    + 'after "not active", check the catalogue, load the operation if available, and retry once; '
-    + 'report only evidenced blockers, never infer missing permissions or credentials from inactivity, '
-    + 'and respect actual denials and authentication requirements. '
-    + 'Follow nextCursor until null to inspect a complete list or guide. '
-    + 'Only entries with kind=operation are callable; references are instructions and groups use groupId. '
-    + 'Loading grants no access. Inspect the scoped capability directory or call list.',
+  description: 'Discover available capabilities and open relevant groups to inspect operations or references. '
+    + 'Load operation IDs, or an operation group, and wait for success before calling them. '
+    + 'After an operation is not active, check the catalogue, load it if available, and retry once. '
+    + 'References are guidance, not callable tools; loading never grants access. '
+    + 'Read further pages as needed; follow nextCursor to null before claiming a list is complete. '
+    + 'Respect explicit denials and authentication requirements.',
   inputSchema: {
     type: 'object',
     properties: {
       action: { type: 'string', enum: ['list', 'open', 'load', 'release'] },
       capabilityId: { type: 'string', description: 'Exact capability ID from this directory.' },
-      groupId: { type: 'string', description: 'Exact operation group ID from a capability guide. '
-        + 'load with a groupId and no operationIds loads that whole group when it fits.' },
+      groupId: { type: 'string', description: 'Exact group ID from an opened capability. '
+        + 'Open reads the group; load activates its callable operations when they fit.' },
       operationIds: { type: 'array', items: { type: 'string' },
         description: 'Exact operation IDs from a capability guide.' },
       cursor: { type: 'integer', minimum: 0,
