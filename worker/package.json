@@ -34,7 +34,7 @@
     "test:app-recovery": "node --test --test-concurrency=2 --import tsx src/run/project-operator-admission.test.ts src/run/tool-policy.test.ts src/run/mcp-toolset.test.ts",
     "test:checklists": "node --test --test-concurrency=1 --import tsx test/ticket-checklists.test.ts test/pa-tools-ticket-activity.test.ts src/run/tool-catalog-adapter.test.ts src/run/execute/run-setup.test.ts test/db/ticket-checklists.test.ts",
     "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\"",
-    "test:generic-workers": "node --test --test-concurrency=1 --import tsx src/run/subtask-tools.test.ts src/run/generic-worker-assignment.test.ts src/run/generic-worker-result.test.ts src/run/delegate.test.ts src/run/tool-catalog-adapter.test.ts src/run/local-program-catalog.test.ts src/run/execute/run-inference.test.ts"
+    "test:generic-workers": "node --test --test-concurrency=1 --import tsx src/run/subtask-tools.test.ts src/run/generic-worker-assignment.test.ts src/run/generic-worker-result.test.ts src/run/generic-worker-persistence.test.ts src/run/delegate.test.ts src/run/tool-catalog-adapter.test.ts src/run/local-program-catalog.test.ts src/run/execute/run-inference.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent",
