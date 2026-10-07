@@ -137,3 +137,58 @@ research, documents, spreadsheet and inline display cases are unrun, not
 verified. Resume after the runtime-key issue is repaired, confirm a real
 Packaging Scout record configured for DeepSeek V4 Flash, then continue using the
 approved ordinary-employee prompts.
+
+## Read-only reachability review while model calls were blocked
+
+The IAB browser was unavailable in this session, so this review used a separate
+agent-owned Chrome tab. All production inspection was read-only; no settings,
+credentials, prompts, or records were submitted. The tab showed account Ondrej
+Rafaj and the selected team `FullSend` in the channel sidebar.
+
+- **Agent entry point:** Admin → Agents is reachable. Built-in lists CFO,
+  Project Manager, Delivery Manager, Dashboard Designer and Agent Designer.
+  Mine and Shared showed no user-created researcher. New agent is present, but
+  creating one requires the blocked conversational setup. Agent Designer is
+  visibly in Error. Its Settings surface is read-only for this built-in agent:
+  the Model control has no selected model; Effort, Working context, run budget
+  and Voice controls are disabled. Its model picker only offered the personal
+  Kimi for Coding subscription choices seen during the earlier inspection; no
+  DeepSeek V4 Flash choice was available. No editable agent was present to
+  inspect an Advanced working-context option.
+- **Agent documents:** Docs → Browse → Agents is directly reachable and showed
+  “No agent document homes are available” (0 items). There is therefore no
+  visible home in which the requested buying-team research or spreadsheet could
+  currently be reviewed.
+- **Memory:** Admin → Apps → Integrations → AI → Memory is reachable. The page
+  says personal memories appear in each agent's Documents → Memories and offers
+  an Open Agents link. It explicitly says project/channel memories are not
+  offered because memories belong to people and teams. Company memory is “Not
+  set up on this Nessie”; the page says an operator must configure
+  `NESSIE_REMEMBER_URL` and grant `memory.read` and `memory.write` through
+  UnlikeOtherAI delegations. Check connection is disabled. Agent documents are
+  also absent, so there was no per-agent Memories surface to open. This is an
+  infrastructure/configuration limitation, not evidence that memory retrieval
+  or persistence works.
+- **Goals and context:** In the Agent Designer conversation, the message
+  composer did not expose a Set goal control, including in the existing failed
+  Packaging Scout setup thread; the channel does expose Messages, Files, Agent
+  and To-dos tabs. The To-dos tab is reachable and showed a reusable private
+  checklist view, an empty result (“No results”), and a New to-do control. No
+  checklist was created. The empty conversation composer was not used to test
+  whether typing would reveal goal controls, because that would alter the page
+  and risk another paid run. An Advanced working-context selector could not be
+  reached on this built-in agent because the selector is disabled.
+- **Privacy and scope visible in product:** The Memory page describes personal
+  memory separately from project/channel memory and says memory belongs to
+  people and teams. No other team's content was opened or inspected. No
+  credentials, secrets, private documents, or external messages were viewed or
+  sent. The tool did not test whether any memory item is scoped or persisted
+  correctly.
+- **Screenshot:** A live browser screenshot was captured of the Memory
+  integration page. It is visible in the evaluation session but was not saved
+  as a repository artifact.
+
+These are doorway and availability observations only. They do not establish
+that memory, goals, tool execution, data display, forms, or saved documents work
+end to end. The production blocker still prevents the approved researcher setup
+and all dependent research/artifact checks.
