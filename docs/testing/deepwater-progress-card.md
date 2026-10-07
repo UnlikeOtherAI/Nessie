@@ -1,0 +1,22 @@
+# DeepWater progress card
+
+The existing research chat card, Knowledge research row and brief dialog own
+research progress. The requested stages are Search, Research, Compile summary
+and Compile final report. A summary-only request has three stages. Saved
+summaries remain reachable while the final report is compiled and after its
+failure or cancellation, subject to the existing viewer authority.
+
+## Preview
+
+The existing research-brief fixture accepts `?stagePreview=search`, `research`,
+`summary`, `final`, `completed`, `summary-only`, `failed` or `cancelled`.
+It renders the shared stage list with mock state; opening a summary uses the
+shared dialog and Markdown renderer. This preview does not prove backend
+progress, document persistence or permission checks.
+
+With this worktree's ports set, run
+`pnpm --filter @nessie/admin exec node e2e/research-brief/stages-preview.mjs`
+on Minis. It captures every state at 1280 and 390 px and opens the saved summary
+in every state that carries one. `RESEARCH_CARD_SCREENSHOT_DIR` optionally
+keeps screenshots outside a disposable checkout. The preview contains no
+timer-generated progress.
