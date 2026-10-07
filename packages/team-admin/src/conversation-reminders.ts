@@ -75,7 +75,21 @@ export const listPendingConversationReminders = async (
 export const cancelPendingConversationReminder = async (
   prisma: PrismaClient,
   scope: ReminderScope & { reminderId: string },
-): Promise<'cancelled' | 'not_found' | 'thread_not_found'> => prisma.$transaction(async (tx) => {
+): Promise<'cancelled' | 'not_found' | 'thread_not_found'> => {
+  // Origin disclosure may refresh UOA authority. Do that outside the short
+  // pending-row transaction, then require the same origin when updating.
+  const before = await prisma.agentReminder.findFirst({
+    where: {
+      id: scope.reminderId,
+      threadId: scope.threadId,
+      ...(scope.agentId ? { agentId: scope.agentId } : {}),
+      workId: null,
+      status: 'pending',
+    },
+    select: { createdByRunId: true },
+  })
+  if (!before || !(await canReadOrigin(prisma, scope, before.createdByRunId))) return 'not_found'
+  return prisma.$transaction(async (tx) => {
   if (!(await canControlThread(tx, scope))) return 'thread_not_found'
   const reminder = await tx.agentReminder.findFirst({
     where: {
@@ -87,10 +101,16 @@ export const cancelPendingConversationReminder = async (
     },
     select: { createdByRunId: true },
   })
-  if (!reminder || !(await canReadOrigin(tx, scope, reminder.createdByRunId))) return 'not_found'
+  if (!reminder || reminder.createdByRunId !== before.createdByRunId) return 'not_found'
   const changed = await tx.agentReminder.updateMany({
-    where: { id: scope.reminderId, threadId: scope.threadId, workId: null, status: 'pending' },
+    where: {
+      id: scope.reminderId, threadId: scope.threadId,
+      ...(scope.agentId ? { agentId: scope.agentId } : {}),
+      createdByRunId: before.createdByRunId,
+      workId: null, status: 'pending',
+    },
     data: { status: 'cancelled', cancelledReason: 'person' },
   })
   return changed.count === 1 ? 'cancelled' : 'not_found'
-})
+  })
+}

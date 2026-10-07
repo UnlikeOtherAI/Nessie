@@ -83,4 +83,19 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   const saved = await prisma.agentReminder.findUniqueOrThrow({ where: { id: current.id } })
   assert.deepEqual([saved.status, saved.cancelledReason], ['cancelled', 'person'])
   assert.equal((await prisma.agentReminder.findUniqueOrThrow({ where: { id: unknown.id } })).status, 'pending')
+
+  const racing = await prisma.agentReminder.create({ data: {
+    agentId: agent.id, threadId: thread.id, dueAt, note: 'racing', createdByRunId: run.id,
+  } })
+  const [cancelOutcome, fireOutcome] = await Promise.all([
+    cancelPendingConversationReminder(prisma, { ...scope, reminderId: racing.id }),
+    prisma.agentReminder.updateMany({
+      where: { id: racing.id, status: 'pending' },
+      data: { status: 'fired', firedAt: new Date() },
+    }),
+  ])
+  assert.equal(Number(cancelOutcome === 'cancelled') + fireOutcome.count, 1)
+  const raced = await prisma.agentReminder.findUniqueOrThrow({ where: { id: racing.id } })
+  assert.equal(raced.status === 'cancelled' || raced.status === 'fired', true)
+  assert.equal(await cancelPendingConversationReminder(prisma, { ...scope, reminderId: racing.id }), 'not_found')
 })
