@@ -92,7 +92,7 @@ test('peer continuations retain channel placement and the original requester', a
         return { id }
       },
       findFirst: async () => null,
-      // The stopped run's boundary, which the continuation inherits.
+      findUniqueOrThrow: async () => ({ goalBudgetRootRunId: ids.run, delegationRootRunId: null }),
     },
     runCheckpoint: {
       findUnique: async () => ({ consumedByRunId: null }),
@@ -138,6 +138,8 @@ test('peer continuations retain channel placement and the original requester', a
   // Both parts resolve top-level against the hidden brief instead of silently
   // threading their visible outcome under that private message.
   for (const created of creates) {
+    assert.equal(created.goalBudgetRootRunId, ids.run)
+    assert.equal(created.goalOwnerId, undefined)
     assert.equal(
       resolveReplyRootMessageId(
         { id: ids.trigger, rootMessageId: null },
@@ -257,7 +259,7 @@ const slotWith = (input: { busy: boolean; consumedByRunId: string | null }) => {
         return { id: '00000000-0000-4000-8000-0000000000b1' }
       },
       findFirst: async () => (input.busy ? { id: '00000000-0000-4000-8000-0000000000b2' } : null),
-      // The stopped run's boundary, which the continuation inherits.
+      findUniqueOrThrow: async () => ({ goalBudgetRootRunId: null, delegationRootRunId: null }),
     },
     runCheckpoint: {
       findUnique: async () => ({ consumedByRunId: input.consumedByRunId }),
