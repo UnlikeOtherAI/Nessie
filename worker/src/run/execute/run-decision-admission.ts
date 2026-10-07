@@ -6,8 +6,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { RunContext } from './types.js'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { coverGeneratedUtilityInput } from './provenanced-provider-input.js'
-import { retainContextEvidence } from './context-state-store.js'
-import { currentContextSourceReceipt } from './context-source-authority.js'
+import { ContextDurabilityError } from './context-state-store.js'
 import { startCancellationPoll } from './document-cancel-poll.js'
 
 /** The finite classifier protocol spends the same root allowance as generative calls. */
@@ -52,9 +51,11 @@ export const createAdmittedRunDecision = (
         try {
           if (wire.body !== body) throw new Error('The finite decision request changed after admission.')
           await context.assertContextSources?.()
-          return await retainContextEvidence({ prisma, runId: context.run.id,
-            payload: { kind: 'provider_request', protocol: 'jev_evaluate', ...wire },
-            sourceReceipts: [currentContextSourceReceipt(context)] })
+          const archive = (context as RunContext & { archiveProviderRequest?: (request: {
+            body: string; requestId: string; model: string; protocol: 'jev_evaluate'
+          }) => Promise<string> }).archiveProviderRequest
+          if (!archive) throw new ContextDurabilityError('Finite decisions require canonical request archival')
+          return await archive({ ...wire, model: 'typesafe-ai/jev', protocol: 'jev_evaluate' })
         } catch (error) { preDispatchFailure = true; throw error }
       },
       timeoutMs: Math.min(input.timeoutMs ?? 10_000, reservation.maxActiveMs),
