@@ -250,7 +250,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     return applyManagedContextEdit({
     manifest: view!.manifest, edit, admittedTexts: await textSourcesForEdit(edit),
     invocationSources: [...view!.manifest.blocks.flatMap(block => block.sources),
-      ...(view!.spanSources ?? []).filter(span => view!.manifest.blocks.some(block =>
+      ...(view!.spanSources ?? []).filter(span => span.format === 'json' || view!.manifest.blocks.some(block =>
         span.source.id === `block:${block.id}`))
         .map(span => span.source)],
     archivedBlockIds: new Set(view!.manifest.blocks.filter(block => block.evidenceRef).map(block => block.id)),

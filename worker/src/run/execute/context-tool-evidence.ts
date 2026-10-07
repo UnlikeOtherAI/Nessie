@@ -1,6 +1,5 @@
-import { redactDetectedSecrets } from '@nessie/schemas'
 import type { ExecuteToolFn, ExecutedToolResult, PrepareToolFn } from '../tool-batch.js'
-import { collectToolOriginalOutputs } from '../tool-original-output.js'
+import { collectToolOriginalOutputs, redactToolOriginalOutput } from '../tool-original-output.js'
 import { truncateToolResult } from '../tool-util.js'
 import { currentContextSourceReceipt } from './context-source-authority.js'
 import { retainContextEvidence } from './context-state-store.js'
@@ -11,7 +10,7 @@ export const retainRunToolEvidence = (deps: ExecutionDependencies, context: RunC
   dispatch: { executeTool: ExecuteToolFn; prepareTool?: PrepareToolFn }) => {
   const retain = async (name: string, callId: string, result: ExecutedToolResult): Promise<ExecutedToolResult> => {
     if (result.pendingApproval || result.pendingInput) return result
-    const output = redactDetectedSecrets(result.output)
+    const output = redactToolOriginalOutput(result.output)
     const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id,
       payload: { toolName: name, toolCallId: callId, success: result.success,
         output, originalOutputs: result.originalOutputs ?? [], imageRefs: result.imageRefs ?? [] },

@@ -4,6 +4,7 @@ import type { InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResumeState } from '../loop-resume.js'
 import type { AgenticToolResult } from '../tools.js'
+import { redactToolOriginalOutput } from '../tool-original-output.js'
 import { authorizeContextSources, currentContextSourceReceipt } from './context-source-authority.js'
 import { createRunContextController, contextViewDescriptor } from './context-controller.js'
 import { ContextDurabilityError, holdContextExecutor, readContextEvidence, readContextView, retainContextEvidence } from './context-state-store.js'
@@ -71,7 +72,7 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
   }
   const retainResult = async (toolCallId: string, result: AgenticToolResult) => {
     const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: parent.run.id, contextKey,
-      payload: { toolCallId, output: result.output, originalOutputs: result.originalOutputs ?? [],
+      payload: { toolCallId, output: redactToolOriginalOutput(result.output), originalOutputs: result.originalOutputs ?? [],
         ...('imageRefs' in result ? { imageRefs: result.imageRefs } : {}) },
           sourceReceipts: [currentContextSourceReceipt(context)] })
     const presentation = { ...result }
