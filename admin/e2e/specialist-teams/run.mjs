@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
@@ -10,10 +10,12 @@ await assertFreshServersAvailable()
 const admin = await startAdmin()
 const browser = await launchBrowser()
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/specialist-teams')
+let activePage
+const errors = []
 try {
   await mkdir(screenshots, { recursive: true })
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } })
-  const errors = []
+  activePage = page
   page.on('pageerror', (error) => errors.push(error.message))
   page.setDefaultTimeout(30_000)
   await page.goto(`${ADMIN_URL}/e2e/specialist-teams/index.html`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
@@ -138,6 +140,15 @@ try {
   assert.doesNotMatch(await saved.innerHTML(), /Documentation researcher|architecture and implementation evidence/)
   assert.deepEqual(errors, [])
   console.log(`Specialist team browser checks passed; screenshots: ${screenshots}`)
+} catch (error) {
+  if (activePage) {
+    await activePage.screenshot({ path: resolve(screenshots, 'failure.png'), fullPage: true })
+    await writeFile(resolve(screenshots, 'failure.json'), JSON.stringify({
+      url: activePage.url(), errors, failure: String(error),
+      body: await activePage.locator('body').innerText(), server: admin.output(),
+    }, null, 2))
+  }
+  throw error
 } finally {
   await browser.close()
   await stopProcess(admin)
