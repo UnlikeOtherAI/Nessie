@@ -15,7 +15,8 @@ The user's priority is spontaneous, useful feature use from ordinary employee
 requests. The agent must recognise when a multi-step job benefits from saved
 tasks, a form, an app connection, a document or a worker. Clicking those controls
 manually is supporting UI proof only. A prompted demonstration cannot replace
-the first uncoached attempt. DeepWater is deferred at the user's request.
+the first uncoached attempt. DeepWater is limited to one small live test and
+the requested progress-card improvement; everyday knowledge work stays primary.
 
 For each scenario preserve the first request and response, actual tool receipts,
 task/artifact identifiers, status changes and final result. Evaluate whether the
@@ -247,17 +248,38 @@ cancellation remain a separate gap.
 
 ### DeepWater from Nessie
 
-Deferred at the user's request. Preserve existing evidence; do not run further
-DeepWater cases or deploy the separate terminal-delivery follow-up.
+The user reopened one small public-source hotel-laundry test and requested a
+live four-stage card. The earlier terminal-delivery follow-up remains separate
+and unintegrated. Do not expand this into a broader paid research campaign.
+
+The manual composer test created Nessie run
+`16259f3b-134a-4673-84a7-9a61c51eb7c3`, Ledger `rs_20ffe96c78c725b0`, and Water
+`b9018798-e8bd-43ae-b417-92aff492d485` in private conversation
+`4d1079a1-676f-416b-b712-6927b3d764f6`. It uses a pretend 40-room hotel, public
+sources, Light/Brief/Plain settings and no publication. This is UI launch proof,
+not spontaneous agent discovery. At 23:06 UTC on 7 October, Nessie still showed
+Researching with no report artifact or failure; reopening recovered the same
+run. Water's earlier snapshot had completed core research while the full report
+was still synthesising, demonstrating the need for early-summary access.
+
+- [ ] Display Search, Research, Compile summary and Compile final report in
+  one shared progress card, using real backend state.
+- [ ] Show a spinner only for active work and ticks only for completed work.
+- [ ] Make the saved summary accessible before the final artifact finishes.
+- [ ] Finish summary-only requests after the summary, without final-report work.
+- [ ] Preserve useful saved results through final-stage failure or cancellation,
+  subject to current access checks.
+- [ ] Verify desktop and phone states, reload recovery and result doorways.
 
 - [x] Enable DeepWater in FullSend through Apps and confirm the saved team setting.
 - [x] Open Research from the composer and submit a synthetic public-source brief.
 - [x] Persist a Nessie brief and receive Ledger's research identifier from the project-channel path.
 - [ ] Ask for useful deep research in Nessie and observe whether it discovers DeepWater.
 - [ ] Explicitly request DeepWater in a separate ordinary product-level case if needed.
-- [ ] Verify a real DeepWater job was created with the expected user/team scope.
-- [ ] Show live progress in the Nessie card while the job actually runs.
-- [ ] Reopen the conversation mid-job and recover current progress without duplication.
+- [x] Verify a real DeepWater job was created with the expected user/team scope.
+- [x] Show coarse running status and elapsed time in the Nessie card; detailed
+  stage progress and early summary remain unimplemented.
+- [x] Reopen the conversation mid-job and recover the same running card.
 - [ ] Show the completed report and sources in the correct card/result surface.
 - [ ] Open the report from its card and verify the actual report content.
 - [ ] Save the report in Documents when requested and verify persistence.
