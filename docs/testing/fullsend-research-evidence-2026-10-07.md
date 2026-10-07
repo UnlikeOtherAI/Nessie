@@ -148,8 +148,9 @@ Rafaj and the selected team `FullSend` in the channel sidebar.
 - **Agent entry point:** Admin → Agents is reachable. Built-in lists CFO,
   Project Manager, Delivery Manager, Dashboard Designer and Agent Designer.
   Mine and Shared showed no user-created researcher. New agent is present, but
-  creating one requires the blocked conversational setup. Agent Designer is
-  visibly in Error. Its Settings surface is read-only for this built-in agent:
+  it opens a manual creation form at `/admin/agents/new` with Simple, Advanced
+  and Assistant setup tabs. No record was saved. Agent Designer is visibly in
+  Error. Its Settings surface is read-only for this built-in agent:
   the Model control has no selected model; Effort, Working context, run budget
   and Voice controls are disabled. Its model picker only offered the personal
   Kimi for Coding subscription choices seen during the earlier inspection; no
@@ -169,15 +170,35 @@ Rafaj and the selected team `FullSend` in the channel sidebar.
   also absent, so there was no per-agent Memories surface to open. This is an
   infrastructure/configuration limitation, not evidence that memory retrieval
   or persistence works.
-- **Goals and context:** In the Agent Designer conversation, the message
-  composer did not expose a Set goal control, including in the existing failed
-  Packaging Scout setup thread; the channel does expose Messages, Files, Agent
-  and To-dos tabs. The To-dos tab is reachable and showed a reusable private
-  checklist view, an empty result (“No results”), and a New to-do control. No
-  checklist was created. The empty conversation composer was not used to test
-  whether typing would reveal goal controls, because that would alter the page
-  and risk another paid run. An Advanced working-context selector could not be
-  reached on this built-in agent because the selector is disabled.
+- **New-agent form and context:** The Simple form selected `Deepseek V4 Flash`
+  (`deepseek-v4-flash`) by default and had public-web search enabled. The
+  Advanced form selected `Standard` working context by default and offered
+  `Agent managed`; model, effort, run-credit budget and voice controls were
+  editable in this unsaved form. Tool categories were exposed with counts,
+  including Conversation 14/14, Knowledge base 17/17, Spreadsheets 12/12,
+  Web & research 4/4, To-dos 3/3, Agents & delegation 23/23 and Connectors
+  (MCP) 222/222 enabled. Projects & tickets showed 0/17 enabled. These are
+  configuration defaults and availability counts, not proof that tools run.
+  Create agent was disabled until a name was supplied. No fields were changed
+  and no agent was saved.
+- **Goals and context:** On a fresh Agent Designer conversation, the composer
+  exposed Set goal while empty, disabled; after typing a synthetic draft it
+  became enabled. Clicking it submitted the draft as a goal directly rather
+  than opening a preview or confirmation dialog. This was an accidental
+  harness action against the instruction not to submit a prompt; it is not an
+  intentional baseline, does not count as a successful Goal test, and must be
+  excluded from acceptance results. The created goal message was in conversation
+  `d951ea56-f4ea-49af-bc54-095cb32802c9` (reply/thread URL id
+  `c13d2df5-ad5b-4eba-b515-15ef410c9a3d`), at
+  `https://app.nessie.works/channels/dd29cc95-cb8c-49bf-be3c-76d08ad1905f/threads/d951ea56-f4ea-49af-bc54-095cb32802c9/replies/c13d2df5-ad5b-4eba-b515-15ef410c9a3d`.
+  It read: “Set a goal and continue until it is finished: Compare three UK
+  hotel laundry services for our pretend company Willow Hotels.” Agent Designer
+  replied “The model provider is overloaded. Please try again in a few minutes.”
+  No Stop control was visible after the error and no retry was made. The
+  composer was not cleared because the draft had already been submitted.
+  Separately, the channel exposes Messages, Files, Agent and To-dos tabs. The
+  To-dos tab is reachable and showed a reusable private checklist view, an empty
+  result (“No results”), and a New to-do control. No checklist was created.
 - **Privacy and scope visible in product:** The Memory page describes personal
   memory separately from project/channel memory and says memory belongs to
   people and teams. No other team's content was opened or inspected. No
@@ -185,10 +206,12 @@ Rafaj and the selected team `FullSend` in the channel sidebar.
   sent. The tool did not test whether any memory item is scoped or persisted
   correctly.
 - **Screenshot:** A live browser screenshot was captured of the Memory
-  integration page. It is visible in the evaluation session but was not saved
-  as a repository artifact.
+  integration page, and another captured the accidental goal's provider-error
+  reply. They are visible in the evaluation session but were not saved as
+  repository artifacts.
 
 These are doorway and availability observations only. They do not establish
 that memory, goals, tool execution, data display, forms, or saved documents work
-end to end. The production blocker still prevents the approved researcher setup
-and all dependent research/artifact checks.
+end to end. The production blocker still prevents the approved chat-based researcher setup
+and all dependent research/artifact checks; the manual creation form is a separate,
+reachable path that was inspected but left unsaved.
