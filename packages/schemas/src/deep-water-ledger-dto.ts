@@ -1,3 +1,4 @@
+import { DeepWaterOutputTierSchema, DeepWaterResearchStagesSchema } from './deep-water-stages.js'
 import { z } from 'zod'
 
 import {
@@ -273,6 +274,9 @@ const LedgerResearchStatusDtoObject = z.object({
   id: LedgerResearchIdSchema,
   status: LedgerResearchStatusSchema,
   progress: ProgressSchema.optional(),
+  stages: DeepWaterResearchStagesSchema.nullish().transform((value) => value ?? null),
+  output_tier: DeepWaterOutputTierSchema.optional(),
+  summary_ready: z.boolean().optional().default(false),
   eta_minutes: z.number().nonnegative().optional(),
   title: nullableString,
   error_code: nullableErrorCode,
@@ -289,6 +293,9 @@ const toStatusDto = (dto: z.output<typeof LedgerResearchStatusDtoObject>) => ({
   id: dto.id,
   status: dto.status,
   phase: dto.progress?.phase ?? null,
+  stages: dto.stages,
+  outputTier: dto.output_tier ?? null,
+  summaryReady: dto.summary_ready,
   sourcesFound: dto.progress?.sources_found ?? null,
   etaMinutes: dto.eta_minutes ?? null,
   title: dto.title,
