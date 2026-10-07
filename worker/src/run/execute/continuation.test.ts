@@ -92,7 +92,9 @@ test('peer continuations retain channel placement and the original requester', a
         return { id }
       },
       findFirst: async () => null,
-      findUniqueOrThrow: async () => ({ goalBudgetRootRunId: ids.run, delegationRootRunId: null }),
+      findUniqueOrThrow: async () => ({ goalBudgetRootRunId: ids.run, delegationRootRunId: null,
+        contextStrategy: 'managed', contextPolicyRevision: 'policy-revision',
+        outcomeModelProvider: 'openai', outcomeModel: 'pinned-model', modelContextWindowTokens: 128000 }),
     },
     runCheckpoint: {
       findUnique: async () => ({ consumedByRunId: null }),
@@ -140,6 +142,10 @@ test('peer continuations retain channel placement and the original requester', a
   for (const created of creates) {
     assert.equal(created.goalBudgetRootRunId, ids.run)
     assert.equal(created.goalOwnerId, undefined)
+    assert.equal(created.contextStrategy, 'managed')
+    assert.equal(created.contextPolicyRevision, 'policy-revision')
+    assert.equal(created.outcomeModel, 'pinned-model')
+    assert.equal(created.modelContextWindowTokens, 128000)
     assert.equal(
       resolveReplyRootMessageId(
         { id: ids.trigger, rootMessageId: null },

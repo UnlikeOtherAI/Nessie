@@ -157,3 +157,5 @@ The owner lock gives a human Pause precedence over a concurrent model completion
 The existing ordinary auto-continuation preserves the authoritative technical root from its stopped Run record. It cannot reset the allowance by creating a fresh physical run and does not copy Goal ownership. Legacy missing root pins point at the existing stopped/delegation root, where authoritative baseline rules still apply.
 
 An ordinary auto-continuation job queued before Goal activation is refused once its stopped Run has an explicit Goal owner. The existing Goal dispatcher remains the sole claimant of that checkpoint.
+
+`inheritRunContextFields` is the shared typed projection for physical continuations: technical root, immutable context policy pins and actual provider/model/subscription/local binding pins come from the admitted source Run. It copies no Goal owner, human credential or second identity record.
