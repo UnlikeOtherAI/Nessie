@@ -164,8 +164,13 @@ export const createContextPilot = async (input: {
       sourceReferencesVerified: answer.sources, originalAssignmentVerified: protectedOriginal,
       currentAuthorityVerified: authorityVerified, retainedEvidenceVerified: evidenceVerified, toolCalls,
       managedEditObserved: actualEdits > 0, modelRetrievedEvidence, evidenceRecords: evidence,
-      protocolVerified: usage.length > 0 && usage.every(row => Boolean(
-        (row.metadata as { providerWire?: unknown } | null)?.providerWire)),
+      protocolVerified: usage.length > 0 && usage.every(row => {
+        const wire = (row.metadata as { providerWire?: {
+          protocol?: string; model?: string; reasoningEffort?: string; payloadHash?: string
+        } } | null)?.providerWire
+        return wire?.protocol === 'messages' && wire.model === input.model && wire.reasoningEffort === 'high'
+          && typeof wire.payloadHash === 'string' && wire.payloadHash.length === 64
+      }),
       configurationHash: admitted.configurationHash, outcomeHash: admitted.fixture.outcomeHash,
       usage: usage.map(row => ({ invocationId: row.inferenceInvocationId, provider: row.provider, model: row.model,
         inputTokens: row.inputTokens, outputTokens: row.outputTokens, cachedInputTokens: row.cachedInputTokens,
