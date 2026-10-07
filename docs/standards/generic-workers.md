@@ -109,6 +109,8 @@ fallback. Customer credits remain under UOA and the existing billing meter.
 Multimodal calls reserve the verified exact model context capacity as conservative
 input liability. Unknown capacity, or utility images without that utility model's
 capacity, fail before dispatch; encoded image bytes never substitute for a bound.
+Confirmed technical usage counts uncached input, cache reads, cache writes and
+output exactly once; cached usage is not refunded as unused input liability.
 
 The agent Activity page links to the existing Sub-agents job view. Its shared
 assignment rows show generic tasks and their receipt state, including partial

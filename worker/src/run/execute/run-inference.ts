@@ -402,7 +402,8 @@ export const createRunInference = (
         await settleRootInference(deps.prisma, { rootRunId, invocationId: reservationId,
           status: complete ? 'confirmed' : 'unknown',
           ...(complete ? {
-            inputTokens: usage.reduce((sum, entry) => sum + (entry.inputTokens ?? 0), 0),
+            inputTokens: usage.reduce((sum, entry) => sum + (entry.inputTokens ?? 0)
+              + (entry.cacheReadTokens ?? 0) + (entry.cacheWriteTokens ?? 0), 0),
             outputTokens: usage.reduce((sum, entry) => sum + (entry.outputTokens ?? 0), 0),
             activeMs: Date.now() - startedAt,
           } : {}),

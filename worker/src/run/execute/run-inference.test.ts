@@ -128,6 +128,10 @@ test('review labels and format diagnostics reach the first durable metering writ
   await assert.rejects(workerInference.runWorker([{ role: 'user', content: 'Inspect this image.',
     images: [{ mime: 'image/png', dataBase64: 'AA==' }] }], []), /no verified input capacity/)
   assert.equal(technicalBudget.reservations.length, 2, 'unknown image capacity cannot reserve or dispatch')
+  // The Anthropic dialect reports cached tokens separately from uncached input.
+  // Exercise settlement at the provider boundary, rather than refunding cache use.
+  const firstReservation = technicalBudget.reservations[0] as { tokens: number }
+  assert.equal(firstReservation.tokens, 30, 'confirmed ordinary input/output releases only unused liability')
   for (const [text, format] of [['invalid json', 'invalid_json'], ['{}', 'invalid_schema']]) {
     scenario.completionReview = { text: text!, latencyMs: 0, usage: { inputTokens: 20, outputTokens: 10 } }
     await assert.rejects(reviewFollowUp(inference.runUtility, messages, 'Disk: 1 TB.', sink, null,
