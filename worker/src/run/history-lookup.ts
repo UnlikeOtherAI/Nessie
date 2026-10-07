@@ -187,8 +187,7 @@ export const runHistoryLookup = async (
     executeTool: async (toolName, toolArgs, toolCallId) => {
       const dispatch = () => executeWorkerTool(toolName, toolArgs, toolCallId)
       const result = ctx.wrapToolCall ? await ctx.wrapToolCall(toolName, toolArgs, dispatch) : await dispatch()
-      await ctx.workerContext?.retainResult(toolCallId, result)
-      return result
+      return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },
     initialMessages,
     getToolSnapshot: () => catalog.snapshot(),

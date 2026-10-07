@@ -117,7 +117,7 @@ test('a delegate sub-agent is never shown the delegate tool itself', async () =>
     descriptor: { ...webSearchDescriptor, toolName }, summary: `Use ${toolName}.`,
   }))])
   const result = await runDelegate(
-    { task: 'Find the current pricing page.' },
+    { task: '  Najdi aktuální cenu, pls.\n', hint: '  zachovej tuto nápovědu\n' },
     {
       mcpToolset: emptyMcpToolset(),
       catalog,
@@ -140,6 +140,8 @@ test('a delegate sub-agent is never shown the delegate tool itself', async () =>
   )
 
   assert.equal(result.success, true)
+  assert.equal(prompts[0]?.find((message) => message.role === 'user')?.content,
+    'Task:\n  Najdi aktuální cenu, pls.\n\n\nHint:   zachovej tuto nápovědu\n')
   assert.ok([...INLINE_WORKER_DENIED_TOOL_IDS].every((name) => !catalog.hasOperation(name)))
   assert.ok(advertised.length > 0)
   for (const names of advertised) {

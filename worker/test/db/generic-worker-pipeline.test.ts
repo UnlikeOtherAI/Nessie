@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { MockScenario } from '@nessie/mock-llm'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { AgentSpecialistGraphSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
@@ -72,6 +72,28 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const usage = await prisma.tokenLedgerEvent.findMany({ where: { runId: assignment.targetRunId }, select: { model: true } })
     assert(usage.length > 0)
     assert(usage.every(row => row.model === 'parent-selected-model'))
+    const sameRun = await prisma.run.create({ data: { agentId: scope.agentId, threadId: seeded.threadId,
+      status: 'completed', delegationRootRunId: seeded.runId, goalBudgetRootRunId: seeded.runId } })
+    const same = await prisma.agentDelegation.create({ data: {
+      organizationId: scope.organizationId, rootRunId: seeded.runId, parentRunId: seeded.runId,
+      coordinatorAgentId: scope.agentId, targetAgentId: scope.agentId, targetRunId: sameRun.id,
+      returnThreadId: seeded.threadId, kind: 'temporary', status: 'completed', correlationKey: randomUUID(),
+      depth: 1, brief: 'Same-principal UI projection fixture', actorContext: seeded.payload.actorContext,
+      workerAssignment: { ...(assignment.workerAssignment as object), authorityAgentId: scope.agentId,
+        executionIdentity: 'same_principal', task: 'Read the permitted account and return a partial receipt.' },
+      workerResult: { version: 1, state: 'partial', summary: 'Partial fixture receipt.', evidence: [] },
+    } })
+    const graph = AgentSpecialistGraphSchema.parse({ rootAgentId: scope.agentId, revision: randomUUID(),
+      nodes: [], edges: [], canEdit: true, truncated: false, jobs: [] })
+    const { addSpecialistJobGraph } = await import('@nessie/team-admin')
+    await addSpecialistJobGraph(prisma, seeded.payload.actorContext, graph, seeded.runId)
+    assert.equal(graph.nodes.filter(node => node.agentId === scope.agentId).length, 1)
+    assert.equal(graph.nodes.find(node => node.agentId === scope.agentId)?.runId, seeded.runId,
+      'a same-principal helper cannot replace the coordinator node run')
+    assert(graph.edges.every(edge => edge.coordinatorAgentId !== edge.specialistAgentId))
+    const projected = graph.assignments.find(row => row.invocationId === same.id)
+    assert.equal(projected?.worker?.resultState, 'partial')
+    assert.equal(projected?.runId, sameRun.id)
   } finally {
     const runs = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId } }, select: { id: true } })
     await cleanupScope(prisma, pipeline.pool, scope, runs.map(run => run.id))
