@@ -20,7 +20,8 @@ const fixture = () => {
   const tx = { $executeRaw: async () => 1,
     run: { findUniqueOrThrow: async () => structuredClone(root),
       update: async ({ data }: { data: { goalBudgetState: GoalBudgetState } }) => { root.goalBudgetState = structuredClone(data.goalBudgetState) } },
-    outcomeJob: { findUniqueOrThrow: async () => structuredClone(owner) } }
+    outcomeJob: { findUniqueOrThrow: async () => structuredClone(owner),
+      update: async ({ data }: { data: { goalMetadata: GoalMetadata } }) => { owner.goalMetadata = structuredClone(data.goalMetadata) } } }
   const prisma = { $transaction: async <T>(fn: (client: unknown) => Promise<T>) => {
     const before = tail; let release!: () => void
     tail = new Promise<void>((resolve) => { release = resolve }); await before
@@ -77,4 +78,18 @@ test('negative components cannot cancel each other; tool dispatch counts idempot
   await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: randomUUID() })
   await assert.rejects(reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: randomUUID() }), { code: 'GOAL_TOOL_LIMIT' })
   assert.equal(f.root.goalBudgetState.reservations.length, 2)
+})
+
+test('negative settlement components cannot cancel each other into plausible usage', async () => {
+  const f = fixture(), invocationId = randomUUID()
+  await f.reserve(invocationId)
+  await assert.rejects(settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId,
+    status: 'confirmed', inputTokens: -10, outputTokens: 20, activeMs: 500 }))
+  assert.equal(f.root.goalBudgetState.reservations[0]?.state, 'reserved')
+})
+test('child inference retains root completion headroom', async () => {
+  const f = fixture()
+  await assert.rejects(reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
+    inputTokens: 10, maxOutputTokens: 85, activeMs: 1000, child: true }), { code: 'GOAL_BUDGET_EXHAUSTED' })
+  assert.equal(f.root.goalBudgetState.reservations.length, 0)
 })
