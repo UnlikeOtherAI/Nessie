@@ -333,11 +333,25 @@ const consolidatedRun = async (
   const asked = await prisma.message.create({
     data: { content: input.text, createdAt: new Date(Date.now() - 60_000), role: 'user', threadId: thread.id, userId: s.ceoId },
   })
-  await prisma.message.create({
-    data: { agentId: s.a.agentId, content: 'Noted.', createdAt: new Date(Date.now() - 59_000), role: 'assistant', threadId: thread.id },
-  })
   const run = await prisma.run.create({
-    data: { agentId: s.a.agentId, finishedAt: new Date(), status: 'completed', threadId: thread.id },
+    data: {
+      agentId: s.a.agentId,
+      finishedAt: new Date(),
+      status: 'completed',
+      threadId: thread.id,
+      triggerMessageId: asked.id,
+    },
+  })
+  // The reply is committed after finishedAt was captured, as in completion.ts.
+  // Its run key and agent author prove that this episode belongs to this run.
+  await prisma.message.create({
+    data: {
+      agentId: s.a.agentId,
+      clientMessageId: `run-reply:${run.id}`,
+      content: 'Noted.',
+      role: 'assistant',
+      threadId: thread.id,
+    },
   })
   const task = await prisma.task.create({
     data: { agentId: s.a.agentId, organizationId: s.organizationId, projectId: s.a.projectId, runId: run.id, title: 'learned' },

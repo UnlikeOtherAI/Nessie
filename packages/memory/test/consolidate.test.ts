@@ -6,10 +6,11 @@ import {
   MemoryConsolidationInferenceOriginSchema,
   MemoryConsolidationSourceSchema,
 } from '@nessie/schemas'
-import type { Pool } from 'pg'
+import { Pool } from 'pg'
 
 import {
   consolidateRunMemories,
+  loadThreadTail,
   selectConsolidationCandidates,
   type ConsolidationRunContext,
   type ConsolidationThreadMessage,
@@ -31,6 +32,10 @@ const PA_AGENT_ID = '00000000-0000-4000-8000-000000000008'
 const USER_ID = '00000000-0000-4000-8000-000000000009'
 const PA_SYSTEM_PROJECT_ID = '00000000-0000-4000-8000-00000000000a'
 const PA_SYSTEM_TEAM_ID = '00000000-0000-4000-8000-00000000000b'
+const OTHER_MESSAGE_ID = '00000000-0000-4000-8000-000000000015'
+const DELETED_MESSAGE_ID = '00000000-0000-4000-8000-000000000016'
+const OTHER_THREAD_ID = '00000000-0000-4000-8000-000000000017'
+const OTHER_THREAD_REPLY_ID = '00000000-0000-4000-8000-000000000018'
 /** The team whose channel root holds the assistant's home (`Project.teamId`). */
 const HOME_TEAM_ID = '00000000-0000-4000-8000-00000000000f'
 const SYSTEM_AGENT_ID = '09a86284-7325-5194-8163-0b5d813407f6'
@@ -85,6 +90,7 @@ const source = MemoryConsolidationSourceSchema.parse({
 })
 
 const runContext: ConsolidationRunContext = {
+  run_id: SOURCE_RUN_ID,
   agent_id: PA_AGENT_ID,
   agent_kind: 'personal_assistant',
   channel_id: CHANNEL_ID,
@@ -100,6 +106,7 @@ const runContext: ConsolidationRunContext = {
   task_project_id: null,
   team_id: PA_SYSTEM_TEAM_ID,
   thread_id: THREAD_ID,
+  trigger_message_id: '00000000-0000-4000-8000-00000000000c',
 }
 
 const messages: ConsolidationThreadMessage[] = [
@@ -113,6 +120,7 @@ const messages: ConsolidationThreadMessage[] = [
   },
   {
     agent_id: runContext.agent_id,
+    client_message_id: `run-reply:${SOURCE_RUN_ID}`,
     content: 'Plan agreed. The beta will ship Friday and remain invite-only.',
     created_at: '2026-05-31T10:00:00.000Z',
     id: '00000000-0000-4000-8000-00000000000e',
@@ -144,6 +152,129 @@ test('selectConsolidationCandidates emits bounded typed episodic and semantic me
   )
 })
 
+test('a quiet run does not claim an earlier thread answer as its own outcome', () => {
+  const priorRunMessages = messages.map((message) => ({
+    ...message,
+    client_message_id: message.role === 'assistant' ? 'run-reply:prior-run' : null,
+  }))
+  const candidates = selectConsolidationCandidates({
+    ...runContext,
+    trigger_message_id: null,
+  }, priorRunMessages, [])
+
+  assert.equal(candidates.length, 0)
+})
+
+test('an episode cites this run’s trigger and committed reply, not adjacent turns', () => {
+  const nextTrigger = {
+    ...messages[0]!,
+    content: 'Actually, launch the beta next Monday.',
+    id: '00000000-0000-4000-8000-000000000010',
+  }
+  const otherAgentReply = {
+    ...messages[1]!,
+    agent_id: '00000000-0000-4000-8000-000000000011',
+    client_message_id: null,
+    content: 'Friday is still the plan.',
+    id: '00000000-0000-4000-8000-000000000012',
+  }
+  const ownReply = {
+    ...messages[1]!,
+    content: 'Updated plan: launch Monday.',
+    id: '00000000-0000-4000-8000-000000000013',
+  }
+  const candidates = selectConsolidationCandidates(
+    { ...runContext, trigger_message_id: nextTrigger.id },
+    [messages[0]!, { ...messages[1]!, client_message_id: 'run-reply:prior-run' },
+      nextTrigger, otherAgentReply, ownReply],
+    [],
+  )
+
+  assert.equal(candidates.length, 1)
+  assert.deepEqual(candidates[0]?.sourceMessageIds, [nextTrigger.id, ownReply.id])
+  assert.match(candidates[0]?.content ?? '', /next Monday.*launch Monday/)
+  assert.doesNotMatch(candidates[0]?.content ?? '', /Friday/)
+})
+
+test('a reply key alone cannot attribute another agent’s message to this run', () => {
+  const forged = { ...messages[1]!, agent_id: '00000000-0000-4000-8000-000000000011' }
+  assert.deepEqual(selectConsolidationCandidates(runContext, [messages[0]!, forged], []), [])
+})
+
+test('a PA presence episode accepts its run-bound owner-authored reply', () => {
+  const ownerReply = {
+    ...messages[1]!,
+    agent_id: null,
+    metadata: { delegatedFromRunId: SOURCE_RUN_ID },
+    role: 'user',
+    user_id: USER_ID,
+  }
+  const candidates = selectConsolidationCandidates(runContext, [messages[0]!, ownerReply], [])
+  assert.deepEqual(candidates[0]?.sourceMessageIds, [messages[0]!.id, ownerReply.id])
+})
+
+const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+
+runDatabaseTest('consolidation reads the exact committed reply after the run cutoff, excluding later and deleted turns', async () => {
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 })
+  try {
+    await pool.query(`CREATE TEMP TABLE messages (
+      id uuid PRIMARY KEY, thread_id uuid NOT NULL, role text NOT NULL,
+      content text NOT NULL, user_id uuid, agent_id uuid, on_behalf_of_user_id uuid,
+      client_message_id text, metadata jsonb, created_at timestamptz NOT NULL,
+      deleted_at timestamptz)`)
+    await pool.query('CREATE TEMP TABLE message_basis_scopes (message_id uuid NOT NULL)')
+    const fillerRows = Array.from({ length: 14 }, (_, index) => ({
+      id: `00000000-0000-4000-8000-0000000000${String(index + 20).padStart(2, '0')}`,
+      key: null,
+      content: `Earlier context ${index + 1}`,
+      at: `2026-05-31T09:59:${String(index + 1).padStart(2, '0')}.000Z`,
+      deleted: null,
+    }))
+    const rows: Array<{
+      id: string; key: string | null; content: string; at: string
+      deleted: string | null; threadId?: string
+    }> = [
+      { id: messages[0]!.id, key: null, content: 'Earlier request', at: '2026-05-31T09:58:00.000Z', deleted: null },
+      { id: messages[1]!.id, key: 'run-reply:prior-run', content: 'Earlier answer', at: '2026-05-31T09:59:00.000Z', deleted: null },
+      ...fillerRows,
+      { id: '00000000-0000-4000-8000-000000000014', key: `run-reply:${SOURCE_RUN_ID}`,
+        content: 'This run’s answer', at: '2026-05-31T10:00:01.000Z', deleted: null },
+      { id: OTHER_MESSAGE_ID, key: null, content: 'Later unrelated answer',
+        at: '2026-05-31T10:00:02.000Z', deleted: null },
+      { id: OTHER_THREAD_REPLY_ID, key: `run-reply:${SOURCE_RUN_ID}`,
+        content: 'Another thread’s answer', at: '2026-05-31T10:00:04.000Z',
+        deleted: null, threadId: OTHER_THREAD_ID },
+      { id: DELETED_MESSAGE_ID, key: null, content: 'Deleted correction',
+        at: '2026-05-31T09:59:30.000Z', deleted: '2026-05-31T10:00:03.000Z' },
+    ]
+    for (const row of rows) {
+      await pool.query(`INSERT INTO messages
+        (id, thread_id, role, content, agent_id, user_id, client_message_id, created_at, deleted_at)
+        VALUES ($1::uuid, $2::uuid, $3, $4, $5::uuid, $6::uuid, $7, $8::timestamptz, $9::timestamptz)`,
+      [row.id, row.threadId ?? THREAD_ID, row.id === messages[0]!.id ? 'user' : 'assistant', row.content,
+        row.id === messages[0]!.id ? null : PA_AGENT_ID,
+        row.id === messages[0]!.id ? USER_ID : null, row.key, row.at, row.deleted])
+    }
+    const tail = await loadThreadTail(runContext, 12, { pool })
+    assert.equal(tail.length, 12)
+    assert.ok(tail.some((message) => message.id === messages[0]!.id))
+    assert.ok(tail.some((message) => message.content === 'This run’s answer'))
+    assert.ok(!tail.some((message) => [OTHER_MESSAGE_ID, DELETED_MESSAGE_ID, OTHER_THREAD_REPLY_ID]
+      .includes(message.id)))
+    assert.deepEqual(selectConsolidationCandidates(runContext, tail, [])[0]?.sourceMessageIds,
+      [messages[0]!.id, '00000000-0000-4000-8000-000000000014'])
+
+    await pool.query('INSERT INTO message_basis_scopes (message_id) VALUES ($1::uuid)',
+      ['00000000-0000-4000-8000-000000000014'])
+    const restrictedTail = await loadThreadTail(runContext, 12, { pool })
+    assert.ok(!restrictedTail.some((message) => message.content === 'This run’s answer'))
+    assert.deepEqual(selectConsolidationCandidates(runContext, restrictedTail, []), [])
+  } finally {
+    await pool.end()
+  }
+})
+
 test('captures in the PA channel, stamped with the home’s team, while billing the immutable launch origin', async () => {
   const insertedParams: unknown[][] = []
   const modelUsage: LedgerAttribution[] = []
@@ -155,7 +286,7 @@ test('captures in the PA channel, stamped with the home’s team, while billing 
 
     if (sql.includes('FROM messages')) {
       return {
-        rows: [...messages].reverse() as unknown as Record<string, unknown>[],
+        rows: [...messages] as unknown as Record<string, unknown>[],
       }
     }
 
