@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, API_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { seedKnowledgeAgent } from '../navigation/lib/agent-seed.mjs'
+import { call, seedTeam } from '../navigation/lib/seed.mjs'
+import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
+
+// Real API, storage and Knowledge surfaces; no route mocks. The worker DB gate
+// separately proves the compose save and completion frame that create this file.
+const markdown = '# UK Hotel Linen Laundry Services\n\n| Provider | Service |\n|---|---|\n| Test laundry | Linen hire |\n'
+const filename = 'UK Hotel Linen Laundry Services — Short Comparison.md'
+const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/document-recovery')
+let api, admin, browser, seed, created, saved, message
+try {
+  api = await startApi({ reuseExisting: false })
+  seed = await seedTeam(api)
+  created = await seedKnowledgeAgent(seed)
+  const spaceId = created.documents.space.id
+  const form = new FormData()
+  form.set('file', new Blob([markdown], { type: 'text/markdown' }), filename)
+  const upload = await fetch(`${API_URL}/api/knowledge-base/spaces/${spaceId}/files`, {
+    method: 'POST', headers: { authorization: `Bearer ${seed.token}` }, body: form,
+  })
+  assert.equal(upload.status, 201)
+  saved = (await upload.json()).data
+  saved = await call(`/api/knowledge-base/pages/${saved.id}/publish`, { method: 'POST', token: seed.token })
+  assert.equal(saved.status, 'published')
+  const canonical = `/knowledge-base/spaces/${spaceId}?pageId=${saved.id}`
+  const previousLink = `/knowledge-base/pages/${saved.id}`
+  const bytes = await fetch(`${API_URL}/api/knowledge-base/pages/${saved.id}/versions/${saved.publishedVersionId}/download`, {
+    headers: { authorization: `Bearer ${seed.token}` },
+  })
+  assert.equal(bytes.status, 200)
+  assert.equal(await bytes.text(), markdown)
+  assert.equal(decodeURIComponent(bytes.headers.get('content-disposition').split("filename*=UTF-8''")[1]), filename)
+  message = await call(`/api/threads/${seed.channels[0].defaultThreadId}/messages`, {
+    body: { content: `[Open saved research](${canonical})` }, method: 'POST', token: seed.token,
+  })
+  admin = await startAdmin({ reuseExisting: false })
+  browser = await launchBrowser()
+  await mkdir(screenshots, { recursive: true })
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+    const context = await browser.newContext({ viewport })
+    await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), seed.token)
+    const page = await context.newPage()
+    page.setDefaultTimeout(30_000)
+    const preview = page.getByTestId('markdown-file-preview')
+    await page.goto(`${ADMIN_URL}/knowledge-base/agents/${created.agent.id}?view=tree`, { waitUntil: 'domcontentloaded' })
+    await page.getByText(filename, { exact: true }).last().click()
+    await preview.getByRole('cell', { name: 'Test laundry', exact: true }).waitFor()
+    await page.screenshot({ path: resolve(screenshots, `agent-folder-${viewport.width}.png`), fullPage: true })
+    for (const [label, path] of [['canonical', canonical], ['saved-bookmark', previousLink]]) {
+      await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
+      await preview.getByRole('cell', { name: 'Test laundry', exact: true }).waitFor()
+      assert.equal(await page.getByText('Preview unavailable').count(), 0)
+      await page.screenshot({ path: resolve(screenshots, `${label}-${viewport.width}.png`), fullPage: true })
+    }
+    await page.goto(`${ADMIN_URL}/channels/${seed.channels[0].id}/threads/${seed.channels[0].defaultThreadId}`, {
+      waitUntil: 'domcontentloaded',
+    })
+    const popupPromise = context.waitForEvent('page')
+    await page.getByRole('link', { name: 'Open saved research', exact: true }).click()
+    const popup = await popupPromise
+    await popup.getByTestId('markdown-file-preview').getByRole('cell', { name: 'Test laundry', exact: true }).waitFor()
+    await popup.screenshot({ path: resolve(screenshots, `chat-doorway-${viewport.width}.png`), fullPage: true })
+    await context.close()
+    console.log(`document-recovery: folder, canonical, saved bookmark, chat doorway passed at ${viewport.width}px`)
+  }
+} finally {
+  await browser?.close()
+  if (message) await call(`/api/messages/${message.id}`, { method: 'DELETE', token: seed.token })
+  if (saved) await call(`/api/knowledge-base/pages/${saved.id}`, { method: 'DELETE', token: seed.token })
+  if (created) await call(`/api/agents/${created.agent.id}`, { method: 'DELETE', token: seed.token })
+  await stopProcess(admin)
+  await stopProcess(api)
+  console.log('document-recovery: owned servers stopped and fixture archived')
+}

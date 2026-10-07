@@ -7,6 +7,7 @@ import { usePhoneLayout } from './navigation/mobile-shell'
 import { AdminShellLayout } from './layouts/AdminShellLayout'
 import { RootLayout } from './layouts/RootLayout'
 import { RedirectRoute } from './navigation/RedirectRoute'
+import { KnowledgePageRedirect } from './navigation/KnowledgePageRedirect'
 import { Skeleton, type SkeletonVariant } from './components/primitives/Skeleton'
 import { BootstrapPage } from './pages/BootstrapPage'
 import { ChannelsPage } from './pages/ChannelsPage'
@@ -302,34 +303,14 @@ export const router = createBrowserRouter([
         path: '/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId',
         element: lazyElement(ProjectDashboardPage, 'board'),
       },
-      {
-        path: '/knowledge-base',
-        element: lazyElement(KnowledgeBasePage, 'list'),
-      },
-      {
-        path: '/knowledge-base/latest',
-        element: lazyElement(KnowledgeBasePage, 'list'),
-      },
-      {
-        path: '/knowledge-base/shared-with-me',
-        element: lazyElement(KnowledgeBasePage, 'list'),
-      },
-      {
-        path: '/knowledge-base/agents',
-        element: lazyElement(KnowledgeBasePage, 'list'),
-      },
-      {
-        path: '/knowledge-base/agents/:agentId',
-        element: lazyElement(KnowledgeBasePage, 'list'),
-      },
-      {
-        path: '/knowledge-base/spaces/:spaceId',
-        element: lazyElement(KnowledgeBasePage, 'list'),
-      },
-      {
-        path: '/knowledge-base/views/:productView',
-        element: lazyElement(KnowledgeBasePage, 'list'),
-      },
+      { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
+      { path: '/knowledge-base', element: lazyElement(KnowledgeBasePage, 'list') },
+      { path: '/knowledge-base/latest', element: lazyElement(KnowledgeBasePage, 'list') },
+      { path: '/knowledge-base/shared-with-me', element: lazyElement(KnowledgeBasePage, 'list') },
+      { path: '/knowledge-base/agents', element: lazyElement(KnowledgeBasePage, 'list') },
+      { path: '/knowledge-base/agents/:agentId', element: lazyElement(KnowledgeBasePage, 'list') },
+      { path: '/knowledge-base/spaces/:spaceId', element: lazyElement(KnowledgeBasePage, 'list') },
+      { path: '/knowledge-base/views/:productView', element: lazyElement(KnowledgeBasePage, 'list') },
       // ── Communication ────────────────────────────────────────────────────
       { path: '/comms', element: <ContextualListRoute to="/comms/dashboard" /> },
       { path: '/comms/dashboard', element: lazyElement(CommsDashboardPage, 'detail') },
