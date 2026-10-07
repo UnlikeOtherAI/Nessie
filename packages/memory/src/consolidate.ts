@@ -40,6 +40,7 @@ const DEFAULT_THREAD_TAIL_LIMIT = 12
 const MAX_SOURCE_PREVIEW_CHARS = 320
 
 export type ConsolidationRunContext = {
+  run_id: string
   agent_id: string
   channel_id: string
   channel_visibility?: string | null
@@ -55,6 +56,7 @@ export type ConsolidationRunContext = {
   /** The owning team of the run's room: its project's (`Project.teamId`). */
   owning_team_id: string | null
   thread_id: string
+  trigger_message_id: string | null
   /** Who the agent belongs to: a private agent's memories stay with its owner. */
   agent_kind?: string | null
   agent_owner_user_id?: string | null
@@ -63,6 +65,7 @@ export type ConsolidationRunContext = {
 
 export type ConsolidationThreadMessage = {
   agent_id: string | null
+  client_message_id?: string | null
   content: string
   created_at: Date | string
   id: string
@@ -152,7 +155,8 @@ const boundedTailLimit = (requested: number | undefined): number => {
   if (requested === undefined || !Number.isFinite(requested) || requested < 1) {
     return DEFAULT_THREAD_TAIL_LIMIT
   }
-  return Math.min(DEFAULT_THREAD_TAIL_LIMIT, Math.floor(requested))
+  // The trigger and the reply each need a reserved place when both exist.
+  return Math.min(DEFAULT_THREAD_TAIL_LIMIT, Math.max(2, Math.floor(requested)))
 }
 
 const buildTaskDescription = (run: ConsolidationRunContext): string => {
@@ -166,30 +170,24 @@ const buildTaskDescription = (run: ConsolidationRunContext): string => {
   return title || purpose || 'untitled task'
 }
 
-const lastMessageByRole = (
-  messages: ConsolidationThreadMessage[],
-  role: string,
-): ConsolidationThreadMessage | null => {
-  for (let index = messages.length - 1; index >= 0; index -= 1) {
-    const message = messages[index]
-    if (message?.role === role) {
-      return message
-    }
-  }
-
-  return null
-}
-
 const buildEpisodicCandidate = (
   run: ConsolidationRunContext,
   messages: ConsolidationThreadMessage[],
 ): ConsolidationMemoryCandidate | null => {
-  const userMessage = lastMessageByRole(messages, 'user')
-  const assistantMessage = lastMessageByRole(messages, 'assistant')
-
-  if (!userMessage && !assistantMessage) {
-    return null
-  }
+  // The bounded tail also contains earlier turns and other agents' replies.
+  // Only the exact reply committed by this run can describe its outcome. A
+  // quiet, reaction-only or legacy run has no such proof and gets no episode.
+  const assistantMessage = messages.find((message) =>
+    message.client_message_id === `run-reply:${run.run_id}`
+    && ((message.role === 'assistant' && message.agent_id === run.agent_id)
+      || (message.role === 'user'
+        && typeof message.metadata === 'object' && message.metadata !== null
+        && !Array.isArray(message.metadata)
+        && (message.metadata as Record<string, unknown>)['delegatedFromRunId'] === run.run_id)))
+  if (!assistantMessage) return null
+  const userMessage = run.trigger_message_id
+    ? messages.find((message) => message.id === run.trigger_message_id && message.role === 'user')
+    : null
 
   const parts = [
     `Run completed for ${buildTaskDescription(run)}.`,
@@ -210,7 +208,7 @@ const buildEpisodicCandidate = (
     privateConversationSources: [userMessage, assistantMessage].flatMap(
       (message) => message?.privateConversationSources ?? [],
     ),
-    sourceMessageIds: [userMessage?.id, assistantMessage?.id].filter(
+    sourceMessageIds: [userMessage?.id, assistantMessage.id].filter(
       (id): id is string => Boolean(id),
     ),
     subject: null,
@@ -247,8 +245,10 @@ const loadRunContext = async (
 ): Promise<ConsolidationRunContext | null> => {
   const result = await config.pool.query(
     `SELECT
+       r.id AS run_id,
        r.agent_id,
        r.thread_id,
+       r.trigger_message_id,
        r.status::text AS run_status,
        r.finished_at,
        task.status::text AS task_status,
@@ -286,10 +286,10 @@ const loadRunContext = async (
   return result.rows[0] as ConsolidationRunContext | undefined ?? null
 }
 
-const loadThreadTail = async (
+export const loadThreadTail = async (
   run: ConsolidationRunContext,
   limit: number,
-  config: CaptureConfig,
+  config: Pick<CaptureConfig, 'pool'>,
 ): Promise<ConsolidationThreadMessage[]> => {
   // Skip anything carrying a disclosure basis. Consolidation writes what it
   // reads back as a CHANNEL-audience thought, which then feeds every channel
@@ -299,16 +299,24 @@ const loadThreadTail = async (
   // conservative choice is not to create it. See
   // docs/plans/2026-08-11-disclosure-boundaries-build.md.
   const result = await config.pool.query(
-    `SELECT id, role::text, content, user_id, agent_id, on_behalf_of_user_id, metadata, created_at
-     FROM messages m
-     WHERE thread_id = $1::uuid
-       AND created_at <= COALESCE($2::timestamptz, now())
-       AND NOT EXISTS (
-         SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = m.id
-       )
-     ORDER BY created_at DESC
-     LIMIT $3`,
-    [run.thread_id, run.finished_at, limit],
+    `WITH tail AS (
+       SELECT id, role::text, content, user_id, agent_id, on_behalf_of_user_id,
+              client_message_id, metadata, created_at
+       FROM messages m
+       WHERE thread_id = $1::uuid
+         AND deleted_at IS NULL
+         AND (created_at <= COALESCE($2::timestamptz, now())
+           OR client_message_id = $4 OR id = $5::uuid)
+         AND NOT EXISTS (
+           SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = m.id
+         )
+       ORDER BY COALESCE(client_message_id = $4, false) DESC,
+                COALESCE(id = $5::uuid, false) DESC, created_at DESC, id DESC
+       LIMIT $3
+     )
+     SELECT * FROM tail ORDER BY created_at ASC, id ASC`,
+    [run.thread_id, run.finished_at, boundedTailLimit(limit),
+      `run-reply:${run.run_id}`, run.trigger_message_id],
   )
 
   return attachConsolidationDisclosureSources(
@@ -316,7 +324,7 @@ const loadThreadTail = async (
     {
       channelId: run.channel_id,
       channelVisibility: run.channel_visibility ?? null,
-      messages: (result.rows as ConsolidationThreadMessage[]).reverse(),
+      messages: result.rows as ConsolidationThreadMessage[],
     },
   )
 }
