@@ -159,6 +159,12 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         manifest: createContextManifest({ ...view.manifest,
         revision: view.manifest.revision + 1, blocks: [...view.manifest.blocks, ...blocks] }) })
   }
+  context.archiveProviderRequest = async input => {
+    if (!view) throw new ContextDurabilityError('Provider request requires an admitted assignment')
+    await authorize(view)
+    return retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
+      payload: { kind: 'provider_request', ...input }, sourceReceipts: receiptsFor(view) })
+  }
   context.admitProviderContext = async messages => {
     await ensureGoalBlocks()
     if (!view) throw new ContextDurabilityError('Provider input requires an admitted assignment')
