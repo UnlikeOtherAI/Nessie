@@ -675,7 +675,9 @@
         "merged": "the ticket was merged",
         "mover_lost_access": "the person who moved it lost access",
         "trigger_disabled": "the trigger was turned off",
-        "identity_unverifiable": "the identity could not be verified"
+        "identity_unverifiable": "the identity could not be verified",
+        "goal_completed": "the explicit goal was completed",
+        "goal_stopped": "the person stopped the goal"
       },
       "headline": "{{agent}} · {{status}} · started {{time}}",
       "limitRemedy": "Move the ticket out of and back into a start-work column to continue.",

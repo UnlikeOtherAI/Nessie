@@ -675,7 +675,9 @@
         "merged": "le ticket a été fusionné",
         "mover_lost_access": "la personne qui l’a déplacé n’y a plus accès",
         "trigger_disabled": "le déclencheur a été désactivé",
-        "identity_unverifiable": "l’identité n’a pas pu être vérifiée"
+        "identity_unverifiable": "l’identité n’a pas pu être vérifiée",
+        "goal_completed": "l’objectif explicite a été terminé",
+        "goal_stopped": "la personne a arrêté l’objectif"
       },
       "headline": "{{agent}} · {{status}} · démarré à {{time}}",
       "limitRemedy": "Pour continuer, sortez le ticket d’une colonne de démarrage, puis replacez-le dedans.",

@@ -193,7 +193,8 @@
     "policy_suspended": "son accès permanent a été suspendu",
     "ticket_left_flow": "son ticket a atteint une colonne de fin",
     "trigger_changed": "son déclencheur a été modifié ou désactivé",
-    "work_limit": "il a atteint l’une de ses limites de travail"
+    "work_limit": "il a atteint l’une de ses limites de travail",
+    "goal_completed": "son objectif explicite a été terminé"
   },
   "companion": {
     "awaiting_confirmation": "En attente de votre confirmation sur cet ordinateur",

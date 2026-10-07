@@ -425,3 +425,5 @@ export * from './goal-assignment.js'
 export * from './goal-service.js'
 export * from './goal-dispatch-events.js'
 export * from './goal-ticket.js'
+
+export * from './goal-resume.js'
