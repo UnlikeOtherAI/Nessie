@@ -1,4 +1,5 @@
 import { fenceUntrusted } from '@deep/agent'
+import { readReturnedWorkerEvidence } from './returned-worker-evidence.js'
 import { loadRunContextPolicy } from './context-policy-store.js'
 import {
   admitContextBlock, applyManagedContextEdit, assembleContextManifest, createContextManifest,
@@ -31,12 +32,14 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
   toolName: CONTEXT_VIEW_TOOL,
   description: 'Inspect the exact working context revision and evidence references, or retrieve retained evidence. '
     + 'Evidence reads return JSON text in bounded character ranges; continue with nextOffset to reach later content. '
+    + 'For returned generic worker references include assignmentId; for inline references include the outer '
+    + 'result parentEvidenceId. Only exactly returned references resolve. '
     + (managed ? 'Edit the broad working view: retain complete interaction groups in the chosen order, write bounded '
       + 'notes or exact spans. Protected instructions, the original request and amendments cannot be edited. '
       + 'Omitted groups remain recoverable as evidence. Read the current revision before editing.' : ''),
   inputSchema: { type: 'object', properties: {
     action: { type: 'string', enum: managed ? ['inspect', 'evidence', 'edit'] : ['inspect', 'evidence'] },
-    evidenceId: { type: 'string' }, expectedRevision: { type: 'integer' },
+    evidenceId: { type: 'string' }, assignmentId: { type: 'string' }, parentEvidenceId: { type: 'string' }, expectedRevision: { type: 'integer' },
     offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 4000 },
     blocks: { type: 'array', items: { type: 'object', properties: {
       type: { type: 'string', enum: ['retain', 'note', 'span'] }, id: { type: 'string' },
@@ -220,15 +223,36 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     lastProjection = { hash: messageHash(result), length: result.length }
     return result
   }
+  const resolveEvidence = async (evidenceId: string,
+    route: { assignmentId?: string; parentEvidenceId?: string },
+    authorize: (receipts: ContextSourceReceipt[]) => Promise<void>): Promise<unknown> => {
+    if (route.assignmentId && route.parentEvidenceId) throw new ContextDurabilityError('Evidence route is ambiguous')
+    if (route.assignmentId) return readReturnedWorkerEvidence({ deps, payload, context,
+      assignmentId: route.assignmentId, evidenceId, authorize })
+    if (route.parentEvidenceId) {
+      const parent = z.object({ toolCallId: z.string(), workerEvidence: z.object({ runId: z.string(),
+        contextKey: z.string(), refs: z.array(z.string()).max(16), count: z.number().int().nonnegative() }) })
+        .parse(await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
+          evidenceId: route.parentEvidenceId,
+          authorize: receipts => authorizeContextSources(deps, payload, context, receipts) }))
+      if (parent.workerEvidence.runId !== context.run.id
+        || parent.workerEvidence.contextKey !== `inline:${hashJsonValue(parent.toolCallId)}`
+        || !parent.workerEvidence.refs.includes(evidenceId)) {
+        throw new ContextDurabilityError('Evidence was not returned by this inline worker')
+      }
+      return readContextEvidence({ prisma: deps.prisma, runId: context.run.id,
+        contextKey: parent.workerEvidence.contextKey, evidenceId, authorize })
+    }
+    return readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey, evidenceId, authorize })
+  }
   const textSourcesForEdit = async (edit: ManagedContextEdit): Promise<ManagedContextSourceText[]> => {
     const texts: ManagedContextSourceText[] = []
     for (const selection of edit.blocks) {
       if (selection.type !== 'span') continue
       const span = view?.spanSources?.find(item => item.source.id === selection.sourceId)
       if (!span) throw new ContextDurabilityError('Span names an unadmitted source')
-      const evidence = await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
-        evidenceId: span.evidenceRef, authorize: receipts => authorizeContextSources(deps, payload, context,
-          receipts) })
+      const evidence = await resolveEvidence(span.evidenceRef, span,
+        receipts => authorizeContextSources(deps, payload, context, receipts))
       const content = span.format === 'json' ? JSON.stringify(evidence)
         : z.object({ messages: z.array(z.object({ content: z.string().nullable() }).passthrough()) })
           .parse(evidence).messages.map(message => message.content ?? '').join('\n')
@@ -250,7 +274,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     return applyManagedContextEdit({
     manifest: view!.manifest, edit, admittedTexts: await textSourcesForEdit(edit),
     invocationSources: [...view!.manifest.blocks.flatMap(block => block.sources),
-      ...(view!.spanSources ?? []).filter(span => view!.manifest.blocks.some(block =>
+      ...(view!.spanSources ?? []).filter(span => span.format === 'json' || view!.manifest.blocks.some(block =>
         span.source.id === `block:${block.id}`))
         .map(span => span.source)],
     archivedBlockIds: new Set(view!.manifest.blocks.filter(block => block.evidenceRef).map(block => block.id)),
@@ -325,11 +349,12 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const range = z.object({ offset: z.number().int().nonnegative().default(0),
         limit: z.number().int().positive().max(4000).default(4000) }).parse({ offset: args.offset, limit: args.limit })
       let receipts: ContextSourceReceipt[] = []
-      const evidence = await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
-        evidenceId: args.evidenceId, authorize: async admitted => {
+      const route = z.object({ assignmentId: z.string().uuid().optional(),
+        parentEvidenceId: z.string().uuid().optional() }).parse(args)
+      const evidence = await resolveEvidence(args.evidenceId, route, async admitted => {
           await authorizeContextSources(deps, payload, context, admitted)
           receipts = admitted
-        } })
+        })
       const content = JSON.stringify(evidence)
       if (range.offset > content.length) throw new ContextDurabilityError('Evidence range starts beyond its content')
       const sourceId = `evidence:${args.evidenceId}`
@@ -337,7 +362,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         const source = { id: sourceId, hash: hashContextContent(content), version: hashContextContent(content) }
         await save({ ...view, sourceReceipts: [...view.sourceReceipts, ...receipts],
           spanSources: [...(view.spanSources ?? []), { source, dependencies: receipts.map(receipt => receipt.source),
-            evidenceRef: args.evidenceId, length: content.length, format: 'json' }],
+            evidenceRef: args.evidenceId, length: content.length, format: 'json', ...route }],
           manifest: createContextManifest({ ...view.manifest, revision: view.manifest.revision + 1 }) })
       }
       const end = Math.min(content.length, range.offset + range.limit)

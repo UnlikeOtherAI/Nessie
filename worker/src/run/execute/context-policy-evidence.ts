@@ -71,7 +71,8 @@ export const readPolicyRunEvidence = async (prisma: PrismaClient, actor: AgentEd
       ? { model: metadata.providerInputModel, protocol: metadata.wireProtocol,
         reasoningEffort: metadata.providerInputReasoningEffort } : metadata.providerWire
     if (row.provider !== route.provider || row.model !== route.model
-      || wire.model !== route.model || wire.protocol !== route.protocol || wire.reasoningEffort !== route.reasoningEffort) {
+      || wire.model !== route.model || wire.protocol !== route.protocol
+      || wire.reasoningEffort !== route.reasoningEffort) {
       throw new Error('Policy trial changed the frozen actual provider/model/reasoning/transport route')
     }
     const read = count(row.cacheReadTokens ?? 0); const write = count(row.cacheWriteTokens ?? 0)
