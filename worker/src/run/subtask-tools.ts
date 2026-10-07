@@ -28,7 +28,6 @@ export const runSpawnSubtaskTool = async (
   const snapshot = WorkerModelSnapshotSchema.safeParse(
     (context.runContext as { workerModelSnapshot?: unknown } | undefined)?.workerModelSnapshot,
   )
-  if (generic && !snapshot.success) throw new Error('Generic work requires the admitted parent model snapshot.')
   // Local consent names one saved agent. Inline helpers keep that identity;
   // minting another identity must never clone its machine consent.
   if (!generic && (parent.localInferenceBindingId || parent.provider === 'local/ollama')) {
@@ -37,6 +36,7 @@ export const runSpawnSubtaskTool = async (
   if (!generic && (parent.modelSubscriptionId || parent.provider?.startsWith('subscription/'))) {
     throw new Error('Stored workers cannot inherit a personal AI connection. Assign a connection to a saved specialist explicitly, or use an inline helper on this agent.')
   }
+  if (!snapshot.success) throw new Error('Worker admission requires the resolved parent model snapshot.')
   const policy = parent.toolPolicy
     ? await stripProtectedExplicitToolPolicy(context.prisma, parent.toolPolicy)
     : undefined

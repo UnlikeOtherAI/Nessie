@@ -38,6 +38,34 @@ test('replaying the same worker tool call cannot mint a second identity or assig
   assert.equal(repeated.outputPreview, first.outputPreview)
 })
 
+test('generic same-principal assignment keeps subscription/local consent on the actual agent without cloning grants', async () => {
+  for (const lane of ['subscription', 'local'] as const) {
+    const f = temporaryWorkerFixture()
+    const bindingId = randomUUID()
+    f.parent.provider = lane === 'local' ? 'local/ollama' : 'subscription/codex'
+    if (lane === 'local') f.parent.localInferenceBindingId = bindingId
+    else { f.parent.modelSubscriptionId = bindingId; f.parentRun.modelSubscriptionId = bindingId }
+    Object.assign(f.context.runContext!, { workerModelSnapshot: { version: 1, lane,
+      provider: f.parent.provider, model: 'exact-parent', effort: 'high',
+      ...(lane === 'local' ? { localBindingId: bindingId } : { subscriptionId: bindingId, subscriptionEpoch: 3 }) } })
+    await runSpawnSubtaskTool(f.context, { task: 'Fill the permitted form.', capabilityIds: ['local-computers'],
+      expectedOutput: 'Persisted field values and exact receipt.' })
+    assert.equal(f.children.length, 0)
+    assert.equal(f.assignments[0]!['targetAgentId'], f.parent.id)
+    const assignment = f.assignments[0]!['workerAssignment'] as { executionIdentity: string; model: { model: string } }
+    assert.equal(assignment.executionIdentity, 'same_principal')
+    assert.equal(assignment.model.model, 'exact-parent')
+  }
+})
+
+test('admission snapshots the resolved parent model rather than mutable settings', async () => {
+  const f = temporaryWorkerFixture()
+  f.parent.model = 'edited-model'
+  await runSpawnSubtaskTool(f.context, { task: 'Exact settings.' })
+  assert.equal(f.children[0]!['model'], 'economical')
+  assert.equal(f.assignments[0]!['workerAssignment'] !== undefined, true)
+})
+
 test('stored workers cannot copy a personal agent assignment or a private built-in run grant', async () => {
   for (const lane of ['agent', 'private-home']) {
     const fixture = temporaryWorkerFixture()
