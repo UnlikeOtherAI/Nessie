@@ -152,6 +152,9 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
       if (!threadScope.active || !threadId || pendingDetailRef.current.has(sessionId)) {
         return
       }
+      const retry = retryTimersRef.current.get(sessionId)
+      if (retry !== undefined) window.clearTimeout(retry)
+      retryTimersRef.current.delete(sessionId)
       const attempts = detailAttemptsRef.current.get(sessionId) ?? 0
       if (attempts >= MAX_DETAIL_ATTEMPTS) {
         return
