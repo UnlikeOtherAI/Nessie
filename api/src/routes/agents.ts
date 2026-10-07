@@ -246,7 +246,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
         modelSubscriptionId,
         avatarAttachmentId: body.avatarAttachmentId ?? generatedAvatar?.avatarAttachmentId,
         avatarBackgroundColor: generatedAvatar?.avatarBackgroundColor,
-        effort: body.effort,
+        effort: body.effort, contextStrategy: body.contextStrategy,
         defaultRunCreditCap: body.defaultRunCreditCap,
         model: body.model,
         name: body.name,

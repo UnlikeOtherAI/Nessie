@@ -10,6 +10,7 @@ import {
 } from '@nessie/schemas'
 
 import { listThreadMessages } from '../message-read-model.js'
+import { createVoiceToolCatalog } from './voice-tools.js'
 
 /**
  * What the model is told at the start of a call, and what it is allowed to
@@ -103,6 +104,9 @@ export const buildVoiceSystemInstruction = (input: {
     `The tools you actually have on this call are: ${input.toolNames.join(', ')}. That is the complete list.`,
     'If you are asked what you can do, answer from that list and nothing else. Never claim a capability you cannot name there.',
   ]
+  if (input.toolNames.includes('tool_catalog')) {
+    lines.push('', createVoiceToolCatalog().snapshot().instructions)
+  }
   // The same block the typed system prompt carries, from the same builder, so
   // the two surfaces cannot describe the person's choice differently.
   const speakingStyle = buildSpeakingStyleBlock(input.agentSpeakingStyle)

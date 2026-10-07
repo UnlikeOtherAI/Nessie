@@ -7,6 +7,7 @@ import { SCREENSHOTS, createHarness } from './harness.mjs'
 import { levelsCases } from './levels.mjs'
 import { newAgentCases } from './new-agent.mjs'
 import { settingsCases } from './settings.mjs'
+import { contextStrategyCases } from './context-strategy.mjs'
 
 /**
  * Agent setup: Simple and Advanced, in the real components over a stubbed API
@@ -44,9 +45,12 @@ try {
     context.setDefaultNavigationTimeout(180_000)
     const harness = createHarness(context, viewport)
     try {
-      await newAgentCases(harness)
-      await settingsCases(harness)
-      await levelsCases(harness)
+      if (!process.argv.includes('--context-only')) {
+        await newAgentCases(harness)
+        await settingsCases(harness)
+        await levelsCases(harness)
+      }
+      await contextStrategyCases(harness)
     } finally {
       shots.push(...harness.shots)
       problems.push(...harness.problems.map((problem) => `${viewport.name} ${problem}`))

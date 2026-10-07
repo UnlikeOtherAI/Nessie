@@ -264,6 +264,7 @@ export const EXECUTOR_CODING_SESSION_CLOSE_REASONS = [
   'executor_revoked',
   'person',
   'ticket_left_flow',
+  'goal_completed',
   'trigger_changed',
   'policy_suspended',
   'policy_ended',

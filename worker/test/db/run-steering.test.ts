@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { QueueRetryAfterError } from '@nessie/runtime'
+import type { GoalBudgetState } from '@nessie/team-admin'
 
 import type { PrismaClient } from '@prisma/client'
 
@@ -167,11 +169,12 @@ runDatabaseTest('T2: a worker killed between taking the message and checkpointin
   assert.equal((await runsIn(h.prisma, room)).length, 1, 'and no second run answers it')
 })
 
-runDatabaseTest('T2: a worker killed after the claim commits resumes with the message in its transcript', async (t) => {
+runDatabaseTest('T2: a drained worker resumes its claimed message after the in-flight liability settles', async (t) => {
   const h = await useHarness()
   const room = await h.seedRoom(t)
   const started = await h.startRun(room, 'Draft the bills for the Amazon orders.')
   let steerId = ''
+  const abort = new AbortController()
   h.script(
     [
       catalogTurn('Reading the orders.', 'steer-t2b-catalog'),
@@ -180,28 +183,45 @@ runDatabaseTest('T2: a worker killed after the claim commits resumes with the me
     ],
     async (_body, index) => {
       if (index === 0) steerId = await h.sendWhileWorking(room, { content: STEER })
+      if (index === 1) {
+        assert.equal((await steeredEvents(h.prisma, started.taskId)).length, 1)
+        abort.abort() // The provider request is already reserved; drain cannot release its liability.
+      }
     },
   )
 
-  const abort = new AbortController()
-  const killOnceTaken = (async () => {
-    const deadline = Date.now() + 30_000
-    while (!abort.signal.aborted && Date.now() < deadline) {
-      if ((await steeredEvents(h.prisma, started.taskId)).length > 0) abort.abort()
-      else await sleep(10)
-    }
-  })()
   await assert.rejects(
     () => h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 }, { signal: abort.signal }),
     (error: unknown) => error instanceof h.RunDrainedError,
   )
-  await killOnceTaken
   assert.deepEqual(await waiting(h.prisma, room), [], 'the claim committed')
   const crashState = await h.loadCrashCheckpoint(h.prisma, started.runId)
   assert.ok(crashState && JSON.stringify(crashState.messages).includes(STEER), 'and its turn is durable')
 
+  const budget = async () => (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId },
+    select: { goalBudgetState: true } })).goalBudgetState as unknown as GoalBudgetState
+  const held = await budget()
+  assert(held.reservations.some(reservation => reservation.state === 'reserved'))
   const requestsBefore = h.requests.length
-  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 })
+  await assert.rejects(() => h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 }),
+    (error: unknown) => error instanceof QueueRetryAfterError)
+  assert.equal(h.requests.length, requestsBefore, 'held capacity cannot dispatch another provider call')
+  // This is a live draining executor, not an OS process kill: its outstanding
+  // request completes and writes authoritative usage. A lost/unknown receipt stays blocked.
+  const deadline = Date.now() + 15000
+  let settled = await budget()
+  while (settled.reservations.some(reservation => reservation.state === 'reserved') && Date.now() < deadline) {
+    await sleep(20)
+    settled = await budget()
+  }
+  assert(settled.reservations.every(reservation => ['confirmed', 'unused'].includes(reservation.state)))
+  assert.equal(settled.createdAt, held.createdAt)
+  assert.equal(settled.reservations.length, held.reservations.length)
+  assert(settled.reservations.reduce((sum, reservation) => sum + reservation.calls, 0) >= 2)
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 3, maxAttempts: 4 })
+  const resumedBudget = await budget()
+  assert.equal(resumedBudget.createdAt, held.createdAt)
+  assert.deepEqual(resumedBudget.reservations.slice(0, settled.reservations.length), settled.reservations)
 
   assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).status, 'completed')
   assert.ok(h.requests.slice(requestsBefore).every((request) => request.includes(STEER)), 'the successor holds it')

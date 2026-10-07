@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { type InferenceResult, type InvocationRecord } from '@nessie/runtime'
 import {
   parseOrganizationId,
@@ -8,6 +9,9 @@ import {
 } from '@nessie/schemas'
 import type { Pool } from 'pg'
 
+import { createContextAdmissionFixture, createContextCheckpointFixture } from './context-admission.fixture.js'
+import { registerExecutorFence, withRunExecutorFence } from './lifecycle.js'
+import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { runExecutionAgentLoop } from './agent-loop.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -123,10 +127,14 @@ const fakePrisma = (): FakePrisma => {
     findMany: async () => [],
     updateMany: async () => ({ count: 1 }),
   }
+  const admission = createContextAdmissionFixture({ runId: RUN_ID, agentId: AGENT_ID, userId: USER_ID,
+    organizationId: ORG_ID, teamId: TEAM_ID, channelId: CHANNEL_ID, projectId: PROJECT_ID })
   const prisma = {
+    ...admission,
     // The run's trigger answered no card, so it has no prepared call to run.
     agentCard: { findUnique: async () => null },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({
+      ...admission,
       $executeRaw: async () => 1,
       approvalRequest,
       auditLog: {
@@ -138,7 +146,7 @@ const fakePrisma = (): FakePrisma => {
         findFirst: async () => null,
       },
     }),
-    agent: { update: async () => ({}) },
+    agent: { ...admission.agent, update: async () => ({}) },
     approvalRequest,
     userAlert: { createMany: async () => ({ count: 1 }) },
     policyRule: {
@@ -150,7 +158,6 @@ const fakePrisma = (): FakePrisma => {
       },
     },
     runBasisScope: { createMany: async () => ({ count: 1 }) },
-    run: { findUnique: async () => null },
     // The tool-effect ledger claims every MCP and executor dispatch before it
     // runs (`tool-effect-ledger.ts`), so this fake has to model the table or
     // every such call here dies on an undefined delegate. Modelled rather than
@@ -194,7 +201,10 @@ const fakePrisma = (): FakePrisma => {
       },
     },
     toolCall: {
-      create: async () => ({ id: 'recorded-tool-call' }),
+      create: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: data.inputSummary === 'Inline worker tool call' ? randomUUID() : 'recorded-tool-call',
+      }),
+      update: async () => ({}),
       updateMany: async () => ({ count: 1 }),
     },
   }
@@ -307,7 +317,7 @@ export const runLoop = async (input: {
   const wsEvents: PublishedWsEvent[] = []
   if (input.restricted) {
     context.consumedSources.add({
-      scopeId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      scopeId: USER_ID,
       scopeType: 'user',
     })
   }
@@ -406,7 +416,9 @@ export const runLoop = async (input: {
     return script[subTurn - (script.length ? 2 : 1)] ?? finalTurn('sub-agent answer')
   }
 
-  const result = await runExecutionAgentLoop(
+  const result = await withRunExecutorFence(RUN_ID, async () => {
+    registerExecutorFence(RUN_ID, 'f1111111-1111-4111-8111-111111111111')
+    return runExecutionAgentLoop(
     deps(fake, wsEvents),
     { actorContext: actorContext(), messageId: 'msg-1' } as never,
     context,
@@ -417,19 +429,19 @@ export const runLoop = async (input: {
       budget: { maxIterations: 6, maxToolCalls: 4, maxWallclockMs: 10_000 },
       cacheReadWeight: 1,
       checkBudgetBlocked: async () => false,
-      // Crash checkpoints are exercised in `worker/test/db/`; these cases are
-      // about authorization, so the writer records nothing and says so (false:
-      // nothing became durable).
-      crashCheckpoint: { write: async () => false, writeWithin: async () => false },
+      crashCheckpoint: createContextCheckpointFixture(RUN_ID),
       deepWaterHandoffGuard: quietGuard(),
       executorToolset,
       identityToolIds: new Set<string>(),
       projectDelegatedToolIds: new Set<string>(),
       projectOperatorToolIds: new Set<string>(),
       liveRequester: true,
-      initialMessages: [{ content: 'go', role: 'user' }],
+      initialMessages: [coverProviderInputComponent({ content: 'go', role: 'user' }, 'direct_prompt')],
       inference: {
         decide: null,
+        workerModelSnapshot: { version: 1, provider: 'openai', model: 'gpt-5-mini', effort: 'medium',
+          temperature: null, lane: 'cloud', contextStrategy: 'standard', contextPolicyRevision: 'standard:1' },
+        runWorker: runUtility,
         consumeStreamedFlag: () => false,
         runMain: async () => {
           mainTurn += 1
@@ -463,6 +475,7 @@ export const runLoop = async (input: {
       windDownInstruction: null,
     },
   )
+  })
   return {
     catalogRequests,
     dispatchedExecutor,

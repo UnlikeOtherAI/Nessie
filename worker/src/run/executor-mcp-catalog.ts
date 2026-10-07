@@ -1,4 +1,4 @@
-import { ExecutorMcpToolCatalogSchema, type ExecutorMcpTool } from '@nessie/schemas'
+import { ExecutorMcpToolCatalogSchema, type ExecutorMcpTool, type CapabilityPurposeDescriptor } from '@nessie/schemas'
 
 import type { ExecutorMcpInputSchemaLookup } from './executor-tool-arguments.js'
 import type { AgenticToolResult } from './tools.js'
@@ -15,7 +15,8 @@ export const EXECUTOR_MCP_CATALOG_MAX_PAGES = 16
  * already holds was fetched by an earlier call and has none.
  */
 export type ExecutorMcpCatalogAnswer =
-  | { server: string; toolCallRecordId?: string; tools: readonly ExecutorMcpTool[] }
+  | { server: string; toolCallRecordId?: string; tools: readonly ExecutorMcpTool[];
+      purposeDescriptor?: CapabilityPurposeDescriptor; catalogueRevision?: string }
   | { failure: AgenticToolResult }
 
 export type ExecutorMcpCatalogs = {
@@ -55,12 +56,13 @@ export const createExecutorMcpCatalogs = (input: {
   mcpServers: () => readonly string[]
 }): ExecutorMcpCatalogs => {
   const catalogs = new Map<string, readonly ExecutorMcpTool[]>()
+  const purposes = new Map<string, { purposeDescriptor?: CapabilityPurposeDescriptor; catalogueRevision: string }>()
   return {
     inputSchemaOf: (server, tool) => catalogs.get(server)?.find((entry) => entry.name === tool)?.inputSchema,
     load: async (server, providerToolCallId) => {
       const inputSummary = `server=${server}`
       const cached = catalogs.get(server)
-      if (cached) return { server, tools: cached }
+      if (cached) return { server, tools: cached, ...purposes.get(server) }
       const named = input.mcpServers()
       if (!named.includes(server)) {
         const refusal = failed(
@@ -111,7 +113,9 @@ export const createExecutorMcpCatalogs = (input: {
         tools.push(...listed.tools)
         if (!listed.nextCursor) {
           catalogs.set(server, tools)
-          return { server, tools, ...(firstRecordId ? { toolCallRecordId: firstRecordId } : {}) }
+          const purpose = { purposeDescriptor: listed.purposeDescriptor, catalogueRevision: listed.digest }
+          purposes.set(server, purpose)
+          return { server, tools, ...purpose, ...(firstRecordId ? { toolCallRecordId: firstRecordId } : {}) }
         }
         cursor = listed.nextCursor
       }

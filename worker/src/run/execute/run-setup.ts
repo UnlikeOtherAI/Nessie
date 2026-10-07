@@ -1,4 +1,5 @@
 import { prepareContinuationBrowserSessions } from '../browser-cloud/continuation-sessions.js'
+import { genericWorkerOperationIds } from '../generic-worker-assignment.js'
 import { privateTodoRecallScopeForTools, stampAgentTodoRead } from './agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
 import type { RunExecutionSetup } from './run-setup-contract.js'
@@ -88,8 +89,9 @@ export const prepareRunExecution = async (
   },
 ): Promise<RunExecutionSetup> => {
   await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
-  const { allowedBuiltinIds: allowedToolIds, selectedOperationIds } =
+  const { allowedBuiltinIds: admittedToolIds, selectedOperationIds } =
     await loadToolSelection(deps.prisma, context)
+  const allowedToolIds = genericWorkerOperationIds(context.workerAssignment ?? null, admittedToolIds)
 
   const agentRecord = await deps.prisma.agent.findUnique({
     where: { id: context.agent.id },
@@ -166,7 +168,7 @@ export const prepareRunExecution = async (
   const todoScope = resolveRunAgentTodoScope(context, payload.actorContext)
   const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
 
-  const { allowedIds: resolvedToolIds } = resolveAgentTools(
+  const { allowedIds: resolvedAllowedIds } = resolveAgentTools(
     allowedToolIds,
     BUILTIN_TOOL_DEFINITIONS,
     toolPolicy,
@@ -200,6 +202,7 @@ export const prepareRunExecution = async (
     },
   )
 
+  const resolvedToolIds = genericWorkerOperationIds(context.workerAssignment ?? null, resolvedAllowedIds)
   // A spawned child shares its parent's documents home. The PA is
   // system-managed and writes personal artifacts to its user's My Docs, so it
   // has no agent home at all.
@@ -348,17 +351,16 @@ export const prepareRunExecution = async (
     await markRecallsInjected(injectedRecallIds, deps.searchConfig.pool)
   }
 
-  // Checkpoint resume (§5): a continuation claimed for this run, or — what
-  // makes a plain "keep going" reply work — a person's own reply in the
-  // conversation the work stopped in, for a checkpoint they may read
-  // (`loadRunCheckpointForRun`). DeepWater handoff runs are excluded — their
-  // launch prompt is server-authored and must stay byte-identical.
+  // Admission or the canonical resumer already claimed this exact checkpoint
+  // before setup could spend. Never repeat the conversation candidate claim:
+  // a refused source/Goal handover must stay unclaimed. DeepWater launch
+  // prompts remain byte-identical and exclude generic checkpoint injection.
   const loadedCheckpoint = input.isHandoffTurn
     ? null
     : await loadRunCheckpointForRun(deps.prisma, {
       agentId: context.agent.id,
       principalUserId: context.run.principalUserId ?? null,
-      resumer: liveRequester ? viewer : null,
+      resumer: null,
       rootMessageId: context.replyRootMessageId ?? null,
       runId: context.run.id,
       threadId: context.run.threadId,

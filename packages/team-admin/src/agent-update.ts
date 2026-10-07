@@ -1,3 +1,5 @@
+import type { AgentContextStrategy } from '@nessie/schemas'
+
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
@@ -54,6 +56,7 @@ const PERSONAL_ASSISTANT_DELEGATION_MODE = 'act_as_requesting_user' as const
 
 export type UpdateAgentRecordInput = {
   agentKind?: 'personal_assistant' | 'shared'
+  contextStrategy?: AgentContextStrategy
   effort?: AgentEffort
   defaultRunCreditCap?: string | null
   model?: string
@@ -301,6 +304,7 @@ export const updateAgentRecord = async (
             : input.ownerUserId,
         provider: localBinding ? 'local/ollama' : (transfersOwnership ? null : input.provider ?? existing.provider),
         role: input.role ?? existing.role,
+        contextStrategy: existing.systemManaged ? 'standard' : input.contextStrategy ?? existing.contextStrategy,
         runLimits: runLimitsWriteValue(input.runLimits),
         defaultRunCreditCap: input.defaultRunCreditCap === undefined
           ? existing.defaultRunCreditCap : input.defaultRunCreditCap === null

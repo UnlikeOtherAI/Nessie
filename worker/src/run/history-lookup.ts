@@ -36,6 +36,7 @@ Rules:
 - ${AGENT_SECRET_SAFETY_INSTRUCTION}`
 
 export type HistoryLookupContext = {
+  workerContext?: DelegateExecuteContext['workerContext']
   contextWindowTokens?: number | null
   signal?: AbortSignal
   wrapToolCall?: DelegateExecuteContext['wrapToolCall']
@@ -53,6 +54,7 @@ export type HistoryLookupContext = {
     args: Record<string, unknown>,
     toolCallId: string,
     toolActorContext: ToolActorContext,
+    signal?: AbortSignal, expiresBy?: Date,
   ) => Promise<AgenticToolResult>
   runInference: DelegateRunner
 }
@@ -95,9 +97,9 @@ export const runHistoryLookup = async (
   args: Record<string, unknown>,
   ctx: HistoryLookupContext,
 ): Promise<HistoryLookupResult> => {
-  const question = typeof args['question'] === 'string' ? args['question'].trim() : ''
+  const question = typeof args['question'] === 'string' ? args['question'] : ''
   const inputSummary = summarizeToolInput({ question: question.slice(0, 160) })
-  if (!question) {
+  if (!question.trim() || question.length > 8_000) {
     return failure(inputSummary, `${HISTORY_LOOKUP_TOOL_ID} failed: "question" is required.`)
   }
 
@@ -114,6 +116,13 @@ export const runHistoryLookup = async (
       (definition) => definition.id === operation.descriptor.toolName,
     )!),
   })))
+  if (ctx.workerContext) {
+    const descriptor = ctx.workerContext.toolDescriptor
+    catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
+      capabilityBrief: 'Inspect and maintain this isolated history lookup context.', descriptor,
+      summary: descriptor.description }])
+    catalog.execute({ action: 'load', operationIds: [descriptor.toolName] })
+  }
 
   const initialMessages: ProviderMessage[] = [
     coverProviderInputComponent(
@@ -127,18 +136,16 @@ export const runHistoryLookup = async (
   ]
 
   const signal = inlineWorkerSignal(HISTORY_LOOKUP_BUDGET.maxWallclockMs, ctx.signal)
-  const loopResult = await runAgenticLoop({
-    budget: HISTORY_LOOKUP_BUDGET,
-    checkCancelled: async () => signal.aborted,
-    callbacks: {
-      onIterationStart: async () => undefined,
-      onToolCallStart: async () => undefined,
-      onToolCallEnd: async () => undefined,
-      onTextDelta: async () => undefined,
-      onBudgetExhausted: async () => undefined,
-    },
-    executeTool: async (toolName, toolArgs, toolCallId) => {
-      signal.throwIfAborted()
+  const executeWorkerTool = async (
+    toolName: string, toolArgs: Record<string, unknown>, toolCallId: string,
+    boundedSignal = signal, expiresBy?: Date,
+  ): Promise<AgenticToolResult> => {
+      const effectSignal = AbortSignal.any([signal, boundedSignal])
+      effectSignal.throwIfAborted()
+      if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
+        inputSummary: summarizeToolInput(toolArgs),
+        ...await ctx.workerContext.executeContextView(toolArgs, toolCallId),
+      }
       if (toolName === TOOL_CATALOG_NAME) {
         const { output, success } = catalog.execute(toolArgs)
         return { output, success, inputSummary: summarizeToolInput(toolArgs) }
@@ -162,18 +169,39 @@ export const runHistoryLookup = async (
           }
       }
       const dispatch = () => ctx.executeBuiltinTool(toolName, boundArgs, toolCallId,
-        authorization.toolActorContext)
-      return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, boundArgs, dispatch) : dispatch()
+        authorization.toolActorContext, effectSignal, expiresBy)
+      return dispatch()
+  }
+
+  const loopResult = await runAgenticLoop({
+    budget: HISTORY_LOOKUP_BUDGET,
+    ...(ctx.workerContext ? { contextController: ctx.workerContext.controller,
+      invocationSink: ctx.workerContext.invocationSink,
+      ...(ctx.workerContext.resume ? { resume: ctx.workerContext.resume } : {}) } : {}),
+    checkCancelled: async () => signal.aborted,
+    callbacks: {
+      onIterationStart: async () => undefined,
+      onToolCallStart: async () => undefined,
+      onToolCallEnd: async () => undefined,
+      onTextDelta: async () => undefined,
+      onBudgetExhausted: async () => undefined,
+      ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
+    },
+    executeTool: async (toolName, toolArgs, toolCallId) => {
+      const dispatch = (boundedSignal?: AbortSignal, expiresBy?: Date) =>
+        executeWorkerTool(toolName, toolArgs, toolCallId, boundedSignal, expiresBy)
+      const result = ctx.wrapToolCall ? await ctx.wrapToolCall(toolName, toolArgs, dispatch) : await dispatch()
+      return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },
     initialMessages,
     getToolSnapshot: () => catalog.snapshot(),
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
       contextWindowTokens: ctx.contextWindowTokens,
       toolSchemaTokens: schemaTokens }),
-    runInference: (messages, captured, _options, snapshot) => {
+    runInference: async (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()
       return ctx.runInference(
-        messages,
+        await ctx.workerContext?.admitProviderContext(messages) ?? messages,
         snapshot?.descriptors ?? catalog.snapshot().descriptors,
         {
           signal,
@@ -189,13 +217,16 @@ export const runHistoryLookup = async (
   })
 
   const finalText = loopResult.finalText.trim()
+  const evidence = await ctx.workerContext?.evidenceReceipt?.()
+  const receipt = evidence ? `${JSON.stringify({ workerEvidence: evidence })}\n` : ''
   return {
     inputSummary,
     invocations: loopResult.invocations,
-    output: finalText.length > 0
+    ...(evidence ? { workerEvidence: evidence } : {}),
+    output: receipt + (finalText.length > 0
       ? finalText
       : `${HISTORY_LOOKUP_TOOL_ID} exhausted its budget (${loopResult.exhaustedBudget ?? 'unknown'}) `
-        + 'without an answer. Read the history yourself with message_history.',
+        + 'without an answer. Read the history yourself with message_history.'),
     success: !loopResult.cancelled && !loopResult.exhaustedBudget && finalText.length > 0,
   }
 }

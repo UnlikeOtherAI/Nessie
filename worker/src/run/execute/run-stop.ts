@@ -1,3 +1,5 @@
+import { readContextView } from './context-state-store.js'
+import { settleGoalTurn } from '../outcome-jobs/goal-dispatch.js'
 import type { InvocationRecord, ProviderMessage } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -39,6 +41,7 @@ export const WIND_DOWN_INSTRUCTION =
 
 export type RunStopPlan = {
   checkpointId: string | null
+  goalToolCallsUsed?: number
   continuation: StopContinuation
   notice: string
   /** Written onto the notice message so admin can render Continue (§6). */
@@ -137,7 +140,8 @@ export const prepareRunStop = async (
   )
 
   const willAutoContinue = checkpointId !== null
-    && shouldAutoContinue({ generation, payload })
+    && shouldAutoContinue({ generation, payload,
+      goalBound: Boolean(context.run.goalOwnerId && context.run.goalOwnerKind) })
   const continuation: StopContinuation = willAutoContinue
     ? { kind: 'auto', part: generation + 1 }
     : checkpointId !== null && isInteractiveRun(payload)
@@ -146,6 +150,7 @@ export const prepareRunStop = async (
 
   return {
     checkpointId,
+    goalToolCallsUsed: input.loopResult.toolCallsUsed,
     continuation,
     notice: buildBudgetStopNotice(
       input.loopResult.exhaustedBudget,
@@ -188,15 +193,15 @@ export const prepareWindDownHandover = async (
   },
 ): Promise<RunStopPlan['runStopMetadata'] | null> => {
   try {
-    const { note, sources } = await generateCheckpointNote(
-      input.inference,
-      input.invocationSink,
-      {
-        goal: input.goal,
-        lastAssistantText: input.loopResult.finalText,
-        messages: input.loopResult.messages,
-      },
-    )
+    const view = await readContextView(deps.prisma, context.run.id)
+    // A paused root cannot spend. The durable manifest, exact assignment and
+    // evidence already survive; its resume note is only a contextual doorway.
+    const { note, sources } = view
+      ? { note: `Work paused at durable context revision ${view.manifest.revision}. `
+        + 'Resume the protected assignment and recover retained evidence through context_view.', sources: [] }
+      : await generateCheckpointNote(input.inference, input.invocationSink, {
+        goal: input.goal, lastAssistantText: input.loopResult.finalText, messages: input.loopResult.messages,
+      })
     const checkpointId = await persistRunCheckpoint(deps.prisma, {
       agentId: context.agent.id,
       basis: runReplyBasis(context),
@@ -294,6 +299,10 @@ export const applyRunStopContinuation = async (
   context: RunContext,
   plan: RunStopPlan,
 ): Promise<void> => {
+  if (context.run.goalOwnerId && context.run.goalOwnerKind) {
+    await settleGoalTurn(deps.prisma, payload, { toolCalls: plan.goalToolCallsUsed ?? 0 })
+    return
+  }
   if (plan.continuation.kind !== 'auto' || !plan.checkpointId) return
   try {
     const runId = await enqueueAutoContinuation(deps, payload, context, {

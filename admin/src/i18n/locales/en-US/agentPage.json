@@ -119,7 +119,11 @@
     "role": "Role",
     "rolePlaceholder": "e.g. assistant, reviewer, analyst",
     "todosHelp": "Give this agent reusable checklists it can work through. Their steps are visible to everyone who can see the agent, so keep secrets out of them.",
-    "todosOwnerOnly": "Only an organisation owner or admin can turn to-dos on or off."
+    "todosOwnerOnly": "Only an organisation owner or admin can turn to-dos on or off.",
+    "contextStrategy": "Working context",
+    "contextStandard": "Standard",
+    "contextManaged": "Agent managed",
+    "contextHelp": "Let the agent decide what to retain, shorten or retrieve as it works. This can improve long tasks; cost and quality depend on the model."
   },
   "create": {
     "back": "Back",

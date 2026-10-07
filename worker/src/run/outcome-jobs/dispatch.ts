@@ -1,3 +1,4 @@
+import { runCreateGoalTool, runGetGoalTool, runUpdateGoalTool } from './goal-tools.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { runOutcomeJobOpenTool } from './open.js'
 import { runOutcomeJobStopTool } from './stop.js'
@@ -12,6 +13,7 @@ type Runner = (context: BuiltinToolRuntimeContext,
   args: Record<string, unknown>) => Promise<ToolExecutionResult>
 
 const runners: Record<string, Runner> = {
+  create_goal: runCreateGoalTool, get_goal: runGetGoalTool, update_goal: runUpdateGoalTool,
   outcome_job_start: runOutcomeJobStartTool,
   outcome_job_open: runOutcomeJobOpenTool,
   outcome_job_design: runOutcomeJobDesignTool,

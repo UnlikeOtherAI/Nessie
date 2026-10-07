@@ -3688,6 +3688,11 @@ model Agent {
   // only by the deployment backstop. `effort` no longer implies spend caps —
   // see docs/plans/2026-08-05-run-budgets-context-and-research-routing.md.
   runLimits                      Json?                           @map("run_limits")
+  contextLearningEnabled Boolean @default(false) @map("context_learning_enabled")
+  activeContextPolicyRevision String? @map("active_context_policy_revision")
+  contextPolicyRevisions AgentContextPolicyRevision[]
+  contextPolicyExperiments ContextPolicyExperiment[]
+  contextStrategy                String                          @default("standard") @map("context_strategy")
   /// Customer-selected default financial ceiling for each newly admitted run.
   /// Frozen into the held queue intent at admission; technical runLimits stay private.
   defaultRunCreditCap            Decimal?                        @map("default_run_credit_cap") @db.Decimal(20, 6)
@@ -3909,6 +3914,9 @@ model AgentDelegation {
   returnThreadId           String    @map("return_thread_id") @db.Uuid
   dependencies             Json      @default("[]")
   rootAgentLimits          Json?     @map("root_agent_limits")
+  /// Generic assignment configuration, captured from the resolved parent run.
+  workerAssignment         Json?     @map("worker_assignment")
+  workerResult             Json?     @map("worker_result")
   continuationRunId        String?   @map("continuation_run_id") @db.Uuid
   deliveredAt              DateTime? @map("delivered_at")
   createdAt                DateTime  @default(now()) @map("created_at")
@@ -3936,6 +3944,8 @@ model AgentDelegation {
 /// One requested outcome across runs, access waits and team revisions. A Task
 /// remains an optional ticket; its board lifecycle does not govern this job.
 model OutcomeJob {
+  goalRevision Int @default(0) @map("goal_revision")
+  goalMetadata Json? @map("goal_metadata")
   id                  String    @id @default(uuid()) @db.Uuid
   organizationId      String    @map("organization_id") @db.Uuid
   requesterUserId     String    @map("requester_user_id") @db.Uuid
@@ -4262,6 +4272,19 @@ model AgentBinding {
 }
 
 model Run {
+  goalOwnerKind String? @map("goal_owner_kind")
+  goalOwnerId String? @map("goal_owner_id") @db.Uuid
+  goalRevision Int? @map("goal_revision")
+  goalBudgetRootRunId String? @map("goal_budget_root_run_id") @db.Uuid
+  goalBudgetState Json? @map("goal_budget_state")
+  // Immutable working-context strategy and policy pins; a checkpoint keeps these.
+  contextStrategy                     String?                         @map("context_strategy")
+  contextPolicyRevision               String?                         @map("context_policy_revision")
+  contextViewRevision                 Int                             @default(0) @map("context_view_revision")
+  contextView                         Json?                           @map("context_view")
+  workerContexts RunWorkerContext[]
+  contextEvidence                     RunContextEvidence[]
+  contextPolicyExperiments ContextPolicyExperiment[]
   // Pinned classifier instructions survive restart and queue replay.
   promptOverride String? @map("prompt_override")
   id                                  String                          @id @default(uuid()) @db.Uuid
@@ -4662,6 +4685,23 @@ model RunBillingOrigin {
 // claims the checkpoint via the race-safe conditional update on
 // `consumedByRunId` (set-once); see
 // docs/plans/2026-08-05-run-budgets-context-and-research-routing.md §5.
+/// Run-owned evidence is machine-readable retained output, never implicit model context.
+model RunContextEvidence {
+  id          String   @id @default(uuid()) @db.Uuid
+  runId       String   @map("run_id") @db.Uuid
+  contextKey String @default("root") @map("context_key")
+  contentHash String   @map("content_hash")
+  bytes       Int
+  metadataBytes Int @default(0) @map("metadata_bytes")
+  payload     Bytes
+  sources     Json
+  createdAt   DateTime @default(now()) @map("created_at")
+  run         Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, contextKey, contentHash], map: "run_context_evidence_run_context_hash")
+  @@map("run_context_evidence")
+}
+
 model RunCheckpoint {
   id                 String                          @id @default(uuid()) @db.Uuid
   organizationId     String                          @map("organization_id") @db.Uuid
@@ -4694,6 +4734,8 @@ model RunCheckpoint {
   // the row carries only crash state; a later budget stop or suspension
   // overwrites `reason`/`note` in place and the row becomes continuable.
   crashState         Json?                           @map("crash_state")
+  // Lossless gzip for states above the inline JSON budget; same row and fence.
+  crashStateArchive  Bytes?                          @map("crash_state_archive")
   // The `runs.executor_token` held by the executor that wrote `crashState`.
   // Every write above is conditional on the run STILL carrying this token, so a
   // fenced-out executor's checkpoint write matches zero rows instead of
@@ -5073,6 +5115,8 @@ model AgentTriggerSubjectThread {
 /// `agent_ticket_work_one_per_executor` lets one record hold each machine (the
 /// active one, or the one waiting_machine for it).
 model AgentTicketWork {
+  goalRevision Int @default(0) @map("goal_revision")
+  goalMetadata Json? @map("goal_metadata")
   id               String                  @id @default(uuid()) @db.Uuid
   organizationId   String                  @map("organization_id") @db.Uuid
   /// SetNull, so the record and its audit outlive a deleted trigger. The
@@ -5828,6 +5872,7 @@ model McpCatalogEntry {
   label                  String
   description            String
   protocol               McpCatalogProtocol
+  purposeDescriptor      Json?                @map("purpose_descriptor")
   authMethod             McpCatalogAuthMethod @map("auth_method")
   authConfig             Json                 @default("{}") @map("auth_config")
   defaultTransportConfig Json                 @default("{}") @map("default_transport_config")
@@ -6308,6 +6353,7 @@ model McpServerInstance {
   credentialRef             String?                 @map("credential_ref")
   transportConfig           Json                    @default("{}") @map("transport_config")
   discoveredTools           Json                    @default("[]") @map("discovered_tools")
+  catalogueRevision         String?                 @map("catalogue_revision")
   /// This connection's tools are default-OFF and need an explicit per-agent
   /// grant (`worker` `isExposed`). Set when the App Store creates the
   /// connection, because installing an app and letting an agent use it are two
@@ -12514,4 +12560,56 @@ model ModelSubscriptionAgentGrant {
   @@unique([organizationId, agentId, scopeUserId])
   @@index([organizationId, supplierUserId])
   @@map("model_subscription_agent_grants")
+}
+
+model AgentContextPolicyRevision {
+  revision String @id
+  agentId String @map("agent_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  parentRevision String? @map("parent_revision")
+  status String @default("candidate")
+  policy Json
+  policyHash String @map("policy_hash")
+  experimentId String @map("experiment_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  experiment ContextPolicyExperiment @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+  @@index([agentId, status])
+  @@map("agent_context_policy_revisions")
+}
+
+model ContextPolicyExperiment {
+  id String @id @default(uuid()) @db.Uuid
+  agentId String @map("agent_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  rootRunId String @map("root_run_id") @db.Uuid
+  status String @default("running")
+  config Json
+  fixtures Json
+  trainingRunIds Json @map("training_run_ids")
+  receipts Json @default("[]")
+  admittedTrials Int @default(0) @map("admitted_trials")
+  gateReceipts Json? @map("gate_receipts")
+  createdAt DateTime @default(now()) @map("created_at")
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  rootRun Run @relation(fields: [rootRunId], references: [id], onDelete: Cascade)
+  revisions AgentContextPolicyRevision[]
+  @@index([agentId, createdAt(sort: Desc)])
+  @@map("context_policy_experiments")
+}
+
+model RunWorkerContext {
+  runId String @map("run_id") @db.Uuid
+  workerKey String @map("worker_key")
+  revision Int @default(0)
+  view Json?
+  viewBytes Int @default(0) @map("view_bytes")
+  crashState Json? @map("crash_state")
+  crashArchive Bytes? @map("crash_archive")
+  crashBytes Int @default(0) @map("crash_bytes")
+  run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+  @@id([runId, workerKey])
+  @@map("run_worker_contexts")
 }

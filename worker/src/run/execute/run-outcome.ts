@@ -7,6 +7,7 @@ import { handleCancelStop } from './cancel-stop.js'
 import { completeRunExecution } from './completion.js'
 import { prepareApprovalSuspend, suspendRunForApproval } from './approval-suspend.js'
 import { prepareCardSuspend, suspendRunForCard } from './card-suspend.js'
+import { applySuspendedState, persistSuspensionCheckpoint } from './run-suspend.js'
 import { suspendRunForOutcomeAccess } from './access-suspend.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
 import { handleRunExecutionFailure } from './failure.js'
@@ -78,6 +79,23 @@ export const handleRunLoopOutcome = async (
   }
 
   if (input.loopResult.pendingInput && !input.handoffLocator) {
+    if ('workerAssignmentId' in input.loopResult.pendingInput) {
+      const assignmentId = input.loopResult.pendingInput.workerAssignmentId
+      if (assignmentId !== context.run.delegationInvocationId) throw new Error('Worker wait assignment changed')
+      await input.documentStream.finalizeOutstanding('capability_required')
+      await persistSuspensionCheckpoint(deps, context, {
+        eventPayload: { workerAssignmentId: assignmentId }, reason: 'capability_required',
+        workingNote: 'The exact worker assignment is waiting for the parent to extend permitted capability discovery. '
+          + 'The admitted working view and evidence remain durable; resume this assignment with the expanded projection.',
+        goal: input.prompt, inference: input.inference, invocationSink: input.invocations,
+        lastAssistantText: responseText, messages: input.loopResult.messages,
+        priorGeneration: input.setup.checkpoint?.generation ?? 0,
+      })
+      await applySuspendedState(deps, payload, context, {
+        agentStatus: 'waiting_input', runStatus: 'waiting_input', invocations: input.loopResult.invocations,
+      })
+      return null
+    }
     if ('accessBlockId' in input.loopResult.pendingInput) {
       await input.documentStream.finalizeOutstanding('access_required')
       await suspendRunForOutcomeAccess(deps, payload, context, {

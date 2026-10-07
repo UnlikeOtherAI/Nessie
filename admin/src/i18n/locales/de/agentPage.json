@@ -119,7 +119,11 @@
     "role": "Rolle",
     "rolePlaceholder": "z. B. Assistent, Prüfer, Analyst",
     "todosHelp": "Geben Sie diesem Agenten wiederverwendbare Checklisten, die er abarbeiten kann. Ihre Schritte sind für jeden sichtbar, der den Agenten sehen kann. Halten Sie daher Geheimnisse vor ihnen fern.",
-    "todosOwnerOnly": "Nur ein Organisationsinhaber oder Administrator kann Aufgaben aktivieren oder deaktivieren."
+    "todosOwnerOnly": "Nur ein Organisationsinhaber oder Administrator kann Aufgaben aktivieren oder deaktivieren.",
+    "contextStrategy": "Arbeitskontext",
+    "contextStandard": "Standard",
+    "contextManaged": "Vom Agenten verwaltet",
+    "contextHelp": "Lassen Sie den Agenten entscheiden, was er während der Arbeit behält, kürzt oder erneut abruft. Das kann lange Aufgaben verbessern; Kosten und Qualität hängen vom Modell ab."
   },
   "create": {
     "back": "Zurück",

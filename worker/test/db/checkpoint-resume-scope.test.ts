@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { resumeSuspendedRun } from '@nessie/team-admin'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import { startRoomHarness, type Room, type RoomHarness } from './room-run-harness.js'
 import { runDatabaseTest } from './support.js'
@@ -16,38 +18,41 @@ import { runDatabaseTest } from './support.js'
 // Every run here goes through the real run executor with the mock provider;
 // the checkpoint is written by the real `persistRunCheckpoint`.
 
+const WORK = 'Reviewed the public vendor catalogue; two pricing checks remain. PUBLIC-WORK-42.'
 const NOTE = 'Compared four of the six vendors; Acme and Globex remain, pricing pages bookmarked.'
+
+const assertNoResumeSummary = (requests: string[]) => {
+  const main = requests.filter(body => {
+    const request = JSON.parse(body) as { messages: Array<{ role?: string; content?: string }> }
+    return !(request.messages[0]?.role === 'system'
+      && request.messages[0].content?.startsWith('[nessie.follow_up_review.v1]\n'))
+  })
+  assert.equal(main.length, 1, 'handover makes one main request and no checkpoint/compaction summary')
+}
 
 type Fixture = Room & { aliceId: string; bobId: string; planningId: string }
 
-// Alice asked the agent in the room; it answered in the room itself and
-// stopped at its token limit, leaving its working notes. `restricted` stamps
+// Alice's real source execution admits exact context, measured usage and
+// meaningful progress in the room. The fixture then persists an unfinished
+// checkpoint through the canonical writer. `restricted` stamps
 // them with the private planning room Alice drew on — which the schedule's
 // owner is also in, and Bob is not.
 const seedStoppedRun = async (
   harness: RoomHarness,
   s: Fixture,
-  input: { agentId?: string; restricted: boolean },
+  input: { agentId?: string; restricted: boolean; cloudModelPin?: { provider: string; model: string } },
 ): Promise<string> => {
   const { prisma } = harness
   const { persistRunCheckpoint } = await import('../../src/run/execute/checkpoint.js')
   const agentId = input.agentId ?? s.agentId
-  const asked = await prisma.message.create({
-    data: { content: 'Which vendor should we pick?', role: 'user', threadId: s.roomThreadId, userId: s.aliceId },
-  })
-  const run = await prisma.run.create({
-    data: {
-      agentId,
-      finishedAt: new Date(),
-      replyPlacement: 'channel',
-      status: 'completed',
-      threadId: s.roomThreadId,
-      triggerMessageId: asked.id,
-    },
-  })
-  const task = await prisma.task.create({
-    data: { agentId, organizationId: s.organizationId, projectId: s.projectId, runId: run.id, title: 'vendors' },
-  })
+  const stopped = await harness.ask(s, { agentId, asUserId: s.aliceId, cloudModelPin: input.cloudModelPin,
+    question: 'Which vendor should we pick?', replyPlacement: 'channel',
+    text: WORK })
+  const run = await prisma.run.findUniqueOrThrow({ where: { id: stopped.runId } })
+  const task = await prisma.task.findFirstOrThrow({ where: { runId: run.id } })
+  assert.ok(run.contextView, 'the source executed with its exact durable assignment manifest')
+  assert.ok(run.goalBudgetState, 'the source has observed finite root usage')
+  assert.ok(JSON.stringify(run.contextView).includes(WORK), 'closed meaningful work is durable')
   return persistRunCheckpoint(prisma, {
     agentId,
     basis: input.restricted ? [{ scopeId: s.planningId, scopeType: 'channel' }] : [],
@@ -159,6 +164,162 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
       })
       assert.ok(owners.sent.includes(NOTE))
       assert.equal(await consumedBy(checkpointId), owners.runId)
+    })
+  })
+
+  await t.test('a readable teammate inherits exact managed work and evidence despite changed Agent settings', async (st) => {
+    await withFixture(st, async (s) => {
+      await prisma.agent.update({ where: { id: s.agentId }, data: { contextStrategy: 'agent_managed' } })
+      const checkpointId = await seedStoppedRun(harness, s, { restricted: false,
+        cloudModelPin: { provider: 'openai', model: 'gpt-4o-mini' } })
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+      const original = await prisma.run.findUniqueOrThrow({ where: { id: checkpoint.runId } })
+      const evidence = await prisma.runContextEvidence.findMany({ where: { runId: original.id, contextKey: 'root' } })
+      assert.ok(evidence.length, 'actual source work has durable original evidence')
+      await prisma.agent.update({ where: { id: s.agentId },
+        data: { contextStrategy: 'standard', provider: 'openai', model: 'gpt-4o' } })
+      const resumed = await ask(s, { asUserId: s.bobId, question: 'Continue the public comparison.',
+        replyPlacement: 'channel', text: 'Completing the pricing checks.' })
+      assertNoResumeSummary(resumed.requests)
+      assert.equal(JSON.parse(resumed.requests[0]!).model, 'gpt-4o-mini', 'the provider receives the original cloud pin')
+      assert.ok(resumed.sent.includes('Which vendor should we pick?'))
+      assert.ok(resumed.sent.includes(WORK))
+      assert.ok(resumed.sent.includes(NOTE))
+      const successor = await prisma.run.findUniqueOrThrow({ where: { id: resumed.runId } })
+      assert.equal(successor.contextStrategy, original.contextStrategy)
+      assert.equal(successor.contextPolicyRevision, original.contextPolicyRevision)
+      assert.equal(successor.outcomeModel, original.outcomeModel)
+      assert.equal(successor.outcomeModelProvider, original.outcomeModelProvider)
+      assert.equal(successor.goalBudgetRootRunId, original.id)
+      assert.equal(successor.continuationOfRunId, original.id)
+      assert.equal(await consumedBy(checkpointId), resumed.runId)
+      assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: original.id } })).contextView,
+        original.contextView, 'handover does not rewrite the predecessor manifest')
+      const expanded = await Promise.all(evidence.map(row => harness.readEvidence(resumed.runId, row.id)))
+      assert.ok(JSON.stringify(expanded).includes(WORK), 'the actual successor may expand original meaningful work')
+      const { admitContextPredecessor } = await import('../../src/run/execute/context-predecessor-admission.js')
+      const { readContextView } = await import('../../src/run/execute/context-state-store.js')
+      const view = (await readContextView(prisma, original.id))!
+      const admission = { prisma, sourceRunId: original.id, successorRunId: resumed.runId, view,
+        scope: { work: resumed.runId, team: s.teamId, principal: `user:${s.bobId}` } }
+      await prisma.agent.update({ where: { id: s.agentId }, data: { visibility: 'private' } })
+      await assert.rejects(admitContextPredecessor(admission), /original actor|shared continuation/)
+      await prisma.agent.update({ where: { id: s.agentId }, data: { visibility: 'team' } })
+      for (const privatePin of [
+        { modelSubscriptionEpoch: 1 }, { localInferenceHostEpoch: 1 },
+        { delegationRootRunId: original.id }, { principalUserId: s.aliceId },
+      ]) {
+        await prisma.run.update({ where: { id: original.id }, data: privatePin })
+        await assert.rejects(admitContextPredecessor(admission), /original actor|shared continuation/)
+        await prisma.run.update({ where: { id: original.id }, data: {
+          modelSubscriptionEpoch: null, localInferenceHostEpoch: null,
+          delegationRootRunId: null, principalUserId: null,
+        } })
+      }
+      await prisma.run.update({ where: { id: resumed.runId }, data: { continuationOfRunId: null } })
+      await assert.rejects(admitContextPredecessor(admission), /original actor|shared continuation/,
+        'a shared budget root is never a handover grant')
+      await prisma.run.update({ where: { id: resumed.runId }, data: { continuationOfRunId: original.id } })
+      await assert.rejects(admitContextPredecessor({ ...admission,
+        scope: { ...admission.scope, team: s.organizationId } }), /selected team/)
+      await prisma.message.update({ where: { id: original.triggerMessageId! }, data: { deletedAt: new Date() } })
+      await assert.rejects(harness.readEvidence(resumed.runId, evidence[0]!.id), /revoked/)
+    })
+  })
+
+  await t.test('an organization degrade budget blocks an inherited cloud pin instead of changing its model', async (st) => {
+    await withFixture(st, async (s) => {
+      const checkpointId = await seedStoppedRun(harness, s, { restricted: false,
+        cloudModelPin: { provider: 'openai', model: 'gpt-4o-mini' } })
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+      const source = await prisma.run.findUniqueOrThrow({ where: { id: checkpoint.runId } })
+      assert.equal(source.outcomeProfileRevisionId, null, 'the existing cloud pin has no job profile authority')
+      await prisma.budget.create({ data: { organizationId: s.organizationId, scopeType: 'organization',
+        scopeId: s.organizationId, tokenLimit: 1, mode: 'degrade', blockHumansWhenOver: true,
+        degradeProvider: 'openai', degradeModel: 'gpt-4o' } })
+      const blocked = await ask(s, { asUserId: s.bobId, question: 'Continue the public comparison.',
+        replyPlacement: 'channel', expectedStatus: 'failed',
+        text: '⚠️ The organization budget cannot run this job on its approved model route — this request was not run.' })
+      assert.equal(blocked.requests.length, 0, 'budget rejection dispatches no main or utility provider request')
+      const successor = await prisma.run.findUniqueOrThrow({ where: { id: blocked.runId } })
+      assert.equal(successor.outcomeModel, source.outcomeModel)
+      assert.equal(successor.outcomeModelProvider, source.outcomeModelProvider)
+      assert.equal(successor.goalBudgetRootRunId, source.id)
+      assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: source.id } })).goalBudgetState,
+        source.goalBudgetState, 'rejecting a cheaper route does not spend or renew the existing root')
+    })
+  })
+
+  await t.test('ordinary replies cannot claim a checkpoint owned by an explicit Goal', async (st) => {
+    await withFixture(st, async (s) => {
+      const checkpointId = await seedStoppedRun(harness, s, { restricted: false })
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+      const sourceJob = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+        payload: { path: ['runId'], equals: checkpoint.runId } } })
+      const source = RunExecuteJobPayloadSchema.parse(sourceJob.payload)
+      const { createConversationGoal } = await import('@nessie/team-admin')
+      try {
+        await createConversationGoal(prisma, source.actorContext, { sourceRunId: checkpoint.runId,
+          spec: { schemaVersion: 1, objective: 'Compare vendors',
+            criteria: [{ id: 'comparison', requirement: 'Compare the remaining prices.', required: true }] } })
+        const reply = await ask(s, { asUserId: s.bobId, question: 'Start separate shared work.',
+          replyPlacement: 'channel', text: 'Starting the separate comparison.' })
+        const current = await prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
+        assert.equal(current.goalOwnerId, null)
+        assert.equal(current.continuationOfRunId, null)
+        assert.equal(await consumedBy(checkpointId), null)
+      } finally {
+        await prisma.outcomeJob.deleteMany({ where: { organizationId: s.organizationId } })
+      }
+    })
+  })
+
+  await t.test('revoked admitted sources roll back an automatic reply checkpoint claim', async (st) => {
+    await withFixture(st, async (s) => {
+      const checkpointId = await seedStoppedRun(harness, s, { restricted: false })
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+      const original = await prisma.run.findUniqueOrThrow({ where: { id: checkpoint.runId } })
+      await prisma.message.update({ where: { id: original.triggerMessageId! }, data: { deletedAt: new Date() } })
+      const reply = await ask(s, { asUserId: s.bobId, question: 'Start a fresh comparison.',
+        replyPlacement: 'channel', text: 'Starting with the currently available material.' })
+      assert.equal(await consumedBy(checkpointId), null, 'source denial rolls back the tentative checkpoint claim')
+      const current = await prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
+      assert.equal(current.continuationOfRunId, null)
+      assert.equal(current.goalBudgetRootRunId, current.id)
+      assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: original.id } })).goalBudgetState,
+        original.goalBudgetState, 'a refused handover never spends or renews its predecessor budget')
+    })
+  })
+
+  await t.test('Continue by a readable teammate keeps the source policy, actor and exact work', async (st) => {
+    await withFixture(st, async (s) => {
+      await prisma.agent.update({ where: { id: s.agentId }, data: { contextStrategy: 'agent_managed' } })
+      const checkpointId = await seedStoppedRun(harness, s, { restricted: false })
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+      const original = await prisma.run.findUniqueOrThrow({ where: { id: checkpoint.runId } })
+      const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+        payload: { path: ['runId'], equals: original.id } } })
+      const prior = RunExecuteJobPayloadSchema.parse(job.payload)
+      await prisma.agent.update({ where: { id: s.agentId }, data: { contextStrategy: 'standard' } })
+      const actor = { ...prior.actorContext, actor: { actorType: 'user' as const, actorId: s.bobId, roles: ['member'] },
+        actionContext: { ...prior.actorContext.actionContext, effectiveUserId: s.bobId } }
+      const continuation = await prisma.$transaction(tx => resumeSuspendedRun(tx, {
+        runId: original.id, suspendedStatus: null, organizationId: s.organizationId,
+        resumeActorContext: actor, resumedByUserId: s.bobId, interactive: true,
+        triggerMessageId: original.triggerMessageId!, queueKeyPrefix: 'run:shared-continue-fixture',
+      }))
+      const resumed = await harness.execute(continuation.runId, 'Completed the shared vendor comparison.')
+      assert.ok(resumed.sent.includes(WORK))
+      assertNoResumeSummary(resumed.requests)
+      assert.ok(resumed.sent.includes('Which vendor should we pick?'))
+      const successor = await prisma.run.findUniqueOrThrow({ where: { id: resumed.runId } })
+      assert.equal(successor.contextStrategy, original.contextStrategy)
+      assert.equal(successor.contextPolicyRevision, original.contextPolicyRevision)
+      assert.equal(successor.goalBudgetRootRunId, original.id)
+      assert.equal((successor.contextView as { manifest: { scope: { principal: string } } }).manifest.scope.principal,
+        `user:${s.bobId}`, 'the successor retains the actual resuming actor')
+      assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: original.id } })).contextView,
+        original.contextView)
     })
   })
 

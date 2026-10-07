@@ -278,6 +278,7 @@ export const installAgentListing = async (
     ...(picture ? { avatarAttachmentId: picture } : {}),
     ...(color.success ? { avatarBackgroundColor: color.data } : {}),
     effort: version.config.effort,
+    contextStrategy: version.config.contextStrategy,
     model: body.model,
     modelSubscriptionId: selection.modelSubscriptionId,
     name: body.name,

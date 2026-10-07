@@ -175,3 +175,9 @@ full table with sources and targets is in
 | [Skills](skills.md) | The artifact, the model, authority, `SKILL.md` import, how a skill enters a run, the picker and the agent's own switch, the admin |
 | [The rule check](rule-check.md) | `rule_check`, the first curated skill, the three surfaces, advisory only |
 | [Delivery](delivery.md) | Each PR's files, the measurable wins with sources, rollout and flags, standards that change, tests, risks |
+
+The [goals/context plan](../2026-10-07-goals-context-and-learning.md) and
+[working-context standard](../../standards/working-context.md) own exact protected
+assignment admission, working-view edits, evidence retention and strategy pins
+overlapping this seam. Existing preparation, memory and source authority remain
+owned here; compaction does not replace those contracts.

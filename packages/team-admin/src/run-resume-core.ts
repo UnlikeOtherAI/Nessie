@@ -1,4 +1,8 @@
-import { type Prisma } from '@prisma/client'
+import { resumeOrdinaryRootPause } from './goal-budget.js'
+import { inheritRunContextFields } from './run-continuation-context.js'
+import { admitGoalResume } from './goal-resume.js'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
 import {
   AuthorizedActionContextSchema,
@@ -115,7 +119,10 @@ export const resumeSuspendedRun = async (
 
   const run = await tx.run.findFirst({
     select: {
+      goalOwnerKind: true, goalOwnerId: true, goalRevision: true, goalBudgetRootRunId: true,
       agentId: true,
+      contextStrategy: true,
+      contextPolicyRevision: true,
       delegationRootRunId: true,
       delegationInvocationId: true,
       delegationDepth: true,
@@ -123,6 +130,16 @@ export const resumeSuspendedRun = async (
       outcomeProfileRevisionId: true,
       outcomeModelProvider: true,
       outcomeModel: true,
+      modelSubscriptionId: true,
+      modelSubscriptionEpoch: true,
+      modelFundingVersion: true,
+      modelSubscriptionModel: true,
+      localInferenceBindingId: true,
+      localInferenceBindingRevision: true,
+      localInferenceHostEpoch: true,
+      localInferenceHostId: true,
+      localInferenceModelDigest: true,
+      modelContextWindowTokens: true,
       principalUserId: true,
       replyPlacement: true,
       promptOverride: true,
@@ -140,6 +157,12 @@ export const resumeSuspendedRun = async (
   if (!run || !run.triggerMessageId || run.triggerMessageId !== input.triggerMessageId) {
     throw new ResumeRollback('invalid_resume_state')
   }
+  let goalBinding
+  try {
+    goalBinding = await admitGoalResume(tx, run,
+      typeof input.eventPayload?.fromApprovalId === 'string' ? input.eventPayload.fromApprovalId
+        : typeof input.eventPayload?.fromCardId === 'string' ? input.eventPayload.fromCardId : undefined)
+  } catch { throw new ResumeRollback('run_not_waiting') }
   if (run.delegationRootRunId) {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-delegation:${run.delegationRootRunId}`}, 0))`
     const root = await tx.run.findFirst({
@@ -185,7 +208,7 @@ export const resumeSuspendedRun = async (
   }
 
   const checkpoint = await tx.runCheckpoint.findUnique({
-    select: { consumedByRunId: true, id: true },
+    select: { consumedByRunId: true, id: true, reason: true },
     where: { runId: input.runId },
   })
   if (!checkpoint || checkpoint.consumedByRunId !== null) {
@@ -194,12 +217,10 @@ export const resumeSuspendedRun = async (
 
   const continuation = await tx.run.create({
     data: {
+      ...inheritRunContextFields(run, input.runId),
+      ...goalBinding,
       agentId: run.agentId,
       continuationOfRunId: input.runId,
-      outcomeJobId: run.outcomeJobId,
-      outcomeProfileRevisionId: run.outcomeProfileRevisionId,
-      outcomeModelProvider: run.outcomeModelProvider,
-      outcomeModel: run.outcomeModel,
       ...(run.delegationRootRunId ? {
         delegationRootRunId: run.delegationRootRunId,
         delegationInvocationId: run.delegationInvocationId,
@@ -231,6 +252,9 @@ export const resumeSuspendedRun = async (
       data: { targetRunId: continuation.id, status: 'working' },
     })
   }
+
+  if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx,
+    run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId, input.runId)
 
   const task = await tx.task.create({
     data: {
@@ -312,4 +336,58 @@ export const resumeSuspendedRun = async (
   if (!queued) throw new Error('Run continuation enqueue conflict')
 
   return { runId: continuation.id, taskId: task.id }
+}
+
+/** Goal Resume claims only user-paused helper checkpoints through the same core. */
+export const resumeGoalPausedHelpers = async (prisma: PrismaClient, input: {
+  goalBudgetRootRunId: string; actorContext: AuthorizedActionContext
+}): Promise<{ resumed: string[]; blocked: string[] }> => {
+  const candidates = await prisma.agentDelegation.findMany({ where: {
+    organizationId: input.actorContext.tenant.organizationId,
+    parentRun: { goalBudgetRootRunId: input.goalBudgetRootRunId },
+    deliveredAt: null, status: { notIn: ['failed', 'cancelled'] },
+    targetRun: { goalBudgetRootRunId: input.goalBudgetRootRunId, status: 'completed',
+      pauseRequestedAt: { not: null }, cancelRequestedAt: null,
+      checkpoint: { reason: 'paused', consumedByRunId: null } },
+  }, select: { id: true } })
+  const result = { resumed: [] as string[], blocked: [] as string[] }
+  for (const candidate of candidates) {
+    try {
+      const resumed = await prisma.$transaction(async (tx) => {
+        const root = await tx.run.findUniqueOrThrow({ where: { id: input.goalBudgetRootRunId } })
+        if (!root.goalOwnerKind || !root.goalOwnerId) throw new ResumeNotEntitled()
+        await admitGoalResume(tx, root)
+        const record = await tx.agentDelegation.findUniqueOrThrow({ where: { id: candidate.id },
+          include: { targetRun: { include: { checkpoint: true } } } })
+        const target = record.targetRun
+        if (!target || target.goalBudgetRootRunId !== root.id || target.status !== 'completed'
+          || !target.pauseRequestedAt || target.cancelRequestedAt || record.deliveredAt
+          || ['failed', 'cancelled'].includes(record.status) || target.checkpoint?.reason !== 'paused'
+          || target.checkpoint.consumedByRunId || !target.triggerMessageId) throw new ResumeRollback('already_resumed')
+        const continuation = await resumeSuspendedRun(tx, {
+          organizationId: record.organizationId, runId: target.id, suspendedStatus: null,
+          triggerMessageId: target.triggerMessageId, interactive: false,
+          resumedByUserId: input.actorContext.actor.actorId,
+          resumeActorContext: AuthorizedActionContextSchema.parse(record.actorContext),
+          queueKeyPrefix: 'run:goal-helper-resume',
+          eventPayload: { workerAssignmentId: record.id, goalBudgetRootRunId: root.id,
+            ...(record.workerResult === null ? {} : { previousWorkerReceipt: record.workerResult }) },
+          entitledToClaim: () => canUserReadRunDerivedRecord(tx, {
+            organizationId: record.organizationId, runId: target.id, userId: input.actorContext.actor.actorId,
+            uoaIdentity: input.actorContext.actionContext.uoaIdentity,
+          }),
+        })
+        await tx.agentDelegation.update({ where: { id: record.id }, data: {
+          targetRunId: continuation.runId, status: 'working', finishedAt: null, resultText: null,
+          workerResult: Prisma.DbNull,
+        } })
+        return continuation.runId
+      })
+      result.resumed.push(resumed)
+    } catch (error) {
+      if (!(error instanceof ResumeRollback || error instanceof ResumeNotEntitled)) throw error
+      result.blocked.push(candidate.id)
+    }
+  }
+  return result
 }

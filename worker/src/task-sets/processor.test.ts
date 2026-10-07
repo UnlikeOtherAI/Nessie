@@ -72,8 +72,16 @@ dbTest('the real processor transport commits ordered results, dependencies and o
   assert.equal(f.stored(), 1)
   assert.equal(server.stats().requests, 2)
   assert.equal(await f.prisma.agentMailboxMessage.count({ where: { taskSetId: f.set.id } }), 0)
-  const runs = await f.prisma.run.findMany({ where: { threadId: f.thread.id }, select: { id: true } })
+  const runs = await f.prisma.run.findMany({ where: { threadId: f.thread.id },
+    select: { id: true, goalBudgetRootRunId: true, goalBudgetState: true } })
   assert.equal(await f.prisma.tokenLedgerEvent.count({ where: { runId: { in: runs.map((run) => run.id) } } }), 2)
+  for (const run of runs) {
+    assert.equal(run.goalBudgetRootRunId, run.id)
+    const budget = run.goalBudgetState as { reservations: Array<{ state: string; calls: number; tokens: number }> }
+    assert.equal(budget.reservations.reduce((total, entry) => total + entry.calls, 0), 1)
+    assert.equal(budget.reservations.reduce((total, entry) => total + entry.tokens, 0), 20)
+    assert.ok(budget.reservations.every((entry) => entry.state === 'confirmed'))
+  }
 
   await t.test('oversized context blocks before dispatch and retains the row', async (context) => {
     const large = await fixture(context)

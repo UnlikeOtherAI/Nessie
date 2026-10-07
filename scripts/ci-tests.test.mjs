@@ -235,7 +235,9 @@ test('test passes are replayed in CI alone, and the nightly run replays none', a
     }
   }
   const turboJson = await readFile(new URL('../turbo.json', import.meta.url), 'utf8')
-  const testTask = turboJson.slice(turboJson.indexOf('"test": {'), turboJson.indexOf('"test:finance-core"'))
+  // Inspect this task alone; adding another focused suite cannot alter its cache policy.
+  const testTask = turboJson.match(/^    "test": \{[\s\S]*?^    \}/m)?.[0]
+  assert.ok(testTask, 'the ordinary test task is configured')
   assert.doesNotMatch(testTask, /"cache": false/)
   assert.match(testTask, /"\$TURBO_ROOT\$\/api\/prisma\/\*\*"/)
   for (const file of ['turbo-scoped.mjs', 'ci-tests.mjs']) {

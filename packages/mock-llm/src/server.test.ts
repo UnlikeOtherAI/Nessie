@@ -142,8 +142,13 @@ test('an explicit fixture phase can select a main-inference scenario', async () 
   const base = parseScenario({ name: 'base', turns: [{ text: 'base response' }] })
   const alternate = parseScenario({ name: 'alternate', turns: [{ text: 'alternate response' }] })
   let phase = 'base'
+  let admittedMessages = 0
   const server = await createMockLlmServer({
-    mainScenarioResolver: () => phase === 'alternate' ? alternate : undefined,
+    mainScenarioResolver: ({ messages, isMain }) => {
+      assert.equal(isMain, true)
+      admittedMessages = messages.length
+      return phase === 'alternate' ? alternate : undefined
+    },
     scenario: base,
   })
   try {
@@ -157,6 +162,7 @@ test('an explicit fixture phase can select a main-inference scenario', async () 
     const secondBody = await second.json() as { choices: Array<{ message: { content: string } }> }
     assert.equal(firstBody.choices[0]?.message.content, 'base response')
     assert.equal(secondBody.choices[0]?.message.content, 'alternate response')
+    assert(admittedMessages > 0, 'the phase fixture can align its script to the actual provider transcript')
   } finally {
     await server.close()
   }

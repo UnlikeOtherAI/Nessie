@@ -1,0 +1,27 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { z } from 'zod'
+import { ContextDurabilityError, readContextEvidence, type ContextSourceReceipt } from './context-state-store.js'
+
+/** Page metadata describes only validated rows. A full page permits a probe, never promises another row. */
+export const listContextEvidencePage = async (input: {
+  prisma: PrismaClient; where: Prisma.RunContextEvidenceWhereInput; cursor?: string; limit: number;
+  authorize: (receipts: ContextSourceReceipt[]) => Promise<void>;
+}) => {
+  const limit = z.number().int().min(1).max(16).parse(input.limit)
+  const read = (row: { id: string; runId: string; contextKey: string }) => readContextEvidence({
+    prisma: input.prisma, runId: row.runId, contextKey: row.contextKey,
+    evidenceId: row.id, authorize: input.authorize,
+  })
+  if (input.cursor) {
+    const cursor = await input.prisma.runContextEvidence.findFirst({ where: { AND: [input.where,
+      { id: input.cursor }] }, select: { id: true, runId: true, contextKey: true } })
+    if (!cursor) throw new ContextDurabilityError('Evidence directory cursor is outside this admitted archive scope')
+    await read(cursor)
+  }
+  const rows = await input.prisma.runContextEvidence.findMany({ where: { AND: [input.where,
+    ...(input.cursor ? [{ id: { gt: input.cursor } }] : [])] }, orderBy: { id: 'asc' }, take: limit,
+    select: { id: true, runId: true, contextKey: true } })
+  for (const row of rows) await read(row)
+  return { refs: rows.map(row => row.id), count: rows.length, countScope: 'page' as const,
+    nextCursor: rows.length === limit ? rows.at(-1)!.id : null }
+}

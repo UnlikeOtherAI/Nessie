@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -10,10 +11,12 @@ await assertFreshServersAvailable()
 const admin = await startAdmin()
 const browser = await launchBrowser()
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/specialist-teams')
+let activePage
+const errors = []
 try {
   await mkdir(screenshots, { recursive: true })
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } })
-  const errors = []
+  activePage = page
   page.on('pageerror', (error) => errors.push(error.message))
   page.setDefaultTimeout(30_000)
   await page.goto(`${ADMIN_URL}/e2e/specialist-teams/index.html`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
@@ -24,7 +27,7 @@ try {
   const outcome = page.getByTestId('outcome-chat')
   await outcome.getByText('Quick discovery', { exact: true }).waitFor()
   assert.equal(await outcome.getByText('Old blocker').count(), 0, 'resolved access no longer asks for setup')
-  await outcome.getByText('100000 tokens').waitFor()
+  await outcome.getByText('private audience', { exact: false }).waitFor()
   await outcome.getByRole('link', { name: 'Open setup' }).waitFor()
   await outcome.screenshot({ path: resolve(screenshots, 'outcome-job-chat.png') })
   await outcome.getByRole('button', { name: 'Resume' }).click()
@@ -71,7 +74,7 @@ try {
   await tab.locator('.node').nth(6).waitFor()
   await tab.locator('.team-diagram-temporary').first().waitFor()
   assert.equal(await tab.locator('.team-diagram-temporary').count(), 2)
-  assert.equal(await tab.getByTestId('specialist-assignment').count(), 5, 'repeated calls retain separate assignments')
+  assert.equal(await tab.getByTestId('specialist-assignment').count(), 7, 'repeated calls and same-principal workers retain separate assignments')
   assert.equal(await tab.getByTestId('specialist-assignment').last().getByRole('button').count(), 0,
     'a queued assignment has no run to open yet')
   await tab.getByTestId('specialist-job-runs').getByRole('button', { name: 'Run details', exact: true }).first().click()
@@ -86,6 +89,20 @@ try {
   assert.match(await page.getByTestId('last-tool-path').textContent(), /000000000002\/runs\/.*000000000054\/tools$/)
   await page.keyboard.press('Escape')
   await page.getByRole('dialog').waitFor({ state: 'detached' })
+  const generic = tab.getByTestId('specialist-assignment').nth(4)
+  await generic.getByText('Partially complete', { exact: true }).waitFor()
+  await generic.getByText('Vyplň schválený formulář a vrať přesné hodnoty.', { exact: true }).waitFor()
+  await generic.getByRole('button', { name: 'Run details', exact: true }).click()
+  await page.getByRole('dialog').getByText('No tool calls recorded for this agent yet.', { exact: true }).waitFor()
+  assert.match(await page.getByTestId('last-tool-path').textContent(), /000000000001\/runs\/.*000000000055\/tools$/)
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+  await tab.getByTestId('specialist-assignment').nth(5).getByText('Needs another capability', { exact: true }).waitFor()
+  await tab.screenshot({ path: resolve(screenshots, 'generic-worker-receipts.png') })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await tab.screenshot({ path: resolve(screenshots, 'generic-worker-receipts-phone.png') })
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  await page.setViewportSize({ width: 1280, height: 1000 })
   await tab.getByRole('button', { name: 'Stop job', exact: true }).click()
   await tab.getByRole('button', { name: 'Stop job', exact: true }).waitFor({ state: 'detached' })
   await tab.screenshot({ path: resolve(screenshots, 'job-temporary-workers.png') })
@@ -127,7 +144,27 @@ try {
   await saved.locator('.node').nth(2).waitFor()
   assert.doesNotMatch(await saved.innerHTML(), /Documentation researcher|architecture and implementation evidence/)
   assert.deepEqual(errors, [])
+  await writeFile(resolve(screenshots, 'verification.json'), JSON.stringify({
+    revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim(),
+    surface: 'Existing agent Sub-agents job assignments and Run details', mode: 'mock-api fixture',
+    adminUrl: ADMIN_URL, viewports: [{ width: 1280, height: 1000 }, { width: 390, height: 844 }],
+    locales: ['cs', 'de', 'fr', 'it', 'es', 'en-US', 'en-GB'],
+    assertions: ['same-principal assignments create no node or self-edge', 'partial and needs_capability states render',
+      'exact assignment run opens through existing Run details', 'phone page has no horizontal overflow',
+      'revoked source agent is removed from the diagram'],
+    screenshots: ['generic-worker-receipts.png', 'generic-worker-receipts-phone.png'],
+    passed: true, errors,
+  }, null, 2))
   console.log(`Specialist team browser checks passed; screenshots: ${screenshots}`)
+} catch (error) {
+  if (activePage) {
+    await activePage.screenshot({ path: resolve(screenshots, 'failure.png'), fullPage: true })
+    await writeFile(resolve(screenshots, 'failure.json'), JSON.stringify({
+      url: activePage.url(), errors, failure: String(error),
+      body: await activePage.locator('body').innerText(), server: admin.output(),
+    }, null, 2))
+  }
+  throw error
 } finally {
   await browser.close()
   await stopProcess(admin)
