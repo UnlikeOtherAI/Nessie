@@ -193,7 +193,8 @@
     "policy_suspended": "sein dauerhafter Zugriff wurde ausgesetzt",
     "ticket_left_flow": "sein Ticket hat eine Endspalte erreicht",
     "trigger_changed": "sein Auslöser wurde geändert oder ausgeschaltet",
-    "work_limit": "es hat eines seiner Arbeitslimits erreicht"
+    "work_limit": "es hat eines seiner Arbeitslimits erreicht",
+    "goal_completed": "sein ausdrücklich erteiltes Ziel wurde abgeschlossen"
   },
   "companion": {
     "awaiting_confirmation": "Wartet darauf, dass du es auf diesem Computer bestätigst",

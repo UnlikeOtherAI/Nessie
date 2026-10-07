@@ -52,6 +52,7 @@ export type TicketWorkRunTarget = {
 export type TicketWorkRunOutcome =
   | { kind: 'started' | 'pended'; messageId: string }
   | { kind: 'folded'; messageId: string }
+  | { kind: 'suppressed'; reason: 'goal_suspended' }
 
 /** A thread row: compact, and never ticket text. Shared with the work lifecycle writer. */
 export { writeTicketWorkThreadRow }
@@ -162,7 +163,9 @@ export const queueTicketWorkRun = async (
   input: TicketWorkRunTarget,
 ): Promise<TicketWorkRunOutcome> => {
   const { work, trigger } = input
-  // The claim/drain lock first: the record's wake count and its pending
+  // Goal owner locks precede the thread lock, matching Stop and continuation.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:ticket_work:${work.id}`}, 0))`
+  // The claim/drain lock next: the record's wake count and its pending
   // kickoff are then read consistently with every other wake and drain.
   await lockThreadRunSlot(tx, { agentId: trigger.agentId, threadId: work.threadId })
   const record = await tx.agentTicketWork.findUniqueOrThrow({
@@ -171,7 +174,7 @@ export const queueTicketWorkRun = async (
   })
   if (record.goalMetadata && goalView({ kind: 'ticket_work', id: work.id }, record.status,
     GoalMetadataSchema.parse(record.goalMetadata)).state !== 'active') {
-    return { kind: 'folded', messageId: work.id }
+    return { kind: 'suppressed', reason: 'goal_suspended' }
   }
   const touch = { lastWakeAt: new Date(), lastWakeReason: input.event.reason }
   const row = () => writeTicketWorkThreadRow(tx, {

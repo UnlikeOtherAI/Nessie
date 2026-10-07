@@ -6,13 +6,18 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
 export const registerGoalRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const announce = async (context: Parameters<typeof requireGoalOwner>[1], owner: Parameters<typeof requireGoalOwner>[2]) => {
+  const announce = async (context: Parameters<typeof requireGoalOwner>[1],
+    owner: Parameters<typeof requireGoalOwner>[2]) => {
     const { agentId, threadId } = await requireGoalOwner(deps.prisma, context, owner)
     const thread = await deps.prisma.thread.findUniqueOrThrow({ where: { id: threadId }, select: { channelId: true } })
     await publishConversationUpdated(deps.realtimeHub, { agentId, threadId, channelId: thread.channelId })
+      .catch(() => { app.log.warn('Goal state committed; conversation announcement failed') })
   }
   const fail = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {
     if (error instanceof OutcomeJobError) return sendApiError(reply, error.statusCode, error.code, error.message)
+    if (typeof error === 'object' && error && 'code' in error && error.code === 'P2002') {
+      return sendApiError(reply, 409, 'GOAL_THREAD_OWNED', 'An unfinished goal already owns this thread')
+    }
     throw error
   }
   app.post('/api/goals', async (request, reply) => {
