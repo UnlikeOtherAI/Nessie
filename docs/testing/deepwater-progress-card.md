@@ -23,6 +23,8 @@ in every state that carries one. `RESEARCH_CARD_SCREENSHOT_DIR` optionally
 keeps screenshots outside a disposable checkout. The preview contains no
 timer-generated progress. Stages render independently: multiple stages may
 be active together, and an active stage never implies earlier stages finished.
+The badge names the active work, including final compilation while the saved
+summary remains available.
 
 The focused rendering and reconciliation gate is
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/admin --concurrency=2`.
