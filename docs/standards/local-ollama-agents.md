@@ -42,6 +42,10 @@ The rules below are the standing implementation contract.
   activation action and revalidates that tuple transactionally.
 - A browser can manage an already paired executor and show setup doorways, but
   it cannot impersonate machine consent or scan the browser host.
+- Both confirmation routes authenticate the machine's Ed25519 signature on the
+  prepared challenge, without requiring a browser bearer token. When the
+  preparing editor is also the host custodian, one live entitlement decision
+  proves both roles; a different editor requires both decisions to allow.
 
 ## Execution and storage
 
