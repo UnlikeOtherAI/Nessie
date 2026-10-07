@@ -21,6 +21,15 @@ import { runDatabaseTest } from './support.js'
 const WORK = 'Reviewed the public vendor catalogue; two pricing checks remain. PUBLIC-WORK-42.'
 const NOTE = 'Compared four of the six vendors; Acme and Globex remain, pricing pages bookmarked.'
 
+const assertNoResumeSummary = (requests: string[]) => {
+  const main = requests.filter(body => {
+    const request = JSON.parse(body) as { messages: Array<{ role?: string; content?: string }> }
+    return !(request.messages[0]?.role === 'system'
+      && request.messages[0].content?.startsWith('[nessie.follow_up_review.v1]\n'))
+  })
+  assert.equal(main.length, 1, 'handover makes one main request and no checkpoint/compaction summary')
+}
+
 type Fixture = Room & { aliceId: string; bobId: string; planningId: string }
 
 // Alice asked the agent in the room; it answered in the room itself and
@@ -168,6 +177,7 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
       await prisma.agent.update({ where: { id: s.agentId }, data: { contextStrategy: 'standard' } })
       const resumed = await ask(s, { asUserId: s.bobId, question: 'Continue the public comparison.',
         replyPlacement: 'channel', text: 'Completing the pricing checks.' })
+      assertNoResumeSummary(resumed.requests)
       assert.ok(resumed.sent.includes('Which vendor should we pick?'))
       assert.ok(resumed.sent.includes(WORK))
       assert.ok(resumed.sent.includes(NOTE))
@@ -271,6 +281,7 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
       }))
       const resumed = await harness.execute(continuation.runId, 'Completed the shared vendor comparison.')
       assert.ok(resumed.sent.includes(WORK))
+      assertNoResumeSummary(resumed.requests)
       assert.ok(resumed.sent.includes('Which vendor should we pick?'))
       const successor = await prisma.run.findUniqueOrThrow({ where: { id: resumed.runId } })
       assert.equal(successor.contextStrategy, original.contextStrategy)
