@@ -41,10 +41,10 @@ Use the existing authenticated Full Send session and selected-team boundary. The
 | Messages and cards | `GET /api/threads/:threadId/messages`; message ids, agent authorship, card/artifact metadata and run association |
 | Main run and progress | `GET /api/threads/:threadId/thinking` and `GET /api/threads/:threadId/runs/:runId/thinking`; progress is not saved-output proof |
 | Conversation identity | `GET /api/threads/:threadId/conversation`, `GET /api/agents/:agentId/conversations` |
-| Tool receipts | `GET /api/agents/:agentId/runs/:runId/tools`; names, success/error, timestamps and redacted summaries. Source currently omits `includeSystemManaged` and returns an empty list for built-in agents; investigate before treating empty as no calls. |
+| Tool receipts | `GET /api/agents/:agentId/runs/:runId/tools`; names, success/error, timestamps and redacted summaries for entitled ordinary agents. Built-in operational reads are deliberately closed: one global agent spans multiple people's private DMs ([privacy rule](../standards/global-agents.md)). An empty built-in response is not evidence of no calls. Separately authorized, read-only production telemetry must be bounded to the exact test account and runs. |
 | Agent and model catalog | `GET /api/agents?scope=all`, `GET /api/agents/models?agentId=:agentId`; persisted selection and live catalog model/provider ids |
 | Personal model override | `GET /api/agents/:id/model-funding`; current subscription and grant version. This does not prove an actual inference route. |
-| Agent operations | `GET /api/agents/:agentId/status`, `/availability`, `/activity`, `/run-failures`; built-in activity has the same system-managed omission concern |
+| Agent operations | `GET /api/agents/:agentId/status`, `/availability`, `/activity`, `/run-failures`; built-in status/activity closure follows the same intentional privacy rule, and its page omits Activity. |
 | Form/secret card | `GET /api/agent-cards/:cardId`; schema, status, response, respondent; secret presentation exposes provided status only |
 | Secret storage | `GET /api/secrets`; reference/name/scope metadata only, never secret values |
 | App request | `GET /api/agent-app-connection-requests/:id`; status, connection prerequisite, capabilities and redirect handling |
