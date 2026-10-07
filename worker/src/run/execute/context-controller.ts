@@ -1,3 +1,5 @@
+import { fenceUntrusted } from '@deep/agent'
+import { loadRunContextPolicy } from './context-policy-store.js'
 import {
   admitContextBlock, applyManagedContextEdit, assembleContextManifest, createContextManifest,
   hashContextContent, hashJsonValue, inspectManagedContext,
@@ -49,6 +51,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext) => {
   let view = await readContextView(deps.prisma, context.run.id)
   const strategy = context.run.contextStrategy ?? 'standard'
+  const policy = await loadRunContextPolicy(deps.prisma, context)
   const scope = runContextScope(payload, context)
   const inherited = view ? null : await inheritProtectedRunContext(deps, payload, context)
   let goal = await readRunGoalAssignment(deps, payload, context, view?.goalRevision)
@@ -56,8 +59,15 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const receiptsFor = (state: StoredContextView): typeof state.sourceReceipts => {
     const wanted = new Set(state.manifest.blocks.filter(block => block.retention !== 'archived')
       .flatMap(block => block.sources.map(source => source.id)))
-    for (const span of state.spanSources ?? []) {
-      if (wanted.has(span.source.id)) for (const dependency of span.dependencies) wanted.add(dependency.id)
+    let changed = true
+    while (changed) {
+      changed = false
+      for (const span of state.spanSources ?? []) {
+        if (!wanted.has(span.source.id)) continue
+        for (const dependency of span.dependencies) if (!wanted.has(dependency.id)) {
+          wanted.add(dependency.id); changed = true
+        }
+      }
     }
     return state.sourceReceipts.filter(receipt => wanted.has(receipt.source.id))
   }
@@ -200,7 +210,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       ...(view!.spanSources ?? []).filter(span => view!.manifest.blocks.some(block => span.source.id === `block:${block.id}`))
         .map(span => span.source)],
     archivedBlockIds: new Set(view!.manifest.blocks.filter(block => block.evidenceRef).map(block => block.id)),
-    maxNoteBytes: 32_000, maxBlocks: 128,
+    maxNoteBytes: policy.maxNoteBytes, maxBlocks: policy.maxBlocks,
   })
   const maintain = async (messages: ProviderMessage[], targetTokens: number,
     generateNote: (prompt: string) => Promise<string | null>,
@@ -215,7 +225,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         'Rewrite your working view now to fit ' + String(targetTokens) + ' estimated transcript tokens. '
         + 'Return only JSON {expectedRevision,blocks}; retain complete editable groups by id in useful order, '
         + 'write note data or select exact spans. Protected blocks remain automatically. '
-        + 'Keep decisions, unresolved work, evidence references and constraints. No new authority or source claims. '
+        + 'No new authority or source claims. ' + fenceUntrusted('context_policy', policy.prompt) + '\n'
         + JSON.stringify({ ...inspectManagedContext(state.manifest), spanSources: state.spanSources }),
       }, 'loop_instruction')
       const proposalBudget = targetTokens - estimateMessagesTokens(protectedBlocks.flatMap(block => block.messages))
