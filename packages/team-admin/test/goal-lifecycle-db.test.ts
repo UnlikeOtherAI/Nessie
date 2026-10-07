@@ -31,7 +31,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const message = await prisma.message.create({ data: { threadId: thread.id, userId: user.id,
       role: 'user', content: 'Please make this a goal: explain the eclipses. Keep the original wording.' } })
     const root = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
-      triggerMessageId: message.id, status: 'running' } })
+      triggerMessageId: message.id, status: 'running', goalBudgetState: initialGoalBudget() } })
     const rootTask = await prisma.task.create({ data: { organizationId: organization.id,
       agentId: agent.id, runId: root.id, purpose: 'Explain eclipses', status: 'inbox' } })
     await prisma.queueJob.create({ data: { topic: 'run.execute', idempotencyKey: `goal-fixture:${root.id}`,
@@ -84,6 +84,14 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     'model', root.id), { code: 'GOAL_EVIDENCE_INVALID' })
     await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 1, action: 'pause' }),
       { code: 'GOAL_REVISION_CHANGED' })
+    const unknownBudget = initialGoalBudget()
+    unknownBudget.reservations.push({ invocationId: 'unknown-goal-provider', state: 'unknown',
+      tokens: 10, calls: 1, toolCalls: 0, activeMs: 100 })
+    await prisma.run.update({ where: { id: root.id }, data: { goalBudgetState: unknownBudget } })
+    const paused = await updateGoal(prisma, context, goal.owner, { revision: 3, action: 'pause' })
+    assert.equal(paused.canResume, false)
+    await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 3, action: 'resume' }),
+      { code: 'GOAL_NOT_RESUMABLE' })
     await prisma.message.update({ where: { id: message.id }, data: { deletedAt: new Date() } })
     await assert.rejects(loadGoalAssignment(prisma, context, goal.owner, 3), { code: 'GOAL_SOURCE_REVOKED' })
     const safe = await getGoal(prisma, context, goal.owner)
@@ -102,7 +110,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const work = await prisma.agentTicketWork.create({ data: { organizationId: organization.id,
       agentId: agent.id, taskId: ticketTask.id, projectId: project.id, threadId: ticketThread.id, status: 'active' } })
     const ticketRoot = await prisma.run.create({ data: { agentId: agent.id, threadId: ticketThread.id,
-      triggerMessageId: ticketSource.id, status: 'running' } })
+      triggerMessageId: ticketSource.id, status: 'running', goalBudgetState: initialGoalBudget() } })
     const ticketActor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: agent.id },
       tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID(),
         ticketWorkId: work.id, threadId: ticketThread.id, correlationId: ticketRoot.id } })
@@ -122,16 +130,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.equal((await loadInheritedGoalAssignment(prisma, childActor, ticketChild.id, 1)).owner.id, work.id)
     await assert.rejects(loadGoalAssignment(prisma, childActor, { kind: 'ticket_work', id: work.id }, 1),
       { code: 'GOAL_NOT_FOUND' }) // Read-only inherited lookup never grants direct owner control authority.
-    const unknownBudget = initialGoalBudget()
-    unknownBudget.reservations.push({ invocationId: 'unknown-ticket-provider', state: 'unknown',
-      tokens: 10, calls: 1, toolCalls: 0, activeMs: 100 })
-    await prisma.run.update({ where: { id: ticketRoot.id }, data: { goalBudgetState: unknownBudget } })
-    const ticketOwner = { kind: 'ticket_work' as const, id: work.id }
-    const paused = await updateGoal(prisma, context, ticketOwner, { revision: 1, action: 'pause' })
-    assert.equal(paused.canResume, false)
-    await assert.rejects(updateGoal(prisma, context, ticketOwner, { revision: 1, action: 'resume' }),
-      { code: 'GOAL_NOT_RESUMABLE' })
-    assert.equal((await updateGoal(prisma, context, ticketOwner, { revision: 1, action: 'stop' })).state, 'cancelled')
+    assert.equal((await updateGoal(prisma, context, { kind: 'ticket_work', id: work.id },
+      { revision: 1, action: 'stop' })).state, 'cancelled')
   } finally {
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: 'goal-fixture:' },
       payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organization.id } } })

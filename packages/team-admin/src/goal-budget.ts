@@ -22,8 +22,10 @@ export const initialGoalBudget = (limits: GoalLimits = DEFAULT_GOAL_LIMITS): Goa
 })
 /** Explicit first Goal admission keeps all prior/unknown physical-run liabilities. */
 export const admitInitialGoalBudget = (prior: unknown, limits: GoalLimits = DEFAULT_GOAL_LIMITS): GoalBudgetState => {
+  if (prior === null || prior === undefined) throw new GoalBudgetError('ROOT_ALLOWANCE_MISSING',
+    'Initialize the existing root with authoritative usage before admitting a goal')
   const admitted = initialGoalBudget(limits)
-  if (prior !== null && prior !== undefined) admitted.reservations = Budget.parse(prior).reservations
+  admitted.reservations = Budget.parse(prior).reservations
   return admitted
 }
 export class GoalBudgetError extends Error {

@@ -54,13 +54,15 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
   raw: z.infer<typeof CreateGoalSchema>): Promise<GoalView> => {
   const input = CreateGoalSchema.parse(raw)
   const source = await prisma.run.findUniqueOrThrow({ where: { id: input.sourceRunId },
-    select: { agentId: true, threadId: true, outcomeJobId: true, goalOwnerId: true, goalOwnerKind: true } })
+    select: { agentId: true, threadId: true, outcomeJobId: true, goalOwnerId: true, goalOwnerKind: true, goalBudgetState: true } })
   if (source.goalOwnerId && source.goalOwnerKind) return getGoal(prisma, context,
     GoalOwnerSchema.parse({ kind: source.goalOwnerKind, id: source.goalOwnerId }))
   if (await prisma.agentTicketWork.findFirst({ where: { threadId: source.threadId }, select: { id: true } })) {
     throw new OutcomeJobError('GOAL_TICKET_OWNER_REQUIRED',
       'Use Run as goal on the ticket; its existing work remains the owner', 409)
   }
+  if (!source.goalBudgetState) throw new OutcomeJobError('GOAL_ADMISSION_UNAVAILABLE',
+    'The existing root requires authoritative usage admission before creating a goal', 409)
   const admissionPayload = await captureGoalAdmission(prisma, input.sourceRunId)
   const revision = await admitGoalRevision(prisma, context, {
     sourceRunId: input.sourceRunId, threadId: source.threadId, agentId: source.agentId, revision: 1, spec: input.spec,
@@ -136,6 +138,9 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
   raw: z.infer<typeof UpdateGoalSchema>, mode: 'user' | 'model' = 'user',
     executingRunId?: string): Promise<GoalView> => {
   const input = UpdateGoalSchema.parse(raw)
+  if (mode === 'user' && context.actor.actorType !== 'user') {
+    throw new OutcomeJobError('GOAL_USER_CONTROL_REQUIRED', 'A person authorizes goal controls', 403)
+  }
   const { row, threadId, agentId } = await requireGoalOwner(prisma, context, owner, true)
   if (mode === 'model' && !['complete', 'blocked', 'waiting'].includes(input.action)) {
     throw new OutcomeJobError('GOAL_USER_CONTROL_REQUIRED',

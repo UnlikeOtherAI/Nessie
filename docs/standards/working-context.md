@@ -105,3 +105,14 @@ second customer credit authority.
 admission and claimed execution modules call the existing funding services,
 setup, shared inference, agent loop and outcome handlers. These are boundaries
 inside the same executor, not additional runners or fallback implementations.
+
+Disposable delegate and history workers use the same controller with a stable
+outer-tool-call storage key. Their manifest and resumable closed/pending protocol
+checkpoint are separate from the parent view, fenced by the parent's executor.
+They inherit exact parent requirements and retain their own initial assignment;
+context evidence retrieval is restricted to that work key. Working views have
+one aggregate 8 MB run allowance, and inline checkpoints one aggregate 8 MB
+allowance. Full nested results commit before truncation. A broad edit resolves
+each omitted group's original archive before acknowledging eviction. Goal source
+instructions are copied from the source run's immutable admitted protected blocks,
+with current source gates; mutable agent/document settings are never substituted.
