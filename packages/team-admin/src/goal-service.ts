@@ -11,6 +11,7 @@ import { captureGoalAdmission, admitGoalRevision, loadGoalAssignment, requireGoa
 import { completionProblems, goalView, parseGoalMetadata } from './goal-policy.js'
 import { goalBudgetBlocker, admitInitialGoalBudget } from './goal-budget.js'
 import { enqueueGoalDispatch } from './goal-dispatch-events.js'
+import { cancelAgentDelegations } from './agent-delegation-cancel.js'
 import { stopOutcomeJob } from './outcome-job-lifecycle.js'
 
 export const lockGoal = (tx: Prisma.TransactionClient, owner: GoalOwner) =>
@@ -167,6 +168,9 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       if (!amendment) throw new OutcomeJobError('GOAL_AMENDMENT_REQUIRED',
         'An authorized specification and source turn are required', 400)
       goal.revisions.push(amendment); goal.evidence = []; goal.noProgressTurns = 0
+      await cancelAgentDelegations(tx, { organizationId: current.organizationId,
+        goalBudgetRootRunId: goal.budgetRootRunId, cancelledByUserId: context.actor.actorId })
+      if (goal.suspension?.reason === 'helper') goal.suspension = null
     } else if (input.action === 'stop') status = owner.kind === 'outcome_job' ? 'stopped' : 'cancelled'
     else if (input.action === 'blocked' || input.action === 'waiting') {
       if (goal.suspension?.reason === 'user_pause') throw new OutcomeJobError('GOAL_USER_PAUSED',
