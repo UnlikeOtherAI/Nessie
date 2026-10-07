@@ -110,14 +110,15 @@ its initial 258 conversational built-ins are not 258 successful tests.
 - [ ] Repeat the inherited-model reset on the live account after deployment.
 - [x] Remove unsupported DeepSeek cache-key hints at the provider dialect boundary; runtime/API checks pass (not deployed).
 - [x] Implement accurate missing billing-runtime refusal; 23 focused tests and worker build passed on Minis (not deployed).
+- [x] Stop retries for exact unsupported tariff/prepaid refusals; 21 focused tests and worker rebuild passed on Minis (not deployed).
 - [x] Fix DeepWater rejecting same-team assistant homes; 30 database regressions passed on Minis (not deployed).
 - [x] Remove stale planner activity after cancellation; full desktop/phone browser suite passed (not deployed).
 - [ ] Retest the corrected DeepWater doorway and cancellation state in production.
 - [ ] Resolve the DeepWater planner handoff that stays in dispatching without a useful error.
 - [ ] Correct DeepSeek prepaid admission and current tariff evidence without billing bypass.
-- [ ] Verify targeted code checks and rendered flows on Windows Minis.
+- [x] Verify the integrated Nessie fixes with targeted code checks and rendered flows on Windows Minis.
 - [ ] Give every tool a result or a precise applicability/prerequisite disposition.
-- [ ] Audit every requested requirement against actual evidence and remaining gaps.
+- [x] Audit every requested requirement against actual evidence and remaining gaps; live acceptance remains incomplete.
 - [ ] Integrate all scoped commits, push, and open the single final Nessie PR.
 - [ ] Merge only after required checks pass; verify the deployed revision separately.
 - [ ] Repeat affected cases in fresh production conversations after deployment.
@@ -369,6 +370,15 @@ If background learning is disabled or its evidence is inaccessible, record that
 precisely rather than silently enabling it or calling memory policy evolution.
 
 ## Completion criteria
+
+The integration audit found no successful researcher-creation run, no executed
+tool workflow, no DeepWater report and no proved memory improvement. Those
+requirements remain open above. Source fixes cover model-picker recovery,
+DeepSeek wire compatibility, truthful terminal billing errors, same-team
+DeepWater origins and cancelled-card rendering. The separate Ledger branch
+owns tariff admission, exact cache accounting and planner dispatch refusal.
+Existing automated Goal/context/worker/memory checks are supplementary proof;
+they cannot close the real-provider cases blocked by deployment configuration.
 
 Every relevant inventory entry must have a precise disposition: passed with
 run/receipt/result evidence; failed with reproduction and retest; unavailable
