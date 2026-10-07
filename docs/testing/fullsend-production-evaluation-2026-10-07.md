@@ -18,6 +18,7 @@ its initial 258 conversational built-ins are not 258 successful tests.
 - [x] Confirm the provided DeepWater integrated-browser session and its account.
 - [x] Inventory built-in tools, conditional descriptors and landing-page claims.
 - [x] Record initial failures with durable run ids and zero-tool-call evidence.
+- [x] Verify the live credit top-up: 100,000 added, 211 corrected usage, 99,789 remaining.
 - [ ] Restore the existing Nessie-to-UOA billing reservation configuration.
 - [ ] Verify prepaid DeepSeek admission supports the real agentic request shape.
 - [ ] Select DeepSeek V4 Flash for each researcher and prove actual main calls.
@@ -68,6 +69,9 @@ its initial 258 conversational built-ins are not 258 successful tests.
 - [x] Reach optional managed context in the unsaved New agent form; verify Standard default.
 - [ ] Save managed context on a trial agent and verify the next admitted run uses it.
 - [ ] Compare Standard and managed runs without confusing a toggle with learning.
+- [x] Run existing Goal regressions on Minis: 108/108, zero failures/skips (fixture proof).
+- [x] Run existing generic-worker regressions: 143/143, zero failures/skips (fixture proof).
+- [x] Run existing context-state regressions: 53/53, including both 60-turn strategies (fixture proof).
 
 ### DeepWater from Nessie
 
@@ -103,6 +107,7 @@ its initial 258 conversational built-ins are not 258 successful tests.
 - [ ] Inspect learning candidate/promotion/rollback evidence when enabled and available.
 - [ ] Compare before/after quality on a fresh task using independently checked output.
 - [ ] Record failures, regressions and total attempt cost, including learning overhead.
+- [x] Run existing memory package regressions: 64/64, including PostgreSQL lineage, zero skips.
 
 ### Fixes and delivery
 
@@ -119,7 +124,7 @@ its initial 258 conversational built-ins are not 258 successful tests.
 - [x] Verify the integrated Nessie fixes with targeted code checks and rendered flows on Windows Minis.
 - [ ] Give every tool a result or a precise applicability/prerequisite disposition.
 - [x] Audit every requested requirement against actual evidence and remaining gaps; live acceptance remains incomplete.
-- [ ] Integrate all scoped commits, push, and open the single final Nessie PR.
+- [x] Integrate scoped fixes, push and open Nessie PR #1144; Ledger fixes are PR #55 in its own repository.
 - [ ] Merge only after required checks pass; verify the deployed revision separately.
 - [ ] Repeat affected cases in fresh production conversations after deployment.
 - [ ] Preserve evidence, remove completed worktrees/branches safely, report limitations.
@@ -370,6 +375,19 @@ If background learning is disabled or its evidence is inaccessible, record that
 precisely rather than silently enabling it or calling memory policy evolution.
 
 ## Completion criteria
+
+Supplementary regressions ran on Windows Minis at
+`40262657adb75f36519d61b1dfdc8a54c7a97404`, sequentially with Turbo concurrency
+1 and the isolated migrated `fullsend_deepwater_20261007` database. The Goal,
+generic-worker, context-state and memory gates passed with the counts above;
+counts overlap and must not be summed as distinct tests. Both Standard and
+Agent-managed strategies preserved the exact goal over deterministic 60-turn
+maintenance, reload and continuation. Archive tests checked exact spans and
+live revocation; worker fixtures checked inherited model/effort and actual
+scoped database effects. Managed-policy tests used synthetic receipts and
+fixed oracles. They establish controller invariants, not live model quality,
+production recall or measured self-improvement. The wider worker learned-recall
+database integration was not run in this supplemental set.
 
 The integration audit found no successful researcher-creation run, no executed
 tool workflow, no DeepWater report and no proved memory improvement. Those
