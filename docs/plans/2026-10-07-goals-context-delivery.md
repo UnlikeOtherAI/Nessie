@@ -90,6 +90,7 @@ isolated named databases, never the shared development database.
 | Build and harness | At `0dd63db0f`: worker dependency closure 32/32, live-pilot typecheck and CI policy ratchet 16/16 passed | Final merged checks pending |
 | Integrated parent gate | At `3efbe7c37`: worker Goals 68/68, context 51/51, existing-path integration 38/38 and generic workers 103/103; 36/36 focused tasks. Worker build/lint/typecheck 96/96 tasks, pilot typecheck, team-admin Goals 17/17 and runtime 717/717 passed, zero skips | The generic worker count changed because one helper case moved to the Goal collection; no case was removed. Later shared-room compatibility and archive changes require their own focused proof |
 | Full worker regression | Earlier full collections exposed continuation and fixture regressions; the integrated parent focused gate above passes the affected paths. CI at `2ea8763df` passed all three API shards, worker unit, worker database shard 1 and other-package tests; shard 2 exposed the duplicate checkpoint claim and an archive fixture field, both corrected in the final source | Superseded or cancelled full suites are not recorded as passed. Final complete CI remains required |
+| Final Goal and continuation gate | At `986a187a4`: 86/86 Goal database tests and 96/96 worker lint/typecheck/build tasks, zero failures, cancellations or skips | Actual shared-room reply/Continue, source refusal, drained-worker settlement and pinned-model budget denial; mock providers on Windows, not live-model quality proof |
 | Archive and source authority | At `88a07e555`: context 52/52 and generic workers 103/103; at `4967d9ec8`: 96/96 worker build/lint/typecheck tasks and 5/5 focused evidence cases; zero skips | Exact predecessor inline origins, validated page metadata/cursors, current-team source moves and explicit room-grant revocation; broader counts belong to the earlier revision |
 | API compatibility | At `24329c976`: 106/106 focused tests, 36/36 test/build tasks and 72/72 API/dependency lint/typecheck tasks passed, zero skips; pilot typecheck passed without emitted source JavaScript | Auth/SSO, canonical pause, Goal enqueue identity and voice catalog setup/reconnect covered; fixture/runtime proof, not a live voice call |
 | Connector catalogue regressions | At `8a665d8b4`: 501/501 tests and 57/57 build/lint/type/test tasks, zero skips | Existing refresh/purpose metadata fixtures and all original cases preserved after fixture separation |
@@ -106,8 +107,8 @@ Screenshots were visually inspected. Durable evidence lives in
 [Goal controls](2026-10-07-goals-context-evidence/goals/verification.md),
 [worker results](2026-10-07-goals-context-evidence/generic-workers/verification.json)
 and [Advanced settings](../../e2e/screenshots/agent-setup/README.md).
-The final source/CI revision and expanded gate results will be recorded after the
-remaining checks complete.
+The final integrated revision and required CI checks are recorded by the delivery
+pull request. Local proof above is scoped to its stated revision and fixtures.
 
 ## Acceptance map
 
