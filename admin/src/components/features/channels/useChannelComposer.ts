@@ -22,6 +22,7 @@ import {
   composerDraftIsEmpty,
   emptyComposerDraft,
   isDefinitiveSendRefusal,
+  isSendAccessRefusal,
   reviveComposerDraft,
   settleComposerSendAttempt,
   storableComposerAttachments,
@@ -360,7 +361,8 @@ export const useChannelComposer = ({
           activeAttemptIdRef.current = null
           sendAttemptLockedRef.current = false
         }
-        setSendError(formErrorMessage(error, t('child.sendError')))
+        setSendError(definitiveRefusal || isSendAccessRefusal(error)
+          ? formErrorMessage(error, t('child.sendError')) : null)
       } finally {
         setDeliveringAttempt((current) => current?.context === attemptDraftContext
           && current.clientMessageId === sendAttempt.clientMessageId ? null : current)

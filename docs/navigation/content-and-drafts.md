@@ -309,7 +309,9 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   pending, including the draft flush before the request. The composer offers
   same-key retry only after an uncertain outcome or when an unresolved attempt
   is restored in a later mount; a normal send never shows a delivery-unknown
-  warning while awaiting its response.
+  warning while awaiting its response. An uncertain result displays that
+  recovery notice alone; sign-in and access refusals still explain why a
+  replay cannot proceed.
 - **`If-Match` on the conditional writes.** `PUT /api/dashboards/:id/layout`
   (`Dashboard.revision`), `PUT /api/workflows/:workflowTemplateId`
   (`WorkflowTemplate.version`) and `PATCH /api/knowledge-base/pages/:pageId`
