@@ -8,6 +8,7 @@ import {
 } from '@nessie/team-admin'
 import {
   AuthorizedActionContextSchema, globalAgentHomeKey, parseAgentId, parseRunId, parseTaskId, parseThreadId,
+  GenericWorkerAssignmentSchema, type GenericWorkerAssignment,
 } from '@nessie/schemas'
 import { channelRoomTeamId } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
@@ -31,6 +32,7 @@ export const createDelegation = async (
   input: {
     targetAgentId: string; brief: string; dependencies: string[];
     kind: 'specialist' | 'temporary' | 'design' | 'lead'; relationshipId: string | null
+    workerAssignment?: GenericWorkerAssignment
   },
   transaction?: Prisma.TransactionClient,
 ): Promise<AgentDelegation> => {
@@ -62,6 +64,7 @@ export const createDelegation = async (
     if (parent.cancelRequestedAt) throw new Error('This run was cancelled; no new assignments may start.')
     await assertDelegationCapacity(tx, {
       rootRunId, parentRunId: context.run.id, depth: parent.delegationDepth + 1, targetAgentId: input.targetAgentId,
+      samePrincipal: input.workerAssignment?.executionIdentity === 'same_principal',
     })
     if (input.dependencies.length) {
       const dependencies = await tx.agentDelegation.count({ where: {
@@ -87,6 +90,7 @@ export const createDelegation = async (
         teamId: resolveRunTeamId(context), threadId: context.run.threadId,
       }) as Prisma.InputJsonValue,
       brief: input.brief,
+      ...(input.workerAssignment ? { workerAssignment: input.workerAssignment as Prisma.InputJsonValue } : {}),
       briefDisclosureBasis: sources.list() as Prisma.InputJsonValue,
       briefPrivateSources: sources.privateConversationSources() as Prisma.InputJsonValue,
       coordinatorAgentId: context.agentId, correlationKey,
@@ -130,7 +134,7 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
     }) }, select: { id: true } })
     if (!home) throw new InvalidDelegationTargetError('The built-in agent home is unavailable for this requester.')
     channelId = home.id
-  } else if (record.kind === 'temporary' && parent.principalUserId) {
+  } else if (record.kind === 'temporary' && (parent.principalUserId || record.workerAssignment)) {
     // A shared-room PA branch keeps that room's reduced private reach.
     channelId = origin.channelId
   } else if (target.visibility === 'private') {
@@ -172,6 +176,7 @@ export const startDelegationRun = async (
   record: AgentDelegation,
   dependencies: AgentDelegation[],
 ): Promise<void> => {
+  const assignment = record.workerAssignment ? GenericWorkerAssignmentSchema.parse(record.workerAssignment) : null
   const source = AuthorizedActionContextSchema.parse(record.actorContext)
   const jobRoute = record.kind === 'specialist' && record.outcomeJobId
     ? (await assertOutcomeJobSpecialistInvocation(tx, {
@@ -206,6 +211,13 @@ export const startDelegationRun = async (
       '\nYou are the accountable lead. Keep this outcome job as the unit of work. Design and delegate as needed, '
         + 'verify deliverables, and report what is complete or blocked. The platform returns your result to the '
         + 'originating conversation; do not hand the person to another DM.',
+    ] : assignment ? [
+      `Expected output: ${assignment.expectedOutput}`,
+      'This is an isolated generic worker assignment. Do not create nested workers.',
+      'Capability ids restrict discovery, never permission. If another permitted block is needed, return needs_capability.',
+      'Report complete, partial, blocked, waiting or needs_capability with exact tool-call/artifact evidence references.',
+      'Call worker_report to record your result before finishing. Only platform-attached usage and provenance are authoritative.',
+      'Ask clarification with card_post wait:true; ask login with browser_login_request. Never request passwords in chat.',
     ] : [
       '\nReturn your findings and source references to your coordinator. The platform delivers your result automatically.',
       'Use your own configured tools and specialists when useful. Temporary workers remain available when offered.',
@@ -222,8 +234,22 @@ export const startDelegationRun = async (
     agentId: record.targetAgentId, delegationRootRunId: record.rootRunId,
     outcomeJobId: record.outcomeJobId,
     outcomeProfileRevisionId: route?.revisionId ?? null,
-    outcomeModelProvider: route?.provider ?? null,
-    outcomeModel: route?.model ?? null,
+    outcomeModelProvider: route?.provider ?? (assignment?.model.lane === 'cloud' ? assignment.model.provider : null),
+    outcomeModel: route?.model ?? (assignment?.model.lane === 'cloud' ? assignment.model.model : null),
+    ...(assignment?.model.lane === 'subscription' ? {
+      modelSubscriptionId: assignment.model.subscriptionId,
+      modelSubscriptionEpoch: assignment.model.subscriptionEpoch,
+      modelFundingVersion: assignment.model.fundingVersion,
+      modelSubscriptionModel: assignment.model.model,
+    } : {}),
+    ...(assignment?.model.lane === 'local' ? {
+      localInferenceBindingId: assignment.model.localBindingId,
+      localInferenceBindingRevision: assignment.model.localBindingRevision,
+      localInferenceHostEpoch: assignment.model.localHostEpoch,
+      localInferenceHostId: assignment.model.localHostId,
+      localInferenceModelDigest: assignment.model.localManifestDigest,
+      modelContextWindowTokens: assignment.model.localContextWindowTokens,
+    } : {}),
     delegationInvocationId: record.id, delegationDepth: record.depth,
     status: 'pending', threadId: thread.id, triggerMessageId: message.id,
     principalUserId,
@@ -282,6 +308,18 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
     })
     if (relationship.id !== record.relationshipId) throw new Error('This assignment relationship was replaced.')
   } else {
+    const assignment = record.workerAssignment ? GenericWorkerAssignmentSchema.parse(record.workerAssignment) : null
+    if (assignment?.executionIdentity === 'same_principal') {
+      if (record.targetAgentId !== assignment.authorityAgentId || record.coordinatorAgentId !== assignment.authorityAgentId
+        || record.depth !== 1) throw new Error('The worker principal binding is invalid.')
+      const source = await prisma.agent.findFirst({ where: {
+        id: assignment.authorityAgentId, organizationId: record.organizationId, deletedAt: null,
+      } })
+      if (!source) throw new Error('The worker principal is no longer available.')
+      // Actual local/subscription grants are revalidated by their admission services on every resume.
+      await assertDelegationLineageReadable(prisma, record, delegationLineage(record))
+      return
+    }
     const target = await prisma.agent.findFirst({
       where: { id: record.targetAgentId, organizationId: record.organizationId, deletedAt: null },
     })

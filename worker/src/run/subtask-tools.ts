@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { stripProtectedExplicitToolPolicy } from '@nessie/runtime'
 import { isSelectedTeam } from '@nessie/db'
+import { GenericWorkerAssignmentSchema, WorkerModelSnapshotSchema, TOOL_CATEGORIES } from '@nessie/schemas'
 import { requireConsumedSources } from './pa-tools/tool-message-basis.js'
 import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
@@ -16,19 +17,24 @@ const normalizeSubtaskRole = (value: unknown): string => {
 /** Temporary identities share the same durable job as reusable specialists. */
 export const runSpawnSubtaskTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { role?: unknown; task?: unknown },
+  input: { role?: unknown; task?: unknown; capabilityIds?: unknown; expectedOutput?: unknown },
 ): Promise<ToolExecutionResult> => {
   requireConsumedSources(context)
   const task = typeof input.task === 'string' ? input.task.trim() : ''
   if (!task || task.length > 8_000) throw new Error('task must contain between 1 and 8000 characters.')
   const role = normalizeSubtaskRole(input.role)
   const parent = await context.prisma.agent.findUniqueOrThrow({ where: { id: context.agentId } })
+  const generic = input.capabilityIds !== undefined
+  const snapshot = WorkerModelSnapshotSchema.safeParse(
+    (context.runContext as { workerModelSnapshot?: unknown } | undefined)?.workerModelSnapshot,
+  )
+  if (generic && !snapshot.success) throw new Error('Generic work requires the admitted parent model snapshot.')
   // Local consent names one saved agent. Inline helpers keep that identity;
   // minting another identity must never clone its machine consent.
-  if (parent.localInferenceBindingId || parent.provider === 'local/ollama') {
+  if (!generic && (parent.localInferenceBindingId || parent.provider === 'local/ollama')) {
     throw new Error('Stored temporary workers cannot inherit a local-model connection. Use delegate or history_lookup on this agent, or configure a specialist with its own local-model consent.')
   }
-  if (parent.modelSubscriptionId || parent.provider?.startsWith('subscription/')) {
+  if (!generic && (parent.modelSubscriptionId || parent.provider?.startsWith('subscription/'))) {
     throw new Error('Stored workers cannot inherit a personal AI connection. Assign a connection to a saved specialist explicitly, or use an inline helper on this agent.')
   }
   const policy = parent.toolPolicy
@@ -40,7 +46,10 @@ export const runSpawnSubtaskTool = async (
   }
   const record = await context.prisma.$transaction(async (tx) => {
     const run = await tx.run.findUniqueOrThrow({ where: { id: context.run.id } })
-    if (run.modelSubscriptionId) {
+    if (run.delegationInvocationId) {
+      throw new Error('Nested generic workers are disabled. Return needs_capability or the remaining work to your parent.')
+    }
+    if (!generic && run.modelSubscriptionId) {
       throw new Error('A personal model grant cannot be copied to a stored worker. Assign its model separately.')
     }
     await lockDelegationJob(tx, run.delegationRootRunId ?? run.id)
@@ -49,15 +58,25 @@ export const runSpawnSubtaskTool = async (
       const existing = await tx.agentDelegation.findUnique({ where: { correlationKey } })
       if (existing) return existing
     }
-    const child = await tx.agent.create({ data: {
-      agentKind: 'shared', delegationMode: 'none', effort: parent.effort,
-      model: parent.model, modelSubscriptionId: parent.modelSubscriptionId,
+    const samePrincipal = generic && snapshot.success && snapshot.data.lane !== 'cloud'
+    const model = snapshot.success ? snapshot.data : null
+    const capabilityIds = input.capabilityIds ?? [...TOOL_CATEGORIES.map((category) => category.id),
+      'connected-apps', 'local-computers', 'deep-crm']
+    const assignment = model ? GenericWorkerAssignmentSchema.parse({
+      version: 1, task, capabilityIds,
+      expectedOutput: input.expectedOutput ?? 'Return the outcome, exact evidence references and unresolved requirements.',
+      model, authorityAgentId: parent.id,
+      executionIdentity: samePrincipal ? 'same_principal' : 'temporary_agent',
+    }) : undefined
+    const child = samePrincipal ? parent : await tx.agent.create({ data: {
+      agentKind: 'shared', delegationMode: 'none', effort: model?.effort ?? parent.effort,
+      model: model?.model ?? parent.model, modelSubscriptionId: null,
       name: `${parent.name} ${role} ${randomUUID().slice(0, 8)}`,
       organizationId: context.channel.organizationId, ownerUserId: parent.ownerUserId,
       // Core/document lineage stays at the original ordinary agent. The
       // invocation records the real supervisor, including nested workers.
       parentAgentId: parent.parentAgentId ?? parent.id,
-      provider: parent.provider, role, runLimits: parent.runLimits ?? Prisma.JsonNull,
+      provider: model?.provider ?? parent.provider, role, runLimits: parent.runLimits ?? Prisma.JsonNull,
       defaultRunCreditCap: parent.defaultRunCreditCap,
       surfacePolicy: 'shared', speakingStyle: parent.speakingStyle,
       systemManaged: false, visibility: parent.visibility,
@@ -75,6 +94,7 @@ export const runSpawnSubtaskTool = async (
     } })
     return createDelegation(context, {
       targetAgentId: child.id, brief: task, dependencies: [], kind: 'temporary', relationshipId: null,
+      workerAssignment: assignment,
     }, tx)
   })
   if (context.runContext) context.runContext.run.delegationAwaitingResults = true

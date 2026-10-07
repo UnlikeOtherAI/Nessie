@@ -1,4 +1,5 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { preparePurposeCandidate, purposeCatalogueRevision } from '@nessie/runtime'
 
 import {
   ensureAuthConfigMatchesMethod,
@@ -264,9 +265,15 @@ export const testInstance = async (
     const result = await tx.mcpServerInstance.update({
       where: { id }, data: {
         discoveredTools: (probe.descriptors ?? []) as unknown as object,
+        catalogueRevision: purposeCatalogueRevision(probe.descriptors ?? []),
         lifecycleState: 'active', healthFailureCount: 0,
         healthLastCheckedAt: now, lastError: null,
       },
+    })
+    // Imported integrations retain a factual candidate until a maintainer validates outcomes.
+    if (probe.descriptors?.length) await tx.mcpCatalogEntry.updateMany({
+      where: { id: live.instance.catalogEntryId, purposeDescriptor: { equals: Prisma.DbNull } },
+      data: { purposeDescriptor: preparePurposeCandidate(probe.descriptors) as Prisma.InputJsonValue },
     })
     // A first-party connector's tools are its manifest, projected with their classes.
     const provider = firstPartyProviderOf(live.catalogEntry.defaultTransportConfig)
