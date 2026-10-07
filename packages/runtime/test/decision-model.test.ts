@@ -58,7 +58,12 @@ test('Ledger evaluation preserves enum options, signed attribution, and input/ou
       metered = true
     },
   })
-  assert.equal((await client.evaluate(request)).decision?.choice, 'proposed')
+  let rootSettled = false
+  assert.equal((await client.evaluate({ ...request, onUsage: async (usage) => {
+    assert.deepEqual(usage, { inputTokens: 300, outputTokens: 32 })
+    rootSettled = true
+  } })).decision?.choice, 'proposed')
+  assert.equal(rootSettled, true)
   assert.equal(metered, true)
 })
 

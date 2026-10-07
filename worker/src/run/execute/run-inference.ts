@@ -2,6 +2,7 @@ import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
 import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
+import { createAdmittedRunDecision } from './run-decision-admission.js'
 import {
   attributionFromActorContext,
   EMPTY_TOOL_CATALOG_SNAPSHOT,
@@ -425,7 +426,7 @@ export const createRunInference = (
   return {
     workerModelSnapshot,
     decide: decisionClient
-      ? (input) => decisionClient.evaluate({ ...input, usage: { ...attribution, systemComponent: 'run-decisions' } })
+      ? createAdmittedRunDecision(deps.prisma, context, decisionClient, attribution)
       : null,
     consumeStreamedFlag: () => {
       const streamed = currentTurnStreamed
