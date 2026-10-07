@@ -110,6 +110,7 @@ DeepWater brief origins, actions, visibility and delivery use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
 gate, with the hosted-mode test encryption ring exported as described in
 [testing](docs/standards/testing.md); see [DeepWater](docs/standards/deepwater.md).
+The same task on `@nessie/runtime` and `@nessie/worker` verifies independent stages and verified early-summary receipts.
 
 ## Ports
 
