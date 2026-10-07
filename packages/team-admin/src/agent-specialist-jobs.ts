@@ -133,7 +133,8 @@ export const addSpecialistJobGraph = async (
     if (!nodes.has(target.id)) {
       if (graph.nodes.length >= 80 || graph.edges.length >= 160) { graph.truncated = true; continue }
       const node = {
-        agentId: target.id, name: target.name, role: target.role, provider: target.provider, model: target.model,
+        agentId: target.id, name: target.name, role: target.role,
+        provider: worker?.model.provider ?? target.provider, model: worker?.model.model ?? target.model,
         status: assignment.status, canEdit: !temporary && await viewer.canEdit(target),
         temporary, ...(assignment.targetRunId ? { runId: assignment.targetRunId } : {}),
       }
@@ -143,6 +144,7 @@ export const addSpecialistJobGraph = async (
       const node = nodes.get(target.id)!
       if (assignment.targetRunId) node.runId = assignment.targetRunId
       node.status = assignment.status
+      if (worker) { node.provider = worker.model.provider; node.model = worker.model.model }
     }
     reached.add(target.id)
     const resultState = GenericWorkerResultSchema.shape.state.safeParse(
