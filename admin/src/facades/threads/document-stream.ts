@@ -356,32 +356,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
       }
 
       if (event === 'stream.document.done') {
-        const base =
-          current ?? createDocumentStreamEntry({ runId: data.runId ?? '', sessionId })
-        setEntry(
-          {
-            ...base,
-            errorReason: null,
-            result: {
-              chars: data.chars ?? base.markdown.length,
-              pageId: data.pageId ?? '',
-              published: data.published ?? false,
-              spaceId: data.spaceId ?? '',
-              spaceName: data.spaceName ?? null,
-              title: data.title ?? base.title,
-              versionNumber: data.versionNumber ?? 1,
-            },
-            status: 'saved',
-            target: {
-              parentPageId: base.target.parentPageId,
-              parentTitle: base.target.parentTitle,
-              spaceId: data.spaceId ?? base.target.spaceId,
-              spaceName: data.spaceName ?? base.target.spaceName,
-            },
-            title: data.title ?? base.title,
-          },
-          true,
-        )
+        // Saved is shown only with the final authorized bytes, never stale local splice text.
         requestDetail(sessionId)
         return
       }
