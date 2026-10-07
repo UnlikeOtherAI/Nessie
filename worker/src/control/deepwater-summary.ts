@@ -3,6 +3,7 @@ import { Readable } from 'node:stream'
 import {
   readDeepWaterBriefRun,
   recordDeepWaterSummaryFile,
+  recordDeepWaterSummaryCaptureFailure,
   recordDeepWaterSummaryPage,
   type DeepWaterBriefRun,
 } from '@nessie/runtime'
@@ -11,21 +12,34 @@ import { LedgerResearchReportSchema, deepWaterArtifactFileName } from '@nessie/s
 import {
   DEEP_WATER_REPORT_TIMEOUT_MS,
   callDeepWaterLedgerTool,
+  isTransientLedgerRefusal,
   deepWaterSystemAttribution,
 } from '../run/deepwater-ledger-call.js'
 import { runDeepWaterTransaction } from './deepwater-announce.js'
-import type { DeepWaterDeliveryDeps } from './deepwater-delivery.js'
+import { blockDeepWaterDeliveryAttempt, type DeepWaterDeliveryDeps } from './deepwater-delivery.js'
 import {
   deepWaterDeliveryAttribution,
   ensureDeepWaterReportPage,
   resolveDeepWaterReportDestination,
 } from './deepwater-report-import.js'
 
+const captureRefusal = async (
+  deps: DeepWaterDeliveryDeps, run: DeepWaterBriefRun, code: 'report_expired' | 'report_malformed',
+): Promise<'blocked'> => {
+  await deps.prisma.$transaction((tx) => recordDeepWaterSummaryCaptureFailure(tx, {
+    organizationId: run.organizationId, runId: run.id, code,
+  }))
+  console.warn(`[deep-water] summary capture ${run.id}: ${code}`)
+  await blockDeepWaterDeliveryAttempt(deps, run,
+    ['running', 'needs_setup'].includes(run.status) ? 'ledger_unavailable' : code)
+  return 'blocked'
+}
+
 /** Save a verified summary without completing, alerting, or waking the research's caller. */
 export const saveDeepWaterSummary = async (
   deps: DeepWaterDeliveryDeps,
   run: DeepWaterBriefRun,
-): Promise<'ready' | 'identity' | 'retry'> => {
+): Promise<'ready' | 'identity' | 'retry' | 'blocked'> => {
   if (run.scopeState?.summary?.pageId) return 'ready'
   if (!run.externalRunId || !run.connectorId || !run.uoaIdentity) return 'retry'
   if (!run.scopeState?.stages?.some((stage) => stage.id === 'summary' && stage.state === 'completed')) return 'retry'
@@ -39,12 +53,22 @@ export const saveDeepWaterSummary = async (
     timeoutMs: DEEP_WATER_REPORT_TIMEOUT_MS,
   })
   if (read.outcome === 'identity') return 'identity'
-  if (read.outcome !== 'ok') return 'retry'
+  if (read.outcome === 'unavailable' || read.outcome === 'connector_missing') return 'retry'
+  if (read.outcome === 'malformed') return captureRefusal(deps, run, 'report_malformed')
+  if (read.outcome === 'refused') {
+    if (isTransientLedgerRefusal(read.error) || read.error.code === 'not_ready') return 'retry'
+    if (read.error.statusCode === 410 || read.error.code === 'expired') return captureRefusal(deps, run, 'report_expired')
+    await blockDeepWaterDeliveryAttempt(deps, run, 'ledger_unavailable')
+    return 'blocked'
+  }
   const parsed = LedgerResearchReportSchema.safeParse(read.structured)
-  if (!parsed.success || parsed.data.reportKind !== 'summary') return 'retry'
+  if (!parsed.success || parsed.data.reportKind !== 'summary') return captureRefusal(deps, run, 'report_malformed')
   const report = parsed.data
   const destination = await resolveDeepWaterReportDestination(deps.prisma, run)
-  if (!destination) return 'retry'
+  if (!destination) {
+    await blockDeepWaterDeliveryAttempt(deps, run, 'knowledge_destination_unavailable')
+    return 'blocked'
+  }
   let fileId = run.scopeState.summary?.fileId
   if (!fileId) {
     const attribution = deepWaterDeliveryAttribution(run)
@@ -71,10 +95,14 @@ export const saveDeepWaterSummary = async (
     title: report.title ?? run.title ?? run.input?.topic ?? run.queryPreview,
     artifact: 'summary',
   })
-  if (page.kind !== 'ok') return 'retry'
+  if (page.kind !== 'ok') {
+    await blockDeepWaterDeliveryAttempt(deps, run, 'knowledge_destination_unavailable')
+    return 'blocked'
+  }
+  const winningFileId = fileId
   await runDeepWaterTransaction(deps, async (tx, announce) => {
     if (await recordDeepWaterSummaryPage(tx, { organizationId: run.organizationId, runId: run.id,
-      fileId, pageId: page.pageId, spaceId: page.spaceId })) {
+      fileId: winningFileId, pageId: page.pageId, spaceId: page.spaceId })) {
       const saved = await readDeepWaterBriefRun(tx, { organizationId: run.organizationId, runId: run.id })
       if (saved) announce.run(saved)
     }

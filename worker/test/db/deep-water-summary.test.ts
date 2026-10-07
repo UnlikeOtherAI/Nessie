@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
-import { toDeepWaterResearchRunView } from '@nessie/runtime'
+import { clearDeepWaterDeliveryBlock, toDeepWaterResearchRunView } from '@nessie/runtime'
 import { DeepWaterNoticeMessageMetadataSchema } from '@nessie/schemas'
 
 import { watchDeepWaterRun } from '../../src/control/deepwater-watch.js'
@@ -13,7 +13,7 @@ const stages = [
   { id: 'summary', state: 'completed' }, { id: 'final_report', state: 'active' },
 ]
 const report = {
-  report_markdown: '# Verified summary\n\nA useful result.', references: [], depth: 'light',
+  report_markdown: '# Verified summary\n\nA **useful** [result](https://example.com).\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n```report-visual\n{"type":"unknown"}\n```\n\n<script>alert(1)</script>', references: [], depth: 'light',
   started_at: '2026-10-07T22:43:26Z', completed_at: '2026-10-07T22:51:39Z',
   truncated: false, title: 'Verified summary', report_kind: 'summary',
 }
@@ -45,6 +45,11 @@ withFixture('watch saves one verified summary while final compilation remains ac
   assert.equal(page.teamId, fixture.ids.team)
   const version = await fixture.prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: page.id } })
   assert.match(version.body, /<h1>Verified summary<\/h1>/u)
+  assert.match(version.body, /<table>/u)
+  assert.match(version.body, /<strong>useful<\/strong>/u)
+  assert.match(version.body, /href="https:\/\/example.com"/u)
+  assert.match(version.body, /language-report-visual/u)
+  assert.doesNotMatch(version.body, /<script>/u)
   await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
   assert.equal(fixture.ledger.calls.filter((call) => call.args.kind === 'summary').length, 1)
   assert.equal(await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } }), 1)
@@ -56,7 +61,7 @@ withFixture('saved summary remains visible after the final run fails', async (fi
   await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
   const original = (await fixture.read(runId)).scopeState?.summary
   fixture.ledger.answer('research_status', { id: rs, status: 'failed', error_code: 'final_failed', stages: [
-    ...stages.slice(0, 3), { id: 'final_report', state: 'failed' },
+    ...stages.slice(0, 4), { id: 'final_report', state: 'failed' },
   ], stages_at: '2026-10-08T00:00:03Z', output_tier: 'full', summary_ready: true })
   await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
   const ended = await fixture.read(runId)
@@ -86,6 +91,9 @@ withFixture('revoked requester and foreign private source cannot import a summar
   await fixture.prisma.organizationMember.create({ data: {
     organizationId: fixture.ids.organization, userId: fixture.ids.requester, role: 'member',
   } })
+  await fixture.prisma.$transaction((tx) => clearDeepWaterDeliveryBlock(tx, {
+    organizationId: fixture.ids.organization, runId,
+  }))
   await fixture.prisma.productIntegrationRun.update({ where: { id: runId },
     data: { sourceScopes: [{ scopeType: 'user', scopeId: randomUUID() }] } })
   await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
@@ -95,7 +103,7 @@ withFixture('revoked requester and foreign private source cannot import a summar
 
 withFixture('summary-only terminal delivery imports one document and records it as its saved summary', async (fixture, runId, rs) => {
   fixture.ledger.answer('research_status', { id: rs, status: 'complete', stages: [
-    ...stages.slice(0, 3), { id: 'final_report', state: 'skipped' },
+    ...stages.slice(0, 4), { id: 'final_report', state: 'skipped' },
   ], stages_at: '2026-10-08T00:00:02Z', output_tier: 'summary', summary_ready: true })
   fixture.ledger.answer('research_report', (args) => { assert.equal(args.kind, undefined); return report })
   await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
@@ -105,4 +113,58 @@ withFixture('summary-only terminal delivery imports one document and records it 
   assert.equal(saved.scopeState?.summary?.fileId, saved.reportFileId)
   assert.equal(await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } }), 1)
   assert.equal(fixture.ledger.calls.filter((call) => call.args.kind === 'summary').length, 0)
+})
+
+withFixture('a delayed verified summary is retried before final failure is delivered', async (fixture, runId, rs) => {
+  fixture.ledger.answer('research_status', { id: rs, status: 'failed', error_code: 'final_failed', stages: [
+    ...stages.slice(0, 4), { id: 'final_report', state: 'failed' },
+  ], stages_at: '2026-10-08T00:00:03Z', output_tier: 'full', summary_ready: true })
+  fixture.ledger.answer('research_report', { error: 'not_ready', status_code: 409 }, false)
+  await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
+  const held = await fixture.read(runId)
+  assert.equal(held.status, 'running')
+  assert.equal(held.deliveredAt, null)
+  assert.equal(held.scopeState?.summary, null)
+  fixture.ledger.answer('research_report', report)
+  await watchDeepWaterRun(fixture.deps, held)
+  const ended = await fixture.read(runId)
+  assert.ok(ended.scopeState?.summary?.pageId)
+  assert.equal(ended.status, 'failed')
+})
+
+withFixture('a locally cancelled run remains claimable solely to save its verified summary', async (fixture, runId, rs) => {
+  fixture.ledger.answer('research_status', { id: rs, status: 'cancelled', stages: [
+    ...stages.slice(0, 4), { id: 'final_report', state: 'stopped' },
+  ], stages_at: '2026-10-08T00:00:03Z', output_tier: 'full', summary_ready: true })
+  fixture.ledger.answer('research_report', { error: 'not_ready', status_code: 409 }, false)
+  await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
+  const held = await fixture.read(runId)
+  assert.equal(held.status, 'cancelled')
+  assert.equal(held.deliveredAt, null)
+  await fixture.prisma.productIntegrationRun.update({ where: { id: runId }, data: { reconcileAfter: new Date(0) } })
+  const { claimDueDeepWaterWatchRuns } = await import('@nessie/runtime')
+  const claims = await fixture.prisma.$transaction((tx) => claimDueDeepWaterWatchRuns(tx, { limit: 20 }))
+  assert.ok(claims.some((claim) => claim.runId === runId))
+  fixture.ledger.answer('research_report', report)
+  await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
+  const saved = await fixture.read(runId)
+  assert.equal(saved.status, 'cancelled')
+  assert.ok(saved.scopeState?.summary?.pageId)
+  assert.equal(saved.deliveredAt, null)
+  await watchDeepWaterRun(fixture.deps, saved)
+  assert.equal(fixture.ledger.calls.filter((call) => call.toolName === 'research_status').length, 1)
+})
+
+withFixture('a definitive malformed summary blocks capture without completing active paid research', async (fixture, runId) => {
+  fixture.ledger.answer('research_report', { report_markdown: null })
+  await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
+  const held = await fixture.read(runId)
+  assert.equal(held.status, 'running')
+  assert.equal(held.deliveredAt, null)
+  assert.equal(held.deliveryBlockedReason, 'ledger_unavailable')
+  const row = await fixture.prisma.productIntegrationRun.findUniqueOrThrow({ where: { id: runId } })
+  assert.equal((row.result as { summaryCaptureFailure: string }).summaryCaptureFailure, 'report_malformed')
+  const before = fixture.ledger.calls.length
+  await watchDeepWaterRun(fixture.deps, held)
+  assert.equal(fixture.ledger.calls.length, before)
 })

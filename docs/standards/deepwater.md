@@ -821,7 +821,7 @@ actions. Its requirements are part of this standard.
 
 ## Independent research stages and early summary (cross-product contract)
 
-Research status may carry four authoritative independent stage states: `search`,
+Research status may carry five authoritative independent stage states: `setup`, `search`,
 `research`, `summary`, and `final_report`. Each is `pending`, `active`,
 `completed`, `failed`, `stopped`, or `skipped`. Search and reading overlap;
 final composition can overlap summary verification. A consumer must not turn
@@ -843,3 +843,7 @@ imports. Final delivery remains the existing once-only claim and billing
 settlement remains Ledger/UOA's authority.
 
 Report and early-summary pages use the canonical safe Markdown-to-HTML document projection; the exact Markdown attachment remains available. Headings, tables and links retain structure. Unsupported `report-visual` fences stay escaped code: interactive chart/map rendering remains an explicit acceptance gap.
+
+A verified summary import retry precedes terminal report delivery. A locally cancelled run with that proof but no summary document remains eligible for the existing watch claim until saved or explicitly blocked; it never restarts research or wakes the caller. Definitive identity/expiry/format/destination refusals use the existing blocked-delivery surface.
+
+A definitive early summary expiry/format refusal records its exact `summaryCaptureFailure` code in the run result and blocks the existing capture retry surface. An active upstream run keeps its lifecycle ownership; the capture refusal never marks that paid research completed.

@@ -87,7 +87,7 @@ const recordMessage = (
   message: { resultMessageId: string } | { wakeMessageId: string },
 ) => recordDeepWaterDeliveryMessage(tx, { organizationId: run.organizationId, runId: run.id, ...message })
 
-const block = async (
+export const blockDeepWaterDeliveryAttempt = async (
   deps: DeepWaterDeliveryDeps,
   run: DeepWaterBriefRun,
   reason: DeepWaterDeliveryBlockedReason,
@@ -183,15 +183,15 @@ export const deliverDeepWaterResearch = async (
     args: { id: run.externalRunId },
     timeoutMs: DEEP_WATER_REPORT_TIMEOUT_MS,
   })
-  if (read.outcome === 'identity') return block(deps, run, 'requester_identity_changed')
+  if (read.outcome === 'identity') return blockDeepWaterDeliveryAttempt(deps, run, 'requester_identity_changed')
   if (read.outcome === 'connector_missing') {
     console.warn(`[deep-water] delivery of ${run.id} waits: the team's DeepWater connector is not active`)
     return 'retry'
   }
   if (read.outcome === 'unavailable') return 'retry'
-  if (read.outcome === 'malformed') return block(deps, run, 'report_malformed')
+  if (read.outcome === 'malformed') return blockDeepWaterDeliveryAttempt(deps, run, 'report_malformed')
   if (read.outcome === 'refused') {
-    if (read.error.statusCode === 410 || read.error.code === 'expired') return block(deps, run, 'report_expired')
+    if (read.error.statusCode === 410 || read.error.code === 'expired') return blockDeepWaterDeliveryAttempt(deps, run, 'report_expired')
     if (isTransientLedgerRefusal(read.error)) return 'retry'
     if (read.error.code === 'not_ready') {
       // The status said finished and a finished research never un-finishes, so
@@ -200,16 +200,16 @@ export const deliverDeepWaterResearch = async (
       return 'retry'
     }
     console.error(`[deep-water] research_report refused (${read.error.code}) for run ${run.id}`)
-    return block(deps, run, 'ledger_unavailable')
+    return blockDeepWaterDeliveryAttempt(deps, run, 'ledger_unavailable')
   }
   const parsed = LedgerResearchReportSchema.safeParse(read.structured)
-  if (!parsed.success) return block(deps, run, 'report_malformed')
+  if (!parsed.success) return blockDeepWaterDeliveryAttempt(deps, run, 'report_malformed')
   const report = parsed.data
 
   // The title the run shows once delivered: the claim keeps Ledger's when it has one.
   const title = report.title ?? run.title ?? run.input?.topic ?? run.queryPreview
   const destination = await resolveDeepWaterReportDestination(deps.prisma, run)
-  if (!destination) return block(deps, run, 'knowledge_destination_unavailable')
+  if (!destination) return blockDeepWaterDeliveryAttempt(deps, run, 'knowledge_destination_unavailable')
   const files = await storeDeepWaterArtifacts(deps, run, { report, projectId: destination.projectId })
   const page = await ensureDeepWaterReportPage(deps, run, {
     destination,
@@ -217,7 +217,7 @@ export const deliverDeepWaterResearch = async (
     report,
     title,
   })
-  if (page.kind === 'blocked') return block(deps, run, 'knowledge_destination_unavailable')
+  if (page.kind === 'blocked') return blockDeepWaterDeliveryAttempt(deps, run, 'knowledge_destination_unavailable')
 
   // Summary-only finishes through the normal delivery once and shares its one document.
   if (run.scopeState?.outputTier === 'summary' && report.reportKind === 'summary') {
