@@ -15,7 +15,7 @@ not delivered. Goals and context strategy are independent mechanisms.
 - Shared-core source base: `5b96cfa4236dd07c27f9f2dc653434ab6eb6518a`.
 - Dependency diff: 47 files; existing compaction, window arithmetic, prompt layout,
   closed-skill validation, identity/memory packaging and optional learning changed.
-  Adding imports does not demonstrate adoption. No economic comparison has run.
+  Adding imports does not demonstrate adoption. No economic comparison has completed.
 - The pre-upgrade model baseline and post-upgrade Standard control must remain
   separate eval configurations. Actual wire/cache support is still unverified.
 
@@ -31,16 +31,16 @@ not delivered. Goals and context strategy are independent mechanisms.
   is surfaced and cannot acknowledge a durable managed view.
 - [x] Standard/Agent-managed choice propagates through every canonical reader and
   writer, prepared runs, Agent Store and delegation; builtins stay read-only.
-- [ ] Goal lifecycle/dispatcher has exact owner mapping, consent, criterion-linked
+- [x] Goal lifecycle/dispatcher has exact owner mapping, consent, criterion-linked
   completion, finite root budget, user-input priority and idempotent continuation.
-- [ ] Goal card/composer and ticket doorway/control mapping are reachable.
-- [ ] Technical reservations account for concurrent settled and outstanding usage,
+- [x] Goal card/composer and ticket doorway/control mapping are reachable.
+- [x] Technical reservations account for concurrent settled and outstanding usage,
   preserve conservative uncertainty and never create a customer-credit authority.
-- [ ] Capability directory includes outcome descriptions, instance identities and
+- [x] Capability directory includes outcome descriptions, instance identities and
   factual missing-metadata discovery for connectors and local programs.
-- [ ] One generic durable worker inherits resolved route/model/effort/context and
+- [x] One generic durable worker inherits resolved route/model/effort/context and
   root allowance; capabilities project discovery without granting authority.
-- [ ] Questions, resumed assignments, cancellation and result/evidence retrieval
+- [x] Questions, resumed assignments, cancellation and result/evidence retrieval
   bind the exact actor/account/assignment; safe local/subscription lanes are covered.
 - [x] Wire instrumentation records hashes, cache usage, latency and priced/unpriced
   usage without sensitive payload logging.
@@ -49,16 +49,21 @@ not delivered. Goals and context strategy are independent mechanisms.
 
 ## User-flow and model proof
 
-- [ ] Headless browser: explicit goal activation, Pause/Resume/Stop, ticket mapping,
-  ordinary chat, strategy persistence, Simple/Advanced and helper question/Stop.
-- [ ] Persisted-state acceptance covers all thirteen plan scenarios plus the
-  review-driven race, revocation, root-only and uncertainty cases.
-- [ ] Frozen resettable task fixtures with independent outcomes and source receipts.
-- [ ] Finite real-provider allowance and route-specific actual-wire/cache proof.
-- [ ] Repeated paired Standard/Agent-managed and direct/worker comparisons at the
-  same model/route/effort/root budget; full attempt and learning costs included.
-- [ ] Heldout policy promotion evidence and rollback exercised. Background learning
-  remains off until the accepted quality and economic gates pass.
+- [x] Headless component/API fixtures: Goal controls and ticket activation, composer
+  metadata and recovery, Standard/Agent-managed save/redraw, Simple/Advanced,
+  built-in/read-only protection and worker result/run doorways at desktop/phone sizes.
+- [x] Persisted contract tests and the [thirteen-case acceptance map](2026-10-07-goals-context-delivery.md#acceptance-map)
+  identify structural coverage and its remaining empirical limits separately.
+- [x] Frozen resettable task fixtures with independent outcomes and source receipts.
+- [x] Finite provider allowance, serialized-request instrumentation and unknown-usage
+  stopping behavior. Both initial live observations failed before a usable comparison.
+- [x] Synthetic heldout rejection, promotion revalidation and rollback exercised;
+  background learning remains off.
+- [ ] Full authenticated Task Details/browser-form/login/restart journeys and
+  live-model ordinary chat, unrelated-question and long-work completion benchmarks.
+- [ ] Completed paired Standard/Agent-managed and direct/worker comparisons at the
+  same model/route/effort/root allowance, including actual cache and full attempt costs.
+- [ ] Policy trained and promoted from real-provider heldout quality/economic evidence.
 
 No quality improvement, measured savings, deployment or live-provider success is
 claimed by this checklist. The orchestrator owns integration and final PR delivery.
@@ -147,8 +152,7 @@ and the final source freeze are recorded below. No verification services remaine
 from that baseline.
 The Mac performed source edits and Git operations only.
 
-The unchecked cross-tranche items above remain the orchestrator's integrated
-acceptance audit. No worktree-local artifact is the sole record of browser proof:
+The evidence tiers above remain the orchestrator's integrated acceptance audit. No worktree-local artifact is the sole record of browser proof:
 the sixteen screenshots are committed. Learning remains disabled; synthetic
 policy database receipts prove gates and rollback, not provider quality or costs.
 
