@@ -1,3 +1,4 @@
+import { inheritRunContextFields } from './run-continuation-context.js'
 import { admitGoalResume } from './goal-resume.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
@@ -215,26 +216,10 @@ export const resumeSuspendedRun = async (
 
   const continuation = await tx.run.create({
     data: {
+      ...inheritRunContextFields(run, input.runId),
       ...goalBinding,
-      goalBudgetRootRunId: goalBinding.goalBudgetRootRunId ?? run.goalBudgetRootRunId,
       agentId: run.agentId,
-      contextStrategy: run.contextStrategy,
-      contextPolicyRevision: run.contextPolicyRevision,
       continuationOfRunId: input.runId,
-      outcomeJobId: run.outcomeJobId,
-      outcomeProfileRevisionId: run.outcomeProfileRevisionId,
-      outcomeModelProvider: run.outcomeModelProvider,
-      outcomeModel: run.outcomeModel,
-      modelSubscriptionId: run.modelSubscriptionId,
-      modelSubscriptionEpoch: run.modelSubscriptionEpoch,
-      modelFundingVersion: run.modelFundingVersion,
-      modelSubscriptionModel: run.modelSubscriptionModel,
-      localInferenceBindingId: run.localInferenceBindingId,
-      localInferenceBindingRevision: run.localInferenceBindingRevision,
-      localInferenceHostEpoch: run.localInferenceHostEpoch,
-      localInferenceHostId: run.localInferenceHostId,
-      localInferenceModelDigest: run.localInferenceModelDigest,
-      modelContextWindowTokens: run.modelContextWindowTokens,
       ...(run.delegationRootRunId ? {
         delegationRootRunId: run.delegationRootRunId,
         delegationInvocationId: run.delegationInvocationId,

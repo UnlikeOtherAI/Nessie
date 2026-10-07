@@ -1,4 +1,5 @@
 import { prepareContinuationBrowserSessions } from '../browser-cloud/continuation-sessions.js'
+import { genericWorkerOperationIds } from '../generic-worker-assignment.js'
 import { privateTodoRecallScopeForTools, stampAgentTodoRead } from './agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
 import type { RunExecutionSetup } from './run-setup-contract.js'
@@ -88,8 +89,9 @@ export const prepareRunExecution = async (
   },
 ): Promise<RunExecutionSetup> => {
   await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
-  const { allowedBuiltinIds: allowedToolIds, selectedOperationIds } =
+  const { allowedBuiltinIds: admittedToolIds, selectedOperationIds } =
     await loadToolSelection(deps.prisma, context)
+  const allowedToolIds = genericWorkerOperationIds(context.workerAssignment ?? null, admittedToolIds)
 
   const agentRecord = await deps.prisma.agent.findUnique({
     where: { id: context.agent.id },
@@ -166,7 +168,7 @@ export const prepareRunExecution = async (
   const todoScope = resolveRunAgentTodoScope(context, payload.actorContext)
   const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
 
-  const { allowedIds: resolvedToolIds } = resolveAgentTools(
+  const { allowedIds: resolvedAllowedIds } = resolveAgentTools(
     allowedToolIds,
     BUILTIN_TOOL_DEFINITIONS,
     toolPolicy,
@@ -200,6 +202,7 @@ export const prepareRunExecution = async (
     },
   )
 
+  const resolvedToolIds = genericWorkerOperationIds(context.workerAssignment ?? null, resolvedAllowedIds)
   // A spawned child shares its parent's documents home. The PA is
   // system-managed and writes personal artifacts to its user's My Docs, so it
   // has no agent home at all.

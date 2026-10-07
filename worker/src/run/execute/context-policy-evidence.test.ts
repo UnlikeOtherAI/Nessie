@@ -61,3 +61,22 @@ test('a missing provider charge cannot silently become a tariff or unpriced succ
   await assert.rejects(readPolicyRunEvidence(fixture(), actor, 'root', receipt,
     { ...config, currency: null, measurementMode: 'unpriced', billingBasis: 'quota_tokens' }), /Priced route/)
 })
+
+test('a frozen auxiliary route admits only its server purpose and still counts its bill', async () => {
+  const auxiliary = { provider: 'kimi', model: 'small', reasoningEffort: 'low', protocol: 'messages' as const }
+  const frozen = { ...config, auxiliaryRoutes: { utility: auxiliary } }
+  const metadata = { ...row.metadata, utilityPurpose: 'utility', providerWire: {
+    ...wire, model: auxiliary.model, reasoningEffort: auxiliary.reasoningEffort } }
+  const evidence = await readPolicyRunEvidence(fixture({ model: auxiliary.model, metadata }), actor,
+    'root', receipt, frozen)
+  assert.equal(evidence.costCents, 2)
+  await assert.rejects(readPolicyRunEvidence(fixture({ model: auxiliary.model,
+    metadata: { ...metadata, utilityPurpose: undefined } }), actor, 'root', receipt, frozen), /route/)
+  await assert.rejects(readPolicyRunEvidence(fixture({ model: auxiliary.model,
+    metadata: { ...metadata, utilityPurpose: 'reviewer' } }), actor, 'root', receipt, frozen), /route/)
+  await assert.rejects(readPolicyRunEvidence(fixture({ model: auxiliary.model,
+    metadata: { ...metadata, utilityPurpose: 'invented' } }), actor, 'root', receipt, frozen))
+  await assert.rejects(readPolicyRunEvidence(fixture({ model: auxiliary.model,
+    metadata: { ...metadata, providerWire: { ...metadata.providerWire, reasoningEffort: 'high' } } }),
+  actor, 'root', receipt, frozen), /route/)
+})

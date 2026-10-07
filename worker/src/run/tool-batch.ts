@@ -15,6 +15,8 @@ export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
   | { appConnectionRequestId: string } | { workerAssignmentId: string }
 
 export type ExecutedToolResult = {
+  /** Available originals are transient until the canonical context evidence wrapper commits and strips them. */
+  originalOutputs?: string[]
   evidenceRef?: string
   acknowledgeDelivery?: () => void
   connectorUsage?: ConnectorUsage

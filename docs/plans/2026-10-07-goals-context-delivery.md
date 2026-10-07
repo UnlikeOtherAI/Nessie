@@ -113,7 +113,8 @@ Commits `ba2117b71` and `e68113cdb` wire checkpoint resume, protected input
 admission, the compaction invocation sink and raw result retention; the latter
 keeps the returned evidence reference in the model-visible tool exchange.
 `be8a7211e` adds a regression for a result larger than 40 KB, including retrieval
-of its complete retained content. These latest regressions have not passed yet.
+of its complete retained content. The isolated context and complete retained-content
+regressions passed on Windows at `4684542e7`.
 
 Headless Windows specialist-team UI verification passed at `617f94368` using
 the existing mock API fixture: task/partial/capability-wait rows, exact run
@@ -125,13 +126,23 @@ and [desktop](2026-10-07-goals-context-evidence/generic-workers/generic-worker-r
 and [phone](2026-10-07-goals-context-evidence/generic-workers/generic-worker-receipts-phone.png)
 screenshots record that fixture tier. Both screenshots were visually inspected.
 
-A Windows Turbo build and focused database run is in progress at `2feb59ebd`
-against the dedicated migrated `nessie_generic_workers_sol` database.
-The pipeline test drives the actual queue and tool dispatch to create a reminder
-and validates the exact worker receipt and parent return. Until it passes,
-this is an implemented test, not queue/effect proof. Live local/subscription
-execution, browser login/clarification/session resume, whole-task model quality
-and deployment are also unverified at this checkpoint.
+Windows worker builds passed at `95c954368` and `4684542e7`; the latter focused
+DB gate passed 48 cases with no skips and two fixture failures. Those fixtures
+have been corrected and strengthened: the real queue pipeline edits the child
+model after admission, checks discovery scope, creates one persisted reminder,
+validates platform usage and returns the exact worker receipt to its parent.
+The generic login fixture now invokes canonical card suspension before checking
+its exact physical waiter. Existing browser session transfer, source denial,
+secret-entry, cancellation and canonical technical-budget fixtures passed.
+The shared catalogue purpose/bounded loading gate passed 21 cases at `f874de17b`.
+
+Production model restoration and capability-scoped discovery hooks were restored
+in `7b5f8ef6d`; cloud funding admission pins the inherited route in `a41c40721`.
+Every utility call labels its actual purpose before ledger writes. Continuations
+reuse one technical/context projection, without copying identity or credentials.
+The expanded latest Windows gate is pending; these source changes are not final
+queue/effect proof yet. Live local/subscription providers, live Browserbase login,
+whole-task model quality and deployment remain unverified by this worker tranche.
 
 Deep.agent [PR 9](https://github.com/UnlikeOtherAI/deep.agent/pull/9) merged as
 `da9a2cb7df3fc92cc000d5cfdaa9d90e4111405b`. The tested dependency revision is
