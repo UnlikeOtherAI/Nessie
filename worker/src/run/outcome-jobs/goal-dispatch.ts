@@ -37,8 +37,7 @@ export const settleGoalTurn = async (prisma: PrismaClient, payload: RunExecuteJo
       stateChanged: false, // Explicit waits and dispatched tools are the structural progress receipts.
       registeredWait: Boolean(goal.suspension) || awaitingHelpers })
     await writeGoalMetadata(tx, owner, next, row.goalRevision)
-    if (!awaitingHelpers && !run.delegationAwaitingResults
-      && goalView(owner, row.status, next).state === 'active') await enqueueGoalDispatch(tx, {
+    if (!awaitingHelpers && goalView(owner, row.status, next).state === 'active') await enqueueGoalDispatch(tx, {
       owner, metadata: next, actorContext: payload.actorContext, sourceRunId: run.id,
     })
   })
@@ -83,7 +82,7 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
     const goal = parseGoalMetadata(row.goalMetadata)
     if (!goal || row.goalRevision !== input.revision || goal.cursor !== input.cursor
       || goalView(input.owner, row.status, goal).state !== 'active') return null
-    if (source.delegationAwaitingResults || await goalHasPendingHelpers(tx, goal.budgetRootRunId)) return null
+    if (await goalHasPendingHelpers(tx, goal.budgetRootRunId)) return null
     const checkpoint = await tx.runCheckpoint.findUnique({ where: { runId: source.id },
       select: { id: true, consumedByRunId: true } })
     if (checkpoint?.consumedByRunId) return null
