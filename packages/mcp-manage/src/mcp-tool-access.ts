@@ -14,7 +14,7 @@ export type McpRunScopeContext = {
   channelId: string
   teamId: string | null
   projectId: string | null
-  /** When present, requester entitlements replace ambient session scope. */
+  /** Live requester entitlements inside the selected run team. */
   accessibleTeamIds?: readonly string[]
   accessibleProjectIds?: readonly string[]
   accessibleChannelIds?: readonly string[]
@@ -27,6 +27,8 @@ export const buildMcpRunScopeContext = (
   runtimeContext: {
     agentKind: 'personal_assistant' | 'shared'
     channelId: string
+    /** Run channel's owning team, including system homes; never an ambient system team. */
+    selectedTeamId?: string | null
     isPersonalAssistantPresence?: boolean
   },
 ): McpRunScopeContext => ({
@@ -36,12 +38,13 @@ export const buildMcpRunScopeContext = (
     ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null),
   channelId: runtimeContext.channelId,
   isPersonalAssistantPresence: runtimeContext.isPersonalAssistantPresence === true,
-  teamId: actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null,
+  teamId: runtimeContext.selectedTeamId !== undefined ? runtimeContext.selectedTeamId
+    : actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null,
   projectId: actorContext.tenant.projectId ?? null,
 })
 
 /**
- * The live requester's reachable scopes, independent of the PA system DM.
+ * The live requester's reachable scopes inside the run channel's owning team.
  *
  * Team reach is UOA's, read live from `/org/me` exactly as the run's
  * disclosure viewer reads it (`resolveDisclosureViewer`), because the reply a
@@ -71,12 +74,14 @@ export const loadMcpRunScopeContext = async (
   }, entitlementDeps)
   if (entitlements.kind === 'denied') return { ...base, authorizedOrganization: false,
     accessibleTeamIds: [], accessibleProjectIds: [], accessibleChannelIds: [] }
-  const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId)
+  const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId, base.teamId)
+  const teams = entitlements.kind === 'uoa' ? [...entitlements.teamIds] : access.teamIds
+  const inSelectedTeam = base.teamId !== null && teams.includes(base.teamId)
   return { ...base,
     authorizedOrganization: access.role !== null,
-    accessibleTeamIds: entitlements.kind === 'uoa' ? [...entitlements.teamIds] : access.teamIds,
-    accessibleProjectIds: access.projectIds,
-    accessibleChannelIds: access.channelIds,
+    accessibleTeamIds: teams.filter(teamId => teamId === base.teamId),
+    accessibleProjectIds: inSelectedTeam ? access.projectIds : [],
+    accessibleChannelIds: inSelectedTeam ? access.channelIds : [],
   }
 }
 
@@ -93,7 +98,7 @@ const scopeMatchesRun = (
     case 'project':
       return ctx.accessibleProjectIds?.includes(scopeId) ?? false
     case 'team':
-      return ctx.accessibleTeamIds?.includes(scopeId) ?? false
+      return ctx.teamId === scopeId && (ctx.accessibleTeamIds?.includes(scopeId) ?? false)
     case 'channel':
       return ctx.accessibleChannelIds?.includes(scopeId) ?? false
     case 'user':

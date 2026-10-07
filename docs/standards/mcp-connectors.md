@@ -65,6 +65,11 @@ file is the rule**.
   never creates a grant. The focused worker gate is `test:app-recovery` through
   Turbo with `DATABASE_URL` exported; it includes personal destination changes,
   source-author refusals and the existing managed DeepWater private boundary.
+  Run setup supplies the channel's owning team, including system homes. Live
+  requester memberships are intersected with that team; project and channel
+  memberships use the canonical owning-team predicates. Being a member of
+  several teams never exposes a sibling team's connector in this run. A
+  person's user-scoped connection still follows its requester as before.
   External-agent products (e.g. DeepSignal) run as a per-user DM channel with
   `Agent.executionMode = external_mcp` — turns proxy straight to the product's
   MCP endpoint with **no Nessie inference**. Load-bearing invariants: the
