@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { DEFAULT_GOAL_LIMITS, initializeRootBudget } from '@nessie/team-admin'
 
 import { startRoomHarness, type Room, type RoomHarness } from './room-run-harness.js'
 import { runDatabaseTest } from './support.js'
@@ -38,6 +39,7 @@ const seedStoppedRun = async (
   const run = await prisma.run.create({
     data: {
       agentId,
+      contextStrategy: 'standard', contextPolicyRevision: 'standard:1',
       finishedAt: new Date(),
       replyPlacement: 'channel',
       status: 'completed',
@@ -45,6 +47,10 @@ const seedStoppedRun = async (
       triggerMessageId: asked.id,
     },
   })
+  // The stopped worker already admitted its policy and known fixture usage.
+  // A bare checkpoint is not evidence for a fresh zero root allowance.
+  await initializeRootBudget(prisma, { rootRunId: run.id, initialLimits: DEFAULT_GOAL_LIMITS,
+    initialUsage: { tokens: 100, calls: 1, toolCalls: 1, activeMs: 10 } })
   const task = await prisma.task.create({
     data: { agentId, organizationId: s.organizationId, projectId: s.projectId, runId: run.id, title: 'vendors' },
   })
