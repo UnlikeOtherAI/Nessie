@@ -155,7 +155,8 @@ const boundedTailLimit = (requested: number | undefined): number => {
   if (requested === undefined || !Number.isFinite(requested) || requested < 1) {
     return DEFAULT_THREAD_TAIL_LIMIT
   }
-  return Math.min(DEFAULT_THREAD_TAIL_LIMIT, Math.floor(requested))
+  // The trigger and the reply each need a reserved place when both exist.
+  return Math.min(DEFAULT_THREAD_TAIL_LIMIT, Math.max(2, Math.floor(requested)))
 }
 
 const buildTaskDescription = (run: ConsolidationRunContext): string => {
@@ -298,19 +299,24 @@ export const loadThreadTail = async (
   // conservative choice is not to create it. See
   // docs/plans/2026-08-11-disclosure-boundaries-build.md.
   const result = await config.pool.query(
-    `SELECT id, role::text, content, user_id, agent_id, on_behalf_of_user_id,
-            client_message_id, metadata, created_at
-     FROM messages m
-     WHERE thread_id = $1::uuid
-       AND deleted_at IS NULL
-       AND (created_at <= COALESCE($2::timestamptz, now())
-         OR client_message_id = $4)
-       AND NOT EXISTS (
-         SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = m.id
-       )
-     ORDER BY created_at DESC, id DESC
-     LIMIT $3`,
-    [run.thread_id, run.finished_at, limit, `run-reply:${run.run_id}`],
+    `WITH tail AS (
+       SELECT id, role::text, content, user_id, agent_id, on_behalf_of_user_id,
+              client_message_id, metadata, created_at
+       FROM messages m
+       WHERE thread_id = $1::uuid
+         AND deleted_at IS NULL
+         AND (created_at <= COALESCE($2::timestamptz, now())
+           OR client_message_id = $4 OR id = $5::uuid)
+         AND NOT EXISTS (
+           SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = m.id
+         )
+       ORDER BY COALESCE(client_message_id = $4, false) DESC,
+                COALESCE(id = $5::uuid, false) DESC, created_at DESC, id DESC
+       LIMIT $3
+     )
+     SELECT * FROM tail ORDER BY created_at ASC, id ASC`,
+    [run.thread_id, run.finished_at, boundedTailLimit(limit),
+      `run-reply:${run.run_id}`, run.trigger_message_id],
   )
 
   return attachConsolidationDisclosureSources(
@@ -318,7 +324,7 @@ export const loadThreadTail = async (
     {
       channelId: run.channel_id,
       channelVisibility: run.channel_visibility ?? null,
-      messages: (result.rows as ConsolidationThreadMessage[]).reverse(),
+      messages: result.rows as ConsolidationThreadMessage[],
     },
   )
 }

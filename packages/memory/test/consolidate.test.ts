@@ -222,9 +222,17 @@ runDatabaseTest('consolidation reads the exact committed reply after the run cut
       client_message_id text, metadata jsonb, created_at timestamptz NOT NULL,
       deleted_at timestamptz)`)
     await pool.query('CREATE TEMP TABLE message_basis_scopes (message_id uuid NOT NULL)')
+    const fillerRows = Array.from({ length: 14 }, (_, index) => ({
+      id: `00000000-0000-4000-8000-0000000000${String(index + 20).padStart(2, '0')}`,
+      key: null,
+      content: `Earlier context ${index + 1}`,
+      at: `2026-05-31T09:59:${String(index + 1).padStart(2, '0')}.000Z`,
+      deleted: null,
+    }))
     for (const row of [
       { id: messages[0]!.id, key: null, content: 'Earlier request', at: '2026-05-31T09:58:00.000Z', deleted: null },
       { id: messages[1]!.id, key: 'run-reply:prior-run', content: 'Earlier answer', at: '2026-05-31T09:59:00.000Z', deleted: null },
+      ...fillerRows,
       { id: '00000000-0000-4000-8000-000000000014', key: `run-reply:${SOURCE_RUN_ID}`,
         content: 'This run’s answer', at: '2026-05-31T10:00:01.000Z', deleted: null },
       { id: OTHER_MESSAGE_ID, key: null, content: 'Later unrelated answer',
@@ -233,15 +241,19 @@ runDatabaseTest('consolidation reads the exact committed reply after the run cut
         at: '2026-05-31T09:59:30.000Z', deleted: '2026-05-31T10:00:03.000Z' },
     ]) {
       await pool.query(`INSERT INTO messages
-        (id, thread_id, role, content, agent_id, client_message_id, created_at, deleted_at)
-        VALUES ($1::uuid, $2::uuid, 'assistant', $3, $4::uuid, $5, $6::timestamptz, $7::timestamptz)`,
-      [row.id, THREAD_ID, row.content, PA_AGENT_ID, row.key, row.at, row.deleted])
+        (id, thread_id, role, content, agent_id, user_id, client_message_id, created_at, deleted_at)
+        VALUES ($1::uuid, $2::uuid, $3, $4, $5::uuid, $6::uuid, $7, $8::timestamptz, $9::timestamptz)`,
+      [row.id, THREAD_ID, row.id === messages[0]!.id ? 'user' : 'assistant', row.content,
+        row.id === messages[0]!.id ? null : PA_AGENT_ID,
+        row.id === messages[0]!.id ? USER_ID : null, row.key, row.at, row.deleted])
     }
     const tail = await loadThreadTail(runContext, 12, { pool })
-    assert.deepEqual(tail.map((message) => message.content),
-      ['Earlier request', 'Earlier answer', 'This run’s answer'])
+    assert.equal(tail.length, 12)
+    assert.ok(tail.some((message) => message.id === messages[0]!.id))
+    assert.ok(tail.some((message) => message.content === 'This run’s answer'))
+    assert.ok(!tail.some((message) => message.id === OTHER_MESSAGE_ID || message.id === DELETED_MESSAGE_ID))
     assert.deepEqual(selectConsolidationCandidates(runContext, tail, [])[0]?.sourceMessageIds,
-      ['00000000-0000-4000-8000-000000000014'])
+      [messages[0]!.id, '00000000-0000-4000-8000-000000000014'])
   } finally {
     await pool.end()
   }
@@ -258,7 +270,7 @@ test('captures in the PA channel, stamped with the home’s team, while billing 
 
     if (sql.includes('FROM messages')) {
       return {
-        rows: [...messages].reverse() as unknown as Record<string, unknown>[],
+        rows: [...messages] as unknown as Record<string, unknown>[],
       }
     }
 
