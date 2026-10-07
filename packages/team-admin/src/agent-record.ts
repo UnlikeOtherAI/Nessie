@@ -305,6 +305,7 @@ export const mapAgentRecord = (agent: {
     | 'waiting_approval'
     | 'waiting_input'
   systemPrompt: string | null
+  contextStrategy?: string
   runLimits?: unknown
   defaultRunCreditCap?: { toString(): string } | null
   todosEnabled: boolean
@@ -365,6 +366,7 @@ export const mapAgentRecord = (agent: {
     modelSubscriptionId: agent.modelSubscriptionId ?? undefined,
     localInferenceBindingId: agent.localInferenceBindingId ?? undefined,
     effort: agent.effort,
+    contextStrategy: agent.systemManaged || agent.contextStrategy !== 'agent_managed' ? 'standard' : 'agent_managed',
     defaultRunCreditCap: agent.defaultRunCreditCap?.toString() ?? null,
     todosEnabled: agent.todosEnabled,
     // Read back through the curated list: a row written before a voice was

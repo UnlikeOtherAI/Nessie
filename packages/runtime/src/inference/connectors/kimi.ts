@@ -1,3 +1,4 @@
+import { serializeProviderWire } from './provider-wire.js'
 import { fetchKimiModelList, kimiModelCapacity } from './kimi-model-catalog.js'
 import type {
   ModelCapabilitySnapshot,
@@ -88,10 +89,11 @@ export const createKimiConnector = (
     body: Record<string, unknown>,
     requestHeaders?: Record<string, string>,
     signal?: AbortSignal,
+    invocation?: ProviderInvocationRequest,
   ): Promise<Response> => {
     const path = ledgerRouted ? '/messages' : '/v1/messages'
     const response = await fetch(`${baseUrl}${path}`, {
-      body: JSON.stringify(body),
+      body: invocation ? serializeProviderWire(invocation, body, 'messages') : JSON.stringify(body),
       headers: { ...requestHeaders, ...headers },
       method: 'POST',
       signal,
@@ -164,7 +166,7 @@ export const createKimiConnector = (
           model,
           ...thinkingForRequest(model, request, true),
           temperature: request.temperature,
-        }, request.requestHeaders, request.signal)
+        }, request.requestHeaders, request.signal, request)
 
         const parsed = (await response.json()) as AnthropicMessagesResponse
         const rawText = (parsed.content ?? [])
@@ -232,7 +234,7 @@ export const createKimiConnector = (
           stream: true,
           ...thinkingForRequest(model, request, false),
           temperature: request.temperature,
-        }, request.requestHeaders, request.signal)
+        }, request.requestHeaders, request.signal, request)
 
         const stream = collectAnthropicStream(response)
         let next = await stream.next()

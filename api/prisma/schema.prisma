@@ -3688,6 +3688,7 @@ model Agent {
   // only by the deployment backstop. `effort` no longer implies spend caps —
   // see docs/plans/2026-08-05-run-budgets-context-and-research-routing.md.
   runLimits                      Json?                           @map("run_limits")
+  contextStrategy                String                          @default("standard") @map("context_strategy")
   /// Customer-selected default financial ceiling for each newly admitted run.
   /// Frozen into the held queue intent at admission; technical runLimits stay private.
   defaultRunCreditCap            Decimal?                        @map("default_run_credit_cap") @db.Decimal(20, 6)
@@ -4272,6 +4273,12 @@ model Run {
   goalRevision Int? @map("goal_revision")
   goalBudgetRootRunId String? @map("goal_budget_root_run_id") @db.Uuid
   goalBudgetState Json? @map("goal_budget_state")
+  // Immutable working-context strategy and policy pins; a checkpoint keeps these.
+  contextStrategy                     String?                         @map("context_strategy")
+  contextPolicyRevision               String?                         @map("context_policy_revision")
+  contextViewRevision                 Int                             @default(0) @map("context_view_revision")
+  contextView                         Json?                           @map("context_view")
+  contextEvidence                     RunContextEvidence[]
   // Pinned classifier instructions survive restart and queue replay.
   promptOverride String? @map("prompt_override")
   id                                  String                          @id @default(uuid()) @db.Uuid
@@ -4672,6 +4679,22 @@ model RunBillingOrigin {
 // claims the checkpoint via the race-safe conditional update on
 // `consumedByRunId` (set-once); see
 // docs/plans/2026-08-05-run-budgets-context-and-research-routing.md §5.
+/// Run-owned evidence is machine-readable retained output, never implicit model context.
+model RunContextEvidence {
+  id          String   @id @default(uuid()) @db.Uuid
+  runId       String   @map("run_id") @db.Uuid
+  contentHash String   @map("content_hash")
+  bytes       Int
+  metadataBytes Int @default(0) @map("metadata_bytes")
+  payload     Bytes
+  sources     Json
+  createdAt   DateTime @default(now()) @map("created_at")
+  run         Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, contentHash])
+  @@map("run_context_evidence")
+}
+
 model RunCheckpoint {
   id                 String                          @id @default(uuid()) @db.Uuid
   organizationId     String                          @map("organization_id") @db.Uuid
@@ -4704,6 +4727,8 @@ model RunCheckpoint {
   // the row carries only crash state; a later budget stop or suspension
   // overwrites `reason`/`note` in place and the row becomes continuable.
   crashState         Json?                           @map("crash_state")
+  // Lossless gzip for states above the inline JSON budget; same row and fence.
+  crashStateArchive  Bytes?                          @map("crash_state_archive")
   // The `runs.executor_token` held by the executor that wrote `crashState`.
   // Every write above is conditional on the run STILL carrying this token, so a
   // fenced-out executor's checkpoint write matches zero rows instead of
