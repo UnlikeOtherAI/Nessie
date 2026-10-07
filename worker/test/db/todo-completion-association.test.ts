@@ -22,7 +22,10 @@ const withFixture = async (
   try {
     await work(await seedFixture(prisma, organizationId, userId, personal))
   } finally {
-    await prisma.queueJob.deleteMany({ where: { organizationId } })
+    const runs = await prisma.run.findMany({ where: { agent: { organizationId } }, select: { id: true } })
+    await prisma.queueJob.deleteMany({ where: {
+      idempotencyKey: { in: runs.map(({ id }) => `run-completion-followup:${id}`) },
+    } })
     await prisma.organization.deleteMany({ where: { id: organizationId } })
     await prisma.user.deleteMany({ where: { id: userId } })
     await prisma.$disconnect()
