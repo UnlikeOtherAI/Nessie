@@ -1,4 +1,5 @@
 import type { ConnectorUsage, ProviderToolCall } from '@nessie/runtime'
+import type { WorkerEvidenceReceipt } from './tool-types.js'
 import { circuitBreakerKey, ToolCircuitBreaker } from './circuit-breaker.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
 import type { ToolImageRef } from './tool-images.js'
@@ -15,6 +16,7 @@ export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
   | { appConnectionRequestId: string } | { workerAssignmentId: string }
 
 export type ExecutedToolResult = {
+  workerEvidence?: WorkerEvidenceReceipt
   /** Available originals are transient until the canonical context evidence wrapper commits and strips them. */
   originalOutputs?: string[]
   evidenceRef?: string

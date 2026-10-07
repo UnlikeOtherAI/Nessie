@@ -254,6 +254,8 @@ test('isolated worker retains full tool evidence and transmits its reference aft
       retained.set(id, result.output)
       return { ...result, evidenceRef: `evidence:${id}` }
     },
+    evidenceReceipt: async () => ({ runId: 'root', contextKey: 'inline:fixture',
+      refs: ['evidence:large', 'evidence:read'], count: retained.size }),
     executeContextView: async () => ({ output: retained.get('large')!, success: true }),
     toolDescriptor: { toolName: 'context_view', description: 'Read isolated evidence.',
       inputSchema: { type: 'object', properties: {} } },
@@ -275,6 +277,8 @@ test('isolated worker retains full tool evidence and transmits its reference aft
     },
   })
   assert.equal(result.success, true)
+  assert.deepEqual(result.workerEvidence?.refs, ['evidence:large', 'evidence:read'])
+  assert.match(result.output, /workerEvidence/)
   assert.equal(retained.get('large'), raw)
   assert.equal(retained.get('read'), raw)
   assert.equal(admitted, 4)
