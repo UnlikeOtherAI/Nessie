@@ -264,11 +264,11 @@ still failed; no completed research result is claimed.
 | `kb_comment_reply` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L50) | NOT_RUN |
 | `kb_comment_resolve` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L69) | NOT_RUN |
 | `kb_comments_list` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L7) | NOT_RUN |
-| `kb_document_compose` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L191) | NOT_RUN |
+| `kb_document_compose` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L191) | PARTIAL — Willow run `6c7ddb89`, receipt `c7806f2c`, published page/version persisted; direct link 404, Documents preview unavailable |
 | `kb_document_edit` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L239) | NOT_RUN |
 | `kb_draft_write` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L130) | NOT_RUN |
 | `kb_file` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L284) | NOT_RUN |
-| `kb_list` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L99) | NOT_RUN |
+| `kb_list` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L99) | PASS — Willow run `6c7ddb89`, receipt `9f27b41e`, reachable private agent Documents space |
 | `kb_note_add` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L92) | NOT_RUN |
 | `kb_page_diff` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L78) | NOT_RUN |
 | `kb_page_read` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L45) | NOT_RUN |
@@ -341,8 +341,8 @@ still failed; no completed research result is claimed.
 | `change_detect` | web | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L86) | NOT_RUN |
 | `deep_water_run_update` | web | Explicit grant | [builtin-integration-tools.ts](../../packages/runtime/src/builtin-integration-tools.ts#L6) | NOT_RUN |
 | `http_fetch` | web | Default | [builtin-tools-sandboxed.ts](../../packages/runtime/src/builtin-tools-sandboxed.ts#L83) | NOT_RUN |
-| `web_fetch` | web | Default | [builtin-web-tools.ts](../../packages/runtime/src/builtin-web-tools.ts#L49) | NOT_RUN |
-| `web_search` | web | Default | [builtin-web-tools.ts](../../packages/runtime/src/builtin-web-tools.ts#L4) | NOT_RUN |
+| `web_fetch` | web | Default | [builtin-web-tools.ts](../../packages/runtime/src/builtin-web-tools.ts#L49) | PARTIAL — Willow run `6c7ddb89`, five successful receipts including `efc351f8`; one empty result, factual interpretation errors in report |
+| `web_search` | web | Default | [builtin-web-tools.ts](../../packages/runtime/src/builtin-web-tools.ts#L4) | PASS — Willow run `6c7ddb89`, three successful receipts starting `27e35242`; providers found without tool coaching; report accuracy separately partial |
 | `state_get` | workflows | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L10) | NOT_RUN |
 | `state_put` | workflows | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L32) | NOT_RUN |
 | `task_set_add_items` | workflows | Default | [builtin-task-set-tools.ts](../../packages/runtime/src/builtin-task-set-tools.ts#L121) | NOT_RUN |
