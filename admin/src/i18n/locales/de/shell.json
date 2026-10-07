@@ -207,7 +207,31 @@
         "customerRecords": "Kundendaten",
         "operationsUsage": "Operative Nutzung"
       },
-      "scopeLabel": "Bereich"
+      "scopeLabel": "Bereich",
+      "moreInSection": "Weitere in diesem Bereich",
+      "doorways": {
+        "billingTitle": "Abrechnung und Betrieb",
+        "billingDescription": "Wählen Sie persönliche Nutzung, Organisationsguthaben und Abrechnung oder Betriebsnutzung.",
+        "connectionsTitle": "Apps und Verbindungen",
+        "connectionsDescription": "Verwalten Sie verfügbare Apps, persönliche Konten und Unternehmensverbindungen.",
+        "preferencesTitle": "Profil und Kommunikation",
+        "preferencesDescription": "Aktualisieren Sie Ihr Profil und Ihre Kommunikationseinstellungen.",
+        "peopleTitle": "Personen und Organisation",
+        "peopleDescription": "Verwalten Sie Personen und die Organisationsstruktur.",
+        "clientsTitle": "Kundentools",
+        "clientsDescription": "Verwalten Sie verbundene Kanäle, gespeicherte Antworten und Kundendatensätze.",
+        "advancedTitle": "Erweiterte Werkzeuge",
+        "advancedDescription": "Öffnen Sie administrative Konfiguration und Systembetrieb."
+      },
+      "preferenceDescriptions": {
+        "notifications": "Wählen Sie, welche Neuigkeiten Nessie sendet.",
+        "status": "Legen Sie fest, welche Verfügbarkeit andere sehen."
+      },
+      "openDestination": "Diese Seite öffnen",
+      "preferenceRows": {
+        "notifications": "Benachrichtigungseinstellungen",
+        "status": "Statusnachrichtenoptionen"
+      }
     }
   },
   "search": {

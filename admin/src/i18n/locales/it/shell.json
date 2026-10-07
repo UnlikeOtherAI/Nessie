@@ -207,7 +207,31 @@
         "customerRecords": "Schede clienti",
         "operationsUsage": "Utilizzo operativo"
       },
-      "scopeLabel": "Ambito"
+      "scopeLabel": "Ambito",
+      "moreInSection": "Altro in quest’area",
+      "doorways": {
+        "billingTitle": "Fatturazione e operazioni",
+        "billingDescription": "Scegli l’utilizzo personale, i crediti e la fatturazione dell’organizzazione o l’utilizzo operativo.",
+        "connectionsTitle": "App e connessioni",
+        "connectionsDescription": "Gestisci le app disponibili, gli account personali e le connessioni aziendali.",
+        "preferencesTitle": "Profilo e comunicazioni",
+        "preferencesDescription": "Aggiorna il profilo e le preferenze di comunicazione.",
+        "peopleTitle": "Persone e organizzazione",
+        "peopleDescription": "Gestisci le persone e la struttura dell’organizzazione.",
+        "clientsTitle": "Strumenti per i clienti",
+        "clientsDescription": "Gestisci i canali collegati, le risposte salvate e i record cliente.",
+        "advancedTitle": "Strumenti avanzati",
+        "advancedDescription": "Apri la configurazione amministrativa e le operazioni di sistema."
+      },
+      "preferenceDescriptions": {
+        "notifications": "Scegli quali aggiornamenti ricevere da Nessie.",
+        "status": "Imposta la disponibilità visibile alle altre persone."
+      },
+      "openDestination": "Apri questa pagina",
+      "preferenceRows": {
+        "notifications": "Preferenze di notifica",
+        "status": "Opzioni del messaggio di stato"
+      }
     }
   },
   "search": {

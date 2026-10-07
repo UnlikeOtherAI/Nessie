@@ -236,7 +236,7 @@ export const ModelsHome = ({
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} rail={rail} wide={help.wide}>
       <ScreenHeader leading={<PageIcon name="aiModels" />} title={pagesT('adminPages.models')} />
-      <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
+      <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5">
         {/* Below the header's rule, like every page: the sentence that says what this is, then the strip,
             with the help icon at the strip's right end once the rail is closed. */}
         <div className="mb-6 grid gap-3">

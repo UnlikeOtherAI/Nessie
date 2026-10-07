@@ -207,7 +207,31 @@
         "customerRecords": "Customer records",
         "operationsUsage": "Operations usage"
       },
-      "scopeLabel": "Scope"
+      "scopeLabel": "Scope",
+      "moreInSection": "More in this area",
+      "doorways": {
+        "billingTitle": "Billing and operations",
+        "billingDescription": "Choose personal usage, organisation credits and billing, or operational usage.",
+        "connectionsTitle": "Apps and connections",
+        "connectionsDescription": "Manage available apps, personal accounts, and company connections.",
+        "preferencesTitle": "Profile and communication",
+        "preferencesDescription": "Update your profile and communication preferences.",
+        "peopleTitle": "People and organisation",
+        "peopleDescription": "Manage people and organisation structure.",
+        "clientsTitle": "Client tools",
+        "clientsDescription": "Manage connected channels, saved replies, and customer records.",
+        "advancedTitle": "Advanced tools",
+        "advancedDescription": "Open administrative configuration and system operations."
+      },
+      "preferenceDescriptions": {
+        "notifications": "Choose which updates Nessie sends you.",
+        "status": "Set the availability shown to other people."
+      },
+      "openDestination": "Open this page",
+      "preferenceRows": {
+        "notifications": "Notification preferences",
+        "status": "Status message options"
+      }
     }
   },
   "search": {

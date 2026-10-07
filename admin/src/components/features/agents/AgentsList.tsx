@@ -1,7 +1,7 @@
 import { PageFooter } from '../../shared/PageBody'
 
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAgentList, useStartAgentConversation } from '../../../facades/agents/hooks'
 import { useDeleteAgent } from '../../../facades/agents/mutations'
@@ -15,20 +15,16 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { useToasts } from '../../../providers/ToastProvider'
-import { AGENT_STORE_PATH } from '../agent-store/agent-store-view'
 import { AgentsTable } from './AgentsTable'
 import { AGENT_LIST_TABS } from './agents-list-tabs'
 import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
 import { conversationPath } from './conversations/AgentConversationList'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
-import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
+import { AdminSectionLinks } from '../../shared/AdminSectionLinks'
 
 export const AgentsList = () => {
   const { t } = useTranslation('agents')
   const { t: commonT } = useTranslation('common')
-  const { t: storeT } = useTranslation('agentStore')
-  const { t: triggersT } = useTranslation('triggers')
-  const { t: shellT } = useTranslation('shell')
   const navigate = useNavigate()
   const { token } = useAuthSession()
   const [initialState] = useState(loadAgentsListState)
@@ -113,7 +109,7 @@ export const AgentsList = () => {
       />
 
       <div
-        className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)]"
+        className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0"
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
@@ -130,27 +126,8 @@ export const AgentsList = () => {
             onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
             token={token}
           />
-          <div className="mt-8 grid gap-7">
-            <SettingsGroup
-              description={shellT('adminNav.adminNavigation.agentsHome.storeDescription')}
-              title={storeT('store.title')}
-            >
-              <SettingsRow title={storeT('store.search')}>
-              <Link className="admin-button admin-button-secondary" to={AGENT_STORE_PATH}>
-                {storeT('store.browse')}
-              </Link>
-              </SettingsRow>
-            </SettingsGroup>
-            <SettingsGroup
-              description={shellT('adminNav.adminNavigation.agentsHome.automationsDescription')}
-              title={triggersT('automations.title')}
-            >
-              <SettingsRow title={triggersT('automations.tabs.triggers')}>
-              <Link className="admin-button admin-button-secondary" to="/admin/automations">
-                {commonT('open')}
-              </Link>
-              </SettingsRow>
-            </SettingsGroup>
+          <div className="mt-8">
+            <AdminSectionLinks pathname="/admin/agents" />
           </div>
         </div>
       </div>

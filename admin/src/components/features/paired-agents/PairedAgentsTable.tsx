@@ -92,7 +92,7 @@ export const PairedAgentsTable = ({
     },
     {
       key: 'revoke',
-      header: pairedT('pairedAgents.revoke'),
+      header: t('pairedAgents.revoke'),
       headerSrOnly: true,
       width: '6rem',
       align: 'right',
@@ -125,7 +125,7 @@ export const PairedAgentsTable = ({
       rows={credentials}
       rowKey={(credential) => credential.id}
       onRowClick={(credential) => onOpen(credential.id)}
-      rowActionLabel={(credential) => `${pairedT('pairedAgents.open')} ${credential.label}`}
+      rowActionLabel={(credential) => `${t('pairedAgents.open')} ${credential.label}`}
     />
   )
 }

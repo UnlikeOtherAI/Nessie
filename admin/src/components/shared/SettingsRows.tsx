@@ -8,7 +8,7 @@ export const SettingsGroup = ({
 }: {
   children: ReactNode
   description?: ReactNode
-  title: string
+  title: ReactNode
 }) => (
   <section className="settings-group">
     <div className="settings-group-heading">
@@ -28,7 +28,7 @@ export const SettingsRow = ({
   children: ReactNode
   description?: ReactNode
   layout?: 'responsive' | 'compact-action'
-  title: string
+  title: ReactNode
 }) => (
   <div className={`settings-row${layout === 'compact-action' ? ' settings-row-compact-action' : ''}`}>
     <div className="settings-row-copy">

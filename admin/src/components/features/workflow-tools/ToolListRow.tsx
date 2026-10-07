@@ -7,12 +7,15 @@ import { ToolTransportPill } from '../../shared/ToolTransportPill'
 export const ToolListRow = ({ tool }: { tool: McpToolRegistryRecord }) => {
   return (
     <div className="min-w-0">
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="min-w-0 truncate text-sm font-medium text-[color:var(--tx)]">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <span className="min-w-0 break-words text-sm font-medium text-[color:var(--tx)]">
           {tool.label}
         </span>
         {tool.source !== 'builtin' ? <ToolBadge label={tool.source} source={tool.source} /> : null}
-        {tool.transport !== 'direct' ? <ToolTransportPill transport={tool.transport} /> : null}
+        {tool.transport !== 'direct'
+          && !(tool.source === 'executor' && tool.transport === 'executor')
+          ? <ToolTransportPill transport={tool.transport} />
+          : null}
         {tool.status !== 'active' ? <ToolPermissionPill status={tool.status} /> : null}
       </div>
       <div className="mt-0.5 flex min-w-0 items-baseline gap-2 text-xs text-[color:var(--tx3)]">

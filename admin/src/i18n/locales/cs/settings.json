@@ -20,7 +20,8 @@
     "session": "Relace",
     "sessionId": "ID relace",
     "issued": "Vydáno",
-    "autoRedirect": "Automatické přesměrování"
+    "autoRedirect": "Automatické přesměrování",
+    "detailsGroup": "Podrobnosti účtu"
   },
   "avatar": {
     "saveFailed": "Fotku se nepodařilo uložit",
@@ -107,7 +108,8 @@
     "unmuteFailed": "U konverzace {{name}} se nepodařilo zrušit ztlumení.",
     "budgetPushDescription": "Rozpočet dosáhne výstražné úrovně nebo v tomto období zastaví práci.",
     "mutedLoadFailed": "Ztlumené konverzace se nepodařilo načíst.",
-    "mutedLoading": "Načítání ztlumených konverzací…"
+    "mutedLoading": "Načítání ztlumených konverzací…",
+    "schedule": "Rozvrh"
   },
   "appearance": {
     "title": "Vzhled",

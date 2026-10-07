@@ -3533,39 +3533,6 @@ html[data-desktop-platform='linux'] #root {
   scrollbar-width: none;
 }
 
-/* Underline tabs name sections of a screen. The shared TabBar keeps their
-   measurement, keyboard behaviour and mobile collapse; only the visual role
-   changes from the segmented switch used for one data set. */
-.tabbar-underline {
-  gap: 24px;
-  overflow-x: auto;
-  border-radius: 0;
-  background: transparent;
-  padding: 0;
-}
-
-.tabbar-underline .tabbar-indicator {
-  display: none;
-}
-
-.tabbar.tabbar-underline .tabbar-item {
-  position: relative;
-  height: 40px;
-  padding: 0 1px;
-  border-radius: 0;
-  font-size: 14px;
-}
-
-.tabbar-underline .tabbar-item[aria-selected='true']::after {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  background: var(--accent);
-  content: '';
-}
-
 .tabbar::-webkit-scrollbar {
   display: none;
 }
@@ -3714,15 +3681,6 @@ html[data-desktop-platform='linux'] #root {
   width: 100%;
 }
 
-.tabbar-underline {
-  align-items: stretch;
-  border-bottom: 1px solid var(--sep);
-}
-
-.tabbar-shell-underline .tabbar-trigger-underline {
-  border-radius: 8px;
-}
-
 .admin-screen-navigation {
   display: flex;
   min-width: 0;
@@ -3734,11 +3692,13 @@ html[data-desktop-platform='linux'] #root {
 
 .admin-screen-navigation-page-tabs {
   min-width: 0;
-  margin-left: auto;
+  margin-left: 0;
 }
 
-.admin-screen-navigation-scope .admin-screen-navigation-page-tabs {
-  margin-left: 0;
+.admin-section-links {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
 }
 
 .admin-screen-scope-control {
@@ -3768,12 +3728,50 @@ html[data-desktop-platform='linux'] #root {
   line-height: 1.2;
 }
 
-.settings-page > header > div:first-child,
-.settings-page > header > div:nth-child(2) {
+.admin-content-screen-header h1:not(.sr-only) {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.admin-content-page-body {
+  min-width: 0;
+}
+
+.admin-content-page-stack {
+  min-width: 0;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 48px);
+  box-sizing: border-box;
+}
+
+.admin-content-page-body > :not(.settings-panel-content) {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 48px);
+  box-sizing: border-box;
+}
+
+.admin-content-page-footer > .admin-content-page-stack {
+  padding-top: 0;
+}
+
+.settings-page > header:not(.admin-content-screen-header) > div:first-child,
+.settings-page > header:not(.admin-content-screen-header) > div:nth-child(2) {
   width: 100%;
   max-width: 1152px;
   margin-inline: auto;
   padding-inline: calc(var(--page-gutter) + clamp(16px, 3vw, 48px));
+}
+
+.admin-content-screen-header > div:not([aria-hidden="true"]) {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 48px);
+  box-sizing: border-box;
 }
 
 .settings-content-stack {
@@ -3806,6 +3804,7 @@ html[data-desktop-platform='linux'] #root {
 
 .settings-group-rows {
   overflow: hidden;
+  border-radius: 14px;
   padding: 0;
 }
 
@@ -3842,6 +3841,7 @@ html[data-desktop-platform='linux'] #root {
 .settings-row-control {
   display: flex;
   min-width: 0;
+  max-width: 100%;
   flex: 0 0 auto;
   align-items: center;
   justify-content: flex-end;
@@ -3907,6 +3907,52 @@ html[data-desktop-platform='linux'] #root {
   background: var(--theme-preview-accent);
 }
 
+.settings-group-inset,
+.settings-group-feedback {
+  padding: 16px 20px;
+}
+
+.settings-group-feedback:empty {
+  display: none;
+}
+
+.admin-content-page-body .admin-section-heading,
+.admin-content-settings .admin-section-heading {
+  color: var(--tx);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.form-field-label {
+  color: var(--tx2);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.admin-form-surface {
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.admin-content-page-body .settings-group-rows,
+.admin-content-settings .settings-group-rows {
+  border-radius: 14px;
+}
+
+.record-list-frame {
+  overflow: hidden;
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
 .settings-row-icon-action:hover,
 .settings-choice-button:hover {
   background: var(--main-hover);
@@ -3942,12 +3988,22 @@ html[data-desktop-platform='linux'] #root {
     padding: 8px 0 24px;
   }
 
+  .admin-content-settings .settings-panel-content,
+  .admin-content-page-body .settings-panel-content {
+    padding-inline: 16px;
+  }
+
   .settings-content-stack {
     gap: 24px;
   }
 
   .settings-row {
     gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .settings-group-inset,
+  .settings-group-feedback {
     padding: 14px 16px;
   }
 }
@@ -4692,6 +4748,11 @@ button.reaction-pill-active:focus-visible {
   border: 1px solid var(--sep);
   border-radius: 12px;
   background: var(--panel);
+}
+
+.admin-content-page-body .admin-card,
+.admin-content-settings .admin-card {
+  border-radius: 14px;
 }
 
 /* The `tone="attention"` card, for a block waiting on the person reading it.

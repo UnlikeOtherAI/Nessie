@@ -41,6 +41,11 @@ export type AdminNavItem = {
   badgeTestId?: string;
   /** The audience named beneath its content group when routes have distinct homes. */
   scopeHint?: 'personal' | 'team' | 'organisation' | 'teamOrOrganisation';
+  /** Localized copy for its owning-home doorway, when it needs a distinct explanation. */
+  linkDescriptionKey?: string;
+  /** Specific row text or action label for compact destination doorways. */
+  linkRowTitleKey?: string;
+  linkActionLabelKey?: string;
 };
 
 export type AdminNavGroupId =
@@ -52,8 +57,12 @@ export type AdminNavGroup = {
   heading: string;
   /** Stable mark for the content home, independent of viewer-specific children. */
   leading: SidebarMenuRow['leading'];
-  /** Scope pairs use the same controls in two entitlement-defined contexts. */
-  navigationMode?: 'tabs' | 'scope';
+  /** Pages that are the same control set in a personal or organisation scope. */
+  navigationMode?: 'scope';
+  /** Specific copy for the destination section placed on this group's home. */
+  doorwayTitleKey?: string;
+  doorwayDescriptionKey?: string;
+  doorwayLayout?: 'group' | 'sections';
   /** Folded shut until the reader opens it (the choice then persists). */
   collapsedByDefault?: boolean;
   /**
@@ -90,10 +99,20 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'Agents',
     leading: { icon: 'person' },
     collapsedByDefault: true,
+    doorwayLayout: 'sections',
     items: [
       { path: '/admin/agents', label: 'Agents', leading: { icon: 'person' } },
-      { path: '/admin/agent-store', label: 'Agent Store', leading: { icon: 'agentStore' } },
-      { path: '/admin/automations', label: 'Automations', leading: { icon: 'automations' } },
+      {
+        path: '/admin/agent-store', label: 'Agent Store', leading: { icon: 'agentStore' },
+        linkDescriptionKey: 'adminNav.adminNavigation.agentsHome.storeDescription',
+        linkRowTitleKey: 'agentStore:store.search',
+        linkActionLabelKey: 'agentStore:store.browse',
+      },
+      {
+        path: '/admin/automations', label: 'Automations', leading: { icon: 'automations' },
+        linkDescriptionKey: 'adminNav.adminNavigation.agentsHome.automationsDescription',
+        linkRowTitleKey: 'triggers:automations.tabs.triggers',
+      },
     ],
   },
   {
@@ -110,6 +129,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'Usage + Billing',
     leading: { icon: 'credits' },
     collapsedByDefault: true,
+    doorwayTitleKey: 'adminNav.adminNavigation.doorways.billingTitle',
+    doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.billingDescription',
     items: [
       personalAdminItem('usage'),
       { path: '/admin/billing', label: 'Credits and billing', visibleTo: ownerOrAdmin, leading: { icon: 'credits' }, scopeHint: 'organisation' },
@@ -151,6 +172,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'Apps and connections',
     leading: { icon: 'apps' },
     collapsedByDefault: true,
+    doorwayTitleKey: 'adminNav.adminNavigation.doorways.connectionsTitle',
+    doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.connectionsDescription',
     items: [
       { path: '/admin/apps', label: 'Apps', leading: { icon: 'apps' } },
       personalAdminItem('google'),
@@ -168,11 +191,22 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'Preferences',
     leading: { icon: 'settings' },
     collapsedByDefault: true,
+    doorwayTitleKey: 'adminNav.adminNavigation.doorways.preferencesTitle',
+    doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.preferencesDescription',
     items: [
       personalAdminItem('profile'),
-      personalAdminItem('notifications'),
-      personalAdminItem('status'),
+      {
+        ...personalAdminItem('notifications'),
+        linkDescriptionKey: 'adminNav.adminNavigation.preferenceDescriptions.notifications',
+        linkRowTitleKey: 'adminNav.adminNavigation.preferenceRows.notifications',
+      },
+      {
+        ...personalAdminItem('status'),
+        linkDescriptionKey: 'adminNav.adminNavigation.preferenceDescriptions.status',
+        linkRowTitleKey: 'adminNav.adminNavigation.preferenceRows.status',
+      },
     ],
+    doorwayLayout: 'sections',
   },
   {
     id: 'appearance',
@@ -186,6 +220,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'People',
     leading: { icon: 'users' },
     collapsedByDefault: true,
+    doorwayTitleKey: 'adminNav.adminNavigation.doorways.peopleTitle',
+    doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.peopleDescription',
     items: [
       {
         // What needs a decision, for the people who make them: the
@@ -227,6 +263,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'Client tools',
     leading: { icon: 'channel' },
     collapsedByDefault: true,
+    doorwayTitleKey: 'adminNav.adminNavigation.doorways.clientsTitle',
+    doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.clientsDescription',
     items: [
       { path: '/comms/accounts', label: 'Channels', leading: { icon: 'channel' } },
       { path: '/comms/saved-replies', label: 'Saved replies', leading: { icon: 'savedReplies' } },
@@ -244,6 +282,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     leading: { icon: 'sliders' },
     collapsedByDefault: true,
     visibleTo: ({ isAdmin, isOwner, isSuperAdmin }) => isOwner || isAdmin || isSuperAdmin,
+    doorwayTitleKey: 'adminNav.adminNavigation.doorways.advancedTitle',
+    doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.advancedDescription',
     items: [
       { path: '/admin/advanced/tools', label: 'Tool registry', organizationAdminOnly: true, leading: { icon: 'tools' } },
       {
@@ -350,6 +390,27 @@ export const isAdminNavGroupVisible = (group: AdminNavGroup, viewer: AdminNavVie
   group.visibleTo
     ? group.visibleTo(viewer)
     : group.items.some((item) => isAdminNavItemVisible(item, viewer));
+
+/** The first entitlement-visible destination is the one stable home for a group. */
+export const getAdminNavHome = (
+  group: AdminNavGroup,
+  viewer: AdminNavViewer,
+): AdminNavItem | undefined => group.items.find((item) => isAdminNavItemVisible(item, viewer));
+
+/** Sibling links belong only to the exact, entitlement-selected group home. */
+export const getAdminHomeDoorways = (
+  pathname: string,
+  viewer: AdminNavViewer,
+): { group: AdminNavGroup; destinations: AdminNavItem[] } | null => {
+  const group = ADMIN_NAV.find((candidate) =>
+    candidate.navigationMode !== 'scope'
+    && isAdminNavGroupVisible(candidate, viewer)
+    && candidate.items.some((item) => item.path === pathname))
+  if (!group || getAdminNavHome(group, viewer)?.path !== pathname) return null
+  const destinations = group.items.filter((item) =>
+    item.path !== pathname && isAdminNavItemVisible(item, viewer))
+  return destinations.length > 0 ? { destinations, group } : null
+}
 
 /**
  * Whether `pathname` lights up this item: its own path or anything beneath it,

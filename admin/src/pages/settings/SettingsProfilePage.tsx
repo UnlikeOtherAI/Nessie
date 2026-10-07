@@ -9,9 +9,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { AvatarPanel } from '../../components/features/settings/AvatarPanel'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { Notice } from '../../components/primitives/Notice'
-import { SectionLabel } from '../../components/primitives/SectionLabel'
-import { Card } from '../../components/shared/Card'
-import { KeyValueList } from '../../components/shared/KeyValueList'
+import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 
 // Friendly names for the authenticator a user signed in through. Keyed by the
@@ -102,45 +100,16 @@ export const SettingsProfilePage = () => {
         </Notice>
       )}
 
-      <div className="mb-4">
+      <div className="grid gap-6">
         <AvatarPanel />
-      </div>
-
-      <div className="grid gap-4">
-        <Card variant="section">
-          <SectionLabel>{t('profile.title')}</SectionLabel>
-          <div className="mt-4 text-2xl font-semibold text-[color:var(--tx)]">
-            {me.user.displayName}
-            {activeStatus?.emoji && (
-              <span className="ml-2" title={activeStatus.label}>
-                {activeStatus.emoji}
-              </span>
-            )}
-          </div>
-          {activeStatus && (
-            <div className="mt-2 text-sm text-[color:var(--tx2)]">
-              {activeStatus.label}
-            </div>
-          )}
-          <div className="mt-1 text-sm text-[color:var(--tx2)]">{me.user.email}</div>
-          <KeyValueList
-            className="mt-4"
-            items={[
-              { label: t('profile.organisation'), value: organizationName },
-              { label: t('profile.team'), value: teamName },
-              {
-                label: t('profile.provider'),
-                value: providerUrl ? (
-                  <>
-                    {providerName}
-                    <div className="mt-0.5 text-xs text-[color:var(--tx3)]">{providerUrl}</div>
-                  </>
-                ) : providerName,
-              },
-            ]}
-            layout="grid"
-          />
-        </Card>
+        <SettingsGroup title={t('profile.detailsGroup')}>
+          <SettingsRow description={activeStatus?.label ?? me.user.email} title={me.user.displayName}>
+            {activeStatus?.emoji ? <span aria-label={activeStatus.label}>{activeStatus.emoji}</span> : null}
+          </SettingsRow>
+          <SettingsRow layout="compact-action" title={t('profile.organisation')}>{organizationName}</SettingsRow>
+          <SettingsRow layout="compact-action" title={t('profile.team')}>{teamName}</SettingsRow>
+          <SettingsRow description={providerUrl} layout="compact-action" title={t('profile.provider')}>{providerName}</SettingsRow>
+        </SettingsGroup>
       </div>
     </SettingsPanel>
   )

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ToolRegistryEntryStatus, ToolRegistrySource } from '@nessie/schemas'
 import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
+import { AdminSectionLinks } from '../components/shared/AdminSectionLinks'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { Select } from '../components/shared/FormControls'
 import { ListToolbar } from '../components/shared/ListToolbar'
@@ -201,7 +202,7 @@ export const ToolsPage = () => {
       />
 
       <div
-        className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4"
+        className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-4"
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
@@ -272,6 +273,7 @@ export const ToolsPage = () => {
             />
           </div>
         </OrganizationAdminGate>
+        <AdminSectionLinks pathname="/admin/advanced/tools" />
       </div>
 
       {/* Always visible: an empty or single-page list keeps its size control,

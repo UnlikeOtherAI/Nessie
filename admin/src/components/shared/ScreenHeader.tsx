@@ -19,7 +19,7 @@ import {
   type PageHeaderAction,
   type PageHeaderCustomAction,
 } from './ResponsivePageHeader'
-import { AdminSectionTabs } from './AdminSectionTabs'
+import { AdminScopeSwitch } from './AdminScopeSwitch'
 import { ADMIN_NAV, isAdminNavItemActive } from '../../layouts/admin-shell/admin-nav-items'
 
 // The one header every screen renders (docs/navigation/overview.md §9, plan §4.9).
@@ -129,7 +129,7 @@ export const ScreenHeader = ({
     group.items.some((item) => isAdminNavItemActive(item, pathname)),
   )
   const tabsContent = ownsAdminDestination && role === 'screen'
-    ? <AdminSectionTabs pageTabs={tabs} pathname={pathname} />
+    ? <AdminScopeSwitch pageTabs={tabs} pathname={pathname} />
     : tabs
   useEffect(() => {
     if (role !== 'screen' || !active) return undefined
@@ -246,6 +246,7 @@ export const ScreenHeader = ({
   return (
     <ResponsivePageHeader
       {...pageHeaderPresentation(actions)}
+      className={ownsAdminDestination ? 'admin-content-screen-header' : undefined}
       items={published.bar.items}
       handlers={published.handlers}
       teamLeading={Boolean(root)}

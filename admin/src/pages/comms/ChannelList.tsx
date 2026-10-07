@@ -7,6 +7,7 @@ import { CommsProviderMark } from '../../components/features/comms/CommsProvider
 import { QueryState } from '../../components/shared/QueryState'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { EndpointHealthLabel } from './ChannelIncomingSection'
+import { AdminSectionLinks } from '../../components/shared/AdminSectionLinks'
 
 const ChannelStateLine = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const { t } = useTranslation('comms')
@@ -56,6 +57,9 @@ export const ChannelList = ({ selectedId }: { selectedId?: string }) => {
           </Link>
         ))}
       </QueryState>
+      <div className="px-3 pb-4">
+        <AdminSectionLinks />
+      </div>
     </aside>
   )
 }

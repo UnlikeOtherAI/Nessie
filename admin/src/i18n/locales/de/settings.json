@@ -20,7 +20,8 @@
     "session": "Sitzung",
     "sessionId": "Sitzungs-ID",
     "issued": "Ausgestellt",
-    "autoRedirect": "Automatische Weiterleitung"
+    "autoRedirect": "Automatische Weiterleitung",
+    "detailsGroup": "Kontodetails"
   },
   "avatar": {
     "saveFailed": "Foto konnte nicht gespeichert werden",
@@ -107,7 +108,8 @@
     "unmuteFailed": "Die Stummschaltung für {{name}} konnte nicht aufgehoben werden.",
     "budgetPushDescription": "Ein Budget erreicht die Warnstufe oder stoppt die Arbeit in diesem Zeitraum.",
     "mutedLoadFailed": "Stummgeschaltete Unterhaltungen konnten nicht geladen werden.",
-    "mutedLoading": "Stummgeschaltete Unterhaltungen werden geladen…"
+    "mutedLoading": "Stummgeschaltete Unterhaltungen werden geladen…",
+    "schedule": "Zeitplan"
   },
   "appearance": {
     "title": "Darstellung",
