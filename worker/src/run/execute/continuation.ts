@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { exponentialBackoffMs } from '@nessie/runtime'
+import { inheritRunContextFields, runContinuationContextSelect } from '@nessie/team-admin'
 import {
   parseAgentId,
   parseChannelId,
@@ -112,11 +113,12 @@ export const startAutoContinuation = async (
     }
 
     const prior = await tx.run.findUniqueOrThrow({ where: { id: stoppedRun.id },
-      select: { goalBudgetRootRunId: true, delegationRootRunId: true } })
+      select: { ...runContinuationContextSelect, goalOwnerId: true, goalOwnerKind: true } })
+    if (prior.goalOwnerId && prior.goalOwnerKind) return null // The existing Goal dispatcher owns this checkpoint.
     const run = await tx.run.create({
       data: {
         agentId: stoppedRun.agentId,
-        goalBudgetRootRunId: prior.goalBudgetRootRunId ?? prior.delegationRootRunId ?? stoppedRun.id,
+        ...inheritRunContextFields(prior, stoppedRun.id),
         continuationOfRunId: stoppedRun.id,
         principalUserId: stoppedRun.principalUserId,
         // A continuation has the same conversation delivery contract as the
