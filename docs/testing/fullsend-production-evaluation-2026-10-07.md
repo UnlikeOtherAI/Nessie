@@ -4,6 +4,93 @@ This is an in-progress real-provider evaluation, not a completion report. The
 companies and input figures are fictional; successful tool execution, saved
 records, model routing and rendered results must be real.
 
+## Tracked task list
+
+Checked means independently verified at the stated proof tier. An unchecked
+item remains outstanding, including an attempted case blocked before execution.
+The per-operation checklist is the [full tool inventory](fullsend-tool-coverage-2026-10-07.md);
+its initial 258 conversational built-ins are not 258 successful tests.
+
+### Environment and model
+
+- [x] Confirm production revision and selected FullSend team/account.
+- [x] Confirm authenticated Nessie and Ledger integrated-browser sessions.
+- [ ] Confirm the provided DeepWater integrated-browser session and its account.
+- [x] Inventory built-in tools, conditional descriptors and landing-page claims.
+- [x] Record initial failures with durable run ids and zero-tool-call evidence.
+- [ ] Restore the existing Nessie-to-UOA billing reservation configuration.
+- [ ] Verify prepaid DeepSeek admission supports the real agentic request shape.
+- [ ] Select DeepSeek V4 Flash for each researcher and prove actual main calls.
+- [ ] Prove failures do not silently switch provider, model or billing account.
+
+### Ordinary employee workflows
+
+- [ ] Create Packaging Scout through conversation and open its own chat.
+- [ ] Create Hotel Operations Scout through conversation and open its own chat.
+- [ ] Create Market Scout through conversation and open its own chat.
+- [ ] Research useful supplier/service/product comparisons with checkable sources.
+- [ ] Display comparison data correctly in the conversation.
+- [ ] Save a sourced report in Documents; reopen it and update it through chat.
+- [ ] Create an Excel spreadsheet in Documents with researched values/formulas.
+- [ ] Export/reopen the spreadsheet and independently reconcile the totals.
+- [ ] Render a data-entry form; validate, submit and recover its saved state.
+- [ ] Render secure secret capture; save a synthetic trial value through it.
+- [ ] Verify saved secret metadata and absence of the value from chat/receipts.
+- [ ] Create, display and update durable to-dos; verify done/pending states.
+- [ ] Save/reuse a to-do template in a fresh conversation.
+- [ ] Discover Linear from an ordinary work request through the Apps catalogue.
+- [ ] Open the actual app setup overlay with accurate capabilities/login state.
+- [ ] Exercise another relevant app discovery case and unavailable-app handling.
+- [ ] Record real OAuth prerequisites separately from a rendered connection offer.
+- [ ] Cover landing-page sales, marketing, support, finance, operations and HR cases.
+- [ ] Exercise applicable projects, tickets, memory, schedules and communication tools.
+- [ ] Cancel any test reminder and leave no unintended recurring work running.
+
+### Explicit goals and context
+
+- [ ] Reach Set goal from the real composer and activate an explicit assignment.
+- [ ] Verify ordinary questions remain ordinary and do not create a Goal.
+- [ ] Persist objective, required criteria, source and immutable assignment bytes.
+- [ ] Force a real compaction boundary in a bounded test and verify exact retention.
+- [ ] Resume the same assignment and verify original root, criteria and authority.
+- [ ] Amend a Goal; preserve original revision and enforce the new requirements.
+- [ ] Exercise Pause/Resume/Stop and verify durable controls and helper behavior.
+- [ ] Keep unresolved required inputs/approvals from being reported complete.
+- [ ] Verify completion evidence for every required criterion.
+- [ ] Spawn useful workers through ordinary requests; inspect durable assignments.
+- [ ] Verify workers inherit admitted parent provider/model/effort/context settings.
+- [ ] Verify changed Agent settings cannot silently alter an existing assignment.
+- [ ] Obtain concise worker outcomes with actual evidence references.
+- [ ] Retrieve archived evidence after compaction and independently check its content.
+- [ ] Verify archive retrieval remains scoped to the caller, team and assignment.
+- [ ] Reach optional managed context in Advanced settings; verify Standard default.
+- [ ] Save managed context on a trial agent and verify the next admitted run uses it.
+- [ ] Compare Standard and managed runs without confusing a toggle with learning.
+
+### DeepWater from Nessie
+
+- [ ] Ask for useful deep research in Nessie and observe whether it discovers DeepWater.
+- [ ] Explicitly request DeepWater in a separate ordinary product-level case if needed.
+- [ ] Verify a real DeepWater job was created with the expected user/team scope.
+- [ ] Show live progress in the Nessie card while the job actually runs.
+- [ ] Reopen the conversation mid-job and recover current progress without duplication.
+- [ ] Show the completed report and sources in the correct card/result surface.
+- [ ] Open the report from its card and verify the actual report content.
+- [ ] Save the report in Documents when requested and verify persistence.
+- [ ] Verify error/cancel states and absence of a false completed-report claim.
+
+### Fixes and delivery
+
+- [ ] Fix inherited-model recovery in the existing picker; verify versioned reset.
+- [ ] Report missing billing-runtime configuration accurately without futile retry.
+- [ ] Verify targeted code checks and rendered flows on Windows Minis.
+- [ ] Give every tool a result or a precise applicability/prerequisite disposition.
+- [ ] Audit every requested requirement against actual evidence and remaining gaps.
+- [ ] Integrate all scoped commits, push, and open the single final Nessie PR.
+- [ ] Merge only after required checks pass; verify the deployed revision separately.
+- [ ] Repeat affected cases in fresh production conversations after deployment.
+- [ ] Preserve evidence, remove completed worktrees/branches safely, report limitations.
+
 ## Scope and method
 
 - Production: `https://app.nessie.works`, FullSend team, existing Ondrej Rafaj
@@ -13,6 +100,9 @@ records, model routing and rendered results must be real.
   evidence; the main inference ledger must also confirm the actual model.
 - The orchestrator authors employee requests and any product prompt changes.
   Luna evaluators operate separate browser tabs; Sol owns code fixes.
+- After the user's session handoff, use the authenticated integrated browser for
+  Nessie, Ledger and DeepWater. Earlier Chrome observations remain historical
+  evidence from the same FullSend account, not evidence of the new sessions.
 - First attempts contain no tool names, schema vocabulary or instructions to
   discover a particular operation. Ordinary clarifications are recorded as
   separate attempts. Do not replace a failed first attempt with a coached pass.
@@ -128,6 +218,29 @@ Follow-ups:
 Secure capture may use an explicitly synthetic value. Verify only its saved
 reference/provided state and absence from chat/receipts. This does not prove a
 real service accepts the value or that an OAuth connection completed.
+
+### Explicit Goal and deep research
+
+“For our pretend company Cedar Charge, set a goal to decide whether a small UK
+hotel group should offer EV charging to guests. The decision needs a sourced
+comparison of three charging approaches, a cost worksheet with unknown figures
+left blank, and a short recommendation in our documents. Do not contact anyone
+or buy anything. Keep those requirements until the work is finished.”
+
+“Have one helper look at equipment and installation, and another look at guest
+demand and how hotels charge for it. Bring me a short recommendation and keep
+the detailed evidence somewhere I can open.”
+
+“Use DeepWater to research the UK hotel EV charging market for Cedar Charge.
+Compare guest demand, operator options and the main installation constraints.
+Keep me updated while it runs, then show me the report and its sources here.”
+
+“Show me the original evidence behind your installation-cost conclusion.”
+
+Context stress, amendment and control interactions need bounded fixtures and
+separate recorded steps. A long conversation does not prove that compaction
+actually occurred. Parent/worker routing must be checked against admitted
+snapshots and inference records, not model self-report.
 
 ### Follow-on coverage
 
