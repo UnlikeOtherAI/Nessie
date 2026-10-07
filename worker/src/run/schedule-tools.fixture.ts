@@ -109,4 +109,3 @@ export const makeContext = (
     realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
     run: { id: 'run-1', messageId: 'msg-1', threadId: 'thread-1' },
   }) as unknown as BuiltinToolRuntimeContext
-
