@@ -8,6 +8,7 @@ import {
 } from '@nessie/team-admin'
 
 import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
+import { ToolCatalog } from '@nessie/runtime'
 
 import { loadGlobalAgentCatalogueBlock } from '../../src/run/execute/global-agent-catalogue.js'
 import type { RunContext } from '../../src/run/execute/types.js'
@@ -191,6 +192,11 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
   assert.match(homeGuide, /This person's own linked plans \(1\) — a personal model connection, not a connector/)
   assert.match(homeGuide, /- provider subscription\/kimi, model kimi-for-coding — kimi-for-coding/)
   assert.match(homeGuide, /provider subscription\/kimi, model future-coding-id — future-coding-id/)
+  const groupedRead = new ToolCatalog([], undefined, [home.guide]).execute({
+    action: 'open', capabilityId: 'agent-design', groupId: 'models',
+  })
+  assert.equal(groupedRead.success, true)
+  assert.match(groupedRead.output, /subscription\/kimi/)
   // No Ledger key here: the deployment half is unreadable and is said to be,
   // rather than reported as a deployment with no models.
   assert.match(homeGuide, /The deployment's model catalogue could not be read just now/)
