@@ -755,6 +755,12 @@ response still owns the capacity. Only its authoritative usage settlement makes
 that capacity reusable; a process kill or lost receipt never becomes zero usage.
 Pause/Continue fixtures must carry the same finite root admission and observed
 usage as a real worker, and a legacy checkpoint without that allowance fails closed.
+Crash-takeover fixtures also hold the outstanding provider receipt explicitly:
+the first takeover receives the existing delayed queue retry without dispatch,
+and only confirmed settlement permits the next attempt against the same root.
+An unavailable receipt retains its full unknown liability and fails closed.
+The database crash-resume suite verifies this alongside once-only first inference
+and tool effects; elapsed mock latency alone does not prove that boundary.
 
 Ordinary shared cloud work may continue under another currently entitled teammate.
 The original manifest principal records provenance; it does not confer a new grant.
