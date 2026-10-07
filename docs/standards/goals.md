@@ -113,7 +113,7 @@ ordinary root's existing Run stores its finite resolved allowance and known
 prior usage once. Missing prior usage refuses admission; later callers cannot
 raise the captured limits. UOA retains all financial authority.
 
-A final shared-root cap denial during model admission takes the existing run
+A final shared-root cap denial during model or tool admission takes the existing run
 budget-stop path for ordinary chat and explicit Goals: it saves a mechanical
 checkpoint, records `run.budget_exhausted` with `root_allowance`, and tells the
 person that work cannot continue under that same allowance. It does not spend
