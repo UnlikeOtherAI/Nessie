@@ -1,6 +1,7 @@
 import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
 import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
+import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import {
   attributionFromActorContext,
   EMPTY_TOOL_CATALOG_SNAPSHOT,
@@ -376,7 +377,7 @@ export const createRunInference = (
         rootRunId, invocationId: reservationId, inputTokens,
         maxOutputTokens: args[5] ?? 16_384,
         child: utilityOptions?.child || Boolean(context.run.delegationInvocationId),
-      })
+      }).catch(rethrowRootBudgetAdmission)
       reserved = true
       args[5] = reservation.maxOutputTokens
       const deadline = AbortSignal.timeout(reservation.maxActiveMs)
