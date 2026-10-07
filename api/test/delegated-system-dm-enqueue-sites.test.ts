@@ -41,7 +41,7 @@ const ENQUEUE_RUN_EXECUTION_SITES: Record<string, 'stamps' | 'inherits' | 'unatt
   'api/src/services/integration-handoffs.ts': 'stamps',
   // The one continuation enqueue: the Continue press, the approval resume and
   // the card resume all reach the queue through it.
-  'api/src/services/run-resume-core.ts': 'stamps',
+  'packages/team-admin/src/run-resume-core.ts': 'stamps',
   'api/src/services/runs.ts': 'stamps',
   'api/src/services/trigger-dispatch.ts': 'unattended',
   'packages/db/src/thread-serialization.ts': 'inherits',

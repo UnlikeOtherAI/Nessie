@@ -53,7 +53,7 @@ for (const stream of [false, true]) {
           { role: 'system', content: continuation },
         ]
         const request: ProviderInvocationRequest = {
-          messages, model: 'kimi-for-coding', requestId: 'continuation', ...(cache ? { promptCacheKey: 'stable' } : {}),
+          messages, model: 'kimi-for-coding', reasoningEffort: 'none', requestId: 'continuation', ...(cache ? { promptCacheKey: 'stable' } : {}),
           tools: [{ toolName: 'disk_probe', description: 'Measure disk size.', inputSchema: { type: 'object' } }],
         }
         const call = await invoke(request)

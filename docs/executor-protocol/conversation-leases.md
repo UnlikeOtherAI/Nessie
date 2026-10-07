@@ -120,7 +120,7 @@ How the code holds the conditions that are easy to get wrong:
   with the agent each batched message must also sit in the lease's reply
   thread: the holder's own top-level post elsewhere in the room would otherwise
   ride along into a carried run.
-- **The press (6).** `resumeSuspendedRun` (`api/src/services/run-resume-core.ts`)
+- **The press (6).** `resumeSuspendedRun` (`packages/team-admin/src/run-resume-core.ts`)
   takes a required `resumedByUserId` and stamps it on the continuation's job:
   the Continue presser, the card's respondent, the approval's resolver. Only a
   uuid is stamped; a continuation with none — the worker's own auto-continue,

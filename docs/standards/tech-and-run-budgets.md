@@ -87,7 +87,7 @@ actual customer spend and limits come from UOA credits and credit budgets.
   - Main conversational turns do not set an application output-token cap.
     The common system prompt asks for complete, proportionate communication;
     real context and run/org spend budgets remain independent safeguards.
-    Shared utility and delegate inference also omit the former blanket 2,048
+    Shared utility and task-worker inference also omit the former blanket 2,048
     output cap. Purpose-specific extraction limits remain explicit at their
     callers. Metering includes utility calls; a run budget can still overshoot
     by the cost of its last provider call before the next budget check.
@@ -95,6 +95,7 @@ actual customer spend and limits come from UOA credits and credit budgets.
     catalogue's advertised maximum. Kimi's Messages lane discovers `/v1/models`
     and uses `max_output_tokens`, or its advertised `context_length` when Kimi
     exposes no separate output maximum.
+
   - Normal text-only completion is checked by a metered utility-model
     `{needsFollowUp, reason}` decision. A true decision continues the same run
     at most twice, without changing its permissions or replaying completed
@@ -494,9 +495,11 @@ actual customer spend and limits come from UOA credits and credit budgets.
     so a fenced-out executor's write matches zero rows. `updateRunStatus` sheds
     the crash state on every terminal *and* suspended transition — a row that
     only ever held crash state is deleted, one a stop or suspension has since
-    written its note into keeps everything but the crash columns. A transcript
-    over 4 MB (inlined images) is not checkpointed at all: the run degrades to
-    replay, and the log line says which run. A tool's images never count
+    written its note into keeps everything but the crash columns. State up to
+    4 MB of UTF-8 bytes uses JSON; larger state uses lossless gzip in the same
+    checkpoint row and under the same executor fence. A 64 MB decoded-state
+    budget bounds both encoding and archive reads. A write failure returns
+    false and must never acknowledge a durable managed edit. A tool's images never count
     toward it: the transcript, and a recorded tool result, hold them as
     attachment refs, and a resumed or re-entered run reads them again from
     `FileService` when it next builds a provider input
@@ -674,3 +677,9 @@ credential epoch on the run. Context planning, compaction, delegates and history
 lookup honor the run pin. Kimi metadata that does not confirm capacity uses
 262,144 tokens conservatively; a documented one-million-token tier alone never
 grants that budget. See [personal model subscriptions](personal-model-subscriptions.md#account-model-discovery).
+
+Task-worker model inheritance, durable assignment identity and lane restrictions
+follow [generic workers](generic-workers.md). General task helpers use the
+parent's admitted model and effort; `NESSIE_UTILITY_MODEL` applies only to
+identified utility work. A shared root reservation may enforce a real output
+bound independently of communication-length guidance.

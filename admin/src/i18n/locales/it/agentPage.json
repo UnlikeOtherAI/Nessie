@@ -119,7 +119,11 @@
     "role": "Ruolo",
     "rolePlaceholder": "es. assistente, revisore, analista",
     "todosHelp": "Fornisci a questo agente elenchi di controllo riutilizzabili con cui può funzionare. I loro passi sono visibili a tutti coloro che possono vedere l'agente, quindi tieni lontani i loro segreti.",
-    "todosOwnerOnly": "Solo il proprietario o amministratore di un'organizzazione può attivare o disattivare le cose da fare."
+    "todosOwnerOnly": "Solo il proprietario o amministratore di un'organizzazione può attivare o disattivare le cose da fare.",
+    "contextStrategy": "Contesto di lavoro",
+    "contextStandard": "Standard",
+    "contextManaged": "Gestito dall’agente",
+    "contextHelp": "Lascia che l’agente decida cosa conservare, abbreviare o recuperare mentre lavora. Può migliorare le attività lunghe; costo e qualità dipendono dal modello."
   },
   "create": {
     "back": "Indietro",

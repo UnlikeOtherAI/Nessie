@@ -43,7 +43,7 @@ import {
 import { announceAgentCardResponse } from './agent-card-response-announce.js'
 import { executorReviewOf, pressExecutorReviewCard } from './agent-card-executor-review.js'
 import { applyExecutorAccessAnswer, isExecutorAccessAnswer } from './agent-card-executor-access.js'
-import { ResumeRollback } from './run-resume-core.js'
+import { ResumeRollback } from '@nessie/team-admin'
 import type { RouteDeps } from "../routes/types.js";
 import { prepareModelReplacementAnswer, ModelReplacementAnswerError } from './agent-card-model-replacement.js'
 type ResponseDeps = Pick<

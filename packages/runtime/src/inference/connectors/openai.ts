@@ -1,3 +1,4 @@
+import { serializeProviderWire } from './provider-wire.js'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { isLedgerEndpoint } from '../../ledger-identity.js'
 import { safeFetch, type SafeFetchOptions } from '../../url-safety.js'
@@ -81,9 +82,11 @@ export const createOpenAiLikeConnector = (
     body: Record<string, unknown>,
     requestHeaders?: Record<string, string>,
     signal?: AbortSignal,
+    invocation?: ProviderInvocationRequest,
   ): Promise<Response> => {
     const init: RequestInit = {
-      body: JSON.stringify(applyReasoningDialect(dialect, body)),
+      body: invocation ? serializeProviderWire(invocation, applyReasoningDialect(dialect, body), 'openai_chat')
+        : JSON.stringify(applyReasoningDialect(dialect, body)),
       headers: { ...requestHeaders, ...headers },
       method: 'POST',
       signal,
@@ -368,6 +371,7 @@ export const createOpenAiLikeConnector = (
           chatBody(request, model, false),
           request.requestHeaders,
           request.signal,
+          request,
         )
 
         const json = (await response.json()) as OpenAiChatResponse
@@ -425,6 +429,7 @@ export const createOpenAiLikeConnector = (
           chatBody(request, model, true),
           request.requestHeaders,
           request.signal,
+          request,
         )
 
         const stream = collectChatStream(response)

@@ -65,6 +65,11 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:context-state": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
     "test:credit-budget": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],
@@ -119,6 +124,12 @@
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
+    },
+    "test:generic-workers": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
     },
     "test:finance-core": {
       "dependsOn": ["^build"],

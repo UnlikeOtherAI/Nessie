@@ -37,6 +37,7 @@ type AgentConfigFormInput = {
 // protected grants), so the form never sends a policy it did not change.
 const SAVED_FIELDS = [
   'effort',
+  'contextStrategy',
   'localInferenceHostId',
   'localManifestDigest',
   'model',
@@ -114,6 +115,7 @@ export const useAgentConfigForm = ({
     if (!agent) return initialVisibility ? { visibility: initialVisibility } : undefined
     return {
       effort: agent.effort ?? 'medium',
+      contextStrategy: agent.systemManaged ? 'standard' : agent.contextStrategy ?? 'standard',
       localInferenceHostId: '',
       localManifestDigest: '',
       model: (modelOnly ? funding?.current?.model ?? agent.model : agent.model) ?? '',
@@ -238,6 +240,7 @@ export const useAgentConfigForm = ({
         const saved = await updateAgent.mutateAsync({
           agentId: agent.id,
           effort: state.effort,
+          contextStrategy: state.contextStrategy,
           name: state.name.trim(),
           role: state.role.trim() || 'assistant',
           defaultRunCreditCap,
@@ -262,6 +265,7 @@ export const useAgentConfigForm = ({
       const created = await createAgent.mutateAsync({
         avatarAttachmentId,
         effort: state.effort,
+        contextStrategy: state.contextStrategy,
         model: state.model || undefined,
         modelSubscriptionId: selectedModel.modelSubscriptionId ?? null,
         name: state.name.trim(),

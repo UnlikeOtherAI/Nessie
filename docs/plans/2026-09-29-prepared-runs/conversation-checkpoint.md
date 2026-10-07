@@ -212,3 +212,9 @@ its test go. `loadConversation` takes the checkpoint's cut and decisions, or
 the bounded raw window. `tech-and-run-budgets.md:70-87` is rewritten around
 the row, and the 2026-09-27 plan's "drop at an advance" bullet (`:124-128`)
 gets a line saying this plan supersedes it.
+
+The [goals/context plan](../2026-10-07-goals-context-and-learning.md) and
+[working-context standard](../../standards/working-context.md) own exact protected
+assignment admission, working-view edits, evidence retention and strategy pins
+overlapping this seam. Existing preparation, memory and source authority remain
+owned here; compaction does not replace those contracts.

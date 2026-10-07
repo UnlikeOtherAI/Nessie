@@ -1,3 +1,4 @@
+import { initializeRunTechnicalRoot } from './root-technical-admission.js'
 import { completeModelReplacementProbe } from './model-replacement-probe.js'
 import { subscriptionReplacementCard } from './subscription-replacement-card.js'
 import {
@@ -220,7 +221,7 @@ const runJobUnderFence = async (
     return
   }
 
-  let prompt = payload.promptOverride?.trim() || message.content
+  let prompt = payload.promptOverride ?? message.content
   const handoffMarker = resolveDeepWaterHandoffMarker(message.metadata)
   let streamStarted = false
   let planContext: RunPlanContext | null = null
@@ -418,6 +419,7 @@ const runJobUnderFence = async (
       )
       return
     }
+    await initializeRunTechnicalRoot(deps, payload, context, claim.priorStatus)
     claimedAt = new Date()
     // Keeps this executor's claim fresh for as long as it is really working, so
     // no other worker mistakes a slow run for a crashed one. Stopped in the

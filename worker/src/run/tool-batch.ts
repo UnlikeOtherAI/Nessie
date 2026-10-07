@@ -11,9 +11,11 @@ export type ToolApprovalSuspension = {
   toolName: string
 }
 
-export type AgentCardSuspension = { cardId: string } | { accessBlockId: string } | { appConnectionRequestId: string }
+export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
+  | { appConnectionRequestId: string } | { workerAssignmentId: string }
 
 export type ExecutedToolResult = {
+  evidenceRef?: string
   acknowledgeDelivery?: () => void
   connectorUsage?: ConnectorUsage
   /** See `AgenticToolResult.correctable`: never counted by the circuit breaker. */

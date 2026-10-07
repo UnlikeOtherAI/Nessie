@@ -1,4 +1,4 @@
-import { isAdminActor } from '@nessie/schemas'
+import { CapabilityPurposeDescriptorSchema, isAdminActor } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -86,6 +86,7 @@ export const createCatalogEntry = async (
         name: input.name,
         label: input.label,
         description: input.description ?? '',
+        ...(input.purposeDescriptor ? { purposeDescriptor: CapabilityPurposeDescriptorSchema.parse(input.purposeDescriptor) } : {}),
         protocol: input.protocol,
         authMethod: input.authMethod,
         authConfig: authConfig as object,

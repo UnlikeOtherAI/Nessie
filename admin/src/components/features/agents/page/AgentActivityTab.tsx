@@ -134,6 +134,8 @@ export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
           </p>
         </Section>
       ) : null}
+      <Link className="text-sm text-[color:var(--lnk)] hover:underline"
+        to={`/admin/agents/${agent.id}?tab=sub-agents`}>{t('activity.helpersStarted')}</Link>
       {childAgents.length > 0 ? (
         <Section title={t('activity.helpersStarted')}>
           <SubAgentTree
