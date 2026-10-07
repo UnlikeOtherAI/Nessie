@@ -339,9 +339,7 @@ const runJobUnderFence = async (
       metadata: message.metadata,
       prompt,
     })
-    // Whatever this run had already worked out before its previous executor
-    // died. Absent for a run starting normally, which is the ordinary case and
-    // says so in the log rather than reading as a fault.
+    // Only a reclaimed running turn restores its own crash snapshot or working view.
     const resumeState = claim.priorStatus === 'running'
       ? await loadCrashCheckpoint(deps.prisma, context.run.id)
       : null
