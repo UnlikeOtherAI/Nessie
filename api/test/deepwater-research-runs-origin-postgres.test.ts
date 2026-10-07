@@ -60,7 +60,9 @@ withBriefApi('a brief is opened only from a conversation its person can post in,
   assert.equal(closed.response.statusCode, 404)
   assert.equal(closed.response.body.error?.code, 'THREAD_NOT_FOUND')
 
-  const mismatched = await open(fixture, from({ channelId: (await room(fixture)).channelId, threadId: fixture.ids.thread }))
+  const mismatched = await open(fixture, from({
+    channelId: (await room(fixture)).channelId, threadId: fixture.ids.thread,
+  }))
   assert.equal(mismatched.response.statusCode, 404)
 
   const root = await fixture.prisma.message.create({
@@ -71,11 +73,15 @@ withBriefApi('a brief is opened only from a conversation its person can post in,
       threadId: fixture.ids.thread, userId: fixture.ids.requester, role: 'user', content: 'A reply', rootMessageId: root.id,
     },
   })
-  const underReply = await open(fixture, from({ channelId: fixture.ids.channel, threadId: fixture.ids.thread, rootMessageId: reply.id }))
+  const underReply = await open(fixture, from({
+    channelId: fixture.ids.channel, threadId: fixture.ids.thread, rootMessageId: reply.id,
+  }))
   assert.equal(underReply.response.statusCode, 404, 'a card goes under a root message, never a reply')
   assert.equal(await briefCount(fixture), 0, 'no refusal writes a brief')
 
-  const underRoot = await open(fixture, from({ channelId: fixture.ids.channel, threadId: fixture.ids.thread, rootMessageId: root.id }))
+  const underRoot = await open(fixture, from({
+    channelId: fixture.ids.channel, threadId: fixture.ids.thread, rootMessageId: root.id,
+  }))
   assert.equal(underRoot.response.statusCode, 202)
   assert.equal((underRoot.response.body.data?.origin as { rootMessageId: string }).rootMessageId, root.id)
 })
@@ -89,7 +95,9 @@ withBriefApi('a person may research from their own private room, and the brief l
   assert.equal(run.channelId, privateRoom.channelId)
   assert.equal(run.threadId, privateRoom.threadId)
   assert.deepEqual(run.sourceScopes, [{ scopeType: 'channel', scopeId: privateRoom.channelId }])
-  assert.deepEqual(run.disclosureSources, [{ sourceChannelId: privateRoom.channelId, sourceAuthorUserId: fixture.ids.requester }])
+  assert.deepEqual(run.disclosureSources, [{
+    sourceChannelId: privateRoom.channelId, sourceAuthorUserId: fixture.ids.requester,
+  }])
 })
 
 withBriefApi('research in assistant and global-agent homes belongs to the selected real team', async (fixture) => {
@@ -114,7 +122,9 @@ withBriefApi('research in assistant and global-agent homes belongs to the select
     assert.equal(run.channelId, home.channelId)
     assert.equal(run.threadId, home.threadId)
     assert.deepEqual(run.sourceScopes, [{ scopeType: 'channel', scopeId: home.channelId }])
-    assert.deepEqual(run.disclosureSources, [{ sourceChannelId: home.channelId, sourceAuthorUserId: fixture.ids.requester }])
+    assert.deepEqual(run.disclosureSources, [{
+      sourceChannelId: home.channelId, sourceAuthorUserId: fixture.ids.requester,
+    }])
     assert.equal((await fixture.briefJobs(runId)).length, 1, 'the opening action is durably queued')
   }
 
@@ -165,7 +175,9 @@ withBriefApi('a person is told the first remedy, whichever surface asks', async 
     actionContext: { requestId: 'readiness', teamId: fixture.ids.team },
     actor: { actorId: fixture.ids.colleague, actorType: 'user', roles: ['member'] },
     tenant: { organizationId: fixture.ids.organization, teamId: fixture.ids.team },
-  } as unknown as AuthorizedActionContext, { teamId: fixture.ids.team, ledgerIdentity: { requestHeaders: async () => ({}) } })
+  } as unknown as AuthorizedActionContext, {
+    teamId: fixture.ids.team, ledgerIdentity: { requestHeaders: async () => ({}) },
+  })
   assert.equal(readiness.state, 'team_off')
 })
 
