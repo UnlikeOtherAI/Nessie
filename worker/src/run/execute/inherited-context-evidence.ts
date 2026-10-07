@@ -39,13 +39,18 @@ const evidenceScopes = async (prisma: PrismaClient, runId: string, contextKey: s
 type Input = { prisma: PrismaClient; runId: string; contextKey: string; scope: ContextScope;
   authorize: (receipts: ContextSourceReceipt[]) => Promise<void> }
 
-export const readInheritedContextEvidence = async (input: Input & { evidenceId: string }) => {
+export const readInheritedContextEvidenceEnvelope = async (input: Input & { evidenceId: string }) => {
   const locations = await evidenceScopes(input.prisma, input.runId, input.contextKey, input.scope)
   const row = await input.prisma.runContextEvidence.findFirst({ where: { id: input.evidenceId, OR: locations },
     select: { runId: true, contextKey: true } })
   if (!row) throw new ContextDurabilityError('Evidence is absent from this admitted predecessor lineage')
-  return readContextEvidence({ prisma: input.prisma, ...row, evidenceId: input.evidenceId, authorize: input.authorize })
+  const value = await readContextEvidence({ prisma: input.prisma, ...row,
+    evidenceId: input.evidenceId, authorize: input.authorize })
+  return { ...row, value }
 }
+
+export const readInheritedContextEvidence = async (input: Input & { evidenceId: string }) =>
+  (await readInheritedContextEvidenceEnvelope(input)).value
 
 export const listInheritedContextEvidence = async (input: Input & { cursor?: string; limit: number }) => {
   const locations = await evidenceScopes(input.prisma, input.runId, input.contextKey, input.scope)

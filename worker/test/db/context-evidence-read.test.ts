@@ -100,6 +100,12 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
         assert(oldTail.text.includes('TAIL Ω-009'))
         const oldDirectory = JSON.parse((await successor.execute({ action: 'evidence_directory' }, 'old-directory')).output)
         assert(oldDirectory.refs.length > 0)
+        const inlineTail = JSON.parse((await successor.execute({ action: 'evidence', evidenceId: child.evidenceRef,
+          parentEvidenceId: parent.evidenceRef, offset: start }, 'inherited-inline-tail')).output)
+        assert(inlineTail.text.includes('TAIL Ω-009'), 'the canonical outer origin preserves inline archive expansion')
+        await assert.rejects(successor.execute({ action: 'evidence', evidenceId: child.evidenceRef,
+          parentEvidenceId: wrong }, 'inherited-wrong-call'), /another|not returned/)
+
       })
       await withRunExecutorFence(peer.runId, async () => {
         assert.equal((await claimRunForExecution(pipeline.prisma, peer.runId)).claimed, true)
