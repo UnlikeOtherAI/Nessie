@@ -1,6 +1,7 @@
 import { AGENT_ADMIN_TOOL_DEFINITIONS } from './builtin-agent-tools.js'
 import { AGENT_DESIGN_TOOL_DEFINITIONS } from './builtin-agent-design-tools.js'
 import { SPECIALIST_TOOL_DEFINITIONS } from './builtin-specialist-tools.js'
+import { GOAL_TOOL_DEFINITIONS } from './builtin-goal-tools.js'
 import { OUTCOME_JOB_TOOL_DEFINITIONS } from './builtin-outcome-job-tools.js'
 import { HISTORY_TOOL_DEFINITIONS } from './builtin-history-tools.js'
 import {
@@ -491,6 +492,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...AGENT_DESIGN_TOOL_DEFINITIONS,
   ...SPECIALIST_TOOL_DEFINITIONS,
   ...OUTCOME_JOB_TOOL_DEFINITIONS,
+  ...GOAL_TOOL_DEFINITIONS,
   ...DASHBOARD_TOOL_DEFINITIONS,
   ...DASHBOARD_EMBED_TOOL_DEFINITIONS,
   ...KB_COMMENT_TOOL_DEFINITIONS,

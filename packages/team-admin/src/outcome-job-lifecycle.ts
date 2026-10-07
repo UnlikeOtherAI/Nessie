@@ -10,14 +10,19 @@ export const finishOutcomeJob = async (
   outcomeJobId: string,
 ) => {
   const { job } = await requireOutcomeJob(prisma, context, outcomeJobId)
+  if (job.goalMetadata) throw new OutcomeJobError('GOAL_CRITERIA_REQUIRED',
+    'Complete this goal through its criterion evidence controls.', 409)
   if (job.status === 'completed') return job
   if ((job.currentSetupRevisionId && !job.approvedSetupRevisionId)
     || !['planning', 'working', 'needs_access'].includes(job.status)) {
     throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job is not ready to finish.', 409)
   }
   return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:outcome_job:${job.id}`}, 0))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
     const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
+    if (current.goalMetadata) throw new OutcomeJobError('GOAL_CRITERIA_REQUIRED',
+      'Goal completion requires criterion evidence.', 409)
     if ((current.currentSetupRevisionId && !current.approvedSetupRevisionId)
       || !['planning', 'working', 'needs_access'].includes(current.status)) {
       throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job is not ready to finish.', 409)
@@ -56,17 +61,18 @@ export const stopOutcomeJob = async (
   outcomeJobId: string,
 ) => {
   const { job } = await requireOutcomeJob(prisma, context, outcomeJobId)
-  if (job.status === 'stopped') return job
+  if (job.status === 'stopped' && !job.goalMetadata) return job
   if (job.status === 'completed') {
     throw new OutcomeJobError('OUTCOME_JOB_CLOSED', 'Completed work cannot be stopped.', 409)
   }
   return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:outcome_job:${job.id}`}, 0))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
     const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
     if (current.status === 'completed') {
       throw new OutcomeJobError('OUTCOME_JOB_CLOSED', 'Completed work cannot be stopped.', 409)
     }
-    if (current.status === 'stopped') return current
+    if (current.status === 'stopped' && !current.goalMetadata) return current
     const now = new Date()
     await tx.outcomeJob.update({ where: { id: job.id }, data: { status: 'stopped', stoppedAt: now } })
     await tx.agentDelegation.updateMany({

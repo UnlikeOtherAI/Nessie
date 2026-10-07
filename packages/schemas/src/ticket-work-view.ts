@@ -27,6 +27,7 @@ const uuid = z.string().uuid()
 
 /** One work record as the ticket dialog's chip shows it. */
 export const TicketWorkChipRecordSchema = z.object({
+  goalEnabled: z.boolean().optional(),
   id: uuid,
   /** Null once the trigger was deleted: the record and its story outlive it. */
   triggerId: uuid.nullable(),

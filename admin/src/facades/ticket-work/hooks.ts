@@ -58,7 +58,8 @@ export const useTaskTicketWork = (taskId?: string) => {
     queryFn: () => apiClient.get(`/api/tasks/${taskId}/work`),
     enabled: Boolean(taskId),
     refetchInterval: (query) =>
-      query.state.data?.records.some((record) => LIVE.has(record.status)) ? TICKET_WORK_LIVE_POLL_MS : false,
+      query.state.data?.records.some((record) => record.goalEnabled) ? false
+        : query.state.data?.records.some((record) => LIVE.has(record.status)) ? TICKET_WORK_LIVE_POLL_MS : false,
   })
 }
 

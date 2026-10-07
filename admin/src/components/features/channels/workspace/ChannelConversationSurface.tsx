@@ -449,7 +449,7 @@ export const ChannelConversationSurface = ({
                     {t('overhaul.requiresConfirmation')}
                   </label>
                 ) : null}
-            <ChannelComposer
+            <ChannelComposer canSetGoal={Boolean(conversationAgent)}
               creditCap={composer.creditCap}
               canSetCreditCap={composer.canSetCreditCap}
               onCreditCapChange={composer.setCreditCap}
