@@ -53,10 +53,12 @@ test('missing model credentials tell the user how to resolve the problem', () =>
   )
 })
 
-test('Ledger reservation configuration failures stop without retrying or blaming the provider', () => {
+test('known Ledger billing configuration refusals stop without retrying or blaming the provider', () => {
   for (const detail of [
     'Ledger reservation runtime key is unavailable for nessie',
     'Ledger reservation runtime keys are misconfigured',
+    'DeepSeek paid dispatch requires current verified tariff and bounded text-chat evidence',
+    'UOA requires a provable prepaid cost bound',
   ]) {
     const message = `deepseek chat request failed with HTTP 503: ${detail}`
     for (const error of [new Error(message), providerFailure(message, 503)]) {
@@ -72,6 +74,8 @@ test('Ledger reservation configuration failures stop without retrying or blaming
   }
   assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: Service unavailable')), 'overloaded')
   assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: UOA reservation is unavailable')), 'overloaded')
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: DeepSeek tariff service unavailable')), 'overloaded')
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: UOA prepaid service unavailable')), 'overloaded')
 })
 
 test('rejected model credentials give a safe, actionable error', () => {
