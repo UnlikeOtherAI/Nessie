@@ -186,7 +186,8 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
           )
           if (merged.needsRefetch) {
             if (!snapshot) bufferedRef.current.set(sessionId, buffered)
-          } else {
+          }
+          if (!merged.needsRefetch || snapshot) {
             detailAttemptsRef.current.set(sessionId, 0)
           }
           setEntry(merged.entry, true)
@@ -229,6 +230,18 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
   const applyFrame = useCallback(
     (sessionId: string, frame: DocumentFrame) => {
       const current = entriesRef.current.get(sessionId)
+      // A REST snapshot carries no live seq: even a later frame may already be included.
+      if (snapshotSessionsRef.current.has(sessionId)) {
+        bufferFrame(sessionId, frame)
+        if (!pendingDetailRef.current.has(sessionId) && !retryTimersRef.current.has(sessionId)) {
+          retryTimersRef.current.set(sessionId, window.setTimeout(() => {
+            if (!threadScope.active) return
+            retryTimersRef.current.delete(sessionId)
+            requestDetail(sessionId)
+          }, DETAIL_RETRY_MS))
+        }
+        return
+      }
       if (!current || pendingDetailRef.current.has(sessionId)) {
         bufferFrame(sessionId, frame)
         requestDetail(sessionId)
@@ -251,7 +264,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
       }
       setEntry(application.entry, false)
     },
-    [bufferFrame, requestDetail, setEntry],
+    [bufferFrame, requestDetail, setEntry, threadScope],
   )
 
   const applyDelta = useCallback(
@@ -283,6 +296,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         if (pendingDetailRef.current.has(sessionId)) refreshAfterDetailRef.current.add(sessionId)
       }
       if (data.restricted) {
+        snapshotSessionsRef.current.add(sessionId)
         // This frame is thread-wide because the live lane cannot filter by
         // viewer. Resolve the session through the viewer-authorized REST route:
         // entitled readers receive the durable document and a 404 drops it.

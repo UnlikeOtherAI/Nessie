@@ -60,7 +60,8 @@ events and REST surface — are in
 An edited document's authorized REST detail is a complete durable snapshot;
 its advisory `lastSeq: 0` cannot order live splices. The client always adopts
 that snapshot and never replays buffered edits into it. Frames received during
-the read require a later, bounded snapshot read, so new edits remain visible
+or after the read coalesce onto the existing 250 ms repair timer; a subsequent
+quiet read settles ambiguity. New edits remain visible from durable snapshots
 without duplicating an already included replacement. Saving requests one final
 authorized snapshot, including when an earlier read is still pending: the
 Saved popup must show the bytes that were retained. Per-thread lifetime guards

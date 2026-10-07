@@ -53,7 +53,7 @@ try {
     const editErrors = []
     editPage.on('pageerror', (error) => editErrors.push(error.message))
     await editPage.goto(`${ADMIN_URL}/e2e/research-brief/index.html?documentEditPreview=1`)
-    await editPage.getByTestId('document-edit-ready').waitFor()
+    await editPage.getByTestId('document-edit-ready').waitFor({ state: 'attached' })
     await editPage.evaluate(() => window.__documentEdit.start())
     const popup = editPage.getByTestId('document-stream-dialog')
     await popup.waitFor()
