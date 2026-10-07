@@ -16,6 +16,15 @@ import {
 import { resolveReplyRootMessageId } from './reply-placement.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
+const persistedPins = {
+  goalBudgetRootRunId: null, delegationRootRunId: null, contextStrategy: null, contextPolicyRevision: null,
+  outcomeJobId: null, outcomeProfileRevisionId: null, outcomeModelProvider: null, outcomeModel: null,
+  modelSubscriptionId: null, modelSubscriptionEpoch: null, modelFundingVersion: null,
+  modelSubscriptionModel: null, localInferenceBindingId: null, localInferenceBindingRevision: null,
+  localInferenceHostEpoch: null, localInferenceHostId: null, localInferenceModelDigest: null,
+  modelContextWindowTokens: null, goalOwnerId: null, goalOwnerKind: null,
+}
+
 const payload = (interactive?: boolean): RunExecuteJobPayload =>
   ({ ...(interactive === undefined ? {} : { interactive }) }) as RunExecuteJobPayload
 
@@ -92,7 +101,7 @@ test('peer continuations retain channel placement and the original requester', a
         return { id }
       },
       findFirst: async () => null,
-      findUniqueOrThrow: async () => ({ goalBudgetRootRunId: ids.run, delegationRootRunId: null,
+      findUniqueOrThrow: async () => ({ ...persistedPins, goalBudgetRootRunId: ids.run,
         contextStrategy: 'managed', contextPolicyRevision: 'policy-revision',
         outcomeModelProvider: 'openai', outcomeModel: 'pinned-model', modelContextWindowTokens: 128000 }),
     },
@@ -265,7 +274,7 @@ const slotWith = (input: { busy: boolean; consumedByRunId: string | null; goalOw
         return { id: '00000000-0000-4000-8000-0000000000b1' }
       },
       findFirst: async () => (input.busy ? { id: '00000000-0000-4000-8000-0000000000b2' } : null),
-      findUniqueOrThrow: async () => ({ goalBudgetRootRunId: null, delegationRootRunId: null,
+      findUniqueOrThrow: async () => ({ ...persistedPins,
         goalOwnerId: input.goalOwned ? 'goal-owner' : null, goalOwnerKind: input.goalOwned ? 'outcome_job' : null }),
     },
     runCheckpoint: {
