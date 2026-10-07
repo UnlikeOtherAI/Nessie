@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { useKnowledge } from '../components/features/knowledge/KnowledgeProvider'
 import { useKnowledgePageDeepLink } from '../components/features/knowledge/useKnowledgePageDeepLink'
@@ -35,6 +35,7 @@ export const KnowledgeBasePage = () => {
     selectVirtual,
   } = useKnowledge()
   const agentDocuments = useAgentDocuments(agentId)
+  const rootDirectoryEntered = useRef(false)
 
   // Deep link from elsewhere (an approval's "Open page" link, a search result,
   // a DeepWater research run's native Knowledge document) — shared with the
@@ -81,7 +82,14 @@ export const KnowledgeBasePage = () => {
   // or another doorway can reach it without going through the Finder's own
   // Back button, so clear the old virtual/space/product selection as well.
   useEffect(() => {
-    if (routeCovered || pathname !== '/knowledge-base') return
+    if (routeCovered || pathname !== '/knowledge-base') {
+      rootDirectoryEntered.current = false
+      return
+    }
+    // Clear on arrival; an authorized page-only intent subsequently selects
+    // its home here, and that selection must not erase the document it opened.
+    if (rootDirectoryEntered.current) return
+    rootDirectoryEntered.current = true
     if (selectedRoot !== null || activeProductView !== undefined) selectVirtual(null)
   }, [activeProductView, pathname, routeCovered, selectedRoot, selectVirtual])
 
