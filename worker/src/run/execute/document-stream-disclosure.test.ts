@@ -420,3 +420,23 @@ test('a private base document restricts an edit before its seed is durable or an
   assert.ok(!JSON.stringify(harness.published).includes('Private source.md'))
   assert.ok(!JSON.stringify(harness.published).includes('private base text'))
 })
+
+for (const restricted of [false, true]) {
+  test(`saved document completion hydrates authorized detail (restricted=${restricted})`, async () => {
+    const harness = makeHarness(() => restricted)
+    harness.push(`{"spaceId":"${SPACE_ID}","title":"Research","markdown":"done"}`)
+    const session = await harness.recorder.settle(TOOL_CALL_ID)
+    assert.ok(session)
+    await harness.recorder.saved(session.sessionId)
+    await harness.recorder.saved(session.sessionId)
+    await harness.recorder.finalizeOutstanding('run_failed')
+    const done = harness.published.filter((event) => event.event === 'stream.document.done')
+    assert.deepEqual(done, [{
+      data: { restricted: true, runId: RUN_ID, sessionId: SESSION_ID },
+      ephemeral: false,
+      event: 'stream.document.done',
+    }])
+    assert.equal(harness.recorder.hasOpenSession(), false)
+    assert.equal(harness.published.some((event) => event.event === 'stream.document.error'), false)
+  })
+}
