@@ -9,6 +9,7 @@ import { FormField } from '../../components/shared/FormField'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { Icon } from '../../components/primitives/icons'
 import { DeepCrmTeamControls } from '../../components/features/deep-crm/DeepCrmTeamControls'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
@@ -24,10 +25,10 @@ export const CommsCrmSettingsPage = () => {
   const { me } = useAuthSession()
   const teamId = me?.context.teamId ?? ''
   const draftScope = `${me?.user.id}:${me?.context.organizationId}:${teamId}`
-  return <TeamCrmSettingsPage key={draftScope} teamId={teamId} />
+  return <TeamCrmSettingsPage isSuperAdmin={me?.user.superAdmin ?? false} key={draftScope} teamId={teamId} />
 }
 
-const TeamCrmSettingsPage = ({ teamId }: { teamId: string }) => {
+const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; teamId: string }) => {
   const { t } = useTranslation('commsCrm')
   const navigate = useNavigate()
   const authorities = useCustomerAuthorities()
@@ -146,9 +147,12 @@ const TeamCrmSettingsPage = ({ teamId }: { teamId: string }) => {
         >
           {() => team ? (
             <div className="grid w-full gap-5">
-              <Link className="text-sm text-[color:var(--accent)]" to={`/settings/hubspot?team=${encodeURIComponent(teamId)}`}>
-                {t('settings.hubSpotSync')}
-              </Link>
+              {isSuperAdmin ? (
+                <Link className="text-sm text-[color:var(--accent)]" to={`/settings/hubspot?team=${encodeURIComponent(teamId)}`}>
+                  <Icon className="mr-1 inline-block h-4 w-4" name="lock" />
+                  {t('settings.hubSpotSync')}
+                </Link>
+              ) : null}
               {team && !team.canConfigure ? (
                 <p className="text-sm text-[var(--tx2)]">{t('settings.adminRequired')}</p>
               ) : null}

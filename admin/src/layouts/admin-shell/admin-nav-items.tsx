@@ -28,6 +28,7 @@ export type AdminNavItem = {
   /** The mark before the label, by its name in the icon library. */
   leading: SidebarMenuRow['leading'];
   organizationAdminOnly?: boolean;
+  superuserOnly?: boolean;
   /**
    * The item's own entitlement rule, for the pages whose audience is not
    * "owner" or "everybody". Replaces `organizationAdminOnly` when present; `organizationAdminOnly` is
@@ -44,11 +45,15 @@ export type AdminNavItem = {
 
 export type AdminNavGroupId =
   | 'agents' | 'computers' | 'billing' | 'security' | 'keys' | 'connections'
-  | 'preferences' | 'people' | 'models' | 'usage' | 'clients' | 'advanced';
+  | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'advanced';
 
 export type AdminNavGroup = {
   id: AdminNavGroupId;
   heading: string;
+  /** Stable mark for the content home, independent of viewer-specific children. */
+  leading: SidebarMenuRow['leading'];
+  /** Scope pairs use the same controls in two entitlement-defined contexts. */
+  navigationMode?: 'tabs' | 'scope';
   /** Folded shut until the reader opens it (the choice then persists). */
   collapsedByDefault?: boolean;
   /**
@@ -69,9 +74,11 @@ const personalAdminItem = (labelKey: (typeof SETTINGS_NAV)[number]['labelKey']):
     path: personalSettingsPath(item.path, '/admin/personal/profile'),
     label: item.labelKey,
     leading: item.leading,
+    ...(item.superuserOnly ? { superuserOnly: true } : {}),
     scopeHint: 'personal',
     visibleTo: (viewer) => isSettingsNavItemVisible(item, {
       billingAvailable: viewer.billingAvailable ?? false,
+      isSuperAdmin: viewer.isSuperAdmin,
     }),
   }
 }
@@ -81,6 +88,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     // What people use to configure and operate agents.
     id: 'agents',
     heading: 'Agents',
+    leading: { icon: 'person' },
     collapsedByDefault: true,
     items: [
       { path: '/admin/agents', label: 'Agents', leading: { icon: 'person' } },
@@ -91,6 +99,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     id: 'computers',
     heading: 'Computers',
+    leading: { icon: 'computer' },
     collapsedByDefault: true,
     items: [
       { path: '/admin/computers', label: 'Computers', leading: { icon: 'computer' } },
@@ -98,16 +107,24 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     id: 'billing',
-    heading: 'Billing',
+    heading: 'Usage + Billing',
+    leading: { icon: 'credits' },
     collapsedByDefault: true,
     items: [
       personalAdminItem('usage'),
       { path: '/admin/billing', label: 'Credits and billing', visibleTo: ownerOrAdmin, leading: { icon: 'credits' }, scopeHint: 'organisation' },
+      {
+        path: '/admin/usage', label: 'Operations usage',
+        visibleTo: (viewer) => ownerOrAdmin(viewer) || viewer.canManageBilling === true,
+        leading: { icon: 'barChart' }, scopeHint: 'organisation',
+      },
     ],
   },
   {
     id: 'security',
     heading: 'Security',
+    leading: { icon: 'security' },
+    navigationMode: 'scope',
     collapsedByDefault: true,
     items: [
       personalAdminItem('security'),
@@ -121,6 +138,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     id: 'keys',
     heading: 'Access keys',
+    leading: { icon: 'lock' },
+    navigationMode: 'scope',
     collapsedByDefault: true,
     items: [
       personalAdminItem('keys'),
@@ -130,11 +149,16 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     id: 'connections',
     heading: 'Apps and connections',
+    leading: { icon: 'apps' },
     collapsedByDefault: true,
     items: [
       { path: '/admin/apps', label: 'Apps', leading: { icon: 'apps' } },
       personalAdminItem('google'),
-      personalAdminItem('hubspot'),
+      {
+        ...personalAdminItem('hubspot'),
+        leading: { icon: 'lock' },
+        visibleTo: (viewer) => viewer.isSuperAdmin,
+      },
       personalAdminItem('accounts'),
       { path: '/admin/connections', label: 'Company connections', visibleTo: ownerOrAdmin, leading: { icon: 'connections' }, scopeHint: 'teamOrOrganisation' },
     ],
@@ -142,17 +166,25 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     id: 'preferences',
     heading: 'Preferences',
+    leading: { icon: 'settings' },
     collapsedByDefault: true,
     items: [
       personalAdminItem('profile'),
       personalAdminItem('notifications'),
-      personalAdminItem('appearance'),
       personalAdminItem('status'),
     ],
   },
   {
+    id: 'appearance',
+    heading: 'Appearance',
+    leading: { icon: 'appearance' },
+    collapsedByDefault: true,
+    items: [personalAdminItem('appearance')],
+  },
+  {
     id: 'people',
     heading: 'People',
+    leading: { icon: 'users' },
     collapsedByDefault: true,
     items: [
       {
@@ -184,26 +216,16 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     id: 'models',
     heading: 'AI models',
+    leading: { icon: 'aiModels' },
     collapsedByDefault: true,
     items: [
       { path: '/admin/models', label: 'AI models', visibleTo: ownerOrAdmin, leading: { icon: 'aiModels' } },
     ],
   },
   {
-    id: 'usage',
-    heading: 'Usage and limits',
-    collapsedByDefault: true,
-    items: [
-      {
-        path: '/admin/usage', label: 'Usage and limits',
-        visibleTo: (viewer) => ownerOrAdmin(viewer) || viewer.canManageBilling === true,
-        leading: { icon: 'barChart' }, scopeHint: 'organisation',
-      },
-    ],
-  },
-  {
     id: 'clients',
     heading: 'Client tools',
+    leading: { icon: 'channel' },
     collapsedByDefault: true,
     items: [
       { path: '/comms/accounts', label: 'Channels', leading: { icon: 'channel' } },
@@ -219,6 +241,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     // the session debug.
     id: 'advanced',
     heading: 'Advanced',
+    leading: { icon: 'sliders' },
     collapsedByDefault: true,
     visibleTo: ({ isAdmin, isOwner, isSuperAdmin }) => isOwner || isAdmin || isSuperAdmin,
     items: [
@@ -296,7 +319,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/models': 'models',
   '/admin/connections': 'companyConnections',
   '/admin/keys': 'keys',
-  '/admin/usage': 'usage',
+  '/admin/usage': 'operationsUsage',
   '/admin/billing': 'billing',
   '/admin/security': 'security',
   '/admin/advanced/tools': 'toolRegistry',

@@ -24,12 +24,10 @@ export const AppearancePage = () => {
   const context = `${me?.user.id}:${me?.context.teamId}`
   useEffect(() => setUploadOpen(false), [context])
   return (
-    <SettingsPanel eyebrow={t('security.yourSettings')} title={t('appearance.title')}
-      actions={canUpload ? [{ id: 'upload-theme', label: t('appearance.custom.upload'),
-        primary: true, priority: 0, onSelect: () => setUploadOpen(true) }] : []}>
-      <div className="grid gap-4">
+    <SettingsPanel title={t('appearance.title')}>
+      <div className="settings-content-stack">
         <NavigationStylePanel />
-        <ColoursPanel key={context} />
+        <ColoursPanel key={context} onUpload={canUpload ? () => setUploadOpen(true) : undefined} />
         <TypePanel />
         <AppIconPanel />
       </div>

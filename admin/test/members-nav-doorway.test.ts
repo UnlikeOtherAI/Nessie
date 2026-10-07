@@ -107,16 +107,16 @@ test('organisation destinations keep their existing entitlement gates under cont
   assert.deepEqual(
     visibleOrganisationPaths(admin),
     [
-      '/admin/billing', '/admin/security', '/admin/keys', '/admin/connections', '/admin/overview',
-      '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models', '/admin/usage',
+      '/admin/billing', '/admin/usage', '/admin/security', '/admin/keys', '/admin/connections', '/admin/overview',
+      '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models',
     ],
   )
   const owner = viewer({ canManageOrganization: true, isOwner: true })
   assert.deepEqual(
     visibleOrganisationPaths(owner),
     [
-      '/admin/billing', '/admin/security', '/admin/keys', '/admin/connections', '/admin/overview',
-      '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models', '/admin/usage',
+      '/admin/billing', '/admin/usage', '/admin/security', '/admin/keys', '/admin/connections', '/admin/overview',
+      '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models',
     ],
   )
 })

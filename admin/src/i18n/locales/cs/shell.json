@@ -162,16 +162,20 @@
       "groups": {
         "agents": "Agenti",
         "computers": "Počítače",
-        "billing": "Fakturace",
+        "billing": "Využití + fakturace",
         "security": "Zabezpečení",
         "keys": "Přístupové klíče",
         "connections": "Aplikace a propojení",
         "preferences": "Předvolby",
         "people": "Lidé",
         "models": "Modely AI",
-        "usage": "Využití a limity",
         "clients": "Nástroje pro klienty",
-        "advanced": "Pokročilé"
+        "advanced": "Pokročilé",
+        "appearance": "Vzhled"
+      },
+      "agentsHome": {
+        "storeDescription": "Procházejte a přidávejte agenty, které může váš tým používat.",
+        "automationsDescription": "Spravujte plány, spouštěče, dávkové úlohy a pracovní postupy."
       },
       "items": {
         "agents": "Agenti",
@@ -186,7 +190,6 @@
         "models": "Modely AI",
         "companyConnections": "Firemní propojení",
         "keys": "Klíče",
-        "usage": "Využití a limity",
         "billing": "Kredity a fakturace",
         "security": "Zabezpečení",
         "toolRegistry": "Registr nástrojů",
@@ -201,8 +204,10 @@
         "sessionDebug": "Ladění relace",
         "clientChannels": "Kanály",
         "savedReplies": "Uložené odpovědi",
-        "customerRecords": "Záznamy zákazníků"
-      }
+        "customerRecords": "Záznamy zákazníků",
+        "operationsUsage": "Provozní využití"
+      },
+      "scopeLabel": "Rozsah"
     }
   },
   "search": {
@@ -361,7 +366,7 @@
       "usage": "Využití",
       "security": "Zabezpečení",
       "google": "Google",
-      "hubspot": "Synchronizace HubSpotu"
+      "hubspot": "HubSpot · pouze superuživatelé"
     }
   },
   "accounts": {

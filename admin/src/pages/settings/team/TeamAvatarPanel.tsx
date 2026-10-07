@@ -10,10 +10,9 @@ import {
 import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useTheme } from '../../../providers/ThemeProvider'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
-import { Card } from '../../../components/shared/Card'
 import { FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
 
 const ADMIN_ROLES = new Set(['owner', 'admin'])
 
@@ -99,13 +98,9 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
   }
 
   return (
-    <Card as="section">
-      <SectionLabel>{t('team.avatar')}</SectionLabel>
-      <div className="mt-2 text-sm text-[color:var(--tx2)]">
-        {t('team.avatarDescription', { team: teamName })}
-      </div>
-
-      <div className="mt-4 flex items-center gap-5">
+    <SettingsGroup description={t('team.avatarDescription', { team: teamName })} title={t('team.avatar')}>
+      <SettingsRow title={t('team.avatar')}>
+        <div className="flex w-full flex-wrap items-center gap-4">
         {/*
           The shared resolver keeps this preview consistent with the shell:
           uploaded/provider UOA images override the selected theme's team logo,
@@ -123,6 +118,7 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
           token={token}
         />
 
+        <div className="min-w-0 flex-1">
         {canEdit ? (
           <div className="flex flex-col gap-2">
             <div className="flex gap-2">
@@ -161,10 +157,11 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
               : t('team.avatarActiveTeamOnly')}
           </div>
         )}
+        <FormError className="mt-2">{error}</FormError>
+        {!error ? <FormSuccess className="mt-2">{notice}</FormSuccess> : null}
+        </div>
       </div>
-
-      <FormError className="mt-3">{error}</FormError>
-      {!error ? <FormSuccess className="mt-3">{notice}</FormSuccess> : null}
-    </Card>
+      </SettingsRow>
+    </SettingsGroup>
   )
 }

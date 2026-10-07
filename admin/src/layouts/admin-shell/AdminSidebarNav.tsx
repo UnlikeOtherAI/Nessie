@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SidebarMenu } from '../../components/shared/sidebar-menu';
+import { SidebarMenu, nothingFolds } from '../../components/shared/sidebar-menu';
 import { useUoaBillingCapability } from '../../facades/billing/hooks';
 import { useFailedWorkflowRuns } from '../../facades/workflows/hooks';
 import { isReactNativeWebView, requestNativeFullRefresh } from '../../lib/native-shell';
 import { buildAdminMenuModel } from './admin-menu/buildAdminMenuModel';
-import { useAdminMenuExpansion } from './admin-menu/useAdminMenuExpansion';
 import {
   ADMIN_NAV,
   isAdminNavGroupVisible,
@@ -47,7 +46,6 @@ export const AdminSidebarNav = ({
     [billing.isSuccess, billing.data?.canManageBilling,
       canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession],
   );
-  const expansion = useAdminMenuExpansion(pathname);
   // W29: the count is the entitlement-scoped failed-runs feed the triage
   // column reads.
   const { data: failedWorkflowRuns = [] } = useFailedWorkflowRuns();
@@ -62,5 +60,5 @@ export const AdminSidebarNav = ({
     viewer,
   });
 
-  return <SidebarMenu expansion={expansion} model={model} />;
+  return <SidebarMenu expansion={nothingFolds} model={model} />;
 };

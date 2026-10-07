@@ -122,14 +122,19 @@
       "classicHint": "Conversations with an agent are listed in a column beside the chat, and documents open in columns or a list.",
       "treeHint": "Conversations are listed under each agent in the menu on the left, and documents open as a tree. The chat has no conversations column.",
       "saved": "Saved.",
-      "saveFailed": "Couldn't save this choice. Try again."
+      "saveFailed": "Couldn't save this choice. Try again.",
+      "group": "Navigation"
     },
     "theme": {
       "title": "Theme",
       "description": "Choose the admin colour palette for your account.",
       "legend": "Admin theme",
       "organisation": "Organisation",
-      "organisationDescription": "Your organisation's colours."
+      "organisationDescription": "Your organisation's colours.",
+      "group": "Visual style",
+      "choose": "Theme",
+      "chooseDescription": "Choose the colours used across the app.",
+      "defaultTheme": "Default theme"
     },
     "themes": {
       "nessie": {
@@ -187,7 +192,8 @@
     },
     "textSize": {
       "title": "Text size",
-      "description": "Sets the text size across every page. Saved to your account."
+      "description": "Sets the text size across every page. Saved to your account.",
+      "group": "Text"
     },
     "textSizes": {
       "small": {
@@ -207,7 +213,8 @@
       "title": "App icon",
       "description": "Sets the Nessie icon on this phone's Home Screen.",
       "dark": "Dark",
-      "light": "Light"
+      "light": "Light",
+      "group": "Home screen"
     },
     "custom": {
       "upload": "Upload Custom Theme",

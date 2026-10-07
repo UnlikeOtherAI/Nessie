@@ -59,49 +59,37 @@ const rows = (held: SidebarMenuGroup): SidebarMenuRow[] => {
 }
 
 const row = (model: SidebarMenuModel, groupId: string, path: string): SidebarMenuRow => {
-  const found = rows(group(model, groupId)).find((candidate) => candidate.id === path)
-  assert.ok(found, `${groupId} has no row ${path}`)
+  const found = rows(group(model, groupId)).find((candidate) => candidate.to === path)
+  assert.ok(found, `${groupId} has no link ${path}`)
   return found
 }
 
-test('Admin lists content groups and keeps the active group open', () => {
+test('Admin presents flat content homes with stable labels and icons', () => {
   const model = admin()
 
   assert.equal(model.id, 'admin')
   assert.equal(model.frame, 'aside')
-  assert.deepEqual(model.groups.map((held) => held.id), [
-    'agents', 'computers', 'billing', 'security', 'keys', 'connections',
-    'preferences', 'people', 'models', 'usage', 'clients', 'advanced',
+  assert.deepEqual(model.groups.map((held) => held.id), ['admin-homes'])
+  assert.equal(model.groups[0]?.header?.collapsible, false)
+  assert.deepEqual(rows(group(model, 'admin-homes')).map((held) => held.label), [
+    'Agents', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
+    'Apps and connections', 'Preferences', 'Appearance', 'People', 'AI models',
+    'Client tools', 'Advanced',
   ])
-  assert.deepEqual(
-    model.groups.map((held) => held.header?.label),
-    ['Agents', 'Computers', 'Billing', 'Security', 'Access keys', 'Apps and connections',
-      'Preferences', 'People', 'AI models', 'Usage and limits', 'Client tools', 'Advanced'],
-  )
-  assert.equal(group(model, 'agents').header?.startsCollapsed, false)
-  assert.equal(group(model, 'computers').header?.startsCollapsed, true)
-  assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), [
-    'agents', 'computers', 'security', 'keys', 'connections', 'preferences', 'clients',
-  ])
-  assert.equal(row(model, 'computers', '/admin/computers').hint, undefined)
-  assert.equal(row(model, 'keys', '/admin/keys').hint, 'Team · organisation')
-  assert.equal(row(model, 'people', '/admin/people').hint, undefined)
-  assert.equal(row(model, 'people', '/admin/teams').hint, undefined)
-  assert.equal(row(model, 'people', '/admin/organisation').hint, undefined)
-  assert.equal(row(model, 'models', '/admin/models').hint, undefined)
+  assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), ['admin-homes'])
+  const current = row(model, 'admin-homes', '/admin/agents')
+  assert.deepEqual(current.leading, { icon: 'person' })
+  assert.equal(row(model, 'admin-homes', '/admin/computers').selection, undefined)
+  const keys = rows(group(model, 'admin-homes')).find((item) => item.id === 'admin-home-keys')
+  assert.equal(keys?.leading?.icon, 'lock')
 })
 
 test('a page is a link with its name and its mark from the library', () => {
   const model = admin()
 
-  assert.deepEqual(
-    rows(group(model, 'agents')).map((held) => [held.label, held.to, held.leading]),
-    [
-      ['Agents', '/admin/agents', { icon: 'person' }],
-      ['Agent Store', '/admin/agent-store', { icon: 'agentStore' }],
-      ['Automations', '/admin/automations', { icon: 'automations' }],
-    ],
-  )
+  assert.deepEqual([row(model, 'admin-homes', '/admin/agents').label,
+    row(model, 'admin-homes', '/admin/agents').to, row(model, 'admin-homes', '/admin/agents').leading],
+  ['Agents', '/admin/agents', { icon: 'person' }])
   for (const held of model.groups.flatMap(rows)) {
     assert.equal(held.onSelect, undefined, held.label)
     assert.notEqual(held.leading, undefined, `${held.label} has no mark`)
@@ -113,36 +101,23 @@ test('a page stays current on everything beneath it', () => {
     admin({ pathname }).groups.flatMap(rows).filter((held) => held.selection === 'current')
       .map((held) => held.id)
 
-  assert.deepEqual(current('/admin/agents'), ['/admin/agents'])
-  // An agent's page, its designer and its mailbox keep Agents lit.
-  assert.deepEqual(current('/admin/agents/agent-1/mailbox'), ['/admin/agents'])
-  assert.deepEqual(current('/admin/teams/team-1'), ['/admin/teams'])
-  assert.deepEqual(current('/admin/personal/computers'), ['/admin/computers'])
+  assert.deepEqual(current('/admin/agents'), ['admin-home-agents'])
+  assert.deepEqual(current('/admin/agents/agent-1/mailbox'), ['admin-home-agents'])
+  assert.deepEqual(current('/admin/teams/team-1'), ['admin-home-people'])
+  assert.deepEqual(current('/admin/personal/computers'), ['admin-home-computers'])
   assert.deepEqual(current('/admin'), [])
 })
 
-test('Automations says how many workflow runs failed, and nothing else carries an alert', () => {
+test('Agents carries the failed-workflow count on its owning home', () => {
   const model = admin({ failedWorkflowRuns: 2 })
 
-  assert.deepEqual(row(model, 'agents', '/admin/automations').badge, {
+  assert.deepEqual(row(model, 'admin-homes', '/admin/agents').badge, {
     count: 2,
     label: 'Failed workflow runs: 2',
     testId: 'nav-workflows-failed-count',
   })
   const alerts = model.groups.flatMap(rows).filter((held) => held.badge).map((held) => held.id)
-  assert.deepEqual(alerts, ['/admin/automations'])
-})
-
-test('content sections start folded except for the section containing the current page', () => {
-  assert.equal(group(admin(), 'advanced').header?.startsCollapsed, true)
-  assert.equal(
-    group(admin({ pathname: '/admin/advanced/tools' }), 'advanced').header?.startsCollapsed,
-    false,
-  )
-  for (const id of ['agents', 'computers', 'billing', 'security', 'keys', 'connections', 'preferences', 'people', 'models', 'usage', 'clients']) {
-    const active = id === 'agents'
-    assert.equal(group(admin(), id).header?.startsCollapsed, !active, id)
-  }
+  assert.deepEqual(alerts, ['admin-home-agents'])
 })
 
 test('the native shell keeps Full refresh as the last row, under a rule of its own', () => {
@@ -171,13 +146,16 @@ test('Your settings is one list under a title that does not fold', () => {
   const listed = rows(group(model, 'settings'))
   assert.deepEqual(listed.map((held) => held.to), [
     '/settings/profile', '/settings/notifications', '/settings/appearance', '/settings/status',
-    '/settings/google', '/settings/hubspot', '/settings/accounts', '/settings/computers',
+    '/settings/google', '/settings/accounts', '/settings/computers',
     '/settings/keys', '/settings/security',
   ])
   assert.deepEqual(listed.filter((held) => held.selection).map((held) => held.id), ['/settings/profile'])
   // A provider's own mark says whose something is: a picture, not a name.
   assert.ok(React.isValidElement(row(model, 'settings', '/settings/google').leading))
   assert.deepEqual(row(model, 'settings', '/settings/profile').leading, { icon: 'person' })
+  const superuserModel = buildSettingsMenuModel({ pathname: '/settings', t,
+    viewer: { billingAvailable: false, isSuperAdmin: true } })
+  assert.ok(rows(group(superuserModel, 'settings')).some((item) => item.to === '/settings/hubspot'))
 })
 
 test('Usage is offered only where the billing service answers for this person', () => {
@@ -203,9 +181,7 @@ test('a settings page stays current on the records opened from it', () => {
 
 
 test('Admin Clients keeps the former settings destinations accessible to members', () => {
-  assert.deepEqual(rows(group(admin({ viewer: member }), 'clients')).map((held) => [held.label, held.to]), [
-    ['Channels', '/comms/accounts'], ['Saved replies', '/comms/saved-replies'],
-    ['Customer records', '/comms/crm-settings'],
-  ])
-  assert.equal(row(admin({ pathname: '/comms/accounts/a1' }), 'clients', '/comms/accounts').selection, 'current')
+  const model = admin({ viewer: member, pathname: '/comms/accounts/a1' })
+  assert.equal(row(model, 'admin-homes', '/comms/accounts').label, 'Client tools')
+  assert.equal(row(model, 'admin-homes', '/comms/accounts').selection, 'current')
 })

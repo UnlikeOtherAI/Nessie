@@ -162,16 +162,20 @@
       "groups": {
         "agents": "Agents",
         "computers": "Computers",
-        "billing": "Billing",
+        "billing": "Usage + Billing",
         "security": "Security",
         "keys": "Access keys",
         "connections": "Apps and connections",
         "preferences": "Preferences",
         "people": "People",
         "models": "AI models",
-        "usage": "Usage and limits",
         "clients": "Client tools",
-        "advanced": "Advanced"
+        "advanced": "Advanced",
+        "appearance": "Appearance"
+      },
+      "agentsHome": {
+        "storeDescription": "Browse and add agents your team can use.",
+        "automationsDescription": "Manage schedules, triggers, batch jobs, and workflows."
       },
       "items": {
         "agents": "Agents",
@@ -186,7 +190,6 @@
         "models": "AI models",
         "companyConnections": "Company connections",
         "keys": "Keys",
-        "usage": "Usage and limits",
         "billing": "Credits and billing",
         "security": "Security",
         "toolRegistry": "Tool registry",
@@ -201,8 +204,10 @@
         "sessionDebug": "Session debug",
         "clientChannels": "Channels",
         "savedReplies": "Saved replies",
-        "customerRecords": "Customer records"
-      }
+        "customerRecords": "Customer records",
+        "operationsUsage": "Operations usage"
+      },
+      "scopeLabel": "Scope"
     }
   },
   "search": {
@@ -361,7 +366,7 @@
       "usage": "Usage",
       "security": "Security",
       "google": "Google",
-      "hubspot": "HubSpot sync"
+      "hubspot": "HubSpot · superusers only"
     }
   },
   "accounts": {

@@ -69,7 +69,7 @@ export const SettingsPanel = ({
   const back = host?.onBack ?? onBack
   const label = host?.onBack ? host.backLabel : backLabel
   return (
-    <section className="flex h-full min-h-0 flex-col">
+    <section className="settings-page flex h-full min-h-0 flex-col">
       <ScreenHeader
         actions={actions}
         {...(label ? { backLabel: label } : {})}
@@ -80,7 +80,9 @@ export const SettingsPanel = ({
         tabs={host?.tabs ?? tabs}
         title={host?.title ?? title}
       />
-      <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">{children}</div>
+      <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
+        <div className="settings-panel-content">{children}</div>
+      </div>
       {footer ? <PageFooter>{footer}</PageFooter> : null}
     </section>
   )

@@ -162,16 +162,20 @@
       "groups": {
         "agents": "Agenten",
         "computers": "Computer",
-        "billing": "Abrechnung",
+        "billing": "Nutzung + Abrechnung",
         "security": "Sicherheit",
         "keys": "Zugriffsschlüssel",
         "connections": "Apps und Verbindungen",
         "preferences": "Einstellungen",
         "people": "Personen",
         "models": "KI-Modelle",
-        "usage": "Nutzung und Limits",
         "clients": "Kundenwerkzeuge",
-        "advanced": "Erweitert"
+        "advanced": "Erweitert",
+        "appearance": "Erscheinungsbild"
+      },
+      "agentsHome": {
+        "storeDescription": "Durchsuchen und fügen Sie Agents hinzu, die Ihr Team verwenden kann.",
+        "automationsDescription": "Verwalten Sie Zeitpläne, Auslöser, Stapelaufträge und Workflows."
       },
       "items": {
         "agents": "Agenten",
@@ -186,7 +190,6 @@
         "models": "KI-Modelle",
         "companyConnections": "Unternehmensverbindungen",
         "keys": "Schlüssel",
-        "usage": "Nutzung und Limits",
         "billing": "Guthaben und Abrechnung",
         "security": "Sicherheit",
         "toolRegistry": "Tool-Register",
@@ -201,8 +204,10 @@
         "sessionDebug": "Sitzungsdiagnose",
         "clientChannels": "Kanäle",
         "savedReplies": "Gespeicherte Antworten",
-        "customerRecords": "Kundendaten"
-      }
+        "customerRecords": "Kundendaten",
+        "operationsUsage": "Operative Nutzung"
+      },
+      "scopeLabel": "Bereich"
     }
   },
   "search": {
@@ -361,7 +366,7 @@
       "usage": "Nutzung",
       "security": "Sicherheit",
       "google": "Google",
-      "hubspot": "HubSpot-Synchronisierung"
+      "hubspot": "HubSpot · nur für Superadmins"
     }
   },
   "accounts": {
