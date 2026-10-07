@@ -12,7 +12,7 @@ import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs
 const markdown = '# UK Hotel Linen Laundry Services\n\n| Provider | Service |\n|---|---|\n| Test laundry | Linen hire |\n'
 const filename = 'UK Hotel Linen Laundry Services — Short Comparison.md'
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/document-recovery')
-let api, admin, browser, seed, created, saved, message
+let api, admin, browser, seed, created, saved, message, journeyError
 try {
   api = await startApi({ reuseExisting: false })
   assert.equal((await fetch(`${API_URL}/api/health`)).status, 200)
@@ -71,14 +71,26 @@ try {
     await context.close()
     console.log(`document-recovery: folder, canonical, saved bookmark, chat doorway passed at ${viewport.width}px`)
   }
+} catch (error) {
+  journeyError = error
+  throw error
 } finally {
   try {
     await browser?.close()
-    if (message) await call(`/api/threads/${seed.channels[0].defaultThreadId}/messages/${message.id}`, {
-      method: 'DELETE', token: seed.token,
-    })
-    if (saved) await call(`/api/knowledge-base/pages/${saved.id}`, { method: 'DELETE', token: seed.token })
-    if (created) await call(`/api/agents/${created.agent.id}`, { method: 'DELETE', token: seed.token })
+    const paths = [
+      message && `/api/threads/${seed.channels[0].defaultThreadId}/messages/${message.id}`,
+      saved && `/api/knowledge-base/pages/${saved.id}`,
+      created && `/api/agents/${created.agent.id}`,
+    ].filter(Boolean)
+    const cleanupErrors = []
+    for (const path of paths) {
+      try { await call(path, { method: 'DELETE', token: seed.token }) }
+      catch (error) { cleanupErrors.push(error) }
+    }
+    if (cleanupErrors.length) {
+      if (journeyError) console.error('document-recovery cleanup errors', cleanupErrors)
+      else throw new AggregateError(cleanupErrors, 'document-recovery cleanup failed')
+    }
   } finally {
     await stopProcess(admin)
     await stopProcess(api)
