@@ -440,3 +440,15 @@ for (const restricted of [false, true]) {
     assert.equal(harness.published.some((event) => event.event === 'stream.document.error'), false)
   })
 }
+
+test('a valid save completion supersedes an earlier session interruption', async () => {
+  const harness = makeHarness(() => true)
+  harness.push(`{"spaceId":"${SPACE_ID}","title":"Research","markdown":"done"}`)
+  const session = await harness.recorder.settle(TOOL_CALL_ID)
+  assert.ok(session)
+  await harness.recorder.finalizeOutstanding('executor_lost')
+  await harness.recorder.saved(session.sessionId)
+  assert.deepEqual(harness.published.filter((event) =>
+    event.event === 'stream.document.error' || event.event === 'stream.document.done',
+  ).map((event) => event.event), ['stream.document.error', 'stream.document.done'])
+})
