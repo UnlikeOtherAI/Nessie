@@ -1,3 +1,4 @@
+import { resumeOrdinaryRootPause } from './goal-budget.js'
 import { inheritRunContextFields } from './run-continuation-context.js'
 import { admitGoalResume } from './goal-resume.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -207,7 +208,7 @@ export const resumeSuspendedRun = async (
   }
 
   const checkpoint = await tx.runCheckpoint.findUnique({
-    select: { consumedByRunId: true, id: true },
+    select: { consumedByRunId: true, id: true, reason: true },
     where: { runId: input.runId },
   })
   if (!checkpoint || checkpoint.consumedByRunId !== null) {
@@ -251,6 +252,9 @@ export const resumeSuspendedRun = async (
       data: { targetRunId: continuation.id, status: 'working' },
     })
   }
+
+  if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx,
+    run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId)
 
   const task = await tx.task.create({
     data: {

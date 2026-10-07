@@ -34,6 +34,14 @@ const pausedView = async (prisma: PrismaClient, runId: string) => {
   return { view, original }
 }
 const assertResumed = async (h: OneOnOneHarness, sourceRunId: string, resumedRunId: string) => {
+  const [sourceRun, resumedRun] = await Promise.all([
+    h.prisma.run.findUniqueOrThrow({ where: { id: sourceRunId } }),
+    h.prisma.run.findUniqueOrThrow({ where: { id: resumedRunId } }),
+  ])
+  assert.equal(sourceRun.pauseRequestedAt, null, 'the claimed pause resume reopens the same ordinary root')
+  assert.equal(resumedRun.continuationOfRunId, sourceRunId)
+  assert.equal(resumedRun.goalBudgetRootRunId, sourceRun.goalBudgetRootRunId,
+    'reply/Continue retain the existing technical root rather than admitting fresh zero usage')
   const source = await pausedView(h.prisma, sourceRunId)
   const resumed = await readContextView(h.prisma, resumedRunId)
   assert(resumed)
