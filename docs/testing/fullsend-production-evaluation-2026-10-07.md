@@ -145,6 +145,11 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [ ] Complete Remember's identity-impact review and learning-isolation repair
   before raising the reviewed migration ceiling and enabling live memory.
 - [ ] Configure the authorized Nessie/Remember service pairing and verify read/write health.
+- [x] Bind Nessie's signed maintenance fence to its original external team and
+  exact cohort/body. The focused sender/API/worker gate passed 32/32 on Minis,
+  zero skips; build/lint/typecheck passed 108/108 tasks at `fe9d6478e`.
+  These are protocol and PostgreSQL fixture checks, not proof that Remember's
+  production receiver or learning database has been enabled.
 - [ ] Record an initial result before feedback in each industry workflow.
 - [ ] Give a plain-language correction and verify the next result applies it.
 - [ ] Test the same preference on a different task without repeating the correction.
