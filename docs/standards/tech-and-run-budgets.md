@@ -122,7 +122,10 @@ actual customer spend and limits come from UOA credits and credit budgets.
   - **A run opens with what the run before it opened with.** `buildModelPrompt`
     puts the stable anchor first, then the conversation, then everything that
     is this run's alone — recalled memory, checkpoint notes, the clock, machine
-    reach, the reply plan — then the delivery fact and the request. Nothing
+    reach, the reply plan — then the delivery fact and the request. The trailing
+    clock preserves the exact run-preparation instant: rounding it down to the
+    hour made short relative schedules resolve into the past. It is labeled as
+    preparation time and remains outside the stable anchor and its cache key. Nothing
     that changes per run may sit in front of the conversation: recalled memory
     did, and no conversation ever matched a provider's prompt cache. The
     conversation itself is the newest 20 to 39 messages
