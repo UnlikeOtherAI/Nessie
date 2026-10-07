@@ -380,7 +380,7 @@ export const resumeGoalPausedHelpers = async (prisma: PrismaClient, input: {
           triggerMessageId: target.triggerMessageId, interactive: false, resumedByUserId: input.actorContext.actor.actorId,
           resumeActorContext: AuthorizedActionContextSchema.parse(record.actorContext), queueKeyPrefix: 'run:goal-helper-resume',
           eventPayload: { workerAssignmentId: record.id, goalBudgetRootRunId: root.id,
-            previousWorkerReceipt: record.workerResult },
+            ...(record.workerResult === null ? {} : { previousWorkerReceipt: record.workerResult }) },
           entitledToClaim: () => canUserReadRunDerivedRecord(tx, {
             organizationId: record.organizationId, runId: target.id, userId: input.actorContext.actor.actorId,
             uoaIdentity: input.actorContext.actionContext.uoaIdentity,

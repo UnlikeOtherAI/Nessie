@@ -40,15 +40,19 @@ export const createInlineWorkerExecutor = (input: {
   recordMcpLoadedSources?: DelegateExecuteContext['recordMcpLoadedSources']
   onToolStep?: DelegateExecuteContext['onToolStep']
   wrapToolCall: NonNullable<DelegateExecuteContext['wrapToolCall']>
+  createWorkerContext?: (workerKey: string) => Promise<NonNullable<DelegateExecuteContext['workerContext']>>
 }) => {
   const definitions = input.definitions.filter((tool) => !INLINE_WORKER_DENIED_TOOL_IDS.has(tool.id))
   const mcpNames = new Set([...input.mcpToolset.entries.map((entry) => entry.exposedName),
     ...(input.executorToolset?.handledNames ?? [])])
   return async (
-    name: string, args: Record<string, unknown>, signal?: AbortSignal,
+    name: string, args: Record<string, unknown>, signal?: AbortSignal, toolCallId?: string,
   ): Promise<AgenticToolResult | null> => {
     if (name !== 'delegate' && name !== HISTORY_LOOKUP_TOOL_ID) return null
     signal?.throwIfAborted()
+    if (!toolCallId || !input.createWorkerContext) return {
+      inputSummary: summarizeToolInput(args), output: 'The isolated worker context is unavailable.', success: false,
+    }
     if (!input.gate.tryAcquire()) return {
       inputSummary: summarizeToolInput(args), output: input.gate.overLimitMessage(name), success: false,
     }
@@ -57,11 +61,13 @@ export const createInlineWorkerExecutor = (input: {
       executorDescriptors: input.executorToolset?.descriptors ?? [],
       selectedOperationIds: input.selectedOperationIds,
     })
+    const workerContext = await input.createWorkerContext(toolCallId)
     const localPrograms = input.executorToolset ? await createLocalProgramRun({
       catalog, toolset: input.executorToolset, selectedOperationIds: input.selectedOperationIds,
     }) : undefined
     const result = name === HISTORY_LOOKUP_TOOL_ID
       ? await runHistoryLookup(args, {
+        workerContext,
         contextWindowTokens: input.contextWindowTokens,
         signal,
         wrapToolCall: input.wrapToolCall,
@@ -73,6 +79,7 @@ export const createInlineWorkerExecutor = (input: {
         runInference: input.inference.runWorker,
       })
       : await runDelegate(args, {
+        workerContext,
         contextWindowTokens: input.contextWindowTokens,
         signal,
         wrapToolCall: input.wrapToolCall,
