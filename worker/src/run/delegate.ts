@@ -19,6 +19,7 @@ import type { AgenticToolResult } from './tools.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool-authorization.js'
 import { AGENT_SECRET_SAFETY_INSTRUCTION } from './execute/prompt.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
+import type { IsolatedWorkerContext } from './execute/isolated-worker-context.js'
 
 const SUB_AGENT_SYSTEM_PROMPT = `You are a focused sub-agent dispatched by another agent to complete a single task using external tools (MCP).
 
@@ -43,6 +44,7 @@ export type DelegateRunner = (
 ) => Promise<InferenceResult>
 
 export type DelegateExecuteContext = {
+  workerContext?: IsolatedWorkerContext
   contextWindowTokens?: number | null
   signal?: AbortSignal
   wrapToolCall?: (
@@ -116,12 +118,12 @@ export const runDelegate = async (
   args: Record<string, unknown>,
   ctx: DelegateExecuteContext,
 ): Promise<DelegateResult> => {
-  const task = typeof args['task'] === 'string' ? (args['task'] as string).trim() : ''
+  const task = typeof args['task'] === 'string' ? args['task'] : ''
   const hintRaw = args['hint']
-  const hint = typeof hintRaw === 'string' ? hintRaw.trim() : undefined
+  const hint = typeof hintRaw === 'string' ? hintRaw : undefined
   const inputSummary = summarizeToolInput({ task: task.slice(0, 160), hint })
 
-  if (!task) {
+  if (!task.trim() || task.length > 8_000 || (hint?.length ?? 0) > 8_000) {
     return {
       inputSummary,
       output: 'delegate failed: "task" is required.',
@@ -135,6 +137,13 @@ export const runDelegate = async (
 
   const signal = inlineWorkerSignal(DELEGATE_BUDGET.maxWallclockMs, ctx.signal)
   ctx.catalog.dropOperations([...INLINE_WORKER_DENIED_TOOL_IDS])
+  if (ctx.workerContext) {
+    const descriptor = ctx.workerContext.toolDescriptor
+    ctx.catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
+      capabilityBrief: 'Inspect and maintain this isolated worker context.', descriptor,
+      summary: descriptor.description }])
+    ctx.catalog.execute({ action: 'load', operationIds: [descriptor.toolName] })
+  }
   const tools = ctx.catalog.snapshot().descriptors
 
   if (tools.length === 0) {
@@ -153,6 +162,8 @@ export const runDelegate = async (
 
   const loopResult = await runAgenticLoop({
     budget: DELEGATE_BUDGET,
+    ...(ctx.workerContext ? { contextController: ctx.workerContext.controller,
+      ...(ctx.workerContext.resume ? { resume: ctx.workerContext.resume } : {}) } : {}),
     checkCancelled: async () => signal.aborted,
     callbacks: {
       onIterationStart: async () => undefined,
@@ -160,9 +171,14 @@ export const runDelegate = async (
       onToolCallEnd: async () => undefined,
       onTextDelta: async () => undefined,
       onBudgetExhausted: async () => undefined,
+      ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
       signal.throwIfAborted()
+      if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
+        inputSummary: summarizeToolInput(toolArgs),
+        ...await ctx.workerContext.executeContextView(toolArgs, toolCallId),
+      }
       if (toolName === TOOL_CATALOG_NAME) {
         if (toolArgs.action === 'open' && toolArgs.capabilityId === 'local-computers' && toolArgs.server) {
           const source = ctx.localPrograms?.sourceFor(toolArgs)
