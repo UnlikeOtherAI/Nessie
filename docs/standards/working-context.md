@@ -123,3 +123,9 @@ trial on another route fails the gate. Accounting explicitly distinguishes an
 observed provider charge, a configured customer tariff on actual usage, and
 unpriced subscription/local quota tokens. They cannot be mixed or relabelled as
 one another, and a known priced route cannot use a quota-only gate.
+
+The shared technical root identifier is propagated in memory and durably by root
+admission. Its presence alone does not mean Goal mode: assignment lookup reads
+the root's actual owner mapping before requiring inherited Goal authority.
+Kimi's K3 and kimi-for-coding transports preserve explicit supported effort in
+both streamed and non-streamed requests.

@@ -70,6 +70,10 @@ export const createKimiConnector = (
           : 'high'
       return { thinking: { type: 'enabled' }, reasoning_effort: effort }
     }
+    if (!ledgerRouted && model === 'kimi-for-coding' && request.reasoningEffort
+      && request.reasoningEffort !== 'none') {
+      return { thinking: { type: 'enabled' }, reasoning_effort: request.reasoningEffort === 'low' ? 'low' : 'high' }
+    }
     return request.reasoningEffort === 'none' || request.responseFormat
       || request.toolChoice === 'required' || typeof request.toolChoice === 'object'
       ? { thinking: { type: 'disabled' } } : {}

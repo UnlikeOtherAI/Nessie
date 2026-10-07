@@ -9,7 +9,10 @@ export const initializeRunTechnicalRoot = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext, priorStatus: string): Promise<void> => {
   const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
   const root = await deps.prisma.run.findUniqueOrThrow({ where: { id: rootRunId }, select: { goalBudgetState: true } })
-  if (root.goalBudgetState) return
+  if (root.goalBudgetState) {
+    context.run.goalBudgetRootRunId = rootRunId
+    return
+  }
   // A child cannot invent a zero baseline for a parent that has already worked.
   if (rootRunId !== context.run.id || priorStatus !== 'pending') {
     throw new ContextDurabilityError('An existing root needs its authoritative prior usage before more work')
@@ -27,4 +30,5 @@ export const initializeRunTechnicalRoot = async (deps: ExecutionDependencies,
       maxToolCalls: budget.maxToolCalls, maxActiveMs: budget.maxWallclockMs, maxWallMs: budget.maxWallclockMs },
     initialUsage: { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 },
   })
+  context.run.goalBudgetRootRunId = rootRunId
 }
