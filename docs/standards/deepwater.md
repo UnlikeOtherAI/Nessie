@@ -846,4 +846,4 @@ Report and early-summary pages use the canonical safe Markdown-to-HTML document 
 
 A verified summary import retry precedes terminal report delivery. A locally cancelled run with that proof but no summary document remains eligible for the existing watch claim until saved or explicitly blocked; it never restarts research or wakes the caller. Definitive identity/expiry/format/destination refusals use the existing blocked-delivery surface.
 
-A definitive early summary expiry/format refusal records its exact `summaryCaptureFailure` code in the run result and blocks the existing capture retry surface. An active upstream run keeps its lifecycle ownership; the capture refusal never marks that paid research completed.
+A definitive early summary expiry/format refusal records its exact `summaryCaptureFailure` code in the run result and suppresses only further optional summary capture; normal status reconciliation and final delivery continue. An active upstream run keeps its lifecycle ownership; the capture refusal never marks that paid research completed.

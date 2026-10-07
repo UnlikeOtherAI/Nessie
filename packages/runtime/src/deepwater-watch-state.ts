@@ -60,8 +60,9 @@ const WATCHED_ATTACHED = Prisma.sql`
   AND "uoa_identity" IS NOT NULL
   AND "external_run_id" IS NOT NULL
   AND ("status" IN ('drafting', 'running', 'needs_setup') OR (
-    "status" IN ('cancelled', 'failed', 'completed') AND "delivered_at" IS NULL
+    "status" = 'cancelled' AND "delivered_at" IS NULL
     AND "scope_json" ->> 'outputTier' = 'full'
+    AND "result_json" ->> 'summaryCaptureFailure' IS NULL
     AND "scope_json" -> 'summary' ->> 'pageId' IS NULL
     AND "scope_json" -> 'stages' @> '[{"id":"summary","state":"completed"}]'::jsonb
   ))
