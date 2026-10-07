@@ -347,10 +347,29 @@ export const updateCustomCatalogTransport = async (
   }
   const next = { ...current, transport }
   await assertCatalogSecurity({ protocol: transport, defaultTransportConfig: next })
-  return prisma.mcpCatalogEntry.update({
+  // The URL and credential headers were read before the DNS check. Compare
+  // the observed row at write time so a concurrent edit cannot be overwritten
+  // by this old copy of its config.
+  const changed = await prisma.mcpCatalogEntry.updateMany({
     data: { protocol: transport, defaultTransportConfig: next },
-    where: { id },
+    where: {
+      id,
+      appSource: 'custom',
+      organizationId: existing.organizationId,
+      ownerUserId: existing.ownerUserId,
+      status: existing.status,
+      protocol: existing.protocol,
+      updatedAt: existing.updatedAt,
+      defaultTransportConfig: { equals: existing.defaultTransportConfig as Prisma.InputJsonValue },
+    },
   })
+  if (changed.count !== 1) {
+    throw new McpCatalogError(
+      MCP_CATALOG_ERROR_CODES.INVALID_TRANSITION,
+      'This app changed while you were editing. Reload it and try again.',
+    )
+  }
+  return prisma.mcpCatalogEntry.findUnique({ where: { id } })
 }
 
 export const deleteCatalogEntry = async (
