@@ -33,5 +33,5 @@ export const admitGenericWorkerContext = async (
 /** Discovery restriction is not an authorization grant, including for same-identity children. */
 export const genericWorkerOperationIds = (
   assignment: GenericWorkerAssignment | null, allowed: ReadonlySet<string>,
-): ReadonlySet<string> => assignment
-  ? new Set([...allowed].filter((id) => !INLINE_WORKER_DENIED_TOOL_IDS.has(id))) : allowed
+): Set<string> => assignment
+  ? new Set([...allowed].filter((id) => !INLINE_WORKER_DENIED_TOOL_IDS.has(id))) : new Set(allowed)
