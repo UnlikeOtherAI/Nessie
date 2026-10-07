@@ -683,3 +683,9 @@ follow [generic workers](generic-workers.md). General task helpers use the
 parent's admitted model and effort; `NESSIE_UTILITY_MODEL` applies only to
 identified utility work. A shared root reservation may enforce a real output
 bound independently of communication-length guidance.
+
+Task-set item processors use that same physical-run root admission before their
+first model dispatch. Recovery reuses its persisted reservations; completed
+journal receipts do not dispatch or charge again. The existing ordered task-set
+driver and its customer-credit admission remain the owners of row progress and
+billing authority.
