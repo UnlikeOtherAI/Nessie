@@ -1,0 +1,38 @@
+{
+  "revision": "2feb59ebd724477d759f2fc84cc9c17c9ebd26f9",
+  "surface": "Existing agent Sub-agents job assignments and Run details",
+  "mode": "mock-api fixture",
+  "adminUrl": "http://127.0.0.1:5625",
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 1000
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "locales": [
+    "cs",
+    "de",
+    "fr",
+    "it",
+    "es",
+    "en-US",
+    "en-GB"
+  ],
+  "assertions": [
+    "same-principal assignments create no node or self-edge",
+    "partial and needs_capability states render",
+    "exact assignment run opens through existing Run details",
+    "phone page has no horizontal overflow",
+    "revoked source agent is removed from the diagram"
+  ],
+  "screenshots": [
+    "generic-worker-receipts.png",
+    "generic-worker-receipts-phone.png"
+  ],
+  "passed": true,
+  "errors": []
+}

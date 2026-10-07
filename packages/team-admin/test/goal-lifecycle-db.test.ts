@@ -76,6 +76,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     await prisma.run.update({ where: { id: child.id }, data: { delegationRootRunId: root.id,
       delegationInvocationId: helper.id, delegationDepth: 1 } })
     await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'pause' })
+    await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 2, action: 'complete' },
+      'model', root.id), { code: 'GOAL_USER_PAUSED' })
     await prisma.run.update({ where: { id: child.id }, data: { status: 'completed', finishedAt: new Date() } })
     await prisma.runCheckpoint.create({ data: { organizationId: organization.id, runId: child.id,
       agentId: agent.id, threadId: childThread.id, rootMessageId: childMessage.id,

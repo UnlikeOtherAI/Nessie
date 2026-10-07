@@ -3,7 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { assertDelegationBudget } from './budget.js'
-import { reserveRootToolCall } from '@nessie/team-admin'
+import { runRootBudgetedTool } from '../execute/root-tool-admission.js'
 import type { AgenticToolResult } from '../tool-types.js'
 
 /** Meter before another branch can spend: terminal persistence remains idempotent. */
@@ -25,7 +25,7 @@ export const meterDelegationInference = async (
 export const meterDelegationInlineTool = async (
   prisma: PrismaClient,
   input: { agentId: string; runId: string; name: string; inputSummary: string },
-  work: () => Promise<AgenticToolResult>,
+  work: (signal?: AbortSignal, expiresBy?: Date) => Promise<AgenticToolResult>,
 ): Promise<AgenticToolResult> => {
   await assertDelegationBudget(prisma, input.runId)
   const startedAt = new Date()
@@ -38,11 +38,10 @@ export const meterDelegationInlineTool = async (
   try {
     const run = await prisma.run.findUniqueOrThrow({ where: { id: input.runId },
       select: { goalBudgetRootRunId: true, delegationRootRunId: true } })
-    await reserveRootToolCall(prisma, {
+    const result = await runRootBudgetedTool(prisma, {
       rootRunId: run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId,
       runId: input.runId, toolCallId: call.id, child: true,
-    })
-    const result = await work()
+    }, work)
     await prisma.toolCall.update({ where: { id: call.id }, data: {
       success: result.success, endedAt: new Date(), durationMs: Date.now() - startedAt.getTime(),
     } })

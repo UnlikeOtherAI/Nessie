@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import type { GoalView } from '@nessie/schemas'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { OutcomeJobMessage } from '../../src/components/features/channels/OutcomeJobMessage'
 import { GoalControls } from '../../src/components/features/channels/GoalControls'
 import { TicketGoalControls } from '../../src/components/features/ticket-work/TicketGoalControls'
 import { useGoalView } from '../../src/facades/outcome-jobs/goal-hooks'
@@ -22,10 +23,16 @@ const goals = new Map<string, GoalView>([id, ticket, revoked].map((key) => [key,
 declare global { interface Window { __goalPosts: Array<{ path: string; body: unknown }> } }
 window.__goalPosts = []
 const client = {
-  get: async (path: string) => goals.get(path.split('/').at(-1)!),
-  post: async (path: string, body: { action?: string }) => {
+  get: async (path: string) => {
+    if (path.endsWith('/graph')) return null
+    if (path.startsWith('/api/outcome-jobs/')) return { id, title: 'Explain eclipses', outcome: 'Old objective',
+      status: 'working', goal: goals.get(id), accessBlocks: [], artifacts: [], profileDetails: [],
+      canSaveTeam: false, canFinish: false, canStop: true }
+    return goals.get(path.split('/').at(-1)!)
+  },
+  post: async (path: string, body: { action?: string } = {}) => {
     window.__goalPosts.push({ path, body })
-    const key = path.split('/').at(-1)!
+    const key = path.endsWith('/activate') ? path.split('/').at(-2)! : path.split('/').at(-1)!
     const goal = goals.get(key)!
     const state = body.action === 'pause' ? 'paused' : body.action === 'stop' ? 'cancelled' : 'active'
     const next = { ...goal, state, canPause: state === 'active', canResume: state === 'paused',
@@ -43,7 +50,8 @@ await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<MemoryRouter><ApiClientProvider client={client}>
   <QueryClientProvider client={cache}><main className="mx-auto grid max-w-xl gap-5 p-5">
     <h1 className="text-xl font-semibold">Conversation and ticket goals</h1>
-    <section data-testid="conversation"><h2>Conversation goal</h2><Case goalId={id} /></section>
+    <section data-testid="conversation"><h2>Conversation goal</h2><OutcomeJobMessage metadata={{ outcomeJobId: id }} /></section>
     <section data-testid="revoked"><h2>Source access revoked</h2><Case goalId={revoked} /></section>
-    <section data-testid="ticket"><h2>Ticket goal</h2><TicketGoalControls id={ticket} enabled canEdit /></section>
+    <section data-testid="ticket"><h2>Ticket goal</h2><TicketGoalControls id={ticket} enabled canEdit />
+      <div data-testid="ticket-activation"><TicketGoalControls id={ticket} enabled={false} canEdit /></div></section>
   </main></QueryClientProvider></ApiClientProvider></MemoryRouter>)

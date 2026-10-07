@@ -1,17 +1,24 @@
 import { mkdir, writeFile } from 'node:fs/promises'
-import { dirname, isAbsolute } from 'node:path'
+import { dirname, isAbsolute, relative, sep } from 'node:path'
 import { execFileSync } from 'node:child_process'
 
 // The credential arrives on stdin; it is never a CLI argument, file or report field.
 const output = process.argv[2]
 if (!output || !isAbsolute(output)) throw new Error('Supply an absolute report path outside the checkout')
+const checkout = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
+const relativeOutput = relative(checkout, output)
+if (relativeOutput !== '..' && !relativeOutput.startsWith(`..${sep}`) && !isAbsolute(relativeOutput)) {
+  throw new Error('Pilot evidence must survive checkout cleanup; choose a report path outside it')
+}
 const chunks: Buffer[] = []
 for await (const chunk of process.stdin) {
   chunks.push(Buffer.from(chunk))
   if (chunks.reduce((sum, item) => sum + item.length, 0) > 32_768) throw new Error('Pilot input exceeds allowance')
 }
 const configuration = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { apiKey?: unknown }
-if (typeof configuration.apiKey !== 'string' || !configuration.apiKey.trim()) throw new Error('Pilot credential is absent')
+if (typeof configuration.apiKey !== 'string' || !configuration.apiKey.trim()) {
+  throw new Error('Pilot credential is absent')
+}
 
 // Unexpected cloud inference refuses locally. The assigned subscription supplies its own native route.
 process.env.NESSIE_MODE = 'local'
@@ -47,7 +54,9 @@ for (const model of ['k3', 'kimi-for-coding'] as const) {
     signal.throwIfAborted()
     pilot = await createContextPilot({ apiKey: configuration.apiKey, model, signal })
     const fixture = CONTEXT_PILOT_FIXTURES.find(item => item.split === 'heldout')!
-    const configurationHash = pilotHash({ model, provider: 'subscription/kimi', effort: 'high', temperature: 0, revision })
+    const configurationHash = pilotHash({
+      model, provider: 'subscription/kimi', effort: 'high', temperature: 0, revision,
+    })
     for (let repeat = 0; repeat < 2; repeat += 1) {
       // Reverse the second pair to expose simple order/cache warm-up effects.
       const modes = repeat === 0 ? ['standard', 'agent_managed'] as const : ['agent_managed', 'standard'] as const
@@ -68,7 +77,8 @@ for (const model of ['k3', 'kimi-for-coding'] as const) {
     }
   } catch (error) {
     report.failures.push({ model, error: error instanceof Error ? error.name + ':'
-      + (error.message === 'PilotOutcomeNotVerified' ? error.message : 'execution failed; inspect scoped run diagnostics')
+      + (error.message === 'PilotOutcomeNotVerified'
+        ? error.message : 'execution failed; inspect scoped run diagnostics')
       : 'UnknownFailure' })
   } finally {
     if (pilot) {
