@@ -152,8 +152,11 @@ blocker, not evidence that the agent chose or failed to choose a feature.
   managed, switch Simple → Advanced, and verify the choice is retained. Restore
   Standard without saving; Save changes becomes disabled again. This proves
   form behavior only, not admitted run behavior.
-- [ ] Save managed context on a trial agent and verify the next admitted run uses it.
-- [ ] Compare Standard and managed runs without confusing a toggle with learning.
+- [x] Save managed context on Hotel Operations Scout and verify real run
+  `bbd89b98` uses `agent_managed`; restore Standard after completion.
+- [x] Compare an unchanged fictional opening request in fresh Standard and
+  managed runs. Both returned prose with zero tools; this is a settings and
+  admission comparison, not proof of compaction or improved quality.
 - [x] Run existing Goal regressions on Minis: 108/108, zero failures/skips (fixture proof).
 - [x] Run existing generic-worker regressions: 143/143, zero failures/skips (fixture proof).
 - [x] Run existing context-state regressions: 53/53, including both 60-turn strategies (fixture proof).
@@ -739,8 +742,9 @@ memory remains disabled and its migration ceiling remains 010.
 
 Integration branch `codex/fullsend-parallel-worker-acceptance` contains the
 reviewed worker accounting/history, conversation UI and MCP connection fixes.
-Combined revision `0c23738e4` includes the rendered auth regression and typed
-private-destination fixture correction; it is not deployed.
+Combined revision `766baf5b3` includes the rendered auth regression, coherent
+credential-scope admission, provider-time accounting and root-authored concise
+to-do tracking guidance; it is not deployed.
 Worker checks on Minis passed: 2,076 unit, 104 generic-worker, 998 team-admin,
 31 model-discovery and 54 real-database context-state tests, all with zero skips;
 these suites overlap and must not be summed. Worker build and scoped lint passed.
@@ -761,12 +765,80 @@ DeepWater remains deferred.
 Independent source review found one further accounting defect: active provider
 time started before the newly added sibling-capacity wait. A 45-second wait
 followed by a 20-second response could therefore exceed a 60-second active
-reservation and falsely turn observed usage into unknown usage. A dedicated
-Sol correction and controlled-clock regression are in progress. App auth
+reservation and falsely turn observed usage into unknown usage. The integrated
+correction starts active time after admission. Its public worker regression
+simulates the 45-second wait, verifies 20 seconds of confirmed usage, and
+admits the next turn; the focused gate passed 24/24 on Minis, with worker
+build/typecheck and changed-file lint. App auth
 verification also checks the actual pinned SDK against HTTP 401/403 fixtures,
 not only already-classified errors. The fresh supplied-Linear-key request
 produced general vault storage rather than a connected account, and was
 cancelled without a secret; that end-to-end requirement remains open.
+
+The MCP disclosure tranche at `77a15ca3c` passed 104 worker checks, 505 MCP
+checks and 96 build/lint/typecheck tasks on Minis, all test cases with zero
+skips. It includes selected-team SQL fixtures, personal credential provenance
+and a scope change between registry and credential reads. App recovery's
+headless fixture at `1c2dcf954` renders provider denial, enters a synthetic key
+through a masked field, reaches connected state, and keeps Cancel closed.
+These are source/fixture proof; no real Linear or Sentry read is claimed.
+
+At 19:24–19:30 UTC, root saved Hotel's **Agent managed** option, submitted the
+unchanged opening-dependencies request in fresh thread
+`93bb3962-950a-4212-993f-0f5b5f720001`, and observed response
+`11ff66a2-b622-4f8e-9eeb-489be59239d0`. Run
+`bbd89b98-7142-40d2-a809-22e2d4d7a881` persisted `agent_managed`, while the
+Standard comparison and earlier Cedar Charge Goal still persisted `standard`.
+The Goal remained at assignment revision one and context revision eight.
+The managed response again created no tracking, added unlabelled dependencies
+and offered to make a checklist after more input. Both runs finished at context
+revision two; neither exercised compaction. Agent memory and learning remained
+disabled. Standard was restored and the UI confirmed **All changes saved**.
+
+The root changed the existing capability pointer, rather than the employee
+request, to guide starting or reusing to-dos during authorized multi-step work
+and leaving missing inputs pending. Live retests remain open; the prompt change
+adds no permissions or deterministic intent detection.
+
+At 19:32 UTC, Luna submitted the unchanged Willow Hotels request: “For our
+pretend Willow Hotels, find three UK laundry services that say they handle
+hotel linen. Give our manager a short comparison using their own websites,
+with links and any gaps, and keep a copy in our documents. Do not contact
+anyone or get quotes.” Thread `d9895246-1f14-4f4f-bab0-7fdaa7e4ea01`, run
+`6c7ddb89-d25f-4a5e-8d5e-4fba7015aa69`, completed with seven recorded
+DeepSeek V4 Flash main calls, three searches, five fetches, knowledge listing
+and document composition. The separate completion review used DeepSeek Flash.
+No contact or quote request tool ran. The report compared Johnsons, Elis and
+Hospitality Linen Services and saved published file page
+`278ed827-6f09-4e58-bd09-08955fdfd764`, version
+`42ba0879-e7ff-4676-a7db-5a907e9aeb75`, in the agent's private Documents space.
+
+This is **partial**, not a complete research/document pass. Independent
+checks of the linked primary pages found that Johnsons' homepage names
+customers despite the report saying none were named; HLS's own fetched footer
+identifies Apex Hotels Ltd despite the report calling it small/independent;
+and the report ranks scale using peak-period versus weekly item counts.
+Sources: [Johnsons](https://www.johnsonshotellinen.com/),
+[Elis](https://uk.elis.com/en/market-sectors/hospitality), and
+[HLS](https://www.hospitalitylinenservices.co.uk/). A different returned page
+was empty despite its successful fetch receipt. Search/tool execution does
+not establish factual synthesis quality.
+
+Luna verified that the assistant actually supplied
+`/knowledge-base/pages/278ed827-6f09-4e58-bd09-08955fdfd764`; this was not an
+evaluator-constructed link. It opens a readable inline table through the chat
+interceptor, with horizontal scrolling, but direct navigation returns 404.
+The inline overlay incorrectly still said **Still writing** after completion.
+The normal Documents folder lists the saved file and Version 1, but shows
+**Preview unavailable**, including after one Retry. The original version is
+preserved for correction/retention testing. Root assigned the document
+navigation, published preview and progress repair as one Sol tranche.
+
+Final app-auth gates at `19074230b` passed on Minis: 28 MCP-client, 509
+MCP-manage, 104 client-core, 17 focused API and 2,350 admin tests, all with zero
+skips; 40 typecheck and 40 lint tasks; and headless provider-denial, masked
+synthetic-key recovery and Cancel checks. The focused API gate rebuilt the
+worker prerequisite. These remain fixture/source evidence until deployment.
 
 Supplementary regressions ran on Windows Minis at
 `40262657adb75f36519d61b1dfdc8a54c7a97404`, sequentially with Turbo concurrency
