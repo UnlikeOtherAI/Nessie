@@ -135,6 +135,9 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
   raw: z.infer<typeof UpdateGoalSchema>, mode: 'user' | 'model' = 'user',
     executingRunId?: string): Promise<GoalView> => {
   const input = UpdateGoalSchema.parse(raw)
+  if (mode === 'user' && context.actor.actorType !== 'user') {
+    throw new OutcomeJobError('GOAL_USER_CONTROL_REQUIRED', 'A person authorizes goal controls', 403)
+  }
   const { row, threadId, agentId } = await requireGoalOwner(prisma, context, owner, true)
   if (mode === 'model' && !['complete', 'blocked', 'waiting'].includes(input.action)) {
     throw new OutcomeJobError('GOAL_USER_CONTROL_REQUIRED',
