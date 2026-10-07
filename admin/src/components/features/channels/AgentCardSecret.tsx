@@ -2,6 +2,7 @@ import type { PresentedAgentCardBlock } from '@nessie/schemas'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { fieldErrorAria, renderFieldError } from '../../shared/FormFieldError'
 import { Icon } from '../../primitives/icons'
 
 export type AgentCardSecretBlock = Extract<PresentedAgentCardBlock, { type: 'secret' }>
@@ -22,12 +23,14 @@ export const AgentCardSecret = ({
   agentName,
   block,
   disabled,
+  error,
   onChange,
   value,
 }: {
   agentName: string
   block: AgentCardSecretBlock
   disabled: boolean
+  error?: string | undefined
   onChange: (value: string) => void
   value: string
 }) => {
@@ -47,7 +50,10 @@ export const AgentCardSecret = ({
         {toPage ? <span className="agent-card-secure-host">{block.destinationLabel}</span> : null}
       </div>
       <input
-        aria-describedby={helpId}
+        {...fieldErrorAria(inputId, error)}
+        aria-describedby={[helpId, fieldErrorAria(inputId, error)['aria-describedby']].filter(Boolean).join(' ')}
+        aria-required
+        data-agent-card-field={block.key}
         autoComplete="off"
         className="agent-card-control"
         disabled={disabled}
@@ -57,6 +63,7 @@ export const AgentCardSecret = ({
         type="password"
         value={value}
       />
+      {renderFieldError(inputId, error)}
       <p className="agent-card-help" id={helpId}>{help}</p>
     </div>
   )

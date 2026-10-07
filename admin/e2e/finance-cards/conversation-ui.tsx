@@ -1,0 +1,111 @@
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import type { AgentCardPresenter } from '@nessie/schemas'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { AgentPageHeader } from '../../src/components/features/agents/page/AgentPageHeader'
+import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
+import { ThreadReplyPanel } from '../../src/components/features/channels/thread-panel/ThreadReplyPanel'
+import { useReplyThread } from '../../src/components/features/channels/useReplyThread'
+import type { AgentRecord, ChannelRecord, ThreadMessageRecord } from '../../src/lib/api-client'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { ToastProvider } from '../../src/providers/ToastProvider'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import '../../src/providers/notifications.css'
+
+const id = (tail: string) => `00000000-0000-4000-8000-${tail.padStart(12, '0')}`
+const channel = { id: id('1'), defaultThreadId: id('2'), label: 'Hotel Researcher', type: 'dm', visibility: 'private',
+  viewerCanPost: true, personalAssistantPresences: [] } as unknown as ChannelRecord
+const agent = { id: id('3'), name: 'Packaging Scout', role: 'Packaging research', visibility: 'team',
+  channelIds: [], systemManaged: false, status: 'active' } as unknown as AgentRecord
+const laundryRoot = id('10')
+const secretRoot = id('11')
+const refusedRoot = id('12')
+const laundryCard = id('20')
+const secretCard = id('21')
+const baseCard: AgentCardPresenter = {
+  action: 'respond', actions: [{ key: 'send', label: 'Send', style: 'primary', submits: true },
+    { key: 'cancel', label: 'Cancel', style: 'secondary', submits: false }],
+  agentId: agent.id, agentName: 'Hotel Researcher', blocks: [], browserLogin: null, cardId: laundryCard,
+  expiresAt: null, messageId: laundryRoot, resolution: null, service: null, status: 'open',
+  subtitle: null, threadId: channel.defaultThreadId, title: 'Laundry requirements', waitingFor: [],
+}
+const laundry: AgentCardPresenter = { ...baseCard, blocks: [
+  { type: 'input', input: 'text', key: 'hotel', label: 'Hotel name', required: true },
+  { type: 'input', input: 'number', key: 'rooms', label: 'Room count', required: true },
+  { type: 'input', input: 'textarea', key: 'needs', label: 'Laundry needs', required: true },
+] }
+const secret: AgentCardPresenter = { ...baseCard, cardId: secretCard, messageId: secretRoot,
+  title: 'Save a service credential', blocks: [{ type: 'secret', key: 'api-key', label: 'Service API key',
+    delivery: 'store', destinationLabel: 'Your Secrets' }] as AgentCardPresenter['blocks'] }
+const messages = new Map([laundry, secret].map((card) => [card.messageId, {
+  id: card.messageId, threadId: card.threadId, agentId: agent.id, role: 'assistant',
+  content: '', createdAt: '2026-10-07T12:00:00Z', reactions: [], attachmentCount: 0,
+  metadata: { agentCard: { cardId: card.cardId, schemaVersion: 1 } },
+} as ThreadMessageRecord]))
+const served = new Map([laundry, secret].map((card) => [card.cardId, card]))
+const calls: Array<{ path: string; body: unknown }> = []
+let delay = false
+let denyDm = false
+Object.assign(window, { __conversationCalls: calls, __conversationDelay: (value: boolean) => { delay = value },
+  __conversationDenyDm: (value: boolean) => { denyDm = value } })
+const wait = () => new Promise((resolve) => setTimeout(resolve, delay ? 650 : 0))
+const client = {
+  get: async (path: string) => {
+    if (path.includes('/messages/')) {
+      await wait()
+      const root = path.split('/').at(-1) ?? ''
+      if (root === refusedRoot) throw new ApiClientError('Unavailable', 'MESSAGE_NOT_FOUND', 404)
+      return { message: messages.get(root) }
+    }
+    if (path.startsWith('/api/agent-cards/')) return served.get(path.split('/').at(-1) ?? '')
+    if (path.includes('/integrations/')) return { products: [] }
+    if (path.includes('/settings')) return []
+    return []
+  },
+  getPage: async () => ({ data: [], meta: { hasMore: false } }),
+  post: async (path: string, body: unknown) => {
+    calls.push({ path, body })
+    if (path === '/api/channels/conversations') {
+      await wait()
+      if (denyDm) throw new ApiClientError('Denied', 'INVALID_CONVERSATION_RECIPIENTS', 403)
+      return channel
+    }
+    return { status: 'resolved' }
+  },
+  patch: async () => ({}), delete: async () => ({}), put: async () => ({}),
+} as unknown as ApiClient
+const session = { token: null, me: null, sessionState: 'authenticated' } as AuthSessionContextValue
+const RootSwitch = () => {
+  const navigate = useNavigate()
+  const location = useLocation()
+  return <><p data-testid="conversation-location">{location.pathname}</p>
+    <nav aria-label="Fixture conversations" className="flex flex-wrap gap-3 p-3">
+      {[[laundryRoot, 'Laundry'], [secretRoot, 'Secret'], [refusedRoot, 'Unavailable']].map(([root, label]) =>
+        <button key={root} onClick={() => void navigate(`/channels/${channel.id}/threads/${id(root === laundryRoot ? '2' : '4')}/replies/${root}`)}
+          type="button">{label}</button>)}
+      <button onClick={() => void navigate(`/admin/agents/${agent.id}`)} type="button">Agent page</button>
+    </nav></>
+}
+const Reply = () => {
+  const thread = useReplyThread({ activeChannel: channel, agents: [agent], channelUsers: [] })
+  return <ThreadReplyPanel key={`${thread.activeThreadId}:${thread.openRootMessageId}`}
+    activeChannel={channel} agentMap={new Map([[agent.id, agent]])} channelUsers={[]} hasRespondingAgent={false}
+    isPersonalAssistantConversation={false} isExternalAgentConversation={false}
+    meAvatar={{}} meDisplayName="Employee" meUserId={id('5')} mentionEntities={[]} pendingMessages={[]}
+    renderContent={(text) => text} thread={thread} token={null} />
+}
+export const mountConversationUi = () => createRoot(document.getElementById('root')!).render(
+  <AuthSessionContext.Provider value={session}><QueryClientProvider client={new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } },
+  })}><ApiClientProvider client={client}><MemoryRouter initialEntries={[`/admin/agents/${agent.id}`]}>
+    <LocalBackProvider><ToastProvider><main className="h-screen bg-[var(--main)] text-[var(--tx)]">
+      <RootSwitch /><Routes>
+        <Route path="/admin/agents/:agentId" element={<AgentPageHeader agent={agent} builtIn={false} canEdit={false} onBack={() => undefined} />} />
+        <Route path="/channels/:channelId/threads/:threadId/replies/:rootMessageId" element={<Reply />} />
+        <Route path="/channels/:channelId" element={<p>Agent conversation home</p>} />
+      </Routes>
+      <div data-testid="standalone-form" className="max-w-lg p-4"><AgentCardMessage metadata={{ agentCard: { cardId: laundryCard, schemaVersion: 1 } }} /></div>
+    </main></ToastProvider></LocalBackProvider>
+  </MemoryRouter></ApiClientProvider></QueryClientProvider></AuthSessionContext.Provider>,
+)
