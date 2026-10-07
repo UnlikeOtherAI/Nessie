@@ -68,4 +68,7 @@ test('the canonical builtin executor refuses aborted dispatch before constructin
   const builtin = createBuiltinToolExecutor({} as Parameters<typeof createBuiltinToolExecutor>[0])
   assert.throws(() => builtin.execute('web_search', {}, {} as never, 'cancelled', { signal: cancelled.signal }),
     /abort/i)
+  assert.throws(() => builtin.executeAuthorized('web_search', {}, 'cancelled', {
+    decision: 'allow', toolActorContext: {} as never,
+  }, { signal: cancelled.signal, expiresBy: new Date() }), /abort/i)
 })
