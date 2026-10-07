@@ -298,3 +298,16 @@ Active Goal blocks use the same exact per-revision receipts, independently of
 agent instruction and working-output dependencies. Attached instructions keep
 their own frozen source checks; a task's source receipt cannot acquire unrelated
 private prompt dependencies merely by sharing a run accumulator.
+Frozen instruction attachments deduplicate complete receipt identities rather
+than source ID alone; distinct immutable hashes and access dependencies with
+the same source ID remain individually traceable and revalidated.
+
+An explicit work-owner disposition also ends the current physical loop through
+its existing terminal capture. The loop checks before maintenance/provider work
+and after closed tool batches; this exit preserves completed work without
+inventing a cancellation, pause or budget exhaustion. The owner lifecycle
+suppresses further completion-review inference once that work is settled.
+For queued ordered tools, a strong owner-state probe refuses remaining effects
+with an explicit undispatched-work notice. Read failures fail closed. Already
+admitted parallel effects retain their measured or uncertain liabilities; this
+probe does not pretend to undo an effect already in flight.
