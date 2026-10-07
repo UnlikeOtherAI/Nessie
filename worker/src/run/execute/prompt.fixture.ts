@@ -42,4 +42,3 @@ export const systemContent = (messages: ProviderMessage[]): string => {
   assert.ok(system, 'expected a system message')
   return system.content ?? ''
 }
-
