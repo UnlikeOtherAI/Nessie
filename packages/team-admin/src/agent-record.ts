@@ -35,7 +35,7 @@ const PERSONAL_ASSISTANT_AGENT_KIND = 'personal_assistant' as const
 export type { AgentVisibilityScope } from '@nessie/db'
 // For the packages that compose the channel predicate without depending on
 // `@nessie/db` themselves.
-export { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+export { agentWorkingInTeamWhere, channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 /**
  * Whose channel reach a read is. `teamId` is the selected team and is asked

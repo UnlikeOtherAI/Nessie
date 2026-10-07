@@ -79,7 +79,7 @@ for (const role of ['owner', 'member'] as const) {
         const detail = await getStoreApp(p, context, common.id)
         assert.ok(detail)
         assert.deepEqual(detail.connections.map((connection) => connection.id).sort(), expectedIds)
-        assert.deepEqual(detail.capabilities.tools.map((tool) => tool.label).sort(),
+        assert.deepEqual(detail.capabilities.tools.map((tool) => tool.name).sort(),
           [`${place === first ? 'first' : 'second'}-channel`, `${place === first ? 'first' : 'second'}-project`,
             `${place === first ? 'first' : 'second'}-team`, 'Personal capability'].sort())
         if (role === 'owner') {

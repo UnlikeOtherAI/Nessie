@@ -33,6 +33,16 @@ file is the rule**.
   The custom Manage decision separately reads only owner, organisation and
   source, never connector configuration. Its boolean is the sole addition to
   the member-safe app detail record.
+- **Connections and their projections stay in the selected team.** Apps list,
+  detail and Locked apps pass the selected team into `resolveMcpUserAccess`
+  before the existing instance visibility query. Membership in a second team
+  never adds that team's connections, capability labels or installed counts.
+  The caller's own personal connections retain their requester boundary.
+  Agents with access composes `agentWorkingInTeamWhere` with the existing
+  private visibility and channel reach predicates; an administrator's unbound
+  agent arm cannot name an ordinary agent from another team. System Personal
+  Assistant semantics remain unchanged. The PostgreSQL regression is
+  `packages/mcp-manage/test/app-selected-team-postgres.test.ts`.
 - **App Store connect orchestrates the existing OAuth/instance machinery; it is
   never a second stack.** `POST /api/apps/:slug/connect` sequences
   `createInstance` → probe → `startOAuth`. PKCE must be present on BOTH legs —
