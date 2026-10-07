@@ -193,3 +193,9 @@ placement rechecks the exact physical target, root/depth, selected team, parent
 return thread and current delegation authorization. A moved target or changed
 audience refuses admission; ordinary private home and trigger placement remain
 unchanged.
+
+Canonical helper fan-in claims the existing parent checkpoint in the same
+transaction that creates its continuation, marks returned assignments delivered,
+and queues the successor. Lock order remains Goal, delegation root, then
+checkpoint; a consumed checkpoint refuses another return. Continuations use the
+shared persisted model/context/root projection, with no credential grant copy.
