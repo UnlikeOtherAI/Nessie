@@ -247,6 +247,8 @@ not on another prompt component's private agent instructions. Delegation selects
 only the receipts of carried blocks, resolving exact span dependencies transitively;
 generated working material retains its full admitted dependencies. Access checks
 and live source-version validation apply unchanged to every selected receipt.
+An unresolved dependency leaf or cyclic span lineage fails closed before inherited
+blocks or evidence can be admitted; absence never becomes an empty access basis.
 
 The database acceptance gate exercises the existing canonical Agent record writer
 and reader, then the actual `run.execute` queue admission trigger: an Agent mode

@@ -29,6 +29,10 @@ test('carried blocks resolve only their exact transitive source versions', () =>
     retention: 'editable', sources: [task.source, core.source] })
   assert.deepEqual(receiptsForContextBlocks(state, [generated]), [task, core],
     'derived work still requires every source it used')
+  const unresolved = admitContextBlock({ ...block, sources: [{ ...task.source, version: 'unknown' }] })
+  assert.throws(() => receiptsForContextBlocks(state, [unresolved]), /no admitted receipt/)
+  const cycle = { ...state, spanSources: [{ source: span, dependencies: [span], length: 9, evidenceRef: 'cycle' }] }
+  assert.throws(() => receiptsForContextBlocks(cycle, [block]), /cycle/)
 })
 
 test('source adapter metadata survives transformations without entering serialized model input', () => {
