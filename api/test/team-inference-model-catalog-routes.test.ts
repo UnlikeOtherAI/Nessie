@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { ModelConfigSchema } from '@nessie/config'
+
 import Fastify from 'fastify'
 
 import { registerTeamRoutes } from '../src/routes/teams.js'
@@ -106,7 +108,9 @@ const withTeamCatalogueRoute = async (
   const app = Fastify({ logger: false })
   const prisma = makePrisma()
   registerTeamRoutes(app, {
-    config: { model: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' } },
+    config: { model: ModelConfigSchema.parse({
+      provider: 'openai', apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai',
+    }) },
     ledgerIdentity: null,
     prisma: prisma as never,
     requireActorContext: () => actorContext as never,
