@@ -31,7 +31,7 @@ closed; no personal/local failure switches spending to cloud credits.
 | Cloud/Ledger | Temporary Agent through existing delegation; immutable model assignment and independent thread/run | Existing actual tool grants, selected team, source/disclosure gates and root billing lineage |
 | Personal subscription | Same saved agent; separate AgentDelegation/thread/run; captured subscription epoch and funding version | Existing personal funding gate revalidates the same principal and account on each resume; no grant cloning |
 | Local model | Same saved agent; separate AgentDelegation/thread/run; captured local binding revision, host epoch and model digest | Existing owner-host consent, model inventory and policy gates; exact pin on the child Run; no host/account substitution |
-| Disposable delegate | Same admitted parent route/principal; independent ToolCatalog; bounded parent turn | No arbitrary waiting or restart durability; use the durable adapter when either is required |
+| Disposable delegate | Same admitted parent route/principal; independent ToolCatalog; parent-fenced durable view and checkpoint | No independent interactive wait or task queue; interrupted effects retain unknown liability until reconciled |
 
 Nested task workers are disabled by capability projection and dispatch guards.
 Capability ids restrict discovery, never permission. A model can ask for several
@@ -57,11 +57,21 @@ lives outside the gateway schema; guides and schemas remain bounded/paginated.
 `worker_report` writes a compact `workerResult` with `complete`, `partial`,
 `blocked`, `waiting` or `needs_capability`, summary and exact scoped evidence ids.
 The platform checks receipts and attaches run/assignment/model provenance and
-ledger usage. The model cannot supply those usage facts. Missing reports are
-partial rather than a fabricated successful outcome. Large traces remain in the
-existing access-controlled run/tool/artifact evidence stores and are not injected
-into the parent's result. A receipt confirms the recorded operation; browser/form
-acceptance must independently check the actual persisted fields.
+ledger usage, aggregated by exact billing route and currency across the assignment's
+physical runs when returned. The
+model cannot supply those usage facts. Missing reports are partial rather than a
+fabricated successful outcome. Large traces remain in the existing
+access-controlled run/tool/artifact evidence stores and are not injected into the
+parent's result. A receipt confirms the recorded operation; browser/form acceptance
+must independently check the actual persisted fields.
+
+Compact receipts carry at most sixteen archive hints. `context_view` can page an
+`evidence_directory` inside that returned assignment, then read exact bounded
+ranges through `evidence`. Earlier originals remain reachable after many tool
+exchanges. Durable reads bind the original requester, selected team, coordinator,
+root and the assignment's canonical physical child runs; inline reads bind the actual outer tool archive and
+its server-generated context key. Every read rechecks current lineage/source
+access and stored content hashes. No caller supplies an arbitrary run or key.
 
 ## Delivery proof
 
