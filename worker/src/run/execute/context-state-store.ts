@@ -120,7 +120,7 @@ export const retainContextEvidence = async (input: {
     const receipts = new Map<string, ContextSourceReceipt>()
     for (const receipt of [...(prior ? prior.sources as unknown as ContextSourceReceipt[] : []),
       ...input.sourceReceipts]) {
-      receipts.set(receipt.source.id, receipt)
+      receipts.set(hashJsonValue(receipt), receipt)
     }
     const sources = [...receipts.values()]
     const metadataBytes = Buffer.byteLength(JSON.stringify(sources), 'utf8')
