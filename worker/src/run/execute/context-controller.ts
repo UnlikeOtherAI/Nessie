@@ -364,7 +364,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       }) }
     }
     if (args.action === 'evidence_directory') {
-      const page = z.object({ assignmentId: z.string().uuid().optional(), parentEvidenceId: z.string().uuid().optional(),
+      const page = z.object({ assignmentId: z.string().uuid().optional(),
+        parentEvidenceId: z.string().uuid().optional(),
         cursor: z.string().uuid().optional(), limit: z.number().int().positive().max(16).default(16) }).parse(args)
       if (page.assignmentId && page.parentEvidenceId) throw new ContextDurabilityError('Evidence route is ambiguous')
       const authorize = (receipts: ContextSourceReceipt[]) => authorizeContextSources(deps, payload, context, receipts)
