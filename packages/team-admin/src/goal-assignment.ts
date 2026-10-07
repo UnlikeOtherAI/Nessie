@@ -69,7 +69,9 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
       throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'Criteria do not match the exact admitted bytes', 409)
     }
     const lineage = frozen.sourceLineage
-    if (!await prisma.message.findFirst({ where: { id: lineage.sourceMessageId, deletedAt: null }, select: { id: true } })) {
+    const sourceMessage = await prisma.message.findFirst({ where: { id: lineage.sourceMessageId,
+      deletedAt: null }, select: { id: true } })
+    if (!sourceMessage) {
       throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'The assignment source message is unavailable', 403)
     }
     if (viewer.userId === null) {
