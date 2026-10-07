@@ -158,6 +158,9 @@ Facts not restated there:
   server. The status and OAuth metadata decide the proposal. The
   `?connect=true` review intent opens once and is consumed, so
   Cancel leaves the dialog closed until another doorway is used.
+  The browser regression for provider access denial, the recovery entry point,
+  and Cancel staying closed is `pnpm --filter @nessie/admin
+  test:e2e:app-auth-recovery` against this worktree's admin port.
 - **Installed is one flat shelf; categories are a catalogue affordance.**
   `?installed=true` with no category returns a single alphabetical page spanning
   every category (`loadInstalledPage`), paged on `offset` against

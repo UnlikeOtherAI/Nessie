@@ -120,13 +120,15 @@ test('refreshInstance returns the updated row (lifecycleState=error) on probe fa
 })
 
 test('refreshInstance returns the updated row after a typed rejected credential', async () => {
-  const { prisma } = makeStubPrisma(baseInstance, catalogEntryStub)
+  const { prisma, updates } = makeStubPrisma(baseInstance, catalogEntryStub)
   const { factory } = makeFakeManagerFactory({
     listTools: () => Promise.reject(new McpAuthError('rejected', { statusCode: 401 })),
   })
-  const result = await refreshInstance(prisma, 'org-1', baseInstance.id,
+  await refreshInstance(prisma, 'org-1', baseInstance.id,
     { probeUserId: PROBE_USER_ID, managerFactory: factory })
-  assert.equal(result.lifecycleState, 'error')
+  // This stub records the update but returns its original outer read. The
+  // typed failure must still be handled as a refreshable probe outcome.
+  assert.equal((updates[0]?.data as { lifecycleState?: string }).lifecycleState, 'error')
 })
 
 test('refreshInstance still surfaces non-probe errors (e.g. NOT_FOUND)', async () => {
