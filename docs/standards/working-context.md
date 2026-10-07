@@ -98,3 +98,10 @@ usage, physical tool calls or checkpoint. A child or recovered root with no
 authoritative allowance refuses further dispatch. Main tools and inline helpers
 share the root's pre-effect reservations. This is a technical envelope, not a
 second customer credit authority.
+
+### Execution ownership
+
+`run-job.ts` owns claim, heartbeat, drain, failure and final cleanup. Its funding
+admission and claimed execution modules call the existing funding services,
+setup, shared inference, agent loop and outcome handlers. These are boundaries
+inside the same executor, not additional runners or fallback implementations.
