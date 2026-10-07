@@ -95,6 +95,41 @@ pre-upgrade baseline separately to expose the effect of the package change.
 
 ## Shared-core merge and live-pilot preparation
 
+### Generic worker implementation checkpoint
+
+The worker branch `impl/generic-workers-sol` implements outcome metadata on
+the existing catalogue, bounded operation discovery, exact admitted model and
+route inheritance, durable generic assignments and platform-attached receipts.
+Capability identifiers constrain discovery only; existing actor, selected-team,
+account, local-resource and tool authorization remain the effect boundary.
+Cloud workers may use a temporary agent. Subscription and local workers use
+the admitted principal, without cloning grants or switching billing routes.
+The supported lane map and backend limitations are explicit in
+[the generic worker standard](../standards/generic-workers.md).
+
+Disposable `delegate` and `history_lookup` now use the same context controller
+as the main loop, with an isolated durable view keyed by the outer tool call.
+Commits `ba2117b71` and `e68113cdb` wire checkpoint resume, protected input
+admission, the compaction invocation sink and raw result retention; the latter
+keeps the returned evidence reference in the model-visible tool exchange.
+`be8a7211e` adds a regression for a result larger than 40 KB, including retrieval
+of its complete retained content. These latest regressions have not passed yet.
+
+Headless Windows specialist-team UI verification passed at `617f94368` using
+the existing mock API fixture: task/partial/capability-wait rows, exact run
+details, all seven locales, revocation and desktop/mobile overflow checks.
+This proves rendered fixture behavior, not a live worker or durable database
+effect. The following source adds a phone-specific worker screenshot and a
+persisted verification receipt; its rerun is pending.
+
+A Windows Turbo build and focused database run is in progress at `2feb59ebd`
+against the dedicated migrated `nessie_generic_workers_sol` database.
+The pipeline test drives the actual queue and tool dispatch to create a reminder
+and validates the exact worker receipt and parent return. Until it passes,
+this is an implemented test, not queue/effect proof. Live local/subscription
+execution, browser login/clarification/session resume, whole-task model quality
+and deployment are also unverified at this checkpoint.
+
 Deep.agent [PR 9](https://github.com/UnlikeOtherAI/deep.agent/pull/9) merged as
 `da9a2cb7df3fc92cc000d5cfdaa9d90e4111405b`. The tested dependency revision is
 its immutable ancestor `b5b73fecf604efd369b47aa9aa3a40cd74085958`. The final
