@@ -21,9 +21,19 @@ export const admitContextPredecessor = async (input: {
   const checkpoint = await prisma.runCheckpoint.findFirst({ where: {
     runId: sourceRunId, consumedByRunId: successorRunId,
   }, select: { id: true } })
+  if (!scope.principal.startsWith('user:')) {
+    throw new ContextDurabilityError('Shared work requires a currently entitled human continuation')
+  }
+  const privateLane = (row: { modelSubscriptionId: string | null; modelSubscriptionEpoch: number | null;
+    modelSubscriptionModel: string | null; localInferenceBindingId: string | null;
+    localInferenceBindingRevision: number | null; localInferenceHostEpoch: number | null;
+    localInferenceHostId: string | null; localInferenceModelDigest: string | null }) =>
+    [row.modelSubscriptionId, row.modelSubscriptionEpoch, row.modelSubscriptionModel, row.localInferenceBindingId,
+      row.localInferenceBindingRevision, row.localInferenceHostEpoch, row.localInferenceHostId,
+      row.localInferenceModelDigest].some(pin => pin !== null)
   const ordinary = (row: NonNullable<typeof source>) => !row.principalUserId
     && !row.goalOwnerKind && !row.goalOwnerId && !row.delegationInvocationId && !row.delegationRootRunId
-    && !row.modelSubscriptionId && !row.localInferenceBindingId
+    && !privateLane(row)
     && row.agent.agentKind === 'shared' && row.agent.visibility === 'team'
     && row.thread.channel?.type === 'standard'
   const bound = successor?.continuationOfRunId === sourceRunId
@@ -41,10 +51,12 @@ export const admitContextPredecessor = async (input: {
     successor.goalBudgetRootRunId ?? source.goalBudgetRootRunId ?? source.id])]
   const roots = await prisma.run.findMany({ where: { ...where, id: { in: rootIds } },
     select: { id: true, goalOwnerKind: true, goalOwnerId: true, delegationInvocationId: true,
-      delegationRootRunId: true, principalUserId: true, modelSubscriptionId: true, localInferenceBindingId: true } })
+      delegationRootRunId: true, principalUserId: true, modelSubscriptionId: true, modelSubscriptionEpoch: true,
+      modelSubscriptionModel: true, localInferenceBindingId: true, localInferenceBindingRevision: true,
+      localInferenceHostEpoch: true, localInferenceHostId: true, localInferenceModelDigest: true } })
   if (roots.length !== rootIds.length || roots.some(root => root.goalOwnerKind || root.goalOwnerId
     || root.delegationInvocationId || root.delegationRootRunId || root.principalUserId
-    || root.modelSubscriptionId || root.localInferenceBindingId)) {
+    || privateLane(root))) {
     throw new ContextDurabilityError('A shared handover cannot transfer private root or assignment authority')
   }
 }
