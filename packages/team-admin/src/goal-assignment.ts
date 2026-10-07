@@ -135,6 +135,7 @@ export const loadInheritedGoalAssignment = async (prisma: PrismaClient, context:
   const child = await prisma.run.findUniqueOrThrow({ where: { id: childRunId } })
   const delegation = await prisma.agentDelegation.findFirst({ where: {
     organizationId: context.tenant.organizationId, targetAgentId: child.agentId,
+    status: { in: ['queued', 'working', 'awaiting_input'] },
     OR: [{ targetRunId: child.id }, { invocationRuns: { some: { id: child.id } } }],
   }, include: { parentRun: true } })
   const source = delegation ? AuthorizedActionContextSchema.parse(delegation.actorContext) : null
