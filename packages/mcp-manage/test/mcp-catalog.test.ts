@@ -156,6 +156,11 @@ const makeRow = (overrides: Partial<McpCatalogEntryRow> = {}): McpCatalogEntryRo
 
 const matchesWhere = (row: McpCatalogEntryRow, where: Record<string, unknown>): boolean => {
   for (const [key, value] of Object.entries(where)) {
+    if (key === 'appSource') continue
+    if (key === 'defaultTransportConfig' && typeof value === 'object' && value !== null && 'equals' in value) {
+      if (JSON.stringify(row.defaultTransportConfig) !== JSON.stringify(value.equals)) return false
+      continue
+    }
     if (key === 'OR') {
       const ok = (value as Array<Record<string, unknown>>).some((clause) =>
         matchesWhere(row, clause),
@@ -182,7 +187,10 @@ const makeStub = (
         ({ superAdmin: superAdminIds.includes(where.id) }),
     },
     mcpCatalogEntry: {
-      findUnique: async () => ({ appSource: source }),
+      findUnique: async ({ where }: { where: { id: string } }) => {
+        const row = rows.get(where.id)
+        return row ? { ...row, appSource: source } : null
+      },
       findFirst: async ({ where }: { where: Record<string, unknown> }) =>
         [...rows.values()].find((row) => matchesWhere(row, where)) ?? null,
       findMany: async ({ where }: { where: Record<string, unknown> }) =>
@@ -387,6 +395,29 @@ test('custom transport correction refuses an unsafe saved endpoint', async () =>
       && error.code === MCP_CATALOG_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
   )
   assert.equal(rows.get(row.id)?.protocol, row.protocol)
+})
+
+test('custom transport correction does not restore a concurrent destination change', async () => {
+  const row = makeRow({
+    defaultTransportConfig: { transport: 'sse', url: 'https://1.1.1.1/mcp' },
+  })
+  const { prisma, rows } = makeStub([row])
+  const originalUpdateMany = prisma.mcpCatalogEntry.updateMany.bind(prisma.mcpCatalogEntry)
+  ;(prisma.mcpCatalogEntry as unknown as { updateMany: typeof originalUpdateMany }).updateMany = async (args) => {
+    rows.set(row.id, {
+      ...row,
+      defaultTransportConfig: { transport: 'sse', url: 'https://9.9.9.9/mcp' },
+    })
+    return originalUpdateMany(args)
+  }
+  await assert.rejects(
+    () => updateCustomCatalogTransport(prisma, actorCtx(USER_A), row.id, 'http'),
+    (error: unknown) => error instanceof McpCatalogError
+      && error.code === MCP_CATALOG_ERROR_CODES.INVALID_TRANSITION,
+  )
+  assert.deepEqual(rows.get(row.id)?.defaultTransportConfig, {
+    transport: 'sse', url: 'https://9.9.9.9/mcp',
+  })
 })
 
 // ─── submit for review ──────────────────────────────────────────────────────
