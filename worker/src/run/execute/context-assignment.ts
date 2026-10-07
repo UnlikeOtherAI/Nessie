@@ -1,6 +1,7 @@
 import { admitContextBlock, hashContextContent, hashJsonValue, type ContextBlock, type ContextScope } from '@deep/agent'
 import { loadGoalAssignment, loadInheritedGoalAssignment } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { admitContextPredecessor } from './context-predecessor-admission.js'
 import { goalRevisionReceipt } from './context-goal-archive.js'
 import { authorizeContextSources } from './context-source-authority.js'
 import { receiptsForContextBlocks } from './context-source-dependencies.js'
@@ -61,9 +62,8 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
   const inherited = await readContextView(deps.prisma, parentId)
   if (!inherited) throw new ContextDurabilityError('Required parent assignment manifest is unavailable')
   const scope = runContextScope(payload, context)
-  if (inherited.manifest.scope.team !== scope.team || inherited.manifest.scope.principal !== scope.principal) {
-    throw new ContextDurabilityError('Parent assignment belongs to another actor or selected team')
-  }
+  await admitContextPredecessor({ prisma: deps.prisma, sourceRunId: parentId,
+    successorRunId: context.run.id, scope, view: inherited })
   const keepWorking = !!(context.run.continuationOfRunId || context.run.restartOfRunId)
   const activeGoalIds = activeGoal ? new Set(goalContextBlocks(activeGoal, scope).map(block => block.id)) : null
   const blocks = carriedRunContextBlocks(inherited, keepWorking)
