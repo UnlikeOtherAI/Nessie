@@ -43,8 +43,7 @@ export const setContextPolicyLearning = async (prisma: PrismaClient, actor: Agen
 
 /** Compare-and-swap only after the service recomputes the gate from durable actual evidence. */
 export const activateContextPolicy = async (prisma: PrismaClient, actor: AgentEditActor,
-  input: { agentId: string; revision: string; expectedRevision: string | null;
-    } ): Promise<void> => {
+  input: { agentId: string; revision: string; expectedRevision: string | null }): Promise<void> => {
   await requireContextPolicyOwner(prisma, actor, input.agentId)
   const revision = await prisma.agentContextPolicyRevision.findFirstOrThrow({ where: {
     revision: input.revision, agentId: input.agentId, organizationId: actor.organizationId, teamId: actor.teamId! } })
