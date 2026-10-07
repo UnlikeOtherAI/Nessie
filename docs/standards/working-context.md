@@ -60,3 +60,5 @@ exchange before parking with `{workerAssignmentId}`. The owning parent may exten
 its permitted discovery through the one existing suspension/resume service. It
 gets no new grants, model or budget. The wait writes a bounded machine-owned note
 without a paid utility call; source-gated working state remains in the manifest.
+
+Queue admission captures a coherent strategy and policy revision for ordinary runs, restarts, continuations and delegated children. Later agent setting changes do not alter this pair. Kimi transport streaming does not change the resolved reasoning effort. Goal children read the canonical assignment through persisted delegation authority, without owner controls.
