@@ -25,7 +25,7 @@ const app: AppSummaryRecord = {
 const pendingConnectionId = '44444444-4444-4444-8444-444444444444'
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const mixedAccessApp: AppDetailRecord = {
-  agentsWithAccess: [], aliases: [], appSource: 'nessie',
+  agentsWithAccess: [], aliases: [], appSource: 'nessie', canEditTransport: false,
   // `authMethod` is the app's, not a connection's — it was on the rows below
   // until this file was typechecked. `setupSurface` is required and nullable.
   authMethod: 'api_key', canLock: false, capabilities: { tools: [] }, locks: [], lockScopes: [],
