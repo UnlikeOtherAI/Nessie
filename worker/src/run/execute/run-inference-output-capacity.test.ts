@@ -67,6 +67,9 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
   let requests = 0
   let failListing = false
   let expectedOutput = 393_216
+  let advertisedOutput = 393_216
+  let expectedProvider = 'deepseek'
+  let expectedModel = 'deepseek-v4-flash'
   const fetch = globalThis.fetch
   t.after(() => { globalThis.fetch = fetch })
   globalThis.fetch = async (url, init) => {
@@ -76,18 +79,19 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
       listings++
       if (failListing) return new Response(null, { status: 503 })
       return Response.json({ data: [
-        { id: 'deepseek-v4-flash', kind: 'service', service: { id: 'deepseek', name: 'DeepSeek' },
-          max_output_tokens: 393_216 },
+        { id: expectedModel, kind: 'service', service: { id: expectedProvider, name: 'Fixture' },
+          max_output_tokens: advertisedOutput },
       ] })
     }
     requests++
-    assert.ok(String(url).endsWith('/deepseek/chat/completions'))
+    assert.ok(String(url).endsWith(expectedProvider === 'kimi' ? '/kimi/messages'
+      : `/${expectedProvider}/chat/completions`))
     const body = JSON.parse(String(init?.body))
-    assert.equal(body.model, 'deepseek-v4-flash')
-    assert.equal(body.max_tokens, expectedOutput)
-    assert.equal(body.reasoning_effort, 'low')
+    assert.equal(body.model, expectedModel)
+    assert.equal(body.max_tokens ?? body.max_completion_tokens, expectedOutput)
+    if (expectedProvider !== 'kimi') assert.equal(body.reasoning_effort, 'low')
     assert.equal(body.tools.length, 1)
-    assert.equal(body.tool_choice, 'auto')
+    assert.deepEqual(body.tool_choice, expectedProvider === 'kimi' ? { type: 'auto' } : 'auto')
     assert.equal(budget.reservations.at(-1)?.state, 'reserved')
     assert.equal(budget.reservations.at(-1)?.tokens, targetInputTokens + expectedOutput,
       'the root must reserve the same bound sent over the wire')
@@ -99,6 +103,10 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
       return new Response(`data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`,
         { headers: { 'content-type': 'text/event-stream' } })
     }
+    if (expectedProvider === 'kimi') return Response.json({
+      content: [{ type: 'text', text: 'Synthetic answer.' }], stop_reason: 'end_turn',
+      usage: { input_tokens: 20, output_tokens: 10 },
+    })
     return Response.json({ id: 'fixture', model: body.model, choices: [
       { index: 0, message: { role: 'assistant', content: 'Synthetic answer.' }, finish_reason: 'stop' },
     ], usage: { prompt_tokens: 20, completion_tokens: 10, total_tokens: 30 } })
@@ -123,9 +131,24 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
   await worker.runMain(messages, tools, { stream: false, maxOutputTokens: expectedOutput })
   assert.equal(listings, 3)
 
+  for (const [provider, model, maximum] of [
+    ['meta', 'muse-spark-fixture', 24_000], ['kimi', 'kimi-for-coding', 32_000],
+  ] as const) {
+    expectedProvider = provider
+    expectedModel = model
+    advertisedOutput = maximum
+    expectedOutput = maximum
+    const selected = createRunInference(deps, payload, {
+      ...context, agent: { ...context.agent, provider, model },
+    }, options)
+    await selected.runMain(messages, tools, { stream: false })
+    assert.equal(selected.workerModelSnapshot.provider, provider)
+    assert.equal(selected.workerModelSnapshot.model, model)
+  }
+  assert.equal(listings, 5, 'each hosted service has one exact catalogue lookup')
   failListing = true
   const reservations = budget.reservations.length
   await assert.rejects(worker.runMain(messages, tools), /catalog request failed/)
   assert.equal(budget.reservations.length, reservations, 'unverified lookup cannot create output liability')
-  assert.equal(requests, 3, 'failed catalogue discovery cannot dispatch a paid request')
+  assert.equal(requests, 5, 'failed catalogue discovery cannot dispatch a paid request')
 })
