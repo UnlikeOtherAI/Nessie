@@ -1,4 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
+import { isDeepStrictEqual } from 'node:util'
+import { projectInTeamWhere } from '@nessie/team-admin'
 import {
   fingerprintMcpToolDescriptor,
   MCP_TOOL_DESCRIPTOR_ANNOTATIONS_METADATA_KEY,
@@ -27,6 +29,9 @@ export const CHANNEL = '10000000-0000-4000-8000-000000000008'
 export const RUN = '10000000-0000-4000-8000-000000000009'
 export const TASK = '10000000-0000-4000-8000-00000000000a'
 export const THREAD = '10000000-0000-4000-8000-00000000000b'
+export const PROJECT = '10000000-0000-4000-8000-00000000000c'
+export const OTHER_PROJECT = '10000000-0000-4000-8000-00000000000d'
+export const OTHER_CHANNEL = '10000000-0000-4000-8000-00000000000e'
 
 export const UOA_ORG = 'uoa-org-1'
 export const UOA_TEAM = 'uoa-team-sales'
@@ -69,6 +74,18 @@ export type FakeDeepCrmDb = {
   toolPolicy: Record<string, boolean> | null
 }
 
+type ProjectScopeQuery = { id?: string; organizationId?: string; OR?: unknown }
+type ChannelScopeQuery = { id?: string; organizationId?: string; project?: { is?: ProjectScopeQuery } }
+const fixtureProjects = [{ id: PROJECT, teamId: TEAM }, { id: OTHER_PROJECT, teamId: OTHER_TEAM }]
+const fixtureChannels = [{ id: CHANNEL, projectId: PROJECT }, { id: OTHER_CHANNEL, projectId: OTHER_PROJECT }]
+// Model the canonical selected-team fragments, including the legacy anchor arm.
+const matchingProjects = (where: ProjectScopeQuery) => fixtureProjects.filter(project =>
+  (!where.id || where.id === project.id) && (!where.organizationId || where.organizationId === ORG)
+  && (where.OR === undefined || isDeepStrictEqual(where.OR, projectInTeamWhere(project.teamId).OR)))
+const matchingChannels = (where: ChannelScopeQuery) => fixtureChannels.filter(channel =>
+  (!where.id || where.id === channel.id) && (!where.organizationId || where.organizationId === ORG)
+  && matchingProjects(where.project?.is ?? {}).some(project => project.id === channel.projectId))
+
 /** The rows as `buildMcpToolset` selects them, on the managed public `deep-crm` catalog entry. */
 export const fakeDeepCrmDb = (
   rows: DeepCrmRowSeed[],
@@ -91,9 +108,20 @@ export const fakeDeepCrmDb = (
       findUnique: async () => ({ role: 'member', deactivatedAt: null }),
       findFirst: async () => ({ id: 'member-1' }),
     },
-    teamMember: { findMany: async () => [{ teamId: TEAM }, { teamId: OTHER_TEAM }] },
-    projectMember: { findMany: async () => [] },
-    channelMember: { findMany: async () => [{ channelId: CHANNEL }] },
+    teamMember: { findMany: async ({ where }: { where: {
+      userId: string; teamId?: string | { in: string[] }; team: { project: { organizationId: string } }
+    } }) => users[where.userId] && where.team.project.organizationId === ORG
+      ? [TEAM, OTHER_TEAM].filter(teamId => where.teamId === undefined || where.teamId === teamId
+        || (typeof where.teamId === 'object' && where.teamId.in.includes(teamId))).map(teamId => ({ teamId }))
+      : [] },
+    projectMember: { findMany: async ({ where }: { where: { userId: string; project: ProjectScopeQuery } }) =>
+      users[where.userId] ? matchingProjects(where.project).map(project => ({ projectId: project.id })) : [] },
+    channelMember: { findMany: async ({ where }: { where: { userId: string; channel: ChannelScopeQuery } }) =>
+      users[where.userId] ? matchingChannels(where.channel).map(channel => ({ channelId: channel.id })) : [] },
+    project: { findMany: async ({ where }: { where: ProjectScopeQuery }) =>
+      matchingProjects(where).map(project => ({ id: project.id })) },
+    channel: { findMany: async ({ where }: { where: ChannelScopeQuery }) =>
+      matchingChannels(where).map(channel => ({ id: channel.id })) },
     agent: { findUnique: async () => ({ toolPolicy: db.toolPolicy }) },
     user: {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
