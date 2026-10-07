@@ -54,7 +54,7 @@ try {
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
   const existingFirst = (await fixtureState()).messageRequests[0]
   assert.ok(existingFirst?.body.clientMessageId)
-  assert.match(existingFirst.body.content, /Work toward this explicit goal/)
+  assert.match(existingFirst.body.content, /^Set a goal and continue until it is finished:/)
   assert.deepEqual(existingFirst.body.agentMentions, [{
     agentId: '30000000-0000-4000-8000-000000000007',
     principalUserId: '30000000-0000-4000-8000-000000000008',
