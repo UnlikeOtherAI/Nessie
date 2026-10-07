@@ -51,16 +51,17 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   foreground so the message remains legible.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
-  navy (`#232646`) for the sidebars, and a white work surface. The text tokens are global — the sidebar draws `--tx` on `--sb`
-  — so a theme whose chrome and surface differ in lightness cannot be one
-  block. Its `[data-theme="nessie"]` block holds the surface's tokens, and a
-  `:where([data-theme="nessie"])` rule beside focus mode re-scopes the navy
-  tokens onto the chrome elements. `:where()` keeps that rule at focus mode's
-  specificity, and focus mode is declared after it, so focus mode still wins.
-  Overlays render outside the shell and take the surface palette.
-  Knowledge's Tree hierarchy is navigation inside the main work area, so its
-  `.knowledge-sidebar-tree-panel` takes the same navy chrome palette while the
-  document pane beside it remains the white work surface.
+  navy (`#232646`) for the sidebars, and a white work surface. Contextual phone
+  navigation roots share this palette; their screen header uses the rail colour.
+  The text tokens are global, so chrome with a different lightness needs its own
+  palette scope. Nessie declares root `--navigation-*` variables and the shared
+  navigation selector assigns them to chrome tokens. Uploaded themes use that
+  same scope, optionally authoring a complete independently checked navigation
+  palette; otherwise their root palette supplies navigation too. Explicit focus
+  guards keep the neutral focus palette in charge. Body portals retain the
+  work-surface palette. The Knowledge Tree hierarchy is navigation within the
+  main work area, so `.knowledge-sidebar-tree-panel` uses the same chrome scope
+  while the document pane remains the work surface.
   Focus mode changes those registered colour tokens over one 300ms transition.
   A pinned menu inherits that in-flight palette from its sidebar wrapper; a
   sidebar rendered as a phone root or in a portalled drawer is itself the one

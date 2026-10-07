@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { customThemeColour, type CustomThemeUpload } from '@nessie/schemas'
+import { customThemeNavigation, customThemeColour, type CustomThemeUpload } from '@nessie/schemas'
 import { Dialog } from '../../shared/Dialog'
 import { Input, Select } from '../../shared/FormControls'
 import { Notice } from '../../primitives/Notice'
@@ -67,7 +67,8 @@ export const UploadThemeDialog = ({ open, onClose, canManageOrganization, canMan
       {manifest ? <div className="flex min-w-0 items-center justify-between gap-3">
         <span className="break-words font-semibold">{manifest.name}</span>
         <span aria-hidden="true" className="flex shrink-0 gap-1">{(['rail', 'accent', 'tx'] as const).map((key) =>
-          <span className="h-3 w-3 rounded-full" key={key} style={{ background: customThemeColour(manifest.colors[key]) }} />)}</span>
+          <span className="h-3 w-3 rounded-full" key={key}
+            style={{ background: customThemeColour(customThemeNavigation(manifest).colors[key]) }} />)}</span>
       </div> : null}
       {canManageTeam && canManageOrganization ? <label className="grid gap-2 text-sm">{t('appearance.custom.scope')}
         <Select value={scope} disabled={operations.upload.isPending}
