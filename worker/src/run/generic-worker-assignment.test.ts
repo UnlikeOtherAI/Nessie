@@ -18,7 +18,8 @@ const fixture = (lane: 'cloud' | 'subscription' | 'local' = 'cloud') => {
       ...(lane === 'subscription' ? { subscriptionId: binding, subscriptionEpoch: 4, fundingVersion: 'v1' } : {}) } })
   const context = { agent: { id: lane === 'cloud' ? randomUUID() : authorityAgentId,
     model: 'edited-after-admission', provider: 'edited-route', effort: 'none', localInferenceBindingId: binding },
-  run: { id: randomUUID(), delegationInvocationId: randomUUID(), modelSubscriptionId: binding } } as unknown as RunContext
+  run: { id: randomUUID(), delegationInvocationId: randomUUID(),
+    modelSubscriptionId: binding } } as unknown as RunContext
   const record = { targetRunId: context.run.id, targetAgentId: context.agent.id,
     workerAssignment: assignment, status: 'working', depth: 1 }
   const prisma = { agentDelegation: { findUniqueOrThrow: async () => record } } as unknown as PrismaClient
