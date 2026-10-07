@@ -114,6 +114,8 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     do {
       const page = await listReturnedWorkerEvidence({ ...readInput, cursor, limit: 16 })
       assert(page.refs.length <= 16)
+      assert.equal(page.count, page.refs.length)
+      assert.equal(page.countScope, 'page')
       directoryIds.push(...page.refs)
       cursor = page.nextCursor ?? undefined
     } while (cursor)
@@ -158,7 +160,7 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
       'current team scope excludes an earlier physical run moved to another team')
     assert.equal((scoped.usage as Array<{ invocationCount: number }>).reduce(
       (count, row) => count + row.invocationCount, 0), usage.length)
-    await assert.rejects(listReturnedWorkerEvidence({ ...readInput, cursor: randomUUID() }), /outside this returned/)
+    await assert.rejects(listReturnedWorkerEvidence({ ...readInput, cursor: randomUUID() }), /outside this admitted/)
 
     await assert.rejects(readReturnedWorkerEvidence({ ...readInput, evidenceId: randomUUID() }),
       /absent from this assignment/)

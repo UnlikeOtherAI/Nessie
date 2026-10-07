@@ -1,6 +1,8 @@
 import { fenceUntrusted } from '@deep/agent'
 import { listReturnedWorkerEvidence, readReturnedWorkerEvidence } from './returned-worker-evidence.js'
-import { listInheritedContextEvidence, readInheritedContextEvidence } from './inherited-context-evidence.js'
+import { listInheritedContextEvidence, readInheritedContextEvidence,
+  readInheritedContextEvidenceEnvelope } from './inherited-context-evidence.js'
+import { listContextEvidencePage } from './context-evidence-directory.js'
 import { goalRevisionReceipt, retainGoalRevisionArchives } from './context-goal-archive.js'
 import { loadRunContextPolicy } from './context-policy-store.js'
 import {
@@ -37,6 +39,8 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
     + 'Evidence reads return JSON text in bounded character ranges; continue with nextOffset to reach later content. '
     + 'For returned generic worker references include assignmentId; for inline references include the outer '
     + 'result parentEvidenceId. Returned archive directories stay in the exact completed work scope. '
+    + 'Directory count describes only this authorized page. A full page returns nextCursor for a next-page probe; '
+    + 'the probe may be empty. There is no archive total or promise of more entries. '
     + 'Inspect pages use offset and sourceOffset, at most 16 entries; follow nextOffset/nextSourceOffset. '
     + (managed ? 'Edit the broad working view: retain complete interaction groups in the chosen order, write bounded '
       + 'notes or exact spans. Protected instructions, the original request and amendments cannot be edited. '
@@ -246,16 +250,17 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     return result
   }
   const inlineEvidenceScope = async (parentEvidenceId: string) => {
+    const origin = await readInheritedContextEvidenceEnvelope({ prisma: deps.prisma, runId: context.run.id,
+      contextKey, scope, evidenceId: parentEvidenceId,
+      authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
     const parent = z.object({ toolCallId: z.string(), workerEvidence: z.object({ runId: z.string(),
       contextKey: z.string(), refs: z.array(z.string()).max(16), count: z.number().int().nonnegative() }) })
-      .parse(await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
-        evidenceId: parentEvidenceId,
-        authorize: receipts => authorizeContextSources(deps, payload, context, receipts) }))
-    if (parent.workerEvidence.runId !== context.run.id
+      .parse(origin.evidence)
+    if (parent.workerEvidence.runId !== origin.runId
       || parent.workerEvidence.contextKey !== `inline:${hashJsonValue(parent.toolCallId)}`) {
       throw new ContextDurabilityError('Evidence was not returned by this inline worker')
     }
-    return { runId: context.run.id, contextKey: parent.workerEvidence.contextKey }
+    return { runId: origin.runId, contextKey: parent.workerEvidence.contextKey }
   }
   const resolveEvidence = async (evidenceId: string,
     route: { assignmentId?: string; parentEvidenceId?: string },
@@ -395,17 +400,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         prisma: deps.prisma, runId: context.run.id, contextKey, scope, cursor: page.cursor,
         limit: page.limit, authorize })) }
       const location = await inlineEvidenceScope(page.parentEvidenceId)
-      if (page.cursor && !await deps.prisma.runContextEvidence.findFirst({ where: { ...location, id: page.cursor },
-        select: { id: true } })) throw new ContextDurabilityError('Evidence cursor is outside this work')
-      const rows = await deps.prisma.runContextEvidence.findMany({ where: { ...location,
-        ...(page.cursor ? { id: { gt: page.cursor } } : {}) }, orderBy: { id: 'asc' }, take: page.limit + 1,
-        select: { id: true } })
-      const selected = rows.slice(0, page.limit)
-      for (const row of selected) await readContextEvidence({ prisma: deps.prisma, ...location,
-        evidenceId: row.id, authorize })
-      return { success: true, output: JSON.stringify({ refs: selected.map(row => row.id),
-        nextCursor: rows.length > page.limit ? selected.at(-1)!.id : null,
-        count: await deps.prisma.runContextEvidence.count({ where: location }) }) }
+      return { success: true, output: JSON.stringify(await listContextEvidencePage({ prisma: deps.prisma,
+        where: location, cursor: page.cursor, limit: page.limit, authorize })) }
     }
     if (args.action === 'evidence' && typeof args.evidenceId === 'string') {
       const range = z.object({ offset: z.number().int().nonnegative().default(0),
