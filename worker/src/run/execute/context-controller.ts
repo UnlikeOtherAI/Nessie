@@ -1,7 +1,7 @@
 import { fenceUntrusted } from '@deep/agent'
 import { listReturnedWorkerEvidence, readReturnedWorkerEvidence } from './returned-worker-evidence.js'
 import { listInheritedContextEvidence, readInheritedContextEvidence } from './inherited-context-evidence.js'
-import { retainGoalRevisionArchives } from './context-goal-archive.js'
+import { goalRevisionReceipt, retainGoalRevisionArchives } from './context-goal-archive.js'
 import { loadRunContextPolicy } from './context-policy-store.js'
 import {
   admitContextBlock, applyManagedContextEdit, assembleContextManifest, createContextManifest,
@@ -148,16 +148,16 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     await refreshGoal()
     if (goal) await retainGoalRevisionArchives(deps, context.run.id, contextKey, goal)
     if (!goal || !view) return
-    const receipt = currentContextSourceReceipt(context)
     const attached = await goalAttachedInstructionContext(deps, payload, context, goal, scope)
-    const blocks = [...attached.blocks, ...goalContextBlocks(goal, scope, [receipt])]
+    const blocks = [...attached.blocks, ...goalContextBlocks(goal, scope)]
       .filter(block => !view!.manifest.blocks.some(existing => existing.id === block.id
         && existing.hash === block.hash))
     if (!blocks.length) return
     const priorProjection = view.priorProjection ?? lastProjection
       ?? { hash: messageHash(projected(view.manifest)), length: projected(view.manifest).length }
     await save({ ...view, goalRevision: goal.revision, priorProjection,
-      sourceReceipts: [...view.sourceReceipts, ...attached.sourceReceipts, receipt],
+      sourceReceipts: [...view.sourceReceipts, ...attached.sourceReceipts,
+        ...goal.admittedBlocks.map(block => goalRevisionReceipt(goal!.owner, block))],
         manifest: createContextManifest({ ...view.manifest,
         revision: view.manifest.revision + 1, blocks: [...view.manifest.blocks, ...blocks] }) })
   }
@@ -187,8 +187,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     if (!view) {
       const sources = [...(inherited?.sourceReceipts ?? []), receipt]
       const attached = goal ? await goalAttachedInstructionContext(deps, payload, context, goal, scope) : null
-      sources.push(...(attached?.sourceReceipts ?? []))
-      const goals = goal ? [...(attached?.blocks ?? []), ...goalContextBlocks(goal, scope, [receipt])] : []
+      sources.push(...(attached?.sourceReceipts ?? []),
+        ...(goal?.admittedBlocks.map(block => goalRevisionReceipt(goal!.owner, block)) ?? []))
+      const goals = goal ? [...(attached?.blocks ?? []), ...goalContextBlocks(goal, scope)] : []
       const incoming = await admitGroups(messages, true)
       sources.push(...incoming.sourceReceipts)
       const inheritedBlocks = (inherited?.blocks ?? []).filter(block => !goals.some(next => next.id === block.id))

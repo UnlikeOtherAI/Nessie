@@ -294,3 +294,7 @@ hash and frozen source lineage; every expansion calls the canonical owner/source
 reader with the current actor. These copies never enter the active working view
 or its source accumulator. Revoking an obsolete amendment denies its retrieval
 without reintroducing it into the original/current provider projection.
+Active Goal blocks use the same exact per-revision receipts, independently of
+agent instruction and working-output dependencies. Attached instructions keep
+their own frozen source checks; a task's source receipt cannot acquire unrelated
+private prompt dependencies merely by sharing a run accumulator.

@@ -7,16 +7,21 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 
 type ArchivedBlock = Pick<GoalMetadata['revisions'][number], 'revision' | 'bytes' | 'sha256' | 'sourceLineage'>
 
+/** Bind only this assignment's immutable source, independently of agent prompt components. */
+export const goalRevisionReceipt = (owner: GoalOwner, block: ArchivedBlock): ContextSourceReceipt => {
+  const receipt: ContextSourceReceipt = { goalRevision: { owner, revision: block.revision,
+    sha256: block.sha256, sourceLineage: block.sourceLineage }, basis: block.sourceLineage.basis,
+    privateSources: block.sourceLineage.privateSources, versions: [], sharedScopes: [],
+    source: { id: `goal-revision:${owner.kind}:${owner.id}:${block.revision}`, version: '1', hash: '' } }
+  receipt.source.hash = contextSourceReceiptHash(receipt)
+  return receipt
+}
+
 /** Archive exact intermediate bytes without admitting them into the working view. */
 export const retainGoalRevisionArchives = async (deps: ExecutionDependencies, runId: string,
   contextKey: string, assignment: { owner: GoalOwner; archivedBlocks: ArchivedBlock[] }): Promise<void> => {
   for (const block of assignment.archivedBlocks) {
-    const receipt: ContextSourceReceipt = { goalRevision: { owner: assignment.owner, revision: block.revision,
-      sha256: block.sha256, sourceLineage: block.sourceLineage }, basis: block.sourceLineage.basis,
-      privateSources: block.sourceLineage.privateSources, versions: [], sharedScopes: [],
-      source: { id: `goal-revision:${assignment.owner.kind}:${assignment.owner.id}:${block.revision}`,
-        version: '1', hash: '' } }
-    receipt.source.hash = contextSourceReceiptHash(receipt)
+    const receipt = goalRevisionReceipt(assignment.owner, block)
     await retainContextEvidence({ prisma: deps.prisma, runId, contextKey,
       payload: { kind: 'goal_revision', owner: assignment.owner, ...block }, sourceReceipts: [receipt] })
   }

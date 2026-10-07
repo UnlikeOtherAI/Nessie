@@ -74,6 +74,12 @@ runDatabaseTest('Goal intermediates remain exact revocable archives outside the 
       ])
       assert(messages.some(message => message.content === assignment.admittedBlocks[0]!.bytes))
       assert(messages.some(message => message.content === assignment.admittedBlocks[1]!.bytes))
+      const active = (await readContextView(prisma, next.runId))!
+      for (const block of active.manifest.blocks.filter(item => item.id.startsWith('assignment:'))) {
+        assert.equal(block.sources.length, 1)
+        const receipt = active.sourceReceipts.find(item => item.source.id === block.sources[0]!.id)
+        assert(receipt?.goalRevision, 'assignment dependencies exclude unrelated agent instruction receipts')
+      }
       assert(!messages.some(message => message.content?.includes('Intermediate wording Č-002.')))
       assert.deepEqual(await readContextView(prisma, original.runId), originalView,
         'a new physical projection never rewrites the original protected manifest')
