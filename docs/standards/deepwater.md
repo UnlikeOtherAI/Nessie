@@ -919,9 +919,9 @@ the screen it goes to that conversation, which opens the brief itself.
   the agent and person drawers', whose brief comes back to the conversation that
   drawer posts to. When the viewer cannot
   start research it says why in its label and opens `ResearchReadinessScreen`
-  instead of a brief: a team owner is sent to `/admin/apps/deep-water` to turn
-  DeepWater on or update it, anyone else — admins included — is told to ask a
-  team owner, and an unlinked sign-in is asked to sign in again. The verdict is
+  instead of a brief: an organisation owner or admin is sent to
+  `/admin/apps/deep-water` to turn DeepWater on or update it; a member is told
+  to ask either role, and an unlinked sign-in is asked to sign in again. The verdict is
   the products list's `research` readiness, read through
   `DeepWaterResearchReadinessSchema` (`readDeepWaterReadiness`); the admin never
   re-derives it. No deep-water entry, or one sent without a verdict (the API
@@ -933,15 +933,15 @@ the screen it goes to that conversation, which opens the brief itself.
   composer's button (whose label then claims no reason) — never as DeepWater
   being off or unreachable; `readinessCopy` throws on a state it has no words
   for rather than render an undefined title.
-- **The owner's controls live on the `/admin/apps/deep-water` hero**
+- **Management controls live on the `/admin/apps/deep-water` hero**
   (`DeepWaterTeamControls`): turn DeepWater on, off (confirmed) or update it to
-  the brief tools — a team that needs updating is on, so its owner is offered
+  the brief tools — a team that needs updating is on, so an owner or admin is offered
   both Update and Turn off (`deepWaterTeamControls`). They, and the readiness
-  screen's way to them, are offered on the session's owner role alone
-  (`viewerIsOwner`), because `PATCH
-  …/team-enablement` accepts only owners; the verdict's `viewerCanChangeTeam`
-  is owners and admins, the cancel standing (amendments N8.5), and gates
-  nothing but Cancel. A refusal because a research is still open
+  screen's way to them, use `viewerIsOrganizationAdmin`, matching
+  `requireOrgAdmin` on `PATCH …/team-enablement` and the
+  [organisation administration standard](organization-administration.md).
+  The verdict's `viewerCanChangeTeam` also admits both roles for Cancel.
+  A refusal because a research is still open
   (`LEDGER_DEEPWATER_ACTIVE_RUNS`, whose `details` name the run by id, status,
   origin and requester — `DeepWaterActiveRunConflictSchema`) shows that research
   by who started it and where it stands, never its question, with "Cancel this
