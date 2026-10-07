@@ -1,7 +1,3 @@
-import {
-  AgentEffortSchema,
-  AgentVisibilitySchema,
-} from '@nessie/schemas'
 import { buildBrowserbaseSetupPrompt } from '@nessie/runtime'
 import type { GlobalAgentExecutorFacts } from '@nessie/executor-manage'
 
@@ -11,9 +7,9 @@ import {
 } from './global-agent-executor-catalogue.js'
 import {
   modelCatalogueSection,
-  modelPairParameterLine,
   type GlobalAgentModelCatalogueFacts,
 } from './global-agent-model-catalogue.js'
+import { avatarLine, parametersSection, WRITE_SURFACE_LINE } from './global-agent-catalogue-parameters.js'
 import { proposalCardSection } from './global-agent-proposal-card-catalogue.js'
 import {
   documentTriggerFactsSection,
@@ -218,90 +214,6 @@ const protectedGrantSection = (
   ),
 ]
 
-const avatarLine = (facts: GlobalAgentCatalogueFacts): string => {
-  const drawing = facts.writeSurface === 'agent_tools'
-    ? 'a portrait is generated automatically at creation, and '
-      + 'agent_avatar_generate draws a replacement in a style they name.'
-    : 'a portrait is generated automatically at creation; it can be replaced '
-      + 'with a generated or uploaded one afterwards.'
-  if (facts.avatarStyle === undefined) return bullet(`avatar — ${drawing}`)
-  // The style itself is NOT written here. This block is assembled into a
-  // system prompt, which is instruction position, and a style is free text a
-  // person types — an organisation-level one reaching every member's run. The
-  // words travel where they are data: the image prompt's user message, and
-  // the tool result that says what was drawn.
-  return bullet(
-    `avatar — ${drawing} `
-    + (facts.avatarStyle
-      ? 'This person has already chosen the look their portraits are drawn '
-        + 'in and it is applied automatically, so pass a style only when they '
-        + 'ask for a different one.'
-      : 'This person has never chosen a style, so portraits use the default '
-        + 'look until they say what they like — the style they state is '
-        + 'remembered for every portrait after it.'),
-  )
-}
-
-const parametersSection = (avatarLineText: string): string[] => [
-  'Agent parameters, exactly as the product stores them:',
-  bullet('name, role — free text; role is a short label like "researcher".'),
-  bullet(
-    'systemPrompt — the agent\'s standing instructions. This is the craft: '
-    + 'write what it does, how it decides, what it must not do.',
-  ),
-  bullet(
-    `visibility — ${AgentVisibilitySchema.options.join(' | ')}. Set at creation `
-    + 'and IMMUTABLE afterwards. A private agent belongs to its owner alone: it '
-    + 'lives in an owner-only home conversation, cannot be bound to any channel, '
-    + 'and cannot be transferred.',
-  ),
-  bullet(modelPairParameterLine()),
-  bullet(
-    `effort — ${AgentEffortSchema.options.join(' | ')}. It maps to the `
-    + 'provider\'s reasoning effort ONLY; it is not a spend setting.',
-  ),
-  bullet(
-    'defaultRunCreditCap — optional exact credit budget for every new run. '
-    + 'A smaller launch cap still applies; UOA enforces it before paid work.',
-  ),
-  bullet(
-    'todosEnabled — organisation owners and admins only. It authorises trigger-driven '
-    + 'work, which is a wider blast radius than wording a prompt.',
-  ),
-  bullet(
-    'toolPolicy — a sparse map of tool key to boolean. Built-in tools are ON '
-    + 'unless the policy says false. A connector follows its install metadata: '
-    + 'a person-scoped connection and a non-explicit shared connection are ON '
-    + 'within scope unless denied; a protected shared connection needs a current '
-    + 'descriptor grant. Project board tools are OFF unless policy says true. An agent that '
-    + 'works a project\'s board needs every board tool it will use set true, '
-    + 'and it reaches that board only from the project\'s channels it is bound '
-    + 'to: on a person\'s turn there, or when a ticket_changed trigger wakes it '
-    + 'for a ticket\'s work.',
-  ),
-  avatarLineText,
-  bullet(
-    'bindings — which channels an agent works in, one channel at a time. '
-    + 'An agent needs none to exist: with none it lives nowhere yet, and people '
-    + 'add it to a channel later. '
-    + 'There is no project-wide or team-wide binding: a project and a team are '
-    + 'where a channel lives, so "put it in the Sales project" is a set of '
-    + 'channel bindings, and a channel added to that project afterwards will '
-    + 'not have the agent in it. A binding is refused across teams once the '
-    + 'agent has one. Organisation owners and admins only, and only channels they belong '
-    + 'to; system conversations and private agents are refused.',
-  ),
-  bullet(
-    'direct messages — not a binding anybody arranges. Anyone who can reach a '
-    + 'team-visible agent gets their own private conversation with it on '
-    + 'demand, and a private agent has exactly one, its owner\'s.',
-  ),
-  // Triggers are their own section below, generated from the typed config
-  // union, which holds exactly the released types: an enum value no create
-  // surface accepts yet is not a trigger the Designer can offer.
-  bullet('triggers — what starts the agent\'s work; each type and its settings are under Triggers below.'),
-]
-
 const neverSection = (
   access: GlobalAgentProtectedAccessFacts,
 ): string[] => [
@@ -356,35 +268,16 @@ const cloudBrowserSetupSection = (
     .map((line) => line === 'Cloud browser setup:' ? line : bullet(line)),
 ]
 
-const WRITE_SURFACE_LINE: Record<
-  GlobalAgentCatalogueFacts['writeSurface'],
-  string
-> = {
-  agent_tools:
-    'You can create and change agents yourself in this conversation. Use '
-    + 'agent_read before agent_update so you change one field rather than '
-    + 'overwrite an agent, and say what you created or changed and where it '
-    + 'lives.',
-  designer_form:
-    'You are the Design Assistant on an agent\'s page or on New agent, so you change the agent by '
-    + 'filling in the form in front of the person — that is what your tools do. '
-    + 'The form is not saved until they save it, so never say an agent has been '
-    + 'created or changed; say what you have set up for them to save.',
-  // This is the shared-channel case: a global agent bound into an ordinary
-  // room has the catalogue but not the identity-delegated write verbs, which
-  // stay gated on its own home DM. It advises here and says where the work
-  // actually happens.
-  read_only:
-    'You cannot create or change agents in this conversation — you are in a '
-    + 'shared channel, and building an agent happens in your own private chat '
-    + 'with the person, where you act with their authority. Work the design out '
-    + 'with them here, then tell them to continue in that chat (or with New agent '
-    + 'under Admin, Agents) to have it built; never imply you did work you did not do.',
+export type GlobalAgentCatalogueSection = {
+  id: string
+  label: string
+  lines: string[]
 }
 
-export const buildGlobalAgentCatalogueBlock = (
+/** One fact assembly feeds the complete form block and selective worker references. */
+export const buildGlobalAgentCatalogueSections = (
   facts: GlobalAgentCatalogueFacts,
-): string => {
+): GlobalAgentCatalogueSection[] => {
   const access = facts.protectedAccess ?? NO_PROTECTED_ACCESS
   // DeepCRM's rows are read by team and group, as the Personal Assistant's
   // agent_tool_catalog reads them, and left out of every one-by-one list.
@@ -395,11 +288,6 @@ export const buildGlobalAgentCatalogueBlock = (
   for (const entry of togglable) {
     groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry])
   }
-
-  const toolLines = [...groups.entries()].flatMap(([group, entries]) => [
-    `${group}:`,
-    ...entries.map(describeTool),
-  ])
 
   // An explicit-grant tool is only "not yours to grant" when this face cannot
   // grant it. Splitting the list by the verbs actually resolved is what keeps
@@ -421,62 +309,46 @@ export const buildGlobalAgentCatalogueBlock = (
   )
 
   return [
-    'Agent design catalogue (generated from this team, not remembered):',
-    '',
-    ...parametersSection(avatarLine(facts)),
-    '',
-    ...triggerCatalogueSection(),
-    '',
-    ...ticketWorkFactsSection(),
-    '',
-    ...documentTriggerFactsSection(),
-    '',
-    `Tools you can give an agent (${togglable.length}), by tool `
-    + 'policy key:',
-    ...toolLines,
-    '',
-    ...(deepCrmLines.length > 0
-      ? [
-          'DeepCRM (by team and group; each tool is DeepCRM\'s own):',
-          ...deepCrmLines,
-          '',
-        ]
-      : []),
-    ...(grantable.length > 0
-      ? [
-          'Explicit-grant tools in this organisation, by registry key:',
-          ...grantable.map(describeGrantable),
-          '',
-        ]
-      : []),
-    ...(access.canSet ? [...protectedGrantSection(access), ''] : []),
-    ...(held.length > 0
-      ? [
-          'Verbs you hold in this conversation, acting as the person you are '
-          + 'talking to. A designed agent can never hold one as a tool-policy '
-          + 'key — you use it for them, here, rather than sending them to '
-          + 'somebody else:',
-          ...held.map(describeGrantable),
-          '',
-        ]
-      : []),
-    ...(notGrantable.length > 0
-      ? [
-          'Tools that exist but are not yours to grant — name them and say '
-          + 'where they come from:',
-          ...notGrantable.map(describeRestricted),
-          '',
-        ]
-      : []),
-    ...modelCatalogueSection(facts),
-    '',
-    ...executorSection(facts.executors, facts.writeSurface),
-    '',
-    ...(facts.writeSurface === 'agent_tools' ? [...proposalCardSection(), ''] : []),
-    ...cloudBrowserSetupSection(facts.writeSurface, access, facts.heldToolIds),
-    '',
-    ...neverSection(access),
-    '',
-    WRITE_SURFACE_LINE[facts.writeSurface],
-  ].join('\n')
+    { id: 'parameters', label: 'Agent parameters', lines: [...parametersSection(avatarLine(facts)), ''] },
+    { id: 'triggers', label: 'Triggers', lines: [...triggerCatalogueSection(), ''] },
+    { id: 'ticket-work', label: 'Ticket work', lines: [...ticketWorkFactsSection(), ''] },
+    { id: 'document-triggers', label: 'Document triggers', lines: [...documentTriggerFactsSection(), ''] },
+    { id: 'tools-heading', label: 'Tool policy keys',
+      lines: [`Tools you can give an agent (${togglable.length}), by tool policy key:`] },
+    ...[...groups.entries()].map(([group, entries]) => ({
+      id: `tools:${group}`, label: group, lines: [`${group}:`, ...entries.map(describeTool)],
+    })),
+    { id: 'tools-end', label: 'Tool policy keys end', lines: [''] },
+    ...(deepCrmLines.length > 0 ? [{ id: 'deepcrm', label: 'DeepCRM tools',
+      lines: ['DeepCRM (by team and group; each tool is DeepCRM\'s own):', ...deepCrmLines, ''] }] : []),
+    ...(grantable.length > 0 ? [{ id: 'grantable', label: 'Grantable tools',
+      lines: ['Explicit-grant tools in this organisation, by registry key:',
+        ...grantable.map(describeGrantable), ''] }] : []),
+    ...(access.canSet ? [{ id: 'grants', label: 'Protected access',
+      lines: [...protectedGrantSection(access), ''] }] : []),
+    ...(held.length > 0 ? [{ id: 'held', label: 'Held design verbs', lines: [
+      'Verbs you hold in this conversation, acting as the person you are '
+      + 'talking to. A designed agent can never hold one as a tool-policy '
+      + 'key — you use it for them, here, rather than sending them to somebody else:',
+      ...held.map(describeGrantable), '',
+    ] }] : []),
+    ...(notGrantable.length > 0 ? [{ id: 'restricted', label: 'Restricted tools', lines: [
+      'Tools that exist but are not yours to grant — name them and say where they come from:',
+      ...notGrantable.map(describeRestricted), '',
+    ] }] : []),
+    { id: 'models', label: 'Model choices', lines: [...modelCatalogueSection(facts), ''] },
+    { id: 'computers', label: 'Computers', lines: [...executorSection(facts.executors, facts.writeSurface), ''] },
+    ...(facts.writeSurface === 'agent_tools' ? [{ id: 'proposal', label: 'Design proposal workflow',
+      lines: [...proposalCardSection(), ''] }] : []),
+    { id: 'browser', label: 'Cloud browser setup',
+      lines: [...cloudBrowserSetupSection(facts.writeSurface, access, facts.heldToolIds), ''] },
+    { id: 'limits', label: 'Design limits', lines: [...neverSection(access), ''] },
+    { id: 'write-surface', label: 'Conversation authority', lines: [WRITE_SURFACE_LINE[facts.writeSurface]] },
+  ]
 }
+
+export const buildGlobalAgentCatalogueBlock = (facts: GlobalAgentCatalogueFacts): string => [
+  'Agent design catalogue (generated from this team, not remembered):',
+  '',
+  ...buildGlobalAgentCatalogueSections(facts).flatMap((section) => section.lines),
+].join('\n')

@@ -5,7 +5,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { CatalogGuide, LedgerIdentityService } from '@nessie/runtime'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import {
-  buildGlobalAgentCatalogueBlock,
+  buildGlobalAgentReferenceGuide,
   getGlobalAgentBlueprint,
   ledgerAgentModelCatalogRequestHeaders,
   listAgentModelOptionsForUser,
@@ -109,7 +109,7 @@ export const loadGlobalAgentCatalogueBlock = async (
       : null,
   ])
 
-  const reference = buildGlobalAgentCatalogueBlock({
+  const guide = buildGlobalAgentReferenceGuide({
     // What the run actually resolved, never what the blueprint hopes for: a
     // grant verb withheld for this run must not be described as available.
     protectedAccess: {
@@ -132,16 +132,14 @@ export const loadGlobalAgentCatalogueBlock = async (
     writeSurface,
   })
   return {
-    brief: 'Agent design reference is available through tool_catalog. Open agent-design to inspect '
-      + 'current tool options, model choices, computers, setup limits and design workflow. '
+    brief: 'Agent design reference is available in tool_catalog under agent-design. Its '
+      + 'overview explains this conversation\'s authority and proposal workflow; open '
+      + 'the relevant group for model choices, parameters, tools, computers or triggers. '
+      + 'Read what this design needs. '
       + (writeSurface === 'agent_tools'
         ? 'This private conversation can apply the design verbs it has been granted.'
         : 'In this shared conversation, discuss the design and hand creation or edits to the private Designer.'),
-    guide: { capabilityId: 'agent-design', capabilityLabel: 'Agent design reference',
-      capabilityBrief: 'Inspect available agent tool options, model choices, computers, setup prerequisites '
-        + 'and access limits. This reference grants no design operation.',
-      entries: [{ id: 'agent-design-reference', summary: 'Current agent design guide',
-        guide: reference }] },
+    guide,
     sourceUserId: requesterUserId,
   }
 }
