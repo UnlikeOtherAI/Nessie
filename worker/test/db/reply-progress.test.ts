@@ -34,7 +34,13 @@ runDatabaseTest('scheduled and interactive replies announce work before setup an
     'the actual completion reviewer request enables JSON mode')
   const review = requests.find((request) => (request.response_format as { type?: string })?.type === 'json_object')!
   const reviewMessages = review.messages as Array<{ role: string; content: string }>
-  const evidence = JSON.parse(reviewMessages.find((message) => message.role === 'user')!.content)
+  // Exact protected user instructions also precede utility input. Select the
+  // review's structured evidence by its contract, not by its message position.
+  const evidence = reviewMessages.filter(message => message.role === 'user').flatMap(message => {
+    try { return [JSON.parse(message.content) as { delivery?: { destination: string; toolRequired: boolean } }] }
+    catch { return [] }
+  }).find(value => value?.delivery)
+  assert(evidence?.delivery, 'the reviewer receives structured delivery evidence alongside protected instructions')
   assert.equal(evidence.delivery.destination, 'channel', 'the live execution wires its resolved destination into review')
   assert.equal(evidence.delivery.toolRequired, false)
   const reply = await harness.ask(room, {
