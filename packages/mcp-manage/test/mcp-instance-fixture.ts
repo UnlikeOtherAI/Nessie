@@ -5,7 +5,7 @@ import { catalogPurposeFixture } from './catalog-purpose-fixture.js'
 
 export const PROBE_USER_ID = 'probe-user-1'
 
-const baseInstance: McpInstanceRow = {
+export const baseInstance: McpInstanceRow = {
   id: 'instance-1',
   catalogEntryId: 'catalog-1',
   organizationId: 'org-1',
