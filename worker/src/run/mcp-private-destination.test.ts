@@ -83,7 +83,7 @@ test('a personal override proves the destination, and removing it refuses the ne
 test('a shared principal override on a personal installation proves no personal credential owner', async () => {
   const f = await fixture({ row: { ...personalRow(), authMethod: 'api_key',
     authConfig: { method: 'api_key', headerName: 'X-Key', valuePrefix: '' } },
-  overrides: { credentialOverrideRef: 'synthetic-agent-override', credentialOverrideUserId: 'agent-1' } })
+    overrides: { credentialOverrideRef: 'synthetic-agent-override', credentialOverrideUserId: 'agent-1' } })
   assert.equal(f.toolset.entries[0]?.personalCredentialOwnerUserId, null)
   assert.equal((await f.dispatch()).success, false)
   assert.equal(f.calls(), 0)
@@ -118,6 +118,24 @@ test('changing connection scope cannot reuse a loaded personal operation', async
   f.row.scopeId = 'team-1'
   assert.equal((await f.dispatch()).success, false)
   assert.equal(f.calls(), 0)
+})
+
+test('scope changes between registry and credential reads cannot mislabel a shared default as personal', async () => {
+  const row = personalRow()
+  let reads = 0
+  const f = await fixture({ row, overrides: { onCredentialInstanceLookup: () => {
+    reads += 1
+    if (reads === 2) {
+      row.scopeType = 'team'
+      row.scopeId = 'team-1'
+      row.authMethod = 'api_key'
+      row.authConfig = { method: 'api_key', headerName: 'X-Key', valuePrefix: '' }
+    }
+  } } })
+  assert.equal(f.toolset.entries[0]?.personalCredentialOwnerUserId, 'user-1')
+  assert.equal((await f.dispatch()).success, false)
+  assert.equal(f.calls(), 0)
+  assert.equal(reads, 2, 'the scope changed on the credential resolver\'s own fresh read')
 })
 
 test('revoking an exact descriptor grant refuses despite a personal override', async () => {

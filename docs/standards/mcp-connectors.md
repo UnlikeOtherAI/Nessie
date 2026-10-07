@@ -61,8 +61,11 @@ file is the rule**.
   private context may call a personal credential only when every private source
   was authored by that credential’s owner; current account, scope and tool
   authority are rechecked before dispatch. Shared credentials retain the
-  private-context refusal, including tools labelled read-only. Loading a schema
-  never creates a grant. The focused worker gate is `test:app-recovery` through
+  private-context refusal, including tools labelled read-only.
+  The credential resolver also pins the admitted instance scope on its own
+  fresh read: a scope change between registry and credential reads is refused,
+  so a shared default cannot inherit an earlier personal-destination label.
+  Loading a schema never creates a grant. The focused worker gate is `test:app-recovery` through
   Turbo with `DATABASE_URL` exported; it includes personal destination changes,
   source-author refusals and the existing managed DeepWater private boundary.
   Run setup supplies the channel's owning team, including system homes. Live
