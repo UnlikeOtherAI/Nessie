@@ -5,7 +5,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { GoalMetadata } from '@nessie/schemas'
 import { admitInitialGoalBudget, initialGoalBudget, initializeRootBudget, reserveGoalInference, settleGoalInference,
   resumeOrdinaryRootPause, reserveRootInference, reserveRootToolCall, settleRootToolCall,
-  reserveGoalToolCall, type GoalBudgetState } from '../src/goal-budget.js'
+  reserveGoalToolCall, settleRootInference, type GoalBudgetState } from '../src/goal-budget.js'
 
 const fixture = () => {
   const rootId = randomUUID(), ownerId = randomUUID()

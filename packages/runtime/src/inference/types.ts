@@ -91,6 +91,10 @@ export type ProviderMessage =
      * the transport boundary; see `reasoning-dialect.ts`.
      */
     reasoning?: string
+    /** A persisted visible Message, not a provider turn from this invocation.
+     * DeepSeek thinking-mode tool requests must quote it as historical data
+     * when its original reasoning is unavailable. Never sent as a wire field. */
+    historicalContext?: 'assistant' | 'application_notice'
   }
   | { role: 'tool'; content: string; toolCallId: string }
 

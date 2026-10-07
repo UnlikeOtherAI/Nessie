@@ -157,11 +157,21 @@ These are protocol tests, not a claim that every hosted model was live-tested.
 - **OpenRouter's `reasoning_details` blocks are not replayed.** Omitting them
   loses reasoning continuity across a tool round on some upstreams; it does
   not fail the request.
-- **Reasoning is not persisted on messages.** DeepSeek's wording ("all
-  previous turns") leaves open whether assistant turns rebuilt from thread
-  history — which never carried reasoning — are also expected to replay it.
-  If DeepSeek rejects such a request, the remedy is to persist reasoning with
-  the message and replay it from history, not to disable thinking again.
+- **Persisted conversation messages do not contain exact provider reasoning.**
+  A new run rebuilds its conversation from visible `Message` rows, including
+  model replies, card posts and application notices. It must not invent
+  `reasoning_content` for those rows: DeepSeek rejects a thinking-mode request
+  with tools when an earlier assistant turn has no such content. The source
+  adapter marks these rows as historical context. Only for DeepSeek thinking
+  requests with tools, the transport quotes their complete text as user-role
+  context with an explicit context-only label. Typed application notices use
+  their own label; older rows without provenance use the generic assistant
+  label. No other dialect or non-thinking request changes representation.
+  Current-run and crash-checkpoint assistant tool rounds keep their original
+  assistant role, exact reasoning and tool-call/result pairing. Earlier visible
+  assistant content remains available as context, but is not replayed as a
+  model-authored thinking turn. The per-run thought log cannot reconstruct
+  exact reasoning for a delivered historical message and is not used to do so.
 
 ## Where the reasoning is shown
 

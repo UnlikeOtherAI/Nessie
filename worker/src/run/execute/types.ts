@@ -317,6 +317,9 @@ export type StoredConversationMessage = {
   contextSourceReceipts?: import('./context-state-store.js').ContextSourceReceipt[]
   content: string
   role: 'assistant' | 'system' | 'user'
+  /** Typed persisted application notice; all other legacy assistant rows are
+   * treated as historical assistant context without guessing their origin. */
+  applicationNotice?: boolean
   /**
    * The stored message this turn is, when it was admitted. Never given to the
    * model; it lets the run name one admitted turn — the earlier message a
