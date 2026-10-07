@@ -1,8 +1,38 @@
 # FullSend DeepWater production evidence — 7 October 2026
 
-In progress. The brief is fictional; records and observed outcomes are real.
+Deferred at the user's request. The brief is fictional; records and observed outcomes are real.
 This is independent of the still-blocked agent tool-discovery test: root used
 Nessie's visible Research button, not an agent tool call or a hidden API write.
+
+## Post-deployment retest
+
+Nessie `d9d8060e` deployed successfully in run #37615851488 at 11:48 UTC.
+API, worker, admin and web image tags matched; the public readiness endpoint
+returned HTTP 200. Ledger's scoped admission fix was already deployed at
+`2ee4e08`. The earlier sections below preserve the original failures.
+
+At 11:54 UTC root repeated the exact retained question/background from the
+same PA conversation through Research. It now persisted FullSend brief
+`ee526f33-5398-4b7d-907f-a7d894abaabe`, Ledger job `rs_fc9c532858b2c0ec`, and
+planner turn `5d1532e4-0aeb-4bbf-b22c-c0fe4c6fd418`. The incorrect other-team
+refusal is resolved. The planner immediately displayed “DeepWater’s research
+planner couldn’t answer.” No stale replying timer was visible.
+
+Independent Ledger metadata showed the turn failed with `billing_configuration`
+at 11:54:37.938 UTC, `acceptedAt=null` and `dispatchAttempts=0`. The job became
+failed at 11:54:37.944 UTC. The missing Nessie runtime key remains a production
+blocker; no Water acceptance, launched research or report may be credited.
+
+Discard brief → Discard at 11:55:53 exposed a further state gap. Ledger correctly
+returned the existing failed job. Nessie cleared the pending action but retained
+`drafting`, with `reconcileSeq=0` and a next idle check at 12:05:53. Its brief
+still looked open. The action path applied the scope projection but ignored
+its terminal delivery result; the scheduled watch handles that same result.
+The idle reconciliation later persisted `failed` at 12:05:55 UTC. The focused
+follow-up is preserved at `2267e5d1cc76ae9eea92128ac0779f718cc0022a` on
+`codex/fullsend-sol-terminal-research`, not integrated or deployed. Its worker
+109/API 30 regressions passed; separate lint/typecheck and browser checks did
+not run. No further DeepWater work or live retest is in the current scope.
 
 ## Session and setup
 
