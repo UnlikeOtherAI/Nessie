@@ -100,7 +100,9 @@ const seedFixture = async (
 }
 
 for (const personal of [false, true]) {
-  runDatabaseTest(`${personal ? 'private' : 'shared'} completion attaches current work after a completed checklist`,
+  for (const lateEdit of [false, true]) {
+    const scope = personal ? 'private' : 'shared'
+    runDatabaseTest(`${scope} completion attaches current work${lateEdit ? ' after an older checklist edit' : ''}`,
     async () => withFixture(personal, async (fixture) => {
       await withRunExecutorFence(fixture.run.id, async () => {
         assert.equal((await claimRunForExecution(fixture.prisma, fixture.run.id)).claimed, true)
@@ -109,7 +111,7 @@ for (const personal of [false, true]) {
         await fixture.finish(earlier)
         const current = await fixture.start('Compare suppliers')
         // Even a later human edit of the finished checklist must not displace live work.
-        await fixture.prisma.agentTodo.update({ where: { id: earlier.id },
+        if (lateEdit) await fixture.prisma.agentTodo.update({ where: { id: earlier.id },
           data: { updatedAt: new Date('2099-01-01T00:00:00Z') } })
         assert.equal(await fixture.complete(), current.id)
         const persisted = await fixture.prisma.agentTodo.findUniqueOrThrow({ where: { id: current.id } })
@@ -122,6 +124,7 @@ for (const personal of [false, true]) {
         })).note, 'Evidence saved.')
       })
     }))
+  }
 }
 
 runDatabaseTest('completion shows the latest finished checklist when all work is complete', async () =>
