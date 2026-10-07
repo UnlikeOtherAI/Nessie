@@ -22,14 +22,14 @@ const briefCount = (fixture: BriefApiFixture) =>
 
 const room = async (
   fixture: BriefApiFixture,
-  input: { teamId?: string; visibility?: 'public' | 'private'; archived?: boolean; members?: string[] } = {},
+  input: { projectId?: string; teamId?: string; visibility?: 'public' | 'private'; archived?: boolean; members?: string[] } = {},
 ) => {
   const channel = await fixture.prisma.channel.create({
     data: {
       label: 'room',
       slug: `room-${randomUUID()}`,
       organizationId: fixture.ids.organization,
-      projectId: fixture.ids.project,
+      projectId: input.projectId ?? fixture.ids.project,
       teamId: input.teamId ?? fixture.ids.team,
       visibility: input.visibility ?? 'public',
       ...(input.archived ? { archivedAt: new Date() } : {}),
@@ -142,6 +142,12 @@ withBriefApi('research cannot open from another real team, even for its own assi
   const refused = await open(fixture, from(home))
   assert.equal(refused.response.statusCode, 404)
   assert.equal(refused.response.body.error?.code, 'THREAD_NOT_FOUND', 'the other team is not disclosed')
+  const otherRoom = await room(fixture, { projectId: project.id, teamId: team.id })
+  assert.equal((await open(fixture, from(otherRoom))).response.statusCode, 404, 'a public room is public only within its team')
+  fixture.actAs('owner')
+  const ownerRefused = await open(fixture, from(otherRoom))
+  assert.equal(ownerRefused.response.statusCode, 404, 'organisation ownership does not widen the selected team')
+  assert.equal(ownerRefused.response.body.error?.code, 'THREAD_NOT_FOUND')
   assert.equal(await briefCount(fixture), 0)
 })
 
