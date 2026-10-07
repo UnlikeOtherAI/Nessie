@@ -749,3 +749,8 @@ When early reply admission acquires existing cloud model pins after the RunConte
 was loaded, it applies the same `pinnedRunCloudModelFields` projection used by
 normal RunContext loading before funding. Persisted pins and the actual provider
 request therefore agree even after the Agent model changes.
+
+An existing complete cloud provider/model pin is also a pinned route at budget
+admission without an Outcome profile. A degrade verdict blocks before dispatch
+instead of silently substituting another model; ordinary unpinned work keeps
+its existing degrade policy.

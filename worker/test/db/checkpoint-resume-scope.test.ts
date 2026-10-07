@@ -227,6 +227,28 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
     })
   })
 
+  await t.test('an organization degrade budget blocks an inherited cloud pin instead of changing its model', async (st) => {
+    await withFixture(st, async (s) => {
+      const checkpointId = await seedStoppedRun(harness, s, { restricted: false,
+        cloudModelPin: { provider: 'openai', model: 'gpt-4o-mini' } })
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+      const source = await prisma.run.findUniqueOrThrow({ where: { id: checkpoint.runId } })
+      assert.equal(source.outcomeProfileRevisionId, null, 'the existing cloud pin has no job profile authority')
+      await prisma.budget.create({ data: { organizationId: s.organizationId, scopeType: 'organization',
+        scopeId: s.organizationId, tokenLimit: 1, mode: 'degrade', blockHumansWhenOver: true,
+        degradeProvider: 'openai', degradeModel: 'gpt-4o' } })
+      const blocked = await ask(s, { asUserId: s.bobId, question: 'Continue the public comparison.',
+        replyPlacement: 'channel', text: 'The organization budget cannot run this job on its approved model route' })
+      assert.equal(blocked.requests.length, 0, 'budget rejection dispatches no main or utility provider request')
+      const successor = await prisma.run.findUniqueOrThrow({ where: { id: blocked.runId } })
+      assert.equal(successor.outcomeModel, source.outcomeModel)
+      assert.equal(successor.outcomeModelProvider, source.outcomeModelProvider)
+      assert.equal(successor.goalBudgetRootRunId, source.id)
+      assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: source.id } })).goalBudgetState,
+        source.goalBudgetState, 'rejecting a cheaper route does not spend or renew the existing root')
+    })
+  })
+
   await t.test('ordinary replies cannot claim a checkpoint owned by an explicit Goal', async (st) => {
     await withFixture(st, async (s) => {
       const checkpointId = await seedStoppedRun(harness, s, { restricted: false })
