@@ -104,6 +104,10 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](docs/standards/debug-login.md). Run focused server checks through
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
 
+DeepWater brief origins, actions, visibility and delivery use the focused
+`DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
+gate; see [DeepWater](docs/standards/deepwater.md).
+
 ## Ports
 
 - **Defaults: API `5454`, admin `5455`.** A checkout that sets nothing binds

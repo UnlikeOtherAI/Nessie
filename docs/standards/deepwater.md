@@ -444,7 +444,12 @@ connector, and the same projection applies every answer.
   to DeepWater are refused with `SECRET_INTERCEPTED` before anything is stored,
   as the composer refuses them. A person may open a brief only from a
   conversation they can post in (`origin {kind:'thread'}`) or their Personal
-  Assistant's (`{kind:'personal'}`, resolved on the server).
+  Assistant's (`{kind:'personal'}`, resolved on the server). Thread origins use
+  the canonical owning team (`channelRoomTeamId`), including the Personal
+  Assistant and global-agent homes whose `Channel.teamId` is a hidden system
+  team and whose `Project.teamId` is the selected real team. The normal thread
+  access predicate still refuses another team's or another person's private
+  home without disclosing it; an archived conversation cannot start research.
 - **The worker carries a person's action out**
   (`worker/src/control/deepwater-brief-action.ts`): one Ledger call per action
   — `research_scope_start`, `_reply`, `_launch` or `research_cancel` — signed as
