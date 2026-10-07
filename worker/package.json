@@ -38,7 +38,7 @@
     "test:generic-workers": "node --test --test-concurrency=1 --import tsx src/run/subtask-tools.test.ts src/run/generic-worker-assignment.test.ts src/run/generic-worker-result.test.ts src/run/generic-worker-persistence.test.ts src/run/delegate.test.ts src/run/tool-catalog-adapter.test.ts src/run/local-program-catalog.test.ts src/run/execute/run-inference.test.ts"
   },
   "dependencies": {
-    "@deep/agent": "github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent",
+    "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",
     "@nessie/agent-mail": "workspace:*",
     "@nessie/board-source-providers": "workspace:*",
     "@nessie/board-sources": "workspace:*",
