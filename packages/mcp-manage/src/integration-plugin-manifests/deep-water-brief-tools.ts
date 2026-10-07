@@ -91,8 +91,8 @@ export const deepWaterBriefTools: DeepWaterManifestTool[] = [
     name: 'research_report',
     label: 'Read research report',
     description:
-      'Read the finished report and its references. report_kind=summary means the full report '
-      + 'could not be written and this is the research summary.',
+      'Choose summary to read the saved research summary as soon as it is ready, or '
+      + 'final_report to read the requested final report once it is ready.',
     inputSchema: deepWaterToolInputSchemas.research_report,
     privacyTier: 'sensitive',
     status: 'available',

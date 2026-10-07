@@ -249,7 +249,7 @@ cancellation remain a separate gap.
 ### DeepWater from Nessie
 
 The user reopened one small public-source hotel-laundry test and requested a
-live four-stage card. The earlier terminal-delivery follow-up remains separate
+live progress card. The earlier terminal-delivery follow-up remains separate
 and unintegrated. Do not expand this into a broader paid research campaign.
 
 The manual composer test created Nessie run
@@ -262,7 +262,7 @@ Researching with no report artifact or failure; reopening recovered the same
 run. Water's earlier snapshot had completed core research while the full report
 was still synthesising, demonstrating the need for early-summary access.
 
-- [ ] Display Search, Research, Compile summary and Compile final report in
+- [ ] Display Setup, Search, Research, Compile summary and Compile final report in
   one shared progress card, using real backend state.
 - [ ] Show a spinner only for active work and ticks only for completed work.
 - [ ] Make the saved summary accessible before the final artifact finishes.
