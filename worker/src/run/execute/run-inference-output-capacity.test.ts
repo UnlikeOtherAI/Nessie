@@ -5,6 +5,7 @@ import { pinnedRunCloudModelFields } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
+import { createConsumedSourceSink } from './disclosure-basis.js'
 
 // Exercise the actual run factory, root ledger, graph and DeepSeek wire adapter.
 // Contents are synthetic; only the observed production input bound is retained.
@@ -59,6 +60,7 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
   } } as unknown as RunExecuteJobPayload
   const context = { agent: { id: 'agent', agentKind: 'shared', effort: 'low', model: 'deepseek-v4-flash',
     provider: 'deepseek', parentAgentId: null }, channel: { organizationId: 'org' },
+  consumedSources: createConsumedSourceSink(),
   run: { id: 'run', createdAt: new Date(), threadId: 'thread', replyPlacement: null }, task: { id: 'task' },
   } as unknown as RunContext
   const options = { budgetModelOverride: null, subscription: null,
