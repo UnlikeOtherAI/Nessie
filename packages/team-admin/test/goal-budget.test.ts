@@ -3,7 +3,7 @@ import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { GoalMetadata } from '@nessie/schemas'
-import { initialGoalBudget, reserveGoalInference, settleGoalInference,
+import { admitInitialGoalBudget, initialGoalBudget, reserveGoalInference, settleGoalInference,
   reserveRootInference, reserveRootToolCall, reserveGoalToolCall, type GoalBudgetState } from '../src/goal-budget.js'
 
 const fixture = () => {
@@ -119,4 +119,12 @@ test('ordinary roots share atomic reservation without a Goal owner and cannot re
   Object.assign(f.root, { cancelRequestedAt: new Date() })
   await assert.rejects(reserveRootToolCall(f.prisma, { rootRunId: f.rootId,
     runId: randomUUID(), toolCallId: randomUUID() }), { code: 'GOAL_NOT_ACTIVE' })
+})
+
+test('explicit first Goal admission retains ordinary root unknown liabilities', () => {
+  const prior = initialGoalBudget()
+  prior.reservations.push({ invocationId: 'pending-provider', state: 'unknown',
+    tokens: 100, calls: 1, toolCalls: 0, activeMs: 1000 })
+  const goal = admitInitialGoalBudget(prior)
+  assert.deepEqual(goal.reservations, prior.reservations)
 })

@@ -20,6 +20,12 @@ export type GoalBudgetState = z.infer<typeof Budget>
 export const initialGoalBudget = (limits: GoalLimits = DEFAULT_GOAL_LIMITS): GoalBudgetState => ({
   limits, createdAt: new Date().toISOString(), reservations: [],
 })
+/** Explicit first Goal admission keeps all prior/unknown physical-run liabilities. */
+export const admitInitialGoalBudget = (prior: unknown, limits: GoalLimits = DEFAULT_GOAL_LIMITS): GoalBudgetState => {
+  const admitted = initialGoalBudget(limits)
+  if (prior !== null && prior !== undefined) admitted.reservations = Budget.parse(prior).reservations
+  return admitted
+}
 export class GoalBudgetError extends Error {
   constructor(public readonly code: string, message: string) { super(message) }
 }
@@ -32,6 +38,9 @@ const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string, initi
   }
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`root-budget:${rootRunId}`}, 0))`
   const current = await tx.run.findUniqueOrThrow({ where: { id: rootRunId } })
+  if (current.goalOwnerId !== root.goalOwnerId || current.goalOwnerKind !== root.goalOwnerKind) {
+    throw new GoalBudgetError('ROOT_OWNER_CHANGED', 'Root ownership changed; retry before dispatch')
+  }
   if (!root.goalOwnerKind || !root.goalOwnerId) {
     if (!current.goalBudgetState && (!initialLimits || !initialUsage)) {
       throw new GoalBudgetError('ROOT_ALLOWANCE_MISSING',
