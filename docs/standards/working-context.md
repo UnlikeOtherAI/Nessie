@@ -176,3 +176,11 @@ Generic worker admission resolves its saved assignment/model snapshot while
 loading the run, before funding-lane selection. Both permitted tool sets omit
 nested worker creation; capability discovery uses the exact assignment projection
 while retaining the intrinsic worker report operation.
+An organization degradation budget blocks a pinned generic worker rather than
+changing its resolved parent model route.
+
+Frozen experiment configuration may pin one exact route per server-assigned
+auxiliary purpose (utility, reviewer or follow-up review). Untagged main work
+must use the main route; unknown purposes or changed model/effort/protocol fail
+closed. Every auxiliary bill remains in full learning costs. Nested collectors
+also enforce the aggregate original-byte allowance after combining their results.
