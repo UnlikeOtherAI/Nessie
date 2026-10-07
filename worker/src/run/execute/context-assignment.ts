@@ -50,7 +50,8 @@ export const carriedRunContextBlocks = (view: StoredContextView, keepWorking: bo
 
 /** The child keeps actual identity and rechecks sources; parent snapshots grant nothing. */
 export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
-  payload: RunExecuteJobPayload, context: RunContext) => {
+  payload: RunExecuteJobPayload, context: RunContext,
+  activeGoal?: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>> | null) => {
   const delegation = context.run.delegationInvocationId ? await deps.prisma.agentDelegation.findFirstOrThrow({
     where: { id: context.run.delegationInvocationId, targetAgentId: context.agent.id,
       organizationId: context.channel.organizationId }, select: { parentRunId: true } }) : null
@@ -63,7 +64,11 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
     throw new ContextDurabilityError('Parent assignment belongs to another actor or selected team')
   }
   const keepWorking = !!(context.run.continuationOfRunId || context.run.restartOfRunId)
+  const activeGoalIds = activeGoal ? new Set(goalContextBlocks(activeGoal, scope, []).map(block => block.id)) : null
   const blocks = carriedRunContextBlocks(inherited, keepWorking)
+    // Reconcile only in this new physical manifest. Earlier protected revisions
+    // remain immutable in the owner archive and their source run's evidence.
+    .filter(block => !activeGoalIds || !block.id.startsWith('assignment:') || activeGoalIds.has(block.id))
     .map(block => ({ ...structuredClone(block), scope, evidenceRef: undefined,
       sources: receiptsForContextBlocks(inherited, [block]).map(receipt => receipt.source) }))
   const sourceReceipts = receiptsForContextBlocks(inherited, blocks)

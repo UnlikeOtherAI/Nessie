@@ -69,8 +69,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const policy = await loadRunContextPolicy(deps.prisma, context)
   const scope = { ...runContextScope(payload, context),
     work: contextKey === 'root' ? context.run.id : `${context.run.id}:${contextKey}` }
-  const inherited = view ? null : options.inherited ?? await inheritProtectedRunContext(deps, payload, context)
   let goal = await readRunGoalAssignment(deps, payload, context, view?.goalRevision)
+  const inherited = view ? null : options.inherited ?? await inheritProtectedRunContext(deps, payload, context, goal)
   let lastProjection: { hash: string; length: number } | null = null
   const receiptsFor = (state: StoredContextView): typeof state.sourceReceipts =>
     receiptsForContextBlocks(state, state.manifest.blocks.filter(block => block.retention !== 'archived'))
