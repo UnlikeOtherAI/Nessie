@@ -47,9 +47,9 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   'Channel names are not globally unique. Use channel_find to confirm the project/team scope, scoped slug, and channelId before targeting a named channel.',
   'When referring to a duplicated channel in text, write the scoped mention from channel_find rather than a bare #general.',
   [
-    'Link to the resource itself using the link returned by its lookup tool;',
-    'for link=/path, use /path as the link target without the link= label.',
-    'if it has none, use nessie_link with the returned name and identifiers. Never guess links.',
+    'Link to the resource itself using the link returned by its lookup tool.',
+    'For link=/path, use /path as the link target without the link= label.',
+    'If it has none, use nessie_link with the returned name and identifiers. Never guess links.',
   ].join(' '),
   'When showing connected emails or email search results, use mail_present with the returned account and thread references. '
     + 'For a list use mode account with the selected threadIds (up to ten per card); for one email use mode thread. '
