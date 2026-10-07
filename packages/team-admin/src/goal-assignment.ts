@@ -52,33 +52,42 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
   if (expectedRevision !== undefined && revision.revision !== expectedRevision) {
     throw new OutcomeJobError('GOAL_REVISION_CHANGED', 'The assignment revision changed', 409)
   }
-  if (goalHash(revision.bytes) !== revision.sha256) {
-    throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'The admitted assignment hash does not match', 409)
-  }
-  const lineage = revision.sourceLineage
-  if (viewer.userId === null) {
-    if (!lineage.sourceTaskId || !('taskId' in row) || lineage.sourceTaskId !== row.taskId || lineage.basis.some((b) => b.scopeType !== 'project' || b.scopeId !== row.projectId)
-      || lineage.privateSources.length) throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'Ticket source is outside this actor’s authority', 403)
-    return { owner, revision: revision.revision, bytes: revision.bytes, sha256: revision.sha256,
-      sourceMessageId: lineage.sourceMessageId, sourceRunId: lineage.sourceRunId,
-      sourceLineage: lineage, budgetRootRunId: metadata.budgetRootRunId, criteria: revision.spec.criteria }
-  }
-  if (!await prisma.message.findFirst({ where: { id: lineage.sourceMessageId, deletedAt: null }, select: { id: true } })) {
-    throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'The assignment source message is unavailable', 403)
-  }
-  if (!await canUserReadRunDerivedRecord(prisma, {
-    organizationId: row.organizationId, userId: viewer.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId: lineage.sourceRunId,
-  })) throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'A required assignment source is no longer readable', 403)
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: threadId }, select: { channelId: true } })
-  if (lineage.basis.length && !await canUserReadDisclosureBasis(prisma, {
-    organizationId: row.organizationId, userId: viewer.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, agentId, basis: lineage.basis,
-    channelId: thread.channelId, messageId: lineage.sourceMessageId,
-  })) throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'Assignment source access was revoked', 403)
-  return { owner, revision: revision.revision, bytes: revision.bytes, sha256: revision.sha256,
-    sourceMessageId: lineage.sourceMessageId, sourceRunId: lineage.sourceRunId,
-    sourceLineage: lineage, budgetRootRunId: metadata.budgetRootRunId, criteria: revision.spec.criteria }
+  const admittedBlocks = []
+  for (const frozen of metadata.revisions) {
+    if (goalHash(frozen.bytes) !== frozen.sha256) {
+      throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'The admitted assignment hash does not match', 409)
+    }
+    const lineage = frozen.sourceLineage
+    if (viewer.userId === null) {
+      if (!lineage.sourceTaskId || !('taskId' in row) || lineage.sourceTaskId !== row.taskId
+        || lineage.basis.some((b) => b.scopeType !== 'project' || b.scopeId !== row.projectId)
+        || lineage.privateSources.length) {
+        throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'Ticket source is outside this actor’s authority', 403)
+      }
+    } else {
+      if (!await prisma.message.findFirst({ where: { id: lineage.sourceMessageId, deletedAt: null }, select: { id: true } })
+        || !await canUserReadRunDerivedRecord(prisma, { organizationId: row.organizationId,
+          userId: viewer.userId, uoaIdentity: context.actionContext.uoaIdentity, runId: lineage.sourceRunId })) {
+        throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'A required assignment source is no longer readable', 403)
+      }
+      if (lineage.basis.length && !await canUserReadDisclosureBasis(prisma, {
+        organizationId: row.organizationId, userId: viewer.userId,
+        uoaIdentity: context.actionContext.uoaIdentity, agentId, basis: lineage.basis,
+        channelId: thread.channelId, messageId: lineage.sourceMessageId,
+      })) throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'Assignment source access was revoked', 403)
+    }
+    admittedBlocks.push({ revision: frozen.revision, bytes: frozen.bytes, sha256: frozen.sha256,
+      sourceLineage: lineage })
+  }
+  // Preserve the original exact block and every authorized amendment in order.
+  // The effective specification is separate; a later amendment has precedence.
+  const bytes = admittedBlocks.map((block) => block.bytes).join('\n\n')
+  return { owner, revision: revision.revision, bytes, sha256: goalHash(bytes), admittedBlocks,
+    sourceMessageId: revision.sourceLineage.sourceMessageId, sourceRunId: revision.sourceLineage.sourceRunId,
+    sourceLineage: revision.sourceLineage, budgetRootRunId: metadata.budgetRootRunId,
+    criteria: revision.spec.criteria, effectiveSpec: revision.spec }
+
 }
 
 /** Called only at explicit creation/amendment. Persist the exact admitted source once. */
