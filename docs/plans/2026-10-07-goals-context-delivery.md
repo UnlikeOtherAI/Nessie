@@ -20,6 +20,15 @@ automatically change Nessie's runner. The concrete compatibility change is
 be updated. The adopted pin must be verified through a clean external Git
 consumer, then through Nessie's actual dependency graph.
 
+The newer package also pulled the private Remember SDK solely through a memory
+re-export, although Nessie imports no such client. Nessie's CI credential grants
+read access only to deep.agent. The integration removes that service dependency
+and documents direct canonical SDK imports for products that use Remember.
+No client implementation was copied and no credential scope was broadened.
+Source searches found no affected client imports in Nessie, DeepSignal,
+DeepFinance, DeepTest or SalesNerd. This is still a public export removal for
+other consumers; the migration is recorded in deep.agent's `docs/memory.md`.
+
 Nessie's own `context-window.ts` retains its existing thresholds until deliberately
 changed. Its own emergency trimming and tool-image grouping also remain separate
 from the library. Test those consumer paths; a passing shared-core test is not
@@ -69,12 +78,12 @@ that new callers invoke the new helpers.
 
 | Capability | Evidence recorded so far | Remaining delivery proof |
 | --- | --- | --- |
-| Protected context manifest and atomic managed edits | Shared-core source reviewed; Sol reports Windows lint/build/typecheck and 198 passing package tests, no skips, at `44256374597628cf7a31783cb501bb4d56a3dfe8` | Consumer adapter, durable restart, overflow, source revocation and image-group acceptance |
-| Immutable package installation | Parent clean Windows consumer install and export imports passed for integrated core `fd7ff0a2b99bc13aa4d749b09b1fb239d9e96c51`; verifier corrected for Windows `.cmd` launch and fresh fixtures | Final integrated revision and Nessie lockfile adoption |
+| Protected context manifest and atomic managed edits | Shared-core source reviewed; parent Windows frozen install, lint, build, typecheck and 202 package tests passed at `5d988374fa9e435e3085d2039059955fb32fdde6` (193 agent, 3 memory, 6 identity; no skips) | Consumer adapter, durable restart, overflow, source revocation and image-group acceptance |
+| Immutable package installation | Parent clean Windows consumer install and behavioral export smoke passed at `6af3af637cfcd0d73f240b7f601e263d84460bf0`, with fresh dependency store and Remember fetch deliberately unavailable; verifier keeps lifecycle paths short on Windows | Final integrated image-group adapter revision and Nessie lockfile adoption |
 | Explicit goals and bounded continuation | Implementation in progress | Persisted owner state, dispatch races, root budget reservations, ticket actor mapping and reachable controls |
 | Tool descriptions and generic workers | Implementation in progress | Discovery quality, model inheritance, exact receipts, safe local/subscription execution and clarification resume |
 | Advanced context strategy | Implementation in progress | All create/edit/clone/export paths, saved values, headless UI and actual model edits |
-| Bounded context-policy evolution | Implementation in progress | Isolated train/dev/held-out evidence, finite proposal/evaluation spend, rejection and rollback |
+| Bounded context-policy evolution | Shared pure policy gates tested: priced comparisons use the complete bill including learning; additional cheap cached input may win; unpriced lanes use explicit token accounting | Product-owned train/dev/held-out evidence, finite proposal/evaluation spend, activation rejection and rollback |
 | Whole-task quality and economics | No real-model comparison completed | Paired trials with full usage, failures and learning cost; no savings claim is supported yet |
 
 No new capability is recorded as deployed. The plan's thirteen acceptance cases
