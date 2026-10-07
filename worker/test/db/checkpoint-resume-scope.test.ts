@@ -16,6 +16,7 @@ import { runDatabaseTest } from './support.js'
 // Every run here goes through the real run executor with the mock provider;
 // the checkpoint is written by the real `persistRunCheckpoint`.
 
+const WORK = 'Reviewed the public vendor catalogue; two pricing checks remain. PUBLIC-WORK-42.'
 const NOTE = 'Compared four of the six vendors; Acme and Globex remain, pricing pages bookmarked.'
 
 type Fixture = Room & { aliceId: string; bobId: string; planningId: string }
@@ -34,11 +35,12 @@ const seedStoppedRun = async (
   const agentId = input.agentId ?? s.agentId
   const stopped = await harness.ask(s, { agentId, asUserId: s.aliceId,
     question: 'Which vendor should we pick?', replyPlacement: 'channel',
-    text: 'Researching the remaining vendors.' })
+    text: WORK })
   const run = await prisma.run.findUniqueOrThrow({ where: { id: stopped.runId } })
   const task = await prisma.task.findFirstOrThrow({ where: { runId: run.id } })
   assert.ok(run.contextView, 'the source executed with its exact durable assignment manifest')
   assert.ok(run.goalBudgetState, 'the source has observed finite root usage')
+  assert.ok(JSON.stringify(run.contextView).includes(WORK), 'closed meaningful work is durable')
   return persistRunCheckpoint(prisma, {
     agentId,
     basis: input.restricted ? [{ scopeId: s.planningId, scopeType: 'channel' }] : [],
@@ -150,6 +152,35 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
       })
       assert.ok(owners.sent.includes(NOTE))
       assert.equal(await consumedBy(checkpointId), owners.runId)
+    })
+  })
+
+  await t.test('a readable teammate inherits exact managed work and evidence despite changed Agent settings', async (st) => {
+    await withFixture(st, async (s) => {
+      await prisma.agent.update({ where: { id: s.agentId }, data: { contextStrategy: 'agent_managed' } })
+      const checkpointId = await seedStoppedRun(harness, s, { restricted: false })
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+      const original = await prisma.run.findUniqueOrThrow({ where: { id: checkpoint.runId } })
+      const evidence = await prisma.runContextEvidence.findMany({ where: { runId: original.id, contextKey: 'root' } })
+      assert.ok(evidence.length, 'actual source work has durable original evidence')
+      await prisma.agent.update({ where: { id: s.agentId }, data: { contextStrategy: 'standard' } })
+      const resumed = await ask(s, { asUserId: s.bobId, question: 'Continue the public comparison.',
+        replyPlacement: 'channel', text: 'Completing the pricing checks.' })
+      assert.ok(resumed.sent.includes('Which vendor should we pick?'))
+      assert.ok(resumed.sent.includes(WORK))
+      assert.ok(resumed.sent.includes(NOTE))
+      const successor = await prisma.run.findUniqueOrThrow({ where: { id: resumed.runId } })
+      assert.equal(successor.contextStrategy, original.contextStrategy)
+      assert.equal(successor.contextPolicyRevision, original.contextPolicyRevision)
+      assert.equal(successor.goalBudgetRootRunId, original.id)
+      assert.equal(successor.continuationOfRunId, original.id)
+      assert.equal(await consumedBy(checkpointId), resumed.runId)
+      assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: original.id } })).contextView,
+        original.contextView, 'handover does not rewrite the predecessor manifest')
+      const expanded = await Promise.all(evidence.map(row => harness.readEvidence(resumed.runId, row.id)))
+      assert.ok(JSON.stringify(expanded).includes(WORK), 'the actual successor may expand original meaningful work')
+      await prisma.message.update({ where: { id: original.triggerMessageId! }, data: { deletedAt: new Date() } })
+      await assert.rejects(harness.readEvidence(resumed.runId, evidence[0]!.id), /revoked/)
     })
   })
 
