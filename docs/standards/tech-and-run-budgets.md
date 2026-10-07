@@ -710,7 +710,11 @@ Concurrent inline helpers reserve inference against the same root before each
 provider dispatch. A child waits for a sibling's temporary reservation only at
 that admission boundary, with a finite deadline and the same invocation identity;
 it never replays an already entered delegate or resets the allowance. Once
-confirmed usage settles, the next child can use the released headroom. If the
+confirmed usage settles, the next child can use the released headroom. Sibling
+waiting counts toward the existing wall deadline; active provider time starts
+only after successful root admission, beside the provider's active deadline.
+Confirmed in-budget provider usage therefore remains confirmed after contention.
+If the
 remaining allowance cannot support a child, that helper returns a failed tool
 result while admitted siblings finish. The entered outer delegate costs its
 known orchestration tool call even when child admission fails; nested inference
