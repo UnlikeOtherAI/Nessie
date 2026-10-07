@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { ContextDurabilityError, readContextEvidence, readContextView,
   type ContextSourceReceipt } from './context-state-store.js'
 import type { ContextScope } from '@deep/agent'
@@ -6,17 +7,19 @@ import type { ContextScope } from '@deep/agent'
 /** Physical continuations retain only their persisted predecessor chain, never root-budget peers. */
 const evidenceScopes = async (prisma: PrismaClient, runId: string, contextKey: string, scope: ContextScope) => {
   const locations = [{ runId, contextKey }]
-  if (contextKey !== 'root') return locations
-  const current = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: {
+  const current = await prisma.run.findFirstOrThrow({ where: { id: runId,
+    thread: { channel: channelInTeamWhere(scope.team) } }, select: {
     continuationOfRunId: true, restartOfRunId: true, goalBudgetRootRunId: true, delegationRootRunId: true,
   } })
+  if (contextKey !== 'root') return locations
   const rootId = current.goalBudgetRootRunId ?? current.delegationRootRunId ?? runId
   const seen = new Set([runId])
   let parentId = current.continuationOfRunId ?? current.restartOfRunId
   while (parentId) {
     if (seen.has(parentId)) throw new ContextDurabilityError('Context predecessor lineage contains a cycle')
     seen.add(parentId)
-    const parent = await prisma.run.findUniqueOrThrow({ where: { id: parentId }, select: {
+    const parent = await prisma.run.findFirstOrThrow({ where: { id: parentId,
+      thread: { channel: channelInTeamWhere(scope.team) } }, select: {
       continuationOfRunId: true, restartOfRunId: true, goalBudgetRootRunId: true, delegationRootRunId: true,
     } })
     const admitted = await readContextView(prisma, parentId)
