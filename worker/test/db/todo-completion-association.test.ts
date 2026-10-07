@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import {
-  releaseAgentTodosForTerminalRun, startAgentTodoForRun, updateAgentTodoStep,
+  cancelAgentTodo, releaseAgentTodosForTerminalRun, startAgentTodoForRun, updateAgentTodoStep,
 } from '@nessie/team-admin'
 import { parseOrganizationId, type RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -103,27 +103,27 @@ for (const personal of [false, true]) {
   for (const lateEdit of [false, true]) {
     const scope = personal ? 'private' : 'shared'
     runDatabaseTest(`${scope} completion attaches current work${lateEdit ? ' after an older checklist edit' : ''}`,
-    async () => withFixture(personal, async (fixture) => {
-      await withRunExecutorFence(fixture.run.id, async () => {
-        assert.equal((await claimRunForExecution(fixture.prisma, fixture.run.id)).claimed, true)
-        const earlier = await fixture.start('Find suppliers')
-        await assert.rejects(fixture.start('Compare suppliers'), /already working/)
-        await fixture.finish(earlier)
-        const current = await fixture.start('Compare suppliers')
-        // Even a later human edit of the finished checklist must not displace live work.
-        if (lateEdit) await fixture.prisma.agentTodo.update({ where: { id: earlier.id },
-          data: { updatedAt: new Date('2099-01-01T00:00:00Z') } })
-        assert.equal(await fixture.complete(), current.id)
-        const persisted = await fixture.prisma.agentTodo.findUniqueOrThrow({ where: { id: current.id } })
-        assert.equal(persisted.status, 'running')
-        assert.equal(persisted.activeRunId, fixture.run.id)
-        assert.equal(persisted.principalUserId, fixture.identity.principalUserId)
-        assert.equal(persisted.teamId, fixture.team.id)
-        assert.equal((await fixture.prisma.agentTodoStep.findFirstOrThrow({
-          where: { todoId: earlier.id },
-        })).note, 'Evidence saved.')
-      })
-    }))
+      async () => withFixture(personal, async (fixture) => {
+        await withRunExecutorFence(fixture.run.id, async () => {
+          assert.equal((await claimRunForExecution(fixture.prisma, fixture.run.id)).claimed, true)
+          const earlier = await fixture.start('Find suppliers')
+          await assert.rejects(fixture.start('Compare suppliers'), /already working/)
+          await fixture.finish(earlier)
+          const current = await fixture.start('Compare suppliers')
+          // Even a later human edit of the finished checklist must not displace live work.
+          if (lateEdit) await fixture.prisma.agentTodo.update({ where: { id: earlier.id },
+            data: { updatedAt: new Date('2099-01-01T00:00:00Z') } })
+          assert.equal(await fixture.complete(), current.id)
+          const persisted = await fixture.prisma.agentTodo.findUniqueOrThrow({ where: { id: current.id } })
+          assert.equal(persisted.status, 'running')
+          assert.equal(persisted.activeRunId, fixture.run.id)
+          assert.equal(persisted.principalUserId, fixture.identity.principalUserId)
+          assert.equal(persisted.teamId, fixture.team.id)
+          assert.equal((await fixture.prisma.agentTodoStep.findFirstOrThrow({
+            where: { todoId: earlier.id },
+          })).note, 'Evidence saved.')
+        })
+      }))
   }
 }
 
@@ -131,9 +131,16 @@ runDatabaseTest('completion shows the latest finished checklist when all work is
   withFixture(false, async (fixture) => {
     await withRunExecutorFence(fixture.run.id, async () => {
       assert.equal((await claimRunForExecution(fixture.prisma, fixture.run.id)).claimed, true)
-      await fixture.finish(await fixture.start('Find suppliers'))
+      const earlier = await fixture.start('Find suppliers')
+      await fixture.finish(earlier)
       const current = await fixture.start('Compare suppliers')
       await fixture.finish(current)
+      await fixture.prisma.agentTodo.update({ where: { id: earlier.id }, data: {
+        completedAt: new Date('2026-10-07T09:00:00Z'), updatedAt: new Date('2026-10-07T11:00:00Z'),
+      } })
+      await fixture.prisma.agentTodo.update({ where: { id: current.id }, data: {
+        completedAt: new Date('2026-10-07T10:00:00Z'), updatedAt: new Date('2026-10-07T10:00:00Z'),
+      } })
       assert.equal(await fixture.complete(), current.id)
       assert.equal((await fixture.prisma.agentTodo.findUniqueOrThrow({ where: { id: current.id } })).status,
         'completed')
@@ -221,3 +228,25 @@ runDatabaseTest('a continuation can reclaim unfinished work and persist the next
       })
     })
   }))
+
+for (const finished of [false, true]) {
+  runDatabaseTest(`terminal fallback ${finished ? 'prefers finished results over cancellation' : 'shows latest cancelled work'}`,
+    async () => withFixture(false, async (fixture) => {
+      await withRunExecutorFence(fixture.run.id, async () => {
+        const { prisma, run, identity } = fixture
+        assert.equal((await claimRunForExecution(prisma, run.id)).claimed, true)
+        const earlier = await fixture.start('Initial supplier research')
+        if (finished) await fixture.finish(earlier)
+        else await cancelAgentTodo(prisma, { ...identity, todoId: earlier.id })
+        const latest = await fixture.start('Supplier follow-up')
+        await cancelAgentTodo(prisma, { ...identity, todoId: latest.id })
+        await prisma.agentTodo.update({ where: { id: earlier.id }, data: {
+          completedAt: finished ? new Date('2026-10-07T09:00:00Z') : null,
+          updatedAt: new Date('2026-10-07T09:00:00Z'),
+        } })
+        await prisma.agentTodo.update({ where: { id: latest.id },
+          data: { updatedAt: new Date('2026-10-07T10:00:00Z') } })
+        assert.equal(await fixture.complete(), finished ? earlier.id : latest.id)
+      })
+    }))
+}
