@@ -1,4 +1,5 @@
 import { hashJsonValue } from '@deep/agent'
+import { channelInTeamWhere } from '@nessie/db'
 import { resolveLiveEntitlements, resolveRoomSharedMessages, viewerSatisfiesBasis, partitionByDisclosure } from '@nessie/runtime'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider, loadSpaceViewer } from '@nessie/knowledge'
 import { BasisScopeSchema, PrivateConversationSourceSchema } from './disclosure-basis.js'
@@ -62,7 +63,8 @@ export const authorizeContextSources = async (
     for (const source of receipt.versions ?? []) {
       if (source.kind === 'message' && !source.sharedIntoChannelId) {
         const message = await deps.prisma.message.findFirst({ where: { id: source.id, deletedAt: null,
-          thread: { channel: { organizationId: context.channel.organizationId } } },
+          thread: { channel: { organizationId: context.channel.organizationId,
+            ...channelInTeamWhere(context.channel.owningTeamId ?? context.channel.teamId) } } },
         include: { basisScopes: true, disclosureSources: true } })
         if (!message || hashJsonValue(message.content) !== source.hash
           || partitionByDisclosure([message], viewer).visible.length !== 1) {
