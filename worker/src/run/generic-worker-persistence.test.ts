@@ -36,6 +36,7 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
         executionIdentity: 'temporary_agent', model: { version: 1, lane: 'cloud', provider: 'openai',
           model: 'fixture-model', effort: 'high' } },
     } })
+    await prisma.run.update({ where: { id: child.id }, data: { delegationInvocationId: assignment.id } })
     const call = await prisma.toolCall.create({ data: { runId: child.id, agentId: worker.id,
       toolName: 'fixture_thread_rename', inputSummary: 'Připraveno', startedAt: new Date() } })
     // A real database effect precedes the persisted dispatch receipt. This is
