@@ -47,6 +47,8 @@ export type LoopResult = {
   pendingInput?: AgentCardSuspension | null
   /** Cooperative cancellation keeps any partial answer without a budget stop. */
   cancelled: boolean
+  /** A person paused the run at a settled boundary; the caller checkpoints it. */
+  paused?: boolean
   /** The prepared calls ran and all succeeded, so the model was never asked. */
   preparedCompleted?: boolean
   woundDown: boolean
@@ -58,7 +60,24 @@ export type AgenticLoopInput = {
   cacheReadWeight?: number
   callbacks: LoopCallbacks
   checkCancelled?: () => Promise<boolean>
+  /** Read at the cancel probe's boundaries; a cancel requested as well wins. */
+  checkPaused?: () => Promise<boolean>
+  /** An explicit work owner settled this physical turn; retain work without a cancel or budget stop. */
+  checkWorkSettled?: (boundary?: 'effects') => Promise<boolean>
   checkBudgetBlocked?: () => Promise<boolean>
+  /**
+   * Messages the person sent while the run worked, taken after a settled
+   * batch. `stateWith` is this boundary's crash state with the taken turns
+   * appended: the deliverer writes it in the transaction that takes them, so
+   * the turns are either durable in the transcript or still waiting.
+   */
+  deliverSteering?: (stateWith: (turns: ProviderMessage[]) => LoopResumeState) => Promise<ProviderMessage[]>
+  contextController?: {
+    prepare: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
+    /** Close already-admitted work without replacing its pinned specification after an amendment. */
+    captureTerminal?: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
+    maintain: (messages: ProviderMessage[], targetTokens: number) => Promise<ProviderMessage[]>
+  }
   compactContext?: (input: {
     messages: ProviderMessage[]
     targetTokens: number

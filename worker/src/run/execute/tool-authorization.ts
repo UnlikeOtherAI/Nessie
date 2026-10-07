@@ -3,13 +3,9 @@ import {
   DEEP_WATER_START_FAILURE_DETAIL,
   isEmailAccountTool,
   parseEmailAccountToolArgs,
-  STRUCTURALLY_APPROVAL_GATED_TOOL_IDS,
 } from '@nessie/runtime'
-import {
-  recordSendDecision,
-  resolveStandingConsentForToolCall,
-} from '@nessie/team-admin'
-import { judgeSendBoundary } from './send-boundary-judge.js'
+import { admitRunAttachmentRead } from '../first-party-attachments.js'
+import { applyToolStandingConsent } from './tool-standing-consent.js'
 import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
@@ -25,12 +21,8 @@ import {
   recordAutoReview,
   reviewableToolSurface,
   runAutoReview,
-  type AutoReviewResult,
-  type ReviewableToolSurface,
 } from './auto-review.js'
-import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import { liveTurnDenialMessage } from '../project-operator-admission.js'
-import type { AgenticToolResult } from '../tools.js'
 import {
   buildToolActorContext,
   consumeVerifiedToolApproval,
@@ -38,110 +30,16 @@ import {
   evaluateToolInvokePolicy,
   toolDeniedResult,
 } from './policy.js'
-import {
-  createToolApprovalRequest,
-  postAllowedByRuleCard,
-} from './tool-approval-requests.js'
+import { createToolApprovalRequest } from './tool-approval-requests.js'
 import {
   approvalInputFor,
   resolveFrozenGmailSendApproval,
 } from './gmail-send-approval.js'
 import type { RunContext } from './types.js'
-export type ToolActorContext = AuthorizedActionContext
-export type ToolAuthorizationDecision =
-  | {
-      decision: 'allow'
-      executionArgs?: Record<string, unknown>
-      gmailDraftSendApproved?: true
-      gmailDraftSendStandingAuthorized?: true
-      disclosureShareAuthorized?: true
-      toolActorContext: ToolActorContext
-    }
-  | {
-      decision: 'deny'
-      result: AgenticToolResult
-    }
-  | {
-      decision: 'suspend'
-      approval: {
-        id: string
-        notice: string
-        toolName: string
-      }
-    }
-
-export type ToolAuthorizationContext = {
-  agentKind: RunContext['agent']['agentKind']
-  allowedToolIds: Set<string>
-  /** Registry membership is the organisational ceiling for this resolved offer. */
-  resolvedBuiltinToolIds?: Set<string>
-  /** Names that bypass the builtin registry (MCP, executor and worker metadata). */
-  unregisteredToolNames?: Set<string>
-  /** Standalone MCP connectors; executor access has its own grant boundary. */
-  externalContentToolNames?: Set<string>
-  /**
-   * The `personalAssistantOnly` ids this run's global-agent blueprint may
-   * exercise (D3), resolved once at run setup. Absent ⇒ the empty set, which is
-   * every ordinary run: the PA passes on its own `agentKind` arm and everybody
-   * else is denied. Passed here as well as to toolset assembly so a stale
-   * schema — a deferred stub, a replayed call, a resumed approval — cannot be
-   * exercised after the conditions stopped holding.
-   */
-  identityToolIds?: ReadonlySet<string>
-  projectDelegatedToolIds?: ReadonlySet<string>
-  /** The operator verbs, resolved at run setup; never passed for a sub-agent. */
-  projectOperatorToolIds?: ReadonlySet<string>
-  /** A live person's own turn; absent (a sub-agent's call) is false. */
-  liveRequester?: boolean
-  /** The main loop's live view, including deferred MCP names loaded mid-run. */
-  mcpToolNames?: ReadonlySet<string>
-  /** The executor operations actually exposed for this run. */
-  executorToolNames?: ReadonlySet<string>
-  parentAgentId: string | null
-  /** Only a top-level, non-handoff run has a durable identity to suspend. */
-  maySuspendForApproval: boolean
-  /** Optional utility-model call; absent disclosure judgement fails closed. */
-  runUtility?: (prompt: string) => Promise<string | null>
-  consumeApprovalProof?: boolean
-  skipAutoReview?: boolean
-  resumeState?: {
-    actorContext: AuthorizedActionContext
-    interactive: boolean
-    messageId: string
-  }
-  /** A tool family may supply its own structurally gated escalation decision. */
-  structuralGate?: (input: {
-    toolName: string
-    args: Record<string, unknown>
-  }) => Promise<{
-    escalate: boolean
-    /** Shown on the approval card: why the person was asked. */
-    reason?: string
-    requiredApproverUserId?: string | null
-    /** Address-free server-authored facts for the approval row. */
-    contextExtra?: Record<string, unknown>
-  } | null>
-  toolPolicy: Record<string, boolean> | null
-}
-
-export type ToolAuthorizationAuditEmitter = (
-  actorContext: AuthorizedActionContext,
-  input: Parameters<typeof emitWorkerAuditEvent>[2],
-) => Promise<void>
-
-export type ToolAuthorizationHooks = {
-  deepWaterHandoffGuard: DeepWaterHandoffGuard
-  /** One bounded utility-model review, supplied by the caller that owns metering. */
-  reviewProposedAction?: (input: {
-    args: Record<string, unknown>
-    surface: ReviewableToolSurface
-    toolName: string
-  }) => Promise<AutoReviewResult>
-  // Audit defaults to `emitWorkerAuditEvent` in `authorizeToolExecution`; the
-  // seam exists so flows whose audit identity is out of scope for this change
-  // (the delegate sub-agent) keep their previous recording behaviour exactly.
-  emitAudit?: ToolAuthorizationAuditEmitter
-}
+export type { ToolActorContext, ToolAuthorizationDecision, ToolAuthorizationContext,
+  ToolAuthorizationAuditEmitter, ToolAuthorizationHooks } from './tool-authorization-contract.js'
+import type { ToolAuthorizationDecision, ToolAuthorizationContext,
+  ToolAuthorizationAuditEmitter, ToolAuthorizationHooks } from './tool-authorization-contract.js'
 
 const auditDenial = async (
   emitAudit: ToolAuthorizationAuditEmitter,
@@ -215,9 +113,7 @@ export const authorizeToolExecution = async (
     }
   }
 
-  // Three confinements refuse by name, whatever view offered the tool: a
-  // standing ticket run's, a customer's wake's (`clients-reply-setup.ts`), and
-  // an untrusted internal event's wake's (`internal-event-run-setup.ts`).
+  // Existing scoped wake restrictions apply before grants, consent and approvals.
   const standingRefusal = ticketWorkStandingRefusal({
     args, context, executorToolNames: auth.executorToolNames, toolName,
   })
@@ -236,6 +132,17 @@ export const authorizeToolExecution = async (
         : clientsRefusal ? 'clients_reply_gate' : 'internal_event_gate',
     }, reason)
     return { decision: 'deny', result: toolDeniedResult(toolName, args, { message: confinedRefusal, reason }) }
+  }
+
+  // Receipt metadata is admitted before the existing external-content gate;
+  // opening bytes only at dispatch would stamp private provenance too late.
+  const fileTool = auth.mcpEntries?.find((entry) => entry.exposedName === toolName)
+  if (fileTool?.originalToolName === 'bill_attach' && typeof args.attachmentId === 'string') {
+    await admitRunAttachmentRead(prisma, {
+      organizationId: context.channel.organizationId, channelId: context.channel.id,
+      owningTeamId: context.channel.owningTeamId ?? null, actorContext: toolActorContext,
+      consumedSources: context.consumedSources,
+    }, args.attachmentId)
   }
 
   const isUnregisteredName = auth.unregisteredToolNames?.has(toolName) ?? false
@@ -360,86 +267,10 @@ export const authorizeToolExecution = async (
     ? rawPolicyDecision.verifiedApprovalId
     : undefined
 
-  let boundaryReason: string | null = null
-  let gmailDraftSendStandingAuthorized = false
-  let structuralApprover: string | null = null
-  let structuralContext: Record<string, unknown> | null = null
-  const policyDecision = await (async () => {
-    if (
-      !rawPolicyDecision.allowed
-      || !STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(toolName)
-      || verifiedApprovalId !== undefined
-    ) {
-      return rawPolicyDecision
-    }
-    // A family that owns its own escalation answers first and is final for its
-    // tools; standing consent is the send-as-you path and does not apply there.
-    const familyDecision = auth.structuralGate
-      ? await auth.structuralGate({ args, toolName })
-      : null
-    if (familyDecision) {
-      if (!familyDecision.escalate) return rawPolicyDecision
-      boundaryReason = familyDecision.reason ?? null
-      structuralApprover = familyDecision.requiredApproverUserId ?? null
-      structuralContext = familyDecision.contextExtra ?? null
-      return {
-        ...rawPolicyDecision,
-        allowed: false as const,
-        approvalActionType: undefined as string | undefined,
-        policyRuleId: undefined as string | undefined,
-        reason: 'approval_required' as const,
-      }
-    }
-
-    const consent = await resolveStandingConsentForToolCall(prisma, {
-      toolName,
-      args,
-      organizationId: context.channel.organizationId,
-      agentId: context.agent.id,
-      requestingUserId: toolActorContext.actionContext.effectiveUserId ?? null,
-      interactive: auth.resumeState?.interactive ?? false,
+  const { policyDecision, boundaryReason, gmailDraftSendStandingAuthorized, structuralApprover, structuralContext } =
+    await applyToolStandingConsent({
+      prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId,
     })
-    // Keep the full denied shape: spreading an *allowed* decision would drop
-    // `approvalActionType`, which the approval row and its card read.
-    const escalate = () => ({
-      ...rawPolicyDecision,
-      allowed: false as const,
-      approvalActionType: undefined as string | undefined,
-      policyRuleId: undefined as string | undefined,
-      reason: 'approval_required' as const,
-    })
-    if (consent.outcome === 'ask') return escalate()
-    if (consent.outcome === 'proceed') {
-      gmailDraftSendStandingAuthorized = toolName === 'gmail_draft_send'
-      await postAllowedByRuleCard(prisma, context, toolActorContext, { toolName })
-      return rawPolicyDecision
-    }
-
-    // A `judged` grant is consent to DECIDE, not consent to send. One bounded
-    // utility call weighs the action against the owner's own written boundary,
-    // and fails closed to asking — the inverse of the watch-status gate,
-    // because a miss there costs a redundant message and a miss here sends an
-    // email nobody approved.
-    const verdict = await judgeSendBoundary({
-      args,
-      boundary: consent.boundary,
-      runUtility: auth.runUtility,
-      toolName,
-    })
-    await recordSendDecision(
-      prisma,
-      consent.grantId,
-      verdict.verdict === 'proceed' ? 'decided' : 'asked',
-    ).catch(() => undefined)
-    if (verdict.verdict === 'proceed') {
-      gmailDraftSendStandingAuthorized = toolName === 'gmail_draft_send'
-      await postAllowedByRuleCard(prisma, context, toolActorContext, { toolName })
-      return rawPolicyDecision
-    }
-    // Shown on the approval card: the person should see why they were asked.
-    boundaryReason = verdict.reason
-    return escalate()
-  })()
 
   if (!policyDecision.allowed) {
     await auditDenial(emitAudit, toolActorContext, context, toolName, {

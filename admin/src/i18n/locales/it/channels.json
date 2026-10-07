@@ -14,6 +14,7 @@
   "channels": {
     "messagePersonalAssistant": "Scrivi all’assistente personale",
     "messageRecipient": "Scrivi a {{recipient}}",
+    "messageWorkingAgent": "Scrivi a {{recipient}} — leggerà il messaggio al prossimo passo",
     "messageRoom": "Scrivi in #{{channel}} o menziona un agente con @",
     "channelFallback": "canale",
     "scope": "Canali",
@@ -275,6 +276,26 @@
     "stepsFinished_many": "{{complete}}/{{count}} passaggi completati",
     "stepsFinished_other": "{{complete}}/{{count}} passaggi completati",
     "stepsFinished": "{{complete}}/{{count}} passaggi completati",
+    "stepsLabel": "Passaggi di {{title}}",
+    "moreStepsLabel": "Altri passaggi di {{title}}",
+    "progressOf": "{{done}} di {{total}}",
+    "progressFailed_one": "{{formatted}} non riuscito",
+    "progressFailed_few": "{{formatted}} non riusciti",
+    "progressFailed_many": "{{formatted}} non riusciti",
+    "progressFailed_other": "{{formatted}} non riusciti",
+    "progressFailed": "{{formatted}} non riusciti",
+    "moreSteps_one": "{{count}} altro passaggio",
+    "moreSteps_few": "altri {{count}} passaggi",
+    "moreSteps_many": "altri {{count}} passaggi",
+    "moreSteps_other": "altri {{count}} passaggi",
+    "moreSteps": "altri {{count}} passaggi",
+    "mark": {
+      "pending": "Non iniziato",
+      "running": "In corso",
+      "completed": "Completato",
+      "failed": "Non riuscito",
+      "skipped": "Saltato"
+    },
     "status": {
       "open": "Aperto",
       "running": "In corso",
@@ -380,7 +401,9 @@
     "fileTooLarge_other": "{{files}} superano il limite di {{maxSize}}.",
     "fileTooLarge": "{{files}} superano il limite di {{maxSize}}.",
     "fileTooLarge_few": "{{files}} superano il limite di {{maxSize}}.",
-    "fileTooLarge_many": "{{files}} superano il limite di {{maxSize}}."
+    "fileTooLarge_many": "{{files}} superano il limite di {{maxSize}}.",
+    "setGoal": "Imposta obiettivo",
+    "goalRequest": "Imposta un obiettivo e continua fino al completamento: {{objective}}"
   },
   "child": {
     "rename": {
@@ -523,21 +546,38 @@
     },
     "agentCard": {
       "choose": "Scegli…",
+      "chooseOne": "Scegli un'opzione",
+      "chooseAny": "Scegli tutte quelle pertinenti",
+      "ownAnswerPlaceholder": "Scrivi la tua risposta",
+      "ownAnswerLabel": "La tua risposta: {{question}}",
+      "sendOwnAnswer": "Invia la risposta",
+      "answeredInChat": "Risposto in chat",
+      "closedInChat": "Chiusa — risposto in chat",
       "cancelled": "Annullata",
       "expired": "Scaduta",
       "waiting": "In attesa",
       "answered": "Risposta ricevuta",
       "waitingFor": "In attesa di {{names}}",
       "waitingForAnswer": "In attesa di una risposta",
-      "secretStoredHelp": "Salvato in modo sicuro in {{destination}}. Non viene mai mostrato in questa chat.",
+      "secretStoredHelp": "Conservato in modo sicuro in {{destination}}. {{agent}} non lo vede mai e non viene conservato in questa chat.",
       "actionBy": "{{action}} da {{name}}",
       "actionError": "Impossibile completare questa azione. Controlla i dati e riprova.",
       "browserAccessError": "Impossibile aprire il tuo browser. Riprova.",
-      "openOwnBrowser": "Apri il mio browser",
-      "signInPersonal": "Accedi nel tuo browser personale: aprilo, prendi il controllo, accedi, poi premi Fatto qui o nel browser.",
-      "signInTeam": "Accedi nel browser del team: aprilo, prendi il controllo, accedi, poi premi Fatto qui o nel browser. Un accesso lì è condiviso con ogni agente del team.",
-      "signInMissing": "Accedi prima: apri il browser, prendi il controllo, accedi, poi premi Fatto.",
-      "signInStillOpen": "Il tuo browser è ancora aperto. Premi Fatto nel browser, che lo chiude e completa questo passaggio."
+      "signInMissing": "Prendi prima il controllo e accedi, poi restituisci il computer.",
+      "signInStillOpen": "Il computer è ancora aperto. Premi lì Restituisci: lo chiude e completa questa richiesta.",
+      "openComputer": "Apri il computer",
+      "signInSites": "Pagine su cui accedere",
+      "signInPrivacy": "Accedi tu. {{agent}} non vede lo schermo né ciò che digiti finché hai il controllo.",
+      "signInSavedPersonal": "Salvato nel tuo browser personale — lo usate solo tu e i tuoi agenti.",
+      "signInSavedTeam": "Salvato nel browser del team — ogni agente di questo team può usare questo accesso.",
+      "signInWaiting": "In attesa di te",
+      "signInOpen": "Computer aperto",
+      "signInReady": "Pronto da restituire",
+      "signInHandedBack": "Restituito",
+      "secretPageHelp": "Va direttamente nel campo della password su {{host}}. {{agent}} non la vede mai e non viene conservata in questa chat.",
+      "secretProvided": "Fornito",
+      "secretNotProvided": "Non fornito",
+      "theAgent": "L’agente"
     },
     "documentTarget": {
       "aria": "Cambia dove viene salvato il documento",
@@ -592,7 +632,26 @@
       "pausedRoutines": "La connessione è fallita il {{time}}. Routine in pausa: {{count}}. La riconnessione le lascia in pausa finché non le riprendi.",
       "resumed": "Routine riprese. È stata accodata una verifica di recupero per ciascuna.",
       "actionFailed": "L’azione non è stata completata. Le routine restano in pausa; controlla la connessione e riprova.",
-      "saveKey": "Salva e verifica la chiave"
+      "saveKey": "Salva e verifica la chiave",
+      "needsOwnApp": "Serve la tua app API",
+      "needsOwnAppDetail": "Crea un’app web nel portale sviluppatori di {{app}}, poi incolla qui i suoi dati.",
+      "failedFixableDetail": "La connessione non è stata completata.",
+      "tryAgain": "Riprova",
+      "chooseResource": "Scegli l’organizzazione in cui {{name}} deve lavorare.",
+      "ownApp": {
+        "redirectUri": "URI di reindirizzamento",
+        "clientId": "ID client",
+        "clientSecret": "Segreto client",
+        "secretNote": "{{name}} non vede mai il segreto e non viene conservato in questa chat.",
+        "save": "Salva e connetti",
+        "saving": "Salvataggio…"
+      },
+      "failure": {
+        "oauth_invalid_client": "{{app}} non ha accettato questo ID client e questo segreto.",
+        "oauth_redirect_mismatch": "L’URI di reindirizzamento nella tua app {{app}} non corrisponde. Copia lì quello qui sotto, poi riprova.",
+        "oauth_access_denied": "La connessione è stata annullata in {{app}}.",
+        "oauth_no_organisation": "Non è stata scelta alcuna organizzazione in {{app}}."
+      }
     },
     "restrictedWithheld": "Questa risposta usa fonti a cui non hai accesso, quindi non viene mostrata.",
     "restrictedShared": "Questa risposta usa fonti non disponibili a tutti i membri di questo canale.",

@@ -191,6 +191,7 @@ const ExistingComposer = () => {
     <main className="min-h-screen bg-[var(--main)] p-5 text-[color:var(--tx)]">
       <h1 className="mb-4 text-xl font-semibold">Existing chat</h1>
       <ChannelComposer
+        canSetGoal
         creditCap={composer.creditCap}
         canSetCreditCap={composer.canSetCreditCap}
         onCreditCapChange={composer.setCreditCap}
@@ -199,7 +200,9 @@ const ExistingComposer = () => {
         inviteErrors={composer.inviteErrors}
         invitingAgentId={composer.invitingAgentId}
         isSendPending={composer.isSendPending}
-        mentionEntities={[]}
+        mentionEntities={[{ type: 'agent', trigger: '@', name: 'Goal helper',
+          id: '30000000-0000-4000-8000-000000000007',
+          principalUserId: '30000000-0000-4000-8000-000000000008' }]}
         mentionInvite={NO_MENTION_INVITE}
         mentionRef={composer.mentionRef}
         message={composer.message}

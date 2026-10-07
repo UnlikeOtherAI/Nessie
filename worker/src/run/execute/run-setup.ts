@@ -1,3 +1,5 @@
+import { prepareContinuationBrowserSessions } from '../browser-cloud/continuation-sessions.js'
+import { genericWorkerOperationIds } from '../generic-worker-assignment.js'
 import { privateTodoRecallScopeForTools, stampAgentTodoRead } from './agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
 import type { RunExecutionSetup } from './run-setup-contract.js'
@@ -42,7 +44,7 @@ import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
 import { prepareRunExecutorToolset } from './run-setup-executor.js'
 import { viewerSatisfiesBasis } from '@nessie/runtime'
 import { resolveLiveEntitlements } from '@nessie/runtime'
-import { resolveDisclosureViewer } from './disclosure-viewer.js'
+import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { loadToolSelection } from './tool-registry.js'
 import {
@@ -86,8 +88,10 @@ export const prepareRunExecution = async (
     prompt: string
   },
 ): Promise<RunExecutionSetup> => {
-  const { allowedBuiltinIds: allowedToolIds, selectedOperationIds } =
+  await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
+  const { allowedBuiltinIds: admittedToolIds, selectedOperationIds } =
     await loadToolSelection(deps.prisma, context)
+  const allowedToolIds = genericWorkerOperationIds(context.workerAssignment ?? null, admittedToolIds)
 
   const agentRecord = await deps.prisma.agent.findUnique({
     where: { id: context.agent.id },
@@ -164,7 +168,7 @@ export const prepareRunExecution = async (
   const todoScope = resolveRunAgentTodoScope(context, payload.actorContext)
   const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
 
-  const { allowedIds: resolvedToolIds } = resolveAgentTools(
+  const { allowedIds: resolvedAllowedIds } = resolveAgentTools(
     allowedToolIds,
     BUILTIN_TOOL_DEFINITIONS,
     toolPolicy,
@@ -198,6 +202,7 @@ export const prepareRunExecution = async (
     },
   )
 
+  const resolvedToolIds = genericWorkerOperationIds(context.workerAssignment ?? null, resolvedAllowedIds)
   // A spawned child shares its parent's documents home. The PA is
   // system-managed and writes personal artifacts to its user's My Docs, so it
   // has no agent home at all.
@@ -233,7 +238,7 @@ export const prepareRunExecution = async (
         deepWaterHandoffGuard: input.deepWaterHandoffGuard,
         toolPolicy,
       }),
-      executor: () => prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
+      executor: async () => prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
     }),
     todoScope && (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
       ? loadAgentTodoPromptFacts(deps.prisma, {
@@ -346,17 +351,16 @@ export const prepareRunExecution = async (
     await markRecallsInjected(injectedRecallIds, deps.searchConfig.pool)
   }
 
-  // Checkpoint resume (§5): a continuation claimed for this run, or — what
-  // makes a plain "keep going" reply work — a person's own reply in the
-  // conversation the work stopped in, for a checkpoint they may read
-  // (`loadRunCheckpointForRun`). DeepWater handoff runs are excluded — their
-  // launch prompt is server-authored and must stay byte-identical.
+  // Admission or the canonical resumer already claimed this exact checkpoint
+  // before setup could spend. Never repeat the conversation candidate claim:
+  // a refused source/Goal handover must stay unclaimed. DeepWater launch
+  // prompts remain byte-identical and exclude generic checkpoint injection.
   const loadedCheckpoint = input.isHandoffTurn
     ? null
     : await loadRunCheckpointForRun(deps.prisma, {
       agentId: context.agent.id,
       principalUserId: context.run.principalUserId ?? null,
-      resumer: liveRequester ? viewer : null,
+      resumer: null,
       rootMessageId: context.replyRootMessageId ?? null,
       runId: context.run.id,
       threadId: context.run.threadId,
@@ -405,18 +409,7 @@ export const prepareRunExecution = async (
   // own turn — reading as that person, not as someone they act for — what
   // enters from here on is what their request fetched, and a reply built only
   // on it is them sharing it with the room (rule 4, `roomShareOf`).
-  if (
-    liveRequester
-    && viewer.kind === 'user'
-    && viewer.userId === payload.actorContext.actor.actorId
-    && !context.run.delegationInvocationId
-  ) {
-    context.consumedSources.openRequestedReads({
-      messageId: payload.messageId,
-      scopeKeys: new Set(viewer.scopes.map((scope) => `${scope.scopeType}:${scope.scopeId}`)),
-      userId: viewer.userId,
-    })
-  }
+  openRunRequestedReads(context, payload, viewer, liveRequester)
 
   return {
     allowedToolIds,

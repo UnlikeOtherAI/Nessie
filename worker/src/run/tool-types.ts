@@ -26,6 +26,7 @@ export type ToolExecutionUsage = Omit<ConnectorUsage, 'latencyMs' | 'success'>
  * card or a job access block. Both keep the same run checkpoint until resumed.
  */
 export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
+  | { appConnectionRequestId: string } | { workerAssignmentId: string }
 
 export type ToolExecutionResult = {
   connectorUsage?: ToolExecutionUsage
@@ -45,7 +46,12 @@ export type ToolExecutionResult = {
 // What the agentic loop receives back from a tool call: a settled result, never
 // a throw. Lives here rather than in `tools.ts` so the per-domain dispatchers
 // can type themselves without importing the main dispatcher.
+export type WorkerEvidenceReceipt = { runId: string; contextKey: string; refs: string[]; count: number }
+
 export type AgenticToolResult = {
+  workerEvidence?: WorkerEvidenceReceipt
+  /** Transient pre-presentation text, committed only through the current work's source-gated evidence writer. */
+  originalOutputs?: string[]
   acknowledgeDelivery?: () => void
   connectorUsage?: ToolExecutionUsage
   /**
@@ -80,6 +86,8 @@ export type AgenticToolResult = {
 }
 
 export type BuiltinToolRuntimeContext = {
+  signal?: AbortSignal
+  expiresBy?: Date
   subscriptionSecrets?: SubscriptionSecretStore | null
   agentId: string
   agentKind: 'personal_assistant' | 'shared'

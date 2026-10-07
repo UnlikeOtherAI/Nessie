@@ -166,10 +166,14 @@ turning a team pair off does not interrupt or brick an existing agent.
 
 ## Simple model choices
 
-An organisation or a team may switch on a simplified agent model picker: up to
-five fixed levels (1 cheapest, 5 most capable), each mapped by an administrator
-to one Ledger pair and optionally renamed. Plan, contract and surfaces:
-[2026-09-28-simple-model-choices.md](../plans/2026-09-28-simple-model-choices.md).
+Up to five fixed levels (1 cheapest, 5 most capable), each mapped to one
+Ledger pair and optionally renamed. The instance operator sets default levels
+for every organisation; an organisation or a team may set its own, and may
+switch on a simplified agent model picker that offers only the levels. Simple
+agent setup offers the levels whether or not the picker is restricted to
+them. Plans, contracts and surfaces:
+[2026-09-28-simple-model-choices.md](../plans/2026-09-28-simple-model-choices.md)
+and [2026-10-05-agent-setup-modes.md](../plans/2026-10-05-agent-setup-modes.md).
 
 - **Presentation, not authorization.** The levels decide what the picker offers
   and how a model is named to people; they authorize nothing. Availability
@@ -186,22 +190,60 @@ to one Ledger pair and optionally renamed. Plan, contract and surfaces:
   Personal Assistant) is seen on the agent list's terms, by any member of the
   organisation, because its read-only Settings still names its model from this
   read. Every other agent keeps the ownership check.
-- **One `ScopedSetting` key, one dedicated route.** `inference.modelTiers`
-  (`MODEL_TIERS_SETTING_KEY`) cascades organisation → team with no personal
-  level ([scoped-settings.md](scoped-settings.md)). A team with no row uses the
-  organisation's ladder; `locked` is the organisation's alone, and under it a
-  team's own ladder is refused with 409 `SETTING_LOCKED_ABOVE`. The key is read
+- **`tiers` is the picker's; `ladder` is Simple setup's.** `enabled` keeps its
+  one meaning — whether the picker is restricted to the levels — and `tiers`
+  is empty unless it is. `ladder` is the levels in force whether or not it is,
+  sorted, each with its `estimate`, and is empty only when no scope set a
+  level. A surface that asks "which levels exist here" reads `ladder`; only
+  the picker reads `tiers`.
+- **The installation is the cascade's root.** `inference.modelTiers`
+  (`MODEL_TIERS_SETTING_KEY`) resolves installation → organisation → team,
+  most specific wins, stopping at the first level marked `locked`, with no
+  personal level. The organisation and team levels are `ScopedSetting` rows
+  ([scoped-settings.md](scoped-settings.md)); the installation's is the one
+  `installation_settings` row under the same key, composed in front of that
+  cascade by `composeModelTierCascade`
+  (`packages/team-admin/src/model-tiers-cascade.ts`) rather than as a second
+  ordering. An installation lock is the answer for every organisation and
+  team; an organisation lock makes the organisation's resolved value its
+  teams'. A row left below a lock is ignored, not deleted, and answers again
+  when the lock goes. An installation value with no levels is not a ladder —
+  the walk goes on as if it had none — but its two numbers still give every
+  other ladder its estimates. A settings answer carries `above` — what the
+  level would use with no row of its own — and names `installation`,
+  `organization` or `team` as where a value or lock came from; an
+  installation value appears there as levels only, its two numbers left out.
+- **One dedicated route per level.** The organisation and team levels are read
   and written through `GET`/`PUT /api/inference/model-tiers/settings`
-  (`packages/team-admin/src/model-tiers.ts`), gated like the catalogues: the
-  organisation is its owner's, a team is an owner's or admin's for a team of
-  the organisation. The generic `PUT /api/settings/scoped/:key` refuses the key
-  with 400 `SETTING_KEY_RESERVED`, because a ladder is validated against the
-  live catalogue and a generic write would skip that; the generic read still
-  answers.
+  (`packages/team-admin/src/model-tiers.ts`), gated like the catalogues: an
+  owner or admin, for the organisation and for any team of it. An
+  organisation's `value: null` clears its row so it uses the installation's,
+  and may carry `locked`, a lock with no value pinning the installation's
+  levels for every team. Under an installation lock an organisation's or a
+  team's ladder is refused with 409 `SETTING_LOCKED_ABOVE` and clearing
+  passes; under an organisation lock a team's write is refused, clearing
+  included. The generic `PUT /api/settings/scoped/:key` refuses the key with
+  400 `SETTING_KEY_RESERVED`, because a ladder is validated against the live
+  catalogue and a generic write would skip that; the generic read still
+  answers, from the organisation and team rows alone.
+- **The installation's setup is the instance operator's.** `GET`/`PUT
+  /api/inference/model-tiers/installation`
+  (`packages/team-admin/src/model-tiers-installation.ts`) answer only
+  `User.superAdmin`, through the same `requireSuperAdmin` as the other
+  instance routes, and `403` everyone else, an organisation's owner included.
+  The value is the levels, the picker default, the reference amount of credits
+  an estimate is stated for and the credits a US dollar of model cost
+  consumes here (`creditsPerUsd`, null where this installation does not
+  charge credits). A level must be a live Ledger pair with no organisation
+  filter — an organisation that switched a pair off is simply not offered that
+  level — and a value with no levels checks nothing against the catalogue.
+  Both answer `preview`: the saved levels with what people are shown on them
+  now.
 - **Only pairs the scope may use.** A level's pair must be a live Ledger pair
   selectable at the scope being written — the picker's own filter
   (`isModelPairSelectableAtScope`: not switched off for the organisation, nor at
-  a team for that team). Refusals carry their own codes —
+  a team for that team; at the installation, any live pair). Refusals carry
+  their own codes at every level —
   `MODEL_TIERS_DUPLICATE_LEVEL`, `MODEL_TIERS_DUPLICATE_MODEL`,
   `MODEL_TIERS_EMPTY` (switched on with no level), `MODEL_TIER_MODEL_UNAVAILABLE`
   — with the level in `details.level`. A catalogue that cannot be read refuses
@@ -213,9 +255,62 @@ to one Ledger pair and optionally renamed. Plan, contract and surfaces:
   would block renaming every other level. It stays saved, is absent from
   `choices` so the admin flags it, and the picker does not offer it. Moving it
   to another level is a change, and is refused.
+- **What credits buy is worked out from today's prices, never typed.** Every
+  level on the ladder carries an estimate, whichever scope chose its model:
+  `estimateModelTierYield` (`@nessie/schemas`, the one place the arithmetic
+  lives) over the installation's `creditsPerUsd` and reference amount and the
+  price Ledger publishes for the level's model
+  (`listLedgerModelServicePrices`, the catalogue the picker reads), in typical
+  replies and longer tasks of fixed size (`MODEL_TIER_REFERENCE_WORKLOADS`),
+  rounded down to two significant figures, a figure below one left unsaid. It
+  is null with no installation value or no conversion, for a model with no
+  published price or one rate unpublished, for a free model, and for every
+  level when the price list cannot be read — which never fails the levels
+  read. `referenceCredits` is
+  the installation's when any level has an estimate, else null.
+  `model-tier-estimates.ts` holds the price list in the process for at most a
+  minute and stores nothing; an organisation's own pricing profiles are not
+  consulted. Only the two integers and the reference amount reach a person who
+  is not the operator — no price, rate or token count — which is the narrow
+  display exception [customer-billing.md](customer-billing.md) states.
 - **A write is audited as policy.** `inference.model_tiers.updated` records the
   scope, the team, whether simple choices are on, the tier count and the lock —
-  no model names.
+  no model names. `inference.model_tiers.installation_updated` records whether
+  the installation's default is on, the tier count, whether a conversion is
+  set, and the lock — no model names and no figures.
+
+## Hosting regions
+
+An organisation whose rule is written by geography — "nothing hosted in
+China" — turns a region off once, on AI models, rather than switching models
+off one by one and watching for new ones. Three regions, Europe, the United
+States and China, each on or off; the setting is `inference.hostingRegions`
+(`MODEL_HOSTING_REGIONS_SETTING_KEY`, a list of the regions that are on; no
+row means all three), an organisation or team `ScopedSetting` written through
+the generic route, which validates the list.
+
+- **The region is the host's, never the maker's.** It is read off Ledger's
+  service id (`hostingRegionOf`, `@nessie/schemas/model-hosting-regions.ts`):
+  a Qwen served through OpenRouter stands where OpenRouter's computers stand.
+  Ledger publishes no region, so the map is Nessie's reading of each service;
+  a service it does not know has no region, is listed under none, and is
+  never switched off by this rule — the page says so in its help.
+- **A team narrows, never widens.** `loadAllowedHostingRegions` reads the
+  organisation's row and the team's and intersects them; under the
+  organisation's lock the team's row is ignored. The page shows a region the
+  organisation turned off as off and not pressable at a team.
+- **One predicate.** The regions ride on `ScopeDisabledModelPairs` and
+  `isModelPairSelectableAtScope`, so the picker, the simple choices and the
+  Agent Store's install plan refuse a blocked host exactly as they refuse a
+  switched-off pair; `assertAgentModelSelection` refuses it with
+  `AGENT_MODEL_HOSTING_REGION_BLOCKED` (an unchanged selection still passes);
+  the catalogue rows carry `hostingRegion` and `blockedByRegion`, and a blocked
+  row's `enabled` is false whatever its own switch says. Agents already on a
+  blocked model keep working, like any switched-off pair.
+- **On the page:** a "Hosted in" row of three pressable region names under
+  the Models description; turning one off asks first, because it takes every
+  model hosted there with it. Each row shows its region beside its provider
+  and, when blocked, "Not allowed here" with its switch disabled.
 
 ## The test button
 
@@ -253,21 +348,30 @@ carrying the provider's own words.
 
 | Screen | Element | Goes to |
 |---|---|---|
-| Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home |
+| Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home: three settings rows (Simple choices, Model profiles, AI on people's own computers) over the catalogue, with a help rail |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | `ModelUnavailableNotice`, owner-or-admin link | `/admin/models` |
 | A team's page (Admin → Teams → the team) | Overrides → "Models this team may use" and "AI on people's own computers" | `/admin/models?scope=team:<id>` — product-policy narrowing |
-| AI models, either scope | "Simple model choices", above the catalogue | home of the choices; a team uses its organisation's or sets its own |
+| AI models, either scope | the "Simple choices" row, stating the choices in force and whether people may still pick by name | `/admin/models/choices?scope=…` — home of the choices; a team uses its organisation's or sets its own, an organisation the installation's when it has levels; Save appears only when the scope has something of its own to save |
+| AI models, organisation | the "Model profiles" row, counting what is offered, waiting for approval and hidden | `/admin/models/profiles` — the organisation's named models for kinds of work, with approval |
+| AI models, either scope | the "AI on people's own computers" row: what it does, then Off / On for everyone / On for the team, with its switch and the organisation's lock for every team | the policy itself (`LocalInferenceEnablement` key), shown to the organisation-administration standing only |
+| Advanced sidebar, instance operator only | "Default model levels" | `/admin/advanced/model-levels` — home of the installation's levels, reference amount, credits per dollar and lock |
+| New agent (Simple) and an agent's Settings (Simple) | one card per `ladder` level, with what credits buy on it | picks a level; "Suggest a setup" has the Design Assistant choose one |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | with choices on: the choices by name, a cost meter, the model in small type | picks a choice |
 | An agent's page → About, and a channel's agent drawer | the choice's name and cost, the model in small type | — |
 | A team's page → Overrides | "Simple model choices" row with inheritance chips | `/admin/models?scope=team:<id>` |
 
 **One page, a scope switch.** `/admin/models` is the organisation's catalogue
-and every team's narrowing of it, chosen by `?scope=organisation|team:<id>`
-(the Organisation pages' switch, [scoped-settings.md](scoped-settings.md)).
-The scopes follow the routes' gates, not the session's team: the organisation
-is offered to its owners and admins (`GET /api/inference/model-catalog` is `requireOrgAdmin`)
-and every team of the organisation to any owner or admin (the team routes are
-`requireOrgAdmin`). An admin therefore sees the organisation listed disabled,
+and the narrowing of it by the team the person is working in, chosen by
+`?scope=organisation|team:<id>` (the Organisation pages' switch,
+[scoped-settings.md](scoped-settings.md)). The switch offers the organisation
+and the **current team only** — teams are wholly independent, so another team's
+narrowing is not this screen's business ([team model](team-model.md)) — plus a
+team the address already names, so a team page's Overrides doorway still opens
+(`currentTeamScopes`, `useModelsScope`). Its two pages, Simple choices and
+Model profiles, resolve the scope the same way. The scopes follow the routes'
+gates, not the session's team: the organisation is offered to its owners and
+admins (`GET /api/inference/model-catalog` is `requireOrgAdmin`) and a team to
+any owner or admin (the team routes are `requireOrgAdmin`). An admin therefore sees the organisation listed disabled,
 with the reason, and lands on a team — which is written into the address, so a
 toggle never targets a scope the address does not name. Test is the owner's at
 either scope, so a team admin sees it disabled, saying who may send one. Each
@@ -287,7 +391,14 @@ refusal.
 Registered in `admin/src/router-lazy-pages.ts`, `admin/src/router.tsx`,
 `admin/src/layouts/admin-shell/admin-nav-items.tsx` and
 `admin/src/navigation/admin-organization-surfaces.ts` — all four, each
-enforced by its own admin test.
+enforced by its own admin test. The two pages are registered in the first
+two and the last, one step in from AI models (`toModels`); their Back returns
+to the scope they came from, which the registry cannot know, so the screen owns
+it (`flowOwnsBack`). The screens are drawn from a view model
+(`models-home-model.ts`) that `ModelsScopeHome` fills from the facades and
+`admin/e2e/models-home` fills with mock data, so the pictures the design was
+approved on are of the shipped components; the design rules they follow are
+in [design-system.md](design-system.md) → "The help rail".
 
 Organization decisions continue to use `inference_providers` and
 `inference_models`. Team decisions are persisted by the immutable

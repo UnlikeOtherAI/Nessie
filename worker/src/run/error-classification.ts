@@ -5,6 +5,8 @@ import {
   providerFailureDetails,
 } from '@nessie/runtime'
 import { exponentialBackoffMs } from '@nessie/runtime/scheduling'
+import { GoalBudgetError } from '@nessie/team-admin'
+import { isRootAllowanceExhausted } from './root-allowance-stop.js'
 import { GlobalAgentPlacementError } from './execute/global-agent-placement.js'
 import { PrivateAgentPlacementError } from './execute/private-agent-placement.js'
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
@@ -17,8 +19,11 @@ export type FailoverReason =
   | 'credentials_scope'
   | 'rate_limit'
   | 'credits_exhausted'
+  | 'root_allowance_exhausted'
+  | 'root_usage_unknown'
   | 'requester_identity'
   | 'billing'
+  | 'billing_configuration'
   | 'provider_forbidden'
   | 'provider_rejected'
   | 'image_rejected'
@@ -65,10 +70,16 @@ export const userMessageForFailureReason = (
       return 'The model provider is rate limited. Please try again shortly.'
     case 'credits_exhausted':
       return CREDITS_EXHAUSTED_USER_MESSAGE
+    case 'root_allowance_exhausted':
+      return 'The shared execution allowance for this work is exhausted. This work cannot continue under the same allowance.'
+    case 'root_usage_unknown':
+      return 'Execution usage for this work could not be confirmed. Further work is blocked until that usage is reconciled.'
     case 'requester_identity':
       return 'I can\'t act for you right now because your sign-in has changed. Sign in again, then ask me again.'
     case 'billing':
       return 'The model provider reported a billing or quota problem. Ask a team owner or admin to review the provider account, then try again.'
+    case 'billing_configuration':
+      return 'The AI service cannot authorize usage because its billing configuration needs repair. Ask the service administrator to repair it, then try again.'
     case 'context_overflow':
       return 'This conversation is too long for the configured model. Start a new conversation or ask a shorter follow-up.'
     case 'timeout':
@@ -102,6 +113,8 @@ const isContextOverflowMessage = (message: string): boolean =>
   && (message.includes('length') || message.includes('overflow') || message.includes('too long') || message.includes('maximum'))
 
 export const classifyError = (error: unknown): FailoverReason => {
+  if (isRootAllowanceExhausted(error)) return 'root_allowance_exhausted'
+  if (error instanceof GoalBudgetError && error.code === 'GOAL_USAGE_UNKNOWN') return 'root_usage_unknown'
   if (error instanceof PrivateAgentPlacementError) return 'private_agent_placement'
   if (error instanceof GlobalAgentPlacementError) return 'global_agent_placement'
   if (error instanceof EmptyProviderResponseError) return 'empty_response'
@@ -129,6 +142,18 @@ export const classifyError = (error: unknown): FailoverReason => {
   const statusMatch = message.match(/(?:status|http)[:\s]*(\d{3})/)
   const status = providerFailure?.statusCode
     ?? (statusMatch ? parseInt(statusMatch[1]!, 10) : null)
+
+  // These source-defined Ledger refusals happen before paid provider dispatch.
+  // Model retries cannot repair billing credentials, tariff evidence or a
+  // missing prepaid cost bound; unrelated service 503s remain retryable.
+  if (status === 503 && (
+    message.includes('ledger reservation runtime key is unavailable for ')
+    || message.includes('ledger reservation runtime keys are misconfigured')
+    || message.includes('deepseek paid dispatch requires current verified tariff and bounded text-chat evidence')
+    || message.includes('uoa requires a provable prepaid cost bound')
+  )) {
+    return 'billing_configuration'
+  }
 
   if (
     (message.includes('api key') || message.includes('api_key'))
@@ -251,9 +276,15 @@ export const resolveRecovery = (
   if (reason === 'credits_exhausted') {
     return { action: 'fail_run' }
   }
+  if (reason === 'root_allowance_exhausted' || reason === 'root_usage_unknown') {
+    return { action: 'fail_run' }
+  }
   // Only the person can fix a changed sign-in; retrying repeats the refusal,
   // and an answer-shaped apology would hide it from whoever is owed the result.
   if (reason === 'requester_identity') {
+    return { action: 'fail_run' }
+  }
+  if (reason === 'billing_configuration') {
     return { action: 'fail_run' }
   }
 

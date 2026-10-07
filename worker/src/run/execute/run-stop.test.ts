@@ -4,7 +4,13 @@ import test from 'node:test'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
 import type { RunInference } from './run-inference.js'
-import { prepareWindDownHandover, WIND_DOWN_INSTRUCTION } from './run-stop.js'
+import {
+  buildPauseStopNotice,
+  prepareRunPause,
+  prepareRunStop,
+  prepareWindDownHandover,
+  WIND_DOWN_INSTRUCTION,
+} from './run-stop.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -51,25 +57,33 @@ const inference = {
   }),
 } as unknown as RunInference
 
+const PAUSED_AT = new Date('2026-10-05T10:00:00.000Z')
+
 const depsWith = (input: {
   upsert?: (arg: unknown) => Promise<{ id: string }>
   events?: unknown[]
-}): ExecutionDependencies => ({
-  prisma: {
-    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
-      channel: { findMany: async () => [] },
-      runBasisScope: { createMany: async () => ({ count: 0 }) },
-      runCheckpoint: { upsert: input.upsert ?? (async () => ({ id: 'checkpoint-1' })) },
-      runCheckpointDisclosureSource: { createMany: async () => ({ count: 0 }) },
-      taskEvent: {
-        create: async (arg: unknown) => {
-          input.events?.push(arg)
-          return {}
-        },
-      },
-    }),
-  },
-} as unknown as ExecutionDependencies)
+}): ExecutionDependencies => {
+  const taskEvent = {
+    create: async (arg: unknown) => {
+      input.events?.push(arg)
+      return {}
+    },
+  }
+  return {
+    prisma: {
+      $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
+        channel: { findMany: async () => [] },
+        runBasisScope: { createMany: async () => ({ count: 0 }) },
+        runCheckpoint: { upsert: input.upsert ?? (async () => ({ id: 'checkpoint-1' })) },
+        runCheckpointDisclosureSource: { createMany: async () => ({ count: 0 }) },
+        taskEvent,
+      }),
+      // Who pressed Pause, read for the `run.paused` event.
+      run: { findUnique: async () => ({ pauseRequestedAt: PAUSED_AT, pauseRequestedByUserId: 'user-7' }) },
+      taskEvent,
+    },
+  } as unknown as ExecutionDependencies
+}
 
 test('a wound-down interactive run gets a quiet checkpoint and continuable metadata', async () => {
   const upserts: unknown[] = []
@@ -84,7 +98,10 @@ test('a wound-down interactive run gets a quiet checkpoint and continuable metad
     }),
     { interactive: true } as unknown as RunExecuteJobPayload,
     context,
-    { goal: 'research slack clones', inference, invocationSink: [], loopResult: loopResult(), priorGeneration: 0 },
+    {
+      goal: 'research slack clones', inference, invocationSink: [], loopResult: loopResult(), priorGeneration: 0,
+      reason: 'wound_down',
+    },
   )
   assert.deepEqual(metadata, {
     checkpointId: 'checkpoint-9',
@@ -103,7 +120,7 @@ test('a non-interactive wound-down run is checkpointed but not offered continue'
     depsWith({}),
     {} as unknown as RunExecuteJobPayload,
     context,
-    { goal: 'goal', inference, invocationSink: [], loopResult: loopResult(), priorGeneration: 2 },
+    { goal: 'goal', inference, invocationSink: [], loopResult: loopResult(), priorGeneration: 2, reason: 'wound_down' },
   )
   assert.equal(metadata?.continuable, false)
   assert.equal(metadata?.stopReason, 'wound_down')
@@ -114,13 +131,108 @@ test('a failed checkpoint degrades to null — the run still completes normally'
     depsWith({ upsert: async () => { throw new Error('db down') } }),
     { interactive: true } as unknown as RunExecuteJobPayload,
     context,
-    { goal: 'goal', inference, invocationSink: [], loopResult: loopResult(), priorGeneration: 0 },
+    { goal: 'goal', inference, invocationSink: [], loopResult: loopResult(), priorGeneration: 0, reason: 'wound_down' },
   )
   assert.equal(metadata, null)
+})
+
+test('a paused run keeps its place: a paused checkpoint, continuable whoever started it, and a notice', async () => {
+  const upserts: Array<{ create: { reason: string } }> = []
+  const events: Array<{ data: { eventType: string; payload: Record<string, unknown> } }> = []
+  const pause = await prepareRunPause(
+    depsWith({
+      events: events as unknown[],
+      upsert: async (arg) => {
+        upserts.push(arg as { create: { reason: string } })
+        return { id: 'checkpoint-4' }
+      },
+    }),
+    // An automation's run: a person pressed Pause, so a person continues it.
+    {} as unknown as RunExecuteJobPayload,
+    context,
+    {
+      goal: 'reconcile the bank feed', hadPartialText: true, inference, invocationSink: [],
+      loopResult: loopResult({ woundDown: false }), priorGeneration: 0,
+    },
+  )
+  assert.deepEqual(pause.runStopMetadata, {
+    checkpointId: 'checkpoint-4',
+    continuable: true,
+    runId: 'run-1',
+    stopReason: 'paused',
+  })
+  assert.equal(upserts[0]?.create.reason, 'paused')
+  assert.match(pause.notice, /^_⏸️ This run was paused here/)
+  assert.match(pause.notice, /press Continue/)
+  const paused = events.find((event) => event.data.eventType === 'run.paused')
+  assert.equal(paused?.data.payload.pausedByUserId, 'user-7')
+  assert.equal(paused?.data.payload.pauseRequestedAt, PAUSED_AT.toISOString())
+  assert.equal(paused?.data.payload.checkpointId, 'checkpoint-4')
+})
+
+test('a pause whose checkpoint could not be written says so and offers nothing to continue', async () => {
+  const pause = await prepareRunPause(
+    depsWith({ upsert: async () => { throw new Error('db down') } }),
+    { interactive: true } as unknown as RunExecuteJobPayload,
+    context,
+    {
+      goal: 'goal', hadPartialText: false, inference, invocationSink: [],
+      loopResult: loopResult({ woundDown: false }), priorGeneration: 0,
+    },
+  )
+  assert.deepEqual(pause.runStopMetadata, { continuable: false, runId: 'run-1', stopReason: 'paused' })
+  assert.equal(pause.notice, buildPauseStopNotice(false, false))
+  assert.match(pause.notice, /could not be saved/)
 })
 
 test('the wind-down instruction forbids new work and asks for a plain handover', () => {
   assert.match(WIND_DOWN_INSTRUCTION, /Do not open new lines of work/)
   assert.match(WIND_DOWN_INSTRUCTION, /deliver your best\s+complete answer/i)
   assert.match(WIND_DOWN_INSTRUCTION, /what is done and what remains/)
+})
+
+test('technical root binding alone preserves ordinary continuation; an explicit Goal owns its wake', async () => {
+  const previous = process.env['NESSIE_RUN_AUTO_CONTINUATIONS']
+  process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = '2'
+  try {
+    const ordinary = { ...context, run: { ...context.run, goalBudgetRootRunId: context.run.id } } as RunContext
+    const input = { goal: 'Continue research', hadPartialText: false, inference, invocationSink: [],
+      loopResult: { ...loopResult(), exhaustedBudget: 'iterations' as const }, priorGeneration: 0 }
+    const plan = await prepareRunStop(depsWith({}), { interactive: true } as RunExecuteJobPayload,
+      ordinary, input)
+    assert.equal(plan.continuation.kind, 'reply')
+    const explicit = { ...ordinary, run: { ...ordinary.run, goalOwnerKind: 'outcome_job',
+      goalOwnerId: 'goal-owner' } } as RunContext
+    const goalPlan = await prepareRunStop(depsWith({}), { interactive: true } as RunExecuteJobPayload,
+      explicit, input)
+    assert.equal(goalPlan.continuation.kind, 'auto')
+  } finally {
+    if (previous === undefined) delete process.env['NESSIE_RUN_AUTO_CONTINUATIONS']
+    else process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = previous
+  }
+})
+
+test('shared root exhaustion saves a mechanical checkpoint but cannot auto-continue either owner', async () => {
+  const events: Array<{ data: { eventType: string; payload: Record<string, unknown> } }> = []
+  const upserts: Array<{ create: { reason: string; note: string } }> = []
+  const noInference = {
+    runUtility: async () => assert.fail('exhausted allowance cannot fund a note'),
+  } as unknown as RunInference
+  for (const goalBound of [false, true]) {
+    const runContext = { ...context, run: { ...context.run,
+      ...(goalBound ? { goalOwnerKind: 'outcome_job', goalOwnerId: 'goal-owner' } : {}) } } as RunContext
+    const plan = await prepareRunStop(depsWith({ events: events as unknown[],
+      upsert: async arg => { upserts.push(arg as { create: { reason: string; note: string } })
+        return { id: 'checkpoint-root' } } }),
+    { interactive: true } as RunExecuteJobPayload, runContext,
+    { goal: 'Package the app', hadPartialText: false, inference: noInference, invocationSink: [],
+      loopResult: { ...loopResult(), exhaustedBudget: 'root_allowance' }, priorGeneration: 0 })
+    assert.equal(plan.continuation.kind, 'none')
+    assert.equal(plan.runStopMetadata.continuable, false)
+    assert.match(plan.notice, /shared execution allowance/)
+    assert.doesNotMatch(plan.notice, /Reply to continue|Continuing automatically/)
+  }
+  assert.equal(upserts.length, 2)
+  assert(upserts.every(row => row.create.reason === 'root_allowance'))
+  assert.equal(events.filter(event => event.data.eventType === 'run.budget_exhausted').length, 2)
 })

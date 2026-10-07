@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { VoiceTranscriptLine } from '@nessie/schemas'
+import { createVoiceToolCatalog } from '../src/services/voice/voice-tools.js'
 
 import {
   buildVoiceFunctionDeclarations,
@@ -105,7 +106,7 @@ test('the declared tools match the registry, so the model cannot be told about o
   // to be the same set, or the model either invents or under-reports.
   assert.deepEqual(declared, voiceToolNames())
   assert.deepEqual(declared, ['tool_catalog'])
-  assert.match(String(declarations[0]?.['description']), /longer-work/)
+  assert.equal(declarations[0]?.['description'], createVoiceToolCatalog().snapshot().descriptors[0]?.description)
   for (const declaration of declarations) {
     assert.equal(typeof declaration['description'], 'string')
     assert.ok((declaration['description'] as string).length > 40)
@@ -124,4 +125,7 @@ test('the instruction names the exact toolset, because the model confabulates wi
   assert.match(instruction, /tool_catalog/u)
   assert.match(instruction, /That is the complete list/u)
   assert.match(instruction, /Never claim a capability you cannot name there/u)
+  assert.ok(instruction.includes(createVoiceToolCatalog().snapshot().instructions))
+  assert.match(instruction, /longer-work/u)
+  assert.match(instruction, /live-research/u)
 })

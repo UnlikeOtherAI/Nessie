@@ -62,11 +62,26 @@ export const AgentTodoDetailPage = lazy(() =>
   import('./pages/AgentTodoDetailPage').then((m) => ({ default: m.AgentTodoDetailPage })),
 )
 export const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })))
+export const AgentStorePage = lazy(() =>
+  import('./pages/AgentStorePage').then((m) => ({ default: m.AgentStorePage })),
+)
+export const AgentListingPage = lazy(() =>
+  import('./pages/AgentListingPage').then((m) => ({ default: m.AgentListingPage })),
+)
+export const AgentPublishPage = lazy(() =>
+  import('./pages/AgentPublishPage').then((m) => ({ default: m.AgentPublishPage })),
+)
+export const AgentStoreReviewPage = lazy(() =>
+  import('./pages/admin/AgentStoreReviewPage').then((m) => ({ default: m.AgentStoreReviewPage })),
+)
+export const AgentStoreSubmissionPage = lazy(() =>
+  import('./pages/admin/AgentStoreSubmissionPage').then((m) => ({ default: m.AgentStoreSubmissionPage })),
+)
 export const ComputersPage = lazy(() =>
-  import('./pages/ExecutorsPage').then((m) => ({ default: m.ComputersPage })),
+  import('./pages/ComputersPage').then((m) => ({ default: m.ComputersPage })),
 )
 export const YourComputersPage = lazy(() =>
-  import('./pages/ExecutorsPage').then((m) => ({ default: m.YourComputersPage })),
+  import('./pages/ComputersPage').then((m) => ({ default: m.YourComputersPage })),
 )
 export const ExecutorSessionPage = lazy(() =>
   import('./pages/ExecutorSessionPage').then((m) => ({ default: m.ExecutorSessionPage })),
@@ -74,8 +89,8 @@ export const ExecutorSessionPage = lazy(() =>
 export const ExecutorSessionsPage = lazy(() =>
   import('./pages/ExecutorSessionsPage').then((m) => ({ default: m.ExecutorSessionsPage })),
 )
-export const ExecutorDetailPage = lazy(() =>
-  import('./pages/ExecutorDetailPage').then((m) => ({ default: m.ExecutorDetailPage })),
+export const ComputerDetailPage = lazy(() =>
+  import('./pages/ComputerDetailPage').then((m) => ({ default: m.ComputerDetailPage })),
 )
 export const ChannelConversationComposePage = lazy(() =>
   import('./pages/ChannelConversationComposePage').then((m) => ({
@@ -158,6 +173,12 @@ export const OrganizationPage = lazy(() =>
 export const ModelsPage = lazy(() =>
   import('./pages/admin/ModelsPage').then((m) => ({ default: m.ModelsPage })),
 )
+export const ModelChoicesPage = lazy(() =>
+  import('./pages/admin/ModelChoicesPage').then((m) => ({ default: m.ModelChoicesPage })),
+)
+export const ModelProfilesPage = lazy(() =>
+  import('./pages/admin/ModelProfilesPage').then((m) => ({ default: m.ModelProfilesPage })),
+)
 export const IntegrationPage = lazy(() =>
   import('./pages/admin/integrations/IntegrationPage').then((m) => ({ default: m.IntegrationPage })),
 )
@@ -197,6 +218,9 @@ export const TelemetryPage = lazy(() =>
 )
 export const ModelPricingPage = lazy(() =>
   import('./pages/admin/ModelPricingPage').then((m) => ({ default: m.ModelPricingPage })),
+)
+export const ModelLevelsPage = lazy(() =>
+  import('./pages/admin/ModelLevelsPage').then((m) => ({ default: m.ModelLevelsPage })),
 )
 
 // ── Your settings ───────────────────────────────────────────────────────────

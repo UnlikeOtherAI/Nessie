@@ -35,6 +35,8 @@ const summarizeInstallations = (
 }
 
 type WorkflowsListColumnProps = {
+  /** Whether the visual designer can open here; the empty line points elsewhere when it cannot. */
+  designerAvailable: boolean
   failedRunsCount: number
   filteredTemplates: WorkflowTemplateRecord[]
   onImported: (template: WorkflowTemplateRecord) => void
@@ -53,6 +55,7 @@ type WorkflowsListColumnProps = {
  * header and its New workflow action, so this column is a section of it.
  */
 export const WorkflowsListColumn = ({
+  designerAvailable,
   failedRunsCount,
   filteredTemplates,
   onImported,
@@ -120,7 +123,7 @@ export const WorkflowsListColumn = ({
           <QueryState
             emptyLabel={
               sortedTemplatesCount === 0
-                ? t('noWorkflows')
+                ? t(designerAvailable ? 'noWorkflows' : 'noWorkflowsSmallScreen')
                 : t('noSearchResults')
             }
             errorLabel={t('loadWorkflowsError')}

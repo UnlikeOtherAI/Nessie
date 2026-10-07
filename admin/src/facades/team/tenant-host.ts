@@ -7,7 +7,8 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 /**
  * Resolving the hostname the browser is on to the tenant it means.
  *
- * `<org>.<base>` is an organisation's portal; `<team>.<org>.<base>` is a team.
+ * `<org>.<base>` is an organisation's portal — or, for somebody with exactly
+ * one team in it, that team; `<team>.<org>.<base>` is a team.
  * Anything else — `app.nessie.works`, localhost, a deployment with no tenant
  * base domain configured — resolves to `null` and the app behaves exactly as it
  * always has.
@@ -17,9 +18,10 @@ import { useApiClient } from '../../providers/ApiClientProvider'
  * answers about the ORGANISATION only and has no access to a team id, so it
  * cannot leak one.
  *
- * `useTenantTeam` is the authenticated other half — the ids behind a team
- * hostname, fetched only when there is a session to switch. Resolving is still
- * not authorization: the switch that follows re-checks live membership.
+ * `useTenantTeam` is the authenticated other half — the ids of the team a
+ * hostname opens for this person, fetched only when there is a session to
+ * switch. Resolving is still not authorization: the switch that follows
+ * re-checks live membership.
  */
 
 export type TenantOrganisation = {
@@ -100,7 +102,11 @@ export const useTenantHost = () => {
   })
 }
 
-/** The ids behind a team hostname. Requires a session; null without one. */
+/**
+ * The ids of the team this hostname opens for the caller. Requires a session;
+ * null without one, for a team they are not in, and on an organisation's
+ * address where they have no team or several.
+ */
 export const useTenantTeam = (enabled: boolean) => {
   const apiClient = useApiClient()
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname

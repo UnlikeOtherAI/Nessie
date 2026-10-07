@@ -1,4 +1,5 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
+import type { WorkflowClassifierProviderAnswer, WorkflowClassifierQuestion } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { providerHttpError } from './inference/connectors/connector-invocations.js'
@@ -32,7 +33,28 @@ export interface DecisionModelClient {
      * than one whose configured work does.
      */
     timeoutMs?: number
+    /** Physical provider usage for an enclosing run admission, independent of billing. */
+    onUsage?: (usage: { inputTokens: number; outputTokens: number }) => Promise<void>
+    onBeforeRequest?: (wire: { body: string; requestId: string }) => Promise<string | void>
+    signal?: AbortSignal
   }): Promise<Record<string, DecisionAnswer>>
+}
+
+/** What the decision model reads. Its protocol takes text, a record or a list — never a bare scalar. */
+export type ClassifierState = string | Record<string, unknown> | unknown[]
+
+/**
+ * One typed question — a choice, a yes/no probability or a score along a
+ * rubric. Separate from `DecisionModelClient` so the many callers that only
+ * ever ask choices keep an interface that cannot hand them anything else.
+ */
+export interface ClassifierModelClient {
+  classify(input: {
+    state: ClassifierState
+    question: WorkflowClassifierQuestion
+    usage: LedgerAttribution
+    timeoutMs?: number
+  }): Promise<WorkflowClassifierProviderAnswer>
 }
 
 export class DecisionInputLimitError extends Error {
@@ -49,25 +71,29 @@ export class DecisionInputLimitError extends Error {
 
 // UTF-8 JSON bytes conservatively bound text tokens, with room for provider
 // framing below Jev's 32k state-plus-question and 64k aggregate token limits.
-const MAX_QUESTION_BYTES = 24_000
+/** The most one question and the state it is asked about may serialize to. */
+export const DECISION_QUESTION_MAX_BYTES = 24_000
 const MAX_REQUEST_BYTES = 48_000
 const MAX_CHOICE_OPTIONS = 255
 const DEFAULT_EVALUATION_TIMEOUT_MS = 10_000
+const DECISION_MODEL_ID = 'typesafe-ai/jev'
+/** The one key a single typed question travels under. */
+const CLASSIFIER_QUESTION_ID = 'answer'
 
 /** The Ledger service that routes Jev's evaluation protocol. */
 export const JEV_LEDGER_SERVICE = 'vercel'
 
-const serializeDecisionRequest = (
+export const serializeDecisionRequest = (
   model: string,
-  state: Record<string, unknown>,
-  questions: Record<string, DecisionQuestion>,
+  state: ClassifierState,
+  questions: Record<string, WorkflowClassifierQuestion>,
 ): string => {
   for (const [id, question] of Object.entries(questions)) {
-    if (Object.keys(question.criteria).length > MAX_CHOICE_OPTIONS) {
+    if (question.type === 'choice' && Object.keys(question.criteria).length > MAX_CHOICE_OPTIONS) {
       throw new DecisionInputLimitError('choice_options', id)
     }
     const single = JSON.stringify({ model, state, questions: { [id]: question } })
-    if (Buffer.byteLength(single, 'utf8') > MAX_QUESTION_BYTES) {
+    if (Buffer.byteLength(single, 'utf8') > DECISION_QUESTION_MAX_BYTES) {
       throw new DecisionInputLimitError('question_bytes', id)
     }
   }
@@ -79,18 +105,50 @@ const serializeDecisionRequest = (
 }
 
 const ProbabilitySchema = z.number().finite().min(0).max(1)
-const ResponseSchema = z.object({
+const ChoiceAnswerSchema = z.object({
+  type: z.literal('choice'),
+  choice: z.string(),
+  probabilities: z.record(ProbabilitySchema),
+})
+const TypedAnswerSchema = z.discriminatedUnion('type', [
+  ChoiceAnswerSchema,
+  z.object({ type: z.literal('boolean'), probability: ProbabilitySchema }),
+  z.object({
+    type: z.literal('score'),
+    score: z.number().finite().min(0),
+    probabilities: z.record(ProbabilitySchema).optional(),
+  }),
+])
+
+const evaluationResponse = <Answer extends z.ZodTypeAny>(answer: Answer) => z.object({
   model: z.string().optional(),
-  answers: z.record(z.object({
-    type: z.literal('choice'),
-    choice: z.string(),
-    probabilities: z.record(ProbabilitySchema),
-  })),
+  answers: z.record(answer),
   usage: z.object({
     inputTokens: z.number().int().nonnegative(),
     outputTokens: z.number().int().nonnegative(),
   }),
 })
+const ChoiceResponseSchema = evaluationResponse(ChoiceAnswerSchema)
+const TypedResponseSchema = evaluationResponse(TypedAnswerSchema)
+
+type EvaluationResponse<Answer> = {
+  model?: string
+  answers: Record<string, Answer>
+  usage: { inputTokens: number; outputTokens: number }
+}
+
+const assertChoiceAnswer = (criteria: Record<string, string>, answer: DecisionAnswer | undefined): void => {
+  const options = Object.keys(criteria)
+  if (!answer || !Object.hasOwn(criteria, answer.choice)
+    || options.some((key) => !Object.hasOwn(answer.probabilities, key))
+    || Object.keys(answer.probabilities).some((key) => !Object.hasOwn(criteria, key))) {
+    throw new Error('Decision model returned an answer outside the requested options.')
+  }
+  const total = Object.values(answer.probabilities).reduce((sum, value) => sum + value, 0)
+  if (Math.abs(total - 1) > 0.02) {
+    throw new Error('Decision model returned an invalid probability distribution.')
+  }
+}
 
 /** Uses the deployment's Ledger credential and identity, never a provider key. */
 export const createLedgerDecisionClient = (options: {
@@ -99,7 +157,7 @@ export const createLedgerDecisionClient = (options: {
   transport?: SafeFetchOptions
   requestHeaders?: (attribution: LedgerAttribution) => Promise<Record<string, string>>
   recordUsage?: ModelUsageSink
-}): DecisionModelClient => {
+}): DecisionModelClient & ClassifierModelClient => {
   if (!isLedgerEndpoint(options.baseUrl)) {
     throw new Error('Channel decisions require a Ledger inference endpoint.')
   }
@@ -107,50 +165,103 @@ export const createLedgerDecisionClient = (options: {
   // The separate `vercel-evaluate` service this once called was never enabled in
   // production and has been removed from Ledger.
   const baseUrl = resolveLedgerServiceBaseUrl(options.baseUrl, JEV_LEDGER_SERVICE)!
+
+  /** One signed, metered evaluation request; every question kind goes through it. */
+  const request = async <Answer>(input: {
+    body: string
+    response: z.ZodType<EvaluationResponse<Answer>>
+    systemComponent: string
+    timeoutMs?: number
+    usage: LedgerAttribution
+    onUsage?: (usage: { inputTokens: number; outputTokens: number }) => Promise<void>
+    onBeforeRequest?: (wire: { body: string; requestId: string }) => Promise<string | void>
+    signal?: AbortSignal
+  }): Promise<Record<string, Answer>> => {
+    input.signal?.throwIfAborted()
+    const requestId = randomUUID()
+    const evidenceRef = await input.onBeforeRequest?.({ body: input.body, requestId })
+    input.signal?.throwIfAborted()
+    const attribution = completeLedgerAttribution(input.usage, input.systemComponent)
+    const signedHeaders = await options.requestHeaders?.(attribution)
+    const startedAt = Date.now()
+    const response = await pinnedFetch(`${baseUrl}/evaluate`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${options.apiKey}`,
+        'Content-Type': 'application/json',
+        ...signedHeaders,
+      },
+      body: input.body,
+      signal: AbortSignal.any([AbortSignal.timeout(input.timeoutMs ?? DEFAULT_EVALUATION_TIMEOUT_MS),
+        ...(input.signal ? [input.signal] : [])]),
+    }, options.transport)
+    if (!response.ok) {
+      throw await providerHttpError({
+        ledgerRouted: true, operation: 'evaluate', provider: JEV_LEDGER_SERVICE, response,
+      })
+    }
+    const result = input.response.parse(await response.json())
+    // Operational metering follows the existing shared model client's best-effort sink.
+    await options.recordUsage?.([{
+      invocationId: randomUUID(), requestId, provider: JEV_LEDGER_SERVICE,
+      model: result.model ?? DECISION_MODEL_ID, operationType: 'other',
+      usage: result.usage, latencyMs: Date.now() - startedAt,
+      metadata: { utilityPurpose: 'decision', wireProtocol: 'jev_evaluate',
+        providerInputModel: DECISION_MODEL_ID, providerInputReasoningEffort: 'none', providerRequestId: requestId,
+        ...(evidenceRef ? { providerInputEvidenceRef: evidenceRef } : {}),
+        providerInputBodyHash: createHash('sha256').update(input.body).digest('hex'),
+        providerInputBodyBytes: new TextEncoder().encode(input.body).length },
+    }], attribution).catch(() => undefined)
+    await input.onUsage?.(result.usage)
+    return result.answers
+  }
+
   return {
     async evaluate(input) {
-      const model = 'typesafe-ai/jev'
-      const body = serializeDecisionRequest(model, input.state, input.questions)
-      const attribution = completeLedgerAttribution(input.usage, 'channel-decisions')
-      const signedHeaders = await options.requestHeaders?.(attribution)
-      const startedAt = Date.now()
-      const requestId = randomUUID()
-      const response = await pinnedFetch(`${baseUrl}/evaluate`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${options.apiKey}`,
-          'Content-Type': 'application/json',
-          ...signedHeaders,
-        },
-        body,
-        signal: AbortSignal.timeout(input.timeoutMs ?? DEFAULT_EVALUATION_TIMEOUT_MS),
-      }, options.transport)
-      if (!response.ok) {
-        throw await providerHttpError({
-          ledgerRouted: true, operation: 'evaluate', provider: JEV_LEDGER_SERVICE, response,
-        })
-      }
-      const result = ResponseSchema.parse(await response.json())
-      // Operational metering follows the existing shared model client's best-effort sink.
-      await options.recordUsage?.([{
-        invocationId: randomUUID(), requestId, provider: JEV_LEDGER_SERVICE,
-        model: result.model ?? model, operationType: 'other',
-        usage: result.usage, latencyMs: Date.now() - startedAt,
-      }], attribution).catch(() => undefined)
+      const answers = await request({
+        body: serializeDecisionRequest(DECISION_MODEL_ID, input.state, input.questions),
+        response: ChoiceResponseSchema,
+        systemComponent: 'channel-decisions',
+        onUsage: input.onUsage,
+        onBeforeRequest: input.onBeforeRequest, signal: input.signal,
+        timeoutMs: input.timeoutMs,
+        usage: input.usage,
+      })
       for (const [id, question] of Object.entries(input.questions)) {
-        const answer = result.answers[id]
-        const options = Object.keys(question.criteria)
-        if (!answer || !Object.hasOwn(question.criteria, answer.choice)
-          || options.some((key) => !Object.hasOwn(answer.probabilities, key))
-          || Object.keys(answer.probabilities).some((key) => !Object.hasOwn(question.criteria, key))) {
-          throw new Error('Decision model returned an answer outside the requested options.')
-        }
-        const total = Object.values(answer.probabilities).reduce((sum, value) => sum + value, 0)
-        if (Math.abs(total - 1) > 0.02) {
-          throw new Error('Decision model returned an invalid probability distribution.')
-        }
+        assertChoiceAnswer(question.criteria, answers[id])
       }
-      return result.answers
+      return answers
+    },
+
+    async classify(input) {
+      const { question } = input
+      const body = serializeDecisionRequest(DECISION_MODEL_ID, input.state, { [CLASSIFIER_QUESTION_ID]: question })
+      let answers: Record<string, WorkflowClassifierProviderAnswer>
+      try {
+        answers = await request({
+          body,
+          response: TypedResponseSchema,
+          systemComponent: 'workflow-classifier',
+          timeoutMs: input.timeoutMs,
+          usage: input.usage,
+        })
+      } catch (error) {
+        // This caller shows the message to a person, so a response that is not
+        // the protocol at all reads as one sentence rather than a schema dump.
+        if (error instanceof z.ZodError) throw new Error('Decision model returned a malformed answer.')
+        throw error
+      }
+      const answer = answers[CLASSIFIER_QUESTION_ID]
+      if (answer?.type !== question.type) {
+        throw new Error('Decision model did not answer the question it was asked.')
+      }
+      if (question.type === 'choice' && answer.type === 'choice') {
+        assertChoiceAnswer(question.criteria, answer)
+      }
+      if (question.type === 'score' && answer.type === 'score' && answer.score > question.criteria.length - 1) {
+        throw new Error('Decision model returned a score beyond the requested scale.')
+      }
+      return answer
     },
   }
 }

@@ -191,6 +191,8 @@ runDatabaseTest('a mailbox for an agent with no project lands in its agent’s t
     defaultDomain: 'mail.example.test',
     localPart: `support-${s.suffix.slice(0, 8)}`,
     organizationId: s.organizationId,
+    // Claimed by a member standing in the agent's own team.
+    teamId: s.teamB.id,
   })
 
   const placed = await placementOf(prisma, mailbox.channelId)

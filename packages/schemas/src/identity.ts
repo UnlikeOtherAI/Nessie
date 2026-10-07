@@ -9,6 +9,7 @@ import {
   UserIdSchema,
 } from './ids.js'
 import { OrganizationThemeSchema } from './organization-theme.js'
+import { ThemeChoiceSchema } from './custom-theme.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 
 export const AuthProviderResponseTypeSchema = z.enum([
@@ -114,22 +115,7 @@ export const UserPreferencesSchema = z.object({
   // follows the person into every organisation they belong to. It resolves to
   // the built-in default (Nessie) in one that has no palette.
   // docs/plans/2026-09-05-organisation-custom-theme.md §5.1
-  theme: z.enum([
-    'organization',
-    'nessie',
-    'nebula',
-    'midnight',
-    'daylight',
-    'blckwhte',
-    'forest',
-    'ocean',
-    'sunset',
-    'rose',
-    'graphite',
-    'sandstone',
-    'contrast',
-    'system',
-  ]).optional(),
+  theme: ThemeChoiceSchema.optional(),
   fontScale: z.enum(['small', 'medium', 'large']).optional(),
   // Where an agent's conversations and a documents hierarchy are listed.
   // `classic` keeps them in the page: a conversations column beside an agent
@@ -139,6 +125,11 @@ export const UserPreferencesSchema = z.object({
   // it follows the person into every organisation they belong to.
   // docs/plans/2026-09-29-navigation-style-preference.md
   navigationStyle: z.enum(['classic', 'tree']).optional(),
+  // Which agent setup a person last used: `simple` asks a few questions and
+  // picks the rest, `advanced` shows every option. Absent reads as `simple`.
+  // Account-level, like `navigationStyle`: it is how a person likes to work,
+  // not a fact about an agent. docs/plans/2026-10-05-agent-setup-modes.md
+  agentSetupMode: z.enum(['simple', 'advanced']).optional(),
 })
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>
 

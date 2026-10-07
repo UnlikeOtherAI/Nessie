@@ -80,6 +80,70 @@ test('reference guides page complete descriptions without introducing callable a
   assert.equal(catalog.execute({ action: 'load', operationIds: ['choice'] }).success, false)
 })
 
+test('grouped references keep a large guide selective, complete and non-callable', () => {
+  const models = 'M'.repeat(13_000)
+  const tools = 'T'.repeat(140_000)
+  const catalog = new ToolCatalog([], undefined, [{ capabilityId: 'agent-design',
+    capabilityLabel: 'Agent design', capabilityBrief: 'Inspect design facts.', entries: [
+      { id: 'overview', summary: 'Workflow', guide: 'Propose, then create.' },
+      { id: 'models', summary: 'Models', guide: models,
+        groupId: 'models', groupLabel: 'Model choices' },
+      { id: 'tools', summary: 'Tools', guide: tools,
+        groupId: 'tools', groupLabel: 'Tool choices' },
+    ] }])
+  const root = catalog.execute({ action: 'open', capabilityId: 'agent-design' })
+  assert.equal(root.success, true)
+  assert.ok(new TextEncoder().encode(root.output).length < 3_000)
+  const index = JSON.parse(root.output) as { operations: Array<{ id: string }> }
+  assert.deepEqual(index.operations.map((entry) => entry.id),
+    ['group:models', 'group:tools', 'overview'])
+  assert.doesNotMatch(root.output, /MMMM|TTTT/)
+
+  let cursor: number | null = 0
+  let recovered = ''
+  let calls = 0
+  while (cursor !== null) {
+    const result = catalog.execute({ action: 'open', capabilityId: 'agent-design',
+      groupId: 'models', cursor })
+    assert.equal(result.success, true)
+    assert.ok(new TextEncoder().encode(result.output).length <= 8_000)
+    const page = JSON.parse(result.output) as { operations: Array<{ guide: string }>;
+      nextCursor: number | null }
+    recovered += page.operations.map((entry) => entry.guide).join('')
+    assert.deepEqual(catalog.execute({ action: 'open', capabilityId: 'agent-design',
+      groupId: 'models', cursor }), result, 'cursor remains stable within the run')
+    cursor = page.nextCursor
+    calls += 1
+  }
+  assert.equal(recovered, models)
+  assert.ok(calls < 17, 'a model read does not page through unrelated tools')
+  assert.equal(catalog.execute({ action: 'open', capabilityId: 'agent-design',
+    groupId: 'unknown' }).correctable, true)
+  assert.equal(catalog.execute({ action: 'load', capabilityId: 'agent-design',
+    groupId: 'models' }).success, false)
+  assert.equal(catalog.execute({ action: 'load', operationIds: ['models'] }).success, false)
+  assert.deepEqual(catalog.snapshot().activeIds, [])
+})
+
+test('mixed groups expose references but load only authorized operations', () => {
+  const catalog = new ToolCatalog([grouped('read', 'inbox')], undefined, [{
+    capabilityId: 'mail', capabilityLabel: 'Mail', capabilityBrief: 'Mail facts', entries: [
+      { id: 'policy', summary: 'Mail policy', guide: 'Scope is the selected team.',
+        groupId: 'inbox', groupLabel: 'Inbox' },
+    ],
+  }])
+  const root = JSON.parse(catalog.execute({ action: 'open', capabilityId: 'mail' }).output) as {
+    operations: Array<{ id: string }> }
+  assert.deepEqual(root.operations.map((entry) => entry.id), ['group:inbox'])
+  const group = JSON.parse(catalog.execute({ action: 'open', capabilityId: 'mail',
+    groupId: 'inbox' }).output) as { operations: Array<{ id: string; kind: string }> }
+  assert.deepEqual(group.operations.map((entry) => [entry.id, entry.kind]),
+    [['policy', 'reference'], ['read', 'operation']])
+  const load = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'inbox' })
+  assert.deepEqual(load.loaded, ['read'])
+  assert.deepEqual(catalog.snapshot().activeIds, ['read'])
+})
+
 test('fresh availability revisions and restored selection reject removed operations', () => {
   const first = new ToolCatalog([operation('read')])
   first.execute({ action: 'load', operationIds: ['read'] })
@@ -184,7 +248,7 @@ test('load with a groupId and no operationIds loads that whole group', () => {
   assert.deepEqual(everywhere.snapshot().activeIds, ['files_read', 'read'])
 
   const unknown = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'archive' })
-  assert.deepEqual(unknown, { output: 'Unknown or unavailable operation group. Open the capability first.',
+  assert.deepEqual(unknown, { output: 'Unknown or unavailable group. Open the capability first.',
     success: false, correctable: true })
 
   const explicit = new ToolCatalog([grouped('read', 'inbox'), grouped('send', 'outbox')])

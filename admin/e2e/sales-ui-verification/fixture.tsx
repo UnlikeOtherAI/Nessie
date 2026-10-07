@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
-import { AgentCreationModeTabs } from '../../src/components/features/agents/designer/AgentCreationModeTabs'
+import { AgentCreationModeTabs, type CreationMode } from '../../src/components/features/agents/designer/AgentCreationModeTabs'
 import { AgentInstructionsField, AgentNameRoleFields } from '../../src/components/features/agents/page/AgentConfigFields'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
 import { GoogleScopeRequestCard } from '../../src/components/features/channels/GoogleScopeRequestCard'
@@ -68,10 +68,10 @@ const client = {
   put: async () => ({ ok: true }),
 } as unknown as ApiClient
 
-// New agent's two modes over one draft: the Configure fields are the same
+// New agent's modes over one draft: the Advanced fields are the same
 // components the agent page's Settings and Instructions tabs render.
 const DesignerFixture = () => {
-  const [mode, setMode] = useState<'create' | 'configure'>('configure')
+  const [mode, setMode] = useState<CreationMode>('configure')
   const form = useAgentConfigForm({})
   return <section aria-label="Designer verification" className="grid gap-4">
     <AgentCreationModeTabs onChange={setMode} value={mode} />

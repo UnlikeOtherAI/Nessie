@@ -1,4 +1,5 @@
 import type { ProviderMessage } from '@nessie/runtime'
+import type { ContextSourceReceipt } from './context-state-store.js'
 
 /**
  * These labels name the adapter that turned a source into a provider-visible
@@ -15,11 +16,15 @@ export type ProviderInputSourceAdapter =
   | 'global_catalogue'
   | 'loop_instruction'
   | 'memory'
+  | 'managed_view'
   // The assistant turn a pressed card button's prepared call stands in for
   // (`prepared-card-call.ts`): written by the agent when it posted the card.
   | 'prepared_action'
   | 'prompt_system'
   | 'secret_redaction'
+  // A message the person sent while the run worked, taken at a boundary
+  // (`run-steering.ts`): admitted like a trigger, and the newest request.
+  | 'steering_message'
   // The turn after a tool batch that carries the images its results named
   // (`tool-images.ts`): tool output on a user turn, never the person.
   | 'tool_images'
@@ -33,6 +38,7 @@ export type ProviderInputFinalization =
 type Coverage = {
   adapter: ProviderInputSourceAdapter
   token: object
+  sourceReceipts?: readonly ContextSourceReceipt[]
 }
 
 const componentCoverage = Symbol('localInferenceProviderInputCoverage')
@@ -73,12 +79,13 @@ export class ProvenancedProviderInput {
 export const coverProviderInputComponent = <Message extends ProviderMessage>(
   message: Message,
   adapter: ProviderInputSourceAdapter,
+  sourceReceipts?: readonly ContextSourceReceipt[],
 ): Message => {
   if (coverageFor(message)) return message
   Object.defineProperty(message, componentCoverage, {
     configurable: false,
     enumerable: false,
-    value: { adapter, token: Object.freeze({}) },
+    value: { adapter, token: Object.freeze({}), sourceReceipts: structuredClone(sourceReceipts) },
     writable: false,
   })
   return message
@@ -95,6 +102,9 @@ const coverageFor = (message: ProviderMessage): Coverage | undefined =>
 export const providerInputAdapterOf = (message: ProviderMessage): ProviderInputSourceAdapter | undefined =>
   coverageFor(message)?.adapter
 
+export const providerInputSourceReceiptsOf = (message: ProviderMessage): readonly ContextSourceReceipt[] | undefined =>
+  coverageFor(message)?.sourceReceipts
+
 /**
  * A pure transformation (redaction or legacy-note normalization) may retain
  * coverage only when its exact input was already covered. It cannot turn an
@@ -105,7 +115,7 @@ export const deriveProviderInputComponent = <Message extends ProviderMessage>(
   message: Message,
   adapter: ProviderInputSourceAdapter,
 ): Message => coverageFor(source)
-  ? coverProviderInputComponent(message, adapter)
+  ? coverProviderInputComponent(message, adapter, coverageFor(source)?.sourceReceipts)
   : message
 
 /**
@@ -118,7 +128,7 @@ export const retainProviderInputComponent = <Message extends ProviderMessage>(
   message: Message,
 ): Message => {
   const coverage = coverageFor(source)
-  return coverage ? coverProviderInputComponent(message, coverage.adapter) : message
+  return coverage ? coverProviderInputComponent(message, coverage.adapter, coverage.sourceReceipts) : message
 }
 
 /** Cover a generated utility prompt at its single construction boundary. */

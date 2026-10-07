@@ -4,6 +4,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { DeepCrmContinuationInput } from '../deepcrm-continuation.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import { createRunDeepWaterBinder } from '../deepwater-run-binder.js'
+import { createRunAttachmentLoader } from '../first-party-attachments.js'
 import { buildMcpToolset, type McpToolPolicy } from '../mcp-toolset.js'
 import { isPersonalAssistantPresenceRun } from '../tool-policy.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -80,6 +81,15 @@ export const buildRunMcpToolset = (
       },
       continuation: deepCrmContinuationOf(payload),
       realtime: deps.realtimeTransport,
+    },
+    firstParty: {
+      loadAttachment: createRunAttachmentLoader(deps.prisma, {
+        consumedSources: context.consumedSources,
+        organizationId: context.channel.organizationId,
+        channelId: context.channel.id,
+        owningTeamId: context.channel.owningTeamId ?? null,
+        actorContext: payload.actorContext,
+      }),
     },
   },
 )

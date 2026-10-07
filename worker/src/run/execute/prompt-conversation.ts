@@ -1,0 +1,305 @@
+import type { PrismaClient } from '@prisma/client'
+import { hashJsonValue } from '@deep/agent'
+import { partitionByDisclosure, resolveRoomSharedMessages, WITHHELD_MESSAGE_PLACEHOLDER,
+  type DisclosureViewer, type FileService, type ProviderImage, type ProviderMessage } from '@nessie/runtime'
+import { createConsumedSourceSink, type BasisScope, type ConsumedSourceSink } from './disclosure-basis.js'
+import { sourceReceiptFromSink } from './context-source-receipt.js'
+import { describeAttachments, loadInlineImages, loadMessageAttachments } from '../message-attachments.js'
+import { loadMessageCardNotes } from '../message-cards.js'
+import { conversationWindowSize } from './conversation-window.js'
+import { conversationTurnLineage } from './private-conversation-lineage.js'
+import type { StoredConversationMessage } from './types.js'
+import { coverProviderInputComponent } from './provenanced-provider-input.js'
+import { redactMessageContent } from '../message-redaction.js'
+import { ticketWorkConversationWhere } from './ticket-work-setup.js'
+
+export const withMessageNotes = (message: StoredConversationMessage): string => {
+  const notes = [message.attachmentNote, message.cardNote].filter(
+    (note): note is string => Boolean(note),
+  )
+  if (notes.length === 0) {
+    return message.content
+  }
+  return message.content.trim()
+    ? `${message.content}\n${notes.join('\n')}`
+    : notes.join('\n')
+}
+
+// A person's turn, carrying any inlined images so a vision-capable model can
+// look at what was posted.
+export const toPersonTurn = (
+  message: StoredConversationMessage,
+  adapter: 'conversation' | 'steering_message',
+): ProviderMessage => coverProviderInputComponent({
+  content: withMessageNotes(message),
+  role: 'user',
+  ...(message.images?.length ? { images: message.images } : {}),
+}, adapter, message.contextSourceReceipts)
+
+/**
+ * The window's turns shared into its room, and who shared each
+ * (`resolveRoomSharedMessages`) — asked only for a viewer who reads the room:
+ * a member of it, or anyone in the organisation for an open room (public, not
+ * a DM, not a system conversation). An autonomous viewer reads no shared post.
+ */
+const roomSharedTurns = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  viewer: DisclosureViewer,
+  turns: ReadonlyArray<{
+    agentId: string | null
+    basisScopes: ReadonlyArray<{ scopeId: string; scopeType: string }>
+    disclosureSources: ReadonlyArray<{ sourceAuthorUserId: string | null; sourceChannelId: string }>
+    id: string
+    thread: { channel: { id: string; systemChannelType: string | null; type: string; visibility: string } }
+  }>,
+): Promise<Map<string, string>> => {
+  const restricted = turns.filter((turn) => turn.basisScopes.length > 0)
+  const channel = restricted[0]?.thread.channel
+  if (!channel || (viewer.kind !== 'user' && viewer.kind !== 'agent')) return new Map()
+  const openRoom = channel.visibility === 'public' && channel.type === 'standard' && !channel.systemChannelType
+  const member = viewer.scopes.some((scope) => scope.scopeType === 'channel' && scope.scopeId === channel.id)
+  if (!openRoom && !member) return new Map()
+  return resolveRoomSharedMessages(prisma, {
+    channelId: channel.id,
+    messages: restricted.map((turn) => ({
+      agentId: turn.agentId,
+      basis: turn.basisScopes,
+      disclosureSources: turn.disclosureSources,
+      messageId: turn.id,
+    })),
+    organizationId,
+  })
+}
+
+export const loadConversation = async (
+  prisma: PrismaClient,
+  input: {
+    organizationId: string
+    // The one FileService chokepoint, so the window's images can be inlined for
+    // a vision-capable model. Omit it and turns still name their attachments.
+    files?: FileService
+    // Reply-thread placement (#233): when set, the window is scoped to that root
+    // message and its replies, so a run answering inside a reply thread sees
+    // that thread's context rather than the whole channel thread.
+    rootMessageId?: string | undefined
+    threadId: string
+    /**
+     * A `ticket.work` run's agent: the window is then only that agent's own
+     * replies and the steer messages people who can edit the board wrote in
+     * the work thread (`ticketWorkConversationWhere`).
+     */
+    ticketWorkAgentId?: string
+    /**
+     * Who this window is being assembled for. Required, not optional: a new
+     * caller must decide rather than silently bypass the predicate. Autonomous
+     * runs pass `{ kind: 'autonomous' }` and see only unrestricted turns.
+     */
+    viewer: DisclosureViewer
+    /**
+     * The run's provenance sink. Admitted turns' bases are unioned into it so a
+     * reply derived from the transcript inherits their restriction.
+     */
+    consumedSources: ConsumedSourceSink
+    /**
+     * Set for a run that reads its room as the room does (`readsRoomHistoryAsRoom`):
+     * what admitting a turn's lineage would add to the run's reply basis
+     * (`addedReplyRestriction`). A turn that would add anything is withheld
+     * like one the viewer cannot read, so the room's own history is never what
+     * restricts such a run's post.
+     */
+    addedRestriction?: (scopes: readonly BasisScope[]) => readonly BasisScope[]
+  },
+): Promise<StoredConversationMessage[]> => {
+  // Exclude internal `system`-role messages (e.g. a PA scheduled kickoff
+  // prompt) so they never leak into the model's conversation window. The
+  // current run still receives its prompt directly via payload.messageId.
+  // A reply thread's window also holds the main-chat message that answered one
+  // of its cards: a typed reply to a waiting card stays where the person wrote
+  // it, and the run that card resumes must still read it.
+  const replyThread = input.rootMessageId
+    ? [{ id: input.rootMessageId }, { rootMessageId: input.rootMessageId }]
+    : []
+  const where = {
+    threadId: input.threadId,
+    deletedAt: null,
+    role: { not: 'system' as const },
+    ...(input.rootMessageId
+      ? { OR: [...replyThread, { agentCardResponses: { some: { message: { OR: replyThread } } } }] }
+      : {}),
+    ...(input.ticketWorkAgentId ? { AND: [ticketWorkConversationWhere(input.ticketWorkAgentId)] } : {}),
+  }
+  // The window's size comes from the conversation's length, so its first
+  // message stays put between advances (`conversation-window.ts`).
+  const total = await prisma.message.count({ where })
+  const messages = await prisma.message.findMany({
+    where,
+    orderBy: { createdAt: 'desc' },
+    select: {
+      id: true,
+      content: true,
+      role: true,
+      agentId: true,
+      metadata: true,
+      onBehalfOfUserId: true,
+      userId: true,
+      // Live agent name — resolved via the FK join at run time, so an agent
+      // rename is always reflected and no stale name is ever baked into the
+      // prompt path.
+      agent: { select: { name: true } },
+      basisScopes: { select: { scopeType: true, scopeId: true } },
+      disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+      thread: {
+        select: {
+          channel: { select: { id: true, systemChannelType: true, type: true, visibility: true } },
+        },
+      },
+    },
+    take: conversationWindowSize(total),
+  })
+
+  const ordered = messages.reverse()
+
+  // Disclosure predicate. A turn the viewer cannot satisfy becomes a fixed
+  // server-authored placeholder rather than vanishing: a silent gap makes the
+  // model invent continuity across a hole it cannot see.
+  const partitioned = partitionByDisclosure(ordered, input.viewer)
+  // A post shared into this room is the room's to read: someone who reads the
+  // room reads it here even when it is beyond their own reach, and its lineage
+  // is admitted as shared into this room, so a reply built on it is the room's
+  // too (`roomShareOf`) while the source behind it stays shut. Only for a
+  // person's own turn: a run no person is live in keeps withholding it below,
+  // so a scheduled post never carries a shared post's source anywhere.
+  const roomShared = input.addedRestriction === undefined
+    ? await roomSharedTurns(prisma, input.organizationId, input.viewer, ordered)
+    : new Map<string, string>()
+  const sharedIntoRoom = (message: (typeof ordered)[number]): boolean => roomShared.has(message.id)
+  const visible = [...partitioned.visible, ...partitioned.withheld.filter(sharedIntoRoom)]
+  const stillWithheld = partitioned.withheld.filter((message) => !sharedIntoRoom(message))
+  // A run reading its room as the room does also withholds what it may read
+  // but the room may not. Every turn here is in the run's own channel, which
+  // its destination implies; a private source elsewhere is what would add.
+  const addsRestriction = (message: (typeof ordered)[number]): boolean =>
+    input.addedRestriction !== undefined && input.addedRestriction([
+      ...message.basisScopes,
+      ...message.disclosureSources.map((source) => ({ scopeId: source.sourceChannelId, scopeType: 'channel' })),
+    ]).length > 0
+  // A shared post is already the room's, so it never counts as adding.
+  const restricting = new Set(visible
+    .filter((message) => !sharedIntoRoom(message) && addsRestriction(message))
+    .map((message) => message.id))
+  const readable = visible.filter((message) => !restricting.has(message.id))
+  const withheldIds = new Set([
+    ...stillWithheld.map((message) => message.id),
+    ...restricting,
+  ])
+
+  // Transitive inheritance. A reply built from the transcript rather than from
+  // retrieval would otherwise compute an empty basis, so "summarise that" would
+  // launder a restricted turn into an unrestricted one in a single turn. Every
+  // admitted turn's basis therefore joins the run's sink, and anything this run
+  // writes inherits it.
+  const turnReceipts = new Map<string, StoredConversationMessage['contextSourceReceipts']>()
+  for (const message of readable) {
+    const lineage = conversationTurnLineage(message, message.thread.channel)
+    const sharedBy = roomShared.get(message.id)
+    const turnSink = createConsumedSourceSink()
+    for (const sink of [input.consumedSources, turnSink]) {
+      sink.recordAdmittedVersion?.({ kind: 'message', id: message.id,
+        version: '1', hash: hashJsonValue(message.content),
+        ...(sharedBy ? { sharedIntoChannelId: message.thread.channel.id, sharedByUserId: sharedBy } : {}),
+      })
+      if (sharedBy) {
+        sink.addRoomSharedTurn(lineage, sharedBy)
+        continue
+      }
+      sink.addAll(lineage.basisScopes)
+      for (const source of lineage.disclosureSources) {
+        sink.addPrivateConversationSource(source)
+      }
+    }
+    turnReceipts.set(message.id, [sourceReceiptFromSink(`conversation-source:${message.id}`, turnSink)])
+  }
+
+  // Attachments and inlined images are loaded only for admitted turns — a
+  // withheld turn must not leak through its images or its attachment inventory.
+  const notesOf = await loadTurnNotes(prisma, {
+    ...(input.files ? { files: input.files } : {}),
+    messageIds: readable.map((message) => message.id),
+    organizationId: input.organizationId,
+  })
+
+  return ordered.map((message) => {
+    if (withheldIds.has(message.id)) {
+      return {
+        content: WITHHELD_MESSAGE_PLACEHOLDER,
+        role: message.role,
+        authorAgentId: null,
+        authorAgentName: null,
+      }
+    }
+    return {
+      content: message.content,
+      id: message.id,
+      contextSourceReceipts: turnReceipts.get(message.id),
+      role: message.role,
+      authorAgentId: message.agentId,
+      authorAgentName: message.agent?.name ?? null,
+      ...notesOf(message.id),
+    }
+  })
+}
+
+/**
+ * What an admitted turn carries beside its text: the inventory of its files,
+ * the live state of a card posted in it, and its pictures for a model that can
+ * look at them. Asked only for turns already admitted.
+ */
+const loadTurnNotes = async (
+  prisma: PrismaClient,
+  input: { files?: FileService; messageIds: string[]; organizationId: string },
+): Promise<(messageId: string) => Pick<StoredConversationMessage, 'attachmentNote' | 'cardNote' | 'images'>> => {
+  const attachments = await loadMessageAttachments(prisma, input.organizationId, input.messageIds)
+  const cardNotes = await loadMessageCardNotes(prisma, input.organizationId, input.messageIds)
+  const images = input.files
+    ? await loadInlineImages(input.files, input.organizationId, input.messageIds, attachments)
+    : new Map<string, ProviderImage[]>()
+  return (messageId) => {
+    const note = describeAttachments(attachments.get(messageId) ?? [])
+    const cardNote = cardNotes.get(messageId)
+    const inlined = images.get(messageId)
+    return {
+      ...(note ? { attachmentNote: note } : {}),
+      ...(cardNote ? { cardNote } : {}),
+      ...(inlined?.length ? { images: inlined } : {}),
+    }
+  }
+}
+
+/**
+ * Messages a person sent while their run worked, rendered as the window renders
+ * a person's turn — files named, a card's state noted, pictures inlined — under
+ * their own provenance, and redacted at the same boundary the prompt is. The
+ * caller has admitted each one's lineage (`run-steering.ts`).
+ */
+export const renderSteeringTurns = async (
+  prisma: PrismaClient,
+  input: {
+    files: FileService
+    messages: ReadonlyArray<{ content: string; id: string }>
+    organizationId: string
+  },
+): Promise<Map<string, ProviderMessage>> => {
+  const notesOf = await loadTurnNotes(prisma, {
+    files: input.files,
+    messageIds: input.messages.map((message) => message.id),
+    organizationId: input.organizationId,
+  })
+  return new Map(input.messages.map((message): [string, ProviderMessage] => [
+    message.id,
+    redactMessageContent(toPersonTurn(
+      { content: message.content, id: message.id, role: 'user', ...notesOf(message.id) },
+      'steering_message',
+    )),
+  ]))
+}

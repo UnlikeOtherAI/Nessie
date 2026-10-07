@@ -15,9 +15,9 @@ test('the public UOA directory URL is never given a cache-buster', () => {
   // drops the tile to initials. Trading a stale picture for no picture is
   // worse than the defect, so this lane is left to max-age revalidation and
   // the active team is routed through the relay instead.
-  const source = readSource('../src/components/primitives/TeamAvatar.tsx')
+  const source = readSource('../src/lib/team-avatar.ts')
   assert.ok(
-    source.includes('? imageUrl ?? relayedUrl ?? null'),
+    source.includes('? imageUrl ?? relayed : relayed ?? imageUrl ?? null'),
     'the public directory URL must be passed through unchanged',
   )
   assert.ok(
@@ -27,18 +27,18 @@ test('the public UOA directory URL is never given a cache-buster', () => {
 })
 
 test('the shell keeps the directory image used by the picker and native chrome', () => {
-  const avatar = readSource('../src/components/primitives/TeamAvatar.tsx')
+  const avatar = readSource('../src/lib/team-avatar.ts')
   const menu = readSource('../src/layouts/admin-shell/TeamMenu.tsx')
   const switcher = readSource('../src/layouts/admin-shell/TeamSwitcher.tsx')
 
   assert.match(
     avatar,
-    /const useDirectoryImage = directoryImageFirst && Boolean\(imageUrl\) && revision === 0/,
+    /const useDirectoryImage = !themeLogo && directoryImageFirst && Boolean\(imageUrl\) && revision === 0/,
   )
-  assert.match(avatar, /const path = useDirectoryImage \? null : teamAvatarPath\(teamId\)/)
+  assert.match(avatar, /const path = enabled && !useDirectoryImage \? teamAvatarPath\(teamId\) : null/)
   assert.equal(
     switcher.match(/directoryImageFirst/g)?.length,
-    2,
+    3,
     'desktop and mobile-web selected identities must keep the directory image',
   )
   assert.equal(

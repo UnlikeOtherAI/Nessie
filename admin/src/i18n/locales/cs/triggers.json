@@ -675,7 +675,9 @@
         "merged": "ticket byl sloučen",
         "mover_lost_access": "osoba, která ticket přesunula, ztratila přístup",
         "trigger_disabled": "spouštěč byl vypnut",
-        "identity_unverifiable": "identitu nebylo možné ověřit"
+        "identity_unverifiable": "identitu nebylo možné ověřit",
+        "goal_completed": "výslovný cíl byl splněn",
+        "goal_stopped": "člověk zastavil cíl"
       },
       "headline": "{{agent}} · {{status}} · zahájeno {{time}}",
       "limitRemedy": "Chcete-li pokračovat, přesuňte ticket mimo sloupec pro zahájení práce a zpět.",

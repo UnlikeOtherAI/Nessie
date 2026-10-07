@@ -1,4 +1,4 @@
-import type { MemoryCardSlot, MemoryKind } from '@nessie/schemas'
+import { emailAddressPattern, httpUrlPattern, type MemoryCardSlot, type MemoryKind } from '@nessie/schemas'
 
 import type { ThoughtMemoryCategory, ThoughtMemoryType } from './capture.js'
 
@@ -71,8 +71,8 @@ export const teamShareableText = (candidate: ClassifiedCandidate): string | null
   return candidate.generalised?.trim() ? candidate.generalised.trim() : null
 }
 
-const EMAIL = /[^\s@<>()]+@[^\s@<>()]+\.[^\s@<>()]+/gu
-const URL = /https?:\/\/[^\s<>()]+/giu
+const EMAIL = emailAddressPattern()
+const URL = httpUrlPattern()
 const NUMBER = /\d[\d.,]*/gu
 const WORD = /[\p{L}\p{N}][\p{L}\p{N}_-]*/gu
 const CAPITALISED = /^(\p{Lu}[\p{Ll}\p{Lu}]+|\p{Lu}{2,})$/u

@@ -8,8 +8,10 @@ import {
   requireSubscriptionAdapter,
   looksLikeSubscriptionProviderColumn,
 } from '@nessie/model-subscriptions'
+import { isHostingRegionAllowed } from '@nessie/schemas'
 import {
   isModelPairDisabled,
+  loadAllowedHostingRegions,
   loadDisabledModelPairs,
   loadDisabledTeamModelPairs,
 } from './inference-model-availability.js'
@@ -85,6 +87,7 @@ export const AGENT_MODEL_SELECTION_ERROR_CODES = {
   UNKNOWN_PROVIDER: 'AGENT_MODEL_SUBSCRIPTION_UNKNOWN_PROVIDER',
   DISABLED: 'AGENT_MODEL_DISABLED_FOR_ORGANIZATION',
   TEAM_DISABLED: 'AGENT_MODEL_DISABLED_FOR_TEAM',
+  REGION_BLOCKED: 'AGENT_MODEL_HOSTING_REGION_BLOCKED',
 } as const
 
 /**
@@ -126,6 +129,17 @@ const assertPairEnabled = async (
           + 'A team administrator can turn it back on under Admin › AI models, in this team\'s scope.',
       )
     }
+  }
+  // The scope's hosting regions switch off every model hosted where the rule
+  // says no — the ones Ledger adds tomorrow included — so the check is on the
+  // host, not on an exception list.
+  const regions = await loadAllowedHostingRegions(prisma, input.organizationId, input.teamId)
+  if (!isHostingRegionAllowed(regions, input.provider)) {
+    throw new AgentModelSelectionError(
+      AGENT_MODEL_SELECTION_ERROR_CODES.REGION_BLOCKED,
+      'Models hosted in that region are not allowed here. '
+        + 'An organisation owner or admin chooses the regions under Admin › AI models.',
+    )
   }
 }
 

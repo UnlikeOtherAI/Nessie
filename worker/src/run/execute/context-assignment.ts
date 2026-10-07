@@ -1,0 +1,107 @@
+import { admitContextBlock, hashContextContent, hashJsonValue, type ContextBlock, type ContextScope } from '@deep/agent'
+import { loadGoalAssignment, loadInheritedGoalAssignment } from '@nessie/team-admin'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { admitContextPredecessor } from './context-predecessor-admission.js'
+import { goalRevisionReceipt } from './context-goal-archive.js'
+import { authorizeContextSources } from './context-source-authority.js'
+import { receiptsForContextBlocks } from './context-source-dependencies.js'
+import { ContextDurabilityError, readContextView, type ContextSourceReceipt, type StoredContextView } from './context-state-store.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
+
+export const runContextScope = (payload: RunExecuteJobPayload, context: RunContext): ContextScope => {
+  const userId = payload.actorContext.actionContext.effectiveUserId
+    ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : undefined)
+  return { principal: userId ? `user:${userId}`
+    : `${payload.actorContext.actor.actorType}:${payload.actorContext.actor.actorId}`,
+  team: context.channel.owningTeamId ?? context.channel.teamId, work: context.run.id }
+}
+
+/** Recheck the actual owner and each active admitted revision at every inference boundary. */
+export const readRunGoalAssignment = async (deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload, context: RunContext, expectedRevision?: number) => {
+  if (!context.run.goalOwnerId && context.run.goalBudgetRootRunId) {
+    const root = await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.goalBudgetRootRunId },
+      select: { goalOwnerKind: true, goalOwnerId: true } })
+    // A shared technical envelope does not activate Goal mode or create owner authority.
+    if (!root.goalOwnerKind && !root.goalOwnerId) return null
+    return loadInheritedGoalAssignment(deps.prisma, payload.actorContext, context.run.id, expectedRevision)
+  }
+  const binding = context.run
+  const { goalOwnerKind, goalOwnerId, goalRevision } = binding
+  if (!goalOwnerKind && !goalOwnerId) return null
+  if (!goalOwnerId || (goalOwnerKind !== 'outcome_job' && goalOwnerKind !== 'ticket_work')) {
+    throw new ContextDurabilityError('Goal assignment owner mapping is incomplete')
+  }
+  return loadGoalAssignment(deps.prisma, payload.actorContext,
+    { kind: goalOwnerKind, id: goalOwnerId }, expectedRevision
+      ?? (context.run.goalOwnerId ? goalRevision ?? undefined : undefined))
+}
+
+export const goalContextBlocks = (assignment: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>>,
+  scope: ContextScope): ContextBlock[] => assignment.admittedBlocks.map(block => {
+  if (hashContextContent(block.bytes) !== block.sha256) throw new ContextDurabilityError('Assignment bytes changed')
+  return admitContextBlock({ id: `assignment:${assignment.owner.kind}:${assignment.owner.id}:${block.revision}`,
+    kind: block.revision === 1 ? 'assignment' : 'amendment', retention: 'protected', trust: 'user', scope,
+    sources: [goalRevisionReceipt(assignment.owner, block).source], messages: [{ role: 'user', content: block.bytes }] })
+})
+
+/** One selection policy for continuation admission and inherited assignment assembly. */
+export const carriedRunContextBlocks = (view: StoredContextView, keepWorking: boolean): ContextBlock[] =>
+  view.manifest.blocks.filter(block => ['request', 'assignment', 'amendment'].includes(block.kind)
+    || keepWorking && block.retention !== 'protected' && block.retention !== 'archived')
+
+/** The child keeps actual identity and rechecks sources; parent snapshots grant nothing. */
+export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload, context: RunContext,
+  activeGoal?: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>> | null) => {
+  const delegation = context.run.delegationInvocationId ? await deps.prisma.agentDelegation.findFirstOrThrow({
+    where: { id: context.run.delegationInvocationId, targetAgentId: context.agent.id,
+      organizationId: context.channel.organizationId }, select: { parentRunId: true } }) : null
+  const parentId = context.run.continuationOfRunId ?? context.run.restartOfRunId ?? delegation?.parentRunId
+  if (!parentId || parentId === context.run.id) return null
+  const inherited = await readContextView(deps.prisma, parentId)
+  if (!inherited) throw new ContextDurabilityError('Required parent assignment manifest is unavailable')
+  const scope = runContextScope(payload, context)
+  await admitContextPredecessor({ prisma: deps.prisma, sourceRunId: parentId,
+    successorRunId: context.run.id, scope, view: inherited })
+  const keepWorking = !!(context.run.continuationOfRunId || context.run.restartOfRunId)
+  const activeGoalIds = activeGoal ? new Set(goalContextBlocks(activeGoal, scope).map(block => block.id)) : null
+  const blocks = carriedRunContextBlocks(inherited, keepWorking)
+    // Reconcile only in this new physical manifest. Earlier protected revisions
+    // remain immutable in the owner archive and their source run's evidence.
+    .filter(block => !activeGoalIds || !block.id.startsWith('assignment:') || activeGoalIds.has(block.id))
+    .map(block => ({ ...structuredClone(block), scope, evidenceRef: undefined,
+      sources: receiptsForContextBlocks(inherited, [block]).map(receipt => receipt.source) }))
+  const sourceReceipts = receiptsForContextBlocks(inherited, blocks)
+  await authorizeContextSources(deps, payload, context, sourceReceipts)
+  return { blocks, sourceReceipts }
+}
+
+/** Frozen admitted source instructions, not a reload of mutable agent/document settings. */
+export const goalAttachedInstructionContext = async (deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload, context: RunContext,
+  assignment: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>>, scope: ContextScope) => {
+  const blocks: ContextBlock[] = []
+  const receipts = new Map<string, ContextSourceReceipt>()
+  const runIds = new Set(assignment.admittedBlocks.map(block => block.sourceLineage.sourceRunId).filter(Boolean))
+  for (const runId of runIds) {
+    const source = await readContextView(deps.prisma, runId!)
+    if (!source) throw new ContextDurabilityError('The assignment’s admitted source instructions are unavailable')
+    if (source.manifest.scope.team !== scope.team || source.manifest.scope.principal !== scope.principal) {
+      throw new ContextDurabilityError('Assignment instruction source belongs to another selected team or actor')
+    }
+    const prefix = `assignment-instructions:${assignment.owner.id}:${runId}:`
+    const frozen = source.manifest.blocks.filter(block => block.id.startsWith(prefix))
+    const originals = source.manifest.blocks.filter(block => block.kind === 'instructions'
+      && block.retention === 'protected' && !block.id.startsWith('assignment-instructions:'))
+    const selected = frozen.length ? frozen : originals
+    const attachedReceipts = receiptsForContextBlocks(source, selected)
+    await authorizeContextSources(deps, payload, context, attachedReceipts)
+    for (const receipt of attachedReceipts) receipts.set(hashJsonValue(receipt), receipt)
+    for (const block of selected) {
+      blocks.push({ ...structuredClone(block), scope, evidenceRef: undefined,
+        id: frozen.length ? block.id : `${prefix}${block.id}` })
+    }
+  }
+  return { blocks, sourceReceipts: [...receipts.values()] }
+}

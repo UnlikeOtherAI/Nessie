@@ -13,7 +13,7 @@ import { ExecutorCapabilityDescriptorSchema, IMPLEMENTED_EXECUTOR_OPERATION_KEYS
 import { claimOutcomeJobAccessContinuation, isProjectAccessibleToUser,
   OutcomeJobError, requireOutcomeJob } from '@nessie/team-admin'
 import { canUserReadRunBasis } from './run-disclosure.js'
-import { resumeSuspendedRun } from './run-resume-core.js'
+import { resumeSuspendedRun } from '@nessie/team-admin'
 
 type Db = Prisma.TransactionClient
 

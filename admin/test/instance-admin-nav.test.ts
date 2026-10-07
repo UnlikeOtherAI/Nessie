@@ -60,6 +60,14 @@ test('Announcements is visible to the instance super-admin only', () => {
   assert.equal(isAdminNavItemVisible(announcements, viewer({ isSuperAdmin: true })), true)
 })
 
+test('Default model levels is the installation\'s, so only its operator sees it', () => {
+  const levels = navItem('/admin/advanced/model-levels')
+  assert.equal(isAdminNavItemVisible(levels, viewer()), false)
+  assert.equal(isAdminNavItemVisible(levels, viewer({ isOwner: true })), false)
+  assert.equal(isAdminNavItemVisible(levels, viewer({ canManageOrganization: true, isAdmin: true })), false)
+  assert.equal(isAdminNavItemVisible(levels, viewer({ isSuperAdmin: true })), true)
+})
+
 test('organisation controls stay owner-scoped while private metering is instance-only', () => {
   for (const path of [
     '/admin/usage',
@@ -78,7 +86,10 @@ test('organisation controls stay owner-scoped while private metering is instance
       `${path} is organisation-scoped, so superAdmin alone must not open it`,
     )
   }
-  for (const path of ['/admin/advanced/pricing', '/admin/advanced/telemetry']) {
+  // Reviewing public Agent Store submissions is the instance's, like pricing and telemetry.
+  for (const path of [
+    '/admin/advanced/pricing', '/admin/advanced/telemetry', '/admin/advanced/agent-store-review',
+  ]) {
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })), false, path)
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isSuperAdmin: true })), true, path)
   }
@@ -91,9 +102,11 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
       ['/admin/advanced/tools', 'Tool registry'],
       ['/admin/advanced/access-rules', 'Access rules'],
       ['/admin/advanced/pricing', 'Model pricing'],
+      ['/admin/advanced/model-levels', 'Default model levels'],
       ['/admin/advanced/telemetry', 'Telemetry'],
       ['/admin/advanced/announcements', 'Announcements'],
       ['/admin/advanced/health', 'System health'],
+      ['/admin/advanced/agent-store-review', 'Agent Store review'],
       ['/admin/advanced/push', 'Mobile push setup'],
       ['/admin/advanced/debug', 'Session debug'],
     ],

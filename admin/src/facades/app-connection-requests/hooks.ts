@@ -19,10 +19,6 @@ export const useAppConnectionRequestCard = (requestId: string | undefined) => {
     // Each pointer resolves a private consent decision. Another request's card
     // must never provide its app choice or actions while this one is loading.
     placeholderData: undefined,
-    // The OAuth callback can return through another browser or a native system
-    // session, where there is no shared popup event. The request remains the
-    // source of truth; this is only a bounded re-read while it is connecting.
-    refetchInterval: (query) => query.state.data?.status === 'connecting' ? 2_000 : false,
   })
 }
 
@@ -52,6 +48,46 @@ export const useAppConnectionRecoveryAction = () => {
     mutationFn: (input: { requestId: string; action: 'resume' | 'secret'; secret?: string }) =>
       apiClient.post(`/api/agent-app-connection-requests/${input.requestId}/${input.action}`,
         input.action === 'secret' ? { secret: input.secret } : {}),
+    onSettled: (_result, _error, input) => {
+      void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.card(input.requestId) })
+    },
+  })
+}
+
+/**
+ * A person's own API client for an app that needs one. The secret travels
+ * from the masked form to the sealed store in this one request; `gcTime: 0`
+ * and the caller's `reset()` keep it out of the mutation cache afterwards.
+ * Saving the client starts the sign-in, so the answer is Begin's.
+ */
+export const useSubmitAppConnectionClient = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    gcTime: 0,
+    mutationFn: (input: { clientId: string; clientSecret: string; requestId: string }) =>
+      apiClient.post<BeginAppConnectionRequestResponse>(
+        `/api/agent-app-connection-requests/${input.requestId}/client`,
+        { clientId: input.clientId, clientSecret: input.clientSecret },
+      ),
+    // The card says what went wrong beside the form.
+    onError: () => undefined,
+    onSettled: (_result, _error, input) => {
+      void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.card(input.requestId) })
+    },
+  })
+}
+
+/** Which of the authorised organisations the connection works in. */
+export const useChooseAppConnectionResource = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { requestId: string; resourceId: string }) =>
+      apiClient.post(`/api/agent-app-connection-requests/${input.requestId}/resource`, {
+        resourceId: input.resourceId,
+      }),
+    onError: () => undefined,
     onSettled: (_result, _error, input) => {
       void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.card(input.requestId) })
     },

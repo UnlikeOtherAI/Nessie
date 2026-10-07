@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { ModelTier } from '@nessie/schemas'
 
 import {
+  ALL_HOSTING_REGIONS,
   isModelPairSelectableAtScope,
   modelPairKey,
 } from '../src/inference-model-availability.js'
@@ -55,6 +56,8 @@ test('moving an unavailable pair to another level is a change, and is refused', 
 
 test('a pair is selectable only when neither the organisation nor the team switched it off', () => {
   const disabled = {
+    // Every hosting region allowed: this case is about the two exception lists.
+    hostingRegions: ALL_HOSTING_REGIONS,
     organization: new Set([modelPairKey('anthropic', 'claude-opus')]),
     team: new Set([modelPairKey('ledger-openai', 'gpt-5-mini')]),
   }
@@ -63,7 +66,9 @@ test('a pair is selectable only when neither the organisation nor the team switc
   assert.equal(isModelPairSelectableAtScope(disabled, 'ledger-openai', 'gpt-5-nano'), true)
 })
 
+/** No installation row, so these cases read the organisation-and-team walk alone. */
 const settingRows = (rows: Array<{ locked?: boolean; scope: string; value: unknown }>) => ({
+  installationSetting: { findUnique: async () => null },
   scopedSetting: {
     findMany: async () => rows.map((row, index) => ({
       key: 'inference.modelTiers',
@@ -75,17 +80,22 @@ const settingRows = (rows: Array<{ locked?: boolean; scope: string; value: unkno
   },
 })
 
-test('the effective ladder is off when nothing is set or it is switched off', async () => {
+/** No installation, so no conversion: nothing asks for a price. */
+const noPrices = async () => assert.fail('no price is read without an installation')
+
+const unestimated = (tiers: ModelTier[]) => tiers.map((entry) => ({ ...entry, estimate: null }))
+
+test('the effective ladder is off when nothing is set, and switched off keeps the ladder for Simple setup', async () => {
   assert.deepEqual(
-    await resolveEffectiveModelTiers(settingRows([]) as never, { organizationId: 'org', teamId: null }),
-    { enabled: false, tiers: [] },
+    await resolveEffectiveModelTiers(settingRows([]) as never, { organizationId: 'org', teamId: null }, noPrices),
+    { enabled: false, ladder: [], referenceCredits: null, tiers: [] },
   )
   assert.deepEqual(
     await resolveEffectiveModelTiers(settingRows([{
       scope: 'organization',
       value: { enabled: false, tiers: [tier(1, 'gpt-5-nano')] },
-    }]) as never, { organizationId: 'org', teamId: null }),
-    { enabled: false, tiers: [] },
+    }]) as never, { organizationId: 'org', teamId: null }, noPrices),
+    { enabled: false, ladder: unestimated([tier(1, 'gpt-5-nano')]), referenceCredits: null, tiers: [] },
   )
 })
 
@@ -96,9 +106,11 @@ test('the effective ladder is the team’s own, sorted by level, and never filte
       scope: 'team',
       value: { enabled: true, tiers: [tier(3, 'withdrawn-model'), tier(1, 'gpt-5-mini')] },
     },
-  ]) as never, { organizationId: 'org', teamId: 'team-1' })
+  ]) as never, { organizationId: 'org', teamId: 'team-1' }, noPrices)
   assert.deepEqual(effective, {
     enabled: true,
+    ladder: unestimated([tier(1, 'gpt-5-mini'), tier(3, 'withdrawn-model')]),
+    referenceCredits: null,
     tiers: [tier(1, 'gpt-5-mini'), tier(3, 'withdrawn-model')],
   })
 })

@@ -131,5 +131,25 @@ export const AgentCardSecretDestinationSchema = z
           })
         }
       }),
+    /**
+     * A password for one page in the agent's own browser. The value is sealed
+     * at the press and entered by the worker into a password field on this
+     * origin; no model ever holds it. Written only by `browser_secret_request`
+     * through the card door — `card_post` refuses it, so a model-authored card
+     * can never name an origin
+     * (docs/plans/2026-10-05-finance-agent/handoff-and-secure-entry.md).
+     */
+    z
+      .object({
+        kind: z.literal('browser_field'),
+        agentBrowserId: z.string().uuid(),
+        /** Scheme, host and port of the page, as the worker read it. */
+        origin: z
+          .string()
+          .url()
+          .max(300)
+          .refine((value) => value.startsWith('https://'), 'A secure entry needs an https page.'),
+      })
+      .strict(),
   ])
 export type AgentCardSecretDestination = z.infer<typeof AgentCardSecretDestinationSchema>

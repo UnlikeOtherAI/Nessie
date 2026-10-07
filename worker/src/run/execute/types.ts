@@ -83,6 +83,12 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  assertContextSources?: () => Promise<void>
+  archiveProviderRequest?: (input: { body: string; model: string; protocol: 'jev_evaluate';
+    requestId: string }) => Promise<string>
+  admitProviderContext?: (messages: import('@nessie/runtime').ProviderMessage[]) => Promise<import('@nessie/runtime').ProviderMessage[]>
+  workerModelSnapshot?: import("@nessie/schemas").WorkerModelSnapshot
+  workerAssignment?: import('@nessie/schemas').GenericWorkerAssignment
   agent: {
     agentKind: 'personal_assistant' | 'shared'
     systemManaged?: boolean
@@ -221,6 +227,13 @@ export type RunContext = {
   ticketWorkScope?: import('./ticket-work-standing-gate.js').TicketWorkScope
   run: {
     id: string
+    goalBudgetRootRunId?: string | null
+    goalOwnerKind?: string | null
+    goalOwnerId?: string | null
+    goalRevision?: number | null
+    contextStrategy?: import("@nessie/schemas").AgentContextStrategy
+    contextPolicyRevision?: string | null
+    contextViewRevision?: number
     outcomeJobId?: string | null
     outcomeProfileRevisionId?: string | null
     outcomeModelProvider?: string | null
@@ -300,6 +313,8 @@ export type ReplyPlacement = {
 }
 
 export type StoredConversationMessage = {
+  /** Exact turn lineage admitted by the conversation adapter; never serialized to a provider. */
+  contextSourceReceipts?: import('./context-state-store.js').ContextSourceReceipt[]
   content: string
   role: 'assistant' | 'system' | 'user'
   /**

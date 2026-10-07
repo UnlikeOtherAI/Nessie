@@ -353,6 +353,7 @@ export const streamDesignerChat = async (
         formState: input.formState,
         organizationId: usageContext.actorContext.tenant.organizationId,
         ...(input.pageContext ? { pageContext: input.pageContext } : {}),
+        ...(input.quickSetup ? { quickSetup: true } : {}),
         webSearchAvailable: isWebSearchConfigured(
           usageContext.ledgerIdentity,
         ),

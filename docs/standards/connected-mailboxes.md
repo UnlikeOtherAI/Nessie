@@ -147,6 +147,21 @@ the named monitor's unresolved authorization failure.
   the agent's own hosted mailbox and takes no handle at all. An agent holding
   two of them must never have an ambiguous send path, which is why they are
   three families rather than one with a mode.
+- **A connected mailbox's attachments are named, not saved.** `mailbox_read`
+  lists each attachment by name, type and size, and there is no
+  `mailbox_attachment_save` beside Gmail's `gmail_attachment_save`
+  ([google-workspace.md](google-workspace.md)), because the IMAP path cannot
+  fetch a part without new protocol work: `MailboxMessage.attachments` carries
+  no part reference to pass back; `ImapSession.fetchBodySection` fetches from
+  offset 0 only (`<0.n>`), under the per-command response ceiling
+  (`MAX_COMMAND_RESPONSE_BYTES`, 2,000,000 bytes) and the connected session's
+  literal buffer (`MAX_CONNECTED_IMAP_LITERAL_BYTES`, 1,000,000 bytes), so a
+  part over about 1 MB as sent cannot be read; and the transfer-encoding
+  decoder is private to `mailbox-client.ts`. Saving one needs a part reference
+  in `mailbox_read`, a chunked `<offset.length>` partial fetch in
+  `@nessie/agent-mail` and an exported decoder; a saved file would then follow
+  [file storage](file-storage.md) like any other, owned by the person the run
+  acts for and stamped with the mailbox's scope.
 - **One list, one page, two homes.** A mailbox is a row of the one accounts
   list (`GET /api/accounts`, [accounts](accounts.md)): personal ones on
   `/settings/accounts` (Mail and calendar), shared ones on `/admin/connections`

@@ -1,3 +1,5 @@
+import { runSpawnSubtaskTool } from '../subtask-tools.js'
+import { runWorkerReportTool } from '../generic-worker-result.js'
 import { z } from 'zod'
 import {
   assertAgentSpecialistInvocation, assertOutcomeJobSpecialistInvocation,
@@ -125,4 +127,15 @@ export const runAgentSpecialistStatusTool = async (
     toolName: 'agent_specialist_status', inputSummary: args.invocationId ?? 'roster and ongoing assignments',
     outputPreview: lines.join('\n'),
   }
+}
+
+/** All durable delegation tools share one dispatch seam; identities remain distinct in admission. */
+export const dispatchDelegationTool = (
+  toolName: string, context: BuiltinToolRuntimeContext, args: Record<string, unknown>,
+): (() => Promise<ToolExecutionResult>) | null => {
+  if (toolName === 'spawn_subtask') return () => runSpawnSubtaskTool(context, args)
+  if (toolName === 'worker_report') return () => runWorkerReportTool(context, args)
+  if (toolName === 'agent_specialist_delegate') return () => runAgentSpecialistDelegateTool(context, args)
+  if (toolName === 'agent_specialist_status') return () => runAgentSpecialistStatusTool(context, args)
+  return null
 }

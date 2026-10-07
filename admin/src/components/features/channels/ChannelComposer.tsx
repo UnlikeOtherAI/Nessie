@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS, RunCreditLimitSchema } from '@nessie/schemas'
-import { faPaperclip } from '@fortawesome/free-solid-svg-icons'
+import { faBullseye, faPaperclip } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   MentionInput,
@@ -25,6 +25,7 @@ import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-dictation-state'
 
 interface ChannelComposerProps {
+  canSetGoal?: boolean
   creditCap?: string
   canSetCreditCap?: boolean
   onCreditCapChange?: (value: string) => void
@@ -64,6 +65,7 @@ interface ChannelComposerProps {
 }
 
 export const ChannelComposer = ({
+  canSetGoal = false,
   creditCap = '',
   canSetCreditCap = false,
   onCreditCapChange,
@@ -259,6 +261,10 @@ export const ChannelComposer = ({
             >
               #
             </button>
+            {canSetGoal ? <button className={toolbarButtonClass} disabled={!canSend || composerLocked} type="button"
+              data-testid="set-goal" onClick={() => onSubmitText(t('composer.goalRequest', { objective: message }),
+                mentionRef.current?.getAgentMentions() ?? [])}
+              title={t('composer.setGoal')} aria-label={t('composer.setGoal')}><FontAwesomeIcon icon={faBullseye} aria-hidden /></button> : null}
             {researchButton ? (
               <button
                 aria-label={researchButton.title}

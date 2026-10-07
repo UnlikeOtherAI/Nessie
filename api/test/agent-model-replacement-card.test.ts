@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { ModelConfigSchema } from '@nessie/config'
+
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, WsScope } from '@nessie/schemas'
 import Fastify from 'fastify'
@@ -103,7 +105,9 @@ const press = async (
   const app = Fastify()
   registerAgentCardRoutes(app, {
     buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
-    config: { model: { apiKey: "test", baseUrl: "https://example.test" } },
+    config: { model: ModelConfigSchema.parse({
+      provider: 'openai', apiKey: 'test', baseUrl: 'https://example.test',
+    }) },
     subscriptionSecrets: secrets,
     dashboardCredentials: {},
     mcpSecretStore: {},

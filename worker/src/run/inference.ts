@@ -3,6 +3,7 @@ import type { ModelConfig } from '@nessie/config'
 import {
   attributionFromActorContext,
   recordInferenceUsage,
+  resolveDirectModelSelection,
   type ProviderMessage,
   type JsonObjectResponseFormat,
   type ToolSchemaDescriptor,
@@ -16,13 +17,10 @@ import type {
   RouteStage,
   RoutingMode,
 } from '@nessie/schemas'
-import {
-  resolveModelName,
-  resolveRuntimeProvider,
-  type StageSubscriptionBinding,
-} from './inference-provider.js'
+import type { StageSubscriptionBinding } from './inference-provider.js'
 import type { ProviderRequestHeadersResolver } from './inference-identity.js'
 import { executeStage, type PrepareProviderMessages } from './inference-stage.js'
+import type { InferenceOutputCapacity } from './inference-output-capacity.js'
 
 export { resolveStageApiKey } from './inference-provider.js'
 export { buildPromptCacheKey } from './inference-stage.js'
@@ -41,6 +39,7 @@ type RunInferenceGraphInput = {
   baseMessages: ProviderMessage[]
   modelConfig: ModelConfig
   maxOutputTokensOverride?: number
+  admittedOutputCapacity?: InferenceOutputCapacity
   onInferenceAttempt?: (attempt: { invocationId: string }) => void
   onToolCallDelta?: (event: {
     id: string
@@ -110,20 +109,7 @@ export const buildDirectRoute = (
   // `/v1/meta`, not `/v1/openai`. An agent's explicit selection still wins over
   // both. `resolveRuntimeProvider` returns null for such a key and the stage
   // falls back to the generic OpenAI-compatible connector.
-  const providerKey =
-    input.provider?.trim() || modelConfig.serviceId || modelConfig.provider
-  const runtimeProvider = resolveRuntimeProvider(providerKey)
-  const model =
-    runtimeProvider
-    && runtimeProvider !== 'openai-compatible'
-    && runtimeProvider !== 'codex-subscription'
-    && runtimeProvider !== 'grok-subscription'
-      ? resolveModelName(runtimeProvider, input.model ?? modelConfig.modelName)
-      : input.model?.trim() || modelConfig.modelName
-
-  if (!model) {
-    throw new Error(`Direct route ${providerKey} is missing a model`)
-  }
+  const { model, provider: providerKey } = resolveDirectModelSelection(input, modelConfig)
 
   return {
     mode: 'single',
@@ -148,6 +134,7 @@ const executeSingleMode = async (
     baseMessages: ProviderMessage[]
     modelConfig: ModelConfig
     maxOutputTokensOverride?: number
+    admittedOutputCapacity?: InferenceOutputCapacity
     onInferenceAttempt?: (attempt: { invocationId: string }) => void
     onToolCallDelta?: (event: {
       id: string
@@ -194,6 +181,7 @@ const executeSingleMode = async (
     emitBufferedOutput: !input.route.streamLive,
     mode: input.route.mode,
     maxOutputTokensOverride: input.maxOutputTokensOverride,
+    admittedOutputCapacity: input.admittedOutputCapacity,
     modelConfig: input.modelConfig,
     onInferenceAttempt: input.onInferenceAttempt,
     onToolCallDelta: input.onToolCallDelta,
@@ -265,6 +253,7 @@ export const runInferenceGraph = async (
     ...(input.allowEmptySuccess ? { allowEmptySuccess: true } : {}),
     baseMessages: input.baseMessages,
     maxOutputTokensOverride: input.maxOutputTokensOverride,
+    admittedOutputCapacity: input.admittedOutputCapacity,
     modelConfig: input.modelConfig,
     onInferenceAttempt: input.onInferenceAttempt,
     onToolCallDelta: input.onToolCallDelta,

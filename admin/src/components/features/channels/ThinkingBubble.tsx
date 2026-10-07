@@ -6,7 +6,7 @@ import {
   type PendingStreamMessage,
 } from '../../../facades/threads/thinking'
 import { AgentAvatar } from '../../shared/AgentAvatar'
-import { RunStopButton } from '../../shared/RunStopButton'
+import { RunPauseButton, RunStopButton } from '../../shared/RunStopButton'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 
 // The ticker is lossy: only this many trailing lines stay in the DOM, and the
@@ -132,7 +132,8 @@ export const ThinkingBubble = ({
         </div>
         {ticker}
       </div>
-      <div className={compact ? 'pr-1' : oneLine ? 'pr-1.5' : 'pr-1.5 pt-1.5'}>
+      <div className={`flex items-center ${compact ? 'pr-1' : oneLine ? 'pr-1.5' : 'pr-1.5 pt-1.5'}`}>
+        <RunPauseButton agentName={agentName} runId={entry.runId} />
         <RunStopButton agentName={agentName} runId={entry.runId} />
       </div>
     </div>

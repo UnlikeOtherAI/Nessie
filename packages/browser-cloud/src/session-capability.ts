@@ -51,9 +51,10 @@ export const sealConnectCapability = (
  * to explain which of them happened. The connect URL is the browser's, shared
  * by every owner; the gate is the owner's own.
  */
-export const loadSessionCapability = async (
+const loadCapability = async (
   prisma: Pick<PrismaClient, 'cloudBrowserSession'>,
   input: { sessionId: string; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput; now?: Date },
+  releaseOnly = false,
 ): Promise<PersistedSessionCapability | null> => {
   const row = await prisma.cloudBrowserSession.findFirst({
     where: { id: input.sessionId, status: 'active', browser: { status: 'active' } },
@@ -66,7 +67,7 @@ export const loadSessionCapability = async (
   const ciphertext = row?.browser.connectCapabilityCiphertext
   if (!row || !ciphertext) return null
   const now = (input.now ?? new Date()).getTime()
-  if (row.expiresAt.getTime() <= now || row.browser.expiresAt.getTime() <= now) return null
+  if (!releaseOnly && (row.expiresAt.getTime() <= now || row.browser.expiresAt.getTime() <= now)) return null
   try {
     return {
       connectUrl: openSecret(
@@ -82,6 +83,18 @@ export const loadSessionCapability = async (
     return null
   }
 }
+
+/** Live-driving lookup never opens an expired capability. */
+export const loadSessionCapability = (
+  prisma: Pick<PrismaClient, 'cloudBrowserSession'>,
+  input: { sessionId: string; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput; now?: Date },
+): Promise<PersistedSessionCapability | null> => loadCapability(prisma, input)
+
+/** Release only: capture an expired owner's last tabs before stopping it. */
+export const loadSessionReleaseCapability = (
+  prisma: Pick<PrismaClient, 'cloudBrowserSession'>,
+  input: { sessionId: string; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput },
+): Promise<PersistedSessionCapability | null> => loadCapability(prisma, input, true)
 
 /**
  * Write the gate back after it changed in the driving worker. Scoped to

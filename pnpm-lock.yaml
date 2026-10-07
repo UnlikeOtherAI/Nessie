@@ -322,6 +322,9 @@ importers:
       '@nessie/worker':
         specifier: workspace:*
         version: link:../worker
+      '@nessie/xero-connect':
+        specifier: workspace:*
+        version: link:../packages/xero-connect
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
@@ -349,6 +352,9 @@ importers:
       pg:
         specifier: ^8.16.3
         version: 8.20.0
+      pngjs:
+        specifier: 7.0.0
+        version: 7.0.0
       saxes:
         specifier: 6.0.0
         version: 6.0.0
@@ -368,6 +374,9 @@ importers:
       '@types/pg':
         specifier: ^8.15.5
         version: 8.20.0
+      '@types/pngjs':
+        specifier: 6.0.5
+        version: 6.0.5
       nodemon:
         specifier: ^3.1.14
         version: 3.1.14
@@ -452,6 +461,9 @@ importers:
 
   mobile:
     dependencies:
+      '@nessie/schemas':
+        specifier: workspace:*
+        version: link:../packages/schemas
       '@nessie/screen-bar':
         specifier: workspace:*
         version: link:../packages/screen-bar
@@ -964,6 +976,9 @@ importers:
       '@nessie/team-admin':
         specifier: workspace:*
         version: link:../team-admin
+      '@nessie/xero-connect':
+        specifier: workspace:*
+        version: link:../xero-connect
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
@@ -1211,6 +1226,9 @@ importers:
       jmespath:
         specifier: ^0.16.0
         version: 0.16.0
+      tldts:
+        specifier: ^7.4.11
+        version: 7.4.11
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -1218,6 +1236,22 @@ importers:
       '@types/jmespath':
         specifier: ^0.15.2
         version: 0.15.2
+      '@types/node':
+        specifier: ^20.19.24
+        version: 20.19.39
+
+  packages/xero-connect:
+    dependencies:
+      '@nessie/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+      '@nessie/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+    devDependencies:
       '@types/node':
         specifier: ^20.19.24
         version: 20.19.39
@@ -1274,8 +1308,8 @@ importers:
   worker:
     dependencies:
       '@deep/agent':
-        specifier: github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent
-        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent
+        specifier: github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent
+        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent
       '@nessie/agent-mail':
         specifier: workspace:*
         version: link:../packages/agent-mail
@@ -1364,6 +1398,9 @@ importers:
       '@nessie/spreadsheet':
         specifier: workspace:*
         version: link:../packages/spreadsheet
+      '@nessie/xero-connect':
+        specifier: workspace:*
+        version: link:../packages/xero-connect
       '@types/pdf-parse':
         specifier: ^1.1.5
         version: 1.1.5
@@ -2198,16 +2235,16 @@ packages:
     resolution: {integrity: sha512-QxULHAm7cNu72w97JUNCBFODFaXpbDg+dP8b/oWFAZ2MTRppA3U00Y2L1HqaS4J6yBqxwa/Y3nMBaxVKbB/NsA==}
     engines: {node: '>=20.19.0'}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent':
-    resolution: {commit: 9a746c62674ebd429658f7d5873fab714634e098, path: packages/agent, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent':
+    resolution: {commit: b5b73fecf604efd369b47aa9aa3a40cd74085958, path: packages/agent, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
     version: 0.0.0
 
-  '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/identity':
-    resolution: {commit: 9a746c62674ebd429658f7d5873fab714634e098, path: packages/identity, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity':
+    resolution: {commit: de90582cf450fba20a3c3e2a5d572df7f0512ab8, path: packages/identity, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
     version: 0.0.0
 
-  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/memory':
-    resolution: {commit: 9a746c62674ebd429658f7d5873fab714634e098, path: packages/memory, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory':
+    resolution: {commit: 3c4b978331391f5bca25cff5ae7475d70e03124f, path: packages/memory, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
     version: 0.0.0
 
   '@dnd-kit/accessibility@3.1.1':
@@ -4687,6 +4724,9 @@ packages:
 
   '@types/pg@8.20.0':
     resolution: {integrity: sha512-bEPFOaMAHTEP1EzpvHTbmwR8UsFyHSKsRisLIHVMXnpNefSbGA1bD6CVy+qKjGSqmZqNqBDV2azOBo8TgkcVow==}
+
+  '@types/pngjs@6.0.5':
+    resolution: {integrity: sha512-0k5eKfrA83JOZPppLtS2C7OUtyNAl2wKNxfyYl9Q5g9lPkgBl/9hNyAu6HuEH2J4XmIv2znEpkDd0SaZVxW6iQ==}
 
   '@types/react-dom@19.2.3':
     resolution: {integrity: sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ==}
@@ -7743,6 +7783,10 @@ packages:
     resolution: {integrity: sha512-NCrCHhWmnQklfH4MtJMRjZ2a8c80qXeMlQMv2uVp9ISJMTt562SbGd6n2oq0PaPgKm7Z6pL9E2UlLIhC+SHL3w==}
     engines: {node: '>=4.0.0'}
 
+  pngjs@7.0.0:
+    resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
+    engines: {node: '>=14.19.0'}
+
   points-on-curve@0.2.0:
     resolution: {integrity: sha512-0mYKnYYe9ZcqMCWhUjItv/oHjvgEsfKvnUTg8sAtnHr3GVy7rGkXCb6d5cSyqrWqL4k81b9CPg3urd+T7aop3A==}
 
@@ -10393,17 +10437,17 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.0': {}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent':
+  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent':
     dependencies:
-      '@deep/identity': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/identity
-      '@deep/memory': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/memory
+      '@deep/identity': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity
+      '@deep/memory': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory
       zod: 3.25.76
 
-  '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/identity':
+  '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity':
     dependencies:
       zod: 3.25.76
 
-  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/memory':
+  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory':
     dependencies:
       zod: 3.25.76
 
@@ -13143,6 +13187,10 @@ snapshots:
       '@types/node': 22.20.1
       pg-protocol: 1.13.0
       pg-types: 2.2.0
+
+  '@types/pngjs@6.0.5':
+    dependencies:
+      '@types/node': 22.20.1
 
   '@types/react-dom@19.2.3(@types/react@19.2.17)':
     dependencies:
@@ -16860,6 +16908,8 @@ snapshots:
       xmlbuilder: 15.1.1
 
   pngjs@3.4.0: {}
+
+  pngjs@7.0.0: {}
 
   points-on-curve@0.2.0: {}
 

@@ -89,6 +89,7 @@ test('a structured answer comes back as it is, signed with the stable tool-call 
     ledgerIdentity,
     dispatch: async (input) => {
       headers = input.spec.transport === 'mcp' && input.spec.connection.transport !== 'stdio'
+        && input.spec.connection.transport !== 'first_party'
         ? input.spec.connection.headers
         : undefined
       return { success: true, output: '', raw: { isError: false, content: [], structuredContent: { id: 'rs_abc' } } }

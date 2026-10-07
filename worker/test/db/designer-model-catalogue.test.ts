@@ -8,6 +8,7 @@ import {
 } from '@nessie/team-admin'
 
 import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
+import { ToolCatalog } from '@nessie/runtime'
 
 import { loadGlobalAgentCatalogueBlock } from '../../src/run/execute/global-agent-catalogue.js'
 import type { RunContext } from '../../src/run/execute/types.js'
@@ -182,12 +183,20 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
     ]),
   })
   assert.ok(home)
-  assert.match(home.brief, /Open agent-design/)
+  assert.equal(home.sourceUserId, value.ownerId)
+  assert.equal(home.guide.capabilityId, 'agent-design')
+  assert.equal(home.guide.entries.find((entry) => entry.groupId === 'models')?.groupId, 'models')
+  assert.match(home.brief, /tool_catalog under agent-design/)
   assert.doesNotMatch(home.brief, /subscription\/kimi|Tools you can give an agent/)
-  const homeGuide = home.guide.entries[0]!.guide
+  const homeGuide = home.guide.entries.find((entry) => entry.groupId === 'models')!.guide
   assert.match(homeGuide, /This person's own linked plans \(1\) — a personal model connection, not a connector/)
   assert.match(homeGuide, /- provider subscription\/kimi, model kimi-for-coding — kimi-for-coding/)
   assert.match(homeGuide, /provider subscription\/kimi, model future-coding-id — future-coding-id/)
+  const groupedRead = new ToolCatalog([], undefined, [home.guide]).execute({
+    action: 'open', capabilityId: 'agent-design', groupId: 'models',
+  })
+  assert.equal(groupedRead.success, true)
+  assert.match(groupedRead.output, /subscription\/kimi/)
   // No Ledger key here: the deployment half is unreadable and is said to be,
   // rather than reported as a deployment with no models.
   assert.match(homeGuide, /The deployment's model catalogue could not be read just now/)
@@ -199,7 +208,7 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
     resolvedToolIds: new Set(['agent_create', 'agent_update']),
   })
   assert.ok(withoutDiscovery)
-  assert.match(withoutDiscovery.brief, /Open agent-design/)
+  assert.match(withoutDiscovery.brief, /tool_catalog under agent-design/)
   assert.match(withoutDiscovery.guide.entries[0]!.guide, /Tools you can give an agent/)
 
   // A shared room: the Designer advises everyone there and holds no write
@@ -210,8 +219,9 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
     resolvedToolIds: new Set<string>(),
   })
   assert.ok(shared)
-  assert.match(shared.guide.entries[0]!.guide, /No selectable personal models appear in this catalogue/)
-  assert.doesNotMatch(shared.guide.entries[0]!.guide, /subscription\/kimi/)
+  const sharedModels = shared.guide.entries.find((entry) => entry.groupId === 'models')!.guide
+  assert.match(sharedModels, /No selectable personal models appear in this catalogue/)
+  assert.doesNotMatch(sharedModels, /subscription\/kimi/)
 })
 
 runDatabaseTest('agent_create puts an agent on the named one of two linked accounts', async (t) => {

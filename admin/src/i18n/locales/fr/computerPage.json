@@ -1,0 +1,201 @@
+{
+  "back": "Retour aux Ordinateurs",
+  "fallbackTitle": "Ordinateur",
+  "loading": "Chargement de l’ordinateur…",
+  "loadFailed": "Impossible de charger cet ordinateur.",
+  "staleBuild": "Cette version de Nessie est plus ancienne que le serveur auquel elle s’adresse et ne peut donc pas lire cet ordinateur. Mettez à jour ou réinstallez Nessie Desktop.",
+  "missing": "Cet ordinateur est introuvable, ou vous ne pouvez plus le voir.",
+  "modelsDialog": "Modèles d’IA sur cet ordinateur",
+  "modelsNone": "Cet ordinateur ne fait tourner aucun modèle d’IA qui lui soit propre.",
+  "deviceDialog": "Sur cet appareil",
+  "lifecycle": {
+    "menu": "Éteindre ou retirer",
+    "pause": "Éteindre pour l’instant",
+    "resume": "Allumer",
+    "revoke": "Déconnecter",
+    "remove": "Retirer de Nessie"
+  },
+  "status": {
+    "lastSeen": "vu pour la dernière fois {{ago}}"
+  },
+  "tabs": {
+    "label": "Sections de l’ordinateur",
+    "overview": "Aperçu",
+    "agents": "Agents",
+    "people": "Personnes",
+    "sessions": "Sessions",
+    "activity": "Activité"
+  },
+  "condition": {
+    "disconnected": {
+      "label": "Déconnecté",
+      "title": "Il n’est plus connecté à Nessie. Reconnectez-le depuis Nessie Computer pour l’utiliser."
+    },
+    "error": {
+      "label": "Problème",
+      "title": "Il a signalé un problème. Vérifiez Nessie Computer sur l’ordinateur."
+    },
+    "finishing": {
+      "label": "En cours de fin",
+      "title": "Il termine le travail en cours et n’accepte rien de nouveau."
+    },
+    "unfinished": {
+      "label": "Non terminé",
+      "title": "La connexion n’a pas été terminée. Ouvrez Nessie Computer sur l’ordinateur pour la confirmer ou l’annuler."
+    }
+  },
+  "overview": {
+    "now": "En ce moment",
+    "lastSeen": "Vu pour la dernière fois {{ago}}.",
+    "runningNone": "Aucune session n’y tourne.",
+    "running_one": "Une session y tourne.",
+    "running_other": "{{count}} sessions y tournent.",
+    "seeSessions": "Voir les sessions",
+    "onThisDevice": "Démarrer ou arrêter Nessie Computer sur cet appareil",
+    "setHere": "Réglé dans Nessie",
+    "setHereDescription": "Vous pouvez le modifier ici.",
+    "setHereReadOnly": "Seuls ses administrateurs peuvent le modifier.",
+    "name": "Nom :",
+    "rename": "Renommer",
+    "agents": "Agents autorisés à l’utiliser :",
+    "agentsNone": "aucun pour l’instant",
+    "chooseAgents": "Choisir les agents",
+    "who": "Qui peut l’utiliser :",
+    "whoTeam": "toute l’équipe {{team}}",
+    "whoPeople": "{{owner}} et {{names}}",
+    "whoOwner": "seulement {{owner}}",
+    "whoProjects": ", ainsi que les projets {{names}}",
+    "change": "Modifier",
+    "setThere": "Réglé sur {{name}}",
+    "setThereDescription": "Réglé directement sur {{name}}, dans Nessie Computer. Vous ne pouvez pas le modifier depuis Nessie.",
+    "allowedHidden": "Seuls ses administrateurs voient ce qui y est autorisé.",
+    "allowedNone": "Rien pour l’instant. Ouvrez Nessie Computer sur {{name}} et autorisez-y des dossiers, des programmes ou des applications ; cette page se met à jour d’elle-même.",
+    "folders": "Dossiers que les agents peuvent lire",
+    "foldersNone": "Aucun dossier pour l’instant",
+    "programs": "Programmes que les agents peuvent lancer (outils en ligne de commande)",
+    "programsNone": "Aucun programme pour l’instant",
+    "apps": "Applications que les agents peuvent utiliser",
+    "appsNone": "Aucune application pour l’instant",
+    "models": "IA qui tourne sur cet ordinateur",
+    "modelsNone": "Aucun modèle n’y est encore prêt",
+    "manageModels": "Les éteindre ou les allumer"
+  },
+  "agents": {
+    "title": "Agents autorisés à l’utiliser",
+    "description": "Un agent que vous activez peut utiliser {{name}} dans les limites qu’y fixe Nessie Computer. Les modifications sont enregistrées immédiatement.",
+    "adminsOnly": "Seuls les administrateurs de {{name}} peuvent voir et modifier ceci.",
+    "list": "Agents",
+    "allow": "Autoriser {{agent}} à utiliser {{name}}",
+    "none": "Il n’y a encore aucun agent que vous pourriez autoriser."
+  },
+  "people": {
+    "title": "Qui peut l’utiliser",
+    "description": "Ces personnes peuvent lancer n’importe quel agent autorisé dans l’onglet Agents, pour leur propre travail. Si toute l’équipe ou un projet peut l’utiliser, les administrateurs de l’équipe peuvent aussi le gérer.",
+    "adminsOnly": "Seuls ses administrateurs voient et modifient qui peut l’utiliser.",
+    "everyone": "Toute l’équipe {{team}}",
+    "everyoneHint": "Toutes les personnes de l’équipe, maintenant et à l’avenir.",
+    "everyoneLabel": "Toute l’équipe {{team}} peut utiliser {{name}}",
+    "owner": "Propriétaire",
+    "canUse": "Peut utiliser",
+    "admin": "Administrateur",
+    "accessFor": "Accès pour {{name}}",
+    "remove": "Retirer",
+    "add": "Ajouter des personnes",
+    "search": "Rechercher des personnes",
+    "access": "Accès",
+    "addCount_one": "Ajouter la personne",
+    "addCount_other": "Ajouter {{count}} personnes"
+  },
+  "projects": {
+    "title": "Projets",
+    "description": "Les membres de ces projets peuvent l’utiliser pour le travail de ce projet.",
+    "none": "Aucun projet pour l’instant.",
+    "choose": "Ajouter un projet",
+    "placeholder": "Choisir un projet",
+    "add": "Ajouter le projet"
+  },
+  "sessions": {
+    "running": "En cours",
+    "runningList": "Sessions en cours",
+    "description": "Une session est une fenêtre de commande ou un outil de programmation qu’un agent a ouvert ici. Ouvrez-la pour la suivre en direct ; seul l’agent peut taper.",
+    "noneRunning": "Rien ne tourne sur {{name}} en ce moment.",
+    "earlier": "Plus tôt",
+    "earlierList": "Sessions précédentes",
+    "earlierDescription": "Ouvrez-en une pour lire ce qui s’est passé.",
+    "noneEarlier": "Aucune session pour l’instant.",
+    "active": "active {{ago}}",
+    "openToSeeWhy": "ouvrez-la pour savoir pourquoi",
+    "open": "Suivre",
+    "openLabel": "Suivre {{title}}",
+    "close": "Fermer",
+    "closing": "Fermeture…",
+    "status": {
+      "done": "Terminée",
+      "failed": "Arrêtée par une erreur",
+      "unknown": "État inconnu",
+      "waiting": "En attente de l’agent",
+      "working": "En cours"
+    },
+    "existing": "déjà ouverte sur l’ordinateur",
+    "closeLabel": "Fermer {{title}}",
+    "ticketAuthor": "travail sur un ticket avec l’accès permanent de {{author}}",
+    "ticketHidden": "Travail sur un ticket avec l’accès permanent de {{author}}",
+    "unchecked": "L’ordinateur n’a pas encore indiqué quelles sessions de programmation y sont ouvertes.",
+    "ownerCloses": "Seule la personne qui a connecté {{name}} peut fermer ses sessions ; elles s’exécutent sous son compte."
+  },
+  "inUse": {
+    "title": "Applications utilisées",
+    "description": "Agents qui utilisent les applications de cet ordinateur pour quelqu’un, dans une conversation, jusqu’à l’heure indiquée.",
+    "detail": "pour {{person}} · jusqu’à {{until}}",
+    "agentHidden": "Un agent que vous ne pouvez pas voir",
+    "conversationHidden": "Dans une conversation que vous ne pouvez pas ouvrir",
+    "end": "Terminer",
+    "endLabel": "Mettre fin à cette utilisation pour {{person}}",
+    "none": "Personne n’utilise ses applications en ce moment."
+  },
+  "drafts": {
+    "title": "En attente de votre accord",
+    "description": "Un agent a modifié une copie d’un dossier. Vos vrais fichiers restent inchangés tant que vous n’avez pas vérifié et approuvé les modifications.",
+    "list": "Modifications en attente d’accord",
+    "files_one": "Modifications d’un fichier",
+    "files_other": "Modifications de {{count}} fichiers",
+    "edited": "Modifié {{ago}}",
+    "review": "Vérifier les modifications",
+    "none": "Rien ne vous attend."
+  },
+  "history": {
+    "title": "Récemment",
+    "line": "{{work}} : {{state}}",
+    "conversation": "Ouvrir la conversation",
+    "none": "Rien n’y a encore tourné.",
+    "work": {
+      "browser": "Navigateur dans votre Chrome",
+      "coding": "Session de programmation",
+      "files": "Travail sur des copies de dossiers"
+    },
+    "state": {
+      "attention": "à vérifier",
+      "detached": "connexion perdue",
+      "failed": "échec",
+      "running": "en cours",
+      "starting": "démarrage",
+      "stopped": "terminé"
+    }
+  },
+  "rename": {
+    "title": "Renommer l’ordinateur",
+    "description": "Le nom que tout le monde voit dans Nessie. L’ordinateur garde son propre nom.",
+    "label": "Nom",
+    "cancel": "Annuler",
+    "save": "Enregistrer"
+  },
+  "errors": {
+    "agent": "Impossible de modifier l’accès de cet agent. Réessayez.",
+    "close": "Impossible de fermer cette session. Réessayez.",
+    "draft": "Impossible d’ouvrir ces modifications pour vérification. Réessayez.",
+    "endUse": "Impossible de mettre fin à cette utilisation. Réessayez.",
+    "lifecycle": "Impossible de lancer cette modification. Réessayez.",
+    "rename": "Impossible de renommer l’ordinateur. Réessayez.",
+    "share": "Impossible de modifier qui peut l’utiliser. Réessayez."
+  }
+}

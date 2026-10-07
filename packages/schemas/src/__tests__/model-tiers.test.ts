@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { AgentModelOptionSchema } from '../agent-model-catalog.js'
 import {
+  estimateModelTierYield,
   findModelTiersStructureProblem,
   MODEL_TIERS_ERROR_CODES,
   ModelTierChoiceSchema,
@@ -105,4 +106,42 @@ test('tiers sort by level without touching the input', () => {
   const input = [tier(4, 'b'), tier(1, 'a')]
   assert.deepEqual(sortModelTiers(input).map((entry) => entry.level), [1, 4])
   assert.deepEqual(input.map((entry) => entry.level), [4, 1])
+})
+
+// The plan's worked figures: 1,300 credits to the dollar (UOA's 1,000 plus a
+// 30% markup), stated for 10,000 credits, over four price points a million
+// tokens. docs/plans/2026-10-05-agent-setup-modes.md → "Verification".
+const atReference = (inputPerMillion: number | null, outputPerMillion: number | null) =>
+  estimateModelTierYield({
+    creditsPerUsd: 1300,
+    price: { inputPerMillion, outputPerMillion },
+    referenceCredits: 10_000,
+  })
+
+test('the estimate gives the worked figures, rounded down to two significant figures', () => {
+  assert.deepEqual(atReference(0.05, 0.4), { replies: 12_000, tasks: 540 })
+  assert.deepEqual(atReference(0.25, 2), { replies: 2_400, tasks: 100 })
+  assert.deepEqual(atReference(3, 15), { replies: 230, tasks: 10 })
+  assert.deepEqual(atReference(15, 75), { replies: 46, tasks: 2 })
+})
+
+test('a figure below one is unsaid, and with neither figure there is no estimate', () => {
+  const at100 = (inputPerMillion: number, outputPerMillion: number) => estimateModelTierYield({
+    creditsPerUsd: 1300, price: { inputPerMillion, outputPerMillion }, referenceCredits: 100,
+  })
+  // 100 credits buy two replies on a $3/$15 model, and a tenth of a task — which is not a task.
+  assert.deepEqual(at100(3, 15), { replies: 2, tasks: null })
+  // On the dearest model they buy less than one of either.
+  assert.equal(at100(15, 75), null)
+})
+
+test('the estimate is null without a conversion, a published rate, or a cost', () => {
+  // A free model has no credits per reply to divide by.
+  assert.equal(atReference(0, 0), null)
+  assert.equal(atReference(null, 2), null)
+  assert.equal(atReference(0.25, null), null)
+  assert.equal(estimateModelTierYield({ creditsPerUsd: 1300, price: null, referenceCredits: 10_000 }), null)
+  assert.equal(estimateModelTierYield({
+    creditsPerUsd: null, price: { inputPerMillion: 0.25, outputPerMillion: 2 }, referenceCredits: 10_000,
+  }), null)
 })

@@ -333,11 +333,25 @@ const consolidatedRun = async (
   const asked = await prisma.message.create({
     data: { content: input.text, createdAt: new Date(Date.now() - 60_000), role: 'user', threadId: thread.id, userId: s.ceoId },
   })
-  await prisma.message.create({
-    data: { agentId: s.a.agentId, content: 'Noted.', createdAt: new Date(Date.now() - 59_000), role: 'assistant', threadId: thread.id },
-  })
   const run = await prisma.run.create({
-    data: { agentId: s.a.agentId, finishedAt: new Date(), status: 'completed', threadId: thread.id },
+    data: {
+      agentId: s.a.agentId,
+      finishedAt: new Date(),
+      status: 'completed',
+      threadId: thread.id,
+      triggerMessageId: asked.id,
+    },
+  })
+  // The reply is committed after finishedAt was captured, as in completion.ts.
+  // Its run key and agent author prove that this episode belongs to this run.
+  await prisma.message.create({
+    data: {
+      agentId: s.a.agentId,
+      clientMessageId: `run-reply:${run.id}`,
+      content: 'Noted.',
+      role: 'assistant',
+      threadId: thread.id,
+    },
   })
   const task = await prisma.task.create({
     data: { agentId: s.a.agentId, organizationId: s.organizationId, projectId: s.a.projectId, runId: run.id, title: 'learned' },
@@ -405,7 +419,13 @@ runDatabaseTest('admission sends each memory\'s scope keys and a preference\'s c
       assert.equal(admit.binding?.subject, subjectOf(s.ceoId))
       assert.equal(admit.binding?.teamId, s.a.uoaTeamId)
       assert.match(String(admit.binding?.grantId), /^learn\./u)
-      assert.ok(remember.requests.some((request) => request.endpoint === 'fence' && request.body.reviewId === admit.body.reviewId))
+      const fence = remember.requests.find((request) => request.endpoint === 'fence'
+        && request.body.reviewId === admit.body.reviewId)
+      assert.ok(fence)
+      assert.equal(fence.maintenance?.teamId, s.a.uoaTeamId)
+      assert.equal(fence.maintenance?.organizationId, admit.binding?.organizationId)
+      assert.deepEqual(fence.body.cohort, admit.body.cohort)
+      assert.deepEqual(fence.body.window, admit.body.window)
       assert.equal(thought.metadata['remember_admission'], 'admitted')
       assert.equal(typeof thought.metadata['remember_revision_id'], 'string')
     }

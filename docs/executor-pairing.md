@@ -20,13 +20,35 @@ IDs; these are UOA team identifiers, not Nessie's internal team-row IDs.
 
 ## Find your machines
 
-**Your settings › Your computers** (`/settings/computers`, from the avatar
-menu's **Your settings**) lists the machines you paired under **Mine** and the
-ones shared with you under **Shared with me**, with **Pair a computer**.
-**Admin › Computers** (`/admin/computers`) lists every machine you may see.
+**Admin › Computers** (`/admin/computers`) and **Your settings › Your
+computers** (`/settings/computers`, from the avatar menu's **Your settings**)
+are one screen, the Computers home, with three tabs:
+
+- **Step 1 · Install** — what a computer is for and the Nessie Computer
+  downloads, drawn as the two desktops. A platform whose installer is not
+  published yet says "coming soon" and downloads nothing; what is published is
+  the one list in `admin/src/components/features/executors/home/computer-downloads.ts`.
+  Inside Nessie Desktop on Windows or Linux it leads with **Connect this
+  computer**.
+- **Command line** — the Homebrew, APT and DNF installs, shown only once one of
+  them is published.
+- **Computers** — one table of every computer you may use: its platform,
+  whether it is Online, Offline, Turned off, Disconnected or has a Problem (with
+  when it was last seen), how you reach it (**Yours**, **Shared by** its owner,
+  **Everyone in** the team, or **Project:** the project it is shared with — a
+  project you cannot open is not named), and how many sessions you can open are
+  running on it. A person who has set nothing up themselves lands on Install;
+  machines others shared do not count.
+
+The list reads `GET /api/executors?index=1`, whose rows carry `viewerAccess` —
+how the reader reaches each computer, decided by the server beside its
+visibility predicate. Folder edits waiting for your approval appear as one
+notice above the table, with **Review edits**. **Sessions** in the header opens
+the cross-computer sessions list. A help rail explains what agents can do, who
+decides, how a computer connects and what the status words mean.
 Each machine opens its own detail page, `/admin/computers/:executorId`, whose
-Back returns to wherever it was opened from.
-Pairing starts personal; use its Sharing tab to share it.
+Back returns to wherever it was opened from. A project's Settings › Computers
+shows the same table, filtered to that project.
 
 Presence arrives over the signed-in tab's shared WebSocket and updates the
 lists and machine detail together. A missed heartbeat expires after
@@ -34,10 +56,10 @@ lists and machine detail together. A missed heartbeat expires after
 seconds. Reconnecting the browser re-reads the current authorized inventory.
 Online describes the machine connection, not permission for an agent to act.
 A machine's state reads as a word — Online, Offline, Turned off (paused), Not
-finished (pairing not yet confirmed), Finishing (draining), Disconnected or
+finished (pairing never completed), Finishing (draining), Disconnected or
 Error — and its page's Overview says it as a sentence.
 
-## Complete both halves
+## Pair a computer
 
 Open **Nessie Executor** on the machine and choose **Add team**. A dialog
 asks only for the Nessie address; the team may reach the computer's default
@@ -45,20 +67,31 @@ folders (a `Nessie` folder in the home folder and the shared folder), which
 the Folders tab changes afterwards. The dialog displays eight digits, a
 fingerprint and the time remaining.
 
-In Nessie, open **Admin › Computers › Pair a computer** (or the same action on
-Your settings › Your computers) and enter those digits.
-Check the current team and the machine's fingerprint, then press **Pair
-machine**. Pairing starts with personal access; add agents and configure sharing
-on the machine's detail page. A project's **Computers** tab links to that page.
+In Nessie, press **Add a computer** on Admin › Computers (or Your settings ›
+Your computers). The dialog asks whether Nessie Computer is installed, shows
+where its code appears, and takes the eight digits. Nessie looks the code up
+and claims it for the current team as your own computer, under the name the
+machine gave itself; nobody is asked to compare a fingerprint. That is the
+whole pairing: there is no second step on the machine. Nessie binds the
+machine's key at once, and the machine's next status check (every three
+seconds) saves the connection and starts the executor. The dialog then
+tests the connection until the computer is heard from — after about a minute
+it says what to check and offers to keep waiting or open the computer — shows
+**Computer connected** with the folders and programs it lets agents use, and
+offers to share it with the whole team or named people. Add agents on the
+machine's page, where the dialog finishes.
 
-Return to Nessie Executor on the machine. It names the organisation and team
-that claimed the code. Confirm them to finish pairing and start the executor,
-or decline if they are not the ones you intended. The website waits for this
-confirmation; entering a code alone does not activate the machine.
+The machine then says **Connected to** the organisation and team that took
+it, and that team is selected in its Teams list. If it is not the team you
+meant — or you never entered the code — choose **Remove** there: the computer
+signs off and Nessie shows it as Disconnected (see below). Cancelling an open
+attempt on the machine after its code was entered does the same.
 
 The code lasts ten minutes and works once. Leading zeroes are part of the code.
-If it expires, start again on the machine. Closing the website popup does not
-confirm a pending attempt.
+If it expires, start again on the machine. Anyone who learns a live code can
+attach the machine to their own team, so show it only to the person pairing;
+[the protocol](executor-protocol/code-pairing.md) records
+the trade-off and its limits.
 
 Verify that the machine says **Paired**, names the intended organisation and
 team, and appears **Online** in Nessie's Computers list. Online proves a daemon
@@ -83,14 +116,15 @@ one account never grants another account access.
   managed daemons.
 - Windows tray: choose **Add team**, select the server and workspace, and
   claim the code from the intended account. Start and Stop act on one row.
-- Windows and Linux Desktop: **Computers → Pair a computer → Connect this
-  computer** opens the native folder picker, reuses the normal account/team
-  review, and confirms the destination in a native dialog. Mac Desktop opens
-  the menu bar app, which owns its connections.
+- Windows and Linux Desktop: **Computers → Add a computer → Connect this
+  computer** opens the native folder picker and reuses the normal account/team
+  review; the claim completes the connection and starts its executor with no
+  further dialog. Mac Desktop opens the menu bar app, which owns its
+  connections.
 - CLI on macOS/Linux: run `nessie-executor pair` again to add a connection.
   On Windows, `pair --cli` explicitly chooses a user-session CLI connection;
   ordinary `pair` points to the tray. `status` lists independent bindings.
-  Linux enables one user service per confirmed executor ID.
+  Linux enables one user service per paired executor ID.
 
 An unfinished CLI pairing resumes before another is created. Explicit
 replacement requires `--replace --executor <id>` (or `--state-dir`), so it
@@ -126,30 +160,42 @@ through people, projects and the whole-team switch; see
 
 ## Manage a machine
 
-The default **Overview** tab says the machine's status in a sentence, when it
-was last heard from, and what it offers — its active capability report in
-readable terms — with a note when it runs AI models of its own.
+A computer's page (`/admin/computers/:executorId`) is drawn by
+`ComputerPage` over its own model (`computer-page-model.ts`), which
+`useComputerPageData` fills from the API as the reader is answered. Anything
+only the computer's administrators may read is `null` for everyone else, and
+the page says who can see it rather than drawing an empty list. The header
+holds Back, the OS mark, the name and the **Turn off or remove** menu; the
+status pill, its line and the tab strip sit below the rule.
 
-The **Agents** tab lists one row per agent in the shared table, with
-server search, cursor pagination and the standard page-size picker. Rows state
-stored grants and private assignment, never claim that every runtime condition
-is currently satisfied.
+**Overview** says whether it can take work right now (with what the computer
+reported when it has a problem), what is set in Nessie — its name, with
+**Rename** (`PATCH /api/executors/:executorId {label}`, the lifecycle's manage
+check, audited as `executor.renamed`), the agents allowed and who can use it —
+and, set on the computer itself, the folders, programs and apps of its signed
+report in force, the AI models it runs (with their shared host controls), its
+local apps' last reported status, and, inside Nessie Desktop, the device's own
+start and stop controls.
 
-**Sharing** lists people (Can use or Admin), projects (Can use), and the
-Everyone in this team switch. Sharing with a project or the whole team also
-makes the machine manageable by the team's administrators. **Sessions** shows
-its administrators Local apps, with the coding sessions open there, and
-everyone the sessions they can open on this machine.
+**Agents** is one switch per agent, writing the one grant. **People** lists
+the owner, people (Can use or Admin), the Everyone in this team switch and
+projects (Can use); sharing with a project or the whole team also makes the
+machine manageable by the team's administrators.
 
-**Activity** shows what is using the machine now, standing access on a private
-machine, **Changes to review** (your own reviewed drafts from this computer,
-which you see whether or not you administer it) and, as Recent work, the 20
-most recent sessions, linking to their conversations only when the viewer can
-open them. It has no per-session disconnect button:
-disconnecting revokes the whole executor. The header's **Computer** menu owns
-Pause/Resume, Disconnect, Delete, local models when
-connected, and local Desktop controls when available. Drain stays an operator
-API action; it is not a graceful finish-and-resume operation.
+**Sessions** lists the sessions on it, running now and earlier: the reader's
+own and shared ones, and for its administrators every session the computer
+reports, with the driving agent when the reader may see it, a ticket's work
+linked to its board, and Close for the person who paired it. Watch opens the
+session's own page. Its administrators also see **Apps in use** — live
+conversation leases, with End.
+
+**Activity** shows **Waiting for your approval** — the reader's own reviewed
+drafts from this computer, applied or rejected through the password-confirmed
+promotion, whether or not they administer it; the tab's count is theirs — and,
+for its administrators, standing ticket access on a private machine and the 20
+most recent sessions as **Recently**, linking to their conversations only when
+the viewer can open them. Drain stays an operator API action; it is not a
+graceful finish-and-resume operation.
 
 **Disconnect and Delete** are both confirmed lifecycle changes that anyone who
 manages the machine can apply without a fresh identity check. Disconnect
@@ -202,13 +248,16 @@ Do not edit signed manifests, weaken key permissions or create another pairing
 to conceal a runtime verification failure.
 
 - **Windows:** the installed service starts at boot; the tray owns local
-  pairing and confirmation. See [Windows desktop](running-the-apps/windows-desktop.md).
+  pairing. See [Windows desktop](running-the-apps/windows-desktop.md).
 - **Mac:** the menu bar app starts an already-paired executor when launched.
   Its **Start at login** setting controls automatic launch. See the
   [menu bar guide](running-the-apps/executor-menu-bar-macos.md).
-- **CLI:** interactive pairing displays the same eight digits and requires
-  local confirmation. Native apps use the same packaged runtime through its
-  JSON pairing commands.
+- **CLI:** interactive pairing displays the same eight digits and waits. Once
+  the code is entered in Nessie it prints `Connected to <organisation>, <team>.`
+  and, on macOS and Linux, turns on the login service. It asks nothing. Native
+  apps use the same packaged runtime through its JSON pairing commands.
+  `pairing-confirm` remains only for native hosts released before this change
+  and answers exactly as `pairing-status`.
 
 Production Windows controls require a release with a pinned, verified Windows
 publisher. A distributable Mac app requires its configured Developer ID
@@ -220,16 +269,21 @@ pairing does not weaken either verification gate.
 The [management element audit](testing/executor-detail.md) records why each
 detail-page element remains, moves into a dialog, or is removed.
 
-The [executor protocol](executor-protocol/overview.md#42-machine-first-pairing)
-defines machine proof, expiry, atomic claims, replacement and local
-confirmation. The code is a lookup value, never a machine credential.
+The [executor protocol](executor-protocol/code-pairing.md)
+defines machine proof, expiry, atomic claims and replacement. The code is a
+lookup value, never a machine credential.
 UOA-bound organisation and team names are read from UOA; Nessie retains only
 stable references for the connection.
 
-`pnpm --filter @nessie/admin test:e2e:executor-pairing` runs the actual dialog
-headlessly against controlled responses on this worktree's development ports.
-It covers invalid and expired codes, leading zeroes, fingerprint confirmation,
-waiting for the machine, refusal, successful completion, a fresh reopen, and
-the project doorway on desktop and phone widths. Screenshots go to
-`e2e/screenshots/executor-pairing/`. This browser fixture proves the client
-flow; server tests independently cover cryptographic and transaction gates.
+`pnpm --filter @nessie/admin test:e2e:executor-pairing` runs the wired Add a
+computer dialog headlessly against controlled API answers on this worktree's
+development ports. It covers rate-limited and refused codes, the claim's exact
+body (current team, personal scope, the machine's own name, leading zeroes),
+the absence of any fingerprint, the wait until the computer is online, the slow
+and cancelled waits, what the computer shares, sharing with the whole team and
+a named person, a fresh reopen, and Nessie Desktop's Connect this computer on
+Windows and Linux, at desktop and phone widths. Screenshots go to
+`e2e/screenshots/executor-pairing/`. `test:e2e:computers-home` draws every
+state of the Computers home and the dialog over the fixture in
+`e2e/computers-home/`. These browser fixtures prove the client flow; server
+tests independently cover cryptographic and transaction gates.

@@ -51,6 +51,8 @@ const userIds = [
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const actor = (userId: string) => ({ organizationId: orgId, userId })
+/** The same person standing in the team, as a write that names its team takes them. */
+const actorInTeam = (userId: string) => ({ ...actor(userId), teamId })
 
 const seed = async (prisma: PrismaClient) => {
   await prisma.organization.create({ data: { id: orgId, name: `edit-authority-${suite}` } })
@@ -490,7 +492,7 @@ dbTest('a system-managed agent is refused in the service, org owner included', a
         organizationId: orgId,
         systemPrompt: 'rewriting the blueprint',
       }),
-      () => updateAgentAvatar(prisma, agent.id, actor(orgOwnerUserId), null),
+      () => updateAgentAvatar(prisma, agent.id, actorInTeam(orgOwnerUserId), null),
     ]) {
       await assert.rejects(
         service,
@@ -540,12 +542,12 @@ dbTest('the avatar service follows the same rule as the rest of the configuratio
     await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: publicChannelId } })
 
     await assert.rejects(
-      () => updateAgentAvatar(prisma, agent.id, actor(otherMemberUserId), null, '#F8D7DA'),
+      () => updateAgentAvatar(prisma, agent.id, actorInTeam(otherMemberUserId), null, '#F8D7DA'),
       (error: unknown) => error instanceof AgentEditAuthorityError
         && error.code === AGENT_EDIT_AUTHORITY_ERROR_CODES.OWNER_ONLY,
     )
 
-    const updated = await updateAgentAvatar(prisma, agent.id, actor(stewardUserId), null, '#F8D7DA')
+    const updated = await updateAgentAvatar(prisma, agent.id, actorInTeam(stewardUserId), null, '#F8D7DA')
     assert.equal(updated?.avatarBackgroundColor, '#F8D7DA')
   })
 })

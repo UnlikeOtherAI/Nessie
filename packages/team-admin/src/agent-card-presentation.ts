@@ -1,9 +1,13 @@
 import type { Prisma } from '@prisma/client'
 import {
+  choiceOptionLetter,
   type AgentCardBlock,
   type AgentCardSpec,
   type PresentedAgentCardBlock,
 } from '@nessie/schemas'
+
+import type { AgentCardValue } from './agent-card-values.js'
+import { choiceAnswerParts, choiceAnswerWords, choiceQuestionNote } from './agent-card-choice-text.js'
 
 /**
  * How a card reads as plain text, in the three places one is needed.
@@ -13,9 +17,9 @@ import {
  * same object; two formatters would drift the moment a block type is added.
  */
 
-const formatValue = (value: string | number | boolean): string => {
+const formatValue = (value: AgentCardValue): string => {
   if (typeof value === 'boolean') return value ? 'yes' : 'no'
-  return String(value)
+  return Array.isArray(value) ? value.join(', ') : String(value)
 }
 
 const blockLines = (block: AgentCardBlock): string[] => {
@@ -46,6 +50,14 @@ const blockLines = (block: AgentCardBlock): string[] => {
       return [block.caption ? `[image: ${block.alt} — ${block.caption}]` : `[image: ${block.alt}]`]
     case 'link':
       return [`${block.label}: ${block.href}`]
+    // The question and its lettered options: a person may answer "B" in the
+    // chat, and whoever reads this text has to know what B was.
+    case 'choice':
+      return [
+        `${block.label} (${block.mode === 'single' ? 'choose one' : 'choose any'})`,
+        ...block.options.map((option, index) =>
+          `${choiceOptionLetter(index)}) ${option.label}${option.description ? ` — ${option.description}` : ''}`),
+      ]
     case 'input':
     case 'secret':
       return []
@@ -90,29 +102,33 @@ export const renderAgentCardPlainText = (spec: AgentCardSpec): string => {
   return lines.join('\n')
 }
 
-/** The response message's content: what the person pressed, and what they entered. */
+/**
+ * The response message's content: what the person pressed, and what they
+ * entered, field by field in the card's own order. A choice reads as the
+ * labels of the options chosen — never their values — with the person's own
+ * words in quotation marks after them.
+ */
 export const renderAgentCardResponseText = (input: {
   actionLabel: string
-  values: Record<string, string | number | boolean>
+  values: Record<string, AgentCardValue>
+  ownAnswers?: Record<string, string>
   secretKeys: string[]
   spec: AgentCardSpec
 }): string => {
-  const labelFor = (key: string): string => {
-    const block = input.spec.blocks.find(
-      (candidate) =>
-        (candidate.type === 'input' || candidate.type === 'secret') && candidate.key === key,
-    )
-    return block && (block.type === 'input' || block.type === 'secret') ? block.label : key
-  }
-
-  const parts = [
-    ...Object.entries(input.values).map(
-      ([key, value]) => `${labelFor(key)}: ${formatValue(value)}`,
-    ),
+  const parts = input.spec.blocks.flatMap((block): string[] => {
+    if (block.type === 'input') {
+      const value = input.values[block.key]
+      return value === undefined ? [] : [`${block.label}: ${formatValue(value)}`]
+    }
+    if (block.type === 'choice') {
+      const words = choiceAnswerWords(block, input.values[block.key], input.ownAnswers?.[block.key])
+      return words ? [`${block.label}: ${words}`] : []
+    }
     // A secret is reported as provided and never by value — here least of all,
     // because this string is a durable message in the conversation.
-    ...input.secretKeys.map((key) => `${labelFor(key)}: provided`),
-  ]
+    if (block.type === 'secret') return input.secretKeys.includes(block.key) ? [`${block.label}: provided`] : []
+    return []
+  })
 
   return parts.length > 0 ? `${input.actionLabel} · ${parts.join(' · ')}` : input.actionLabel
 }
@@ -147,6 +163,22 @@ export const inheritAgentCardResponseBasis = async (
   })
 }
 
+/**
+ * A card a respondent answered in a chat message instead of pressing it
+ * (docs/standards/agent-cards.md → "A typed reply answers a waiting card").
+ * Structural: such an answer took no action, so the row holds a response
+ * message and no action key — every press, and a typed answer that took a
+ * prepared button, writes the key of the action it took.
+ */
+export const isAgentCardChatAnswer = (card: {
+  resolvedActionKey: string | null
+  responseMessageId: string | null
+  status: string
+}): boolean =>
+  Boolean(card.responseMessageId)
+  && !card.resolvedActionKey
+  && (card.status === 'resolved' || card.status === 'cancelled')
+
 export type AgentCardNoteState = {
   spec: AgentCardSpec
   status: 'open' | 'resolved' | 'expired' | 'cancelled'
@@ -154,8 +186,18 @@ export type AgentCardNoteState = {
   resolvedActionKey: string | null
   resolvedAtLabel: string | null
   resolvedByName: string | null
-  resolutionValues: Record<string, string | number | boolean>
+  resolutionValues: Record<string, AgentCardValue>
+  /** Key → the person's own words for a choice (`AgentCard.resolutionOwnAnswers`). */
+  ownAnswers?: Record<string, string>
+  /**
+   * A respondent answered in a chat message instead of pressing
+   * (`isAgentCardChatAnswer`): resolved, the message is the answer; cancelled,
+   * the card could not be answered in words and nothing on it was given.
+   */
+  answeredInChat?: boolean
   secretKeys: string[]
+  /** A server-written line per secret key in place of "provided" — a page password's fill id. */
+  secretNotes?: Record<string, string>
   waitingForNames: string[]
   /** The tool each prepared button runs, by action key (`AgentCard.preparedActions`). */
   preparedTools?: Record<string, string>
@@ -175,6 +217,9 @@ export const buildAgentCardStateNote = (state: AgentCardNoteState): string => {
     return tool ? `${action.label} (runs ${tool})` : action.label
   }).join(', ')
   const parts = [`card "${state.spec.title}"`, `buttons: ${buttons}`]
+  const choices = state.spec.blocks.flatMap((block) => (block.type === 'choice' ? [block] : []))
+  const who = state.resolvedByName ?? 'someone'
+  const when = state.resolvedAtLabel ? ` ${state.resolvedAtLabel}` : ''
 
   if (state.status === 'open') {
     parts.push(
@@ -183,15 +228,26 @@ export const buildAgentCardStateNote = (state: AgentCardNoteState): string => {
         : 'open, nobody has pressed yet',
     )
     if (state.expiresAt) parts.push(`expires ${state.expiresAt.toISOString()}`)
+    parts.push(...choices.map(choiceQuestionNote))
+  } else if (state.answeredInChat && state.status === 'resolved') {
+    // Server-written, so the model never has to guess why there is no value.
+    parts.push(`answered in chat by ${who}${when}: their message after this card is the answer, in their own words`)
+  } else if (state.answeredInChat && state.status === 'cancelled') {
+    parts.push(`closed unanswered: ${who} replied in chat${when} instead, so nothing on this card was given or done `
+      + '(no secret was provided and no sign-in was confirmed); read their message, and post the card again '
+      + 'if it is still needed')
   } else if (state.status === 'resolved') {
     const action = state.spec.actions.find((candidate) => candidate.key === state.resolvedActionKey)
-    const who = state.resolvedByName ?? 'someone'
-    const when = state.resolvedAtLabel ? ` ${state.resolvedAtLabel}` : ''
     parts.push(`resolved: ${action?.label ?? state.resolvedActionKey ?? 'answered'} by ${who}${when}`)
+    const choiceKeys = new Set(choices.map((block) => block.key))
     for (const [key, value] of Object.entries(state.resolutionValues)) {
-      parts.push(`${key}=${formatValue(value)}`)
+      if (!choiceKeys.has(key)) parts.push(`${key}=${formatValue(value)}`)
     }
-    for (const key of state.secretKeys) parts.push(`secret "${key}": provided`)
+    for (const block of choices) {
+      const answer = choiceAnswerParts(block, state.resolutionValues[block.key], state.ownAnswers?.[block.key])
+      if (answer) parts.push(`${block.key}=${answer}`)
+    }
+    for (const key of state.secretKeys) parts.push(`secret "${key}": ${state.secretNotes?.[key] ?? 'provided'}`)
     const tool = state.resolvedActionKey ? state.preparedTools?.[state.resolvedActionKey] : undefined
     if (tool && state.preparedOutcome) {
       parts.push(state.preparedOutcome === 'succeeded'

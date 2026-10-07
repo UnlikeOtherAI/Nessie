@@ -3,6 +3,12 @@ name: CI
 on:
   push:
     branches: ["**"]
+  # Nightly, on main, with nothing replayed from a cache: every task and every
+  # suite runs. A suite that reads a file its Turbo hash does not cover would
+  # otherwise stay green on a replayed pass for as long as its own package is
+  # untouched. Deploy ignores this run: its gate takes `push` runs only.
+  schedule:
+    - cron: "23 2 * * *"
 
 # On branches a new push supersedes the previous CI run, so cancel it. On main
 # every push must get its OWN completed run: with a shared main group, heavy
@@ -25,14 +31,20 @@ concurrency:
 # (desktop-ci.yml): they are required on every pull request as before, but a
 # desktop build no longer holds a server deploy, which waits for this workflow.
 env:
-  # Pin Turbo's filesystem cache so actions/cache restores exactly what Turbo
-  # writes. Left alone, Turbo caches under the *git root*, which is not the
-  # workspace root in every checkout layout.
-  TURBO_CACHE_DIR: .turbo/cache
+  # Turbo's cache is shared per task, not per job: the "Share Turbo's cache"
+  # step runs a local remote-cache server backed by GitHub's Actions cache, so
+  # a package one job has built is restored in every other job and every later
+  # run the moment that task finishes. Each job used to save one archive of its
+  # own cache when it ended, keyed by commit; under merge traffic the newest
+  # archive a job could restore was a run or two old, and one change to a
+  # package everything depends on had every job compile the workspace again.
+  # See docs/standards/testing.md → "Turbo's cache in CI".
   # The ref `--affected` compares against. Every job checks out full history so
   # this merge-base resolves; on a shallow checkout Turbo silently treats every
   # package as changed.
   TURBO_SCM_BASE: origin/main
+  # The nightly run executes everything; see `schedule` above.
+  TURBO_FORCE: ${{ github.event_name == 'schedule' }}
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
@@ -56,12 +68,8 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Restore Turbo cache
-        uses: actions/cache@v4
-        with:
-          path: .turbo/cache
-          key: ${{ runner.os }}-turbo-lint-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-turbo-lint-
+      - name: Share Turbo's cache
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
@@ -103,13 +111,9 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Restore Turbo cache
+      - name: Share Turbo's cache
         if: steps.scope.outputs.code == '1'
-        uses: actions/cache@v4
-        with:
-          path: .turbo/cache
-          key: ${{ runner.os }}-turbo-typecheck-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-turbo-typecheck-
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
 
       - name: Install dependencies
         if: steps.scope.outputs.code == '1'
@@ -177,13 +181,9 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Restore Turbo cache
+      - name: Share Turbo's cache
         if: steps.scope.outputs.code == '1'
-        uses: actions/cache@v4
-        with:
-          path: .turbo/cache
-          key: ${{ runner.os }}-turbo-build-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-turbo-build-
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
 
       - name: Install dependencies
         if: steps.scope.outputs.code == '1'
@@ -223,7 +223,9 @@ jobs:
   # three because Deploy needs all three exact-SHA artifacts for each revision.
   # Only main refreshes the image cache; branch builds cannot evict it.
   #
-  # Branch runs save changed images for a day. When a branch built all three
+  # Branch runs save changed images for a day at most — the hourly purge
+  # (purge-artifacts.yml) deletes them after two hours unless main holds their
+  # tree unverified. When a branch built all three
   # and a merge lands its exact tree, Deploy promotes that run's images instead
   # of waiting for main to rebuild and retest the same tree
   # (docs/deployment/redeploying.md). Nothing from a branch is pushed to a
@@ -259,25 +261,45 @@ jobs:
         id: scope
         run: node scripts/ci-scope.mjs
 
+      # The app image compiles the 36 packages every other job compiles. Its
+      # build reaches the cache those jobs share through the runner's own
+      # network, which is where that cache's server listens. The nightly run
+      # is not given it, so once a day the image is built from nothing.
+      - name: Share Turbo's cache
+        id: turbo
+        if: >-
+          matrix.name == 'app' && github.event_name != 'schedule'
+          && steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+
       - name: Set up Buildx
         if: steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
         uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: network=host
 
       - name: Build ${{ matrix.name }} image
         if: steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
         uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           context: .
           file: ${{ matrix.dockerfile }}
           push: false
+          network: host
+          allow: network.host
           tags: nessie-ci-${{ matrix.name }}:${{ github.sha }}
           labels: org.opencontainers.image.revision=${{ github.sha }}
           outputs: type=docker,dest=${{ runner.temp }}/image.tar
           build-args: |
             ${{ matrix.build-args }}
             VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
+            ${{ steps.turbo.outcome == 'success' && format('TURBO_API={0}', env.TURBO_API) || '' }}
+            ${{ steps.turbo.outcome == 'success' && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
           secrets: |
             "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
+            ${{ steps.turbo.outcome == 'success' && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: ${{ github.ref == 'refs/heads/main' && format('type=gha,mode=max,scope={0}', matrix.name) || '' }}
 
@@ -290,7 +312,7 @@ jobs:
           if-no-files-found: error
           overwrite: true
           compression-level: 1
-          retention-days: ${{ github.ref == 'refs/heads/main' && 7 || 1 }}
+          retention-days: ${{ github.ref == 'refs/heads/main' && 3 || 1 }}
 
       # The job still reports success, which is what a required check needs.
       - name: Report skip
@@ -299,7 +321,8 @@ jobs:
 
   # The package suites, split across runners by what dominated the one job
   # they used to share (25-31 minutes): the API suite (18 minutes on its own),
-  # the worker's unit and database suites (9 and 12), and every other package.
+  # the worker's unit and database suites (9 and 12), the executor packages,
+  # and every other package.
   # Each leg has its own database, builds only its own closure, and splits a
   # long suite with Node's --test-shard (scripts/ci-tests.mjs). `Test` below
   # is the required check that stands for all of them.
@@ -310,13 +333,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { leg: api 1/3, group: api, shard: 1/3, cache: api }
-          - { leg: api 2/3, group: api, shard: 2/3, cache: api }
-          - { leg: api 3/3, group: api, shard: 3/3, cache: api }
-          - { leg: worker unit, group: worker-unit, shard: '', cache: worker }
-          - { leg: worker db 1/2, group: worker-db, shard: 1/2, cache: worker }
-          - { leg: worker db 2/2, group: worker-db, shard: 2/2, cache: worker }
-          - { leg: other packages, group: other, shard: '', cache: other }
+          - { leg: api 1/3, group: api, shard: 1/3 }
+          - { leg: api 2/3, group: api, shard: 2/3 }
+          - { leg: api 3/3, group: api, shard: 3/3 }
+          - { leg: worker unit, group: worker-unit, shard: '' }
+          - { leg: worker db 1/2, group: worker-db, shard: 1/2 }
+          - { leg: worker db 2/2, group: worker-db, shard: 2/2 }
+          - { leg: executors, group: executors, shard: '' }
+          - { leg: other packages, group: other, shard: '' }
     services:
       postgres:
         # pgvector image (Postgres 16 + the `vector` extension) — the schema's
@@ -364,16 +388,9 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      # One cache per leg group: the legs of a group build the same closure.
-      - name: Restore Turbo cache
+      - name: Share Turbo's cache
         if: steps.scope.outputs.test_leg == '1'
-        uses: actions/cache@v4
-        with:
-          path: .turbo/cache
-          key: ${{ runner.os }}-turbo-test-${{ matrix.cache }}-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-turbo-test-${{ matrix.cache }}-
-            ${{ runner.os }}-turbo-test-
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
 
       - name: Install dependencies
         if: steps.scope.outputs.test_leg == '1'
@@ -384,7 +401,7 @@ jobs:
       - name: Test deployment gate policy and root Turbo scope
         if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: >-
-          node --test scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs
+          node --test scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
           scripts/turbo-scoped.test.mjs
 
       # The macOS installer's plan: the refusals that keep an unsigned image from
@@ -395,18 +412,40 @@ jobs:
         if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: node --test executor/packaging/macos/dmg-plan.test.mjs
 
+      # Turbo replays an unchanged package's pass by itself. The API and worker
+      # legs run a package script Turbo does not, so they are skipped the same
+      # way: by Turbo's hash of what the suite reads, with its script and shard
+      # (scripts/ci-tests.mjs: legPassKey). A leg Turbo runs has no key.
+      - name: Resolve what this leg would test
+        id: suite
+        if: steps.scope.outputs.test_leg == '1'
+        run: node scripts/ci-tests.mjs --pass-key >> "$GITHUB_OUTPUT"
+        env:
+          TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
+          CI_TEST_GROUP: ${{ matrix.group }}
+          CI_TEST_SHARD: ${{ matrix.shard }}
+
+      - name: Look for a pass on the same inputs
+        id: passed
+        if: steps.suite.outputs.key != '' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/test-pass
+          key: test-pass-${{ steps.suite.outputs.key }}
+          lookup-only: true
+
       # Serialized before the build on purpose: concurrent Prisma generators can
       # temporarily erase exports while sibling packages compile.
       - name: Generate Prisma client
-        if: steps.scope.outputs.test_leg == '1'
+        if: steps.scope.outputs.test_leg == '1' && steps.passed.outputs.cache-hit != 'true'
         run: pnpm --filter @nessie/api prisma:generate
 
       - name: Apply database migrations
-        if: steps.scope.outputs.test_leg == '1'
+        if: steps.scope.outputs.test_leg == '1' && steps.passed.outputs.cache-hit != 'true'
         run: pnpm --filter @nessie/api prisma:migrate:deploy
 
       - name: Run this leg
-        if: steps.scope.outputs.test_leg == '1'
+        if: steps.scope.outputs.test_leg == '1' && steps.passed.outputs.cache-hit != 'true'
         # Interactive executor tests launch real, isolated tmux sessions.
         # The runner image is not our dependency declaration.
         run: |
@@ -419,9 +458,24 @@ jobs:
           CI_TEST_GROUP: ${{ matrix.group }}
           CI_TEST_SHARD: ${{ matrix.shard }}
 
+      - name: Note the pass
+        if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
+        run: mkdir -p .turbo/test-pass && echo "${{ github.sha }}" > .turbo/test-pass/passed
+
+      - name: Record the pass for these inputs
+        if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/test-pass
+          key: test-pass-${{ steps.suite.outputs.key }}
+
       - name: Report skip
         if: steps.scope.outputs.test_leg != '1'
         run: echo "No ${{ matrix.group }} test inputs changed."
+
+      - name: Report a replayed pass
+        if: steps.passed.outputs.cache-hit == 'true'
+        run: echo "This suite already passed on exactly these inputs (${{ steps.suite.outputs.key }}) — not run again."
 
   # The required check. It runs even when a leg failed or was cancelled, so it
   # is red unless every leg passed — a skipped required check would read green.
@@ -588,13 +642,9 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Restore Turbo cache
+      - name: Share Turbo's cache
         if: steps.scope.outputs.smoke == '1'
-        uses: actions/cache@v4
-        with:
-          path: .turbo/cache
-          key: ${{ runner.os }}-turbo-smoke-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-turbo-smoke-
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
 
       - name: Install dependencies
         if: steps.scope.outputs.smoke == '1'
@@ -680,13 +730,9 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Restore Turbo cache
+      - name: Share Turbo's cache
         if: steps.scope.outputs.smoke == '1'
-        uses: actions/cache@v4
-        with:
-          path: .turbo/cache
-          key: ${{ runner.os }}-turbo-multi-instance-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-turbo-multi-instance-
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
 
       - name: Install dependencies
         if: steps.scope.outputs.smoke == '1'

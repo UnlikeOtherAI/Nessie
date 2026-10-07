@@ -9,11 +9,10 @@ import {
 } from '@nessie/mcp-manage'
 import type { LedgerAttribution, LedgerIdentityService } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, McpFirstPartyProvider } from '@nessie/schemas'
 import type { DeepWaterHandoffGuard } from './deepwater-handoff-guard.js'
 import type { DeepWaterRunBinder } from './deepwater-run-binder.js'
 import {
-  addDeepWaterIdentityHeaders,
   isManagedDeepWaterCatalog,
 } from './deepwater-ledger-transport.js'
 import {
@@ -34,12 +33,14 @@ import {
   type DeepCrmToolsetFacts,
 } from './deepcrm-toolset.js'
 import type { DeepCrmRowFreshness } from './deepcrm-continuation.js'
+import { admitFirstPartyRow, type FirstPartyRunOptions } from './mcp-first-party.js'
 import { createMcpToolNameAllocator, managedMcpToolNames } from './mcp-tool-names.js'
 import { createMcpCredentialRecovery } from './mcp-credential-recovery.js'
 import { recordMcpConnectorUsage } from './mcp-usage.js'
 import { recordMcpSourceScope } from './mcp-disclosure.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
 import { dispatchTool } from './tool-dispatch.js'
+import { dispatchAuthorizedMcpTransport } from './mcp-transport-dispatch.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolApprovalSuspension } from './tool-batch.js'
@@ -62,6 +63,8 @@ export type McpToolEntry = {
   connectorLabel: string
   scopeType: string
   scopeId: string
+  purposeDescriptor?: unknown
+  catalogueRevision?: string
   /** Present on DeepCRM's entries: its group and access class, or a Task follow-up. */
   deepCrm?: DeepCrmEntryFacts
 }
@@ -90,14 +93,12 @@ export type McpToolset = {
     exposedName: string,
     args: Record<string, unknown>,
     toolCallId?: string,
+    signal?: AbortSignal,
   ) => Promise<AgenticToolResult & { pendingApproval?: ToolApprovalSuspension }>
   timeoutErrorFor: (exposedName: string) => Error | null
 }
-
 const defaultSecretResolver = new EnvSecretResolver()
-
-export { addDeepWaterIdentityHeaders, isManagedDeepWaterCatalog }
-
+export { addDeepWaterIdentityHeaders, isManagedDeepWaterCatalog } from './deepwater-ledger-transport.js'
 export const buildMcpToolset = async (
   prisma: PrismaClient,
   organizationId: string,
@@ -125,6 +126,8 @@ export const buildMcpToolset = async (
     secretResolver?: SecretResolver
     /** DeepCRM's caller, the run facts its approvals need, and any continuation this run carries. */
     deepCrm?: DeepCrmRunOptions
+    /** What a first-party connector's in-process handlers need from the run (`mcp-first-party.ts`). */
+    firstParty?: FirstPartyRunOptions
   } = {},
 ): Promise<McpToolset> => {
   const secretResolver = options.secretResolver ?? defaultSecretResolver
@@ -163,6 +166,8 @@ export const buildMcpToolset = async (
     deepWater: boolean
     /** The DeepCRM team whose row this is; its calls take the DeepCRM dispatch. */
     deepCrmTeamId: string | null
+    /** A first-party connector's row: its calls run that provider's handler in-process. */
+    firstParty: McpFirstPartyProvider | null
     originalToolName: string
     instanceId: string
     /** Present only when the returned tool output is bound to one user. */
@@ -212,14 +217,17 @@ export const buildMcpToolset = async (
       entries.push({ registryEntryId: row.id, originalToolName, exposedName, title: row.label,
         description: row.description, inputSchema: stringRecord(row.inputSchema), instanceId: row.mcpInstanceId,
         connectorLabel: row.mcpInstance.catalogEntry.label, scopeType: row.mcpInstance.scopeType,
-        scopeId: row.mcpInstance.scopeId, deepCrm: facts })
+        scopeId: row.mcpInstance.scopeId, deepCrm: facts,
+      })
       transportByExposedName.set(exposedName, { registryEntryId: row.id,
         fingerprint: descriptorFingerprint(row, originalToolName), deepWater: false,
-        deepCrmTeamId: row.mcpInstance.scopeId, originalToolName, instanceId: row.mcpInstanceId,
+        deepCrmTeamId: row.mcpInstance.scopeId, firstParty: null, originalToolName, instanceId: row.mcpInstanceId,
         userCredentialScopeId: null })
       continue
     }
 
+    const admission = admitFirstPartyRow(row)
+    if (admission.kind === 'malformed') continue
     const exposedName = allocateExposedName(originalToolName, deepWater)
 
     const credential = deepWater
@@ -279,6 +287,8 @@ export const buildMcpToolset = async (
       inputSchema: stringRecord(row.inputSchema),
       instanceId: row.mcpInstanceId,
       connectorLabel: row.mcpInstance.catalogEntry.label,
+      purposeDescriptor: row.mcpInstance.catalogEntry.purposeDescriptor,
+      catalogueRevision: row.mcpInstance.catalogueRevision ?? undefined,
       scopeType: row.mcpInstance.scopeType,
       scopeId: row.mcpInstance.scopeId,
     })
@@ -287,6 +297,7 @@ export const buildMcpToolset = async (
       fingerprint: descriptorFingerprint(row, originalToolName),
       deepWater,
       deepCrmTeamId: null,
+      firstParty: admission.kind === 'first_party' ? admission.provider : null,
       originalToolName,
       instanceId: row.mcpInstanceId,
       userCredentialScopeId,
@@ -318,7 +329,8 @@ export const buildMcpToolset = async (
     }
   }
 
-  const dispatch: McpToolset['dispatch'] = async (exposedName, args, toolCallId) => {
+  const dispatch: McpToolset['dispatch'] = async (exposedName, args, toolCallId, signal) => {
+    signal?.throwIfAborted()
     const inputSummary = summarizeToolInput(args)
     const own = await dispatchDeepCrm(inputSummary,
       () => deepCrm.dispatchOwn(exposedName, args, toolCallId, deepCrmFreshness))
@@ -383,6 +395,7 @@ export const buildMcpToolset = async (
         && (credential.source === 'user_override' || fresh.mcpInstance.scopeType === 'user')
         ? freshScope.effectiveUserId : null
       sourceScope = { scopeType: fresh.mcpInstance.scopeType, scopeId: fresh.mcpInstance.scopeId }
+      const freshInstanceTransport = fresh.mcpInstance.transportConfig
       const currentTransport = buildAuthorizedTransport({
         catalogDefaultTransportConfig: fresh.mcpInstance.catalogEntry.defaultTransportConfig,
         instanceTransportConfig: fresh.mcpInstance.transportConfig,
@@ -392,24 +405,12 @@ export const buildMcpToolset = async (
         stableToolCallId = toolCallId ?? '',
         stableArgs = args,
       ) => {
-        let transport = currentTransport
-        if (target.deepWater) {
-          if (!stableToolCallId) {
-            throw new Error('LEDGER_TOOL_CALL_ID_REQUIRED')
-          }
-          transport = await addDeepWaterIdentityHeaders(
-            transport,
-            options.ledgerIdentity,
-            attribution,
-            stableToolCallId,
-          )
-        }
         transportInvoked = true
-        return (options.dispatchMcpTool ?? dispatchTool)({
-          spec: { transport: 'mcp', connection: transport, toolName: target.originalToolName },
-          args: stableArgs,
-          secret: null,
-        })
+        return dispatchAuthorizedMcpTransport({ transport: currentTransport, toolName: target.originalToolName,
+          args: stableArgs, toolCallId: stableToolCallId, deepWater: target.deepWater,
+          ledgerIdentity: options.ledgerIdentity, attribution, firstParty: target.firstParty,
+          secret, instanceTransportConfig: freshInstanceTransport, firstPartyOptions: options.firstParty ?? {},
+          dispatch: options.dispatchMcpTool, signal })
       }
       // A launcher handoff turn belongs to its guard; every other DeepWater
       // call to the run binder (N9.2). The two never see the same call.

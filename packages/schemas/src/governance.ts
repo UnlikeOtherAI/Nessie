@@ -252,6 +252,20 @@ export const AuditActionSchema = z.enum([
   'agent.bound',
   'agent.unbound',
   'agent.todo_template.published',
+  // The Agent Store (docs/plans/2026-10-05-agent-store/03-architecture.md →
+  // "Alerts and audit"): a copy of an agent leaving its team, and a copy of a
+  // listing arriving in another. Metadata is ids, the audience, counts and
+  // digests — never text from a version.
+  'agent_listing.draft_created',
+  'agent_listing.published',
+  'agent_listing.submitted',
+  'agent_listing.taken_back',
+  'agent_listing.approved',
+  'agent_listing.changes_requested',
+  'agent_listing.rejected',
+  'agent_listing.withdrawn',
+  'agent_listing.removed',
+  'agent_listing.installed',
   // Agent triggers: arming an automation decides what runs unattended, on
   // whose identity and how often, so its full lifecycle is audited.
   'trigger.created',
@@ -296,6 +310,10 @@ export const AuditActionSchema = z.enum([
   // Simple model choices (`inference.modelTiers`) written through their own
   // route: scope, team, on/off, tier count and lock — no model names.
   'inference.model_tiers.updated',
+  // The installation's default levels, written by the instance operator:
+  // on/off, tier count, whether a credits-per-dollar conversion is set, and
+  // the lock — no model names and no figures.
+  'inference.model_tiers.installation_updated',
   // MCP connector instances and the credentials bound to them. The
   // credential reference is audited, never the secret material itself.
   'mcp.instance.created',

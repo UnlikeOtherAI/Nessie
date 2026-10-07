@@ -1,7 +1,7 @@
 # Stack, agentic-loop run budgets and run lifecycle
 
 Authoritative standard, moved verbatim out of
-[`CLAUDE.md`](../../CLAUDE.md) so it is read when the work touches this area
+the former `CLAUDE.md` so it is read when the work touches this area
 rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
@@ -87,7 +87,7 @@ actual customer spend and limits come from UOA credits and credit budgets.
   - Main conversational turns do not set an application output-token cap.
     The common system prompt asks for complete, proportionate communication;
     real context and run/org spend budgets remain independent safeguards.
-    Shared utility and delegate inference also omit the former blanket 2,048
+    Shared utility and task-worker inference also omit the former blanket 2,048
     output cap. Purpose-specific extraction limits remain explicit at their
     callers. Metering includes utility calls; a run budget can still overshoot
     by the cost of its last provider call before the next budget check.
@@ -95,6 +95,15 @@ actual customer spend and limits come from UOA credits and credit budgets.
     catalogue's advertised maximum. Kimi's Messages lane discovers `/v1/models`
     and uses `max_output_tokens`, or its advertised `context_length` when Kimi
     exposes no separate output maximum.
+    Hosted calls read the exact service/model's `max_output_tokens` from the
+    authenticated Ledger catalogue before reserving root inference liability.
+    The per-call metadata is carried through main, utility and pinned worker
+    dispatch; transport checks the same model identity and cannot increase the
+    reserved output. Direct/personal lanes use their own connector metadata.
+    A missing hosted completion field remains unknown, never borrowed from its
+    context-window size. Native Kimi discovery retains the protocol contract above;
+    its required output field still fails closed without metadata.
+
   - Normal text-only completion is checked by a metered utility-model
     `{needsFollowUp, reason}` decision. A true decision continues the same run
     at most twice, without changing its permissions or replaying completed
@@ -249,8 +258,8 @@ actual customer spend and limits come from UOA credits and credit budgets.
   - **Loop detection** (`worker/src/run/tool-loop-detection.ts`) is decided
     before dispatch. The third identical name+arguments call anywhere in the
     run is refused and the model told to stop and answer. Observation tools
-    (`OBSERVATION_TOOL_NAMES`: `coding_session_list`,
-    `coding_session_review`, `coding_session_wait`) are exempt from
+    (`OBSERVATION_TOOL_NAMES`, including `browser_observe`,
+    `coding_session_list`, `coding_session_review`, `coding_session_wait`) are exempt from
     that rule: only consecutive identical calls count, any other call resets
     the streak, and the fourth in a row is refused with "The result has not
     changed. Wait with a different call, or tell the person where things
@@ -258,7 +267,9 @@ actual customer spend and limits come from UOA credits and credit budgets.
     session's answer has not changed. If it is working, call
     coding_session_wait; if it is waiting for you, send it feedback or close
     it; otherwise tell the person where things stand and end your turn." A
-    wait (`WATCH_TOOL_NAMES`) reports after it ran whether the session moved
+    browser observation after navigation or a field change is therefore allowed
+    even after earlier observations in the run; repeated actions still keep
+    their cumulative guard. A wait (`WATCH_TOOL_NAMES`) reports after it ran whether the session moved
     and why it stopped (`AgenticToolResult.watch`: `progressed`, and a state
     of `watching`, `needs_model` or `end_turn`), and is judged by that:
     - **Watching** — the session was still working, or the machine did not
@@ -440,11 +451,27 @@ actual customer spend and limits come from UOA credits and credit budgets.
   threaded through `runAgenticLoop`, so a failed run's tokens stay attributable
   (idempotent on `inferenceInvocationId`). Owners read spend by run outcome at
   `GET /api/ledger/tokens/by-outcome`.
+- **Retained evidence directories.** The single `context_view` reader resolves
+  predecessor originals through persisted continuation edges and current source
+  authority. An inline worker's outer receipt must originate in that authorized
+  chain; its recorded physical run and `inline:<tool-call hash>` key must match
+  the immutable outer archive. A technical-root peer is never a predecessor.
+  All three directory routes (inherited, returned worker and inline) read at most
+  sixteen rows, revalidate each row and any supplied cursor, and disclose only
+  that page's `refs`, `count` and `countScope: "page"`. A full page's `nextCursor`
+  permits a bounded next-page probe which may be empty. There is no archive total,
+  unvalidated lookahead or assertion that more readable evidence exists.
+  Ordinary message-version reads also require the source's current channel to
+  remain inside the selected team, even when unchanged bytes have no disclosure
+  basis. Explicitly shared room posts retain their separate live grant check.
+  The focused regression route is `DATABASE_URL=… pnpm exec turbo run
+  test:context-evidence --filter=@nessie/worker`.
 - **Three kinds of checkpoint, one row per run.** All three live on
   `run_checkpoints`, which is unique on `run_id`; they never collide because
   they occupy different columns.
-  - **Budget stop** (`run-stop.ts`) and **suspension** (`run-suspend.ts`,
-    reason `approval_required` / `card_response` / `wound_down`) both write the
+  - **Budget stop** and **pause** (`run-stop.ts`, a pause's reason is `paused`)
+    and **suspension** (`run-suspend.ts`, reason `approval_required` /
+    `card_response` / `wound_down`) all write the
     model-authored `note` + `sources`: an affordance a *person* acts on, resumed
     by a NEW run through `POST /api/runs/:id/continue` or the worker's
     auto-continuation. Untrusted narrative, re-injected under an explicit
@@ -491,9 +518,11 @@ actual customer spend and limits come from UOA credits and credit budgets.
     so a fenced-out executor's write matches zero rows. `updateRunStatus` sheds
     the crash state on every terminal *and* suspended transition — a row that
     only ever held crash state is deleted, one a stop or suspension has since
-    written its note into keeps everything but the crash columns. A transcript
-    over 4 MB (inlined images) is not checkpointed at all: the run degrades to
-    replay, and the log line says which run. A tool's images never count
+    written its note into keeps everything but the crash columns. State up to
+    4 MB of UTF-8 bytes uses JSON; larger state uses lossless gzip in the same
+    checkpoint row and under the same executor fence. A 64 MB decoded-state
+    budget bounds both encoding and archive reads. A write failure returns
+    false and must never acknowledge a durable managed edit. A tool's images never count
     toward it: the transcript, and a recorded tool result, hold them as
     attachment refs, and a resumed or re-entered run reads them again from
     `FileService` when it next builds a provider input
@@ -538,7 +567,25 @@ actual customer spend and limits come from UOA credits and credit budgets.
   a running run gets a cooperative `cancelRequestedAt` flag the loop polls
   between iterations and tool batches, exiting via the classified-stop
   machinery (`worker/src/run/execute/cancel-stop.ts`, mirroring budget-stop:
-  partial text + a "cancelled" notice + `run.cancelled` `TaskEvent`).
+  partial text + a "cancelled" notice + `run.cancelled` `TaskEvent`). Stop
+  abandons: it writes no checkpoint, so it cannot be continued.
+  `POST /api/runs/:id/pause` keeps the run's place instead, under the same
+  entitlement and hand-off guard as cancel: a running run gets a cooperative
+  `pauseRequestedAt` flag the loop reads right after the cancel probe — at the
+  top of an iteration (never on a pass re-entering a crashed or prepared
+  batch, which is answered first) and after a settled batch — so a cancel
+  requested as well wins. The paused exit takes the wind-down handover
+  (`prepareRunPause`, `run-stop.ts`): a model-authored checkpoint with reason
+  `paused`, a `run.paused` `TaskEvent` naming who asked and when, and the run
+  completed with its partial text and a notice stamped
+  `metadata.runStop = { runId, stopReason: 'paused', checkpointId,
+  continuable: true }`, which Continue and a reply in the conversation resume
+  exactly as they resume a budget stop. Only a
+  working run can be paused: a queued, parked (`waiting_approval`,
+  `waiting_input`) or finished run, and any run of a delegated job, answers
+  `409 RUN_NOT_PAUSABLE`; a second request while one is pending answers
+  `202 { status: 'pause_requested' }` again and keeps the first request's who
+  and when.
   `POST /api/runs/:id/restart` re-runs a terminal `failed`/`cancelled` run,
   replaying the same trigger message and linking via `Run.restartOfRunId`.
   `POST /api/runs/:id/continue` (`api/src/services/run-continuation.ts`)
@@ -548,7 +595,7 @@ actual customer spend and limits come from UOA credits and credit budgets.
   (`Run.continuationOfRunId`) + task + enqueue; 409s: `RUN_BUSY`,
   `RUN_CHECKPOINT_CONSUMED`, `RUN_NOT_CONTINUABLE`. A run whose
   trigger message carries `integrationLaunch` metadata (DeepWater handoff) is
-  rejected from cancel/restart/continue with `409 RUN_HANDOFF_MANAGED` → use
+  rejected from cancel/pause/restart/continue with `409 RUN_HANDOFF_MANAGED` → use
   `research_cancel`; the
   handoff invariants are never touched. `Run.triggerMessageId` (populated by the
   chat orchestrator + integration handoffs) backs both the guard and the replay.
@@ -577,6 +624,52 @@ actual customer spend and limits come from UOA credits and credit budgets.
   so the org-wide active-run list and the restart control have no admin surface
   (the `GET /api/runs/active` and `POST /api/runs/:id/restart` endpoints remain,
   API-only).
+- **A message reaches a working run** (`worker/src/run/execute/run-steering.ts`,
+  `packages/db/src/thread-steering.ts`). In a one-on-one room — the
+  orchestrator's own predicate, `isOneOnOneAgentRoom`: a DM whose only member
+  is the person talking, with exactly one agent — a top-level message the
+  run's requester typed while that agent's run in that thread is `running` is
+  given to that run as a user turn after its next settled tool batch, and the
+  run's one final message answers it; no second run starts for it. The run
+  must be interactive with that person as its live requester, reading and
+  answering the main chat, and not delegated work or a DeepWater hand-off. The
+  waiting row must be provably an ordinary message: interactive, written by
+  the requester with the composer's authorship mark
+  (`isPersonAuthoredMessageMetadata`), top level, not a card's answer, and not
+  a row that drains alone, carries pinned instructions or its own credit cap,
+  a trigger fire or a scheduled to-do. Every condition is structural; the
+  orchestrator decided the message was this agent's when it pended it, and
+  nothing reads it again. Everything else waits and drains exactly as before —
+  a room with another person or another agent, a reply inside a reply thread,
+  another sender's row. The run takes nothing on a pass re-entering a crashed
+  or prepared batch, once it is winding down or owes its no-tools
+  finalisation, or when a stop, cancel or pause check has just ended it; a
+  message it does not take drains into a run of its own, with a budget of its
+  own.
+  - **Taken atomically with the crash checkpoint.** Under the slot's advisory
+    lock, one transaction deletes the waiting rows, writes the run's
+    `run.steered` `TaskEvent` naming the messages, persists the run basis and
+    writes the crash checkpoint whose transcript holds the new turns
+    (`CrashCheckpointWriter.writeWithin`, fenced on `executor_token`). A worker
+    that dies before the commit leaves the rows waiting — taken at a later
+    boundary or drained when the run ends — and one that dies after resumes
+    with the turns in its transcript, so the message is answered once either
+    way. A state too large to checkpoint takes nothing, and a commit whose
+    acknowledgement was lost is decided by the `run.steered` event. The drain
+    never sees a taken row, and `claimThreadRunOrPend` answers `duplicate` for
+    a message the run in flight has taken, so a redelivered decide job cannot
+    pend it again.
+  - **Admitted as a trigger is.** The message's lineage
+    (`admitTriggerMessageLineage`) feeds the run's `ConsumedSourceSink` and is
+    persisted before the checkpoint that holds it; its files, card state and
+    pictures are rendered as the window renders a person's turn; and it enters
+    under its own provenance arm, `steering_message`, which the completion
+    review counts as the person's newest request. A message whose lineage would
+    restrict the run's reply in its room (`roomRestrictionOf`) is not taken.
+  - The 👀 working marker goes on a taken message when the claim commits, and
+    the run's terminal cleanup takes it off with the trigger's. Budgets carry
+    on: a taken message is not a new run, so tokens, tool calls and wall clock
+    keep counting against the run that took it.
 - MCP connector management (REST, not JSON-RPC): `api/src/routes/mcp.ts`
 - MDNS/Bonjour — backend advertises `_nessie._tcp` for local network discovery
 
@@ -607,3 +700,65 @@ credential epoch on the run. Context planning, compaction, delegates and history
 lookup honor the run pin. Kimi metadata that does not confirm capacity uses
 262,144 tokens conservatively; a documented one-million-token tier alone never
 grants that budget. See [personal model subscriptions](personal-model-subscriptions.md#account-model-discovery).
+
+Task-worker model inheritance, durable assignment identity and lane restrictions
+follow [generic workers](generic-workers.md). General task helpers use the
+parent's admitted model and effort; `NESSIE_UTILITY_MODEL` applies only to
+identified utility work. A shared root reservation may enforce a real output
+bound independently of communication-length guidance.
+
+Task-set item processors use that same physical-run root admission before their
+first model dispatch. Recovery reuses its persisted reservations; completed
+journal receipts do not dispatch or charge again. The existing ordered task-set
+driver and its customer-credit admission remain the owners of row progress and
+billing authority.
+
+A Goal coordinator awaiting helpers uses the existing delegation fan-in as its
+only successor authority. Undelivered helper outcomes suppress independent Goal
+settlement wakes and stale dispatch jobs, including failed and cancelled outcomes.
+The parent wait derives from its durable assignments; the shared technical root remains
+active so admitted helpers can finish. The Goal card derives waiting from those
+same undelivered assignments. Canonical return claims the predecessor checkpoint
+and preserves the existing context/model/root pins before marking results delivered.
+
+After a provider response, the loop records observed usage and its meaningful text, then checks cancellation, pause and settled work in that order before completion review or new tool dispatch. A pause retains the canonical checkpoint classification; an amended or settled Goal closes its old physical turn normally.
+
+Working transcript admission consumes the longest matching prior admitted projection before appending new interactions. A shorter raw prompt that prefixes a larger inherited view cannot cause already admitted exchanges to be admitted twice; duplicate tool-call identifiers still fail protocol validation.
+
+New model-derived exchanges and terminal work retain the exact source receipts of their admitted working input, including pinned Goal revisions. Raw human requests retain only their own component receipts. Omitting a superseded protected revision in a later physical projection does not erase its dependency from work derived from that revision.
+
+The settled-work probe distinguishes queued effect dispatch from a physical inference boundary. A parent waiting for helper results closes its physical turn after the admitted batch; the wait alone does not block sibling helper spawns in that batch. Explicit owner completion, blocking and revision changes still stop queued effects.
+
+A live executor drain can return its lease before a provider response settles.
+The retained root reservation prevents a successor from dispatching while that
+response still owns the capacity. Only its authoritative usage settlement makes
+that capacity reusable; a process kill or lost receipt never becomes zero usage.
+Pause/Continue fixtures must carry the same finite root admission and observed
+usage as a real worker, and a legacy checkpoint without that allowance fails closed.
+
+Ordinary shared cloud work may continue under another currently entitled teammate.
+The original manifest principal records provenance; it does not confer a new grant.
+A handover requires the existing checkpoint claim and same agent, selected team,
+room, reply root and technical root. Carried bytes and source receipts remain
+immutable, with current source authorization before admission and each evidence
+read. Only copied block scopes change to the actual successor actor. Private
+agents, personal assistants, personal subscriptions, local devices, Goals and
+delegated assignments retain their exact actor/owner boundaries. A never-executed
+pending reply may adopt its claimed predecessor's context/model pins atomically;
+changing Agent settings does not rewrite paused work or permit generic queued
+policy mutation.
+
+Checkpoint setup only reads a claim already committed by canonical predecessor
+admission or Continue. It never repeats a conversation candidate claim after
+early source or owner admission refused it. Rejected Goal-owned and revoked
+checkpoints stay unconsumed while an ordinary new reply may proceed.
+
+When early reply admission acquires existing cloud model pins after the RunContext
+was loaded, it applies the same `pinnedRunCloudModelFields` projection used by
+normal RunContext loading before funding. Persisted pins and the actual provider
+request therefore agree even after the Agent model changes.
+
+An existing complete cloud provider/model pin is also a pinned route at budget
+admission without an Outcome profile. A degrade verdict blocks before dispatch
+instead of silently substituting another model; ordinary unpinned work keeps
+its existing degrade policy.

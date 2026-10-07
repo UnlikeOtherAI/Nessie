@@ -192,6 +192,27 @@ file is the rule**.
   closed unless UOA returns `204` with `no-store`. Connector, DeepWater, agent,
   and other indirect execution paths never create this direct-access evidence.
 
+One display estimate is the deliberate, narrow exception to Nessie never
+converting provider cost or money into credits. Simple agent setup shows what
+a reference amount of credits buys on each model level — "10,000 credits ≈
+2,400 replies or 100 longer tasks" — worked out on the server when it is read,
+from the US dollar token prices Ledger publishes in the catalogue the model
+picker already reads and one credits-per-US-dollar figure the instance
+operator sets on Advanced › Default model levels, through the one pure
+`estimateModelTierYield` (`@nessie/schemas`). It is rounded down to two
+significant figures and labelled as an estimate for typical work at today's
+prices. It is never a charge, a limit, a balance, a budget or a statement
+line, and nothing stores it: no estimate, price or rate is persisted, and the
+price list is held in a process for at most a minute. No price, rate or token
+count reaches a customer response — people read only the estimate's two
+integers and the reference amount (`EffectiveModelTiers`), and the conversion
+is the operator's alone (`/api/inference/model-tiers/installation`,
+`User.superAdmin`). An organisation's own model pricing profiles are not
+consulted. The typed conversion duplicates one commercial term UOA owns —
+1,000 credits to US$1 times the tariff's markup — so a UOA-authored rate
+should replace it when UOA offers one. The rule and its routes are in
+[model availability](inference-model-availability.md#simple-model-choices).
+
 The Agent Designer carries a Ledger-classified credit refusal as the typed
 `CREDITS_EXHAUSTED` reason. Its recovery notice uses the UOA billing capability
 to send billing managers to Credits and billing and other members to their own

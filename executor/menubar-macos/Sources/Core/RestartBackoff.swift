@@ -14,3 +14,33 @@ public enum RestartBackoff {
         return (wait, min(wait * 2, maximum))
     }
 }
+
+/// When a connection that stopped without being asked to is next started:
+/// one pending restart at a time, its wait growing by `RestartBackoff`.
+public struct RestartSchedule {
+    public private(set) var dueAt: Date?
+    private var nextWait: TimeInterval?
+
+    public init() {}
+
+    /// Schedules the restart after a daemon that ran for `ran` stopped.
+    public mutating func schedule(ran: TimeInterval, now: Date = Date()) {
+        let waits = RestartBackoff.waits(previous: nextWait, ran: ran)
+        nextWait = waits.next
+        dueAt = now.addingTimeInterval(waits.wait)
+    }
+
+    /// Whether a scheduled restart is due. A due restart is taken, so it fires once.
+    public mutating func takeDue(now: Date = Date()) -> Bool {
+        guard let dueAt, now >= dueAt else { return false }
+        self.dueAt = nil
+        return true
+    }
+
+    /// A person stopped the connection, so nothing restarts it and the next
+    /// stop starts the waits over.
+    public mutating func cancel() {
+        dueAt = nil
+        nextWait = nil
+    }
+}

@@ -87,6 +87,7 @@ jobs:
         if: steps.scope.outputs.desktop == '1'
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: nessie-linux-x86_64
           path: desktop/src-tauri/target/release/bundle/{deb,appimage,SHA256SUMS}
 

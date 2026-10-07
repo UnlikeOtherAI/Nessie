@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { CatalogOperation, ToolCatalog } from '@nessie/runtime'
+import { capabilityPurposeBrief, type CatalogOperation, type ToolCatalog } from '@nessie/runtime'
 import type { ExecutorMcpTool } from '@nessie/schemas'
 import type { ExecutorToolset } from './executor-toolset.js'
 import type { LoopResumeState } from './loop-resume.js'
@@ -65,6 +65,8 @@ export const inspectLocalProgram = async (
   const answer = await toolset.mcpCatalog(source.server, callId, source.executorId)
   if ('failure' in answer) return answer.failure
   const entries = answer.tools.map((tool) => localProgramOperation(source, tool))
+  const groupBrief = capabilityPurposeBrief(answer.purposeDescriptor, answer.catalogueRevision, answer.tools)
+  for (const entry of entries) entry.operation.groupBrief = groupBrief
   const current = new Set(entries.map((entry) => entry.operation.descriptor.toolName))
   const old = [...calls].filter(([name, call]) => call.server === source.server
     && call.executorId === source.executorId && !current.has(name))

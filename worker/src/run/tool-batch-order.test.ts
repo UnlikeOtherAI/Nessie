@@ -199,3 +199,29 @@ test('a Stop probe that cannot read the flag sends the call as before', async ()
   })
   assert.deepEqual(sent, ['exec-1'])
 })
+
+const workCall = (toolName: string, toolCallId: string) => ({ toolName, toolCallId, arguments: {} })
+
+test('settled assigned work refuses queued effects without inventing a human Stop', async () => {
+  const sent: string[] = []
+  let settled = false
+  const batch = await executeToolBatch({ callbacks: noopCallbacks, circuitBreaker: new ToolCircuitBreaker(),
+    dispatchesInOrder: () => true, signatureCounts: new Map(), workSettled: async () => settled,
+    executeTool: async (_name, _args, id) => { sent.push(id); settled = true; return ok(id) },
+    toolCalls: [workCall('complete', 'complete-1'), workCall('executor_command', 'later-2')] })
+  assert.deepEqual(sent, ['complete-1'])
+  assert.equal(batch.results[0]!.success, true)
+  assert.equal(batch.results[1]!.success, false)
+  assert.match(batch.results[1]!.output, /not dispatched.*work is already settled/)
+  assert(!batch.results[1]!.output.includes('Stop'))
+})
+
+test('a failed work-owner probe cannot authorize a queued effect', async () => {
+  let effects = 0
+  await assert.rejects(executeToolBatch({ callbacks: noopCallbacks, circuitBreaker: new ToolCircuitBreaker(),
+    dispatchesInOrder: () => true, signatureCounts: new Map(),
+    workSettled: async () => { throw new Error('owner state unavailable') },
+    executeTool: async () => { effects += 1; return ok('must not run') },
+    toolCalls: [workCall('executor_command', 'denied-1')] }), /owner state unavailable/)
+  assert.equal(effects, 0)
+})

@@ -370,7 +370,8 @@ try {
 
   for (const canManage of [true, false]) {
     const designer = await fixtureContext(browser, { canManage, width: 390 })
-    await designer.page.goto(`${ADMIN_URL}/admin/agents/new`)
+    // The Assistant tab: New agent itself now opens on Simple setup.
+    await designer.page.goto(`${ADMIN_URL}/admin/agents/new?mode=create`)
     const prompt = designer.page.locator('textarea:visible').last()
     await prompt.fill('Pomoz mi připravovat krátké zprávy o novinkách.')
     await prompt.press('Enter')

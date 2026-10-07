@@ -14,6 +14,7 @@
   "channels": {
     "messagePersonalAssistant": "Persönlichem Assistenten schreiben",
     "messageRecipient": "Nachricht an {{recipient}}",
+    "messageWorkingAgent": "Nachricht an {{recipient}} — wird beim nächsten Schritt gelesen",
     "messageRoom": "Nachricht in #{{channel}} oder Agenten mit @ erwähnen",
     "channelFallback": "Kanal",
     "scope": "Kanäle",
@@ -275,6 +276,26 @@
     "stepsFinished_many": "{{complete}}/{{count}} Schritte erledigt",
     "stepsFinished_other": "{{complete}}/{{count}} Schritte erledigt",
     "stepsFinished": "{{complete}}/{{count}} Schritte erledigt",
+    "stepsLabel": "Schritte von {{title}}",
+    "moreStepsLabel": "Weitere Schritte von {{title}}",
+    "progressOf": "{{done}} von {{total}}",
+    "progressFailed_one": "{{formatted}} fehlgeschlagen",
+    "progressFailed_few": "{{formatted}} fehlgeschlagen",
+    "progressFailed_many": "{{formatted}} fehlgeschlagen",
+    "progressFailed_other": "{{formatted}} fehlgeschlagen",
+    "progressFailed": "{{formatted}} fehlgeschlagen",
+    "moreSteps_one": "{{count}} weiterer Schritt",
+    "moreSteps_few": "{{count}} weitere Schritte",
+    "moreSteps_many": "{{count}} weitere Schritte",
+    "moreSteps_other": "{{count}} weitere Schritte",
+    "moreSteps": "{{count}} weitere Schritte",
+    "mark": {
+      "pending": "Nicht begonnen",
+      "running": "Läuft",
+      "completed": "Erledigt",
+      "failed": "Fehlgeschlagen",
+      "skipped": "Übersprungen"
+    },
     "status": {
       "open": "Offen",
       "running": "Läuft",
@@ -380,7 +401,9 @@
     "fileTooLarge_other": "{{files}} sind größer als {{maxSize}}.",
     "fileTooLarge": "{{files}} sind größer als {{maxSize}}.",
     "fileTooLarge_few": "{{files}} sind größer als {{maxSize}}.",
-    "fileTooLarge_many": "{{files}} sind größer als {{maxSize}}."
+    "fileTooLarge_many": "{{files}} sind größer als {{maxSize}}.",
+    "setGoal": "Ziel setzen",
+    "goalRequest": "Setze ein Ziel und arbeite bis zum Abschluss weiter: {{objective}}"
   },
   "child": {
     "rename": {
@@ -523,21 +546,38 @@
     },
     "agentCard": {
       "choose": "Auswählen…",
+      "chooseOne": "Wähle eine Option",
+      "chooseAny": "Wähle alle zutreffenden",
+      "ownAnswerPlaceholder": "Eigene Antwort eingeben",
+      "ownAnswerLabel": "Deine eigene Antwort: {{question}}",
+      "sendOwnAnswer": "Antwort senden",
+      "answeredInChat": "Im Chat beantwortet",
+      "closedInChat": "Geschlossen — im Chat beantwortet",
       "cancelled": "Abgebrochen",
       "expired": "Abgelaufen",
       "waiting": "Wartet",
       "answered": "Beantwortet",
       "waitingFor": "Wartet auf {{names}}",
       "waitingForAnswer": "Wartet auf eine Antwort",
-      "secretStoredHelp": "Sicher unter {{destination}} gespeichert. Wird in diesem Chat nie angezeigt.",
+      "secretStoredHelp": "Sicher gespeichert in {{destination}}. {{agent}} sieht es nie, und es wird in diesem Chat nicht gespeichert.",
       "actionBy": "{{action}} von {{name}}",
       "actionError": "Diese Aktion konnte nicht abgeschlossen werden. Prüfe die Angaben und versuche es erneut.",
       "browserAccessError": "Dein Browser konnte nicht geöffnet werden. Versuche es erneut.",
-      "openOwnBrowser": "Meinen Browser öffnen",
-      "signInPersonal": "Melde dich in deinem persönlichen Browser an: öffne ihn, übernimm die Steuerung, melde dich an und drücke dann hier oder im Browser auf Fertig.",
-      "signInTeam": "Melde dich im Team-Browser an: öffne ihn, übernimm die Steuerung, melde dich an und drücke dann hier oder im Browser auf Fertig. Eine Anmeldung dort teilst du mit jedem Agenten des Teams.",
-      "signInMissing": "Melde dich zuerst an: öffne deinen Browser, übernimm die Steuerung, melde dich an und drücke dann auf Fertig.",
-      "signInStillOpen": "Dein Browser ist noch geöffnet. Drücke im Browser auf Fertig, das schließt ihn und schließt dies ab."
+      "signInMissing": "Übernimm zuerst die Steuerung und melde dich an, dann gib den Computer zurück.",
+      "signInStillOpen": "Der Computer ist noch geöffnet. Drücke dort auf Zurückgeben; das schließt ihn und beendet dies.",
+      "openComputer": "Computer öffnen",
+      "signInSites": "Seiten zum Anmelden",
+      "signInPrivacy": "Du meldest dich selbst an. {{agent}} sieht weder den Bildschirm noch deine Eingaben, solange du die Steuerung hast.",
+      "signInSavedPersonal": "Gespeichert in deinem persönlichen Browser — nur du und deine eigenen Agenten nutzen ihn.",
+      "signInSavedTeam": "Gespeichert im Team-Browser — jeder Agent dieses Teams kann diese Anmeldung nutzen.",
+      "signInWaiting": "Wartet auf dich",
+      "signInOpen": "Computer geöffnet",
+      "signInReady": "Bereit zur Rückgabe",
+      "signInHandedBack": "Zurückgegeben",
+      "secretPageHelp": "Geht direkt in das Passwortfeld auf {{host}}. {{agent}} sieht es nie, und es wird in diesem Chat nicht gespeichert.",
+      "secretProvided": "Angegeben",
+      "secretNotProvided": "Nicht angegeben",
+      "theAgent": "Der Agent"
     },
     "documentTarget": {
       "aria": "Speicherort dieses Dokuments ändern",
@@ -592,7 +632,26 @@
       "pausedRoutines": "Die Verbindung ist am {{time}} ausgefallen. Pausierte Routinen: {{count}}. Nach dem Verbinden bleiben sie bis zur Fortsetzung pausiert.",
       "resumed": "Routinen fortgesetzt. Für jede wurde eine Nachholprüfung eingeplant.",
       "actionFailed": "Die Aktion wurde nicht abgeschlossen. Ihre Routinen bleiben pausiert; prüfen Sie die Verbindung und versuchen Sie es erneut.",
-      "saveKey": "Schlüssel speichern und prüfen"
+      "saveKey": "Schlüssel speichern und prüfen",
+      "needsOwnApp": "Braucht deine API-App",
+      "needsOwnAppDetail": "Erstelle eine Web-App im Entwicklerportal von {{app}} und füge ihre Angaben hier ein.",
+      "failedFixableDetail": "Die Verbindung wurde nicht abgeschlossen.",
+      "tryAgain": "Erneut versuchen",
+      "chooseResource": "Wähle die Organisation, in der {{name}} arbeiten soll.",
+      "ownApp": {
+        "redirectUri": "Weiterleitungs-URI",
+        "clientId": "Client-ID",
+        "clientSecret": "Client-Geheimnis",
+        "secretNote": "{{name}} sieht das Geheimnis nie, und es wird in diesem Chat nicht gespeichert.",
+        "save": "Speichern und verbinden",
+        "saving": "Wird gespeichert…"
+      },
+      "failure": {
+        "oauth_invalid_client": "{{app}} hat diese Client-ID und dieses Geheimnis nicht akzeptiert.",
+        "oauth_redirect_mismatch": "Die Weiterleitungs-URI in deiner {{app}}-App stimmt nicht überein. Kopiere die untenstehende hinein und versuche es erneut.",
+        "oauth_access_denied": "Die Verbindung wurde in {{app}} abgebrochen.",
+        "oauth_no_organisation": "In {{app}} wurde keine Organisation ausgewählt."
+      }
     },
     "restrictedWithheld": "Diese Antwort basiert auf Quellen, auf die du keinen Zugriff hast, und wird daher nicht angezeigt.",
     "restrictedShared": "Diese Antwort basiert auf Quellen, die nicht allen Mitgliedern dieses Kanals zugänglich sind.",

@@ -1,4 +1,10 @@
-import { requestJson, GMAIL_API_BASE, encodeForm, type FetchLike } from '../http.js'
+import {
+  requestJson,
+  GMAIL_API_BASE,
+  encodeForm,
+  GoogleResponseTooLargeError,
+  type FetchLike,
+} from '../http.js'
 import {
   GMAIL_MAX_METADATA_RESPONSE_BYTES,
   GMAIL_MAX_READ_RESPONSE_BYTES,
@@ -394,22 +400,43 @@ export const trashGmailThread = async (
   )
 }
 
-/** One attachment's bytes, for handing to the FileService. */
+/**
+ * The JSON around an attachment's base64url data: its `size`, and on some
+ * responses its own id — which Gmail makes long. Generous, because it only
+ * widens a bound that exists to stop a runaway response.
+ */
+const ATTACHMENT_RESPONSE_OVERHEAD_BYTES = 8 * 1024
+
+/**
+ * One attachment's bytes, for handing to the FileService. With `maxBytes`, a
+ * larger attachment is refused with `GoogleResponseTooLargeError`: the
+ * response stops streaming once its base64url could no longer decode to that
+ * many bytes, so it is never read whole.
+ */
 export const getGmailAttachment = async (
   fetchImpl: FetchLike,
   accessToken: string,
-  input: { messageId: string; attachmentId: string },
+  input: { messageId: string; attachmentId: string; maxBytes?: number },
 ): Promise<Buffer> => {
   const { body } = await requestJson(
     fetchImpl,
     'attachments.get',
     `${GMAIL_API_BASE}/messages/${encodeURIComponent(input.messageId)}`
       + `/attachments/${encodeURIComponent(input.attachmentId)}`,
-    { headers: { authorization: `Bearer ${accessToken}` } },
+    {
+      headers: { authorization: `Bearer ${accessToken}` },
+      ...(input.maxBytes === undefined
+        ? {}
+        : { maxResponseBytes: Math.ceil(input.maxBytes / 3) * 4 + ATTACHMENT_RESPONSE_OVERHEAD_BYTES }),
+    },
   )
   const data = (body as { data?: unknown }).data
   if (typeof data !== 'string') {
     throw new Error('[comms-google] attachment carried no data')
   }
-  return Buffer.from(data, 'base64url')
+  const bytes = Buffer.from(data, 'base64url')
+  if (input.maxBytes !== undefined && bytes.byteLength > input.maxBytes) {
+    throw new GoogleResponseTooLargeError('attachments.get', input.maxBytes)
+  }
+  return bytes
 }

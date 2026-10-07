@@ -143,9 +143,20 @@ test('a native shell on a tenant host goes back to the canonical origin', () => 
     nativeShellRecoveryHref({ ...shell, currentUrl: `${teamUrl}/channels/abc?x=1#m`, hostKind: 'team' }),
     `${canonicalOrigin}/channels/abc?x=1#m`,
   )
+  // The portal's own root has no route to keep.
   assert.equal(
-    nativeShellRecoveryHref({ ...shell, currentUrl: `https://${portalHost}/anything`, hostKind: 'organisation' }),
+    nativeShellRecoveryHref({ ...shell, currentUrl: `https://${portalHost}/`, hostKind: 'organisation' }),
     `${canonicalOrigin}/channels`,
+  )
+  // An organisation's address is its only team's for some people, so a route
+  // on it is a real one and is kept, exactly as on a team host.
+  assert.equal(
+    nativeShellRecoveryHref({
+      ...shell,
+      currentUrl: `https://${portalHost}/channels/abc?x=1#m`,
+      hostKind: 'organisation',
+    }),
+    `${canonicalOrigin}/channels/abc?x=1#m`,
   )
 })
 
@@ -213,6 +224,12 @@ test('OrgPortal leaves the portal host through the shared policy', () => {
   assert.match(portal, /currentHostServesApp: false/)
   assert.match(portal, /canonicalOrigin: signInOrigin/)
   assert.match(portal, /currentHostIsTenant: true/)
+  // The address is asked for as the session the switch produced. The render's
+  // own client is bound to the previous team and refuses to run after the
+  // switch, which read as "no address" and sent every pick to the canonical
+  // origin (seen on production, 2026-10-06).
+  assert.match(portal, /fetchTeamHostUrl\(createApiClient\(readCurrentToken\(\)\), team\.teamId\)/)
+  assert.doesNotMatch(portal, /useApiClient/)
 })
 
 test('TenantReturnHandoff never follows a tenant return in a native shell', () => {
@@ -263,6 +280,43 @@ test('a team host never keeps a team that is not its own', () => {
     teamSwitchDestination({ ...onTeamHost, canonicalOrigin: null, teamUrl: null }),
     { kind: 'in-app', path: '/channels' },
   )
+})
+
+/**
+ * A sole team lives at its organisation's address, which then serves the app
+ * (docs/standards/team-hosts.md, "An organisation's address"). The policy
+ * needs no case of its own for that: the address `/api/hosts/address` hands
+ * back is the host the page is already on.
+ */
+test('an organisation address that is its own team keeps it, and gives up any other', () => {
+  const onOrgAsTeam = {
+    canonicalOrigin,
+    currentHost: portalHost,
+    currentHostIsTenant: true,
+    currentHostServesApp: true,
+    inNativeShell: false,
+  }
+  assert.deepEqual(
+    teamSwitchDestination({ ...onOrgAsTeam, teamUrl: `https://${portalHost}` }),
+    { kind: 'in-app', path: '/channels' },
+  )
+  assert.deepEqual(teamSwitchDestination({ ...onOrgAsTeam, teamUrl }), {
+    kind: 'document',
+    href: `${teamUrl}/channels`,
+  })
+  assert.deepEqual(teamSwitchDestination({ ...onOrgAsTeam, teamUrl: null }), {
+    kind: 'document',
+    href: `${canonicalOrigin}/channels`,
+  })
+})
+
+test('the host gate asks which team an organisation address opens, as it does for a team address', () => {
+  const gate = readSource('../src/layouts/tenant/TenantHostGate.tsx')
+  assert.match(gate, /useTenantTeam\(\s*Boolean\(token\) && Boolean\(data\?\.kind\),?\s*\)/)
+  // The portal is drawn only when the decision says so; everything else on a
+  // tenant host goes through the one curtained subtree.
+  assert.match(gate, /if \(render === 'portal' && data\?\.kind === 'organisation'\)/)
+  assert.match(gate, /if \(data\?\.kind\) \{/)
 })
 
 test('the canonical origin stays put when a team has no address', () => {

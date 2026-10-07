@@ -272,7 +272,9 @@ runDatabaseTest('a tab comes back under its handle when the browser opens again'
     const handles = (await liveTabs(prisma, { cdp: before.cdp, sessionId: session.id })).map((tab) => tab.handle)
 
     // The capture saves each tab under the handle the agent knew.
-    assert.equal(await captureSessionTabs(prisma, { cdp: before.cdp, sessionId: session.id }), true)
+    assert.equal(await captureSessionTabs(prisma, {
+      cdp: before.cdp, encryptionSecret: 'test-auth-secret', sessionId: session.id,
+    }), true)
     const saved = await listAgentBrowserTabs(prisma, {
       organizationId: s.organizationId, agentBrowserId: s.storeId, owner: { agentId: s.scout },
     })

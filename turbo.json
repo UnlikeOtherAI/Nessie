@@ -31,19 +31,34 @@
         "NESSIE_OVERLAY_LAYER_E2E_FIXTURE",
         "NESSIE_RESEARCH_BRIEF_E2E_FIXTURE",
         "NESSIE_MODEL_TIERS_E2E_FIXTURE",
+        "NESSIE_MODELS_HOME_E2E_FIXTURE",
+        "NESSIE_AGENT_SETUP_E2E_FIXTURE",
         "NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE",
+        "NESSIE_FINANCE_CARDS_E2E_FIXTURE",
+        "NESSIE_AGENT_STORE_E2E_FIXTURE",
         "NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE",
         "NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE",
         "NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE",
-        "NESSIE_EXECUTOR_ATTENTION_E2E_FIXTURE",
+        "NESSIE_COMPUTERS_HOME_E2E_FIXTURE",
         "NESSIE_EXECUTOR_RUN_LAUNCHER_E2E_FIXTURE",
         "NESSIE_RUN_STOP_E2E_FIXTURE",
         "NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE",
         "NESSIE_EXECUTOR_LEASE_E2E_FIXTURE",
         "NESSIE_EXECUTOR_CODING_SESSIONS_E2E_FIXTURE",
         "NESSIE_LOCAL_OLLAMA_AGENTS_E2E_FIXTURE",
-        "NESSIE_TASK_SETS_E2E_FIXTURE"
+        "NESSIE_TASK_SETS_E2E_FIXTURE",
+        "NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE"
       ]
+    },
+    "test:custom-themes": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
+    "test:deepwater-research": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false
     },
     "test:debug-login": {
       "dependsOn": ["^build"],
@@ -51,6 +66,28 @@
       "cache": false
     },
     "test:billing-statement": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
+    "test:context-integration": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:todo-lifecycle": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false
+    },
+    "test:context-state": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
+    "test:context-evidence": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],
       "cache": false
@@ -81,12 +118,18 @@
     "test": {
       "dependsOn": ["^build"],
       "outputs": [],
-      // Test results are not a pure function of the hashed inputs: the
-      // Postgres-backed suites read a database Turbo cannot hash. Replaying a
-      // cached pass over a database that has since been reset, re-migrated or
-      // pointed elsewhere is a false green on exactly the coverage `env` below
-      // exists to restore, so these tasks always run.
-      "cache": false,
+      // A pass is replayed only where its inputs are everything it read. CI
+      // gives every run a new database migrated from `api/prisma`, so there a
+      // suite's result is a function of its package, the packages it depends
+      // on, these variables and the migrations — which is what the hash below
+      // covers, and an unchanged package is not tested again. On a developer
+      // machine the database outlives the run: it may have been reset,
+      // re-migrated or pointed elsewhere, and a replayed pass over it would be
+      // a false green. The root `pnpm test` and scripts/ci-tests.mjs therefore
+      // add `--force` outside CI, and CI's nightly run forces every task so a
+      // suite that reads a file its hash does not cover cannot stay green
+      // unseen (docs/standards/testing.md → "Turbo's cache in CI").
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**"],
       // Turbo runs in strict env mode, so a variable the task does not declare
       // is removed from its environment. Without this every Postgres-backed
       // suite hits its `process.env.DATABASE_URL ? test : test.skip` gate and
@@ -96,11 +139,83 @@
       // receive CI's deterministic dedicated key ring through the same strict
       // boundary, or the import correctly fails before the test can run.
       "env": [
+        "CHROMIUM_PATH",
+        "OPENSSL_PATH",
         "DATABASE_URL",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
+    },
+    "test:output-capacity": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["DATABASE_URL"]
+    },
+    "test:remember-protocol": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false,
+      "outputs": []
+    },
+    "@nessie/api#test:remember-protocol": {
+      "dependsOn": ["^build", "@nessie/worker#test:remember-protocol"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false,
+      "outputs": []
+    },
+    "test:generic-workers": {
+      "dependsOn": ["^build", "^test:generic-workers"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
+    "test:finance-core": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:finance-ci-repair": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "@nessie/api#test:finance-core": {
+      "dependsOn": ["^build", "@nessie/worker#test:finance-core"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:finance-browser": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE", "CHROMIUM_PATH", "OPENSSL_PATH",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "@nessie/api#test:finance-browser": {
+      "dependsOn": ["^build", "@nessie/worker#test:finance-browser"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE", "CHROMIUM_PATH", "OPENSSL_PATH",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:agent-store": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
+    "test:goals": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
     },
     "test:checklists": {
       "dependsOn": ["^build"],

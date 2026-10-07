@@ -34,51 +34,24 @@ import test from 'node:test'
  * still applies.
  */
 
-// --- @nessie/db stub: the route module graph imports it transitively --------
-// `api/src/services/rate-limit.ts` takes the `rate_limit_buckets` statement from
-// @nessie/db (`rate-limit-window.ts`), shared with the worker's outbound UOA
-// pacer, so the stub must carry those exports. They are re-exported from the
-// real module by file URL rather than faked: a data: URL module cannot resolve
-// a bare specifier, and resolving '@nessie/db' from inside the stub would
-// re-enter this loader.
-const dbRateLimitUrl = new URL(
-  '../../packages/db/src/rate-limit-window.ts',
-  import.meta.url,
-).href
-// The standing machine access digest (`@nessie/executor-manage`) hashes with
-// the audit chain's canonical JSON, so the stub carries that one real export too.
-const dbAuditChainUrl = new URL(
-  '../../packages/db/src/audit-chain.ts',
-  import.meta.url,
-).href
+// Use the real package export surface by file URL so transitive consumers do
+// not require another hand-maintained list of named exports. Prisma connects
+// lazily; the explicit overrides below isolate database and queue effects.
+// Rate-limit SQL and scope predicates remain the canonical implementations.
 const dbStub = [
-  `export { lockThreadRunSlot } from ${JSON.stringify(
-    new URL('../../packages/db/src/thread-serialization.ts', import.meta.url).href,
-  )}`,
-  `export { stableStringify } from ${JSON.stringify(dbAuditChainUrl)}`,
-  `export { channelInTeamWhere, NO_SELECTED_TEAM_ID, projectInTeamWhere, selectedTeamIdOf, taskInTeamWhere } from ${
-    JSON.stringify(new URL('../../packages/db/src/team-scope.ts', import.meta.url).href)
-  }`,
-  'export {',
-  '  clearRateLimitWindows,',
-  '  countRateLimitHit,',
-  '  pruneRateLimitWindows,',
-  '  rateLimitKeyHash,',
-  '  rateLimitWindowStart,',
-  '  summarizeRateLimitWindows,',
-  '  takeRateLimitSlot,',
-  `} from ${JSON.stringify(dbRateLimitUrl)}`,
+  `export * from ${JSON.stringify(new URL('../../packages/db/src/index.ts', import.meta.url).href)}`,
   'export const disconnectPrismaClient = async () => {}',
   'export const getPrismaClient = () => {',
   '  throw new Error("@nessie/db is stubbed in local-membership-mode-gate.test.ts")',
   '}',
   'export const writeAuditEntry = async () => {}',
   'export const enqueueQueueJob = async () => {}',
+  'export const enqueueRunExecution = async () => { throw new Error("Unexpected run dispatch in route gate test") }',
   'export const buildVisibleAgentWhere = () => {',
   '  throw new Error("agent visibility is not used by local-membership-mode-gate.test.ts")',
   '}',
-  `export * from ${JSON.stringify(new URL('../../packages/db/src/team-scope.ts', import.meta.url).href)}`,
   'export const agentInSelectedTeamWhere = () => ({})',
+  'export const agentWorkingInTeamWhere = () => ({})',
   'export const buildAgentVisibilityWhere = () => {',
   '  throw new Error("agent visibility is not used by local-membership-mode-gate.test.ts")',
   '}',

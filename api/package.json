@@ -4,17 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/attachment-signed-download.test.ts test/attachment-unlinked-access.test.ts test/uploads-authorization.test.ts test/finance-guidance-migration.test.ts",
+    "test:finance-browser": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/browser-sign-in-progress.test.ts test/browser-sign-in-card.test.ts test/agent-card-browser-field.test.ts test/browser-direct-routes.test.ts test/browser-cloud-viewer-races.test.ts",
     "build": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "predev": "node scripts/check-dev-port.mjs",
     "dev": "nodemon --legacy-watch --watch src --watch ../worker/dist --ext ts,js,json,mjs --exec \"tsx --env-file=../.env src/index.ts\"",
     "db:validate": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma validate --schema prisma/schema.prisma",
     "lint": "eslint src --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
+    "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance-protocol.test.ts test/agent-memories-routes.test.ts test/agent-memories-team-boundary-db.test.ts test/agent-memories-forget-db.test.ts",
+    "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"test/deepwater-research-*.test.ts\" test/team-boundary-homes-db.test.ts",
+    "test:finance-core": "node --test --test-concurrency=1 --import tsx test/agent-card-choice-press.test.ts test/agent-card-chat-answer.test.ts test/agent-card-waiting-expiry.test.ts test/agent-card-browser-field.test.ts test/run-pause.test.ts test/app-connection-continuation.test.ts test/app-connection-announce.test.ts test/app-connection-request-actions.test.ts test/app-connection-request-presenter.test.ts test/at-rest-secret-rotation.test.ts test/attachment-signed-download.test.ts test/attachment-unlinked-access.test.ts test/uploads-authorization.test.ts test/finance-guidance-migration.test.ts",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",
     "test:run-credit-cap": "node --test --test-concurrency=1 --import tsx test/agent-run-limits.test.ts test/agent-documents-route.test.ts test/held-run-credit-budgets.test.ts test/outcome-job-customer-projection.test.ts test/outcome-job-routes.test.ts",
     "test:billing-statement": "node --test --test-concurrency=1 --import tsx test/uoa-billing-protocol.test.ts test/uoa-billing-statement.test.ts test/uoa-billing-cycles.test.ts test/uoa-billing-invoices.test.ts test/uoa-credit-budgets.test.ts test/held-run-credit-budgets.test.ts test/uoa-billing-routes.test.ts test/file-usage-summary.test.ts test/inference-profile-revisions.test.ts",
     "test:debug-login": "node --test --import tsx test/auth-debug-login.test.ts test/auth-logout-account-slot.test.ts test/auth-logout-exact-session.test.ts test/auth-logout-origin.test.ts test/auth-logout-revocation-cache.test.ts",
-    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/agent-model-subscription-selection.test.ts test/agent-model-replacement-card.test.ts test/agent-edit-authority.test.ts test/agent-model-options-team-scope.test.ts test/accounts-routes.test.ts test/access-check.test.ts test/agent-funding-attribution.test.ts",
+    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/agent-model-subscription-selection.test.ts test/agent-model-replacement-card.test.ts test/agent-edit-authority.test.ts test/agent-model-options-team-scope.test.ts test/agent-model-options-system-agent.test.ts test/team-inference-model-catalog-routes.test.ts test/model-tiers-routes-postgres.test.ts test/accounts-routes.test.ts test/access-check.test.ts test/agent-funding-attribution.test.ts",
     "prisma:generate": "prisma generate --schema prisma/schema.prisma",
     "prisma:migrate:deploy": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma migrate deploy --schema prisma/schema.prisma",
     "prisma:migrate:dev": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma migrate dev --schema prisma/schema.prisma",
@@ -35,7 +40,10 @@
     "test:dashboard": "node --test --test-concurrency=1 --import tsx \"test/dashboard-*.test.ts\" test/attachment-unlinked-access.test.ts test/realtime-delivery-revocation.test.ts test/scheduled-trigger-origin.test.ts test/security-scoping.test.ts",
     "test:checklists": "node --test --test-concurrency=1 --import tsx test/task-checklist-routes.test.ts test/mcp-task-checklists.test.ts",
     "test:ticket-grouping": "node --test --test-concurrency=1 --import tsx test/task-epics-migration.test.ts test/task-epics-routes.test.ts test/mcp-task-epics.test.ts test/tasks-move.test.ts",
-    "test:index-pagination": "node --test --test-concurrency=2 --import tsx test/index-history-pagination.test.ts test/growing-index-pagination.test.ts"
+    "test:index-pagination": "node --test --test-concurrency=2 --import tsx test/index-history-pagination.test.ts test/growing-index-pagination.test.ts",
+    "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\"",
+    "test:custom-themes": "node --test --import tsx test/custom-theme-*.test.ts",
+    "test:context-integration": "node --test --test-concurrency=1 --import tsx test/auth-login-origin.test.ts test/auth-login-team-target.test.ts test/auth-rate-limit-routes.test.ts test/auth-rate-limit.test.ts test/cors-origin.test.ts test/global-rate-limit-hook.test.ts test/local-auth-mode-gate.test.ts test/local-membership-mode-gate.test.ts test/profile-avatar-patch-gate.test.ts test/run-pause.test.ts test/auth-login-team-recovery-fence.test.ts test/delegated-system-dm-enqueue-sites.test.ts test/voice-call-record.test.ts test/voice-tool-catalog.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
@@ -67,6 +75,7 @@
     "@nessie/schemas": "workspace:*",
     "@nessie/team-admin": "workspace:*",
     "@nessie/worker": "workspace:*",
+    "@nessie/xero-connect": "workspace:*",
     "@prisma/client": "^6.17.1",
     "@unlikeotherai/billing-statement-protocol": "workspace:*",
     "adm-zip": "^0.5.17",
@@ -76,6 +85,7 @@
     "fastify": "^5.8.4",
     "geoip-country": "5.0.202609300220",
     "pg": "^8.16.3",
+    "pngjs": "7.0.0",
     "saxes": "6.0.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^3.25.76"
@@ -84,6 +94,7 @@
     "@types/adm-zip": "^0.5.8",
     "@types/geoip-country": "5.0.0",
     "@types/pg": "^8.15.5",
+    "@types/pngjs": "6.0.5",
     "nodemon": "^3.1.14",
     "prisma": "^6.17.1"
   }

@@ -4,8 +4,10 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { ModelClient } from '@nessie/runtime'
-import type { FastifyReply } from 'fastify'
+import Fastify, { type FastifyReply } from 'fastify'
 
+import { registerDesignerRoutes } from '../src/routes/designer.js'
+import type { RouteDeps } from '../src/routes/types.js'
 import { streamDesignerChat } from '../src/services/designer.js'
 import type { DesignerChatInput } from '../src/services/designer-prompt.js'
 
@@ -91,12 +93,19 @@ const executorRow = {
   lastSeenAt: new Date('2026-09-18T08:00:00.000Z'),
   machineKeyFingerprint: null,
   organizationId,
+  // What a list read includes so the row can say how its reader reaches it.
+  pairingOwner: { displayName: 'Ondrej', id: userId },
+  pairingOwnerUserId: userId,
   platformFacts: null,
   profiles: ['workspace_sandbox'],
+  privateAssignments: [],
+  project: null,
+  projectAccess: [],
   projectId: null,
   scopeKind: 'organization' as const,
   status: 'online' as const,
   statusDetail: null,
+  teamAccess: null,
   updatedAt: new Date('2026-09-18T08:00:00.000Z'),
 }
 
@@ -467,4 +476,67 @@ test('the Designer shows reasoning under either spelling and gives it back on th
   // On the wire under DeepSeek's name; the connector strips it for dialects
   // that have no such field, so the Designer never has to know which it is on.
   assert.equal(replayed?.reasoning_content, 'Pick a short, memorable name.')
+})
+
+/**
+ * Simple setup's "Suggest a setup". The flag reaches this turn's system prompt
+ * and nothing else: the conversation sent to the model is the client's
+ * messages as they were, and the same description without the flag changes
+ * nothing — a non-English description included, because the flag is the
+ * screen's, never a reading of the words.
+ */
+test('quickSetup adds the Simple setup directive to this turn’s instructions only', async () => {
+  const description = 'Agent, který každé ráno shrne nové tikety a pošle přehled týmu'
+  const quick = await runDesignerChat({
+    formState: baseFormState,
+    messages: [{ content: description, role: 'user' }],
+    quickSetup: true,
+  })
+  assert.match(quick.systemPromptSent, /Simple setup, for this turn/)
+  assert.match(quick.systemPromptSent, /lowest offered model that can do the work/)
+  assert.deepEqual(quick.messagesSent.filter((message) => message.role !== 'system'),
+    [{ content: description, role: 'user' }])
+
+  for (const input of [
+    { formState: baseFormState, messages: [{ content: description, role: 'user' as const }] },
+    { formState: baseFormState, messages: [{ content: 'Simple setup: quick setup please', role: 'user' as const }] },
+    { formState: baseFormState, messages: [{ content: description, role: 'user' as const }], quickSetup: false },
+  ]) {
+    const plain = await runDesignerChat(input)
+    assert.doesNotMatch(plain.systemPromptSent, /Simple setup, for this turn/)
+  }
+})
+
+test('the chat route accepts a boolean quickSetup and refuses anything else', async () => {
+  const app = Fastify({ logger: false })
+  registerDesignerRoutes(app, {
+    allowedCorsOrigins: [],
+    config: { mode: 'local', model: { provider: 'openai' } },
+    ledgerIdentity: null,
+    prisma: fakePrisma(),
+    requireActorContext: () => actorContext,
+    // No model client: a body that passes validation stops at this 500, so the
+    // status alone says whether the schema accepted it.
+    sharedModelClient: null,
+    teamHostBaseDomain: null,
+  } as unknown as RouteDeps)
+  try {
+    const post = (payload: Record<string, unknown>) => app.inject({
+      method: 'POST',
+      payload: { formState: baseFormState, messages: [], ...payload },
+      url: '/api/designer/chat',
+    })
+    for (const quickSetup of [true, false, undefined]) {
+      const accepted = await post(quickSetup === undefined ? {} : { quickSetup })
+      assert.equal(accepted.statusCode, 500, String(quickSetup))
+      assert.equal(accepted.json<{ error: { code: string } }>().error.code, 'MODEL_CLIENT_NOT_CONFIGURED')
+    }
+    for (const quickSetup of ['true', 1, null, { on: true }]) {
+      const refused = await post({ quickSetup })
+      assert.equal(refused.statusCode, 400, JSON.stringify(quickSetup))
+      assert.equal(refused.json<{ error: { code: string } }>().error.code, 'VALIDATION_ERROR')
+    }
+  } finally {
+    await app.close()
+  }
 })

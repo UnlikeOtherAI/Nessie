@@ -1,3 +1,4 @@
+import { registerGoalRoutes } from './routes/goals.js'
 import { registerAgentModelFundingRoutes } from './routes/agent-model-funding.js'
 import { registerAgentConversationSuggestionRoutes } from './routes/agent-conversation-suggestions.js'
 import { registerPlatformAnnouncementRoutes } from './routes/platform-announcements.js'
@@ -12,6 +13,9 @@ import { registerAgentsPinnedRoutes } from './routes/agents-pinned.js'
 import { registerAgentTodoRoutes } from './routes/agent-todos.js'
 import { createAgentMemoriesDeps, registerAgentMemoryRoutes } from './routes/agent-memories.js'
 import { registerAlertRoutes } from './routes/alerts.js'
+import { createAgentStoreDeps, registerAgentStoreRoutes } from './routes/agent-store.js'
+import { registerAgentStorePublishRoutes } from './routes/agent-store-publish.js'
+import { registerAgentStoreReviewRoutes } from './routes/agent-store-review.js'
 import { registerAppRoutes } from './routes/apps.js'
 import { registerAppConnectionRequestRoutes } from './routes/app-connection-requests.js'
 import { registerAppsConnectRoutes } from './routes/apps-connect.js'
@@ -66,6 +70,7 @@ import { registerAccessCheckRoutes } from './routes/access-check.js'
 import { registerConnectedMailRoutes } from './routes/connected-mail.js'
 import { registerModelSubscriptionRoutes } from './routes/model-subscriptions.js'
 import { registerModelTierRoutes } from './routes/model-tiers.js'
+import { registerCustomThemeRoutes } from './routes/custom-themes.js'
 import { registerGmailDraftRoutes } from './routes/gmail-drafts.js'
 import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
 import { registerDashboardRoutes } from './routes/dashboards.js'
@@ -260,6 +265,11 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerFeedbackRoutes(app, deps)
   registerPlatformAnnouncementRoutes(app, deps)
   registerAppRoutes(app, deps)
+  // The Agent Store: its services' dependencies on the API, wired once.
+  const agentStore = createAgentStoreDeps(deps)
+  registerAgentStoreRoutes(app, deps, agentStore)
+  registerAgentStorePublishRoutes(app, deps, agentStore)
+  registerAgentStoreReviewRoutes(app, deps, agentStore)
   registerAppConnectionRequestRoutes(app, deps)
   registerAppsRegistryRoutes(app, deps)
   registerAppsConnectRoutes(app, deps)
@@ -281,6 +291,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerTeamRoutes(app, deps)
   registerEventRoutes(app, deps)
   registerThreadRoutes(app, deps)
+  registerGoalRoutes(app, deps)
   registerOutcomeJobRoutes(app, deps)
   registerSearchRoutes(app, deps)
   registerSecretRoutes(app, deps)
@@ -295,6 +306,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
   registerScopedSettingsRoutes(app, deps)
   registerModelTierRoutes(app, deps)
+  registerCustomThemeRoutes(app, deps)
   registerLocalInferenceRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)
   registerKnowledgeBaseFileRoutes(app, deps)

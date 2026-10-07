@@ -1,3 +1,4 @@
+import { buildOAuthClientResolution } from '../lib/oauth-client-config.js'
 import {
   addCustomApp,
   APP_CONNECT_ERROR_CODES,
@@ -150,6 +151,7 @@ export const buildAppConnectContext = (
       prisma: deps.prisma,
       actorContext,
       oauth: {
+        clientResolution: buildOAuthClientResolution({ apiPublicUrl: deps.config.api.publicUrl, env: process.env }),
         callbackUrl: buildOAuthCallbackUrl(request, deps.config),
         stateStore: deps.oauthStateStore ?? createPgOAuthStateStore(deps.prisma),
         secretStore: deps.oauthSecretStore ?? createPgSecretStore(deps.prisma, encryptionSecret),

@@ -9,8 +9,9 @@ Chapter of [Running the Native Apps](overview.md).
    or a development build requires an explicit operator decision.
 2. Open its menu bar panel, choose **Pair this Mac**, select **Nessie** and
    **Choose folder…**, then **Get pairing code**.
-3. Complete the [two-sided pairing flow](../executor-pairing.md#complete-both-halves)
-   in the website and the Mac panel. Check the organisation, team and fingerprint.
+3. Enter the code in the website ([pair a computer](../executor-pairing.md#pair-a-computer));
+   that completes the pairing. Check the fingerprint there, and the team the
+   Mac says it connected to.
 4. Enable **Start at login** in the app's settings and verify the executor is
    Online in Nessie. The menu bar app owns the daemon: quitting it stops the
    daemon; merely closing its panel does not.
@@ -122,16 +123,17 @@ for the lease. A daemon Desktop started itself stays Desktop's to stop.
 In the menu bar app, choose **Add team**, choose the folder this Mac may read,
 and click **Get pairing code**. The app displays eight digits in large black
 text with a Copy button and countdown, followed by its name and fingerprint.
-In Nessie, open **Admin › Computers › Pair a computer** and enter those digits.
+In Nessie, open **Admin › Computers › Add a computer** and enter those digits.
 Check the current team and review the machine fingerprint.
 
-The Mac then names that organisation and team beside its machine fingerprint.
-Click **Confirm and connect** on the Mac only when those names match the
-destination you chose. Confirmation is bound to the exact claim displayed;
-the runtime refuses a changed claim. Polling never confirms a connection.
-Expired codes cannot be confirmed, and **Cancel pairing** cancels the pending
-attempt through the same runtime that created it. Closing the window leaves
-the attempt available until it expires, including after reopening the app.
+That claim completes the pairing; the Mac asks nothing. Its next status
+check (every three seconds) saves the connection, starts the executor, closes
+the dialog and says **Connected to** that organisation and team, which is now
+selected in **Paired teams**. If it is not the team you meant, **Remove** it
+there: the Mac signs off and Nessie shows it as Disconnected. **Cancel
+pairing** cancels the pending attempt through the same runtime that created
+it. Closing the window leaves the attempt available until it expires,
+including after reopening the app.
 
 An already paired Mac shows connections in the menu and **Paired teams** tab.
 **Add team** creates another while existing connections keep running.
@@ -147,11 +149,11 @@ Origin validation remains shared with the CLI contract in
 the pinned hosted choices. No copied command, enrollment credential, state
 path, or server address appears as the identity of a paired organisation.
 
-The app uses the bundled runtime's JSON `pairing-start`, `pairing-status`,
-`pairing-confirm`, and `pairing-cancel` commands. The selected folder and
-replacement choice travel on stdin. Keys and pairing state belong exclusively
-to that runtime. Once confirmed, the executor starts automatically; reviewed
-policy still decides which work it can perform.
+The app uses the bundled runtime's JSON `pairing-start`, `pairing-status` and
+`pairing-cancel` commands. The selected folder and replacement choice travel
+on stdin. Keys and pairing state belong exclusively to that runtime. The status
+check that finds an open attempt paired starts the executor; reviewed policy
+still decides which work it can perform.
 
 The CLI the app runs is inside the app, at
 `/Applications/Nessie Executor.app/Contents/Resources/executor-runtime/`, next

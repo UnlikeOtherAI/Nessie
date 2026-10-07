@@ -119,7 +119,11 @@
     "role": "Role",
     "rolePlaceholder": "např. asistent, recenzent, analytik",
     "todosHelp": "Poskytněte tomuto agentovi opakovaně použitelné kontrolní seznamy, se kterými může pracovat. Jejich kroky vidí každý, kdo agenta vidí, takže před nimi držte tajemství.",
-    "todosOwnerOnly": "Zapnout nebo vypnout úkoly může pouze vlastník nebo správce organizace."
+    "todosOwnerOnly": "Zapnout nebo vypnout úkoly může pouze vlastník nebo správce organizace.",
+    "contextStrategy": "Pracovní kontext",
+    "contextStandard": "Standardní",
+    "contextManaged": "Spravovaný agentem",
+    "contextHelp": "Nechte agenta rozhodovat, co při práci zachovat, zkrátit nebo znovu načíst. To může zlepšit dlouhé úkoly; náklady a kvalita závisí na modelu."
   },
   "create": {
     "back": "Zpět",

@@ -12,6 +12,7 @@ file is the rule.**
 - **Export `DATABASE_URL` for that Turbo run, or the database suites do nothing.** Turbo runs in strict env mode, so a task only sees variables it declares; the `test` task declares `DATABASE_URL` (and `NESSIE_TEST_PRISTINE_DATABASE`) in `turbo.json` for exactly this reason. Every Postgres-backed suite gates on `process.env.DATABASE_URL ? test : test.skip`, so with the variable unset they report `# SKIP` and the run is green with zero database coverage — 47 skipped in `@nessie/api` alone. The `test` task is also `"cache": false`: its result depends on a database Turbo cannot hash, so replaying a cached pass over a database that has since been reset or re-pointed would be a false green.
 - **A test file must live where its package's `test` script globs, and `pnpm lint:test-globs` enforces it.** `node --test` is handed explicit globs, so a `*.test.ts` outside them is not skipped loudly — it is never discovered. It reviews as coverage, and runs neither locally nor in CI. `admin/src/lib/popover-placement.test.ts` lived that way from the commit that introduced it: ten cases, two of which had never been true, and nothing said so for as long as the file sat beside its module while the script globbed `test/`. `packages/memory/src/scope-for-visibility.test.ts` was the same, on code the disclosure-boundaries standard names. Colocating tests with source is fine and several packages do it on purpose — `worker`, `mobile` and `packages/mock-llm` all glob `src/**`; what is not fine is a package globbing one place and writing tests in another. `scripts/lint-test-globs.mjs` (part of root `pnpm lint`) compares the two per package, following intra-package `pnpm run` hops, and reports a package whose runner discovers its own files (vitest) as unchecked rather than passing it silently.
 - **`@nessie/api#test` is ordered after `@nessie/worker#test` in `turbo.json`, deliberately.** Plain `test` depends only on `^build`, so Turbo — unlike topological `pnpm -r` — would otherwise run both packages' database suites at once against the one database. `worker/test/db` drives the global queue pollers and refuses to start on a database holding rows they would claim, while api's trigger-dispatch suites legitimately pass through exactly that state; one orphaned `(agent, thread)` pending pair held open fails all four worker DB tests. Keep this ordering for ordinary shared-database invocations. CI uses the explicitly isolated path below.
+- **`@nessie/admin#test` runs only the admin's unit tests; its UI tests run on demand.** `admin/scripts/run-tests.mjs` splits the files its globs match. A file that renders React — importing `jsdom`, `react-dom/server` or `react-dom/client`, or loading `test/support/phone-navigation-viewport-harness.ts` — is a UI test, run by `pnpm --filter @nessie/admin test:ui` and left out of `test`, and so out of CI. Measured on 2026-10-06: the 328 unit files (2,279 tests) take about 10 seconds, while the full suite took 31 of the "Test other packages" leg's 61 minutes on CI. Run `test:ui` locally when a change touches components it renders. A new rendering test is picked up by `test:ui` automatically; keep render-free logic in a separate file so CI keeps covering it.
 
 The translation source check accepts i18next plural base keys when the English
 catalog has both `_one` and `_other` forms. Locale completeness and interpolation
@@ -19,19 +20,21 @@ checks still apply to those forms; a single missing form does not satisfy the ke
 
 ## CI with isolated databases
 
-CI runs the package suites as seven legs of the `test-legs` job, each on its
+CI runs the package suites as eight legs of the `test-legs` job, each on its
 own runner with its own freshly migrated Postgres, and the required `Test`
 check passes only when every leg did. `CI_TEST_GROUP` selects a leg and
 `CI_TEST_SHARD` (`i/n`) splits it: the API suite in three shards, the worker's
-unit suite, its database suite in two shards, and every other package. A leg
+unit suite, its database suite in two shards, the executor packages
+(`@nessie/executor`, `@nessie/executor-manage`, `@nessie/mcp-manage`, the last
+eight minutes of the leg they used to share), and every other package. A leg
 reads the scoped Turbo test graph (including affected-package scope), stops at
 once when the scope left it nothing, builds only the closure its own tests
 need, then runs them: the API and worker suites through their own package
 scripts with Node's `--test-shard` inserted after `node --test` (a script of
 any other shape fails the leg rather than running unsplit), everything else
 through Turbo `--only`. The split replaced one runner that held every suite
-and took 25-31 minutes. Tests stay uncached. No build runs while tests import
-its output.
+and took 25-31 minutes. No build runs while tests import its output. What a
+leg skips because it already passed is in [Turbo's cache in CI](#turbos-cache-in-ci).
 
 The same runner works on Windows, macOS and Linux. After the Turbo build,
 trusted package scripts run in their package directory through the host's
@@ -86,7 +89,9 @@ to dispatch it. The main CI workflow retains builds, lint, type checks,
 package tests and non-browser integration smoke checks.
 
 Use the existing `pnpm --filter @nessie/admin test:e2e:<suite>` scripts; their
-individual guides describe database and fixture flags. For example,
+individual guides describe database and fixture flags, and
+[the browser suite catalogue](../testing/browser-suites.md) says which suite
+covers what. For example,
 `test:e2e:browser-cloud` uses the managed API, admin, Postgres and Chromium
 lifecycle with a deterministic mediated-provider fixture. Screenshots remain
 local artifacts. In a disposable worktree, set
@@ -114,6 +119,55 @@ resources and timed out while unrelated suites were starting.
 - `node --test` forks **one child process per test file** (~77 MB each), and Turbo runs up to 10 package tasks at once, so a whole-repo `pnpm test` over 295 test files can hold ~100 concurrent node processes — several GB, enough to push a developer machine into swap. Pure unit suites should therefore set `--experimental-test-isolation=none` (Node 22.8+, so it is safe on CI's Node 22) to run every file in a single process, as `@nessie/admin` does. Only use it where files share no process-level state — suites that touch Postgres or mutate module state need the default `process` isolation; cap those with `--test-concurrency` instead. `@nessie/worker`'s unit suite is the example: its 92 files mutate module state, so `test:unit` runs with `--test-concurrency=4` — unbounded it forks all of them at once (~110 MB of tsx-loaded import graph per child, several GB at peak) and under machine load the OS kills a child, which surfaces as a bare `'test failed'` with no assertion output.
 - A test file reported as failed with only `'test failed'` and no assertion output is node's message for a **child process that exited non-zero or was killed by a signal** — commonly the OS reclaiming memory, not a real test failure. Re-run with `--test-reporter=tap`, which prints that child's `exitCode`/`signal`.
 - **CI's Turbo compile steps run at `TURBO_CONCURRENCY=2`, like the test job.** Every compiler uses the bounded 5 GiB allowance in [build and release](build-and-release.md#lint-gates-and-generation-ordering). Every `tsc` that loads the generated Prisma client holds ~2.2 GB at peak, and a change that invalidates most of the Turbo cache (a schema, lockfile or `@nessie/schemas` change) starts a wave of them together. At Turbo's default of 10 that exceeds the runner's memory: the kernel kills one `tsc` (`Killed` in the log), pnpm prints a bare `Command failed.` for the rest, and the step reports only "The operation was canceled" with no TypeScript error. The same limit applies to the Type Check, Build and smoke-suite build steps. The API compiler itself has the package-specific 5 GiB heap allowance documented in [build and release](build-and-release.md#lint-gates-and-generation-ordering); keep it on both compilation and typechecking.
+
+## Turbo's cache in CI
+
+**What passed on the same inputs is not built or tested again.** Three
+mechanisms, all in `.github/workflows/ci.yml`:
+
+- **One cache per task, shared by every job.** The "Share Turbo's cache" step
+  (`rharkor/caching-for-turbo`, pinned to a commit) runs a local remote-cache
+  server backed by GitHub's Actions cache. A package one job has built, linted
+  or typechecked is restored in every other job and every later run the moment
+  that task finishes. Each job used to save one archive when it ended, keyed by
+  commit: under merge traffic the newest archive a 35-minute job could restore
+  was two merges old, so one `@nessie/schemas` change had every job compile the
+  workspace again — 17 of the "other packages" leg's 32 minutes on 2026-10-06.
+- **`test` is a cached task in CI.** Its hash is the package's files, the
+  packages it depends on, its declared environment and `api/prisma/**`
+  (`turbo.json`). CI migrates a new database on every run, so that is
+  everything a suite reads, and an unchanged package's pass is replayed. This
+  is why a push to `main`, which runs unfiltered, no longer re-tests packages
+  nobody touched.
+- **The API and worker legs** run a package script Turbo does not, so they are
+  skipped by the same hash with the script and shard added
+  (`scripts/ci-tests.mjs`: `legPassKey`), recorded as a `test-pass-<key>` cache
+  entry when the leg passes.
+
+- **The app image's build** (`infrastructure/docker/Dockerfile.app`) reads the
+  same cache through the runner's network: its 36 lint and build tasks hash to
+  the same values inside Docker as on the runner, so they are restored rather
+  than compiled a second time (20 of that job's 26 minutes). A package whose
+  files differ in the Docker context misses and is built there. A root-level
+  file the context omits and no package hash covers would go unnoticed on a
+  hit; the nightly run builds the image without the cache.
+
+Two guards keep a replayed pass honest:
+
+- **Never on a developer machine.** A local database outlives the run and may
+  have been reset, re-migrated or pointed elsewhere. The root `pnpm test` and
+  `scripts/ci-tests.mjs` set `TURBO_FORCE` outside CI; a bare
+  `turbo run test` does not, so do not use one to verify a database suite.
+- **A nightly run on `main` replays nothing** (`schedule`, `TURBO_FORCE`, no
+  pass lookup). A suite that reads a file outside its package — and outside
+  `api/prisma` — is not covered by its hash, and would otherwise stay green
+  until its own package changed. When a suite needs such a file, add it to the
+  task's `inputs`. Deploy ignores the nightly run: its gate takes `push` runs
+  only.
+
+A branch's cache entries are readable by that branch and written by it alone;
+`main`'s are readable by every branch. A merge therefore runs once more on
+`main` when its packages changed, and not after that.
 
 ## The shared database
 
@@ -190,3 +244,30 @@ this measurement boundary.
 ### Transaction race barriers
 
 A database test that holds several transaction callbacks at a barrier must configure enough connections for every participant and any root preflight reads. The five-way epic-placement race uses six connections explicitly; a CPU-derived pool smaller than the barrier cannot release and exhausts transaction budgets before the actual row-lock contention begins. Keep the concurrent participants and transaction timeout assertions intact.
+
+The cloud-browser request-fence CDP test runs only when `CHROMIUM_PATH` points
+at a test Chrome binary; `OPENSSL_PATH` optionally names OpenSSL for its
+throwaway HTTPS fixture. Both are declared in Turbo's test environment, so the
+prescribed Turbo path can run the real browser proof. A skipped CDP test is
+reported as unverified, regardless of the package's other passing tests.
+
+`test:finance-browser` is the bounded finance browser handoff, secure-entry and
+request-fence gate. Run it through Turbo with the database and browser variables
+above exported. It builds the dependency closure and orders the API leg after
+the worker leg on the same database; it does not replace the full CI test gate.
+
+The real-stack secure-entry canary starts the hot-reload admin. On a clean
+checkout, first build its frontend dependencies and the embedded worker with
+`pnpm exec turbo run build --filter=@nessie/worker "--filter=@nessie/admin^..."
+--concurrency=1`; the dependency selector excludes the production admin bundle.
+Then run `pnpm --filter @nessie/admin test:e2e:secure-entry` with a dedicated
+migrated database, this worktree's API/admin ports and `CHROMIUM_PATH`. Initial
+page errors and failed scripts stop the runner with bounded, redacted diagnostics
+before any credential entry. `SECURE_ENTRY_E2E_SCREENSHOT_DIRECTORY` optionally
+preserves the initial-render failure image outside the checkout.
+
+Provider output-capacity regressions use `DATABASE_URL=… pnpm exec turbo run
+test:output-capacity --filter=@nessie/worker --concurrency=2`. The synthetic
+wire fixture exercises main and resumed pinned worker calls, signed catalogue
+propagation, root reservations and streamed/nonstreamed DeepSeek transport;
+no production payload or provider request is replayed.

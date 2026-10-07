@@ -2,13 +2,13 @@ import { z } from 'zod'
 import { PaginationParamsSchema, ExecutorListQuerySchema } from '@nessie/schemas'
 import { listExecutorsForProject } from '@nessie/executor-manage'
 import { registerExecutorSharingRoutes } from './executor-sharing.js'
+import { registerExecutorRenameRoute } from './executor-rename.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
 import {
   confirmExecutorAccessChange,
   confirmExecutorEnrollment,
   bindExecutorCandidate,
   createExecutor,
-  expireExecutorCodePairings,
   ExecutorError,
   getExecutorAccessChangeForUser,
   getExecutorAccessView,
@@ -45,7 +45,6 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveOptionalPublicOrigin } from '../lib/public-origin.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { executorPairingAudit } from '../services/executor-pairing-audit.js'
 import { launchExecutorRun } from '../services/executor-run-launch.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import { assertRunCreditBudgetAuthorizer } from '../services/run-credit-budget-authorization.js'
@@ -53,7 +52,7 @@ import { publishMessageNew } from '../services/message-delivery.js'
 import { applyExecutorAccessChangeEffects, applyRejectedExecutorAccessChangeEffects } from '@nessie/team-admin'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
-import { announceClosedExecutorReviewCards } from '../services/agent-card-executor-review.js'
+import { announceClosedAgentCards } from '../services/agent-card-closed-announce.js'
 import { requireFreshExecutorVerification } from './executor-fresh-verification.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import { registerExecutorCodingSessionRoutes } from './executor-coding-sessions.js'
@@ -79,6 +78,7 @@ const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
  */
 export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   registerExecutorSharingRoutes(app, deps)
+  registerExecutorRenameRoute(app, deps)
   registerExecutorPairingCodeRoutes(app, deps)
   registerExecutorSsoVerificationRoutes(app, deps)
   registerExecutorManagementReadRoutes(app, deps)
@@ -99,7 +99,6 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
   app.get('/api/executors', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    await expireExecutorCodePairings(prisma, actorContext.tenant.organizationId, executorPairingAudit)
     const query = parseInput(ExecutorListQuerySchema.merge(PaginationParamsSchema).extend({
       index: z.enum(['1']).optional(), ownership: z.enum(['mine', 'shared']).optional(),
     }), request.query, reply)
@@ -299,7 +298,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
         metadata: { executorId: result.executorId },
       })
       await notifyExecutorStatus(deps, request.log, result.executorId, actorContext.tenant.organizationId)
-      await announceClosedExecutorReviewCards(deps, result.closedReviewCards)
+      await announceClosedAgentCards(deps, result.closedReviewCards)
       return createApiResponse({ rejected: true })
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -310,7 +309,6 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
   app.get('/api/executors/:executorId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    await expireExecutorCodePairings(prisma, actorContext.tenant.organizationId, executorPairingAudit)
     const { executorId } = request.params as { executorId: string }
     const found = await getExecutorForUser(prisma, actorContext, executorId)
     if (!found) {
@@ -470,7 +468,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
         metadata: { executorId: result.executorId },
       })
       await notifyExecutorStatus(deps, request.log, result.executorId, actorContext.tenant.organizationId)
-      await announceClosedExecutorReviewCards(deps, result.closedReviewCards)
+      await announceClosedAgentCards(deps, result.closedReviewCards)
       // A pause, revoke, narrowed grant or review may have ended leases; each
       // holder hears about their own, and nobody else learns who held one.
       await notifyExecutorLeaseChanges(deps, request.log, result.endedLeases)

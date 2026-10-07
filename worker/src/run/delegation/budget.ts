@@ -19,6 +19,7 @@ export const delegationBudgetState = async (
   const root = await prisma.run.findUnique({
     where: { id: rootRunId },
     select: { createdAt: true, cancelRequestedAt: true, status: true, outcomeJobId: true,
+      goalBudgetState: true,
       agent: { select: { runLimits: true } } },
   })
   if (!root) throw new Error('This delegated job no longer exists.')
@@ -26,7 +27,15 @@ export const delegationBudgetState = async (
     where: { rootRunId }, orderBy: { createdAt: 'asc' }, select: { rootAgentLimits: true },
   })
   const budget = resolveEffectiveRunBudget(parseAgentRunLimits(first?.rootAgentLimits ?? root.agent.runLimits))
-  const [usage] = await prisma.$queryRaw<Array<{ cost: number; tokens: number; iterations: number }>>`
+  const canonicalTechnicalRoot = root.goalBudgetState !== null && root.goalBudgetState !== undefined
+  const [usage] = canonicalTechnicalRoot
+    ? await prisma.$queryRaw<Array<{ cost: number; tokens?: number; iterations?: number }>>`
+      SELECT COALESCE(SUM(CASE WHEN upper(e.provider_cost_currency) = 'USD'
+        THEN e.provider_cost_amount * 100 ELSE 0 END), 0)::float8 AS cost
+      FROM token_ledger_events e JOIN runs r ON r.id = e.run_id
+      WHERE r.id = ${rootRunId}::uuid OR r.delegation_root_run_id = ${rootRunId}::uuid
+    `
+    : await prisma.$queryRaw<Array<{ cost: number; tokens: number; iterations: number }>>`
     SELECT
       COALESCE(SUM(CASE WHEN upper(e.provider_cost_currency) = 'USD'
         THEN e.provider_cost_amount * 100 ELSE 0 END), 0)::float8 AS cost,
@@ -38,21 +47,21 @@ export const delegationBudgetState = async (
     FROM token_ledger_events e JOIN runs r ON r.id = e.run_id
     WHERE r.id = ${rootRunId}::uuid OR r.delegation_root_run_id = ${rootRunId}::uuid
   `
-  const toolCalls = await prisma.toolCall.count({ where: {
+  const toolCalls = canonicalTechnicalRoot ? 0 : await prisma.toolCall.count({ where: {
     parentToolCallId: null, run: { OR: [{ id: rootRunId }, { delegationRootRunId: rootRunId }] },
   } })
   const rootReason = root.cancelRequestedAt || root.status === 'cancelled'
     ? 'The supervising job was cancelled.'
     : options.returningResults ? null
-    : !root.outcomeJobId && Date.now() - root.createdAt.getTime() >= budget.maxWallclockMs
+    : !canonicalTechnicalRoot && !root.outcomeJobId && Date.now() - root.createdAt.getTime() >= budget.maxWallclockMs
       ? 'The supervising job reached its total time limit.'
-      : (usage?.tokens ?? 0) >= (budget.maxTokens ?? Infinity)
+      : !canonicalTechnicalRoot && (usage?.tokens ?? 0) >= (budget.maxTokens ?? Infinity)
         ? 'The supervising job reached its shared token limit.'
         : (usage?.cost ?? 0) >= (budget.maxCostCents ?? Infinity)
           ? 'The supervising job reached its shared cost limit.'
-          : (usage?.iterations ?? 0) >= budget.maxIterations
+          : !canonicalTechnicalRoot && (usage?.iterations ?? 0) >= budget.maxIterations
             ? 'The supervising job reached its shared inference limit.'
-            : toolCalls >= budget.maxToolCalls
+            : !canonicalTechnicalRoot && toolCalls >= budget.maxToolCalls
               ? 'The supervising job reached its shared tool-call limit.'
               : null
   if (rootReason || !root.outcomeJobId) return { budget, reason: rootReason }
@@ -139,7 +148,7 @@ export const assertOutcomeJobInferencePrice = async (
 /** Called while holding the root lock, so parallel tool calls cannot exceed fan-out. */
 export const assertDelegationCapacity = async (
   tx: Prisma.TransactionClient,
-  input: { depth: number; parentRunId: string; rootRunId: string; targetAgentId: string },
+  input: { depth: number; parentRunId: string; rootRunId: string; targetAgentId: string; samePrincipal?: boolean },
 ): Promise<void> => {
   if (input.depth > MAX_DELEGATION_DEPTH) throw new Error('This job reached its delegation depth limit.')
   const records = await tx.agentDelegation.findMany({ where: { rootRunId: input.rootRunId } })
@@ -152,7 +161,10 @@ export const assertDelegationCapacity = async (
       where: { id: runId }, select: { agentId: true, delegationInvocationId: true },
     })
     if (!run) break
-    if (run.agentId === input.targetAgentId) throw new Error('A delegation cannot call an agent already supervising this branch.')
+    if (run.agentId === input.targetAgentId && !(input.samePrincipal && input.depth === 1
+      && runId === input.parentRunId && !run.delegationInvocationId)) {
+      throw new Error('A delegation cannot call an agent already supervising this branch.')
+    }
     runId = records.find((record) => record.id === run.delegationInvocationId)?.parentRunId ?? null
   }
   const { reason } = await delegationBudgetState(tx, input.rootRunId)

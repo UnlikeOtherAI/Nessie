@@ -59,9 +59,10 @@ try {
         await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=projects&native=1`)
       }
       if (surface === 'computers') {
-        await page.getByRole('button', { name: 'Pair a computer', exact: true }).click()
+        await page.getByRole('button', { name: 'Add a computer', exact: true }).first().click()
         const pairing = page.getByRole('dialog')
-        await pairing.getByLabel('Eight-digit code', { exact: true }).waitFor()
+        await pairing.getByRole('heading', { name: 'Have you installed Nessie Computer on the computer you want to add?' })
+          .waitFor()
         await page.waitForTimeout(300)
         await page.screenshot({ path: resolve(artifacts, `computer-pairing-${width}.png`), fullPage: true })
         await pairing.getByRole('button', { name: 'Cancel', exact: true }).click()

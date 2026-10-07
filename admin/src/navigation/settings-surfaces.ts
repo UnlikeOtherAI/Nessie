@@ -69,7 +69,7 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
       fillsViewport: true,
       depth: 1,
       // `tab` is Security's Devices/Programs or Connected accounts' strip (`mail` · `chat` · `tickets` ·
-      // `browsers` · `ai` · `apps`), `filter` Your computers' Mine · Shared with me,
+      // `browsers` · `ai` · `apps`) or Your computers' Install · Command line · Computers,
       // `status` Saved keys' Active · Revoked. `code` is Security's: a program's
       // own verification link carries it, and it opens the pairing dialog on the
       // decision before leaving the address. `connected`, `error` and `provider`

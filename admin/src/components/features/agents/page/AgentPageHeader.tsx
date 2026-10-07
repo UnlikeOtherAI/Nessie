@@ -7,6 +7,8 @@ import type { AgentRecord } from '../../../../lib/api-client'
 import { useToasts } from '../../../../providers/ToastProvider'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { useAgentStorePublication } from '../../../../facades/agent-store/publish-hooks'
+import { agentPublishHref } from '../../agent-store/agent-store-view'
 import { conversationPath } from '../conversations/AgentConversationList'
 import { AgentAvatarQuickEdit, type AgentAvatarContext } from '../AgentAvatarQuickEdit'
 import { AgentIdentityBlock } from '../AgentIdentityBlock'
@@ -45,6 +47,17 @@ export const AgentPageHeader = ({
   const startConversation = useStartAgentConversation()
   const cloneAgent = useCloneAgent()
   const home = privateAgentHomeChannelId(agent)
+  // Only somebody who manages the agent is offered the store; nobody else's page asks.
+  const store = useAgentStorePublication(agent.id, canEdit && !builtIn)
+  const { t: storeT } = useTranslation('agentStore')
+  const notPublishable = store.data && !store.data.publishable ? store.data.notPublishableReason : null
+  const notPublishableTitle = notPublishable ? {
+    built_in: storeT('doorway.notPublishableBuiltIn'),
+    external_product: storeT('doorway.notPublishableExternal'),
+    helper: storeT('doorway.notPublishableHelper'),
+    local_model: storeT('doorway.notPublishableLocal'),
+    not_yours_to_edit: storeT('doorway.notPublishableNotYours'),
+  }[notPublishable] : undefined
 
   const openConversation = () => {
     if (home) {
@@ -78,6 +91,16 @@ export const AgentPageHeader = ({
       label: cloneAgent.isPending ? t('header.copying') : t('header.createCopy'),
       onSelect: copyAgent,
       priority: 60,
+    } satisfies PageHeaderAction] : []),
+    // Publishing starts where a person is standing when the thought arrives:
+    // on the agent. A reason it cannot be published is said on the control.
+    ...(canEdit && !builtIn ? [{
+      disabled: Boolean(notPublishable),
+      id: 'publish-to-store',
+      label: storeT('doorway.publish'),
+      onSelect: () => void navigate(agentPublishHref(agent.id)),
+      priority: 40,
+      ...(notPublishableTitle ? { title: notPublishableTitle } : {}),
     } satisfies PageHeaderAction] : []),
     ...(!builtIn || agent.dmAddressable ? [{
       disabled: startConversation.isPending,

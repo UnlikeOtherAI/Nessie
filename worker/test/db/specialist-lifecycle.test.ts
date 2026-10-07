@@ -1,3 +1,4 @@
+import { admitGenericWorkerContext, genericWorkerOperationIds } from '../../src/run/generic-worker-assignment.js'
 import assert from 'node:assert/strict'
 import { PrismaClient } from '@prisma/client'
 import { cancelAgentDelegations } from '@nessie/team-admin'
@@ -5,10 +6,14 @@ import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { sweepAgentDelegations } from '../../src/run/delegation/reconcile.js'
 import { admitDelegationRun } from '../../src/run/delegation/admission.js'
 import { delegationBudgetState } from '../../src/run/delegation/budget.js'
+import { extendGenericWorkerAssignment } from '../../src/run/generic-worker-continuation.js'
+import { runWorkerReportTool } from '../../src/run/generic-worker-result.js'
 import { runSpawnSubtaskTool } from '../../src/run/subtask-tools.js'
 import { runTicketCreateTool } from '../../src/run/pa-tools/tickets.js'
 import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../../src/run/tool-policy.js'
 import { assertPersonalAssistantPresenceRunPlacement } from '../../src/run/execute/personal-assistant-presence-placement.js'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { assertPrivateAgentExecutionPlacement } from '../../src/run/execute/private-agent-placement.js'
 import { specialistFixture } from './specialist-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
@@ -44,6 +49,9 @@ runDatabaseTest('specialists preserve models, private source lineage, dependency
     researcher.consumedSources!.addPrivateConversationSource(brief.disclosureSources[0]!)
     await f.complete(researcher, 'Evidence from the private source.')
     await f.complete(f.context, 'Waiting for evidence and plan.')
+    await prisma.runCheckpoint.create({ data: { organizationId: f.team.organizationId,
+      runId: f.team.runId, agentId: f.team.agentId, threadId: f.team.threadId,
+      reason: 'wound_down', note: 'The canonical fan-in owns this checkpoint.' } })
     await sweepAgentDelegations(prisma)
     await sweepAgentDelegations(prisma)
     const planning = await f.childContext(plan)
@@ -55,6 +63,8 @@ runDatabaseTest('specialists preserve models, private source lineage, dependency
     await sweepAgentDelegations(prisma)
     const returns = await prisma.run.findMany({ where: { continuationOfRunId: f.team.runId } })
     assert.equal(returns.length, 1)
+    assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: f.team.runId } })).consumedByRunId,
+      returns[0]!.id)
     const returned = await prisma.message.findUniqueOrThrow({
       where: { id: returns[0]!.triggerMessageId! }, include: { basisScopes: true, disclosureSources: true },
     })
@@ -74,23 +84,63 @@ runDatabaseTest('a private named specialist can branch temporary work and cancel
     const assignment = await f.delegate(target.id)
     await sweepAgentDelegations(prisma)
     const specialist = await f.childContext(assignment)
-    await runSpawnSubtaskTool(specialist, { role: 'researcher', task: 'Verify this branch.' })
+    await runSpawnSubtaskTool(specialist, { role: 'researcher', task: 'Verify this branch.', capabilityIds: ['channels'] })
     await sweepAgentDelegations(prisma)
     const temporary = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: specialist.run.id } })
     assert.equal(temporary.kind, 'temporary')
     assert.equal(temporary.depth, 2)
+    const generic = await f.childContext(temporary)
+    assert.equal(generic.runContext!.workerAssignment!.model.model, 'economical-specialist')
+    const queued = await prisma.queueJob.findFirstOrThrow({
+      where: { idempotencyKey: `specialist-assignment:${temporary.id}` },
+    })
+    const payload = RunExecuteJobPayloadSchema.parse(queued.payload)
+    await assertPrivateAgentExecutionPlacement(prisma, generic.runContext!, payload)
+    const otherThread = await prisma.thread.create({ data: { channelId: f.team.channelId } })
+    await prisma.run.update({ where: { id: generic.run.id }, data: { threadId: otherThread.id } })
+    await assert.rejects(assertPrivateAgentExecutionPlacement(prisma, generic.runContext!, payload), /Private agents/)
+    await prisma.run.update({ where: { id: generic.run.id }, data: { threadId: generic.run.threadId } })
+
+    const continued = await prisma.run.create({ data: { agentId: specialist.agentId,
+      threadId: specialist.run.threadId, continuationOfRunId: specialist.run.id,
+      delegationInvocationId: assignment.id, delegationRootRunId: f.team.runId, delegationDepth: 1,
+      status: 'running' } })
+    await prisma.agentDelegation.update({ where: { id: assignment.id }, data: { targetRunId: continued.id } })
+    assert(await admitGenericWorkerContext(prisma, generic.runContext!),
+      'the same generic helper remains admitted when its named coordinator continues')
+    await assert.rejects(runSpawnSubtaskTool(generic, { task: 'No generic grandchildren.' }), /Nested generic/)
+    assert.equal(await prisma.agentDelegation.count({ where: { parentRunId: generic.run.id } }), 0)
     assert.equal(temporary.requestingUserId, f.team.ownerId)
     const temporaryRun = await prisma.run.findUniqueOrThrow({
       where: { id: temporary.targetRunId! }, include: { thread: { include: { channel: true } } },
     })
     assert.equal(temporaryRun.thread.channel.type, 'dm')
     assert.equal(temporaryRun.thread.channel.visibility, 'private')
-    assert(temporaryRun.thread.channel.dmKey?.endsWith(`:${temporary.targetAgentId}`))
+    assert.equal(temporaryRun.thread.channel.id, specialist.channel.id)
+    assert.notEqual(temporaryRun.threadId, specialist.run.threadId)
+    await runWorkerReportTool(generic, { version: 1, state: 'needs_capability',
+      summary: 'Need permitted document discovery.', evidence: [], missingCapabilityIds: ['knowledge'] })
+    await prisma.run.update({ where: { id: generic.run.id }, data: { status: 'waiting_input' } })
+    await prisma.agentDelegation.update({ where: { id: temporary.id }, data: { status: 'awaiting_input' } })
+    await prisma.runCheckpoint.create({ data: { organizationId: f.team.organizationId,
+      runId: generic.run.id, agentId: generic.agentId, threadId: generic.run.threadId,
+      reason: 'needs_capability', note: 'Same named specialist assignment.' } })
+    await assert.rejects(extendGenericWorkerAssignment(generic, {
+      assignmentId: temporary.id, capabilityIds: ['knowledge'],
+    }), /Nested generic/)
+    const coordinator = await f.childContext(assignment)
+    await extendGenericWorkerAssignment(coordinator, { assignmentId: temporary.id, capabilityIds: ['knowledge'] })
+    const resumed = await f.childContext(temporary)
+    assert.notEqual(resumed.run.id, generic.run.id)
+    assert.equal(resumed.runContext!.workerAssignment!.model.model, 'economical-specialist')
+    assert.equal(resumed.runContext!.workerAssignment!.task, 'Verify this branch.')
+    assert.deepEqual(resumed.runContext!.workerAssignment!.capabilityIds, ['channels', 'knowledge'])
+    assert.equal(resumed.runContext!.run.delegationDepth, 2)
     await f.complete(f.context, 'Waiting.')
     await prisma.$transaction((tx) => cancelAgentDelegations(tx, {
       organizationId: f.team.organizationId, cancelledByUserId: f.team.ownerId, runId: f.team.runId,
     }))
-    assert.equal(await admitDelegationRun(prisma, temporaryRun.id), false)
+    assert.equal(await admitDelegationRun(prisma, resumed.run.id), false)
     assert.equal(await prisma.agentDelegation.count({
       where: { rootRunId: f.team.runId, status: { not: 'cancelled' } },
     }), 0)
@@ -168,17 +218,14 @@ runDatabaseTest('temporary PA presence descendants retain reduced private reach 
       BUILTIN_TOOL_DEFINITIONS, null, childAgent.parentAgentId, 'shared', { isPersonalAssistantPresence: reduced })
     assert.equal(tools.allowedIds.has('message_history'), false)
     assert.equal(tools.allowedIds.has('kb_search'), false)
-    assert.equal(tools.allowedIds.has('spawn_subtask'), true)
+    const genericTools = genericWorkerOperationIds(child.runContext!.workerAssignment ?? null, tools.allowedIds)
+    assert.equal(genericTools.has('spawn_subtask'), false)
     await assertPersonalAssistantPresenceRunPlacement(prisma, child.runContext!)
-    await runSpawnSubtaskTool(child, { task: 'Check this subtask within the same reduced scope.' })
-    await sweepAgentDelegations(prisma)
-    const second = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: child.run.id } })
-    const grandchild = await f.childContext(second)
-    assert.equal(grandchild.runContext!.run.principalUserId, f.team.ownerId)
-    assert.equal(grandchild.channel.id, f.team.channelId)
+    await assert.rejects(runSpawnSubtaskTool(child, { task: 'No recursive reduced-scope helper.' }), /Nested generic/)
+    assert.equal(await prisma.agentDelegation.count({ where: { parentRunId: child.run.id } }), 0)
     await prisma.agentBinding.deleteMany({ where: {
       agentId: f.team.agentId, channelId: f.team.channelId, principalUserId: f.team.ownerId,
     } })
-    assert.equal(await admitDelegationRun(prisma, grandchild.run.id), false)
+    assert.equal(await admitDelegationRun(prisma, child.run.id), false)
   } finally { await f.cleanup(); await prisma.$disconnect() }
 })

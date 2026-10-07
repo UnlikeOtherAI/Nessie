@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import type { ModelHostingRegion } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 
 import { agentKeys } from '../agents/keys'
@@ -20,11 +21,15 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 export type DeploymentModelRecord = {
   /** Agents in this organisation currently pinned to this exact pair. */
   agentCount: number
+  /** Off because of the scope's hosting regions, whatever the pair's own switch says. */
+  blockedByRegion: boolean
   description?: string
   displayName: string
   enabled: boolean
   /** False means "no local decision yet" — the Ledger default applies. */
   hasLocalDecision: boolean
+  /** Where the pair's host stands, or null for a service Nessie does not know. */
+  hostingRegion: ModelHostingRegion | null
   model: string
   provider: string
   providerDisplayName: string

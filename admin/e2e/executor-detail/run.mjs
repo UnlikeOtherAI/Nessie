@@ -18,14 +18,16 @@ const teamId = '77777777-7777-4777-8777-777777777777'
 const invitedId = '88888888-8888-4888-8888-888888888888'
 const projectId = '99999999-9999-4999-8999-999999999999'
 const timestamp = '2026-09-21T00:00:00.000Z'
+const sessionId = 'abababab-abab-4bab-8bab-abababababab'
 const executor = { id: executorId, label: 'Studio Mac', profiles: ['workspace_sandbox'], status: 'offline',
   scope: { kind: 'private', organizationId: '22222222-2222-4222-8222-222222222222' },
   authorizationRevision: 1, createdAt: timestamp, updatedAt: timestamp, lastSeenAt: timestamp }
 const revision = { revision: 12, profiles: ['workspace_sandbox'], operationKeys: ['file.read', 'command.run'],
-  commandAllowlist: ['git', 'node'], workspaceFolders: ['projects'], reviewStatus: 'pending_review', localPolicyDigest: `sha256:${'a'.repeat(64)}` }
+  commandAllowlist: ['git', 'node'], workspaceFolders: ['projects'], reviewStatus: 'active', localPolicyDigest: `sha256:${'a'.repeat(64)}` }
 const access = { executorId, canManage: true, effectiveAccess: { privateAssignment: 'admin', projectRole: null, organizationRole: 'owner' },
   privateAssignments: [{ principalKind: 'user', userId, role: 'admin' }], operationGrants: [],
-  descriptorRevisions: [revision, { ...revision, revision: 11, workspaceFolders: ['old-folder'] }],
+  descriptorRevisions: [revision, { ...revision, revision: 11, reviewStatus: 'disabled', workspaceFolders: ['old-folder'] }],
+  localMcp: [{ server: 'kelpie', available: false, reason: 'not_installed', observedAt: timestamp }],
   sessions: [{ id: changeId, createdAt: timestamp, updatedAt: timestamp, profile: 'coding_session', status: 'stopped', originChannelId: userId }] }
 
 // The Standing access panel: one trigger live with a ticket working here, one
@@ -64,15 +66,36 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     availableProjects: [{ projectId, name: 'Website' }] }
   const state = {
     sharing: [], ended: [], grants: [], scoutAllowed: false, policies: [...policies], prepared: null, unexpected: [],
+    label: executor.label, renamed: [], closed: [],
   }
-  const context = await browser.newContext({ hasTouch: width === 390, viewport: { width, height: 900 } })
+  const codingSession = { sessionId, ownerKey: `sha256:${'c'.repeat(64)}`, title: 'Fix the login redirect',
+    status: 'working', agent: 'claude', root: 'projects', updatedAt: timestamp, closing: false, ownerAgentName: 'Scout' }
+  const context = await browser.newContext({
+    locale: 'en-GB', hasTouch: width === 390, viewport: { width, height: 900 },
+  })
   await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     const method = route.request().method()
     const respond = (data) => route.fulfill({ json: { data } })
     if (path === '/api/executors') return respond([{
-      ...executor, sharedWithTeam: permissions.everyone || permissions.projects.length > 0,
+      ...executor, label: state.label, pairedByViewer: true, viewerAccess: { kind: 'owner' },
+      sharedWithTeam: permissions.everyone || permissions.projects.length > 0,
     }])
+    if (path === `/api/executors/${executorId}` && method === 'PATCH') {
+      state.label = route.request().postDataJSON().label
+      state.renamed.push(state.label)
+      return respond({ label: state.label })
+    }
+    if (path === '/api/executor-sessions') return route.fulfill({ json: { data: [{ ...codingSession,
+      ownerKey: undefined, closing: undefined, ownerAgentName: undefined, executorId, executorLabel: state.label,
+      shared: false }], meta: { total: 1, hasMore: false, prevCursor: null, nextCursor: null } } })
+    if (path === `/api/executors/${executorId}/coding-sessions`) {
+      return respond({ canClose: true, sessions: [{ ...codingSession, closing: state.closed.length > 0 }] })
+    }
+    if (path === `/api/executors/${executorId}/coding-sessions/close` && method === 'POST') {
+      state.closed.push(route.request().postDataJSON())
+      return respond({ closing: true, sessionId })
+    }
     if (path.endsWith('/sharing')) {
       if (method === 'PUT') {
         const { change } = route.request().postDataJSON()
@@ -114,11 +137,13 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     }
     // Activity lists this person's own changes to review from the machine; none here.
     if (path === '/api/executor-workspace-reviews/mine') return respond([])
-    if (path === '/api/users') return respond([{ id: userId, displayName: 'Alex' }])
+    if (path === '/api/users') return respond([{ id: userId, displayName: 'Alex' }, { id: invitedId, displayName: 'Sam',
+      email: 'sam@example.com', channelIds: [], role: 'member', createdAt: timestamp, updatedAt: timestamp }])
     if (path === '/api/agents') return respond([])
     if (path === '/api/local-inference/hosts') return respond({ hosts: [{
       id: userId, executorId, availability: 'offline', status: 'active', paused: false,
-      transport: 'executor', models: [], lastSeenAt: timestamp,
+      transport: 'executor', models: [{ manifestDigest: `sha256:${'d'.repeat(64)}`, name: 'llama3.2' }],
+      lastSeenAt: timestamp,
     }], meta: { total: 1 } })
     if (path === '/api/executor-access-changes') {
       state.prepared = route.request().postDataJSON().change
@@ -150,15 +175,45 @@ try {
     const { context, errors, page, state } = await openContext(browser, width)
     const { unexpected } = state
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
-    await page.getByRole('heading', { name: 'Studio Mac' }).waitFor()
-    // The page opens on Overview: the status in words and what the machine offers.
-    const overview = page.getByTestId('executor-overview')
-    await overview.getByRole('heading', { name: 'What it offers' }).waitFor()
+    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
+    // The page opens on Overview: the status in words and what the owner allowed on the machine.
+    await page.getByRole('heading', { name: 'Set on Studio Mac' }).waitFor()
     assert.equal(await selectedTab(page, SECTIONS), 'Overview', 'a computer opens on its Overview')
-    assert.doesNotMatch(await overview.innerText(), /_/, 'no status or operation reaches the page as its name')
+    const body = await page.locator('main').innerText()
+    assert.match(body, /Folders agents may read[\s\S]*projects/)
+    assert.match(body, /Programs agents may run[\s\S]*git\s*·\s*node/)
+    assert.doesNotMatch(body, /old-folder|_/, 'only the report in force, and no status or operation by its name')
+    // Its local apps' own status is on Overview too, beside what is allowed there.
+    assert.match(body, /Local apps[\s\S]*Install Kelpie on this computer to use it\./i)
     await page.screenshot({ animations: 'disabled', path: resolve(output, `overview-${width}.png`) })
+
+    // Rename: the name everyone sees in Nessie, written by someone who manages it.
+    await page.getByRole('button', { name: 'Rename', exact: true }).click()
+    const rename = page.getByRole('dialog', { name: 'Rename computer' })
+    await rename.getByLabel('Name').fill('Studio Mac mini')
+    await rename.getByRole('button', { name: 'Save', exact: true }).click()
+    await rename.waitFor({ state: 'detached' })
+    await page.getByRole('heading', { name: 'Studio Mac mini', exact: true }).waitFor()
+    assert.deepEqual(state.renamed, ['Studio Mac mini'])
+    state.label = 'Studio Mac'
+    await page.getByRole('button', { name: 'Rename', exact: true }).click()
+    await rename.getByLabel('Name').fill('Studio Mac')
+    await rename.getByRole('button', { name: 'Save', exact: true }).click()
+    await rename.waitFor({ state: 'detached' })
+    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
+
+    // Local AI models: the shared host controls, reached from Overview.
+    await page.getByRole('button', { name: 'Turn them off or on' }).click()
+    const models = page.getByRole('dialog', { name: 'AI models on this computer', exact: true })
+    await models.getByRole('button', { name: 'Disconnect local models' }).click()
+    await page.getByRole('dialog', { name: 'Disconnect local models?' }).waitFor()
+    await page.keyboard.press('Escape')
+    assert.equal(await models.isVisible(), true, 'Nested confirmation closes before its owning modal')
+    await page.keyboard.press('Escape')
+    await models.waitFor({ state: 'detached' })
+
     await clickTab(page, SECTIONS, 'Agents')
-    const allowScout = page.getByRole('switch', { name: 'Let Scout use this' })
+    const allowScout = page.getByRole('switch', { name: 'Let Scout use Studio Mac' })
     try { await allowScout.waitFor() }
     catch (error) { console.error(await page.locator('body').innerText(), errors, unexpected); throw error }
     assert.equal(await allowScout.isChecked(), false)
@@ -166,29 +221,42 @@ try {
     await page.waitForFunction(() => document.querySelector('[role="switch"][aria-checked="true"]'))
     assert.deepEqual(state.grants, [true], 'the switch writes the one grant for this computer')
     assert.equal(await page.getByRole('dialog').count(), 0)
-    assert.equal(await page.getByText('Your effective access:', { exact: false }).count(), 0)
-    assert.equal(await page.getByText('Local Ollama', { exact: true }).count(), 0)
     await page.screenshot({ animations: 'disabled', path: resolve(output, `agents-${width}.png`) })
-    await clickTab(page, SECTIONS, 'Sharing')
-    await page.getByLabel('Everyone in this team can use this computer').waitFor()
+
+    await clickTab(page, SECTIONS, 'People')
+    const everyone = page.getByRole('switch', { name: 'Everyone in Product can use Studio Mac' })
+    await everyone.waitFor()
     assert.equal(await page.getByRole('button', { name: 'Review changes', exact: true }).count(), 0)
-    await page.getByLabel('Person', { exact: true }).selectOption(invitedId)
+    await page.getByLabel('Add people').fill('Sam')
+    await page.getByLabel('Add people').press('Enter')
     await page.getByLabel('Access', { exact: true }).selectOption('admin')
     await page.getByRole('button', { name: 'Add person', exact: true }).click()
     await page.getByLabel('Access for Sam').waitFor()
     assert.equal(await page.getByRole('dialog').count(), 0)
-    await page.getByLabel('Project', { exact: true }).selectOption(projectId)
+    await page.getByLabel('Add a project').selectOption(projectId)
     await page.getByRole('button', { name: 'Add project', exact: true }).click()
-    await page.getByRole('region', { name: 'Projects with access' }).getByText('Website', { exact: true }).waitFor()
-    await page.getByLabel('Everyone in this team can use this computer').click()
-    await page.waitForFunction(() => document.querySelector('input[type=checkbox]')?.checked)
+    await page.getByRole('button', { name: 'Remove', exact: true }).nth(1).waitFor()
+    await everyone.click()
+    await page.waitForFunction(() => [...document.querySelectorAll('[role="switch"]')]
+      .some((element) => element.getAttribute('aria-checked') === 'true'))
     assert.deepEqual(state.sharing, [
       { kind: 'person', userId: invitedId, role: 'admin' },
       { kind: 'project', projectId, enabled: true }, { kind: 'team', enabled: true },
     ])
-    await page.screenshot({ animations: 'disabled', path: resolve(output, `sharing-${width}.png`) })
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `people-${width}.png`) })
+
+    // Sessions: the one open on the machine, with Close for the person who connected it.
+    await clickTab(page, SECTIONS, 'Sessions')
+    const running = page.getByRole('list', { name: 'Sessions running now' })
+    await running.getByText('Fix the login redirect').waitFor()
+    assert.match(await running.innerText(), /Working[\s\S]*Scout · Claude Code/)
+    await running.getByRole('button', { name: 'Close Fix the login redirect' }).click()
+    await running.getByText('Closing…').waitFor()
+    assert.deepEqual(state.closed, [{ ownerKey: `sha256:${'c'.repeat(64)}`, sessionId }])
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `sessions-${width}.png`) })
+
     await clickTab(page, SECTIONS, 'Activity')
-    const conversation = page.getByRole('link', { name: 'Open conversation' })
+    const conversation = page.getByRole('link', { name: 'Open the conversation' })
     await conversation.waitFor()
     const bounds = await conversation.boundingBox()
     assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width, 'Conversation stays visible on phone')
@@ -226,9 +294,9 @@ try {
     const confirm = page.getByRole('dialog', { name: 'End standing access for “Pick up tickets”?' })
     await confirm.waitFor()
     const confirmText = await confirm.innerText()
-    assert.match(confirmText, /Ending it cancels this trigger’s tickets that are working or waiting, and closes/)
-    assert.match(confirmText, /their coding sessions on its machines\./)
-    assert.match(confirmText, /Ondrej has to set it up again before any of its tickets runs on a machine\./)
+    assert.match(confirmText,
+      /Ending this access cancels tickets that are working or waiting and closes their coding sessions/)
+    assert.match(confirmText, /Ondrej must set up access for “Pick up tickets” again before any tickets can run/)
     assert.deepEqual(state.ended, [], 'opening the confirmation ends nothing')
     await page.screenshot({ animations: 'disabled', path: resolve(output, `standing-access-end-${width}.png`) })
     await confirm.getByRole('button', { name: 'End standing access', exact: true }).click()
@@ -239,19 +307,18 @@ try {
     await standingSection.scrollIntoViewIfNeeded()
     await page.screenshot({ animations: 'disabled', path: resolve(output, `standing-access-ended-${width}.png`) })
 
-    await page.getByRole('button', { name: 'Computer', exact: true }).click()
-    await page.getByRole('menuitem', { name: 'Local models' }).click()
-    const models = page.getByRole('dialog', { name: 'Local models', exact: true })
-    await models.getByRole('button', { name: 'Disconnect local models' }).click()
-    await page.getByRole('dialog', { name: 'Disconnect local models?' }).waitFor()
-    await page.keyboard.press('Escape')
-    assert.equal(await models.isVisible(), true, 'Nested confirmation closes before its owning modal')
+    // The lifecycle is the header's menu; Disconnect is prepared, then confirmed in its own dialog.
+    await page.getByRole('button', { name: 'Turn off or remove' }).click()
+    await page.getByRole('menuitem', { name: 'Disconnect' }).click()
+    await page.getByRole('dialog').waitFor()
+    assert.deepEqual(state.prepared, { action: 'revoke', kind: 'lifecycle' })
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `disconnect-${width}.png`) })
     await page.keyboard.press('Escape')
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html?project=1`)
     await page.getByRole('row').filter({ hasText: 'Studio Mac' }).waitFor()
     await page.screenshot({ animations: 'disabled', path: resolve(output, `project-${width}.png`) })
     await page.getByRole('row').filter({ hasText: 'Studio Mac' }).click()
-    await page.getByRole('heading', { name: 'Studio Mac' }).waitFor()
+    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
     assert.deepEqual(errors, [])
     assert.deepEqual(unexpected, [])
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'No page overflow')
@@ -262,7 +329,7 @@ try {
   for (const width of [1280, 390]) {
     const { context, errors, page, state } = await openContext(browser, width, { policies: [] })
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
-    await page.getByRole('heading', { name: 'Studio Mac' }).waitFor()
+    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
     await clickTab(page, SECTIONS, 'Activity')
     const standingSection = page.getByRole('region', { name: 'Standing access' })
     const empty = standingSection.getByText('No trigger’s work runs on this machine.')

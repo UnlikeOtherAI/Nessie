@@ -119,7 +119,11 @@
     "role": "Rôle",
     "rolePlaceholder": "e.g. assistant, réviseur, analyste",
     "todosHelp": "Donnez à cet agent des listes de contrôle réutilisables avec lesquelles il peut travailler. Leurs pas sont visibles par tous ceux qui peuvent voir l'agent, alors gardez les secrets hors d'eux.",
-    "todosOwnerOnly": "Seul le propriétaire ou administrateur d'une organisation peut activer ou désactiver les tâches."
+    "todosOwnerOnly": "Seul le propriétaire ou administrateur d'une organisation peut activer ou désactiver les tâches.",
+    "contextStrategy": "Contexte de travail",
+    "contextStandard": "Standard",
+    "contextManaged": "Géré par l’agent",
+    "contextHelp": "Laissez l’agent décider de ce qu’il conserve, raccourcit ou récupère pendant son travail. Cela peut améliorer les tâches longues ; le coût et la qualité dépendent du modèle."
   },
   "create": {
     "back": "Retour",

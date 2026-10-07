@@ -96,7 +96,9 @@ test('peer delegation preserves known and unknown private-source authors for the
     },
     prisma: {
       message: { findUnique: async () => ({ metadata: null }) },
-      agent: { findFirst: async () => ({ id: PEER, name: 'Coordinator' }) },
+      agent: {
+        findFirst: async () => ({ id: PEER, name: 'Coordinator' }),
+      },
       agentBinding: { count: async () => 1 },
       agentMailboxMessage: {
         create: async ({ data }: { data: {

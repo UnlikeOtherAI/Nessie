@@ -66,10 +66,13 @@ export type WorkflowTemplateRecord = {
   version: number
   graph: {
     steps: Array<{
+      /** The classifier outcome this step runs on; absent on the main path. */
+      branch?: { outcome: string; step: string }
       id: string
       input?: Record<string, unknown>
       title?: string
       type: string
+      when?: string
     }>
   }
   triggers: unknown

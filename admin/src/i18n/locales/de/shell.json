@@ -28,6 +28,8 @@
       "backKnowledge": "Zurück zur Wissensdatenbank",
       "backAdmin": "Zurück zur Verwaltung",
       "apps": "Apps",
+      "agentStore": "Agenten-Store",
+      "agentStoreReview": "Prüfung des Agenten-Stores",
       "backAgents": "Zurück zu Agenten",
       "backExecutors": "Zurück zu Ausführern",
       "backTools": "Zurück zu Tools",
@@ -61,7 +63,8 @@
       "backBusinesses": "Zurück zu Unternehmen",
       "backRecords": "Zurück zu den Datensätzen",
       "backTodos": "Zurück zu den Aufgaben",
-      "backConversations": "Zurück zu den Unterhaltungen"
+      "backConversations": "Zurück zu den Unterhaltungen",
+      "backAiModels": "Zurück zu KI-Modelle"
     },
     "projectsRail": "Projekte",
     "helpAndFeedback": "Hilfe und Feedback"
@@ -173,6 +176,7 @@
       "items": {
         "agents": "Agenten",
         "apps": "Apps",
+        "agentStore": "Agenten-Store",
         "computers": "Computer",
         "automations": "Automatisierungen",
         "overview": "Übersicht",
@@ -188,9 +192,11 @@
         "toolRegistry": "Tool-Register",
         "accessRules": "Zugriffsregeln",
         "modelPricing": "Modellpreise",
+        "modelLevels": "Standard-Modellstufen",
         "telemetry": "Telemetrie",
         "announcements": "Ankündigungen",
         "systemHealth": "Systemstatus",
+        "agentStoreReview": "Prüfung des Agenten-Stores",
         "mobilePush": "Mobile Push-Einrichtung",
         "sessionDebug": "Sitzungsdiagnose",
         "clientChannels": "Kanäle",

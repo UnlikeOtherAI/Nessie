@@ -186,6 +186,8 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       assert.deepEqual(storedAfterStart.sendAttempt.creditBudgetIntent, { limitCredits: '4.25' })
       assert.deepEqual(sentBody.attachmentIds, ['uploaded-attachment'])
       assert.equal(storedAfterStart.attachments[0].attachmentId, 'uploaded-attachment')
+      assert.equal(composer?.isSendPending, true, 'draft flush and the pending request are one active send')
+      assert.equal(composer?.hasUnresolvedAttempt, false, 'an active send has no unknown outcome yet')
 
       await act(async () => composer?.setMessage('typed during send'))
       assert.equal(composer?.message, 'submitted text')
@@ -193,6 +195,8 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await act(async () => { await Promise.all([firstSend, duplicateSend]) })
       assert.equal(calls.length, 1, 'a failed request does not retry automatically')
       assert.equal(composer?.hasUnresolvedAttempt, true)
+      assert.equal(composer?.isSendPending, false)
+      assert.equal(composer?.sendError, null, 'unknown delivery must not also claim a definitive send failure')
       assert.equal(composer?.message, 'submitted text')
 
       await act(async () => root.render(null))
@@ -208,9 +212,14 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await settle(act)
       assert.equal(calls.length, 2)
       assert.deepEqual(calls[1]?.body, sentBody)
+      assert.equal(composer?.isSendPending, true)
+      assert.equal(composer?.hasUnresolvedAttempt, false)
       calls[1]?.response.reject(new ApiClientError('Credits exhausted', 'CREDITS_EXHAUSTED', 403))
       await act(async () => { await retry })
       assert.equal(composer?.hasUnresolvedAttempt, true)
+      assert.equal(composer?.isSendPending, false)
+      assert.equal(composer?.sendError, 'You do not have permission to do that.',
+        'a structured access refusal still explains why replay was denied')
       assert.equal(composer?.message, 'submitted text')
 
       let confirmedRetry!: Promise<void>
@@ -218,6 +227,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await settle(act)
       assert.equal(calls.length, 3)
       assert.deepEqual(calls[2]?.body, sentBody)
+      assert.equal(composer?.hasUnresolvedAttempt, false)
       calls[2]?.response.resolve({
         message: { id: 'message-id', content: 'submitted text' },
         pendingAgentInvites: [],
