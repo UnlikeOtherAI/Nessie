@@ -159,6 +159,28 @@ test('an unbounded conversational request omits completion caps while an explici
   assert.equal(requests[1]?.max_tokens, 77)
 })
 
+test('a DeepSeek helper sends the inherited model even when the provider labels its response differently', async () => {
+  let requestedModel: unknown
+  const connector = createOpenAiLikeConnector('deepseek', {
+    apiKey: 'fixture', baseUrl: 'https://api.deepseek.com/v1', provider: 'deepseek',
+  }, { pinnedFetchOptions: {
+    fetchImpl: async (_url, init) => {
+      requestedModel = (JSON.parse(String(init.body)) as Record<string, unknown>).model
+      return new Response(JSON.stringify({
+        choices: [{ message: { content: 'done' }, finish_reason: 'stop' }],
+        model: 'deepseek-flash',
+      }))
+    }, resolveHost: async () => ['1.1.1.1'],
+  } })
+  const result = await connector.invoke({
+    messages: [{ content: 'Work on this task.', role: 'user' }],
+    model: 'deepseek-v4-flash',
+    requestId: 'helper',
+  })
+  assert.equal(requestedModel, 'deepseek-v4-flash')
+  assert.equal(result.invocation.model, 'deepseek-flash', 'the ledger records the provider response label')
+})
+
 test('DeepSeek thinking quotes persisted assistant history but keeps current tool reasoning intact', async () => {
   const requests: Array<Record<string, unknown>> = []
   const connector = createOpenAiLikeConnector('deepseek', {
