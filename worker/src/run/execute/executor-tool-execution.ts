@@ -33,11 +33,13 @@ export const createExecutorToolExecution = (
   args: Record<string, unknown>,
   toolCallId: string,
   toolActorContext: AuthorizedActionContext,
+  signal?: AbortSignal, expiresBy?: Date,
 ): Promise<AgenticToolResult> => {
+  signal?.throwIfAborted()
   if (toolset.codingSessions && isCodingSessionToolName(toolName)) {
     return toolset.codingSessions.execute(toolName, args, toolCallId, hooks)
   }
-  const result = await toolset.dispatch(toolName, args, toolCallId)
+  const result = await toolset.dispatch(toolName, args, toolCallId, { signal, expiresBy })
   if (toolName === executorToolName('browser.act') || toolName === executorToolName('command.run')) {
     const metadata = toolName === executorToolName('browser.act')
       ? {
