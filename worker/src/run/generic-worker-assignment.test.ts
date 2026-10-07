@@ -24,7 +24,8 @@ const fixture = (lane: 'cloud' | 'subscription' | 'local' = 'cloud') => {
   const record = { parentRunId, rootRunId: parentRunId, targetRunId: context.run.id, targetAgentId: context.agent.id,
     workerAssignment: assignment, status: 'working', depth: 1 }
   const prisma = { run: { findUniqueOrThrow: async () => ({ id: parentRunId, delegationInvocationId: null,
-    delegationDepth: 0, delegationRootRunId: null }) }, agentDelegation: { findUniqueOrThrow: async () => record } } as unknown as PrismaClient
+    delegationDepth: 0, delegationRootRunId: null }) },
+  agentDelegation: { findUniqueOrThrow: async () => record } } as unknown as PrismaClient
   return { context, prisma, record, assignment }
 }
 
