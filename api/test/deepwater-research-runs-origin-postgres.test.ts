@@ -118,9 +118,9 @@ withBriefApi('research in assistant and global-agent homes belongs to the select
     assert.equal((await fixture.briefJobs(runId)).length, 1, 'the opening action is durably queued')
   }
 
-  fixture.actAs('colleague')
+  await signInOwner(fixture)
   const hidden = await open(fixture, from(homes[0]!))
-  assert.equal(hidden.response.statusCode, 404, 'another person cannot research from the private assistant home')
+  assert.equal(hidden.response.statusCode, 404, 'the organisation owner cannot research from another person’s private home')
   assert.equal(hidden.response.body.error?.code, 'THREAD_NOT_FOUND')
   fixture.actAs('requester')
   await fixture.prisma.channel.update({ where: { id: homes[1]!.channelId }, data: { archivedAt: new Date() } })
