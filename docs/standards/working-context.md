@@ -184,3 +184,26 @@ auxiliary purpose (utility, reviewer or follow-up review). Untagged main work
 must use the main route; unknown purposes or changed model/effort/protocol fail
 closed. Every auxiliary bill remains in full learning costs. Nested collectors
 also enforce the aggregate original-byte allowance after combining their results.
+Image compaction keeps or removes the complete closed tool exchange with its
+image turn. A valid whole batch may fit near a note boundary; the invariant is
+no orphan image/result plus the actual retained-group allowance.
+
+Evidence reads return at most 4,000 characters of the exact archived JSON, with
+`start`, `end`, `totalLength` and `nextOffset`; callers can reach later originals
+without the loop silently truncating a whole-archive response. Reading registers
+that exact source for span edits. Every range and subsequent span resolves the
+same archive and current source authority. Inline workers expose at most sixteen
+source-validated archive references in their compact completion receipt.
+
+Maintenance proposals use a compact inventory of complete editable group IDs and
+explicitly retrieved evidence spans. Full receipts and archived-source audit
+metadata stay server-side; omission never changes validation or authority.
+Assignment instruction snapshots never recursively copy an already attached
+snapshot. Original-output redaction failure is fatal and cannot be acknowledged
+as a successfully retained result.
+
+Finite Jev decisions use their native `jev_evaluate` route, declared separately
+as the frozen `decision` auxiliary purpose. Policy receipts require the actual
+request model, effort, protocol, request ID and final-body hash/UTF-8 size; they
+count that physical call's full usage and bill. A chat receipt cannot substitute
+for a native classifier request.
