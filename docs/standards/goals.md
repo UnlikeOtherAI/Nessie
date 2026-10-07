@@ -143,3 +143,5 @@ The shared owner service requires an actual human actor for user control mode. A
 Explicit Goal activation requires the existing root to have an authoritative technical usage baseline. A historical uninitialized run is refused before owner creation; it cannot become a zero-usage root by activating goal mode. Fresh run admission initializes this same root before setup effects.
 
 An additive migration widens the existing ticket terminal-reason and executor session-close constraints for goal completion/stop, preserving their live-versus-ended invariants. Existing committed migrations remain unchanged.
+
+Goal Resume invokes the shared run resumer for completed, explicitly paused helper checkpoints only. It retains the delegation, model and principal, claims the original checkpoint once, and does not resolve a waiting input or approval dependency. A persisted regression exercises this through the owning Goal control.
