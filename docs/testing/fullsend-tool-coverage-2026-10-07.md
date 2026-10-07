@@ -41,10 +41,10 @@ Use the existing authenticated Full Send session and selected-team boundary. The
 | Messages and cards | `GET /api/threads/:threadId/messages`; message ids, agent authorship, card/artifact metadata and run association |
 | Main run and progress | `GET /api/threads/:threadId/thinking` and `GET /api/threads/:threadId/runs/:runId/thinking`; progress is not saved-output proof |
 | Conversation identity | `GET /api/threads/:threadId/conversation`, `GET /api/agents/:agentId/conversations` |
-| Tool receipts | `GET /api/agents/:agentId/runs/:runId/tools`; names, success/error, timestamps and redacted summaries. Source currently omits `includeSystemManaged` and returns an empty list for built-in agents; investigate before treating empty as no calls. |
+| Tool receipts | `GET /api/agents/:agentId/runs/:runId/tools`; names, success/error, timestamps and redacted summaries for entitled ordinary agents. Built-in operational reads are deliberately closed: one global agent spans multiple people's private DMs ([privacy rule](../standards/global-agents.md)). An empty built-in response is not evidence of no calls. Separately authorized, read-only production telemetry must be bounded to the exact test account and runs. |
 | Agent and model catalog | `GET /api/agents?scope=all`, `GET /api/agents/models?agentId=:agentId`; persisted selection and live catalog model/provider ids |
 | Personal model override | `GET /api/agents/:id/model-funding`; current subscription and grant version. This does not prove an actual inference route. |
-| Agent operations | `GET /api/agents/:agentId/status`, `/availability`, `/activity`, `/run-failures`; built-in activity has the same system-managed omission concern |
+| Agent operations | `GET /api/agents/:agentId/status`, `/availability`, `/activity`, `/run-failures`; built-in status/activity closure follows the same intentional privacy rule, and its page omits Activity. |
 | Form/secret card | `GET /api/agent-cards/:cardId`; schema, status, response, respondent; secret presentation exposes provided status only |
 | Secret storage | `GET /api/secrets`; reference/name/scope metadata only, never secret values |
 | App request | `GET /api/agent-app-connection-requests/:id`; status, connection prerequisite, capabilities and redirect handling |
@@ -64,7 +64,7 @@ Built-in model selection is deliberately limited in `useAgentConfigForm.ts`: `mo
 
 ## Static built-ins
 
-`Default` means no special declaration in the definition, not unconditional runtime admission. All callable rows use the category's `tool_catalog` guide. `Workflow` is deterministic step dispatch. `Grant` is a non-callable permission.
+`Default` means no special declaration in the definition, not unconditional runtime admission. `PA` names the assistant admission; a shipped specialist can also receive an exact id through its blueprint. `Identity specialist` means `identityDelegatedOnly`: the PA automatic arm is closed, and the specialist needs that exact blueprint identity tool id in its own human-requested home run. `Operator` is a separate explicit project grant on a live requester turn. All callable rows use the category's `tool_catalog` guide. `Workflow` is deterministic step dispatch. `Grant` is a non-callable permission.
 
 | Tool | Discovery category | Declaration / role | Source | Status |
 | --- | --- | --- | --- | --- |
@@ -72,33 +72,33 @@ Built-in model selection is deliberately limited in `useAgentConfigForm.ts`: `mo
 | `email_list` | agent-mailbox | Default | [builtin-email-tools.ts](../../packages/runtime/src/builtin-email-tools.ts#L66) | NOT_RUN |
 | `email_read` | agent-mailbox | Default | [builtin-email-tools.ts](../../packages/runtime/src/builtin-email-tools.ts#L86) | NOT_RUN |
 | `email_send` | agent-mailbox | Explicit grant, Approval | [builtin-email-tools.ts](../../packages/runtime/src/builtin-email-tools.ts#L23) | NOT_RUN |
-| `agent_avatar_generate` | agents | PA, Designer | [builtin-agent-avatar-tools.ts](../../packages/runtime/src/builtin-agent-avatar-tools.ts#L12) | NOT_RUN |
-| `agent_avatar_update` | agents | PA, Designer | [builtin-agent-avatar-tools.ts](../../packages/runtime/src/builtin-agent-avatar-tools.ts#L50) | NOT_RUN |
+| `agent_avatar_generate` | agents | Identity specialist | [builtin-agent-avatar-tools.ts](../../packages/runtime/src/builtin-agent-avatar-tools.ts#L12) | NOT_RUN |
+| `agent_avatar_update` | agents | Identity specialist | [builtin-agent-avatar-tools.ts](../../packages/runtime/src/builtin-agent-avatar-tools.ts#L50) | NOT_RUN |
 | `agent_bind_channel` | agents | PA | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L336) | NOT_RUN |
 | `agent_conversation_start` | agents | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L8) | NOT_RUN |
 | `agent_conversations_list` | agents | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L56) | NOT_RUN |
-| `agent_create` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L76) | NOT_RUN |
-| `agent_deepwater_access_set` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L333) | NOT_RUN |
-| `agent_delete` | agents | PA, Designer | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
-| `agent_design_discover` | agents | PA, Designer, Live human | [builtin-agent-design-tools.ts](../../packages/runtime/src/builtin-agent-design-tools.ts#L4) | NOT_RUN |
+| `agent_create` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L76) | NOT_RUN |
+| `agent_deepwater_access_set` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L333) | NOT_RUN |
+| `agent_delete` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
+| `agent_design_discover` | agents | Identity specialist, Live human | [builtin-agent-design-tools.ts](../../packages/runtime/src/builtin-agent-design-tools.ts#L4) | NOT_RUN |
 | `agent_handoff` | agents | Default | [builtin-handoff-tools.ts](../../packages/runtime/src/builtin-handoff-tools.ts#L28) | NOT_RUN |
 | `agent_list` | agents | PA | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L41) | NOT_RUN |
 | `agent_peer_delegate` | agents | Shared, Explicit grant | [builtin-peer-delegation-tools.ts](../../packages/runtime/src/builtin-peer-delegation-tools.ts#L5) | NOT_RUN |
-| `agent_read` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L158) | NOT_RUN |
+| `agent_read` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L158) | NOT_RUN |
 | `agent_specialist_delegate` | agents | Shared | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L72) | NOT_RUN |
 | `agent_specialist_status` | agents | Shared | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L95) | NOT_RUN |
-| `agent_specialists_present` | agents | PA, Designer | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L58) | NOT_RUN |
-| `agent_specialists_read` | agents | PA, Designer | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L7) | NOT_RUN |
-| `agent_specialists_remove` | agents | PA, Designer | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L43) | NOT_RUN |
-| `agent_specialists_set` | agents | PA, Designer | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L20) | NOT_RUN |
-| `agent_tool_access_inspect` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L332) | NOT_RUN |
-| `agent_tool_access_set` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L302) | NOT_RUN |
-| `agent_tool_catalog` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L275) | NOT_RUN |
-| `agent_trigger_delete` | agents | PA, Designer | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
-| `agent_trigger_list` | agents | PA, Designer | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
-| `agent_trigger_update` | agents | PA, Designer, Operator | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
-| `agent_unbind_channel` | agents | PA, Designer | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
-| `agent_update` | agents | PA, Designer | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L182) | NOT_RUN |
+| `agent_specialists_present` | agents | Identity specialist | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L58) | NOT_RUN |
+| `agent_specialists_read` | agents | Identity specialist | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L7) | NOT_RUN |
+| `agent_specialists_remove` | agents | Identity specialist | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L43) | NOT_RUN |
+| `agent_specialists_set` | agents | Identity specialist | [builtin-specialist-tools.ts](../../packages/runtime/src/builtin-specialist-tools.ts#L20) | NOT_RUN |
+| `agent_tool_access_inspect` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L332) | NOT_RUN |
+| `agent_tool_access_set` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L302) | NOT_RUN |
+| `agent_tool_catalog` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L275) | NOT_RUN |
+| `agent_trigger_delete` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
+| `agent_trigger_list` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
+| `agent_trigger_update` | agents | Identity specialist, Operator | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
+| `agent_unbind_channel` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN |
+| `agent_update` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L182) | NOT_RUN |
 | `create_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L11) | NOT_RUN |
 | `delegate` | agents | Default | [builtin-worker-tools.ts](../../packages/runtime/src/builtin-worker-tools.ts#L81) | NOT_RUN |
 | `get_goal` | agents | Default | [builtin-goal-tools.ts](../../packages/runtime/src/builtin-goal-tools.ts#L18) | NOT_RUN |
@@ -249,7 +249,7 @@ Built-in model selection is deliberately limited in `useAgentConfigForm.ts`: `mo
 | `project_create` | projects | PA, Operator | [builtin-team-structure-tools.ts](../../packages/runtime/src/builtin-team-structure-tools.ts#L88) | NOT_RUN |
 | `project_list` | projects | PA, Operator | [builtin-team-structure-tools.ts](../../packages/runtime/src/builtin-team-structure-tools.ts#L27) | NOT_RUN |
 | `project_operator` | projects | Grant; non-callable | [builtin-project-operator-tools.ts](../../packages/runtime/src/builtin-project-operator-tools.ts#L24) | NOT_RUN |
-| `project_structure_read` | projects | PA, Designer, Operator | [builtin-team-structure-tools.ts](../../packages/runtime/src/builtin-team-structure-tools.ts#L58) | NOT_RUN |
+| `project_structure_read` | projects | Identity specialist, Operator | [builtin-team-structure-tools.ts](../../packages/runtime/src/builtin-team-structure-tools.ts#L58) | NOT_RUN |
 | `team_create` | projects | PA, Operator | [builtin-team-structure-tools.ts](../../packages/runtime/src/builtin-team-structure-tools.ts#L125) | NOT_RUN |
 | `ticket_archive_done` | projects | PA | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L189) | NOT_RUN |
 | `ticket_assign` | projects | PA, Project delegation | [builtin-ticket-tools.ts](../../packages/runtime/src/builtin-ticket-tools.ts#L165) | NOT_RUN |

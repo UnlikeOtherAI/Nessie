@@ -144,4 +144,30 @@ export const settingsCases = async (harness) => {
   await level(harness)
   await web(harness)
   await noSwitch(harness)
+  await builtInFundingReset(harness)
+}
+
+/** An obsolete private plan can return to the real inherited model without changing the shared agent. */
+export const builtInFundingReset = async (harness) => {
+  const page = await harness.open('scenario=settings&builtin=1&grant=stale')
+  const picker = page.locator('#agent-model')
+  await expectEventually(() => picker.inputValue(), 'Kimi for Coding (kimi-for-coding)', 'the obsolete private choice is displayed')
+  await picker.click()
+  await page.getByRole('option').filter({ hasText: 'meta/muse-spark-1.3-contributor' }).click()
+  await harness.shoot(page, 'settings-built-in-reset-selected')
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await page.getByText('All changes saved.', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  const writes = await page.evaluate(() => window.__agentSetupFixture.writes.filter((write) => write.method === 'PUT'))
+  assert.equal(writes.length, 1)
+  assert.match(writes[0].path, /\/model-funding\?teamId=/)
+  assert.deepEqual(writes[0].body, { expectedVersion: '88888888-1111-4111-8111-888888888888', selection: null })
+  const state = await page.evaluate(() => window.__agentSetupFixture)
+  assert.equal(state.funding.current, null)
+  assert.equal(state.funding.version, null)
+  assert.equal(state.agent.model, undefined, 'the shared model row is unchanged')
+  assert.equal(state.agent.provider, undefined, 'the shared provider row is unchanged')
+  await expectEventually(() => picker.inputValue(), 'meta/muse-spark-1.3-contributor', 'the effective shared model remains selected')
+  await page.getByText('Runs through openrouter.', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  await harness.shoot(page, 'settings-built-in-reset-saved')
+  await harness.close(page)
 }
