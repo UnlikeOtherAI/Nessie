@@ -154,6 +154,12 @@ An additive migration widens the existing ticket terminal-reason and executor se
 
 Goal Resume invokes the shared run resumer for completed, explicitly paused helper checkpoints only. It retains the delegation, model and principal, claims the original checkpoint once, and does not resolve a waiting input or approval dependency. A persisted regression exercises this through the owning Goal control.
 
+Resolving a connector access wait separately verifies the blocked run's channel
+inside the selected team through its project's canonical ownership predicate,
+including system homes. That verified team is passed explicitly to the live MCP
+scope check. Current team membership and the exact current tool grant are both
+required; sibling-team access or a grant alone cannot consume the checkpoint.
+
 Provider and tool execution share the same cumulative root active-time allowance. Tool admission returns a bounded timeout and uses the existing effect receipt identity; authoritative completion settles measured active time even during pause. Replayed receipts add no time. Orchestration waits reserve a tool call but no active time, so nested provider/tool work is counted once. Outstanding reservations can temporarily hold capacity without permanently suspending the owner; unknown effects retain their full liability. Fresh ordinary-root initialization also pins the same root identity before any setup effects.
 
 A repeated tool reservation is an identity collision, not proof of a cached effect. The canonical effect ledger returns confirmed cached receipts before execution; a replay that reaches the execution boundary must fail closed and cannot execute with a zero timeout.
