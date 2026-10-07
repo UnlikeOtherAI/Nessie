@@ -143,7 +143,7 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
   const amendment = input.action === 'amend' && input.spec && input.sourceRunId
     ? await admitGoalRevision(prisma, context, { sourceRunId: input.sourceRunId,
         threadId, agentId, revision: input.revision + 1, spec: input.spec }) : null
-  if (amendment && owner.kind === 'ticket_work' && 'taskId' in row) {
+  if (amendment && owner.kind === 'ticket_work' && 'taskId' in row && row.taskId) {
     const task = await prisma.task.findUniqueOrThrow({ where: { id: row.taskId }, select: { updatedAt: true } })
     amendment.sourceLineage.sourceTaskId = row.taskId
     amendment.sourceLineage.sourceTaskRevision = task.updatedAt.toISOString()
