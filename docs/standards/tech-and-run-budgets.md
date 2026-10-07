@@ -697,3 +697,5 @@ The parent wait is persisted on its Run; the Goal's shared technical root remain
 active so admitted helpers can finish. The Goal card derives waiting from those
 same undelivered assignments. Canonical return claims the predecessor checkpoint
 and preserves the existing context/model/root pins before marking results delivered.
+
+After a provider response, the loop records observed usage and its meaningful text, then checks cancellation, pause and settled work in that order before completion review or new tool dispatch. A pause retains the canonical checkpoint classification; an amended or settled Goal closes its old physical turn normally.
