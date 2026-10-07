@@ -3,7 +3,7 @@ import { PageFooter } from '../../shared/PageBody'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAgentList, useStartAgentConversation } from '../../../facades/agents/hooks'
+import { useAgentList } from '../../../facades/agents/hooks'
 import { useDeleteAgent } from '../../../facades/agents/mutations'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useScrollMemory } from '../../../hooks/useScrollMemory'
@@ -19,7 +19,7 @@ import { AGENT_STORE_PATH } from '../agent-store/agent-store-view'
 import { AgentsTable } from './AgentsTable'
 import { AGENT_LIST_TABS } from './agents-list-tabs'
 import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
-import { conversationPath } from './conversations/AgentConversationList'
+import { useAgentDmDoorway } from '../../../facades/channels/dm-navigation'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
 
 export const AgentsList = () => {
@@ -46,7 +46,7 @@ export const AgentsList = () => {
   const [pendingDelete, setPendingDelete] = useState<AgentRecord | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const deleteAgent = useDeleteAgent()
-  const startConversation = useStartAgentConversation()
+  const conversationDoorway = useAgentDmDoorway()
   const { pushToast } = useToasts()
 
   useEffect(() => {
@@ -57,21 +57,18 @@ export const AgentsList = () => {
     label: t(`list.tabs.${tab}.label`),
   })
 
-  // A private agent lives in its owner's one conversation; any other is met
-  // in a fresh conversation, or the empty one the person already has.
+  // The human doorway opens the canonical per-person DM. Named conversation
+  // threads start from that home, through its existing New conversation door.
   const openConversation = (agent: AgentRecord) => {
     const home = privateAgentHomeChannelId(agent)
     if (home) {
       void navigate(`/channels/${home}`)
       return
     }
-    startConversation.mutate({ agentId: agent.id }, {
-      onError: (error) => pushToast({
-          body: formErrorMessage(error, t('list.conversationFailed')),
-          title: t('list.conversationFailedTitle'),
-      }),
-      onSuccess: (result) => void navigate(conversationPath(result.conversation)),
-    })
+    conversationDoorway.open(agent.id, (error) => pushToast({
+      body: formErrorMessage(error, t('list.conversationFailed')),
+      title: t('list.conversationFailedTitle'),
+    }))
   }
 
   const scroll = useScrollMemory(`agents:list:${activeTab}`)
