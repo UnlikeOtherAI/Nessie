@@ -208,7 +208,8 @@ export const getOutcomeJobRecord = async (
     ...(goal ? { goal } : {}),
     canFinish: !job.goalMetadata && ['planning', 'working', 'needs_access'].includes(job.status)
       && (!job.currentSetupRevisionId || Boolean(job.approvedSetupRevisionId)),
-    canSaveTeam: Boolean(!assignmentUnavailable && setupReadable && job.approvedSetupRevisionId && !job.savedLeadAgentId && members.length
+    canSaveTeam: Boolean(!assignmentUnavailable && setupReadable && job.approvedSetupRevisionId
+      && !job.savedLeadAgentId && members.length
       && canEditTeam && routesMatch),
     canStop: !['completed', 'stopped'].includes(job.status),
     createdAt: job.createdAt.toISOString(), updatedAt: job.updatedAt.toISOString(),

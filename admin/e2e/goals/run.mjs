@@ -8,10 +8,15 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 const screenshots = resolve(process.env.NESSIE_GOALS_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'goals')
 await mkdir(screenshots, { recursive: true })
 const server = await startAdmin({ reuseExisting: false })
-const browser = await launchBrowser()
+let browser
 try {
+  browser = await launchBrowser()
+  const html = await (await fetch(ADMIN_URL)).text()
+  assert(html.includes('@vite/client'), 'The dedicated fixture uses the live Vite server')
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 844 } })
+    const errors = []
+    page.on('pageerror', (error) => errors.push(String(error)))
     await page.goto(`${ADMIN_URL}/e2e/goals/index.html`)
     const goal = page.getByTestId('conversation')
     await goal.getByRole('button', { name: 'Pause', exact: true }).click()
@@ -24,7 +29,8 @@ try {
     await page.getByTestId('ticket').getByRole('button', { name: 'Pause', exact: true }).waitFor()
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
     await page.screenshot({ path: resolve(screenshots, `goals-${width}.png`), fullPage: true })
+    assert.deepEqual(errors, [])
     await page.close()
   }
   console.log('Goal controls: desktop/mobile Pause, Resume, revoked-source Stop and ticket doorway passed')
-} finally { await browser.close(); await stopProcess(server) }
+} finally { if (browser) await browser.close(); await stopProcess(server) }

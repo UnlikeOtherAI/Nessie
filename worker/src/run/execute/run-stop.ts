@@ -1,3 +1,4 @@
+import { readContextView } from './context-state-store.js'
 import { settleGoalTurn } from '../outcome-jobs/goal-dispatch.js'
 import type { InvocationRecord, ProviderMessage } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -191,15 +192,15 @@ export const prepareWindDownHandover = async (
   },
 ): Promise<RunStopPlan['runStopMetadata'] | null> => {
   try {
-    const { note, sources } = await generateCheckpointNote(
-      input.inference,
-      input.invocationSink,
-      {
-        goal: input.goal,
-        lastAssistantText: input.loopResult.finalText,
-        messages: input.loopResult.messages,
-      },
-    )
+    const view = await readContextView(deps.prisma, context.run.id)
+    // A paused root cannot spend. The durable manifest, exact assignment and
+    // evidence already survive; its resume note is only a contextual doorway.
+    const { note, sources } = view
+      ? { note: `Work paused at durable context revision ${view.manifest.revision}. `
+        + 'Resume the protected assignment and recover retained evidence through context_view.', sources: [] }
+      : await generateCheckpointNote(input.inference, input.invocationSink, {
+        goal: input.goal, lastAssistantText: input.loopResult.finalText, messages: input.loopResult.messages,
+      })
     const checkpointId = await persistRunCheckpoint(deps.prisma, {
       agentId: context.agent.id,
       basis: runReplyBasis(context),

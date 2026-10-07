@@ -63,7 +63,9 @@ export const runGetGoalTool = async (context: BuiltinToolRuntimeContext, input: 
 export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, input: Record<string, unknown>) => {
   const args = Update.parse(input)
   const owner = args.owner ?? await boundOwner(context)
-  if (!owner || JSON.stringify(owner) !== JSON.stringify(await boundOwner(context))) {
+  const userAmendment = args.action === 'amend' && context.run.interactive
+    && context.actorContext.actor.actorType === 'user'
+  if (!owner || !userAmendment && JSON.stringify(owner) !== JSON.stringify(await boundOwner(context))) {
     throw new Error('Only the goal explicitly bound to this run can be updated')
   }
   if (args.answer && args.action === 'complete' && context.runContext) {
@@ -82,7 +84,9 @@ export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
   const update = { ...args }
   delete update.owner
   delete update.answer
-  const view = await updateGoal(context.prisma, context.actorContext, owner, update, 'model', context.run.id)
+  if (userAmendment) update.sourceRunId = context.run.id
+  const view = await updateGoal(context.prisma, context.actorContext, owner, update,
+    userAmendment ? 'user' : 'model', context.run.id)
   if (context.runContext) await publishConversationUpdated(context.realtimeTransport, {
     agentId: context.agentId, threadId: context.run.threadId, channelId: context.runContext.channel.id,
   }).catch(() => { console.warn('[worker] goal state committed; conversation announcement failed') })

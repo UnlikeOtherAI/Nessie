@@ -148,7 +148,8 @@
       "complete": "Abgeschlossen",
       "cancelled": "Abgebrochen"
     },
-    "runTicket": "Als Ziel starten"
+    "runTicket": "Als Ziel starten",
+    "amendHint": "Bitten Sie in diesem Gespräch um eine Änderung des Ziels."
   },
   "workerOutcome": {
     "complete": "Abgeschlossen",
