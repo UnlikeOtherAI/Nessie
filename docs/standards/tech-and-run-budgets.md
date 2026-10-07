@@ -724,3 +724,8 @@ delegated assignments retain their exact actor/owner boundaries. A never-execute
 pending reply may adopt its claimed predecessor's context/model pins atomically;
 changing Agent settings does not rewrite paused work or permit generic queued
 policy mutation.
+
+Checkpoint setup only reads a claim already committed by canonical predecessor
+admission or Continue. It never repeats a conversation candidate claim after
+early source or owner admission refused it. Rejected Goal-owned and revoked
+checkpoints stay unconsumed while an ordinary new reply may proceed.
