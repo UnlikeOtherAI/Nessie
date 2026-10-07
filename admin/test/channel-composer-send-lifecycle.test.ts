@@ -196,6 +196,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       assert.equal(calls.length, 1, 'a failed request does not retry automatically')
       assert.equal(composer?.hasUnresolvedAttempt, true)
       assert.equal(composer?.isSendPending, false)
+      assert.equal(composer?.sendError, null, 'unknown delivery must not also claim a definitive send failure')
       assert.equal(composer?.message, 'submitted text')
 
       await act(async () => root.render(null))
@@ -217,6 +218,8 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await act(async () => { await retry })
       assert.equal(composer?.hasUnresolvedAttempt, true)
       assert.equal(composer?.isSendPending, false)
+      assert.equal(composer?.sendError, 'You do not have permission to do that.',
+        'a structured access refusal still explains why replay was denied')
       assert.equal(composer?.message, 'submitted text')
 
       let confirmedRetry!: Promise<void>

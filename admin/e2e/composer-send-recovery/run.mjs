@@ -98,6 +98,8 @@ try {
   await page.screenshot({ path: join(screenshots, 'set-goal-phone.png'), fullPage: true })
   await page.getByTestId('set-goal').click()
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
+  assert.equal(await page.getByRole('alert').count(), 1,
+    'unknown delivery must not also show a generic definitive send failure')
   await page.setViewportSize({ height: 800, width: 1280 })
   await page.screenshot({ path: join(screenshots, 'existing-chat-unresolved-desktop.png'), fullPage: true })
   await page.setViewportSize({ height: 844, width: 390 })
@@ -113,6 +115,7 @@ try {
   assert.deepEqual(existingFirst.body.attachmentIds, ['fixture-upload'])
   await page.goto(`${fixtureUrl}?path=%2Fexisting`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
+  assert.equal(await page.getByRole('alert').count(), 1)
   await page.getByText('notes.txt', { exact: true }).waitFor()
   assert.equal(await page.getByLabel('Run credit cap (optional)', { exact: true }).inputValue(), '25.125')
   assert.equal(await page.getByLabel('Run credit cap (optional)', { exact: true }).isDisabled(), true)
@@ -174,6 +177,8 @@ try {
   await page.getByRole('button', { name: 'New message' }).click()
   await page.getByRole('heading', { name: 'New message' }).waitFor()
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
+  assert.equal(await page.getByRole('alert').count(), 1,
+    'a restored new-message attempt has one truthful recovery notice')
   await page.screenshot({ path: join(screenshots, 'new-chat-unresolved-phone.png'), fullPage: true })
   const newFirst = (await fixtureState()).messageRequests[0]
   assert.ok(newFirst?.body.clientMessageId)

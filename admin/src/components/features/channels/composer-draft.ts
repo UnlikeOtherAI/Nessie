@@ -75,6 +75,11 @@ export const composerAttachmentIdsMatch = (
 export const isDefinitiveSendRefusal = (error: unknown): boolean =>
   error instanceof ApiClientError && error.status >= 400 && error.status < 500
 
+/** A sign-in or access refusal is actionable even when an earlier send result
+ * remains unknown; generic send-failed copy would falsely settle that result. */
+export const isSendAccessRefusal = (error: unknown): boolean =>
+  error instanceof ApiClientError && (error.status === 401 || error.status === 403)
+
 /** A refusal unlocks the current draft and lets the next edit use a fresh
  * key. An uncertain result leaves the exact attempt intact for safe replay. */
 export const settleComposerSendAttempt = (
