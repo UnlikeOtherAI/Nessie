@@ -40,6 +40,9 @@ try {
       assert.equal(await card.locator('[data-state="active"]').count(),
         state === 'overlap' ? 2 : ['completed', 'summary-only', 'failed', 'cancelled'].includes(state) ? 0 : 1)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+      if (state === 'final' || state === 'overlap') {
+        await card.getByText('Compiling final report', { exact: true }).waitFor()
+      }
       await page.screenshot({ path: resolve(shots, `${state}-${width}.png`) })
       if (['final', 'completed', 'summary-only', 'failed', 'cancelled'].includes(state)) {
         await card.getByRole('button', { name: 'Open summary', exact: true }).click()
