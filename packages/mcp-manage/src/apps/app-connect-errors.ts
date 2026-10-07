@@ -10,6 +10,7 @@ export const APP_CONNECT_ERROR_CODES = {
   CONNECTION_NOT_FOUND: 'CONNECTION_NOT_FOUND',
   CONNECT_FORBIDDEN: 'CONNECT_FORBIDDEN',
   SERVER_UNREACHABLE: 'SERVER_UNREACHABLE',
+  SERVER_ACCESS_DENIED: 'SERVER_ACCESS_DENIED',
   SERVER_INVALID: 'SERVER_INVALID',
   OAUTH_DISCOVERY_FAILED: 'OAUTH_DISCOVERY_FAILED',
   CLIENT_APPROVAL_REQUIRED: 'CLIENT_APPROVAL_REQUIRED',
@@ -34,6 +35,20 @@ export const mapHandshakeError: (error: unknown, appName: string) => never = (er
     throw new AppConnectError(
       APP_CONNECT_ERROR_CODES.SERVER_UNREACHABLE,
       `We couldn't reach ${appName}'s server.`,
+    )
+  }
+  if (error instanceof McpInstanceError
+    && error.code === MCP_INSTANCE_ERROR_CODES.PROBE_ACCESS_DENIED) {
+    throw new AppConnectError(
+      APP_CONNECT_ERROR_CODES.SERVER_ACCESS_DENIED,
+      'The app refused access. Check this account’s permissions, then try again.',
+    )
+  }
+  if (error instanceof McpInstanceError
+    && error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED) {
+    throw new AppConnectError(
+      APP_CONNECT_ERROR_CODES.CONNECTION_FAILED,
+      `Something went wrong while connecting to ${appName}. Nothing was saved.`,
     )
   }
   if (error instanceof McpOAuthError) {

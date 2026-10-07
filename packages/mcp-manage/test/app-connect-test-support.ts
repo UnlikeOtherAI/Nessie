@@ -67,12 +67,13 @@ export const instanceRow = (overrides: Partial<McpInstanceRow> = {}): McpInstanc
 })
 
 const managerFactory = (
-  behaviour: { descriptors?: McpToolDescriptor[]; failWith?: string },
+  behaviour: { descriptors?: McpToolDescriptor[]; failWith?: Error | string },
 ) => () =>
   ({
     open: async () => 'connection-1' as McpConnectionId,
     listTools: async () => {
-      if (behaviour.failWith) throw new Error(behaviour.failWith)
+      if (behaviour.failWith) throw typeof behaviour.failWith === 'string'
+        ? new Error(behaviour.failWith) : behaviour.failWith
       return behaviour.descriptors ?? []
     },
     close: async () => undefined,
@@ -85,7 +86,7 @@ type StubOptions = {
   instanceAtScope?: McpInstanceRow | null
   credentialRef?: string | null
   role?: 'owner' | 'admin' | 'member'
-  probe?: { descriptors?: McpToolDescriptor[]; failWith?: string }
+  probe?: { descriptors?: McpToolDescriptor[]; failWith?: Error | string }
   actorId?: string
   appSource?: string
   discoverAuthMethod?: 'none' | 'bearer' | 'api_key' | 'oauth2'

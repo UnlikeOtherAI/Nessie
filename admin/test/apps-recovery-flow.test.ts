@@ -58,6 +58,8 @@ const { ApiClientProvider } = await import('@nessie/client-core')
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
 const { AppConnectDialog } = await import('../src/components/features/apps/AppConnectDialog.js')
+const { useConnectApp } = await import('../src/facades/apps/connect-hooks.js')
+const { appKeys } = await import('../src/facades/apps/keys.js')
 
 const installDom = () => {
   const values = {
@@ -136,6 +138,42 @@ test('expired-account recovery calls the existing row endpoint and never starts 
       body: {},
       path: `/api/app-connections/${connection.id}/reconnect`,
     }])
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
+    queryClient.clear()
+    restoreDom()
+  }
+})
+
+test('failed Connect refreshes cached account status after a persisted probe failure', async () => {
+  const restoreDom = installDom()
+  const apiClient = {
+    post: async () => { throw new Error('probe failed') },
+  } as unknown as ApiClient
+  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+  const detailKey = appKeys.detail(app.slug ?? app.id)
+  queryClient.setQueryData(detailKey, app)
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = createRoot(container)
+  let connect: ReturnType<typeof useConnectApp> | null = null
+  const HookOwner = () => {
+    connect = useConnectApp(app.slug ?? app.id)
+    return null
+  }
+
+  try {
+    await act(async () => root.render(
+      h(QueryClientProvider, { client: queryClient },
+        h(ApiClientProvider, { client: apiClient }, h(HookOwner))),
+    ))
+    await assert.rejects(async () => {
+      await act(async () => {
+        await connect!.mutateAsync({ scopeType: 'user' })
+      })
+    }, /probe failed/)
+    assert.equal(queryClient.getQueryState(detailKey)?.isInvalidated, true)
   } finally {
     await act(async () => root.unmount())
     container.remove()

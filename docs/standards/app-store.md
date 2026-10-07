@@ -144,6 +144,20 @@ Facts not restated there:
   one by one — and Lock: "Lock for your organisation", and for the instance
   administrator "Lock for every organisation"). Every locked app is listed
   on Company connections › Locked apps, each row linking back to its page.
+  A catalogue app has one connection row per selected scope. Connect on an
+  already-connected OAuth scope starts a fresh authorization for that same row;
+  it does not create a second account or probe the old token first. A typed
+  provider 401 during an ordinary probe likewise offers OAuth reauthorization
+  (or a replacement key for key-based auth). HTTP 403 remains an access denial,
+  and a transport failure remains unreachable. Apps lists and detail status are
+  invalidated after a Connect attempt even when its probe failed, because the
+  probe may already have persisted the connection's error state.
+  Custom endpoint discovery keeps streamable HTTP ahead of legacy SSE when a
+  failed client handshake is answered by a POST 401/403 at the same checked
+  URL; a GET 401 alone cannot establish HTTP transport for a legacy SSE
+  server. The status and OAuth metadata decide the proposal. The
+  `?connect=true` review intent opens once and is consumed, so
+  Cancel leaves the dialog closed until another doorway is used.
 - **Installed is one flat shelf; categories are a catalogue affordance.**
   `?installed=true` with no category returns a single alphabetical page spanning
   every category (`loadInstalledPage`), paged on `offset` against
