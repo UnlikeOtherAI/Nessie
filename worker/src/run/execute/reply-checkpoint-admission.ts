@@ -54,10 +54,12 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     }
     const view = await readContextView(tx as PrismaClient, source.id)
     if (view) {
-      if (view.manifest.scope.work !== source.id || view.manifest.scope.team !== scope.team || view.manifest.scope.principal !== scope.principal) {
+      if (view.manifest.scope.work !== source.id || view.manifest.scope.team !== scope.team
+        || view.manifest.scope.principal !== scope.principal) {
         throw new ContextDurabilityError('Paused work belongs to another actor or selected team')
       }
-      await authorizeContextSources(deps, payload, context, receiptsForContextBlocks(view, carriedRunContextBlocks(view, true)))
+      await authorizeContextSources(deps, payload, context,
+        receiptsForContextBlocks(view, carriedRunContextBlocks(view, true)))
     }
     const inherited = { ...inheritRunContextFields(source, source.id), continuationOfRunId: source.id }
     const updated = await tx.run.updateMany({ where: { id: context.run.id,
