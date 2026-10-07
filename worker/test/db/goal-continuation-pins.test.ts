@@ -41,7 +41,7 @@ for (const lane of ['cloud', 'local'] as const) {
         goalOwnerKind: true, goalOwnerId: true, goalRevision: true,
       } })
       const { continuationOfRunId, goalOwnerKind, goalOwnerId, goalRevision, ...pins } = successor
-      assert.deepEqual(pins, before)
+      assert.deepEqual(pins, { ...before, outcomeJobId: goal.owner.id })
       assert.equal(continuationOfRunId, source.runId)
       assert.equal(goalOwnerKind, goal.owner.kind)
       assert.equal(goalOwnerId, goal.owner.id)
