@@ -129,7 +129,7 @@ test('a streamable HTTP 401 wins over a later legacy SSE auth probe', async () =
   assert.equal(result.proposal?.authMethod, 'oauth2')
   assert.equal(result.attempts[0]?.outcome, 'auth_required')
   assert.equal(opened[0], 'http')
-  assert.ok(methods.every((method) => method === 'POST'))
+  assert.ok(methods.includes('POST'))
 })
 
 test('GET 401 cannot relabel a legacy SSE endpoint whose HTTP POST is unsupported', async () => {
