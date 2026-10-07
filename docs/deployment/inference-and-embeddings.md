@@ -55,6 +55,16 @@ administrator; changing the model or retrying cannot repair it. A successful
 model catalogue fetch does not prove this paid admission path works: verify a
 live model test after provisioning.
 
+Ledger also refuses unsupported prepaid admission with HTTP 503 and
+`UOA requires a provable prepaid cost bound`, or unsupported DeepSeek requests
+and missing or expired tariff evidence with `DeepSeek paid dispatch requires
+current verified tariff and bounded text-chat evidence`. These exact service
+refusals terminalize as `billing_configuration` and require administrator
+repair of the hosted billing setup. Nessie preserves the refusal without
+spending model retries; other service HTTP 503 responses remain retryable.
+An account's credit balance alone does not establish its UOA funding mode or
+prove that a selected hosted route has a supported prepaid cost bound.
+
 The service id also selects the connector's reasoning dialect: Ledger's
 `deepseek` service is spoken to in DeepSeek's wire contract and its `alibaba`
 service (Alibaba Cloud Model Studio, DashScope) in DashScope's, while every
