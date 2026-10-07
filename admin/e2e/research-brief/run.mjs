@@ -244,7 +244,7 @@ try {
   // 10b — the planner could not answer the question that opened the brief: Send again sends the question.
   const opening = await open(desktop, 'brief=opening-failed&at=/channels/c?research=50000000-0000-4000-8000-000000000001')
   const openingDialog = opening.getByTestId('research-brief-dialog')
-  await openingDialog.getByText('stopped responding before it answered', { exact: false }).waitFor()
+  await openingDialog.getByText('DeepWater’s research planner couldn’t answer.', { exact: true }).waitFor()
   await openingDialog.getByRole('button', { name: 'Send again' }).click()
   const resend = await opening.evaluate(() => window.__research.calls.filter((call) => call.method === 'POST').at(-1))
   assert.equal(resend.body.message, 'How well do heat pumps work in Victorian terraced houses?')

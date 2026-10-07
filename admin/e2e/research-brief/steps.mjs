@@ -219,7 +219,7 @@ export const walkFailedReply = async (page, snap) => {
   assert.equal(await box.inputValue(), '', 'a sent reply leaves the box')
 
   await page.evaluate((id) => window.__research.plannerFails(id), RUN.draft)
-  await dialog.getByText('stopped responding before it answered', { exact: false }).waitFor()
+  await dialog.getByText('DeepWater’s research planner couldn’t answer.', { exact: true }).waitFor()
   await page.waitForFunction((expected) =>
     document.querySelector('[aria-label^="Reply to "]')?.value === expected, words)
   await snap(page, '10-brief-reply-failed.png')
