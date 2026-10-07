@@ -1,5 +1,6 @@
 import { fenceUntrusted } from '@deep/agent'
 import { listReturnedWorkerEvidence, readReturnedWorkerEvidence } from './returned-worker-evidence.js'
+import { listInheritedContextEvidence, readInheritedContextEvidence } from './inherited-context-evidence.js'
 import { loadRunContextPolicy } from './context-policy-store.js'
 import {
   admitContextBlock, applyManagedContextEdit, assembleContextManifest, createContextManifest,
@@ -245,9 +246,10 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     if (route.assignmentId && route.parentEvidenceId) throw new ContextDurabilityError('Evidence route is ambiguous')
     if (route.assignmentId) return readReturnedWorkerEvidence({ deps, payload, context,
       assignmentId: route.assignmentId, evidenceId, authorize })
-    const location = route.parentEvidenceId ? await inlineEvidenceScope(route.parentEvidenceId)
-      : { runId: context.run.id, contextKey }
-    return readContextEvidence({ prisma: deps.prisma, ...location, evidenceId, authorize })
+    if (route.parentEvidenceId) return readContextEvidence({ prisma: deps.prisma,
+      ...await inlineEvidenceScope(route.parentEvidenceId), evidenceId, authorize })
+    return readInheritedContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey, scope,
+      evidenceId, authorize })
   }
   const textSourcesForEdit = async (edit: ManagedContextEdit): Promise<ManagedContextSourceText[]> => {
     const texts: ManagedContextSourceText[] = []
@@ -372,8 +374,10 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const authorize = (receipts: ContextSourceReceipt[]) => authorizeContextSources(deps, payload, context, receipts)
       if (page.assignmentId) return { success: true, output: JSON.stringify(await listReturnedWorkerEvidence({
         deps, payload, context, assignmentId: page.assignmentId, cursor: page.cursor, limit: page.limit, authorize })) }
-      const location = page.parentEvidenceId ? await inlineEvidenceScope(page.parentEvidenceId)
-        : { runId: context.run.id, contextKey }
+      if (!page.parentEvidenceId) return { success: true, output: JSON.stringify(await listInheritedContextEvidence({
+        prisma: deps.prisma, runId: context.run.id, contextKey, scope, cursor: page.cursor,
+        limit: page.limit, authorize })) }
+      const location = await inlineEvidenceScope(page.parentEvidenceId)
       if (page.cursor && !await deps.prisma.runContextEvidence.findFirst({ where: { ...location, id: page.cursor },
         select: { id: true } })) throw new ContextDurabilityError('Evidence cursor is outside this work')
       const rows = await deps.prisma.runContextEvidence.findMany({ where: { ...location,
