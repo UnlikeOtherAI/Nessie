@@ -163,11 +163,12 @@ export const registerLocalInferenceConsentRoutes = (
   // Compatibility for the headless executor command. It is equally
   // machine-signed and cannot activate a lane; new direct Desktop code uses
   // the canonical agent path above.
-  app.post('/api/local-inference/hosts/:hostId/confirm', async (request, reply) => {
+  app.post('/api/local-inference/hosts/:hostId/confirm', { config: { public: true } }, async (request, reply) => {
     const params = parseInput(HostIdParamsSchema, request.params, reply, 'params')
     const body = parseInput(ConfirmLocalInferenceBindingBodySchema, request.body, reply)
     if (!params || !body) return reply
     try {
+      reply.header('Cache-Control', 'no-store')
       return createApiResponse(await confirmLocalInferenceBinding(prisma, {
         challengeId: body.challengeId,
         hostId: params.hostId,
