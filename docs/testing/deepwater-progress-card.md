@@ -15,7 +15,7 @@ shared dialog and Markdown renderer. This preview does not prove backend
 progress, document persistence or permission checks.
 
 With this worktree's ports set, run
-`pnpm --filter @nessie/admin exec node e2e/research-brief/stages-preview.mjs`
+`pnpm --filter @nessie/admin exec node e2e/research-brief/stages-preview-run.mjs`
 on Minis. It captures every state at 1280 and 390 px and opens the saved summary
 in every state that carries one. `RESEARCH_CARD_SCREENSHOT_DIR` optionally
 keeps screenshots outside a disposable checkout. The preview contains no
