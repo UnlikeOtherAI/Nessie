@@ -149,5 +149,12 @@
       "cancelled": "Abgebrochen"
     },
     "runTicket": "Als Ziel starten"
+  },
+  "workerOutcome": {
+    "complete": "Abgeschlossen",
+    "partial": "Teilweise abgeschlossen",
+    "blocked": "Blockiert",
+    "waiting": "Wartet auf eine Antwort",
+    "needs_capability": "Benötigt eine weitere Fähigkeit"
   }
 }

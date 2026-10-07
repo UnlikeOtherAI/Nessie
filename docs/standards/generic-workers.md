@@ -93,3 +93,10 @@ All approval, card, access and checkpoint continuations share
 extension use that same checkpoint claim and live browser transfer; there is no
 API-only implementation or second worker resumer. The shared core carries exact
 subscription/local pins and the root technical allowance to the continuation.
+
+The agent Activity page links to the existing Sub-agents job view. Its shared
+assignment rows show generic tasks and their receipt state, including partial
+and needs_capability. Same-principal tasks do not create an agent node or a
+self-edge; their exact run opens through the existing Run details dialog. The
+authenticated activity socket invalidates entitled job snapshots on run changes;
+the old five-second job poller is removed.
