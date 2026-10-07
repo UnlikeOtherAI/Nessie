@@ -150,3 +150,11 @@ The unchecked cross-tranche items above remain the orchestrator's integrated
 acceptance audit. No worktree-local artifact is the sole record of browser proof:
 the sixteen screenshots are committed. Learning remains disabled; synthetic
 policy database receipts prove gates and rollback, not provider quality or costs.
+
+The final context regression tranche fixes exact source dependencies during
+canonical lead/design delegation, restores the durable own view on executor
+takeover, and saves meaningful closed terminal work before pause. New physical
+Goal manifests reconcile original/current effective requirements; intermediate
+revisions remain exact source-gated evidence outside the active view. The actual
+controller/archive database fixture checks active bytes, immutable predecessor
+state and current-source revocation. Verification for this tranche is pending.

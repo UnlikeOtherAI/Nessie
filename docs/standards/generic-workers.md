@@ -167,3 +167,22 @@ reach failed-run handling directly: neither a paid retry nor an answer-shaped
 synthetic error may start completion review and hide the primary diagnostic.
 Primary error text and ledger diagnostic text use the existing secret redactor
 and bounded message size; credentials and full provider bodies are not logged.
+
+A configured named specialist or authorized outcome Delivery Manager may admit its first generic helper within the
+existing root, depth, fanout and authority limits. This is the same generic
+assignment engine at the specialist's actual delegation depth, with its resolved
+model snapshot. Delivery Manager admission reuses the current outcome job lead
+authority; Designer assignments remain restricted. A generic assignment never spawns generic grandchildren; reduced
+Personal Assistant presence scope and current binding revocation still apply.
+
+The same named coordinator may extend its parked helper’s requested discovery
+capabilities through the existing checkpoint continuation. Its immutable task,
+model, principal and delegation root remain pinned; generic workers cannot extend
+other workers. Private helpers use an isolated thread in their coordinator’s
+existing channel, preserving that channel’s visibility and access gates.
+
+Inline helper adapters preserve the server-populated scoped evidence receipt
+through the canonical outer tool result. Nested builtins receive the combined
+child cancellation signal and root tool deadline; an aborted signal refuses
+dispatch. Passing a signal does not claim cancellation of a completed external
+effect or make an uncooperative handler cancellable.
