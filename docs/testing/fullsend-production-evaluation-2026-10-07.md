@@ -105,6 +105,10 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Retrieve archived evidence after compaction and independently check its content.
 - [ ] Verify archive retrieval remains scoped to the caller, team and assignment.
 - [x] Reach optional managed context in the unsaved New agent form; verify Standard default.
+- [x] In the live Hotel agent's saved Settings, change the unsaved choice to Agent
+  managed, switch Simple → Advanced, and verify the choice is retained. Restore
+  Standard without saving; Save changes becomes disabled again. This proves
+  form behavior only, not admitted run behavior.
 - [ ] Save managed context on a trial agent and verify the next admitted run uses it.
 - [ ] Compare Standard and managed runs without confusing a toggle with learning.
 - [x] Run existing Goal regressions on Minis: 108/108, zero failures/skips (fixture proof).
@@ -135,6 +139,8 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [x] Find the Memory integration and inspect its production configuration status.
 - [ ] Review Remember's missing production migrations, legacy-data impact and
   backup/verification plan before its identity cutover and learning setup.
+- [ ] Repair Remember's automatic deployment so its canonical migrations run
+  with an explicit failure gate before a deployment is considered healthy.
 - [ ] Configure the authorized Nessie/Remember service pairing and verify read/write health.
 - [ ] Record an initial result before feedback in each industry workflow.
 - [ ] Give a plain-language correction and verify the next result applies it.
