@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, GoalMetadataSchema } from '@nessie/schemas'
 import { createAgentRecord } from '../src/agent-create.js'
 import { createConversationGoal, getGoal, updateGoal } from '../src/goal-service.js'
-import { loadArchivedGoalRevision, loadGoalAssignment, loadInheritedGoalAssignment } from '../src/goal-assignment.js'
+import { loadArchivedGoalRevision, loadGoalAssignment, loadInheritedArchivedGoalRevision, loadInheritedGoalAssignment } from '../src/goal-assignment.js'
 import { getOutcomeJobRecord } from '../src/outcome-job-presenter.js'
 import { activateTicketGoal } from '../src/goal-ticket.js'
 import { initialGoalBudget, reserveGoalInference, settleGoalInference } from '../src/goal-budget.js'
@@ -119,6 +119,11 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.deepEqual(activeAssignment.criteria.map(criterion => criterion.id), ['answer', 'frequency', 'safety'])
     assert.equal((await loadArchivedGoalRevision(prisma, context, goal.owner, 2,
       activeAssignment.archivedBlocks[0]!.sha256)).bytes, activeAssignment.archivedBlocks[0]!.bytes)
+    assert.equal((await loadInheritedArchivedGoalRevision(prisma, context, resumedChild.id, 2,
+      activeAssignment.archivedBlocks[0]!.sha256)).bytes, activeAssignment.archivedBlocks[0]!.bytes)
+    await assert.rejects(loadInheritedArchivedGoalRevision(prisma, { ...context,
+      tenant: { ...context.tenant, teamId: randomUUID() } }, resumedChild.id, 2,
+    activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_NOT_FOUND' })
     await prisma.message.update({ where: { id: amendmentMessage.id }, data: { deletedAt: new Date() } })
     await assert.rejects(loadArchivedGoalRevision(prisma, context, goal.owner, 2,
       activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_SOURCE_REVOKED' })
