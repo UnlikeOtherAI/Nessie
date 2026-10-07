@@ -266,19 +266,6 @@ const applyFrame = (
     : applyDocumentEdit(entry, frame.edit)
 
 /**
- * Fold the durable watermark in, then the frames buffered while it was in
- * flight. The watermark is compared by `seq`, never by length: an edit can make
- * a *newer* document shorter than an older one, so "further along" is a
- * question only the sequence can answer. A watermark behind what the client
- * already holds is simply older, so the local text wins; one that cannot bridge
- * the buffered frames leaves the caller re-fetching until the durable lane
- * catches up.
- *
- * Buffered frames replay in arrival order — the thread has one SSE connection,
- * so arrival order *is* the order the server published, and it is the only
- * thing that interleaves seq-carrying deltas with seq-less edits correctly.
- */
-/**
  * Fold a durable read into an entry.
  *
  * The durable lane keeps *appends* for a composed document and a whole

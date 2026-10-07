@@ -5,11 +5,11 @@
 // The two lanes are the whole point. Structural changes (a session started,
 // was retargeted, saved, failed) go through React state — they are rare. The
 // text does not: a `setState` per provider chunk would re-render the channel
-// feed for every few tokens. Deltas and edits mutate a store the frame handler
-// owns, and only the components that actually paint the document subscribe to
-// it, each committing at most once per animation frame — see
-// `document-stream-store.ts`. The bytes are in the store the moment they come
-// off the wire either way.
+// feed for every few tokens. Compose deltas and authorized edit snapshots mutate a store the frame
+// handler owns. Only the components painting the document subscribe to it,
+// each committing at most once per animation frame — see
+// `document-stream-store.ts`. Edit frames request a coalesced snapshot read
+// because its opaque watermark cannot safely order a splice.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -226,9 +226,8 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
 
   /**
    * One path for both text frames: a session that is mid-repair buffers, a hole
-   * buffers and asks for a repair, and anything else merges straight in. The
-   * frame is buffered *as it arrived* so a seq-less edit keeps its place
-   * between the deltas around it.
+   * buffers and asks for a repair. Compose frames merge straight in when
+   * ordered; opaque edit snapshots always request a coalesced authorized read.
    */
   const applyFrame = useCallback(
     (sessionId: string, frame: DocumentFrame) => {

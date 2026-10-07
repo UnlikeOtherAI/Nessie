@@ -26,4 +26,7 @@ The focused rendering and reconciliation gate is
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/admin --concurrency=2`.
 It covers the shared stages, existing brief/outcome rendering, source-restricted
 document sessions, delayed previous-thread reads, and zero-watermark edit
-snapshot recovery. The preview remains separate from actual provider execution.
+snapshot recovery, and direct public composition without snapshot reads. The
+browser also exercises the real document controller and popup over fixture REST:
+two active edits followed by authoritative Saved bytes at desktop and phone
+widths. This does not prove production persistence or live provider execution.
