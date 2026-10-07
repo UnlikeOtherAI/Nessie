@@ -14,6 +14,16 @@ The [production app inventory](fullsend-apps-evidence-2026-10-07.md) separately 
 
 User prompts must describe ordinary work and must not mention tool names, schemas, discovery actions or API routes. The orchestrator alone authors or revises prompts. Record the first unassisted result and any subsequent ordinary clarification separately. Do not count a coached tool invocation as discoverability success.
 
+Primary acceptance is whether the agent selects useful capabilities itself:
+give it a substantial business job, then observe task creation, missing-input
+collection, progress and evidence without naming the desired mechanism. The
+[fixed baseline requests](fullsend-production-evaluation-2026-10-07.md#primary-acceptance-the-agent-chooses-how-to-do-the-work)
+go first. Explicit requests for a checklist, form or artifact are separate
+follow-up cases. Manual controls and synthetic UI fixtures do not change any
+tool's execution status. The current billing refusal precedes inference, so it
+blocks the behavioral baseline without demonstrating a feature-choice failure.
+DeepWater cases are deferred at the user's request.
+
 ## Scenario groups and acceptance
 
 | Group | Ordinary business need | Evidence that closes the case |
