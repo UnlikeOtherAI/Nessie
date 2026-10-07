@@ -102,7 +102,8 @@ prisma.$transaction(async (tx) => {
   const boundedTime = Math.min(z.number().int().positive().parse(input.activeMs ?? 60000),
     budget.limits.maxActiveMs - used.activeMs - timeReserve)
   if (boundedOutput <= 0 || boundedTime <= 0 || used.calls + 1 + callReserve > budget.limits.maxCalls) {
-    throw new GoalBudgetError(input.child && !goalBudgetBlocker(budget) ? 'GOAL_CHILD_CAPACITY' : 'GOAL_BUDGET_EXHAUSTED',
+    const code = input.child && !goalBudgetBlocker(budget) ? 'GOAL_CHILD_CAPACITY' : 'GOAL_BUDGET_EXHAUSTED'
+    throw new GoalBudgetError(code,
       'The shared goal execution allowance is exhausted')
   }
   const amount = Reservation.parse({ invocationId: input.invocationId, state: 'reserved', calls: 1,
@@ -112,7 +113,8 @@ prisma.$transaction(async (tx) => {
     || 1 + used.calls > budget.limits.maxCalls
     || amount.toolCalls + used.toolCalls > budget.limits.maxToolCalls
     || amount.activeMs + used.activeMs > budget.limits.maxActiveMs) {
-    throw new GoalBudgetError(input.child && !goalBudgetBlocker(budget) ? 'GOAL_CHILD_CAPACITY' : 'GOAL_BUDGET_EXHAUSTED',
+    const code = input.child && !goalBudgetBlocker(budget) ? 'GOAL_CHILD_CAPACITY' : 'GOAL_BUDGET_EXHAUSTED'
+    throw new GoalBudgetError(code,
       'The shared goal execution allowance is exhausted')
   }
   budget.reservations.push(amount)
@@ -192,7 +194,9 @@ export const reserveRootToolCall = async (prisma: PrismaClient, input: {
 export const goalBudgetBlocker = (raw: unknown): string | null => {
   const budget = Budget.parse(raw)
   if (budget.reservations.some((r) => r.state === 'unknown')) return 'Provider usage must be reconciled before spending'
-  if (Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) return 'The goal wall-clock allowance is exhausted'
+  if (Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) {
+    return 'The goal wall-clock allowance is exhausted'
+  }
   const used = budget.reservations.reduce((sum, r) => ({ tokens: sum.tokens + r.tokens, calls: sum.calls + r.calls,
     tools: sum.tools + r.toolCalls, activeMs: sum.activeMs + r.activeMs }), { tokens: 0, calls: 0,
       tools: 0, activeMs: 0 })

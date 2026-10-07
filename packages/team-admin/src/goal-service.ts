@@ -33,11 +33,13 @@ export const getGoal = async (prisma: PrismaClient, context: AuthorizedActionCon
   const metadata = parseGoalMetadata(row.goalMetadata)
   if (!metadata) throw new OutcomeJobError('GOAL_NOT_FOUND', 'This work has no explicit goal', 404)
   let view = goalView(owner, row.status, metadata)
-  if (view.state === 'active') {
+  if (!['complete', 'cancelled'].includes(view.state)) {
     const root = await prisma.run.findUnique({ where: { id: metadata.budgetRootRunId },
       select: { goalBudgetState: true } })
-    const blocker = root?.goalBudgetState ? goalBudgetBlocker(root.goalBudgetState) : 'The goal budget root is unavailable'
-    if (blocker) view = { ...view, state: 'budget_limited', blocker, canResume: false }
+    const blocker = root?.goalBudgetState ? goalBudgetBlocker(root.goalBudgetState)
+      : 'The goal budget root is unavailable'
+    if (blocker) view = { ...view, state: view.state === 'paused' ? 'paused' : 'budget_limited',
+      blocker, canResume: false }
   }
   try { await loadGoalAssignment(prisma, context, owner) } catch (error) {
     if (!(error instanceof OutcomeJobError) || !['GOAL_SOURCE_REVOKED',
@@ -143,7 +145,7 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
   const amendment = input.action === 'amend' && input.spec && input.sourceRunId
     ? await admitGoalRevision(prisma, context, { sourceRunId: input.sourceRunId,
         threadId, agentId, revision: input.revision + 1, spec: input.spec }) : null
-  if (amendment && owner.kind === 'ticket_work' && 'taskId' in row) {
+  if (amendment && owner.kind === 'ticket_work' && 'taskId' in row && row.taskId) {
     const task = await prisma.task.findUniqueOrThrow({ where: { id: row.taskId }, select: { updatedAt: true } })
     amendment.sourceLineage.sourceTaskId = row.taskId
     amendment.sourceLineage.sourceTaskRevision = task.updatedAt.toISOString()
@@ -152,7 +154,9 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     await lockGoal(tx, owner)
     const current = await readGoalRow(tx, owner)
     const goal = parseGoalMetadata(current.goalMetadata)
-    if (!goal || current.goalRevision !== input.revision) throw new OutcomeJobError('GOAL_REVISION_CHANGED', 'Goal revision changed', 409)
+    if (!goal || current.goalRevision !== input.revision) {
+      throw new OutcomeJobError('GOAL_REVISION_CHANGED', 'Goal revision changed', 409)
+    }
     const view = goalView(owner, current.status, goal)
     if (['complete', 'cancelled'].includes(view.state)) throw new OutcomeJobError('GOAL_CLOSED',
       'The goal is closed', 409)
@@ -163,6 +167,10 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     } else if (input.action === 'resume') {
       if (view.state === 'active') return // Double Resume is an idempotent control.
       if (!view.canResume) throw new OutcomeJobError('GOAL_NOT_RESUMABLE', 'This goal cannot resume', 409)
+      const root = await tx.run.findUniqueOrThrow({ where: { id: goal.budgetRootRunId },
+        select: { goalBudgetState: true } })
+      const spendingBlocker = goalBudgetBlocker(root.goalBudgetState)
+      if (spendingBlocker) throw new OutcomeJobError('GOAL_NOT_RESUMABLE', spendingBlocker, 409)
       goal.suspension = null; goal.pausedAt = null; goal.noProgressTurns = 0
     } else if (input.action === 'amend') {
       if (!amendment) throw new OutcomeJobError('GOAL_AMENDMENT_REQUIRED',
@@ -171,7 +179,11 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       await cancelAgentDelegations(tx, { organizationId: current.organizationId,
         goalBudgetRootRunId: goal.budgetRootRunId, cancelledByUserId: context.actor.actorId })
       if (goal.suspension?.reason === 'helper') goal.suspension = null
-    } else if (input.action === 'stop') status = owner.kind === 'outcome_job' ? 'stopped' : 'cancelled'
+    } else if (input.action === 'stop') {
+      status = owner.kind === 'outcome_job' ? 'stopped' : 'cancelled'
+      await cancelAgentDelegations(tx, { organizationId: current.organizationId,
+        goalBudgetRootRunId: goal.budgetRootRunId, cancelledByUserId: context.actor.actorId })
+    }
     else if (input.action === 'blocked' || input.action === 'waiting') {
       if (goal.suspension?.reason === 'user_pause') throw new OutcomeJobError('GOAL_USER_PAUSED',
         'A model cannot overwrite user pause', 409)
