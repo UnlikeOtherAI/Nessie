@@ -98,7 +98,7 @@ test('fresh private provenance is checked after schemas load', async () => {
 test('replacing the admitted account owner refuses before transport', async () => {
   const f = await fixture()
   f.row.scopeId = 'user-2'
-  f.actor.actionContext.effectiveUserId = 'user-2'
+  f.actor.actionContext.effectiveUserId = mcpActorContext({ effectiveUserId: 'user-2' }).actionContext.effectiveUserId
   assert.equal((await f.dispatch()).success, false)
   assert.equal(f.calls(), 0)
 })
