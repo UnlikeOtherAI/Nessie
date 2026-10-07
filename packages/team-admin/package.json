@@ -18,7 +18,8 @@
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/global-agent-catalogue.test.ts test/agent-model-replacement-card.test.ts test/agent-model-funding-db.test.ts",
     "test:checklists": "node --test --test-concurrency=1 --import tsx test/task-checklists.test.ts test/board-lifecycle.test.ts",
     "test:ticket-grouping": "node --test --test-concurrency=1 --import tsx test/task-grouping-db.test.ts test/epic-column-order-db.test.ts",
-    "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\""
+    "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\"",
+    "test:goals": "node --test --test-concurrency=1 --import tsx test/goal-*.test.ts"
   },
   "dependencies": {
     "@nessie/agent-mail": "workspace:*",
