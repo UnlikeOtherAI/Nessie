@@ -237,3 +237,9 @@ Each page and full read rechecks current source authority.
 Compaction and note edits deduplicate exact source identities (ID, immutable
 version and hash). Repeated maintenance retains the same authority dependency
 without multiplying duplicate receipt references on each condensed group.
+
+The database acceptance gate exercises the existing canonical Agent record writer
+and reader, then the actual `run.execute` queue admission trigger: an Agent mode
+save persists, later Agent changes do not alter the queued run's strategy/revision,
+and built-in projections remain Standard with edits rejected. This is separate
+from browser fixture persistence.
