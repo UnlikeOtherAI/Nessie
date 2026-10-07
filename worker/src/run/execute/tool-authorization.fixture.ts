@@ -429,6 +429,8 @@ export const runLoop = async (input: {
       liveRequester: true,
       initialMessages: [{ content: 'go', role: 'user' }],
       inference: {
+        workerModelSnapshot: { version: 1, lane: 'cloud', model: 'fixture', provider: 'openai', effort: 'none' },
+        runWorker: runUtility,
         decide: null,
         consumeStreamedFlag: () => false,
         runMain: async () => {
