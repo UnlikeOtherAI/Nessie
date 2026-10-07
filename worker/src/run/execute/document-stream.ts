@@ -127,6 +127,7 @@ export const createDocumentStreamRecorder = (
   const byToolCallId = new Map<string, TrackedCall>()
   let invocationId: string | null = null
   let closed = false
+  const savedSessionIds = new Set<string>()
   const disclosure = createDocumentStreamDisclosureGate(input)
 
   const publish = async (
@@ -444,7 +445,8 @@ export const createDocumentStreamRecorder = (
 
     saved: async (sessionId) => {
       const call = [...byToolCallId.values()].find((candidate) => candidate.sessionId === sessionId)
-      if (!call || call.terminal) return
+      if (!call || savedSessionIds.has(sessionId)) return
+      savedSessionIds.add(sessionId)
       call.terminal = true
       // The final target can have been changed by a person. Keep completion
       // frames content-free and hydrate the authoritative, authorized detail.
