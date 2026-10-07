@@ -17,48 +17,22 @@ import test from 'node:test'
  * Origin guard" means for a non-browser client.
  */
 
-// --- @nessie/db stub: the route module graph imports it transitively --------
-// Same passthrough-by-file-URL pattern as auth-rate-limit-routes.test.ts —
-// a data: URL module cannot resolve a bare specifier, and resolving
-// '@nessie/db' from inside the stub would re-enter this loader.
-const dbRateLimitUrl = new URL(
-  '../../packages/db/src/rate-limit-window.ts',
-  import.meta.url,
-).href
-// Standing machine access digests its terms with the audit chain's canonical
-// JSON, reached through @nessie/executor-manage and @nessie/team-admin, so the
-// stub carries that one real export too.
-const dbAuditChainUrl = new URL('../../packages/db/src/audit-chain.ts', import.meta.url).href
+// Use the real package export surface by file URL so transitive consumers do
+// not require another hand-maintained list of named exports. Prisma connects
+// lazily; the explicit overrides below isolate database and queue effects.
+// Rate-limit SQL and scope predicates remain the canonical implementations.
 const dbStub = [
-  `export { agentBoundProjectWhere } from ${JSON.stringify(
-    new URL('../../packages/db/src/agent-binding-access.ts', import.meta.url).href,
-  )}`,
-  `export { lockThreadRunSlot } from ${JSON.stringify(
-    new URL('../../packages/db/src/thread-serialization.ts', import.meta.url).href,
-  )}`,
-  `export { stableStringify } from ${JSON.stringify(dbAuditChainUrl)}`,
-  `export { channelInTeamWhere, NO_SELECTED_TEAM_ID, projectInTeamWhere, selectedTeamIdOf, taskInTeamWhere } from ${
-    JSON.stringify(new URL('../../packages/db/src/team-scope.ts', import.meta.url).href)
-  }`,
-  'export {',
-  '  clearRateLimitWindows,',
-  '  countRateLimitHit,',
-  '  pruneRateLimitWindows,',
-  '  rateLimitKeyHash,',
-  '  rateLimitWindowStart,',
-  '  summarizeRateLimitWindows,',
-  '  takeRateLimitSlot,',
-  `} from ${JSON.stringify(dbRateLimitUrl)}`,
+  `export * from ${JSON.stringify(new URL('../../packages/db/src/index.ts', import.meta.url).href)}`,
   'export const disconnectPrismaClient = async () => {}',
   'export const getPrismaClient = () => {',
   '  throw new Error("@nessie/db is stubbed in auth-login-origin.test.ts")',
   '}',
   'export const writeAuditEntry = async () => {}',
   'export const enqueueQueueJob = async () => {}',
+  'export const enqueueRunExecution = async () => { throw new Error("Unexpected run dispatch in route gate test") }',
   'export const buildVisibleAgentWhere = () => {',
   '  throw new Error("agent visibility is not used by auth-login-origin.test.ts")',
   '}',
-  `export * from ${JSON.stringify(new URL('../../packages/db/src/team-scope.ts', import.meta.url).href)}`,
   'export const agentInSelectedTeamWhere = () => ({})',
   'export const agentWorkingInTeamWhere = () => ({})',
   'export const buildAgentVisibilityWhere = () => {',
