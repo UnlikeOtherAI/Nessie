@@ -17,7 +17,7 @@ changes were needed.
 | Existing command | Result | Exact coverage |
 | --- | --- | --- |
 | `pnpm --filter @nessie/admin test:e2e:goals` | PASS | At 1280/390px: conversation Pause/Resume, current revision in control requests, revoked-source Stop, ticket controls and Run as goal doorway, latest objective, no page errors or horizontal overflow. |
-| `pnpm --filter @nessie/admin test:e2e:context-strategy` | PASS | Four context scenarios at each of 1280/390px: Standard default; Agent managed save and retention through Simple/Advanced switching; return to Standard; built-in and read-only selectors disabled with no writes. |
+| `pnpm --filter @nessie/admin test:e2e:context-strategy` | PASS | Four rendered context states at each of 1280/390px: Standard default; Agent managed save and retention through Simple/Advanced switching; return to Standard; built-in and read-only selectors disabled with no writes. |
 | `pnpm --filter @nessie/admin test:e2e:personal-todos` | PASS | Seven locales at 320px, full 320/390/430/1280px flows: one combined table, status/progress, pagination, standalone/template creation through one editor, source-to-template snapshots, template reuse/edit/archive, long instruction wrapping, dialog save reachability, detail reload/Back and administration scheduling controls. |
 
 `NESSIE_AGENT_SETUP_E2E_FIXTURE=1` enabled the context fixture. Goals evidence
