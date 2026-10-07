@@ -15,6 +15,8 @@ test('router.tsx redirects through RedirectRoute, never a bare Navigate', () => 
   assert.doesNotMatch(source, /<Navigate\b/)
   assert.doesNotMatch(source, /\bNavigate\b[^a-zA-Z]/)
   assert.match(source, /<RedirectRoute to=/)
+  assert.ok(source.indexOf("path: '/knowledge-base/pages/:pageId'") < source.indexOf('element: <AdminShellLayout />'),
+    'document bookmark resolves before the shell tries to classify a stack screen')
 })
 
 for (const pageLink of [false, true]) {
