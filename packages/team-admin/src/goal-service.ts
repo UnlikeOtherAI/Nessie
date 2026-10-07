@@ -171,7 +171,11 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       await cancelAgentDelegations(tx, { organizationId: current.organizationId,
         goalBudgetRootRunId: goal.budgetRootRunId, cancelledByUserId: context.actor.actorId })
       if (goal.suspension?.reason === 'helper') goal.suspension = null
-    } else if (input.action === 'stop') status = owner.kind === 'outcome_job' ? 'stopped' : 'cancelled'
+    } else if (input.action === 'stop') {
+      status = owner.kind === 'outcome_job' ? 'stopped' : 'cancelled'
+      await cancelAgentDelegations(tx, { organizationId: current.organizationId,
+        goalBudgetRootRunId: goal.budgetRootRunId, cancelledByUserId: context.actor.actorId })
+    }
     else if (input.action === 'blocked' || input.action === 'waiting') {
       if (goal.suspension?.reason === 'user_pause') throw new OutcomeJobError('GOAL_USER_PAUSED',
         'A model cannot overwrite user pause', 409)
