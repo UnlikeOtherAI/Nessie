@@ -1,4 +1,5 @@
 import { CapabilityPurposeDescriptorSchema, type CapabilityPurposeDescriptor } from '@nessie/schemas'
+import { createHash } from 'node:crypto'
 
 export type PurposeOperation = { name: string; description?: string; inputSchema?: unknown }
 const bounded = (text: string, max = 560): string => text.length > max ? `${text.slice(0, max - 3)}...` : text
@@ -12,9 +13,7 @@ export const purposeCatalogueRevision = (operations: readonly PurposeOperation[]
       .map(([key, item]) => [key, canonical(item)]))
   }
   const text = JSON.stringify(canonical([...operations].sort((a, b) => a.name.localeCompare(b.name))))
-  let hash = 2_166_136_261
-  for (const byte of new TextEncoder().encode(text)) hash = Math.imul(hash ^ byte, 16_777_619)
-  return `catalogue-v1:${(hash >>> 0).toString(16)}`
+  return `sha256:${createHash('sha256').update(text).digest('hex')}`
 }
 
 /** Installation sync can prepare a factual candidate without a router or a model call. */

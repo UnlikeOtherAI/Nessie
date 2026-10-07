@@ -1,0 +1,71 @@
+# Generic task workers
+
+The existing work conversation owns a worker assignment. `spawn_subtask` is its
+durable entry point; the existing activity view and invocation/run detail are
+its doorways. Clarification and browser sign-in cards appear in that originating
+conversation while their exact `waitRunId` resumes the isolated worker. The
+existing authenticated WebSocket transports publish those committed messages.
+No worker UI poller, agent identity service or second task queue is introduced.
+
+## One execution mechanism
+
+`runAgenticLoop` owns task execution and ToolCatalog owns operation selection.
+`delegate` is a bounded one-turn adapter over that core, with a private catalogue
+projection and `RunInference.runWorker`. `spawn_subtask` uses the existing
+AgentDelegation dispatcher, isolated thread/run and the same agentic loop.
+The durable adapter has checkpoint, question, login, restart and cancellation
+ownership; the disposable adapter cannot outlive its parent turn. `history_lookup`
+is a deliberately distinct bounded extraction utility, rather than a general
+task worker. Saved specialists retain their explicitly configured models.
+
+The former delegate call to `runUtility` is removed. Utility-model selection
+remains for identified compaction/review/extraction calls. Task workers inherit
+the parent's resolved provider, route, model, effort, context strategy and policy
+revision captured at admission. They cannot reread edited Agent settings and
+silently change the assignment. Binding snapshots contain stable references and
+epochs, never credential bytes. A changed consent/account/model binding fails
+closed; no personal/local failure switches spending to cloud credits.
+
+| Lane | Execution identity and state | Authority and limits |
+| --- | --- | --- |
+| Cloud/Ledger | Temporary Agent through existing delegation; immutable model assignment and independent thread/run | Existing actual tool grants, selected team, source/disclosure gates and root billing lineage |
+| Personal subscription | Same saved agent; separate AgentDelegation/thread/run; captured subscription epoch and funding version | Existing personal funding gate revalidates the same principal and account on each resume; no grant cloning |
+| Local model | Same saved agent; separate AgentDelegation/thread/run; captured local binding revision, host epoch and model digest | Existing owner-host consent, model inventory and policy gates; exact pin on the child Run; no host/account substitution |
+| Disposable delegate | Same admitted parent route/principal; independent ToolCatalog; bounded parent turn | No arbitrary waiting or restart durability; use the durable adapter when either is required |
+
+Nested task workers are disabled by capability projection and dispatch guards.
+Capability ids restrict discovery, never permission. A model can ask for several
+capabilities and return `needs_capability` when another block is needed. Parent
+scope expansion remains inside the original task and actual grants. Connector
+selection never keyword-matches the request or creates an extra router inference.
+
+## Purpose descriptors and evidence
+
+`CapabilityPurposeDescriptor` is the common connector/program contract: versioned
+outcomes, objects/actions, entry reads, limits and representative compositions.
+Maintainers validate shipped metadata against its operation catalogue revision.
+Installation refresh prepares a factual candidate for an imported connector
+missing metadata. Unvalidated, absent or stale metadata renders a bounded list
+of the actual permitted operation descriptions. Each authorised installation
+and each local machine/program remain distinct executable targets. Descriptions
+are labelled catalogue data and grant nothing. The scoped capability directory
+lives outside the gateway schema; guides and schemas remain bounded/paginated.
+
+`AgentDelegation.workerAssignment` is the admitted task/configuration snapshot.
+`worker_report` writes a compact `workerResult` with `complete`, `partial`,
+`blocked`, `waiting` or `needs_capability`, summary and exact scoped evidence ids.
+The platform checks receipts and attaches run/assignment/model provenance and
+ledger usage. The model cannot supply those usage facts. Missing reports are
+partial rather than a fabricated successful outcome. Large traces remain in the
+existing access-controlled run/tool/artifact evidence stores and are not injected
+into the parent's result. A receipt confirms the recorded operation; browser/form
+acceptance must independently check the actual persisted fields.
+
+## Delivery proof
+
+Source contracts and fixture tests are not real-provider or deployment proof.
+The delivery ledger records each tested lane and remains authoritative for the
+remaining integrated budget, browser restart/login and real-model discovery
+evaluations. Unknown monetary cost is unknown, never zero. Root usage includes
+discovery, retries, browser charges and abandoned attempts, with per-inference
+reservations and output/time bounds owned by the shared root budget service.
