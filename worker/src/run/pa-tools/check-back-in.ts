@@ -78,12 +78,19 @@ const humanScope = (context: BuiltinToolRuntimeContext) => {
 
 export const runListCheckBackInsTool = async (
   context: BuiltinToolRuntimeContext,
+  input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const page = await listPendingConversationReminders(context.prisma, humanScope(context))
+  const cursor = input['cursor']
+  if (cursor !== undefined && (typeof cursor !== 'string' || !isUuid(cursor))) {
+    throw new Error('A valid cursor is required to continue the list.')
+  }
+  const page = await listPendingConversationReminders(context.prisma, {
+    ...humanScope(context), ...(cursor ? { cursor } : {}),
+  })
   if (!page) throw new Error('This conversation is not available to the current person.')
   const lines = page.reminders.map((reminder) =>
     `- reminderId=${reminder.id} | due=${reminder.dueAt.toISOString()} | note=${reminder.note}`)
-  if (page.nextCursor) lines.push('More pending reminders may be available in Conversation Details.')
+  if (page.nextCursor) lines.push(`nextCursor=${page.nextCursor}`)
   return result('list_check_back_ins', 'list', lines.length > 0 ? lines.join('\n') : 'No pending check-backs.')
 }
 

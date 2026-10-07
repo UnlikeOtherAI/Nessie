@@ -1127,7 +1127,6 @@
   },
   "reminders": {
     "title": "Recordatorios de seguimiento",
-    "header": "Recordatorios ({{count}})",
     "due": "Para el {{time}}",
     "cancel": "Cancelar",
     "more": "Mostrar más recordatorios",

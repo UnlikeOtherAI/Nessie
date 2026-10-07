@@ -44,7 +44,7 @@ interface ChannelHeaderProps {
    */
   conversationRename: ConversationRenameDoorway | null
   /** Pending check-backs in the current conversation, behind its Details doorway. */
-  pendingReminderCount?: number
+  hasPendingReminders?: boolean
   externalAgentIdentity: ExternalAgentIdentity | null
   isExternalAgentConversation: boolean
   isPersonalAssistantConversation: boolean
@@ -87,7 +87,7 @@ export const ChannelHeader = ({
   hideConversations,
   conversation,
   conversationRename,
-  pendingReminderCount = 0,
+  hasPendingReminders = false,
   externalAgentIdentity,
   isExternalAgentConversation,
   isPersonalAssistantConversation,
@@ -147,10 +147,10 @@ export const ChannelHeader = ({
     // Directly under the star, and above the room's own controls: it acts on
     // the thing the title names, which is what this header is showing.
     ...renameConversationHeaderActions(conversationRename),
-    ...(pendingReminderCount > 0 && canOpenDetails ? [{
+    ...(hasPendingReminders && canOpenDetails ? [{
       compact: true,
       id: 'reminders',
-      label: t('reminders.header', { count: pendingReminderCount }),
+      label: t('reminders.title'),
       onSelect: onOpenDetails,
       priority: 80,
     } satisfies PageHeaderAction] : []),

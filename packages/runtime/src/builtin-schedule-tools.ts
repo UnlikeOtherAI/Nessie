@@ -167,7 +167,12 @@ export const LIST_CHECK_BACK_INS_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'List Check Backs',
   description:
     'Read the pending reminders you set here, including each ID, note and due time. Use this when someone asks what you will remind them about. Scheduled tasks and ticket-work reminders have separate controls.',
-  parameters: { type: 'object', properties: {} },
+  parameters: {
+    type: 'object',
+    properties: {
+      cursor: { type: 'string', description: 'Continue from the nextCursor returned by the previous list.' },
+    },
+  },
   safe: true,
 }
 

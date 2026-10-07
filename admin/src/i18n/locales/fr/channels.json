@@ -1127,7 +1127,6 @@
   },
   "reminders": {
     "title": "Rappels de suivi",
-    "header": "Rappels ({{count}})",
     "due": "Prévu le {{time}}",
     "cancel": "Annuler",
     "more": "Afficher plus de rappels",
