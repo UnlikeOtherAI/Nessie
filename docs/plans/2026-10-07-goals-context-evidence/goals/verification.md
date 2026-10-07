@@ -56,3 +56,9 @@ Assignment lookup now projects the exact original and latest full effective spec
 Inherited archived Goal expansion resolves the same persisted delegation, root owner and fresh caller identity as active assignment admission; it does not clone owner controls or create another archive authority.
 
 Ordinary pause Resume reopens the original technical root only for its same-work continuation chain; delegated child Resume preserves a coordinator pause. Resume tests permit only the existing structurally identified completion review beyond one main provider call, and reject checkpoint-summary inference. Local-install DB fixtures explicitly isolate UOA discovery environment, matching the established outcome-job fixture contract.
+
+The focused team-admin Goal gate uses the same no-isolation Node collection mode as the full package suite. Local authority environment isolation is per test and restored in teardown rather than a process-wide hook.
+
+The create_goal runtime refreshes the live RunContext from its canonical persisted root binding and returned owner kind/id/revision before the next controller boundary, including idempotent creation. Its database regression executes the canonical builtin tool against the same already-created context controller, then verifies protected exact assignment admission on its next model preparation.
+
+A settled or parked Goal owner closes the physical run through the existing loop finish and terminal capture, preserving its owner disposition without fake cancellation. The canonical completion review is skipped after owner settlement; technical budget wind-down retains its existing classified checkpoint path. The first-use mock provider regression covers actual create_goal, answer evidence, complete and helper wait/blocked tool paths.
