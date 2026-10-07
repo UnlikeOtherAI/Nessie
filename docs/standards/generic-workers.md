@@ -36,7 +36,9 @@ closed; no personal/local failure switches spending to cloud credits.
 Nested task workers are disabled by capability projection and dispatch guards.
 Capability ids restrict discovery, never permission. A model can ask for several
 capabilities and return `needs_capability` when another block is needed. Parent
-scope expansion remains inside the original task and actual grants. Connector
+scope expansion uses `spawn_subtask` with its existing `assignmentId` and the exact
+requested capability ids. The same checkpoint, model and permitted browser
+session resume; task and authorization remain unchanged. Connector
 selection never keyword-matches the request or creates an extra router inference.
 
 ## Purpose descriptors and evidence

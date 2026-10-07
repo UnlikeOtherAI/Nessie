@@ -472,10 +472,7 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runDocumentReadTool(String(args.query ?? '')))
     case 'spawn_subtask':
       return wrapTool(inputSummary, () =>
-        runSpawnSubtaskTool(context, {
-          role: args.role,
-          task: args.task,
-        }),
+        runSpawnSubtaskTool(context, args),
       )
     case 'deep_water_run_update':
       return wrapTool(inputSummary, () => runDeepWaterRunUpdateTool(context, args))
