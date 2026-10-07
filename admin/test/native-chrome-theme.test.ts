@@ -103,17 +103,23 @@ const ruleSelectorsContaining = (declaration: string): string[] => {
 }
 
 test('every rule that re-scopes chrome tokens also reaches the native palette element', () => {
-  const nessieChrome = ruleSelectorsContaining('--rail: #0b172a;')
+  const nessieChrome = ruleSelectorsContaining('--rail: var(--navigation-rail);')
     .find((selectors) => selectors.includes('.admin-frame > .admin-topbar'))
-  assert.ok(nessieChrome, 'the Nessie chrome rule was not found')
-  assert.match(nessieChrome, /:where\(\[data-theme="nessie"\]\) \.admin-frame > \.native-chrome-palette/)
+  assert.ok(nessieChrome, 'the shared navigation chrome rule was not found')
+  assert.match(nessieChrome, /\[data-theme="nessie"\]/)
+  assert.match(nessieChrome, /\[data-theme\^="custom:"\]/)
+  assert.match(nessieChrome, /\.admin-frame > \.native-chrome-palette/)
+  assert.match(nessieChrome, /\.phone-contextual-root/)
+  assert.match(styles, /\.phone-contextual-root > header \{\s+background: var\(--rail\);/)
+  assert.match(nessieChrome, /\.focus-mode, \.focus-mode \*, \.overlays-focus-mode, \.overlays-focus-mode \*/)
+  assert.match(styles, /--navigation-rail: #0b172a;/)
 
   const focusChrome = ruleSelectorsContaining('--rail: #242424;')
     .find((selectors) => selectors.includes('.focus-mode > .admin-topbar'))
   assert.ok(focusChrome, 'the focus-mode chrome rule was not found')
   assert.match(focusChrome, /\.focus-mode > \.native-chrome-palette/)
 
-  // Focus wins on equal specificity only by coming later.
+  // Focus is excluded from the navigation palette and declared after it.
   assert.ok(styles.indexOf(nessieChrome) < styles.indexOf(focusChrome))
 })
 
