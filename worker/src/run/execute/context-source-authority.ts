@@ -6,16 +6,10 @@ import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import type { ContextSourceReceipt } from './context-state-store.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { sourceReceiptFromSink } from './context-source-receipt.js'
 
-export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt => {
-  const basis = context.consumedSources.list()
-  const privateSources = context.consumedSources.privateConversationSources()
-  const versions = context.consumedSources.admittedVersions?.() ?? []
-  const sharedScopes = context.consumedSources.roomSharedScopes().map(row => row.scope)
-  const hash = hashJsonValue({ basis, privateSources, versions, sharedScopes })
-  return { source: { id: `run-source:${context.run.id}:${hash}`, version: '1', hash }, basis, privateSources,
-    versions, sharedScopes }
-}
+export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt =>
+  sourceReceiptFromSink(`run-source:${context.run.id}`, context.consumedSources)
 
 /** Re-resolve current UOA/team reach for each provider boundary; a saved source is no grant. */
 export const authorizeContextSources = async (

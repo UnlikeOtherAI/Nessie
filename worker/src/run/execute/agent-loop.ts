@@ -374,6 +374,7 @@ export const runExecutionAgentLoop = async (
     runId: context.run.id,
   }, mainDispatch)
 
+  const recoveredMessages = input.recoverDurableView ? await workingContext.restore() : null
   const retainedEffects = retainRunToolEvidence(deps, context, effects)
   // A pressed card button's prepared call runs before the model is asked anything.
   const loopResult = await runAgenticLoop({
@@ -414,7 +415,7 @@ export const runExecutionAgentLoop = async (
       thinkingRecorder: input.thinkingRecorder, normalizeToolName,
     }),
     executeTool: retainedEffects.executeTool,
-    initialMessages: input.initialMessages,
+    initialMessages: recoveredMessages ?? input.initialMessages,
     invocationSink: input.invocationSink,
     ...(retainedEffects.prepareTool ? { prepareTool: retainedEffects.prepareTool } : {}),
     // The run's tool images are read in only here, per call, from references.
