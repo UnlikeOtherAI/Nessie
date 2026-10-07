@@ -26,7 +26,7 @@ export type ToolAuthorizationContext = {
   resolvedBuiltinToolIds?: Set<string>
   /** Names that bypass the builtin registry (MCP, executor and worker metadata). */
   unregisteredToolNames?: Set<string>
-  /** Standalone MCP connectors; executor access has its own grant boundary. */
+  /** Standalone MCP destinations; entries carry personal account ownership, executor access its own binding. */
   externalContentToolNames?: Set<string>
   /**
    * The `personalAssistantOnly` ids this run's global-agent blueprint may

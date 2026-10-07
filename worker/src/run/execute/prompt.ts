@@ -92,11 +92,16 @@ const toProviderConversationMessage = (
   }
 
   if (!isOtherAgent) {
-    return coverProviderInputComponent({ content, role: message.role }, 'conversation', message.contextSourceReceipts)
+    return coverProviderInputComponent({ content, role: message.role,
+      ...(message.role === 'assistant' ? {
+        historicalContext: message.applicationNotice ? 'application_notice' as const : 'assistant' as const,
+      } : {}),
+    }, 'conversation', message.contextSourceReceipts)
   }
 
   const authorName = message.authorAgentName?.trim() || 'Another agent'
-  return coverProviderInputComponent({ content: `${authorName}: ${content}`, role: 'assistant' }, 'conversation',
+  return coverProviderInputComponent({ content: `${authorName}: ${content}`, role: 'assistant',
+    historicalContext: message.applicationNotice ? 'application_notice' : 'assistant' }, 'conversation',
     message.contextSourceReceipts)
 }
 
@@ -264,15 +269,13 @@ export const buildModelPrompt = (
 
   // The clock is volatile by nature, so it never enters the anchor — which
   // must stay byte-identical across runs for provider prompt caching, and is
-  // what `buildPromptCacheKey` hashes. It is still rounded down to the hour:
-  // a run's later calls repeat this message, and so does a run resumed from
-  // its checkpoint.
+  // what `buildPromptCacheKey` hashes. Preserve the preparation instant so
+  // short relative requests do not resolve into the past.
   const now = options.now ?? new Date()
-  const hourStart = new Date(Math.floor(now.getTime() / 3_600_000) * 3_600_000)
   messages.push(coverProviderInputComponent({
     content:
-      `Current date and time: ${hourStart.toISOString()} (UTC, rounded down to `
-      + 'the hour). When the user gives a relative or wall-clock time, resolve it '
+      `Current date and time: ${now.toISOString()} (UTC, at run preparation). `
+      + 'When the user gives a relative or wall-clock time, resolve it '
       + 'against this; treat wall-clock times as UTC unless the user states a '
       + 'timezone.',
     role: 'system',

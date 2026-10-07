@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type { AgentCardPresenter, AgentCardRespondResult } from '@nessie/schemas'
 
@@ -12,7 +12,7 @@ export const useAgentCard = (cardId: string | undefined) => {
 
   return useQuery<AgentCardPresenter>({
     enabled: Boolean(cardId),
-    placeholderData: keepPreviousData,
+    placeholderData: undefined,
     queryFn: () => apiClient.get(`/api/agent-cards/${cardId}`),
     queryKey: agentCardKeys.card(cardId),
   })

@@ -65,7 +65,11 @@ const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
 const withController = async (
   get: ApiClient['get'],
-  run: (controller: () => DocumentStreamController, container: HTMLElement) => Promise<void>,
+  run: (
+    controller: () => DocumentStreamController,
+    container: HTMLElement,
+    switchThread: (id: string) => Promise<void>,
+  ) => Promise<void>,
 ) => {
   const previousGlobals = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries(domGlobals)) {
@@ -88,24 +92,25 @@ const withController = async (
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
   let current: DocumentStreamController | null = null
-  const Probe = () => {
-    current = useDocumentStreams(threadId)
+  const Probe = ({ id }: { id: string }) => {
+    current = useDocumentStreams(id)
     return h('output', null, JSON.stringify(current.documentSessions))
   }
   const controller = () => {
     assert.ok(current)
     return current
   }
+  const switchThread = async (id: string) => {
+    await act(async () => root.render(h(
+      QueryClientProvider,
+      { client: queryClient },
+      h(ApiClientProvider, { client: apiClient }, h(Probe, { id })),
+    )))
+  }
 
   try {
-    await act(async () => {
-      root.render(h(
-        QueryClientProvider,
-        { client: queryClient },
-        h(ApiClientProvider, { client: apiClient }, h(Probe)),
-      ))
-    })
-    await run(controller, container)
+    await switchThread(threadId)
+    await run(controller, container, switchThread)
   } finally {
     await act(async () => root.unmount())
     container.remove()
@@ -142,6 +147,50 @@ test('an entitled viewer hydrates a restricted frame from authorised detail', as
   })
 })
 
+for (const request of ['detail', 'bootstrap'] as const) {
+  test(`a delayed previous-thread ${request} cannot populate the newly selected thread`, async () => {
+    const nextThread = '00000000-0000-4000-8000-000000000005'
+    const nextSession = '00000000-0000-4000-8000-000000000006'
+    const nextDetail = {
+      ...detail, markdown: '# Thread B', offset: 10,
+      session: { ...detail.session, sessionId: nextSession, title: 'Thread B' },
+    }
+    let release: ((value: unknown) => void) | undefined
+    const calls: string[] = []
+    const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
+      calls.push(path)
+      if (path.startsWith(`/api/threads/${threadId}/`)) {
+        return new Promise((resolve) => { release = resolve }) as Promise<TData>
+      }
+      return nextDetail as TData
+    }
+    await withController(get, async (controller, container, switchThread) => {
+      await act(async () => {
+        if (request === 'bootstrap') controller().bootstrapDocuments()
+        else controller().handleDocumentFrame('stream.document.start', { restricted: true, runId, sessionId })
+        await settle()
+      })
+      await switchThread(nextThread)
+      await act(async () => {
+        controller().handleDocumentFrame('stream.document.start', {
+          restricted: true, runId, sessionId: nextSession,
+        })
+        await settle()
+      })
+      await act(async () => {
+        release?.(request === 'bootstrap' ? { sessions: [detail.session] } : detail)
+        await settle()
+        await settle()
+      })
+      assert.deepEqual(controller().documentSessions.map((entry) => entry.sessionId), [nextSession])
+      assert.equal(controller().documentStore.read(sessionId), undefined)
+      assert.equal(controller().documentStore.read(nextSession)?.markdown, '# Thread B')
+      assert.doesNotMatch(container.textContent ?? '', /Authorised document/)
+      assert.equal(calls.filter((path) => path.startsWith(`/api/threads/${threadId}/`)).length, 1)
+    })
+  })
+}
+
 test('an unentitled viewer drops a restricted frame after detail returns 404', async () => {
   const calls: string[] = []
   const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
@@ -163,5 +212,66 @@ test('an unentitled viewer drops a restricted frame after detail returns 404', a
     assert.deepEqual(controller().documentSessions, [])
     assert.equal(controller().documentStore.read(sessionId), undefined)
     assert.equal(container.textContent, '[]')
+  })
+})
+
+test('completion repairs a live session and exposes the final saved document', async () => {
+  let saved = false
+  const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
+    assert.equal(path, detailPath)
+    return (saved ? {
+      ...detail,
+      session: {
+        ...detail.session, status: 'saved', pageId: 'page-1', versionNumber: 1, published: true,
+        target: { ...detail.session.target, spaceId: 'space-1', spaceName: 'Documents' },
+      },
+    } : detail) as TData
+  }
+  await withController(get, async (controller) => {
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.start', { restricted: true, runId, sessionId })
+      await settle()
+    })
+    assert.equal(controller().documentStore.read(sessionId)?.status, 'streaming')
+    saved = true
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.done', { restricted: true, runId, sessionId })
+      await settle()
+    })
+    const entry = controller().documentStore.read(sessionId)
+    assert.equal(entry?.status, 'saved')
+    assert.equal(entry?.result?.pageId, 'page-1')
+    assert.equal(entry?.result?.spaceId, 'space-1')
+    assert.equal(entry?.markdown, markdown)
+  })
+})
+
+test('completion waits for a pending earlier detail then refreshes the final state', async () => {
+  let release: ((value: DocumentStreamDetailResponse) => void) | undefined
+  let calls = 0
+  const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
+    assert.equal(path, detailPath)
+    calls += 1
+    if (calls === 1) {
+      return new Promise<DocumentStreamDetailResponse>((resolve) => { release = resolve }) as Promise<TData>
+    }
+    return {
+      ...detail,
+      session: { ...detail.session, status: 'saved', pageId: 'page-1', versionNumber: 1 },
+    } as TData
+  }
+  await withController(get, async (controller) => {
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.start', { restricted: true, runId, sessionId })
+      await settle()
+    })
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.done', { restricted: true, runId, sessionId })
+      release?.(detail)
+      await settle()
+      await settle()
+    })
+    assert.equal(calls, 2)
+    assert.equal(controller().documentStore.read(sessionId)?.status, 'saved')
   })
 })

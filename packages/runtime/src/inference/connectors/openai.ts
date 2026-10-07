@@ -125,7 +125,9 @@ export const createOpenAiLikeConnector = (
     ...(request.maxOutputTokens === undefined
       ? {}
       : { max_completion_tokens: request.maxOutputTokens }),
-    messages: mapMessagesToOpenAi(request.messages, { vision: supportsVision }),
+    messages: mapMessagesToOpenAi(request.messages, { vision: supportsVision,
+      deepSeekThinkingHistory: dialect === 'deepseek' && stream && request.reasoningEffort !== 'none'
+        && request.responseFormat === undefined && Boolean(request.tools?.length) }),
     model,
     // Routes requests with the same prefix to the same prompt cache for a
     // higher hit rate (undefined is dropped by JSON.stringify).

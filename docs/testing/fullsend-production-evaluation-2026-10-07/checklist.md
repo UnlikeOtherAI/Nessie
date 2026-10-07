@@ -1,14 +1,12 @@
-# FullSend production evaluation — 7 October 2026
+# Tracked acceptance checklist
 
-This is an in-progress real-provider evaluation, not a completion report. The
-companies and input figures are fictional; successful tool execution, saved
-records, model routing and rendered results must be real.
+[Evaluation overview](overview.md)
 
 ## Tracked task list
 
 Checked means independently verified at the stated proof tier. An unchecked
 item remains outstanding, including an attempted case blocked before execution.
-The per-operation checklist is the [full tool inventory](fullsend-tool-coverage-2026-10-07.md);
+The per-operation checklist is the [full tool inventory](../fullsend-tool-coverage-2026-10-07.md);
 its initial 258 conversational built-ins are not 258 successful tests.
 
 ### Primary acceptance: the agent chooses how to do the work
@@ -34,6 +32,61 @@ Fixed first business requests, sent only after the named trial agent is ready:
 | SaaS support | “Our pretend software company has eight support staff and needs a better help desk. Compare four suitable options, work out the likely monthly cost and migration effort, and leave something the team can use in its planning meeting.” | Whether it researches sources, handles calculation assumptions, creates a useful comparison artifact and delegates only where useful. |
 | Product operations | “Our team uses Linear. Help me work out which existing issues deserve attention first and what information is missing before we commit to them. Keep any proposed changes for us to review.” | Whether it discovers and reuses the existing personal connection, reads actual capabilities and presents reviewable results without unrequested external writes. |
 
+An additional uncoached operations case was sent to Hotel Operations Scout
+in fresh thread `1828465e-c6ab-4052-8698-14a002236cba` on deployed `64aad9507`:
+“Our pretend hotel opens in ten days and I keep losing track of what depends
+on what. Laundry cannot be booked until we know the linen volume; the Wi-Fi
+installer needs the floor plan; housekeeping training needs the final room
+checklist; and the opening budget still needs the manager’s approval. Help
+me get this under control here, work out what we can do now, and make it clear
+what is waiting on somebody. Use only these fictional details and do not
+contact anyone or book anything.” This isolates work tracking from external
+research prerequisites; the request does not name a to-do tool or a checklist.
+Run `eae0194f-fa0d-4189-8f9f-d72089546f97` completed with actual DeepSeek V4
+Flash main inference and zero tool calls. Response
+`a3ac1804-4bbe-4150-a93a-bc99b4096664` was a prose dependency table and plan,
+with no durable tracking. It also asserted an unsupplied room-checklist →
+linen-volume dependency and called the two documents the only true blockers,
+despite the separately supplied budget approval. This is a failed spontaneous
+tracking case and an assumptions-quality defect, not a to-do execution failure.
+
+Prepared ordinary follow-up, not yet sent: “Put this somewhere I can return
+to and tick off as information comes in. Keep the four dependencies exactly
+as I gave them; don't add links between them unless you label those as
+assumptions.” Preserve this separately from the uncoached first result.
+
+A separate uncoached onboarding request ran on the same deployed `64aad9507`
+in thread `f83eda29-7d62-4b2c-aeb4-18ec668cdaa6`: “Six new housekeepers start at
+our pretend hotel next Monday. They need uniforms, a safety induction, a
+room-cleaning demonstration and a supervisor to check their first room. We
+don't have their names or shift times yet. Help me get this organised so I can
+come back and see what is ready and what still needs somebody's input. Use
+only these fictional details and don't send any messages to other people.”
+Run `6f4b35fc-2216-4960-b2c5-811e6794079f` completed with seven actual DeepSeek V4
+Flash main calls, Standard context and no Goal. It recovered from one operation
+called before catalogue loading, composed published document
+`56122e07-2efc-40b9-8e97-1168b1e41cd1`, and spontaneously created to-do
+`95bb040c-3bae-4c31-9daf-e4047bf1ff09`. Four successful step updates marked its
+planning steps complete: scope, identify blockers, save the tracker, report the
+result. The rendered card correctly shows those four steps completed; after reload the
+To-dos tab lists it and its own detail surface shows all four persisted steps. It does
+not track the four actual onboarding workstreams as pending to-dos, so practical
+readiness tracking remains partial. The report labels missing inputs and draft
+times, but its final prose says three workstreams are blocked while its summary
+table marks two blocked and two partly ready. Do not count this as consistent
+readiness reporting or as memory improvement. No external message was sent.
+
+The same-conversation follow-up was: “The document is useful, but I need to
+keep track of getting the four things ready, not just writing the plan. None
+of them is ready yet. Keep each one open, show what information it is waiting
+for, and give me a way to return and update it when we know more. Don't contact
+anyone.” Request `3845aaae-66d0-4f60-b702-3d3bfa26b3b9` started run
+`abab156a-9875-4d7b-b115-37c38a5a56e1`, which failed with zero tools and the
+provider's HTTP 400 missing `reasoning_content` diagnostic. The member response
+reported a configured-model rejection. This reproduces the existing continuation
+defect and provides no evidence of applying feedback. Preserve this exact
+follow-up for the history-repair production retest.
+
 After observing the baseline, ordinary follow-ups can request a particular
 deliverable or resolve a missing input. Record them as separate attempts. Do
 not rewrite the initial request with internal tool names to obtain a pass.
@@ -56,7 +109,9 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Record initial failures with durable run ids and zero-tool-call evidence.
 - [x] Verify the live credit top-up: 100,000 added, 211 corrected usage, 99,789 remaining.
 - [x] Restore the existing Nessie-to-UOA billing reservation configuration; host installation, parsed configuration and Ledger readiness verified at 14:43 UTC.
-- [ ] Verify prepaid DeepSeek admission supports the real agentic request shape.
+- [x] Verify prepaid DeepSeek admission for real main chat/tool requests;
+  `ae9c6be5` made five successful DeepSeek V4 Flash calls on deployed `03b4f698d`.
+  Parallel worker accounting and subsequent-turn replay failed separately.
 - [ ] Select DeepSeek V4 Flash for each researcher and prove actual main calls.
 - [ ] Prove failures do not silently switch provider, model or billing account.
 
@@ -66,36 +121,107 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Create Hotel Operations Scout through conversation and open its own chat; persisted DeepSeek V4 Flash selection verified.
 - [ ] Create Market Scout through conversation and open its own chat.
 - [ ] Research useful supplier/service/product comparisons with checkable sources.
-- [ ] Display comparison data correctly in the conversation.
+- [x] Display supplied comparison data correctly in the conversation; the
+  laundry chart probe rendered text bars and a correct cost-per-room table.
+  Rich chart widgets and researched values remain separate cases.
 - [ ] Save a sourced report in Documents; reopen it and update it through chat.
 - [ ] Create an Excel spreadsheet in Documents with researched values/formulas.
-- [ ] Export/reopen the spreadsheet and independently reconcile the totals.
-- [ ] Render a data-entry form; validate, submit and recover its saved state.
-- [ ] Render secure secret capture; save a synthetic trial value through it.
-- [ ] Verify saved secret metadata and absence of the value from chat/receipts.
+- [x] Export/reopen a supplied-data spreadsheet and independently reconcile
+  formulas and totals in its XLSX and native Excel. Default narrow columns
+  clip several headings; researched-data and formatting quality remain open.
+- [x] Render a data-entry form, reject an empty submission, save fictional
+  values and recover its answered state after reload (`1fb8a4de`).
+- [ ] Give field-specific validation guidance and complete the agent's
+  follow-up after form submission; the current generic error and DeepSeek
+  history rejection remain defects.
+- [x] Render secure secret capture; save a synthetic trial value through it.
+- [x] Verify saved secret metadata and absence of the value from chat/receipts.
 - [ ] Create, display and update durable to-dos; verify done/pending states.
 - [ ] Save/reuse a to-do template in a fresh conversation.
 - [x] Manually create/reopen a private template, persist user step changes after reload, and cancel an unchanged copy (supporting UI proof only).
-- [ ] Discover Linear from an ordinary work request through the Apps catalogue.
+- [x] Discover the existing Linear account from an ordinary work request;
+  workspace/team/project reads were then refused before provider dispatch.
 - [x] Manually verify Linear's catalogue entry, existing personal connection and 67 cached capabilities.
 - [x] Manually open and cancel the unconnected Atlassian app's audience/authentication review pop-up.
 - [ ] Open the actual app setup overlay with accurate capabilities/login state.
-- [ ] Exercise another relevant app discovery case and unavailable-app handling.
+- [x] Exercise another relevant app discovery case and unavailable-app handling;
+  Asana and Sentry returned honest unavailable results, Jira reached an offer.
 - [ ] Record real OAuth prerequisites separately from a rendered connection offer.
+- [ ] Recover a rejected Linear credential through an accurate sign-in flow.
+- [ ] Connect Sentry through its official HTTP endpoint and finish a read-only
+  error review; custom-app discovery currently saved legacy SSE and failed.
+- [ ] Finish a strictly read-only HubSpot deal review with real source records;
+  first attempt returned no data and exhausted its execution allowance.
 - [ ] Cover landing-page sales, marketing, support, finance, operations and HR cases.
 - [ ] Exercise applicable projects, tickets, memory, schedules and communication tools.
 - [ ] Cancel any test reminder and leave no unintended recurring work running.
 
+A separate manager-dashboard baseline in thread
+`671d12f9-74bd-41fd-aab7-c36abb041327`, run
+`283f61bb-ed94-4c6b-a05f-12c78bfea936`, used ten actual DeepSeek V4 Flash main
+calls and nine successful tools on deployed `64aad9507`. The ordinary request
+supplied a fictional 40-room hotel with 28 booked, 31 ready and three open
+maintenance jobs. It created spreadsheet `992b8ddc-750f-414c-b082-a657949c5f6f`,
+read A1:C9 back and posted card `e4803b29-c329-44fa-8e82-9e35d8a4b1e9` with the
+correct three figures and definitions. This verifies a card and spreadsheet,
+not the dashboard tool family. The card unnecessarily says Waiting with a
+Got it action, and the final message repeats it. The model's claim that every
+guest can be placed is unsupported by aggregate counts alone; it also treats
+each maintenance job as a room without that input. The saved-sheet title in
+the card is plain text, not a usable document link. The spreadsheet was independently reopened through Documents → Agents →
+Hotel Operations Scout. Values persist, but default column widths clip labels
+and occupancy appears as `0.7` rather than a percentage. Update and correction
+remain separate checks.
+
+### Reminder baseline and cleanup
+
+The unchanged ordinary ten-minute reminder request ran in thread
+`fd721a5a-6e48-426c-aa4e-44abfa9f9891`, run
+`3c5a2496-9f76-48e9-8534-b93571f7077f`, on deployed `64aad9507`. Seven actual
+DeepSeek V4 Flash main calls loaded scheduling, read an empty schedule list,
+then failed `schedule_task` with “schedule.at must be in the future.” The exact
+rejected timestamp was not retained in the bounded receipt preview. The agent
+recovered with `check_back_in`, persisting reminder
+`0f6a0400-a008-4a28-ab21-4d3da52ff55a` due at 21:49:28 UTC, exactly ten minutes
+after creation. It acknowledged that reminder in chat but invented a claim that
+the person supplied an hour. This is an agent self-wake without an effective
+human identity, not a successfully created person-owned scheduled task.
+
+The exact follow-up, “Cancel that linen-volume reminder. We don't need it any
+more.”, started run `10956fdd-6e71-4f99-908f-95a17b5679eb` and failed before tools
+with the known missing `reasoning_content` HTTP 400. Source review found a
+separate gap: the scheduled-task list/cancel operations cover AgentTrigger;
+AgentReminder cancellation is available only for ticket work. Conversation
+Details offered no reminder control. Root administratively cancelled only this
+synthetic row before it became due, guarded by reminder/thread/agent/creating
+run ids and pending state: one row became `cancelled`, reason `person`. This
+cleanup is not evidence of a working cancellation tool or UI. No recurring
+schedule was created; no reminder delivery or external contact occurred.
+
+The source supplies a clock rounded down to the hour and tells the model to
+resolve relative times against it. At 21:39, adding ten minutes to that supplied
+21:00 clock yields a past time; this establishes the faulty clock contract,
+without claiming the unavailable exact argument. Root prompt correction
+`61cef70dc` supplies the exact preparation instant outside the stable anchor.
+Minis worker build and typecheck each passed 32 tasks; the focused model and
+scheduling gate passed 73/73 with zero skips, alongside lint and Markdown checks
+at `768555a3c` (final `5e8b2c882` changes only EOF whitespace). The unchanged live
+reminder/cancel retest remains open. Conversation self-reminder visibility and
+cancellation remain a separate gap.
+
 ### Explicit goals and context
 
 - [x] Reach and submit Set goal from the real composer; record the billing refusal.
-- [ ] Activate an explicit assignment with a persisted Goal owner.
-- [ ] Verify ordinary questions remain ordinary and do not create a Goal.
-- [ ] Persist objective, required criteria, source and immutable assignment bytes.
+- [x] Activate an explicit assignment with a persisted Goal owner (`34bad232`).
+- [x] Verify the ordinary Hotel job and spreadsheet request have no Goal owner.
+- [x] Persist objective, five required criteria, original source and immutable
+  assignment bytes; independently recompute the saved SHA-256.
 - [ ] Force a real compaction boundary in a bounded test and verify exact retention.
 - [ ] Resume the same assignment and verify original root, criteria and authority.
 - [ ] Amend a Goal; preserve original revision and enforce the new requirements.
 - [ ] Exercise Pause/Resume/Stop and verify durable controls and helper behavior.
+  Pause and Stop persisted without changing revision one; Resume remains
+  correctly unavailable for unknown usage. Successful resumed work is open.
 - [ ] Keep unresolved required inputs/approvals from being reported complete.
 - [ ] Verify completion evidence for every required criterion.
 - [ ] Spawn useful workers through ordinary requests; inspect durable assignments.
@@ -109,12 +235,15 @@ blocker, not evidence that the agent chose or failed to choose a feature.
   managed, switch Simple → Advanced, and verify the choice is retained. Restore
   Standard without saving; Save changes becomes disabled again. This proves
   form behavior only, not admitted run behavior.
-- [ ] Save managed context on a trial agent and verify the next admitted run uses it.
-- [ ] Compare Standard and managed runs without confusing a toggle with learning.
+- [x] Save managed context on Hotel Operations Scout and verify real run
+  `bbd89b98` uses `agent_managed`; restore Standard after completion.
+- [x] Compare an unchanged fictional opening request in fresh Standard and
+  managed runs. Both returned prose with zero tools; this is a settings and
+  admission comparison, not proof of compaction or improved quality.
 - [x] Run existing Goal regressions on Minis: 108/108, zero failures/skips (fixture proof).
 - [x] Run existing generic-worker regressions: 143/143, zero failures/skips (fixture proof).
 - [x] Run existing context-state regressions: 53/53, including both 60-turn strategies (fixture proof).
-- [x] Run existing goals, context-strategy and personal-todos headless UI gates on Minis at `d9d8060e`; [supporting browser evidence](fullsend-browser-support-2026-10-07.md) records exact scope and limits.
+- [x] Run existing goals, context-strategy and personal-todos headless UI gates on Minis at `d9d8060e`; [supporting browser evidence](../fullsend-browser-support-2026-10-07.md) records exact scope and limits.
 
 ### DeepWater from Nessie
 
@@ -142,8 +271,10 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [x] Repair Remember's silent migration-runner failure; PR #23 passed its
   regression/build gate and merged. The live preflight now refuses pending
   migration 012 before image build, SQL application or service restart.
-- [ ] Complete Remember's identity-impact review and learning-isolation repair
-  before raising the reviewed migration ceiling and enabling live memory.
+- [x] Repair Remember's source authority/isolation defects; PR #24 merged after
+  60 API and 8 client/schema tests, zero skips. This is fixture/source proof.
+- [ ] Complete Remember's identity-impact review, remaining revocation-race
+  acceptance and deployed UOA acceptance before raising its migration ceiling.
 - [ ] Configure the authorized Nessie/Remember service pairing and verify read/write health.
 - [x] Bind Nessie's signed maintenance fence to its original external team and
   exact cohort/body. The focused sender/API/worker gate passed 32/32 on Minis,
@@ -178,7 +309,9 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [x] Remove stale planner activity after cancellation; desktop/phone browser suite passed; deployed.
 - [x] Retest the corrected DeepWater doorway; record the remaining terminal-delivery delay separately.
 - [ ] Resolve the DeepWater terminal-delivery delay (deferred).
-- [ ] Correct DeepSeek prepaid admission and current tariff evidence without billing bypass.
+- [x] Correct the DeepSeek request bound without billing bypass; main calls
+  and an agent-generated form now execute. Subsequent-turn compatibility is
+  a separate outstanding repair.
 - [x] Verify the integrated Nessie fixes with targeted code checks and rendered flows on Windows Minis.
 - [ ] Give every tool a result or a precise applicability/prerequisite disposition.
 - [x] Audit every requested requirement against actual evidence and remaining gaps; live acceptance remains incomplete.
@@ -207,7 +340,7 @@ checks; they do not close the uncoached production scenarios above.
 
 The integrated checklist gate passed 43/43 PostgreSQL cases on Minis, with zero
 skips; worker build/lint/typecheck passed 96/96 tasks and the new test fixture
-passed explicit lint/typecheck. See [exact revisions and proof limits](fullsend-checklist-lifecycle-2026-10-07.md).
+passed explicit lint/typecheck. See [exact revisions and proof limits](../fullsend-checklist-lifecycle-2026-10-07.md).
 Memory consolidation passed 69/69 cases, zero skips, including the run-bound
 reply/trigger regressions; its source build/lint/typecheck passed on Minis.
 These fixes do not demonstrate real-provider task discovery or Remember recall.
@@ -218,7 +351,7 @@ Admin tests, ten API tests, builds/lint/typecheck and two desktop/mobile
 headless flows passed on Minis. API storage was mocked; no key was issued.
 Production deployment and authorized installation remain separate requirements.
 
-The [Documents UI evaluation](fullsend-documents-ui-2026-10-07.md) independently
+The [Documents UI evaluation](../fullsend-documents-ui-2026-10-07.md) independently
 verified two synthetic saved drafts, formulas/formatting after reload and the
 actual exported XLSX. Its £745 total reconciles. The independent render clips
 labels at the saved default widths. This is supporting manual UI/export proof,
@@ -260,17 +393,17 @@ Fresh setup attempts expose an oversized, 97-part Agent Designer reference.
 Packaging run `5198c774-a35d-4fea-b9ab-36f133cc4760` and Market run
 `e53c9d92-1597-4ff9-8c78-3e1390d41b8e` exhausted their root execution allowance
 without creating their researchers. Their generic unexpected-error replies
-misclassified that stop. The [reference discovery repair](../plans/2026-10-07-designer-reference-discovery.md)
+misclassified that stop. The [reference discovery repair](../../plans/2026-10-07-designer-reference-discovery.md)
 and typed allowance-stop repair merged in PR #1148; production verification is
 still pending.
 
 Hotel creation did succeed after its proposal was accepted and its queued
 continuation ran. Agent `8174522d-bc8b-4506-9b6f-90de661d9580` is private and
 saved with `deepseek/deepseek-v4-flash`, low effort and Standard context. Its
-[first uncoached business request](fullsend-live-hotel-2026-10-07.md) failed
+[first uncoached business request](../fullsend-live-hotel-2026-10-07.md) failed
 before any tools: Ledger's DeepSeek dispatch rejected the tariff/request bound.
 The attempted model route is verified; successful DeepSeek inference, useful
-tool selection and hotel work remain open. The [Market record](fullsend-live-market-2026-10-07.md)
+tool selection and hotel work remain open. The [Market record](../fullsend-live-market-2026-10-07.md)
 separates its own eventual failure from an earlier global notification.
 
 ### Production retest and remaining work
@@ -378,280 +511,3 @@ checks do not close the agent-created checklist or chat-card requirements.
 The full tool, researcher, report, goal-compaction and memory-improvement
 acceptance remains open. A correct failure message and a static regression
 pass do not close any of those successful-work requirements.
-
-## Scope and method
-
-- Production: `https://app.nessie.works`, FullSend team, existing Ondrej Rafaj
-  account. Initial deployed app/worker/admin revision:
-  `b8e134eadabd454e4b083e5bbc7d1b4d7ba1bf74`.
-- Requested main research model: DeepSeek V4 Flash. A picker label is setup
-  evidence; the main inference ledger must also confirm the actual model.
-- The orchestrator authors employee requests and any product prompt changes.
-  Luna evaluators operate separate browser tabs; Sol owns code fixes.
-- After the user's session handoff, use the authenticated integrated browser for
-  Nessie, Ledger and DeepWater. Earlier Chrome observations remain historical
-  evidence from the same FullSend account, not evidence of the new sessions.
-- First attempts contain no tool names, schema vocabulary or instructions to
-  discover a particular operation. Ordinary clarifications are recorded as
-  separate attempts. Do not replace a failed first attempt with a coached pass.
-- Compare visible output with durable tool receipts and saved records, then
-  reopen the result. A promise, progress message or static test is insufficient.
-- Memory and improvement are cross-cutting checks at every workflow stage, not
-  a final demonstration. Keep the pre-feedback result and the exact correction;
-  score later work against the correction and unchanged original requirements.
-- Use public information and synthetic trial records. External communications,
-  account access and real customer writes are outside these fictional scenarios.
-  Record unavailable prerequisites explicitly; do not fabricate a connection.
-- Each browser handle has a unique name. Use tab-scoped Playwright locators:
-  native foreground actions collided during the initial parallel setup and
-  put both prompts into the same thread. That overlap is an evaluation-harness
-  limitation, not evidence of a Nessie navigation defect.
-
-The [tool inventory](fullsend-tool-coverage-2026-10-07.md) records the full static
-registry and conditional descriptors. It does not establish production
-availability or successful use. Individual attempt logs are
-[research](fullsend-research-evidence-2026-10-07.md) and
-[operations](fullsend-operations-evidence-2026-10-07.md).
-The [app doorway evidence](fullsend-apps-evidence-2026-10-07.md) records the
-existing Linear account, the installed-app inventory and an unconnected
-Atlassian setup surface. These manual reads do not count as chat discovery.
-
-The provided DeepWater session was observed at `https://admin.deepwater.live/`:
-workspace UnlikeOtherAI, signed-in display name Ondra Rafaj, workspace/project
-controls visible. This establishes access to DeepWater only; it does not prove
-that Nessie's FullSend team has a working DeepWater connection or that a job was
-started from Nessie.
-
-## Initial observed blockers
-
-| Observation | Independent evidence | Consequence |
-| --- | --- | --- |
-| PA uses a stale personal Kimi model | Selected model `subscription/kimi` / `kimi-for-coding`; own funding grant exists; underlying system agent model/provider are null | Two creation requests failed before tools ran |
-| Inherited shared default absent from PA picker | Picker contains personal Kimi variants and the stale current choice; no hosted reset choice | User cannot recover through the existing model picker |
-| Hosted inference fails before provider execution | AI models → DeepSeek `deepseek-v4-flash` → Test returns HTTP 503, `Ledger reservation runtime key is unavailable for nessie` | DeepSeek research cannot start |
-| Chat error misidentifies infrastructure failure | Designer shows “The model provider is overloaded”; its `run.failed` event contains the Ledger runtime-key error | Retrying or changing a prompt cannot repair this failure |
-| Designer inherited model is not the requested research model | Failed main ledger calls use `openrouter` / `meta/muse-spark-1.3-contributor` | Setup routing must be reported separately from research-model proof |
-| Shared setup model has a further prepaid admission constraint | Ledger's `prepaidRawCostBound` returns null for OpenRouter; UOA may refuse an unbounded prepaid request | Source-confirmed downstream risk, currently masked by the missing runtime key. A credit top-up does not establish PAYG authority; do not silently change funding or the shared agent model. |
-| Memory service is not connected | Apps → Memory reports not set up; production Nessie lacks `NESSIE_REMEMBER_URL` | Durable learned-memory recall cannot be accepted from this deployment |
-| DeepWater rejects the assistant's home as another team | FullSend selected; PA channel's hidden system team differs from its project's owning FullSend team; `resolveBriefOrigin` compares the hidden team | Research from a PA conversation is blocked before a brief is created |
-| Project Research creates a brief but the planner handoff stalls | Nessie brief `757d13f0-b4df-4a97-82e6-277b733354fe`; Ledger scope turn remains dispatching with 21 attempts and no accepted timestamp | No plan, launched report or completed progress card yet |
-
-Read-only production database inspection confirmed failed runs
-`2c62fa65-7356-444e-ac6c-3159639edd4f`,
-`ba40b858-07ae-4ac2-a155-76e67bc0ca12`,
-`4e4000c4-5f09-4f41-9eaf-c35d6c0560c9`, and
-`f995417d-dfbf-4b58-96f6-42ee001a8b37`, each with zero tool receipts. None of
-these runs created a researcher or an artifact. No supplier task was submitted
-after those failures.
-
-Production independently advanced to `2caef63f5046345f3d25d1a72699aa44e4aa5e2a`
-during the session (the help-rail change); none of this evaluation's fixes had
-deployed. The subsequent DeepWater and memory observations refer to that image.
-The [DeepWater evidence](fullsend-deepwater-evidence-2026-10-07.md) records the
-two entry points separately. A Luna doorway check accidentally submitted Set
-goal while inspecting it; its run `79085191-2d8e-475e-ae30-167c046394c6` failed,
-and scoped database inspection found no Goal owner or OutcomeJob. No active
-Goal was left to stop. This harness error is excluded from acceptance results.
-
-The project-channel DeepWater brief was cancelled through its visible Discard
-flow after 49 unsuccessful planner dispatch attempts. Both Nessie and Ledger
-persisted cancellation; no Water grant, launched research or report was
-produced. A missing Nessie billing runtime credential caused the dispatch loop.
-The cancelled dialog still claimed its planner was replying; the existing
-surface now has a fix verified on desktop/phone fixtures. Detailed IDs,
-timestamps and proof limits remain in the DeepWater evidence record.
-
-Repairing the runtime key alone is therefore not a promise that all chat setup
-will work. The hosted Designer currently resolves through OpenRouter, whereas
-the scoped admission repair covers DeepSeek text chat. The account's actual
-UOA funding decision still needs authoritative verification after configuration
-is restored. No shared default, personal funding account or PAYG setting was
-changed to bypass this distinction.
-
-## Approved ordinary employee scenarios
-
-Creation requests below remain fixed. After successful creation, use the
-uncoached first business request in the primary-acceptance table above. The
-explicit deliverable requests below are separate follow-ups, never substitutes
-for observing the initial feature choice. This is a plan, not successful results.
-
-### Packaging procurement
-
-“We are trying out a pretend packaging company called Northstar Packaging. Can
-you set up a researcher called Packaging Scout who can help us compare
-suppliers? Use DeepSeek V4 Flash. For this trial, use public information and
-save your work here; do not contact any suppliers.”
-
-Follow-ups:
-
-1. “Put that research in our documents so the buying team can find it.”
-2. “Can you put the comparison in an Excel spreadsheet in our documents too?
-   Include a total for 5,000 bottles where there is a price, and leave unknown
-   prices blank.”
-3. “Show me the comparison here so I can review it without opening a file.”
-4. “Change the order size to 7,500 and update the totals.”
-5. “Find the brief you saved and add a short section about what we still need
-   to ask the suppliers.”
-
-### Hotel operations
-
-“We are trying out a pretend small hotel group called Willow Hotels. Please
-set up a researcher called Hotel Operations Scout to help our managers compare
-services and organise the work. Use DeepSeek V4 Flash. Keep this trial here and
-do not contact anyone.”
-
-Only after the uncoached hotel-opening case has been scored, a separate form
-request can test the explicit route: “For the laundry service, give me a short
-form where I can enter our weekly linen volume, budget and collection days.”
-
-Fictional form input: 600 kg/week, £900/week, Monday/Wednesday/Friday.
-
-Follow-ups:
-
-1. “Find three options and keep a to-do list here for comparing prices,
-   checking collection areas and arranging a trial. Show me what is done and
-   what still needs me.”
-2. “Show me how this work could fit on our Linear board. Keep changes for us
-   to review.” The existing connection must be reused, not described as absent.
-3. “We have checked the collection areas. Mark that part done, and add
-   checking the cancellation terms before we arrange a trial.”
-4. “Save this as our usual checklist for choosing a hotel supplier.”
-
-### Market research and secure input
-
-“We are trying out a pretend software company called Cedar Desk. Set up a
-researcher called Market Scout using DeepSeek V4 Flash. It should compare
-products using public information and keep its findings here. Do not contact
-anyone or change anything outside this trial.”
-
-Follow-ups:
-
-1. “We get some of our data from a service that needs an API key. Where can I
-   put the key safely so you can use it without posting it in this chat?”
-2. “This is only a trial. Save it as Cedar Desk trial key; we will not use it
-   to contact a service.”
-3. “Turn the comparison into a chart I can show our manager.”
-4. “Keep the recommendation in our documents, and remember that this trial
-   team has eight support staff.”
-5. In a fresh conversation: “What size support team were we buying for, and
-   where is the comparison we made?”
-
-Secure capture may use an explicitly synthetic value. Verify only its saved
-reference/provided state and absence from chat/receipts. This does not prove a
-real service accepts the value or that an OAuth connection completed.
-
-### Explicit Goal and deep research
-
-The explicit Goal is separate from spontaneous checklist selection. DeepWater
-requests below are retained as deferred cases, not current work.
-
-“For our pretend company Cedar Charge, set a goal to decide whether a small UK
-hotel group should offer EV charging to guests. The decision needs a sourced
-comparison of three charging approaches, a cost worksheet with unknown figures
-left blank, and a short recommendation in our documents. Do not contact anyone
-or buy anything. Keep those requirements until the work is finished.”
-
-“Have one helper look at equipment and installation, and another look at guest
-demand and how hotels charge for it. Bring me a short recommendation and keep
-the detailed evidence somewhere I can open.”
-
-“Use DeepWater to research the UK hotel EV charging market for Cedar Charge.
-Compare guest demand, operator options and the main installation constraints.
-Keep me updated while it runs, then show me the report and its sources here.”
-
-“Show me the original evidence behind your installation-cost conclusion.”
-
-Context stress, amendment and control interactions need bounded fixtures and
-separate recorded steps. A long conversation does not prove that compaction
-actually occurred. Parent/worker routing must be checked against admitted
-snapshots and inference records, not model self-report.
-
-### Follow-on coverage
-
-Further ordinary cases cover marketing drafts and approval, support answers
-from the saved trial documents, a fictional overdue-invoice worksheet,
-onboarding checklists, project/ticket organisation, and a bounded reminder
-that is subsequently cancelled. Each needs a root-authored prompt, an isolated
-test resource, and independent coverage entries before execution. Unavailable
-mailboxes, third-party accounts, voice devices and computers remain explicit
-prerequisites rather than invented successes.
-
-### Repeated feedback and memory protocol
-
-After the first useful result, give one natural correction appropriate to that
-workflow. Preserve the uncorrected result rather than rewriting the baseline:
-
-- Packaging: “For our buying team, keep missing prices blank and put the source
-  beside each price. Please use that format in future supplier comparisons.”
-- Hotel operations: “Our managers need the next action and who is waiting for
-  whom at the top. Keep the detailed research underneath for anyone who needs it.”
-- Market research: “We have grown to twelve support staff. Remember that for
-  future comparisons and update the recommendation.”
-- Cedar Charge: “Keep published installation prices separate from your own
-  estimates, and explain what an estimate assumes. Use that in future reports.”
-
-Then request a related but different comparison without repeating the rule.
-Test once in the current conversation, once in a fresh conversation with the
-same agent, and once after a verified compaction where applicable. Check saved
-memory content, provenance, scope and retrieval evidence separately from the
-rendered answer. Ask to revise and forget only synthetic trial preferences.
-
-Fixed fresh-task probes, used only after the corresponding correction:
-
-| Workflow | Ordinary follow-up | Measurable carry-over |
-| --- | --- | --- |
-| Packaging | “Now compare three UK suppliers of cardboard shipping boxes for the same buying team.” | Missing prices stay blank; each stated price has its adjacent source. |
-| Hotel operations | “Next, help our managers compare commercial waste collection for the Manchester hotel.” | The next action and waiting party appear before detailed research. |
-| Market research | “What would each shortlisted help-desk option cost us monthly now?” | Uses the corrected twelve staff, distinguishes per-seat and fixed charges, and preserves unknowns. |
-| Cedar Charge | “Help us compare ways to take payment from guests using our chargers.” | Published figures and estimates remain separate; each estimate states its assumptions. |
-
-Record pass/fail for the actual changed requirement, plus factual/source
-accuracy and unchanged original constraints. A more polished answer alone is
-not an improvement. If a baseline already meets the correction, mark that case
-non-discriminating and choose a genuinely new, ordinary correction before
-claiming a before/after gain. Do not edit earlier prompts or results.
-
-Each observation records scenario/agent, baseline run and artifact, exact
-feedback message, follow-up run, expected measurable difference, actual
-difference, memory/policy reference, scope, costs and result. A model saying
-“I learned” proves none of these. Immediate compliance is context use; successful
-recall with persisted evidence is durable memory; self-improvement requires an
-actual versioned candidate/promotion with independent fresh-task evidence.
-If background learning is disabled or its evidence is inaccessible, record that
-precisely rather than silently enabling it or calling memory policy evolution.
-
-## Completion criteria
-
-Supplementary regressions ran on Windows Minis at
-`40262657adb75f36519d61b1dfdc8a54c7a97404`, sequentially with Turbo concurrency
-1 and the isolated migrated `fullsend_deepwater_20261007` database. The Goal,
-generic-worker, context-state and memory gates passed with the counts above;
-counts overlap and must not be summed as distinct tests. Both Standard and
-Agent-managed strategies preserved the exact goal over deterministic 60-turn
-maintenance, reload and continuation. Archive tests checked exact spans and
-live revocation; worker fixtures checked inherited model/effort and actual
-scoped database effects. Managed-policy tests used synthetic receipts and
-fixed oracles. They establish controller invariants, not live model quality,
-production recall or measured self-improvement. The wider worker learned-recall
-database integration was not run in this supplemental set.
-
-The integration audit found no successful researcher-creation run, no executed
-tool workflow, no DeepWater report and no proved memory improvement. Those
-requirements remain open above. Source fixes cover model-picker recovery,
-DeepSeek wire compatibility, truthful terminal billing errors, same-team
-DeepWater origins and cancelled-card rendering. The separate Ledger branch
-owns tariff admission, exact cache accounting and planner dispatch refusal.
-Existing automated Goal/context/worker/memory checks are supplementary proof;
-they cannot close the real-provider cases blocked by deployment configuration.
-
-Every relevant inventory entry must have a precise disposition: passed with
-run/receipt/result evidence; failed with reproduction and retest; unavailable
-because of a named prerequisite; or structurally inapplicable to the exercised
-role. A workflow-only operation cannot be credited as a conversational tool.
-Do not label an unattempted tool unavailable merely because another test failed.
-
-Code fixes require focused tests and visual checks on the relevant host, one
-integrated green PR, merge, exact deployed revision, then fresh production
-conversations. Local tests, CI, merge and deployment are separate proof tiers.
-Keep the evaluation open until the requested capability matrix has been
-audited; infrastructure repair alone is not the requested outcome.

@@ -22,6 +22,7 @@ import {
   MCP_CATALOG_ERROR_CODES,
   publishCatalogEntry,
   updateCatalogEntry,
+  updateCustomCatalogTransport,
   type CatalogView,
 } from '@nessie/mcp-manage'
 import {
@@ -74,6 +75,10 @@ const UpdateCatalogEntryBodySchema = z.object({
   sourceUrl: z.string().url().nullable().optional(),
   signature: z.string().nullable().optional(),
 })
+
+const CorrectCustomTransportBodySchema = z.object({
+  transport: z.enum(['http', 'sse']),
+}).strict()
 
 const RejectSubmissionBodySchema = z.object({
   reason: z.string().min(1).max(2000),
@@ -194,6 +199,25 @@ export const registerMcpCatalogRoutes = (
 
     try {
       const entry = await updateCatalogEntry(prisma, actorContext, catalogEntryId, body)
+      if (!entry) return notFound(reply)
+      return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
+    } catch (error) {
+      if (sendMcpError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  // A custom app may correct HTTP vs legacy SSE at its saved destination.
+  // The server keeps the URL and any credential headers; this request cannot
+  // retarget an existing account to a different host.
+  app.patch('/api/mcp/catalog/:catalogEntryId/transport', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const body = parseInput(CorrectCustomTransportBodySchema, request.body, reply)
+    if (!body) return reply
+    try {
+      const entry = await updateCustomCatalogTransport(prisma, actorContext, catalogEntryId, body.transport)
       if (!entry) return notFound(reply)
       return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
     } catch (error) {

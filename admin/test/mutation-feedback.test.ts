@@ -75,7 +75,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/workflows/WorkflowInstallationDetail.tsx': REASON,
   'components/features/workflows/WorkflowRunDetail.tsx': REASON,
   'components/features/projects/kanban/TaskDocuments.tsx': REASON,
-  'facades/channels/dm-navigation.ts': REASON,
   'facades/connections/authorization.ts':
     'The awaited authorization promise propagates start and launcher errors to GoogleConnect, '
     + 'ConnectionPermissions and CommsAccountSections, which render their own inline errors. '

@@ -25,7 +25,7 @@ const app: AppSummaryRecord = {
 const pendingConnectionId = '44444444-4444-4444-8444-444444444444'
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const mixedAccessApp: AppDetailRecord = {
-  agentsWithAccess: [], aliases: [], appSource: 'nessie',
+  agentsWithAccess: [], aliases: [], appSource: 'nessie', canEditTransport: false,
   // `authMethod` is the app's, not a connection's — it was on the rows below
   // until this file was typechecked. `setupSurface` is required and nullable.
   authMethod: 'api_key', canLock: false, capabilities: { tools: [] }, locks: [], lockScopes: [],
@@ -74,11 +74,13 @@ const recoveryApp: AppDetailRecord = {
 }
 
 const calls: Array<{ body: unknown; path: string }> = []
+let secretSaved = false
 const policyCalls: string[] = []
 declare global {
   interface Window {
     __appConnectScopeFixture: {
       calls: Array<{ body: unknown; path: string }>
+      failConnectCode: string | null
       failPolicyPatchAt: number | null
       policyCalls: string[]
       refreshFailure: 'probe' | 'request' | null
@@ -109,6 +111,19 @@ const apiClient = {
   },
   post: async (path: string, body: unknown) => {
     calls.push({ body, path })
+    if (path.endsWith('/secret')) {
+      secretSaved = true
+      return { placement: 'personal' }
+    }
+    if (path.endsWith('/reconnect') && secretSaved) {
+      return { connectionId: recoveryConnection.id, status: 'connected', toolCount: 3 }
+    }
+    if (path.startsWith('/api/apps/') && path.endsWith('/connect')
+      && window.__appConnectScopeFixture.failConnectCode) {
+      throw Object.assign(new Error('private upstream response'), {
+        code: window.__appConnectScopeFixture.failConnectCode,
+      })
+    }
     if (path.endsWith('/refresh-capabilities')) {
       if (window.__appConnectScopeFixture.refreshFailure === 'request') {
         throw new Error('permission revoked')
@@ -124,7 +139,9 @@ const apiClient = {
 } as unknown as ApiClient
 
 Object.assign(window, {
-  __appConnectScopeFixture: { calls, failPolicyPatchAt: null, policyCalls, refreshFailure: null },
+  __appConnectScopeFixture: {
+    calls, failConnectCode: null, failPolicyPatchAt: null, policyCalls, refreshFailure: null,
+  },
 })
 window.localStorage.setItem('nessie.admin.token', 'app-connect-scope-e2e')
 window.fetch = async (input) => {

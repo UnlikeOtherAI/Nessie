@@ -6,6 +6,8 @@ import { FilesystemStorage } from './filesystem.js'
 import { GcsStorage } from './gcs.js'
 import { S3Storage } from './s3.js'
 
+export { fileContentDisposition } from './content-disposition.js'
+
 export {
   type SignedDownloadRequest,
   type Storage,

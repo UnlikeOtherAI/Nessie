@@ -83,6 +83,7 @@ export const descriptorFingerprint = (row: RegistryRow, originalToolName: string
   })
 
 export const selectedCredentialScope = (instance: { scopeType: string; scopeId: string }) => ({
+  expectedInstanceScope: { scopeType: instance.scopeType, scopeId: instance.scopeId },
   channelId: instance.scopeType === 'channel' ? instance.scopeId : null,
   teamId: instance.scopeType === 'team' ? instance.scopeId : null,
   projectId: instance.scopeType === 'project' ? instance.scopeId : null,

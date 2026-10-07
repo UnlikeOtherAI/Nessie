@@ -64,6 +64,9 @@ export const useReplyThread = ({
     }
   }, [])
 
+  // A different conversation or root retires any pending close of the old panel.
+  useEffect(cancelPendingClose, [activeThreadId, openRootMessageId, cancelPendingClose])
+
   // The route reached the channel, so whatever started the close is finished.
   // Resetting here rather than beside the navigate keeps the panel from
   // flashing back to full width for the frame before it unmounts.

@@ -107,6 +107,7 @@ const VERSION_SELECT = {
   body: true,
   disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
   id: true,
+  sourceContentHash: true,
   versionNumber: true,
   authorType: true,
   createdAt: true,

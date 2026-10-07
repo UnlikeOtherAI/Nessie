@@ -108,7 +108,7 @@ const resolveCustomCatalogEntry = async (
       authMethod: input.authMethod,
       authHint: null,
     }),
-    { publish: true },
+    { publish: true, appSource: 'custom' },
   )
 }
 

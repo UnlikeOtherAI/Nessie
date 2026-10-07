@@ -80,6 +80,7 @@ const makeApp = (options: {
   userId: string
   mode: 'signs' | 'throws' | 'cannot-sign'
   sizeBytes: bigint
+  filename?: string
 }) => {
   const usageEvents: unknown[] = []
   const attachment = {
@@ -91,7 +92,7 @@ const makeApp = (options: {
     emailMessageId: null,
     kind: 'file',
     mime: 'application/zip',
-    filename: 'archive.zip',
+    filename: options.filename ?? 'archive.zip',
     sizeBytes: options.sizeBytes,
     storageKey,
     width: null,
@@ -292,6 +293,24 @@ test('a signer that fails serves the download over the proxy', async () => {
     assert.equal(response.body, BODY)
     assert.equal(storage.signed.length, 1)
     assert.deepEqual(storage.streamed, [storageKey])
+  } finally {
+    await app.close()
+  }
+})
+
+test('a Unicode research filename downloads through the real HTTP header path', async () => {
+  const filename = 'UK Hotel Linen Laundry Services — Short Comparison.md'
+  const { app } = makeApp({ mode: 'cannot-sign', sizeBytes: BigInt(BODY.length), userId: memberId, filename })
+  try {
+    const origin = await app.listen({ host: '127.0.0.1', port: 0 })
+    const response = await fetch(`${origin}/api/attachments/${attachmentId}`)
+    assert.equal(response.status, 200)
+    assert.equal(await response.text(), BODY)
+    const header = response.headers.get('content-disposition') ?? ''
+    const encoded = header.split("filename*=UTF-8''")[1]
+    assert.ok(encoded)
+    assert.equal(decodeURIComponent(encoded), filename)
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
   } finally {
     await app.close()
   }

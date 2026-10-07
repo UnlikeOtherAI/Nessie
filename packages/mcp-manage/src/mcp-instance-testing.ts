@@ -159,7 +159,11 @@ export const refreshInstance = async (
   try {
     return await testInstance(prisma, organizationId, id, options)
   } catch (error) {
-    if (error instanceof McpInstanceError && error.code === MCP_INSTANCE_ERROR_CODES.PROBE_FAILED) {
+    if (error instanceof McpInstanceError && (
+      error.code === MCP_INSTANCE_ERROR_CODES.PROBE_FAILED
+      || error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED
+      || error.code === MCP_INSTANCE_ERROR_CODES.PROBE_ACCESS_DENIED
+    )) {
       const refreshed = await getInstance(prisma, organizationId, id)
       if (!refreshed) {
         throw new McpInstanceError(
@@ -287,6 +291,14 @@ export const testInstance = async (
     return result
   })
   if (!probe.ok) {
+    if (probe.authStatusCode === 401) {
+      throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED,
+        'The connected app rejected this sign-in')
+    }
+    if (probe.authStatusCode === 403) {
+      throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.PROBE_ACCESS_DENIED,
+        'The connected app denied access to this connection')
+    }
     throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.PROBE_FAILED,
       `MCP probe failed: ${probe.error ?? 'unknown error'}`)
   }

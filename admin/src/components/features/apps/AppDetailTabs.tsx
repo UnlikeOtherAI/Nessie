@@ -99,7 +99,7 @@ export const AppDetailTabs = ({
           />
         ) : null}
         {activeTab === 'agents' ? <AppAgentsWithAccess app={app} /> : null}
-        {activeTab === 'manage' ? <AppManageTab app={app} /> : null}
+        {activeTab === 'manage' ? <AppManageTab administers={viewer.administers} app={app} /> : null}
       </div>
     </div>
   )

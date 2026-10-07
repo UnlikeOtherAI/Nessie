@@ -133,6 +133,14 @@ They run locally on request, never in GitHub Actions; the rules are in
   agent's "Starts work when" and "Runs on" rows — its machines by name only
   on their owner's own card, otherwise "a machine its owner confirms" — and
   the historical proposal presentation. Current machine access is configured in Computers.
+- **Custom app transport recovery:** run
+  `pnpm --filter @nessie/admin test:e2e:app-transport-recovery` with this
+  worktree's free browser port pair. The owner-facing Manage fixture switches a
+  saved Sentry-shaped custom app from SSE to HTTP at its read-only URL, then
+  reloads to prove the choice persists on the surface. The service's actual
+  database persistence and owner denial run in
+  `@nessie/mcp-manage`'s `app-transport-postgres.test.ts`; its catalog
+  fixture/review/transport suites stay under the 500-line source cap.
 - **Android shell bottom-edge coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:android-dock`. It drives
   the admin with the Android shell's own globals and its published dock

@@ -310,3 +310,25 @@ test('Back from an app returns to the catalogue entry the reader left, filter an
     await screen.unmount()
   }
 })
+
+test('cancelling a consumed Connect intent leaves the review dialog closed', async () => {
+  const screen = await mount(['/admin/apps/app-1?connect=true'], h(
+    Routes,
+    null,
+    h(Route, { element: h(AppDetailPage), path: '/admin/apps/:slug' }),
+  ))
+  const review = () => [...dom.window.document.querySelectorAll('h1, h2, h3')]
+    .find((node) => node.textContent?.includes('Review connection to App 1'))
+  try {
+    assert.ok(review(), 'the consumed intent opens the review exactly once')
+    const cancel = [...dom.window.document.querySelectorAll('button')]
+      .find((node) => node.textContent?.trim() === 'Cancel')
+    await screen.click(cancel)
+    assert.equal(review(), undefined)
+    assert.equal(screen.location(), '/admin/apps/app-1')
+    await screen.go('/admin/apps/app-1?tab=about')
+    assert.equal(review(), undefined, 'ordinary detail rerenders do not replay the consumed intent')
+  } finally {
+    await screen.unmount()
+  }
+})
