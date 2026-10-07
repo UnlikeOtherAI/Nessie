@@ -32,8 +32,12 @@ export const runCreateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
     context.runContext.run.goalBudgetRootRunId = context.run.id
   }
   if (!context.runContext) throw new Error('The originating conversation is unavailable')
+  const clientMessageId = `goal-owner:${view.owner.kind}:${view.owner.id}`
+  if (await context.prisma.message.findUnique({ where: { threadId_clientMessageId: {
+    threadId: context.run.threadId, clientMessageId,
+  } }, select: { id: true } })) return result('create_goal', view)
   const message = await createAgentMessage(context.prisma, context.runContext, {
-    agentId: context.agentId, content: view.objective, role: 'assistant', threadId: context.run.threadId,
+    clientMessageId, agentId: context.agentId, content: view.objective, role: 'assistant', threadId: context.run.threadId,
     metadata: { outcomeJobId: view.owner.id, goalOwnerId: view.owner.id },
   })
   await publishMessageCreated(context.realtimeTransport, context.runContext, {
@@ -47,8 +51,12 @@ export const runGetGoalTool = async (context: BuiltinToolRuntimeContext, input: 
   const owner = args.owner ?? await boundOwner(context)
   if (!owner) return result('get_goal', { goal: null })
   const assignment = await loadGoalAssignment(context.prisma, context.actorContext, owner)
-  requireConsumedSources(context).addAll(assignment.sourceLineage.basis)
-  for (const source of assignment.sourceLineage.privateSources) requireConsumedSources(context).addPrivateConversationSource(source)
+  for (const block of assignment.admittedBlocks) {
+    requireConsumedSources(context).addAll(block.sourceLineage.basis)
+    for (const source of block.sourceLineage.privateSources) {
+      requireConsumedSources(context).addPrivateConversationSource(source)
+    }
+  }
   return result('get_goal', await getGoal(context.prisma, context.actorContext, owner))
 }
 export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, input: Record<string, unknown>) => {

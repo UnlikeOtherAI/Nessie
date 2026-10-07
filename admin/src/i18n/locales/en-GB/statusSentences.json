@@ -193,7 +193,8 @@
     "policy_suspended": "its standing access was suspended",
     "ticket_left_flow": "its ticket reached an end column",
     "trigger_changed": "its trigger was changed or turned off",
-    "work_limit": "it reached one of its work limits"
+    "work_limit": "it reached one of its work limits",
+    "goal_completed": "its explicit goal was completed"
   },
   "companion": {
     "awaiting_confirmation": "Waiting for you to confirm it on this computer",

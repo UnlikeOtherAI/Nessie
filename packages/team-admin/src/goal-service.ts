@@ -1,4 +1,4 @@
-import { closeTicketWorkSessionsInTransaction, syncTicketWorkClock } from '@nessie/executor-manage'
+import { closeTicketWorkSessionsInTransaction, endTicketWork } from '@nessie/executor-manage'
 import { canUserReadRunDerivedRecord, canUserReadDisclosureBasis } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -191,19 +191,22 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       status = owner.kind === 'outcome_job' ? 'completed' : 'done'
     }
     if (input.action === 'resume' || input.action === 'amend') goal.cursor += 1
-    await writeGoalMetadata(tx, owner, goal, goal.revisions.at(-1)!.revision, status)
+    const ticketTerminal = owner.kind === 'ticket_work' && ['stop', 'complete'].includes(input.action)
+    await writeGoalMetadata(tx, owner, goal, goal.revisions.at(-1)!.revision, ticketTerminal ? undefined : status)
+    if (owner.kind === 'outcome_job' && input.action === 'complete') {
+      await tx.outcomeJob.update({ where: { id: owner.id }, data: { completedAt: new Date() } })
+    }
     if (input.action === 'resume' || input.action === 'amend') await enqueueGoalDispatch(tx, {
       owner, metadata: goal, actorContext: context, sourceRunId: goal.settledRunIds.at(-1) ?? goal.budgetRootRunId,
     })
-    if (owner.kind === 'ticket_work' && input.action === 'stop') {
+    if (ticketTerminal) {
       const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: owner.id } })
-      await closeTicketWorkSessionsInTransaction(tx, [work], 'person', context.actor.actorId)
-      await syncTicketWorkClock(tx, owner.id, new Date())
-      await tx.agentTicketWork.update({ where: { id: owner.id }, data: { endedAt: new Date(),
-        endedReason: 'goal_stopped',
-        endedBy: context.actor.actorId, queuePosition: null } })
-      await tx.agentReminder.updateMany({ where: { workId: owner.id, status: 'pending' },
-        data: { status: 'cancelled', cancelledReason: 'work_ended' } })
+      const completed = input.action === 'complete'
+      await closeTicketWorkSessionsInTransaction(tx, [work], completed ? 'goal_completed' : 'person',
+        context.actor.actorType === 'user' ? context.actor.actorId : null)
+      await endTicketWork(tx, { work, status: completed ? 'done' : 'cancelled',
+        reason: completed ? 'goal_completed' : 'goal_stopped',
+        by: context.actor.actorType === 'user' ? context.actor.actorId : `agent:${context.actor.actorId}` })
     }
     if (input.action === 'stop' || input.action === 'pause') {
       const now = new Date()

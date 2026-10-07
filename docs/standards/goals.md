@@ -100,3 +100,8 @@ resolved dependency. User pause, budget suspension and cancellation remain
 stronger controls. Generic Restart cannot renew goal work. Completion evidence
 rechecks its producer's current disclosure authority and waits for undelivered
 required delegations as well as active/waiting runs.
+
+Terminal ticket goals reuse `endTicketWork` and the existing session release,
+clock, reminder, queue-position and audit teardown. Their explicit completion
+and stop reasons extend the shared vocabulary; no parallel ticket teardown is
+introduced. Completed conversation goals record the owning job completion time.
