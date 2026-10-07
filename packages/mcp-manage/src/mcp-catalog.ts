@@ -19,6 +19,7 @@ import {
   duplicateNameError,
   isUniqueViolation,
   toJsonRecord,
+  transportConfigError,
 } from './mcp-catalog-guards.js'
 import { catalogTenancyWhere } from './mcp-catalog-visibility.js'
 import { assertCatalogLifecycleIsUserManaged } from './managed-products.js'
@@ -309,6 +310,46 @@ export const updateCatalogEntry = async (
       ...(input.sourceUrl !== undefined ? { sourceUrl: input.sourceUrl } : {}),
       ...(input.signature !== undefined ? { signature: input.signature } : {}),
     },
+  })
+}
+
+/** Correct a custom app's transport without changing where existing credentials go. */
+export const updateCustomCatalogTransport = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+  id: string,
+  transport: 'http' | 'sse',
+): Promise<McpCatalogEntryRow | null> => {
+  const existing = await requireManageable(prisma, actorContext, id)
+  if (!existing) return null
+  if (existing.status === 'pending_approval') {
+    throw new McpCatalogError(
+      MCP_CATALOG_ERROR_CODES.INVALID_TRANSITION,
+      'Cannot edit a catalog entry while it is under review; retract the submission first',
+    )
+  }
+  const source = await prisma.mcpCatalogEntry.findUnique({
+    select: { appSource: true },
+    where: { id },
+  })
+  if (source?.appSource !== 'custom') {
+    throw new McpCatalogError(
+      MCP_CATALOG_ERROR_CODES.FORBIDDEN,
+      'Only a custom app can change its transport here',
+    )
+  }
+  const current = toJsonRecord(existing.defaultTransportConfig)
+  if (
+    (current.transport !== 'http' && current.transport !== 'sse')
+    || typeof current.url !== 'string'
+  ) {
+    throw transportConfigError('This app has no editable remote transport')
+  }
+  const next = { ...current, transport }
+  await assertCatalogSecurity({ protocol: transport, defaultTransportConfig: next })
+  return prisma.mcpCatalogEntry.update({
+    data: { protocol: transport, defaultTransportConfig: next },
+    where: { id },
   })
 }
 

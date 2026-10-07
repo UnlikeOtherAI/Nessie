@@ -14,6 +14,7 @@ export const appKeys = {
   shelf: (category: string | null, installed: boolean) =>
     [...appsRoot, 'shelf', category, installed] as const,
   detail: (slug?: string) => [...appsRoot, 'detail', slug ?? null] as const,
+  transport: (id: string) => [...appsRoot, 'transport', id] as const,
   // Every app locked for the viewer's organisation (`GET /api/apps?locked=true`),
   // under the root so a lock or unlock anywhere refreshes it with the rest.
   locked: [...appsRoot, 'locked'] as const,

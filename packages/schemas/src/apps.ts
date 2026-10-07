@@ -312,6 +312,8 @@ export const AppAgentAccessRecordSchema = z.object({
 export type AppAgentAccessRecord = z.infer<typeof AppAgentAccessRecordSchema>
 
 export const AppDetailRecordSchema = AppSummaryRecordSchema.extend({
+  /** Owner/admin decision only; the member app record never carries an endpoint. */
+  canEditTransport: z.boolean(),
   longDescription: z.string().nullable(),
   // http(s) only — see `HttpUrlSchema`. These are the fields an ingested
   // registry record fills, and the detail page renders each as an `href`.

@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hasBoardSourceAdapter } from '@nessie/board-sources'
+import { isAdminActor } from '@nessie/schemas'
 import type { AppDetailRecord, AuthorizedActionContext } from '@nessie/schemas'
 
 import { loadCatalogLocks } from '../mcp-catalog-effective-lock.js'
@@ -134,8 +135,17 @@ export const getStoreApp = async (
     row,
     row.integratedProducts.map((product) => product.slug),
   )
+  const customOwner = row.appSource === 'custom'
+    ? await prisma.mcpCatalogEntry.findUnique({
+      select: { ownerUserId: true },
+      where: { id: row.id },
+    })
+    : null
 
   return presentAppDetail(row, {
+    canEditTransport: row.appSource === 'custom' && !managed && (
+      customOwner?.ownerUserId === actorContext.actor.actorId || isAdminActor(actorContext)
+    ),
     // What locks it for this caller's organisation, and which of those locks
     // this caller's own control sets or lifts.
     locks: locks.get(row.id) ?? [],

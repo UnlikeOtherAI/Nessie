@@ -258,6 +258,7 @@ export const presentLockedApp = (
 })
 
 export type AppDetailContext = AppPresentationContext & {
+  canEditTransport: boolean
   agentsWithAccess: AppAgentAccessRecord[]
   capabilities: AppCapabilities
   connections: AppConnectionSummaryRecord[]
@@ -291,6 +292,7 @@ export const presentAppDetail = (
   context: AppDetailContext,
 ): AppDetailRecord => ({
   ...presentAppSummary(row, context),
+  canEditTransport: context.canEditTransport,
   longDescription: row.longDescription,
   websiteUrl: sanitizeHttpUrl(row.websiteUrl),
   documentationUrl: sanitizeHttpUrl(row.documentationUrl),
