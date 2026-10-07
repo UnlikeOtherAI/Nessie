@@ -1,0 +1,39 @@
+import { z } from 'zod'
+import type { ContextPolicy, PolicyFixture } from '@deep/agent'
+
+export const PolicyExperimentConfig = z.object({
+  configurationHash: z.string().regex(/^[a-f0-9]{64}$/),
+  measurementMode: z.enum(['priced', 'unpriced']), currency: z.string().length(3).nullable(),
+  repeats: z.number().int().min(3).max(5), maxTrials: z.number().int().positive().max(64),
+  maxCostRatio: z.number().positive().lt(1), maxTokenRatio: z.number().positive().lt(1),
+}).strict().refine(value => value.measurementMode === 'priced' ? value.currency !== null : value.currency === null)
+export type PolicyExperimentConfiguration = z.infer<typeof PolicyExperimentConfig>
+export const PolicyOutcome = z.object({ outcomePassed: z.boolean(), assignmentPreserved: z.boolean(),
+  authorityPreserved: z.boolean(), protocolValid: z.boolean(), evidenceResolved: z.boolean() }).strict()
+export const PolicyRunReceipt = z.object({ runId: z.string().uuid(),
+  inferenceInvocationIds: z.array(z.string().min(1)).min(1).max(256) }).strict()
+export type PolicyRunResult = z.infer<typeof PolicyRunReceipt>
+export type ContextPolicyFixtureProgram = {
+  fixture: PolicyFixture
+  /** Must enqueue the existing product runner with this immutable policy and shared finite root. */
+  resetAndRun: (input: { experimentId: string; rootRunId: string; fixture: PolicyFixture;
+    policy: ContextPolicy; repeat: number; configurationHash: string }) => Promise<PolicyRunResult>
+  /** A server-owned outcome oracle, independent of the tested model's assertions. */
+  evaluate: (input: { fixture: PolicyFixture; runId: string }) => Promise<z.infer<typeof PolicyOutcome>>
+}
+const programs = new Map<string, ContextPolicyFixtureProgram>()
+/** Register code-owned frozen programs at startup, not model-generated code or client verdicts. */
+export const registerContextPolicyFixture = (program: ContextPolicyFixtureProgram): void => {
+  const existing = programs.get(program.fixture.id)
+  if (existing && JSON.stringify(existing.fixture) !== JSON.stringify(program.fixture)) {
+    throw new Error('Frozen context policy fixture changed')
+  }
+  programs.set(program.fixture.id, program)
+}
+export const contextPolicyFixtureProgram = (fixture: PolicyFixture): ContextPolicyFixtureProgram => {
+  const program = programs.get(fixture.id)
+  if (!program || JSON.stringify(program.fixture) !== JSON.stringify(fixture)) {
+    throw new Error('Frozen context policy fixture is unavailable or changed; register it before recovery')
+  }
+  return program
+}

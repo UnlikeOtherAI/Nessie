@@ -26,10 +26,10 @@ test('wire receipts hash exactly serialized payload without retaining sensitive 
 test('transport receipt reflects the final chat body and reaches the invocation', async () => {
   const originalFetch = globalThis.fetch
   let actualBody = ''
-  globalThis.fetch = async (_url, init) => {
+  globalThis.fetch = (_url, init) => {
     actualBody = String(init?.body)
-    return new Response(JSON.stringify({ choices: [{ message: { content: 'done' }, finish_reason: 'stop' }],
-      usage: { prompt_tokens: 10, completion_tokens: 2 } }), { status: 200 })
+    return Promise.resolve(new Response(JSON.stringify({ choices: [{ message: { content: 'done' }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 10, completion_tokens: 2 } }), { status: 200 }))
   }
   try {
     const connector = createOpenAiLikeConnector('openai', { provider: 'openai', apiKey: 'fixture', modelName: 'm' })
