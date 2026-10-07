@@ -63,12 +63,15 @@ its initial 258 conversational built-ins are not 258 successful tests.
 - [ ] Obtain concise worker outcomes with actual evidence references.
 - [ ] Retrieve archived evidence after compaction and independently check its content.
 - [ ] Verify archive retrieval remains scoped to the caller, team and assignment.
-- [ ] Reach optional managed context in Advanced settings; verify Standard default.
+- [x] Reach optional managed context in the unsaved New agent form; verify Standard default.
 - [ ] Save managed context on a trial agent and verify the next admitted run uses it.
 - [ ] Compare Standard and managed runs without confusing a toggle with learning.
 
 ### DeepWater from Nessie
 
+- [x] Enable DeepWater in FullSend through Apps and confirm the saved team setting.
+- [x] Open Research from the composer and submit a synthetic public-source brief.
+- [x] Persist a Nessie brief and receive Ledger's research identifier from the project-channel path.
 - [ ] Ask for useful deep research in Nessie and observe whether it discovers DeepWater.
 - [ ] Explicitly request DeepWater in a separate ordinary product-level case if needed.
 - [ ] Verify a real DeepWater job was created with the expected user/team scope.
@@ -81,6 +84,8 @@ its initial 258 conversational built-ins are not 258 successful tests.
 
 ### Memory and improvement throughout
 
+- [x] Find the Memory integration and inspect its production configuration status.
+- [ ] Configure the authorized Nessie/Remember service pairing and verify read/write health.
 - [ ] Record an initial result before feedback in each industry workflow.
 - [ ] Give a plain-language correction and verify the next result applies it.
 - [ ] Test the same preference on a different task without repeating the correction.
@@ -100,7 +105,10 @@ its initial 258 conversational built-ins are not 258 successful tests.
 ### Fixes and delivery
 
 - [ ] Fix inherited-model recovery in the existing picker; verify versioned reset.
-- [ ] Report missing billing-runtime configuration accurately without futile retry.
+- [x] Implement accurate missing billing-runtime refusal; 23 focused tests and worker build passed on Minis (not deployed).
+- [ ] Fix DeepWater rejecting same-team assistant homes and retest the production doorway.
+- [ ] Resolve the DeepWater planner handoff that stays in dispatching without a useful error.
+- [ ] Correct DeepSeek prepaid admission and current tariff evidence without billing bypass.
 - [ ] Verify targeted code checks and rendered flows on Windows Minis.
 - [ ] Give every tool a result or a precise applicability/prerequisite disposition.
 - [ ] Audit every requested requirement against actual evidence and remaining gaps.
@@ -158,6 +166,9 @@ started from Nessie.
 | Hosted inference fails before provider execution | AI models → DeepSeek `deepseek-v4-flash` → Test returns HTTP 503, `Ledger reservation runtime key is unavailable for nessie` | DeepSeek research cannot start |
 | Chat error misidentifies infrastructure failure | Designer shows “The model provider is overloaded”; its `run.failed` event contains the Ledger runtime-key error | Retrying or changing a prompt cannot repair this failure |
 | Designer inherited model is not the requested research model | Failed main ledger calls use `openrouter` / `meta/muse-spark-1.3-contributor` | Setup routing must be reported separately from research-model proof |
+| Memory service is not connected | Apps → Memory reports not set up; production Nessie lacks `NESSIE_REMEMBER_URL` | Durable learned-memory recall cannot be accepted from this deployment |
+| DeepWater rejects the assistant's home as another team | FullSend selected; PA channel's hidden system team differs from its project's owning FullSend team; `resolveBriefOrigin` compares the hidden team | Research from a PA conversation is blocked before a brief is created |
+| Project Research creates a brief but the planner handoff stalls | Nessie brief `757d13f0-b4df-4a97-82e6-277b733354fe`; Ledger scope turn remains dispatching with 21 attempts and no accepted timestamp | No plan, launched report or completed progress card yet |
 
 Read-only production database inspection confirmed failed runs
 `2c62fa65-7356-444e-ac6c-3159639edd4f`,
@@ -166,6 +177,15 @@ Read-only production database inspection confirmed failed runs
 `f995417d-dfbf-4b58-96f6-42ee001a8b37`, each with zero tool receipts. None of
 these runs created a researcher or an artifact. No supplier task was submitted
 after those failures.
+
+Production independently advanced to `2caef63f5046345f3d25d1a72699aa44e4aa5e2a`
+during the session (the help-rail change); none of this evaluation's fixes had
+deployed. The subsequent DeepWater and memory observations refer to that image.
+The [DeepWater evidence](fullsend-deepwater-evidence-2026-10-07.md) records the
+two entry points separately. A Luna doorway check accidentally submitted Set
+goal while inspecting it; its run `79085191-2d8e-475e-ae30-167c046394c6` failed,
+and scoped database inspection found no Goal owner or OutcomeJob. No active
+Goal was left to stop. This harness error is excluded from acceptance results.
 
 ## Approved ordinary employee scenarios
 
