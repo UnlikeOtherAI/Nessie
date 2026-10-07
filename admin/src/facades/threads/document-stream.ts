@@ -93,7 +93,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
   // Edit sessions persist a whole-document snapshot rather than an append log,
   // which changes what a bootstrap may do with buffered frames.
   const snapshotSessionsRef = useRef(new Set<string>())
-  const threadScope = useMemo(() => ({ active: false }), [threadId])
+  const threadScope = useMemo(() => ({ active: false, threadId }), [threadId])
   // Pending `requestDetail` retries, keyed by session, cancelled on thread switch.
   const retryTimersRef = useRef(new Map<string, number>())
 
