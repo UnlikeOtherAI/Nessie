@@ -323,7 +323,8 @@ export const runExecutionAgentLoop = async (
     if (input.executorToolset.handledNames.has(toolName)) {
       return executeExecutorTool(toolName, args, toolCallId, authorization.toolActorContext, boundedSignal, expiresBy)
     }
-    return builtinToolExecutor.executeAuthorized(toolName, args, toolCallId, authorization)
+    return builtinToolExecutor.executeAuthorized(toolName, args, toolCallId, authorization,
+      { signal: boundedSignal, expiresBy })
     })
   }
   // Meta's tool protocol is namespaced and its models call `default.<tool>` for
