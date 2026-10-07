@@ -129,6 +129,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const { loadAgentSpecialistGraph } = await import('@nessie/team-admin')
     const graph = await loadAgentSpecialistGraph(prisma, seeded.payload.actorContext, scope.agentId,
       { rootRunId: seeded.runId })
+    assert.equal(graph.nodes.find(node => node.agentId === assignment.targetAgentId)?.model, 'parent-selected-model',
+      'worker graph model describes admitted execution rather than mutable settings')
     assert.equal(graph.nodes.filter(node => node.agentId === scope.agentId).length, 1)
     assert.equal(graph.nodes.find(node => node.agentId === scope.agentId)?.runId, seeded.runId,
       'a same-principal helper cannot replace the coordinator node run')
