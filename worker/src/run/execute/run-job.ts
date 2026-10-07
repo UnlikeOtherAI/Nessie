@@ -52,7 +52,7 @@ import { createRunRecorders } from './run-recorders.js'
 import { handleRunFailurePath } from './run-failure-path.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { assertGlobalAgentRunPlacement } from './global-agent-placement.js'
-import { assertPrivateAgentRunPlacement } from './private-agent-placement.js'
+import { assertPrivateAgentExecutionPlacement } from './private-agent-placement.js'
 import { resolveRunKickoffPrompt } from './run-kickoff-prompt.js'
 import { loadCrashCheckpoint } from './crash-checkpoint.js'
 import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
@@ -247,7 +247,7 @@ const runJobUnderFence = async (
     // Malformed saved lineage goes through the terminal failure path as well.
     await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
     payload = await revalidateChannelPolicyRun(deps.prisma, payload, context)
-    assertPrivateAgentRunPlacement(context)
+    await assertPrivateAgentExecutionPlacement(deps.prisma, context, payload)
     assertGlobalAgentRunPlacement(context)
     // External-agent turns bypass the inference loop entirely: the driver
     // proxies the message to the external product. Placement is still checked
