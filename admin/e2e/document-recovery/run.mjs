@@ -12,7 +12,7 @@ import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs
 const markdown = '# UK Hotel Linen Laundry Services\n\n| Provider | Service |\n|---|---|\n| Test laundry | Linen hire |\n'
 const filename = 'UK Hotel Linen Laundry Services — Short Comparison.md'
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/document-recovery')
-let api, admin, browser, seed, created, saved, message, journeyError
+let api, admin, browser, seed, created, saved, message, journeyError, activePage
 try {
   api = await startApi({ reuseExisting: false })
   assert.equal((await fetch(`${API_URL}/api/health`)).status, 200)
@@ -48,6 +48,7 @@ try {
     const context = await browser.newContext({ viewport })
     await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), seed.token)
     const page = await context.newPage()
+    activePage = page
     page.setDefaultTimeout(30_000)
     const preview = page.getByTestId('markdown-file-preview')
     await page.goto(`${ADMIN_URL}/knowledge-base/agents/${created.agent.id}?view=tree`, { waitUntil: 'domcontentloaded' })
@@ -73,6 +74,10 @@ try {
   }
 } catch (error) {
   journeyError = error
+  if (activePage && !activePage.isClosed()) {
+    await activePage.screenshot({ path: resolve(screenshots, 'failure.png'), fullPage: true })
+    console.error('document-recovery visible failure:', await activePage.locator('body').innerText())
+  }
   throw error
 } finally {
   try {
