@@ -1,3 +1,4 @@
+import { buildNessieResourcePath } from '@nessie/schemas'
 import { Readable } from 'node:stream'
 import { attributionFromActorContext, type FileService } from '@nessie/runtime'
 import {
@@ -223,12 +224,15 @@ export const runKbDocumentComposeTool = async (
       })
       : 'applied'
 
+    if (session && settled === 'applied') await recorder?.saved(session.sessionId)
+
     return {
       inputSummary: `spaceId=${spaceId} title=${filename}`,
       outputPreview:
         `Saved "${filename}" (${markdown.length} characters) to space "${space.name}"`
         + `${stored?.overrideSpaceId ? ' — the person moved it there from the document window' : ''}`
         + `. pageId=${page.id}, version ${versionNumber}. `
+        + `link=${buildNessieResourcePath({ kind: 'document', id: page.id, spaceId })}. `
         + (published
           ? 'It is published in that private space.'
           : 'It is a draft; call kb_publish_request when it is ready for review.')

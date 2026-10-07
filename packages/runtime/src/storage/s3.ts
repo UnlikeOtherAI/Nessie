@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream'
+import { fileContentDisposition } from './content-disposition.js'
 
 import {
   DeleteObjectCommand,
@@ -23,17 +24,6 @@ import {
 
 const PART_SIZE = 8 * 1024 * 1024
 const QUEUE_SIZE = 4
-
-/**
- * A filename is echoed back inside `Content-Disposition`, so it has to survive
- * being put in a quoted-string: a `"` would end the parameter early and a
- * newline would end the header. Both are already impossible in a stored
- * filename — but this value is signed into a URL the store replays verbatim,
- * and a header the API no longer writes is one it can no longer sanitise at
- * send time, so the escaping happens where the signature is minted.
- */
-const headerSafeFilename = (filename: string): string =>
-  filename.replace(/[\r\n"\\]/g, '')
 
 const isNotFound = (error: unknown): boolean => {
   const err = error as { name?: string; $metadata?: { httpStatusCode?: number } }
@@ -112,7 +102,7 @@ export class S3Storage extends StreamingStorage {
           // anything else.
           ResponseContentType: request.mime,
           ResponseContentDisposition:
-            `${request.disposition}; filename="${headerSafeFilename(request.filename)}"`,
+            fileContentDisposition(request.disposition, request.filename),
         }),
         { expiresIn: request.expiresInSeconds },
       )

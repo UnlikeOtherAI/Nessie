@@ -58,6 +58,8 @@ export type DocumentStreamRecorder = {
   }) => void
   /** Awaits session creation plus both lanes for one tool call. */
   settle: (toolCallId: string) => Promise<DocumentSessionHandle | null>
+  /** Announce a save after its fenced session write succeeded. */
+  saved: (sessionId: string) => Promise<void>
   /** Terminalize every session that never reached a terminal state. */
   finalizeOutstanding: (reason: DocumentStreamErrorReason) => Promise<void>
   /**
@@ -125,6 +127,7 @@ export const createDocumentStreamRecorder = (
   const byToolCallId = new Map<string, TrackedCall>()
   let invocationId: string | null = null
   let closed = false
+  const savedSessionIds = new Set<string>()
   const disclosure = createDocumentStreamDisclosureGate(input)
 
   const publish = async (
@@ -437,6 +440,23 @@ export const createDocumentStreamRecorder = (
         sessionId: call.sessionId,
         spaceId: fields.spaceId ?? null,
         title: fields.title ?? null,
+      }
+    },
+
+    saved: async (sessionId) => {
+      const call = [...byToolCallId.values()].find((candidate) => candidate.sessionId === sessionId)
+      if (!call || savedSessionIds.has(sessionId)) return
+      savedSessionIds.add(sessionId)
+      call.terminal = true
+      // The final target can have been changed by a person. Keep completion
+      // frames content-free and hydrate the authoritative, authorized detail.
+      try {
+        await disclosure.beforeRestrictedReadable()
+        await publish('stream.document.done', {
+          restricted: true, runId: parseRunId(input.run.id), sessionId,
+        })
+      } catch (error) {
+        console.warn('[worker] document stream completion publish failed', error)
       }
     },
 

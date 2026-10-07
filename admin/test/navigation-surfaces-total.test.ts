@@ -68,14 +68,16 @@ test('the routes outside the stack are the unauthenticated ones, not-found, and 
 })
 
 test('a redirect route is listed but never classifies a screen', () => {
-  // The landing route is the only one left: retired addresses are deleted,
-  // never forwarded, so they match nothing at all.
-  assert.equal(matchSurface('/')?.surface.type, 'redirect')
-  assert.equal(surfaceScreen('/'), null)
-  assert.equal(surfaceParent('/'), null)
+  // Landing and previously generated document bookmarks resolve to an owning
+  // surface. Retired screens remain deleted rather than forwarded.
+  for (const redirect of ['/', '/knowledge-base/pages/page-id']) {
+    assert.equal(matchSurface(redirect)?.surface.type, 'redirect')
+    assert.equal(surfaceScreen(redirect), null)
+    assert.equal(surfaceParent(redirect), null)
+  }
   assert.deepEqual(
     SURFACES.filter((surface) => surface.type === 'redirect').map((surface) => surface.pattern.source),
-    ['^\\/$'],
+    ['^\\/$', '^\\/knowledge-base\\/pages\\/[^/]+$'],
   )
   for (const retired of [
     '/work', '/chats', '/workflows', '/settings/tools', '/settings/account', '/agents', '/agents/a1',
