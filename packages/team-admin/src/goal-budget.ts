@@ -168,7 +168,7 @@ const settleRootReservation = async (prisma: PrismaClient, input: RootSettlement
 export const settleRootInference = (prisma: PrismaClient, input: RootSettlement): Promise<void> =>
   settleRootReservation(prisma, input)
 
-/** Count tool dispatch before any external effect, idempotent for effect-ledger replays. */
+/** Reserve before effects. Replay identifies a collision; only the effect ledger proves cached completion. */
 export const reserveRootToolCall = async (prisma: PrismaClient, input: {
   rootRunId: string; runId: string; toolCallId: string; child?: boolean; activeMs?: number; orchestration?: boolean
 }): Promise<{ maxActiveMs: number; reservationId: string; replay: boolean; orchestration: boolean }> =>
