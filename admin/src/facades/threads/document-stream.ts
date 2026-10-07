@@ -335,6 +335,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
 
       // An edit begins: a span is being replaced, so the cursor jumps to it.
       if (event === 'stream.document.edit') {
+        snapshotSessionsRef.current.add(sessionId)
         applyEdit(sessionId, {
           editIndex: data.editIndex ?? 0,
           offset: data.offset ?? 0,
