@@ -5,7 +5,7 @@ import { findTicketWorkThread } from '@nessie/team-admin'
 
 import { claimOpenAgentCard, resumeRunWaitingOnCard } from './agent-card-claim.js'
 import type { ClosedAgentCard } from './agent-card-closed-announce.js'
-import { ResumeRollback } from './run-resume-core.js'
+import { ResumeRollback } from '@nessie/team-admin'
 
 /**
  * A typed reply answers a waiting card

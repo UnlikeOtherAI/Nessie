@@ -1,4 +1,4 @@
-import { admitGoalResume } from '@nessie/team-admin'
+import { admitGoalResume } from './goal-resume.js'
 import { type Prisma } from '@prisma/client'
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
 import {
@@ -125,6 +125,16 @@ export const resumeSuspendedRun = async (
       outcomeProfileRevisionId: true,
       outcomeModelProvider: true,
       outcomeModel: true,
+      modelSubscriptionId: true,
+      modelSubscriptionEpoch: true,
+      modelFundingVersion: true,
+      modelSubscriptionModel: true,
+      localInferenceBindingId: true,
+      localInferenceBindingRevision: true,
+      localInferenceHostEpoch: true,
+      localInferenceHostId: true,
+      localInferenceModelDigest: true,
+      modelContextWindowTokens: true,
       principalUserId: true,
       replyPlacement: true,
       promptOverride: true,
@@ -203,12 +213,23 @@ export const resumeSuspendedRun = async (
   const continuation = await tx.run.create({
     data: {
       ...goalBinding,
+      goalBudgetRootRunId: goalBinding.goalBudgetRootRunId ?? run.goalBudgetRootRunId,
       agentId: run.agentId,
       continuationOfRunId: input.runId,
       outcomeJobId: run.outcomeJobId,
       outcomeProfileRevisionId: run.outcomeProfileRevisionId,
       outcomeModelProvider: run.outcomeModelProvider,
       outcomeModel: run.outcomeModel,
+      modelSubscriptionId: run.modelSubscriptionId,
+      modelSubscriptionEpoch: run.modelSubscriptionEpoch,
+      modelFundingVersion: run.modelFundingVersion,
+      modelSubscriptionModel: run.modelSubscriptionModel,
+      localInferenceBindingId: run.localInferenceBindingId,
+      localInferenceBindingRevision: run.localInferenceBindingRevision,
+      localInferenceHostEpoch: run.localInferenceHostEpoch,
+      localInferenceHostId: run.localInferenceHostId,
+      localInferenceModelDigest: run.localInferenceModelDigest,
+      modelContextWindowTokens: run.modelContextWindowTokens,
       ...(run.delegationRootRunId ? {
         delegationRootRunId: run.delegationRootRunId,
         delegationInvocationId: run.delegationInvocationId,

@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { endRunWaitingOnExpiredCard } from './agent-card-expiry.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { AgentCardResumeStateSchema } from './agent-cards.js'
-import { resumeSuspendedRun, ResumeRollback } from './run-resume-core.js'
+import { resumeSuspendedRun, ResumeRollback } from '@nessie/team-admin'
 import { firstPartyProviderOf, firstPartyToolDescriptors, readFirstPartyTenant, setAgentExplicitToolAccessEntries } from '@nessie/mcp-manage'
 
 /** The completion sweep also recovers a callback that won before the worker parked. */
