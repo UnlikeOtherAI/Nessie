@@ -8,7 +8,8 @@ export const personalMcpCredentialOwner = (input: {
   credentialSource: string
   hasCredential: boolean
 }): string | null => !input.managed && input.hasCredential && input.userId
-  && (input.credentialSource === 'user_override' || input.scopeType === 'user')
+  && (input.credentialSource === 'user_override'
+    || (input.scopeType === 'user' && input.credentialSource === 'instance_default'))
   ? input.userId : null
 
 /** A shared agent may carry only the account owner's own private words into their account. */
