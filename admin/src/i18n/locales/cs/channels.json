@@ -1129,7 +1129,6 @@
   },
   "reminders": {
     "title": "Připomenutí k následné kontrole",
-    "header": "Připomenutí ({{count}})",
     "due": "Čas: {{time}}",
     "cancel": "Zrušit",
     "more": "Zobrazit další připomenutí",

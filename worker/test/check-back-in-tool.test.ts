@@ -60,6 +60,9 @@ test('conversation check-back controls are distinct tools, with exact-ID cancell
   const list = BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === 'list_check_back_ins')
   const cancel = BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === 'cancel_check_back_in')
   assert.equal(list?.safe, true)
+  const cursor = (list?.parameters.properties as Record<string, Record<string, unknown>> | undefined)?.['cursor']
+  assert.equal(cursor?.['type'], 'string')
+  assert.deepEqual(list?.parameters.required ?? [], [])
   assert.equal(cancel?.safe, false)
   assert.deepEqual(cancel?.parameters.required, ['reminderId'])
   assert.ok(Object.hasOwn(REMINDER_TOOL_RUNNERS, 'list_check_back_ins'))

@@ -1127,7 +1127,6 @@
   },
   "reminders": {
     "title": "Follow-up reminders",
-    "header": "Reminders ({{count}})",
     "due": "Due {{time}}",
     "cancel": "Cancel",
     "more": "Show more reminders",

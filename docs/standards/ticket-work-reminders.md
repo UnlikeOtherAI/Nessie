@@ -40,6 +40,10 @@ conditionally changes a still-pending reminder to `cancelled`, reason
 and cancel their own current-conversation reminders when acting for a current
 person. These are `AgentReminder` operations, not `AgentTrigger` schedules;
 ticket-work reminders remain on the ticket and board-editor controls.
+The current-conversation list reads at most 50 pending rows per page and returns
+`nextCursor` when another page remains; Details offers Show more, and the agent
+list accepts that cursor. A header action signals presence without claiming a
+total count before later pages have been checked.
 
 ## Questions and serialization
 

@@ -54,7 +54,7 @@ const Fixture = () => {
       personalAssistantPresenceCount={0} joinPending={false} onCallButton={() => undefined}
       onJoin={() => undefined} onOpenChatTool={() => undefined} onOpenDetails={() => setDetails(true)}
       onOpenMembers={() => undefined} onToggleSearch={() => undefined}
-      pendingReminderCount={reminders.data?.pages.flatMap((page) => page.reminders).length ?? 0}
+      hasPendingReminders={Boolean(reminders.data?.pages.some((page) => page.reminders.length || page.nextCursor))}
       searchOpen={false} titleFavorite={null} voiceCallActive={false} voiceCallSupported={false}
     />
     {details ? <div className="mx-auto max-w-2xl p-5">
