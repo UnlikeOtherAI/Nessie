@@ -1,3 +1,4 @@
+import { assertGenericWorkerParent } from './generic-worker-assignment.js'
 import { extendGenericWorkerAssignment } from './generic-worker-continuation.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
@@ -46,10 +47,7 @@ export const runSpawnSubtaskTool = async (
     throw new Error('A stored worker needs a team, and this conversation is not in one.')
   }
   const record = await context.prisma.$transaction(async (tx) => {
-    const run = await tx.run.findUniqueOrThrow({ where: { id: context.run.id } })
-    if (run.delegationInvocationId) {
-      throw new Error('Nested generic workers are disabled. Return needs_capability or the remaining work to your parent.')
-    }
+    const run = await assertGenericWorkerParent(tx, context.run.id)
     if (run.modelSubscriptionId && snapshot.data.lane !== 'subscription') {
       throw new Error('A personal model grant requires its actual admitted subscription snapshot.')
     }

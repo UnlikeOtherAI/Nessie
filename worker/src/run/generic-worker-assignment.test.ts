@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { GenericWorkerAssignmentSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { RunContext } from './execute/types.js'
-import { admitGenericWorkerContext, genericWorkerOperationIds } from './generic-worker-assignment.js'
+import { admitGenericWorkerContext, assertGenericWorkerParent, genericWorkerOperationIds } from './generic-worker-assignment.js'
 
 const fixture = (lane: 'cloud' | 'subscription' | 'local' = 'cloud') => {
   const authorityAgentId = randomUUID()
@@ -20,9 +20,12 @@ const fixture = (lane: 'cloud' | 'subscription' | 'local' = 'cloud') => {
     model: 'edited-after-admission', provider: 'edited-route', effort: 'none', localInferenceBindingId: binding },
   run: { id: randomUUID(), delegationInvocationId: randomUUID(),
     modelSubscriptionId: binding } } as unknown as RunContext
-  const record = { targetRunId: context.run.id, targetAgentId: context.agent.id,
+  const parentRunId = randomUUID()
+  const record = { parentRunId, rootRunId: parentRunId, targetRunId: context.run.id, targetAgentId: context.agent.id,
     workerAssignment: assignment, status: 'working', depth: 1 }
-  const prisma = { agentDelegation: { findUniqueOrThrow: async () => record } } as unknown as PrismaClient
+  const prisma = { run: { findUniqueOrThrow: async () => ({ id: parentRunId, delegationInvocationId: null,
+    delegationDepth: 0, delegationRootRunId: null }) },
+  agentDelegation: { findUniqueOrThrow: async () => record } } as unknown as PrismaClient
   return { context, prisma, record, assignment }
 }
 
@@ -46,4 +49,15 @@ test('cancelled, nested, resumed or revoked-principal assignments fail before in
   f.record.status = 'working'
   f.record.targetRunId = randomUUID()
   await assert.rejects(admitGenericWorkerContext(f.prisma, f.context), /no longer active/)
+})
+
+
+test('generic, design and unbound lead parents cannot acquire helper continuation authority', async () => {
+  for (const kind of ['temporary', 'design', 'lead']) {
+    const parent = { id: randomUUID(), delegationInvocationId: randomUUID() }
+    const prisma = { run: { findUniqueOrThrow: async () => parent },
+      agentDelegation: { findUniqueOrThrow: async () => ({ kind, workerAssignment: null, outcomeJobId: null }) },
+    } as unknown as PrismaClient
+    await assert.rejects(assertGenericWorkerParent(prisma, parent.id), /Nested generic/)
+  }
 })
