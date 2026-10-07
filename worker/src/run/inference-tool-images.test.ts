@@ -9,6 +9,7 @@ import type { PrismaClient } from '@prisma/client'
 
 import { createToolImageInference } from './execute/tool-image-inference.js'
 import { runInferenceGraph } from './inference.js'
+import { ledgerInferenceCatalogResponse } from './inference-ledger.fixture.js'
 import { buildToolImagesMessage, TOOL_IMAGES_NOT_SEEN_NOTE } from './tool-images.js'
 
 /**
@@ -77,7 +78,9 @@ const withProvider = async (
 ): Promise<WireMessage[][]> => {
   const bodies: WireMessage[][] = []
   const originalFetch = globalThis.fetch
-  globalThis.fetch = (async (_url: string | URL, init?: RequestInit) => {
+  globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
+    const catalogue = ledgerInferenceCatalogResponse(url, init)
+    if (catalogue) return catalogue
     bodies.push((JSON.parse(String(init?.body ?? '{}')) as { messages: WireMessage[] }).messages)
     return respond(bodies.length)
   }) as typeof fetch
