@@ -17,6 +17,8 @@ records, model routing and rendered results must be real.
 
 The integrated source is pushed. Focused database and rendered-flow checks passed
 on Minis. CI at `80cb90227` refused the oversized evaluation document before
-compilation; this chapter split retains the evidence and fixed prompts. A fresh
-complete CI run, merge, exact deployment and production retests remain required.
+compilation; this chapter split retains the evidence and fixed prompts. The
+subsequent reminder test exposed an hour-rounded prompt clock; its exact-time
+repair and focused regression are integrated. Final combined CI, merge, exact
+deployment and production retests remain required.
 Most tool operations remain untested; DeepWater is deferred.
