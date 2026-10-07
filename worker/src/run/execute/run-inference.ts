@@ -266,7 +266,8 @@ export const createRunInference = (
         },
         baseMessages: messages,
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokensOverride: maxOutputTokens }),
-        modelConfig: { ...runtimeModelConfig, temperature: workerModelSnapshot.temperature ?? undefined },
+        modelConfig: { ...runtimeModelConfig,
+          temperature: workerModelSnapshot.temperature ?? runtimeModelConfig.temperature },
         subscription: options.subscription
           ? {
             epoch: options.subscription.epoch,
