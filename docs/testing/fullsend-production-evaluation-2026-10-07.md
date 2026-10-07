@@ -86,12 +86,19 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Create, display and update durable to-dos; verify done/pending states.
 - [ ] Save/reuse a to-do template in a fresh conversation.
 - [x] Manually create/reopen a private template, persist user step changes after reload, and cancel an unchanged copy (supporting UI proof only).
-- [ ] Discover Linear from an ordinary work request through the Apps catalogue.
+- [x] Discover the existing Linear account from an ordinary work request;
+  workspace/team/project reads were then refused before provider dispatch.
 - [x] Manually verify Linear's catalogue entry, existing personal connection and 67 cached capabilities.
 - [x] Manually open and cancel the unconnected Atlassian app's audience/authentication review pop-up.
 - [ ] Open the actual app setup overlay with accurate capabilities/login state.
-- [ ] Exercise another relevant app discovery case and unavailable-app handling.
+- [x] Exercise another relevant app discovery case and unavailable-app handling;
+  Asana and Sentry returned honest unavailable results, Jira reached an offer.
 - [ ] Record real OAuth prerequisites separately from a rendered connection offer.
+- [ ] Recover a rejected Linear credential through an accurate sign-in flow.
+- [ ] Connect Sentry through its official HTTP endpoint and finish a read-only
+  error review; custom-app discovery currently saved legacy SSE and failed.
+- [ ] Finish a strictly read-only HubSpot deal review with real source records;
+  first attempt returned no data and exhausted its execution allowance.
 - [ ] Cover landing-page sales, marketing, support, finance, operations and HR cases.
 - [ ] Exercise applicable projects, tickets, memory, schedules and communication tools.
 - [ ] Cancel any test reminder and leave no unintended recurring work running.
@@ -704,6 +711,27 @@ race and real deployed two-replica UOA acceptance as release blockers. Productio
 memory remains disabled and its migration ceiling remains 010.
 
 ## Completion criteria
+
+### Current parallel repair and app checks
+
+Integration branch `codex/fullsend-parallel-worker-acceptance` at `0a9c55a0b`
+contains the reviewed worker accounting/history and conversation UI fixes.
+Worker checks on Minis passed: 2,076 unit, 104 generic-worker, 998 team-admin,
+31 model-discovery and 54 real-database context-state tests, all with zero skips;
+these suites overlap and must not be summed. Worker build and scoped lint passed.
+Conversation UI checks passed 2,349 tests plus lint/typecheck and headless
+desktop/phone form, secret and conversation doorway flows. Source verification
+does not yet establish production acceptance; this branch is not deployed.
+
+Additional natural app requests exercised Asana's truthful unavailable result,
+Jira discovery and its unaccepted setup card, and Sentry's truthful lack of
+connected data. The [app evidence](fullsend-apps-evidence-2026-10-07.md) records
+exact threads and limits. User-supplied HubSpot access is strictly read-only;
+Sentry is also being tested read-only. Linear's existing token was rejected by
+the provider but misreported as an unreachable server. Two independent Sol
+tranches now address typed authentication recovery and owner-scoped private
+conversation access. Luna continues unchanged read-only business prompts.
+DeepWater remains deferred.
 
 Supplementary regressions ran on Windows Minis at
 `40262657adb75f36519d61b1dfdc8a54c7a97404`, sequentially with Turbo concurrency
