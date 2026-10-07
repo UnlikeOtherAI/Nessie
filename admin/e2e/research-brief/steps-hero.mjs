@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 const RUNS = '/api/integrations/products/deep-water/research-runs'
 const RUNNING = '50000000-0000-4000-8000-000000000006'
 const HIDDEN = '50000000-0000-4000-8000-000000000009'
-const CANCEL_UNREACHED = 'DeepWater couldn’t be reached, so this research wasn’t cancelled. Try again in a few minutes.'
+const CANCEL_UNREACHED = 'DeepWater could not be reached, so this research was not cancelled. Try again in a few minutes.'
 
 const cancels = (page, id) => page.evaluate((path) =>
   window.__research.calls.filter((call) => call.method === 'POST' && call.path === path), `${RUNS}/${id}/cancel`)
