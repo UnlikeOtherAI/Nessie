@@ -15,6 +15,7 @@ const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/document-recovery')
 let api, admin, browser, seed, created, saved, message
 try {
   api = await startApi({ reuseExisting: false })
+  assert.equal((await fetch(`${API_URL}/api/health`)).status, 200)
   seed = await seedTeam(api)
   created = await seedKnowledgeAgent(seed)
   const spaceId = created.documents.space.id
@@ -39,6 +40,7 @@ try {
     body: { content: `[Open saved research](${canonical})` }, method: 'POST', token: seed.token,
   })
   admin = await startAdmin({ reuseExisting: false })
+  assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   browser = await launchBrowser()
   await mkdir(screenshots, { recursive: true })
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
@@ -69,11 +71,14 @@ try {
     console.log(`document-recovery: folder, canonical, saved bookmark, chat doorway passed at ${viewport.width}px`)
   }
 } finally {
+  try {
   await browser?.close()
   if (message) await call(`/api/messages/${message.id}`, { method: 'DELETE', token: seed.token })
   if (saved) await call(`/api/knowledge-base/pages/${saved.id}`, { method: 'DELETE', token: seed.token })
   if (created) await call(`/api/agents/${created.agent.id}`, { method: 'DELETE', token: seed.token })
-  await stopProcess(admin)
-  await stopProcess(api)
-  console.log('document-recovery: owned servers stopped and fixture archived')
+  } finally {
+    await stopProcess(admin)
+    await stopProcess(api)
+    console.log('document-recovery: owned servers stopped')
+  }
 }
