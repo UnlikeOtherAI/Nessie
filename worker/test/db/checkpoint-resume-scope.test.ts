@@ -181,6 +181,31 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
         original.contextView, 'handover does not rewrite the predecessor manifest')
       const expanded = await Promise.all(evidence.map(row => harness.readEvidence(resumed.runId, row.id)))
       assert.ok(JSON.stringify(expanded).includes(WORK), 'the actual successor may expand original meaningful work')
+      const { admitContextPredecessor } = await import('../../src/run/execute/context-predecessor-admission.js')
+      const { readContextView } = await import('../../src/run/execute/context-state-store.js')
+      const view = (await readContextView(prisma, original.id))!
+      const admission = { prisma, sourceRunId: original.id, successorRunId: resumed.runId, view,
+        scope: { work: resumed.runId, team: s.teamId, principal: `user:${s.bobId}` } }
+      await prisma.agent.update({ where: { id: s.agentId }, data: { visibility: 'private' } })
+      await assert.rejects(admitContextPredecessor(admission), /original actor|shared continuation/)
+      await prisma.agent.update({ where: { id: s.agentId }, data: { visibility: 'team' } })
+      for (const privatePin of [
+        { modelSubscriptionEpoch: 1 }, { localInferenceHostEpoch: 1 },
+        { delegationRootRunId: original.id }, { principalUserId: s.aliceId },
+      ]) {
+        await prisma.run.update({ where: { id: original.id }, data: privatePin })
+        await assert.rejects(admitContextPredecessor(admission), /original actor|shared continuation/)
+        await prisma.run.update({ where: { id: original.id }, data: {
+          modelSubscriptionEpoch: null, localInferenceHostEpoch: null,
+          delegationRootRunId: null, principalUserId: null,
+        } })
+      }
+      await prisma.run.update({ where: { id: resumed.runId }, data: { continuationOfRunId: null } })
+      await assert.rejects(admitContextPredecessor(admission), /original actor|shared continuation/,
+        'a shared budget root is never a handover grant')
+      await prisma.run.update({ where: { id: resumed.runId }, data: { continuationOfRunId: original.id } })
+      await assert.rejects(admitContextPredecessor({ ...admission,
+        scope: { ...admission.scope, team: s.organizationId } }), /selected team/)
       await prisma.message.update({ where: { id: original.triggerMessageId! }, data: { deletedAt: new Date() } })
       await assert.rejects(harness.readEvidence(resumed.runId, evidence[0]!.id), /revoked/)
     })
