@@ -156,7 +156,9 @@ export const createRunInference = (
       localHostId: options.local.binding.hostId, localContextWindowTokens: options.local.binding.numCtx,
     } : {}),
   }
-  const inherited = (context as RunContext & { workerAssignment?: { model: WorkerModelSnapshot } }).workerAssignment?.model
+  const inherited = (context as RunContext & {
+    workerAssignment?: { model: WorkerModelSnapshot }
+  }).workerAssignment?.model
   if (inherited) {
     workerModelSnapshot.temperature = inherited.temperature
     workerModelSnapshot.contextStrategy = inherited.contextStrategy

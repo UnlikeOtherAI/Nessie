@@ -28,7 +28,14 @@ export const delegationBudgetState = async (
   })
   const budget = resolveEffectiveRunBudget(parseAgentRunLimits(first?.rootAgentLimits ?? root.agent.runLimits))
   const canonicalTechnicalRoot = root.goalBudgetState !== null && root.goalBudgetState !== undefined
-  const [usage] = await prisma.$queryRaw<Array<{ cost: number; tokens: number; iterations: number }>>`
+  const [usage] = canonicalTechnicalRoot
+    ? await prisma.$queryRaw<Array<{ cost: number; tokens?: number; iterations?: number }>>`
+      SELECT COALESCE(SUM(CASE WHEN upper(e.provider_cost_currency) = 'USD'
+        THEN e.provider_cost_amount * 100 ELSE 0 END), 0)::float8 AS cost
+      FROM token_ledger_events e JOIN runs r ON r.id = e.run_id
+      WHERE r.id = ${rootRunId}::uuid OR r.delegation_root_run_id = ${rootRunId}::uuid
+    `
+    : await prisma.$queryRaw<Array<{ cost: number; tokens: number; iterations: number }>>`
     SELECT
       COALESCE(SUM(CASE WHEN upper(e.provider_cost_currency) = 'USD'
         THEN e.provider_cost_amount * 100 ELSE 0 END), 0)::float8 AS cost,
@@ -40,7 +47,7 @@ export const delegationBudgetState = async (
     FROM token_ledger_events e JOIN runs r ON r.id = e.run_id
     WHERE r.id = ${rootRunId}::uuid OR r.delegation_root_run_id = ${rootRunId}::uuid
   `
-  const toolCalls = await prisma.toolCall.count({ where: {
+  const toolCalls = canonicalTechnicalRoot ? 0 : await prisma.toolCall.count({ where: {
     parentToolCallId: null, run: { OR: [{ id: rootRunId }, { delegationRootRunId: rootRunId }] },
   } })
   const rootReason = root.cancelRequestedAt || root.status === 'cancelled'

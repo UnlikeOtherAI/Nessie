@@ -153,3 +153,5 @@ A repeated tool reservation is an identity collision, not proof of a cached effe
 A technical root identity alone never enables Goal lifecycle behavior. Ordinary runs and helpers share technical metering while retaining their existing continuation path; only a physical run with an explicit Goal owner uses the Goal continuation dispatcher.
 
 The owner lock gives a human Pause precedence over a concurrent model completion or blocker report. A model cannot replace that pause with a terminal or waiting state; the person must Resume or Stop.
+
+The existing ordinary auto-continuation preserves the authoritative technical root from its stopped Run record. It cannot reset the allowance by creating a fresh physical run and does not copy Goal ownership. Legacy missing root pins point at the existing stopped/delegation root, where authoritative baseline rules still apply.

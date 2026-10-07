@@ -377,7 +377,8 @@ export const resumeGoalPausedHelpers = async (prisma: PrismaClient, input: {
           || target.checkpoint.consumedByRunId || !target.triggerMessageId) throw new ResumeRollback('already_resumed')
         const continuation = await resumeSuspendedRun(tx, {
           organizationId: record.organizationId, runId: target.id, suspendedStatus: null,
-          triggerMessageId: target.triggerMessageId, interactive: false, resumedByUserId: input.actorContext.actor.actorId,
+          triggerMessageId: target.triggerMessageId, interactive: false,
+          resumedByUserId: input.actorContext.actor.actorId,
           resumeActorContext: AuthorizedActionContextSchema.parse(record.actorContext),
           queueKeyPrefix: 'run:goal-helper-resume',
           eventPayload: { workerAssignmentId: record.id, goalBudgetRootRunId: root.id,

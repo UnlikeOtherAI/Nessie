@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { MockScenario } from '@nessie/mock-llm'
-import { AgentSpecialistGraphSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
@@ -69,9 +69,15 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     assert.equal(returned.agentId, scope.agentId)
     assert.equal(returned.goalBudgetRootRunId, seeded.runId)
     assert((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })).deliveredAt)
-    const usage = await prisma.tokenLedgerEvent.findMany({ where: { runId: assignment.targetRunId }, select: { model: true } })
+    const usage = await prisma.tokenLedgerEvent.findMany({ where: { runId: assignment.targetRunId },
+      select: { model: true, metadata: true } })
     assert(usage.length > 0)
-    assert(usage.every(row => row.model === 'parent-selected-model'))
+    const taskUsage = usage.filter(row => !(row.metadata as { utilityPurpose?: string } | null)?.utilityPurpose)
+    assert(taskUsage.length > 0, 'the task itself must have physical provider usage')
+    assert(taskUsage.every(row => row.model === 'parent-selected-model'))
+    for (const row of usage.filter(row => row.model !== 'parent-selected-model')) {
+      assert.equal((row.metadata as { utilityPurpose?: string } | null)?.utilityPurpose, 'follow_up_review')
+    }
     const sameRun = await prisma.run.create({ data: { agentId: scope.agentId, threadId: seeded.threadId,
       status: 'completed', delegationRootRunId: seeded.runId, goalBudgetRootRunId: seeded.runId } })
     const same = await prisma.agentDelegation.create({ data: {
@@ -83,10 +89,9 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
         executionIdentity: 'same_principal', task: 'Read the permitted account and return a partial receipt.' },
       workerResult: { version: 1, state: 'partial', summary: 'Partial fixture receipt.', evidence: [] },
     } })
-    const graph = AgentSpecialistGraphSchema.parse({ rootAgentId: scope.agentId, revision: randomUUID(),
-      nodes: [], edges: [], canEdit: true, truncated: false, jobs: [] })
-    const { addSpecialistJobGraph } = await import('@nessie/team-admin')
-    await addSpecialistJobGraph(prisma, seeded.payload.actorContext, graph, seeded.runId)
+    const { loadAgentSpecialistGraph } = await import('@nessie/team-admin')
+    const graph = await loadAgentSpecialistGraph(prisma, seeded.payload.actorContext, scope.agentId,
+      { rootRunId: seeded.runId })
     assert.equal(graph.nodes.filter(node => node.agentId === scope.agentId).length, 1)
     assert.equal(graph.nodes.find(node => node.agentId === scope.agentId)?.runId, seeded.runId,
       'a same-principal helper cannot replace the coordinator node run')

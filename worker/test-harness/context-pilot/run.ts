@@ -25,6 +25,7 @@ process.env.NESSIE_MODE = 'local'
 process.env.NESSIE_MODEL_PROVIDER = 'openai'
 process.env.NESSIE_MODEL_BASE_URL = 'http://127.0.0.1:9/v1'
 process.env.NESSIE_MODEL_API_KEY = 'unavailable-outside-assigned-subscription'
+process.env.OPENAI_API_KEY = 'unavailable-outside-assigned-subscription'
 process.env.NESSIE_MODEL_TEMPERATURE = '0'
 process.env.NESSIE_DB_URL = process.env.DATABASE_URL
 
