@@ -211,6 +211,23 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
     })
   })
 
+  await t.test('revoked admitted sources roll back an automatic reply checkpoint claim', async (st) => {
+    await withFixture(st, async (s) => {
+      const checkpointId = await seedStoppedRun(harness, s, { restricted: false })
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+      const original = await prisma.run.findUniqueOrThrow({ where: { id: checkpoint.runId } })
+      await prisma.message.update({ where: { id: original.triggerMessageId! }, data: { deletedAt: new Date() } })
+      const reply = await ask(s, { asUserId: s.bobId, question: 'Start a fresh comparison.',
+        replyPlacement: 'channel', text: 'Starting with the currently available material.' })
+      assert.equal(await consumedBy(checkpointId), null, 'source denial rolls back the tentative checkpoint claim')
+      const current = await prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
+      assert.equal(current.continuationOfRunId, null)
+      assert.equal(current.goalBudgetRootRunId, current.id)
+      assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: original.id } })).goalBudgetState,
+        original.goalBudgetState, 'a refused handover never spends or renews its predecessor budget')
+    })
+  })
+
   await t.test('Continue by a readable teammate keeps the source policy, actor and exact work', async (st) => {
     await withFixture(st, async (s) => {
       await prisma.agent.update({ where: { id: s.agentId }, data: { contextStrategy: 'agent_managed' } })
