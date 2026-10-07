@@ -9,7 +9,7 @@ process.env['NESSIE_MODEL_API_KEY'] = 'mock-token'
 process.env['OPENAI_API_KEY'] = 'mock-token'
 process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 
-runDatabaseTest('generic worker executes a real fixture effect and returns its scoped receipt to the parent', async () => {
+runDatabaseTest('generic worker executes a real effect and returns its scoped receipt to the parent', async () => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let scenario: MockScenario = parseScenario({ name: 'idle', turns: [{ text: 'Ready.' }] })
   const server = await createMockLlmServer({ scenario, mainScenarioResolver: () => scenario })
@@ -72,7 +72,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const effects = await prisma.agentTrigger.findMany({ where: { agentId: assignment.targetAgentId } })
     assert.equal(effects.length, 1, 'the worker must create exactly one actual fixture reminder')
     const stored = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
-    const receipt = stored.workerResult as { state: string; provenance: { runId: string }; usage: Array<{ invocationCount: number }> }
+    const receipt = stored.workerResult as { state: string; provenance: { runId: string };
+      usage: Array<{ invocationCount: number }> }
     assert.equal(receipt.state, 'complete')
     assert.equal(receipt.provenance.runId, assignment.targetRunId)
     assert(receipt.usage.length > 0, 'usage must come from physical provider ledger rows')
@@ -99,7 +100,8 @@ runDatabaseTest('generic worker executes a real fixture effect and returns its s
     const { loadRunContext } = await import('../../src/run/execute/run-context.js')
     const parentContext = await loadRunContext(prisma, returnedPayload)
     assert(parentContext)
-    const { readReturnedWorkerEvidence, listReturnedWorkerEvidence } = await import('../../src/run/execute/returned-worker-evidence.js')
+    const { readReturnedWorkerEvidence, listReturnedWorkerEvidence } =
+      await import('../../src/run/execute/returned-worker-evidence.js')
     const { authorizeContextSources } = await import('../../src/run/execute/context-source-authority.js')
     const evidenceId = returnedReceipt.retainedEvidence[0]!.evidenceId
     const readInput = { deps: pipeline.deps, payload: returnedPayload, context: parentContext,

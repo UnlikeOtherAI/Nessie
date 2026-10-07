@@ -66,8 +66,8 @@ export const listReturnedWorkerEvidence = async (input: ReturnedEvidenceInput & 
     where: { ...where, ...(input.cursor ? { id: { gt: input.cursor } } : {}) },
     orderBy: { id: 'asc' }, take: limit + 1, select: { id: true, runId: true } })
   const page = rows.slice(0, limit)
-  for (const row of page) await readContextEvidence({ prisma: input.deps.prisma, runId: row.runId, contextKey: scope.contextKey,
-    evidenceId: row.id, authorize: input.authorize })
+  for (const row of page) await readContextEvidence({ prisma: input.deps.prisma, runId: row.runId,
+    contextKey: scope.contextKey, evidenceId: row.id, authorize: input.authorize })
   return { ...scope, refs: page.map(row => row.id),
     nextCursor: rows.length > limit ? page.at(-1)!.id : null,
     count: await input.deps.prisma.runContextEvidence.count({ where }) }
