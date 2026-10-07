@@ -375,7 +375,6 @@ export const createRunInference = (
     }
     const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
     const reservationId = randomUUID()
-    const startedAt = Date.now()
     let reserved = false
     if (rootRunId) {
       const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
@@ -402,6 +401,7 @@ export const createRunInference = (
       const deadline = AbortSignal.timeout(reservation.maxActiveMs)
       args[6] = args[6] ? AbortSignal.any([args[6], deadline]) : deadline
     }
+    const startedAt = Date.now()
     try {
       const result = await meterDelegationInference(deps.prisma, payload.actorContext, {
       agentId: context.agent.id, runId: context.run.id,
