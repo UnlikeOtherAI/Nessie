@@ -44,7 +44,7 @@ interface ChannelHeaderProps {
    */
   conversationRename: ConversationRenameDoorway | null
   /** Pending check-backs in the current conversation, behind its Details doorway. */
-  pendingReminderCount: number
+  pendingReminderCount?: number
   externalAgentIdentity: ExternalAgentIdentity | null
   isExternalAgentConversation: boolean
   isPersonalAssistantConversation: boolean
@@ -87,7 +87,7 @@ export const ChannelHeader = ({
   hideConversations,
   conversation,
   conversationRename,
-  pendingReminderCount,
+  pendingReminderCount = 0,
   externalAgentIdentity,
   isExternalAgentConversation,
   isPersonalAssistantConversation,
