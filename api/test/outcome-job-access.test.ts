@@ -15,6 +15,7 @@ dbTest('MCP access wait requires a current exact grant and resumes its checkpoin
   delete process.env.UOA_DOMAIN
   const prisma = new PrismaClient()
   const suffix = randomUUID()
+  const threadIds: string[] = []
   const organization = await prisma.organization.create({ data: { name: `Outcome access ${suffix}` } })
   const user = await prisma.user.create({ data: {
     email: `outcome-access-${suffix}@test.local`, displayName: 'Requester',
@@ -45,11 +46,13 @@ dbTest('MCP access wait requires a current exact grant and resumes its checkpoin
       slug: `outcome-access-${suffix}`, label: 'Research', visibility: 'public',
     } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+    threadIds.push(thread.id)
     const siblingChannel = await prisma.channel.create({ data: {
       organizationId: organization.id, projectId: siblingProject.id, teamId: siblingTeam.id,
       slug: `sibling-access-${suffix}`, label: 'Sibling research', visibility: 'public',
     } })
     const siblingThread = await prisma.thread.create({ data: { channelId: siblingChannel.id } })
+    threadIds.push(siblingThread.id)
     const agent = await prisma.agent.create({ data: {
       organizationId: organization.id, ownerUserId: user.id, name: 'Researcher',
       projectId: project.id, teamId: team.id,
@@ -135,6 +138,9 @@ dbTest('MCP access wait requires a current exact grant and resumes its checkpoin
       'planning')
     await assert.rejects(resume(), { code: 'OUTCOME_JOB_NOT_ACTIVE' })
   } finally {
+    if (threadIds.length) await prisma.queueJob.deleteMany({ where: {
+      OR: threadIds.map(threadId => ({ payload: { path: ['threadId'], equals: threadId } })),
+    } })
     await prisma.outcomeJob.deleteMany({ where: { organizationId: organization.id } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: user.id } })
