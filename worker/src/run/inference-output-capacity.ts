@@ -29,7 +29,8 @@ export const resolveStageOutputTokens = (input: {
   : Math.min(input.requestedMaxOutputTokens, input.capabilityMaxOutputTokens ?? Number.POSITIVE_INFINITY)
 
 const assertCapacityBinding = (config: ResolvedProviderConfig, admitted: InferenceOutputCapacity): void => {
-  if (admitted.provider !== config.providerKey || admitted.model !== config.model || admitted.baseUrl !== config.baseUrl) {
+  if (admitted.provider !== config.providerKey || admitted.model !== config.model
+    || admitted.baseUrl !== config.baseUrl) {
     throw new Error('The provider output capacity does not match this admitted model.')
   }
 }
@@ -48,7 +49,8 @@ export const createStageInferenceService = (config: ResolvedProviderConfig, admi
   // Reuse the existing catalog only within this physical call. A new call gets
   // a fresh cache; credential/funding resolution still runs before stage entry.
   const capabilityCatalog = admitted?.capabilityCatalog ?? createCapabilityCatalog(registry)
-  return { service: createInferenceService(serviceConfig, { registry, capabilityCatalog }), provider, capabilityCatalog }
+  const service = createInferenceService(serviceConfig, { registry, capabilityCatalog })
+  return { service, provider, capabilityCatalog }
 }
 
 export const resolveProviderOutputCapacity = async (input: {
