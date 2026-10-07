@@ -171,3 +171,8 @@ write/read, and disabled built-in/reader controls. It is browser fixture proof;
 database durability and provider behavior require the separate worker gates.
 Transient original-output fields are removed after archive retention, before
 tool exchanges or crash checkpoints receive the presentation result.
+
+Generic worker admission resolves its saved assignment/model snapshot while
+loading the run, before funding-lane selection. Both permitted tool sets omit
+nested worker creation; capability discovery uses the exact assignment projection
+while retaining the intrinsic worker report operation.

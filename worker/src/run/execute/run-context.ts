@@ -6,6 +6,7 @@ import { parseAgentRunLimits } from '../run-budget.js'
 import type { RunContext } from './types.js'
 import { admitRunAgentCore } from './agent-core-admission.js'
 import { loadCommsConversationIdForThread } from './comms-conversation-context.js'
+import { admitGenericWorkerContext } from '../generic-worker-assignment.js'
 
 export const loadRunContext = async (
   prisma: PrismaClient,
@@ -127,7 +128,7 @@ export const loadRunContext = async (
   // what the destination implies stays fixed for the whole run.
   const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId, runTeamId)
 
-  return {
+  const context: RunContext = {
     agent: {
       ...agent,
       ...(run.outcomeModelProvider && run.outcomeModel
@@ -184,4 +185,6 @@ export const loadRunContext = async (
     },
     task,
   }
+  await admitGenericWorkerContext(prisma, context)
+  return context
 }

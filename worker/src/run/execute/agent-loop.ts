@@ -61,6 +61,7 @@ export const runExecutionAgentLoop = async (
     executorDescriptors: input.executorToolset.descriptors,
     additionalGuides: input.catalogGuides,
     selectedOperationIds: input.selectedOperationIds,
+    capabilityIds: context.workerAssignment ? new Set(context.workerAssignment.capabilityIds) : null,
   })
   catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
     capabilityBrief: 'Maintain exact assignments, inspect the current working view and retrieve retained evidence.',
