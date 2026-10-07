@@ -91,6 +91,71 @@ test('discoverMcpEndpoint proposes bearer auth for an underscored MCP unauthoriz
   assert.equal(result.attempts[0]?.outcome, 'auth_required')
 })
 
+test('a streamable HTTP 401 wins over a later legacy SSE auth probe', async () => {
+  const opened: string[] = []
+  const methods: string[] = []
+  const endpoint = `${BASE}/mcp`
+  const metadata = `${BASE}/.well-known/oauth-protected-resource/mcp`
+  const issuer = BASE
+  const result = await discoverMcpEndpoint(`${BASE}/mcp`, {
+    managerFactory: () => ({
+      open: async (spec: { transport: string }) => {
+        opened.push(spec.transport)
+        throw new Error(spec.transport === 'http'
+          ? 'MCP handshake closed without a status' : 'HTTP 401')
+      },
+      closeAll: async () => undefined,
+    }) as unknown as McpClientManager,
+    fetchImpl: (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input)
+      if (url === endpoint) {
+        methods.push(init?.method ?? 'GET')
+        return new Response('', { status: 401,
+        headers: { 'www-authenticate': `Bearer resource_metadata="${metadata}"` } })
+      }
+      if (url === metadata) return Response.json({
+        resource: endpoint, authorization_servers: [issuer],
+      })
+      if (url === `${issuer}/.well-known/oauth-authorization-server`) {
+        return Response.json({ authorization_endpoint: `${issuer}/authorize`,
+          token_endpoint: `${issuer}/token`, registration_endpoint: `${issuer}/register` })
+      }
+      return new Response('', { status: 404 })
+    }) as typeof fetch,
+    probeTimeoutMs: 2_000,
+  })
+  assert.equal(result.ok, true)
+  assert.equal(result.proposal?.transport, 'http')
+  assert.equal(result.proposal?.authMethod, 'oauth2')
+  assert.equal(result.attempts[0]?.outcome, 'auth_required')
+  assert.equal(opened[0], 'http')
+  assert.ok(methods.every((method) => method === 'POST'))
+})
+
+test('GET 401 cannot relabel a legacy SSE endpoint whose HTTP POST is unsupported', async () => {
+  const endpoint = `${BASE}/mcp`
+  const result = await discoverMcpEndpoint(endpoint, {
+    managerFactory: () => ({
+      open: async (spec: { transport: string }) => {
+        throw new Error(spec.transport === 'http'
+          ? 'MCP handshake closed without a status' : 'HTTP 401')
+      },
+      closeAll: async () => undefined,
+    }) as unknown as McpClientManager,
+    fetchImpl: (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input)
+      if (url === endpoint) return new Response('', {
+        status: init?.method === 'POST' ? 405 : 401,
+      })
+      return new Response('', { status: 404 })
+    }) as typeof fetch,
+    probeTimeoutMs: 2_000,
+  })
+  assert.equal(result.proposal?.transport, 'sse')
+  assert.equal(result.attempts[0]?.transport, 'http')
+  assert.equal(result.attempts[0]?.outcome, 'not_mcp')
+})
+
 test('discoverMcpEndpoint blocks private addresses via the SSRF guard', async () => {
   const result = await discoverMcpEndpoint('https://192.168.1.10/mcp', {
     managerFactory: () => fakeManager(() => ({ tools: [] })),

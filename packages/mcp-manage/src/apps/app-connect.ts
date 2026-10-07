@@ -268,8 +268,18 @@ export const runConnectHandshake = async (
     // carrying RFC 9728 metadata is a working server stating its terms.
     if (
       error instanceof McpInstanceError
-      && error.code === MCP_INSTANCE_ERROR_CODES.PROBE_FAILED
+      && (error.code === MCP_INSTANCE_ERROR_CODES.PROBE_FAILED
+        || error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED)
     ) {
+      if (error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED) {
+        if (entry.authMethod === 'oauth2') {
+          return runConnectHandshake(ctx, entry, instance, { reauthorize: true })
+        }
+        if (entry.authMethod === 'bearer' || entry.authMethod === 'api_key'
+          || entry.authMethod === 'basic') {
+          return { status: 'needs_secret', connectionId: instance.id }
+        }
+      }
       const learned = await learnAuthFromServer(ctx, entry, instance)
       if (learned === 'secret') {
         return { status: 'needs_secret', connectionId: instance.id }
@@ -365,7 +375,11 @@ export const connectApp = async (
   if (!entry) appNotFound()
 
   const instance = await resolveConnection(ctx, entry.id, input.scopeType, input.scopeId)
-  return { app, outcome: await runConnectHandshake(ctx, entry, instance) }
+  return { app, outcome: await runConnectHandshake(ctx, entry, instance, {
+    // Connect is an explicit request to sign in, including when the scoped
+    // account already exists. Refresh capabilities owns the ordinary probe.
+    reauthorize: entry.authMethod === 'oauth2',
+  }) }
 }
 
 // ─── One connected account ──────────────────────────────────────────────────

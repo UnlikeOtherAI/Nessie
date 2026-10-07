@@ -96,6 +96,24 @@ test('a rejected renewal surfaces the original 401 without retrying', async () =
   assert.equal(refreshCalls, 1)
 })
 
+test('a provider-auth dependency failure does not renew or replay the request', async () => {
+  let requests = 0
+  let refreshCalls = 0
+  await withMockFetch(async () => {
+    requests += 1
+    return Response.json({ error: {
+      code: 'MCP_INSTANCE_PROBE_AUTH_REJECTED', message: 'The connected app rejected this sign-in',
+    } }, { status: 424 })
+  }, async () => {
+    const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 'valid',
+      onUnauthorized: async () => { refreshCalls += 1; return 'renewed' } })
+    await assert.rejects(client.post('/api/mcp/instances/id/test', {}),
+      /The connected app rejected this sign-in/)
+  })
+  assert.equal(requests, 1)
+  assert.equal(refreshCalls, 0)
+})
+
 test('a second 401 is terminal and never starts a renewal loop', async () => {
   let requestCalls = 0
   let refreshCalls = 0
