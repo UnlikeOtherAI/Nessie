@@ -21,7 +21,12 @@ import {
 } from './steps.mjs'
 import { walkAgentBriefSignIn, walkLostNewBrief, walkNotReadyNewBrief, walkOutdatedTeam } from './steps-recovery.mjs'
 import { walkHeroCancelRefused, walkHeroCancelUnseen, walkReadinessUnread } from './steps-hero.mjs'
-import { walkStreamingKnowledgeRow, walkStreamingResearch, walkTurnEventEndsReplying } from './steps-streaming.mjs'
+import {
+  walkCancelEndsReplying,
+  walkStreamingKnowledgeRow,
+  walkStreamingResearch,
+  walkTurnEventEndsReplying,
+} from './steps-streaming.mjs'
 import {
   INBOX_BRIEF,
   REPLY_THREAD_BRIEF,
@@ -210,6 +215,11 @@ try {
   const streamingRow = await open(desktop, 'at=/knowledge-base/views/deep-water-research')
   await walkStreamingKnowledgeRow(streamingRow)
   await streamingRow.close()
+
+  const cancelledPlanner = await open(desktop)
+  await cancelledPlanner.setViewportSize({ height: 1000, width: 1280 })
+  await walkCancelEndsReplying(cancelledPlanner, snap, 'desktop')
+  await cancelledPlanner.close()
 
   // 09 — an agent's brief: read-only for its requester, who may only discard it.
   const agentPage = await open(desktop)
@@ -413,6 +423,9 @@ try {
   const phonePage = await open(phone, 'at=/channels/c?research=50000000-0000-4000-8000-000000000001')
   await phonePage.getByTestId('research-brief-workspace').waitFor()
   await snap(phonePage, '19-brief-phone.png')
+  const cancelledPhone = await open(phone)
+  await walkCancelEndsReplying(cancelledPhone, snap, 'phone')
+  await cancelledPhone.close()
   await phone.close()
 
   await desktop.close()

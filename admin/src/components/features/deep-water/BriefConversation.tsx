@@ -95,8 +95,8 @@ export const BriefConversation = ({
   const resolveActor = useActorNames()
   const resolveName = (kind: 'user' | 'agent', id: string) => resolveActor(kind, id).name
   const turn = brief.plannerTurn
-  const elapsed = useElapsed(turn.status === 'replying' ? turn.since : null)
-  const replying = turn.status === 'replying'
+  const replying = brief.status === 'drafting' && turn.status === 'replying'
+  const elapsed = useElapsed(replying ? turn.since : null)
   const ready = canSend && !replying && !sending
   const valid = DeepWaterBriefMessageSchema.safeParse(message).success
 
@@ -113,7 +113,7 @@ export const BriefConversation = ({
   return (
     <div className="flex min-h-0 flex-col gap-3" data-testid="research-brief-conversation">
       <div aria-live="polite" className="flex max-h-[22rem] min-h-[8rem] flex-col gap-2 overflow-y-auto pr-1">
-        {brief.messages.length === 0 && !replying ? (
+        {brief.status === 'drafting' && brief.messages.length === 0 && !replying ? (
           <p className="text-sm text-[color:var(--tx3)]">
             {t('conversation.plannerIntro', { planner: brief.planner.displayName })}
           </p>
