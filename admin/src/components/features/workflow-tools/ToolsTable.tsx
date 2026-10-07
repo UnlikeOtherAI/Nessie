@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { McpToolRegistryRecord } from '../../../facades/tool-grants/hooks'
-import { Skeleton } from '../../primitives/Skeleton'
-import { ExpandableTable } from '../../shared/ExpandableTable'
+import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { ToolListRow } from './ToolListRow'
 
 type ToolsTableProps = {
@@ -14,69 +13,6 @@ type ToolsTableProps = {
   tools: McpToolRegistryRecord[]
 }
 
-const SKELETON_ROWS = 4
-const COLUMN_COUNT = 5
-
-const TableFrame = ({ children, label }: { children: React.ReactNode; label: string }) => (
-  <ExpandableTable
-    className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
-    expandable={false}
-    label={label}
-  >
-    {/* Fixed layout, not the shared viewport's `max-content` default: a tool's
-        description is a sentence, and letting it size the column pushed the
-        Source and Tags columns off the right edge behind a horizontal scroll.
-        Fixed columns bound it so the sentence truncates instead. */}
-    <table
-      className="admin-table w-full border-collapse"
-      data-layout="fixed"
-      style={{ tableLayout: 'fixed' }}
-    >
-      {children}
-    </table>
-  </ExpandableTable>
-)
-
-const headerClass = [
-  'px-3 py-2 text-left text-[11px] font-semibold uppercase',
-  'tracking-[0.12em] text-[color:var(--tx3)]',
-].join(' ')
-
-// `table-layout: fixed` sizes every column from this row alone, so each cell
-// carries its own width and none of them is a `colSpan` — a spanned header
-// leaves the columns under it to be guessed, which starved the tool's name.
-const HeaderRow = ({
-  selectLabel,
-  toolLabel,
-  sourceLabel,
-  tagsLabel,
-  openLabel,
-}: {
-  selectLabel: string
-  toolLabel: string
-  sourceLabel: string
-  tagsLabel: string
-  openLabel: string
-}) => (
-  <thead>
-    <tr className="border-b border-[color:var(--sep)]">
-      <th className={`${headerClass} w-9 pl-4 pr-0`} scope="col">
-        <span className="sr-only">{selectLabel}</span>
-      </th>
-      <th className={headerClass} scope="col">{toolLabel}</th>
-      <th className={`${headerClass} hidden w-32 md:table-cell`} scope="col">{sourceLabel}</th>
-      <th className={`${headerClass} hidden w-40 lg:table-cell`} scope="col">{tagsLabel}</th>
-      <th className={`${headerClass} w-9 pl-0 pr-4`} scope="col">
-        <span className="sr-only">{openLabel}</span>
-      </th>
-    </tr>
-  </thead>
-)
-
-// The zebra-striped, paginated tool table — the same frame the agents,
-// executors and triggers lists use, through the shared `.admin-table` rules in
-// styles.css. Loading and empty states keep that frame so the page does not
-// jump as data arrives or as a filter narrows it.
 export const ToolsTable = ({
   emptyMessage,
   isLoading,
@@ -87,62 +23,67 @@ export const ToolsTable = ({
   tools,
 }: ToolsTableProps) => {
   const { t } = useTranslation('workflowTools')
-  const tableLabel = t('table.label')
-  const headerLabels = {
-    selectLabel: t('table.select'),
-    toolLabel: t('table.tool'),
-    sourceLabel: t('table.source'),
-    tagsLabel: t('table.tags'),
-    openLabel: t('table.open'),
-  }
-  if (isLoading) {
-    return (
-      <TableFrame label={tableLabel}>
-        <HeaderRow {...headerLabels} />
-        <tbody>
-          <tr>
-            <td className="px-4 py-4" colSpan={COLUMN_COUNT}>
-              <Skeleton count={SKELETON_ROWS} variant="list" />
-            </td>
-          </tr>
-        </tbody>
-      </TableFrame>
-    )
-  }
-
-  if (tools.length === 0) {
-    return (
-      <TableFrame label={tableLabel}>
-        <HeaderRow {...headerLabels} />
-        <tbody>
-          <tr>
-            <td
-              className="px-4 py-12 text-center text-sm text-[color:var(--tx3)]"
-              colSpan={COLUMN_COUNT}
-            >
-              {emptyMessage}
-            </td>
-          </tr>
-        </tbody>
-      </TableFrame>
-    )
-  }
+  const columns: DataTableColumn<McpToolRegistryRecord>[] = [
+    {
+      key: 'select',
+      header: t('table.select'),
+      headerSrOnly: true,
+      width: '2.75rem',
+      compact: true,
+      render: (tool) => isReviewable(tool) ? (
+        <input
+          aria-label={t('table.selectTool', { tool: tool.label })}
+          checked={selectedForReview.has(tool.id)}
+          className="h-4 w-4 accent-[var(--accent)]"
+          onChange={() => onToggleSelected(tool.id)}
+          // The row opens the tool; ticking it for review must not do both.
+          onClick={(event) => event.stopPropagation()}
+          type="checkbox"
+        />
+      ) : null,
+    },
+    {
+      key: 'tool',
+      header: t('table.tool'),
+      render: (tool) => <ToolListRow tool={tool} />,
+    },
+    {
+      key: 'source',
+      header: t('table.source'),
+      hideBelow: 'md',
+      width: '8rem',
+      render: (tool) => {
+        const sourceKey: Record<string, string> = {
+          builtin: 'badge.source.builtin',
+          custom: 'badge.source.custom',
+          executor: 'badge.source.executor',
+          'mcp-remote': 'badge.source.mcp',
+          'interactive-session': 'badge.source.session',
+        }
+        return <span className="text-xs text-[color:var(--tx2)]">{t(sourceKey[tool.source] ?? tool.source)}</span>
+      },
+    },
+    {
+      key: 'tags',
+      header: t('table.tags'),
+      hideBelow: 'lg',
+      width: '10rem',
+      render: (tool) => <span className="text-xs text-[color:var(--tx3)]">{tool.tags.join(', ') || '—'}</span>,
+    },
+  ]
 
   return (
-    <TableFrame label={tableLabel}>
-      <HeaderRow {...headerLabels} />
-      <tbody>
-        {tools.map((tool) => (
-          <ToolListRow
-            key={tool.id}
-            onOpen={onOpen}
-            onToggleSelected={onToggleSelected}
-            reviewable={isReviewable(tool)}
-            selectedForReview={selectedForReview.has(tool.id)}
-            tool={tool}
-          />
-        ))}
-      </tbody>
-    </TableFrame>
+    <DataTable
+      columns={columns}
+      emptyRow={emptyMessage}
+      expandable={false}
+      label={t('table.label')}
+      layout="fixed"
+      loading={isLoading}
+      rows={tools}
+      rowKey={(tool) => tool.id}
+      onRowClick={(tool) => onOpen(tool.id)}
+      rowActionLabel={(tool) => `${t('table.open')} ${tool.label}`}
+    />
   )
 }
