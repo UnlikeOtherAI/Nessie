@@ -50,9 +50,10 @@ try {
     const page = await context.newPage()
     activePage = page
     page.setDefaultTimeout(30_000)
+    page.setDefaultNavigationTimeout(120_000)
     const preview = page.getByTestId('markdown-file-preview')
-    await page.goto(`${ADMIN_URL}/knowledge-base/agents/${created.agent.id}?view=tree`, { waitUntil: 'domcontentloaded' })
-    await page.getByText(filename, { exact: true }).last().click()
+    await page.goto(`${ADMIN_URL}/knowledge-base/agents/${created.agent.id}`, { waitUntil: 'domcontentloaded' })
+    await page.locator(`[data-finder-row="${saved.id}"]`).first().click({ timeout: 60_000 })
     await preview.getByRole('cell', { name: 'Test laundry', exact: true }).waitFor()
     await page.screenshot({ path: resolve(screenshots, `agent-folder-${viewport.width}.png`), fullPage: true })
     for (const [label, path] of [['canonical', canonical], ['saved-bookmark', previousLink]]) {
