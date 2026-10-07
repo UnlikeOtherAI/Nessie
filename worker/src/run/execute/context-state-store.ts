@@ -32,7 +32,7 @@ export type StoredContextView = {
 export class ContextDurabilityError extends Error {
   override readonly name = 'ContextDurabilityError'
 }
-const held = async (tx: Prisma.TransactionClient, runId: string): Promise<void> => {
+export const holdContextExecutor = async (tx: Prisma.TransactionClient, runId: string): Promise<void> => {
   const token = currentExecutorToken(runId)
   if (!token) throw new ContextDurabilityError('Context write requires the current executor lease')
   const rows = await tx.$queryRaw<Array<{ id: string }>>`
@@ -41,8 +41,10 @@ const held = async (tx: Prisma.TransactionClient, runId: string): Promise<void> 
   if (!rows.length) throw new ContextDurabilityError('Context write lost its executor lease')
 }
 
-export const readContextView = async (prisma: PrismaClient, runId: string): Promise<StoredContextView | null> => {
-  const row = await prisma.run.findUnique({ where: { id: runId }, select: { contextView: true } })
+export const readContextView = async (prisma: PrismaClient, runId: string, contextKey = 'root'): Promise<StoredContextView | null> => {
+  const row = contextKey === 'root'
+    ? await prisma.run.findUnique({ where: { id: runId }, select: { contextView: true } })
+    : { contextView: (await prisma.runWorkerContext.findUnique({ where: { runId_workerKey: { runId, workerKey: contextKey } } }))?.view }
   if (row?.contextView == null) return null
   const view = row.contextView as unknown as StoredContextView
   if (view.version !== 1 || !Array.isArray(view.sourceReceipts)) throw new ContextDurabilityError('Unreadable context state')
@@ -51,7 +53,7 @@ export const readContextView = async (prisma: PrismaClient, runId: string): Prom
 }
 
 export const commitContextView = async (
-  prisma: PrismaClient, runId: string, expectedRevision: number, view: StoredContextView,
+  prisma: PrismaClient, runId: string, expectedRevision: number, view: StoredContextView, contextKey = 'root',
 ): Promise<void> => {
   validateContextManifest(view.manifest)
   if (view.manifest.revision !== expectedRevision + 1) {
@@ -62,8 +64,10 @@ export const commitContextView = async (
     throw new ContextDurabilityError('Working view exceeds its durable byte allowance')
   }
   await prisma.$transaction(async tx => {
-    await held(tx, runId)
-    const prior = await tx.run.findUnique({ where: { id: runId }, select: { contextView: true } })
+    await holdContextExecutor(tx, runId)
+    const prior = contextKey === 'root'
+      ? await tx.run.findUnique({ where: { id: runId }, select: { contextView: true } })
+      : { contextView: (await tx.runWorkerContext.findUnique({ where: { runId_workerKey: { runId, workerKey: contextKey } } }))?.view }
     if (prior?.contextView) {
       const previous = prior.contextView as unknown as StoredContextView
       validateContextManifest(previous.manifest)
@@ -73,24 +77,39 @@ export const commitContextView = async (
         throw new ContextDurabilityError('An admitted protected assignment changed before commit')
       }
     }
-    const updated = await tx.run.updateMany({ where: { id: runId, contextViewRevision: expectedRevision },
-      data: { contextView: JSON.parse(json) as Prisma.InputJsonValue, contextViewRevision: view.manifest.revision } })
+    if (contextKey !== 'root') await tx.runWorkerContext.upsert({
+      where: { runId_workerKey: { runId, workerKey: contextKey } },
+      create: { runId, workerKey: contextKey }, update: {},
+    })
+    const workers = await tx.runWorkerContext.aggregate({ where: { runId, workerKey: { not: contextKey } },
+      _sum: { viewBytes: true } })
+    const root = contextKey === 'root' ? 0 : Buffer.byteLength(JSON.stringify((await tx.run
+      .findUniqueOrThrow({ where: { id: runId }, select: { contextView: true } })).contextView ?? {}), 'utf8')
+    if (Buffer.byteLength(json, 'utf8') + root + (workers._sum.viewBytes ?? 0) > MAX_WORKING_VIEW_BYTES) {
+      throw new ContextDurabilityError('Run working views exceed their aggregate byte allowance')
+    }
+    const updated = contextKey === 'root'
+      ? await tx.run.updateMany({ where: { id: runId, contextViewRevision: expectedRevision },
+        data: { contextView: JSON.parse(json) as Prisma.InputJsonValue, contextViewRevision: view.manifest.revision } })
+      : await tx.runWorkerContext.updateMany({ where: { runId, workerKey: contextKey, revision: expectedRevision },
+        data: { view: JSON.parse(json) as Prisma.InputJsonValue, revision: view.manifest.revision,
+          viewBytes: Buffer.byteLength(json, 'utf8') } })
     if (updated.count !== 1) throw new ContextDurabilityError('Context revision changed before commit')
   })
 }
 
 /** Whole original result/group commits before its working representation can be shortened. */
 export const retainContextEvidence = async (input: {
-  prisma: PrismaClient; runId: string; payload: object; sourceReceipts: ContextSourceReceipt[]
+  prisma: PrismaClient; runId: string; payload: object; sourceReceipts: ContextSourceReceipt[]; contextKey?: string
 }): Promise<string> => {
   const encoded = Buffer.from(JSON.stringify(input.payload), 'utf8')
   if (encoded.byteLength > MAX_RUN_EVIDENCE_BYTES) throw new ContextDurabilityError('Evidence exceeds run byte allowance')
   const contentHash = createHash('sha256').update(encoded).digest('hex')
   const payload = await compress(encoded)
   return input.prisma.$transaction(async tx => {
-    await held(tx, input.runId)
+    await holdContextExecutor(tx, input.runId)
     const prior = await tx.runContextEvidence.findUnique({
-      where: { runId_contentHash: { runId: input.runId, contentHash } }, select: { id: true, sources: true, metadataBytes: true } })
+      where: { runId_contextKey_contentHash: { runId: input.runId, contextKey: input.contextKey ?? 'root', contentHash } }, select: { id: true, sources: true, metadataBytes: true } })
     const receipts = new Map<string, ContextSourceReceipt>()
     for (const receipt of [...(prior ? prior.sources as unknown as ContextSourceReceipt[] : []), ...input.sourceReceipts]) {
       receipts.set(receipt.source.id, receipt)
@@ -108,18 +127,18 @@ export const retainContextEvidence = async (input: {
         sources: sources as unknown as Prisma.InputJsonValue, metadataBytes } })
       return prior.id
     }
-    const row = await tx.runContextEvidence.create({ data: { runId: input.runId, contentHash,
+    const row = await tx.runContextEvidence.create({ data: { runId: input.runId, contextKey: input.contextKey ?? 'root', contentHash,
       bytes: encoded.byteLength, metadataBytes, payload, sources: sources as unknown as Prisma.InputJsonValue } })
     return row.id
   })
 }
 
 export const readContextEvidence = async (input: {
-  prisma: PrismaClient; runId: string; evidenceId: string
+  prisma: PrismaClient; runId: string; evidenceId: string; contextKey?: string
   authorize: (receipts: ContextSourceReceipt[]) => Promise<void>
 }): Promise<unknown> => {
   const row = await input.prisma.runContextEvidence.findFirst({
-    where: { id: input.evidenceId, runId: input.runId } })
+    where: { id: input.evidenceId, runId: input.runId, contextKey: input.contextKey ?? 'root' } })
   if (!row) throw new ContextDurabilityError('Evidence is absent from this assignment')
   await input.authorize(row.sources as unknown as ContextSourceReceipt[])
   const bytes = await decompress(row.payload, { maxOutputLength: MAX_RUN_EVIDENCE_BYTES })

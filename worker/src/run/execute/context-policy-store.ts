@@ -16,7 +16,7 @@ export const loadRunContextPolicy = async (prisma: PrismaClient, context: RunCon
   const revision = context.run.contextPolicyRevision
   if (!revision || revision === 'standard:1' || revision === DEFAULT_CONTEXT_POLICY.revision) return DEFAULT_CONTEXT_POLICY
   const row = await prisma.agentContextPolicyRevision.findFirstOrThrow({ where: { revision,
-    agentId: context.agent.parentAgentId ?? context.agent.id, organizationId: context.channel.organizationId,
+    agentId: context.agent.id, organizationId: context.channel.organizationId,
     teamId: context.channel.owningTeamId ?? context.channel.teamId } })
   const policy = ContextPolicySchema.parse(row.policy)
   if (contextPolicyHash(policy) !== row.policyHash || policy.revision !== revision) throw new Error('Context policy integrity failed')

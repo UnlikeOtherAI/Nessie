@@ -62,3 +62,26 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
       sources: inherited.sourceReceipts.map(receipt => receipt.source) }))
   return { blocks, sourceReceipts: inherited.sourceReceipts }
 }
+
+/** Frozen admitted source instructions, not a reload of mutable agent/document settings. */
+export const goalAttachedInstructionContext = async (deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload, context: RunContext,
+  assignment: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>>, scope: ContextScope) => {
+  const blocks: ContextBlock[] = []
+  const receipts = new Map<string, ContextSourceReceipt>()
+  const runIds = new Set(assignment.admittedBlocks.map(block => block.sourceLineage.sourceRunId).filter(Boolean))
+  for (const runId of runIds) {
+    const source = await readContextView(deps.prisma, runId!)
+    if (!source) throw new ContextDurabilityError('The assignment’s admitted source instructions are unavailable')
+    if (source.manifest.scope.team !== scope.team || source.manifest.scope.principal !== scope.principal) {
+      throw new ContextDurabilityError('Assignment instruction source belongs to another selected team or actor')
+    }
+    await authorizeContextSources(deps, payload, context, source.sourceReceipts)
+    for (const receipt of source.sourceReceipts) receipts.set(receipt.source.id, receipt)
+    for (const block of source.manifest.blocks.filter(block => block.kind === 'instructions' && block.retention === 'protected')) {
+      blocks.push({ ...structuredClone(block), scope, evidenceRef: undefined,
+        id: `assignment-instructions:${assignment.owner.id}:${runId}:${block.id}` })
+    }
+  }
+  return { blocks, sourceReceipts: [...receipts.values()] }
+}
