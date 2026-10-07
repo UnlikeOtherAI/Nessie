@@ -134,12 +134,12 @@ read, and rule 4 never applies to it.
   "Assembled context never restricts a reply"). And when the person asking
   chose that read in their own turn and may open what it returned, the reply
   is the room's own content (rule 4).
-  Details: `CLAUDE.md` → "Disclosure boundaries"; spec and build status:
+  Details: `AGENTS.md` → "Disclosure boundaries"; spec and build status:
   `docs/plans/2026-08-11-disclosure-boundaries-build.md`.
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Disclosure boundaries — what an agent read decides who may read its answer".
+Moved verbatim out of the former `AGENTS.md` → "Disclosure boundaries — what an agent read decides who may read its answer".
 
 
 Provenance, not redaction: every read that enters a run's context feeds the

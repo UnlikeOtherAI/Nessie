@@ -1,4 +1,6 @@
 //! Pairing is machine-first. The code is display-only; the runtime keeps the key.
+//! The person's claim in Nessie completes it: nothing is confirmed here, and
+//! the status check that first reads `paired` starts the daemon.
 //! No folder is chosen here: the runtime grants its default folders, a `Nessie`
 //! folder in the home directory (created when missing) and `%PUBLIC%`, and
 //! **Folders** changes them afterwards.
@@ -62,15 +64,4 @@ pub async fn executor_pairing_cancel() -> Result<serde_json::Value, String> {
     })
     .await
     .map_err(|_| "Pairing could not be cancelled.".to_owned())?
-}
-
-#[tauri::command]
-pub async fn executor_pairing_confirm(claim_digest: String) -> Result<serde_json::Value, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        request(serde_json::json!({
-            "command": "pairingConfirm", "claimDigest": claim_digest,
-        }))
-    })
-    .await
-    .map_err(|_| "Pairing could not be confirmed.".to_owned())?
 }

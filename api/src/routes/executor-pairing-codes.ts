@@ -111,6 +111,8 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
       ))
     } catch (error) { return fail(reply, error) }
   })
+  // The claim activates a pairing, so `confirm` only answers clients released
+  // before that; `reject` and `cancel` after a claim revoke what it created.
   for (const action of ['confirm', 'reject', 'cancel'] as const) {
     app.post(`/api/executor-pairing/${action}`, { config: { public: true } }, async (request, reply) => {
       if (!await guard(request.ip, 'machine', reply)) return reply
@@ -119,9 +121,11 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
         : parseInput(ExecutorPairingDecisionRequestSchema, request.body, reply)
       if (!body) return reply
       try {
-        const result = await decideExecutorCodePairing(prisma, body, action, names, audit)
-        if (result.claim) await notifyExecutorStatus(deps, request.log, result.claim.executorId)
-        return createApiResponse(ExecutorPairingPollResponseSchema.parse(result))
+        const result = await decideExecutorCodePairing(
+          prisma, body, action, names, audit, (leases) => notifyExecutorLeaseChanges(deps, request.log, leases),
+        )
+        if (result.changedExecutorId) await notifyExecutorStatus(deps, request.log, result.changedExecutorId)
+        return createApiResponse(ExecutorPairingPollResponseSchema.parse(result.response))
       } catch (error) { return fail(reply, error) }
     })
   }

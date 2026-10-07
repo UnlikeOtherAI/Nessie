@@ -27,6 +27,22 @@ const transparent = new Set([
 ])
 const colors = z.object(Object.fromEntries(THEME_TOKENS.map((key) =>
   [key, transparent.has(key) ? colour : opaque])) as Record<typeof THEME_TOKENS[number], typeof colour>).strict()
+const palette = z.object({ appearance: z.enum(['light', 'dark']), colors }).strict()
+const checkPalette = (theme: z.infer<typeof palette>, ctx: z.RefinementCtx, prefix: string[] = []) => {
+  for (const [text, surface, floor] of [
+    ['tx', 'main', 4.5], ['tx', 'panel', 4.5], ['tx2', 'main', 4.5], ['tx3', 'main', 4.5],
+    ['tx', 'sb', 4.5], ['tx', 'rail', 4.5], ['tx2', 'panel', 4.5], ['tx2', 'sb', 4.5], ['tx2', 'rail', 4.5],
+    ['tx3', 'panel', 4.5], ['tx3', 'sb', 4.5], ['tx3', 'rail', 4.5],
+    ['lnk', 'main', 4.5], ['lnk', 'panel', 4.5], ['on-accent', 'accent', 4.5],
+    ['accent', 'main', 3], ['danger-text', 'main', 4.5],
+  ] as const) {
+    const a = theme.colors[text], b = theme.colors[surface]
+    if (typeof a === 'string' && typeof b === 'string' && contrastRatio(a, b) < floor) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: [...prefix, 'colors', text],
+        message: `${text} needs ${floor}:1 contrast on ${surface}.` })
+    }
+  }
+}
 const font = z.enum(['system', 'sans-serif', 'serif', 'monospace', 'source-serif'])
 const weight = z.number().int().min(100).max(900).multipleOf(100)
 export const CustomThemeManifestSchema = z.object({
@@ -36,6 +52,7 @@ export const CustomThemeManifestSchema = z.object({
   logos: z.object({ organization: z.literal('organization.png').optional(), team: z.literal('team.png').optional() })
     .strict().refine((logos) => Boolean(logos.organization || logos.team), 'Reference at least one logo.').optional(),
   colors,
+  navigation: palette.optional(),
   typography: z.object({
     body: font.optional(), display: font.optional(), documentTitle: font.optional(), mono: font.optional(),
     baseSize: z.number().min(0.75).max(1.25).optional(),
@@ -53,19 +70,8 @@ export const CustomThemeManifestSchema = z.object({
     easing: z.enum(['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out']).optional(),
   }).strict().optional(),
 }).strict().superRefine((theme, ctx) => {
-  for (const [text, surface, floor] of [
-    ['tx', 'main', 4.5], ['tx', 'panel', 4.5], ['tx2', 'main', 4.5], ['tx3', 'main', 4.5],
-    ['tx', 'sb', 4.5], ['tx', 'rail', 4.5], ['tx2', 'panel', 4.5], ['tx2', 'sb', 4.5], ['tx2', 'rail', 4.5],
-    ['tx3', 'panel', 4.5], ['tx3', 'sb', 4.5], ['tx3', 'rail', 4.5],
-    ['lnk', 'main', 4.5], ['lnk', 'panel', 4.5], ['on-accent', 'accent', 4.5],
-    ['accent', 'main', 3], ['danger-text', 'main', 4.5],
-  ] as const) {
-    const a = theme.colors[text], b = theme.colors[surface]
-    if (typeof a === 'string' && typeof b === 'string' && contrastRatio(a, b) < floor) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['colors', text],
-        message: `${text} needs ${floor}:1 contrast on ${surface}.` })
-    }
-  }
+  checkPalette(theme, ctx)
+  if (theme.navigation) checkPalette(theme.navigation, ctx, ['navigation'])
 })
 export type CustomThemeManifest = z.infer<typeof CustomThemeManifestSchema>
 export const CustomThemeLogoSchema = z.object({
@@ -101,6 +107,7 @@ export type ThemeSettings = z.infer<typeof ThemeSettingsSchema>
 export const customThemeColour = (value: z.infer<typeof colour>): string => typeof value === 'string' ? value
   : `rgba(${parseInt(value.hex.slice(1, 3), 16)},${parseInt(value.hex.slice(3, 5), 16)},`
     + `${parseInt(value.hex.slice(5, 7), 16)},${value.alpha})`
+export const customThemeNavigation = (manifest: CustomThemeManifest) => manifest.navigation ?? manifest
 const fonts = {
   system: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif',
   'sans-serif': 'Arial,sans-serif', serif: 'Georgia,serif', monospace: 'ui-monospace,monospace',
@@ -108,7 +115,11 @@ const fonts = {
 }
 export const customThemeCss = (theme: UploadedTheme): string => {
   const m = theme.manifest
-  const declarations = THEME_TOKENS.map((key) => `--${key}:${customThemeColour(m.colors[key])};`)
+  const navigation = m.navigation ?? m
+  const declarations = THEME_TOKENS.map((key) =>
+    `--navigation-${key}:${customThemeColour(navigation.colors[key])};`)
+  declarations.push(`--navigation-color-scheme:${navigation.appearance};`)
+  declarations.push(...THEME_TOKENS.map((key) => `--${key}:${customThemeColour(m.colors[key])};`))
   const add = (key: string, value: string | number | undefined, unit = '') => {
     if (value !== undefined) declarations.push(`--${key}:${value}${unit};`)
   }

@@ -110,7 +110,7 @@ file is the rule**.
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Apps catalogue".
+Moved verbatim out of the former `AGENTS.md` → "Apps catalogue".
 
 
 Installing an integration should feel like installing an app in Slack, not like

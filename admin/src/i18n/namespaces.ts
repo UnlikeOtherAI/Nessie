@@ -8,6 +8,8 @@ export const translationNamespaces = [
   'hubspotSync', 'statusSentences', 'specialistTeams', 'commsCrm', 'commsSavedReplies', 'modelTiers',
   'agentSetup',
   'agentStore',
+  'computersHome',
+  'computerPage',
   'aiModels',
 ] as const
 

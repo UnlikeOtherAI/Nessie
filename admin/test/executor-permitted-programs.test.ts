@@ -1,48 +1,21 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { MemoryRouter } from 'react-router-dom'
-import type {
-  ExecutorAccessViewResponse,
-  ExecutorRecordResponse,
-} from '@nessie/schemas'
+import type { ExecutorAccessViewResponse } from '@nessie/schemas'
 
-import { ExecutorDetailPanels } from '../src/components/features/executors/ExecutorDetailPanels.js'
 import { ExecutorReachableFolders } from '../src/components/features/executors/ExecutorReachableFolders'
 import { ExecutorPermittedPrograms } from '../src/components/features/executors/ExecutorPermittedPrograms.js'
 import { ExecutorReviewedPolicy } from '../src/components/features/executors/ExecutorReviewedPolicy.js'
 
-/** Capability summaries remain on legacy confirmation cards; the sharing
- * screen never offers a machine-permission review, even for older reports. */
+/** Capability summaries remain on legacy confirmation cards; the computer's
+ * page offers no machine-permission review, even for older reports. */
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
 const executorId = '00000000-0000-4000-8000-0000000000e1'
-const timestamp = '2026-09-16T10:00:00.000Z'
-const unavailable = async () => { throw new Error('unexpected API call') }
-const apiClient = {
-  delete: unavailable,
-  get: unavailable,
-  patch: unavailable,
-  post: unavailable,
-  put: unavailable,
-} as ApiClient
-
-const executor: ExecutorRecordResponse = {
-  authorizationRevision: 1,
-  createdAt: timestamp,
-  id: executorId,
-  label: 'Studio Mac',
-  profiles: ['workspace_sandbox'],
-  scope: { kind: 'organization', organizationId: '00000000-0000-4000-8000-0000000000a1' },
-  status: 'online',
-  updatedAt: timestamp,
-} as ExecutorRecordResponse
 
 const access = (
   commandAllowlist?: string[],
@@ -64,45 +37,6 @@ const access = (
   },
   executorId,
 } as ExecutorAccessViewResponse)
-
-const renderPanels = (accessView: ExecutorAccessViewResponse): string =>
-  renderToStaticMarkup(
-    createElement(
-      MemoryRouter,
-      { initialEntries: [`/admin/computers/${executorId}?tab=sharing`] },
-      createElement(
-        QueryClientProvider,
-        { client: new QueryClient() },
-        createElement(
-          ApiClientProvider,
-          { client: apiClient },
-          createElement(ExecutorDetailPanels, {
-            // The panel takes the query, not the view, so it can say when the
-            // access view could not be read instead of rendering the failure
-            // as a finding. These cases are all the settled, successful state.
-            accessQuery: {
-              data: accessView,
-              error: null,
-              isError: false,
-              isLoading: false,
-              refetch: () => undefined,
-            } as never,
-            executor,
-            onPrepared: () => undefined,
-            tab: 'sharing',
-          }),
-        ),
-      ),
-    ),
-  )
-
-test('Sharing does not offer capability review for a legacy pending report', () => {
-  for (const view of [access(['git', 'node', 'rg']), access(), access(undefined, ['file.read'])]) {
-    const html = renderPanels(view)
-    assert.doesNotMatch(html, /Review changes|Review activation|Permitted programs/)
-    assert.match(html, /Select a team to manage sharing/)
-  }
-})
 
 test('a list without command.run is still shown, and says it is not enabled', () => {
   const html = renderToStaticMarkup(

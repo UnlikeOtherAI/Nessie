@@ -84,11 +84,12 @@ test('the menu draws the compact guided tree in its own measures', () => {
 test('focus mode transitions every menu background through one palette owner', () => {
   const styles = readSource('../src/styles.css')
   const transitionStart = styles.indexOf('/* The value changes happen on the palette scopes')
-  const transitionEnd = styles.indexOf('/* Nessie\'s navy navigation.', transitionStart)
+  const transitionEnd = styles.indexOf(':root[data-theme="nessie"] {', transitionStart)
 
   assert.notEqual(transitionStart, -1)
   assert.notEqual(transitionEnd, -1)
   const transitionRule = styles.slice(transitionStart, transitionEnd)
+  assert.match(transitionRule, /\.phone-contextual-root,/)
   assert.match(
     transitionRule,
     /\.admin-frame \.phone-navigation-screen aside\[class~='bg-\[color:var\(--sb\)\]'\]/,
@@ -114,8 +115,10 @@ test('the Documents tree is the one sidebar menu, standing in the Finder’s own
   const panelRuleStart = styles.indexOf('.knowledge-sidebar-tree-panel {')
   const panelRule = styles.slice(panelRuleStart, styles.indexOf('}', panelRuleStart))
   assert.doesNotMatch(panelRule, /#[0-9a-fA-F]{3,8}/)
-  const knowledgeChromeSelector = ':where([data-theme="nessie"]) .knowledge-sidebar-tree-panel'
-  assert.ok(styles.includes(`${knowledgeChromeSelector}:not(.focus-mode *):not(.overlays-focus-mode *)`))
+  const navigationStart = styles.indexOf(':where([data-theme="nessie"], [data-theme^="custom:"])')
+  const navigationScope = styles.slice(navigationStart, styles.indexOf(' {', navigationStart))
+  assert.match(navigationScope, /\.knowledge-sidebar-tree-panel/)
+  assert.match(navigationScope, /\.focus-mode, \.focus-mode \*, \.overlays-focus-mode, \.overlays-focus-mode \*/)
 })
 
 test('a row’s menu is drawn in the icon-row treatment, from what the row was given', () => {

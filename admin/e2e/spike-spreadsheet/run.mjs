@@ -14,7 +14,7 @@
 // real pane and this file with `admin/e2e/spreadsheets/`.
 //
 // The repo's admin port is 5455; `NAV_E2E_ADMIN_PORT` moves the suite off it
-// when another worktree owns it (CLAUDE.md -> "E2E on scratch ports").
+// when another worktree owns it (AGENTS.md -> "E2E on scratch ports").
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'

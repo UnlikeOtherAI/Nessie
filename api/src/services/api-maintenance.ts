@@ -8,6 +8,8 @@ import { sweepStalePushSurfacePresence } from './push-surface-presence.js'
 import { sweepExpiredUoaSessionCredentials } from './refresh-session-management.js'
 import { sweepExpiredLocalInferenceTransport } from './local-inference-transport-sweep.js'
 import { sweepExpiredCustomerImports } from './comms/customer-import/cleanup.js'
+import { sweepExecutorPairingCodes } from '@nessie/executor-manage'
+import { executorPairingAudit } from './executor-pairing-audit.js'
 
 /**
  * Horizontal-scaling invariant 2 (docs/standards/horizontal-scaling/overview.md, audit
@@ -108,6 +110,14 @@ export const runCustomerImportSweep = async (prisma: PrismaClient, lockPool: Swe
   } catch { console.error('[customer-import-sweep] Failed to erase expired staging') }
 }
 
+/** Retires lapsed pairings and deletes code rows past their retention window. */
+export const runExecutorPairingCodeSweep = async (prisma: PrismaClient, lockPool: SweepLockPool): Promise<void> => {
+  try {
+    await withSweepLock(lockPool, 'api-maintenance:expired-executor-pairing-codes', () =>
+      sweepExecutorPairingCodes(prisma, executorPairingAudit))
+  } catch { console.error('[executor-pairing-sweep] Failed to retire expired pairing codes') }
+}
+
 /** Start bounded API housekeeping and return one shutdown callback. */
 export const startApiMaintenance = (
   prisma: PrismaClient,
@@ -132,7 +142,11 @@ export const startApiMaintenance = (
   const customerImportInterval = setInterval(() => {
     void runCustomerImportSweep(prisma, lockPool)
   }, 60_000)
+  const pairingCodeInterval = setInterval(() => {
+    void runExecutorPairingCodeSweep(prisma, lockPool)
+  }, 5 * 60_000)
   return () => {
+    clearInterval(pairingCodeInterval)
     clearInterval(customerImportInterval)
     clearInterval(agentCardInterval)
     clearInterval(approvalInterval)

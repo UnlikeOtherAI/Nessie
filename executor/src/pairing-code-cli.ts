@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline/promises'
 import { approveExecutorPairingOrigin } from '@nessie/schemas'
 
 import {
-  cancelPairingCode, confirmPairingCode, pairingCodeStatus, startPairingCode, type PairingCodeView,
+  cancelPairingCode, pairingCodeStatus, startPairingCode, type PairingCodeView,
 } from './pairing-code.js'
 import { defaultExecutorWorkspaceFolders } from './default-workspace-folders.js'
 import { workspaceFoldersFromInput, type ExecutorWorkspaceFolder } from './workspace-folder-arguments.js'
@@ -49,9 +49,9 @@ const show = (view: PairingCodeView): void => {
     process.stdout.write(`\n${[...(view.code ?? '')].map((digit) => `[ ${digit} ]`).join(' ')}\n`)
     process.stdout.write('In Nessie, open Admin › Computers › Pair a computer and paste this code.\n')
     process.stdout.write(`${view.machineName ?? 'This computer'} — fingerprint: ${view.fingerprint ?? ''}\n`)
-  } else if (view.status === 'confirmation') {
-    process.stdout.write(`Connect ${view.machineName ?? 'this computer'} to ${destination(view)}?\n`)
-  } else if (view.status === 'paired' || view.status === 'alreadyPaired') {
+  } else if (view.status === 'paired') {
+    process.stdout.write(`Connected to ${destination(view)}.\n`)
+  } else if (view.status === 'alreadyPaired') {
     process.stdout.write(`This computer is paired to ${destination(view)}.\n`)
   } else process.stdout.write(view.status === 'expired' ? 'The code expired. Start pairing again.\n' : 'Pairing cancelled.\n')
 }
@@ -119,12 +119,13 @@ export const runPairingCodeCli = async (
   try {
     const directory = explicitDirectory ?? await defaultPairingDirectory(executorId)
     let view: PairingCodeView
-    if (command === 'pairing-status') view = await pairingCodeStatus(directory)
-    else if (command === 'pairing-confirm') {
-      const digest = value(args, '--claim-digest')
-      if (!digest) throw new Error('Review the organisation and team before confirming.')
-      view = await confirmPairingCode(directory, digest)
-    } else if (command === 'pairing-cancel') view = await cancelPairingCode(directory)
+    // A claim in Nessie completes the pairing, so there is nothing left to
+    // confirm here. `pairing-confirm` stays only for native hosts released
+    // before that — the macOS menu bar app, the Windows tray and Nessie
+    // Desktop's companion, which may update apart from this runtime — and it
+    // answers exactly as a status check does; `--claim-digest` is ignored.
+    if (command === 'pairing-status' || command === 'pairing-confirm') view = await pairingCodeStatus(directory)
+    else if (command === 'pairing-cancel') view = await cancelPairingCode(directory)
     else {
       const approved = approveExecutorPairingOrigin(value(args, '--api') ?? 'nessie', {
         allowLocalDevelopment: process.env.NESSIE_EXECUTOR_ALLOW_LOCAL_API === '1',
@@ -156,11 +157,6 @@ export const runPairingCodeCli = async (
             process.stdout.write(`\rCode expires in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}   `)
           }
           process.stdout.write('\n')
-          if (view.status === 'confirmation' && view.claimDigest) {
-            show(view)
-            view = (await terminal.question('Type yes to connect, or press Enter to cancel: ')).trim().toLowerCase() === 'yes'
-              ? await confirmPairingCode(directory, view.claimDigest) : await cancelPairingCode(directory)
-          }
         } finally { terminal.close() }
       }
     }

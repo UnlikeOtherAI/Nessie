@@ -12,7 +12,7 @@ import { SIDE_PANEL_DEFAULT_WIDTH, SIDE_PANEL_FULL_SCREEN_MAX_WIDTH } from '../.
 import type { AgentRecord } from '../../src/lib/api-client'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
-import { ExecutorDetailContent } from '../../src/pages/ExecutorDetailPage'
+import { ComputerDetailContent } from '../../src/pages/ComputerDetailPage'
 import { useExecutorRunLauncher } from '../../src/components/features/channels/workspace/useExecutorRunLauncher'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
@@ -31,7 +31,7 @@ import '../../src/styles.css'
  * - `?view=reply&root=<messageId>` — a reply panel's composer: no Run on
  *   a computer, and the indicator scoped to that reply thread's root, exactly
  *   as `ThreadReplyPanel` wires it.
- * - `?view=executor` — the computer's detail page on its Activity tab.
+ * - `?view=executor` — the computer's own page on its Sessions tab, where Apps in use is.
  */
 
 const THREAD_ID = '66666666-6666-4666-8666-666666666666'
@@ -149,7 +149,8 @@ const ReplyView = ({ rootMessageId }: { rootMessageId: string }) => {
 const ExecutorView = () => (
   <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
     <Routes>
-      <Route path="/admin/computers/:executorId" element={<ExecutorDetailContent />} />
+      <Route path="/admin/computers/:executorId" element={<ComputerDetailContent teamId={undefined} teamName="Team"
+        viewerUserId="11111111-1111-4111-8111-111111111111" />} />
     </Routes>
   </main>
 )
@@ -165,7 +166,7 @@ createRoot(root).render(
   <QueryClientProvider client={queries}>
     <AuthSessionProvider>
       <ApiClientProvider client={client}>
-        <MemoryRouter initialEntries={[`/admin/computers/${EXECUTOR_ID}?tab=activity`]}>
+        <MemoryRouter initialEntries={[`/admin/computers/${EXECUTOR_ID}?tab=sessions`]}>
           <LocalBackProvider>
             {view === 'executor'
               ? <ExecutorView />

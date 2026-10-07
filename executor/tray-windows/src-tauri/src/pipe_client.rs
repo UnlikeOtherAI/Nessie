@@ -166,7 +166,7 @@ pub fn call(request: &serde_json::Value) -> Result<ServiceResponse, String> {
     }
     let local = request["executorId"].as_str().map(crate::user_connections::owns);
     if local == Some(true) || (local.is_none() && matches!(command,
-        "pairingStart" | "pairingStatus" | "pairingConfirm" | "pairingCancel")) {
+        "pairingStart" | "pairingStatus" | "pairingCancel")) {
         crate::user_connections::call(request)
     } else { service_call(request) }
 }

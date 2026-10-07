@@ -108,7 +108,7 @@ Rationale, field lessons and phasing:
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Personal model subscriptions — run your own agents on your own plan".
+Moved verbatim out of the former `AGENTS.md` → "Personal model subscriptions — run your own agents on your own plan".
 
 
 A person links a plan or API balance they control and the agents **they own**

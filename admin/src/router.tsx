@@ -58,7 +58,7 @@ import {
   ConnectionsPage,
   HubSpotSyncPage,
   DocumentWindowPage,
-  ExecutorDetailPage,
+  ComputerDetailPage,
   ExecutorSessionPage,
   ExecutorSessionsPage,
   FeedbackPage,
@@ -380,7 +380,7 @@ export const router = createBrowserRouter([
       { path: '/admin/apps/integrations/:slug', element: lazyElement(IntegrationPage, 'detail') },
       { path: '/admin/computers', element: lazyElement(ComputersPage, 'list') },
       { path: '/admin/computers/sessions', element: lazyElement(ExecutorSessionsPage, 'detail') },
-      { path: '/admin/computers/:executorId', element: lazyElement(ExecutorDetailPage, 'detail') },
+      { path: '/admin/computers/:executorId', element: lazyElement(ComputerDetailPage, 'detail') },
       {
         path: '/admin/computers/:executorId/sessions/:sessionId',
         element: lazyElement(ExecutorSessionPage, 'detail'),

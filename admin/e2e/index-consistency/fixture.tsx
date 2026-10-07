@@ -6,7 +6,7 @@ import { FeedbackPage } from '../../src/pages/FeedbackPage'
 import { ModelPricingPage } from '../../src/pages/admin/ModelPricingPage'
 import { TeamsPage } from '../../src/pages/admin/TeamsPage'
 import { StatusesPage } from '../../src/pages/settings/StatusesPage'
-import { ComputersPage } from '../../src/pages/ExecutorsPage'
+import { ComputersPage } from '../../src/pages/ComputersPage'
 import { AgentsList } from '../../src/components/features/agents/AgentsList'
 import { TriggersPage } from '../../src/pages/TriggersPage'
 import { ProjectDirectoryPage } from '../../src/pages/project/ProjectDirectoryPage'
@@ -48,6 +48,7 @@ const triggers = Array.from({ length: count }, (_, index) => ({
 const computers = Array.from({ length: count }, (_, index) => ({
   id: id(index), label: `Computer ${index + 1}`, authorizationRevision: 1, status: 'online',
   scope: { kind: 'private', organizationId: id(999) }, pairedByViewer: true, profiles: [],
+  viewerAccess: { kind: 'owner' },
   createdAt: stamp, updatedAt: stamp,
 }))
 const projects = Array.from({ length: count }, (_, index) => ({
@@ -106,7 +107,10 @@ const client = {
     return {}
   },
 } as unknown as ApiClient
-const session = { token: null, me: { user: { id: id(900), roleIds: ['owner'] } } } as never
+const session = { token: null, me: {
+  auth: { providerType: 'local' }, context: { organizationId: id(999), teamId: id(998) }, memberships: [],
+  user: { id: id(900), roleIds: ['owner'] },
+} } as never
 const query = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 Object.assign(window, { indexFixture: {
   calls, saved: () => feedback.map((record) => record.title), allowWrite: () => { failWrite = false },

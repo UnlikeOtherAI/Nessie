@@ -30,8 +30,9 @@ connections and a specific executor ID when starting, stopping or replacing one.
 2. Open its local executor controls, select **Nessie** as the server, choose a
    workspace folder and request a pairing code. In a development build, check
    that the destination is production rather than its local-server option.
-3. Complete the [website claim and local confirmation](../executor-pairing.md#complete-both-halves).
-   Use private access for personal local programs. Review the live team name.
+3. Enter the code in Nessie ([pair a computer](../executor-pairing.md#pair-a-computer)); that claim
+   completes the pairing. Use private access for personal local programs.
+   Check the team the tray says it connected to.
 4. Check Online in Nessie, review Sharing and grant agents access on the Agents tab.
    Use the real `claude.exe`, not an npm/PowerShell shim; Windows supplies ConPTY.
 
@@ -388,14 +389,15 @@ finds its pairings where it left them; delete the folder by hand to forget them.
 **Pair from the tray.** Open **Nessie Executor → Pair with Nessie**, choose the
 workspace folder, and approve Windows granting the service read access. The
 tray shows eight digit boxes and the remaining ten-minute lifetime. In Nessie,
-open **Admin › Computers › Pair a computer** and enter that code. Choose
-the organisation, team and sharing scope there. Back on the computer, review
-the organisation and team by name and choose **Connect this computer**. Only
-this local confirmation activates the pairing and starts its daemon.
+open **Admin › Computers › Add a computer** and enter that code. It joins
+the current team as your own computer. That claim activates the
+pairing: the tray's next status check saves it, starts its daemon and says
+which organisation and team it connected to, with **Remove** beside the team
+if that is not the one you meant. Nothing is confirmed on the computer.
 
 The tray restores an unfinished attempt after restart. A lost response keeps
-the same private machine key and code; a completed confirmation can also be
-recovered without claiming again. **Cancel** retires the server attempt before
+the same private machine key and code; a completed claim is picked up by the
+next status check without claiming again. **Cancel** retires the server attempt before
 the local pending key is removed. An existing pairing is shown by organisation
 and team and offers **Replace pairing** or **Keep pairing**. Replacement stops
 the old daemon and proves possession of its key to revoke that server binding
@@ -437,20 +439,20 @@ ordinary, unelevated tray to the control pipe afterwards, so nothing prompts
 again.
 
 **The tray.** Grey means nothing is running, green means a daemon is up, amber
-means something is in flight (awaiting local confirmation, or a daemon
-still tearing its guests down), red means the service could not be reached or
+means something is in flight (a daemon still tearing its guests down), red means the service could not be reached or
 refused to supervise — and the menu's first line says which. Right-click gives
 that line, a submenu per paired executor with **Start** and **Stop**, **Pair with Nessie**, **Open Nessie**, **Open logs folder**, and **Quit**. Quit ends
 the tray only: the service and every daemon it supervises keep running, and the
 menu entry says so. Left-click opens a small frameless status window with the
-same list and the same actions. Pairing confirmation names the organisation and
-team beside its local button; replacement additionally asks in a native dialog.
+same list and the same actions. A completed pairing names the organisation and
+team that took the computer; replacement asks in a native dialog.
 
 **The service and the tray talk over `\\.\pipe\NessieExecutor`**, one JSON line
-each way. `pairingStart`, `pairingStatus`, `pairingConfirm` and `pairingCancel`
-run the packaged CLI's corresponding JSON commands inside the verified service.
-A confirmation carries the digest of the exact organisation/team claim the
-person saw. The service serializes these actions, keeps pending keys private,
+each way. `pairingStart`, `pairingStatus` and `pairingCancel` run the packaged
+CLI's corresponding JSON commands inside the verified service, which starts the
+daemon when a status check completes an open attempt. The service still accepts
+`pairingConfirm` from trays released before claims completed pairings; the CLI
+answers it as a status check. The service serializes these actions, keeps pending keys private,
 and requires the Windows account that started the attempt to finish it.
 A pending attempt in a different directory from an existing pairing is refused;
 an old binding and its replacement attempt in the same directory are one pairing.

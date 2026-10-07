@@ -494,7 +494,7 @@ recall the same way against its own room rather than the project
 (`recallLineageGate`). The rule and its trade-off are in
 [disclosure-boundaries.md](disclosure-boundaries.md).
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Global agents — one blueprint, one row per organisation".
+Moved verbatim out of the former `AGENTS.md` → "Global agents — one blueprint, one row per organisation".
 
 
 App-provided agents (the **Agent Designer**, `agent-designer`, is the first) are
