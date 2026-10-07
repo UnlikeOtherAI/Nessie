@@ -86,7 +86,9 @@ export const createCatalogEntry = async (
         name: input.name,
         label: input.label,
         description: input.description ?? '',
-        ...(input.purposeDescriptor ? { purposeDescriptor: CapabilityPurposeDescriptorSchema.parse(input.purposeDescriptor) } : {}),
+        ...(input.purposeDescriptor ? {
+          purposeDescriptor: CapabilityPurposeDescriptorSchema.parse(input.purposeDescriptor),
+        } : {}),
         protocol: input.protocol,
         authMethod: input.authMethod,
         authConfig: authConfig as object,
