@@ -57,7 +57,14 @@ const assertResumed = async (h: OneOnOneHarness, sourceRunId: string, resumedRun
   const request = JSON.parse(h.requests[0]!) as { messages: Array<{ content?: string }> }
   assert(request.messages.some(message => message.content === ORIGINAL), 'provider receives the exact original bytes')
   assert(request.messages.some(message => message.content === PAUSED_WORK), 'provider receives meaningful paused work')
-  assert.equal(h.inferenceRequests.length, 1, 'resume makes one main request and no checkpoint utility inference')
+  assert.equal(h.requests.length, 1, 'resume makes one main request')
+  for (const body of h.inferenceRequests) {
+    if (body === h.requests[0]) continue
+    const utility = JSON.parse(body) as { messages: Array<{ role?: string; content?: string }> }
+    assert(utility.messages[0]?.role === 'system'
+      && utility.messages[0].content?.startsWith('[nessie.follow_up_review.v1]\n'),
+    'the only extra inference is the existing completion review, never a checkpoint summary')
+  }
 }
 
 // The mock picks its turn by the assistant turns already in the request, which

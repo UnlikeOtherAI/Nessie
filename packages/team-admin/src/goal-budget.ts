@@ -72,10 +72,19 @@ export const initializeRootBudget = async (prisma: PrismaClient, input: {
 })
 
 /** A claimed human pause resume reopens the same ordinary envelope without changing usage. */
-export const resumeOrdinaryRootPause = async (tx: Prisma.TransactionClient, rootRunId: string): Promise<void> => {
+export const resumeOrdinaryRootPause = async (tx: Prisma.TransactionClient, rootRunId: string, sourceRunId: string): Promise<void> => {
   const { root, owner } = await lockedRoot(tx, rootRunId)
   // Explicit Goal state belongs to its owner controls, including for helper continuations.
   if (owner || root.goalOwnerKind || root.goalOwnerId) return
+  let current = sourceRunId
+  const visited = new Set<string>()
+  while (current !== rootRunId) {
+    if (visited.has(current)) return
+    visited.add(current)
+    const source = await tx.run.findUnique({ where: { id: current } })
+    if (!source || source.delegationInvocationId || !source.continuationOfRunId) return
+    current = source.continuationOfRunId
+  }
   if (root.cancelRequestedAt || ['cancelled', 'failed'].includes(root.status)) {
     throw new GoalBudgetError('ROOT_STOPPED', 'Stopped root work cannot resume through a pause checkpoint')
   }

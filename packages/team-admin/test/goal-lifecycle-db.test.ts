@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
+import test, { before, after } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, GoalMetadataSchema } from '@nessie/schemas'
 import { createAgentRecord } from '../src/agent-create.js'
@@ -11,6 +11,14 @@ import { activateTicketGoal } from '../src/goal-ticket.js'
 import { initialGoalBudget, reserveGoalInference, settleGoalInference } from '../src/goal-budget.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+// These fixtures deliberately exercise the supported local installation authority.
+const uoa = { domain: process.env.UOA_DOMAIN, config: process.env.UOA_CONFIG_URL }
+before(() => { delete process.env.UOA_DOMAIN; delete process.env.UOA_CONFIG_URL })
+after(() => {
+  if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
+  if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
+})
 
 databaseTest('goal revisions retain original bytes, reject stale evidence and keep safe controls after revocation', async () => {
   const prisma = new PrismaClient()
