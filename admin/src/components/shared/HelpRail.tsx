@@ -9,8 +9,9 @@ import { SectionLabel } from '../primitives/SectionLabel'
  * The help rail of an admin page (skills/ui-design/SKILL.md § 4, and
  * docs/standards/design-system.md → "The help rail").
  *
- * On a wide screen it stands beside the content, open by default, and pushes
- * the content when it slides in and out. Below the `lg` breakpoint the page
+ * On a wide screen it stands beside the whole page, from the top of the screen
+ * header to the footer, and pushes the content when it slides in and out.
+ * Below the `lg` breakpoint the page
  * cannot give up the width, so the same rail slides over the content as a
  * drawer with a scrim. Closing it is remembered per page; when it is closed,
  * the one way back is {@link HelpButton} at the right end of the page's
@@ -136,27 +137,28 @@ type HelpRailLayoutProps = {
 }
 
 /**
- * The page content with the rail beside it (wide) or over it (narrow). The
- * rail is rendered once, in whichever home the viewport gives it, so its
- * heading and controls exist a single time in the document.
+ * The whole page (header, scrolling body and footer) with its own scrolling
+ * rail beside it on a wide screen, or a drawer over it on a narrow screen.
+ * A page must wrap its full-height shell here, not mount the rail inside the
+ * body scroller: that leaves an empty strip above Help and scrolls it away.
+ * The rail is rendered once, in whichever home the viewport gives it.
  */
 export const HelpRailLayout = ({ children, onClose, open, rail, wide }: HelpRailLayoutProps) => (
-  <>
-    <div className="flex items-start">
-      {/* One shrinkable track: an implicit `auto` column would take the widest child's min-content width
-          and push the page past a phone's edge before TabBar could measure and collapse. */}
-      <div className="grid min-w-0 flex-1 grid-cols-1 content-start gap-6">{children}</div>
-      {wide ? (
-        <div
-          aria-hidden={!open}
-          className={`shrink-0 overflow-hidden transition-[width,margin] duration-300 ease-out ${
-            open ? 'ml-10' : 'ml-0'}`}
-          style={{ width: open ? RAIL_WIDTH : 0 }}
-        >
-          <div className="border-l border-[color:var(--sep)] pl-8" style={{ width: RAIL_WIDTH }}>{rail}</div>
-        </div>
-      ) : null}
-    </div>
+  <div className="flex h-full min-h-0 min-w-0">
+    {/* The page keeps its own header, body scroller and footer. The rail is its sibling,
+        so it reaches the same top edge and never takes width from a body's grid track. */}
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+    {wide ? (
+      <div
+        aria-hidden={!open}
+        className={`min-h-0 shrink-0 overflow-hidden transition-[width,margin] duration-300 ease-out ${
+          open ? 'ml-10' : 'ml-0'}`}
+        style={{ width: open ? RAIL_WIDTH : 0 }}
+      >
+        <div className="h-full overflow-y-auto border-l border-[color:var(--sep)] pb-5 pl-8 pr-5 pt-5"
+          style={{ width: RAIL_WIDTH }}>{rail}</div>
+      </div>
+    ) : null}
     {wide ? null : (
       <div className={`fixed inset-0 z-[var(--layer-sheet)] ${open ? '' : 'pointer-events-none'}`}>
         <div
@@ -174,5 +176,5 @@ export const HelpRailLayout = ({ children, onClose, open, rail, wide }: HelpRail
         </div>
       </div>
     )}
-  </>
+  </div>
 )
