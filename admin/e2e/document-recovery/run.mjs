@@ -36,9 +36,10 @@ try {
   assert.equal(bytes.status, 200)
   assert.equal(await bytes.text(), markdown)
   assert.equal(decodeURIComponent(bytes.headers.get('content-disposition').split("filename*=UTF-8''")[1]), filename)
-  message = await call(`/api/threads/${seed.channels[0].defaultThreadId}/messages`, {
+  const sent = await call(`/api/threads/${seed.channels[0].defaultThreadId}/messages`, {
     body: { content: `[Open saved research](${canonical})` }, method: 'POST', token: seed.token,
   })
+  message = sent.message
   admin = await startAdmin({ reuseExisting: false })
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   browser = await launchBrowser()
@@ -73,7 +74,9 @@ try {
 } finally {
   try {
     await browser?.close()
-    if (message) await call(`/api/messages/${message.id}`, { method: 'DELETE', token: seed.token })
+    if (message) await call(`/api/threads/${seed.channels[0].defaultThreadId}/messages/${message.id}`, {
+      method: 'DELETE', token: seed.token,
+    })
     if (saved) await call(`/api/knowledge-base/pages/${saved.id}`, { method: 'DELETE', token: seed.token })
     if (created) await call(`/api/agents/${created.agent.id}`, { method: 'DELETE', token: seed.token })
   } finally {
