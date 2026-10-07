@@ -8,6 +8,7 @@ import {
   ensureMyDocsSpace,
   ensureProjectDocumentsSpace,
   knowledgeEmbeddingJobKey,
+  markdownToHtml,
 } from '@nessie/knowledge'
 import {
   completeLedgerAttribution,
@@ -349,7 +350,7 @@ export const ensureDeepWaterReportPage = async (
       teamId: run.teamId,
       spaceId: input.destination.spaceId,
       title: input.title,
-      body: [...notes, ...(notes.length > 0 ? [''] : []), input.report.reportMarkdown].join('\n'),
+      body: markdownToHtml([...notes, ...(notes.length > 0 ? [''] : []), input.report.reportMarkdown].join('\n')),
       origin: 'agent_authored',
       trust: 'unverified_import',
       labels: ['deep-water'],

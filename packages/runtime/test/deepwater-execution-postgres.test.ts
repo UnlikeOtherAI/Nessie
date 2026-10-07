@@ -11,7 +11,7 @@ import { insertBrief, seedBriefFixture, type BriefFixture } from './deepwater-br
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const stages: DeepWaterResearchStage[] = [
-  { id: 'search', state: 'completed' }, { id: 'research', state: 'completed' },
+  { id: 'setup', state: 'completed' }, { id: 'search', state: 'completed' }, { id: 'research', state: 'completed' },
   { id: 'summary', state: 'completed' }, { id: 'final_report', state: 'active' },
 ]
 const withFixture = (name: string, body: (fixture: BriefFixture, runId: string, researchId: string) => Promise<void>) => {

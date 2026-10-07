@@ -9,7 +9,7 @@ import { launchedBrief, researchId, seedWatchFixture, type WatchFixture } from '
 import { runDatabaseTest } from './support.js'
 
 const stages = [
-  { id: 'search', state: 'completed' }, { id: 'research', state: 'completed' },
+  { id: 'setup', state: 'completed' }, { id: 'search', state: 'completed' }, { id: 'research', state: 'completed' },
   { id: 'summary', state: 'completed' }, { id: 'final_report', state: 'active' },
 ]
 const report = {
@@ -44,7 +44,7 @@ withFixture('watch saves one verified summary while final compilation remains ac
   const page = await fixture.prisma.knowledgePage.findUniqueOrThrow({ where: { id: saved.scopeState.summary.pageId } })
   assert.equal(page.teamId, fixture.ids.team)
   const version = await fixture.prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: page.id } })
-  assert.equal(version.body, report.report_markdown)
+  assert.match(version.body, /<h1>Verified summary<\/h1>/u)
   await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
   assert.equal(fixture.ledger.calls.filter((call) => call.args.kind === 'summary').length, 1)
   assert.equal(await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } }), 1)
