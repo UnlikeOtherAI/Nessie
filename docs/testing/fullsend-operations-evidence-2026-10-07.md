@@ -21,6 +21,14 @@ This is a real production browser evaluation using the explicitly named test acc
 
 ## Scenario transcript and observations
 
+The creation attempts below are historical observations. The unsent prompts in
+steps 2–4 are now explicit follow-up cases only. The current first business
+request is the uncoached hotel-opening scenario in the
+[master tracker](fullsend-production-evaluation-2026-10-07.md#primary-acceptance-the-agent-chooses-how-to-do-the-work).
+Do not send the historical claim that Linear is unconnected: manual inspection
+subsequently found an existing personal connection. Neither manual checklist
+success nor a coached checklist request proves spontaneous task creation.
+
 ### 1. Create the researcher
 
 Prompt (verbatim):

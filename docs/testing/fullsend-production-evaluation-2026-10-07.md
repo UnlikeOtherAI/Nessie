@@ -75,6 +75,7 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Verify saved secret metadata and absence of the value from chat/receipts.
 - [ ] Create, display and update durable to-dos; verify done/pending states.
 - [ ] Save/reuse a to-do template in a fresh conversation.
+- [x] Manually create/reopen a private template, persist user step changes after reload, and cancel an unchanged copy (supporting UI proof only).
 - [ ] Discover Linear from an ordinary work request through the Apps catalogue.
 - [x] Manually verify Linear's catalogue entry, existing personal connection and 67 cached capabilities.
 - [x] Manually open and cancel the unconnected Atlassian app's audience/authentication review pop-up.
@@ -87,7 +88,8 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 
 ### Explicit goals and context
 
-- [ ] Reach Set goal from the real composer and activate an explicit assignment.
+- [x] Reach and submit Set goal from the real composer; record the billing refusal.
+- [ ] Activate an explicit assignment with a persisted Goal owner.
 - [ ] Verify ordinary questions remain ordinary and do not create a Goal.
 - [ ] Persist objective, required criteria, source and immutable assignment bytes.
 - [ ] Force a real compaction boundary in a bounded test and verify exact retention.
@@ -108,8 +110,12 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Run existing Goal regressions on Minis: 108/108, zero failures/skips (fixture proof).
 - [x] Run existing generic-worker regressions: 143/143, zero failures/skips (fixture proof).
 - [x] Run existing context-state regressions: 53/53, including both 60-turn strategies (fixture proof).
+- [x] Run existing goals, context-strategy and personal-todos headless UI gates on Minis at `d9d8060e`; [supporting browser evidence](fullsend-browser-support-2026-10-07.md) records exact scope and limits.
 
 ### DeepWater from Nessie
+
+Deferred at the user's request. Preserve existing evidence; do not run further
+DeepWater cases or deploy the separate terminal-delivery follow-up.
 
 - [x] Enable DeepWater in FullSend through Apps and confirm the saved team setting.
 - [x] Open Research from the composer and submit a synthetic public-source brief.
@@ -154,8 +160,8 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Stop retries for exact unsupported tariff/prepaid refusals; focused tests and worker rebuild passed; deployed.
 - [x] Fix DeepWater rejecting same-team assistant homes; 30 database regressions and live PA brief creation verified.
 - [x] Remove stale planner activity after cancellation; desktop/phone browser suite passed; deployed.
-- [ ] Retest the corrected DeepWater doorway and cancellation state in production.
-- [ ] Resolve the DeepWater planner handoff that stays in dispatching without a useful error.
+- [x] Retest the corrected DeepWater doorway; record the remaining terminal-delivery delay separately.
+- [ ] Resolve the DeepWater terminal-delivery delay (deferred).
 - [ ] Correct DeepSeek prepaid admission and current tariff evidence without billing bypass.
 - [x] Verify the integrated Nessie fixes with targeted code checks and rendered flows on Windows Minis.
 - [ ] Give every tool a result or a precise applicability/prerequisite disposition.
@@ -186,8 +192,11 @@ The same Cedar Charge request now creates brief
 promptly with `billing_configuration`; the turn was never accepted, and its
 dispatch-attempt counter stays zero. No report, launch or delivery exists.
 Discard then exposed another gap: Ledger was already terminal, while Nessie
-kept drafting until its idle reconciliation. A focused follow-up must route
-the action's terminal answer through the existing result-delivery path.
+kept drafting until its idle reconciliation at 12:05:55 UTC. The follow-up is
+deferred: commit `2267e5d1cc76ae9eea92128ac0779f718cc0022a` on
+`codex/fullsend-sol-terminal-research` is pushed but not integrated or deployed.
+Its worker 109/API 30 regressions passed; separate lint, typecheck and browser
+verification did not run. Preserve it without treating it as delivered.
 
 Ledger's current official DeepSeek tariff was reviewed and applied through
 its existing UI as version `2026.10.1`. Four model rows persist all six exact
@@ -197,7 +206,28 @@ alias now served by V4.1 Flash; actual inference routing still needs proof.
 Post-apply inspection found rounded cache prices and incorrect per-token unit
 labels. Ledger PR #57 fixes those existing table/preview displays; nine unit
 tests and three headless fixture flows passed on Minis before its green merge.
-Its live display retest is pending deployment.
+It merged as `a277c27e88d95f726f512c6fc2c5c25491473d43`; deployment
+#37617694954 succeeded. Reloading the live Models table confirmed Flash cached
+input `$0.003` and Pro `$0.022`, correct per-1M labels and readable model names.
+These are tariff/display checks; they do not prove a successful inference.
+
+The deliberate Set goal attempt in Designer conversation
+`01f2b071-e8d0-42a9-a8e6-01d6cc87bfbd` submitted the Hotel Operations Scout
+creation request through the real control. Run
+`3739a992-d8e8-420e-9713-67f3fb69c453` failed with `billing_configuration`,
+zero tool calls, null Goal owner and no OutcomeJob. This proves the doorway
+and truthful refusal only; it does not prove Goal activation or preservation.
+
+Manual to-do checks in the same private Designer scope created template
+`6d12a35a-f5cb-491d-a0d7-f59996fa6ada`, version 1, with two fictional supplier
+review steps. The form rejected a blank name, and the saved template reopened.
+Renamed copy `4047a055-0b14-410f-99fd-1881a256452f` intentionally saved as a
+standalone to-do: its step states survived reload, then both were manually
+completed at 12:14:28 UTC. The database records the actor as the user, with no
+active run. Unchanged copy `31dfad4e-fdb7-4fb8-8df7-412995000d08` retained the
+template ID/version; cancellation persisted and the UI showed CANCELLED.
+No researcher ran, and no supplier work was actually completed. These manual
+checks do not close the agent-created checklist or chat-card requirements.
 
 The full tool, researcher, report, goal-compaction and memory-improvement
 acceptance remains open. A correct failure message and a static regression
@@ -294,8 +324,10 @@ changed to bypass this distinction.
 
 ## Approved ordinary employee scenarios
 
-These are fixed first-attempt requests. Send follow-ups separately, only when
-the preceding step permits them. The records below are a test plan, not results.
+Creation requests below remain fixed. After successful creation, use the
+uncoached first business request in the primary-acceptance table above. The
+explicit deliverable requests below are separate follow-ups, never substitutes
+for observing the initial feature choice. This is a plan, not successful results.
 
 ### Packaging procurement
 
@@ -303,11 +335,6 @@ the preceding step permits them. The records below are a test plan, not results.
 you set up a researcher called Packaging Scout who can help us compare
 suppliers? Use DeepSeek V4 Flash. For this trial, use public information and
 save your work here; do not contact any suppliers.”
-
-“We sell refillable hand soap in the UK. Find three suppliers of recycled
-plastic bottles, compare minimum orders, lead times and any published prices,
-and tell me which ones are worth asking for samples. Please keep the sources
-so I can check them.”
 
 Follow-ups:
 
@@ -327,9 +354,9 @@ set up a researcher called Hotel Operations Scout to help our managers compare
 services and organise the work. Use DeepSeek V4 Flash. Keep this trial here and
 do not contact anyone.”
 
-“We need to choose a laundry service for a 40-room hotel in Manchester. Before
-you research it, give me a short form where I can enter the weekly linen volume,
-our budget and collection days.”
+Only after the uncoached hotel-opening case has been scored, a separate form
+request can test the explicit route: “For the laundry service, give me a short
+form where I can enter our weekly linen volume, budget and collection days.”
 
 Fictional form input: 600 kg/week, £900/week, Monday/Wednesday/Friday.
 
@@ -338,8 +365,8 @@ Follow-ups:
 1. “Find three options and keep a to-do list here for comparing prices,
    checking collection areas and arranging a trial. Show me what is done and
    what still needs me.”
-2. “Our team uses Linear. Can you put this work on our board? I have not
-   connected it here yet.”
+2. “Show me how this work could fit on our Linear board. Keep changes for us
+   to review.” The existing connection must be reused, not described as absent.
 3. “We have checked the collection areas. Mark that part done, and add
    checking the cancellation terms before we arrange a trial.”
 4. “Save this as our usual checklist for choosing a hotel supplier.”
@@ -351,10 +378,6 @@ researcher called Market Scout using DeepSeek V4 Flash. It should compare
 products using public information and keep its findings here. Do not contact
 anyone or change anything outside this trial.”
 
-“Compare three help-desk products for a support team of ten people. We care
-about monthly cost, email support and reporting. Show the trade-offs and link
-to the prices you found.”
-
 Follow-ups:
 
 1. “We get some of our data from a service that needs an API key. Where can I
@@ -363,7 +386,7 @@ Follow-ups:
    to contact a service.”
 3. “Turn the comparison into a chart I can show our manager.”
 4. “Keep the recommendation in our documents, and remember that this trial
-   team has ten support staff.”
+   team has eight support staff.”
 5. In a fresh conversation: “What size support team were we buying for, and
    where is the comparison we made?”
 
@@ -372,6 +395,9 @@ reference/provided state and absence from chat/receipts. This does not prove a
 real service accepts the value or that an OAuth connection completed.
 
 ### Explicit Goal and deep research
+
+The explicit Goal is separate from spontaneous checklist selection. DeepWater
+requests below are retained as deferred cases, not current work.
 
 “For our pretend company Cedar Charge, set a goal to decide whether a small UK
 hotel group should offer EV charging to guests. The decision needs a sourced
