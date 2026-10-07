@@ -739,3 +739,8 @@ Checkpoint setup only reads a claim already committed by canonical predecessor
 admission or Continue. It never repeats a conversation candidate claim after
 early source or owner admission refused it. Rejected Goal-owned and revoked
 checkpoints stay unconsumed while an ordinary new reply may proceed.
+
+When early reply admission acquires existing cloud model pins after the RunContext
+was loaded, it applies the same `pinnedRunCloudModelFields` projection used by
+normal RunContext loading before funding. Persisted pins and the actual provider
+request therefore agree even after the Agent model changes.
