@@ -37,7 +37,8 @@ test('finite decisions retain protected state and settle physical root usage bef
     await input.onUsage?.({ inputTokens: 20, outputTokens: 10 })
     return { q: { type: 'choice', choice: 'yes', probabilities: { yes: 1 } } }
   } }
-  const evaluate = createAdmittedRunDecision(prisma, context, client, { organizationId: 'fixture-org', actorId: 'fixture-actor', runId: 'root' })
+  const evaluate = createAdmittedRunDecision(prisma, context, client,
+    { organizationId: 'fixture-org', actorId: 'fixture-actor', runId: 'root' })
   const input = { state: { result: 'done' }, questions: {
     q: { type: 'choice' as const, instructions: 'Finished?', criteria: { yes: 'Done' } },
   } }
