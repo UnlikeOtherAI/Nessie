@@ -193,7 +193,9 @@ test('owner management does not confer unrelated team connector use', async () =
 })
 
 test('unattended agent uses its bound room scope but no unrelated private scopes', async () => {
-  const scope = await loadMcpRunScopeContext({} as never, {
+  const scope = await loadMcpRunScopeContext({
+    channel: { findMany: async () => [{ id: 'channel-1' }] },
+  } as never, {
     actor: { actorType: 'agent', actorId: 'agent-1' }, tenant: { organizationId: 'org-1',
       teamId: 'ambient-team' }, actionContext: { effectiveUserId: null },
   } as never, { agentKind: 'shared', channelId: 'channel-1' })

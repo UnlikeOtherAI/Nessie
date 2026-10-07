@@ -4,6 +4,7 @@ import {
 } from '@nessie/runtime'
 import { mcpToolPolicyDefault, type AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 import { isCurrentAllowedMcpToolGrant } from './mcp-tool-grant-fingerprint.js'
 import { resolveMcpUserAccess } from './mcp-instances.js'
 
@@ -62,10 +63,18 @@ export const loadMcpRunScopeContext = async (
   entitlementDeps?: ResolveLiveEntitlementsDeps,
 ): Promise<McpRunScopeContext> => {
   const base = buildMcpRunScopeContext(actorContext, runtimeContext)
-  if (!base.effectiveUserId) return { ...base, authorizedOrganization: true,
-    accessibleTeamIds: base.teamId ? [base.teamId] : [],
-    accessibleProjectIds: base.projectId ? [base.projectId] : [],
-    accessibleChannelIds: [base.channelId] }
+  if (!base.effectiveUserId) {
+    const [channels, projects] = await Promise.all([
+      base.teamId ? prisma.channel.findMany({ where: { id: base.channelId, organizationId: actorContext.tenant.organizationId,
+        ...channelInTeamWhere(base.teamId) }, select: { id: true } }) : [],
+      base.teamId && base.projectId ? prisma.project.findMany({ where: { id: base.projectId,
+        organizationId: actorContext.tenant.organizationId, ...projectInTeamWhere(base.teamId) }, select: { id: true } }) : [],
+    ])
+    return { ...base, authorizedOrganization: true,
+      accessibleTeamIds: channels.length > 0 && base.teamId ? [base.teamId] : [],
+      accessibleProjectIds: channels.length > 0 ? projects.map(project => project.id) : [],
+      accessibleChannelIds: channels.map(channel => channel.id) }
+  }
   const organizationId = actorContext.tenant.organizationId
   const entitlements = await resolveLiveEntitlements(prisma, {
     organizationId,
