@@ -51,7 +51,7 @@ was contacted, and no existing draft was changed.
 - Export menu offered **Excel workbook (.xlsx) — every sheet** and **CSV
   (.csv) — one sheet, values as displayed**. Selected the default Excel
   workbook option and clicked **Download**; the modal closed and returned to
-  the sheet. In a follow-up, opened the same sheet in a new browser tab
+  the sheet. In a follow-up, opened the same sheet in a new Chrome tab
   (`816881763`), registered the documented download-event wait before clicking
   **Download**, and waited 30 seconds. The tool returned
   `Timed out after 30000ms waiting for download.`; it did not return a path.
