@@ -956,3 +956,9 @@ shared agent's team audience because it is a publication being copied, rather
 than private learning being widened. Private installs retain their home
 conversation audience. Their recall and memory-service admission still cross
 the ordinary selected-team and source-scope gates.
+
+Autonomous project disclosure revalidation uses the same live bound-project
+predicate as ticket access (`@nessie/db.agentBoundProjectWhere`). A configured
+agent project is not a project-read grant. Only a binding to a current channel
+in the selected team's undeleted project admits that project's context;
+removing, archiving or deleting the binding channel revokes it on the next read.

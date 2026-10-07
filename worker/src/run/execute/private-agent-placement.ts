@@ -1,4 +1,7 @@
-import { privateAgentHomeKey } from '@nessie/schemas'
+import { GenericWorkerAssignmentSchema, privateAgentHomeKey, type RunExecuteJobPayload } from '@nessie/schemas'
+import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { admitDelegationRun } from '../delegation/admission.js'
 
 import type { RunContext } from './types.js'
 
@@ -33,4 +36,39 @@ export const assertPrivateAgentRunPlacement = (context: RunContext): void => {
   if (!isHome && !isOwnTriggerThread) {
     throw new PrivateAgentPlacementError()
   }
+}
+
+/** Generic helpers occupy their admitted parent's channel with an isolated thread, never a new audience. */
+export const assertPrivateAgentExecutionPlacement = async (
+  prisma: PrismaClient, context: RunContext, payload: RunExecuteJobPayload,
+): Promise<void> => {
+  if (context.agent.visibility !== 'private') return
+  const invocationId = context.run.delegationInvocationId
+  const assignment = invocationId
+    ? await prisma.agentDelegation.findUnique({ where: { id: invocationId } }) : null
+  if (!assignment?.workerAssignment) { assertPrivateAgentRunPlacement(context); return }
+  const teamId = selectedTeamIdOf(payload.actorContext.tenant)
+  if (!teamId) throw new PrivateAgentPlacementError()
+  if (!assignment || assignment.kind !== 'temporary' || !assignment.workerAssignment
+    || assignment.targetRunId !== context.run.id || assignment.targetAgentId !== context.agent.id
+    || assignment.organizationId !== context.channel.organizationId || assignment.status === 'cancelled') {
+    throw new PrivateAgentPlacementError()
+  }
+  GenericWorkerAssignmentSchema.parse(assignment.workerAssignment)
+  const physicalScope = { thread: { channel: channelInTeamWhere(teamId) } }
+  const [child, parent] = await Promise.all([
+    prisma.run.findFirst({ where: { id: context.run.id, ...physicalScope },
+      include: { thread: { include: { channel: true } } } }),
+    prisma.run.findFirst({ where: { id: assignment.parentRunId, ...physicalScope }, include: { thread: true } }),
+  ])
+  if (!child || !parent || child.agentId !== context.agent.id || child.threadId !== context.run.threadId
+    || child.delegationInvocationId !== assignment.id || child.delegationRootRunId !== assignment.rootRunId
+    || child.delegationDepth !== assignment.depth || parent.cancelRequestedAt
+    || parent.threadId !== assignment.returnThreadId || parent.threadId === child.threadId
+    || parent.thread.channelId !== child.thread.channelId || child.thread.channelId !== context.channel.id
+    || child.thread.channel.type !== 'dm' || child.thread.channel.visibility !== 'private'
+    || child.thread.channel.organizationId !== assignment.organizationId) {
+    throw new PrivateAgentPlacementError()
+  }
+  if (!await admitDelegationRun(prisma, child.id, payload)) throw new PrivateAgentPlacementError()
 }

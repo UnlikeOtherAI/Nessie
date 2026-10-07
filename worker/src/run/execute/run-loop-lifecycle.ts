@@ -1,3 +1,4 @@
+import { goalWorkSettled } from './goal-loop-disposition.js'
 import type { InvocationRecord } from '@nessie/runtime'
 import { ContextDurabilityError } from './context-state-store.js'
 import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
@@ -38,7 +39,7 @@ export const createRunLoopLifecycle = (
     thinkingRecorder: ThinkingRecorder
   },
 ): Pick<AgenticLoopInput,
-  'checkCancelled' | 'checkPaused' | 'compactContext' | 'callbacks' | 'deliverSteering' | 'reviewCompletion'> => {
+  'checkCancelled' | 'checkPaused' | 'checkWorkSettled' | 'compactContext' | 'callbacks' | 'deliverSteering' | 'reviewCompletion'> => {
   const { normalizeToolName } = input
   let continuationPending = false
   const deliverSteering = createRunSteering(deps, payload, context, {
@@ -47,7 +48,11 @@ export const createRunLoopLifecycle = (
   })
   return {
     ...(deliverSteering ? { deliverSteering } : {}),
+    checkWorkSettled: () => goalWorkSettled(deps.prisma, context),
     reviewCompletion: async (messages, outputText, options) => {
+      if (await goalWorkSettled(deps.prisma, context)) {
+        return { needsFollowUp: false, reason: 'The Goal owner settled this work turn.', invocations: [] }
+      }
       if (context.run.delegationAwaitingResults) return { needsFollowUp: false, reason: 'Waiting for delegated results.', invocations: [] }
       await input.thinkingRecorder.appendStatus('checking_completion')
       const review = await reviewFollowUp(

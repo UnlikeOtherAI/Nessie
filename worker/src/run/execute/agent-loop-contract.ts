@@ -27,6 +27,8 @@ export type RunExecutionAgentLoopInput = {
     drainSignal?: AbortSignal
     /** State from this run's own crash checkpoint, when it is being resumed. */
     resumeState?: LoopResumeState
+    /** Explicit lease takeover of this physical run, with no crash snapshot. */
+    recoverDurableView?: boolean
     executorToolset: ExecutorToolset
     /**
      * D3 identity-tool admission, resolved once at run setup. Empty for every

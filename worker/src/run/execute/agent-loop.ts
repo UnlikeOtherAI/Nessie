@@ -323,7 +323,8 @@ export const runExecutionAgentLoop = async (
     if (input.executorToolset.handledNames.has(toolName)) {
       return executeExecutorTool(toolName, args, toolCallId, authorization.toolActorContext, boundedSignal, expiresBy)
     }
-    return builtinToolExecutor.executeAuthorized(toolName, args, toolCallId, authorization)
+    return builtinToolExecutor.executeAuthorized(toolName, args, toolCallId, authorization,
+      { signal: boundedSignal, expiresBy })
     })
   }
   // Meta's tool protocol is namespaced and its models call `default.<tool>` for
@@ -374,6 +375,7 @@ export const runExecutionAgentLoop = async (
     runId: context.run.id,
   }, mainDispatch)
 
+  const recoveredMessages = input.recoverDurableView ? await workingContext.restore() : null
   const retainedEffects = retainRunToolEvidence(deps, context, effects)
   // A pressed card button's prepared call runs before the model is asked anything.
   const loopResult = await runAgenticLoop({
@@ -392,7 +394,8 @@ export const runExecutionAgentLoop = async (
       }
       : {}),
     contextPlan,
-    contextController: { prepare: workingContext.prepare, maintain: (messages, targetTokens) =>
+    contextController: { prepare: workingContext.prepare, captureTerminal: workingContext.captureTerminal,
+      maintain: (messages, targetTokens) =>
       workingContext.maintain(messages, targetTokens, async prompt => {
         const result = await input.inference.runUtility([{ role: 'user', content: prompt }], [])
         input.invocationSink.push(...result.invocations)
@@ -414,7 +417,7 @@ export const runExecutionAgentLoop = async (
       thinkingRecorder: input.thinkingRecorder, normalizeToolName,
     }),
     executeTool: retainedEffects.executeTool,
-    initialMessages: input.initialMessages,
+    initialMessages: recoveredMessages ?? input.initialMessages,
     invocationSink: input.invocationSink,
     ...(retainedEffects.prepareTool ? { prepareTool: retainedEffects.prepareTool } : {}),
     // The run's tool images are read in only here, per call, from references.

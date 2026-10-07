@@ -240,6 +240,15 @@ without multiplying duplicate receipt references on each condensed group.
 Reusing archived bytes merges complete distinct authority receipts. A later
 receipt with the same source ID cannot replace an earlier version or weaken its
 live access dependencies; every retained receipt is revalidated on retrieval.
+Conversation admission also records each turn's own receipt beside the complete
+run accumulator. Redaction and image transformations preserve that private adapter
+metadata. A carried original task therefore depends on its exact message lineage,
+not on another prompt component's private agent instructions. Delegation selects
+only the receipts of carried blocks, resolving exact span dependencies transitively;
+generated working material retains its full admitted dependencies. Access checks
+and live source-version validation apply unchanged to every selected receipt.
+An unresolved dependency leaf or cyclic span lineage fails closed before inherited
+blocks or evidence can be admitted; absence never becomes an empty access basis.
 
 The database acceptance gate exercises the existing canonical Agent record writer
 and reader, then the actual `run.execute` queue admission trigger: an Agent mode
@@ -254,6 +263,15 @@ manifests and changed scope fail closed. A technical root marker alone never
 exposes sibling runs, and inline worker keys do not inherit the parent's archive
 directory. Every returned archive still passes its own current source/hash gate.
 
+A reclaimed running physical turn without a crash snapshot restores its own
+validated durable working view through the explicit executor takeover path.
+Rebuilt prompts cannot replace admitted history; an ordinary transcript mismatch
+still fails closed. Canonical tool-effect claims continue to answer repeated
+call identities. Every normal terminal boundary saves the closed interaction
+view and meaningful final assistant work before pause or completion, without
+utility inference. Calls awaiting approval or not dispatched remain in their
+separate prepared-action/effect state; they never become invented tool results.
+
 ## Existing-path integration gate
 
 `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:context-integration --filter=@nessie/worker --concurrency=2`
@@ -262,3 +280,43 @@ outcome-team and ticket-work database journeys against the shared context engine
 Use an isolated migrated database and the deterministic encryption fixture values
 from the CI test environment, as required by the testing standard. A focused
 manifest pass does not replace these existing-runner integration checks.
+
+When the Goal owner advances its effective specification, a new physical manifest
+carries the original assignment and the current effective amendment only. Older
+Goal-specific protected revisions remain immutable in the owner's admitted
+revision archive and their previous physical manifests, outside the new prompt.
+Ordinary human steering amendments and source-derived working evidence retain
+their existing selection and live source gates.
+
+Intermediate Goal revisions are also retained in the current physical run's
+existing evidence archive. Their receipts bind the exact owner, revision, byte
+hash and frozen source lineage; every expansion calls the canonical owner/source
+reader with the current actor. These copies never enter the active working view
+or its source accumulator. Revoking an obsolete amendment denies its retrieval
+without reintroducing it into the original/current provider projection.
+Active Goal blocks use the same exact per-revision receipts, independently of
+agent instruction and working-output dependencies. Attached instructions keep
+their own frozen source checks; a task's source receipt cannot acquire unrelated
+private prompt dependencies merely by sharing a run accumulator.
+Frozen instruction attachments deduplicate complete receipt identities rather
+than source ID alone; distinct immutable hashes and access dependencies with
+the same source ID remain individually traceable and revalidated.
+
+An explicit work-owner disposition also ends the current physical loop through
+its existing terminal capture. The loop checks before maintenance/provider work
+and after closed tool batches; this exit preserves completed work without
+inventing a cancellation, pause or budget exhaustion. The owner lifecycle
+suppresses further completion-review inference once that work is settled.
+For queued ordered tools, a strong owner-state probe refuses remaining effects
+with an explicit undispatched-work notice. Read failures fail closed. Already
+admitted parallel effects retain their measured or uncertain liabilities; this
+probe does not pretend to undo an effect already in flight.
+
+Terminal capture is a separate operation on the existing admitted view. It
+retains that physical turn's pinned protected blocks after an owner amendment
+and appends only the already-closed work. Canonical per-revision archive readers
+revalidate the exact older sources; no current specification is injected into
+the older view. Normal preparation and every provider admission still require
+the live effective revision, and successors reconcile into a new manifest.
+A stop before first preparation uses the same canonical initial-input admission
+without provider work; there is no prior manifest to replace in that case.

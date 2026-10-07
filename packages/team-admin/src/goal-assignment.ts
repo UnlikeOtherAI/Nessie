@@ -46,7 +46,7 @@ export const requireGoalOwner = async (prisma: PrismaClient, context: Authorized
 
 /** Frozen admitted wording, never reconstructed from a summary or a live mutable source. */
 export const loadGoalAssignment = async (prisma: PrismaClient, context: AuthorizedActionContext,
-  owner: GoalOwner, expectedRevision?: number) => {
+  owner: GoalOwner, expectedRevision?: number, sourceRevision?: number) => {
   const { row, viewer, threadId, agentId } = await requireGoalOwner(prisma, context, owner)
   const metadata = parseGoalMetadata(row.goalMetadata)
   if (!metadata) throw new OutcomeJobError('GOAL_NOT_FOUND', 'This work has no explicit goal', 404)
@@ -56,6 +56,7 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
   }
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: threadId }, select: { channelId: true } })
   const admittedBlocks = []
+  const archivedBlocks = []
   for (const frozen of metadata.revisions) {
     if (goalHash(frozen.bytes) !== frozen.sha256) {
       throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'The admitted assignment hash does not match', 409)
@@ -69,6 +70,12 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
       throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'Criteria do not match the exact admitted bytes', 409)
     }
     const lineage = frozen.sourceLineage
+    const block = { revision: frozen.revision, bytes: frozen.bytes, sha256: frozen.sha256, sourceLineage: lineage }
+    if (sourceRevision !== undefined ? frozen.revision !== sourceRevision
+      : frozen.revision !== metadata.revisions[0]!.revision && frozen.revision !== revision.revision) {
+      archivedBlocks.push(block)
+      continue // Historical bytes remain durable; retrieval must revalidate their own source grants.
+    }
     const sourceMessage = await prisma.message.findFirst({ where: { id: lineage.sourceMessageId,
       deletedAt: null }, select: { id: true } })
     if (!sourceMessage) {
@@ -91,17 +98,27 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
         channelId: thread.channelId, messageId: lineage.sourceMessageId,
       })) throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'Assignment source access was revoked', 403)
     }
-    admittedBlocks.push({ revision: frozen.revision, bytes: frozen.bytes, sha256: frozen.sha256,
-      sourceLineage: lineage })
+    admittedBlocks.push(block)
   }
-  // Preserve the original exact block and every authorized amendment in order.
-  // The effective specification is separate; a later amendment has precedence.
+  // Keep the exact original and current full effective specification active.
+  // Intermediate revisions retain exact bytes/lineage outside the provider projection.
   const bytes = admittedBlocks.map((block) => block.bytes).join('\n\n')
-  return { owner, revision: revision.revision, bytes, sha256: goalHash(bytes), admittedBlocks,
+  return { owner, revision: revision.revision, bytes, sha256: goalHash(bytes), admittedBlocks, archivedBlocks,
     sourceMessageId: revision.sourceLineage.sourceMessageId, sourceRunId: revision.sourceLineage.sourceRunId,
     sourceLineage: revision.sourceLineage, budgetRootRunId: metadata.budgetRootRunId,
     criteria: revision.spec.criteria, effectiveSpec: revision.spec }
 
+}
+
+/** Historical expansion uses the same owner and exact revision source gate as active admission. */
+export const loadArchivedGoalRevision = async (prisma: PrismaClient, context: AuthorizedActionContext,
+  owner: GoalOwner, revision: number, expectedHash: string) => {
+  const assignment = await loadGoalAssignment(prisma, context, owner, undefined, revision)
+  const block = assignment.admittedBlocks.find(item => item.revision === revision)
+  if (!block) throw new OutcomeJobError('GOAL_NOT_FOUND', 'Archived assignment revision is unavailable', 404)
+  if (block.sha256 !== expectedHash) throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT',
+    'Archived assignment does not match its admitted evidence', 409)
+  return block
 }
 
 /** Called only at explicit creation/amendment. Persist the exact admitted source once. */
@@ -140,12 +157,12 @@ export const captureGoalAdmission = async (prisma: PrismaClient, rootRunId: stri
 }
 
 /** Read-only child lookup through the existing durable delegation; never grants owner controls. */
-export const loadInheritedGoalAssignment = async (prisma: PrismaClient, context: AuthorizedActionContext,
-  childRunId: string, expectedRevision?: number) => {
+const inheritedGoalReader = async (prisma: PrismaClient, context: AuthorizedActionContext,
+  childRunId: string, archival = false) => {
   const child = await prisma.run.findUniqueOrThrow({ where: { id: childRunId } })
   const delegation = await prisma.agentDelegation.findFirst({ where: {
     organizationId: context.tenant.organizationId, targetAgentId: child.agentId,
-    status: { in: ['queued', 'working', 'awaiting_input'] },
+    ...(archival ? {} : { status: { in: ['queued', 'working', 'awaiting_input'] } }),
     OR: [{ targetRunId: child.id }, { invocationRuns: { some: { id: child.id } } }],
   }, include: { parentRun: true } })
   const source = delegation ? AuthorizedActionContextSchema.parse(delegation.actorContext) : null
@@ -177,5 +194,18 @@ export const loadInheritedGoalAssignment = async (prisma: PrismaClient, context:
   // Use the caller's fresh identity material. A stored admission cannot resurrect a revoked session.
   const reader = { ...admitted, actionContext: { ...admitted.actionContext,
     uoaIdentity: context.actionContext.uoaIdentity } }
+  return { reader, owner }
+}
+
+export const loadInheritedGoalAssignment = async (prisma: PrismaClient, context: AuthorizedActionContext,
+  childRunId: string, expectedRevision?: number) => {
+  const { reader, owner } = await inheritedGoalReader(prisma, context, childRunId)
   return loadGoalAssignment(prisma, reader, owner, expectedRevision)
+}
+
+/** Historical child reads retain the same persisted delegation and fresh caller authority. */
+export const loadInheritedArchivedGoalRevision = async (prisma: PrismaClient, context: AuthorizedActionContext,
+  childRunId: string, revision: number, expectedHash: string) => {
+  const { reader, owner } = await inheritedGoalReader(prisma, context, childRunId, true)
+  return loadArchivedGoalRevision(prisma, reader, owner, revision, expectedHash)
 }

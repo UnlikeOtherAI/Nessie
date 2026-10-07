@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, projectInTeamWhere } from '@nessie/db'
 import {
   resolveDisclosureViewer,
   resolveGrantedDisclosureScopeKeys,
@@ -35,6 +35,7 @@ const buildPrisma = (
     organizationMember: {
       findFirst: async () => options.liveMembership === false ? null : { id: 'membership-1' },
     },
+    project: { findMany: async () => [] },
     projectMember: {
       findMany: async () => [{ projectId: 'project-1' }],
     },
@@ -499,4 +500,26 @@ test('a partial private-lineage backfill cannot authorize an uncovered private b
   })
 
   assert.deepEqual([...granted], [])
+})
+
+
+test('autonomous disclosure uses live bound projects, never the configured project as a grant', async () => {
+  let live = true
+  let query: unknown
+  const { prisma } = buildPrisma([])
+  prisma.agent.findFirst = (async () => ({ id: 'agent-1', teamId: 'team-1',
+    projectId: 'unbound-project', bindings: [] })) as typeof prisma.agent.findFirst
+  prisma.project.findMany = (async (args: unknown) => {
+    query = args
+    return live ? [{ id: 'bound-project' }] : []
+  }) as typeof prisma.project.findMany
+  const viewer = await resolveDisclosureViewer(prisma, 'org-1', null, { agentId: 'agent-1', teamId: 'team-1' })
+  assert.equal(viewerSatisfiesBasis([{ scopeType: 'project', scopeId: 'bound-project' }], viewer), true)
+  assert.equal(viewerSatisfiesBasis([{ scopeType: 'project', scopeId: 'unbound-project' }], viewer), false)
+  assert.deepEqual(query, { where: { organizationId: 'org-1', deletedAt: null,
+    channels: { some: { deletedAt: null, archivedAt: null, agentBindings: { some: { agentId: 'agent-1' } } } },
+    AND: [projectInTeamWhere('team-1')] }, select: { id: true } })
+  live = false
+  const revoked = await resolveDisclosureViewer(prisma, 'org-1', null, { agentId: 'agent-1', teamId: 'team-1' })
+  assert.equal(viewerSatisfiesBasis([{ scopeType: 'project', scopeId: 'bound-project' }], revoked), false)
 })
