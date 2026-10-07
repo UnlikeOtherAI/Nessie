@@ -160,20 +160,9 @@ export const runDelegate = async (
 
   const mcpExposedNames = new Set(ctx.mcpToolset.entries.map((entry) => entry.exposedName))
 
-  const loopResult = await runAgenticLoop({
-    budget: DELEGATE_BUDGET,
-    ...(ctx.workerContext ? { contextController: ctx.workerContext.controller,
-      ...(ctx.workerContext.resume ? { resume: ctx.workerContext.resume } : {}) } : {}),
-    checkCancelled: async () => signal.aborted,
-    callbacks: {
-      onIterationStart: async () => undefined,
-      onToolCallStart: async (toolName, toolArgs) => { await ctx.onToolStep?.(toolName, toolArgs) },
-      onToolCallEnd: async () => undefined,
-      onTextDelta: async () => undefined,
-      onBudgetExhausted: async () => undefined,
-      ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
-    },
-    executeTool: async (toolName, toolArgs, toolCallId) => {
+  const executeWorkerTool = async (
+    toolName: string, toolArgs: Record<string, unknown>, toolCallId: string,
+  ): Promise<AgenticToolResult> => {
       signal.throwIfAborted()
       if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
         inputSummary: summarizeToolInput(toolArgs),
@@ -228,12 +217,12 @@ export const runDelegate = async (
       }
       if (mcpExposedNames.has(toolName)) {
         const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId)
-        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
+        return dispatch()
       }
       if (ctx.executorToolset?.handledNames.has(canonical.name) && ctx.executeExecutorTool) {
         const dispatch = () => ctx.executeExecutorTool!(canonical.name, canonical.args,
           toolCallId, authorization.toolActorContext)
-        return ctx.wrapToolCall ? ctx.wrapToolCall(canonical.name, canonical.args, dispatch) : dispatch()
+        return dispatch()
       }
       if (ctx.builtinNames.has(toolName)) {
         const dispatch = () => ctx.executeBuiltinTool(
@@ -244,23 +233,44 @@ export const runDelegate = async (
           authorization.gmailDraftSendApproved,
           authorization.gmailDraftSendStandingAuthorized,
         )
-        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
+        return dispatch()
       }
       return {
         inputSummary: summarizeToolInput(toolArgs),
         output: `Sub-agent attempted to call a tool not in its toolset: ${toolName}`,
         success: false,
       }
+  }
+
+  const loopResult = await runAgenticLoop({
+    budget: DELEGATE_BUDGET,
+    ...(ctx.workerContext ? { contextController: ctx.workerContext.controller,
+      invocationSink: ctx.workerContext.invocationSink,
+      ...(ctx.workerContext.resume ? { resume: ctx.workerContext.resume } : {}) } : {}),
+    checkCancelled: async () => signal.aborted,
+    callbacks: {
+      onIterationStart: async () => undefined,
+      onToolCallStart: async (toolName, toolArgs) => { await ctx.onToolStep?.(toolName, toolArgs) },
+      onToolCallEnd: async () => undefined,
+      onTextDelta: async () => undefined,
+      onBudgetExhausted: async () => undefined,
+      ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
+    },
+    executeTool: async (toolName, toolArgs, toolCallId) => {
+      const dispatch = () => executeWorkerTool(toolName, toolArgs, toolCallId)
+      const result = ctx.wrapToolCall ? await ctx.wrapToolCall(toolName, toolArgs, dispatch) : await dispatch()
+      await ctx.workerContext?.retainResult(toolCallId, result)
+      return result
     },
     initialMessages: buildInitialMessages(task, hint),
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
       contextWindowTokens: ctx.contextWindowTokens,
       toolSchemaTokens: schemaTokens }),
     getToolSnapshot: () => ctx.catalog.snapshot(),
-    runInference: (messages, captured, _options, snapshot) => {
+    runInference: async (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()
       return ctx.runInference(
-        messages,
+        await ctx.workerContext?.admitProviderContext(messages) ?? messages,
         (snapshot ?? ctx.catalog.snapshot()).descriptors,
         {
           signal,
