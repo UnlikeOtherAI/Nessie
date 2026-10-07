@@ -92,4 +92,29 @@ All approval, card, access and checkpoint continuations share
 `packages/team-admin/src/run-resume-core.ts`. API callers and worker capability
 extension use that same checkpoint claim and live browser transfer; there is no
 API-only implementation or second worker resumer. The shared core carries exact
-subscription/local pins and the root technical allowance to the continuation.
+subscription/local pins, admitted context strategy/revision and the root technical
+allowance to the continuation. A Goal waiting on the exact helper dependency may
+resume its coordinator for an awaiting-input `needs_capability` receipt; this
+receipt never completes the Goal or expands authorization.
+Goal Resume claims completed helper runs only when they retain an unconsumed
+`paused` checkpoint and the exact root binding. It uses the same source disclosure
+gate and continuation core; question, approval and login waits remain parked.
+The previous receipt is retained in the continuation event before clearing the
+active assignment receipt for the next physical run.
+
+Main, utility and task-worker inference reserve from the same admitted root
+technical allowance. Inline worker tool dispatch reserves there before effects.
+Missing root admission fails before provider dispatch; it is never an unbounded
+fallback. Customer credits remain under UOA and the existing billing meter.
+Multimodal calls reserve the verified exact model context capacity as conservative
+input liability. Unknown capacity, or utility images without that utility model's
+capacity, fail before dispatch; encoded image bytes never substitute for a bound.
+Confirmed technical usage counts uncached input, cache reads, cache writes and
+output exactly once; cached usage is not refunded as unused input liability.
+
+The agent Activity page links to the existing Sub-agents job view. Its shared
+assignment rows show generic tasks and their receipt state, including partial
+and needs_capability. Same-principal tasks do not create an agent node or a
+self-edge; their exact run opens through the existing Run details dialog. The
+authenticated activity socket invalidates entitled job snapshots on run changes;
+the old five-second job poller is removed.

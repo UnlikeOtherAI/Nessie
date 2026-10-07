@@ -111,6 +111,12 @@ const client = {
         { invocationId: id(62), agentId: id(7), coordinatorAgentId: id(2), runId: id(52), status: 'failed' },
         { invocationId: id(63), agentId: id(2), coordinatorAgentId: id(1), runId: id(53), status: 'completed' },
         { invocationId: id(64), agentId: id(2), coordinatorAgentId: id(1), runId: id(54), status: 'awaiting_input' },
+        { invocationId: id(66), agentId: id(1), coordinatorAgentId: id(1), runId: id(55), status: 'completed',
+          worker: { executionIdentity: 'same_principal', task: 'Vyplň schválený formulář a vrať přesné hodnoty.',
+            resultState: 'partial' } },
+        { invocationId: id(67), agentId: id(1), coordinatorAgentId: id(1), runId: id(56), status: 'awaiting_input',
+          worker: { executionIdentity: 'same_principal', task: 'Continue the same permitted session after discovery expands.',
+            resultState: 'needs_capability' } },
         { invocationId: id(65), agentId: id(4), coordinatorAgentId: id(3), runId: null, status: 'queued' },
       ],
     })

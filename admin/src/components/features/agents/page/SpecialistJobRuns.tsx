@@ -50,13 +50,19 @@ export const SpecialistJobRuns = ({ graph, refresh }: { graph: AgentSpecialistGr
         return <li key={assignment.invocationId} data-testid="specialist-assignment"
           className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
           <div className="grid gap-1">
-            <span>{coordinator.name} → {node.name}{node.temporary ? ` · ${t('temporary')}` : ''}</span>
-            <span className="text-xs text-[color:var(--tx2)]">{t('assignment', { number: index + 1 })}</span>
+            <span>
+              {assignment.worker ? coordinator.name : `${coordinator.name} → ${node.name}`}
+              {assignment.worker || node.temporary ? ` · ${t('temporary')}` : ''}
+            </span>
+            <span className="text-xs text-[color:var(--tx2)]">
+              {assignment.worker?.task ?? t('assignment', { number: index + 1 })}
+            </span>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-[color:var(--tx2)]">
-              {DELEGATION_STATES.includes(assignment.status)
-                ? t(`jobStatus.${assignment.status}`) : runStatusSentence(assignment.status).sentence}
+              {assignment.worker?.resultState ? t(`workerOutcome.${assignment.worker.resultState}`)
+                : DELEGATION_STATES.includes(assignment.status)
+                  ? t(`jobStatus.${assignment.status}`) : runStatusSentence(assignment.status).sentence}
             </span>
             {assignment.runId ? (
               <button type="button" className="admin-button admin-button-secondary admin-button-compact"

@@ -1,6 +1,6 @@
 import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
-import { reserveGoalInference, settleGoalInference } from '@nessie/team-admin'
+import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
 import {
   attributionFromActorContext,
   EMPTY_TOOL_CATALOG_SNAPSHOT,
@@ -354,15 +354,22 @@ export const createRunInference = (
     args[0] = await protectedContext.admitProviderContext?.(args[0]) ?? args[0]
     await protectedContext.assertContextSources?.()
     args[6]?.throwIfAborted()
-    const rootRunId = context.run.goalBudgetRootRunId
+    const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
     const reservationId = randomUUID()
     const startedAt = Date.now()
     let reserved = false
     if (rootRunId) {
-      // UTF-8 bytes conservatively cover text/schema tokenization; images and
-      // protocol framing remain explicit input liability, not a monetary claim.
-      const inputTokens = new TextEncoder().encode(JSON.stringify({ messages: args[0], tools: args[1] })).length + 4096
-      const reservation = await reserveGoalInference(deps.prisma, {
+      const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
+      const inputCapacity = options.local?.binding.numCtx ?? context.run.modelContextWindowTokens
+      if (hasImages && (!inputCapacity || !Number.isSafeInteger(inputCapacity) || inputCapacity <= 0
+        || (!options.local && args[2].model !== workerModelSnapshot.model))) {
+        throw new Error('This multimodal call has no verified input capacity for its exact model.')
+      }
+      // Image encoding/URL length cannot bound visual tokens. Admit the entire
+      // verified window as input liability; text uses conservative UTF-8 bytes.
+      const inputTokens = hasImages ? inputCapacity! :
+        new TextEncoder().encode(JSON.stringify({ messages: args[0], tools: args[1] })).length + 4096
+      const reservation = await reserveRootInference(deps.prisma, {
         rootRunId, invocationId: reservationId, inputTokens,
         maxOutputTokens: args[5] ?? 16_384,
         child: utilityOptions?.child || Boolean(context.run.delegationInvocationId),
@@ -392,10 +399,11 @@ export const createRunInference = (
         const usage = result.invocations.map((invocation) => invocation.usage)
         const complete = usage.length > 0 && usage.every((entry) =>
           typeof entry.inputTokens === 'number' && typeof entry.outputTokens === 'number')
-        await settleGoalInference(deps.prisma, { rootRunId, invocationId: reservationId,
+        await settleRootInference(deps.prisma, { rootRunId, invocationId: reservationId,
           status: complete ? 'confirmed' : 'unknown',
           ...(complete ? {
-            inputTokens: usage.reduce((sum, entry) => sum + (entry.inputTokens ?? 0), 0),
+            inputTokens: usage.reduce((sum, entry) => sum + (entry.inputTokens ?? 0)
+              + (entry.cacheReadTokens ?? 0) + (entry.cacheWriteTokens ?? 0), 0),
             outputTokens: usage.reduce((sum, entry) => sum + (entry.outputTokens ?? 0), 0),
             activeMs: Date.now() - startedAt,
           } : {}),
@@ -403,7 +411,7 @@ export const createRunInference = (
       }
       return result
     } catch (error) {
-      if (rootRunId && reserved) await settleGoalInference(deps.prisma, {
+      if (rootRunId && reserved) await settleRootInference(deps.prisma, {
         rootRunId, invocationId: reservationId, status: 'unknown',
       })
       throw error
