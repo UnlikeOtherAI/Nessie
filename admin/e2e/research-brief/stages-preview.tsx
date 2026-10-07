@@ -23,7 +23,9 @@ export const ResearchStagesPreview = ({ state }: { state: string }) => {
     id: IDS[position]!,
     label,
     state: state === 'overlap' && position >= 2 ? 'active'
-      : completed || position < index ? 'completed' : position === index ? stopped ? 'stopped' : 'active' : 'pending',
+      : completed || position < index ? 'completed' : position === index ? stopped ? 'failed' : 'active' : 'pending',
+    stateLabel: state === 'overlap' && position >= 2 ? 'In progress'
+      : completed || position < index ? 'Completed' : position === index ? stopped ? 'Stopped' : 'In progress' : 'Not started',
     action: (position === 2 && (index > 2 || completed) && state !== 'overlap') || (position === 3 && completed) ? (
       <button
         className="admin-button admin-button-secondary admin-button-compact min-h-11"
