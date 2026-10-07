@@ -328,6 +328,7 @@ test('unrestricted saved completion refreshes final bytes after an earlier edit 
       controller().handleDocumentFrame('stream.document.delta', { content: 'Ready', offset: 0, seq: 1, sessionId })
       controller().handleDocumentFrame('stream.document.done', { chars: finalText.length, pageId: 'page-1',
         published: true, sessionId, spaceId: 'space-1', versionNumber: 2 })
+      assert.notEqual(controller().documentStore.read(sessionId)?.status, 'saved', 'final bytes have not been read yet')
       release?.({ ...detail, markdown: 'nothing ready yet', offset: 17 })
       await settle()
       await settle()
