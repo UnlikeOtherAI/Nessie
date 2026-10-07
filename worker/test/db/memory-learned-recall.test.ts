@@ -419,7 +419,13 @@ runDatabaseTest('admission sends each memory\'s scope keys and a preference\'s c
       assert.equal(admit.binding?.subject, subjectOf(s.ceoId))
       assert.equal(admit.binding?.teamId, s.a.uoaTeamId)
       assert.match(String(admit.binding?.grantId), /^learn\./u)
-      assert.ok(remember.requests.some((request) => request.endpoint === 'fence' && request.body.reviewId === admit.body.reviewId))
+      const fence = remember.requests.find((request) => request.endpoint === 'fence'
+        && request.body.reviewId === admit.body.reviewId)
+      assert.ok(fence)
+      assert.equal(fence.maintenance?.teamId, s.a.uoaTeamId)
+      assert.equal(fence.maintenance?.organizationId, admit.binding?.organizationId)
+      assert.deepEqual(fence.body.cohort, admit.body.cohort)
+      assert.deepEqual(fence.body.window, admit.body.window)
       assert.equal(thought.metadata['remember_admission'], 'admitted')
       assert.equal(typeof thought.metadata['remember_revision_id'], 'string')
     }

@@ -234,6 +234,14 @@ test('editing saves a draft revision of the version the person read; the agent k
   assert.equal(response.statusCode, 200, response.body)
   assert.equal(response.json().data.state, 'draft')
   assert.deepEqual(stub.requests.map((request) => request.endpoint).slice(-3), ['materialise', 'fence', 'admit'])
+  const fence = stub.requests.at(-2)!
+  const admit = stub.requests.at(-1)!
+  assert.equal(fence.maintenance?.teamId, EXT_A, 'maintenance signs the original external team, not local teamA')
+  assert.deepEqual(fence.body.cohort, memories.entry.cohort)
+  assert.deepEqual(admit.body.cohort, memories.entry.cohort)
+  assert.deepEqual((admit.body.proposal as { evidence: unknown }).evidence, memories.entry.evidence)
+  assert.equal(fence.body.reviewId, admit.body.reviewId)
+  assert.deepEqual(fence.body.window, admit.body.window)
   const draft = stub.revisions.at(-1)!
   assert.deepEqual([draft.markdown, draft.state, draft.parentRevisionId], ['Prefers answers as short tables.', 'candidate', memories.entry.revisionId])
   const decision = stub.callbacks.at(-1)!.decision!
