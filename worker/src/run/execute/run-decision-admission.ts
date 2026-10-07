@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto'
-import type { DecisionModelClient, LedgerAttribution, RunDecisionEvaluator } from '@nessie/runtime'
+import { serializeDecisionRequest, type DecisionModelClient, type LedgerAttribution,
+  type RunDecisionEvaluator } from '@nessie/runtime'
 import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import type { RunContext } from './types.js'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { coverGeneratedUtilityInput } from './provenanced-provider-input.js'
+import { retainContextEvidence } from './context-state-store.js'
+import { currentContextSourceReceipt } from './context-source-authority.js'
+import { startCancellationPoll } from './document-cancel-poll.js'
 
 /** The finite classifier protocol spends the same root allowance as generative calls. */
 export const createAdmittedRunDecision = (
@@ -15,7 +19,8 @@ export const createAdmittedRunDecision = (
   await context.assertContextSources?.()
   const state = { ...input.state, protectedRunContext: messages }
   const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length
-  const inputTokens = encode({ model: 'typesafe-ai/jev', state, questions: input.questions }) + 4096
+  const body = serializeDecisionRequest('typesafe-ai/jev', state, input.questions)
+  const inputTokens = new TextEncoder().encode(body).length + 4096
   // Each admitted criterion yields one finite numeric probability and a choice.
   // UTF8 keys plus generous numeric/protocol framing bound the complete response.
   const maxOutputTokens = 4096 + Object.entries(input.questions).reduce((total, [id, question]) =>
@@ -33,8 +38,18 @@ export const createAdmittedRunDecision = (
   }
   const startedAt = Date.now()
   let confirmed = false
+  const cancellation = new AbortController()
+  const poll = startCancellationPoll({ always: true, documentStream: undefined, prisma,
+    runId: context.run.id, onCancelled: () => cancellation.abort(new Error('Run cancelled')) })
   try {
-    const result = await client.evaluate({ ...input, state,
+    const result = await client.evaluate({ ...input, state, signal: cancellation.signal,
+      onBeforeRequest: async (wire) => {
+        if (wire.body !== body) throw new Error('The finite decision request changed after admission.')
+        await context.assertContextSources?.()
+        return retainContextEvidence({ prisma, runId: context.run.id,
+          payload: { kind: 'provider_request', protocol: 'jev_evaluate', ...wire },
+          sourceReceipts: [currentContextSourceReceipt(context)] })
+      },
       timeoutMs: Math.min(input.timeoutMs ?? 10_000, reservation.maxActiveMs),
       usage: { ...attribution, systemComponent: 'run-decisions' },
       onUsage: async (usage) => {
@@ -48,5 +63,5 @@ export const createAdmittedRunDecision = (
   } catch (error) {
     if (!confirmed) await settleRootInference(prisma, { rootRunId, invocationId, status: 'unknown' })
     throw error
-  }
+  } finally { poll.stop() }
 }
