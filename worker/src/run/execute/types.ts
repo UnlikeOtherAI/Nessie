@@ -84,6 +84,7 @@ export type ExecutionDependencies = {
 
 export type RunContext = {
   assertContextSources?: () => Promise<void>
+  admitProviderContext?: (messages: import('@nessie/runtime').ProviderMessage[]) => Promise<import('@nessie/runtime').ProviderMessage[]>
   workerModelSnapshot?: import("@nessie/schemas").WorkerModelSnapshot
   agent: {
     agentKind: 'personal_assistant' | 'shared'
