@@ -86,7 +86,9 @@ runDatabaseTest('a private named specialist can branch temporary work and cancel
     assert.equal(temporary.depth, 2)
     const generic = await f.childContext(temporary)
     assert.equal(generic.runContext!.workerAssignment!.model.model, 'economical-specialist')
-    const queued = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `specialist-assignment:${temporary.id}` } })
+    const queued = await prisma.queueJob.findFirstOrThrow({
+      where: { idempotencyKey: `specialist-assignment:${temporary.id}` },
+    })
     const payload = RunExecuteJobPayloadSchema.parse(queued.payload)
     await assertPrivateAgentExecutionPlacement(prisma, generic.runContext!, payload)
     const otherThread = await prisma.thread.create({ data: { channelId: f.team.channelId } })
