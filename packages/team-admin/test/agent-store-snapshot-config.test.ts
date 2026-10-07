@@ -14,6 +14,7 @@ const config = (): AgentSnapshotConfig => ({
   apps: [{ catalogueKey: 'linear', name: 'Linear', toolIds: ['search_issues', 'create_issue'] }],
   avatarBackgroundColor: 'teal',
   effort: 'medium',
+  contextStrategy: 'standard',
   grants: ['mailbox', 'cloud_browser'],
   model: { displayName: 'DeepSeek V4 Flash', model: 'deepseek-v4-flash', provider: 'deepseek', tierLevel: 2 },
   todosEnabled: true,
@@ -30,6 +31,14 @@ test('a config with exactly the plan\'s shape parses unchanged', () => {
   assert.deepEqual(AgentSnapshotConfigSchema.parse(config()), config())
   const bare = { ...config(), apps: [], grants: [], model: null, tools: [], voiceName: null, avatarBackgroundColor: null }
   assert.deepEqual(AgentSnapshotConfigSchema.parse(bare), bare)
+})
+
+test('published context strategy remains explicit and older versions default to Standard', () => {
+  const managed = { ...config(), contextStrategy: 'agent_managed' as const }
+  assert.deepEqual(AgentSnapshotConfigSchema.parse(managed), managed)
+  const { contextStrategy: _omitted, ...older } = config()
+  assert.deepEqual(AgentSnapshotConfigSchema.parse(older), config())
+  refuses({ ...config(), contextStrategy: 'unrecognized' }, 'an unknown context strategy')
 })
 
 test('a field for a person, an organisation, a credential or a registry id is a schema error at every level', () => {
