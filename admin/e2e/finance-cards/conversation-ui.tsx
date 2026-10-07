@@ -28,7 +28,7 @@ const baseCard: AgentCardPresenter = {
     { key: 'cancel', label: 'Cancel', style: 'secondary', submits: false }],
   agentId: agent.id, agentName: 'Hotel Researcher', blocks: [], browserLogin: null, cardId: laundryCard,
   expiresAt: null, messageId: laundryRoot, resolution: null, service: null, status: 'open',
-  subtitle: null, threadId: channel.defaultThreadId, title: 'Laundry requirements', waitingFor: [],
+  threadId: channel.defaultThreadId, title: 'Laundry requirements', waitingFor: [],
 }
 const laundry: AgentCardPresenter = { ...baseCard, blocks: [
   { type: 'input', input: 'text', key: 'hotel', label: 'Hotel name', required: true },
@@ -36,7 +36,7 @@ const laundry: AgentCardPresenter = { ...baseCard, blocks: [
   { type: 'input', input: 'textarea', key: 'needs', label: 'Laundry needs', required: true },
 ] }
 const secret: AgentCardPresenter = { ...baseCard, cardId: secretCard, messageId: secretRoot,
-  title: 'Save a service credential', blocks: [{ type: 'secret', key: 'api-key', label: 'Service API key',
+  title: 'Save a service credential', threadId: id('4'), blocks: [{ type: 'secret', key: 'api-key', label: 'Service API key',
     delivery: 'store', destinationLabel: 'Your Secrets' }] as AgentCardPresenter['blocks'] }
 const messages = new Map([laundry, secret].map((card) => [card.messageId, {
   id: card.messageId, threadId: card.threadId, agentId: agent.id, role: 'assistant',
