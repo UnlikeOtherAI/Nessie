@@ -710,7 +710,11 @@ Facts not restated there:
   be present in the retained basis and both channel and known author must belong
   to the document organisation before persistence. Existing message grants do
   not widen document versions; wider publishing/export awaits an exact-content
-  authorization route.
+  authorization route. A run reading a version records its persisted
+  `sourceContentHash` when present. For Markdown files that hash names the
+  attachment's original bytes; the stored HTML body is only a derived view.
+  Provider-boundary revalidation compares the receipt with that same persisted
+  source hash, plus current home, team, version-basis and deletion authority.
 - A withheld row carries no metadata, reactions, or reply participants; the
   share affordance goes only to a reader who satisfies the basis directly,
   never a grant recipient. The WS/SSE terminal events carry `restricted: true`
