@@ -21,3 +21,9 @@ in every state that carries one. `RESEARCH_CARD_SCREENSHOT_DIR` optionally
 keeps screenshots outside a disposable checkout. The preview contains no
 timer-generated progress. Stages render independently: multiple stages may
 be active together, and an active stage never implies earlier stages finished.
+
+The focused rendering and reconciliation gate is
+`DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/admin --concurrency=2`.
+It covers the shared stages, existing brief/outcome rendering, source-restricted
+document sessions, delayed previous-thread reads, and zero-watermark edit
+snapshot recovery. The preview remains separate from actual provider execution.
