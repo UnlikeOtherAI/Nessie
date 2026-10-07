@@ -27,7 +27,8 @@ export type StateSecurityPlatform = NodeJS.Platform
 export type StateEntryKind = 'directory' | 'file'
 
 /** What the helper was asked to do and what it answered. */
-export type StateSecurityCommand = 'secure-directory' | 'verify-owner-only' | 'verify-owner-only-file'
+export type StateSecurityCommand =
+  'secure-directory' | 'secure-owner-only-file' | 'verify-owner-only' | 'verify-owner-only-file'
 
 export type StateSecurityHelper = (command: StateSecurityCommand, path: string) => Promise<void>
 
@@ -114,6 +115,13 @@ const assertWindowsShape = async (path: string, expectedKind: StateEntryKind): P
   if (current.isSymbolicLink() || !shaped) {
     throw new Error(`Executor state path ${path} must be an ordinary ${expectedKind}.`)
   }
+}
+
+/** Keep Windows private writes owned by the same account across elevation. */
+export const secureOwnerOnlyStateFile = async (path: string, deps: StateSecurityDeps = {}): Promise<void> => {
+  if (platformOf(deps) !== 'win32') return assertPosixOwnerOnly(path, 'file')
+  await assertWindowsShape(path, 'file')
+  await runHelper(deps, 'secure-owner-only-file', path)
 }
 
 /**

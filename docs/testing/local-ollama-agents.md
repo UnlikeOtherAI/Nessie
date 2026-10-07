@@ -8,6 +8,14 @@ host is only a bounded inference processor.
 
 ## Safety checks currently exercised
 
+`DATABASE_URL=… pnpm exec turbo run test:context-integration --filter=@nessie/api`
+includes real-database machine-consent coverage through the global authentication
+hook: same-owner Desktop and executor signatures succeed without browser tokens,
+remain inactive until Save, and replay idempotently. Forged signatures, wrong
+hosts and expired challenges fail; browser preparation still requires a session.
+The native Windows suite verifies that private writes retain the account SID
+as owner and refuse broad DACLs when normalizing an elevated creator's owner.
+
 The 2026-09-21 shared-resource checks add real independent-process coordinator
 competition and restart recovery (`executor/test/local-inference-coordinator.test.ts`),
 lost-poll replay and same-host capacity greater than one
