@@ -3,7 +3,7 @@ import { loadGoalAssignment, loadInheritedGoalAssignment } from '@nessie/team-ad
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { authorizeContextSources } from './context-source-authority.js'
 import { receiptsForContextBlocks } from './context-source-dependencies.js'
-import { ContextDurabilityError, readContextView, type ContextSourceReceipt } from './context-state-store.js'
+import { ContextDurabilityError, readContextView, type ContextSourceReceipt, type StoredContextView } from './context-state-store.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 export const runContextScope = (payload: RunExecuteJobPayload, context: RunContext): ContextScope => {
@@ -43,6 +43,11 @@ export const goalContextBlocks = (assignment: NonNullable<Awaited<ReturnType<typ
     sources: sources.map(receipt => receipt.source), messages: [{ role: 'user', content: block.bytes }] })
 })
 
+/** One selection policy for continuation admission and inherited assignment assembly. */
+export const carriedRunContextBlocks = (view: StoredContextView, keepWorking: boolean): ContextBlock[] =>
+  view.manifest.blocks.filter(block => ['request', 'assignment', 'amendment'].includes(block.kind)
+    || keepWorking && block.retention !== 'protected' && block.retention !== 'archived')
+
 /** The child keeps actual identity and rechecks sources; parent snapshots grant nothing. */
 export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext) => {
@@ -58,8 +63,7 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
     throw new ContextDurabilityError('Parent assignment belongs to another actor or selected team')
   }
   const keepWorking = !!(context.run.continuationOfRunId || context.run.restartOfRunId)
-  const blocks = inherited.manifest.blocks.filter(block => ['request', 'assignment', 'amendment'].includes(block.kind)
-    || keepWorking && block.retention !== 'protected' && block.retention !== 'archived')
+  const blocks = carriedRunContextBlocks(inherited, keepWorking)
     .map(block => ({ ...structuredClone(block), scope, evidenceRef: undefined,
       sources: receiptsForContextBlocks(inherited, [block]).map(receipt => receipt.source) }))
   const sourceReceipts = receiptsForContextBlocks(inherited, blocks)
