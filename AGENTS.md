@@ -641,6 +641,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.
   The separately installed DeepCRM endpoint is an instance-level setting documented there.
+  Personal MCP destination/source-author checks use the focused `test:app-recovery` Turbo gate documented there.
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
   Enabling DeepWater provisions a team-scoped tool-projecting instance routed
   through Ledger; every research is agreed as a brief with DeepWater's planner

@@ -57,8 +57,14 @@ file is the rule**.
   credential use. Unattended runs without a live requester use only their
   bound channel/team/project plus organization/system installs under their
   agent grants. A cross-scope result
-  adds its source scope to the run’s disclosure basis. Loading a schema never
-  creates a grant.
+  adds its source scope to the run’s disclosure basis. A shared agent with
+  private context may call a personal credential only when every private source
+  was authored by that credential’s owner; current account, scope and tool
+  authority are rechecked before dispatch. Shared credentials retain the
+  private-context refusal, including tools labelled read-only. Loading a schema
+  never creates a grant. The focused worker gate is `test:app-recovery` through
+  Turbo with `DATABASE_URL` exported; it includes personal destination changes,
+  source-author refusals and the existing managed DeepWater private boundary.
   External-agent products (e.g. DeepSignal) run as a per-user DM channel with
   `Agent.executionMode = external_mcp` — turns proxy straight to the product's
   MCP endpoint with **no Nessie inference**. Load-bearing invariants: the

@@ -309,6 +309,15 @@ Facts not restated there:
   machine policy and dispatch checks still apply; standalone MCP connectors
   retain their separate private-conversation write gate. Output provenance and
   restrictions on publishing that output elsewhere remain in force.
+  A shared agent may use the requester's personal MCP account with private
+  material only when the actual admitted credential belongs to every private
+  source's original author. This follows the personal-browser rule below,
+  without assuming a tool is read-only from its name or upstream hints.
+  User-scoped credentials and the requester's personal override can prove that
+  destination; shared, managed-product and unresolved credentials cannot.
+  The worker rechecks live account, connection scope, grants and original
+  authors immediately before transport dispatch. A schema loaded earlier is
+  not authority, and unknown or foreign private authors remain a refusal.
   The channel is stamped **even when it is public**, the one exception to the
   public-channel rule above: that room's history is the organisation's to
   read, but the program's output was consented to that room alone.
