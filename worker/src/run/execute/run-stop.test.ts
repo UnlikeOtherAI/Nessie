@@ -7,6 +7,7 @@ import type { RunInference } from './run-inference.js'
 import {
   buildPauseStopNotice,
   prepareRunPause,
+  prepareRunStop,
   prepareWindDownHandover,
   WIND_DOWN_INSTRUCTION,
 } from './run-stop.js'
@@ -188,4 +189,25 @@ test('the wind-down instruction forbids new work and asks for a plain handover',
   assert.match(WIND_DOWN_INSTRUCTION, /Do not open new lines of work/)
   assert.match(WIND_DOWN_INSTRUCTION, /deliver your best\s+complete answer/i)
   assert.match(WIND_DOWN_INSTRUCTION, /what is done and what remains/)
+})
+
+test('technical root binding alone preserves ordinary continuation; an explicit Goal owns its wake', async () => {
+  const previous = process.env['NESSIE_RUN_AUTO_CONTINUATIONS']
+  process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = '2'
+  try {
+    const ordinary = { ...context, run: { ...context.run, goalBudgetRootRunId: context.run.id } } as RunContext
+    const input = { goal: 'Continue research', hadPartialText: false, inference, invocationSink: [],
+      loopResult: { ...loopResult(), exhaustedBudget: 'iterations' as const }, priorGeneration: 0 }
+    const plan = await prepareRunStop(depsWith({}), { interactive: false } as RunExecuteJobPayload,
+      ordinary, input)
+    assert.equal(plan.continuation.kind, 'auto')
+    const explicit = { ...ordinary, run: { ...ordinary.run, goalOwnerKind: 'outcome_job',
+      goalOwnerId: 'goal-owner' } } as RunContext
+    const goalPlan = await prepareRunStop(depsWith({}), { interactive: false } as RunExecuteJobPayload,
+      explicit, input)
+    assert.equal(goalPlan.continuation.kind, 'none')
+  } finally {
+    if (previous === undefined) delete process.env['NESSIE_RUN_AUTO_CONTINUATIONS']
+    else process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = previous
+  }
 })
