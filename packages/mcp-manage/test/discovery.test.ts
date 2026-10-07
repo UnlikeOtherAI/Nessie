@@ -93,6 +93,7 @@ test('discoverMcpEndpoint proposes bearer auth for an underscored MCP unauthoriz
 
 test('a streamable HTTP 401 wins over a later legacy SSE auth probe', async () => {
   const opened: string[] = []
+  const methods: string[] = []
   const endpoint = `${BASE}/mcp`
   const metadata = `${BASE}/.well-known/oauth-protected-resource/mcp`
   const issuer = BASE
@@ -107,8 +108,11 @@ test('a streamable HTTP 401 wins over a later legacy SSE auth probe', async () =
     }) as unknown as McpClientManager,
     fetchImpl: (async (input: string | URL | Request, init?: RequestInit) => {
       const url = input instanceof Request ? input.url : String(input)
-      if (url === endpoint) return new Response('', { status: 401,
+      if (url === endpoint) {
+        methods.push(init?.method ?? 'GET')
+        return new Response('', { status: 401,
         headers: { 'www-authenticate': `Bearer resource_metadata="${metadata}"` } })
+      }
       if (url === metadata) return Response.json({
         resource: endpoint, authorization_servers: [issuer],
       })
@@ -116,7 +120,6 @@ test('a streamable HTTP 401 wins over a later legacy SSE auth probe', async () =
         return Response.json({ authorization_endpoint: `${issuer}/authorize`,
           token_endpoint: `${issuer}/token`, registration_endpoint: `${issuer}/register` })
       }
-      void init
       return new Response('', { status: 404 })
     }) as typeof fetch,
     probeTimeoutMs: 2_000,
@@ -126,6 +129,31 @@ test('a streamable HTTP 401 wins over a later legacy SSE auth probe', async () =
   assert.equal(result.proposal?.authMethod, 'oauth2')
   assert.equal(result.attempts[0]?.outcome, 'auth_required')
   assert.equal(opened[0], 'http')
+  assert.ok(methods.every((method) => method === 'POST'))
+})
+
+test('GET 401 cannot relabel a legacy SSE endpoint whose HTTP POST is unsupported', async () => {
+  const endpoint = `${BASE}/mcp`
+  const result = await discoverMcpEndpoint(endpoint, {
+    managerFactory: () => ({
+      open: async (spec: { transport: string }) => {
+        throw new Error(spec.transport === 'http'
+          ? 'MCP handshake closed without a status' : 'HTTP 401')
+      },
+      closeAll: async () => undefined,
+    }) as unknown as McpClientManager,
+    fetchImpl: (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input)
+      if (url === endpoint) return new Response('', {
+        status: init?.method === 'POST' ? 405 : 401,
+      })
+      return new Response('', { status: 404 })
+    }) as typeof fetch,
+    probeTimeoutMs: 2_000,
+  })
+  assert.equal(result.proposal?.transport, 'sse')
+  assert.equal(result.attempts[0]?.transport, 'http')
+  assert.equal(result.attempts[0]?.outcome, 'not_mcp')
 })
 
 test('discoverMcpEndpoint blocks private addresses via the SSRF guard', async () => {
