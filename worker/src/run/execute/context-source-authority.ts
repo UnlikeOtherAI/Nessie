@@ -13,7 +13,8 @@ export const currentContextSourceReceipt = (context: RunContext): ContextSourceR
   const versions = context.consumedSources.admittedVersions?.() ?? []
   const sharedScopes = context.consumedSources.roomSharedScopes().map(row => row.scope)
   const hash = hashJsonValue({ basis, privateSources, versions, sharedScopes })
-  return { source: { id: `run-source:${context.run.id}:${hash}`, version: '1', hash }, basis, privateSources, versions, sharedScopes }
+  return { source: { id: `run-source:${context.run.id}:${hash}`, version: '1', hash }, basis, privateSources,
+    versions, sharedScopes }
 }
 
 /** Re-resolve current UOA/team reach for each provider boundary; a saved source is no grant. */
@@ -56,7 +57,8 @@ export const authorizeContextSources = async (
     }
     const impliedByShares = new Set(receipt.sharedScopes.map(scope => `${scope.scopeType}:${scope.scopeId}`))
     if (receipt.source.version !== '1'
-      || receipt.source.hash !== hashJsonValue({ basis, privateSources, versions: receipt.versions, sharedScopes: receipt.sharedScopes })
+      || receipt.source.hash !== hashJsonValue({ basis, privateSources, versions: receipt.versions,
+        sharedScopes: receipt.sharedScopes })
       || !viewerSatisfiesBasis(basis, viewer, shared.length ? impliedByShares : new Set())
       || privateSources.some(source => source.sourceAuthorUserId === null
         || !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {

@@ -61,6 +61,7 @@ export const runExecutionAgentLoop = async (
     executorDescriptors: input.executorToolset.descriptors,
     additionalGuides: input.catalogGuides,
     selectedOperationIds: input.selectedOperationIds,
+    capabilityIds: context.workerAssignment ? new Set(context.workerAssignment.capabilityIds) : null,
   })
   catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
     capabilityBrief: 'Maintain exact assignments, inspect the current working view and retrieve retained evidence.',
@@ -420,7 +421,8 @@ export const runExecutionAgentLoop = async (
     runInference: async (messages, _captured, options, snapshot) => {
       const active = snapshot ?? catalog.snapshot()
       await workingContext.assertCapacity(buildContextPlan({ model: context.agent.model,
-        contextWindowTokens: context.run.modelContextWindowTokens, toolSchemaTokens: active.schemaTokens }).availableTokens, 0)
+        contextWindowTokens: context.run.modelContextWindowTokens,
+          toolSchemaTokens: active.schemaTokens }).availableTokens, 0)
       return toolImages.infer((prepareMessages) => input.inference.runMain(
         messages,
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,
