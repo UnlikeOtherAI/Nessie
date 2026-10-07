@@ -4,6 +4,9 @@ import { randomUUID } from 'node:crypto'
 import { clearDeepWaterDeliveryBlock, toDeepWaterResearchRunView } from '@nessie/runtime'
 import { DeepWaterNoticeMessageMetadataSchema } from '@nessie/schemas'
 
+import { Readable } from 'node:stream'
+
+import { saveDeepWaterSummary } from '../../src/control/deepwater-summary.js'
 import { watchDeepWaterRun } from '../../src/control/deepwater-watch.js'
 import { launchedBrief, researchId, seedWatchFixture, type WatchFixture } from './deep-water-watch-fixture.js'
 import { runDatabaseTest } from './support.js'
@@ -198,4 +201,33 @@ withFixture('summary catch-up then final completion delivers each artifact exact
   await watchDeepWaterRun(fixture.deps, delivered)
   assert.equal(fixture.ledger.calls.length, callCount)
   assert.equal(await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } }), pageCount)
+})
+
+withFixture('summary page uses the exact winning stored bytes when a later read differs', async (fixture, runId) => {
+  const { applyDeepWaterStatusRead, recordDeepWaterSummaryFile } = await import('@nessie/runtime')
+  const run = await fixture.read(runId)
+  await fixture.prisma.$transaction((tx) => applyDeepWaterStatusRead(tx, {
+    organizationId: fixture.ids.organization, runId, status: {
+      id: run.externalRunId!, status: 'running', errorCode: null, title: null, publicUrl: null,
+      progress: null, stages: stages as NonNullable<typeof run.scopeState>['stages'],
+      stagesAt: '2026-10-08T00:00:02Z', outputTier: 'full', summaryReady: true,
+    },
+  }))
+  const { attachment } = await fixture.deps.fileService.store({
+    organizationId: run.organizationId, uploaderId: null, filename: 'winning.md', mime: 'text/markdown',
+    body: Readable.from('# Winning summary\n\nExact saved bytes.'),
+    scope: { projectId: fixture.ids.project, teamId: fixture.ids.team },
+  })
+  await fixture.prisma.$transaction((tx) => recordDeepWaterSummaryFile(tx, {
+    organizationId: run.organizationId, runId, researchId: run.externalRunId!, fileId: attachment.id, truncated: false,
+  }))
+  fixture.ledger.answer('research_report', { ...report, report_markdown: '# Different later read' })
+  assert.equal(await saveDeepWaterSummary(fixture.deps, await fixture.read(runId)), 'ready')
+  const saved = await fixture.read(runId)
+  assert.equal(saved.scopeState?.summary?.fileId, attachment.id)
+  const version = await fixture.prisma.knowledgePageVersion.findFirstOrThrow({
+    where: { pageId: saved.scopeState?.summary?.pageId! },
+  })
+  assert.match(version.body, /Winning summary/u)
+  assert.doesNotMatch(version.body, /Different later read/u)
 })

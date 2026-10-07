@@ -844,6 +844,8 @@ settlement remains Ledger/UOA's authority.
 
 Report and early-summary pages use the canonical safe Markdown-to-HTML document projection; the exact Markdown attachment remains available. Headings, tables and links retain structure. Unsupported `report-visual` fences stay escaped code: interactive chart/map rendering remains an explicit acceptance gap.
 
-A verified summary import retry precedes terminal report delivery. A locally cancelled run with that proof but no summary document remains eligible for the existing watch claim until saved or explicitly blocked; it never restarts research or wakes the caller. Definitive identity/expiry/format/destination refusals use the existing blocked-delivery surface.
+A verified summary import retry precedes terminal report delivery. A locally cancelled run with that proof but no summary document remains eligible for the existing watch claim until saved or explicitly blocked; it never restarts research or wakes the caller. Identity and destination authority refusals use the existing blocked-delivery surface.
 
 A definitive early summary expiry/format refusal records its exact `summaryCaptureFailure` code in the run result and suppresses only further optional summary capture; normal status reconciliation and final delivery continue. An active upstream run keeps its lifecycle ownership; the capture refusal never marks that paid research completed.
+
+The native body is projected from the exact winning stored Markdown attachment, never a later competing response. Its immutable file receipt and page marker therefore name the same bytes.
