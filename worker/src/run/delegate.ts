@@ -300,6 +300,7 @@ export const runDelegate = async (
   const evidence = await ctx.workerContext?.evidenceReceipt?.()
   return {
     inputSummary,
+    ...(evidence ? { workerEvidence: evidence } : {}),
     output: evidence ? `${JSON.stringify({ workerEvidence: evidence })}\n${output}` : output,
     success,
     invocations: loopResult.invocations,

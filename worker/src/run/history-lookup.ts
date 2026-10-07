@@ -219,6 +219,7 @@ export const runHistoryLookup = async (
   return {
     inputSummary,
     invocations: loopResult.invocations,
+    ...(evidence ? { workerEvidence: evidence } : {}),
     output: receipt + (finalText.length > 0
       ? finalText
       : `${HISTORY_LOOKUP_TOOL_ID} exhausted its budget (${loopResult.exhaustedBudget ?? 'unknown'}) `
