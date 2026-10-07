@@ -46,7 +46,7 @@ export const requireGoalOwner = async (prisma: PrismaClient, context: Authorized
 
 /** Frozen admitted wording, never reconstructed from a summary or a live mutable source. */
 export const loadGoalAssignment = async (prisma: PrismaClient, context: AuthorizedActionContext,
-  owner: GoalOwner, expectedRevision?: number) => {
+  owner: GoalOwner, expectedRevision?: number, sourceRevision?: number) => {
   const { row, viewer, threadId, agentId } = await requireGoalOwner(prisma, context, owner)
   const metadata = parseGoalMetadata(row.goalMetadata)
   if (!metadata) throw new OutcomeJobError('GOAL_NOT_FOUND', 'This work has no explicit goal', 404)
@@ -56,6 +56,7 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
   }
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: threadId }, select: { channelId: true } })
   const admittedBlocks = []
+  const archivedBlocks = []
   for (const frozen of metadata.revisions) {
     if (goalHash(frozen.bytes) !== frozen.sha256) {
       throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'The admitted assignment hash does not match', 409)
@@ -69,6 +70,12 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
       throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT', 'Criteria do not match the exact admitted bytes', 409)
     }
     const lineage = frozen.sourceLineage
+    const block = { revision: frozen.revision, bytes: frozen.bytes, sha256: frozen.sha256, sourceLineage: lineage }
+    if (sourceRevision !== undefined ? frozen.revision !== sourceRevision
+      : frozen.revision !== metadata.revisions[0]!.revision && frozen.revision !== revision.revision) {
+      archivedBlocks.push(block)
+      continue // Historical bytes remain durable; retrieval must revalidate their own source grants.
+    }
     const sourceMessage = await prisma.message.findFirst({ where: { id: lineage.sourceMessageId,
       deletedAt: null }, select: { id: true } })
     if (!sourceMessage) {
@@ -91,17 +98,27 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
         channelId: thread.channelId, messageId: lineage.sourceMessageId,
       })) throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'Assignment source access was revoked', 403)
     }
-    admittedBlocks.push({ revision: frozen.revision, bytes: frozen.bytes, sha256: frozen.sha256,
-      sourceLineage: lineage })
+    admittedBlocks.push(block)
   }
-  // Preserve the original exact block and every authorized amendment in order.
-  // The effective specification is separate; a later amendment has precedence.
+  // Keep the exact original and current full effective specification active.
+  // Intermediate revisions retain exact bytes/lineage outside the provider projection.
   const bytes = admittedBlocks.map((block) => block.bytes).join('\n\n')
-  return { owner, revision: revision.revision, bytes, sha256: goalHash(bytes), admittedBlocks,
+  return { owner, revision: revision.revision, bytes, sha256: goalHash(bytes), admittedBlocks, archivedBlocks,
     sourceMessageId: revision.sourceLineage.sourceMessageId, sourceRunId: revision.sourceLineage.sourceRunId,
     sourceLineage: revision.sourceLineage, budgetRootRunId: metadata.budgetRootRunId,
     criteria: revision.spec.criteria, effectiveSpec: revision.spec }
 
+}
+
+/** Historical expansion uses the same owner and exact revision source gate as active admission. */
+export const loadArchivedGoalRevision = async (prisma: PrismaClient, context: AuthorizedActionContext,
+  owner: GoalOwner, revision: number, expectedHash: string) => {
+  const assignment = await loadGoalAssignment(prisma, context, owner, undefined, revision)
+  const block = assignment.admittedBlocks.find(item => item.revision === revision)
+  if (!block) throw new OutcomeJobError('GOAL_NOT_FOUND', 'Archived assignment revision is unavailable', 404)
+  if (block.sha256 !== expectedHash) throw new OutcomeJobError('GOAL_ASSIGNMENT_CORRUPT',
+    'Archived assignment does not match its admitted evidence', 409)
+  return block
 }
 
 /** Called only at explicit creation/amendment. Persist the exact admitted source once. */

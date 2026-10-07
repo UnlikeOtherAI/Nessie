@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 import type { PrismaClient } from '@prisma/client'
-import { resumeSuspendedRun } from '@nessie/team-admin'
+import { resumeSuspendedRun, type GoalBudgetState } from '@nessie/team-admin'
 import { readContextView } from '../../src/run/execute/context-state-store.js'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
@@ -33,11 +33,16 @@ const pausedView = async (prisma: PrismaClient, runId: string) => {
     'meaningful paused work remains in the durable working manifest')
   return { view, original }
 }
-const assertResumed = async (h: OneOnOneHarness, sourceRunId: string, resumedRunId: string) => {
+const assertResumed = async (h: OneOnOneHarness, sourceRunId: string, resumedRunId: string, priorBudget: GoalBudgetState) => {
   const [sourceRun, resumedRun] = await Promise.all([
     h.prisma.run.findUniqueOrThrow({ where: { id: sourceRunId } }),
     h.prisma.run.findUniqueOrThrow({ where: { id: resumedRunId } }),
   ])
+  const currentBudget = sourceRun.goalBudgetState as unknown as GoalBudgetState
+  assert.equal(currentBudget.createdAt, priorBudget.createdAt, 'resume never restarts the allowance clock')
+  assert.deepEqual(currentBudget.reservations.slice(0, priorBudget.reservations.length), priorBudget.reservations,
+    'resume preserves every prior reservation and settlement')
+  assert(currentBudget.reservations.length > priorBudget.reservations.length, 'new inference spends the same ledger')
   assert.equal(sourceRun.pauseRequestedAt, null, 'the claimed pause resume reopens the same ordinary root')
   assert.equal(resumedRun.continuationOfRunId, sourceRunId)
   assert.equal(resumedRun.goalBudgetRootRunId, sourceRun.goalBudgetRootRunId,
@@ -143,6 +148,8 @@ runDatabaseTest('T4: Continue resumes a paused run from its checkpoint', async (
   await h.deliver(started.runId)
   const checkpoint = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: started.runId } })
 
+  const priorBudget = (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } }))
+    .goalBudgetState as unknown as GoalBudgetState
   const context = personContext(room, room.people[0]!)
   const continuation = await h.prisma.$transaction(tx => resumeSuspendedRun(tx, {
     runId: started.runId, suspendedStatus: null, organizationId: room.organizationId,
@@ -157,7 +164,7 @@ runDatabaseTest('T4: Continue resumes a paused run from its checkpoint', async (
     { attempt: 1, maxAttempts: 3 })
 
   assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: continuation.runId } })).status, 'completed')
-  await assertResumed(h, started.runId, continuation.runId)
+  await assertResumed(h, started.runId, continuation.runId, priorBudget)
   assert.equal((await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpoint.id } }))
     .consumedByRunId, continuation.runId)
   await h.deliver(continuation.runId)
@@ -170,12 +177,14 @@ runDatabaseTest('T4: a reply in the conversation resumes a paused run from its c
   await h.deliver(started.runId)
   const checkpoint = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: started.runId } })
 
+  const priorBudget = (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } }))
+    .goalBudgetState as unknown as GoalBudgetState
   const reply = await h.startRun(room, 'Carry on, please.')
   h.script(answerTurns('Carrying on from receipt fifteen.'))
   await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 1, maxAttempts: 3 })
 
   assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })).status, 'completed')
-  await assertResumed(h, started.runId, reply.runId)
+  await assertResumed(h, started.runId, reply.runId, priorBudget)
   assert.equal(
     (await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpoint.id } })).consumedByRunId,
     reply.runId,
