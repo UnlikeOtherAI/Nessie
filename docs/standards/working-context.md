@@ -271,3 +271,12 @@ call identities. Every normal terminal boundary saves the closed interaction
 view and meaningful final assistant work before pause or completion, without
 utility inference. Calls awaiting approval or not dispatched remain in their
 separate prepared-action/effect state; they never become invented tool results.
+
+## Existing-path integration gate
+
+`DATABASE_URL=… TZ=UTC pnpm exec turbo run test:context-integration --filter=@nessie/worker --concurrency=2`
+runs the existing disclosure, memory, paused work, effect recovery, named-specialist,
+outcome-team and ticket-work database journeys against the shared context engine.
+Use an isolated migrated database and the deterministic encryption fixture values
+from the CI test environment, as required by the testing standard. A focused
+manifest pass does not replace these existing-runner integration checks.
