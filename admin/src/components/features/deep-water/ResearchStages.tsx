@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
+import type { DeepWaterResearchStage } from '@nessie/schemas'
 import { Icon } from '../../primitives/icons/Icon'
 
-export type ResearchStageState = 'pending' | 'active' | 'completed' | 'failed' | 'skipped'
+export type ResearchStageState = DeepWaterResearchStage['state']
 export type ResearchStage = {
   id: string
   label: string
@@ -24,7 +25,7 @@ export const ResearchStages = ({ stages }: { stages: ResearchStage[] }) => (
         <span className={stage.state === 'pending' ? 'text-[color:var(--tx3)]' : 'text-[color:var(--accent)]'}>
           {stage.state === 'completed' ? <Icon name="check" /> : stage.state === 'active' ? (
             <Icon className="animate-spin motion-reduce:animate-none" name="loader" />
-          ) : <Icon name={stage.state === 'failed' ? 'circleAlert' : 'clock'} />}
+          ) : <Icon name={stage.state === 'failed' || stage.state === 'stopped' ? 'circleAlert' : 'clock'} />}
         </span>
         <span className={stage.state === 'pending' ? 'text-[color:var(--tx3)]' : 'text-[color:var(--tx)]'}>
           {stage.label}
