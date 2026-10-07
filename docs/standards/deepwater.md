@@ -977,7 +977,8 @@ the screen it goes to that conversation, which opens the brief itself.
   even empty — while `hasMore` is true: "No research yet" is only a first page
   with nothing further (`researchListPage`); an empty page with more keeps its
   pager and says older research may be further back, and a trail list's
-  footer counts the rows on its page ("7 on this page", `trailPageLabel`)
+  footer counts the rows on its page ("Results on this page: 7", the shared
+  `pagination.onPage` translation)
   rather than a range its short pages would make wrong. Once the list honours
   `direction=backward` and returns a `prevCursor`, the trail goes and the list
   pages like every other.
