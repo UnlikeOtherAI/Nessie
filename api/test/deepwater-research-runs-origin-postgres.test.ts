@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 
 import { resolveDeepWaterResearchReadiness } from '../src/services/deepwater-research-readiness.js'
-import { RUNS, drafted, open, withBriefApi, type BriefApiFixture } from './deepwater-research-runs-fixture.js'
+import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
+import { RUNS, drafted, open, signInOwner, withBriefApi, type BriefApiFixture } from './deepwater-research-runs-fixture.js'
 
 /**
  * Where a person's brief may come from, what they are told when it cannot be
@@ -20,14 +22,14 @@ const briefCount = (fixture: BriefApiFixture) =>
 
 const room = async (
   fixture: BriefApiFixture,
-  input: { teamId?: string; visibility?: 'public' | 'private'; archived?: boolean; members?: string[] } = {},
+  input: { projectId?: string; teamId?: string; visibility?: 'public' | 'private'; archived?: boolean; members?: string[] } = {},
 ) => {
   const channel = await fixture.prisma.channel.create({
     data: {
       label: 'room',
       slug: `room-${randomUUID()}`,
       organizationId: fixture.ids.organization,
-      projectId: fixture.ids.project,
+      projectId: input.projectId ?? fixture.ids.project,
       teamId: input.teamId ?? fixture.ids.team,
       visibility: input.visibility ?? 'public',
       ...(input.archived ? { archivedAt: new Date() } : {}),
@@ -41,7 +43,10 @@ const room = async (
 }
 
 const from = (origin: { channelId: string; threadId: string; rootMessageId?: string }) =>
-  ({ origin: { kind: 'thread', ...origin } })
+  ({ origin: {
+    kind: 'thread', channelId: origin.channelId, threadId: origin.threadId,
+    ...(origin.rootMessageId ? { rootMessageId: origin.rootMessageId } : {}),
+  } })
 
 withBriefApi('a brief is opened only from a conversation its person can post in, in its own team', async (fixture) => {
   const otherTeam = await fixture.prisma.team.create({ data: { name: 'Elsewhere', projectId: fixture.ids.project } })
@@ -58,7 +63,9 @@ withBriefApi('a brief is opened only from a conversation its person can post in,
   assert.equal(closed.response.statusCode, 404)
   assert.equal(closed.response.body.error?.code, 'THREAD_NOT_FOUND')
 
-  const mismatched = await open(fixture, from({ channelId: (await room(fixture)).channelId, threadId: fixture.ids.thread }))
+  const mismatched = await open(fixture, from({
+    channelId: (await room(fixture)).channelId, threadId: fixture.ids.thread,
+  }))
   assert.equal(mismatched.response.statusCode, 404)
 
   const root = await fixture.prisma.message.create({
@@ -69,11 +76,15 @@ withBriefApi('a brief is opened only from a conversation its person can post in,
       threadId: fixture.ids.thread, userId: fixture.ids.requester, role: 'user', content: 'A reply', rootMessageId: root.id,
     },
   })
-  const underReply = await open(fixture, from({ channelId: fixture.ids.channel, threadId: fixture.ids.thread, rootMessageId: reply.id }))
+  const underReply = await open(fixture, from({
+    channelId: fixture.ids.channel, threadId: fixture.ids.thread, rootMessageId: reply.id,
+  }))
   assert.equal(underReply.response.statusCode, 404, 'a card goes under a root message, never a reply')
   assert.equal(await briefCount(fixture), 0, 'no refusal writes a brief')
 
-  const underRoot = await open(fixture, from({ channelId: fixture.ids.channel, threadId: fixture.ids.thread, rootMessageId: root.id }))
+  const underRoot = await open(fixture, from({
+    channelId: fixture.ids.channel, threadId: fixture.ids.thread, rootMessageId: root.id,
+  }))
   assert.equal(underRoot.response.statusCode, 202)
   assert.equal((underRoot.response.body.data?.origin as { rootMessageId: string }).rootMessageId, root.id)
 })
@@ -87,7 +98,70 @@ withBriefApi('a person may research from their own private room, and the brief l
   assert.equal(run.channelId, privateRoom.channelId)
   assert.equal(run.threadId, privateRoom.threadId)
   assert.deepEqual(run.sourceScopes, [{ scopeType: 'channel', scopeId: privateRoom.channelId }])
-  assert.deepEqual(run.disclosureSources, [{ sourceChannelId: privateRoom.channelId, sourceAuthorUserId: fixture.ids.requester }])
+  assert.deepEqual(run.disclosureSources, [{
+    sourceChannelId: privateRoom.channelId, sourceAuthorUserId: fixture.ids.requester,
+  }])
+})
+
+withBriefApi('research in assistant and global-agent homes belongs to the selected real team', async (fixture) => {
+  await fixture.prisma.project.update({ where: { id: fixture.ids.project }, data: { teamId: fixture.ids.team } })
+  const input = {
+    organizationId: fixture.ids.organization, teamId: fixture.ids.team, userId: fixture.ids.requester,
+  }
+  const homes = [
+    await ensurePersonalAssistantBootstrap(fixture.prisma, input),
+    await ensureGlobalAgentBootstrap(fixture.prisma, { ...input, blueprint: AGENT_DESIGNER_BLUEPRINT }),
+  ]
+  for (const home of homes) {
+    const channel = await fixture.prisma.channel.findUniqueOrThrow({
+      where: { id: home.channelId }, select: { teamId: true, project: { select: { teamId: true } } },
+    })
+    assert.notEqual(channel.teamId, fixture.ids.team, 'the home hangs from a hidden system team')
+    assert.equal(channel.project.teamId, fixture.ids.team, 'its project owns the real team boundary')
+    const { response, runId } = await open(fixture, from(home))
+    assert.equal(response.statusCode, 202)
+    const run = await fixture.prisma.productIntegrationRun.findUniqueOrThrow({ where: { id: runId } })
+    assert.equal(run.teamId, fixture.ids.team)
+    assert.equal(run.channelId, home.channelId)
+    assert.equal(run.threadId, home.threadId)
+    assert.deepEqual(run.sourceScopes, [{ scopeType: 'channel', scopeId: home.channelId }])
+    assert.deepEqual(run.disclosureSources, [{
+      sourceChannelId: home.channelId, sourceAuthorUserId: fixture.ids.requester,
+    }])
+    assert.equal((await fixture.briefJobs(runId)).length, 1, 'the opening action is durably queued')
+  }
+
+  await signInOwner(fixture)
+  const hidden = await open(fixture, from(homes[0]!))
+  assert.equal(hidden.response.statusCode, 404, 'the organisation owner cannot research from another person’s private home')
+  assert.equal(hidden.response.body.error?.code, 'THREAD_NOT_FOUND')
+  fixture.actAs('requester')
+  await fixture.prisma.channel.update({ where: { id: homes[1]!.channelId }, data: { archivedAt: new Date() } })
+  const archived = await open(fixture, from(homes[1]!))
+  assert.equal(archived.response.statusCode, 403)
+  assert.equal(archived.response.body.error?.code, 'DEEP_WATER_BRIEF_THREAD_FORBIDDEN')
+  assert.equal(await briefCount(fixture), 2, 'the refused home origins create no research')
+})
+
+withBriefApi('research cannot open from another real team, even for its own assistant requester', async (fixture) => {
+  const project = await fixture.prisma.project.create({
+    data: { name: 'Other research team', organizationId: fixture.ids.organization },
+  })
+  const team = await fixture.prisma.team.create({ data: { name: 'Other research team', projectId: project.id } })
+  await fixture.prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  const home = await ensurePersonalAssistantBootstrap(fixture.prisma, {
+    organizationId: fixture.ids.organization, teamId: team.id, userId: fixture.ids.requester,
+  })
+  const refused = await open(fixture, from(home))
+  assert.equal(refused.response.statusCode, 404)
+  assert.equal(refused.response.body.error?.code, 'THREAD_NOT_FOUND', 'the other team is not disclosed')
+  const otherRoom = await room(fixture, { projectId: project.id, teamId: team.id })
+  assert.equal((await open(fixture, from(otherRoom))).response.statusCode, 404, 'a public room is public only within its team')
+  await signInOwner(fixture)
+  const ownerRefused = await open(fixture, from(otherRoom))
+  assert.equal(ownerRefused.response.statusCode, 404, 'organisation ownership does not widen the selected team')
+  assert.equal(ownerRefused.response.body.error?.code, 'THREAD_NOT_FOUND')
+  assert.equal(await briefCount(fixture), 0)
 })
 
 withBriefApi('a person is told the first remedy, whichever surface asks', async (fixture) => {
@@ -104,7 +178,9 @@ withBriefApi('a person is told the first remedy, whichever surface asks', async 
     actionContext: { requestId: 'readiness', teamId: fixture.ids.team },
     actor: { actorId: fixture.ids.colleague, actorType: 'user', roles: ['member'] },
     tenant: { organizationId: fixture.ids.organization, teamId: fixture.ids.team },
-  } as unknown as AuthorizedActionContext, { teamId: fixture.ids.team, ledgerIdentity: { requestHeaders: async () => ({}) } })
+  } as unknown as AuthorizedActionContext, {
+    teamId: fixture.ids.team, ledgerIdentity: { requestHeaders: async () => ({}) },
+  })
   assert.equal(readiness.state, 'team_off')
 })
 

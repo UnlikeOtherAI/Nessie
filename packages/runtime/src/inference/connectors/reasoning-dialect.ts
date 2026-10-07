@@ -110,6 +110,8 @@ export const applyReasoningDialect = (
   const base = withoutEffortOff(body)
   if (dialect === 'deepseek') {
     const rest = withDeepSeekOutputCap(base)
+    // DeepSeek's chat contract has no OpenAI prompt-cache routing hint.
+    Reflect.deleteProperty(rest, 'prompt_cache_key')
     Reflect.deleteProperty(rest, 'thinking')
     return { ...rest, thinking: { type: visible ? 'enabled' : 'disabled' } }
   }

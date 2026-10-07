@@ -19,6 +19,7 @@ export type FailoverReason =
   | 'credits_exhausted'
   | 'requester_identity'
   | 'billing'
+  | 'billing_configuration'
   | 'provider_forbidden'
   | 'provider_rejected'
   | 'image_rejected'
@@ -69,6 +70,8 @@ export const userMessageForFailureReason = (
       return 'I can\'t act for you right now because your sign-in has changed. Sign in again, then ask me again.'
     case 'billing':
       return 'The model provider reported a billing or quota problem. Ask a team owner or admin to review the provider account, then try again.'
+    case 'billing_configuration':
+      return 'The AI service cannot authorize usage because its billing configuration needs repair. Ask the service administrator to repair it, then try again.'
     case 'context_overflow':
       return 'This conversation is too long for the configured model. Start a new conversation or ask a shorter follow-up.'
     case 'timeout':
@@ -129,6 +132,18 @@ export const classifyError = (error: unknown): FailoverReason => {
   const statusMatch = message.match(/(?:status|http)[:\s]*(\d{3})/)
   const status = providerFailure?.statusCode
     ?? (statusMatch ? parseInt(statusMatch[1]!, 10) : null)
+
+  // These source-defined Ledger refusals happen before paid provider dispatch.
+  // Model retries cannot repair billing credentials, tariff evidence or a
+  // missing prepaid cost bound; unrelated service 503s remain retryable.
+  if (status === 503 && (
+    message.includes('ledger reservation runtime key is unavailable for ')
+    || message.includes('ledger reservation runtime keys are misconfigured')
+    || message.includes('deepseek paid dispatch requires current verified tariff and bounded text-chat evidence')
+    || message.includes('uoa requires a provable prepaid cost bound')
+  )) {
+    return 'billing_configuration'
+  }
 
   if (
     (message.includes('api key') || message.includes('api_key'))
@@ -254,6 +269,9 @@ export const resolveRecovery = (
   // Only the person can fix a changed sign-in; retrying repeats the refusal,
   // and an answer-shaped apology would hide it from whoever is owed the result.
   if (reason === 'requester_identity') {
+    return { action: 'fail_run' }
+  }
+  if (reason === 'billing_configuration') {
     return { action: 'fail_run' }
   }
 

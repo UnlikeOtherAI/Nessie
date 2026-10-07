@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { ModelConfigSchema } from '@nessie/config'
+
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
@@ -83,7 +85,9 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
 
     let caller = { role: 'owner', userId: ownerUserId }
     registerAgentRoutes(app, {
-      config: { model: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' } },
+      config: { model: ModelConfigSchema.parse({
+        provider: 'openai', apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai',
+      }) },
       isAgentAccessibleToActor: (context: never, agentId: string) =>
         isAgentAccessibleToActor(prisma, context, agentId),
       ledgerIdentity: null,

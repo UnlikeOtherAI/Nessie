@@ -59,6 +59,7 @@ test('funding attribution maps local team references to UOA directory ids and re
     actionContext: {} } as AuthorizedActionContext
   const result = await readAgentModelFunding(prisma as never, actor, {
     agentId: randomUUID(), systemManaged: false, teamId: randomUUID(),
+    modelConfig: { provider: 'deepseek', serviceId: 'openrouter', modelName: 'meta/muse-spark-1.3-contributor' },
   })
   assert.equal(result.current?.selectionDisabled, true)
   assert.equal(result.current?.providerDisplayName, 'Kimi for Coding')
@@ -67,4 +68,32 @@ test('funding attribution maps local team references to UOA directory ids and re
   assert.equal(result.canRevoke, false)
   assert.deepEqual(result.options, [])
   assert.doesNotMatch(JSON.stringify(result), /PRIVATE LABEL/)
+})
+
+test('a built-in with null stored model presents the real shared route beside its obsolete private grant', async () => {
+  const organizationId = randomUUID(), userId = randomUUID(), agentId = randomUUID()
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    user: { findUnique: async () => ({ displayName: 'Full Send' }) },
+    modelSubscription: { findMany: async () => [] },
+    modelSubscriptionAgentGrant: { findUnique: async ({ where }: { where: {
+      organizationId_agentId_scopeUserId: { scopeUserId: string }
+    } }) => {
+      assert.equal(where.organizationId_agentId_scopeUserId.scopeUserId, userId)
+      return { supplierUserId: userId, subscriptionId: randomUUID(), model: 'kimi-for-coding',
+        provider: 'subscription/kimi', version: randomUUID() }
+    } },
+    agent: { findUnique: async () => ({ model: null, provider: null }) },
+  }
+  const actor = { actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actionContext: {} } as AuthorizedActionContext
+  const result = await readAgentModelFunding(prisma as never, actor, {
+    agentId, systemManaged: true, teamId: null,
+    modelConfig: { provider: 'deepseek', serviceId: 'openrouter', modelName: 'meta/muse-spark-1.3-contributor' },
+  })
+  assert.equal(result.current?.selectionDisabled, true)
+  assert.equal(result.canRevoke, true)
+  assert.deepEqual(result.sharedDefault, { model: 'meta/muse-spark-1.3-contributor', provider: 'openrouter',
+    displayName: 'meta/muse-spark-1.3-contributor', providerDisplayName: 'openrouter', source: 'ledger' })
 })

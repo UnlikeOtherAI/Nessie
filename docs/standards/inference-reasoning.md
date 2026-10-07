@@ -28,6 +28,13 @@ invariant and points here; **this file is the rule**.
    | `dashscope` | Ledger service `alibaba` (Alibaba Cloud Model Studio) | `enable_thinking` | unchanged | yes, as `reasoning_content` |
    | `openai` | everything else (OpenAI, OpenRouter, xAI, Z.ai…) | `reasoning_effort` alone | unchanged | no — `reasoning_content` is stripped from assistant messages, because OpenAI rejects a message carrying an unknown field |
 
+   DeepSeek also omits `prompt_cache_key` at this same transport boundary,
+   including automatic system-prefix hints and explicit raw bodies. The
+   [DeepSeek chat contract](https://api-docs.deepseek.com/api/create-chat-completion/)
+   does not define that OpenAI request field; cache hints remain unchanged for
+   the other dialects. Stream usage options, temperature, tools and tool choice
+   use DeepSeek's documented chat fields.
+
    `reasoning_effort` is sent on every dialect exactly as `Agent.effort` maps
    it ([tech-and-run-budgets.md](tech-and-run-budgets.md)); DeepSeek
    documents that it maps `medium` to `high` itself. **No provider
