@@ -158,11 +158,11 @@ export const captureGoalAdmission = async (prisma: PrismaClient, rootRunId: stri
 
 /** Read-only child lookup through the existing durable delegation; never grants owner controls. */
 const inheritedGoalReader = async (prisma: PrismaClient, context: AuthorizedActionContext,
-  childRunId: string) => {
+  childRunId: string, archival = false) => {
   const child = await prisma.run.findUniqueOrThrow({ where: { id: childRunId } })
   const delegation = await prisma.agentDelegation.findFirst({ where: {
     organizationId: context.tenant.organizationId, targetAgentId: child.agentId,
-    status: { in: ['queued', 'working', 'awaiting_input'] },
+    ...(archival ? {} : { status: { in: ['queued', 'working', 'awaiting_input'] } }),
     OR: [{ targetRunId: child.id }, { invocationRuns: { some: { id: child.id } } }],
   }, include: { parentRun: true } })
   const source = delegation ? AuthorizedActionContextSchema.parse(delegation.actorContext) : null
@@ -206,6 +206,6 @@ export const loadInheritedGoalAssignment = async (prisma: PrismaClient, context:
 /** Historical child reads retain the same persisted delegation and fresh caller authority. */
 export const loadInheritedArchivedGoalRevision = async (prisma: PrismaClient, context: AuthorizedActionContext,
   childRunId: string, revision: number, expectedHash: string) => {
-  const { reader, owner } = await inheritedGoalReader(prisma, context, childRunId)
+  const { reader, owner } = await inheritedGoalReader(prisma, context, childRunId, true)
   return loadArchivedGoalRevision(prisma, reader, owner, revision, expectedHash)
 }

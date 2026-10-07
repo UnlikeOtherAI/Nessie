@@ -116,9 +116,11 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.deepEqual(activeAssignment.criteria.map(criterion => criterion.id), ['answer', 'frequency', 'safety'])
     assert.equal((await loadArchivedGoalRevision(prisma, context, goal.owner, 2,
       activeAssignment.archivedBlocks[0]!.sha256)).bytes, activeAssignment.archivedBlocks[0]!.bytes)
-    await assert.rejects(loadInheritedArchivedGoalRevision(prisma, context, resumedChild.id, 2,
-      activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_NOT_FOUND' })
-    // Amendment cancelled the earlier helper. A newly admitted helper may read the current owner archive.
+    await assert.rejects(loadInheritedGoalAssignment(prisma, context, resumedChild.id, 3),
+      { code: 'GOAL_NOT_FOUND' })
+    assert.equal((await loadInheritedArchivedGoalRevision(prisma, context, resumedChild.id, 2,
+      activeAssignment.archivedBlocks[0]!.sha256)).bytes, activeAssignment.archivedBlocks[0]!.bytes)
+    // Amendment cancels active work, while historical reads still require exact lineage and current source access.
     const archiveChild = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
       goalBudgetRootRunId: root.id, status: 'running', triggerMessageId: childMessage.id,
       principalUserId: user.id } })
@@ -133,6 +135,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_NOT_FOUND' })
     await prisma.message.update({ where: { id: amendmentMessage.id }, data: { deletedAt: new Date() } })
     await assert.rejects(loadArchivedGoalRevision(prisma, context, goal.owner, 2,
+      activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_SOURCE_REVOKED' })
+    await assert.rejects(loadInheritedArchivedGoalRevision(prisma, context, resumedChild.id, 2,
       activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_SOURCE_REVOKED' })
     assert.deepEqual((await loadGoalAssignment(prisma, context, goal.owner, 3)).admittedBlocks
       .map(block => block.revision), [1, 3], 'a revoked obsolete source cannot re-enter the active prompt')
