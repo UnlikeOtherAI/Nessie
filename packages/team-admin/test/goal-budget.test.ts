@@ -151,3 +151,7 @@ test('eager initialization captures proven baseline once without dummy inference
   assert.equal(f.root.goalBudgetState.reservations[0]?.calls, 0)
   assert.equal(f.root.goalBudgetState.reservations[0]?.invocationId, 'prior-root-usage')
 })
+
+test('explicit goal admission refuses unknown historical baseline', () => {
+  assert.throws(() => admitInitialGoalBudget(null), { code: 'ROOT_ALLOWANCE_MISSING' })
+})

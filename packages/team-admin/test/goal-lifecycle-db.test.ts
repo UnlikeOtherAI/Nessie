@@ -31,7 +31,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const message = await prisma.message.create({ data: { threadId: thread.id, userId: user.id,
       role: 'user', content: 'Please make this a goal: explain the eclipses. Keep the original wording.' } })
     const root = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
-      triggerMessageId: message.id, status: 'running' } })
+      triggerMessageId: message.id, status: 'running', goalBudgetState: initialGoalBudget() } })
     const rootTask = await prisma.task.create({ data: { organizationId: organization.id,
       agentId: agent.id, runId: root.id, purpose: 'Explain eclipses', status: 'inbox' } })
     await prisma.queueJob.create({ data: { topic: 'run.execute', idempotencyKey: `goal-fixture:${root.id}`,
@@ -110,7 +110,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const work = await prisma.agentTicketWork.create({ data: { organizationId: organization.id,
       agentId: agent.id, taskId: ticketTask.id, projectId: project.id, threadId: ticketThread.id, status: 'active' } })
     const ticketRoot = await prisma.run.create({ data: { agentId: agent.id, threadId: ticketThread.id,
-      triggerMessageId: ticketSource.id, status: 'running' } })
+      triggerMessageId: ticketSource.id, status: 'running', goalBudgetState: initialGoalBudget() } })
     const ticketActor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: agent.id },
       tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID(),
         ticketWorkId: work.id, threadId: ticketThread.id, correlationId: ticketRoot.id } })
