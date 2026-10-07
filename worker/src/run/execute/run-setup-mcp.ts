@@ -7,6 +7,7 @@ import { createRunDeepWaterBinder } from '../deepwater-run-binder.js'
 import { createRunAttachmentLoader } from '../first-party-attachments.js'
 import { buildMcpToolset, type McpToolPolicy } from '../mcp-toolset.js'
 import { isPersonalAssistantPresenceRun } from '../tool-policy.js'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
@@ -46,6 +47,7 @@ export const buildRunMcpToolset = (
     agentId: context.agent.id,
     agentKind: context.agent.agentKind,
     channelId: context.channel.id,
+    selectedTeamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
     isPersonalAssistantPresence: isPersonalAssistantPresenceRun({
       agentKind: context.agent.agentKind,
       principalUserId: context.run.principalUserId,
