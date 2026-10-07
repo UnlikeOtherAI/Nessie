@@ -3,7 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { assertDelegationBudget } from './budget.js'
-import { reserveRootToolCall } from '@nessie/team-admin'
+import { reserveRootToolCall, settleRootToolCall } from '@nessie/team-admin'
 import type { AgenticToolResult } from '../tool-types.js'
 
 /** Meter before another branch can spend: terminal persistence remains idempotent. */
@@ -35,22 +35,41 @@ export const meterDelegationInlineTool = async (
     agentId: input.agentId, runId: input.runId, toolName: input.name,
     inputSummary: 'Inline worker tool call', startedAt,
   }, select: { id: true } })
+  let rootRunId: string | undefined
+  let admitted = false
+  let replay = false
+  let effectStartedAt: number | undefined
+  let deadline: ReturnType<typeof setTimeout> | undefined
   try {
     const run = await prisma.run.findUniqueOrThrow({ where: { id: input.runId },
       select: { goalBudgetRootRunId: true, delegationRootRunId: true } })
-    await reserveRootToolCall(prisma, {
-      rootRunId: run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId,
+    rootRunId = run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId
+    const reservation = await reserveRootToolCall(prisma, {
+      rootRunId,
       runId: input.runId, toolCallId: call.id, child: true,
     })
-    const result = await work()
+    admitted = true
+    replay = reservation.replay
+    effectStartedAt = Date.now()
+    const result = replay ? await work() : await Promise.race([work(), new Promise<never>((_resolve, reject) => {
+      deadline = setTimeout(() => reject(new Error('Inline tool reached its root active execution allowance; effect outcome is unknown.')),
+        reservation.maxActiveMs)
+    })])
+    if (!replay) await settleRootToolCall(prisma, { rootRunId, runId: input.runId, toolCallId: call.id,
+      status: 'confirmed', activeMs: Date.now() - effectStartedAt })
     await prisma.toolCall.update({ where: { id: call.id }, data: {
       success: result.success, endedAt: new Date(), durationMs: Date.now() - startedAt.getTime(),
     } })
     return result
   } catch (error) {
+    if (admitted && !replay && rootRunId) await settleRootToolCall(prisma, {
+      rootRunId, runId: input.runId, toolCallId: call.id, status: 'unknown',
+    })
     await prisma.toolCall.update({ where: { id: call.id }, data: {
       success: false, endedAt: new Date(), durationMs: Date.now() - startedAt.getTime(),
     } })
     throw error
+  } finally {
+    if (deadline) clearTimeout(deadline)
   }
 }
