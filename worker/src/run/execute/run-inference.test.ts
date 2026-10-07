@@ -44,9 +44,14 @@ test('review labels and format diagnostics reach the first durable metering writ
     t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous })
   }
   const originalFetch = globalThis.fetch
+  const requestModels: string[] = []
   globalThis.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     assert.ok(url.startsWith(`${server.url}/`), 'inference must stay on the mock provider')
+    if (typeof init?.body === 'string') {
+      const body = JSON.parse(init.body) as { model?: string }
+      if (body.model) requestModels.push(body.model)
+    }
     return originalFetch(input, init)
   }
   t.after(() => { globalThis.fetch = originalFetch })
@@ -81,6 +86,14 @@ test('review labels and format diagnostics reach the first durable metering writ
   assert.equal(first.metadata.completionReviewFormat, undefined)
   assert.equal(first.totalTokens, 30)
   assert.equal(first.metadata.stageId, 'direct', 'provider metadata survives the added tags')
+  const workerInference = createRunInference({ ...deps, prisma }, payload, {
+    ...context, agent: { ...context.agent, model: 'parent-selected', provider: 'openai', effort: 'high' },
+  }, { budgetModelOverride: null, subscription: null, thinkingRecorder: {} as ThinkingRecorder,
+    utilityModel: { model: 'cheaper-utility', provider: 'openai' } })
+  const child = await workerInference.runWorker(messages, [])
+  assert.equal(requestModels.at(-1), 'parent-selected', 'task workers never substitute the utility model')
+  assert.equal(workerInference.workerModelSnapshot.effort, 'high')
+  assert.equal(ledger.get(child.invocations[0]!.invocationId)!.metadata.taskWorker, true)
   for (const [text, format] of [['invalid json', 'invalid_json'], ['{}', 'invalid_schema']]) {
     scenario.completionReview = { text: text!, latencyMs: 0, usage: { inputTokens: 20, outputTokens: 10 } }
     await assert.rejects(reviewFollowUp(inference.runUtility, messages, 'Disk: 1 TB.', sink, null,

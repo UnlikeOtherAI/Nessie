@@ -17,7 +17,7 @@ export const WORKER_REPORT_TOOL: BuiltinToolDefinition = {
       kind: { type: 'string', enum: ['tool_call', 'artifact', 'message', 'run'] }, id: { type: 'string' },
     }, required: ['kind', 'id'], additionalProperties: false } },
     missingCapabilityIds: { type: 'array', items: { type: 'string' } },
-  }, required: ['version', 'state', 'summary', 'evidence'], additionalProperties: false },
+  }, required: ['version', 'state', 'summary', 'evidence'] },
   inputSchema: GenericWorkerResultSchema,
   safe: false,
 }
