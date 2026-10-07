@@ -17,8 +17,7 @@ test('worker result rejects fabricated or out-of-assignment evidence before pers
     update: async () => { writes += 1 },
   }, toolCall: { count: async () => 0 }, agentCard: { count: async () => 0 },
   tokenLedgerEvent: { findMany: async () => [] } }
-  const context = { ...f.context, prisma: { ...tx, $transaction: async (work: (db: typeof tx) => unknown) => work(tx) } }
-    as unknown as BuiltinToolRuntimeContext
+  const context = { ...f.context, prisma: { ...tx, $transaction: async (work: (db: typeof tx) => unknown) => work(tx) } } as unknown as BuiltinToolRuntimeContext
   await assert.rejects(runWorkerReportTool(context, { version: 1, state: 'complete', summary: 'Done',
     evidence: [{ kind: 'tool_call', id: randomUUID() }] }), /unavailable in this assignment/)
   assert.equal(writes, 0)
