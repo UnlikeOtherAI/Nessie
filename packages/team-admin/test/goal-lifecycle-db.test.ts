@@ -53,6 +53,13 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.equal(assignment.admittedBlocks.length, 2)
     assert(assignment.bytes.includes(message.content))
     assert(assignment.bytes.includes(amendmentMessage.content))
+    const frozenOwner = await prisma.outcomeJob.findUniqueOrThrow({ where: { id: goal.owner.id } })
+    const forged = GoalMetadataSchema.parse(frozenOwner.goalMetadata)
+    forged.revisions[1]!.spec.objective = 'Unadmitted criterion change'
+    await prisma.outcomeJob.update({ where: { id: goal.owner.id }, data: { goalMetadata: forged } })
+    await assert.rejects(loadGoalAssignment(prisma, context, goal.owner, 2), { code: 'GOAL_ASSIGNMENT_CORRUPT' })
+    await prisma.outcomeJob.update({ where: { id: goal.owner.id }, data: {
+      goalMetadata: GoalMetadataSchema.parse(frozenOwner.goalMetadata) } })
     const childThread = await prisma.thread.create({ data: { channelId: agent.homeChannelId } })
     const child = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
       goalBudgetRootRunId: root.id, status: 'running' } })
@@ -107,7 +114,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       goalBudgetRootRunId: ticketRoot.id, status: 'running' } })
     await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: ticketRoot.id,
       parentRunId: ticketRoot.id, coordinatorAgentId: agent.id, targetAgentId: agent.id,
-      targetRunId: ticketChild.id, kind: 'generic_worker', status: 'working', depth: 1,
+      targetRunId: ticketChild.id, kind: 'specialist', status: 'working', depth: 1,
       correlationKey: randomUUID(), brief: 'Explain eclipses', actorContext: ticketActor,
       returnThreadId: ticketThread.id } })
     const childActor = { ...ticketActor, actionContext: { ...ticketActor.actionContext,
@@ -115,6 +122,16 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.equal((await loadInheritedGoalAssignment(prisma, childActor, ticketChild.id, 1)).owner.id, work.id)
     await assert.rejects(loadGoalAssignment(prisma, childActor, { kind: 'ticket_work', id: work.id }, 1),
       { code: 'GOAL_NOT_FOUND' }) // Read-only inherited lookup never grants direct owner control authority.
+    const unknownBudget = initialGoalBudget()
+    unknownBudget.reservations.push({ invocationId: 'unknown-ticket-provider', state: 'unknown',
+      tokens: 10, calls: 1, toolCalls: 0, activeMs: 100 })
+    await prisma.run.update({ where: { id: ticketRoot.id }, data: { goalBudgetState: unknownBudget } })
+    const ticketOwner = { kind: 'ticket_work' as const, id: work.id }
+    const paused = await updateGoal(prisma, context, ticketOwner, { revision: 1, action: 'pause' })
+    assert.equal(paused.canResume, false)
+    await assert.rejects(updateGoal(prisma, context, ticketOwner, { revision: 1, action: 'resume' }),
+      { code: 'GOAL_NOT_RESUMABLE' })
+    assert.equal((await updateGoal(prisma, context, ticketOwner, { revision: 1, action: 'stop' })).state, 'cancelled')
   } finally {
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: 'goal-fixture:' },
       payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organization.id } } })

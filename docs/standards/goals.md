@@ -129,3 +129,11 @@ An authorized amendment cancels obsolete helper assignments through the existing
 Focused verification uses `DATABASE_URL=… pnpm exec turbo run test:goals --filter=@nessie/schemas --filter=@nessie/team-admin --filter=@nessie/worker --concurrency=2`; it includes the existing run-stop, continuation and delegation thought-log paths. The headless control fixture is `pnpm --filter @nessie/admin test:e2e:goals` and does not claim real-provider or authenticated-stack proof.
 
 `initializeRootBudget` captures a caller-proven usage baseline under the same root lock before setup utility or tool effects. It persists no dummy inference reservation and never replaces an existing allowance; late or resumed uninitialized roots need authoritative prior usage rather than an assumed zero.
+
+Goal Stop uses the same canonical delegation cancellation scope for both conversation and ticket owners, including helpers first spawned from a later continuation.
+
+The existing conversation card and ticket goal controls show the latest admitted objective after amendment; the original assignment remains frozen in the durable revision history.
+
+Assignment lookup validates both the exact byte hash and the effective specification against the specification inside those admitted bytes. A separately altered criterion/objective cannot become an admitted requirement.
+
+Pause does not clear a spent or unknown allowance. Resume checks the same root blocker under the owner lock and controls show why it remains unavailable.
