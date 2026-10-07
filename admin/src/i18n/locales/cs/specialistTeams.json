@@ -149,7 +149,8 @@
       "complete": "Dokončeno",
       "cancelled": "Zrušeno"
     },
-    "runTicket": "Spustit jako cíl"
+    "runTicket": "Spustit jako cíl",
+    "amendHint": "O změnu cíle požádejte v této konverzaci."
   },
   "workerOutcome": {
     "complete": "Dokončeno",

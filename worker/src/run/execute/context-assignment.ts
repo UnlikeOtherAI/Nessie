@@ -1,5 +1,5 @@
 import { admitContextBlock, hashContextContent, type ContextBlock, type ContextScope } from '@deep/agent'
-import { loadGoalAssignment } from '@nessie/team-admin'
+import { loadGoalAssignment, loadInheritedGoalAssignment } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { authorizeContextSources } from './context-source-authority.js'
 import { ContextDurabilityError, readContextView, type ContextSourceReceipt } from './context-state-store.js'
@@ -16,6 +16,9 @@ export const runContextScope = (payload: RunExecuteJobPayload, context: RunConte
 /** Recheck the actual owner and every retained revision at every inference boundary. */
 export const readRunGoalAssignment = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext, expectedRevision?: number) => {
+  if (!context.run.goalOwnerId && context.run.goalBudgetRootRunId) {
+    return loadInheritedGoalAssignment(deps.prisma, payload.actorContext, context.run.id, expectedRevision)
+  }
   const binding = !context.run.goalOwnerId && context.run.goalBudgetRootRunId
     ? await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.goalBudgetRootRunId },
       select: { goalOwnerKind: true, goalOwnerId: true, goalRevision: true } }) : context.run

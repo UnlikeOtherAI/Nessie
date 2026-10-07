@@ -59,6 +59,15 @@ const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string, initi
   return { root: current, budget: Budget.parse(current.goalBudgetState), owner, metadata }
 }
 
+/** Capture a caller-proven baseline before setup utilities/tools; never manufactures an invocation. */
+export const initializeRootBudget = async (prisma: PrismaClient, input: {
+  rootRunId: string; initialLimits: GoalLimits; initialUsage: RootUsage
+}): Promise<void> => prisma.$transaction(async (tx) => {
+  const { root, budget } = await lockedRoot(tx, input.rootRunId, input.initialLimits, input.initialUsage)
+  if (!root.goalBudgetState) await tx.run.update({ where: { id: root.id },
+    data: { goalBudgetState: budget as Prisma.InputJsonValue } })
+})
+
 /** Technical allowance only. UOA remains the customer-credit authority. */
 export const reserveRootInference = async (prisma: PrismaClient, input: {
   rootRunId: string; invocationId: string; inputTokens: number; maxOutputTokens: number;
@@ -93,7 +102,9 @@ prisma.$transaction(async (tx) => {
   const boundedTime = Math.min(z.number().int().positive().parse(input.activeMs ?? 60000),
     budget.limits.maxActiveMs - used.activeMs - timeReserve)
   if (boundedOutput <= 0 || boundedTime <= 0 || used.calls + 1 + callReserve > budget.limits.maxCalls) {
-    throw new GoalBudgetError('GOAL_BUDGET_EXHAUSTED', 'The shared goal execution allowance is exhausted')
+    const code = input.child && !goalBudgetBlocker(budget) ? 'GOAL_CHILD_CAPACITY' : 'GOAL_BUDGET_EXHAUSTED'
+    throw new GoalBudgetError(code,
+      'The shared goal execution allowance is exhausted')
   }
   const amount = Reservation.parse({ invocationId: input.invocationId, state: 'reserved', calls: 1,
     tokens: boundedInput + boundedOutput, toolCalls: input.toolCalls ?? 0,
@@ -102,7 +113,9 @@ prisma.$transaction(async (tx) => {
     || 1 + used.calls > budget.limits.maxCalls
     || amount.toolCalls + used.toolCalls > budget.limits.maxToolCalls
     || amount.activeMs + used.activeMs > budget.limits.maxActiveMs) {
-    throw new GoalBudgetError('GOAL_BUDGET_EXHAUSTED', 'The shared goal execution allowance is exhausted')
+    const code = input.child && !goalBudgetBlocker(budget) ? 'GOAL_CHILD_CAPACITY' : 'GOAL_BUDGET_EXHAUSTED'
+    throw new GoalBudgetError(code,
+      'The shared goal execution allowance is exhausted')
   }
   budget.reservations.push(amount)
   await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
@@ -167,7 +180,10 @@ export const reserveRootToolCall = async (prisma: PrismaClient, input: {
   }
   if (budget.reservations.some((r) => r.invocationId === invocationId)) return
   const used = budget.reservations.reduce((sum, r) => sum + r.toolCalls, 0)
-  if (used + (input.child ? 1 : 0) >= budget.limits.maxToolCalls) throw new GoalBudgetError('GOAL_TOOL_LIMIT', 'The shared goal tool allowance is exhausted')
+  if (used + (input.child ? 1 : 0) >= budget.limits.maxToolCalls) {
+    throw new GoalBudgetError(input.child && used < budget.limits.maxToolCalls
+      ? 'GOAL_CHILD_CAPACITY' : 'GOAL_TOOL_LIMIT', 'The shared goal tool allowance is exhausted')
+  }
   budget.reservations.push({ invocationId, state: 'confirmed', tokens: 0, calls: 0, toolCalls: 1, activeMs: 0 })
   await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
 }).catch(async (error: unknown) => {
@@ -178,7 +194,9 @@ export const reserveRootToolCall = async (prisma: PrismaClient, input: {
 export const goalBudgetBlocker = (raw: unknown): string | null => {
   const budget = Budget.parse(raw)
   if (budget.reservations.some((r) => r.state === 'unknown')) return 'Provider usage must be reconciled before spending'
-  if (Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) return 'The goal wall-clock allowance is exhausted'
+  if (Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) {
+    return 'The goal wall-clock allowance is exhausted'
+  }
   const used = budget.reservations.reduce((sum, r) => ({ tokens: sum.tokens + r.tokens, calls: sum.calls + r.calls,
     tools: sum.tools + r.toolCalls, activeMs: sum.activeMs + r.activeMs }), { tokens: 0, calls: 0,
       tools: 0, activeMs: 0 })

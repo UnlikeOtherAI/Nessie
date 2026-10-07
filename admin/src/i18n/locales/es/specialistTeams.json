@@ -148,7 +148,8 @@
       "complete": "Completado",
       "cancelled": "Cancelado"
     },
-    "runTicket": "Ejecutar como objetivo"
+    "runTicket": "Ejecutar como objetivo",
+    "amendHint": "Pide en esta conversación que se modifique el objetivo."
   },
   "workerOutcome": {
     "complete": "Completado",
