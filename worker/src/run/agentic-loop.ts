@@ -1,7 +1,6 @@
 import { buildLoopResult } from './loop-result.js'
 import type {
   InvocationRecord,
-  ProviderMessage,
   ProviderToolCall,
 } from '@nessie/runtime'
 import { redactDetectedSecrets } from '@nessie/schemas'
@@ -62,7 +61,7 @@ export type { BudgetExhaustionReason, BudgetLimits } from './loop-budget.js'
 export type { LoopCallbacks, LoopResult } from './agentic-loop-types.js'
 
 export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResult> => {
-  const { budget, callbacks, executeTool, initialMessages, prepareTool } = input
+  const { budget, callbacks, executeTool, prepareTool } = input
   const cacheReadWeight = input.cacheReadWeight ?? DEFAULT_CACHE_READ_WEIGHT
   const resume = input.resume ?? null
   const messages = createLoopTranscript(input)
