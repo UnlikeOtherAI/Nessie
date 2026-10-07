@@ -304,7 +304,8 @@ export class ToolCatalog {
         ...selected.map((entry) => ({ kind: 'operation' as const, id: entry.descriptor.toolName,
           summary: boundedSummary(entry.summary), guide: entry.descriptor.description })),
         ...(!groupId ? [...groups].map(([id, group]) => ({ kind: 'group' as const, groupId: id, id: `group:${id}`,
-          summary: boundedSummary(`${group.label} (${group.count} operations). ${group.brief ?? ''}`),
+          summary: boundedSummary(`${group.label} (${group.count} operations)`
+            + (group.brief ? `. ${group.brief}` : '')),
           guide: `Open ${capabilityId} with groupId=${JSON.stringify(id)} for this group's operations.`,
         })) : []),
         ...(!groupId ? (reference?.entries ?? []).map((entry) => ({ ...entry, kind: 'reference' as const })) : []),
