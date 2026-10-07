@@ -122,5 +122,5 @@ assignment rows show generic tasks and their receipt state, including partial
 and needs_capability. Same-principal tasks do not create an agent node or a
 self-edge; their exact run opens through the existing Run details dialog. The
 coordinator node keeps its own status and run when a same-principal child changes.
-authenticated activity socket invalidates entitled job snapshots on run changes;
+The authenticated activity socket invalidates entitled job snapshots on run changes;
 the old five-second job poller is removed.
