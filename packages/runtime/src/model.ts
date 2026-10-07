@@ -17,6 +17,7 @@ import { completeLedgerAttribution } from './ledger-attribution.js'
 import { ModelUsageTracker } from './usage.js'
 
 export type { ModelProviderConfig, ModelProviderName } from './inference/types.js'
+export { resolveDirectModelSelection, resolveModelName, resolveRuntimeProvider } from './inference/model-selection.js'
 export type {
   EmbeddingProviderOverride,
   ResolvedEmbeddingProvider,
