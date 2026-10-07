@@ -156,3 +156,11 @@ presentation cuts before shortening. A bounded per-effect collector carries it
 transiently to the same source-gated root or isolated-work evidence writer; it is
 not model context, a second audit store or a claim to unseen paginated bytes.
 Binary response bodies and credential envelopes are not collected.
+
+Temporary root reservation contention uses the existing delayed queue/lease
+retry without consuming failure attempts or completing the owner. Tool batches
+preserve this control signal. Cancellation during admission is rechecked after
+the reservation lock, before any effect. Evidence exceeding its finite durable
+allowance is a fatal execution condition; it cannot become an ordinary tool error.
+Policy training revalidation compares frozen hashes against newly admitted exact
+fixture receipts, without treating stored audit hashes as caller input.

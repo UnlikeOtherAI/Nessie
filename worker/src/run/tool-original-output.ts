@@ -6,6 +6,7 @@ const originals = new AsyncLocalStorage<{ values: Set<string>; bytes: number }>(
 const MAX_ORIGINAL_BYTES = 32_000_000
 export class ToolOriginalEvidenceError extends Error {
   override readonly name = 'ToolOriginalEvidenceError'
+  readonly fatalToolExecution = true
 }
 
 /** Called at existing presentation cuts; captures only available authorized text, never credentials or binary blobs. */

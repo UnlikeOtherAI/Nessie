@@ -39,7 +39,8 @@ export const verifyPolicyTraining = async (prisma: PrismaClient, actor: AgentEdi
   input: { rootRunId: string; fixtures: PolicyFixture[]; config: PolicyExperimentConfiguration; training: unknown }) => {
   const expected = StoredTraining.parse(input.training)
   const actual = await admitPolicyTraining(prisma, actor, { ...input,
-    baselineRevision: expected.baselineRevision, receipts: expected.receipts })
+    baselineRevision: expected.baselineRevision,
+    receipts: expected.receipts.map(({ fixtureId, run }) => ({ fixtureId, run })) })
   if (actual.receipts.some((receipt, index) => receipt.ledgerHash !== expected.receipts[index]?.ledgerHash)) {
     throw new Error('Frozen training ledger changed')
   }
