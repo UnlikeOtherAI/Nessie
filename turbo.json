@@ -65,11 +65,6 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false
     },
-    "test:artifact-downloads": {
-      "dependsOn": ["^build"],
-      "env": ["DATABASE_URL"],
-      "cache": false
-    },
     "test:debug-login": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],
