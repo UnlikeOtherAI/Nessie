@@ -75,6 +75,8 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
                 expectedRevision: (await readContextView(prisma, seeded.runId))!.manifest.revision,
                 blocks: [{ type: 'note', content: `Untrusted archived text: ${malicious}` }] }))
             const after = (await readContextView(prisma, seeded.runId))!
+            assert.deepEqual(after.manifest.blocks.filter(block => block.retention === 'protected'),
+              protectedBefore, 'maintenance cannot append or rewrite frozen assignment instructions')
             assert.equal(hashJsonValue(after.manifest.blocks.filter(block => block.retention === 'protected')),
               originalHash)
             assert(after.manifest.blocks.filter(block => block.retention !== 'protected')
