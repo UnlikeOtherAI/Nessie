@@ -277,7 +277,6 @@ const runJobUnderFence = async (
     await validateRunActorContext(deps.prisma, payload.actorContext, context)
 
     if (!handoffLocator) await admitReplyCheckpoint(deps, payload, context)
-
     const funding = await admitRunFunding(deps, payload, context, handoffLocator)
     if (!funding) return
     const { subscriptionBinding } = funding
