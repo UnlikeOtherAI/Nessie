@@ -199,9 +199,11 @@ write was verified; no further blind login retry was made. Evidence is
 The authenticated Data Parrot dashboard independently showed onboarding with
 HubSpot still unconnected. Its Connect flow reached HubSpot sign-in. The
 authorization request contains required CRM read scopes plus optional contact,
-deal and schema write scopes. No HubSpot login or consent was completed, no
-scope was granted, and no URL containing transient authorization state was
-retained. The dashboard and remaining sign-in prerequisite are archived as
+deal and schema write scopes. HubSpot subsequently accepted the existing Google
+sign-in and stopped at its own 2FA setup prompt. No authentication setting was
+changed, no Data Parrot consent or scope grant was completed, and no URL
+containing transient authorization state was retained. The dashboard and
+earlier sign-in prerequisite are archived as
 `dataparrot-hubspot-not-connected.png` and
 `dataparrot-hubspot-signin-prerequisite.png`. Connecting this separate service
 would also sync CRM data into Data Parrot; it is not merely retrying Nessie's
