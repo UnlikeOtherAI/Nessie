@@ -19,6 +19,8 @@ test('failure callback before delayed HTTP sent response stays failed and leaves
     await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
       teamId: f.teams[0]!.id, name: 'SMS', description: '' })
     const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
+    await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { status: 'active', routingReady: true } })
+    await f.prisma.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'active' } })
     await f.prisma.commsEndpointGrant.create({ data: { endpointId: allocation.endpointId, userId: user.id,
       grantedByUserId: user.id, role: 'manager' } })
     const fields = { AccountSid: f.number.accountSid, MessageSid: 'SM' + randomUUID().replaceAll('-', ''),
