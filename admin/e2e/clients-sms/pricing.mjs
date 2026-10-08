@@ -76,12 +76,13 @@ export const verifyQuoteConsent = async ({ page, origin, artifacts }) => {
     await dialog.getByText('EUR 6.25 per number / month.', { exact: true }).waitFor()
     assert.equal(await dialog.getByRole('checkbox').isChecked(), false)
     assert.equal(await buy.isDisabled(), true)
+    await page.screenshot({ path: join(artifacts, 'quote-changed.png'), fullPage: true })
     await dialog.getByRole('checkbox').check()
     mode = 'expired'
     await dialog.getByRole('button', { name: 'Refresh prices', exact: true }).click()
     await dialog.getByText('This price has expired.', { exact: false }).waitFor()
     assert.equal(await buy.isDisabled(), true)
-    assert.equal(await dialog.getByRole('checkbox').isDisabled(), true)
+    assert.equal(await dialog.getByRole('checkbox').count(), 0)
     await page.screenshot({ path: join(artifacts, 'quote-expired.png'), fullPage: true })
     mode = 'unavailable'
     await dialog.getByRole('button', { name: 'Refresh prices', exact: true }).click()

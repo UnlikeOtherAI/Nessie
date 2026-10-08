@@ -1,8 +1,12 @@
 // Reviewed against Twilio's business/mobile guidelines on 2026-10-08.
 // Fixtures illustrate response-driven forms; they are not a production regulation catalogue.
+const documentLabels = {
+  'government-id': 'Government-issued ID', 'commercial-register': 'Commercial register excerpt',
+  'business-register-excerpt': 'Business-register excerpt', 'power-of-attorney': 'Authority to act for the business',
+}
 const field = (key, label, hint = '', type = 'text', alternatives = []) => ({
   key, label, hint, type, alternatives, required: true, options: [],
-  documentTypes: alternatives.map((value) => ({ value, label: value.replaceAll('-', ' '), fields: [] })),
+  documentTypes: alternatives.map((value) => ({ value, label: documentLabels[value] ?? value.replaceAll('-', ' '), fields: [] })),
 })
 export const requirements = (country) => {
   const common = [field('businessName', 'Legal business name'),

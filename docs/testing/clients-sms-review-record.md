@@ -132,3 +132,22 @@ The Turbo admin unit gate passed 2,365 tests with no failures or skips, with
 `DATABASE_URL` exported. Admin typecheck passed at `3adcfd1ea` (11 tasks).
 Later contact-email and expiry-copy changes await their rendered check; the
 actual API browser runner is separate and has not yet run.
+
+The next Opus review inspected all 58 screenshots from that gate. Adopted
+findings: keep price consent in the fixed wizard footer, include its final
+monthly amount, hide consent when no current quote exists, capture changed
+prices and address creation, distinguish existing evidence from adding a new
+document, and keep destination checkbox labels constant. These changes await
+the next rendered pass. Provider documentation also established that evidence
+files are not universally required; the form now accepts metadata with an
+optional file and leaves acceptance to provider evaluation.
+
+Not adopted: inter-section links and renamed Next buttons conflict with the
+user's explicit navigation choices; a fixed expiry time, universal 160-character
+part size, free incoming texts and review times would invent provider facts.
+Sample/QR qualifiers remain necessary for the review. Live QR is unavailable.
+Description stays available as requested. Price-at-country-selection would need
+an authoritative quote surface not yet exposed by billing. The current visible
+application tabs are conditional rather than a promised total number of steps.
+The submitted form remains readable through Back, which does not reopen it for
+editing. Status explanations and incomplete screenshots remain review work.

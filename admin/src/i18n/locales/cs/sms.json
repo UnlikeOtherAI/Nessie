@@ -1,4 +1,11 @@
 {
+  "newEvidenceFor": "Přidat nový doklad: {{document}}",
+  "documentFile": "Soubor dokladu",
+  "documentFileUnknown": "Pokud máte soubor PDF, JPEG nebo PNG, přiložte jej. Kontrola Twilia potvrdí, zda je soubor povinný.",
+  "addDocument": "Přidat doklad",
+  "priceConsent": "Souhlasím s cenou {{price}} {{currency}} měsíčně za toto číslo a samostatnými poplatky za SMS.",
+  "samplePriceConsent": "Pouze ukázka: {{price}} {{currency}} měsíčně za číslo a poplatky za SMS. Nic se neúčtuje.",
+  "allowSending": "Povolit odesílání",
   "approvalExpired": "Platnost schválení vypršela. Nessie zatím nepodporuje jeho obnovení. Po dokončení obnovení u Twilia zde zkontrolujte stav, než přidáte další číslo.",
   "applicationContactEmail": "Kontaktní e-mail žádosti",
   "applicationContactEmailHelp": "Twilio na tuto adresu posílá informace o stavu žádosti.",

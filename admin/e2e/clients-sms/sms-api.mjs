@@ -108,10 +108,10 @@ export const createSmsApi = () => {
         if (!application.requirements.some((row) => row.documentTypes.some((type) => type.value === body.kind) && row.type === 'document')) {
           throw error('This document is not required by the application.')
         }
-        if (!['application/pdf', 'image/jpeg', 'image/png'].includes(body.type) || body.size > 5_000_000) {
+        if ((body.type && !['application/pdf', 'image/jpeg', 'image/png'].includes(body.type)) || body.size > 5_000_000) {
           throw error('Choose a PDF, JPEG or PNG under the demo’s 5 MB limit.')
         }
-        const document = { id: randomUUID(), name: body.name, kind: body.kind,
+        const document = { id: randomUUID(), name: body.name, kind: body.kind, hasFile: Boolean(body.type),
           status: 'ready', attributes: body.attributes ?? {}, uploadedAt: new Date().toISOString(), reason: null }
         application.documentIds = application.documentIds.filter((documentId) =>
           !business.documents.some((row) => row.id === documentId && row.kind === body.kind))
@@ -214,7 +214,9 @@ export const createSmsApi = () => {
         }
       } else if (operation === 'destinations') {
         const destination = number.destinations.find((row) => row.country === body.country)
-        if (!destination || destination.providerState !== 'ready') throw error('Twilio restriction prevents enabling this destination.')
+        if (!destination || (body.enabled && destination.providerState !== 'ready')) {
+          throw error('Twilio restriction prevents enabling this destination.')
+        }
         destination.enabled = body.enabled
       } else if (operation === 'pause') number.status = body.paused ? 'paused' : number.teamId ? 'active' : 'setup'
       else if (operation === 'release') {

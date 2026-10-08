@@ -1,4 +1,11 @@
 {
+  "newEvidenceFor": "Add a new {{document}}",
+  "documentFile": "Document file",
+  "documentFileUnknown": "Add a PDF, JPEG or PNG if available. Twilio’s review will confirm whether a file is required.",
+  "addDocument": "Add document",
+  "priceConsent": "I accept {{currency}} {{price}} per month for this number, plus SMS usage charges.",
+  "samplePriceConsent": "Sample only: {{currency}} {{price}} per month for this number, plus SMS usage. No charge is made.",
+  "allowSending": "Allow sending",
   "approvalExpired": "This approval has expired. Renewal is not supported in Nessie yet. After renewal is completed with Twilio, check the status here before adding another number.",
   "applicationContactEmail": "Application contact email",
   "applicationContactEmailHelp": "Twilio sends application status updates to this address.",

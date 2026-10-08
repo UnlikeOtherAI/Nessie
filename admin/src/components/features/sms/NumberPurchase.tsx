@@ -12,11 +12,12 @@ import { SmsError, SmsQuery } from './SmsPage'
 import { WizardActions } from './WizardActions'
 import { NumberPrices } from './NumberPrices'
 import { BusinessAddress } from './BusinessAddress'
+import { smsPriceAmount } from '../../../facades/sms/display'
 
 export const NumberPurchase = ({ application, business, onBack, active = true }: {
   application: SmsApplication; business: SmsBusiness; onBack?: () => void; active?: boolean
 }) => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const navigate = useNavigate()
   const inventory = useSmsInventory(application.id, application.status === 'approved')
   const [number, setNumber] = useState('')
@@ -71,11 +72,15 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
       <NumberPrices monthly={monthly} messages={messages} expired={expired}
         busy={inventory.isFetching || action.isPending}
         onRefresh={() => { setConsent(''); void inventory.refetch() }} />
-      <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={accepted && !expired}
-        disabled={!canPurchase || action.isPending} onChange={(event) => setConsent(event.target.checked ? signature : '')} />
-        {t(smsReviewEnabled ? 'purchaseConsent' : 'livePurchaseConsent')}</label>
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
-      <WizardActions onBack={onBack} busy={action.isPending} active={active}>
+      <WizardActions onBack={onBack} busy={action.isPending} active={active}
+        beforeActions={monthly && !expired && inventory.data?.quotation === 'available'
+          && <label className="flex min-h-11 items-center gap-3 pb-3 text-sm">
+            <input type="checkbox" checked={accepted} disabled={!canPurchase || action.isPending}
+              onChange={(event) => setConsent(event.target.checked ? signature : '')} />
+            {t(smsReviewEnabled ? 'samplePriceConsent' : 'priceConsent', {
+              currency: monthly.currency, price: smsPriceAmount(monthly.amount, i18n.resolvedLanguage),
+            })}</label>}>
         <button className="admin-button admin-button-primary" disabled={!canPurchase || !accepted || action.isPending}
           type="submit" form={formId}>{t(smsReviewEnabled ? 'addSampleNumber' : 'addNumber')}</button>
       </WizardActions>

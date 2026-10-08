@@ -1,4 +1,11 @@
 {
+  "newEvidenceFor": "Neuen Nachweis hinzufügen: {{document}}",
+  "documentFile": "Nachweisdatei",
+  "documentFileUnknown": "Fügen Sie eine PDF-, JPEG- oder PNG-Datei hinzu, falls vorhanden. Die Prüfung durch Twilio bestätigt, ob eine Datei erforderlich ist.",
+  "addDocument": "Nachweis hinzufügen",
+  "priceConsent": "Ich akzeptiere {{price}} {{currency}} pro Monat für diese Nummer zuzüglich SMS-Nutzungsgebühren.",
+  "samplePriceConsent": "Nur ein Beispiel: {{price}} {{currency}} pro Monat für diese Nummer zuzüglich SMS-Nutzung. Es wird nichts berechnet.",
+  "allowSending": "Senden erlauben",
   "approvalExpired": "Diese Genehmigung ist abgelaufen. Eine Verlängerung wird in Nessie noch nicht unterstützt. Prüfen Sie nach der Verlängerung bei Twilio hier den Status, bevor Sie eine weitere Nummer hinzufügen.",
   "applicationContactEmail": "Kontakt-E-Mail für den Antrag",
   "applicationContactEmailHelp": "Twilio sendet Statusmeldungen zu diesem Antrag an diese Adresse.",

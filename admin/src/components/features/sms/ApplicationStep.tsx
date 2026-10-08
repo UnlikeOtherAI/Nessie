@@ -62,9 +62,12 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
       <form id={formId} onSubmit={(event) => {
         event.preventDefault()
         const signature = JSON.stringify([application.id, application.revision, contactEmail.trim()])
-        if (submission.current?.signature !== signature) submission.current = { signature, idempotencyKey: crypto.randomUUID() }
+        if (submission.current?.signature !== signature) submission.current = {
+          signature, idempotencyKey: crypto.randomUUID(),
+        }
         action.mutate({ path: 'applications/' + application.id + '/submit', body: {
-          revision: application.revision, contactEmail: contactEmail.trim(), idempotencyKey: submission.current.idempotencyKey,
+          revision: application.revision, contactEmail: contactEmail.trim(),
+          idempotencyKey: submission.current.idempotencyKey,
         } })
       }}>
         <FormField label={t('applicationContactEmail')} help={t('applicationContactEmailHelp')} required>

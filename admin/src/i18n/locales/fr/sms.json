@@ -1,4 +1,11 @@
 {
+  "newEvidenceFor": "Ajouter un nouveau justificatif : {{document}}",
+  "documentFile": "Fichier du justificatif",
+  "documentFileUnknown": "Ajoutez un fichier PDF, JPEG ou PNG si vous en avez un. L’examen de Twilio confirmera si un fichier est nécessaire.",
+  "addDocument": "Ajouter le justificatif",
+  "priceConsent": "J’accepte {{price}} {{currency}} par mois pour ce numéro, plus les frais d’utilisation des SMS.",
+  "samplePriceConsent": "Exemple uniquement : {{price}} {{currency}} par mois pour ce numéro, plus les SMS. Aucun montant n’est facturé.",
+  "allowSending": "Autoriser l’envoi",
   "approvalExpired": "Cette approbation a expiré. Son renouvellement n’est pas encore pris en charge dans Nessie. Après le renouvellement auprès de Twilio, vérifiez le statut ici avant d’ajouter un autre numéro.",
   "applicationContactEmail": "E-mail de contact de la demande",
   "applicationContactEmailHelp": "Twilio envoie les mises à jour du statut de la demande à cette adresse.",

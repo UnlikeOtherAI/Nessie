@@ -18,11 +18,29 @@ export const ApplicationDocument = ({ application, business, requirement, value,
   const upload = useSmsAction()
   const [error, setError] = useState<string>()
   const [reading, setReading] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const [file, setFile] = useState<File | null>(null)
   const [kind, setKind] = useState(requirement.documentTypes[0]?.value ?? '')
   const [attributes, setAttributes] = useState<Record<string, string>>({})
   const type = requirement.documentTypes.find((row) => row.value === kind)
   const ready = type && type.fields.every((field) => !field.required || attributes[field.key]?.trim())
-  return <div className="grid gap-3">
+  const save = async () => {
+    if (!ready || !type || error) return
+    setReading(true)
+    try {
+      const values = Object.fromEntries(type.fields.map((field) =>
+        [field.key, field.type === 'address' ? [attributes[field.key]].filter(Boolean) : attributes[field.key] ?? '']))
+      const common = { revision: application.revision, name: file?.name ?? type.label, kind, attributes: values }
+      const body = smsReviewEnabled ? { ...common, size: file?.size ?? 0, type: file?.type ?? null }
+        : { ...common, ...(file ? { contentType: file.type, contentBase64: await smsDocumentContent(file) } : {}) }
+      upload.mutate({ path: 'applications/' + application.id + '/documents', body }, {
+        onSuccess: (result) => {
+          if (result.id) { onChange(result.id); setAdding(false); setFile(null); setAttributes({}) }
+        },
+      })
+    } catch { setError(t('documentReadFailed')) } finally { setReading(false) }
+  }
+  return <fieldset aria-label={requirement.label} className="grid gap-3">
     <Select aria-label={requirement.label} required={requirement.required} value={value}
       onChange={(event) => onChange(event.target.value)}>
       <option value="">{t('selectDocument')}</option>
@@ -31,11 +49,23 @@ export const ApplicationDocument = ({ application, business, requirement, value,
           {document.name} · {t(`status.${document.status}`)}
         </option>)}
     </Select>
+    {value && !adding ? <div><button type="button" className="admin-button admin-button-secondary"
+      onClick={() => setAdding(true)}>{t('newEvidenceFor', { document: requirement.label })}</button></div> : <>
+    <p className="font-medium">{t('newEvidenceFor', { document: requirement.label })}</p>
     {requirement.documentTypes.length > 1 && <FormField label={t('documentType')}>
       <Select value={kind} onChange={(event) => { setKind(event.target.value); setAttributes({}) }}>
         {requirement.documentTypes.map((row) => <option key={row.value} value={row.value}>{row.label}</option>)}
       </Select>
     </FormField>}
+    <FormField label={t('documentFile')} help={t('documentFileUnknown')}>
+      <Input type="file" accept=".pdf,.jpg,.jpeg,.png" disabled={upload.isPending || reading}
+        aria-label={t('uploadFor', { document: requirement.label })} onChange={(event) => {
+          const selected = event.target.files?.[0] ?? null
+          setFile(selected)
+          setError(selected && (!['application/pdf', 'image/jpeg', 'image/png'].includes(selected.type)
+            || selected.size > 5_000_000) ? t(smsReviewEnabled ? 'invalidDocument' : 'liveInvalidDocument') : undefined)
+        }} />
+    </FormField>
     {type?.fields.map((field) => field.type === 'address'
       ? <BusinessAddress key={field.key} application={application} business={business} label={field.label}
         value={attributes[field.key] ?? ''} onChange={(id) => setAttributes({ ...attributes, [field.key]: id })} />
@@ -43,27 +73,13 @@ export const ApplicationDocument = ({ application, business, requirement, value,
         <Input value={attributes[field.key] ?? ''}
           onChange={(event) => setAttributes({ ...attributes, [field.key]: event.target.value })} />
       </FormField>)}
-    <Input type="file" accept=".pdf,.jpg,.jpeg,.png" disabled={upload.isPending || reading || !ready}
-      aria-label={t('uploadFor', { document: requirement.label })} onChange={async (event) => {
-        const file = event.target.files?.[0]
-        if (!file || !type) return
-        if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type) || file.size > 5_000_000) {
-          setError(t(smsReviewEnabled ? 'invalidDocument' : 'liveInvalidDocument')); return
-        }
-        setError(undefined); setReading(true)
-        try {
-          const body = smsReviewEnabled ? { revision: application.revision, name: file.name, kind,
-            size: file.size, type: file.type, attributes } : {
-            revision: application.revision, name: file.name, kind, contentType: file.type,
-            contentBase64: await smsDocumentContent(file), attributes: Object.fromEntries(type.fields.map((field) =>
-              [field.key, field.type === 'address' ? [attributes[field.key]].filter(Boolean) : attributes[field.key] ?? ''])),
-          }
-          upload.mutate({ path: 'applications/' + application.id + '/documents', body }, {
-            onSuccess: (result) => { if (result.id) onChange(result.id) },
-          })
-        } catch { setError(t('documentReadFailed')) } finally { setReading(false) }
-      }} />
     <p className="text-xs text-[color:var(--tx2)]">{t(smsReviewEnabled ? 'mockUpload' : 'documentUploadExplanation')}</p>
+    <div className="flex flex-wrap gap-3">{value && <button type="button" className="admin-button admin-button-secondary"
+      disabled={upload.isPending || reading} onClick={() => setAdding(false)}>{t('cancel')}</button>}
+      <button type="button" className="admin-button admin-button-primary"
+        disabled={!ready || Boolean(error) || reading || upload.isPending} onClick={() => void save()}>
+        {t('addDocument')}</button></div>
+    </>}
     <SmsError error={error ?? (upload.error ? formErrorMessage(upload.error, upload.error.message) : undefined)} />
-  </div>
+  </fieldset>
 }
