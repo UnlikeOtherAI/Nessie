@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
 import test from 'node:test'
-import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, FrozenTicketCommentPublicationSchema,
+  RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { resolveApprovalRequest } from '../../../api/src/services/approvals.js'
 import { seedTicketPublication } from '../../../packages/team-admin/test/ticket-publication-db-fixture.js'
 import { assertConsumedTicketPublication } from '@nessie/team-admin'
@@ -17,6 +19,9 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
   const encryptionEnv = {
     NESSIE_ENCRYPTION_KEY_RING: process.env.NESSIE_ENCRYPTION_KEY_RING,
     NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION,
+    NESSIE_MODE: process.env.NESSIE_MODE,
+    NESSIE_STORAGE_PROVIDER: process.env.NESSIE_STORAGE_PROVIDER,
+    NESSIE_STORAGE_LOCAL_PATH: process.env.NESSIE_STORAGE_LOCAL_PATH,
   }
   process.env.NESSIE_ENCRYPTION_KEY_RING = JSON.stringify({ fixture: 'publication-approval-test-only-encryption-key' })
   process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = 'fixture'
@@ -28,6 +33,13 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
   })
   const s = await seedTicketPublication()
   t.after(s.cleanup)
+  process.env.NESSIE_MODE = 'local'
+  process.env.NESSIE_STORAGE_PROVIDER = 'filesystem'
+  process.env.NESSIE_STORAGE_LOCAL_PATH = s.storageDir
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMwTT3wHwAEhwJaH2s03gAAAABJRU5ErkJggg==', 'base64')
+  const original = await s.files.store({ organizationId: s.org.id, uploaderId: s.user.id,
+    filename: 'login.png', mime: 'image/png', body: Readable.from(png),
+    attribution: { organizationId: s.org.id, actorId: s.user.id, userId: s.user.id } })
   const message = await s.prisma.message.create({ data: { threadId: s.thread.id, userId: s.user.id,
     role: 'user', content: 'Review the draft and approve its publication.' } })
   await s.prisma.run.update({ where: { id: s.run.id }, data: { triggerMessageId: message.id } })
@@ -43,7 +55,9 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
   const context = { agent: { ...s.agent, agentKind: 'shared' }, boundAgentIds: [],
     consumedSources: sink, channel: s.channel, run: { ...s.run, triggerMessageId: message.id },
     task: s.task } as unknown as RunContext
-  const args = { ticketId: s.task.id, body: s.input.body, awaitsAnswer: true }
+  const args = { ticketId: s.task.id,
+    body: `${s.input.body}\n\n![Login](/api/attachments/${original.attachment.id})`,
+    awaitsAnswer: true, attachmentIds: [original.attachment.id] }
   const auth = { agentKind: 'shared' as const, allowedToolIds: new Set(['ticket_comment_add']),
     resolvedBuiltinToolIds: new Set(['ticket_comment_add']), projectDelegatedToolIds: new Set(['ticket_comment_add']),
     maySuspendForApproval: true, parentAgentId: null, toolPolicy: { ticket_comment_add: true },
@@ -59,6 +73,13 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
   assert.equal(approval.requesterId, s.agent.id)
   assert.equal(JSON.stringify(approval.context).includes(s.input.body), false)
   assert.equal(JSON.stringify(approval.context).includes(s.work.id), false)
+  const draft = FrozenTicketCommentPublicationSchema.parse((approval.resumeState as Record<string, unknown>)['args'])
+  assert.equal(draft.files.length, 1)
+  assert.equal(draft.files[0]!.originalId, original.attachment.id)
+  assert.notEqual(draft.files[0]!.attachmentId, original.attachment.id)
+  const copy = await s.prisma.attachment.findUniqueOrThrow({ where: { id: draft.files[0]!.attachmentId } })
+  assert.equal(copy.uploaderId, null)
+  assert.equal(copy.taskId, null)
   const owner = AuthorizedActionContextSchema.parse({ actor: { actorId: s.user.id, actorType: 'user', roles: ['member'] },
     tenant: { organizationId: s.org.id, teamId: s.team.id, projectId: s.project.id },
     actionContext: { requestId: randomUUID() } })
@@ -90,7 +111,7 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
     'resumed-call', auth, hooks)
   assert.equal(allowed.decision, 'allow')
   if (allowed.decision !== 'allow' || !allowed.ticketPublicationReceipt) throw new Error('Expected consumed exact receipt')
-  assert.equal((await assertConsumedTicketPublication(s.prisma, allowed.ticketPublicationReceipt)).body, s.input.body)
+  assert.equal((await assertConsumedTicketPublication(s.prisma, allowed.ticketPublicationReceipt)).body, args.body)
   assert.ok((await s.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })).proofConsumedAt)
   await assert.rejects(authorizeToolExecution(s.prisma, payload.actorContext, resumed, 'ticket_comment_add', args,
     'replay-call', auth, hooks), 'a used approval cannot authorize another dispatch')
