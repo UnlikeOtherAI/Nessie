@@ -293,7 +293,9 @@ export const dispatchLocalInference = async (input: {
         return decodeReceipt(atRestEncryptionKeyRing, input.binding, invocationId, row.encryptedResult)
       }
       if (state === 'expired') throw new LocalInferenceDispatchError('The local inference attempt timed out.')
-      if (state !== 'active') throw new LocalInferenceDispatchError(row?.failureReason ?? 'The local inference run is no longer active.')
+      if (state !== 'active') {
+        throw new LocalInferenceDispatchError(row?.failureReason ?? 'The local inference run is no longer active.')
+      }
       if (Date.now() >= deadlineAt.getTime()) break
       await consumeFrames()
       await delay(250, undefined, { signal: input.signal })
