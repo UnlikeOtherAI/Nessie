@@ -103,7 +103,7 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
       if (persisted.kind === 'routing') return action === 'resume' ? resumeSmsNumberRouting(sms, actor, persisted.id)
         : reconcileSmsNumberRouting(sms, actor, persisted.id)
       if (action === 'resume') throw new SmsDomainError('RESUME_UNAVAILABLE')
-      if (persisted.kind === 'purchase') return { state: await reconcileSmsAcquisition(sms, actor, persisted.id) }
+      if (persisted.kind === 'acquire') return { state: await reconcileSmsAcquisition(sms, actor, persisted.id) }
       if (persisted.kind === 'release') return { state: await reconcileSmsRelease(sms, actor, persisted.id) }
       if (persisted.kind === 'address') {
         const address = await sms.prisma.smsAddress.findUniqueOrThrow({ where: { operationId: persisted.id } })
