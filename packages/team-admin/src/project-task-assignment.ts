@@ -114,6 +114,8 @@ export const assignProjectTask = async (
     const outcome = await writeBack.apply({
       taskId: input.taskId,
       change: { assigneeExternalUserId: external },
+      actor: { actorId: input.actorContext.actor.actorType === 'user' ? input.actorContext.actor.actorId : null,
+        actorContext: input.actorContext, agentId: input.agentId, unattended: input.unattended, origin: input.origin },
     })
     if (outcome && 'error' in outcome) return outcome
   }

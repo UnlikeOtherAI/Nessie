@@ -504,6 +504,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       organizationId: actorContext.tenant.organizationId,
       fields,
       actorId: actorContext.actor.actorId,
+      actorContext,
       embedding: taskEmbeddingFor(actorContext),
       origin: taskEventOriginFor(request),
       parentReadable: canReadTask(actorContext),

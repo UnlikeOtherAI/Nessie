@@ -4,6 +4,7 @@ import { clearBoardSourceAdapters, registerBoardSourceAdapter,
   type BoardSourceAdapter, type ConnectionContext, type SyncCheckpoint } from '@nessie/board-sources'
 import { sealSecret } from '@nessie/runtime'
 import { managedFixture } from '../../packages/team-admin/test/linear-route-lifecycle-fixture.js'
+import { reconcileLinearBoardColumns } from '../../packages/team-admin/src/linear-board-columns.js'
 import { executeBoardSourceSync, finishActivity } from '../src/control/board-source-sync.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -58,7 +59,10 @@ dbTest('activity notifications use each routed canonical project rather than the
     teamId: s.team.id, name: 'Routed destination' } })
   const board = await s.prisma.board.create({ data: { organizationId: s.org.id,
     projectId: project.id, name: 'Home', position: 0, managedSourceId: s.source.id } })
-  await s.mutate({ ...s.config, fallback: { projectId: project.id, boardId: board.id } })
+  const config = { ...s.config, fallback: { projectId: project.id, boardId: board.id } }
+  await s.prisma.$transaction(tx => reconcileLinearBoardColumns(tx, { ...s.source, stateMapping: [] }, config,
+    { states: [{ id: 'todo', name: 'Todo', suggestedCategory: 'todo' }], fields: [], members: [] }))
+  await s.mutate(config)
   const published: Array<{ projectId: string; taskId: string }> = []
   await finishActivity({ prisma: s.prisma, encryptionSecret: keyRing, publicApiUrl: null,
     enqueueHealthAlert: async () => {}, publishTaskActivity: async input => { published.push(input) } },

@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient, TaskPriority } from '@prisma/client'
 import { claimTaskEmbeddingInTransaction } from '@nessie/db'
 import { renumberTicketWorkQueuesForTaskInTransaction } from '@nessie/executor-manage'
-import type { TaskEmbedOrigin, TaskEventOrigin } from '@nessie/schemas'
+import type { AuthorizedActionContext, TaskEmbedOrigin, TaskEventOrigin } from '@nessie/schemas'
 
 import { projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import { linkUploadsToTask, mapProjectTaskWithCount, recordAttachmentsAdded } from './task-attachments.js'
@@ -80,6 +80,7 @@ export const updateProjectTask = async (
     unattended?: boolean
     /** The authenticated door, stamped by the caller's auth layer; absent ⇒ `system`. */
     origin?: TaskEventOrigin
+    actorContext?: AuthorizedActionContext
     /** The door's own read gate, asked of a newly named epic: one the caller cannot read is not found. */
     parentReadable?: ParentReadable
   },
@@ -189,7 +190,9 @@ export const updateProjectTask = async (
         : {}),
     }
     if (Object.keys(change).length > 0) {
-      const outcome = await writeBack.apply({ taskId: input.taskId, change })
+      const outcome = await writeBack.apply({ taskId: input.taskId, change,
+        actor: { actorId: input.actorId ?? null, actorContext: input.actorContext,
+          agentId: input.agentId, unattended: input.unattended, origin: input.origin } })
       if (outcome && 'error' in outcome) return outcome
       // The echo already wrote those columns; writing them again from the
       // request would overwrite whatever the provider actually stored.
