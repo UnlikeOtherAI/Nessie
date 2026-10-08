@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { privateAgentHomeKey } from '@nessie/schemas'
-import { assignProjectTask, resolveTicketChangedTrigger } from '@nessie/team-admin'
+import { privateAgentHomeKey, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { assignProjectTask, resolveTicketChangedTrigger, updateProjectTask, resumeSuspendedRun } from '@nessie/team-admin'
 import { resolveDisclosureViewer, viewerSatisfiesBasis, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import { runTicketBoardReadTool, runTicketListTool, runTicketReadTool } from '../../src/run/pa-tools/tickets.js'
 import { runTicketSearchTool } from '../../src/run/pa-tools/ticket-search.js'
 import { ticketEpicLines } from '../../src/run/pa-tools/ticket-hierarchy-lines.js'
 import { resolveTicketMember } from '../../src/run/pa-tools/ticket-member.js'
 import { runTicketCommentAddTool } from '../../src/run/pa-tools/ticket-comments.js'
+import { drainPendingThreadMessages } from '@nessie/db'
+import { startAutoContinuation } from '../../src/run/execute/continuation.js'
+import { persistRunCheckpoint } from '../../src/run/execute/checkpoint.js'
 import { runDatabaseTest } from './support.js'
 import { drainTicketJobs, newTask, seedTicketWork, ticketWorkToolContext } from './ticket-work-fixture.js'
 
@@ -54,7 +57,8 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   const assignment = await assignProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId,
     actorContext: s.actorContext, assigneeAgentId: s.agentId, origin: { kind: 'session' } })
   assert.ok(!('error' in assignment))
-  await drainTicketJobs(prisma, s, new Set())
+  const seen = new Set<string>()
+  await drainTicketJobs(prisma, s, seen)
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { taskId: task.id, triggerId: s.triggerId } })
   const run = await prisma.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: work.threadId } })
@@ -90,8 +94,72 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   const authorityInput = { organizationId: s.organizationId, agentId: s.agentId, runId: run.id,
     threadId: work.threadId, ticketWorkId: work.id, taskId: task.id, mode: 'mutate' as const }
   assert.ok(await resolvePrivateTicketWorkAuthority(prisma, authorityInput))
+  // An update while the first run holds the slot queues a real kickoff.
+  const update = await updateProjectTask(prisma, { organizationId: s.organizationId, taskId: task.id,
+    fields: { detail: 'Updated ticket detail' }, actorId: s.editorId, origin: { kind: 'session' } })
+  assert.ok(!('error' in update))
+  await drainTicketJobs(prisma, s, seen)
+  assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: work.threadId } }), 1)
+  await prisma.run.update({ where: { id: run.id }, data: { status: 'completed', finishedAt: new Date() } })
+  const drainedId = await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId: work.threadId })
+  assert.ok(drainedId)
+  const drained = await prisma.run.findUniqueOrThrow({ where: { id: drainedId } })
+  assert.equal(drained.ticketWorkId, work.id)
+  assert.equal(drained.triggerId, s.triggerId)
+  const job = await prisma.queueJob.findFirstOrThrow({
+    where: { topic: 'run.execute', payload: { path: ['runId'], equals: drained.id } },
+  })
+  const source = RunExecuteJobPayloadSchema.parse(job.payload)
+  const checkpoint = (runId: string, taskId: string) => persistRunCheckpoint(prisma, {
+    agentId: s.agentId, organizationId: s.organizationId, runId, taskId, threadId: work.threadId,
+    basis: [{ scopeType: 'project', scopeId: s.projectId }, { scopeType: 'agent', scopeId: s.agentId }],
+    disclosureSources: [], generation: 1, note: 'Private working notes', reason: 'token_limit',
+    rootMessageId: null, sources: [],
+  })
+  await checkpoint(drained.id, source.taskId)
+  await prisma.run.update({ where: { id: drained.id }, data: { status: 'waiting_approval' } })
+  const resumed = await prisma.$transaction(tx => resumeSuspendedRun(tx, {
+    organizationId: s.organizationId, runId: drained.id, suspendedStatus: 'waiting_approval',
+    triggerMessageId: drained.triggerMessageId!, resumeActorContext: source.actorContext,
+    resumedByUserId: s.editorId, interactive: false, queueKeyPrefix: 'private-test:approval',
+  }))
+  const approved = await prisma.run.findUniqueOrThrow({ where: { id: resumed.runId } })
+  assert.equal(approved.ticketWorkId, work.id)
+  assert.equal(approved.triggerId, s.triggerId)
+  assert.equal(approved.principalUserId, null)
+  const approvedJob = await prisma.queueJob.findFirstOrThrow({
+    where: { topic: 'run.execute', payload: { path: ['runId'], equals: approved.id } },
+  })
+  const approvedSource = RunExecuteJobPayloadSchema.parse(approvedJob.payload)
+  const checkpointId = await checkpoint(approved.id, resumed.taskId)
+  await prisma.run.update({ where: { id: approved.id }, data: { status: 'completed', finishedAt: new Date() } })
+  const continuation = { attempt: 1, checkpointId, source: approvedSource, stoppedRun: {
+    agentId: s.agentId, channelId: channel.id, id: approved.id, organizationId: s.organizationId,
+    principalUserId: null, replyPlacement: approved.replyPlacement, threadId: work.threadId,
+  } }
+  const autoId = await startAutoContinuation(prisma, continuation)
+  assert.ok(autoId)
+  const auto = await prisma.run.findUniqueOrThrow({ where: { id: autoId } })
+  assert.equal(auto.ticketWorkId, work.id)
+  assert.equal(auto.triggerId, s.triggerId)
+  await prisma.run.update({ where: { id: auto.id }, data: { status: 'completed', finishedAt: new Date() } })
+  const autoJob = await prisma.queueJob.findFirstOrThrow({
+    where: { topic: 'run.execute', payload: { path: ['runId'], equals: auto.id } },
+  })
+  const revokedSource = RunExecuteJobPayloadSchema.parse(autoJob.payload)
+  const revokedCheckpointId = await checkpoint(auto.id, revokedSource.taskId)
   await prisma.projectMember.deleteMany({ where: { projectId: s.projectId, userId: s.editorId } })
   assert.equal(await resolvePrivateTicketWorkAuthority(prisma, authorityInput), null)
+  assert.equal(await startAutoContinuation(prisma, { ...continuation, checkpointId: revokedCheckpointId,
+    source: revokedSource, stoppedRun: { ...continuation.stoppedRun, id: auto.id } }), null)
+  assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: revokedCheckpointId } })).consumedByRunId, null)
+  await prisma.run.update({ where: { id: auto.id }, data: { status: 'waiting_approval' } })
+  await assert.rejects(prisma.$transaction(tx => resumeSuspendedRun(tx, {
+    organizationId: s.organizationId, runId: auto.id, suspendedStatus: 'waiting_approval',
+    triggerMessageId: auto.triggerMessageId!, resumeActorContext: revokedSource.actorContext,
+    resumedByUserId: s.editorId, interactive: false, queueKeyPrefix: 'private-test:revoked',
+  })))
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: auto.id } })).status, 'waiting_approval')
   await assert.rejects(runTicketReadTool(context, { ticketId: task.id }))
   const viewer = await resolveDisclosureViewer(prisma, s.organizationId, s.editorId, { teamId: s.teamId })
   assert.equal(viewerSatisfiesBasis(basis.map(row => ({ scopeId: row.scopeId, scopeType: row.scopeType })), viewer), false)
