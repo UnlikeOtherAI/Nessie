@@ -14,7 +14,8 @@ import {
   type ThoughtDisclosureLineage,
 } from '@nessie/memory'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { resolveLiveEntitlements, type LiveEntitlements } from '@nessie/runtime'
+import { type LiveEntitlements } from '@nessie/runtime'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import {
   agentActsAsRequestingPerson,
   runDelegatesToRequestingPerson,
@@ -362,7 +363,7 @@ export const recallMemories = async (
       : 'autonomous'
 
   const entitlements = effectiveUserId
-    ? liveEntitlements ?? await resolveLiveEntitlements(deps.prisma, {
+    ? liveEntitlements ?? await resolveRunLiveEntitlements(deps.prisma, {
       organizationId: context.channel.organizationId,
       uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
       userId: effectiveUserId,
