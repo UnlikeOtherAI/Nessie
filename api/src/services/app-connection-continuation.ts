@@ -17,11 +17,17 @@ export const settleAppConnectionRequest = async (
   const request = await prisma.agentAppConnectionRequest.findUnique({ where: { id: requestId },
     include: { mcpInstance: { include: {
       toolRegistryEntries: { where: { enabled: true, status: 'active' } },
-      catalogEntry: { select: { defaultTransportConfig: true } },
+      catalogEntry: { select: { authMethod: true, defaultTransportConfig: true } },
     } } },
   })
   if (!request || request.continuationRunId) return
-  if (request.mcpInstance?.lifecycleState === 'error' && ['connecting', 'awaiting_grant'].includes(request.status)) {
+  // A connecting OAuth callback owns the result after it exchanges the code
+  // and probes the stored credential. A sweep between probe and callback
+  // settlement must not replace that exact result with a generic failure.
+  const oauthCallbackPending = request.status === 'connecting'
+    && request.mcpInstance?.catalogEntry.authMethod === 'oauth2'
+  if (request.mcpInstance?.lifecycleState === 'error'
+    && ['connecting', 'awaiting_grant'].includes(request.status) && !oauthCallbackPending) {
     await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: { in: ['connecting', 'awaiting_grant'] } },
       data: { status: 'failed', failureCode: 'CONNECTION_FAILED' } })
     request.status = 'failed'

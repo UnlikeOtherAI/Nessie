@@ -74,10 +74,7 @@ const makePrisma = (row: unknown = requestRow, grants: Array<{
       where.requestedByUserId === userId ? row : null,
   },
   mcpCatalogEntry: {
-    findMany: async ({ where }: { where: { id: { in: string[] }; OR: unknown[] } }) =>
-      where.id.in.includes(appId) && catalogAuth
-        ? [{ id: appId, authMethod: catalogAuth }]
-        : [],
+    findMany: async () => [{ id: appId, authMethod: catalogAuth }],
   },
   toolGrant: { findMany: async () => grants },
 }) as unknown as PrismaClient
