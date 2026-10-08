@@ -39,6 +39,15 @@ export type ConnectionContext = {
   credential: CredentialBundle
 }
 
+/** Already reviewed screenshot bytes; publication authority stays with the caller. */
+export type UploadAssetInput = {
+  filename: string
+  mime: string
+  bytes: Uint8Array
+  /** Revalidate publication authority before each external effect. */
+  beforeEffect?: () => Promise<void>
+}
+
 /** What `searchItems` is asked. Text is the provider's own relevance, not ours. */
 export type RemoteItemQuery = {
   /** Free text, passed to whatever the provider calls a search. */
@@ -313,6 +322,9 @@ export interface BoardSourceAdapter {
 
   /** Stream one provider file. `null` means it is gone upstream (404). */
   fetchAsset?(ctx: ConnectionContext, asset: { url: string }): Promise<AssetStream | null>
+
+  /** Upload screenshot bytes to the provider's private storage, never a Nessie URL. */
+  uploadAsset?(ctx: ConnectionContext, asset: UploadAssetInput): Promise<{ assetUrl: string }>
 
   /** Post a comment upstream and return the provider's echo. */
   createComment?(

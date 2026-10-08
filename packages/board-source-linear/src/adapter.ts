@@ -49,6 +49,7 @@ import {
   normaliseLinearLabel,
 } from './normalise.js'
 import { parseLinearWebhook } from './webhook-parse.js'
+import { uploadLinearAsset } from './upload.js'
 import {
   COMMENT_CREATE_MUTATION,
   COMMENT_DELETE_MUTATION,
@@ -267,6 +268,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
   const gql: LinearGraphQl = config.graphQl ?? linearGraphQl
   return {
     provider: 'linear',
+    uploadAsset: (ctx, asset) => uploadLinearAsset(gql, ctx, asset),
 
     // Webhooks are the fast path; this is the floor, so a missed delivery costs
     // freshness rather than correctness.
