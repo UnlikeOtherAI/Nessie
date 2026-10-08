@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { ColumnCategorySchema, type ColumnCategory } from './board-lifecycle.js'
 import { AgentIdSchema, ProjectIdSchema, UserIdSchema } from './ids.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { LinearBoardConfigSchema } from './linear-board-config.js'
 
 /**
  * External board sources: the contracts the API, the worker and the admin all
@@ -97,6 +98,8 @@ export const BoardSourceStateMappingSchema = z
      * every caller that parses a request body.
      */
     isDefaultForCategory: z.boolean(),
+    /** A removed provider state keeps its historical column but accepts no new moves. */
+    retired: z.boolean().optional(),
   })
   .strict()
 export type BoardSourceStateMapping = z.infer<typeof BoardSourceStateMappingSchema>
@@ -222,10 +225,14 @@ export const BoardSourceRecordSchema = z.object({
   // every source's states to offer bindings, and a handful of states per source
   // is far cheaper than one detail fetch per source.
   stateMapping: BoardSourceStateMappingsSchema,
+  linearBoardConfig: LinearBoardConfigSchema.nullable().optional(),
 })
 export type BoardSourceRecord = z.infer<typeof BoardSourceRecordSchema>
 
 export const BoardSourceDetailRecordSchema = BoardSourceRecordSchema.extend({
+  linearProjects: z.object({ id: z.string(), name: z.string(), archived: z.boolean(),
+    state: z.string().optional() }).array().optional(),
+  discoveryAvailable: z.boolean().optional(),
   fieldMappings: BoardSourceFieldMappingSchema.array(),
   identityLinks: BoardSourceIdentityLinkRecordSchema.array(),
   /** The container as last described, so the mapping tables have rows to show. */
@@ -259,6 +266,7 @@ export const TaskExternalLinkRecordSchema = z.object({
   remoteAssigneeDisplay: z.string().nullable(),
   lastInboundAt: TimestampSchema.nullable(),
   writeMode: BoardSourceWriteModeSchema,
+  validStateIds: z.string().array().optional(),
 })
 export type TaskExternalLinkRecord = z.infer<typeof TaskExternalLinkRecordSchema>
 
