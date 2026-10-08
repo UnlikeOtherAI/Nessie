@@ -18,7 +18,7 @@ export const BusinessDocuments = ({ business }: { business: SmsBusiness }) => {
     <DataTable label={t('documents')} expandable={false} rows={business.documents} rowKey={(row) => row.id}
       empty={t('noDocuments')} columns={[
         { key: 'name', header: t('document'), render: (row) => <div><span>{row.name}</span>
-          <p className="text-xs text-[color:var(--tx2)]">{t('documentKinds.' + row.kind)}</p></div> },
+          <p className="text-xs text-[color:var(--tx2)]">{t(`documentKinds.${row.kind}`)}</p></div> },
         { key: 'status', header: t('statusLabel'), render: (row) => <div><SmsStatus status={row.status} />
           {row.reason && <p className="mt-1 text-xs">{row.reason}</p>}</div> },
       ]} />
@@ -36,7 +36,7 @@ export const BusinessDocuments = ({ business }: { business: SmsBusiness }) => {
     }}>
       <FormField label={t('documentType')}><Select value={kind} onChange={(event) => setKind(event.target.value)}>
         {['registration', 'address', 'identity', 'authority'].map((value) =>
-          <option key={value} value={value}>{t('documentKinds.' + value)}</option>)}
+          <option key={value} value={value}>{t(`documentKinds.${value}`)}</option>)}
       </Select></FormField>
       <FormField label={t('chooseDocument')} help={t('mockUpload')}>
         <Input key={file?.name ?? 'empty'} type="file" accept=".pdf,.jpg,.jpeg,.png"

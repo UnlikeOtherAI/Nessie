@@ -42,7 +42,7 @@ export const SmsStatus = ({ status }: { status: string }) => {
     pending: 'info', reviewing: 'info', waiting: 'info', submitted: 'info',
     expired: 'warning', missing: 'warning', setup: 'warning', provisional: 'warning',
   }
-  return <Pill tone={tones[status] ?? 'muted'} uppercase={false}>{t('status.' + status)}</Pill>
+  return <Pill tone={tones[status] ?? 'muted'} uppercase={false}>{t(`status.${status}`)}</Pill>
 }
 
 export const SmsError = ({ error }: { error: Error | null }) => error

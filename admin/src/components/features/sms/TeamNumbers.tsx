@@ -68,7 +68,7 @@ const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numberId: st
   const number = directory.data?.numbers.find((row) => row.id === numberId)
   return <SmsQuery query={directory} empty={!number}>{() => number && <>
     <Section title={number.name} description={number.description}>
-      <p>{number.number} · {t('countries.' + number.country)}</p><div><SmsStatus status={number.status} /></div>
+      <p>{number.number} · {t(`countries.${number.country}`)}</p><div><SmsStatus status={number.status} /></div>
     </Section>
     <AgentAssignment key={number.id} number={number} />
   </>}</SmsQuery>

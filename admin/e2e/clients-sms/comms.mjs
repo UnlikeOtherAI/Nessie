@@ -49,12 +49,14 @@ export const createClientsFixture = (smsApi) => {
       const resume = path.endsWith('/automation/resume')
       const translated = { ...request, method: () => resume ? 'PATCH' : request.method(),
         url: () => request.url().replace(smsConversationId, sms.ids.conversation).replace('/automation/resume', ''),
-        postData: () => resume ? JSON.stringify({ assignedUserId: null }) : request.postData()?.replaceAll(smsStreamId, sms.ids.stream),
+        postData: () => resume ? JSON.stringify({ assignedUserId: null })
+          : request.postData()?.replaceAll(smsStreamId, sms.ids.stream),
       }
       const answer = await capture(sms, translated)
       const response = replace(JSON.parse(answer.body))
       if (response.data?.conversation) {
-        response.data.conversation = withAutomation(response.data.conversation, { ...number, automaticReplies: canSend && number.automaticReplies })
+        response.data.conversation = withAutomation(response.data.conversation,
+          { ...number, automaticReplies: canSend && number.automaticReplies })
         response.data.conversation.permissions.canReply = canSend
         response.data.conversation.streams[0].replyLimit = null
       }
@@ -82,15 +84,19 @@ export const createClientsFixture = (smsApi) => {
         }
       } else if (accessible) {
         const conversation = extra.conversations.find((row) => row.id === smsConversationId)
-        response.data.conversations.push(withAutomation(conversation, { ...number, automaticReplies: canSend && number.automaticReplies }))
+        response.data.conversations.push(withAutomation(conversation,
+          { ...number, automaticReplies: canSend && number.automaticReplies }))
         const endpoint = url.searchParams.get('endpointId')
-        if (endpoint) response.data.conversations = response.data.conversations.filter((row) => row.endpointId === endpoint)
+        if (endpoint) {
+          response.data.conversations = response.data.conversations.filter((row) => row.endpointId === endpoint)
+        }
       }
       return route.fulfill({ ...answer, body: JSON.stringify(response) })
     }
     if (path === '/api/comms/conversations/counts') {
       const response = JSON.parse(answer.body)
-      response.data = accessible ? { ...response.data, all: response.data.all + 1, unassigned: response.data.unassigned + 1 }
+      response.data = accessible
+        ? { ...response.data, all: response.data.all + 1, unassigned: response.data.unassigned + 1 }
         : { all: 0, mine: 0, assigned: 0, unassigned: 0 }
       return route.fulfill({ ...answer, body: JSON.stringify(response) })
     }

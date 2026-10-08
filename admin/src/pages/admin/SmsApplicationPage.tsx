@@ -23,7 +23,7 @@ export const SmsApplicationPage = () => {
   const [step, setStep] = useTabParam('step', steps, 'requirements')
   const action = useSmsAction()
   const editable = application && ['draft', 'rejected', 'expired'].includes(application.status)
-  return <SmsPage title={application ? t('applicationTitle', { country: t('countries.' + application.country) })
+  return <SmsPage title={application ? t('applicationTitle', { country: t(`countries.${application.country}`) })
     : t('application')} back="/admin/phone-numbers?tab=applications" help="help.wizard"
     tabs={<TabBar ariaLabel={t('setupSteps')} items={steps.map((value, index) => ({
       value, label: (index + 1) + '. ' + t(value === 'verification' ? 'verificationTitle' : value),
@@ -53,7 +53,7 @@ export const SmsApplicationPage = () => {
             onClick={() => setStep('review')}>{t('continue')}</button></div>
         </>}
         {step === 'review' && <Section title={t('reviewApplication')}>
-          <p>{t('reviewExplanation', { business: business.name, country: t('countries.' + application.country) })}</p>
+          <p>{t('reviewExplanation', { business: business.name, country: t(`countries.${application.country}`) })}</p>
           <p>{t('newApproval')}</p>
           <div><SmsStatus status={application.verification.state} /></div>
           <SmsError error={action.error} />

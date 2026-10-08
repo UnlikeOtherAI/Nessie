@@ -23,10 +23,10 @@ export const BusinessForm = ({ business, onSaved }: { business?: SmsBusiness; on
       <FormField label={t('fields.country')} required>
         <Select value={country} onChange={(event) => setCountry(event.target.value)}>
           {['GB', 'CZ', 'DE', 'FR', 'IE', 'US', 'CA', 'AU'].map((code) =>
-            <option key={code} value={code}>{t('countries.' + code)}</option>)}
+            <option key={code} value={code}>{t(`countries.${code}`)}</option>)}
         </Select>
       </FormField>
-      {fields.map((key) => <FormField key={key} label={t('fields.' + key)} required={key !== 'website'}>
+      {fields.map((key) => <FormField key={key} label={t(`fields.${key}`)} required={key !== 'website'}>
         <Input value={values[key]} required={key !== 'website'} type={key === 'email' ? 'email' : 'text'}
           onChange={(event) => setValues({ ...values, [key]: event.target.value })} />
       </FormField>)}

@@ -27,7 +27,7 @@ export const SmsBusinessesPage = () => {
         columns={[
           { key: 'name', header: t('legalBusiness'), render: (row) => <div className="font-medium"><span>{row.name}</span>
             <p className="font-normal text-xs text-[color:var(--tx2)]">{row.registration}</p></div> },
-          { key: 'country', header: t('fields.country'), render: (row) => t('countries.' + row.country) },
+          { key: 'country', header: t('fields.country'), render: (row) => t(`countries.${row.country}`) },
           { key: 'documents', header: t('documents'), render: (row) => t('documentCount', {
             count: row.documents.filter((document) => document.status === 'ready').length,
           }) },
@@ -58,7 +58,7 @@ export const SmsBusinessPage = () => {
           rows={directory.data?.applications.filter((row) => row.businessId === business.id) ?? []}
           empty={t('noApplications')} rowKey={(row) => row.id}
           onRowClick={(row) => void navigate('/admin/phone-numbers/applications/' + row.id)} columns={[
-            { key: 'country', header: t('numberCountry'), render: (row) => t('countries.' + row.country) },
+            { key: 'country', header: t('numberCountry'), render: (row) => t(`countries.${row.country}`) },
             { key: 'type', header: t('numberType'), render: () => t('mobileSms') },
             { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },
           ]} />}

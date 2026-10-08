@@ -34,6 +34,15 @@ const open = async (path, heading) => {
   if (heading) await page.getByRole('heading', { name: heading, exact: true }).waitFor()
 }
 const pass = (name) => { results.push(name); console.log('PASS ' + name) }
+const chooseTab = async (label, name) => {
+  const tabs = page.getByRole('tablist', { name: label, exact: true })
+  await tabs.or(page.getByRole('button', { name: label, exact: true })).waitFor()
+  if (await tabs.isVisible()) await page.getByRole('tab', { name, exact: true }).click()
+  else {
+    await page.getByRole('button', { name: label, exact: true }).click()
+    await page.getByRole('option', { name, exact: true }).click()
+  }
+}
 try {
   await open('/admin/businesses', 'Our businesses')
   await page.getByText('UnlikeOtherAI Ltd', { exact: true }).waitFor()
@@ -42,7 +51,7 @@ try {
   pass('J01/J02: both legal entities reachable in real Admin')
 
   await page.getByText('UnlikeOtherAI Ltd', { exact: true }).click()
-  await page.getByRole('tab', { name: 'Documents', exact: true }).click()
+  await chooseTab('Business sections', 'Documents')
   await page.getByText('Sample Companies House extract.pdf', { exact: true }).waitFor()
   await shot('02-documents-desktop')
   await page.getByLabel('Choose a document', { exact: true }).setInputFiles({
@@ -66,7 +75,7 @@ try {
 
   await page.getByLabel('Number country', { exact: true }).selectOption('GB')
   await page.getByRole('button', { name: 'Choose number', exact: true }).click()
-  await page.getByRole('tab', { name: '4. Choose number', exact: true }).click()
+  await chooseTab('Number setup steps', '4. Choose number')
   await page.getByLabel(/^Available mobile number/).selectOption('+44 7700 900789')
   await page.getByLabel(/^Number name/).fill('Partnerships')
   await page.getByLabel('Description', { exact: true }).fill('Partner enquiries')
@@ -116,7 +125,7 @@ try {
 
   await control({ applicationId: 'identity-demo', status: 'rejected' })
   await page.reload()
-  await page.getByRole('tab', { name: '1. Requirements', exact: true }).click()
+  await chooseTab('Number setup steps', '1. Requirements')
   await page.getByText('Sample review: replace the illegible identity document.', { exact: true }).waitFor()
   await shot('06-application-action-needed')
   pass('J06: rejected application shows provider issue and correction form')

@@ -26,7 +26,7 @@ export const SmsAddNumberPage = () => {
           setBusinessId(event.target.value); setCountry('')
         }}><option value="">{t('selectBusiness')}</option>
           {directory.data?.businesses.filter((row) => !row.archived).map((row) =>
-            <option key={row.id} value={row.id}>{row.name} · {t('countries.' + row.country)}</option>)}
+            <option key={row.id} value={row.id}>{row.name} · {t(`countries.${row.country}`)}</option>)}
         </Select></FormField>
       </Section>
       {businessId && <SmsQuery query={eligibility}>{() => <Section title={t('chooseCountry')}
@@ -34,7 +34,7 @@ export const SmsAddNumberPage = () => {
         <FormField label={t('numberCountry')}><Select value={country} onChange={(event) => setCountry(event.target.value)}>
           <option value="">{t('selectCountry')}</option>
           {eligibility.data?.map((row) => <option key={row.country} value={row.country}>
-            {row.name} — {t('eligibility.' + row.state)}
+            {row.name} — {t(`eligibility.${row.state}`)}
           </option>)}
         </Select></FormField>
         {selected && <div className="grid gap-3">
