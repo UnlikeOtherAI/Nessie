@@ -73,6 +73,10 @@ promise that another fresh conversation will succeed. The existing human
 authoring doorway is this agent's To-dos tab → New to-do → Save as template.
 Manual creation and later agent reuse are separate acceptance cases from an
 agent-authored proposal; neither is evidence that the blocked proposal worked.
+An agent may start an active template with an optional instance title, for
+example a dated handover. That changes only the new instance title; it does not
+rename the template, change its version or steps, or rename an existing to-do.
+The title passes the same private-text provenance check as standalone steps.
 
 The conversation card counts only `completed` steps as completed. Failed and
 skipped steps retain their distinct marks. Pending notes remain visible outside
