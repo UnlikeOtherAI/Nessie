@@ -302,8 +302,7 @@ export class LocalInferenceCoordinator {
     try { recovery = await open(recoveryPath, 'wx', 0o600) }
     catch (error) { if ((error as NodeJS.ErrnoException).code === 'EEXIST') return; throw error }
     try {
-      const metadata = await lstat(path).catch(() => null)
-      if (!metadata) return
+      const metadata = await lstat(path)
       await assertOwnerOnlyStatePath(path, 'file', this.security)
       const pid = (await readFile(path, 'utf8')).trim()
       if (!/^[1-9][0-9]{0,9}$/.test(pid) || processIsAlive(Number(pid))) return

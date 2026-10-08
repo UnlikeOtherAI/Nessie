@@ -1,8 +1,9 @@
-use super::{NativeError, IO_FAILURE, REJECTED};
+use super::{NativeError, IO_FAILURE, NOT_FOUND, REJECTED};
 use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
 use windows_sys::Win32::Foundation::{
-    CloseHandle, GetLastError, LocalFree, ERROR_NOT_ALL_ASSIGNED, ERROR_SUCCESS, HANDLE, HLOCAL, INVALID_HANDLE_VALUE,
+    CloseHandle, GetLastError, LocalFree, ERROR_FILE_NOT_FOUND, ERROR_NOT_ALL_ASSIGNED, ERROR_PATH_NOT_FOUND,
+    ERROR_SUCCESS, HANDLE, HLOCAL, INVALID_HANDLE_VALUE,
 };
 use windows_sys::Win32::Security::Authorization::{
     GetNamedSecurityInfoW, SetEntriesInAclW, SetNamedSecurityInfoW, EXPLICIT_ACCESS_W,
@@ -24,6 +25,14 @@ use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken}
 /// `ACCESS_ALLOWED_ACE_TYPE`. Every other ACE type has a different body, so
 /// the reader refuses them rather than reading one at the wrong offset.
 const ACCESS_ALLOWED: u8 = 0;
+
+fn path_error(code: u32) -> NativeError {
+    NativeError::new(if matches!(code, ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND) {
+        NOT_FOUND
+    } else {
+        IO_FAILURE
+    })
+}
 
 fn wide(path: &str) -> Vec<u16> {
     OsStr::new(path).encode_wide().chain(std::iter::once(0)).collect()
@@ -308,7 +317,7 @@ fn verify_owner_only_for(
         )
     };
     if read != ERROR_SUCCESS {
-        return Err(NativeError::new(IO_FAILURE));
+        return Err(path_error(read));
     }
     let mut control = 0_u16;
     let mut revision = 0_u32;
@@ -348,7 +357,9 @@ pub fn verify_owner_only_file(path: &str) -> Result<(), NativeError> {
 /// this token's default creator owner first lets an elevated writer normalize
 /// its own new file; it never adopts another account's file or broadens access.
 pub fn secure_owner_only_file(path: &str) -> Result<(), NativeError> {
-    let metadata = std::fs::symlink_metadata(path).map_err(|_| NativeError::new(IO_FAILURE))?;
+    let metadata = std::fs::symlink_metadata(path).map_err(|error| {
+        NativeError::new(if error.kind() == std::io::ErrorKind::NotFound { NOT_FOUND } else { IO_FAILURE })
+    })?;
     if metadata.file_type().is_symlink() || !metadata.is_file() {
         return Err(NativeError::new(REJECTED));
     }
@@ -368,6 +379,25 @@ pub fn secure_owner_only_file(path: &str) -> Result<(), NativeError> {
 #[cfg(test)]
 mod file_owner_tests {
     use super::*;
+
+    #[test]
+    fn only_windows_missing_path_errors_are_absence() {
+        assert_eq!(path_error(ERROR_FILE_NOT_FOUND).code, NOT_FOUND);
+        assert_eq!(path_error(ERROR_PATH_NOT_FOUND).code, NOT_FOUND);
+        assert_eq!(path_error(windows_sys::Win32::Foundation::ERROR_ACCESS_DENIED).code, IO_FAILURE);
+    }
+
+    #[test]
+    fn a_file_removed_before_its_native_dacl_read_is_missing_not_unsafe() {
+        let root = tempfile::tempdir().expect("test directory");
+        let file = root.path().join("mutation.lock");
+        secure_directory(root.path().to_str().unwrap()).expect("private parent");
+        std::fs::write(&file, b"1").expect("lock creation");
+        std::fs::remove_file(&file).expect("owner released lock");
+        assert_eq!(verify_owner_only_file(file.to_str().unwrap()).unwrap_err().code, NOT_FOUND);
+        assert_eq!(secure_owner_only_file(file.to_str().unwrap()).unwrap_err().code, NOT_FOUND);
+        assert_eq!(verify_owner_only(root.path().join("missing").to_str().unwrap()).unwrap_err().code, NOT_FOUND);
+    }
 
     #[test]
     fn a_private_write_is_owned_by_the_account_regardless_of_its_default_owner() {

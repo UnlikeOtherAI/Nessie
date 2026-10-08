@@ -76,6 +76,11 @@ export const spawnPackagedStateSecurityHelper: StateSecurityHelper = async (comm
       settle(output)
     })
   })
+  assertStateSecurityHelperResponse(answer, path)
+}
+
+/** Native path absence has the same typed filesystem contract as Node lstat. */
+export const assertStateSecurityHelperResponse = (answer: string, path: string): void => {
   let parsed: { code?: unknown; status?: unknown }
   try {
     parsed = JSON.parse(answer) as { code?: unknown; status?: unknown }
@@ -84,6 +89,9 @@ export const spawnPackagedStateSecurityHelper: StateSecurityHelper = async (comm
   }
   if (parsed.status === 'secured' || parsed.status === 'verified') return
   const code = typeof parsed.code === 'string' ? parsed.code : 'EXECUTOR_STATE_SECURITY_REJECTED'
+  if (code === 'EXECUTOR_STATE_SECURITY_NOT_FOUND') {
+    throw Object.assign(new Error(`Executor state path ${path} no longer exists.`), { code: 'ENOENT' })
+  }
   throw new Error(`Executor state path ${path} is not owner-only (${code}).`)
 }
 

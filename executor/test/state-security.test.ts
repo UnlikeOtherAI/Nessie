@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import {
   assertOwnerOnlyStatePath,
+  assertStateSecurityHelperResponse,
   ensureOwnerOnlyStateDirectory,
   packagedNativeHelperPath,
   secureOwnerOnlyStateFile,
@@ -15,6 +16,19 @@ import {
 import { WINDOWS_SYMLINK_SKIP } from './windows-prerequisites.js'
 
 type HelperCall = { command: StateSecurityCommand; path: string }
+
+test('native missing-path answers become ENOENT; other security failures remain refusals', () => {
+  const path = join(tmpdir(), 'released-mutation.lock')
+  assert.throws(() => assertStateSecurityHelperResponse(JSON.stringify({
+    code: 'EXECUTOR_STATE_SECURITY_NOT_FOUND', status: 'failed',
+  }), path), (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT')
+  for (const code of ['EXECUTOR_STATE_SECURITY_IO_FAILURE', 'EXECUTOR_STATE_SECURITY_REJECTED']) {
+    assert.throws(() => assertStateSecurityHelperResponse(JSON.stringify({ code, status: 'failed' }), path),
+      (error: unknown) => (error as NodeJS.ErrnoException).code !== 'ENOENT'
+        && (error as Error).message.includes(code))
+  }
+  assert.throws(() => assertStateSecurityHelperResponse('malformed', path), /could not read/)
+})
 
 
 /**
