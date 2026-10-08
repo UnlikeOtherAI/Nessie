@@ -1,19 +1,15 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
-import { Readable } from 'node:stream'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import type { NormalisedItem } from '@nessie/board-sources'
-import { createLinearAdapter } from '../../board-source-linear/src/adapter.js'
-import { bindTicketPublicationApproval } from '../src/ticket-publication-approval.js'
 import { discardTicketCommentPublication } from '../src/ticket-publication-cleanup.js'
-import { ticketPublicationHash } from '../src/ticket-publication-content.js'
 import { publishApprovedTicketComment } from '../src/ticket-publication-publish.js'
 import { reconcilePostedTicketPublication } from '../src/ticket-publication-reconcile.js'
 import { hasUnsettledTicketPublications } from '../src/ticket-publication-route-fence.js'
 import { assertLiveTicketPublication } from '../src/ticket-publication-authority.js'
 import { prepareTicketCommentPublication } from '../src/ticket-publication-stage.js'
-import { seedApproved } from './ticket-publication-approved-fixture.js'
+import { manageSource, seedApproved } from './ticket-publication-approved-fixture.js'
+import { seedTicketPublication } from './ticket-publication-db-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('approved screenshot publication posts once, preserves agent authorship and links only the fresh copy', async t => {
