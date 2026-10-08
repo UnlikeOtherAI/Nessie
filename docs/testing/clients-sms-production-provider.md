@@ -13,6 +13,11 @@ enforced across callbacks and concurrent mutations.
 The final Minis gate passed focused ESLint, dedicated-database migrations and
 Prisma generation, 24 domain/provider tests and 39 authenticated API tests with
 zero skips, API/worker typecheck (36 tasks), and worker build (32 tasks).
+The post-integration fixture gate at `d782adc4a` additionally passed all 53 API
+tests and 24 domain tests with zero skips (37 Turbo tasks, 2m13.265s), including
+agent to-do creation, signed/download attachment authorization and canonical
+bound org-wide team reach. Focused ESLint and migration/generation checks passed;
+this fixture correction changes no production permissions or runtime code.
 The real API browser run at integration revision `10afb4456` passed six groups
 at 390/1280 widths, including address/file/contact submission and reload,
 number settings, responsible-agent assignment and member restrictions, with
