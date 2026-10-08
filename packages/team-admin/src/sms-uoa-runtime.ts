@@ -4,6 +4,7 @@ import { safeFetch } from '@nessie/runtime'
 import { BILLING_SMS_PATHS, billingSmsNumberV1JsonSchema, billingSmsReservationV1JsonSchema,
   billingSmsInboundReceiptV1JsonSchema, type BillingSmsInboundReceiptV1,
   billingSmsGrantV1JsonSchema, billingSmsStandingHoldV1JsonSchema, billingSmsFinalQuoteV1JsonSchema,
+  billingSmsNumberEndResultV1JsonSchema, type BillingSmsNumberEndResultV1,
   type BillingSmsGrantV1, type BillingSmsStandingHoldV1, type BillingSmsFinalQuoteV1,
   type BillingSmsNumberV1, type BillingSmsReservationV1 } from '@unlikeotherai/billing-statement-protocol'
 import type { SmsDispatchBinding } from './sms-prepaid.js'
@@ -18,6 +19,7 @@ const validateInbound = ajv.compile<BillingSmsInboundReceiptV1>(billingSmsInboun
 const validateGrant = ajv.compile<BillingSmsGrantV1>(billingSmsGrantV1JsonSchema)
 const validateHold = ajv.compile<BillingSmsStandingHoldV1>(billingSmsStandingHoldV1JsonSchema)
 const validateQuote = ajv.compile<BillingSmsFinalQuoteV1>(billingSmsFinalQuoteV1JsonSchema)
+const validateEnd = ajv.compile<BillingSmsNumberEndResultV1>(billingSmsNumberEndResultV1JsonSchema)
 
 /** Dedicated SMS recovery capability. No Ledger runtime key or fabricated human assertion. */
 export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env) => {
@@ -56,7 +58,15 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env) => {
     }
     return value
   }
+  const cancelNumber = async (resourceId: string, reason: 'released' | 'acquisition_unavailable') => {
+    const value = await post(BILLING_SMS_PATHS.numberEnd, { resource_id: resourceId, reason })
+    if (!validateEnd(value) || value.resource_id !== resourceId
+      || !['ending', 'ended', 'refund_required', 'recovery_required'].includes(value.state)
+      || value.acquisition_authorized) return invalidUoaBillingResponse('an invalid phone number cancellation')
+    return value as BillingSmsNumberEndResultV1 & { state: 'ending' | 'ended' | 'refund_required' | 'recovery_required' }
+  }
   return {
+    cancelNumber,
     numberStatus: async (resourceId: string) => {
       const value = await post(BILLING_SMS_PATHS.numberRuntimeStatus, { resource_id: resourceId }, true)
       if (value === null) return null
@@ -134,9 +144,6 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env) => {
     if (!validateNumber(value) || value.resource_id !== input.resourceId || value.state !== 'active'
       || !value.acquisition_authorized) return invalidUoaBillingResponse('an invalid phone number attachment')
   }, endNumber: async (resourceId: string, reason: 'released' | 'acquisition_unavailable') => {
-    const value = await post(BILLING_SMS_PATHS.numberEnd, { resource_id: resourceId, reason })
-    if (!validateNumber(value) || value.resource_id !== resourceId
-      || !['ending', 'ended', 'refund_required', 'recovery_required'].includes(value.state)
-      || value.acquisition_authorized) return invalidUoaBillingResponse('an invalid phone number cancellation')
+    await cancelNumber(resourceId, reason)
   } }
 }

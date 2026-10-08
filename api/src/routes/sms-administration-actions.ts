@@ -4,7 +4,7 @@ import {
   createSmsApplication, saveSmsApplicationDraft, refreshSmsApplicationStatus, uploadSmsApplicationDocument,
   createSmsLegalAddress, purchaseSmsNumber, allocateSmsNumber, pauseSmsNumber, releaseSmsNumber,
   configureSmsNumberRouting, resumeSmsNumberRouting, reconcileSmsNumberRouting, reconcileSmsAcquisition,
-  reconcileSmsRelease, reconcileSmsLegalAddress, SmsDomainError, createUoaSmsRuntime,
+  reconcileSmsRelease, reconcileSmsLegalAddress, SmsDomainError, createUoaSmsRuntime, cancelSmsNumberPayment,
   submitSmsApplication, resumeSmsApplicationSubmission,
   setSmsDestinationPermission,
 } from '@nessie/team-admin'
@@ -18,7 +18,7 @@ const Key = Revision.extend({ idempotencyKey: z.string().uuid() })
 
 export const registerSmsAdministrationActions = (app: FastifyInstance, context: SmsAdministrationContext) => {
   const { admit, operation, deps } = context
-  for (const action of ['payment-status', 'continue'] as const) app.post(`/api/sms/operations/:id/${action}`, async (request, reply) => {
+  for (const action of ['payment-status', 'continue', 'cancel-payment'] as const) app.post(`/api/sms/operations/:id/${action}`, async (request, reply) => {
     const actor = await admit(request, reply, true, true), params = parseInput(Id, request.params, reply, 'params')
     if (!actor || !params) return reply
     return operation(reply, async (sms) => {
@@ -26,6 +26,12 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
         id: params.id, organizationId: actor.organizationId, kind: 'acquire',
       } })
       if (!persisted || !actor.billing) throw new SmsDomainError('NOT_FOUND', 404)
+      if (action === 'cancel-payment') {
+        const machine = createUoaSmsRuntime()
+        if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
+        return cancelSmsNumberPayment(sms, actor, persisted.id,
+          (resourceId) => machine.cancelNumber(resourceId, 'acquisition_unavailable'))
+      }
       if (action === 'continue') return purchaseSmsNumber(sms, actor,
         persisted.input as Parameters<typeof purchaseSmsNumber>[2])
       const billing = await actor.billing()
@@ -38,6 +44,8 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
         return null
       })
       if (!payment) {
+        if (persisted.state === 'cancelled') return { id: persisted.numberId, operationId: persisted.id,
+          state: 'cancelled', paymentState: 'ended', checkoutUrl: null }
         if (persisted.state !== 'awaiting_payment') throw new SmsDomainError('RECONCILIATION_REQUIRED')
         const frozen = z.object({ number: z.string() }).parse(persisted.input)
         // This only permits replay of the same frozen begin; it never proves cancellation.
