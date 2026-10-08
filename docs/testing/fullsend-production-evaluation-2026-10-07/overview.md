@@ -21,12 +21,15 @@ The completed repair release merged through
 [PR #1158](https://github.com/UnlikeOtherAI/Nessie/pull/1158) at
 `23e6600eececf5813a99c79f0aef2f8e7569453c` on 8 October at 09:16 UTC.
 All required checks passed on branch head `3b1759bdd`: CI `37753336604` and
-Desktop CI `37753336679`. The normal Deploy workflow `37755496942` is promoting
-the verified images; exact production verification remains pending.
+Desktop CI `37753336679`. Normal Deploy workflow `37755496942` succeeded.
+Independent inspection confirmed healthy API/admin/web and the running worker
+on the merged image tag and the verified identical-tree OCI revision.
 The follow-on integration branch is `codex/fullsend-evaluation-completion`.
 It contains the independently verified OAuth recovery and expanded Goal/context
-fixtures while memory usability, the production progress card and the typed
-provider-refusal repair finish their own gates.
+fixtures and typed provider-refusal handling. Memory usability, the production
+progress card and parallel evidence retrieval are completing their gates.
+Ledger's companion repair merged as PR #63 (`1b769cf`); its normal deployment
+is pending verification.
 
 The initial release does not close the outstanding acceptance cases. Production
 card wiring, live Goal/context proofs, app authentication, industry workflows and

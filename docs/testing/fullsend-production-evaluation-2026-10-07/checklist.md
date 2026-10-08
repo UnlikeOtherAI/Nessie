@@ -180,7 +180,9 @@ blocker, not evidence that the agent chose or failed to choose a feature.
   first attempt returned no data and exhausted its execution allowance.
 - [ ] Cover landing-page sales, marketing, support, finance, operations and HR cases.
 - [ ] Exercise applicable projects, tickets, memory, schedules and communication tools.
-- [ ] Cancel any test reminder and leave no unintended recurring work running.
+- [x] Cancel the new test reminder through ordinary chat, then independently
+  verify its cancelled state and zero pending reminders across all five trial
+  researchers. The separate Details navigation defect remains open.
 
 A separate manager-dashboard baseline in thread
 `671d12f9-74bd-41fd-aab7-c36abb041327`, run
@@ -232,8 +234,15 @@ without claiming the unavailable exact argument. Root prompt correction
 Minis worker build and typecheck each passed 32 tasks; the focused model and
 scheduling gate passed 73/73 with zero skips, alongside lint and Markdown checks
 at `768555a3c` (final `5e8b2c882` changes only EOF whitespace). The unchanged live
-reminder/cancel retest remains open. Conversation self-reminder visibility and
-cancellation remain a separate gap.
+reminder/cancel retest subsequently passed on deployed `23e6600ee`: the unchanged
+request created `639cdb81-c93b-43ee-9a79-b8ba6cf0219c` in run `cfb7fcb8`, due
+599.989 seconds after creation. The unchanged cancellation follow-up ran
+`list_check_back_ins` then `cancel_check_back_in` successfully in `0e00a5a1`.
+Independent inspection confirmed status `cancelled`, reason `person`, and zero
+pending reminders across the five trial researchers. This time no administrative
+cleanup was needed. Delivery remains untested because cancellation preceded it.
+The Details doorway still loses the thread route and therefore hides the new
+reminder section; a rendered fixture alone did not catch that live route defect.
 
 ### Explicit goals and context
 
