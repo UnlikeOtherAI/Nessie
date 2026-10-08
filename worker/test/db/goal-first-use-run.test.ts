@@ -148,11 +148,18 @@ runDatabaseTest('human Goal Pause and Resume finish the same protected assignmen
   const execution = await h.prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
     payload: { path: ['runId'], equals: resumedId } } })
   const evidence = { criterionId: 'answer', result: 'satisfied', evidence: { kind: 'answer', messageId: '' } }
-  h.script([
+  const resumedTurns: ScriptedTurn[] = [
     catalogTurn('', randomUUID(), { action: 'load', operationIds: ['update_goal'] }),
     call('update_goal', { action: 'complete', revision: 1, answer: ANSWER }),
     call('update_goal', { action: 'complete', revision: 1, evidence: [evidence] }),
-  ], async (_body, index) => {
+  ]
+  h.script(resumedTurns, async (body, index) => {
+    if (index === 0) {
+      // Mock-LLM's stateless cursor includes the actually inherited assistant history.
+      const history = JSON.parse(body) as { messages: Array<{ role: string }> }
+      const priorTurns = history.messages.filter(message => message.role === 'assistant').length
+      resumedTurns.unshift(...Array.from({ length: priorTurns }, () => ({ text: 'Prior fixture turn.' })))
+    }
     if (index !== 2) return
     evidence.evidence.messageId = (await h.prisma.message.findFirstOrThrow({ where: { threadId: room.threadId,
       role: 'assistant', content: ANSWER, metadata: { path: ['runId'], equals: resumedId } } })).id
