@@ -5,7 +5,7 @@ export const createSmsSurfaces = (root: string): Surface[] => [
   { pattern: /^\/admin\/phone-numbers$/, section: 'admin', root, type: 'detail', depth: 1,
     fillsViewport: true, parentOf: toAdmin, intent: { state: ['tab'] } },
   { pattern: /^\/admin\/phone-numbers\/new$/, section: 'admin', root, type: 'flow', depth: 2,
-    fillsViewport: true, intent: { state: ['country'] },
+    fillsViewport: true, intent: { state: ['country', 'business'] },
     parentOf: () => ({ pathname: '/admin/phone-numbers', label: 'Phone numbers' }) },
   { pattern: /^\/admin\/phone-numbers\/applications\/([^/]+)$/, section: 'admin', root, type: 'flow', depth: 2,
     fillsViewport: true, intent: { state: ['step'] },

@@ -220,7 +220,7 @@
   "teamNumber": "Numéro de l’équipe",
   "help": {
     "numbers": "L’organisation possède les numéros et les attribue aux équipes. Les équipes choisissent l’agent responsable. Approbation, attribution et préparation de la messagerie sont des étapes distinctes.",
-    "wizard": "Choisissez le pays du numéro mobile pour les SMS. Ses exigences détermineront les étapes suivantes.",
+    "wizard": "Une demande regroupe les informations de l’entreprise, les documents et le statut de vérification pour un pays. Une demande approuvée peut servir à un autre numéro de la même entreprise. L’équipe affecte l’agent après l’ajout du numéro.",
     "team": "Seuls les numéros et agents de l’équipe sélectionnée apparaissent ici. Les réponses automatiques sont facultatives ; un membre de l’équipe peut reprendre une conversation."
   },
   "replyUnavailable": "L’envoi est indisponible pour ce numéro SMS. Vous pouvez toujours lire l’historique et ajouter des notes internes.",

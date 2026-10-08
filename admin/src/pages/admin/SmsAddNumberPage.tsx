@@ -13,7 +13,8 @@ export const SmsAddNumberPage = () => {
   const directory = useSmsDirectory()
   const options = useSmsCountries()
   const canManage = useIsOrganizationAdmin()
-  const [country, setCountry] = useTabParam('country', ['', ...options.data?.map((row) => row.country) ?? []], '')
+  const [country, setCountry] = useTabParam('country', ['', ...(options.data?.map((row) => row.country) ?? [])], '',
+    { clears: ['business'] })
   const selected = options.data?.find((row) => row.country === country)
   const blocked = selected && ['unknown', 'unavailable'].includes(selected.state)
   return <SmsPage title={t('addNumber')} back="/admin/phone-numbers" help="help.wizard">

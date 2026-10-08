@@ -220,7 +220,7 @@
   "teamNumber": "Team-Telefonnummer",
   "help": {
     "numbers": "Die Organisation besitzt die Nummern und weist sie Teams zu. Teams wählen den zuständigen Agenten. Genehmigung, Zuweisung und Nachrichtenbereitschaft sind separate Schritte.",
-    "wizard": "Wählen Sie das Land der SMS-Mobilnummer. Seine Anforderungen bestimmen die nächsten Schritte.",
+    "wizard": "Ein Antrag enthält Unternehmensdaten, Dokumente und den Prüfstatus für ein Land. Ein genehmigter Antrag kann für eine weitere Nummer desselben Unternehmens verwendet werden. Nach dem Hinzufügen weist das Team einen Agenten zu.",
     "team": "Hier erscheinen nur Nummern und Agenten des ausgewählten Teams. Automatische Antworten sind optional; ein Teammitglied kann ein Gespräch übernehmen."
   },
   "replyUnavailable": "Über diese SMS-Nummer können keine Nachrichten gesendet werden. Sie können den Verlauf lesen und interne Notizen hinzufügen.",

@@ -20,8 +20,8 @@ For hosted Nessie, distinguish the **platform operator** from the **businesses
 using Nessie**. The operator's primary Twilio compliance profile identifies the
 company providing the service, with ISV/reseller/partner identity. A distinct
 customer business uses a secondary compliance profile where required, plus its
-applicable country/number applications. Each customer's Our businesses list
-contains that organisation's own legal entities, never the platform's entire
+applicable country/number applications. Each customer's number applications
+reference that organisation's own legal entities, never the platform's entire
 customer portfolio. Platform approval does not approve every customer.
 See [primary profiles](https://www.twilio.com/docs/trust-hub/profiles/primary-compliance-profiles)
 and [secondary profiles](https://www.twilio.com/docs/trust-hub/profiles/secondary-compliance-profiles).
