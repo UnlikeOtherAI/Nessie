@@ -88,7 +88,14 @@ export const useKnowledgeDocumentRoute = (
     write(path)
   }, [write])
   const openPageDeepLink = useCallback((input: { pageId: string; spaceId: string; replace?: boolean }) => {
-    live.current.navigation.openPageDeepLink(input)
+    const current = live.current
+    if (!/^\/(knowledge-base|projects\/[^/]+\/docs)(\/|$)/.test(current.location.pathname)) {
+      current.navigation.openPageDeepLink(input)
+      return
+    }
+    // Restore the entitled ancestry before opening the reader. Opening just
+    // the leaf first would let its later folder stages cover it on phones.
+    current.navigation.selectSpace(input.spaceId)
     write([input.pageId], input.spaceId, input.replace ?? false)
   }, [write])
   const openRootPage = useCallback((id: string) => openPagePath([id]), [openPagePath])

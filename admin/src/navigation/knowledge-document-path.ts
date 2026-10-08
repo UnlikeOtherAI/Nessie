@@ -24,8 +24,11 @@ export const readKnowledgeDocumentPath = (pathname: string): string[] | null => 
 
 /** Item paths are state inside one Docs owner; changing owners is a route swap. */
 export const knowledgeDocumentOwnerPath = (pathname: string): string | null => {
-  const match = /^(\/knowledge-base\/(?:spaces|agents)\/[^/]+|\/projects\/[^/]+\/docs\/spaces\/[^/]+)(?:\/items\/.+)?$/.exec(pathname)
-  return match?.[1] ?? null
+  const owner = /^(\/knowledge-base\/(?:spaces|agents)\/[^/]+|\/projects\/[^/]+\/docs\/spaces\/[^/]+)/.exec(pathname)
+  if (!owner) return null
+  const suffix = pathname.slice(owner[1]!.length)
+  const match = suffix === '' || /^\/items\/.+$/.test(suffix)
+  return match ? owner[1]! : null
 }
 
 /** An in-pane Back replaces the detail so browser Back cannot reopen it. */
