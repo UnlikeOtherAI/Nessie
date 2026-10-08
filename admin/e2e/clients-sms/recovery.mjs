@@ -23,4 +23,11 @@ export const verifyApplicationRecovery = async ({ page, origin, artifacts, contr
     assert.equal(calls.filter((call) => call.path.endsWith('/submit')).length, 0)
     assert.equal(calls.filter((call) => call.path.endsWith('/resume')).length, 1)
   }
+  await control({ reset: true, scenario: 'routing' })
+  await page.goto(origin + '/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735')
+  await page.getByRole('button', { name: 'Continue setup', exact: true }).waitFor()
+  await page.screenshot({ path: join(artifacts, 'routing-resume.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Continue setup', exact: true }).click()
+  await page.getByRole('button', { name: 'Continue setup', exact: true }).waitFor({ state: 'hidden' })
+  assert.equal(await page.getByRole('button', { name: 'Set up messaging', exact: true }).count(), 0)
 }

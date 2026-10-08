@@ -80,6 +80,12 @@ export const createSmsApi = () => {
         agentId: null, agentName: null, automaticReplies: false })) }
     }
     if (resource === 'operations') {
+      const number = state.numbers.find((row) => row.operation?.id === id)
+      if (number) {
+        if (operation === 'resume') { number.operation = null; number.routingReady = true }
+        number.revision += 1
+        return { id: number.id }
+      }
       const application = state.applications.find((row) => row.operation?.id === id)
       if (!application) throw error('Operation unavailable.', 404)
       if (operation === 'reconcile') application.operation.state = 'pending'
@@ -256,6 +262,11 @@ export const createSmsApi = () => {
         application.status = 'draft'
         application.contactEmail = 'review@example.com'
         application.operation = { id: randomUUID(), kind: 'submission', state: 'uncertain' }
+      }
+      if (scenario === 'routing') {
+        const number = state.numbers.find((row) => row.id === 'fabd48a1-edf1-4c02-8d96-149f39809735')
+        number.routingReady = false
+        number.operation = { id: randomUUID(), kind: 'routing', state: 'uncertain' }
       }
       if (scenario === 'empty' || scenario === 'single') {
         state.businesses = scenario === 'empty' ? [] : state.businesses.filter((row) => row.id === '5cc81f55-3405-45e7-8685-112fe460ffff')

@@ -181,3 +181,12 @@ The first contact-persistence recheck at `d319c0c69` found that the review
 worktree still had the older compiled schema. The mock API had persisted the
 new contact, but that old client schema stripped the field. Rebuild the shared
 schema dependency before rerunning; the application has no local fallback DTO.
+
+Routing retains Continue setup for uncertain outcomes: its server recovery proves
+the existing service before completing configuration, without recreating it.
+Submission instead offers Continue only for pending/failed saved steps and
+Check status for an uncertain provider create. The browser recovery case covers
+both doorways. The `dc43cf224` admin lint, seven-locale translation check and all
+11 typecheck tasks passed; that browser run stopped at a country-change timing
+race. The runner now waits for the selected-country URL and requirements before
+advancing and captures the actual business selector after opening it.
