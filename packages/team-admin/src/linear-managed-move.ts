@@ -128,8 +128,7 @@ export const moveManagedLinearTask = async (
     // Provider latency holds only this canonical task and source, never the project or ordering pool.
     // Release these fences before the task -> project -> source reconciliation phase.
     const localPin = (link: object) => {
-      const { source: _source, ...ticket } = link as { source?: unknown }
-      return JSON.stringify(ticket)
+      return JSON.stringify(Object.fromEntries(Object.entries(link).filter(([key]) => key !== 'source')))
     }
     const effect = await prisma.$transaction(async tx => {
       await lockTaskRows(tx, [input.taskId])
