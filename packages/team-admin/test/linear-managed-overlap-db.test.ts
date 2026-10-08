@@ -3,6 +3,7 @@ import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { PrismaClient } from '@prisma/client'
 import type { BoardSourceAdapter } from '@nessie/board-sources'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { PreparedUoaReadExpired } from '@nessie/runtime'
 import { createLinearSourceAuthorityReader } from '../src/linear-source-authority-snapshot.js'
 import { fixture, secret } from './linear-managed-move-fixture.js'
@@ -237,3 +238,53 @@ for (const failure of [new Error('LINEAR_SOURCE_CHANGED_RETRY'), new PreparedUoa
     assert.deepEqual(s.effects, [])
   })
 }
+
+dbTest('terminal own echo preserves work revocation and acknowledges the accepted effect without a task payload', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  const context = await sourceContext(s)
+  const entered = barrier()
+  const resume = barrier()
+  t.after(resume.release)
+  let once = false
+  const observed = s.prisma.$extends({ query: { taskBoardPlacement: { async findMany({ args, query }) {
+    if (!once) { once = true; entered.release(); await resume.promise }
+    return query(args)
+  } } } }) as unknown as PrismaClient
+  const writeBack = createBoardSourceWriteBack({ prisma: observed, encryptionSecret: secret,
+    resolveAdapter: () => s.adapter as BoardSourceAdapter })
+  const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'Stable' } })
+  const actorContext = AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: s.agent.id },
+    tenant: { organizationId: s.org.id, teamId: s.team.id }, actionContext: { requestId: 'private-terminal' } })
+  const pending = moveProjectTaskToColumn(observed, { taskId: s.task.id, organizationId: s.org.id,
+    actorId: null, agentId: s.agent.id, unattended: true, actorContext, columnId: column.id,
+    origin: { kind: 'agent', agentId: s.agent.id, runId: s.run.id } }, writeBack)
+  await Promise.race([entered.promise, pending.then(result => { throw new Error(JSON.stringify(result)) })])
+  try { await applyInboundItem(s.prisma, context, s.fresh()) } finally { resume.release() }
+  assert.deepEqual(await pending, { error: 'SOURCE_REJECTED', code: 'LINEAR_CHANGE_ALREADY_RECONCILED',
+    detail: 'Linear accepted and Nessie reconciled this change. Ticket work ended or access changed; do not repeat it.' })
+  assert.deepEqual(s.effects, ['stable'])
+  assert.notEqual((await s.prisma.agentTicketWork.findUniqueOrThrow({ where: { id: s.work.id } })).status, 'active')
+  const events = await s.prisma.taskEvent.findMany({ where: { taskId: s.task.id, eventType: 'column_entered' } })
+  assert.equal(events.length, 1)
+  assert.equal((events[0]!.payload as { by: string }).by, `agent:${s.agent.id}`)
+})
+
+dbTest('retry attempt exhaustion is typed and does not retry revoked authority', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  const context = await sourceContext(s)
+  let reads = 0
+  await assert.rejects(applyInboundItem(s.prisma, context, s.fresh(), async () => {
+    reads += 1
+    throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
+  }), LinearSourceContentionError)
+  assert.equal(reads, 64)
+  reads = 0
+  await assert.rejects(applyInboundItem(s.prisma, context, s.fresh(), async () => {
+    reads += 1
+    throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
+  }), /LINEAR_OWNER_ACCESS_REVOKED/)
+  assert.equal(reads, 1)
+  assert.deepEqual(s.effects, [])
+})
