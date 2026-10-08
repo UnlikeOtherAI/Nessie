@@ -31,7 +31,14 @@ export const verifyActualLegalApplication = async ({ page, origin, width, shot }
   await dialog.getByRole('button', { name: 'Add document', exact: true }).click()
   await documentSaved
   await dialog.getByRole('option', { name: /synthetic-address.pdf/ }).waitFor({ state: 'attached' })
+  await page.waitForFunction(() => Boolean(document.querySelector('select[aria-label="Business address"]')?.value))
+  const invalid = await dialog.locator('form').evaluate((form) => Array.from(form.elements)
+    .filter((field) => field.willValidate && !field.validity.valid).map((field) => field.getAttribute('aria-label') || field.id))
+  assert.deepEqual(invalid, [], 'The completed legal form must pass native validation')
+  const continued = page.waitForResponse((response) => response.url().endsWith('/save'))
   await dialog.getByRole('button', { name: 'Next', exact: true }).click()
+  const continuedResponse = await continued
+  assert.equal(continuedResponse.status(), 200, (await continuedResponse.json()).error?.code ?? 'Application save rejected')
   await dialog.getByLabel('Application contact email', { exact: false }).fill('applications@example.test')
   const draftSaved = page.waitForResponse((response) => response.url().endsWith('/draft') && response.status() === 200)
   await dialog.getByRole('button', { name: 'Save draft', exact: true }).click()

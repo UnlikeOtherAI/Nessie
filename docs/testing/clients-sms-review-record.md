@@ -211,7 +211,9 @@ Adopted: recovery headings distinguish unconfirmed from interrupted submission,
 Continue is the primary recovery action, routing copy explains that continuation
 checks existing configuration first, and file guidance sits with the file input.
 The routing fixture now shows Setup instead of an inconsistent Active status.
-These follow-ups require their focused rerender. Continue setup remains available
+These follow-ups passed their focused rerender at `80d345fd7`; evidence is in
+`recovery-copy`. Seven-locale translation and focused ESLint passed, followed by
+all 11 Admin typecheck tasks at `f519177ef`. Continue setup remains available
 without a prior manual status check because the backend performs that check itself
 and does not repeat an uncertain create. Further sample wording, address country
 picker and fixture expiry refinements were nonblocking and were not adopted in

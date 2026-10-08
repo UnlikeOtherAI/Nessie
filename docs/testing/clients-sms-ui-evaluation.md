@@ -714,7 +714,9 @@ bundle replacement remain outside the currently verified provider capability.
 
 `test:e2e:clients-sms-production` exercises ordinary Vite rendering against the
 actual authenticated API fixture (`api/test/sms-api-fixture.ts --serve`). It
-requires matching fixed worktree ports and no `VITE_SMS_UI_REVIEW` flag. Ephemeral
+requires matching fixed worktree ports, `NESSIE_ADMIN_ORIGIN` set to the exact
+loopback Admin URL, and no `VITE_SMS_UI_REVIEW` flag. Send `close` on fixture stdin
+to stop it and remove its isolated data through its scoped cleanup. Ephemeral
 fixture tokens are read from an external local metadata file, never printed or
 committed. Browser responses are not intercepted; only the server-side Twilio
 transport is simulated. Its result records are distinct from the mock evaluation.
