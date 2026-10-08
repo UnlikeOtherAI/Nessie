@@ -150,3 +150,19 @@ test('tool_catalog discovers task Checklist and loads its exact create schema', 
   assert.match(JSON.stringify(create.inputSchema), /title/)
   assert.doesNotMatch(JSON.stringify(create.inputSchema), /templateId/)
 })
+
+test('tool_catalog opens and loads the distinct conversation reminder controls', () => {
+  const ids = ['check_back_in', 'list_check_back_ins', 'cancel_check_back_in']
+  const catalog = createRunToolCatalog({
+    builtins: BUILTIN_TOOL_DEFINITIONS.filter((tool) => ids.includes(tool.id)),
+    executorDescriptors: [], mcpToolset: { entries: [] } as never,
+  })
+  const opened = catalog.execute({ action: 'open', capabilityId: 'scheduling' })
+  assert.equal(opened.success, true)
+  const guide = JSON.parse(opened.output) as { operations: Array<{ id: string }> }
+  assert.deepEqual(guide.operations.map((entry) => entry.id).filter((id) => ids.includes(id)).sort(), ids.sort())
+  assert.equal(catalog.snapshot().activeIds.includes('cancel_check_back_in'), false)
+  assert.equal(catalog.execute({ action: 'load', operationIds: ['list_check_back_ins', 'cancel_check_back_in'] }).success, true)
+  assert.deepEqual(catalog.snapshot().activeIds.filter((id) => ids.includes(id)).sort(),
+    ['list_check_back_ins', 'cancel_check_back_in'].sort())
+})

@@ -119,7 +119,9 @@ withFixture('a finished research comes back as one result reply under the card, 
     where: { id: delivered.knowledgePageId ?? '' },
     include: { versions: true },
   })
-  assert.match(page.versions[0]?.body ?? '', /^> DeepWater could not write the full report/)
+  assert.match(page.versions[0]?.body ?? '', /^<blockquote>\s*<p>DeepWater could not write the full report/)
+  assert.match(page.versions[0]?.body ?? '', /<h1>Heat pumps<\/h1>/)
+  assert.match(page.versions[0]?.body ?? '', /<p>They work\.<\/p>/)
   // A summary never downloads under the full report's name.
   const reportFile = await fixture.prisma.attachment.findUniqueOrThrow({ where: { id: delivered.reportFileId ?? '' } })
   assert.equal(reportFile.filename, 'heat-pumps-summary.md')

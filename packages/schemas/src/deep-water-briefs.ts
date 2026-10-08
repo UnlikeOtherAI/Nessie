@@ -1,3 +1,4 @@
+import { DeepWaterOutputTierSchema, DeepWaterResearchStagesSchema } from './deep-water-stages.js'
 import { z } from 'zod'
 
 import { PaginationMetaSchema } from './api.js'
@@ -113,6 +114,9 @@ export const DeepWaterResearchRunViewSchema = z
      * delivery not blocked, and before DeepWater has said anything.
      */
     progress: DeepWaterResearchProgressSchema.nullable(),
+    stages: DeepWaterResearchStagesSchema.nullable().default(null),
+    outputTier: DeepWaterOutputTierSchema.default('full'),
+    summary: z.object({ spaceId: uuid, pageId: uuid }).strict().nullable().default(null),
     viewer: DeepWaterResearchRunViewerSchema,
   })
   .strict()
@@ -312,6 +316,7 @@ export const StartDeepWaterBriefRequestSchema = z
     pillars: DeepWaterBriefPillarsSchema.optional(),
     settings: DeepWaterBriefSettingsEditSchema.optional(),
     public: z.boolean().optional(),
+    outputTier: DeepWaterOutputTierSchema.optional(),
   })
   .strict()
 export type StartDeepWaterBriefRequest = z.infer<typeof StartDeepWaterBriefRequestSchema>

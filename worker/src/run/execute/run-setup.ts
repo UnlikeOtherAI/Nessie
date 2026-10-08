@@ -18,6 +18,7 @@ import {
 import { APPROVAL_ACTIONS, TICKET_WORK_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { launchConversationScope } from '../executor-host-output.js'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import { runHasSocialReach } from '../social-comment-reach.js'
 import { buildRunMcpToolset } from './run-setup-mcp.js'
 import { deepCrmRoutingFacts } from './deepcrm-routing.js'
@@ -43,7 +44,6 @@ import { loadExecutorReachFacts } from './executor-reach-facts.js'
 import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
 import { prepareRunExecutorToolset } from './run-setup-executor.js'
 import { viewerSatisfiesBasis } from '@nessie/runtime'
-import { resolveLiveEntitlements } from '@nessie/runtime'
 import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { loadToolSelection } from './tool-registry.js'
@@ -271,7 +271,7 @@ export const prepareRunExecution = async (
       ? payload.actorContext.actor.actorId
       : undefined)
   const liveEntitlements = effectiveUserId
-    ? await resolveLiveEntitlements(deps.prisma, {
+    ? await resolveRunLiveEntitlements(deps.prisma, {
       organizationId: context.channel.organizationId,
       uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
       userId: effectiveUserId,

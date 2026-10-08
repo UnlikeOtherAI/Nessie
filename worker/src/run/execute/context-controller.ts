@@ -76,6 +76,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const policy = await loadRunContextPolicy(deps.prisma, context)
   const scope = { ...runContextScope(payload, context),
     work: contextKey === 'root' ? context.run.id : `${context.run.id}:${contextKey}` }
+  const groupNamespace = hashJsonValue(scope)
   let goal = await readRunGoalAssignment(deps, payload, context, view?.goalRevision)
   const inherited = view ? null : options.inherited ?? await inheritProtectedRunContext(deps, payload, context, goal)
   let lastProjection: { hash: string; length: number } | null = null
@@ -136,7 +137,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const normalizedRaw: ProviderMessage[] = group.map(message => message.role === 'system' && !platform
         ? { content: message.content, role: 'user' } : structuredClone(message))
       const normalized = JSON.parse(JSON.stringify(normalizedRaw)) as ProviderMessage[]
-      const id = `group:${hashContextContent(JSON.stringify(normalized))}:${view?.manifest.revision ?? 0}:${offset}`
+      // Repeated history is a new admission in this physical work. Carried blocks
+      // keep their original IDs and lineage; identical bytes must not collide with them.
+      const id = `group:${groupNamespace}:${hashContextContent(JSON.stringify(normalized))}:${view?.manifest.revision ?? 0}:${offset}`
       // New model-derived work depends on its exact admitted input; raw source components keep their own receipts.
       const derived = view && group[0]?.role === 'assistant' && !providerInputSourceReceiptsOf(group[0])
         ? receiptsFor(view) : []

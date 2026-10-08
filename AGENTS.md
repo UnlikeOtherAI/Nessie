@@ -102,6 +102,10 @@ before changing their data, publishers, actions or layout.
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](docs/testing/document-recovery.md).
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
+Durable composer sends, transactional agent wakes and same-key retry follow
+[message recovery](docs/testing/message-recovery.md); run `test:context-integration`
+through Turbo with `DATABASE_URL` exported.
+
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](docs/standards/debug-login.md). Run focused server checks through
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
@@ -110,6 +114,7 @@ DeepWater brief origins, actions, visibility and delivery use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
 gate, with the hosted-mode test encryption ring exported as described in
 [testing](docs/standards/testing.md); see [DeepWater](docs/standards/deepwater.md).
+The same task on `@nessie/runtime` and `@nessie/worker` verifies independent stages and verified early-summary receipts.
 
 ## Ports
 
@@ -238,6 +243,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
   The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
+- Conversation check-back reminders and their in-context controls follow [ticket-work reminders](docs/standards/ticket-work-reminders.md).
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
 
 ## Organisation administration
@@ -272,6 +278,8 @@ file first. Standards files live in `docs/standards/` and are authoritative;
 when one changes, the same turn updates it, not this section.
 
 - All standards, specs, and design decisions live in `docs/`.
+- Designer tool-policy overrides and their catalogue defaults follow
+  [global agents](docs/standards/global-agents.md); positive entries are not an allowlist.
 - Generic task workers, purpose metadata, inherited model lanes and their durable receipt/resume contract follow [generic workers](docs/standards/generic-workers.md).
 - Agent Store publication, preparation, review and independent installation follow [the Agent Store standard](docs/standards/agent-store.md).
 - When a document is finished, move it to `docs/done/`.
@@ -539,7 +547,7 @@ when one changes, the same turn updates it, not this section.
   is the only order; evaluation is paused around every apply; `toBytes()` is
   not byte-stable, so identity is the canonical projection and never the bytes;
   and an engine bump is a data migration, because two uncatchable Rust aborts
-  make imports and large exports worker work.
+  make imports and large exports worker work. Agent resize sizes are pixels.
   Read [`docs/standards/spreadsheets.md`](docs/standards/spreadsheets.md)
   before writing code here.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a

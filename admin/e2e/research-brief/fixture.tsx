@@ -20,6 +20,8 @@ import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
 import { CHANNEL, DM_CHANNEL, DM_THREAD, RUN, THREAD } from './fixture-data'
 import { createFixtureServer } from './fixture-server'
+import { ResearchStagesPreview } from './stages-preview'
+import { DocumentEditPreview } from './document-edit-preview'
 
 /**
  * DeepWater research in the admin, over a stubbed API (Water plan nessie.md
@@ -210,7 +212,11 @@ const Hero = () => (
 )
 
 createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={queryClient}>
+  params.has('stagePreview') ? (
+    <MemoryRouter><ResearchStagesPreview state={params.get('stagePreview')!} /></MemoryRouter>
+  ) : params.has('documentEditPreview') ? (
+    <MemoryRouter><DocumentEditPreview /></MemoryRouter>
+  ) : <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>

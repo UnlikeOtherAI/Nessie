@@ -818,3 +818,36 @@ examples and HMAC test vector are Nessie's fixture
 The [research UI chapter](deepwater/research-ui.md) owns the shared brief
 dialog, composer doorways, team controls, progress, cancellation and report
 actions. Its requirements are part of this standard.
+
+## Independent research stages and early summary (cross-product contract)
+
+Research status may carry five authoritative independent stage states: `setup`, `search`,
+`research`, `summary`, and `final_report`. Each is `pending`, `active`,
+`completed`, `failed`, `stopped`, or `skipped`. Search and reading overlap;
+final composition can overlap summary verification. A consumer must not turn
+one active stage into an assumed prefix of completed stages or infer state
+from elapsed time. An older producer with no stage facts yields `stages: null`.
+
+A person's start request may explicitly choose `outputTier: summary`; absent
+means `full`. This is a launch choice, not a negotiated planner setting, and
+travels as `output_tier` through Ledger's exact idempotent launch. Summary-only
+launches never enqueue final composition. A summary becomes available only
+after Water has completed its existing verification gates. Ledger retains it
+separately and offers an owner-authorized summary read while the final report
+continues. Nessie saves a distinct immutable file and Documents page, exposes
+`summary: {spaceId, pageId}`, and keeps that receipt after a later final failure
+or cancellation. It neither terminalizes the research nor wakes the agent on
+early summary availability. Existing selected-team, private-author, live
+entitlement and destination/source-disclosure rules still govern all reads and
+imports. Final delivery remains the existing once-only claim and billing
+settlement remains Ledger/UOA's authority.
+
+Report and early-summary pages use the canonical safe Markdown-to-HTML document projection; the exact Markdown attachment remains available. Headings, tables and links retain structure. Unsupported `report-visual` fences stay escaped code: interactive chart/map rendering remains an explicit acceptance gap.
+
+A verified summary import retry precedes terminal report delivery. A locally cancelled run with that proof but no summary document remains eligible for the existing watch claim until saved or explicitly blocked; it never restarts research or wakes the caller. Identity and destination authority refusals use the existing blocked-delivery surface.
+
+A definitive early summary expiry/format refusal records its exact `summaryCaptureFailure` code in the run result and suppresses only further optional summary capture; normal status reconciliation and final delivery continue. An active upstream run keeps its lifecycle ownership; the capture refusal never marks that paid research completed.
+
+The native body is projected from the exact winning stored Markdown attachment, never a later competing response. Its immutable file receipt and page marker therefore name the same bytes.
+
+Acknowledged cancellation is checked both before final import and inside the atomic delivery claim. A stale completed read cannot overwrite cancelled status or post a final reply/wake; its separately saved summary remains intact.

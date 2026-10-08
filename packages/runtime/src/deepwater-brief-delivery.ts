@@ -122,6 +122,7 @@ export const claimDeepWaterDelivery = async (
       AND "organization_id" = CAST(${input.organizationId} AS uuid)
       AND "product_slug" = ${DEEP_WATER_PRODUCT_SLUG}
       AND "delivered_at" IS NULL
+      AND "status" <> 'cancelled'
       AND "delivery_blocked_reason" IS NULL
   `)
   return claimed === 1

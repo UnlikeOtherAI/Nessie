@@ -1125,6 +1125,14 @@
     "agentCount": "{{count}} agentes",
     "agentCount_few": "{{count}} agentes"
   },
+  "reminders": {
+    "title": "Recordatorios de seguimiento",
+    "due": "Para el {{time}}",
+    "cancel": "Cancelar",
+    "more": "Mostrar más recordatorios",
+    "loadFailed": "No se pudieron cargar los recordatorios. Vuelve a abrir esta conversación.",
+    "cancelFailed": "No se pudo cancelar este recordatorio. Puede que ya haya comenzado."
+  },
   "emailCard": {
     "showWhole": "Mostrar correo completo",
     "unknownSender": "Remitente desconocido",

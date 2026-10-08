@@ -23,7 +23,8 @@ formats a named product link from identifiers a lookup already returned. It
 does not discover resources, read new data or grant access. Its argument schema
 is always available, and malformed arguments remain correctable. Knowledge
 listings, search and page reads include canonical resource links directly. The shared prompt uses two
-short instructions for this, replacing the longer message-link paragraph.
+short instructions for this, replacing the longer message-link paragraph;
+it distinguishes a tool's `link=` field label from the actual URL target.
 Machine-reach facts define executors as connected computers with command and
 local-app tools, so an agent never has to infer that meaning from the name.
 

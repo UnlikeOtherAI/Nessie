@@ -256,7 +256,11 @@ export const SHEET_STRUCTURE_TOOL_DEFINITION: BuiltinToolDefinition = {
       range,
       count: { type: 'integer', description: 'How many rows/columns, or how many to freeze' },
       delta: { type: 'integer', description: 'For moveRows/moveColumns: how far, and which way' },
-      size: { type: 'integer', description: 'For resize: the new height or width' },
+      size: {
+        type: 'integer',
+        description: 'For resize: height or width in pixels, not Excel character units. '
+          + 'For example, use 180 for a readable text column. Apply one size to a whole span when suitable.',
+      },
       sort: {
         type: 'object',
         properties: {

@@ -5,11 +5,11 @@
 // The two lanes are the whole point. Structural changes (a session started,
 // was retargeted, saved, failed) go through React state — they are rare. The
 // text does not: a `setState` per provider chunk would re-render the channel
-// feed for every few tokens. Deltas and edits mutate a store the frame handler
-// owns, and only the components that actually paint the document subscribe to
-// it, each committing at most once per animation frame — see
-// `document-stream-store.ts`. The bytes are in the store the moment they come
-// off the wire either way.
+// feed for every few tokens. Compose deltas and authorized edit snapshots mutate a store the frame
+// handler owns. Only the components painting the document subscribe to it,
+// each committing at most once per animation frame — see
+// `document-stream-store.ts`. Edit frames request a coalesced snapshot read
+// because its opaque watermark cannot safely order a splice.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -152,6 +152,9 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
       if (!threadScope.active || !threadId || pendingDetailRef.current.has(sessionId)) {
         return
       }
+      const retry = retryTimersRef.current.get(sessionId)
+      if (retry !== undefined) window.clearTimeout(retry)
+      retryTimersRef.current.delete(sessionId)
       const attempts = detailAttemptsRef.current.get(sessionId) ?? 0
       if (attempts >= MAX_DETAIL_ATTEMPTS) {
         return
@@ -177,15 +180,17 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
               )
           const buffered = bufferedRef.current.get(sessionId) ?? []
           bufferedRef.current.delete(sessionId)
+          const snapshot = snapshotSessionsRef.current.has(sessionId) || detail.session.status === 'saved'
           const merged = mergeBootstrap(
             base,
             { lastSeq: detail.lastSeq, markdown: detail.markdown, offset: detail.offset },
             buffered,
-            { snapshot: snapshotSessionsRef.current.has(sessionId) },
+            { snapshot },
           )
           if (merged.needsRefetch) {
-            bufferedRef.current.set(sessionId, buffered)
-          } else {
+            if (!snapshot) bufferedRef.current.set(sessionId, buffered)
+          }
+          if (!merged.needsRefetch || snapshot) {
             detailAttemptsRef.current.set(sessionId, 0)
           }
           setEntry(merged.entry, true)
@@ -221,13 +226,24 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
 
   /**
    * One path for both text frames: a session that is mid-repair buffers, a hole
-   * buffers and asks for a repair, and anything else merges straight in. The
-   * frame is buffered *as it arrived* so a seq-less edit keeps its place
-   * between the deltas around it.
+   * buffers and asks for a repair. Compose frames merge straight in when
+   * ordered; opaque edit snapshots always request a coalesced authorized read.
    */
   const applyFrame = useCallback(
     (sessionId: string, frame: DocumentFrame) => {
       const current = entriesRef.current.get(sessionId)
+      // A REST snapshot carries no live seq: even a later frame may already be included.
+      if (snapshotSessionsRef.current.has(sessionId)) {
+        bufferFrame(sessionId, frame)
+        if (!pendingDetailRef.current.has(sessionId) && !retryTimersRef.current.has(sessionId)) {
+          retryTimersRef.current.set(sessionId, window.setTimeout(() => {
+            if (!threadScope.active) return
+            retryTimersRef.current.delete(sessionId)
+            requestDetail(sessionId)
+          }, DETAIL_RETRY_MS))
+        }
+        return
+      }
       if (!current || pendingDetailRef.current.has(sessionId)) {
         bufferFrame(sessionId, frame)
         requestDetail(sessionId)
@@ -250,7 +266,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
       }
       setEntry(application.entry, false)
     },
-    [bufferFrame, requestDetail, setEntry],
+    [bufferFrame, requestDetail, setEntry, threadScope],
   )
 
   const applyDelta = useCallback(
@@ -276,11 +292,13 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
           snapshotSessionsRef.current.add(sessionId)
         }
       }
+      if (event === 'stream.document.done' || event === 'stream.document.error') {
+        snapshotSessionsRef.current.add(sessionId)
+        detailAttemptsRef.current.delete(sessionId)
+        if (pendingDetailRef.current.has(sessionId)) refreshAfterDetailRef.current.add(sessionId)
+      }
       if (data.restricted) {
-        // Completion cannot be lost behind an earlier in-flight snapshot.
-        if ((event === 'stream.document.done' || event === 'stream.document.error')
-          && pendingDetailRef.current.has(sessionId)) refreshAfterDetailRef.current.add(sessionId)
-
+        snapshotSessionsRef.current.add(sessionId)
         // This frame is thread-wide because the live lane cannot filter by
         // viewer. Resolve the session through the viewer-authorized REST route:
         // entitled readers receive the durable document and a 404 drops it.
@@ -316,6 +334,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
 
       // An edit begins: a span is being replaced, so the cursor jumps to it.
       if (event === 'stream.document.edit') {
+        snapshotSessionsRef.current.add(sessionId)
         applyEdit(sessionId, {
           editIndex: data.editIndex ?? 0,
           offset: data.offset ?? 0,
@@ -354,32 +373,8 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
       }
 
       if (event === 'stream.document.done') {
-        const base =
-          current ?? createDocumentStreamEntry({ runId: data.runId ?? '', sessionId })
-        setEntry(
-          {
-            ...base,
-            errorReason: null,
-            result: {
-              chars: data.chars ?? base.markdown.length,
-              pageId: data.pageId ?? '',
-              published: data.published ?? false,
-              spaceId: data.spaceId ?? '',
-              spaceName: data.spaceName ?? null,
-              title: data.title ?? base.title,
-              versionNumber: data.versionNumber ?? 1,
-            },
-            status: 'saved',
-            target: {
-              parentPageId: base.target.parentPageId,
-              parentTitle: base.target.parentTitle,
-              spaceId: data.spaceId ?? base.target.spaceId,
-              spaceName: data.spaceName ?? base.target.spaceName,
-            },
-            title: data.title ?? base.title,
-          },
-          true,
-        )
+        // Saved is shown only with the final authorized bytes, never stale local splice text.
+        requestDetail(sessionId)
         return
       }
 
