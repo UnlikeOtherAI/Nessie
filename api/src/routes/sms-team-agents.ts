@@ -5,6 +5,7 @@ import {
   resolveSelectedTeamManagement, setCommsEndpointAgentAccess, listCommsEndpointAgentCandidates,
   SmsDomainError, lockSmsNumber,
   retireSmsPrepaidAuthority, createUoaSmsRuntime,
+  recoverSmsInboundFinancialReceipt,
 } from '@nessie/team-admin'
 import { parseInput, sendApiError } from '../lib/api.js'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -77,6 +78,26 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
         ? await machine.readGrant(captured.grantId).catch(() => null) : null
       return { incoming: hold?.state ?? 'unavailable', outgoing: grant?.state ?? 'unavailable',
         reservedCredits: hold?.reserved_credits ?? null, incomingRecovery }
+    })
+  })
+  app.post('/api/sms/teams/:teamId/numbers/:id/prepaid/reconcile', async (request, reply) => {
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const selected = await managed(request, reply)
+    const body = parseInput(z.object({}).strict(), request.body, reply)
+    if (!selected || !body) return reply
+    return operation(reply, async () => {
+      const receipts = await deps.prisma.smsReceipt.findMany({ where: {
+        allocationId: selected.allocation.id, kind: 'inbound',
+        id: { in: (await deps.prisma.smsOperation.findMany({ where: {
+          numberId: selected.params.id, kind: 'inbound_receipt',
+          state: { in: ['pending', 'reconciliation', 'uncollected'] },
+          input: { path: ['allocationId'], equals: selected.allocation.id },
+        }, orderBy: { createdAt: 'asc' }, take: 20, select: { key: true } })).map((item) => item.key) },
+      } })
+      // Explicit recovery re-reads UOA provider-backed receipts; ordinary GET never settles a charge.
+      for (const receipt of receipts) await recoverSmsInboundFinancialReceipt(deps.prisma, receipt.id)
+        .catch(() => { /* Persisted recovery remains visible for the next explicit check. */ })
+      return { id: selected.params.id, state: 'checked' }
     })
   })
   app.post('/api/sms/teams/:teamId/numbers/:id', async (request, reply) => {
