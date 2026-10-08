@@ -11,8 +11,8 @@ export const useKnowledgeDocumentRoute = (
 ) => {
   const location = useLocation()
   const navigate = useNavigate()
-  const live = useRef({ location, navigation, pages })
-  live.current = { location, navigation, pages }
+  const live = useRef({ location, navigate, navigation, pages })
+  live.current = { location, navigate, navigation, pages }
   const restored = useRef<string | null>(null)
 
   const write = useCallback((path: string[], spaceId?: string, replace = false) => {
@@ -21,12 +21,14 @@ export const useKnowledgeDocumentRoute = (
     if (!space) return
     // Agent detail embeds keep their own tab; the full Docs surface owns URLs.
     if (!/^\/(knowledge-base|projects\/[^/]+\/docs)(\/|$)/.test(current.location.pathname)) return
-    const pathname = knowledgeDocumentPath(current.location.pathname, space, path)
+    const ownerPath = current.location.pathname.startsWith('/knowledge-base/agents/')
+      && current.navigation.selectedSpaceId !== space ? '/knowledge-base' : current.location.pathname
+    const pathname = knowledgeDocumentPath(ownerPath, space, path)
     const search = new URLSearchParams(current.location.search)
     for (const key of ['pageId', 'spaceId', 'folder']) search.delete(key)
     if (pathname === current.location.pathname && `?${search}` === current.location.search) return
-    void navigate({ pathname, search: search.toString() }, { replace })
-  }, [navigate])
+    void current.navigate({ pathname, search: search.toString() }, { replace })
+  }, [])
 
   useEffect(() => {
     const legacyFolder = new URLSearchParams(location.search).get('folder')
