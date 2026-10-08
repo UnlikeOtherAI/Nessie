@@ -448,8 +448,14 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   // must observe the preceding call's committed view before deriving a new
   // revision; the database CAS still fences a different controller or executor.
   let toolTail: Promise<void> = Promise.resolve()
-  const executeSerially: typeof execute = (args, callId) => {
-    const result = toolTail.then(() => execute(args, callId))
+  const executeSerially = (args: Record<string, unknown>, callId: string, signal?: AbortSignal) => {
+    signal?.throwIfAborted()
+    const result = toolTail.then(() => {
+      // A bounded call may expire while awaiting an earlier tool. It must not
+      // mutate the view later after its allowance became unknown.
+      signal?.throwIfAborted()
+      return execute(args, callId)
+    })
     toolTail = result.then(() => undefined, () => undefined)
     return result
   }
