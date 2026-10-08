@@ -26,7 +26,8 @@ export const ApplicationRequirements = ({ application, business, onSaved }: {
         {application.issues.map((issue) => <p key={issue.key}>{issue.message}</p>)}
       </div>}
       {application.requirements.filter((requirement) => !requirement.when
-        || fields[requirement.when.key] === requirement.when.equals).map((requirement) => <FormField key={requirement.key}
+        || fields[requirement.when.key] === requirement.when.equals).map((requirement) => <FormField
+        key={requirement.key}
         label={requirement.label} help={requirement.hint} required={requirement.required}
         error={application.issues.find((issue) => issue.key === requirement.key)?.message}>
         {requirement.type === 'document' ? <Select required={requirement.required}

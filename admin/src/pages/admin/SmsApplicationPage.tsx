@@ -36,11 +36,16 @@ export const SmsApplicationPage = () => {
         {step === 'requirements' && (editable ? <>
           <ApplicationRequirements key={application.id} application={application} business={business}
             onSaved={() => setStep(application.verification.state === 'not-required' ? 'review' : 'verification')} />
-          <BusinessDocuments business={business} />
+          {application.requirements.some((requirement) => requirement.type === 'document')
+            && <BusinessDocuments business={business} />}
         </> : <Section title={t('submittedDetails')}>
-          <dl className="grid gap-3">{Object.entries(application.fields).map(([key, value]) =>
-            <div key={key}><dt className="text-xs text-[color:var(--tx2)]">
-              {application.requirements.find((row) => row.key === key)?.label ?? key}</dt><dd>{value}</dd></div>)}</dl>
+          <dl className="grid gap-3">{application.requirements.filter((requirement) => !requirement.when
+            || application.fields[requirement.when.key] === requirement.when.equals).map((requirement) =>
+            <div key={requirement.key}><dt className="text-xs text-[color:var(--tx2)]">{requirement.label}</dt>
+              <dd>{requirement.type === 'document' ? business.documents.find((document) =>
+                document.kind === requirement.key && application.documentIds.includes(document.id))?.name
+                : requirement.options.find((option) => option.value === application.fields[requirement.key])?.label
+                  ?? application.fields[requirement.key]}</dd></div>)}</dl>
           <p>{t(application.status === 'approved' ? 'approvalReady' : 'pendingExplanation')}</p>
           <div><button type="button" className="admin-button admin-button-primary"
             onClick={() => setStep(application.status === 'approved' ? 'chooseNumber' : 'review')}>
