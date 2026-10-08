@@ -17,6 +17,7 @@ export const managedSourcePin = (source: LockedBoardSource): string => hash({
   fields: source.fieldMappings, writeMode: source.writeMode,
 })
 const OutcomeSchema = z.object({ attemptId: z.string().uuid(), fingerprint: z.string(),
+  providerUpdatedAt: z.string().datetime(),
   sourcePin: z.string(), baselinePin: z.string(), reconciledPin: z.string().nullable(),
   projectId: z.string().uuid(), boardId: z.string().uuid(), beforeStatus: TaskStatusSchema,
   fromColumnId: z.string().uuid().nullable(), authorship: z.object({
