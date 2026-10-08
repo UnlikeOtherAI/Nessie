@@ -36,7 +36,9 @@ export const fetchIssuesLane = async (
   options: { syncWindowDays: number },
 ): Promise<SyncPage> => {
   const teamId = String(container.teamId ?? '')
-  // The first sync is bounded by the window; every later one resumes from the
+  // Terminal history is bounded by the window. The first walk also rescues
+  // every old, nonarchived open issue, including for pre-existing checkpoints.
+  // Every later one resumes from the
   // last item's `updatedAt`, minus an overlap so an item updated during the
   // page boundary is not skipped.
   const since =
@@ -49,12 +51,17 @@ export const fetchIssuesLane = async (
       pageInfo: { hasNextPage: boolean; endCursor: string | null }
     }
   }>(ctx.credential.accessToken, ISSUES_PAGE_QUERY, {
-    teamId,
-    updatedAfter: since,
+    filter: { team: { id: { eq: teamId } }, ...(checkpoint.openIssuesBackfilled ? {
+      updatedAt: { gt: since },
+    } : { or: [
+      { archivedAt: { null: true }, state: { type: { nin: ['completed', 'canceled', 'duplicate'] } } },
+      { updatedAt: { gt: since } },
+    ] }) },
     ...(checkpoint.cursor ? { after: checkpoint.cursor } : {}),
   })
 
   const items = data.issues.nodes.map(normaliseLinearIssue)
+  const newest = newestUpdatedAt(items)
   const commentClock = checkpoint.commentsSince ? { commentsSince: checkpoint.commentsSince } : {}
   if (data.issues.pageInfo.hasNextPage) {
     return {
@@ -65,6 +72,7 @@ export const fetchIssuesLane = async (
         since,
         lane: 'items',
         ...commentClock,
+        ...(checkpoint.openIssuesBackfilled ? { openIssuesBackfilled: true } : {}),
         ...(data.issues.pageInfo.endCursor ? { cursor: data.issues.pageInfo.endCursor } : {}),
       },
     }
@@ -77,9 +85,11 @@ export const fetchIssuesLane = async (
     hasMore: true,
     checkpoint: {
       phase: 'incremental',
-      since: overlapFrom(newestUpdatedAt(items), since),
+      // Rescuing an old open item must not rewind terminal history to its age.
+      since: overlapFrom(newest && newest > since ? newest : null, since),
       lane: 'comments',
       commentsSince: checkpoint.commentsSince ?? COMMENTS_EPOCH,
+      openIssuesBackfilled: true,
     },
   }
 }
@@ -105,6 +115,7 @@ export const fetchCommentsLane = async (
   const comments = data.comments.nodes.map((comment) => normaliseLinearComment(comment))
   const base = {
     phase: checkpoint.phase,
+    ...(checkpoint.openIssuesBackfilled ? { openIssuesBackfilled: true } : {}),
     ...(checkpoint.since ? { since: checkpoint.since } : {}),
   }
   if (data.comments.pageInfo.hasNextPage) {
@@ -135,4 +146,3 @@ export const fetchCommentsLane = async (
     },
   }
 }
-

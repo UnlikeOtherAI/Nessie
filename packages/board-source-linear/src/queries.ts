@@ -13,6 +13,7 @@ export const ISSUE_FIELDS = `
   updatedAt
   archivedAt
   state { id name type }
+  project { id }
   assignee { id name email }
   labels { nodes { id name color parent { id name } } }
   attachments(first: 25) { nodes { id title subtitle url sourceType createdAt updatedAt } }
@@ -55,11 +56,18 @@ export const TEAMS_QUERY = `
 `
 
 export const TEAM_DESCRIPTION_QUERY = `
-  query TeamDescription($teamId: String!) {
+  query TeamDescription($teamId: String!, $statesAfter: String, $projectsAfter: String) {
     team(id: $teamId) {
       id
       name
-      states(first: 100) { nodes { id name type position } }
+      states(first: 100, after: $statesAfter) {
+        nodes { id name type position }
+        pageInfo { hasNextPage endCursor }
+      }
+      projects(first: 100, after: $projectsAfter, includeArchived: true) {
+        nodes { id name state archivedAt }
+        pageInfo { hasNextPage endCursor }
+      }
       members(first: 100) { nodes { id name email active } }
       labels(first: 250) { nodes { ${LABEL_FIELDS} } }
     }
@@ -79,11 +87,11 @@ export const WORKSPACE_LABELS_QUERY = `
 `
 
 export const ISSUES_PAGE_QUERY = `
-  query IssuesPage($teamId: ID!, $after: String, $updatedAfter: DateTimeOrDuration) {
+  query IssuesPage($filter: IssueFilter!, $after: String) {
     issues(
       first: 100
       after: $after
-      filter: { team: { id: { eq: $teamId } }, updatedAt: { gt: $updatedAfter } }
+      filter: $filter
       orderBy: updatedAt
       includeArchived: true
     ) {
