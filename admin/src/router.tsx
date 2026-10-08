@@ -313,7 +313,8 @@ export const router = createBrowserRouter([
       { path: '/knowledge-base/spaces/:spaceId', element: lazyElement(KnowledgeBasePage, 'list') },
       { path: '/knowledge-base/spaces/:spaceId/items/*', element: lazyElement(KnowledgeBasePage, 'list') },
       { path: '/knowledge-base/agents/:agentId/items/*', element: lazyElement(KnowledgeBasePage, 'list') },
-      { path: '/projects/:projectId/docs/spaces/:spaceId/*', element: lazyElement(ProjectView, 'board') },
+      { path: '/projects/:projectId/docs/spaces/:spaceId', element: lazyElement(ProjectView, 'board') },
+      { path: '/projects/:projectId/docs/spaces/:spaceId/items/*', element: lazyElement(ProjectView, 'board') },
       { path: '/knowledge-base/views/:productView', element: lazyElement(KnowledgeBasePage, 'list') },
       // ── Communication ────────────────────────────────────────────────────
       { path: '/comms', element: <ContextualListRoute to="/comms/dashboard" /> },

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import {
   useKnowledgeRoot,
@@ -71,7 +71,6 @@ export const DocumentsFinder = ({
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const single = useNavigationLayout() === 'single'
-  const [searchParams, setSearchParams] = useSearchParams()
 
   const orgScope = scope.kind === 'org'
   const rootQuery = useKnowledgeRoot(orgScope)

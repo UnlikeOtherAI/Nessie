@@ -1,5 +1,5 @@
 import { Children, cloneElement, isValidElement, useMemo, useState, type ReactElement, type ReactNode } from 'react'
-import Markdown, { type Components } from 'react-markdown'
+import Markdown, { type Components, type ExtraProps } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useTranslation } from 'react-i18next'
 import { useViewport } from '../../../hooks/useViewport'
@@ -55,7 +55,9 @@ export const ResearchReportReader = ({ markdown }: { markdown: string }) => {
       if (['code', 'pre', 'a'].includes(element.props.node?.tagName ?? String(element.type))) return child
       return cloneElement(element, undefined, decorate(element.props.children, passage))
     })
-    const paragraph = (Tag: 'p' | 'li' | 'td' | 'th'): Components['p'] => ({ children, node }) => {
+    const paragraph = (Tag: 'p' | 'li' | 'td' | 'th') => (
+      { children, node }: { children?: ReactNode } & ExtraProps,
+    ) => {
       const passage = { id: node?.position?.start.offset ?? 0, numbers: citationNumbers(proseText(children)) }
       if (!passage.numbers.length) return <Tag>{children}</Tag>
       const selected = active?.id === passage.id
