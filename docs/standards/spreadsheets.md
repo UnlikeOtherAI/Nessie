@@ -58,6 +58,14 @@ but cannot post as an invented person. Requested `postTo` delivery reuses the
 canonical message doorway, including selected-team visibility, source disclosure
 and the transactional claim of that requester's own still-unlinked upload. It
 does not admit another person's, an already-linked, or an executor-owned file.
+Upload ownership and message authorship are different facts: the export post is
+an assistant message attributed to the actual producing agent, with its original
+run/source lineage retained. An effective requester does not become its author,
+nor a shared agent's PA presence principal. Only an actual Personal Assistant's
+existing verified presence principal may populate `onBehalfOfUserId`.
+Generated artifact output creates no new human wake, ticket steer, mention alert
+or user-authored memory capture. Explicit delegated `send_message` retains its
+existing human-message behavior through the same delivery implementation.
 
 A refused requested post is a correctable failed tool result, even though the
 export was saved. Its exact cause, attachment ID and download path remain in the
