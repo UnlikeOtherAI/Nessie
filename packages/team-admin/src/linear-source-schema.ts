@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { ContainerDescription } from '@nessie/board-sources'
-import { parseLinearBoardConfig, type PutLinearBoardConfigBody } from '@nessie/schemas'
+import { BoardColumnStateBindingsSchema, parseLinearBoardConfig, type PutLinearBoardConfigBody } from '@nessie/schemas'
 import { putLinearBoardConfiguration } from './linear-board-configuration.js'
 import { linearManagedStateMapping } from './linear-board-columns.js'
 import { parseStateMapping } from './board-source-apply.js'
@@ -36,11 +36,12 @@ export const refreshLinearSourceSchema = async (
       if (board.columns.length < mapping.length) return false
       return mapping.every((state, position) => {
         const column = board.columns[position]
+        const bindings = BoardColumnStateBindingsSchema.safeParse(column?.stateBindings)
         return column?.position === position && column.name === state.externalStateName
           && column.category === (state.category === 'archived' ? 'done' : state.category)
           && column.systemNameKey === null && column.sourceStateRetired === (state.retired === true)
-          && JSON.stringify(column.stateBindings)
-            === JSON.stringify([{ sourceId, externalStateId: state.externalStateId }])
+          && bindings.success && bindings.data.length === 1
+          && bindings.data[0]?.sourceId === sourceId && bindings.data[0]?.externalStateId === state.externalStateId
       }) && board.columns.slice(mapping.length).every((column, index) =>
         column.sourceStateRetired && column.position === mapping.length + index)
     })
