@@ -286,9 +286,10 @@ export const updateBoard = async (
 ): Promise<BoardRecord | BoardMutationError> => {
   const existing = await prisma.board.findFirst({
     where: { id: boardId, projectId, archivedAt: null },
-    select: { id: true },
+    select: { id: true, managedSourceId: true },
   })
   if (!existing) return { error: 'BOARD_NOT_FOUND' }
+  if (input.isDefault && existing.managedSourceId) return { error: 'BOARD_TARGET_INVALID' }
 
   const board = await prisma.$transaction(async (tx) => {
     // One default per project is a partial unique index, so the demotion has
@@ -304,6 +305,8 @@ export const updateBoard = async (
         WHERE "id" = ${projectId}::uuid
         FOR UPDATE
       `)
+      const target = await tx.board.findUnique({ where: { id: boardId }, select: { managedSourceId: true } })
+      if (!target || target.managedSourceId) return { error: 'BOARD_TARGET_INVALID' as const }
       const currentDefault = await tx.board.findFirst({
         where: { projectId, isDefault: true, NOT: { id: boardId } },
         select: { id: true },
@@ -340,7 +343,7 @@ export const updateBoard = async (
       include: boardInclude,
     })
   })
-  return mapBoard(board)
+  return isError(board) ? board : mapBoard(board)
 }
 
 export { removeBoard } from './board-lifecycle.js'

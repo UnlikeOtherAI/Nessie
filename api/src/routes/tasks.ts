@@ -320,6 +320,10 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
 
     if ('error' in result) {
       if (sendTaskActivityError(reply, result)) return reply
+      if (result.error === 'BOARD_MANAGED') {
+        sendApiError(reply, 409, result.error, 'Create native tickets on a regular board; this board is managed by its source.')
+        return reply
+      }
       if (
         result.error === 'PROJECT_NOT_FOUND' ||
         result.error === 'ITERATION_NOT_FOUND' ||
