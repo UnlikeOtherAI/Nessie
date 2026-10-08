@@ -53,3 +53,11 @@ test('summary-only completion has four stages, one document doorway and no claim
   assert.deepEqual(texts(doc, 'a'), ['Open summary'])
   assert.doesNotMatch(doc.body.textContent ?? '', /full report could not be written/)
 })
+
+test('a completed full report keeps both saved documents beside their respective stages', () => {
+  const doc = outcome(completedRun({ summary,
+    stages: stages(['completed', 'completed', 'completed', 'completed', 'completed']) }))
+  assert.deepEqual(texts(doc, '[data-stage="summary"] a'), ['Open summary'])
+  assert.deepEqual(texts(doc, '[data-stage="final_report"] a'), ['Open the full report in Documents'])
+  assert.equal(doc.querySelectorAll('a').length, 2)
+})
