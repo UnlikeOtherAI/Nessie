@@ -12,7 +12,8 @@ export const MAX_EXPLICIT_PERSONAL_PREFERENCES = 5
 
 /** A current raw-human turn in the canonical one-person ordinary agent home; no inferred private room. */
 const ownerHome = async (deps: RecallDeps, context: RunContext,
-  payload: Pick<RunExecuteJobPayload, 'actorContext'> & { messageId?: string; interactive?: boolean }, entitlements?: LiveEntitlements) => {
+  payload: Pick<RunExecuteJobPayload, 'actorContext'> & { messageId?: string; interactive?: boolean },
+  entitlements?: LiveEntitlements) => {
   const actor = payload.actorContext
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : null
   const teamId = resolveRunTeamId({ actorContext: actor, channel: context.channel })
@@ -23,7 +24,8 @@ const ownerHome = async (deps: RecallDeps, context: RunContext,
   const [channel, message] = await Promise.all([
     deps.prisma.channel.findFirst({ where: { id: context.channel.id, organizationId: context.channel.organizationId,
       deletedAt: null, type: 'dm', visibility: 'private', ...channelInTeamWhere(teamId),
-      agentBindings: { some: { agentId: context.agent.id } } }, select: { dmKey: true, members: { select: { userId: true } } } }),
+      agentBindings: { some: { agentId: context.agent.id } } },
+    select: { dmKey: true, members: { select: { userId: true } } } }),
     deps.prisma.message.findFirst({ where: { id: payload.messageId, threadId: context.run.threadId, deletedAt: null },
       select: { agentId: true, onBehalfOfUserId: true, role: true, userId: true, metadata: true } }),
   ])
@@ -39,7 +41,8 @@ const ownerHome = async (deps: RecallDeps, context: RunContext,
 
 /** Keyed personal saves supplement semantic recall without broadening its search or enabling learning. */
 export const recallExplicitPersonalPreferences = async (deps: RecallDeps, context: RunContext,
-  payload: Pick<RunExecuteJobPayload, 'actorContext'> & { messageId?: string; interactive?: boolean }, entitlements?: LiveEntitlements,
+  payload: Pick<RunExecuteJobPayload, 'actorContext'> & { messageId?: string; interactive?: boolean },
+  entitlements?: LiveEntitlements,
   limit = MAX_EXPLICIT_PERSONAL_PREFERENCES) => {
   const home = await ownerHome(deps, context, payload, entitlements)
   if (!home) return { memories: [], lineages: [], basis: [] }

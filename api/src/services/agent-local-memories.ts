@@ -35,9 +35,12 @@ export const loadLocalMemory = async (deps: AgentMemoriesDeps, actor: Authorized
   const id = revisionId.slice(PREFIX.length)
   if (!isLocalMemoryId(revisionId) || !z.string().uuid().safeParse(id).success) throw notFound()
   const scope = await scopeOf(deps, actor, agentId)
-  const thought = await deps.prisma.thought.findFirst({ where: { ...personalThoughtWhere(scope), ...(finishLinkedForget ? { deletedAt: undefined } : {}), id },
+  const thought = await deps.prisma.thought.findFirst({ where: { ...personalThoughtWhere(scope),
+    ...(finishLinkedForget ? { deletedAt: undefined } : {}), id },
     include: { disclosureSources: true } })
-  if (!thought || !await resolveExplicitPersonalThoughtAuthority(deps.prisma, scope, thought, { finishLinkedForget })) throw notFound()
+  if (!thought || !await resolveExplicitPersonalThoughtAuthority(deps.prisma, scope, thought, { finishLinkedForget })) {
+    throw notFound()
+  }
   return { thought, scope }
 }
 
@@ -63,7 +66,8 @@ export const readLocalMemory = async (deps: AgentMemoriesDeps, actor: Authorized
   agentId: string, revisionId: string): Promise<AgentMemoryDetail> => {
   const { thought } = await loadLocalMemory(deps, actor, agentId, revisionId)
   // Linked records keep Remember's existing correction/forget semantics; a local ID never bypasses its authority.
-  return { ...itemOf(thought), correctionState: linkedMemoryRevision(thought) ? 'draft' : 'active', canEdit: true, canForget: true, createdAt: thought.createdAt.toISOString(),
+  return { ...itemOf(thought), correctionState: linkedMemoryRevision(thought) ? 'draft' : 'active',
+    canEdit: true, canForget: true, createdAt: thought.createdAt.toISOString(),
     descriptor: thought.content, markdown: thought.content,
     sources: [{ count: 1, href: `/channels/${thought.channelId}`, kind: 'channel', label: null }] }
 }
