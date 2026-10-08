@@ -8,6 +8,7 @@ import { linearManagedStateMapping, reconcileLinearBoardColumns } from '../src/l
 import { readLinearBoardProjection } from '../src/linear-board-projection.js'
 import { linearSourceFieldMappings, rehomeLinearTaskFields } from '../src/linear-source-fields.js'
 import { putLinearBoardConfiguration } from '../src/linear-board-configuration.js'
+import { transitionProjectTask } from '../src/project-tasks.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const workflow = (): ContainerDescription => ({ states: [
@@ -98,6 +99,12 @@ dbTest('managed columns update idempotently, retain history and expose only auth
       await db.taskBoardPlacement.create({ data: { taskId: task.id, boardId: boardId!, columnId: columnId!,
         sourceId: s.source.id } })
     }
+    const before = await db.taskExternalLink.findUniqueOrThrow({ where: { taskId: task.id } })
+    assert.deepEqual(await transitionProjectTask(db, { taskId: task.id, organizationId: s.org.id,
+      actorId: s.person.id, status: 'in_progress' }), { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' })
+    assert.equal((await db.task.findUniqueOrThrow({ where: { id: task.id } })).status, 'inbox')
+    assert.deepEqual(await db.taskExternalLink.findUniqueOrThrow({ where: { taskId: task.id } }), before)
+    assert.equal(await db.taskBoardPlacement.count({ where: { taskId: task.id, sourceId: s.source.id } }), 2)
     const read = async (projectIds?: string[]) => {
       const projection = await readLinearBoardProjection(db, s.all.id, projectIds)
       return db.task.findMany({ where: projection!.where })

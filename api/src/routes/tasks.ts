@@ -550,6 +550,10 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
         sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
         return reply
       }
+      if (result.error === 'SOURCE_MANAGED_COLUMN_REQUIRED') {
+        sendApiError(reply, 409, result.error, 'Choose a managed Linear column to change this ticket state.')
+        return reply
+      }
       sendApiError(
         reply,
         409,
