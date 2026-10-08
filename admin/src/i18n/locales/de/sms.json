@@ -1,4 +1,6 @@
 {
+  "applicationContactEmail": "Kontakt-E-Mail für den Antrag",
+  "applicationContactEmailHelp": "Twilio sendet Statusmeldungen zu diesem Antrag an diese Adresse.",
   "business": "Unternehmen",
   "phoneNumbers": "Telefonnummern",
   "number": "Nummer",

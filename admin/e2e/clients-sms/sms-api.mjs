@@ -180,9 +180,11 @@ export const createSmsApi = () => {
           website: body.fields.website ?? '', email: body.fields.email ?? '' })
       } else if (operation === 'submit') {
         if (!['draft', 'rejected', 'expired'].includes(application.status)) throw error('This application is already submitted.', 409)
+        if (!body.contactEmail || !body.idempotencyKey) throw error('An application contact and submission reference are required.')
         validateApplication(application, business)
         if (!['not-required', 'verified'].includes(application.verification.state)) throw error('Complete identity verification first.')
         application.status = 'pending'
+        application.contactEmail = body.contactEmail
         business.provisional = false
         application.submittedAt = new Date().toISOString()
         application.history.push({ at: application.submittedAt, status: 'pending', detail: 'Submitted for sample provider review.' })
