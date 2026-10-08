@@ -179,6 +179,7 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
           templateMode={false}
           allowTemplateCreation={canManageTemplates}
           allowPrivate={privateHome || hasPersonalAgentTodoScope(agent)}
+          allowTeamTodo={!hasPersonalAgentTodoScope(agent)}
           allowTeamTemplate={isOrganizationAdmin && !hasPersonalAgentTodoScope(agent)}
           initialVisibility={privateHome || hasPersonalAgentTodoScope(agent) ? 'private' : 'team'}
         />

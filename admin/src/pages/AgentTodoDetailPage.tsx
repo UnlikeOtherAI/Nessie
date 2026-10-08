@@ -99,7 +99,8 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
       return
     }
     await createTemplate.mutateAsync({ ...value, agentId: agent.id, status: 'active',
-      visibility: todo?.visibility === 'private' ? 'private' : value.visibility })
+      visibility: todo?.visibility === 'private' || (editorMode === 'create-from-template'
+        && template?.visibility === 'private') ? 'private' : value.visibility })
   }
 
   const saveTodo = async (value: { title: string; steps: AgentTodoTemplateStepInput[];
@@ -191,7 +192,9 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
               <TodoItemEditor
                 allowTemplateCreation={canManageTemplates}
                 allowPrivate={privateHomeAvailable}
-                allowTeamTemplate={isOrganizationAdmin && !hasPersonalAgentTodoScope(agent)}
+                allowTeamTodo={!hasPersonalAgentTodoScope(agent)}
+                allowTeamTemplate={isOrganizationAdmin && !hasPersonalAgentTodoScope(agent)
+                  && todo.visibility !== 'private'}
                 initialName={todo.title}
                 initialSteps={todo.steps.map(({ key, title, instructions }) => ({ key, title, instructions }))}
                 initialVisibility={todo.visibility === 'team' && !isOrganizationAdmin
@@ -235,7 +238,10 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
               <TodoItemEditor
                 allowTemplateCreation={canManageTemplate}
                 allowPrivate={privateHomeAvailable}
-                allowTeamTemplate={isOrganizationAdmin && !hasPersonalAgentTodoScope(agent)}
+                allowTeamTodo={!hasPersonalAgentTodoScope(agent)
+                  && !(editorMode === 'create-from-template' && template.visibility === 'private')}
+                allowTeamTemplate={isOrganizationAdmin && !hasPersonalAgentTodoScope(agent)
+                  && !(editorMode === 'create-from-template' && template.visibility === 'private')}
                 initialName={editorMode === 'create-from-template' ? template.name : undefined}
                 initialSteps={editorMode === 'create-from-template' ? template.steps.map(({ key, title, instructions }) => ({ key, title, instructions })) : undefined}
                 initialVisibility={editorMode === 'create-from-template' && privateHomeAvailable
