@@ -695,3 +695,8 @@ management, the list contains only the selected team and its detail exposes only
 Phone numbers. Number reads are team scoped; assigning an agent additionally
 requires the backend's current team-management entitlement. This grants no
 access to general team settings, organisation inventory or legal evidence.
+
+Country selection now loads the mobile-country catalogue first and verifies only
+the selected country's live requirements before enabling Next. A failed or
+unknown requirements read cannot start the application. This avoids blocking the
+selector on regulatory requests for every country.

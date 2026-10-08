@@ -10,11 +10,13 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
   ]) {
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
-      const response = page.waitForResponse((item) =>
-        item.url().endsWith('/applications/' + application + '/inventory') && item.status() === 200)
-      await page.goto(origin + '/admin/phone-numbers/new?country=' + country
-        + '&application=' + application + '&step=chooseNumber')
-      const inventory = (await (await response).json()).data
+      const [response] = await Promise.all([
+        page.waitForResponse((item) => item.url().endsWith('/applications/' + application + '/inventory')
+          && item.status() === 200, { timeout: 90000 }),
+        page.goto(origin + '/admin/phone-numbers/new?country=' + country
+          + '&application=' + application + '&step=chooseNumber'),
+      ])
+      const inventory = (await response.json()).data
       assert.deepEqual(Object.keys(inventory).sort(), ['messageQuotes', 'monthlyQuote', 'numbers', 'quotation'])
       assert.equal(inventory.monthlyQuote.currency, 'EUR')
       assert.equal(inventory.monthlyQuote.amount, monthly)

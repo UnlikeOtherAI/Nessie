@@ -66,7 +66,8 @@ export const createSmsApi = () => {
     if (!['owner', 'admin'].includes(role)) throw error('Organisation administrator required.', 403)
     if (resource === 'status') return { configured: true, quotation: 'available',
       hostedIdentity: 'unavailable', geoPermissionManagement: 'console' }
-    if (resource === 'countries') return eligibility(undefined, [])
+    if (resource === 'countries') return id
+      ? eligibility(undefined, []).find((row) => row.country === id) : eligibility(undefined, [])
     if (resource === 'directory') {
       for (const application of state.applications) {
         if (application.verification.state === 'waiting' && Date.parse(application.verification.expiresAt) < Date.now()) {
@@ -94,6 +95,13 @@ export const createSmsApi = () => {
       }
       const application = applicationById(id)
       const business = businessById(application.businessId)
+      if (operation === 'addresses') {
+        const address = { id: randomUUID(), customerName: body.customerName, street: body.street,
+          city: body.city, region: body.region, postalCode: body.postalCode, country: body.country,
+          state: 'ready', operationId: null }
+        business.addresses.push(address)
+        return { id: address.id, state: address.state }
+      }
       if (operation === 'documents') {
         requireRevision(application, body)
         if (!['draft', 'rejected', 'expired'].includes(application.status)) throw error('This application is already submitted.', 409)
@@ -218,6 +226,15 @@ export const createSmsApi = () => {
   return { handle, calls, get state() { return state },
     reset: (scenario) => {
       state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); fault = null
+      if (scenario === 'legal') {
+        const application = state.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6')
+        application.requirements.find((row) => row.key === 'registration').documentTypes[0].fields = [
+          { key: 'address_sids', label: 'Evidence address', hint: '', required: true, type: 'address' },
+        ]
+        application.requirements.find((row) => row.key === 'identity').documentTypes[0].fields = [
+          { key: 'document_number', label: 'Identity document number', hint: '', required: true, type: 'text' },
+        ]
+      }
       if (scenario === 'empty' || scenario === 'single') {
         state.businesses = scenario === 'empty' ? [] : state.businesses.filter((row) => row.id === '5cc81f55-3405-45e7-8685-112fe460ffff')
         const belongs = (row) => state.businesses.some((business) => business.id === row.businessId)

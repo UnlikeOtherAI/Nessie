@@ -32,8 +32,16 @@ export const useSmsCountries = () => {
 
 export const useSmsStatus = () => {
   const api = useApiClient()
-  return useQuery({ queryKey: [...smsKeys.all, 'status'],
+  return useQuery({ queryKey: smsKeys.status,
     queryFn: async () => SmsStatusSchema.parse(await api.get('/api/sms/status')),
+  })
+}
+
+export const useSmsCountry = (country: string) => {
+  const api = useApiClient()
+  const canManage = useIsOrganizationAdmin()
+  return useQuery({ enabled: canManage && Boolean(country), queryKey: smsKeys.country(country),
+    queryFn: async () => EligibilitySchema.parse(await api.get('/api/sms/countries/' + encodeURIComponent(country))),
   })
 }
 
@@ -62,7 +70,7 @@ export const useSmsAction = () => {
 
 export const useSmsAgentCandidates = (teamId: string, numberId: string) => {
   const api = useApiClient()
-  return useQuery({ queryKey: [...smsKeys.all, 'candidates', teamId, numberId],
+  return useQuery({ queryKey: smsKeys.candidates(teamId, numberId),
     queryFn: async () => CommsEndpointAgentCandidatesSchema.parse(await api.get(
       '/api/sms/teams/' + encodeURIComponent(teamId) + '/numbers/' + encodeURIComponent(numberId) + '/agent-candidates',
     )),
