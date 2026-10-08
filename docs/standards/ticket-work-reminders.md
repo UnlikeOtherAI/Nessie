@@ -30,7 +30,9 @@ These runs use purpose `agent.reminder` without an effective user, and drain
 alone. System-agent DMs and runs speaking for a person in a shared room refuse
 such reminders. Losing channel access cancels a due reminder as undeliverable.
 People can see and cancel pending conversation reminders in that conversation's
-Details. A Reminders header action appears while one is pending. The list
+Details. A thread’s Details uses `/channels/:channelId/threads/:threadId/info`
+and keeps that thread through section changes, reload and Back; the channel’s
+General Details retains `/channels/:channelId/info`. A Reminders header action appears while one is pending. The list
 includes only reminders in the selected team and current conversation that the
 reader can currently open, whose creating run they can currently read; a
 private conversation keeps control with its original author. An unknown
@@ -44,6 +46,13 @@ The current-conversation list reads at most 50 pending rows per page and returns
 `nextCursor` when another page remains; Details offers Show more, and the agent
 list accepts that cursor. A header action signals presence without claiming a
 total count before later pages have been checked.
+
+The focused real-stack doorway proof is the admin’s
+`test:e2e:reminder-details-real` on its own migrated database and worktree
+ports. It opens a non-General conversation’s actual header Details, switches
+sections, reloads, returns through Back and cancels the persisted reminder at
+1280 and 390 px; it also preserves the channel General doorway. No model
+execution or remote provider is needed.
 
 ## Questions and serialization
 
