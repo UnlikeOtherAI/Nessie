@@ -24,7 +24,8 @@ test('unfunded incoming receipt retains its original team scope through reassign
       assert.equal(scope.teamId, `uoa-team-${f.teams[0]!.id}`)
       const acquisition = await f.prisma.smsOperation.findFirstOrThrow({ where: { numberId: f.number.id, kind: 'acquire' } })
       assert.equal(resource, acquisition.id)
-      return { message_sid: sid, state, consumed_credits: null, uncollected_credits: '3' }
+      return { message_sid: sid, state, consumed_credits: state === 'funded' ? '3' : null,
+        uncollected_credits: state === 'uncollected' ? '3' : null }
     } }
     await recoverSmsInboundFinancialReceipt(f.prisma, receipt.id, authority)
     await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 1,
