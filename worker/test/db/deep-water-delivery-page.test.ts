@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { clearDeepWaterDeliveryBlock } from '@nessie/runtime'
+import { clearDeepWaterDeliveryBlock, resolveLiveEntitlements } from '@nessie/runtime'
+import { canReadSpace, createNativeKnowledgeProvider, isSpaceInViewerTeam, loadSpaceViewer } from '@nessie/knowledge'
 import { DeepWaterNoticeMessageMetadataSchema, LedgerResearchReportSchema } from '@nessie/schemas'
 
 import {
@@ -156,4 +157,40 @@ withFixture('a delivery whose conversation is gone blocks without a notice', asy
   assert.equal(blocked.deliveredAt, null)
   assert.deepEqual(await notices(fixture, run.id), [], 'nothing can be posted in a conversation that is gone')
   assert.equal(await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } }), 0)
+})
+
+withFixture('a standalone group report files in requester My Docs without widening private access', async (fixture) => {
+  const root = await fixture.prisma.project.create({ data: {
+    name: 'Shared channel root', organizationId: fixture.ids.organization, teamId: fixture.ids.team, channelRoot: true,
+  } })
+  await fixture.prisma.channel.update({ where: { id: fixture.ids.channel }, data: { projectId: root.id } })
+  const other = await fixture.prisma.user.create({ data: {
+    displayName: 'Other reader', email: `reader-${randomUUID()}@example.test`,
+  } })
+  try {
+    await fixture.prisma.organizationMember.create({ data: {
+      organizationId: fixture.ids.organization, userId: other.id, role: 'owner',
+    } })
+    const run = await finishedResearch(fixture)
+    await watchDeepWaterRun(fixture.deps, await fixture.read(run.id))
+    const saved = await fixture.read(run.id)
+    assert.equal(saved.status, 'completed')
+    assert.ok(saved.knowledgePageId)
+    const page = await fixture.prisma.knowledgePage.findUniqueOrThrow({ where: { id: saved.knowledgePageId } })
+    const space = await createNativeKnowledgeProvider(fixture.prisma).getSpace(fixture.ids.organization, page.spaceId)
+    assert.ok(space)
+    assert.equal(space.projectId, fixture.ids.project, 'the team content project, never the channel root')
+    assert.equal(space.visibility, 'private')
+    const viewer = async (userId: string) => loadSpaceViewer(fixture.prisma, fixture.ids.organization,
+      { actorType: 'user', actorId: userId }, { teamId: fixture.ids.team,
+        liveEntitlements: await resolveLiveEntitlements(fixture.prisma, {
+          organizationId: fixture.ids.organization, userId,
+        }) })
+    const requester = await viewer(fixture.ids.requester)
+    assert.equal(isSpaceInViewerTeam(space, requester), true)
+    assert.equal(canReadSpace(space, requester), true)
+    assert.equal(canReadSpace(space, await viewer(other.id)), false, 'an org owner cannot bypass personal Docs')
+  } finally {
+    await fixture.prisma.user.delete({ where: { id: other.id } })
+  }
 })

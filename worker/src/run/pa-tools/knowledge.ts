@@ -11,7 +11,7 @@ import {
   type SpaceViewer,
 } from '@nessie/knowledge'
 import { attributionFromActorContext, type DisclosureViewer } from '@nessie/runtime'
-import { buildNessieResourcePath } from '@nessie/schemas'
+import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   loadReadableVersion,
@@ -142,9 +142,10 @@ export const runKbSearchTool = async (
 
   const lines = readableHits.map((hit, index) =>
     [
-      `${index + 1}. ${hit.page.title}`,
+      `${index + 1}. ${formatNessieResourceLink({
+        kind: 'document', id: hit.page.id, name: hit.page.title, spaceId: hit.page.spaceId,
+      })}`,
       `   pageId=${hit.page.id} spaceId=${hit.page.spaceId}`,
-      `   link=${buildNessieResourcePath({ kind: 'document', id: hit.page.id, spaceId: hit.page.spaceId })}`,
       `   ${truncate(hit.snippet, 240)}`,
     ].join('\n'),
   )
@@ -196,9 +197,8 @@ export const runKbPageReadTool = async (
   const nextOffset = end < plain.length ? end : null
 
   const lines = [
-    `Title: ${page.title}`,
+    `Title: ${formatNessieResourceLink({ kind: 'document', id: page.id, name: page.title, spaceId: page.spaceId })}`,
     `pageId=${page.id} spaceId=${page.spaceId} status=${page.status}`,
-    `link=${buildNessieResourcePath({ kind: 'document', id: page.id, spaceId: page.spaceId })}`,
     `versionId=${version.id} versionNumber=${version.versionNumber}`,
     `characters=${Math.min(offset, plain.length)}-${end} of ${plain.length} nextOffset=${nextOffset ?? 'none'}`,
     `Labels: ${page.labels.length ? page.labels.join(', ') : '(none)'}`,
@@ -221,8 +221,8 @@ const renderPageTree = (nodes: KnowledgePageTreeNode[], spaceId: string): string
   const roots = nodes.filter((node) => !node.parentPageId || !byId.has(node.parentPageId))
   const lines: string[] = []
   const walk = (node: KnowledgePageTreeNode, depth: number): void => {
-    lines.push(`${'  '.repeat(depth)}- ${node.title} (pageId=${node.id}) `
-      + `link=${buildNessieResourcePath({ kind: 'document', id: node.id, spaceId })}`)
+    lines.push(`${'  '.repeat(depth)}- `
+      + `${formatNessieResourceLink({ kind: 'document', id: node.id, name: node.title, spaceId })} (pageId=${node.id})`)
     for (const childId of node.childPageIds) {
       const child = byId.get(childId)
       if (child) walk(child, depth + 1)
@@ -284,8 +284,9 @@ const runKbListByTaskTool = async (
   for (const page of visible) recordPageVersionRead(context, page)
 
   const lines = visible.map(
-    (page, index) => `${index + 1}. ${page.title} (pageId=${page.id}, kind=${page.kind}) `
-      + `link=${buildNessieResourcePath({ kind: 'document', id: page.id, spaceId: page.spaceId })}`,
+    (page, index) => `${index + 1}. `
+      + `${formatNessieResourceLink({ kind: 'document', id: page.id, name: page.title, spaceId: page.spaceId })} `
+      + `(pageId=${page.id}, kind=${page.kind})`,
   )
   return { inputSummary: `taskId=${taskId}`, outputPreview: lines.join('\n'), toolName: 'kb_list' }
 }
@@ -324,8 +325,8 @@ export const runKbListTool = async (
     // and withhold an ordinary shared-channel reply, so catalogue listing never
     // contributes provenance. The task-scoped page-list path remains recorded.
     const lines = result.data.map(
-      (space, index) => `${index + 1}. ${space.name} (spaceId=${space.id}, visibility=${space.visibility}) `
-        + `link=${buildNessieResourcePath({ kind: 'space', id: space.id })}`,
+      (space, index) => `${index + 1}. ${formatNessieResourceLink({ kind: 'space', id: space.id, name: space.name })} `
+        + `(spaceId=${space.id}, visibility=${space.visibility})`,
     )
     return { inputSummary: 'spaces', outputPreview: lines.join('\n'), toolName: 'kb_list' }
   }
@@ -357,14 +358,14 @@ export const runKbListTool = async (
   if (visiblePages.length === 0) {
     return {
       inputSummary: `spaceId=${spaceId}`,
-      outputPreview: `${space.name} has no pages yet. link=${buildNessieResourcePath({ kind: 'space', id: spaceId })}`,
+      outputPreview: `${formatNessieResourceLink({ kind: 'space', id: spaceId, name: space.name })} has no pages yet.`,
       toolName: 'kb_list',
     }
   }
 
   return {
     inputSummary: `spaceId=${spaceId}`, toolName: 'kb_list',
-    outputPreview: `${space.name} link=${buildNessieResourcePath({ kind: 'space', id: spaceId })}\n`
+    outputPreview: `${formatNessieResourceLink({ kind: 'space', id: spaceId, name: space.name })}\n`
       + renderPageTree(visiblePages, spaceId),
   }
 }

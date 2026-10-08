@@ -33,7 +33,7 @@ import {
  * The seven settings a brief negotiates (contract §3), with their UK English
  * labels. A setting the person chose is locked against the planner and shows
  * a lock; "Let DeepWater choose" hands it back. Output length is negotiated
- * through chapter detail — the output is always the full report — and
+ * through chapter detail; the launch choice separately selects summary or full report, and
  * visibility is not a setting here (the person-only publish switch is).
  */
 

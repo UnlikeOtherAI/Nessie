@@ -1,15 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { JSDOM } from 'jsdom'
-import * as React from 'react'
-import { createElement, type ReactElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { MemoryRouter } from 'react-router-dom'
-import { I18nextProvider } from 'react-i18next'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import { createElement } from 'react'
+import i18n from '../src/i18n/i18n.js'
+import { render, texts } from './deep-water-render-fixture.js'
 
 import { BriefAnalysisSummary } from '../src/components/features/deep-water/BriefAnalysisSummary.js'
 import { BriefConversation } from '../src/components/features/deep-water/BriefConversation.js'
@@ -23,12 +17,8 @@ import {
   ResearchReadinessUnread,
 } from '../src/components/features/deep-water/ResearchReadinessScreen.js'
 import { ResearchRunOutcome } from '../src/components/features/deep-water/ResearchRunOutcome.js'
-import { AuthSessionProvider } from '../src/providers/AuthSessionProvider.js'
 import { AGENT, COLLEAGUE, REQUESTER, completedRun, researchBrief, researchRun } from './deep-water-research-fixtures.js'
 
-;(globalThis as typeof globalThis & { React: typeof React }).React = React
-await initializeLocalization()
-await i18n.changeLanguage('en-GB')
 
 /**
  * What the research surfaces draw for a given view: the real components,
@@ -36,54 +26,6 @@ await i18n.changeLanguage('en-GB')
  * clipboard fallback — are walked in the browser suite
  * (`e2e/research-brief/run.mjs`); this pins what each state shows.
  */
-
-const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost:5455/' })
-
-const apiClient = {
-  delete: async () => ({}),
-  get: async () => null,
-  patch: async () => ({}),
-  post: async () => ({}),
-  put: async () => ({}),
-} as unknown as ApiClient
-
-const render = (element: ReactElement): Document => {
-  // The session provider reads the stored token in a state initialiser.
-  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true,
-    value: dom.window.localStorage,
-    writable: true,
-  })
-  try {
-    const html = renderToStaticMarkup(
-      createElement(
-        I18nextProvider,
-        { i18n },
-        createElement(
-        QueryClientProvider,
-        { client: new QueryClient() },
-        createElement(
-          AuthSessionProvider,
-          null,
-          createElement(
-            ApiClientProvider,
-            { client: apiClient },
-            createElement(MemoryRouter, { initialEntries: ['/channels/c'] }, element),
-          ),
-        ),
-        ),
-      ),
-    )
-    return new JSDOM(`<body>${html}</body>`).window.document
-  } finally {
-    if (previous) Object.defineProperty(globalThis, 'localStorage', previous)
-    else Reflect.deleteProperty(globalThis, 'localStorage')
-  }
-}
-
-const texts = (doc: Document, selector: string): string[] =>
-  [...doc.querySelectorAll(selector)].map((node) => node.textContent?.trim() ?? '')
 
 test('a finished research offers its report, sources, Copy markdown and nothing public by default', () => {
   const doc = render(createElement(ResearchArtifactActions, { run: completedRun() }))
@@ -272,7 +214,9 @@ const startBar = (brief = researchBrief(), overrides: Record<string, unknown> = 
     error: null,
     onCancel: () => undefined,
     onPublishChange: () => undefined,
+    onOutputTierChange: () => undefined,
     onStart: () => undefined,
+    outputTier: 'full',
     publish: false,
     starting: false,
     ...overrides,
@@ -280,6 +224,8 @@ const startBar = (brief = researchBrief(), overrides: Record<string, unknown> = 
 
 test('the requester\'s drafting brief offers the publish switch, off, and Start', () => {
   const doc = startBar()
+  assert.deepEqual(texts(doc, 'select option'), ['Full report', 'Summary only'])
+  assert.equal(doc.querySelector('option[selected]')?.getAttribute('value'), 'full')
   const toggle = doc.querySelector('[role="switch"]')
   assert.equal(toggle?.getAttribute('aria-label'), 'Publish on research.deepwater.live')
   assert.equal(toggle?.getAttribute('aria-checked'), 'false')

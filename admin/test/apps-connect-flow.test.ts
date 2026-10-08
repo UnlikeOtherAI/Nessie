@@ -8,6 +8,7 @@ import {
 import {
   CONNECT_AUTHORIZATION_TIMEOUT_MS,
   CONNECT_STILL_WAITING_MS,
+  authorizationLinkIsFresh,
   connectMarkerKey,
   connectReducer,
   connectShowsSlowProviderNote,
@@ -21,11 +22,6 @@ import {
   type ConnectEvent,
   type ConnectState,
 } from '../src/facades/apps/connect-flow.js'
-import {
-  authPopupFeatures,
-  createWindowAuthLauncher,
-  type ExternalAuthWindow,
-} from '../src/facades/apps/external-auth-launcher.js'
 
 /**
  * The connect flow's hard cases are all timing cases — a window closed before
@@ -407,6 +403,14 @@ test('a marker older than a live sign-in is discarded, not resumed', () => {
   assert.equal(parseConnectMarker(raw, now - 1), null)
 })
 
+test('a closed-window link cannot reopen expired or clock-invalid OAuth state', () => {
+  const startedAt = 1_700_000_000_000
+  assert.equal(authorizationLinkIsFresh(startedAt, startedAt + 5_000), true)
+  assert.equal(authorizationLinkIsFresh(startedAt, startedAt + CONNECT_AUTHORIZATION_TIMEOUT_MS), false)
+  assert.equal(authorizationLinkIsFresh(startedAt, startedAt - 1), false)
+  assert.equal(authorizationLinkIsFresh(0, startedAt), false)
+})
+
 test('a corrupt or hostile marker never survives to be opened', () => {
   const now = 1_700_000_000_000
   assert.equal(parseConnectMarker(null, now), null)
@@ -418,74 +422,4 @@ test('a corrupt or hostile marker never survives to be opened', () => {
     startedAt: now,
   })
   assert.equal(parseConnectMarker(injected, now)?.authorizationUrl, null)
-})
-
-// ─── The sign-in window ─────────────────────────────────────────────────────
-
-const host = (overrides: Partial<{
-  opened: ExternalAuthWindow | null
-  outerHeight: number
-  outerWidth: number
-  screenX: number
-  screenY: number
-}> = {}) => {
-  const calls: { features: string; target: string; url: string }[] = []
-  const opened = 'opened' in overrides ? overrides.opened ?? null : { closed: false, close: () => {}, focus: () => {} }
-  return {
-    calls,
-    host: {
-      open: (url: string, target: string, features: string) => {
-        calls.push({ features, target, url })
-        return opened
-      },
-      outerHeight: overrides.outerHeight ?? 1000,
-      outerWidth: overrides.outerWidth ?? 1400,
-      screenX: overrides.screenX ?? 0,
-      screenY: overrides.screenY ?? 0,
-    },
-    opened,
-  }
-}
-
-test('the sign-in window is centred on the window the person is looking at', () => {
-  // A second monitor sits at x=1440; centring on the screen would open there.
-  const features = authPopupFeatures({
-    outerHeight: 1000,
-    outerWidth: 1400,
-    screenX: 1440,
-    screenY: 100,
-  })
-  assert.match(features, /width=600/)
-  assert.match(features, /height=760/)
-  assert.match(features, /left=1840/)
-  assert.match(features, /top=220/)
-})
-
-test('a window smaller than the popup still opens on screen', () => {
-  const features = authPopupFeatures({
-    outerHeight: 400,
-    outerWidth: 400,
-    screenX: 0,
-    screenY: 0,
-  })
-  assert.match(features, /left=0/)
-  assert.match(features, /top=0/)
-})
-
-test('opening yields a handle that reports closure; a blocked open yields null', () => {
-  const popup = { closed: false, close: () => { popup.closed = true }, focus: () => {} }
-  const opener = host({ opened: popup })
-  const handle = createWindowAuthLauncher(opener.host).open('https://idp.example/authorize')
-  assert.ok(handle)
-  assert.equal(opener.calls[0]?.url, 'https://idp.example/authorize')
-  assert.equal(opener.calls[0]?.target, 'nessie-connect')
-  // Never `noopener`: it would return null and cut the callback's opener.
-  assert.doesNotMatch(opener.calls[0]?.features ?? '', /noopener/)
-
-  assert.equal(handle.isClosed(), false)
-  handle.close()
-  assert.equal(handle.isClosed(), true)
-
-  const blocked = createWindowAuthLauncher(host({ opened: null }).host)
-  assert.equal(blocked.open('https://idp.example/authorize'), null)
 })

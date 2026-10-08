@@ -38,6 +38,8 @@ export type OAuthStateRecord = {
   resource?: string
   /** Endpoint selected at start; a catalog change invalidates this callback. */
   transportUrl?: string
+  /** Present only for a person-approved App setup card attempt. */
+  requestBinding?: { requestId: string; attemptRevision: number }
 }
 
 export type OAuthStateStore = {

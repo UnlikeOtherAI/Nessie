@@ -3,6 +3,7 @@ import {
   fingerprintMcpToolDescriptor,
   isMcpOperationAllowed,
   mcpToolDescriptorAnnotationsFromMetadata,
+  storeCatalogWhere,
 } from '@nessie/mcp-manage'
 import {
   AppConnectionRequestConsentSnapshotSchema,
@@ -167,6 +168,24 @@ export const getAppConnectionRequestPresenter = async (
     && request.agent.bindings.some((binding) => binding.channelId === channel.id)
   if (!hasLiveConversationAccess) return null
 
+  // The consent snapshot fixes the app choices. A registry probe can learn
+  // OAuth later, so refresh only the authentication fact after proving this
+  // requester can still read the conversation and each current store entry.
+  const currentAuth = await prisma.mcpCatalogEntry.findMany({
+    where: {
+      AND: [
+        storeCatalogWhere(actorContext),
+        { id: { in: request.candidateCatalogEntryIds } },
+      ],
+    },
+    select: { id: true, authMethod: true },
+  })
+  const authById = new Map(currentAuth.map((entry) => [entry.id, entry.authMethod]))
+  const candidates = snapshot.data.candidates.map((candidate) => ({
+    ...candidate,
+    authMethod: authById.get(candidate.catalogEntryId) ?? candidate.authMethod,
+  }))
+
   const recoveryState = request.recoveryCredentialRef
     ? await getAppConnectionRecoveryState(prisma, actorContext, request) : null
   if (request.recoveryCredentialRef && !recoveryState) return null
@@ -218,7 +237,7 @@ export const getAppConnectionRequestPresenter = async (
   return AppSetupCardPresenterSchema.parse({
     action,
     agent: snapshot.data.agent,
-    candidates: snapshot.data.candidates,
+    candidates,
     detail,
     expiresAt: request.expiresAt.toISOString(),
     failureCode: status === 'failed' ? request.failureCode ?? 'CONNECTION_FAILED' : request.failureCode,

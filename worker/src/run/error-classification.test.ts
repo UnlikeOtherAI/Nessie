@@ -91,6 +91,26 @@ test('known Ledger billing configuration refusals stop without retrying or blami
   assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: UOA prepaid service unavailable')), 'overloaded')
 })
 
+test('typed Ledger no-key refusal is terminal and does not blame customer credits or provider load', () => {
+  const error = new ProviderInvocationError(
+    'openai-compatible chat request failed with HTTP 503',
+    {
+      invocationId: 'invocation-no-key', latencyMs: 1, model: 'deepseek-v4-flash',
+      operationType: 'chat', provider: 'openai-compatible', requestId: 'request-no-key', usage: {},
+    },
+    undefined,
+    { providerCode: 'ledger_upstream_key_unavailable', statusCode: 503 },
+  )
+  const reason = classifyError(error)
+  assert.equal(reason, 'provider_connection_unavailable')
+  assert.deepEqual(resolveRecovery(reason, 0, { remaining: 6, total: 6 }), { action: 'fail_run' })
+  assert.deepEqual(resolveRecovery(reason, 0, { remaining: 0, total: 6 }), { action: 'fail_run' })
+  assert.match(userMessageForFailureReason(reason), /provider connection.*service administrator/)
+  assert.doesNotMatch(userMessageForFailureReason(reason), /overloaded|team.*credits|expired/i)
+  assert.equal(classifyError(providerFailure('openai-compatible chat request failed with HTTP 503', 503)), 'overloaded')
+  assert.equal(resolveRecovery('overloaded', 0, { remaining: 6, total: 6 }).action, 'retry')
+})
+
 test('rejected model credentials give a safe, actionable error', () => {
   const error = new Error('Provider responded with status 401: invalid API key')
 

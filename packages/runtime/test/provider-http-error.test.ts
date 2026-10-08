@@ -76,6 +76,36 @@ test('a direct provider 402 is typed but is not labeled as team-credit exhaustio
   }
 })
 
+test('Ledger no-key 503 retains its code without becoming a team-credit refusal', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = (async () => new Response(
+    JSON.stringify({ error: { code: 'ledger_upstream_key_unavailable', message: 'No usable upstream key configured' } }),
+    { status: 503 },
+  )) as typeof fetch
+
+  try {
+    const connector = createOpenAiLikeConnector('openai-compatible', {
+      apiKey: 'ledger-key',
+      baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek',
+      provider: 'openai-compatible',
+    })
+    await assert.rejects(connector.invoke({
+      messages: [{ content: 'hello', role: 'user' }],
+      model: 'deepseek-v4-flash',
+      requestId: 'request-no-key',
+    }), (error: unknown) => {
+      assert.ok(error instanceof ProviderInvocationError)
+      assert.equal(error.statusCode, 503)
+      assert.equal(error.providerCode, 'ledger_upstream_key_unavailable')
+      assert.equal(error.creditRefusal, undefined)
+      assert.equal(isCreditsExhaustedError(error), false)
+      return true
+    })
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 test('providerHttpError prefers a structured message and redacts credential-shaped values', async () => {
   const response = new Response(
     JSON.stringify({
