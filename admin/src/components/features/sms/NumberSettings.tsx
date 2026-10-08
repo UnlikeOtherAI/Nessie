@@ -99,7 +99,7 @@ export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
   const [attempt, setAttempt] = useState<{ signature: string; key: string }>()
   const busy = action.isPending || Boolean(number.operation
     && ['dispatching', 'uncertain', 'reserved'].includes(number.operation.state))
-  if (!number.serviceName) return <Section title={t('setUpMessaging')} description={t('messagingNotReady')} />
+  if (!number.serviceName) return <Section title={t('setUpMessaging')}><p>{t('messagingNotReady')}</p></Section>
   return <>
     {number.operation && <SmsOperation operation={number.operation} />}
     <Section title={number.serviceName} description={t('serviceScope', { numbers: number.serviceNumbers.join(', ') })}>
