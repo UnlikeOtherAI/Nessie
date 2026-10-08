@@ -276,7 +276,8 @@ housekeeping bounds is replay cost and index staleness, never history.
   snapshot later. A write without admitted UOA identity clears the preceding
   origin; missing or legacy origins do not authorize a paid embed. An import
   carries its staged author's origin to the parsed head only after checking
-  the actor, while an unattended engine migration clears it. Indexing still
+  the actor and refusing a page edited before parsing. An unattended engine
+  migration clears it. Indexing still
   checks the saved page's current team and the normal admission/revocation
   path before calling a provider; the stored claim is never a credential.
 - `worker/src/control/spreadsheet-sweeps.ts` runs three bounded passes under one
