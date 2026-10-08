@@ -83,7 +83,7 @@ const createDefaultServerContext = (): ServerContext => {
 }
 
 export const buildApp = async (
-  options: { serverContext?: ServerContext } = {},
+  options: { serverContext?: ServerContext; smsRuntime?: import('./routes/comms/sms-runtime.js').CommsSmsRuntime | null } = {},
 ) => {
   const serverContext = options.serverContext ?? createDefaultServerContext()
   const {
@@ -353,7 +353,7 @@ export const buildApp = async (
     subscriptionSecrets: createSubscriptionSecretStoreFromEnv(),
   }
 
-  registerApiRoutes(app, deps)
+  registerApiRoutes(app, deps, { smsRuntime: options.smsRuntime })
 
   // ─── Inference control plane routes ─────────────────────────────────────
   registerInferenceControlPlaneRoutes(app, {

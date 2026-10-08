@@ -297,3 +297,5 @@ menu dismissal. It does not install a second navigation or
 positioning system. The avatar menu has no submenus since its Executors rows
 left it for Admin › Computers and Your settings › Your computers; its
 browser suite (`test:e2e:executor-menu`) went with them.
+
+The shared Dialog accepts an optional `footer` for wizard actions. In that mode its header and footer remain fixed while the body scrolls within the viewport. Number acquisition uses this slot; form submit buttons retain their native form association when rendered there. Other dialogs retain their existing geometry.

@@ -1,116 +1,269 @@
 # Clients SMS Admin: review record
 
-This records the first implementation for UI review, with an isolated HTTP mock
-and normal Admin routing. It is not live Twilio acceptance. The full acceptance
-contract remains [the evaluation](clients-sms-ui-evaluation.md); documented
-provider claims and settings dispositions are in [the provider contract](clients-sms-provider-contract.md).
+This records the country-first UI review with both an isolated HTTP mock and
+the actual API/provider-transport fixture. It is not live Twilio acceptance.
+The full acceptance contract is
+[the evaluation](clients-sms-ui-evaluation.md); sources and provider boundaries
+are in [the provider contract](clients-sms-provider-contract.md).
 
 ## Reachable surfaces
 
 | Home | Route | In-context doorway |
 | --- | --- | --- |
-| Organisation legal businesses | `/admin/businesses` | Admin organisation menu; Add business; business row |
-| Legal details, evidence and applications | `/admin/businesses/:businessId` | Business row and its tabs; `/new` creates a business |
-| Organisation number inventory | `/admin/phone-numbers` | Admin organisation menu; number/application rows |
-| Country choice | `/admin/phone-numbers/new` | Add number |
-| Requirements, verification, review and inventory | `/admin/phone-numbers/applications/:applicationId` | Application row or country wizard; `step` persists in URL |
-| Number details, destinations and service settings | `/admin/phone-numbers/:numberId` | Inventory row; `tab` persists in URL |
-| Team assignment | `/admin/teams/:teamId?tab=phoneNumbers` | Existing Team settings Phone numbers tab |
-| Responsible agent | `/admin/teams/:teamId/phone-numbers/:numberId` | Allocated number row; selected team required |
+| Organisation phone numbers | `/admin/phone-numbers` | Admin organisation menu; Numbers and Applications tabs share Add number |
+| Country-first acquisition | `/admin/phone-numbers/new` | Add number opens a modal over the inventory; Back / Next show one step at a time |
+| Application details and evidence | `/admin/phone-numbers/applications/:applicationId` | Country wizard or Applications row; fields, documents, review and conditional identity handoff |
+| Number selection using existing approval | Acquisition modal with `step=chooseNumber` | Confirm the approved business; no repeated application forms |
+| Number settings | `/admin/phone-numbers/:numberId` | Number row; details, destinations and messaging tabs |
+| Team allocation list | `/admin/teams/:teamId?tab=phoneNumbers` | Existing Team settings Phone numbers tab |
+| Responsible agent | `/admin/teams/:teamId/phone-numbers/:numberId` | Assigned number row; selected team required |
 | Existing Clients inbox | `/comms/inbox` and `/comms/conversations/:id` | Existing account list and conversation rows |
 
-All business/number administration is dev-review gated. Production contains no
-mock API route and no enabled SMS setup doorway. The shared Clients provider
-contract recognises SMS; no SMS delivery worker is enabled by this change.
+There is no Our businesses page, separate business creation form or document
+library. Legal businesses remain organisation-owned references, entered in
+applications. Documents are attached in the relevant application's requirements;
+compatible saved evidence is offered for reuse only for the same legal business.
 
-## First-time review and disposition
+The wizard selects the number country first. It offers a matching approved
+business for confirmation, selects a sole business automatically, offers a
+choice when several exist, and collects a new business in the application when
+none exists or the user chooses another. Existing pending/draft applications
+resume instead of duplicating. Germany can start a draft to collect its required
+German address and evidence; that does not assert eligibility or approval.
 
-An Opus reviewer inspected 17 desktop/phone screenshots from the real Admin on
-Minis. The review was read-only in a dedicated worktree. These findings drove
-changes before the final browser run:
+At the recorded mock-review revision, administration remained dev-review gated,
+with no production mock route or enabled SMS setup doorway. Subsequent production
+adapter/domain work has a separate [verification ledger](clients-sms-production-provider.md);
+the mock results below do not certify that implementation.
 
-| Finding | Disposition |
-| --- | --- |
-| Ownership/status columns lost on narrow screens | Shared DataTable fixed layout; phone rows retain all decision data; destination controls stay beside their country |
-| QR precedes demo warning and same-device action | Warning moved above instructions and QR; same-device link before QR; scanning explicitly means another device |
-| Expired verification still asks to scan | Expiry-specific instruction and fresh-link action; no scanning instructions until a new inquiry exists |
-| Read-only old conversation is unexplained | Shared Clients composer explains unavailable SMS sending while retaining internal notes |
-| Rejection detached from its field | Provider issue remains visible in summary and is attached to the relevant FormField error |
-| Team/business subject missing | Team number detail identifies business, country and team; existing RecipientBar retained |
-| Generic release confirmation | Number included in dialog title; destructive action labelled Release number; cancellation exercised |
-| Expired document hidden by ready count | Business row shows expired evidence when present; all evidence/statuses remain in Documents |
-| Native upload misaligned | Upload controls form one vertical sequence |
-| Singular segment grammar | Meter uses “Estimated SMS segments: 1”; encoding and pre-Smart-Encoding qualification retained because they affect the estimate |
-| Missing review screenshots | Runner includes organisation allocation, service settings, desktop inventory and phone destinations |
+## Verification
 
-Not adopted: a second card-based mobile table renderer would fork the shared
-DataTable. Germany remains unavailable in the supplied pack rather than claiming
-qualifying German evidence exists. Enabling its application from a document pack
-needs a complete regulation/evidence response from the real adapter. The review
-does not imply that a UK business can never qualify. Exact relative-expiry
-wording, automatic currency formatting and the shell's existing resizing/tab
-behaviour remain follow-up design polish. The existing shared agent picker and
-navigation were retained; no separate picker or cross-section shortcut was added.
+The full focused headless runner passed 13 assertion groups at `823578f12` on
+Minis, with zero browser runtime errors and zero provider requests. It covers
+zero/one/multiple businesses, approval reuse, an alternative business,
+draft/pending resumption, application-owned uploads, country requirements,
+Back/Next preserving number selection and consent, then the existing
+number/agent/Clients, handoff and lifecycle flows. Evidence is under
+`C:/Users/ondre/.nessie/testing/sms-country-first/verified` on Minis.
 
-The broad legacy Clients runner encountered stale CRM-settings Back and saved
-reply link expectations, followed by a removed local Team dropdown. The broad
-Meta runner passed its desktop walk after the fixture repair below, then stopped
-at a stale phone Add channel menu expectation. These full suites are **FAIL**,
-not a green regression result. Their unrelated navigation/setting controls were
-not changed for SMS. The focused `test:e2e:clients-sms-providers` runner exercises
-email, Facebook and Instagram on the affected reader/composer at 1280 and 390 px.
-The shared mail/Clients HTTP fixture also lacked the shell's current theme
-catalogue response. It now supplies an empty catalogue with the normal default,
-so the regression suites retain their strict unexpected-request assertion.
+A subsequent focused headless check at `67a1a0722` passed final-price rendering
+for GB and CZ at 390 and 1280 px, different country quotes, mobile-only choices,
+no markup/provider-cost disclosure, no horizontal overflow and a 44 px close
+target. German evidence no longer offers the incompatible UK registration
+document. Its five screenshots and result record are in the sibling `pricing`
+directory. Prices remain samples; no authenticated provider lookup was made.
 
-## Evidence and acceptance boundary
+Eight shared Dialog close-path tests and Admin typecheck passed before the final
+copy-only revisions. Focused ESLint and seven-locale translation lint passed
+after the final price changes. Earlier full translation, navigation and Markdown
+gates passed; their latest documentation-only revision is checked separately.
 
-### Executed verification on 8 October 2026
+The durable full runner passed all 14 assertion groups at `5001a2885` on Minis,
+including GB/CZ final-price rendering at both widths, strict public inventory
+fields, mobile-only choices and incompatible German evidence refusal. Browser
+runtime errors and provider requests were both zero. Screenshots and the exact
+result are in `C:/Users/ondre/.nessie/testing/sms-country-first/durable-pricing`.
+Focused fixture ESLint, Markdown structure and navigation-surface gates passed
+at the same revision. The mock purchase now retains its own country's quote.
 
-All browser runs and package checks ran on Minis; screenshots were inspected
-at desktop and phone sizes. The final documentation commit does not change the
-tested implementation.
+The preceding implementation's PR [#1161](https://github.com/UnlikeOtherAI/Nessie/pull/1161)
+passed all required CI checks. Its recorded evidence was 13 focused SMS groups,
+24 screenshots, 2,363 Admin unit tests, 569 schema tests and focused email/Meta
+reader/composer checks at desktop and phone sizes. That is historical evidence,
+not a certification of the revised acquisition flow.
 
-| Check | Result and revision |
-| --- | --- |
-| Real Admin SMS browser flow | PASS at `def60869f`: 13 assertion groups, 24 screenshots, no runtime errors or Twilio requests |
-| Existing email, Facebook and Instagram reader/composer | PASS at `9c1304ca1`: four groups across 1280 × 900 and 390 × 844; strict runtime/unhandled-request checks |
-| Admin unit tests through Turbo | 2,363 passed, zero failed or skipped; final unit run at `b571e86da` |
-| Shared schemas through Turbo | 569 passed, zero skipped; unchanged inputs replayed from cache in the final unit run |
-| Admin typecheck | PASS at `7ebb3a040`; subsequent changes affect fixtures, browser runners and documentation only |
-| Focused ESLint and Markdown structure | PASS at `def60869f` |
-| Translation and navigation gates | PASS; seven locale catalogues and registered real Admin routes |
-| Broad legacy Clients / Meta browser suites | FAIL on unrelated stale controls described above; not counted as a pass |
-| Live Twilio integration and full acceptance catalogue | NOT RUN; boundaries below apply |
+The broad legacy Clients/Meta suites previously failed on unrelated stale Back,
+saved-reply, removed Team dropdown and phone Add channel expectations. These
+remain failures, not a green regression result. Their affected reader/composer
+paths have a separate focused runner; no shared composer change is made here.
 
-The Turbo unit run exported `DATABASE_URL` and completed all 11 tasks (ten
-cached); these selected packages contain no live database verification. The
-preview was also opened through a localhost SSH forward and visibly verified
-in the in-app browser. Review state is reset after the successful SMS run.
+## Acceptance boundary
 
-The headless runner writes its Git revision, explicit PASS/FAIL outcome,
-assertion groups, runtime errors and provider-request count to `results.json`
-beside the screenshots in `~/.nessie/testing/clients-sms-admin` on Minis.
-An interrupted run is FAIL even if earlier assertion groups passed.
+Focused browser groups are narrower than the 147 acceptance cases and ten full
+scripts in the evaluation. Case IDs not independently recorded remain NOT RUN;
+the ten scripts remain NOT RUN as complete scripts. Live document bytes/privacy,
+provider approval, international delivery, opt-out/agent execution, fee/funding
+failures, purchase reconciliation, every locale/zoom/theme and real auth/webhook
+enforcement are not certified by this mock UI review.
 
-The focused groups cover: legal-business creation and reload; metadata-only
-document upload; UK dynamic fields and skipping an unneeded identity step;
-country refusals; purchase from existing approval; team allocation; QR and
-same-device completion, expiry and regeneration; separate pending review;
-rejection correction; team agent setting; provider restrictions; service queue
-validity; existing Clients composer and segment estimate; phone layouts;
-pause/release; reallocation/private history; member refusal and admin parity.
+Live hosted/embedded identity handoff is blocked on provider confirmation. The
+mock QR demonstrates the interface only. No real identity documents should be
+uploaded and no Twilio phone number is purchased by this preview.
 
-These groups are narrower than the 141 acceptance cases and ten full E2E
-scripts in the evaluation. Original case IDs not independently recorded as
-complete remain **NOT RUN**, even where a focused group exercises part of them.
-The ten full E2E scripts remain **NOT RUN as complete scripts**. In particular,
-purchase-response reconciliation across reload, live document upload/privacy,
-qualifying German evidence, international delivery, provider opt-out/agent
-execution, fee/funding failures, stale concurrent edits, every locale/zoom/theme
-and real auth/webhook enforcement are not certified by this UI review.
+## Number acquisition modal
 
-Live hosted/embedded identity handoff is **BLOCKED on provider confirmation**;
-owner: the Twilio adapter implementation. The mock QR demonstrates the interface
-only. This boundary is intentional for a review with mock data and must not be
-removed merely because the browser checks pass.
+Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/new`. Each step replaces the previous screen: country, business, then the required application or number selection. Back / Next preserve selections; Back from the application saves partial details and document assignments. An existing approval skips application screens. The application detail reuses the same forms. Closing returns to Phone numbers. Country, business, application and current step survive a reload in the route query. This presentation is a Nessie UX choice; the underlying country/type/end-user requirements and approval gate still follow the Twilio sources above.
+
+## Visual review decisions
+
+The required Opus first-time-user review inspected 18 desktop/phone screenshots. Its concrete fixes were adopted: fixed dialog header and footer around a scrolling body, 44 px footer/close targets, no focus outline on the non-interactive context line, a separate German business-address field, country-of-incorporation wording, simpler form instructions and pending status beside submitted details. Additional captures cover the empty first application, one unapproved business, pending with Done and number selection.
+
+Back / Next labels remain as explicitly requested. The evidence selector remains beside upload so a person can reuse an existing file or provide a replacement. We retain visible field labels and required markers for accessibility and mixed country requirements. No fixed step total or review ETA is invented: the path depends on existing approval and provider requirements. The UK sample has no supporting-document requirement; its submitted summary therefore has no document rows. The saved application detail remains a separate status/evidence surface and reuses the same form components.
+
+The second review's layout and flow fixes were also adopted: bottom spacing
+above the fixed footer, an Application submitted heading, removal of pre-submit
+advice after submission, visible Saving status, and explicit scrolled document
+captures. A third review of 12 updated screenshots found no remaining blocker.
+Its still images cannot prove an in-flight save; that limitation is retained.
+Price formatting and incompatible German evidence were corrected in the final
+pricing pass. The country/type/legal-business labels stay explicit to distinguish
+number country from incorporation and a legal entity from Clients contacts.
+Mock qualifiers remain so sample approval and prices cannot be mistaken for live
+provider facts. Fixed step totals, review times and new billing controls are not
+added. All review output remains alongside the screenshots on Minis.
+
+The final review passed the four country-price screenshots at both widths.
+Its initial Germany/source concern came from an outdated review checkout;
+after updating that checkout, the reviewer confirmed both concerns resolved.
+The Germany option-count assertion and GB/CZ final-price, mobile-only and
+privacy checks now live in the durable full runner. The original review used
+an ad-hoc headless check; the new runner's execution is recorded separately.
+The final evidence and source-confirmation reports
+are in `pricing/opus-review.txt` and `pricing/opus-source-confirmation.txt`.
+Markdown structure and navigation-surface gates passed at `8b06f3a25`.
+
+## Shared-contract verification
+
+At `751b99bdb`, the full mock runner passed all 16 assertion groups on Minis,
+including document-type attributes and address creation, changed-price consent,
+expired/missing quote blocking, and the previous complete country-first flows.
+Browser runtime errors and provider requests were both zero. Evidence is in
+`C:/Users/ondre/.nessie/testing/sms-country-first/quote-consent` on Minis.
+The Turbo admin unit gate passed 2,365 tests with no failures or skips, with
+`DATABASE_URL` exported. Admin typecheck passed at `3adcfd1ea` (11 tasks).
+At `6da776310`, the full mock runner passed all 17 assertion groups with zero
+browser errors and zero provider requests. Its 65 screenshots are in
+`C:/Users/ondre/.nessie/testing/sms-country-first/document-final` on Minis.
+This includes contact email, expired approvals, fixed-footer price consent and
+metadata-only evidence creation. Admin typecheck passed all 11 tasks at that
+revision. The actual API browser runner was still pending at that checkpoint.
+
+The next Opus review inspected all 58 screenshots from that gate. Adopted
+findings: keep price consent in the fixed wizard footer, include its final
+monthly amount, hide consent when no current quote exists, capture changed
+prices and address creation, distinguish existing evidence from adding a new
+document, and keep destination checkbox labels constant. Those changes passed
+the `6da776310` rendered run. Provider documentation also established that evidence
+files are not universally required; the form now accepts metadata with an
+optional file and leaves acceptance to provider evaluation.
+
+Not adopted: inter-section links and renamed Next buttons conflict with the
+user's explicit navigation choices; a fixed expiry time, universal 160-character
+part size, free incoming texts and review times would invent provider facts.
+Sample/QR qualifiers remain necessary for the review. Live QR is unavailable.
+Description stays available as requested. Price-at-country-selection would need
+an authoritative quote surface not yet exposed by billing. The current visible
+application tabs are conditional rather than a promised total number of steps.
+The submitted form remains readable through Back, which does not reopen it for
+editing. Status explanations and incomplete screenshots remain review work.
+
+The backend-integrated application now persists a separate contact email when
+Save draft is used on the review screen. An interrupted submission displays its
+saved operation instead of editable fields or another Submit button. An
+uncertain outcome offers Check status; a safely resumable saved step offers
+Continue. The durable mock runner passed reload and recovery at both widths
+at `79a8e5e1e`. Actual API recovery remains a separate
+provider-adapter/database assertion, not something the mock can establish.
+
+Opus inspected all 65 `document-final` screenshots and found no blockers.
+Adopted follow-ups reuse the existing evidence summary before submission, show
+the saved contact in submitted details, label the identity status, distinguish
+Cancel address from Cancel document, clarify the existing-document selector,
+make sample consent an explicit agreement, and explain a changed price. The
+footer has a divider and unavailable/expired prices omit a dangling sample label.
+Refresh prices was already enabled after its request settles; the runner now
+asserts that explicitly. These follow-ups passed the `79a8e5e1e` rendered run. A renewal
+owner, provider turnaround time and broader country availability remain unknown;
+the UI does not invent them. Country-address picker and shared agent-picker
+layout changes were not required to resolve a blocker and remain outside this
+focused follow-up.
+
+The first contact-persistence recheck at `d319c0c69` found that the review
+worktree still had the older compiled schema. The mock API had persisted the
+new contact, but that old client schema stripped the field. Rebuild the shared
+schema dependency before rerunning; the application has no local fallback DTO.
+
+Routing retains Continue setup for uncertain outcomes: its server recovery proves
+the existing service before completing configuration, without recreating it.
+Submission instead offers Continue only for pending/failed saved steps and
+Check status for an uncertain provider create. The browser recovery case covers
+both doorways. The `dc43cf224` admin lint, seven-locale translation check and all
+11 typecheck tasks passed; that browser run stopped at a country-change timing
+race. The runner now waits for the selected-country URL and requirements before
+advancing and captures the actual business selector after opening it.
+
+At `79a8e5e1e`, all 18 mock browser groups passed on Minis, with zero browser
+runtime errors and zero provider requests. The evidence is in
+`C:/Users/ondre/.nessie/testing/sms-country-first/submission-settled`. It includes
+contact persistence, the shared application summary, changed-price explanation,
+explicit consent, optional evidence files, expired approvals and submission
+recovery. The separate focused email/Meta regression passed at 390 and 1280 px;
+its four result groups and screenshots are in `integrated-providers/providers`.
+This does not turn the broader legacy suites or unexecuted acceptance cases green.
+
+At `fa5ef0f12`, the focused `--recovery-only` group passed at both widths and
+also proved that uncertain routing retains Continue setup. Its evidence is in
+`C:/Users/ondre/.nessie/testing/sms-country-first/routing-recovery`. Focused ESLint
+for the recovery component and runner passed at integration revision `d07794d3b`.
+The actual API browser evaluation has its own result below.
+
+The focused Opus follow-up examined 20 changed screenshots and found no blockers.
+Adopted: recovery headings distinguish unconfirmed from interrupted submission,
+Continue is the primary recovery action, routing copy explains that continuation
+checks existing configuration first, and file guidance sits with the file input.
+The routing fixture now shows Setup instead of an inconsistent Active status.
+These follow-ups passed their focused rerender at `80d345fd7`; evidence is in
+`recovery-copy`. Seven-locale translation and focused ESLint passed, followed by
+all 11 Admin typecheck tasks at `f519177ef`. Continue setup remains available
+without a prior manual status check because the backend performs that check itself
+and does not repeat an uncertain create. Further sample wording, address country
+picker and fixture expiry refinements were nonblocking and were not adopted in
+this backend integration. Sample data remains explicitly marked throughout the
+preview; still images do not establish behavior, which has separate assertions.
+
+## Actual API browser verification
+
+At `6bcea671a`, all six actual-API groups passed on Minis at 390 and 1280 px,
+with zero browser runtime errors and zero live provider requests. The browser
+used ordinary Vite, registered owner/member sessions, normal authorization,
+PostgreSQL and FileService. Only the server's Twilio transport was simulated.
+Evidence and ten screenshots are in
+`C:/Users/ondre/.nessie/testing/sms-country-first/actual-api-evidence`.
+
+The run proves mobile-country selection and approval reuse, missing customer
+quotes blocking purchase, number edits surviving reload, a new legal application
+with address and synthetic PDF, saved contact email, submission and pending state
+surviving reload, selected-team agent assignment, and a member's read-only team
+view with organisation inventory denied. Bound-UOA access has separate database
+tests; this browser fixture is an unbound local installation.
+
+Two harness corrections preceded the pass: explicitly allow the custom Admin
+origin, and wait for uploaded evidence to become selected before clicking Next.
+The native form correctly refused to advance while its required selection was
+empty. The runner now records rejected writes and screenshots failures. Focused
+runner ESLint passed. The exact fixture organisations, test principals and three
+synthetic files were removed after the run, and the mock preview was restored.
+Start the served fixture in an interactive tool session if using stdin `close`;
+ordinary closed stdin cannot deliver the cleanup command.
+
+No live Twilio approval, purchase, release, international delivery or billing was
+performed. UOA customer quotation/rating and destination admission remain absent;
+paid acquisition and outbound sending stay disabled. Generic hosted identity/QR
+and approval renewal remain unsupported rather than simulated in production.
+
+The final actual-API rerun at `10afb4456` passed all six groups, with zero browser
+errors and zero provider requests, after adding the full selected legal address
+to the review summary. Its evidence is in
+`C:/Users/ondre/.nessie/testing/sms-country-first/actual-api-final`. Both widths
+assert the address before submission and prove that Back after submission opens
+read-only details. The member view exposes its disabled automatic-reply setting.
+Opus reviewed all ten final screenshots and found no remaining blockers. The
+file label followed by the separate legal address was judged clear enough and
+retained; no new features or styling changes were added from that review.
+
+At that same revision, focused UI/runner ESLint, all seven locale catalogues,
+Markdown structure and navigation-surface checks passed; Admin typecheck passed
+all 11 tasks and the team-admin build passed all 16 tasks. The served fixture
+closed successfully through its stdin cleanup command, and the mock preview
+was restored on the same ports. Backend unit/database checks are recorded in
+the [production boundary ledger](clients-sms-production-provider.md).

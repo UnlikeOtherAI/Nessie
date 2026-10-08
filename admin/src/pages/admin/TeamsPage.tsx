@@ -26,7 +26,7 @@ export const TeamsPage = () => {
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const canManage = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
   const teams = useTeams()
-  const rows = teams.data ?? []
+  const rows = (teams.data ?? []).filter((team) => canManage || team.id === me?.context.teamId)
   const navigate = useNavigate()
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_LIMIT)
   const [requestedPage, setPage] = useState(0)
@@ -36,11 +36,10 @@ export const TeamsPage = () => {
 
   return (
     <SettingsPanel eyebrow={t('adminPages.organisation')} title={t('adminPages.teams')}
-      footer={canManage ? <PaginationFooter canNext={page < pageCount - 1} canPrevious={page > 0}
+      footer={<PaginationFooter canNext={page < pageCount - 1} canPrevious={page > 0}
         label={rows.length ? commonT('pagination.rangeOf', { start: page * pageSize + 1, end: Math.min((page + 1) * pageSize, rows.length), total: rows.length }) : t('adminPages.noTeams')}
         onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(0) }}
-        page={page} pageCount={pageCount} pageSize={pageSize} /> : undefined}>
-      {canManage ? (
+        page={page} pageCount={pageCount} pageSize={pageSize} />}>
         <QueryState
           emptyLabel={t('adminPages.noTeams')}
           errorLabel={t('adminPages.teamsLoadFailed')}
@@ -67,16 +66,12 @@ export const TeamsPage = () => {
                 </div>
               ),
             }]} expandable={false} label={t('adminPages.teams')} layout="fixed"
-              onRowClick={(team) => navigate(`/admin/teams/${encodeURIComponent(team.id)}`)}
+              onRowClick={(team) => navigate(`/admin/teams/${encodeURIComponent(team.id)}`
+                + (canManage ? '' : '?tab=phoneNumbers'))}
               rowActionLabel={(team) => `${t('adminPages.open')}: ${team.name}`}
               rowKey={(team) => team.id} rows={pageRows} />
           )}
         </QueryState>
-      ) : (
-        <p className="text-sm text-[color:var(--tx2)]">
-          {t('adminPages.teamsRefusal')}
-        </p>
-      )}
     </SettingsPanel>
   )
 }

@@ -48,7 +48,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           throw Object.assign(new Error('Local test driver only.'), { status: 403 })
         }
         if (body.reset) {
-          sms.reset(); clients = createClientsFixture(sms)
+          sms.reset(body.scenario); clients = createClientsFixture(sms)
           Object.assign(initialSession, { teamId, role: 'owner' })
           for (const value of sessions.values()) Object.assign(value, initialSession)
         }

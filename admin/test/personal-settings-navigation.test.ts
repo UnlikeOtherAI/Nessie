@@ -47,7 +47,7 @@ test('all existing Admin destinations appear once in the new content groups', ()
     .filter((path) => path !== '/admin/personal/computers')
   const existingAdminPaths = [
     '/admin/agents', '/admin/agent-store', '/admin/apps', '/admin/computers', '/admin/automations',
-    '/admin/overview', '/admin/people', '/admin/teams', '/admin/businesses', '/admin/phone-numbers', '/admin/organisation',
+    '/admin/overview', '/admin/people', '/admin/teams', '/admin/phone-numbers', '/admin/organisation',
     '/admin/models', '/admin/connections', '/admin/keys', '/admin/usage', '/admin/billing',
     '/admin/security', '/admin/advanced/tools', '/admin/advanced/access-rules',
     '/admin/advanced/pricing', '/admin/advanced/model-levels', '/admin/advanced/telemetry', '/admin/advanced/announcements',
