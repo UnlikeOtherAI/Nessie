@@ -62,6 +62,18 @@ The rules below are the standing implementation contract.
 - Local text uses the same disclosure gate, secret redaction and durable final
   message path as hosted inference. Stream frames are ordered and acknowledged;
   the final receipt must not duplicate already streamed text.
+  One host serializes its signed frame lane across active generations. An
+  ambiguous frame delivery retries at most three transmissions, preserving the
+  exact attempt, dispatch fence, frame sequence and bytes while signing a fresh
+  monotonic envelope each time. Attempt cancellation and deadline stop generation
+  frame retries; explicit API refusals and malformed acknowledgements never retry.
+  After exhausted ambiguous delivery, the same open model stream may drain under
+  its existing deadline, control and size limits. Only a validated natural terminal
+  and end of stream prove generation stopped; abort or incomplete drain does not.
+  A recovered terminal proof releases physical capacity but the receipt remains an
+  error. No relay failure starts another model call or becomes `ollama_unreachable`.
+  Host failure diagnostics contain only the attempt id, termination-proof flag,
+  closed failure codes and HTTP status, never prompts, keys or raw exceptions.
 - A model's separate thinking is asked for on a live, shown turn whose agent
   effort is not `none`, and only from a model that advertises Ollama's
   `thinking` capability; it streams as `reasoning_text.delta` frames into the
