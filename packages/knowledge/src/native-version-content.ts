@@ -58,7 +58,7 @@ export const indexVersionChunks = async (
       organizationId: page.organizationId,
       pageId: page.id,
       versionId: version.id,
-      ...(inferenceOrigin ? { inferenceOrigin } : {}),
+      ...(inferenceOrigin !== undefined ? { inferenceOrigin } : {}),
     })
   }
 }

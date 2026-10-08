@@ -78,6 +78,7 @@ export const registerContentIndexingSubscriptions = (
     // has no resolvable origin and is skipped rather than failing the save —
     // exactly what the markdown backfill does with the same case.
     onVersionChunksReplaced: async (tx, event) => {
+      if (event.inferenceOrigin === null) return
       const origin = event.inferenceOrigin ?? await resolvePersistedKnowledgeOrigin(tx, {
         organizationId: event.organizationId,
         pageId: event.pageId,

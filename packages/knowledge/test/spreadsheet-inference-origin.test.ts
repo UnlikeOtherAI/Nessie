@@ -117,6 +117,16 @@ dbTest('a saved workbook version keeps the admitted head writer through worker-s
     const later = await seed.prisma.spreadsheetHead.findUniqueOrThrow({ where: { pageId: page.id } })
     assert.equal(Number(later.headSeq), 2)
     assert.equal(later.inferenceOrigin, null, 'an unadmitted write clears previous authority')
+    await createSpreadsheetSnapshot(service, {
+      organizationId: seed.organizationId,
+      pageId: page.id,
+      actor: userActor(seed),
+      attribution: admitted,
+      reason: 'named',
+      changeComment: 'later manual save',
+    })
+    assert.equal(captured.at(-1), null,
+      'even an admitted snapshot caller cannot replace the unadmitted head writer')
 
     const staged = await stageSpreadsheetImport(service, {
       organizationId: seed.organizationId,

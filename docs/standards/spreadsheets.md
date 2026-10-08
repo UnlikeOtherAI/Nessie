@@ -274,7 +274,9 @@ housekeeping bounds is replay cost and index staleness, never history.
   shared version-indexing hook. Background compaction therefore uses the
   author who saved those bytes, even when another person or a worker takes the
   snapshot later. A write without admitted UOA identity clears the preceding
-  origin; missing or legacy origins do not authorize a paid embed. An import
+  origin; missing or legacy origins do not authorize automatic paid embedding.
+  The shared indexing hook receives explicit null for such a snapshot, so a
+  later saver cannot be substituted as the writer. An import
   carries its staged author's origin to the parsed head only after checking
   the actor and refusing a page edited before parsing. An unattended engine
   migration clears it. Indexing still
