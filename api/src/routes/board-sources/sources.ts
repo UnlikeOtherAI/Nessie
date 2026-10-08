@@ -66,6 +66,10 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       case 'SOURCE_NOT_FOUND':
         sendApiError(reply, 404, 'SOURCE_NOT_FOUND', 'Source not found')
         return
+      case 'SOURCE_MANAGED_COLUMN_REQUIRED':
+        sendApiError(reply, 409, 'SOURCE_MANAGED_COLUMN_REQUIRED',
+          'Linear manages these workflow states automatically. Refresh the source settings before saving.')
+        return
       case 'CONNECTION_NOT_FOUND':
         sendApiError(reply, 404, 'CONNECTION_NOT_FOUND', 'Connection not found')
         return

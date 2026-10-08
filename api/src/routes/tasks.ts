@@ -411,6 +411,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       columnId: body.columnId,
       actorId: actorContext.actor.actorId,
       position: body.position,
+      actorContext,
       origin: taskEventOriginFor(request),
     }, deps.encryptionKeyRing)
 
@@ -503,6 +504,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       organizationId: actorContext.tenant.organizationId,
       fields,
       actorId: actorContext.actor.actorId,
+      actorContext,
       embedding: taskEmbeddingFor(actorContext),
       origin: taskEventOriginFor(request),
       parentReadable: canReadTask(actorContext),

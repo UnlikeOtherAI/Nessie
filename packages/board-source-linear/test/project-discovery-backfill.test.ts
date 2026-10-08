@@ -53,6 +53,32 @@ test('a provider claiming another discovery page without a cursor fails instead 
   await assert.rejects(createLinearAdapter({ graphQl }).describeContainer(ctx, { teamId: 'team' }), /cursor/)
 })
 
+test('an exact state effect is fenced immediately before mutation and carries the bounded caller signal', async () => {
+  const calls: string[] = []
+  const controller = new AbortController()
+  const graphQl: LinearGraphQl = async <T>(_token: string, query: string,
+    variables?: Record<string, unknown>, options?: { signal?: AbortSignal }) => {
+    calls.push(query)
+    assert.equal(options?.signal, controller.signal)
+    assert.deepEqual(variables?.input, { stateId: 'exact-release-id' })
+    return { issueUpdate: { success: true, issue: { ...issue,
+      state: { id: 'exact-release-id', name: 'Stable release', type: 'completed' } } } } as T
+  }
+  const adapter = createLinearAdapter({ graphQl })
+  let checks = 0
+  const result = await adapter.applyChange({ ...ctx, signal: controller.signal }, { teamId: 'KM-team' },
+    { externalId: issue.id, externalKey: issue.identifier }, { stateId: 'exact-release-id' }, {
+      beforeEffect: async () => { checks += 1; assert.equal(calls.length, 0) },
+    })
+  assert.equal(result.stateId, 'exact-release-id')
+  assert.equal(checks, 1)
+  await assert.rejects(adapter.applyChange(ctx, { teamId: 'KM-team' },
+    { externalId: issue.id, externalKey: issue.identifier }, { stateId: 'other-id' }, {
+      beforeEffect: async () => { throw new Error('Authority revoked') },
+    }), /Authority revoked/)
+  assert.equal(calls.length, 1, 'refused authority never reaches issueUpdate')
+})
+
 test('existing sources rescue old open issues once, retaining team scope and terminal window across pages', async () => {
   const calls: Record<string, unknown>[] = []
   const answers = [{ issues: page([issue], 'next') }, { issues: page([issue]) },
@@ -81,7 +107,14 @@ test('existing sources rescue old open issues once, retaining team scope and ter
 test('Linear project identity is independent of workflow status; canceled and duplicate remain terminal', () => {
   assert.equal(normaliseLinearIssue({ ...issue, project: { id: 'project' } }).externalProjectId, 'project')
   assert.equal(normaliseLinearIssue(issue).externalProjectId, null)
+  const unreadProject = { ...issue }
+  delete unreadProject.project
+  assert.equal(normaliseLinearIssue(unreadProject).externalProjectId, undefined,
+    'an absent provider field cannot authorize the unprojected fallback')
   for (const type of ['canceled', 'duplicate']) {
-    assert.equal(normaliseLinearIssue({ ...issue, state: { id: type, name: type, type } }).archived, true)
+    const terminal = normaliseLinearIssue({ ...issue, state: { id: type, name: type, type } })
+    assert.equal(terminal.archived, true)
+    assert.equal(terminal.providerArchived, false)
+    assert.equal(normaliseLinearIssue({ ...issue, archivedAt: '2026-10-08T00:00:00Z' }).providerArchived, true)
   }
 })

@@ -334,6 +334,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
         ctx.credential.accessToken,
         ISSUES_BY_ID_QUERY,
         { ids: externalIds.slice(0, 100), teamId: String(container.teamId ?? '') },
+        { signal: ctx.signal },
       )
       return data.issues.nodes.map(normaliseLinearIssue)
     },
@@ -429,6 +430,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       _container: Record<string, unknown>,
       item: { externalId: string; externalKey: string },
       change: OutboundChange,
+      options?: { beforeEffect?: () => Promise<void> },
     ): Promise<NormalisedItem> => {
       const input: Record<string, unknown> = {}
       if (change.stateId !== undefined) input.stateId = change.stateId
@@ -448,9 +450,10 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
         throw new SourceRejectedError('NOTHING_TO_APPLY', 'No mapped field changed')
       }
 
+      await options?.beforeEffect?.()
       const data = await gql<{
         issueUpdate: { success: boolean; issue: LinearIssue | null }
-      }>(ctx.credential.accessToken, ISSUE_UPDATE_MUTATION, { id: item.externalId, input })
+      }>(ctx.credential.accessToken, ISSUE_UPDATE_MUTATION, { id: item.externalId, input }, { signal: ctx.signal })
 
       if (!data.issueUpdate.success || !data.issueUpdate.issue) {
         throw new SourceRejectedError(

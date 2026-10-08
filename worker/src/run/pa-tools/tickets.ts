@@ -303,6 +303,7 @@ export const runTicketUpdateTool = async (
       organizationId: member.organizationId,
       fields,
       actorId: member.userId,
+      actorContext: member.actorContext,
       parentReadable: parentReadableFor(context, member),
       ...ticketEventAuthorFor(context),
       ...(context.modelClient
@@ -437,6 +438,7 @@ export const runTicketMoveTool = async (
       position: args.position,
       organizationId: member.organizationId,
       actorId: member.userId,
+      actorContext: member.actorContext,
       ...ticketEventAuthorFor(context),
     },
     writeBackFor(context),
