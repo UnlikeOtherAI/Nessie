@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import Fastify from 'fastify'
+
+import { seedTicketPublication } from '../../packages/team-admin/test/ticket-publication-db-fixture.js'
+import { registerTicketWorkRoutes } from '../src/routes/ticket-work.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('private ended-work metadata requires both historical and current ticket project access', async () => {
+  const saved = { domain: process.env.UOA_DOMAIN, config: process.env.UOA_CONFIG_URL }
+  delete process.env.UOA_DOMAIN
+  delete process.env.UOA_CONFIG_URL
+  const s = await seedTicketPublication()
+  let userId = s.user.id
+  const app = Fastify({ logger: false })
+  registerTicketWorkRoutes(app, {
+    prisma: s.prisma,
+    requireActorContext: () => ({
+      actor: { actorType: 'user', actorId: userId, roles: ['member'] },
+      actionContext: { requestId: randomUUID() },
+      tenant: { organizationId: s.org.id, teamId: s.team.id },
+    }),
+    requireUserActor: () => true,
+  } as never)
+  const read = () => app.inject({ method: 'GET', url: `/api/threads/${s.thread.id}/ticket-work` })
+  try {
+    await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: { status: 'done', endedAt: new Date() } })
+    await s.prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: { enabled: false, status: 'paused' } })
+    const positive = await read()
+    assert.equal(positive.statusCode, 200)
+    assert.equal(positive.json().data.taskTitle, 'KM-1 Login fails')
+    assert.equal(positive.json().data.messageOutcome, 'work_ended')
+
+    await s.prisma.projectMember.deleteMany({ where: { projectId: s.project.id, userId } })
+    assert.equal((await read()).statusCode, 404, 'private home membership does not preserve revoked ticket scope')
+    await s.prisma.projectMember.create({ data: { projectId: s.project.id, userId } })
+    const destination = await s.prisma.project.create({ data: {
+      organizationId: s.org.id, teamId: s.team.id, name: 'Restricted destination',
+    } })
+    await s.prisma.task.update({ where: { id: s.task.id }, data: { projectId: destination.id, title: 'Secret renamed ticket' } })
+    const moved = await read()
+    assert.equal(moved.statusCode, 404)
+    assert.equal(moved.body.includes('Secret renamed ticket'), false)
+    await s.prisma.projectMember.create({ data: { projectId: destination.id, userId } })
+    assert.equal((await read()).statusCode, 200, 'authorized ended history remains readable after a move')
+    await s.prisma.projectMember.deleteMany({ where: { projectId: s.project.id, userId } })
+    assert.equal((await read()).statusCode, 404, 'current scope cannot replace historical work scope')
+    userId = randomUUID()
+    assert.equal((await read()).statusCode, 404, 'non-owner cannot read private history')
+  } finally {
+    await app.close()
+    await s.cleanup()
+    if (saved.domain === undefined) delete process.env.UOA_DOMAIN
+    else process.env.UOA_DOMAIN = saved.domain
+    if (saved.config === undefined) delete process.env.UOA_CONFIG_URL
+    else process.env.UOA_CONFIG_URL = saved.config
+  }
+})
