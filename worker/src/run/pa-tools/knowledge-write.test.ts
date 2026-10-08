@@ -173,6 +173,10 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     agentTrigger: { findMany: async () => [] },
     project: { findMany: async () => [{ id: 'project-1' }] },
     agent: {
+      findUnique: async (args: { where: { id: string } }) => {
+        const agent = agents.find((candidate) => candidate.id === args.where.id)
+        return agent ? { ...agent, visibility: 'shared' } : null
+      },
       findFirst: async (args: {
         where: { id: string; organizationId: string }
       }) => {
