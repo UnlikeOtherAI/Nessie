@@ -1,3 +1,4 @@
+import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import {
   BoardColumnStateBindingsSchema,
@@ -166,6 +167,21 @@ export const moveProjectTaskToColumn = async (
     },
   })
   if (!column) return { error: 'COLUMN_NOT_FOUND' }
+
+  if (input.actorId === null && input.agentId) {
+    const agent = await prisma.agent.findUnique({ where: { id: input.agentId }, select: { visibility: true } })
+    if (agent?.visibility === 'private') {
+      if (input.origin?.kind !== 'agent') return { error: 'NOT_FOUND' }
+      const run = await prisma.run.findUnique({ where: { id: input.origin.runId },
+        select: { threadId: true, ticketWorkId: true } })
+      const authority = run?.ticketWorkId && await resolvePrivateTicketWorkAuthority(prisma, {
+        organizationId: input.organizationId, agentId: input.agentId, runId: input.origin.runId,
+        threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId: input.taskId, mode: 'mutate',
+      })
+      if (!authority) return { error: 'NOT_FOUND' }
+      if (column.board.id !== authority.boardId) return { error: 'COLUMN_NOT_FOUND' }
+    }
+  }
 
   const target = CATEGORY_TO_STATUS[column.category]
   const needsTransition = existing.status !== target

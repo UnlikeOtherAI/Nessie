@@ -30,6 +30,31 @@ agent is bound to, and these settings:
 - `instructions.general`: one written workflow. The ticket supplies the task;
   the workflow describes startup, changes, session results, waiting and completion.
 
+An owner may configure a private agent from **Agent → Schedule → New trigger →
+Ticket change**. Select its private home, then the explicit work project and
+board. Private work starts only from an authenticated person's explicit ticket
+assignment; it does not pick up arbitrary tickets by column. The home is the
+conversation destination, never the work project's authority. Shared agents keep
+their existing public project-channel workflow.
+
+Private execution is bound by the server-created `Run.ticketWorkId` relation to
+one live work record, trigger, assigned task, board and owner home. Admission,
+continuations and every tool call recheck the owner's live UOA organisation/team
+entitlement and product project/board access. No effective human actor or new
+identity store is created. Ending work or revoking the trigger, owner or project
+access removes mutation authority; owner deactivation also closes its coding
+sessions and cancels pending reminders/runs.
+
+Kickoff ticket text carries the real work project's disclosure basis and private
+workflow instructions carry the agent basis. Knowledge reads use only the work
+project and the agent's own documents; ticket work recalls no unrelated history.
+Private process stays in the owner's home. Public ticket comments and files still
+require the canonical disclosure checks and explicit publication approval; a
+private agent's authority to work a ticket does not itself grant publication.
+Non-owner ticket readers receive delegated owner presentation without a private
+agent identity or work-thread link. Private reminders can be cancelled only by
+the owner; ordinary ticket reassignment remains the board editor's control.
+
 Instructions are prose, interpreted by the model. There are no event-specific
 instruction fields, per-ticket wake ceilings, daily start quotas, quiet timers,
 or offline wait-hour settings. Ordinary run budgets still apply.
@@ -67,8 +92,9 @@ is task context, never permission to widen the agent's authority.
 Moving into `endOn`, archiving, disabling the trigger or losing access ends work
 through the existing transactional teardown. Merely entering Review does not
 silently park work: the workflow describes what the agent should do there.
-Ended work cannot mutate the ticket or bind a computer. Ticket readers can open
-its thread; only current board editors can steer it.
+Ended work cannot mutate the ticket or bind a computer. Shared work threads are
+readable to ticket readers and steerable by current board editors. Private work
+threads remain owner-only.
 
 ## Computers and waiting
 
@@ -173,3 +199,14 @@ is inserted into a provider comment body.
 The canonical UOA directory resolves names without profile persistence or stale
 fallback. The existing legacy identity migration boundary and the focused privacy
 verification are documented in [the delivery evidence](../evidence/2026-10-08-delegated-ticket-identity.md).
+
+### Private work and machine disclosure
+
+The private owner-home destination does not relax the machine disclosure policy.
+Once a standing machine policy binds a machine, or the work has ever held a coding
+session, the run cannot use web, browser, connectors or delegate/sub-agent tools.
+Machine binding happens at setup, so configured machine access can impose this
+restriction from the first turn. Research can happen in a separately authorized
+conversation before machine work; it is not an unrestricted phase within an
+already machine-bound ticket run. Exact owner-approved publication is a separate
+capability and does not grant web access or delegation.
