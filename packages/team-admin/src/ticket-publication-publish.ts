@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { resolveBoardSourceAdapter, type BoardSourceAdapter, type ConnectionContext } from '@nessie/board-sources'
-import { inspectPublicationMarkdown, liveEntitlementsMatchReader, resolveLiveEntitlementDecision, type EncryptionKeyRingInput,
+import { liveEntitlementsMatchReader, resolveLiveEntitlementDecision, type EncryptionKeyRingInput,
   type FileService } from '@nessie/runtime'
 import { inlineAttachmentPath } from '@nessie/schemas'
 
@@ -12,6 +12,7 @@ import { discardTicketCommentPublication } from './ticket-publication-cleanup.js
 import { beginTicketPublicationPost, finishTicketPublicationPost, recordTicketPublicationAsset } from './ticket-publication-effects.js'
 import { readFrozenPublicationFile } from './ticket-publication-files.js'
 import { claimTicketPublication, type TicketPublicationReceipt } from './ticket-publication-receipt.js'
+import { ticketPublicationProviderBody } from './ticket-publication-render.js'
 import { createTaskComment } from './task-comments.js'
 import type { TaskActor } from './task-access.js'
 
@@ -66,11 +67,7 @@ export const publishApprovedTicketComment = async (
     await beforeEffect()
     const assets = await beginTicketPublicationPost(prisma, receipt)
     posting = true
-    const urls = new Map(assets.map(asset => [asset.attachmentId, asset.assetUrl]))
-    const inline = new Set(inspectPublicationMarkdown(draft.body).images)
-    const body = rewriteTicketPublicationBody(draft.body, draft.files, file => urls.get(file.attachmentId)!)
-      + draft.files.filter(file => !inline.has(inlineAttachmentPath(file.originalId))).map(file =>
-        `\n\n![${file.filename.replace(/[\r\n\[\]\\]/g, ' ')}](${urls.get(file.attachmentId)!})`).join('')
+    const body = ticketPublicationProviderBody(draft, assets)
     const echo = await adapter.createComment(connection, destination.link.source.container as Record<string, unknown>, {
       externalId: draft.externalIssueId, externalKey: destination.link.externalKey ?? draft.externalIssueId,
     }, body, { beforeEffect })
@@ -90,7 +87,9 @@ export const publishApprovedTicketComment = async (
       organizationId: draft.organizationId, teamId: draft.teamId, publicationId: draft.publicationId,
     })
     // Upstream error text and signed upload plans never reach the model or approval metadata.
-    throw new Error(posting
+    throw new Error(confirmed
+      ? 'The comment was posted to Linear. Its ticket copy will be updated automatically.'
+      : posting
       ? 'Could not confirm whether the comment was posted. Check Linear before retrying.'
       : 'This comment could not be posted. Prepare a new draft for its owner to review.')
   }

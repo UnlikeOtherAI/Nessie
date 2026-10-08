@@ -6,13 +6,14 @@ import { loadTicketPublicationApproval } from './ticket-publication-approval.js'
 import { assertLiveTicketPublication } from './ticket-publication-authority.js'
 import { rewriteTicketPublicationBody, ticketPublicationRefused } from './ticket-publication-content.js'
 import type { TicketPublicationReceipt } from './ticket-publication-receipt.js'
+import { loadConfirmedTicketPublication } from './ticket-publication-confirmed.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 import type { TaskActor } from './task-access.js'
 
 /** A private copy becomes a ticket file only after this exact approved provider post is confirmed. */
 export const linkApprovedTicketPublication = async (
   tx: Prisma.TransactionClient, receipt: TicketPublicationReceipt, actor: TaskActor,
-  input: { taskId: string; commentId: string; externalId: string; body: string },
+  input: { taskId: string; commentId: string; externalId: string; body: string; reconcileConfirmed?: true },
 ): Promise<string[]> => {
   await lockTicketForWork(tx, input.taskId)
   const { row, approval, draft } = await loadTicketPublicationApproval(tx, receipt)
@@ -29,7 +30,10 @@ export const linkApprovedTicketPublication = async (
   }
   const provider = row.providerComment as { externalId?: unknown } | null
   if (provider?.externalId !== input.externalId) throw ticketPublicationRefused()
-  await assertLiveTicketPublication(tx, draft, { runId: receipt.runId })
+  if (input.reconcileConfirmed) {
+    const confirmed = await loadConfirmedTicketPublication(tx, receipt)
+    if (confirmed.receipt.runId !== receipt.runId) throw ticketPublicationRefused()
+  } else await assertLiveTicketPublication(tx, draft, { runId: receipt.runId })
   for (const file of draft.files) {
     const linked = await tx.attachment.updateMany({ where: { id: file.attachmentId,
       organizationId: draft.organizationId, uploaderId: null, executorCommandId: null,

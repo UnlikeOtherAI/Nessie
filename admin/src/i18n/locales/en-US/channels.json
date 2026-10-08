@@ -732,6 +732,7 @@
       "ticketCommentToPublish": "Comment to publish",
       "ticketAwaitsAnswer": "This comment asks for an answer.",
       "publicationUnknown": "Could not confirm whether the comment was posted. Check Linear before retrying.",
+      "publicationPosted": "The comment was posted to Linear.",
       "screenshotLoading": "Loading screenshot…",
       "screenshotUnavailable": "Screenshot unavailable. The comment cannot be approved.",
       "ticketDraftLoading": "Loading the exact comment…",
