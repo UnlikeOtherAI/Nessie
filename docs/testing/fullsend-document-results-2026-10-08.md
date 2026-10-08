@@ -1,0 +1,73 @@
+# FullSend document result and export delivery repair
+
+## Scope and root causes
+
+Knowledge results exposed canonical destinations as `link=/path`. The live
+model twice copied that field label into an href. The correction places one
+escaped Markdown link where each result already names its resource. The nine
+result sites are search, read, page tree, task-linked list, space catalogue,
+empty space, space header, compose and edit. `nessie_link` and those sites now
+share one formatter; canonical paths and access decisions are unchanged.
+
+The later spreadsheet trial saved a valid XLSX but refused requested posting:
+`Each attachment must be one of your own still-unlinked uploads in this organization.`
+The export stored `uploaderId: null`; canonical message delivery correctly
+claimed only the effective requester's pending upload. Exports now resolve that
+same requester from the admitted actor context, ignoring model-supplied owner
+fields. A run without a person cannot invent one. Message visibility, selected
+team, disclosure stamping and transactional attachment claims are unchanged.
+Requested posting refusals are failed, correctable tool results with the exact
+cause and saved attachment/download metadata, rather than successful exports
+that falsely imply the requested delivery worked.
+
+No agent/system prompt, tool description, application link parser or sheet-link
+format was changed. This fixes tool output and ownership; it does not claim a
+live model will now always choose a correct final href.
+
+## Context size
+
+For a synthetic ASCII resource named `Linen costs`, the UTF-8 output deltas
+against the previous nine templates are below. Identifiers, status, snippets,
+content and version metadata are held constant. These are template byte
+measurements, not provider token measurements or production content.
+
+| Result | Before bytes | After bytes | Delta |
+| --- | ---: | ---: | ---: |
+| One search hit | 159 | 154 | -5 |
+| Read title and retained metadata | 175 | 173 | -2 |
+| Page tree row | 133 | 131 | -2 |
+| Task-linked list row | 149 | 147 | -2 |
+| Space catalogue row | 155 | 153 | -2 |
+| Empty space | 138 | 136 | -2 |
+| Space header | 121 | 119 | -2 |
+| Compose result | 228 | 223 | -5 |
+| Edit result | 188 | 183 | -5 |
+
+Escaping adds one byte per backslash or square bracket in a resource label.
+Titles are not duplicated. Stable instructions gain **zero bytes**; formatter
+extraction leaves `nessie_link`'s existing escaping and destination behavior
+unchanged.
+
+## Verification
+
+The focused selectors use Turbo with `DATABASE_URL` exported:
+
+```sh
+pnpm exec turbo run test:document-links --filter=@nessie/worker --concurrency=2
+pnpm exec turbo run test:sheet-export --filter=@nessie/worker --concurrency=2
+pnpm exec turbo run build lint typecheck --filter=@nessie/worker --concurrency=2
+```
+
+`test:document-links` covers canonical encoded paths, unsafe label characters,
+read/search/list/compose/edit results and the existing knowledge access tests.
+`test:sheet-export` uses a dedicated migrated database, real IronCalc and the
+canonical message door. It covers thread/channel posting, the actual delegated
+requester, ignored supplied owner IDs, correctable destination repair with a
+retained saved artifact, wrong-owner/already-linked rejection, restricted
+source refusal before storage, no-person refusal and sibling-team denial.
+
+Verification is pending on Minis. The first cold non-DB build was intentionally
+paused at resource coordination before assertions; its partial log is not a
+pass. No paid provider call, production write or live re-export was performed
+by this repair tranche. Post-deployment model/rendered-link and exported-file
+delivery acceptance remains a separate live check.
