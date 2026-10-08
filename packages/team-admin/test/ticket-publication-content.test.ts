@@ -32,6 +32,11 @@ test('only the approved exact inline screenshot is substituted; private and unap
   const target = () => 'https://uploads.linear.app/approved.png'
   assert.equal(rewriteTicketPublicationBody(`Login fixed. ![Result](${approved})`, [file], target),
     'Login fixed. ![Result](https://uploads.linear.app/approved.png)')
+  for (const image of ['![Proof][image]', '![image][]', '![image]']) {
+    assert.throws(() => rewriteTicketPublicationBody(`${image}\n\n[image]: https://example.test/unapproved.png`, [file], target))
+    assert.match(rewriteTicketPublicationBody(`${image}\n\n[image]: ${approved}`, [file], target),
+      /\[image\]: https:\/\/uploads\.linear\.app\/approved\.png/)
+  }
   for (const body of [
     `![Other](/api/attachments/${id(20)})`, approved, `![Absolute](https://private.test${approved})`,
     `![Thumb](${approved}/thumbnail)`, '<img src="https://example.test/file.png">',

@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, FrozenTicketCommentPublicationSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -9,7 +9,7 @@ const ResumeSchema = z.object({ args: FrozenTicketCommentPublicationSchema })
 
 /** The requester's claimed frozen arguments never substitute for this server-authored approval. */
 export const loadTicketPublicationApproval = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: { approvalId: string; organizationId: string; teamId: string; ownerUserId?: string },
 ) => {
   const row = await prisma.ticketCommentPublication.findFirst({
@@ -35,12 +35,17 @@ export const loadTicketPublicationApproval = async (
 export const bindTicketPublicationApproval = async (
   prisma: PrismaClient, input: { publicationId: string; approvalId: string; organizationId: string; teamId: string },
 ): Promise<void> => {
-  const bound = await prisma.ticketCommentPublication.updateMany({
-    where: { id: input.publicationId, organizationId: input.organizationId, teamId: input.teamId,
-      approvalId: null, state: 'staged', expiresAt: { gt: new Date() } }, data: { approvalId: input.approvalId },
+  await prisma.$transaction(async (tx) => {
+    const bound = await tx.ticketCommentPublication.updateMany({
+      where: { id: input.publicationId, organizationId: input.organizationId, teamId: input.teamId,
+        approvalId: null, state: 'staged', expiresAt: { gt: new Date() } }, data: { approvalId: input.approvalId },
+    })
+    if (bound.count !== 1) throw ticketPublicationRefused()
+    const { approval } = await loadTicketPublicationApproval(tx, input)
+    if (approval.status !== 'pending' || approval.proofConsumedAt || approval.expiresAt <= new Date()) {
+      throw ticketPublicationRefused()
+    }
   })
-  if (bound.count !== 1) throw ticketPublicationRefused()
-  await loadTicketPublicationApproval(prisma, input)
 }
 
 /** Owner approval does not revive ended work, a moved ticket or a disconnected provider. */

@@ -87,7 +87,12 @@ export const prepareTicketCommentPublication = async (
     })
     rewriteTicketPublicationBody(draft.body, copied, (file) => `/approved-screenshot/${file.attachmentId}`)
     await assertLiveTicketPublication(prisma, draft)
-    await prisma.ticketCommentPublication.update({ where: { id: publicationId }, data: { state: 'staged', files: copied } })
+    const finalized = await prisma.ticketCommentPublication.updateMany({ where: {
+      id: publicationId, organizationId: authority.organizationId, teamId: authority.teamId,
+      ownerUserId: authority.ownerUserId, agentId: authority.agentId, runId: input.runId, taskId: input.ticketId,
+      state: 'staging', approvalId: null, expiresAt: { gt: new Date() },
+    }, data: { state: 'staged', files: copied } })
+    if (finalized.count !== 1) throw ticketPublicationRefused()
     return draft
   } catch (error) {
     for (const file of inventory) await deps.fileService.delete(file.attachmentId, authority.organizationId,
