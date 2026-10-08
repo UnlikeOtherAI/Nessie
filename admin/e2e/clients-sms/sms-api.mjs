@@ -207,8 +207,9 @@ export const createSmsApi = () => {
       state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); fault = null
       if (scenario === 'empty' || scenario === 'single') {
         state.businesses = scenario === 'empty' ? [] : state.businesses.filter((row) => row.id === 'uk')
-        state.applications = state.applications.filter((row) => state.businesses.some((business) => business.id === row.businessId))
-        state.numbers = state.numbers.filter((row) => state.businesses.some((business) => business.id === row.businessId))
+        const belongs = (row) => state.businesses.some((business) => business.id === row.businessId)
+        state.applications = state.applications.filter(belongs)
+        state.numbers = state.numbers.filter(belongs)
       }
     },
     verificationEvent: (id, status) => {

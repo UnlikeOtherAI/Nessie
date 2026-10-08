@@ -35,8 +35,9 @@ export const ApplicationRequirements = ({ application, business, onSaved }: {
           kind={requirement.key} label={requirement.label} required={requirement.required}
           value={documents.find((id) => business.documents.some((document) =>
             document.id === id && document.kind === requirement.key)) ?? ''}
-          onChange={(selectedId) => setDocuments((current) => [...current.filter((id) => !business.documents.some((document) =>
-            document.id === id && document.kind === requirement.key)), selectedId].filter(Boolean))}
+          onChange={(selectedId) => setDocuments((current) => [...current.filter((id) =>
+            !business.documents.some((document) => document.id === id && document.kind === requirement.key)),
+          selectedId].filter(Boolean))}
         /> : requirement.type === 'select' ? <Select required={requirement.required}
           value={fields[requirement.key] ?? ''}
           onChange={(event) => setFields({ ...fields, [requirement.key]: event.target.value })}>
