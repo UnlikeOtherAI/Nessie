@@ -95,12 +95,16 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(fixture.transport.requests.filter((row) => row.method === 'POST'
       && row.path.endsWith('/EndUsers')).length, 1, 'Lost response must not create another legal end user')
     assert.equal((await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })).status, 'pending')
-    const directory = SmsDirectorySchema.parse((await fixture.app.inject({ url: '/api/sms/directory', headers })).json().data)
+    const directory = SmsDirectorySchema.parse((await fixture.app.inject({ url: '/api/sms/directory', headers }))
+      .json().data)
     const publicBusiness = directory.businesses.find((row) => row.id === application.businessId)!
-    assert.deepEqual(publicBusiness.documents.find((row) => row.id === document.json().data.id)?.attributes.address_sids,
+    const publicDocument = publicBusiness.documents.find((row) => row.id === document.json().data.id)
+    assert.deepEqual(publicDocument?.attributes.address_sids,
       [address.json().data.id], 'Public evidence references the same-business local address')
     assert.ok(publicBusiness.addresses.some((row) => row.id === address.json().data.id))
-    const storedDocument = await fixture.prisma.smsDocument.findUniqueOrThrow({ where: { id: document.json().data.id } })
+    const storedDocument = await fixture.prisma.smsDocument.findUniqueOrThrow({
+      where: { id: document.json().data.id },
+    })
     const storedAddress = await fixture.prisma.smsAddress.findUniqueOrThrow({ where: { id: address.json().data.id } })
     assert.deepEqual((storedDocument.attributes as Record<string, unknown>).address_sids, [storedAddress.providerSid],
       'Provider attributes remain unchanged in durable storage')
