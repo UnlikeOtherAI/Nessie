@@ -44,7 +44,8 @@ for (const scenario of ['hold_only', 'grant_only', 'retirement_wins', 'membershi
             }
             if (scenario === 'membership_revoked') {
               await f.prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: user.id } })
-              await f.prisma.organizationMember.deleteMany({ where: { organizationId: f.organizationId, userId: user.id } })
+              await f.prisma.organizationMember.update({ where: { organizationId_userId: {
+                organizationId: f.organizationId, userId: user.id } }, data: { deactivatedAt: new Date() } })
             }
             return { id: key, number_id: resource, allocation_id: captured,
               delegate_id: agentDelegate, max_segments: 49, state: 'active' }
