@@ -346,11 +346,14 @@ export const applyInboundItem = async (
         base.status = status
       }
       await tx.task.update({ where: { id }, data: base })
-      await applyTicketWorkAssignment(tx, {
-        taskId: id, assigneeAgentId: item.archived || (existing?.localAgentAssignment && !localAgentAssignment)
-          ? null : base.assigneeAgentId,
-        by: `source:${source.id}`,
-      })
+      if (item.archived || existing?.remoteAssigneeExternalId !== (item.assignee?.externalUserId ?? null)
+        || previous?.assigneeAgentId !== base.assigneeAgentId || previous?.assigneeUserId !== base.assigneeUserId) {
+        await applyTicketWorkAssignment(tx, {
+          taskId: id, assigneeAgentId: item.archived || (existing?.localAgentAssignment && !localAgentAssignment)
+            ? null : base.assigneeAgentId,
+          by: `source:${source.id}`,
+        })
+      }
       // A queued ticket's new priority re-sorts the machine queue it waits in.
       if (base.priority !== undefined && previous && previous.priority !== base.priority) {
         await renumberTicketWorkQueuesForTaskInTransaction(tx, id)
