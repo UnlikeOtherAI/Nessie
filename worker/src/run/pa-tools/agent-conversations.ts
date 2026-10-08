@@ -99,8 +99,9 @@ export const runAgentConversationsListTool = async (
         ? [formatSection(`Conversations with ${target.name} (${lines.length})`, lines),
         `nextCursor=${page.meta.nextCursor ?? 'none'}`,
         ...[privateHint, searchHint].filter((value): value is string => value !== null)].join('\n')
-      : [`You cannot see any conversation with "${target.name}" yet.`,
-        ...(searchHint ? [searchHint] : [])].join('\n'),
+      : searchHint
+        ? ['No matching public conversations.', searchHint].join('\n')
+        : `You cannot see any conversation with "${target.name}" yet.`,
     toolName: 'agent_conversations_list',
   }
 }
