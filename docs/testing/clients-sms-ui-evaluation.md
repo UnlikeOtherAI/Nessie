@@ -711,3 +711,10 @@ Expired approvals remain read-only. The UI explicitly identifies the unsupported
 renewal step and offers a provider status refresh; it never calls an expired
 approval pending or presents a form the API cannot save. Automated renewal and
 bundle replacement remain outside the currently verified provider capability.
+
+`test:e2e:clients-sms-production` exercises ordinary Vite rendering against the
+actual authenticated API fixture (`api/test/sms-api-fixture.ts --serve`). It
+requires matching fixed worktree ports and no `VITE_SMS_UI_REVIEW` flag. Ephemeral
+fixture tokens are read from an external local metadata file, never printed or
+committed. Browser responses are not intercepted; only the server-side Twilio
+transport is simulated. Its result records are distinct from the mock evaluation.
