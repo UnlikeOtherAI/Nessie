@@ -142,10 +142,13 @@ Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/n
 
 ## Monthly charge notice and pricing lookup
 
-The wizard states that each number is charged separately every month. The agreed
+The wizard states only that each number is charged separately every month, with
+SMS usage additional. It displays final customer prices. **The calculation below
+is an internal commercial rule, never customer-facing copy or API fields.** The
 Nessie customer price is Twilio's monthly number cost plus **EUR 3 per number**;
 individual SMS charges are Twilio's corresponding cost **multiplied by 1.15**.
 The fixed EUR 3 does not apply to messages, and the 15% does not apply to rental.
+Provider cost and markup stay on the server; the browser receives final quotes.
 Sample quotes use illustrative EUR costs of 2.50/month and 0.04/segment, yielding
 5.50/month and 0.046/segment. They are not authenticated Twilio prices.
 This UI change contains only the notice and sample quote; tariff administration

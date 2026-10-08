@@ -243,5 +243,5 @@
   "next": "Next",
   "done": "Done",
   "applicationSubmitted": "Application submitted",
-  "individualNumberCharge": "Each number is charged separately: Twilio’s monthly number cost + €3 per month. SMS usage is additional, at Twilio’s rate + 15%."
+  "individualNumberCharge": "Each phone number is charged separately every month. SMS usage is additional."
 }
