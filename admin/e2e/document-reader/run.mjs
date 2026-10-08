@@ -29,6 +29,9 @@ try {
     const path = `${base}/items/${folderId}/${nestedId}`
     const current = page.locator('[data-phone-navigation-layer="current"]')
     try {
+      await page.goto(`${ADMIN_URL}${base}?pageId=${reportId}&view=tree`, { timeout: 120_000 })
+      await current.getByTestId('research-report-reader').getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await page.waitForURL(`**${path}/${reportId}?*`)
       await page.goto(`${ADMIN_URL}${base}?view=tree`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
       await current.locator(`[data-finder-row="${folderId}"]`).first().click()
       await page.waitForURL(`**/items/${folderId}?*`)
@@ -75,9 +78,6 @@ try {
       await page.goto(`${ADMIN_URL}${path}/${htmlId}?view=tree`)
       await current.getByRole('heading', { name: 'Rich text section' }).waitFor()
       assert.equal(await current.getByTestId('research-report-reader').count(), 0)
-      await page.goto(`${ADMIN_URL}${base}?pageId=${reportId}&view=tree`)
-      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
-      await page.waitForURL(`**${path}/${reportId}?*`)
       await page.goto(`${ADMIN_URL}${base}?folder=${nestedId}&view=tree`)
       await page.waitForURL(`**${path}?*`)
       await current.locator(`[data-finder-row="${reportId}"]`).first().waitFor()
@@ -117,6 +117,12 @@ try {
       console.error(await page.locator('button:visible').evaluateAll((buttons) => buttons.map((button) => ({
         name: button.getAttribute('aria-label') ?? button.textContent?.trim(),
         action: button.getAttribute('data-page-header-action'),
+      }))))
+      console.error(await page.locator('[data-phone-navigation-route]').evaluateAll((layers) => layers.map((layer) => ({
+        route: layer.getAttribute('data-phone-navigation-route'),
+        path: layer.getAttribute('data-phone-navigation-pathname'),
+        state: layer.getAttribute('data-phone-navigation-layer'),
+        headings: [...layer.querySelectorAll('h1,h2')].map((heading) => heading.textContent),
       }))))
       console.error({ errors, consoleErrors, unhandled: fixture.unhandled, url: page.url() })
       throw error
