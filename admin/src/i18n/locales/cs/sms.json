@@ -320,7 +320,7 @@
       "payment_pending": "Platba se zpracovává. Za chvíli zkontrolujte stav; další platba není potřeba.",
       "paid": "Platba byla potvrzena. Pokračujte a přidejte vybrané číslo.",
       "active": "Měsíční platba je aktivní. Čekáme na potvrzení nastavení čísla.",
-      "ending": "Zrušení se zpracovává.",
+      "ending": "Zrušení se zpracovává. Případná platba nebo potřebné vrácení peněz se stále ověřuje.",
       "ended": "Měsíční platba byla ukončena.",
       "recovery_required": "U tohoto čísla je potřeba vyřešit fakturaci. Před další platbou zkontrolujte stav.",
       "refund_required": "Vybrané číslo se nepodařilo přidat. Před dalším pokusem musí být potvrzeno zrušení nebo vrácení platby.",
@@ -334,7 +334,8 @@
     "cancel": "Zrušit žádost o číslo",
     "cancelConfirm": "Zrušit tuto žádost o číslo? Jiné číslo můžete vybrat po potvrzení zrušení a případného vrácení platby.",
     "cancelledTitle": "Žádost o číslo zrušena",
-    "cancellingTitle": "Rušíme vaši žádost"
+    "cancellingTitle": "Rušíme vaši žádost",
+    "cancelExplanation": "Zrušením zastavíte přidání tohoto čísla. Než si vyberete jiné číslo, musí být potvrzena případná platba nebo potřebné vrácení peněz."
   },
   "prepaid": {
     "agentConsent": "Uložením povolíte tomuto agentovi používat předplacené kredity týmu pro odchozí zprávy z tohoto čísla.",

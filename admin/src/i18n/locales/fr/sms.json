@@ -320,7 +320,7 @@
       "payment_pending": "Votre paiement est en cours de traitement. Vérifiez à nouveau dans un instant ; aucun autre paiement n’est nécessaire.",
       "paid": "Paiement confirmé. Continuez pour ajouter le numéro choisi.",
       "active": "Le paiement mensuel est actif. La configuration du numéro est en cours de confirmation.",
-      "ending": "L’annulation est en cours de traitement.",
+      "ending": "L’annulation est en cours. Tout paiement ou remboursement nécessaire est encore en cours de vérification.",
       "ended": "Le paiement mensuel a pris fin.",
       "recovery_required": "Ce numéro nécessite une assistance pour la facturation. Vérifiez son statut avant de payer à nouveau.",
       "refund_required": "Le numéro choisi n’a pas pu être ajouté. L’annulation ou le remboursement doit être confirmé avant une nouvelle tentative.",
@@ -334,7 +334,8 @@
     "cancel": "Annuler la demande de numéro",
     "cancelConfirm": "Annuler cette demande de numéro ? Vous pourrez choisir un autre numéro après confirmation de l’annulation et de tout remboursement nécessaire.",
     "cancelledTitle": "Demande de numéro annulée",
-    "cancellingTitle": "Annulation de votre demande"
+    "cancellingTitle": "Annulation de votre demande",
+    "cancelExplanation": "L’annulation empêche l’ajout de ce numéro. Tout paiement ou remboursement nécessaire doit être confirmé avant de pouvoir choisir un autre numéro."
   },
   "prepaid": {
     "agentConsent": "En enregistrant, vous autorisez cet agent à utiliser les crédits prépayés de l’équipe pour les SMS envoyés depuis ce numéro.",

@@ -320,7 +320,7 @@
       "payment_pending": "Ihre Zahlung wird verarbeitet. Prüfen Sie den Status in Kürze erneut; eine weitere Zahlung ist nicht nötig.",
       "paid": "Zahlung bestätigt. Fahren Sie fort, um die gewählte Nummer hinzuzufügen.",
       "active": "Die monatliche Zahlung ist aktiv. Die Einrichtung der Nummer wird bestätigt.",
-      "ending": "Die Kündigung wird verarbeitet.",
+      "ending": "Die Stornierung wird bearbeitet. Eine etwaige Zahlung oder erforderliche Rückerstattung wird noch geprüft.",
       "ended": "Die monatliche Zahlung wurde beendet.",
       "recovery_required": "Für diese Nummer ist Hilfe bei der Abrechnung nötig. Prüfen Sie den Status, bevor Sie erneut bezahlen.",
       "refund_required": "Die gewählte Nummer konnte nicht hinzugefügt werden. Vor einem weiteren Versuch muss die Kündigung oder Rückerstattung bestätigt werden.",
@@ -334,7 +334,8 @@
     "cancel": "Nummernanfrage stornieren",
     "cancelConfirm": "Diese Nummernanfrage stornieren? Sobald die Stornierung und eine gegebenenfalls erforderliche Erstattung bestätigt sind, können Sie eine andere Nummer wählen.",
     "cancelledTitle": "Nummernanfrage storniert",
-    "cancellingTitle": "Ihre Anfrage wird storniert"
+    "cancellingTitle": "Ihre Anfrage wird storniert",
+    "cancelExplanation": "Mit dem Abbrechen wird diese Nummer nicht hinzugefügt. Bevor Sie eine andere Nummer wählen können, muss eine etwaige Zahlung oder erforderliche Rückerstattung bestätigt werden."
   },
   "prepaid": {
     "agentConsent": "Mit dem Speichern erlauben Sie diesem Agenten, das Prepaid-Guthaben des Teams für ausgehende SMS von dieser Nummer zu verwenden.",

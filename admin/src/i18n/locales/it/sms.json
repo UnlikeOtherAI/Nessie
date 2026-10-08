@@ -320,7 +320,7 @@
       "payment_pending": "Il pagamento è in elaborazione. Controlla di nuovo tra poco; non occorre un altro pagamento.",
       "paid": "Pagamento confermato. Continua per aggiungere il numero scelto.",
       "active": "Il pagamento mensile è attivo. La configurazione del numero è in fase di conferma.",
-      "ending": "L’annullamento è in elaborazione.",
+      "ending": "L’annullamento è in corso. Eventuali pagamenti o rimborsi necessari sono ancora in fase di verifica.",
       "ended": "Il pagamento mensile è terminato.",
       "recovery_required": "Questo numero richiede assistenza per la fatturazione. Controlla lo stato prima di pagare di nuovo.",
       "refund_required": "Non è stato possibile aggiungere il numero scelto. L’annullamento o il rimborso deve essere confermato prima di riprovare.",
@@ -334,7 +334,8 @@
     "cancel": "Annulla richiesta del numero",
     "cancelConfirm": "Annullare questa richiesta del numero? Potrai scegliere un altro numero dopo la conferma dell’annullamento e di eventuali rimborsi necessari.",
     "cancelledTitle": "Richiesta del numero annullata",
-    "cancellingTitle": "Annullamento della richiesta"
+    "cancellingTitle": "Annullamento della richiesta",
+    "cancelExplanation": "L’annullamento interrompe l’aggiunta di questo numero. Eventuali pagamenti o rimborsi necessari devono essere confermati prima di scegliere un altro numero."
   },
   "prepaid": {
     "agentConsent": "Salvando, autorizzi questo agente a usare i crediti prepagati del team per i messaggi in uscita da questo numero.",
