@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { type NormalisedItem } from '@nessie/board-sources'
@@ -11,7 +11,20 @@ import { assignProjectTask } from '../src/project-task-assignment.js'
 import { removeInboundItems } from '../src/board-source-remove.js'
 import { reprojectIdentityLinks } from '../src/board-source-identity.js'
 
-const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+const runDatabaseTest = (name: string, run: (context: TestContext) => Promise<void>) =>
+  (process.env.DATABASE_URL ? test : test.skip)(name, async (context) => {
+    // The full package suite shares a process. UOA fixtures configure hosted
+    // identity at import time; these fixtures deliberately model a local install.
+    const uoa = { config: process.env.UOA_CONFIG_URL, domain: process.env.UOA_DOMAIN }
+    delete process.env.UOA_CONFIG_URL
+    delete process.env.UOA_DOMAIN
+    try {
+      await run(context)
+    } finally {
+      if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
+      if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
+    }
+  })
 
 const item = (over: Partial<NormalisedItem> = {}): NormalisedItem => ({
   externalId: 'linear-issue-1',
