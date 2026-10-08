@@ -12,7 +12,7 @@ const Bundle = z.object({
   sid: smsSid('BU'), account_sid: smsSid('AC'), regulation_sid: smsSid('RN'),
   status: z.enum(['draft', 'pending-review', 'in-review', 'twilio-rejected',
     'twilio-approved', 'provisionally-approved']),
-  valid_until: z.string().nullable(),
+  valid_until: z.string().refine((value) => Number.isFinite(Date.parse(value))).nullable(),
 })
 export type SmsRegulation = z.infer<typeof Regulation>
 export type SmsProviderBundle = z.infer<typeof Bundle>
@@ -24,6 +24,7 @@ export const smsRegulations = async (context: SmsProviderContext, country: strin
     .parse(await smsProviderRequest(context, 'numbers', `${root}/Regulations?${query}`))
   // More than one page is ambiguous; do not infer that a missing regulation means no bundle.
   if (response.meta.next_page_url) throw new SmsProviderError('REGULATIONS_INCOMPLETE')
+  if (response.results.some((item) => item.iso_country !== country)) throw new SmsProviderError('REGULATION_COUNTRY_MISMATCH')
   return response.results
 }
 
@@ -73,8 +74,11 @@ export const smsEvaluateBundle = async (context: SmsProviderContext, bundleSid: 
       { method: 'POST' }),
   )
 
-export const smsReadBundle = async (context: SmsProviderContext, bundleSid: string): Promise<SmsProviderBundle> =>
-  Bundle.parse(await smsProviderRequest(context, 'numbers', `${root}/Bundles/${smsSid('BU').parse(bundleSid)}`))
+export const smsReadBundle = async (context: SmsProviderContext, bundleSid: string): Promise<SmsProviderBundle> => {
+  const result = Bundle.parse(await smsProviderRequest(context, 'numbers', `${root}/Bundles/${smsSid('BU').parse(bundleSid)}`))
+  if (result.sid !== bundleSid || result.account_sid !== context.config.accountSid) throw new SmsProviderError('RECEIPT_MISMATCH')
+  return result
+}
 
 export const smsSubmitBundle = async (context: SmsProviderContext, bundleSid: string): Promise<SmsProviderBundle> =>
   parseSmsMutation(Bundle, await smsProviderRequest(context, 'numbers', `${root}/Bundles/${smsSid('BU').parse(bundleSid)}`, {

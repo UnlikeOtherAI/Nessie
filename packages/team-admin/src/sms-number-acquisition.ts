@@ -80,6 +80,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
       return { ...existing, execute: false }
     }
     const current = await ownSmsApplication(tx, actor, input.applicationId)
+    if (new Date(quote.expiresAt) <= (deps.now?.() ?? new Date())) throw new SmsDomainError('QUOTE_CHANGED')
     if (current.revision !== application.revision) throw new SmsDomainError('APPLICATION_CHANGED')
     const inUse = await tx.smsNumber.findFirst({ where: {
       accountSid: deps.provider.config.accountSid, number: input.number, status: { notIn: ['released', 'unacquired'] },
