@@ -19,6 +19,7 @@ export const SmsDocumentFieldSchema = z.object({
 })
 export const SmsDocumentTypeSchema = z.object({
   value: z.string(), label: z.string(), fields: z.array(SmsDocumentFieldSchema),
+  fileRequirement: z.enum(['required', 'optional', 'unknown']).default('unknown'),
 })
 export const SmsRequirementSchema = z.object({
   key: z.string(), label: z.string(), required: z.boolean(), type: z.enum(['text', 'email', 'document', 'select']),
@@ -30,6 +31,7 @@ export const SmsRequirementSchema = z.object({
 export const SmsDocumentSchema = z.object({
   id: Id, kind: z.string(), name: z.string(), status: z.enum(['ready', 'expired', 'rejected']),
   uploadedAt: Timestamp, reason: z.string().nullable(), attributes: z.record(z.unknown()),
+  hasFile: z.boolean().default(false),
 })
 export const SmsAddressSchema = z.object({
   id: Id, customerName: z.string(), street: z.string(), city: z.string(), region: z.string(),
@@ -57,6 +59,8 @@ export const SmsApplicationSchema = z.object({
   id: Id, revision: z.number().int(), businessId: Id, country: Country,
   status: z.enum(['draft', 'pending', 'reviewing', 'rejected', 'provisional', 'approved', 'expired']),
   fields: z.record(z.string()), documentIds: z.array(Id), requirements: z.array(SmsRequirementSchema),
+  contactEmail: z.string().email().nullable().default(null),
+  operation: z.object({ id: Id, kind: z.string(), state: z.string() }).nullable().default(null),
   issues: z.array(z.object({ key: z.string(), message: z.string() })),
   submittedAt: Timestamp.nullable(), updatedAt: Timestamp, validUntil: Timestamp.nullable(),
   numberId: Id.nullable(), verification: SmsVerificationSchema,

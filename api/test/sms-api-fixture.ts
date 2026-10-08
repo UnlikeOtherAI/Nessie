@@ -25,6 +25,10 @@ export const createSmsApiFixture = async () => {
     { teamId: team.id, userId: owner.id, role: 'admin' }, { teamId: team.id, userId: member.id, role: 'member' },
   ] })
   const transport = smsProviderFixture()
+  const agents = await Promise.all(['Customer assistant', 'Backup assistant'].map((name) => prisma.agent.create({
+    data: { organizationId: organization.id, teamId: team.id, ownerUserId: owner.id,
+      visibility: 'team', name, agentKind: 'shared' },
+  })))
   const business = await prisma.smsBusiness.create({ data: { organizationId: organization.id,
     details: { business_name: 'Fixture company' } } })
   const application = await prisma.smsApplication.create({ data: { businessId: business.id, country: 'GB',
@@ -47,6 +51,8 @@ export const createSmsApiFixture = async () => {
     noBundleRequired: async () => false, publicInboundUrl: 'https://sms-api.example.test/api/comms/webhooks/sms/inbound',
     publicStatusUrl: 'https://sms-api.example.test/api/comms/webhooks/sms/status',
     publicRegulatoryUrl: 'https://sms-api.example.test/api/comms/webhooks/sms/regulatory' }
+  transport.seedNumber(number.providerSid!, number.number,
+    `${smsRuntime.publicInboundUrl}?allocation=${allocation.id}`)
   const built = await buildApp({ serverContext: context, smsRuntime })
   const close = async () => {
     await built.app.close()
@@ -60,18 +66,20 @@ export const createSmsApiFixture = async () => {
     await prisma.smsDocument.deleteMany({ where: { business: { organizationId: organization.id } } })
     const files = createFileService({ prisma, storage: getStorage(context.config.storage),
       maxUploadBytes: context.config.storage.maxUploadBytes })
-    for (const document of attachments) await files.delete(document.attachmentId, organization.id,
-      { organizationId: organization.id, actorId: owner.id })
+    for (const document of attachments) if (document.attachmentId) await files.delete(document.attachmentId,
+      organization.id, { organizationId: organization.id, actorId: owner.id })
     await prisma.smsApplication.deleteMany({ where: { business: { organizationId: organization.id } } })
     await prisma.smsAddress.deleteMany({ where: { business: { organizationId: organization.id } } })
     await prisma.smsBusiness.deleteMany({ where: { organizationId: organization.id } })
+    await prisma.agentBinding.deleteMany({ where: { agentId: { in: agents.map((agent) => agent.id) } } })
+    await prisma.agent.deleteMany({ where: { id: { in: agents.map((agent) => agent.id) } } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.deleteMany({ where: { id: { in: [owner.id, member.id] } } })
     await prisma.$disconnect()
   }
   return { ...built, context, prisma, organization, project, team, owner, member, application, number,
     allocation, transport,
-    ownerToken: ownerSession.token, memberToken: memberSession.token, close }
+    ownerToken: ownerSession.token, memberToken: memberSession.token, agents, close }
 }
 
 if (process.argv.includes('--serve')) {
@@ -83,6 +91,7 @@ if (process.argv.includes('--serve')) {
   await mkdir(artifactRoot, { recursive: true })
   await writeFile(join(artifactRoot, 'api-fixture.json'), JSON.stringify({ port,
     organizationId: fixture.organization.id, teamId: fixture.team.id, applicationId: fixture.application.id,
+    numberId: fixture.number.id, agentIds: fixture.agents.map((agent) => agent.id),
     ownerToken: fixture.ownerToken, memberToken: fixture.memberToken }))
   console.log(`SMS real API fixture healthy at http://127.0.0.1:${port}; auth metadata saved outside checkout`)
   const stop = async () => { await fixture.close(); process.exit(0) }

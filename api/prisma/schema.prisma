@@ -11855,6 +11855,7 @@ model SmsApplication {
   regulationSid String? @map("regulation_sid")
   bundleSid String? @unique @map("bundle_sid")
   endUserSid String? @map("end_user_sid")
+  contactEmail String? @map("contact_email")
   requirements Json
   fields Json
   documentIds String[] @default([]) @map("document_ids") @db.Uuid
@@ -11880,12 +11881,12 @@ model SmsDocument {
   contentType String @map("content_type")
   byteSize Int @map("byte_size")
   digest String
-  attachmentId String @map("attachment_id") @db.Uuid
+  attachmentId String? @map("attachment_id") @db.Uuid
   attributes Json
   status String @default("ready")
   uploadedAt DateTime @default(now()) @map("uploaded_at")
   business SmsBusiness @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict)
+  attachment Attachment? @relation(fields: [attachmentId], references: [id], onDelete: Restrict)
   @@index([attachmentId])
   @@index([businessId, kind])
   @@map("sms_documents")

@@ -42,8 +42,8 @@ test('routing resumes lost service receipt and definite membership failure witho
     }
     throw new Error(`Unexpected injected provider resource: ${path}`)
   }
-  await assert.rejects(configureSmsNumberRouting(f.deps, f.actor, {
-    numberId: f.number.id, revision: 1, idempotencyKey: randomUUID() }), { code: 'ROUTING_UNCERTAIN' })
+  assert.equal((await configureSmsNumberRouting(f.deps, f.actor, {
+    numberId: f.number.id, revision: 1, idempotencyKey: randomUUID() })).state, 'uncertain')
   const operation = await f.prisma.smsOperation.findFirstOrThrow({ where: { numberId: f.number.id, kind: 'routing' } })
   await assert.rejects(resumeSmsNumberRouting(f.deps, f.actor, operation.id), { code: 'TWILIO_20001' })
   assert.equal((await resumeSmsNumberRouting(f.deps, f.actor, operation.id)).state, 'succeeded')
