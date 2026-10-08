@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
+import { TicketChangedStoredConfigSchema, statusToCategory } from '@nessie/schemas'
 
 import { resolveProjectTaskDetailPlacement } from './board-placement.js'
 
@@ -50,7 +50,7 @@ export const lockTicketColumn = async (
     where: { id: taskId },
     select: { id: true, projectId: true, boardId: true, status: true, archivedAt: true },
   })
-  if (!task) return null
+  if (!task || task.archivedAt || !statusToCategory(task.status)) return null
   return (await resolveProjectTaskDetailPlacement(tx, task))?.columnId ?? null
 }
 
@@ -72,7 +72,7 @@ export const ticketInWorkFlow = async (
     where: { id: input.taskId },
     select: { id: true, projectId: true, boardId: true, status: true, archivedAt: true },
   })
-  if (!task || task.archivedAt) return false
+  if (!task || task.archivedAt || !statusToCategory(task.status)) return false
   const placement = await resolveProjectTaskDetailPlacement(prisma, task)
   if (!placement?.columnId || placement.boardId !== input.boardId) return false
   const column = await prisma.boardColumn.findFirst({
