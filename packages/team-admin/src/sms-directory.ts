@@ -66,11 +66,19 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       registration: details.registration ?? details.business_registration_number ?? '',
       address: details.address ?? '', city: details.city ?? '', postalCode: details.postalCode ?? details.postal_code ?? '',
       website: details.website ?? '', representative: details.representative ?? '', email: details.email ?? '',
-      archived: business.archived, documents: business.documents.map((document) => ({
+      archived: business.archived, documents: business.documents.map((document) => {
+        const attributes = z.record(z.unknown()).parse(document.attributes)
+        if (Array.isArray(attributes.address_sids)) {
+          attributes.address_sids = attributes.address_sids.flatMap((sid) => {
+            const address = business.addresses.find((entry) => entry.providerSid === sid)
+            return address ? [address.id] : []
+          })
+        }
+        return {
         id: document.id, name: document.name, kind: document.kind, status: document.status,
-        uploadedAt: document.uploadedAt.toISOString(), reason: null, attributes: document.attributes,
+        uploadedAt: document.uploadedAt.toISOString(), reason: null, attributes,
         hasFile: document.attachmentId !== null,
-      })), addresses: business.addresses.map((address) => ({
+      } }), addresses: business.addresses.map((address) => ({
         ...strings.parse(address.details), id: address.id, state: address.state, operationId: address.operationId,
       })),
     })
