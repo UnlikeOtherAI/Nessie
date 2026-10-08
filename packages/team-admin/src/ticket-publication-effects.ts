@@ -5,11 +5,12 @@ import { z } from 'zod'
 import { loadTicketPublicationApproval } from './ticket-publication-approval.js'
 import { assertConsumedTicketPublication, type TicketPublicationReceipt } from './ticket-publication-receipt.js'
 import { ticketPublicationRefused } from './ticket-publication-content.js'
+import { ticketPublicationProviderBody } from './ticket-publication-render.js'
 
-const Assets = z.array(z.object({ attachmentId: z.string().uuid(), assetUrl: z.string().url() }).strict()).max(6)
-export type TicketPublicationAsset = z.infer<typeof Assets>[number]
+export const TicketPublicationAssetsSchema = z.array(z.object({ attachmentId: z.string().uuid(), assetUrl: z.string().url() }).strict()).max(6)
+export type TicketPublicationAsset = z.infer<typeof TicketPublicationAssetsSchema>[number]
 
-const assetIsPrivateLinear = (value: string): boolean => {
+export const assetIsPrivateLinear = (value: string): boolean => {
   const url = new URL(value)
   return url.protocol === 'https:' && url.hostname === 'uploads.linear.app' && !url.username && !url.password
     && (!url.port || url.port === '443') && !url.search && !url.hash && url.pathname !== '/'
@@ -27,7 +28,7 @@ export const recordTicketPublicationAsset = async (
     where: { id: draft.publicationId, organizationId: draft.organizationId, teamId: draft.teamId },
     select: { uploadedAssets: true },
   })
-  const prior = Assets.parse(row.uploadedAssets)
+  const prior = TicketPublicationAssetsSchema.parse(row.uploadedAssets)
   if (prior.some(file => file.attachmentId === asset.attachmentId)) throw ticketPublicationRefused()
   const changed = await prisma.ticketCommentPublication.updateMany({ where: {
     id: draft.publicationId, organizationId: draft.organizationId, teamId: draft.teamId,
@@ -46,7 +47,7 @@ export const beginTicketPublicationPost = async (
     where: { id: draft.publicationId, organizationId: draft.organizationId, teamId: draft.teamId },
     select: { uploadedAssets: true },
   })
-  const assets = Assets.parse(row.uploadedAssets)
+  const assets = TicketPublicationAssetsSchema.parse(row.uploadedAssets)
   if (assets.length !== draft.files.length || new Set(assets.map(file => file.attachmentId)).size !== assets.length
     || assets.some(file => !draft.files.some(approved => approved.attachmentId === file.attachmentId)
       || !assetIsPrivateLinear(file.assetUrl))) throw ticketPublicationRefused()
@@ -68,10 +69,15 @@ export const finishTicketPublicationPost = async (
   if (draft.agentId !== receipt.agentId || draft.ticketId !== receipt.taskId) throw ticketPublicationRefused()
   if (result.kind === 'confirmed' && (result.comment.issueExternalId !== draft.externalIssueId
     || result.comment.body !== result.expectedBody)) throw ticketPublicationRefused()
+  const assets = TicketPublicationAssetsSchema.parse(row.uploadedAssets)
+  if (result.kind === 'confirmed' && (result.expectedBody !== ticketPublicationProviderBody(draft, assets)
+    || !result.comment.externalId || !Number.isFinite(Date.parse(result.comment.createdAt))
+    || !Number.isFinite(Date.parse(result.comment.updatedAt)))) throw ticketPublicationRefused()
   const confirmed = result.kind === 'confirmed' ? {
-    ...result.comment,
-    // The actual agent remains the author. Provider account profile fields are unnecessary attempt evidence.
-    author: null, authorDisplay: null,
+    externalId: result.comment.externalId, issueExternalId: result.comment.issueExternalId,
+    body: result.comment.body, createdAt: result.comment.createdAt, updatedAt: result.comment.updatedAt,
+    // Minimal immutable provider receipt: no upstream URLs, profiles, headers or credentials.
+    author: null, publicationRunId: receipt.runId,
   } : null
   const changed = await prisma.ticketCommentPublication.updateMany({ where: {
     id: row.id, organizationId: receipt.organizationId, teamId: receipt.teamId,

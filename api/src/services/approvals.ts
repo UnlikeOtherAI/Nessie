@@ -89,6 +89,9 @@ const withTicketPublicationStatus = <T extends { context: Prisma.JsonValue }>(
 ): T => row.ticketCommentPublication?.state === 'unknown' ? {
   ...row, context: { ...(row.context && typeof row.context === 'object' && !Array.isArray(row.context)
     ? row.context : {}), publicationUnconfirmed: true },
+} : ['posted', 'completed'].includes(row.ticketCommentPublication?.state ?? '') ? {
+  ...row, context: { ...(row.context && typeof row.context === 'object' && !Array.isArray(row.context)
+    ? row.context : {}), publicationPosted: true },
 } : row
 
 export const listApprovalRequests = async (
