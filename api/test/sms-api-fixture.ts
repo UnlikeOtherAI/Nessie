@@ -9,7 +9,7 @@ import { issueRefreshToken } from '../src/services/refresh-token-issuance.js'
 import { smsProviderFixture } from './sms-provider-fixture.js'
 import { createFileService, getStorage } from '@nessie/runtime'
 import { resolveCommsSmsRuntime } from '@nessie/team-admin'
-import type { SmsNumberBilling } from '@nessie/team-admin'
+import type { SmsNumberBilling, SmsDomainDeps } from '@nessie/team-admin'
 
 /** Real request admission, session registry, permission predicates, routes and PostgreSQL; injected provider only. */
 export const createSmsApiFixture = async () => {
@@ -96,6 +96,9 @@ export const createSmsApiFixture = async () => {
   return { ...built, context, prisma, organization, project, team, owner, member, application, number,
     allocation, transport,
     ownerToken: ownerSession.token, memberToken: memberSession.token, agents, close,
+    setCancellation: (cancel: NonNullable<SmsDomainDeps['cancelNumberPayment']>) => {
+      smsRuntime.cancelNumberPayment = cancel
+    },
     setBilling: (billing: SmsNumberBilling) => { smsRuntime.billingForActor = async (actor) => {
       if (actor.tenant.organizationId !== organization.id || actor.actor.actorId !== owner.id) {
         throw new Error('Fixture actor mismatch')
