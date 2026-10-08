@@ -281,10 +281,11 @@ export const deliverCreatedMessage = async (
 
   // "Also send to #channel" copy: a normal top-level `message.new` under the
   // copy's own id. It is informational only — no push/orchestration below.
-  if (result.broadcastMessage) {
+  const broadcastMessage = result.broadcastMessage
+  if (broadcastMessage) {
     await announce(() => publishMessageNew(envelopeDeps, {
       channel,
-      message: result.broadcastMessage,
+      message: broadcastMessage,
       threadId: thread.id,
     }))
   }

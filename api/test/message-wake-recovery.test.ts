@@ -55,7 +55,9 @@ const withMessages = async (t: test.TestContext, options: { failPublish?: boolea
     method: 'POST', url: `/api/threads/${seed.threadId}/messages`,
     payload: { clientMessageId: key, content: 'hej, mrkni prosím na ten přehled', ...extras },
   })
-  const messages = (key: string) => prisma.message.findMany({ where: { threadId: seed.threadId, clientMessageId: key } })
+  const messages = (key: string) => prisma.message.findMany({
+    where: { threadId: seed.threadId, clientMessageId: key },
+  })
   const wakes = (messageId: string) => prisma.queueJob.findMany({ where: { idempotencyKey: `orchestrate:${messageId}` } })
   const attachment = (uploaderId = seed.senderId, executorCommandId: string | null = null) =>
     prisma.attachment.create({ data: {
