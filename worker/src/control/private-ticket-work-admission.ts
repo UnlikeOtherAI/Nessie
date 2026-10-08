@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { resolveTaskHomeBoard } from '@nessie/team-admin'
 import { resolvePrivateTicketBoardAuthority } from '@nessie/runtime'
 import type { TicketWorkTrigger } from './ticket-work-seam.js'
 import { TriggerLaunchOriginError } from './trigger-origin.js'
@@ -17,11 +18,12 @@ export const privateTicketWorkTarget = async (
     select: { scopeBoardId: true, scopeProjectId: true, targetChannelId: true },
   })
   const task = live?.scopeBoardId ? await tx.task.findFirst({
-    where: { id: taskId, organizationId: trigger.organizationId, boardId: live.scopeBoardId,
+    where: { id: taskId, organizationId: trigger.organizationId,
       projectId: live.scopeProjectId, archivedAt: null, assigneeAgentId: trigger.agentId },
-    select: { id: true },
+    select: { id: true, boardId: true, projectId: true },
   }) : null
-  const authority = task && live?.scopeBoardId && live.targetChannelId
+  const home = task ? await resolveTaskHomeBoard(tx, task) : null
+  const authority = home?.id === live?.scopeBoardId && task && live?.scopeBoardId && live.targetChannelId
     ? await resolvePrivateTicketBoardAuthority(tx, {
         organizationId: trigger.organizationId, agentId: trigger.agentId,
         boardId: live.scopeBoardId, targetChannelId: live.targetChannelId,
