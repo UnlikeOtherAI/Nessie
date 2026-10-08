@@ -56,6 +56,8 @@ const wizardMove = async (name) => {
   const before = new URL(page.url()).searchParams.get('step')
   await page.getByRole('button', { name, exact: true }).click()
   await page.waitForURL((url) => url.searchParams.get('step') !== before)
+  const step = new URL(page.url()).searchParams.get('step') ?? 'country'
+  await page.locator('[data-sms-wizard-step="' + step + '"]').waitFor()
 }
 const pass = (name) => { results.push(name); console.log('PASS ' + name) }
 const chooseTab = async (label, name) => {
