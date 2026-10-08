@@ -157,6 +157,8 @@ test('prepared canonical reads bind subject, org, team and epoch and remap local
     preparedUoaRead: JSON.parse(JSON.stringify(receipt)) })).kind, 'denied')
   assert.equal((await resolveLiveEntitlements(prisma({ link: { status: 'linked', uoaSub: 'subject-1',
     uoaTokenVersion: 4, activeOrgId: 'uoa-org', activeTeamId: 'changed-binding' } }), input, consume)).kind, 'denied')
+  assert.equal((await resolveLiveEntitlements(prisma(), { ...input, userId: 'other-user' },
+    Object.create(consume))).kind, 'denied')
   assert.equal(calls, 1)
 })
 

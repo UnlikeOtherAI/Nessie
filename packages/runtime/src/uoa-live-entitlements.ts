@@ -223,13 +223,13 @@ const resolveLiveEntitlementsInternal = async (
   if (!identity || !settings) return { kind: 'denied' }
 
   try {
-    const binding = capture || Object.hasOwn(deps, 'preparedUoaRead')
+    const binding = capture || ('preparedUoaRead' in deps)
       ? JSON.stringify(await prisma.productAccountLink.findUnique({ where: {
       organizationId_userId_productSlug: { organizationId: input.organizationId,
         userId: input.userId, productSlug: NESSIE_PRODUCT_SLUG },
     }, select: { status: true, activeOrgId: true, activeTeamId: true, uoaSub: true, uoaTokenVersion: true } })) : ''
     const prepared = deps.preparedUoaRead ? preparedReads.get(deps.preparedUoaRead) : undefined
-    if (Object.hasOwn(deps, 'preparedUoaRead') && (!prepared
+    if (('preparedUoaRead' in deps) && (!prepared
       || prepared.organizationId !== input.organizationId || prepared.userId !== input.userId
       || JSON.stringify(prepared.identity) !== JSON.stringify(identity)
       || prepared.settings !== JSON.stringify(settings) || prepared.binding !== binding)) return { kind: 'denied' }
