@@ -210,7 +210,7 @@ for (const change of ['handoff', 'unassigned', 'archive'] as const) {
     const s = await seed(prisma)
     t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
     const { ctx, taskId } = await mirror(prisma, s)
-    await assignWorker(prisma, s, taskId)
+    assert.ok(!('error' in await assignWorker(prisma, s, taskId)))
     const work = await startWork(prisma, s, taskId)
     await applyInboundItem(prisma, ctx, item({
       assignee: change === 'unassigned' ? null : change === 'handoff'
@@ -233,7 +233,7 @@ runDatabaseTest('clearing local work restores provider owner without writeback o
   const s = await seed(prisma)
   t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
   const { taskId } = await mirror(prisma, s)
-  await assignWorker(prisma, s, taskId)
+  assert.ok(!('error' in await assignWorker(prisma, s, taskId)))
   const work = await startWork(prisma, s, taskId)
   const result = await assignProjectTask(prisma, {
     taskId, organizationId: s.organizationId, actorContext: actor(s), origin: { kind: 'session' },
@@ -308,7 +308,7 @@ runDatabaseTest('clearing local work does not restore a deleted provider-mapped 
   const s = await seed(prisma)
   t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
   const { taskId } = await mirror(prisma, s)
-  await assignWorker(prisma, s, taskId)
+  assert.ok(!('error' in await assignWorker(prisma, s, taskId)))
   const work = await startWork(prisma, s, taskId)
   await prisma.boardSourceIdentityLink.updateMany({ where: { organizationId: s.organizationId }, data: {
     userId: null, agentId: s.agentId,
@@ -337,7 +337,7 @@ runDatabaseTest('assignment failure rolls back local marker, event and work tear
   assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).assigneeUserId, s.userId)
   assert.equal((await prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId } })).localAgentAssignment, false)
   assert.equal(await prisma.taskEvent.count({ where: { taskId } }), eventCount)
-  await assignWorker(prisma, s, taskId)
+  assert.ok(!('error' in await assignWorker(prisma, s, taskId)))
   const work = await startWork(prisma, s, taskId)
   const refused = await assignProjectTask(prisma, {
     taskId, organizationId: s.organizationId, actorContext: actor(s), assigneeUserId: s.userId,
@@ -352,7 +352,7 @@ runDatabaseTest('explicit source removal is scoped and idempotently archives tic
   const s = await seed(prisma)
   t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
   const { taskId } = await mirror(prisma, s)
-  await assignWorker(prisma, s, taskId)
+  assert.ok(!('error' in await assignWorker(prisma, s, taskId)))
   const work = await startWork(prisma, s, taskId)
   const source = { id: s.sourceId, organizationId: s.organizationId,
     projectId: s.projectId, connectionId: s.connectionId }
@@ -378,7 +378,7 @@ runDatabaseTest('a provider handoff revokes local work even when its new state i
   const s = await seed(prisma)
   t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
   const { taskId, ctx } = await mirror(prisma, s)
-  await assignWorker(prisma, s, taskId)
+  assert.ok(!('error' in await assignWorker(prisma, s, taskId)))
   const work = await startWork(prisma, s, taskId)
   const outcome = await applyInboundItem(prisma, ctx, item({
     stateId: 'unknown-state', assignee: { externalUserId: 'next-owner', displayName: 'Next owner' },
