@@ -55,6 +55,14 @@ copy-only revisions. Focused ESLint and seven-locale translation lint passed
 after the final price changes. Earlier full translation, navigation and Markdown
 gates passed; their latest documentation-only revision is checked separately.
 
+The durable full runner passed all 14 assertion groups at `5001a2885` on Minis,
+including GB/CZ final-price rendering at both widths, strict public inventory
+fields, mobile-only choices and incompatible German evidence refusal. Browser
+runtime errors and provider requests were both zero. Screenshots and the exact
+result are in `C:/Users/ondre/.nessie/testing/sms-country-first/durable-pricing`.
+Focused fixture ESLint, Markdown structure and navigation-surface gates passed
+at the same revision. The mock purchase now retains its own country's quote.
+
 The preceding implementation's PR [#1161](https://github.com/UnlikeOtherAI/Nessie/pull/1161)
 passed all required CI checks. Its recorded evidence was 13 focused SMS groups,
 24 screenshots, 2,363 Admin unit tests, 569 schema tests and focused email/Meta
