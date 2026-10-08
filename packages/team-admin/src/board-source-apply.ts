@@ -137,6 +137,7 @@ export const applyInboundItemInTransaction = async (
   preparedAuthority?: LinearSourceAuthoritySnapshot,
   confirmedOutbound = false,
 ): Promise<ApplyOutcome> => {
+  void prisma // Retained shared writer signature; authority preparation always happens before locks.
   if (!currentSource || currentSource.healthState === 'paused' || currentSource.board?.archivedAt) {
     return { applied: 'paused' }
   }
@@ -155,7 +156,7 @@ export const applyInboundItemInTransaction = async (
   const evidence = config && existing ? readManagedOutcome(existing, currentSource) : null
   const ownEcho = evidence?.fingerprint === fingerprint && existing
     && managedLocalPin(existing) === (evidence.reconciledPin ?? evidence.baselinePin)
-  if (ownEcho && evidence.reconciledPin) return { applied: 'echo', taskId: existing.taskId }
+  if (ownEcho && evidence.reconciledPin && existing) return { applied: 'echo', taskId: existing.taskId }
   if (existing?.managedWriteOutcome && !ownEcho && !confirmedOutbound) {
     await tx.taskExternalLink.update({ where: { id: existing.id }, data: {
       managedWriteOutcome: Prisma.DbNull, updatedAt: existing.updatedAt,
