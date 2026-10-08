@@ -1,0 +1,82 @@
+# Clients SMS Admin: review record
+
+This records the first implementation for UI review, with an isolated HTTP mock
+and normal Admin routing. It is not live Twilio acceptance. The full acceptance
+contract remains [the evaluation](clients-sms-ui-evaluation.md); documented
+provider claims and settings dispositions are in [the provider contract](clients-sms-provider-contract.md).
+
+## Reachable surfaces
+
+| Home | Route | In-context doorway |
+| --- | --- | --- |
+| Organisation legal businesses | `/admin/businesses` | Admin organisation menu; Add business; business row |
+| Legal details, evidence and applications | `/admin/businesses/:businessId` | Business row and its tabs; `/new` creates a business |
+| Organisation number inventory | `/admin/phone-numbers` | Admin organisation menu; number/application rows |
+| Country choice | `/admin/phone-numbers/new` | Add number |
+| Requirements, verification, review and inventory | `/admin/phone-numbers/applications/:applicationId` | Application row or country wizard; `step` persists in URL |
+| Number details, destinations and service settings | `/admin/phone-numbers/:numberId` | Inventory row; `tab` persists in URL |
+| Team assignment | `/admin/teams/:teamId?tab=phoneNumbers` | Existing Team settings Phone numbers tab |
+| Responsible agent | `/admin/teams/:teamId/phone-numbers/:numberId` | Allocated number row; selected team required |
+| Existing Clients inbox | `/comms/inbox` and `/comms/conversations/:id` | Existing account list and conversation rows |
+
+All business/number administration is dev-review gated. Production contains no
+mock API route and no enabled SMS setup doorway. The shared Clients provider
+contract recognises SMS; no SMS delivery worker is enabled by this change.
+
+## First-time review and disposition
+
+An Opus reviewer inspected 17 desktop/phone screenshots from the real Admin on
+Minis. The review was read-only in a dedicated worktree. These findings drove
+changes before the final browser run:
+
+| Finding | Disposition |
+| --- | --- |
+| Ownership/status columns lost on narrow screens | Shared DataTable fixed layout; phone rows retain all decision data; destination controls stay beside their country |
+| QR precedes demo warning and same-device action | Warning moved above instructions and QR; same-device link before QR; scanning explicitly means another device |
+| Expired verification still asks to scan | Expiry-specific instruction and fresh-link action; no scanning instructions until a new inquiry exists |
+| Read-only old conversation is unexplained | Shared Clients composer explains unavailable SMS sending while retaining internal notes |
+| Rejection detached from its field | Provider issue remains visible in summary and is attached to the relevant FormField error |
+| Team/business subject missing | Team number detail identifies business, country and team; existing RecipientBar retained |
+| Generic release confirmation | Number included in dialog title; destructive action labelled Release number; cancellation exercised |
+| Expired document hidden by ready count | Business row shows expired evidence when present; all evidence/statuses remain in Documents |
+| Native upload misaligned | Upload controls form one vertical sequence |
+| Singular segment grammar | Meter uses “Estimated SMS segments: 1”; encoding and pre-Smart-Encoding qualification retained because they affect the estimate |
+| Missing review screenshots | Runner includes organisation allocation, service settings, desktop inventory and phone destinations |
+
+Not adopted: a second card-based mobile table renderer would fork the shared
+DataTable. Germany remains unavailable in the supplied pack rather than claiming
+qualifying German evidence exists. Enabling its application from a document pack
+needs a complete regulation/evidence response from the real adapter. The review
+does not imply that a UK business can never qualify. Exact relative-expiry
+wording, automatic currency formatting and the shell's existing resizing/tab
+behaviour remain follow-up design polish. The existing shared agent picker and
+navigation were retained; no separate picker or cross-section shortcut was added.
+
+## Evidence and acceptance boundary
+
+The headless runner writes its Git revision, explicit PASS/FAIL outcome,
+assertion groups, runtime errors and provider-request count to `results.json`
+beside the screenshots in `~/.nessie/testing/clients-sms-admin` on Minis.
+An interrupted run is FAIL even if earlier assertion groups passed.
+
+The focused groups cover: legal-business creation and reload; metadata-only
+document upload; UK dynamic fields and skipping an unneeded identity step;
+country refusals; purchase from existing approval; team allocation; QR and
+same-device completion, expiry and regeneration; separate pending review;
+rejection correction; team agent setting; provider restrictions; service queue
+validity; existing Clients composer and segment estimate; phone layouts;
+pause/release; reallocation/private history; member refusal and admin parity.
+
+These groups are narrower than the 141 acceptance cases and ten full E2E
+scripts in the evaluation. Original case IDs not independently recorded as
+complete remain **NOT RUN**, even where a focused group exercises part of them.
+The ten full E2E scripts remain **NOT RUN as complete scripts**. In particular,
+purchase-response reconciliation across reload, live document upload/privacy,
+qualifying German evidence, international delivery, provider opt-out/agent
+execution, fee/funding failures, stale concurrent edits, every locale/zoom/theme
+and real auth/webhook enforcement are not certified by this UI review.
+
+Live hosted/embedded identity handoff is **BLOCKED on provider confirmation**;
+owner: the Twilio adapter implementation. The mock QR demonstrates the interface
+only. This boundary is intentional for a review with mock data and must not be
+removed merely because the browser checks pass.
