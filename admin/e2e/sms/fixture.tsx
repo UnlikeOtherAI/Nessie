@@ -39,7 +39,7 @@ const Fixture = () => {
       id: 'sales', header: { label: 'Sales', collapsible: false }, items: { status: 'ready', items: [
         { id: 'inbox', kind: 'row', label: 'Inbox', leading: { icon: 'inbox' }, onSelect: () => go('inbox'),
           selection: ['inbox', 'failed', 'unknown', 'optout'].includes(scenario) ? 'current' : undefined },
-        { id: 'channels', kind: 'row', label: 'Channels', leading: { icon: 'messageSquare' }, onSelect: () => go('channels'),
+        { id: 'channels', kind: 'row', label: 'Channels', leading: { icon: 'message' }, onSelect: () => go('channels'),
           selection: !['inbox', 'failed', 'unknown', 'optout', 'agent'].includes(scenario) ? 'current' : undefined },
         { id: 'agent', kind: 'row', label: 'Scout', onSelect: () => go('agent'), selection: scenario === 'agent' ? 'current' : undefined },
       ] },
