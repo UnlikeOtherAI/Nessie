@@ -28,18 +28,18 @@ dbTest('shared checklist text refuses private conversation sources before any te
     })).outputPreview) as { id: string; steps: Array<{ key: string }> }
     const restricted = { ...clean, consumedSources: privateSources }
     await assert.rejects(runTodoStepUpdateTool(restricted, {
-      todoId: started.id, stepKey: started.steps[0].key, status: 'running', note: 'Private note',
+      todoId: started.id, stepKey: started.steps[0]!.key, status: 'running', note: 'Private note',
     }), /Restricted information cannot be saved/)
     const unchanged = await prisma.agentTodoStep.findFirstOrThrow({ where: { todoId: started.id } })
     assert.equal(unchanged.status, 'pending')
     assert.equal(unchanged.note, null)
 
     await assert.rejects(runTodoStepUpdateTool(restricted, {
-      todoId: started.id, stepKey: started.steps[0].key, status: 'running',
+      todoId: started.id, stepKey: started.steps[0]!.key, status: 'running',
       progress: { done: 1, total: 2 },
     }), /Restricted information cannot be saved/)
     await runTodoStepUpdateTool(restricted, {
-      todoId: started.id, stepKey: started.steps[0].key, status: 'running',
+      todoId: started.id, stepKey: started.steps[0]!.key, status: 'running',
     })
     const structural = await prisma.agentTodoStep.findFirstOrThrow({ where: { todoId: started.id } })
     assert.equal(structural.status, 'running')
