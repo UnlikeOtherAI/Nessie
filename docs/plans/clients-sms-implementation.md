@@ -1,6 +1,6 @@
 # Clients SMS: implementation handoff
 
-Status: Admin and backend integrated; final verification and merge in progress.
+Status: Admin and backend implemented; scoped local verification passed.
 Live purchases and outbound sending await the verified UOA customer quotation,
 rating and destination-admission contract. Tariff administration and payment
 collection remain deferred by the user.

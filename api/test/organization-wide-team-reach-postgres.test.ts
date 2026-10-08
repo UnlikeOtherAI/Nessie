@@ -12,31 +12,31 @@ import { visibleCommsTeamIds } from '../src/services/comms/access.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 /**
- * An organisation-wide team admits every member of its organisation through
- * the `TeamMember` rows they are projected into (docs/standards/team-model.md),
- * so a person standing in one reaches its Clients, shared mailboxes and team
- * browser account like any member — and without the row, nothing.
+ * Bound Clients require canonical UOA org/team bindings and fresh request roles;
+ * projected local membership cannot substitute. Unbound local mailbox/browser
+ * reach continues to use actual local membership (docs/standards/team-model.md).
  */
-dbTest('an organisation-wide team admits its projected members to Clients, mailboxes and browsers', async () => {
+dbTest('bound Clients require live UOA membership while local mailboxes and browsers retain their scope', async () => {
   const prisma = new PrismaClient()
   const person = await prisma.user.create({
     data: { displayName: 'Everyone', email: `org-wide-${randomUUID()}@example.test` },
   })
   const organizations: string[] = []
-  const team = async (organizationId: string, externalOrgId: string | null) => {
+  const team = async (organizationId: string, externalOrgId: string | null, externalTeamId?: string) => {
     const project = await prisma.project.create({ data: { name: 'Everyone', organizationId } })
     return (await prisma.team.create({
-      data: { name: 'Everyone', organizationWide: true, projectId: project.id, ...(externalOrgId ? { externalOrgId } : {}) },
+      data: { name: 'Everyone', organizationWide: true, projectId: project.id,
+        ...(externalOrgId ? { externalOrgId, externalTeamId } : {}) },
     })).id
   }
   try {
-    // A UOA-bound organisation: the person holds no UOA team claim for the
-    // organisation-wide team, only its projected membership row.
+    // A UOA-bound organisation: the projected row alone cannot admit Clients.
     const externalOrgId = `uoa-${randomUUID()}`
     const uoa = await prisma.organization.create({ data: { externalOrgId, name: `uoa ${randomUUID()}` } })
     organizations.push(uoa.id)
     await prisma.organizationMember.create({ data: { organizationId: uoa.id, role: 'member', userId: person.id } })
-    const uoaTeam = await team(uoa.id, externalOrgId)
+    const externalTeamId = randomUUID()
+    const uoaTeam = await team(uoa.id, externalOrgId, externalTeamId)
     const actor = {
       actionContext: { requestId: randomUUID(), uoaTeamRoles: {} },
       actor: { actorId: person.id, actorType: 'user', roles: ['member'] },
@@ -44,7 +44,13 @@ dbTest('an organisation-wide team admits its projected members to Clients, mailb
     } as unknown as AuthorizedActionContext
     assert.deepEqual(await visibleCommsTeamIds(prisma, actor), [], 'no row, no Clients')
     await prisma.teamMember.create({ data: { teamId: uoaTeam, userId: person.id } })
-    assert.deepEqual(await visibleCommsTeamIds(prisma, actor), [uoaTeam], 'the projected row admits')
+    assert.deepEqual(await visibleCommsTeamIds(prisma, actor), [], 'a projected row without live role still refuses')
+    actor.actionContext.uoaTeamRoles = { [externalTeamId]: 'member' }
+    assert.deepEqual(await visibleCommsTeamIds(prisma, actor), [uoaTeam], 'canonical live membership admits')
+    await prisma.teamMember.deleteMany({ where: { teamId: uoaTeam, userId: person.id } })
+    assert.deepEqual(await visibleCommsTeamIds(prisma, actor), [uoaTeam], 'bound access does not need a local copy')
+    actor.actionContext.uoaTeamRoles = {}
+    assert.deepEqual(await visibleCommsTeamIds(prisma, actor), [], 'live revocation refuses again')
 
     // A local organisation: shared mailbox and team browser account.
     const local = await prisma.organization.create({ data: { name: `local ${randomUUID()}` } })

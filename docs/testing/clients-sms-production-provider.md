@@ -13,6 +13,11 @@ enforced across callbacks and concurrent mutations.
 The final Minis gate passed focused ESLint, dedicated-database migrations and
 Prisma generation, 24 domain/provider tests and 39 authenticated API tests with
 zero skips, API/worker typecheck (36 tasks), and worker build (32 tasks).
+The post-integration fixture gate at `d782adc4a` additionally passed all 53 API
+tests and 24 domain tests with zero skips (37 Turbo tasks, 2m13.265s), including
+agent to-do creation, signed/download attachment authorization and canonical
+bound org-wide team reach. Focused ESLint and migration/generation checks passed;
+this fixture correction changes no production permissions or runtime code.
 The real API browser run at integration revision `10afb4456` passed six groups
 at 390/1280 widths, including address/file/contact submission and reload,
 number settings, responsible-agent assignment and member restrictions, with
@@ -295,3 +300,5 @@ Refresh and persisted-operation recovery are parameterless mutation routes: the 
 For browser fixture serving, set NESSIE_ADMIN_ORIGIN to the exact loopback admin port as well as both normal port variables; serving fails before seeding if that explicit origin is absent or mismatched. Send close followed by a newline on fixture stdin for graceful scoped cleanup on Windows SSH; SIGINT/SIGTERM use the same cleanup.
 
 Document input/output address_sids contains only same-business local address UUID references. The directory resolves stored provider AD SIDs into those public references; provider mutation attributes retain their original AD SIDs internally. The actual API test checks public address resolution and unchanged durable provider attributes. Webhook query bindings are explicitly narrowed to strings after strict query validation.
+
+Post-integration CI fixture correction: avatar creation and signed/upload attachment tests now provide the required strict legal-evidence provenance lookup with null results for their non-legal fixtures. Bound org-wide Clients tests use canonical org/team references and fresh UOA membership, explicitly reject local projected membership alone and revocation, and preserve local mailbox/browser assertions. These four suites join the focused API SMS gate; production permissions are unchanged.
