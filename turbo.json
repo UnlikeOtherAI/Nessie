@@ -55,6 +55,16 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false
     },
+    "test:document-links": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
+    "test:sheet-export": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "test:document-recovery": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],
@@ -117,6 +127,11 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:provider-admission": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "lint": {
       "dependsOn": ["^lint"],
       "outputs": []
@@ -161,6 +176,18 @@
       "dependsOn": ["^build"],
       "cache": false,
       "env": ["DATABASE_URL"]
+    },
+    "test:local-memory": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false,
+      "outputs": []
+    },
+    "@nessie/api#test:local-memory": {
+      "dependsOn": ["^build", "@nessie/worker#test:local-memory"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false,
+      "outputs": []
     },
     "test:remember-protocol": {
       "dependsOn": ["^build"],
@@ -220,6 +247,11 @@
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL"]
+    },
+    "test:goal-first-use": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false
     },
     "test:goals": {
       "dependsOn": ["^build"],

@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict'
+import { mkdir, readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+const evidence = resolve(process.env.NESSIE_MEMORY_EVIDENCE ?? 'e2e/screenshots/local-memory')
+await mkdir(evidence, { recursive: true })
+await assertFreshServersAvailable()
+const admin = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  browser = await launchBrowser()
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 } })
+    const page = await context.newPage()
+    page.setDefaultNavigationTimeout(120_000)
+    const settled = () => page.waitForFunction(() =>
+      document.getAnimations().every(animation => animation.playState !== 'running'))
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+    await page.goto(`${ADMIN_URL}/e2e/local-memory/index.html`)
+    await page.getByRole('heading', { name: 'Saved preferences' }).waitFor().catch(async error => {
+      await page.screenshot({ fullPage: true, path: resolve(evidence, `failed-${width}.png`) })
+      console.log(JSON.stringify({ errors, body: await page.locator('body').innerText() }))
+      throw error
+    })
+    await page.getByRole('button', { name: /At most three decisions/ }).click()
+    await page.getByTestId('memory-detail').waitFor()
+    await settled()
+    await page.screenshot({ fullPage: true, path: resolve(evidence, `saved-${width}.png`) })
+    await page.getByRole('button', { name: 'Correct', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Memory text' }).fill('At most two decisions.')
+    await settled()
+    await page.screenshot({ fullPage: true, path: resolve(evidence, `correction-${width}.png`) })
+    await page.getByRole('button', { name: 'Save preference', exact: true }).click()
+    await page.getByText('Your saved preference was updated.').waitFor()
+    await page.getByRole('button', { name: 'Forget', exact: true }).click()
+    await page.getByRole('dialog').waitFor()
+    await settled()
+    await page.screenshot({ fullPage: true, path: resolve(evidence, `forget-confirm-${width}.png`) })
+    await page.getByRole('dialog').getByRole('button', { name: 'Forget', exact: true }).click()
+    await page.waitForFunction(() => window.__localMemoryFixture.forgotten())
+    await page.getByTestId('memory-detail').waitFor({ state: 'detached' })
+    await settled()
+    await page.screenshot({ fullPage: true, path: resolve(evidence, `forgotten-${width}.png`) })
+    const calls = await page.evaluate(() => window.__localMemoryFixture.calls)
+    assert.ok(calls.some(call => call.endsWith('/revisions')))
+    assert.ok(calls.some(call => call.endsWith('/forget')))
+    assert.ok(calls.every(call => !call.includes('/memories?') || call.includes('store=local')))
+    assert.deepEqual(errors, [])
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    await context.close()
+  }
+  for (const locale of ['cs', 'de', 'en-GB', 'en-US', 'es', 'fr', 'it']) {
+    const labels = JSON.parse(await readFile(new URL(`../../src/i18n/locales/${locale}/agents.json`, import.meta.url), 'utf8')).memories
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    const page = await context.newPage()
+    page.setDefaultNavigationTimeout(120_000)
+    await page.goto(`${ADMIN_URL}/e2e/local-memory/index.html?locale=${locale}`)
+    await page.getByRole('heading', { name: labels.savedPreferences, exact: true }).waitFor()
+    await page.getByText(labels.localAvailable, { exact: true }).waitFor()
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), locale)
+    await context.close()
+  }
+  console.log(`Saved preferences disconnected/correct/forget desktop+phone proof passed: ${evidence}`)
+} finally {
+  try { await browser?.close() } finally { await stopProcess(admin) }
+}

@@ -231,6 +231,15 @@ test('callback page posts a fixed message to the configured admin origin', async
   )
 })
 
+test('callback page reports completed sign-in without claiming the MCP probe passed', () => {
+  const page = buildOAuthCallbackPage({ ok: true }, 'https://admin.example.test')
+  assert.ok(page.html.includes('<title>Sign-in finished</title>'))
+  assert.ok(page.html.includes('Sign-in finished ✓'))
+  assert.ok(page.html.includes('Return to Nessie to check whether this app is ready.'))
+  assert.equal(page.html.includes('Your account is linked.'), false)
+  assert.equal(page.html.includes('Connected ✓'), false)
+})
+
 test('callback failure page carries ok:false plus the sanitized RFC 6749 code', async () => {
   const page = buildOAuthCallbackPage(
     { ok: false, error: 'access_denied' },

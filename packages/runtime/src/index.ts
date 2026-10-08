@@ -118,3 +118,7 @@ export * from './capability-purpose.js'
 export * from './private-ticket-work-authority.js'
 
 export * from './markdown-publication.js'
+
+export { liveEntitlementsMatchReader } from './disclosure-viewer.js'
+
+export * from './explicit-personal-thoughts.js'
