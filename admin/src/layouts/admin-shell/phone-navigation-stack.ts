@@ -1,4 +1,5 @@
 import { matchSurface } from '../../navigation/surfaces'
+import { knowledgeDocumentOwnerPath } from '../../navigation/knowledge-document-path'
 import type { NavigationLayout } from '../../navigation/layout'
 import {
   getPhoneNavigationScreen,
@@ -189,7 +190,10 @@ export const advancePhoneNavigationStack = <Payload>(
   }
 
   if (screen.depth === current.depth) {
-    if (current.pathname === nextEntry.pathname) {
+    const documentOwner = knowledgeDocumentOwnerPath(current.pathname)
+    const sameDocumentOwner = documentOwner !== null
+      && documentOwner === knowledgeDocumentOwnerPath(nextEntry.pathname)
+    if (current.pathname === nextEntry.pathname || sameDocumentOwner) {
       // The same route re-rendering (its data settled, a query param
       // changed): refresh the payload in place and keep everything above
       // it. During a Back the outgoing screen *is* the entry above the
@@ -198,6 +202,8 @@ export const advancePhoneNavigationStack = <Payload>(
       // frame (the transition suite's `phone-back` case). Siblings share
       // one layer identity by design, so the route, not the key, says
       // whether this is the same screen.
+      // A Docs item's URL changes the mounted Finder's state. Keep its stage
+      // order; that Finder opens/closes folders and documents through the host.
       const entries = stack.entries.slice()
       entries[routeIndex] = nextEntry
       return { ...stack, entries }

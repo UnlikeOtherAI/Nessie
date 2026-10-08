@@ -254,3 +254,6 @@ Old `?pageId=&spaceId=` and `?folder=` links upgrade to the durable path.
 An in-pane exit to an ancestor replaces the current detail entry, because these
 Finder panes share one registered screen and a cold link has no known folder
 predecessor to pop. Browser Back after closing never reopens the closed document.
+On phones, item-path changes inside the same space, agent home or project space
+retain the Finder's stage order. The routed selection opens and closes those
+stages; changing the owning space or agent releases them as a sibling route.
