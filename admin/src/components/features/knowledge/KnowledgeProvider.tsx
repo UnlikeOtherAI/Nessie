@@ -357,7 +357,7 @@ export const KnowledgeProvider = ({
     selectedRoot: navigation.selectedRoot,
     selectedSpaceId,
     selectedSpace,
-    selectSpace: navigation.selectSpace,
+    selectSpace: documentRoute.selectSpace,
     selectAgentSpace: navigation.selectAgentSpace,
     selectVirtual: navigation.selectVirtual,
     activeProductView,
