@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
-import { knowledgeDocumentPath, readKnowledgeDocumentPath } from '../../../navigation/knowledge-document-path'
+import {
+  isKnowledgeAncestorPath,
+  knowledgeDocumentPath,
+  readKnowledgeDocumentPath,
+} from '../../../navigation/knowledge-document-path'
 import type { KnowledgeNavigation } from './useKnowledgeNavigation'
 
 /** The Finder and the router share one drill path, including its open document. */
@@ -26,14 +30,22 @@ export const useKnowledgeDocumentRoute = (
     const pathname = knowledgeDocumentPath(ownerPath, space, path)
     const search = new URLSearchParams(current.location.search)
     for (const key of ['pageId', 'spaceId', 'folder']) search.delete(key)
-    if (pathname === current.location.pathname && `?${search}` === current.location.search) return
-    void current.navigate({ pathname, search: search.toString() }, { replace })
+    const query = search.toString()
+    if (pathname === current.location.pathname && (query ? `?${query}` : '') === current.location.search) return
+    const currentPath = readKnowledgeDocumentPath(current.location.pathname)
+    // Finder's staged panes share a registry screen, so route Back cannot infer
+    // a folder parent. Closing to an ancestor replaces this detail's entry.
+    // A cold document link also has no known predecessor to pop safely.
+    const backToAncestor = currentPath && space === current.navigation.selectedSpaceId
+      && isKnowledgeAncestorPath(currentPath, path)
+    void current.navigate({ pathname, search: query }, { replace: replace || Boolean(backToAncestor) })
   }, [])
 
   useEffect(() => {
     const legacyFolder = new URLSearchParams(location.search).get('folder')
     const routePath = readKnowledgeDocumentPath(location.pathname) ?? (legacyFolder ? [legacyFolder] : null)
-    if (!routePath || restored.current === location.pathname) return
+    const restorationKey = `${location.pathname}:${legacyFolder ?? ''}`
+    if (!routePath || restored.current === restorationKey) return
     const last = routePath.at(-1)
     const target = pages.find((page) => page.id === last)
     if (!target || target.spaceId !== navigation.selectedSpaceId) return
@@ -47,7 +59,7 @@ export const useKnowledgeDocumentRoute = (
       path.unshift(page.id)
       page = page.parentPageId ? byId.get(page.parentPageId) : undefined
     }
-    restored.current = location.pathname
+    restored.current = restorationKey
     if (target.kind === 'folder') navigation.browseTo(path)
     else navigation.openPagePath(path)
     if (legacyFolder || path.join('/') !== routePath.join('/')) write(path, target.spaceId, true)
@@ -55,10 +67,10 @@ export const useKnowledgeDocumentRoute = (
 
   // Browser Back to the space is a real close, even though the provider lives on.
   useEffect(() => {
-    if (readKnowledgeDocumentPath(location.pathname)) return
+    if (readKnowledgeDocumentPath(location.pathname) || new URLSearchParams(location.search).has('folder')) return
     if (restored.current !== null) live.current.navigation.browseTo([])
     restored.current = null
-  }, [location.pathname])
+  }, [location.pathname, location.search])
 
   const browseTo = useCallback((path: string[]) => {
     live.current.navigation.browseTo(path)
