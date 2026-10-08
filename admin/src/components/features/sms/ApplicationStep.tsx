@@ -1,6 +1,9 @@
 import { smsCountryName } from '../../../facades/sms/display'
+import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Section } from '../../shared/PageBody'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
 import { useSmsAction } from '../../../facades/sms/hooks'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -18,6 +21,10 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
 }) => {
   const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
+  const formId = useId()
+  const [emailInput, setContactEmail] = useState<string>()
+  const contactEmail = emailInput ?? business.email
+  const submission = useRef<{ signature: string; idempotencyKey: string } | null>(null)
   const editable = ['draft', 'rejected', 'expired'].includes(application.status)
   const verified = ['not-required', 'verified'].includes(application.verification.state)
   if (step === 'requirements') return editable
@@ -49,6 +56,18 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     {editable && <>
       <p>{t('reviewExplanation', { business: business.name, country: smsCountryName(application.country, i18n.resolvedLanguage) })}</p>
       <p>{t('newApproval')}</p>
+      <form id={formId} onSubmit={(event) => {
+        event.preventDefault()
+        const signature = JSON.stringify([application.id, application.revision, contactEmail.trim()])
+        if (submission.current?.signature !== signature) submission.current = { signature, idempotencyKey: crypto.randomUUID() }
+        action.mutate({ path: 'applications/' + application.id + '/submit', body: {
+          revision: application.revision, contactEmail: contactEmail.trim(), idempotencyKey: submission.current.idempotencyKey,
+        } })
+      }}>
+        <FormField label={t('applicationContactEmail')} help={t('applicationContactEmailHelp')} required>
+          <Input type="email" required value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} />
+        </FormField>
+      </form>
     </>}
     {application.verification.state !== 'not-required' && <div><SmsStatus status={application.verification.state} /></div>}
     <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
@@ -58,10 +77,9 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
       <p className="mt-1 text-sm">{event.detail}</p><time className="text-xs text-[color:var(--tx2)]">
         {new Date(event.at).toLocaleString()}</time></li>)}</ol>
     <WizardActions onBack={onBack} busy={action.isPending}>
-      {editable ? <button type="button" className="admin-button admin-button-primary"
-        disabled={action.isPending || !verified}
-        onClick={() => action.mutate({ path: 'applications/' + application.id + '/submit',
-          body: { revision: application.revision } })}>{t(smsReviewEnabled ? 'submitApplication' : 'liveSubmitApplication')}</button>
+      {editable ? <button type="submit" form={formId} className="admin-button admin-button-primary"
+        disabled={action.isPending || !verified || !contactEmail.trim()}>
+        {t(smsReviewEnabled ? 'submitApplication' : 'liveSubmitApplication')}</button>
         : application.status === 'approved' ? <button type="button" className="admin-button admin-button-primary"
           onClick={() => onStep('chooseNumber')}>{t('chooseNumber')}</button>
           : <button type="button" className="admin-button admin-button-secondary" disabled={action.isPending}

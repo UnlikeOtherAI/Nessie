@@ -127,6 +127,7 @@ try {
   await ukSaved
   await flowShot('04-business-details')
   await wizardMove('Next')
+  assert.equal(await page.getByLabel('Application contact email', { exact: false }).inputValue(), 'sam@example.com')
   await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
   await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
   await flowShot('04-application-pending')

@@ -1,4 +1,6 @@
 {
+  "applicationContactEmail": "Kontaktní e-mail žádosti",
+  "applicationContactEmailHelp": "Twilio na tuto adresu posílá informace o stavu žádosti.",
   "business": "Firma",
   "phoneNumbers": "Telefonní čísla",
   "number": "Číslo",

@@ -1,4 +1,6 @@
 {
+  "applicationContactEmail": "Application contact email",
+  "applicationContactEmailHelp": "Twilio sends application status updates to this address.",
   "business": "Business",
   "phoneNumbers": "Phone numbers",
   "number": "Number",

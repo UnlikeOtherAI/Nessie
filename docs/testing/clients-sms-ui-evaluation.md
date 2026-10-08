@@ -700,3 +700,9 @@ Country selection now loads the mobile-country catalogue first and verifies only
 the selected country's live requirements before enabling Next. A failed or
 unknown requirements read cannot start the application. This avoids blocking the
 selector on regulatory requests for every country.
+
+The submission review confirms the application contact email required by Twilio
+Bundle creation. It starts from the business contact explicitly provided in the
+application, never the SSO profile, and is editable before submission. The
+submission carries a stable request key so a retry of the same reviewed data
+does not create another application at the provider.

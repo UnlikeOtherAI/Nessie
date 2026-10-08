@@ -1,4 +1,6 @@
 {
+  "applicationContactEmail": "Correo de contacto de la solicitud",
+  "applicationContactEmailHelp": "Twilio envía las actualizaciones del estado de la solicitud a esta dirección.",
   "business": "Empresa",
   "phoneNumbers": "Números de teléfono",
   "number": "Número",
