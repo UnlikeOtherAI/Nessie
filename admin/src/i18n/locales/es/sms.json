@@ -1,4 +1,5 @@
 {
+  "approvalExpired": "Esta aprobación ha caducado. Nessie aún no permite renovarla. Tras completar la renovación con Twilio, compruebe aquí el estado antes de añadir otro número.",
   "applicationContactEmail": "Correo de contacto de la solicitud",
   "applicationContactEmailHelp": "Twilio envía las actualizaciones del estado de la solicitud a esta dirección.",
   "business": "Empresa",

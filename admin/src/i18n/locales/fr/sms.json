@@ -1,4 +1,5 @@
 {
+  "approvalExpired": "Cette approbation a expiré. Son renouvellement n’est pas encore pris en charge dans Nessie. Après le renouvellement auprès de Twilio, vérifiez le statut ici avant d’ajouter un autre numéro.",
   "applicationContactEmail": "E-mail de contact de la demande",
   "applicationContactEmailHelp": "Twilio envoie les mises à jour du statut de la demande à cette adresse.",
   "business": "Entreprise",

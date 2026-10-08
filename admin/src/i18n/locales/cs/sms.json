@@ -1,4 +1,5 @@
 {
+  "approvalExpired": "Platnost schválení vypršela. Nessie zatím nepodporuje jeho obnovení. Po dokončení obnovení u Twilia zde zkontrolujte stav, než přidáte další číslo.",
   "applicationContactEmail": "Kontaktní e-mail žádosti",
   "applicationContactEmailHelp": "Twilio na tuto adresu posílá informace o stavu žádosti.",
   "business": "Firma",

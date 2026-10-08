@@ -25,14 +25,18 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
   const [emailInput, setContactEmail] = useState<string>()
   const contactEmail = emailInput ?? business.email
   const submission = useRef<{ signature: string; idempotencyKey: string } | null>(null)
-  const editable = ['draft', 'rejected', 'expired'].includes(application.status)
+  const editable = ['draft', 'rejected'].includes(application.status)
   const verified = ['not-required', 'verified'].includes(application.verification.state)
+  const statusExplanation = application.status === 'expired' ? 'approvalExpired'
+    : application.status === 'approved' ? 'approvalReady' : 'pendingExplanation'
+  const reviewTitle = application.status === 'expired' ? 'status.expired' : editable ? 'reviewApplication'
+    : application.status === 'approved' ? 'approvalReady' : 'applicationSubmitted'
   if (step === 'requirements') return editable
     ? <ApplicationRequirements key={application.id} application={application} business={business} onBack={onBack}
       onSaved={() => onStep(application.verification.state === 'not-required' ? 'review' : 'verification')} />
     : <Section title={t('submittedDetails')}>
       <div><SmsStatus status={application.status} /></div>
-      <p>{t(application.status === 'approved' ? 'approvalReady' : 'pendingExplanation')}</p>
+      <p>{t(statusExplanation)}</p>
       <dl className="grid gap-3">{application.requirements.filter((requirement) => !requirement.when
         || application.fields[requirement.when.key] === requirement.when.equals).map((requirement) =>
         <div key={requirement.key}><dt className="text-xs text-[color:var(--tx2)]">{requirement.label}</dt>
@@ -51,8 +55,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
       disabled={!verified} onClick={() => onStep('review')}>{t(onBack ? 'next' : 'continue')}</button></WizardActions>
   </>
   if (step !== 'review') return null
-  return <Section title={t(editable ? 'reviewApplication' : application.status === 'approved'
-    ? 'approvalReady' : 'applicationSubmitted')}>
+  return <Section title={t(reviewTitle)}>
     {editable && <>
       <p>{t('reviewExplanation', { business: business.name, country: smsCountryName(application.country, i18n.resolvedLanguage) })}</p>
       <p>{t('newApproval')}</p>
@@ -71,7 +74,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     </>}
     {application.verification.state !== 'not-required' && <div><SmsStatus status={application.verification.state} /></div>}
     <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
-    {!editable && <p role="status">{t(application.status === 'approved' ? 'approvalReady' : 'pendingExplanation')}</p>}
+    {!editable && <p role="status">{t(statusExplanation)}</p>}
     <ol className="grid gap-4">{application.history.map((event, index) => <li key={index}
       className="border-l-2 border-[color:var(--sep)] pl-4"><SmsStatus status={event.status} />
       <p className="mt-1 text-sm">{event.detail}</p><time className="text-xs text-[color:var(--tx2)]">
