@@ -7,11 +7,19 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 // Real approval/card/image components with deterministic HTTP bytes. No backend or provider mutation.
 const screenshots = resolve(REPO_ROOT, 'tmp', 'publication-ui')
-const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMwTT3wHwAEhwJaH2s03gAAAABJRU5ErkJggg==', 'base64')
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   await mkdir(screenshots, { recursive: true })
+  // Seeded content, rendered by the same browser, makes the screenshot preview visible at both widths.
+  const seed = await browser.newPage({ viewport: { width: 640, height: 320 } })
+  await seed.setContent(`<main style="font:20px system-ui;background:#f5f7fb;padding:32px;height:256px">
+    <p style="font-size:14px;color:#566176">Seeded verification screenshot</p>
+    <h1 style="font-size:28px">Login confirmed</h1>
+    <p>The test account can reach its project.</p>
+    <p style="color:#16734a">✓ Signed in</p></main>`)
+  const png = await seed.screenshot({ type: 'png' })
+  await seed.close()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     const page = await context.newPage()
@@ -40,6 +48,8 @@ try {
     assert.match(await page.getByTestId('ticket-publication-body').innerText(), /The login error is fixed/)
     assert.match(await page.getByTestId('ticket-publication-preview').innerText(), /KM-1/)
     assert.equal(await page.locator('[data-testid="ticket-publication-preview"] img').count(), 1)
+    assert.equal(await page.locator('[data-testid="ticket-publication-preview"] img')
+      .evaluate(image => image.naturalWidth), 640)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     await page.screenshot({ path: resolve(screenshots, `approved-draft-${width}.png`) })
     assert.equal((await page.evaluate(() => window.__ticketPublication.posts)).length, 0)
