@@ -229,10 +229,10 @@ export const runKbDocumentComposeTool = async (
     return {
       inputSummary: `spaceId=${spaceId} title=${filename}`,
       outputPreview:
-        `Saved "${filename}" (${markdown.length} characters) to space "${space.name}"`
+        `Saved ${formatNessieResourceLink({ kind: 'document', id: page.id, name: filename, spaceId })} `
+        + `(${markdown.length} characters) to space "${space.name}"`
         + `${stored?.overrideSpaceId ? ' — the person moved it there from the document window' : ''}`
         + `. pageId=${page.id}, version ${versionNumber}. `
-        + `${formatNessieResourceLink({ kind: 'document', id: page.id, name: page.title, spaceId })}. `
         + (published
           ? 'It is published in that private space.'
           : 'It is a draft; call kb_publish_request when it is ready for review.')

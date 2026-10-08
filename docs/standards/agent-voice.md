@@ -25,7 +25,8 @@ is always available, and malformed arguments remain correctable. Knowledge
 listings, search, page reads and document compose/edit results return named
 Markdown links directly: `[escaped resource name](canonical resource path)`.
 They reuse the same label escaping and canonical path formatter as `nessie_link`,
-with adjacent machine ids, status and content retained. A model can copy the
+where the result already names the resource, with adjacent machine ids, status
+and content retained; titles are not repeated in a separate link field. A model can copy the
 link without mistaking a `link=` field label for part of its destination.
 The shared prompt still distinguishes that field label in other tool results;
 this output correction does not add or change stable instructions.
