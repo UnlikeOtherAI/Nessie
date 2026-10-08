@@ -216,6 +216,13 @@ between-step submission state, and suppresses older failures after a later
 success. Noncompliant evaluations persist only documented failed requirement
 and invalid-field feedback as scoped application issues; no arbitrary provider
 response or private commercial data is forwarded.
+Submission evidence is read only at the requested revision, which is checked
+again when claiming, preventing a concurrent draft from changing its snapshot.
+Release requires Twilio's documented 204 completion response; any unexpected
+successful HTTP status remains uncertain until an account-scoped absence read.
+Routing/settings claims and reconciliation preserve an explicit paused state;
+only the separately authorized unpause action may restore sending. Actual API
+tests cover domestic activation followed by pause and settings modification.
 
 Minis dbb3193b8 gate: focused lint, dedicated migration/generation and 23 SMS
 tests passed with zero skips. API closure stopped at a missing isAdminRole import
@@ -225,3 +232,10 @@ were not reached; newer submission/reply work still awaits verification.
 The real API fixture uses the production runtime resolver and default documented
 sender-registration predicate, with only provider transport replaced. Release
 responses retain their durable operation id on replay, refusal and uncertainty.
+Unpause also rereads the current Messaging Service inbound-routing and encoding
+settings. Destination enablement rechecks the observed account/service binding
+under the number lock before storing the narrowing permission.
+Outbound admission refuses an empty local destination allowlist and passes the
+exact allowed countries to the injected verified destination/rating boundary;
+that boundary must establish destination/carrier scope without phone-prefix
+guesses. No default admission is supplied while its supported authority is absent.

@@ -44,6 +44,7 @@ export const smsProviderFixture = () => {
     const attrs = () => JSON.parse(value('Attributes') || '{}') as Record<string, unknown>
     if (path.includes('/Messages/')) return json({ sid: path.split('/').at(-1)?.replace('.json', ''),
       account_sid: accountSid, from: '+447700900999', to: '+447700900123', direction: 'inbound',
+      status: 'received', error_code: null,
       date_created: new Date(Date.now() - 5000).toUTCString() })
     if (path.endsWith('/AvailablePhoneNumbers.json')) return json({ countries: ['GB', 'CZ'].map((country) => ({
       country: country === 'GB' ? 'United Kingdom' : 'Czech Republic', country_code: country,
