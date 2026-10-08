@@ -7,6 +7,7 @@ import { managedFixture } from './linear-route-lifecycle-fixture.js'
 import { refreshLinearSourceSchema } from '../src/linear-source-schema.js'
 import { createBoardSourceWriteBack } from '../src/board-source-writeback.js'
 import { moveProjectTaskToColumn } from '../src/project-task-move.js'
+import { updateProjectTask } from '../src/project-task-update.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const secret = 'managed-move-synthetic-secret'
@@ -38,9 +39,12 @@ const fixture = async () => {
   fetchItems: async () => [fresh], applyChange: async (_ctx, _container, _issue, change, options) => {
     await beforeEffect()
     await options?.beforeEffect?.()
-    effects.push(change.stateId!)
-    fresh = { ...fresh, stateId: change.stateId!, stateName: states.find(row => row[0] === change.stateId)![1],
-      archived: change.stateId === 'canceled' || change.stateId === 'duplicate' }
+    effects.push(change.stateId ?? 'fields')
+    const stateId = change.stateId ?? fresh.stateId
+    fresh = { ...fresh, stateId, stateName: states.find(row => row[0] === stateId)![1],
+      ...(change.title !== undefined ? { title: change.title } : {}),
+      ...(change.description !== undefined ? { description: change.description } : {}),
+      archived: stateId === 'canceled' || stateId === 'duplicate' }
     return fresh
   } } satisfies Pick<BoardSourceAdapter, 'provider' | 'describeContainer' | 'fetchItems' | 'applyChange'>
   const writeBack = createBoardSourceWriteBack({ prisma: s.prisma, encryptionSecret: secret,
@@ -148,4 +152,24 @@ dbTest('authority revoked immediately before mutation refuses without a provider
   assert.ok('error' in await s.move('started'))
   assert.deepEqual(s.effects, [])
   assert.equal((await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })).remoteStateId, 'todo')
+})
+
+dbTest('managed mapped edits share the route fence, preserve order/worker, and refuse category-only writes', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  await s.prisma.taskBoardPlacement.updateMany({ where: { taskId: s.task.id }, data: { position: 7 } })
+  const edit = () => updateProjectTask(s.prisma, { taskId: s.task.id, organizationId: s.org.id,
+    actorId: s.user.id, actorContext: s.actorContext, fields: { title: 'Provider-confirmed title' } }, s.writeBack)
+  assert.equal('error' in await edit(), false)
+  const task = await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })
+  assert.equal(task.title, 'Provider-confirmed title')
+  assert.equal(task.assigneeAgentId, s.agent.id)
+  assert.deepEqual((await s.prisma.taskBoardPlacement.findMany({ where: { taskId: s.task.id } }))
+    .map(pin => pin.position), [7, 7])
+  assert.ok(await s.writeBack.apply({ taskId: s.task.id, change: {}, category: 'done' }))
+  assert.deepEqual(s.effects, ['fields'])
+  s.setFresh({ ...s.fresh(), externalProjectId: 'moved-in-linear' })
+  assert.equal('error' in await edit(), true)
+  assert.deepEqual(s.effects, ['fields'])
+  assert.equal((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).title, 'Provider-confirmed title')
 })
