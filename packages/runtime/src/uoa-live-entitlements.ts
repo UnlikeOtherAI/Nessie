@@ -307,6 +307,7 @@ export const prepareUoaEntitlementRead = async (
   prisma: UoaLiveEntitlementsPrisma, input: ResolveLiveEntitlementsInput,
   deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<PreparedUoaEntitlementRead | null> => {
+  if (Object.hasOwn(deps, 'preparedUoaRead')) throw new Error('PREPARED_UOA_READ_CANNOT_BE_RENEWED')
   let captured: PreparedRecord | undefined
   const result = await resolveLiveEntitlementsInternal(prisma, input, deps, read => { captured = read })
   if (result.kind === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')

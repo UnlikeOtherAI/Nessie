@@ -2429,6 +2429,8 @@ model TaskExternalLink {
   remoteDeletedAt     DateTime? @map("remote_deleted_at")
   inboundFingerprint  String?   @map("inbound_fingerprint")
   outboundFingerprint String?   @map("outbound_fingerprint")
+  /// Exact managed write attempt, independent of provider echo reconciliation.
+  managedWriteAttemptId String? @map("managed_write_attempt_id") @db.Uuid
   lastInboundAt       DateTime? @map("last_inbound_at")
   lastOutboundAt      DateTime? @map("last_outbound_at")
   createdAt           DateTime  @default(now()) @map("created_at")
