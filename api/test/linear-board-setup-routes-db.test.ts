@@ -5,6 +5,7 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { clearBoardSourceAdapters, registerBoardSourceAdapter, type BoardSourceAdapter } from '@nessie/board-sources'
 import { sealSecret } from '@nessie/runtime'
+import { LinearBoardConfigSchema } from '@nessie/schemas'
 import { registerLinearBoardRoutes } from '../src/routes/board-sources/linear-boards.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { searchTasksForUser } from '../src/services/tasks.js'
@@ -82,7 +83,7 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   assert.equal(configured.statusCode, 200, configured.body)
   assert.equal(await db.boardSourceConnection.count({ where: { organizationId: org.id } }), 1)
   assert.equal(await db.boardColumn.count({ where: { board: { managedSourceId: source.id } } }), 2)
-  const config = configured.json().data
+  const config = LinearBoardConfigSchema.parse(configured.json().data)
   const task = await db.task.create({ data: { organizationId: org.id, projectId: project.id,
     boardId: config.fallback.boardId, title: 'Shared search managed mirror' } })
   await db.taskExternalLink.create({ data: { organizationId: org.id, taskId: task.id, sourceId: source.id,
