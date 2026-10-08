@@ -57,7 +57,7 @@ export const putLinearBoardConfiguration = async (
         await tx.$queryRaw(Prisma.sql`
           SELECT id FROM projects WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE
         `)
-        await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${source.id}::uuid FOR UPDATE`
+        await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${source.id}::uuid FOR UPDATE NOWAIT`
         const currentSource = await tx.boardSource.findUnique({ where: { id: source.id } })
         if (!currentSource
           || JSON.stringify(currentSource.linearBoardConfig) !== JSON.stringify(source.linearBoardConfig)) {
