@@ -33,4 +33,3 @@ export const managedFixture = async () => {
   })
   return { ...s, all, config, mutate }
 }
-
