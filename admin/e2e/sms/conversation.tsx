@@ -37,7 +37,8 @@ export const Conversation = ({ scenario, business, go, entities, draft }: Design
       <div className="sms-owner">{owner === 'agent' ? <AgentMark /> : <IdentityTile size={40} imageUrl={null}
         fallback={{ kind: 'initials', text: 'You' }} label="You" />}<div className="flex-1">
         <strong>{owner === 'agent' ? 'Scout is responsible' : 'You are responsible'}</strong>
-        <p className="sms-muted">{owner === 'agent' ? 'Take over to reply yourself.' : 'Scout’s automatic replies are paused for this conversation.'}</p></div>
+        <p className="sms-muted">{unknown ? 'Delivery is being checked. Internal notes are available.'
+          : owner === 'agent' ? 'Take over to reply yourself.' : 'Scout’s automatic replies are paused for this conversation.'}</p></div>
         <Action secondary onClick={() => setOwner(owner === 'agent' ? 'you' : 'agent')}>
           {owner === 'agent' ? 'Take over' : 'Resume agent replies'}</Action></div>
       </>}

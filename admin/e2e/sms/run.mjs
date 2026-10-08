@@ -50,7 +50,7 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Confirm number purchase' }).isDisabled(), true)
     await page.getByLabel('I confirm this business', { exact: false }).check()
     await page.getByRole('button', { name: 'Confirm number purchase' }).click()
-    await page.getByText('Messaging approval pending', { exact: true }).waitFor()
+    await page.locator('.admin-page-body').getByText('Messaging approval pending', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'Simulate provider approval' }).click()
     assert.equal(await page.getByRole('combobox', { name: 'Who answers new texts?', exact: true }).inputValue(), 'none')
     await page.goto(`${base}?scenario=activate`)
