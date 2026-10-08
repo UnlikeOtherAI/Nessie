@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
-import { computeFingerprint } from '@nessie/memory'
+import { computeFingerprint } from '../../memory/src/fingerprint.js'
 import { sharedAgentDmKey, type AuthorizedActionContext } from '@nessie/schemas'
 
 /** Local-install identities only: no SSO profile copy or external credentials. */
