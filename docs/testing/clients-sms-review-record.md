@@ -52,6 +52,11 @@ wording, automatic currency formatting and the shell's existing resizing/tab
 behaviour remain follow-up design polish. The existing shared agent picker and
 navigation were retained; no separate picker or cross-section shortcut was added.
 
+The existing Clients regression runner had a stale CRM-settings Back assertion:
+the navigation registry already places that page under Admin on the base branch.
+The assertion now checks Back to Admin and the existing Agents landing page.
+No CRM navigation behaviour was changed.
+
 ## Evidence and acceptance boundary
 
 The headless runner writes its Git revision, explicit PASS/FAIL outcome,
