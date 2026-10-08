@@ -183,9 +183,9 @@ const probeStoredCredential = async (
   input: Pick<CompleteOAuthInput, 'prisma' | 'secretResolver' | 'managerFactory' | 'xeroHttp'>,
   target: { organizationId: string; instanceId: string; probeUserId: string;
     credentialRef: string; transportUrl?: string },
-): Promise<void> => {
+): Promise<boolean> => {
   try {
-    await testInstance(input.prisma, target.organizationId, target.instanceId, {
+    const tested = await testInstance(input.prisma, target.organizationId, target.instanceId, {
       probeUserId: target.probeUserId,
       secretResolver: input.secretResolver,
       managerFactory: input.managerFactory,
@@ -193,6 +193,7 @@ const probeStoredCredential = async (
       expectedCredentialRef: target.credentialRef,
       expectedTransportUrl: target.transportUrl,
     })
+    return tested.lifecycleState === 'active'
   } catch (error) {
     if (error instanceof McpInstanceError
       && error.code === MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID) {
@@ -200,6 +201,7 @@ const probeStoredCredential = async (
         'The connector endpoint changed during sign-in. Start a new authorization.')
     }
     // Network/protocol probe failures are terminal — see the doc comment above.
+    return false
   }
 }
 
@@ -444,13 +446,21 @@ export const completeOAuth = async (
     await writeFirstPartyTenant(input.prisma, { organizationId: record.organizationId,
       instanceId: instance.id, tenant: resources[0]! })
   }
-  await probeStoredCredential(input, {
+  const verified = await probeStoredCredential(input, {
     organizationId: record.organizationId,
     instanceId: record.instanceId,
     probeUserId: record.actorId,
     credentialRef,
     transportUrl: record.transportUrl,
   })
+  if (!verified) {
+    // The code exchange and encrypted credential write succeeded. Keep that
+    // fact distinct from a failed OAuth login or a generic pre-auth probe.
+    await input.prisma.agentAppConnectionRequest.updateMany({
+      where: { mcpInstanceId: record.instanceId, requestedByUserId: record.actorId, status: 'connecting' },
+      data: { status: 'failed', failureCode: 'oauth_probe_failed' },
+    })
+  }
   if (firstPartyProviderOf(catalog?.defaultTransportConfig)) await input.prisma.agentAppConnectionRequest.updateMany({
     where: { mcpInstanceId: record.instanceId, requestedByUserId: record.actorId, status: 'connecting' },
     data: { status: 'awaiting_grant' },

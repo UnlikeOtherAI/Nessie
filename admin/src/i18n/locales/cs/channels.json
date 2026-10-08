@@ -652,7 +652,8 @@
         "oauth_invalid_client": "Služba {{app}} toto ID klienta a tajný klíč nepřijala.",
         "oauth_redirect_mismatch": "Adresa přesměrování ve vaší aplikaci {{app}} nesouhlasí. Zkopírujte do ní tu níže a zkuste to znovu.",
         "oauth_access_denied": "Připojení bylo ve službě {{app}} zrušeno.",
-        "oauth_no_organisation": "Ve službě {{app}} nebyla vybrána žádná organizace."
+        "oauth_no_organisation": "Ve službě {{app}} nebyla vybrána žádná organizace.",
+        "oauth_probe_failed": "Přihlášení proběhlo, ale {{app}} nemohla ověřit připojení. Zkontrolujte nastavení účtu a oprávnění u poskytovatele a zkuste to znovu."
       }
     },
     "restrictedWithheld": "Tato odpověď vychází ze zdrojů, ke kterým nemáte přístup, proto se nezobrazuje.",

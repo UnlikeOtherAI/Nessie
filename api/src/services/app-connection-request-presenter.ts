@@ -160,6 +160,22 @@ export const getAppConnectionRequestPresenter = async (
     return null
   }
 
+  // The consent snapshot fixes which apps the person was offered, but a
+  // registry entry can learn its authentication method during the first probe.
+  // Refresh only that fact; never change the offered app identity or scope.
+  const currentAuth = await prisma.mcpCatalogEntry.findMany({
+    where: {
+      id: { in: request.candidateCatalogEntryIds },
+      OR: [{ organizationId: null }, { organizationId }],
+    },
+    select: { id: true, authMethod: true },
+  })
+  const authById = new Map(currentAuth.map((entry) => [entry.id, entry.authMethod]))
+  const candidates = snapshot.data.candidates.map((candidate) => ({
+    ...candidate,
+    authMethod: authById.get(candidate.catalogEntryId) ?? candidate.authMethod,
+  }))
+
   const channel = request.thread.channel
   const hasLiveConversationAccess =
     channel.members.some((member) => member.userId === userId)
@@ -218,7 +234,7 @@ export const getAppConnectionRequestPresenter = async (
   return AppSetupCardPresenterSchema.parse({
     action,
     agent: snapshot.data.agent,
-    candidates: snapshot.data.candidates,
+    candidates,
     detail,
     expiresAt: request.expiresAt.toISOString(),
     failureCode: status === 'failed' ? request.failureCode ?? 'CONNECTION_FAILED' : request.failureCode,

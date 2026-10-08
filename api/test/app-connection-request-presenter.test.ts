@@ -64,14 +64,20 @@ const requestRow = {
   },
 } as const
 
-const makePrisma = (row = requestRow, grants: Array<{
+const makePrisma = (row: unknown = requestRow, grants: Array<{
   config: unknown
   state: string
   toolId: string
-}> = []) => ({
+}> = [], catalogAuth: 'none' | 'oauth2' = 'oauth2') => ({
   agentAppConnectionRequest: {
     findFirst: async ({ where }: { where: { requestedByUserId: string } }) =>
       where.requestedByUserId === userId ? row : null,
+  },
+  mcpCatalogEntry: {
+    findMany: async ({ where }: { where: { id: { in: string[] }; OR: unknown[] } }) =>
+      where.id.in.includes(appId) && catalogAuth
+        ? [{ id: appId, authMethod: catalogAuth }]
+        : [],
   },
   toolGrant: { findMany: async () => grants },
 }) as unknown as PrismaClient
@@ -107,6 +113,36 @@ test('the presenter is indistinguishable from absent for another user', async ()
   )
 
   assert.equal(presenter, null)
+})
+
+test('an existing card shows OAuth after a registry probe learns sign-in', async () => {
+  const offeredWithUnknownAuth = { ...requestRow, consentSnapshot: {
+    ...requestRow.consentSnapshot,
+    candidates: [{ ...requestRow.consentSnapshot.candidates[0], authMethod: 'none' }],
+  } }
+  const before = await getAppConnectionRequestPresenter(
+    makePrisma(offeredWithUnknownAuth, [], 'none'), actorContextFor(userId), requestId,
+  )
+  const after = await getAppConnectionRequestPresenter(
+    makePrisma(offeredWithUnknownAuth, [], 'oauth2'), actorContextFor(userId), requestId,
+  )
+  assert.equal(before?.candidates[0]?.authMethod, 'none')
+  assert.equal(after?.candidates[0]?.authMethod, 'oauth2')
+  assert.deepEqual(after?.candidates[0], {
+    ...offeredWithUnknownAuth.consentSnapshot.candidates[0], authMethod: 'oauth2',
+  })
+})
+
+test('a completed sign-in with a failed MCP probe keeps its specific failure', async () => {
+  const failed = { ...requestRow, mcpInstance: {
+    lifecycleState: 'error', toolRegistryEntries: [], transportConfig: {}, scopeType: 'user', scopeId: userId,
+  }, selectedCatalogEntryId: appId, status: 'failed' as const, failureCode: 'oauth_probe_failed' }
+  const card = await getAppConnectionRequestPresenter(
+    makePrisma(failed), actorContextFor(userId), requestId,
+  )
+  assert.equal(card?.status, 'failed')
+  assert.equal(card?.failureCode, 'oauth_probe_failed')
+  assert.equal(card?.candidates[0]?.authMethod, 'oauth2')
 })
 
 test('an active app is ready only while the Personal Assistant keeps its app access', async () => {

@@ -103,6 +103,14 @@ file is the rule**.
   The request pointer is stored under `metadata.appSetupCard`. Cards call the
   existing connection services, including reconnect on the same instance and
   masked key submission. They never accept credentials as model arguments.
+  The immutable offer fixes the app choices, while the private presenter reads
+  each candidate's current, tenant-visible authentication method: a registry
+  probe that learns OAuth changes the card's sign-in label without changing
+  what the person consented to connect. After an OAuth code exchange stores
+  the credential, a failed MCP probe is `oauth_probe_failed`, distinct from a
+  failed sign-in or a pre-auth connection failure. The card explains that the
+  provider account may need setup or permission review. Upstream MCP error
+  strings stay private because they can contain endpoint or credential data.
 - **Credential recovery stops only dependent work.** Actual tool calls record
   the instance and selected opaque credential against their saved routine.
   Typed HTTP 401 records one credential failure, stops active dependent routines

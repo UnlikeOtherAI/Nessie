@@ -650,7 +650,8 @@
         "oauth_invalid_client": "{{app}} did not accept that client ID and secret.",
         "oauth_redirect_mismatch": "The redirect URI in your {{app}} app does not match. Copy the one below into it, then try again.",
         "oauth_access_denied": "The connection was cancelled in {{app}}.",
-        "oauth_no_organisation": "No organisation was chosen in {{app}}."
+        "oauth_no_organisation": "No organisation was chosen in {{app}}.",
+        "oauth_probe_failed": "Sign-in finished, but {{app}} could not verify the connection. Check the account’s setup and permissions with the provider, then try again."
       }
     },
     "restrictedWithheld": "This reply used sources you don’t have access to, so it isn’t shown.",
