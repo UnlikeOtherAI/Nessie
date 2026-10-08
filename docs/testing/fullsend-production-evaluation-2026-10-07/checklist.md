@@ -178,7 +178,11 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Save a fresh handover note, correct unsupported repair wording in place,
   and reopen version 2 of the same page through its card. See the
   [post-release receipt](post1162-live-acceptance.md).
-- [ ] Save/reuse a to-do template in a fresh conversation.
+- [x] Reuse the saved Duty Manager checklist document in a fresh conversation:
+  Saturday's independent five-step instance is all pending; Friday remains two
+  done/three pending (`abae81fe`, source page `74f916da`).
+- [ ] Save/reuse a native to-do template in a fresh conversation; the successful
+  document-reuse probe created a standalone instance with no template reference.
 - [x] Manually create/reopen a private template, persist user step changes after reload, and cancel an unchanged copy (supporting UI proof only).
 - [x] Discover the existing Linear account from an ordinary work request;
   workspace/team/project reads were then refused before provider dispatch.

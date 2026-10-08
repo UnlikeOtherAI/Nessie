@@ -231,3 +231,26 @@ job. It now renders actual headings and source buttons, replacing the previous
 single raw paragraph. A comparison table remains literal pipe text inside a
 list, and a warning still exposes its Markdown marker. Full formatting and
 brevity acceptance therefore remain open.
+
+
+## Reusable daily handover
+
+A new ordinary request in conversation `1780debb-3df8-4d06-ae7d-4b090fbefb27`
+asked for Saturday 10 October's five waiting checks from the saved reusable
+Duty Manager checklist, retaining Friday unchanged and contacting nobody.
+Run `abae81fe-3935-4866-b909-64be92160df0` completed at 15:04:05 UTC with seven
+Flash main calls and one Flash follow-up review. Initial memory/knowledge calls
+were made before their catalogue load completed, returned actionable failures,
+and were retried successfully. Knowledge search found no match; the agent
+recovered with its entitled document list, read the exact saved reusable page
+`74f916da-6c0c-441a-856f-a31a12226bbc` and Friday's corrected version 2 note.
+It created separate to-do `5ada2004-c08e-42b0-a079-f9dbe10f9019` with five
+pending steps, no progress fractions, Open status and no active run after finish.
+Friday retained its original two completed/three pending states. The new card
+shows zero of five completed and static pending marks. This passes saved-document
+reuse in a fresh conversation; native templateId/templateVersion are null, so
+native template instantiation remains unproved. The reply unnecessarily repeats
+the entire checklist instructions above its card. Root added a 78-byte deferred
+To-dos guide sentence explaining automatic cards and limiting surrounding prose;
+no stable system context was expanded. The explicit Goal dynamic instruction is
+133 UTF-8 bytes / 21 words, outside the cached stable anchor.
