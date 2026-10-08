@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { ApiClientError } from '@nessie/client-core'
 import type { OrganizationTheme } from '@nessie/schemas'
 
 import { tenantHostKeys } from './keys'
@@ -116,7 +117,9 @@ export const useTenantTeam = (enabled: boolean) => {
     enabled: enabled && couldBeTenantHost(hostname),
     staleTime: Infinity,
     gcTime: Infinity,
-    retry: false,
+    // An unavailable resolver is different from a verified no-team answer.
+    // One bounded retry recovers a dropped upstream read on a cold link.
+    retry: (failureCount, error) => failureCount < 1 && error instanceof ApiClientError && error.status === 503,
     placeholderData: keepPreviousData,
     queryFn: () =>
       apiClient.get<{ team: TenantTeam | null }>(

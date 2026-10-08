@@ -32,6 +32,7 @@ import { TaskChecklistTab } from './TaskChecklistTab'
 import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
 import { taskHierarchyRefusal, type TaskHierarchyRefusal } from './task-hierarchy-errors'
+import { taskAssignmentError } from './task-assignment-errors'
 import type { TaskDraft } from './task-dialog-draft'
 import { fromDateInputValue, toDateInputValue } from './task-meta'
 import { changedFieldValues, fieldValuesPatch, sameIds } from './task-edit-patch'
@@ -294,7 +295,7 @@ export const TaskDialog = ({
     } catch (cause) {
       const refusal = taskHierarchyRefusal(cause, t)
       if (refusal?.field === 'typeId' || refusal?.field === 'parentTaskId') setFieldRefusal(refusal)
-      else setError(refusal?.message ?? formErrorMessage(cause, t('taskDialog.unknownError')))
+      else setError(refusal?.message ?? taskAssignmentError(cause, t) ?? formErrorMessage(cause, t('taskDialog.unknownError')))
     }
   }
 

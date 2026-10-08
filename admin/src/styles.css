@@ -7043,6 +7043,9 @@ button.reaction-pill-active:focus-visible {
 .task-dialog-meta,
 .task-dialog-body {
   display: grid;
+  /* An implicit auto track takes the longest document/comment's minimum
+     width and can overflow the neighbouring metadata column. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 1rem;
   min-width: 0;

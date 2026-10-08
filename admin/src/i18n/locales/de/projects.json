@@ -343,7 +343,8 @@
     "typeEpicHolds_other": "Entfernen Sie zuerst seine {{count}} Tickets",
     "typeLeavesEpic": "Es verlässt „{{title}}“",
     "typeLeavesEpicAndSprint": "Es verlässt „{{title}}“ und seinen Sprint",
-    "typeLeavesSprint": "Es verlässt seinen Sprint"
+    "typeLeavesSprint": "Es verlässt seinen Sprint",
+    "assigneeNotLinked": "Die Zuweisung konnte nicht bestätigt werden: Dieses Konto ist nicht mit der Quelle verknüpft. Prüfe die aktuelle Zuweisung und wähle eine verknüpfte Person oder bitte den Inhaber der Verbindung, Einstellungen → Quellen → Personen zu prüfen."
   },
   "comments": {
     "connectionOwner": "der Inhaber der Verbindung",

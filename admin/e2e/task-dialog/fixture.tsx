@@ -180,6 +180,15 @@ const task: TaskRecord = {
   viewerCanEdit: scenario !== 'viewer',
 } as unknown as TaskRecord
 
+if (params.get('overflow') === '1') {
+  task.title = 'Exporty statistik: vratné položky (vouchery/zálohy) nesedí mezi reporty a kontrolním přehledem objednávek'
+  task.detail = 'Klient nedokáže srovnat zářijové tržby z našich exportů s vlastním dashboardem.\n\n'
+    + 'Identifikátor: ' + 'ExportStatistikVratnePolozky'.repeat(12)
+    + '\n\n| Report | Tržby | Zálohy | Vouchery | Kontrola |\n| --- | --- | --- | --- | --- |\n'
+    + '| Zářijový kontrolní přehled objednávek | 123456789 | 123456789 | 123456789 | Kontrola exportu |'
+  task.purpose = 'Porovnat tržby a zálohy mezi exporty a kontrolním přehledem.'
+}
+
 const attachment = (
   id: string,
   filename: string,

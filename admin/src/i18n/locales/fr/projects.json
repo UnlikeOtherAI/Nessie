@@ -343,7 +343,8 @@
     "typeEpicHolds_other": "Retirez d’abord ses {{count}} tickets",
     "typeLeavesEpic": "Il quittera « {{title}} »",
     "typeLeavesEpicAndSprint": "Il quittera « {{title}} » et son sprint",
-    "typeLeavesSprint": "Il quittera son sprint"
+    "typeLeavesSprint": "Il quittera son sprint",
+    "assigneeNotLinked": "L’assignation n’a pas pu être confirmée : ce compte n’est pas lié à la source. Vérifiez la personne assignée, puis choisissez une personne liée ou demandez au propriétaire de la connexion de vérifier Paramètres → Sources → Personnes."
   },
   "comments": {
     "connectionOwner": "le propriétaire de la connexion",

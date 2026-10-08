@@ -105,6 +105,20 @@ test('a portal shown after a failed one-team lookup reloads the validated same-h
   }), { kind: 'document', href: `https://${portalHost}/channels` })
 })
 
+test('recovering a verified same-host team preserves the ticket deep link', () => {
+  const currentPath = '/projects/project-id/board?task=ticket-id#comment'
+  assert.deepEqual(teamSwitchDestination({
+    canonicalOrigin, currentHost: portalHost, currentHostIsTenant: true,
+    currentHostServesApp: false, inNativeShell: false,
+    currentPath, teamUrl: `https://${portalHost}`,
+  }), { kind: 'document', href: `https://${portalHost}${currentPath}` })
+  assert.deepEqual(teamSwitchDestination({
+    canonicalOrigin, currentHost: portalHost, currentHostIsTenant: true,
+    currentHostServesApp: false, inNativeShell: false,
+    currentPath: '//untrusted.example/', teamUrl: `https://${portalHost}`,
+  }), { kind: 'document', href: `https://${portalHost}/channels` })
+})
+
 test('a native shell does not look up the team address', async () => {
   let asked = 0
   const fetchTeamUrl = async () => {
@@ -313,7 +327,7 @@ test('an organisation address that is its own team keeps it, and gives up any ot
 
 test('the host gate asks which team an organisation address opens, as it does for a team address', () => {
   const gate = readSource('../src/layouts/tenant/TenantHostGate.tsx')
-  assert.match(gate, /useTenantTeam\(\s*Boolean\(token\) && Boolean\(data\?\.kind\),?\s*\)/)
+  assert.match(gate, /useTenantTeam\(\s*Boolean\(token\) && Boolean\(data\?\.kind\) && sessionState === 'authenticated' && Boolean\(me\),?\s*\)/)
   // The portal is drawn only when the decision says so; everything else on a
   // tenant host goes through the one curtained subtree.
   assert.match(gate, /if \(render === 'portal' && data\?\.kind === 'organisation'\)/)
