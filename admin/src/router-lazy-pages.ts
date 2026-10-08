@@ -6,7 +6,7 @@ export const SmsNumbersPage = lazy(() => import('./pages/admin/SmsNumbersPage').
 export const SmsNumberPage = lazy(() => import('./pages/admin/SmsNumberPage').then((m) => ({ default: m.SmsNumberPage })))
 export const SmsAddNumberPage = lazy(() => import('./pages/admin/SmsAddNumberPage').then((m) => ({ default: m.SmsAddNumberPage })))
 export const SmsApplicationPage = lazy(() => import('./pages/admin/SmsApplicationPage').then((m) => ({ default: m.SmsApplicationPage })))
-export const SmsTeamNumberPage = lazy(() => import('./components/features/sms/TeamNumbers').then((m) => ({ default: m.SmsTeamNumberPage })))
+export const SmsTeamNumberPage = lazy(() => import('./pages/admin/SmsTeamNumberPage').then((m) => ({ default: m.SmsTeamNumberPage })))
 
 // Every route component the router mounts behind `React.lazy`, kept beside the
 // router rather than in it: the table of routes is what a person reads that

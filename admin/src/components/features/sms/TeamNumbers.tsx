@@ -1,6 +1,6 @@
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../shared/DataTable'
 import { Section } from '../../shared/PageBody'
@@ -10,7 +10,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useAgents } from '../../../facades/agents/hooks'
 import { useSmsAction, useSmsDirectory } from '../../../facades/sms/hooks'
 import type { SmsNumber } from '../../../facades/sms/contracts'
-import { SmsError, SmsPage, SmsQuery, SmsStatus } from './SmsPage'
+import { SmsError, SmsQuery, SmsStatus } from './SmsPage'
 
 const TeamNumberList = ({ teamId }: { teamId: string }) => {
   const { t } = useTranslation('sms')
@@ -66,7 +66,7 @@ const AgentAssignment = ({ number }: { number: SmsNumber }) => {
   </Section>
 }
 
-const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numberId: string }) => {
+export const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numberId: string }) => {
   const { t } = useTranslation('sms')
   const directory = useSmsDirectory(teamId)
   const number = directory.data?.numbers.find((row) => row.id === numberId)
@@ -77,14 +77,4 @@ const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numberId: st
     </Section>
     <AgentAssignment key={number.id} number={number} />
   </>}</SmsQuery>
-}
-
-export const SmsTeamNumberPage = () => {
-  const { t } = useTranslation('sms')
-  const { teamId = '', numberId = '' } = useParams()
-  const { me } = useAuthSession()
-  return <SmsPage title={t('teamNumber')} back={'/admin/teams/' + teamId + '?tab=phoneNumbers'} help="help.team">
-    {me?.context.teamId === teamId ? <SelectedTeamNumber teamId={teamId} numberId={numberId} />
-      : <p>{t('selectTeamFirst')}</p>}
-  </SmsPage>
 }

@@ -61,6 +61,30 @@ try {
   await page.getByText('sample-authority.pdf', { exact: true }).waitFor()
   pass('J02: sample document metadata accepted and listed')
 
+  await open('/admin/businesses/new', 'Add business')
+  for (const [label, value] of [
+    ['Legal business name', 'Sample partner Ltd'], ['Business registration number', 'DEMO-UK-003'],
+    ['Registered address', '20 Sample Road'], ['City', 'London'], ['Postcode', 'SW1A 1AA'],
+    ['Business website', 'https://example.com'], ['Authorised representative', 'Sam Example'],
+    ['Representative’s work email', 'sam@example.com'],
+  ]) await page.getByLabel(new RegExp('^' + label)).fill(value)
+  await page.getByRole('button', { name: 'Save business', exact: true }).click()
+  await page.getByRole('heading', { name: 'Sample partner Ltd', exact: true }).waitFor()
+  const newBusinessId = new URL(page.url()).pathname.split('/').at(-1)
+  await page.reload()
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Sample partner Ltd')
+  await open('/admin/phone-numbers/new', 'Add number')
+  await page.getByLabel('Legal business', { exact: true }).selectOption(newBusinessId)
+  await page.getByLabel('Number country', { exact: true }).selectOption('GB')
+  await page.getByRole('button', { name: 'Start application', exact: true }).click()
+  await page.getByLabel(/^Representative’s mobile number/).waitFor()
+  assert.equal(await page.getByLabel('Select existing evidence').count(), 0)
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
+  await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+  await shot('02-new-uk-application-review')
+  pass('J02/J04/J06: new business persists, UK-specific fields submit without an invented identity handoff')
+
   await open('/admin/phone-numbers/new', 'Add number')
   await page.getByLabel('Legal business', { exact: true }).selectOption('uk')
   await page.getByLabel('Number country', { exact: true }).selectOption('DE')
@@ -89,6 +113,7 @@ try {
   await page.reload()
   assert.equal(await page.getByLabel('Assigned team', { exact: true }).inputValue(), teamId)
   assert.equal(await page.getByText('Responsible agent', { exact: true }).count(), 0)
+  await shot('04-organisation-team-allocation')
   pass('J05/J07: approved bundle purchase, persisted number details, organisation assigns only team')
 
   await open('/admin/phone-numbers/applications/identity-demo?step=verification')
@@ -150,6 +175,13 @@ try {
   await page.reload()
   assert.equal(await page.getByLabel('Allow sending to Czechia').isChecked(), false)
   await shot('08-destinations')
+  await open('/admin/phone-numbers/uk-sales?tab=messaging', 'Sales')
+  await page.getByLabel('Queue validity (seconds)', { exact: true }).fill('900')
+  await page.getByRole('button', { name: 'Save service settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Save service settings', exact: true }).waitFor({ state: 'visible' })
+  await page.reload()
+  assert.equal(await page.getByLabel('Queue validity (seconds)', { exact: true }).inputValue(), '900')
+  await shot('08-messaging-service')
   pass('J10/J11: local destination restriction persists and provider blocks cannot be overridden')
 
   await open('/comms/inbox')
@@ -166,6 +198,7 @@ try {
     ['/admin/businesses', '10-businesses-phone'], ['/admin/phone-numbers', '11-numbers-phone'],
     ['/admin/phone-numbers/applications/identity-demo?step=requirements', '12-application-phone'],
     ['/admin/teams/' + teamId + '/phone-numbers/uk-sales', '13-agent-phone'],
+    ['/admin/phone-numbers/uk-sales?tab=destinations', '13-destinations-phone'],
   ]) {
     await open(path)
     await page.getByRole('heading', { level: 1 }).waitFor()
@@ -174,6 +207,8 @@ try {
   }
   pass('J16: real routes render without horizontal overflow at 390 px')
   await page.setViewportSize({ width: 1280, height: 900 })
+  await open('/admin/phone-numbers', 'Phone numbers')
+  await shot('13-numbers-desktop')
   await open(purchasedNumberPath, 'Partnerships')
   await page.getByRole('button', { name: 'Pause sending', exact: true }).click()
   await page.getByRole('button', { name: 'Resume sending', exact: true }).waitFor()
