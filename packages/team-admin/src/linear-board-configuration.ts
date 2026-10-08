@@ -40,9 +40,12 @@ export const putLinearBoardConfiguration = async (
         if (!source) throw new Error('SOURCE_NOT_FOUND')
         if (source.connection.ownerUserId !== input.viewer.userId) throw new Error('CONNECTION_NOT_OWNED')
         const previous = parseLinearBoardConfig(source.linearBoardConfig)
+        const oldAggregate = previous ? await tx.board.findUnique({ where: { id: previous.aggregateBoardId },
+          select: { id: true, projectId: true } }) : null
         const destinations = [input.body.aggregate, input.body.fallback, ...input.body.projectRoutes]
         const projects = [...new Set([source.projectId, ...destinations.map(row => row.projectId),
           ...(previous ? [previous.fallback.projectId, ...previous.projectRoutes.map(row => row.projectId)] : []),
+          ...(oldAggregate ? [oldAggregate.projectId] : []),
           ...pool.flatMap(row => row.task.projectId ? [row.task.projectId] : [])])].sort()
         await tx.$queryRaw(Prisma.sql`
           SELECT id FROM projects WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE
@@ -54,7 +57,11 @@ export const putLinearBoardConfiguration = async (
           throw new SourcePoolChanged()
         }
         const livePool = await snapshot(tx)
-        if (livePool.some(row => !ids.has(row.taskId))) throw new SourcePoolChanged()
+        const fingerprint = (rows: typeof pool) => rows.map(row =>
+          `${row.taskId}:${row.task.projectId ?? ''}:${row.task.parentTaskId ?? ''}`).join(',')
+        if (livePool.some(row => !ids.has(row.taskId)) || fingerprint(livePool) !== fingerprint(pool)) {
+          throw new SourcePoolChanged()
+        }
         const { viewer, liveUserIds } = await input.refreshAuthority()
         if (!liveUserIds.has(input.viewer.userId) || viewer.userId !== input.viewer.userId
           || viewer.teamId !== input.viewer.teamId || viewer.organizationId !== input.viewer.organizationId) {
@@ -74,13 +81,16 @@ export const putLinearBoardConfiguration = async (
           if (boardId) {
             const board = await tx.board.findFirst({ where: { id: boardId, projectId: requested.projectId,
               organizationId: input.viewer.organizationId, archivedAt: null },
-            select: { id: true, managedSourceId: true } })
+            select: { id: true, managedSourceId: true, isDefault: true } })
             if (!board || board.managedSourceId && board.managedSourceId !== source.id) {
               throw new Error('LINEAR_DESTINATION_CHANGED')
             }
             // Adopting a populated board must not turn native content into an invisible managed pool.
-            if (!board.managedSourceId && await tx.task.count({ where: { boardId: board.id,
-              OR: [{ externalLink: null }, { externalLink: { sourceId: { not: source.id } } }] } })) {
+            if (!board.managedSourceId && await tx.task.count({ where: { AND: [
+              { OR: [{ boardId: board.id }, ...(board.isDefault
+                ? [{ projectId: requested.projectId, boardId: null }] : [])] },
+              { OR: [{ externalLink: null }, { externalLink: { sourceId: { not: source.id } } }] },
+            ] } })) {
               throw new Error('LINEAR_DESTINATION_HAS_NATIVE_TICKETS')
             }
             await tx.board.update({ where: { id: board.id }, data: {
@@ -95,8 +105,6 @@ export const putLinearBoardConfiguration = async (
           await seedBoardTaskTypes(tx, created)
           return created.id
         }
-        const oldAggregate = previous ? await tx.board.findUnique({ where: { id: previous.aggregateBoardId },
-          select: { id: true, projectId: true } }) : null
         const aggregateBoardId = await boardFor(input.body.aggregate,
           oldAggregate?.projectId === input.body.aggregate.projectId ? oldAggregate.id : undefined)
         const fallback = { projectId: input.body.fallback.projectId,
