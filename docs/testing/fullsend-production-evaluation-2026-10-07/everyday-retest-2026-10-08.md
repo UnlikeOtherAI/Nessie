@@ -168,6 +168,26 @@ manifest are archived outside the disposable worktree.
 This closes downloaded-content verification, not the separate report-reader
 formatting, requested brevity or new progress-stage acceptance cases.
 
+## Data Parrot OAuth failed twice
+
+A fresh ordinary request to connect HubSpot for read-only deal review reached
+the Data Parrot app offer in conversation
+`63cd8340-b3b5-4bdd-be7f-8e9fd0d9ee0d`. The catalogue and card said
+“No sign-in required”, but Connect opened an OAuth sign-in. The user completed
+login and received FastMCP's “Invalid or expired authorization transaction”
+page on `api-v3.dataparrot.ai`. A fresh Reconnect attempt reproduced the same
+provider page. This is not successful authentication or verified read-only
+scope consent, and further blind login retries were stopped.
+
+Nessie request `2d8e7805-7fa9-45bc-963e-1041fa4be311` remains failed with
+`CONNECTION_FAILED`, instance `1f3bfedf-e6a5-480f-9526-a1a0bb2fb95f`, last
+updated at 09:55:32 UTC. No corresponding OAuth state row remained at inspection;
+that alone cannot distinguish a missing state from a consumed callback.
+Provider transaction storage and callback routing remain under investigation.
+No CRM record read or write was verified. Evidence is
+`dataparrot-fresh-retry-provider-error.png` and
+`dataparrot-nessie-failed-card.png` in the external artifact directory.
+
 ## Durable evidence
 
 Sanitized run receipts are retained in the root's owned

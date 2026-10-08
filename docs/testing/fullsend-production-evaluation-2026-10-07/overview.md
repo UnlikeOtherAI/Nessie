@@ -26,10 +26,12 @@ Independent inspection confirmed healthy API/admin/web and the running worker
 on the merged image tag and the verified identical-tree OCI revision.
 The follow-on integration branch is `codex/fullsend-evaluation-completion`.
 It contains the independently verified OAuth recovery and expanded Goal/context
-fixtures and typed provider-refusal handling. Memory usability, the production
-progress card and parallel evidence retrieval are completing their gates.
-Ledger's companion repair merged as PR #63 (`1b769cf`); its normal deployment
-is pending verification.
+fixtures, typed provider-refusal handling and the verified parallel context
+evidence repair (focused database gate 7/7, zero skips). Memory usability and
+the production progress card are completing their gates.
+Ledger's companion repair merged as PR #63 (`1b769cf`); normal Deploy
+`37758724692` succeeded and both running containers are healthy. Its images
+do not carry a source-revision label, so the workflow supplies revision evidence.
 
 The initial release does not close the outstanding acceptance cases. Production
 card wiring, live Goal/context proofs, app authentication, industry workflows and

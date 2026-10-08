@@ -177,7 +177,9 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Connect Sentry through its official HTTP endpoint and finish a read-only
   error review; custom-app discovery currently saved legacy SSE and failed.
 - [ ] Finish a strictly read-only HubSpot deal review with real source records;
-  first attempt returned no data and exhausted its execution allowance.
+  first attempt returned no data and exhausted its execution allowance. A fresh
+  Data Parrot setup and one Reconnect both failed at the provider's OAuth
+  transaction page; the card also incorrectly says no sign-in is required.
 - [ ] Cover landing-page sales, marketing, support, finance, operations and HR cases.
 - [ ] Exercise applicable projects, tickets, memory, schedules and communication tools.
 - [x] Cancel the new test reminder through ordinary chat, then independently
