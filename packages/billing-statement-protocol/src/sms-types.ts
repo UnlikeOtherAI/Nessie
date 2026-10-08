@@ -81,6 +81,8 @@ export type BillingSmsGrantV1 = {
   id: string; number_id: string; allocation_id: string; delegate_id: string;
   max_segments: number; state: 'active' | 'revoked';
 };
+export type BillingSmsGrantRevocationV1 = { grant_id: string; state: 'revoked' };
+export type BillingSmsGrantRevokeResultV1 = BillingSmsGrantV1 | BillingSmsGrantRevocationV1;
 
 /** Explicit team consent reserves existing credits before inbound traffic is funded. */
 export type BillingSmsStandingHoldRequestV1 = BillingSubjectRequest & {
@@ -92,7 +94,9 @@ export type BillingSmsStandingHoldRequestV1 = BillingSubjectRequest & {
 export type BillingSmsStandingReadRequestV1 = {
   product: string; number_id: string; allocation_id: string;
 };
-export type BillingSmsInboundReceiptRequestV1 = BillingSmsStandingReadRequestV1 & { message_sid: string };
+export type BillingSmsInboundReceiptRequestV1 = BillingSmsStandingReadRequestV1 & {
+  message_sid: string; organisation_id: string; team_id: string;
+};
 export type BillingSmsStandingHoldV1 = {
   id: string;
   number_id: string;
@@ -100,6 +104,10 @@ export type BillingSmsStandingHoldV1 = {
   state: 'active' | 'retired' | 'reconciliation';
   reserved_credits: string;
 };
+export type BillingSmsStandingRetirementV1 = {
+  number_id: string; allocation_id: string; state: 'retired'; can_fund: false;
+};
+export type BillingSmsStandingRetireResultV1 = BillingSmsStandingHoldV1 | BillingSmsStandingRetirementV1;
 /** An uncovered charge is recorded as uncollected liability; it is never prepaid usage. */
 export type BillingSmsInboundReceiptV1 = {
   message_sid: string;
@@ -128,6 +136,10 @@ export type BillingSmsReservationV1 = {
   consumed_credits: string | null;
   message_sid: string | null;
 };
+export type BillingSmsDispatchCancellationV1 = {
+  dispatch_id: string; state: 'released'; can_dispatch: false;
+};
+export type BillingSmsReleaseResultV1 = BillingSmsReservationV1 | BillingSmsDispatchCancellationV1;
 
 export type BillingSmsNumberBeginRequestV1 = BillingSubjectRequest & {
   resource_id: string;
