@@ -1,11 +1,13 @@
 # Clients SMS: UI journeys and evaluation
 
-Status: **real Admin mock UI implemented; focused browser evaluation in progress**.
+Status: **first real Admin mock UI ready for review; focused browser checks passed**.
 Product decisions and Twilio documentation checked on **8 October 2026**.
 This is the review and test contract for building directly into Nessie's existing
 Admin, Teams and Clients screens with mock API data. It does not implement live
 SMS. The [provider contract](clients-sms-provider-contract.md) records sources,
-the runnable preview and settings dispositions.
+the runnable preview and settings dispositions. The [review record](clients-sms-review-record.md)
+records executed checks and remaining acceptance coverage; this is not a claim
+that all cases below have passed.
 
 ## 1. Agreed scope and sitemap
 

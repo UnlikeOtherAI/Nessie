@@ -65,6 +65,29 @@ so the regression suites retain their strict unexpected-request assertion.
 
 ## Evidence and acceptance boundary
 
+### Executed verification on 8 October 2026
+
+All browser runs and package checks ran on Minis; screenshots were inspected
+at desktop and phone sizes. The final documentation commit does not change the
+tested implementation.
+
+| Check | Result and revision |
+| --- | --- |
+| Real Admin SMS browser flow | PASS at `def60869f`: 13 assertion groups, 24 screenshots, no runtime errors or Twilio requests |
+| Existing email, Facebook and Instagram reader/composer | PASS at `9c1304ca1`: four groups across 1280 × 900 and 390 × 844; strict runtime/unhandled-request checks |
+| Admin unit tests through Turbo | 2,363 passed, zero failed or skipped; final unit run at `b571e86da` |
+| Shared schemas through Turbo | 569 passed, zero skipped; unchanged inputs replayed from cache in the final unit run |
+| Admin typecheck | PASS at `7ebb3a040`; subsequent changes affect fixtures, browser runners and documentation only |
+| Focused ESLint and Markdown structure | PASS at `def60869f` |
+| Translation and navigation gates | PASS; seven locale catalogues and registered real Admin routes |
+| Broad legacy Clients / Meta browser suites | FAIL on unrelated stale controls described above; not counted as a pass |
+| Live Twilio integration and full acceptance catalogue | NOT RUN; boundaries below apply |
+
+The Turbo unit run exported `DATABASE_URL` and completed all 11 tasks (ten
+cached); these selected packages contain no live database verification. The
+preview was also opened through a localhost SSH forward and visibly verified
+in the in-app browser. Review state is reset after the successful SMS run.
+
 The headless runner writes its Git revision, explicit PASS/FAIL outcome,
 assertion groups, runtime errors and provider-request count to `results.json`
 beside the screenshots in `~/.nessie/testing/clients-sms-admin` on Minis.
