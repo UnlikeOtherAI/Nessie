@@ -4,7 +4,9 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 
 import { createThreadMessage } from '../src/services/message-create.js'
-import { MESSAGE_CHANNEL_ID, MESSAGE_THREAD_ID, MESSAGE_SENDER_CONTEXT } from './message-send-authority-fixture.js'
+import {
+  MESSAGE_CHANNEL_AUTHORITY, MESSAGE_CHANNEL_ID, MESSAGE_THREAD_ID, MESSAGE_SENDER_CONTEXT, MESSAGE_TEAM_MEMBER,
+} from './message-send-authority-fixture.js'
 
 /**
  * Everything a send writes commits together.
@@ -71,9 +73,11 @@ const makePrisma = () => {
     $executeRaw: async () => 1,
   }
   const prisma = {
+    teamMember: MESSAGE_TEAM_MEMBER,
     thread: {
       findUnique: async () => ({
         channel: {
+          ...MESSAGE_CHANNEL_AUTHORITY,
           agentBindings: [{
             agent: {
               agentKind: 'shared',
