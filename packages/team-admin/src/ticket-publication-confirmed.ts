@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
+import { publicationMarkdownEquivalent } from '@nessie/runtime'
 
 import { loadTicketPublicationApproval } from './ticket-publication-approval.js'
 import { loadTicketPublicationDestination } from './ticket-publication-authority.js'
@@ -24,7 +25,7 @@ export const loadConfirmedTicketPublication = async (
   if (row.state !== 'posted' || row.commentId || approval.status !== 'approved' || !approval.proofConsumedAt
     || !approval.continuationToken || approval.resolverId !== draft.ownerUserId
     || echo.issueExternalId !== draft.externalIssueId || assets.some(asset => !assetIsPrivateLinear(asset.assetUrl))
-    || echo.body !== ticketPublicationProviderBody(draft, assets)) throw ticketPublicationRefused()
+    || !publicationMarkdownEquivalent(ticketPublicationProviderBody(draft, assets), echo.body)) throw ticketPublicationRefused()
   const run = await prisma.run.findFirst({ where: { id: echo.publicationRunId,
     continuationOfRunId: draft.runId, agentId: draft.agentId, principalUserId: null,
     triggerId: draft.triggerId, ticketWorkId: draft.ticketWorkId, threadId: draft.threadId,
