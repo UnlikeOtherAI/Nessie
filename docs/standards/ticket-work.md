@@ -199,3 +199,14 @@ is inserted into a provider comment body.
 The canonical UOA directory resolves names without profile persistence or stale
 fallback. The existing legacy identity migration boundary and the focused privacy
 verification are documented in [the delivery evidence](../evidence/2026-10-08-delegated-ticket-identity.md).
+
+### Private work and machine disclosure
+
+The private owner-home destination does not relax the machine disclosure policy.
+Once a standing machine policy binds a machine, or the work has ever held a coding
+session, the run cannot use web, browser, connectors or delegate/sub-agent tools.
+Machine binding happens at setup, so configured machine access can impose this
+restriction from the first turn. Research can happen in a separately authorized
+conversation before machine work; it is not an unrestricted phase within an
+already machine-bound ticket run. Exact owner-approved publication is a separate
+capability and does not grant web access or delegation.
