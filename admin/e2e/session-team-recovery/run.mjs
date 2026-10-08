@@ -8,8 +8,9 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 const shots = resolve(process.env.NESSIE_SESSION_TEAM_EVIDENCE ?? '/tmp/nessie-session-team-evidence')
 const source = 'fullsend-team'
 const successor = 'kilomayo-team'
+const fixtureExpiry = Math.floor(Date.now() / 1000) + 3600
 const jwt = (team) => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
-  exp: Math.floor(Date.now() / 1000) + 3600, team,
+  exp: fixtureExpiry, team,
 })).toString('base64url')}.fixture`
 const me = (team) => ({
   auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'uoa' },
