@@ -48,12 +48,14 @@ for (const destination of ['threadId', 'channelId'] as const) {
     assert.equal(answer.posted, true)
     const attachment = await fixture.prisma.attachment.findUniqueOrThrow({
       where: { id: answer.attachmentId },
-      select: { uploaderId: true, executorCommandId: true, message: { select: { userId: true, metadata: true } } },
+      select: { uploaderId: true, executorCommandId: true, messageId: true },
     })
     assert.equal(attachment.uploaderId, fixture.userId)
     assert.equal(attachment.executorCommandId, null)
-    assert.equal(attachment.message?.userId, fixture.userId)
-    assert.equal((attachment.message?.metadata as { delegatedFromRunId: string }).delegatedFromRunId, fixture.runId)
+    assert.ok(attachment.messageId)
+    const message = await fixture.prisma.message.findUniqueOrThrow({ where: { id: attachment.messageId } })
+    assert.equal(message.userId, fixture.userId)
+    assert.equal((message.metadata as { delegatedFromRunId: string }).delegatedFromRunId, fixture.runId)
   })
 }
 
