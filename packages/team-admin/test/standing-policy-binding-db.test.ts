@@ -194,7 +194,7 @@ dbTest('each of the seven checks refuses on its own, with an audit row and a del
     await refusedFor('machine_unavailable')
     // The ticket's chip says why its latest wake ran with no machine, and names none.
     const chip = await loadTaskTicketWork(prisma, {
-      organizationId: world.organizationId, taskId, viewerUserId: world.colleagueId,
+      organizationId: world.organizationId, teamId: world.teamId, taskId, viewerUserId: world.colleagueId,
     })
     assert.deepEqual([chip.records[0]?.machineRefusal?.reason, chip.records[0]?.queuePosition],
       ['machine_unavailable', null])
