@@ -70,8 +70,12 @@ const makeApp = (deadlineAt: Date) => {
   }
   const tx = {
     $executeRaw: async () => 0,
+    $queryRaw: async () => [],
+    run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
     localInferenceAttempt: {
-      findFirst: async () => ({ ...attempt }),
+      findFirst: async ({ where }: { where: { dispatchFence?: number } }) =>
+        where.dispatchFence === undefined || where.dispatchFence === attempt.dispatchFence
+          ? { ...attempt, id: attemptId, runId: '00000000-0000-4000-8000-0000000000a5', leaseExpiresAt: deadlineAt } : null,
       updateMany: async ({ data, where }: {
         data: Partial<Attempt> & { encryptedResult?: Uint8Array; failureReason?: string; terminalAt?: Date }
         where: { state?: { in: string[] } }

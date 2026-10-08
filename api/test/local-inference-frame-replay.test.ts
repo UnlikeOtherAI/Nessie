@@ -13,6 +13,7 @@ const fixture = async (t: TestContext) => {
   const hostId = randomUUID()
   const organizationId = randomUUID()
   const attemptId = randomUUID()
+  const runId = randomUUID()
   const host = { id: hostId, organizationId, publicKey, connectionEpoch: 1, executorId: null, transport: 'desktop' }
   const frames = new Map<number, { digest: string; encryptedData: Uint8Array; acknowledgedAt: Date | null }>()
   let lastEnvelopeSequence = 0n
@@ -20,12 +21,15 @@ const fixture = async (t: TestContext) => {
   let created = 0
   const tx = {
     $executeRaw: async () => 0,
+    $queryRaw: async () => [],
+    run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
     localInferenceAttempt: {
-      findFirst: async ({ where }: { where: { id: string; hostId: string; state: { in: string[] } } }) => {
+      findFirst: async ({ where }: { where: { id: string; hostId: string; dispatchFence?: number } }) => {
         assert.equal(where.id, attemptId)
         assert.equal(where.hostId, hostId)
-        assert.deepEqual(where.state.in, ['leased', 'accepted'])
-        return current ? { id: attemptId, dispatchFence: 1 } : null
+        return current && (where.dispatchFence === undefined || where.dispatchFence === 1)
+          ? { id: attemptId, runId, dispatchFence: 1, state: 'leased', deadlineAt: new Date(Date.now() + 300_000),
+            leaseExpiresAt: new Date(Date.now() + 60_000) } : null
       },
     },
     localInferenceFrame: {

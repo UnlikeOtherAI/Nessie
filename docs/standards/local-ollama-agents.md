@@ -59,6 +59,16 @@ The rules below are the standing implementation contract.
   epoch-fenced, idempotent across retries and deleted after the documented
   retention window. The host polls an authenticated control lane while Ollama
   is active so cancel, expiry and fencing abort a blocked local request.
+  The request's absolute deadline is the admitted finite root inference allowance,
+  capped by the five-minute transport limit; discovery and queue waiting consume
+  that same allowance. Poll, exact poll replay, acceptance, frames and new results
+  lock the owning run before the attempt and require a running, uncancelled run
+  plus a live deadline and delivery lease. Terminal or parked runs cannot disclose
+  new work or accept late generations. A completed exact receipt remains replayable
+  after its deadline or run completion. Server timeout/cancellation fences delivery
+  and leaves physical admissions occupied until a native terminal proof. An actual
+  worker drain preserves the durable invocation; an ordinary transport abort does
+  not become a drain or extend the generation's allowance.
 - Local text uses the same disclosure gate, secret redaction and durable final
   message path as hosted inference. Stream frames are ordered and acknowledged;
   the final receipt must not duplicate already streamed text.
@@ -114,6 +124,14 @@ The rules below are the standing implementation contract.
   An idle response releases its local slot before the host forgets the poll
   token. If shared coordinator contention prevents that release, the next poll
   retries the same token; a live process never strands its own reservation.
+  New polls share an owner-private FIFO of waiting host intents, so an idle
+  host cannot repeatedly take the slot ahead of another team waiting to poll.
+  An intent reserves no physical slot or server admission. It expires after
+  five seconds without a fresh request, or when its process dies; a stopped or
+  hung pump therefore cannot monopolize future polling. Existing never-started
+  poll tokens are reconciled before new turns, using the same request ID.
+  Reserved, running and uncertain physical slots never expire through this
+  scheduling queue, and all intent metadata uses the native privacy checks.
   A mutation lock released between filesystem shape and Windows DACL checks is
   typed path absence, so recovery retries without reconnecting its host. Native
   I/O errors and unsafe access remain failures; live owners and replacement

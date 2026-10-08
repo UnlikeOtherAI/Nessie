@@ -8,7 +8,10 @@ import {
   LocalInferenceResultSchema,
   type LocalInferenceAttemptRequest,
 } from '@nessie/schemas'
-import { openLocalInferenceAttempt, sealLocalInferenceAttempt, type InferenceResult, type ToolSchemaDescriptor } from '@nessie/runtime'
+import {
+  inspectLocalInferenceAttemptLifecycle, lockLocalInferenceRun, openLocalInferenceAttempt, sealLocalInferenceAttempt,
+  type InferenceResult, type ToolSchemaDescriptor,
+} from '@nessie/runtime'
 
 import {
   resolveLocalInferenceReceiptBinding, resolveRunLocalInferenceBinding, type RunLocalInferenceBinding,
@@ -16,6 +19,7 @@ import {
 import { openProvenancedProviderInput, type ProviderInputFinalization } from './provenanced-provider-input.js'
 import { authorizeLocalInferenceRecipient } from './local-inference-recipient.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { RunDrainedError } from '../loop-resume.js'
 
 export class LocalInferenceDispatchError extends Error {
   override readonly name = 'LocalInferenceDispatchError'
@@ -141,6 +145,7 @@ export const recoverCompletedLocalInferenceResult = async (input: {
  */
 export const dispatchLocalInference = async (input: {
   binding: RunLocalInferenceBinding
+  deadlineAt?: Date
   deps: ExecutionDependencies
   maxOutputTokens?: number
   providerInput: ProviderInputFinalization
@@ -183,7 +188,9 @@ export const dispatchLocalInference = async (input: {
     throw new LocalInferenceDispatchError('source_not_allowed')
   }
 
-  const proposedDeadline = new Date(Date.now() + FIVE_MINUTES)
+  input.signal?.throwIfAborted()
+  const proposedDeadline = new Date(Math.min(Date.now() + FIVE_MINUTES, input.deadlineAt?.getTime() ?? Infinity))
+  if (!Number.isFinite(proposedDeadline.getTime())) throw new LocalInferenceDispatchError('Invalid local inference deadline.')
   const requestIdentity = {
     bindingId: input.binding.bindingId,
     bindingRevision: input.binding.revision,
@@ -224,15 +231,23 @@ export const dispatchLocalInference = async (input: {
     throw new LocalInferenceDispatchError('The selected local host needs repair.')
   }
   if (!existing) {
-    await input.deps.prisma.localInferenceAttempt.create({
-      data: {
-        bindingId: input.binding.bindingId, deadlineAt: proposedDeadline, encryptedRequest: Uint8Array.from(
-          sealLocalInferenceAttempt(atRestEncryptionKeyRing, request),
-        ), hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
-        id: request.attemptId, invocationId, modelDigest: input.binding.manifestDigest,
-        organizationId: input.context.channel.organizationId,
-        requestDigest, runFence: input.runFence, runId: input.context.run.id,
-      },
+    await input.deps.prisma.$transaction(async tx => {
+      const run = await lockLocalInferenceRun(tx, input.context.run.id)
+      input.signal?.throwIfAborted()
+      if (!run || run.status !== 'running' || run.cancelRequestedAt) {
+        throw new LocalInferenceDispatchError('The local inference run is no longer active.')
+      }
+      if (proposedDeadline <= new Date()) throw new LocalInferenceDispatchError('The local inference attempt timed out.')
+      await tx.localInferenceAttempt.create({
+        data: {
+          bindingId: input.binding.bindingId, deadlineAt: proposedDeadline, encryptedRequest: Uint8Array.from(
+            sealLocalInferenceAttempt(atRestEncryptionKeyRing, request),
+          ), hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
+          id: request.attemptId, invocationId, modelDigest: input.binding.manifestDigest,
+          organizationId: input.context.channel.organizationId,
+          requestDigest, runFence: input.runFence, runId: input.context.run.id,
+        },
+      })
     })
   }
   const deadlineAt = existing?.deadlineAt ?? proposedDeadline
@@ -265,36 +280,38 @@ export const dispatchLocalInference = async (input: {
       if (text) await input.onTextDelta?.(text)
     }
   }
-  for (;;) {
-    // A worker drain abandons waiting, not the durable generation. Its
-    // successor recovers the same invocation and the host keeps its slot.
-    input.signal?.throwIfAborted()
-    const row = await input.deps.prisma.localInferenceAttempt.findUnique({
-      where: { id: request.attemptId },
-      select: { encryptedResult: true, failureReason: true, state: true },
-    })
-    if (row?.state === 'completed' && row.encryptedResult) {
+  try {
+    for (;;) {
+      input.signal?.throwIfAborted()
+      const { state, attempt: row } = await input.deps.prisma.$transaction(tx =>
+        inspectLocalInferenceAttemptLifecycle(tx, { attemptId: request.attemptId }))
+      // A receipt accepted before expiry remains recoverable after the run or
+      // host generation ends. This path never dispatches another request.
+      if (state === 'completed' && row?.encryptedResult) {
+        await consumeFrames()
+        return decodeReceipt(atRestEncryptionKeyRing, input.binding, invocationId, row.encryptedResult)
+      }
+      if (state === 'expired') throw new LocalInferenceDispatchError('The local inference attempt timed out.')
+      if (state !== 'active') {
+        throw new LocalInferenceDispatchError(row?.failureReason ?? 'The local inference run is no longer active.')
+      }
+      if (Date.now() >= deadlineAt.getTime()) break
       await consumeFrames()
-      return decodeReceipt(atRestEncryptionKeyRing, input.binding, invocationId, row.encryptedResult)
+      await delay(250, undefined, { signal: input.signal })
     }
-    if (row?.state === 'cancelled' || row?.state === 'expired' || row?.state === 'failed') {
-      throw new LocalInferenceDispatchError(row.failureReason ?? 'The local inference attempt did not complete.')
-    }
-    // Deadline limits generation, not recovery of a receipt already accepted
-    // before that deadline. A later worker still consumes that exact result.
-    if (Date.now() >= deadlineAt.getTime()) break
-    await consumeFrames()
-    const run = await input.deps.prisma.run.findUnique({
-      where: { id: input.context.run.id }, select: { cancelRequestedAt: true },
-    })
-    if (run?.cancelRequestedAt) {
+  } catch (error) {
+    // An actual queue drain hands the generation to a successor. The finite
+    // inference allowance and ordinary cancellation instead end this request.
+    if (input.signal?.aborted && !(input.signal.reason instanceof RunDrainedError)) {
+      const timeout = input.signal.reason instanceof Error && input.signal.reason.name === 'TimeoutError'
       await input.deps.prisma.localInferenceAttempt.updateMany({
         where: { id: request.attemptId, state: { in: ['queued', 'leased', 'accepted'] } },
-        data: { failureReason: 'cancelled', state: 'cancelled', terminalAt: new Date() },
+        data: { failureReason: timeout ? 'deadline_exceeded' : 'cancelled', state: timeout ? 'expired' : 'cancelled',
+          terminalAt: new Date() },
       })
-      throw new LocalInferenceDispatchError('The local inference attempt was cancelled.')
     }
-    await delay(250)
+    if (input.signal?.aborted) throw input.signal.reason
+    throw error
   }
   await input.deps.prisma.localInferenceAttempt.updateMany({
     where: { id: request.attemptId, state: { in: ['queued', 'leased', 'accepted'] } },
