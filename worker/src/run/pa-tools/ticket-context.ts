@@ -50,8 +50,8 @@ export const ticketProjectIdFor = (
   projectId: string | undefined,
 ): string => {
   if (projectId) return projectId
-  if (isTicketWorkRun(context.actorContext) && context.actorContext.actionContext.projectId) {
-    return context.actorContext.actionContext.projectId
+  if (isTicketWorkRun(context.actorContext) && context.actorContext.tenant.projectId) {
+    return context.actorContext.tenant.projectId
   }
   if (context.agentKind === 'shared' && context.channel.projectId) return context.channel.projectId
   throw new Error(
