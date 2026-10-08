@@ -3,7 +3,9 @@ export const businesses = {
   uk: { name: 'UnlikeOtherAI Ltd', country: 'United Kingdom', code: 'GB', number: '+44 7700 900123' },
   cz: { name: 'UnlikeOtherAI s.r.o.', country: 'Czech Republic', code: 'CZ', number: '+420 000 000 123' },
 } as const
-export type BusinessKey = keyof typeof businesses
+export type BusinessKey = string
+export type Business = { name: string; country: string; code: string; number: string }
+export type SmsDraft = { country: string; agent: string; budget: string; handover: string; paused: boolean }
 
 export const scenarios = [
   ['empty', 'First visit'], ['channels', 'Channels'], ['business', 'Choose business'],
@@ -17,6 +19,10 @@ export const isScenario = (value: string | null): value is Scenario => scenarios
 
 export type DesignProps = {
   business: BusinessKey
+  entities: Record<string, Business>
+  addBusiness: (business: Business) => void
+  draft: SmsDraft
+  setDraft: (draft: SmsDraft) => void
   go: (scenario: Scenario, business?: BusinessKey) => void
   scenario: Scenario
 }

@@ -12,7 +12,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { Setup } from './setup'
 import { Channels } from './channels'
 import { Conversation } from './conversation'
-import { businesses, scenarios, isScenario, type Scenario, type BusinessKey } from './model'
+import { businesses, scenarios, isScenario, type Scenario, type BusinessKey, type Business, type SmsDraft } from './model'
 import '../../src/styles.css'
 import './preview.css'
 
@@ -27,7 +27,11 @@ const Fixture = () => {
   const [params, setParams] = useSearchParams()
   const raw = params.get('scenario')
   const scenario = isScenario(raw) ? raw : 'channels'
-  const business: BusinessKey = params.get('business') === 'cz' ? 'cz' : 'uk'
+  const [entities, setEntities] = useState<Record<string, Business>>(businesses)
+  const requestedBusiness = params.get('business') ?? 'uk'
+  const business: BusinessKey = entities[requestedBusiness] ? requestedBusiness : 'uk'
+  const [draft, setDraft] = useState<SmsDraft>({ country: '', agent: 'Scout', budget: '25',
+    handover: 'Ask a person about pricing exceptions, complaints or anything you cannot answer confidently.', paused: false })
   const [menuOpen, setMenuOpen] = useState(false)
   const help = useHelpRail('sms-design')
   const go = (next: Scenario, entity: BusinessKey = business) => {
@@ -47,7 +51,12 @@ const Fixture = () => {
   }
   const conversation = ['inbox', 'failed', 'unknown', 'optout'].includes(scenario)
   const list = ['empty', 'channels', 'active', 'agent'].includes(scenario)
-  const props = { business, scenario, go }
+  const addBusiness = (entity: Business) => {
+    const id = `example-${Object.keys(entities).length}`
+    setEntities({ ...entities, [id]: entity })
+    go('business', id)
+  }
+  const props = { business, scenario, go, entities, addBusiness, draft, setDraft }
   const back: Partial<Record<Scenario, Scenario>> = {
     business: 'channels', 'new-business': 'business', number: 'business', requirements: 'number',
     review: 'channels', action: 'channels', activate: 'channels', active: 'channels', agent: 'channels',
@@ -69,7 +78,7 @@ const Fixture = () => {
                 : 'SMS arrives in the existing Sales inbox. A number belongs to one team, even when the organisation has several businesses.'}
             </HelpRailSection>
             <HelpRailSection title="Which business?">The Ltd and s.r.o. are separate legal businesses under UnlikeOtherAI.
-              Each has its own registrations. The company receiving the number must meet the chosen country’s requirements.
+              Each has its own registrations. The business receiving the number must meet that country’s requirements.
             </HelpRailSection>
             <HelpRailSection title={conversation ? 'Permission to send' : 'When can we send?'}>
               {conversation ? 'A phone number or an earlier enquiry is not blanket marketing permission. Opt-outs stop SMS for people and agents.'
@@ -91,7 +100,7 @@ const Fixture = () => {
           </PageBody>
         </HelpRailLayout></main>
       </div>
-      <div className="sms-preview-footer">Example organisation · Two legal businesses · {businesses[business].name}</div>
+      <div className="sms-preview-footer">Example organisation · {Object.keys(entities).length} legal businesses · {entities[business].name}</div>
     </div>
   )
 }
