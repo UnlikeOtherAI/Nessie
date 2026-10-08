@@ -58,7 +58,10 @@ export const useUpdateAgentMemorySettings = (agentId: string) => {
 }
 
 /** One scope's memories, a page at a time; the first page leads with the person's card. */
-export const useAgentMemories = (agentId: string, scope: AgentMemoryScope, query: string, enabled: boolean, store: 'local' | 'remember' = 'remember') => {
+export const useAgentMemories = (
+  agentId: string, scope: AgentMemoryScope, query: string, enabled: boolean,
+  store: 'local' | 'remember' = 'remember',
+) => {
   const client = useApiClient()
   return useInfiniteQuery<AgentMemoryList>({
     enabled,

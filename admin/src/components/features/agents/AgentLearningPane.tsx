@@ -113,7 +113,8 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
   const card = pages[0]?.card ?? null
   const records = pages.flatMap((page) => page.records)
   const saved = personal.data?.pages.flatMap(page => page.records) ?? []
-  const nothing = personal.isSuccess && (!ready || memories.isSuccess) && saved.length === 0 && records.length === 0 && !card?.slots.length && !card?.entries.length
+  const nothing = personal.isSuccess && (!ready || memories.isSuccess) && saved.length === 0
+    && records.length === 0 && !card?.slots.length && !card?.entries.length
 
   return (
     <section aria-label={t('memories.title')} className="h-full overflow-y-auto p-4" data-testid="agent-memories">
@@ -247,7 +248,11 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
                 {selected && detail.isError ? (
                   <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(detail.error, t)}</p>
                 ) : null}
-                {notice === 'saved' || notice === 'corrected' ? <Notice className="mb-3" role="status" size="sm" tone="success">{t(notice === 'corrected' ? 'memories.corrected' : 'memories.saved')}</Notice> : null}
+                {notice === 'saved' || notice === 'corrected' ? (
+                  <Notice className="mb-3" role="status" size="sm" tone="success">
+                    {t(notice === 'corrected' ? 'memories.corrected' : 'memories.saved')}
+                  </Notice>
+                ) : null}
                 {detail.data && selected ? (
                   <AgentMemoryDetail
                     agentId={agentId}

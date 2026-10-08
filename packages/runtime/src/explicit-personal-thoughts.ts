@@ -61,7 +61,8 @@ export const resolveExplicitPersonalThoughtAuthority = async (db: PersonalThough
     db.channel.findFirst({ where: { id: origin.source_channel_id, organizationId: scope.organizationId,
       deletedAt: null, ...channelInTeamWhere(scope.teamId) }, select: { id: true } }),
   ])
-  if (!run || !message || originalHumanAuthorId(message) !== scope.userId || !channel || [...run.basisScopes, ...message.basisScopes].some(source =>
+  if (!run || !message || originalHumanAuthorId(message) !== scope.userId || !channel
+    || [...run.basisScopes, ...message.basisScopes].some(source =>
     !scope.readableScopeKeys.has(`${source.scopeType}:${source.scopeId}`))) return null
   for (const source of thought.disclosureSources) {
     if (source.sourceAuthorUserId !== scope.userId
