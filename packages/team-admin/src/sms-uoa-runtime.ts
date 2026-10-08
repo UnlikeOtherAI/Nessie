@@ -1,6 +1,6 @@
 import Ajv2020 from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
-import { safeFetch } from '@nessie/runtime'
+import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime'
 import { BILLING_SMS_PATHS, billingSmsNumberV1JsonSchema, billingSmsReservationV1JsonSchema,
   billingSmsInboundReceiptV1JsonSchema, type BillingSmsInboundReceiptV1,
   billingSmsGrantV1JsonSchema, billingSmsStandingHoldV1JsonSchema, billingSmsFinalQuoteV1JsonSchema,
@@ -22,7 +22,8 @@ const validateQuote = ajv.compile<BillingSmsFinalQuoteV1>(billingSmsFinalQuoteV1
 const validateEnd = ajv.compile<BillingSmsNumberEndResultV1>(billingSmsNumberEndResultV1JsonSchema)
 
 /** Dedicated SMS recovery capability. No Ledger runtime key or fabricated human assertion. */
-export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env) => {
+export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env,
+  deps: { fetchImpl?: PinnedFetch; resolveHost?: ResolveHost } = {}) => {
   const appKey = env.UOA_SMS_RUNTIME_APP_KEY_NESSIE?.trim()
   if (!appKey || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(appKey)) return null
   let origin: URL
@@ -33,7 +34,8 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env) => {
     const response = await safeFetch(new URL(path, origin), { method: 'POST',
       signal: AbortSignal.timeout(30000),
       headers: { 'X-UOA-App-Key': appKey, 'Content-Type': 'application/json', Accept: 'application/json',
-        'Cache-Control': 'no-store' }, body: JSON.stringify({ product: 'nessie', ...body }) }, { maxRedirects: 0 })
+        'Cache-Control': 'no-store' }, body: JSON.stringify({ product: 'nessie', ...body }) },
+      { maxRedirects: 0, fetchImpl: deps.fetchImpl, resolveHost: deps.resolveHost })
     if (missingAllowed && response.status === 404) {
       const value = await response.json() as Record<string, unknown>
       if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 2
