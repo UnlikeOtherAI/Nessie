@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { buildFakePrisma, buildPageRow, buildSpaceRow, makeContext } from './knowledge-fixture.js'
+import { runKbListTool, runKbPageReadTool, runKbSearchTool } from './knowledge.js'
+
+const page = buildPageRow({ title: 'Plan [draft] \\ next', body: '<p>Retained content.</p>' })
+const space = buildSpaceRow({ name: 'Docs [private]', ownerAgentId: 'agent-1', visibility: 'private' })
+const pageLink = '[Plan \\[draft\\] \\\\ next](/knowledge-base/spaces/space-1?pageId=page-1)'
+const spaceLink = '[Docs \\[private\\]](/knowledge-base/spaces/space-1)'
+
+test('authorized page read returns a copyable named link with its exact version and body', async () => {
+  const result = await runKbPageReadTool(makeContext(buildFakePrisma({ page, space })), { pageId: page.id })
+  assert.ok(result.outputPreview.includes(pageLink))
+  assert.match(result.outputPreview, /pageId=page-1 spaceId=space-1 status=published/)
+  assert.match(result.outputPreview, /versionId=version-1 versionNumber=1/)
+  assert.match(result.outputPreview, /Retained content\./)
+  assert.doesNotMatch(result.outputPreview, /link=/)
+})
+
+test('space catalogue, page tree and ticket list use names while retaining machine identifiers', async () => {
+  const context = makeContext(buildFakePrisma({ page, space }))
+  const catalogue = await runKbListTool(context, {})
+  const tree = await runKbListTool(context, { spaceId: space.id })
+  const ticket = await runKbListTool(context, { taskId: 'task-1' })
+  assert.ok(catalogue.outputPreview.includes(spaceLink))
+  assert.match(catalogue.outputPreview, /spaceId=space-1, visibility=private/)
+  assert.ok(tree.outputPreview.includes(spaceLink) && tree.outputPreview.includes(pageLink))
+  assert.ok(ticket.outputPreview.includes(pageLink))
+  for (const result of [catalogue, tree, ticket]) assert.doesNotMatch(result.outputPreview, /link=/)
+})
+
+test('an empty readable space retains its named doorway', async () => {
+  const result = await runKbListTool(makeContext(buildFakePrisma({ space })), { spaceId: space.id })
+  assert.equal(result.outputPreview, `Docs [private] has no pages yet. ${spaceLink}`)
+})
+
+test('search returns an escaped exact-page link alongside its identifiers and snippet', async () => {
+  const context = makeContext(buildFakePrisma({ page, space, searchRows: [{ id: 'chunk-1', pageId: page.id,
+    content: 'Plan evidence excerpt', startOffset: 0, endOffset: 21, updatedAt: new Date('2026-01-01') }] }))
+  const result = await runKbSearchTool(context, { query: 'Plan' })
+  assert.ok(result.outputPreview.includes(pageLink))
+  assert.match(result.outputPreview, /pageId=page-1 spaceId=space-1/)
+  assert.match(result.outputPreview, /Plan evidence excerpt/)
+  assert.doesNotMatch(result.outputPreview, /link=/)
+})
