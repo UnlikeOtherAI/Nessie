@@ -416,6 +416,17 @@ External screenshots: `maintenance-form-required-fields.png`,
 `maintenance-form-answered.png`, `maintenance-brief-reopened.png`.
 This is a form/follow-up acceptance pass, not memory-improvement evidence.
 
+## Private template trial prerequisite
+
+A fresh Personal Assistant conversation `a18e8aea-8a1f-44a6-8f9b-63745f785b54`
+was opened to test private template reuse (ordinary researcher template
+proposals require shared review). Its saved Settings showed Kimi for Coding.
+The visible Model picker offered three Kimi subscription variants and one
+Ledger Muse Spark entry, but no V4 Flash. No business prompt was sent, no model
+selection was saved and no inference was triggered for this prepared case.
+This is a picker/prerequisite observation, not a provider refusal or a template
+failure. The five existing researchers' V4 Flash calls remain separate proof.
+
 ## Durable evidence
 
 Sanitized run receipts are retained in the root's owned
