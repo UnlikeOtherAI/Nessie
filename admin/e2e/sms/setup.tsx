@@ -148,7 +148,7 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
       <p className="sms-intro">Your number is acquired. Sending is not enabled yet.</p>
       <p>{number} · {entity.name}</p>
       <p className="sms-muted">We are checking the sender registration and allowed destinations.
-        We’ll notify you if more business information or a provider-console step is needed.</p>
+        We’ll notify you if more business information or a step in your Twilio account is needed.</p>
       <Notice tone="info">Do not share this as your active customer number until setup is complete.</Notice>
       <Action onClick={() => go('channels')} secondary>Back to channels</Action>
     </>
