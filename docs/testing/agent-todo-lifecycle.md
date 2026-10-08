@@ -86,6 +86,9 @@ target scope; status-only updates remain writable. No legacy row is reowned
 from its conversation, and mixed private sources cannot be saved into a private
 checklist. The create editor offers Only you in a verified private home and
 Shared with team when team creation is allowed.
+Run `pnpm --filter @nessie/admin test:e2e:todo-private-visibility` on the owned
+admin port for desktop and phone proof of the private badge and default
+visibility control. Its HTTP fixture proves rendering, not backend ACL.
 An agent may start an active template with an optional instance title, for
 example a dated handover. That changes only the new instance title; it does not
 rename the template, change its version or steps, or rename an existing to-do.
