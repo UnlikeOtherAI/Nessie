@@ -202,8 +202,8 @@ dbTest('confirmed local reconciliation refuses another issue or modified provide
 })
 
 
-dbTest('archive and read-only changes after a confirmed post do not block its immutable local reconciliation', async t => {
-  for (const change of ['archive', 'read_only'] as const) {
+dbTest('closed destination permissions after a confirmed post do not block its immutable local reconciliation', async t => {
+  for (const change of ['archive', 'read_only', 'revoked_connection'] as const) {
     const s = await seedApproved()
     t.after(s.cleanup)
     const failing = s.prisma.$extends({ query: { taskComment: {
@@ -211,14 +211,16 @@ dbTest('archive and read-only changes after a confirmed post do not block its im
     } } }) as unknown as PrismaClient
     await assert.rejects(publishApprovedTicketComment(failing, s.receipt, s.actor, s.deps), /posted to Linear/)
     if (change === 'archive') await s.prisma.task.update({ where: { id: s.task.id }, data: { archivedAt: new Date() } })
-    else await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { writeMode: 'read_only' } })
+    else if (change === 'read_only') await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { writeMode: 'read_only' } })
+    else await s.prisma.boardSourceConnection.update({ where: { id: s.connection.id }, data: { status: 'revoked' } })
     await assert.rejects(assertLiveTicketPublication(s.prisma, s.draft, { runId: s.receipt.runId }))
     assert.equal(await reconcilePostedTicketPublication(s.prisma, s.files, { publicationId: s.draft.publicationId,
       organizationId: s.org.id, teamId: s.team.id }), true)
     assert.deepEqual(s.calls, ['upload', 'comment'])
     assert.equal(await hasUnsettledTicketPublications(s.prisma, { organizationId: s.org.id, taskIds: [s.task.id] }), false)
     if (change === 'archive') assert.ok((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).archivedAt)
-    else assert.equal((await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).writeMode, 'read_only')
+    else if (change === 'read_only') assert.equal((await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).writeMode, 'read_only')
+    else assert.equal((await s.prisma.boardSourceConnection.findUniqueOrThrow({ where: { id: s.connection.id } })).status, 'revoked')
     await assert.rejects(assertLiveTicketPublication(s.prisma, s.draft, { runId: s.receipt.runId }))
   }
 })
