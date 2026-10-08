@@ -52,7 +52,7 @@ bundle approval and messaging readiness remain distinct states.
 
 Legal business references at organisation scope, managed through number applications; team allocation; agent assignment;
 automatic-reply permission; per-number destination restrictions; paused sending;
-mock prices; sample numbers; and the PDF/JPEG/PNG, 5 MB upload limit are
+mock prices; and sample numbers are
 Nessie review decisions. None is presented as a Twilio entitlement or live limit.
 Uploads in this UI review retain only synthetic file metadata in mock memory.
 

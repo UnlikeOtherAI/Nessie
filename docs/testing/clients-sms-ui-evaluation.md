@@ -689,3 +689,9 @@ including same-business address selection. Number settings expose setup and
 operation reconciliation. This checkpoint is implementation in progress: its
 rendered checks have not run yet, and live acquisition still requires the missing
 UOA quote authority. The earlier mock pass does not certify these changes.
+
+The Teams doorway is available to selected-team members. Without organisation
+management, the list contains only the selected team and its detail exposes only
+Phone numbers. Number reads are team scoped; assigning an agent additionally
+requires the backend's current team-management entitlement. This grants no
+access to general team settings, organisation inventory or legal evidence.
