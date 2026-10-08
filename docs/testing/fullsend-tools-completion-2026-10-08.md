@@ -39,6 +39,18 @@ computer operations remain conditional on the particular healthy account,
 owner grant and live admission described below. These are trial prerequisites,
 not evidence that unavailable tools are broken or that their execution passed.
 
+One live FullSend form tab changed its visible team to KiloMayo at an unchanged
+FullSend conversation URL and then could not load that team's messages. The
+production refresh requests observed nearby cannot be tied to that tab, so
+the cause is unproven. A source-consistent cross-tab path exists: admin tabs
+share the origin's refresh-cookie family, while each tab retains its own
+in-memory `me`; an ordinary UOA refresh deliberately adopts a successor's
+verified active team. Another tab's team rotation could therefore surface on
+the next refresh. A separate two-tab, same-account/slot fixture must establish
+the exact transition and a safe selected-team recovery before this is marked
+fixed. Neither a stale local team preference nor a failed FullSend read grants
+authority to override the fresh UOA team proof.
+
 | Area | Current evidence | What closes it |
 | --- | --- | --- |
 | Static built-ins | 266 ledger rows, including the gateway; most remain `NOT_RUN`. `executor_standing_policy_prepare` is a retained legacy descriptor, intentionally unregistered under current ticket-work policy. | Record exact run/tool receipt, persisted readback and appropriate role for each **applicable** ordinary case. Do not manufacture external writes, computer access or internal workflow calls to satisfy an inventory count. |
