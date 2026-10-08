@@ -19,7 +19,7 @@ export const verifyLegalDocuments = async ({ page, origin, artifacts, control })
       await page.getByRole('option', { name: /10 Example Street, London/ }).waitFor({ state: 'attached' })
       assert.ok(await page.getByLabel('Evidence address', { exact: true }).inputValue())
     } else {
-      await evidence.getByRole('button', { name: 'Cancel', exact: true }).first().click()
+      await evidence.getByRole('button', { name: 'Cancel address', exact: true }).click()
       const addressId = await page.getByLabel('Evidence address', { exact: true }).locator('option').nth(1).getAttribute('value')
       await page.getByLabel('Evidence address', { exact: true }).selectOption(addressId)
     }

@@ -163,3 +163,21 @@ uncertain outcome offers Check status; a safely resumable saved step offers
 Continue. The durable mock runner covers reload and recovery at both widths;
 these new assertions await execution. Actual API recovery remains a separate
 provider-adapter/database assertion, not something the mock can establish.
+
+Opus inspected all 65 `document-final` screenshots and found no blockers.
+Adopted follow-ups reuse the existing evidence summary before submission, show
+the saved contact in submitted details, label the identity status, distinguish
+Cancel address from Cancel document, clarify the existing-document selector,
+make sample consent an explicit agreement, and explain a changed price. The
+footer has a divider and unavailable/expired prices omit a dangling sample label.
+Refresh prices was already enabled after its request settles; the runner now
+asserts that explicitly. These follow-ups await their rendered run. A renewal
+owner, provider turnaround time and broader country availability remain unknown;
+the UI does not invent them. Country-address picker and shared agent-picker
+layout changes were not required to resolve a blocker and remain outside this
+focused follow-up.
+
+The first contact-persistence recheck at `d319c0c69` found that the review
+worktree still had the older compiled schema. The mock API had persisted the
+new contact, but that old client schema stripped the field. Rebuild the shared
+schema dependency before rerunning; the application has no local fallback DTO.

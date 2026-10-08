@@ -43,7 +43,7 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
             ? event.target.value.toUpperCase() : event.target.value })} />
       </FormField>)}
       <div className="flex flex-wrap gap-3"><button type="button" className="admin-button admin-button-secondary"
-        disabled={action.isPending} onClick={() => setCreating(false)}>{t('cancel')}</button>
+        disabled={action.isPending} onClick={() => setCreating(false)}>{t('cancelAddress')}</button>
         <button type="button" className="admin-button admin-button-primary" disabled={!valid || action.isPending}
           onClick={() => action.mutate({ path: 'applications/' + application.id + '/addresses',
             body: { ...fields, idempotencyKey } }, { onSuccess: (result) => {
