@@ -188,7 +188,9 @@
         "sessionDebug": "Ladění relace",
         "clientChannels": "Kanály",
         "savedReplies": "Uložené odpovědi",
-        "customerRecords": "Záznamy zákazníků"
+        "customerRecords": "Záznamy zákazníků",
+        "ourBusinesses": "Naše firmy",
+        "phoneNumbers": "Telefonní čísla"
       }
     }
   },
