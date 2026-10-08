@@ -4,6 +4,7 @@ import {
   runSheetCreateTool,
   runSheetExportTool,
   runSheetTool,
+  SheetExportDeliveryError,
 } from './pa-tools/spreadsheet-tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
@@ -34,6 +35,23 @@ const PAGE_TOOLS: ReadonlySet<string> = new Set<SheetToolId>([
   'sheet_versions',
 ])
 
+const dispatchSheetExport = async (
+  context: BuiltinToolRuntimeContext,
+  args: Record<string, unknown>,
+  inputSummary: string,
+): Promise<AgenticToolResult> => {
+  let refusedPost = false
+  const result = await wrapTool(inputSummary, async () => {
+    try {
+      return await runSheetExportTool(context, args)
+    } catch (error) {
+      refusedPost = error instanceof SheetExportDeliveryError
+      throw error
+    }
+  })
+  return refusedPost ? { ...result, correctable: true } : result
+}
+
 export const dispatchSheetTool = (
   toolName: string,
   args: Record<string, unknown>,
@@ -49,7 +67,7 @@ export const dispatchSheetTool = (
     return wrapTool(inputSummary, () => runSheetCreateTool(context, args))
   }
   if (toolName === 'sheet_export') {
-    return wrapTool(inputSummary, () => runSheetExportTool(context, args))
+    return dispatchSheetExport(context, args, inputSummary)
   }
   return null
 }

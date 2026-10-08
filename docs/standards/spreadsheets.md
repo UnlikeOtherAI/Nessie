@@ -51,6 +51,20 @@ and `accessSpaceForPageCreate` for creating or importing one.
 
 ## One write door, one lock, one order
 
+`sheet_export` stores its generated attachment for the run's effective requester,
+resolved by the same actor-context convention as `send_message`; model arguments
+never select its uploader. A run with no person still exports with no uploader,
+but cannot post as an invented person. Requested `postTo` delivery reuses the
+canonical message doorway, including selected-team visibility, source disclosure
+and the transactional claim of that requester's own still-unlinked upload. It
+does not admit another person's, an already-linked, or an executor-owned file.
+
+A refused requested post is a correctable failed tool result, even though the
+export was saved. Its exact cause, attachment ID and download path remain in the
+result so the model can correct the destination without claiming delivery.
+The focused real-database and IronCalc gate is
+`DATABASE_URL=… pnpm exec turbo run test:sheet-export --filter=@nessie/worker --concurrency=2`.
+
 `sheet_structure` resize sizes are pixels for both rows and columns. Its tool
 description must state the unit: Excel-style character widths such as 12 or 34
 produce unreadably narrow columns here. A single resize can cover an axis span.
