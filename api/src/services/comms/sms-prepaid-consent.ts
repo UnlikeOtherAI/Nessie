@@ -21,7 +21,8 @@ export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: Authoriz
   if (actor.tenant.teamId !== teamId) throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
   const machine = ports.machine ?? createUoaSmsRuntime()
   if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
-  const billing = ports.billing ?? createUoaSmsBilling(await createUoaBillingClient(prisma, actor), actor.tenant.organizationId)
+  const billing = ports.billing ?? createUoaSmsBilling(await createUoaBillingClient(prisma, actor),
+    actor.tenant.organizationId)
   const fingerprint = createHash('sha256').update(stableStringify({ ...input, numberId, teamId })).digest('hex')
   const operation = await prisma.$transaction(async (tx) => {
     const permission = await resolveSelectedTeamManagement(prisma, actor)
@@ -57,7 +58,9 @@ export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: Authoriz
     delegateRevision: z.string().nullable(), grantId: z.string().nullable() }).parse(operation.input)
   if (operation.state === 'active') return { id: numberId, operationId: operation.id, state: 'active' }
   if (operation.state !== 'pending') throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
-  if (input.reserveCredits !== null) await billing.standingHold(frozen.resourceId, frozen.allocationId, input.reserveCredits, operation.id)
+  if (input.reserveCredits !== null) {
+    await billing.standingHold(frozen.resourceId, frozen.allocationId, input.reserveCredits, operation.id)
+  }
   const grant = frozen.delegateId ? await billing.grant(frozen.resourceId, frozen.allocationId,
     frozen.delegateId, operation.id) : null
   const changed = await prisma.$transaction(async (tx) => {
@@ -65,7 +68,8 @@ export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: Authoriz
     const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: operation.id } })
     const permission = await resolveSelectedTeamManagement(prisma, actor)
     const allocation = await tx.smsAllocation.findFirst({ where: { id: frozen.allocationId, endedAt: null } })
-    const delegate = frozen.delegateId ? await tx.commsEndpointAgentAccess.findUnique({ where: { id: frozen.delegateId } }) : null
+    const delegate = frozen.delegateId ? await tx.commsEndpointAgentAccess.findUnique({
+      where: { id: frozen.delegateId } }) : null
     if (current.state !== 'pending' || !permission.isTeamMember || !permission.canManageTeam
       || permission.teamId !== teamId || !allocation
       || (frozen.delegateId && delegate?.updatedAt.toISOString() !== frozen.delegateRevision)) {
