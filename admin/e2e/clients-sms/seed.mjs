@@ -33,7 +33,7 @@ export const makeNumber = (id, business, application, overrides = {}) => ({
     { country: 'GB', name: 'United Kingdom', enabled: true, providerState: 'ready', twoWay: 'supported' },
     { country: 'CZ', name: 'Czechia', enabled: true, providerState: 'ready', twoWay: 'carrier' },
     { country: 'DE', name: 'Germany', enabled: false, providerState: 'blocked', twoWay: 'carrier' },
-    { country: 'US', name: 'United States', enabled: false, providerState: 'business-register-excerpt', twoWay: 'rewritten' },
+    { country: 'US', name: 'United States', enabled: false, providerState: 'registration', twoWay: 'rewritten' },
     { country: 'FR', name: 'France', enabled: false, providerState: 'unknown', twoWay: 'carrier' },
   ], ...overrides,
 })

@@ -27,7 +27,8 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
       <Select value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">{t('selectAddress')}</option>
         {business.addresses.filter((row) => row.state === 'ready' && allowed(row.country)).map((row) =>
-          <option key={row.id} value={row.id}>{row.street}, {row.city} · {smsCountryName(row.country, i18n.resolvedLanguage)}</option>)}
+          <option key={row.id} value={row.id}>{row.street}, {row.city}
+            {' · ' + smsCountryName(row.country, i18n.resolvedLanguage)}</option>)}
       </Select>
     </FormField>
     {!creating ? <div><button type="button" className="admin-button admin-button-secondary"
