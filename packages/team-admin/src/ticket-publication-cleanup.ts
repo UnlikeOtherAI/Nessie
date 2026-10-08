@@ -2,6 +2,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import { z } from 'zod'
 
+import { reconcilePostedTicketPublications } from './ticket-publication-reconcile.js'
+
 const InventorySchema = z.array(z.object({ attachmentId: z.string().uuid() }).passthrough()).max(6)
 
 /** Never delete originals or copies after a comment may have reached its readers. */
@@ -52,6 +54,7 @@ export const discardTicketCommentPublication = async (
 export const cleanupTicketCommentPublications = async (
   prisma: PrismaClient, fileService: FileService, now = new Date(),
 ): Promise<number> => {
+  await reconcilePostedTicketPublications(prisma, fileService)
   // A crash after claiming the remote post has no safe automatic retry. Keep
   // every approved byte and expose only the fixed owner-only verification status.
   await prisma.ticketCommentPublication.updateMany({ where: { state: 'posting', OR: [

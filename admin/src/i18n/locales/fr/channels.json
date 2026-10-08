@@ -732,6 +732,7 @@
       "ticketCommentToPublish": "Commentaire à publier",
       "ticketAwaitsAnswer": "Ce commentaire demande une réponse.",
       "publicationUnknown": "Impossible de confirmer si le commentaire a été publié. Vérifiez Linear avant de réessayer.",
+      "publicationPosted": "Le commentaire a été publié dans Linear.",
       "screenshotLoading": "Chargement de la capture d’écran…",
       "screenshotUnavailable": "Capture indisponible. Le commentaire ne peut pas être approuvé.",
       "ticketDraftLoading": "Chargement du commentaire exact…",

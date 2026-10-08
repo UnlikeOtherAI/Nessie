@@ -732,6 +732,7 @@
       "ticketCommentToPublish": "Kommentar zur Veröffentlichung",
       "ticketAwaitsAnswer": "Dieser Kommentar bittet um eine Antwort.",
       "publicationUnknown": "Es konnte nicht bestätigt werden, ob der Kommentar veröffentlicht wurde. Prüfe Linear, bevor du es erneut versuchst.",
+      "publicationPosted": "Der Kommentar wurde in Linear veröffentlicht.",
       "screenshotLoading": "Screenshot wird geladen…",
       "screenshotUnavailable": "Screenshot nicht verfügbar. Der Kommentar kann nicht genehmigt werden.",
       "ticketDraftLoading": "Der genaue Kommentar wird geladen…",
