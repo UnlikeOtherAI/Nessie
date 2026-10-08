@@ -13,7 +13,7 @@ export const smsReplyDependencies = (runtime: SmsDomainDeps, input: CommsSmsRepl
       id: numberId, organizationId: input.organizationId, status: 'active',
     }, include: { application: true, allocations: { where: { endedAt: null } } } })
     if (!number || number.accountSid !== runtime.provider.config.accountSid || !number.providerSid
-      || !number.serviceSid || number.allocations.length !== 1) return false
+      || !number.serviceSid || number.allocations.length !== 1 || number.destinations.length === 0) return false
     const application = number.application
     if (application.regulationSid) {
       if (!application.bundleSid) return false
@@ -33,6 +33,7 @@ export const smsReplyDependencies = (runtime: SmsDomainDeps, input: CommsSmsRepl
     if (!await runtime.verifySenderReadiness({ numberId, country: number.country,
       providerSid: number.providerSid, serviceSid: number.serviceSid })) return false
     return runtime.authorizeOutbound({ organizationId: input.organizationId, numberId,
-      destination: address, idempotencyKey: input.idempotencyKey, body: input.body })
+      destination: address, idempotencyKey: input.idempotencyKey, body: input.body,
+      allowedDestinationCountries: number.destinations })
   },
 })

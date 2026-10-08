@@ -228,3 +228,7 @@ responses retain their durable operation id on replay, refusal and uncertainty.
 Unpause also rereads the current Messaging Service inbound-routing and encoding
 settings. Destination enablement rechecks the observed account/service binding
 under the number lock before storing the narrowing permission.
+Outbound admission refuses an empty local destination allowlist and passes the
+exact allowed countries to the injected verified destination/rating boundary;
+that boundary must establish destination/carrier scope without phone-prefix
+guesses. No default admission is supplied while its supported authority is absent.
