@@ -169,4 +169,3 @@ export const thoughtWithinReach = (
   && lineage.audienceId !== null
   && reach.audienceTypes.some((audienceType, index) =>
     audienceType === lineage.audienceType && reach.audienceIds[index] === lineage.audienceId)
-

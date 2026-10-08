@@ -15,4 +15,3 @@ export type MemoryActor = {
   uoaIdentity?: UoaSessionIdentity
   userId: string
 }
-
