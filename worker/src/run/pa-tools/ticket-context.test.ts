@@ -31,6 +31,7 @@ const contextWithBinding = (binding: number): BuiltinToolRuntimeContext => ({
     projectId: '55555555-5555-4555-8555-555555555555',
   },
   prisma: {
+    agent: { findUnique: async () => ({ visibility: 'shared' }) },
     agentBinding: { count: async () => binding },
     project: { count: async () => 1 },
     projectMember: { count: async () => 1 },
@@ -53,7 +54,10 @@ const checklistContext = (visibleAgents: Set<string>) => {
       ...contextWithBinding(1),
       consumedSources,
       prisma: {
-        agent: { count: async ({ where }: { where: { id: string } }) => Number(visibleAgents.has(where.id)) },
+        agent: {
+          findUnique: async () => ({ visibility: 'shared' }),
+          count: async ({ where }: { where: { id: string } }) => Number(visibleAgents.has(where.id)),
+        },
         organization: { findUnique: async () => ({ externalOrgId: null }) },
         organizationMember: {
           findFirst: async () => ({ id: 'membership-1' }),

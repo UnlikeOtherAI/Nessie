@@ -49,12 +49,12 @@ const agent = { agentKind: 'shared', id: AGENT_ID, name: 'CTO', organizationId: 
 // Just enough of Prisma for the refusal: the agent exists, and the channel
 // the trigger names does not. Nothing is ever written.
 const tx = {
-  agent: { findUnique: async () => agent },
+  agent: { findUnique: async () => agent, findFirst: async () => null },
   channel: { findFirst: async () => null },
 }
 const prisma = {
   $transaction: async (run: (client: typeof tx) => Promise<unknown>) => run(tx),
-  agent: { findUnique: async () => agent },
+  agent: { findUnique: async () => agent, findFirst: async () => null },
   agentTrigger: {
     create: async () => assert.fail('a refused trigger is never written'),
     findFirst: async () => triggerRow,
