@@ -27,6 +27,10 @@ dbTest('paired MCP managed edits/moves forward canonical identity, keep real aud
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
   let effects = 0
   registerBoardSourceAdapter('linear', () => ({ provider: 'linear',
+    allowedHosts: ['api.linear.app'], auth: { apiKey: {
+      form: { createUrl: 'https://linear.app/settings/api', createLabel: 'Create key', fields: [] },
+      verify: async () => { throw new Error('No authentication effect in this synthetic fixture') },
+    } },
     describeContainer: async () => ({ fields: [], members: [], states: [
       { id: 'todo', name: 'Todo', suggestedCategory: 'todo' },
       { id: 'canceled', name: 'Canceled', suggestedCategory: 'archived' }] }),
