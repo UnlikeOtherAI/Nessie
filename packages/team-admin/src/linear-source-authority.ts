@@ -4,6 +4,7 @@ import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { isAdminRole, parseLinearBoardConfig, type UoaSessionIdentity } from '@nessie/schemas'
 import { canModifyProject } from './resource-authority.js'
 import type { ProjectViewer } from './project-structure.js'
+import { readLinearSourceTeamUsers } from './linear-source-people.js'
 
 /** A source's saved owner is its delegated actor; no task placement creates that delegation. */
 export const readLinearSourceAuthority = async (
@@ -44,13 +45,8 @@ export const readLinearSourceAuthority = async (
   for (const projectId of [...new Set(projects)]) {
     if (!await canModifyProject(prisma, viewer, projectId)) throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
   }
-  const identities = await prisma.boardSourceIdentityLink.findMany({ where: {
-    organizationId: source.organizationId, provider: 'linear', externalTenantKey: source.connection.externalTenantId,
-    userId: { not: null },
-  }, select: { userId: true } })
-  const liveUserIds = new Set([userId])
-  for (const personId of new Set(identities.flatMap(row => row.userId ? [row.userId] : []))) {
-    if (personId !== userId && await standing(personId, false)) liveUserIds.add(personId)
-  }
+  const liveUserIds = await readLinearSourceTeamUsers(prisma, { organizationId: source.organizationId,
+    teamId, userId, ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}) })
+  liveUserIds.add(userId) // The owner already passed exact-team live entitlement, including its UOA admin arm.
   return { viewer, liveUserIds }
 }
