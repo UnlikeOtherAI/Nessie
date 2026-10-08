@@ -206,3 +206,7 @@ grantor authority. Absent supported UOA financial admission refuses sends.
 Regulatory refresh and signed notifications immediately fence replies on loss
 of approval, with exact account/bundle authority reads. New migrations preserve
 application contact and allow metadata-only legal documents.
+
+The focused sender-readiness database fixture distinguishes documented domestic
+registration from absent SMS capability, unsupported country and wrong number
+binding. It makes no real provider requests or registration submissions.
