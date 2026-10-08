@@ -225,3 +225,6 @@ were not reached; newer submission/reply work still awaits verification.
 The real API fixture uses the production runtime resolver and default documented
 sender-registration predicate, with only provider transport replaced. Release
 responses retain their durable operation id on replay, refusal and uncertainty.
+Unpause also rereads the current Messaging Service inbound-routing and encoding
+settings. Destination enablement rechecks the observed account/service binding
+under the number lock before storing the narrowing permission.

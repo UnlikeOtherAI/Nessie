@@ -6,7 +6,7 @@ import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { SmsProviderError } from './sms-provider-request.js'
 import { smsReleaseNumber, smsReadOwnedNumber } from './sms-provider-numbers.js'
 import { smsReadNumberRouting } from './sms-provider-numbers.js'
-import { smsReadServiceMembership } from './sms-provider-messaging.js'
+import { smsReadServiceMembership, smsReadMessagingService } from './sms-provider-messaging.js'
 import { requireSmsAcquisitionApproval } from './sms-number-acquisition.js'
 
 /** Pausing is local and immediately fences pending dispatches; it is not release. */
@@ -25,9 +25,12 @@ export const pauseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, input
     if (!allocation) throw new SmsDomainError('TEAM_REQUIRED')
     const routing = await smsReadNumberRouting(deps.provider, number.providerSid)
     const membership = await smsReadServiceMembership(deps.provider, number.serviceSid, number.providerSid)
+    const service = await smsReadMessagingService(deps.provider, number.serviceSid)
     verifiedRouting = routing.sms_url === `${deps.publicInboundUrl}?allocation=${allocation.id}` &&
       routing.sms_method === 'POST'
-      && membership.phone_number === number.number
+      && membership.phone_number === number.number && routing.phone_number === number.number
+      && service.use_inbound_webhook_on_number && service.smart_encoding === number.smartEncoding
+      && service.validity_period === number.validityPeriod
     verifiedReady = verifiedRouting && (await deps.verifySenderReadiness?.({
         numberId: number.id, country: number.country, providerSid: number.providerSid, serviceSid: number.serviceSid,
       }) ?? false)
