@@ -5,10 +5,11 @@ import { withSmsNumber } from './sms-domain-support.js'
 import { allocateSmsNumber } from '../src/sms-number-allocation.js'
 import { sendCommsSmsReply } from '../src/comms-sms-reply.js'
 import type { SmsPrepaidAuthority } from '../src/sms-prepaid.js'
+import { recoverSmsFinancialOperation } from '../src/sms-financial-recovery.js'
 
 if (!process.env.DATABASE_URL) throw new Error('SMS prepaid tests require DATABASE_URL')
 
-for (const scenario of ['insufficient', 'lost_claim', 'changed_fence', 'timeout', 'accepted_failed'] as const) {
+for (const scenario of ['insufficient', 'lost_claim', 'claim_timeout', 'recovered_reserve', 'changed_fence', 'timeout', 'accepted_failed'] as const) {
   test(`prepaid SMS ${scenario} never duplicates dispatch or refunds uncertain provider cost`, async () => {
     await withSmsNumber(async (f) => {
       const user = await f.prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Fixture' } })
@@ -34,11 +35,19 @@ for (const scenario of ['insufficient', 'lost_claim', 'changed_fence', 'timeout'
             assert.equal(providerCalls, 0); reserved++
             assert.equal(binding.allocationId, allocation.id); assert.equal(binding.maxSegments, 3)
             if (scenario === 'insufficient') throw new Error('Insufficient prepaid credits')
+            if (scenario === 'recovered_reserve') {
+              const operation = await f.prisma.smsOperation.findUniqueOrThrow({ where: {
+                organizationId_key: { organizationId: f.organizationId, key: binding.dispatchId } } })
+              await recoverSmsFinancialOperation(f.prisma, operation.id, prepaid)
+            }
             if (scenario === 'changed_fence') await f.prisma.commsConversation.update({
               where: { id: conversation.id }, data: { sendFenceRevision: { increment: 1 } } })
           },
-          claim: async (binding) => ({ dispatch_id: binding.dispatchId, state: 'dispatching',
-            dispatch_token: scenario === 'lost_claim' ? null : 'winner-only-token', message_sid: null }),
+          claim: async (binding) => {
+            if (scenario === 'claim_timeout') throw new Error('Lost claim response')
+            return { dispatch_id: binding.dispatchId, state: 'dispatching',
+              dispatch_token: scenario === 'lost_claim' ? null : 'winner-only-token', message_sid: null }
+          },
           receipt: async (binding, messageSid) => {
             receipts++; assert.equal(messageSid, sid)
             return { dispatch_id: binding.dispatchId, state: 'uncertain', dispatch_token: null, message_sid: sid }
@@ -62,7 +71,15 @@ for (const scenario of ['insufficient', 'lost_claim', 'changed_fence', 'timeout'
         await sendCommsSmsReply(f.prisma, input, deps)
         assert.equal(reserved, 1)
         assert.equal(providerCalls, ['timeout', 'accepted_failed'].includes(scenario) ? 1 : 0)
-        assert.equal(released, scenario === 'changed_fence' ? 1 : 0)
+        assert.equal(released, ['changed_fence', 'recovered_reserve'].includes(scenario) ? 1 : 0)
+        const operation = await f.prisma.smsOperation.findUniqueOrThrow({ where: {
+          organizationId_key: { organizationId: f.organizationId, key: input.idempotencyKey } } })
+        if (scenario === 'insufficient') assert.equal(operation.state, 'no_dispatch')
+        if (scenario === 'claim_timeout') {
+          assert.equal(operation.state, 'uncertain')
+          assert.equal((await f.prisma.commsMessage.findUniqueOrThrow({ where: {
+            clientRequestId: input.idempotencyKey } })).deliveryState, 'delivery_unknown')
+        }
         assert.equal(receipts, scenario === 'accepted_failed' ? 1 : 0)
       } finally {
         await f.prisma.commsEndpointGrant.deleteMany({ where: { userId: user.id } })
