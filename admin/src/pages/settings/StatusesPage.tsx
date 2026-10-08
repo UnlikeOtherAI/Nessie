@@ -7,6 +7,7 @@ import { useActivateStatus, useClearActiveStatus, useCreateStatus, useStatuses }
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { FormError } from '../../components/shared/FormActions'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
+import { Icon } from '../../components/primitives/icons'
 import { Section } from '../../components/shared/PageBody'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { createListPageStore } from '../../components/shared/list-page-state'
@@ -24,7 +25,12 @@ const statusesListStore = createListPageStore()
  * — and a status is its own screen at `/settings/status/:statusId`, which is
  * the route it already had.
  */
-export const StatusesPage = () => {
+type StatusesListProps = {
+  /** `page` is the Status screen itself; `section` is the same list inside Profile. */
+  frame: 'page' | 'section'
+}
+
+const StatusesList = ({ frame }: StatusesListProps) => {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
   const settingsPath = usePersonalSettingsPath()
@@ -85,38 +91,27 @@ export const StatusesPage = () => {
     },
   ]
 
-  return (
-    <SettingsPanel
-      actions={actions}
-      eyebrow={t('security.yourSettings')}
-      // Always visible: an empty or single-page list keeps its size control,
-      // and the table above it does not grow and shrink as pages change.
-      footer={
-        <PaginationFooter
-          canNext={page < totalPages - 1}
-          canPrevious={page > 0}
-          label={
-            statusRows.length === 0
-              ? t('statuses.noStatuses')
-              : t('statuses.pageRange', { start: rangeStart, end: rangeEnd, count: statusRows.length })
-          }
-          onPageChange={setRequestedPage}
-          onPageSizeChange={(next) => {
-            setPageSize(next)
-            setRequestedPage(0)
-          }}
-          page={page}
-          pageCount={totalPages}
-          pageSize={pageSize}
-        />
+  const footer = (
+    <PaginationFooter
+      canNext={page < totalPages - 1}
+      canPrevious={page > 0}
+      label={
+        statusRows.length === 0
+          ? t('statuses.noStatuses')
+          : t('statuses.pageRange', { start: rangeStart, end: rangeEnd, count: statusRows.length })
       }
-      subtitle={
-        <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-          {t('statuses.description')}
-        </p>
-      }
-      title={t('statuses.title')}
-    >
+      onPageChange={setRequestedPage}
+      onPageSizeChange={(next) => {
+        setPageSize(next)
+        setRequestedPage(0)
+      }}
+      page={page}
+      pageCount={totalPages}
+      pageSize={pageSize}
+    />
+  )
+  const content = (
+    <>
       <FormError className="mb-3">{actionError}</FormError>
 
       <StatusesTable
@@ -128,21 +123,66 @@ export const StatusesPage = () => {
         statuses={pageStatuses}
       />
 
-      <Section className="mt-8" title={t('statuses.quickAdd')}>
-        <div className="flex flex-wrap gap-2">
-          {([
-            ['📅', t('statuses.presetMeeting')],
-            ['🤒', t('statuses.presetSick')],
-            ['🌴', t('statuses.presetVacation')],
-          ] as const).map(([emoji, label]) => (
-            <button className="admin-button admin-button-secondary" disabled={createStatus.isPending || activateStatus.isPending} key={label} onClick={() => void quickAdd(emoji, label)} type="button">
-              <span aria-hidden>{emoji}</span><span>{label}</span>
-            </button>
-          ))}
-        </div>
-      </Section>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="text-sm text-[color:var(--tx2)]">{t('statuses.quickAdd')}</span>
+        {([
+          ['📅', t('statuses.presetMeeting')],
+          ['🤒', t('statuses.presetSick')],
+          ['🌴', t('statuses.presetVacation')],
+        ] as const).map(([emoji, label]) => (
+          <button className="admin-button admin-button-secondary admin-button-compact"
+            disabled={createStatus.isPending || activateStatus.isPending} key={label}
+            onClick={() => void quickAdd(emoji, label)} type="button">
+            <span aria-hidden>{emoji}</span><span>{label}</span>
+          </button>
+        ))}
+      </div>
 
       <CreateStatusDialog onClose={() => setCreateOpen(false)} open={createOpen} />
+    </>
+  )
+
+  // Inside Profile the list is a section of that page: its own heading, its
+  // add button beside the heading, and its pager under the rows.
+  if (frame === 'section') {
+    return (
+      <Section
+        actions={(
+          <button className="admin-button admin-button-secondary admin-button-compact"
+            onClick={() => setCreateOpen(true)} type="button">
+            <Icon name="plus" size="sm" />
+            {t('statuses.newStatus')}
+          </button>
+        )}
+        description={t('statuses.description')}
+        title={t('statuses.title')}
+      >
+        <div>
+          {content}
+          {footer}
+        </div>
+      </Section>
+    )
+  }
+
+  return (
+    <SettingsPanel
+      actions={actions}
+      eyebrow={t('security.yourSettings')}
+      footer={footer}
+      subtitle={
+        <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
+          {t('statuses.description')}
+        </p>
+      }
+      title={t('statuses.title')}
+    >
+      {content}
     </SettingsPanel>
   )
 }
+
+export const StatusesPage = () => <StatusesList frame="page" />
+
+/** The same list as a section of the Profile page. */
+export const StatusesSection = () => <StatusesList frame="section" />

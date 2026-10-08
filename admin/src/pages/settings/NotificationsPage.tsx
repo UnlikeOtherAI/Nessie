@@ -21,7 +21,12 @@ import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows
 const getBrowserTimeZone = (): string =>
   Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
-export const NotificationsPage = () => {
+type NotificationsSettingsProps = {
+  /** `page` is the Notifications screen; `section` is the same groups inside Profile. */
+  frame: 'page' | 'section'
+}
+
+const NotificationsSettings = ({ frame }: NotificationsSettingsProps) => {
   const { t } = useTranslation('settings')
   const { me } = useAuthSession()
   const { focusModeEnabled, setFocusModeEnabled, updating: focusModeUpdating } = useFocusMode()
@@ -58,6 +63,74 @@ export const NotificationsPage = () => {
     }
   }
 
+  const saveLabel = updatePreferences.isPending ? t('common.saving') : t('notifications.savePreferences')
+  const content = (
+    <div className="settings-content-stack">
+      {/* Focus Mode reads its own provider (not `me.user.preferences`) and
+          stays mounted across a user switch, so it lives outside the
+          preferences form's `key={me.user.id}` remount boundary below. */}
+      <div className="grid gap-4">
+        <SettingsGroup title={t('notifications.focusMode')}>
+          <SettingsRow layout="compact-action" description={focusModeEnabled
+            ? t('notifications.focusEnabledDescription')
+            : t('notifications.focusDisabledDescription')} title={t('notifications.pauseDistractions')}>
+            <Switch
+              checked={focusModeEnabled}
+              disabled={focusModeUpdating}
+              label={t('notifications.toggleFocus')}
+              onChange={setFocusModeEnabled}
+            />
+          </SettingsRow>
+        </SettingsGroup>
+
+        <NotificationPreferencesForm
+          browserTimeZone={browserTimeZone}
+          key={me.user.id}
+          preferences={me.user.preferences ?? {}}
+          updatePreferences={updatePreferences}
+        />
+      </div>
+
+      <SettingsGroup title={t('notifications.mutedLabel')}>
+        <div className="settings-group-inset">
+          <QueryState
+            className="py-4"
+            errorLabel={t('notifications.mutedLoadFailed')}
+            loadingLabel={t('notifications.mutedLoading')}
+            query={channelsQuery}
+          >
+            {() => (
+              <MutedConversationsList
+                conversations={mutedConversations(channels, channelMuteOverrides)}
+                onUnmute={(channelId) => void unmute(channelId)}
+                pendingId={setChannelMute.isPending ? setChannelMute.variables?.channelId ?? null : null}
+              />
+            )}
+          </QueryState>
+        </div>
+        <div className="settings-group-feedback">
+          <FeedbackBanner feedback={channelFeedback} />
+        </div>
+      </SettingsGroup>
+    </div>
+  )
+
+  // Inside Profile there is no header of its own to hold Save, so the form's
+  // button sits under the groups it saves.
+  if (frame === 'section') {
+    return (
+      <div className="grid gap-4" data-testid="profile-notifications">
+        {content}
+        <div className="flex justify-end">
+          <button className="admin-button admin-button-primary" disabled={updatePreferences.isPending}
+            form="notification-preferences-form" type="submit">
+            {saveLabel}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <SettingsPanel
       eyebrow={t('security.yourSettings')}
@@ -67,7 +140,7 @@ export const NotificationsPage = () => {
           disabled: updatePreferences.isPending,
           form: 'notification-preferences-form',
           id: 'save-preferences',
-          label: updatePreferences.isPending ? t('common.saving') : t('notifications.savePreferences'),
+          label: saveLabel,
           onSelect: () => undefined,
           primary: true,
           priority: 100,
@@ -75,54 +148,12 @@ export const NotificationsPage = () => {
         } satisfies PageHeaderAction,
       ]}
     >
-      <div className="settings-content-stack">
-        {/* Focus Mode reads its own provider (not `me.user.preferences`) and
-            stays mounted across a user switch, so it lives outside the
-            preferences form's `key={me.user.id}` remount boundary below. */}
-        <div className="grid gap-4">
-          <SettingsGroup title={t('notifications.focusMode')}>
-            <SettingsRow layout="compact-action" description={focusModeEnabled
-              ? t('notifications.focusEnabledDescription')
-              : t('notifications.focusDisabledDescription')} title={t('notifications.pauseDistractions')}>
-              <Switch
-                checked={focusModeEnabled}
-                disabled={focusModeUpdating}
-                label={t('notifications.toggleFocus')}
-                onChange={setFocusModeEnabled}
-              />
-            </SettingsRow>
-          </SettingsGroup>
-
-          <NotificationPreferencesForm
-            browserTimeZone={browserTimeZone}
-            key={me.user.id}
-            preferences={me.user.preferences ?? {}}
-            updatePreferences={updatePreferences}
-          />
-        </div>
-
-        <SettingsGroup title={t('notifications.mutedLabel')}>
-          <div className="settings-group-inset">
-            <QueryState
-              className="py-4"
-              errorLabel={t('notifications.mutedLoadFailed')}
-              loadingLabel={t('notifications.mutedLoading')}
-              query={channelsQuery}
-            >
-              {() => (
-                <MutedConversationsList
-                  conversations={mutedConversations(channels, channelMuteOverrides)}
-                  onUnmute={(channelId) => void unmute(channelId)}
-                  pendingId={setChannelMute.isPending ? setChannelMute.variables?.channelId ?? null : null}
-                />
-              )}
-            </QueryState>
-          </div>
-          <div className="settings-group-feedback">
-            <FeedbackBanner feedback={channelFeedback} />
-          </div>
-        </SettingsGroup>
-      </div>
+      {content}
     </SettingsPanel>
   )
 }
+
+export const NotificationsPage = () => <NotificationsSettings frame="page" />
+
+/** The same notification groups as part of the Profile page. */
+export const NotificationsSection = () => <NotificationsSettings frame="section" />
