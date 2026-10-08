@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useQueryClient, type QueryClient, type QueryFilters } from '@tanstack/react-query'
 import { IntegrationRunUpdatedEventSchema } from '@nessie/schemas'
 import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from '../realtime/event-stream'
@@ -54,7 +54,7 @@ export const researchRunIdFromFrame = (frame: SseFrame): string | null => {
 
 /** Everything a viewer reads about that run, plus every list it can appear in. */
 export const invalidateResearchRun = async (queryClient: QueryClient, runId: string): Promise<void> => {
-  const filters = [{ queryKey: deepWaterKeys.run(runId) }, { queryKey: deepWaterKeys.lists }]
+  const filters: QueryFilters[] = [{ queryKey: deepWaterKeys.run(runId) }, { queryKey: deepWaterKeys.lists }]
   // An uncached initial read is not replaced by invalidateQueries alone. Its
   // delayed pre-event answer could erase the invalidation and hide a terminal
   // change indefinitely, so retire it before the same authorised reads restart.
