@@ -6,24 +6,26 @@ import { smsRegulations, smsReadBundle } from './sms-provider-regulatory.js'
 import { smsRegulatoryRequirements } from './sms-regulatory-requirements.js'
 
 const Create = z.object({ country: SmsCountryCode, businessId: z.string().uuid().nullable(),
-  business: z.record(z.string()).optional() }).strict()
+  business: z.record(z.string()).optional(), newBusiness: z.literal(true).optional() }).strict()
 export const createSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Create>) => {
   const input = Create.parse(raw)
   await requireSmsAdmin(deps.prisma, actor)
   const regulations = await smsRegulations(deps.provider, input.country)
   if (regulations.length > 1) throw new SmsDomainError('REGULATORY_METADATA_AMBIGUOUS')
   const regulation = regulations[0]
-  if (!regulation && !await deps.noBundleRequired(input.country)) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
+  if (!regulation && !await deps.noBundleRequired(input.country)) throw new SmsDomainError(
+    'REGULATORY_METADATA_UNAVAILABLE')
   const mapped = regulation ? smsRegulatoryRequirements(regulation) : null
   return deps.prisma.$transaction(async (tx) => {
     await requireSmsAdmin(tx, actor)
     const business = input.businessId ? await tx.smsBusiness.findFirst({ where: {
       id: input.businessId, organizationId: actor.organizationId, archived: false,
-    } }) : input.business ? await tx.smsBusiness.create({ data: {
-      organizationId: actor.organizationId, details: input.business,
+    } }) : input.business || input.newBusiness ? await tx.smsBusiness.create({ data: {
+      organizationId: actor.organizationId, details: input.business ?? {},
     } }) : null
     if (!business) throw new SmsDomainError('BUSINESS_REQUIRED')
-    const prior = await tx.smsApplication.findUnique({ where: { businessId_country: { businessId: business.id, country: input.country } } })
+    const prior = await tx.smsApplication.findUnique({ where: { businessId_country: { businessId: business.id,
+      country: input.country } } })
     if (prior) return prior
     const application = await tx.smsApplication.create({ data: { businessId: business.id, country: input.country,
       regulationSid: regulation?.sid ?? null, requirements: regulation?.requirements ?? {},
@@ -43,7 +45,8 @@ export const saveSmsApplicationDraft = async (deps: SmsDomainDeps, actor: SmsAct
     const application = await ownSmsApplication(tx, actor, input.applicationId)
     if (application.revision !== input.revision) throw new SmsDomainError('REVISION_CHANGED')
     if (!['draft', 'rejected'].includes(application.status)) throw new SmsDomainError('APPLICATION_READ_ONLY')
-    const docs = await tx.smsDocument.findMany({ where: { id: { in: input.documentIds }, businessId: application.businessId,
+    const docs = await tx.smsDocument.findMany({ where: { id: { in: input.documentIds },
+      businessId: application.businessId,
       status: 'ready' }, select: { id: true } })
     if (docs.length !== new Set(input.documentIds).size) throw new SmsDomainError('DOCUMENT_UNAVAILABLE')
     const updated = await tx.smsApplication.update({ where: { id: application.id }, data: {
@@ -72,7 +75,8 @@ export const refreshSmsApplicationStatus = async (deps: SmsDomainDeps, actor: Sm
       throw new SmsDomainError('APPLICATION_CHANGED')
     }
     return tx.smsApplication.update({ where: { id }, data: {
-      status: expired ? 'expired' : statusMap[bundle.status], validUntil: bundle.valid_until ? new Date(bundle.valid_until) : null,
+      status: expired ? 'expired' : statusMap[bundle.status], validUntil: bundle.valid_until ? new Date(
+        bundle.valid_until) : null,
       checkedAt: new Date(), revision: { increment: 1 },
     } })
   })

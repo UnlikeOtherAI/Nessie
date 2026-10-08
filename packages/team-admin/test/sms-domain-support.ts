@@ -6,8 +6,10 @@ export const withSmsNumber = async (run: (fixture: Awaited<ReturnType<typeof cre
   const prisma = new PrismaClient()
   const fixture = await createFixture(prisma)
   try { await run(fixture) } finally {
-    const receipts = await prisma.smsReceipt.findMany({ where: { allocation: { numberId: fixture.number.id } }, select: { id: true } })
-    for (const item of receipts) await prisma.queueJob.deleteMany({ where: { idempotencyKey: `sms-receipt:${item.id}` } })
+    const receipts = await prisma.smsReceipt.findMany(
+      { where: { allocation: { numberId: fixture.number.id } }, select: { id: true } })
+    for (const item of receipts) await prisma.queueJob.deleteMany(
+      { where: { idempotencyKey: `sms-receipt:${item.id}` } })
     await prisma.smsReceipt.deleteMany({ where: { allocation: { numberId: fixture.number.id } } })
     await prisma.commsConversation.deleteMany({ where: { organizationId: fixture.organizationId } })
     await prisma.smsAllocation.deleteMany({ where: { numberId: fixture.number.id } })
@@ -24,7 +26,8 @@ export const withSmsNumber = async (run: (fixture: Awaited<ReturnType<typeof cre
 const createFixture = async (prisma: PrismaClient) => {
   const organization = await prisma.organization.create({ data: { name: `SMS ${randomUUID()}` } })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'SMS support' } })
-  const teams = await Promise.all(['One', 'Two'].map((name) => prisma.team.create({ data: { projectId: project.id, name } })))
+  const teams = await Promise.all(['One', 'Two'].map((name) => prisma.team.create(
+    { data: { projectId: project.id, name } })))
   const business = await prisma.smsBusiness.create({ data: { organizationId: organization.id, details: {} } })
   const application = await prisma.smsApplication.create({ data: { businessId: business.id, country: 'GB',
     requirements: {}, fields: {}, issues: [], status: 'approved' } })
@@ -34,10 +37,13 @@ const createFixture = async (prisma: PrismaClient) => {
     number: '+447700900123', country: 'GB', name: 'SMS fixture', status: 'active',
     routingReady: true, registrationReady: true, serviceSid: 'MG' + randomUUID().replaceAll('-', '') } })
   const actor: SmsActor = { organizationId: organization.id, userId: randomUUID(),
-    authorizeAdministration: async () => 'allowed', authorizeTargetTeam: async (id) => teams.some((team) => team.id === id) }
+    authorizeAdministration: async () => 'allowed', authorizeTargetTeam: async (id) => teams.some((
+      team) => team.id === id) }
   const deps: SmsDomainDeps = { prisma, provider: { config: { accountSid, apiKeySid: 'SK' + 'b'.repeat(32),
-    apiKeySecret: 'test-only-key', webhookAuthToken: 'test-only-token' }, fetchImpl: async () => { throw new Error('Unexpected provider call') } },
+    apiKeySecret: 'test-only-key', webhookAuthToken: 'test-only-token' }, fetchImpl: async (
+      ) => { throw new Error('Unexpected provider call') } },
     quoteAuthority: null, noBundleRequired: async () => false, publicInboundUrl: 'https://api.example.test/sms/inbound',
-    publicStatusUrl: 'https://api.example.test/sms/status', publicRegulatoryUrl: 'https://api.example.test/sms/regulatory' }
+    publicStatusUrl: 'https://api.example.test/sms/status',
+      publicRegulatoryUrl: 'https://api.example.test/sms/regulatory' }
   return { prisma, organizationId: organization.id, businessId: business.id, number, teams, actor, deps }
 }

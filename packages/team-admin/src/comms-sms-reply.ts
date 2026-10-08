@@ -39,7 +39,8 @@ const authorStillSends = async (tx: Prisma.TransactionClient, input: CommsSmsRep
 export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsReplyInput, deps: CommsSmsReplyDeps) => {
   const previous = await prisma.commsMessage.findUnique({ where: { clientRequestId: input.idempotencyKey } })
   if (previous) {
-    if (previous.conversationId !== input.conversationId || previous.streamId !== input.streamId || previous.body !== input.body) {
+    if (previous.conversationId !== input.conversationId || previous.streamId !== input.streamId ||
+      previous.body !== input.body) {
       throw new SmsDomainError('SEND_KEY_REUSED')
     }
     if (!await input.authorize()) throw new SmsDomainError('REPLY_UNAVAILABLE')
@@ -90,7 +91,8 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
       tx.commsConversation.findFirst({ where: { id: input.conversationId, organizationId: input.organizationId,
         sendFenceRevision: input.expectedSendFenceRevision } }),
       tx.commsMessage.findUnique({ where: { clientRequestId: input.idempotencyKey } }),
-      tx.smsOptOut.findUnique({ where: { numberId_address: { numberId: number.id, address: stream.customerAddress } } }),
+      tx.smsOptOut.findUnique({ where: { numberId_address: { numberId: number.id,
+        address: stream.customerAddress } } }),
     ])
     if (!currentNumber || currentNumber.status !== 'active' || currentNumber.revision !== number.revision
       || !currentNumber.routingReady || !currentNumber.registrationReady
@@ -121,8 +123,10 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
         deliveryState: uncertain ? 'delivery_unknown' : 'failed',
         deliveryErrorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE' })
       if (error instanceof SmsProviderError && error.code === 'TWILIO_21610') {
-        await tx.smsOptOut.upsert({ where: { numberId_address: { numberId: number.id, address: stream.customerAddress } },
-          create: { numberId: number.id, address: stream.customerAddress, optedOut: true }, update: { optedOut: true } })
+        await tx.smsOptOut.upsert({ where: { numberId_address: { numberId: number.id,
+          address: stream.customerAddress } },
+          create: { numberId: number.id, address: stream.customerAddress, optedOut: true },
+            update: { optedOut: true } })
       }
     })
     throw new SmsDomainError(uncertain ? 'DELIVERY_UNKNOWN' : 'PROVIDER_REJECTED')

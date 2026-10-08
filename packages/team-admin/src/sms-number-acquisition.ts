@@ -44,7 +44,8 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
   const quote = SmsFinalQuoteSchema.parse(await deps.quoteAuthority.verify({
     organizationId: actor.organizationId, quoteId: input.quoteId, country: application.country, direction: 'monthly',
   }))
-  if (quote.id !== input.quoteId || quote.organizationId !== actor.organizationId || quote.country !== application.country
+  if (quote.id !== input.quoteId || quote.organizationId !== actor.organizationId ||
+    quote.country !== application.country
     || quote.direction !== 'monthly' || quote.carrier !== null || quote.mcc !== null || quote.mnc !== null
     || new Date(quote.expiresAt) <= (deps.now?.() ?? new Date())) throw new SmsDomainError('QUOTE_CHANGED')
   const available = await smsMobileInventory(deps.provider, application.country)
@@ -53,7 +54,8 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
   let addressSid: string | null = null
   if (selected.addressRequirements !== 'none') {
     const address = input.addressId ? await deps.prisma.smsAddress.findFirst({ where: {
-      id: input.addressId, businessId: application.businessId, accountSid: deps.provider.config.accountSid, state: 'ready',
+      id: input.addressId, businessId: application.businessId, accountSid: deps.provider.config.accountSid,
+        state: 'ready',
     } }) : null
     if (!address?.providerSid) throw new SmsDomainError('ADDRESS_REQUIRED')
     if ((selected.addressRequirements === 'local' && address.country !== application.country)
@@ -111,9 +113,11 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
   } catch (error) {
     const uncertain = !(error instanceof SmsProviderError) || error.uncertain
     await deps.prisma.smsOperation.update({ where: { id: operation.id }, data: {
-      state: uncertain ? 'uncertain' : 'failed', errorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE',
+      state: uncertain ? 'uncertain' : 'failed',
+        errorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE',
     } })
-    if (!uncertain) await deps.prisma.smsNumber.update({ where: { id: operation.numberId! }, data: { status: 'unacquired' } })
+    if (!uncertain) await deps.prisma.smsNumber.update({ where: { id: operation.numberId! },
+      data: { status: 'unacquired' } })
     throw new SmsDomainError(uncertain ? 'ACQUISITION_UNCERTAIN' : 'ACQUISITION_REFUSED')
   }
 }
