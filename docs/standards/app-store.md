@@ -51,9 +51,17 @@ file is the rule**.
   argument-ignoring stub are why that shipped unnoticed once. The OAuth callback
   stays a **constant HTML page that never redirects** (a caller-supplied return
   URL is an open redirect); it posts a fixed message to its opener at a
-  server-resolved origin, and the popup carries `noopener` because its first
-  navigation is the third-party authorize URL, not ours. **Publishing an app
-  shares it with its organisation**: `publishCatalogEntry` writes
+  server-resolved origin, and the popup's opener is severed before its first
+  navigation to the third-party authorize URL.
+  The Apps sign-in panel also keeps a user-clicked, validated authorization link
+  available while waiting and after a window closes without a confirmed
+  connection. Some embedded browsers return a popup handle that is already
+  closed; that must not strand the person behind automatic popup reopening.
+  The link retains `noopener noreferrer`, the same one-shot OAuth state and
+  the existing connection readback. A closed, unconfirmed window still reports
+  cancellation until the person signs in or explicitly retries.
+  **Publishing an app shares it with its organisation**:
+  `publishCatalogEntry` writes
   `visibility: 'public'` (custom apps and library imports both publish), so a
   colleague's app is on everyone's `/admin/apps`. Public tenant names are unique per
   organisation, instance-global names instance-wide. `visibility` stays because
