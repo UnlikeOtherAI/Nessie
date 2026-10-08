@@ -1,5 +1,6 @@
 import {
   hasPersonalAgentTodoScope,
+  isOrdinaryAgentTodoHome,
   isPersonalAgentTodoHome,
   type AgentTodoScope,
 } from '@nessie/team-admin'
@@ -15,13 +16,30 @@ import type { RunContext } from './types.js'
  * another team is never listed or started here.
  */
 export const resolveRunAgentTodoScope = (
-  context: Pick<RunContext, 'agent' | 'channel'>,
+  context: Pick<RunContext, 'agent' | 'channel' | 'boundAgentIds'>,
   actorContext: AuthorizedActionContext | undefined,
 ): AgentTodoScope | null => {
   const teamId = context.channel.owningTeamId ?? selectedTeamIdOf(actorContext?.tenant)
-  if (!hasPersonalAgentTodoScope(context.agent)) return { principalUserId: null, teamId }
   const principalUserId = actorContext?.actionContext.effectiveUserId
     ?? (actorContext?.actor.actorType === 'user' ? actorContext.actor.actorId : null)
+  if (!hasPersonalAgentTodoScope(context.agent)) {
+    if (principalUserId && isOrdinaryAgentTodoHome({
+      agentId: context.agent.id,
+      agentVisibility: context.agent.visibility,
+      ownerUserId: context.agent.ownerUserId,
+      organizationId: context.channel.organizationId,
+      principalUserId,
+      teamId,
+      channelVisibility: context.channel.visibility,
+      channelType: context.channel.type ?? '',
+      channelDeletedAt: context.channel.deletedAt,
+      channelArchivedAt: context.channel.archivedAt,
+      memberUserIds: context.channel.memberUserIds ?? [],
+      boundAgentIds: context.boundAgentIds ?? [],
+      dmKey: context.channel.dmKey,
+    })) return { principalUserId, teamId }
+    return { principalUserId: null, teamId }
+  }
   if (!principalUserId || !isPersonalAgentTodoHome({
     agentKind: context.agent.agentKind,
     systemSlug: context.agent.systemSlug,

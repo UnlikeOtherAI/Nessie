@@ -9,7 +9,7 @@ import {
   type PaginationDirection,
 } from '@nessie/schemas'
 
-import { agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
+import { agentTodoInventoryWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import { filterAgentTodoThreadLinks } from './agent-todo-instances.js'
 import {
   agentTodoWithOrderedSteps,
@@ -89,6 +89,7 @@ const cursorRow = (item: AgentTodoListItem) => {
 export const listAgentTodoItems = async (
   prisma: PrismaLike,
   input: Identity & {
+    visiblePrincipalUserId?: string | null
     cursor?: string
     direction?: PaginationDirection
     limit: number
@@ -102,7 +103,7 @@ export const listAgentTodoItems = async (
   const common = {
     agentId: input.agentId,
     organizationId: input.organizationId,
-    ...agentTodoScopeWhere(input),
+    ...agentTodoInventoryWhere(input),
   }
   const todoWhere = {
     ...common,

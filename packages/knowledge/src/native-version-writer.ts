@@ -2,13 +2,9 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
 import { replaceLabels } from './native-labels.js'
 import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
-import { replaceKnowledgePageVersionChunks, type ChunkablePage } from './native-chunks.js'
-import { replaceKnowledgePageLinks, resolveLinksToPage } from './native-links.js'
-import {
-  isMarkdownAttachment,
-  projectMarkdownAttachment,
-  type MarkdownProjection,
-} from './markdown-projection.js'
+import { resolveLinksToPage } from './native-links.js'
+import { markdownProjectionForAttachment, indexVersionChunks } from './native-version-content.js'
+export { markdownProjectionForAttachment, indexVersionChunks } from './native-version-content.js'
 import { KnowledgePageRevisionConflictError } from './types.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './version-events.js'
@@ -29,8 +25,6 @@ export type {
   NativeKnowledgeProviderOptions,
 } from './version-events.js'
 
-type AttachmentLookupClient = Pick<Prisma.TransactionClient, 'attachment'>
-
 const assertTaskBelongsToSpaceProject = async (
   client: Prisma.TransactionClient,
   organizationId: string,
@@ -43,26 +37,6 @@ const assertTaskBelongsToSpaceProject = async (
     select: { id: true },
   })
   if (!task) throw new KnowledgeConflictError('Ticket not found in this knowledge space project')
-}
-
-export const markdownProjectionForAttachment = async (
-  client: AttachmentLookupClient,
-  options: NativeKnowledgeProviderOptions,
-  organizationId: string,
-  attachmentId: string,
-): Promise<MarkdownProjection | null> => {
-  const attachment = await client.attachment.findUnique({
-    where: { id: attachmentId },
-    select: { filename: true, mime: true, organizationId: true },
-  })
-  if (!attachment || attachment.organizationId !== organizationId) {
-    throw new KnowledgeConflictError('Knowledge file attachment was not found in this organization')
-  }
-  if (!isMarkdownAttachment(attachment)) return null
-  if (!options.readMarkdownAttachment) {
-    throw new KnowledgeConflictError('Markdown file versions require a FileService reader')
-  }
-  return projectMarkdownAttachment(options.readMarkdownAttachment, attachmentId, organizationId)
 }
 
 const VERSION_CREATE_MAX_ATTEMPTS = 3
@@ -272,40 +246,6 @@ export const getMutablePage = async (
   return page
 }
 
-// The chunk write is the single indexing seam for every new version. Keeping
-// links and embedding enqueueing behind its written gate preserves the
-// transaction behavior while giving callers one writer hook to extend.
-export const indexVersionChunks = async (
-  tx: Prisma.TransactionClient,
-  options: NativeKnowledgeProviderOptions,
-  // `kind` is read but not required by ChunkablePage: every caller passes a
-  // page row that carries it, and a caller that somehow does not is treated as
-  // a content page, which is what it was before folders existed.
-  page: ChunkablePage & { kind?: string },
-  version: { body: string | null; id: string },
-): Promise<void> => {
-  // A folder is never indexed: it has no version to chunk, and a chunk row for
-  // one would answer retrieval with a name and no content.
-  if (page.kind === 'folder') return
-  // This written gate is shared by create/update/restore and publish. A
-  // repeated publish of an already-indexed version must not rewrite chunks or
-  // links that already reflect the version's body.
-  const written = await replaceKnowledgePageVersionChunks(tx, { page, version })
-  if (!written) return
-  await replaceKnowledgePageLinks(tx, {
-    organizationId: page.organizationId,
-    sourcePageId: page.id,
-    bodyHtml: version.body,
-  })
-  if (options.onVersionChunksReplaced) {
-    await options.onVersionChunksReplaced(tx, {
-      organizationId: page.organizationId,
-      pageId: page.id,
-      versionId: version.id,
-    })
-  }
-}
-
 export const restoreVersion = async (
   prisma: PrismaClient,
   options: NativeKnowledgeProviderOptions,
@@ -423,7 +363,7 @@ export const addFileVersion = async (
         organizationId: input.organizationId, versionId: version.id,
       })
       await tx.knowledgePage.update({ where: { id: input.pageId }, data: {} })
-      await indexVersionChunks(tx, options, page, version)
+      await indexVersionChunks(tx, options, page, version, input.inferenceOrigin)
       await announceVersionCreated(tx, options, page, version)
       return mapVersion(version)
     })

@@ -111,6 +111,8 @@ export const buildModelPrompt = (
   prompt: string,
   memoryContext: string | null,
   options: {
+    /** Authenticated Set goal composer action on this run's exact source message. */
+    explicitGoalIntent?: boolean
     /**
      * Untrusted working notes from an earlier incomplete run in this thread,
      * already framed by `buildCheckpointInjection`.
@@ -257,6 +259,13 @@ export const buildModelPrompt = (
       { content: options.approvalInstruction, role: 'system' },
       'prompt_system',
     ))
+  }
+  if (options.explicitGoalIntent) {
+    messages.push(coverProviderInputComponent({
+      content: 'The person chose Set goal. Call create_goal with their requirements before doing the work; '
+        + 'ask only if essential details are missing.',
+      role: 'system',
+    }, 'prompt_system'))
   }
   // Beside the checkpoint notes and for the same reason: server-authored
   // context that carries its own untrusted framing.

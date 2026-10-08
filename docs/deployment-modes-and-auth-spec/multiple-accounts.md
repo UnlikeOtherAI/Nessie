@@ -77,3 +77,17 @@ signed-in account's teams in one list.
   the native shell re-registers its device for the account it switched to. A
   team host (`<team>.<org>.<base>`) switches teams within the current account;
   opening another account's team host does not switch accounts yet.
+- **Another tab's session change invalidates this tab's content immediately.**
+  The bearer in browser storage signals that a sign-in, account or team changed;
+  it is not a team grant. The receiving tab stops old-team reads and hides its
+  old selection while `GET /api/auth/me` verifies the replacement bearer. Only
+  that server response supplies the displayed team and reopens its content.
+  An expired replacement may make one refresh in its token-bound account slot;
+  an unavailable server leaves the old content hidden and retries. A late
+  old-team read or session mutation cannot republish after this fence. Tabs
+  using the same refresh-cookie slot therefore follow its verified successor
+  team, while every server read still applies the selected-team predicate.
+  A newly opened tab starts from the browser's current shared session; an
+  existing deep link does not silently switch teams from a resource ID. If
+  that session selects another team, the person must explicitly switch back
+  before the original team's private resource becomes available.

@@ -513,6 +513,11 @@
     "userAgentsTitle": "Agenti"
   },
   "todos": {
+    "visibility": {
+      "label": "Visibilità",
+      "private": "Solo tu",
+      "team": "Condiviso con il team"
+    },
     "disabledTitle": "Le attività sono disattivate",
     "disabledOwner": "Attiva le attività nelle Impostazioni della pagina dell’agente per fornirgli liste di controllo riutilizzabili.",
     "disabledMember": "Le attività non sono attive per questo agente. Un proprietario o amministratore dell’organizzazione può attivarle nelle Impostazioni della pagina dell’agente.",

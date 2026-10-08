@@ -68,7 +68,9 @@ export const ChannelTabPanels = ({
 
     {visibleActiveTab === 'to-dos' && conversationAgent ? (
       <div className="flex h-full min-h-0 flex-1 flex-col" data-testid="channel-todos-panel">
-        <AgentTodosTab agent={conversationAgent} />
+        <AgentTodosTab agent={conversationAgent}
+          privateHome={activeChannel?.type === 'dm' && activeChannel.visibility === 'private'
+            && !activeChannel.isGroupDm && !activeChannel.dmUserId} />
       </div>
     ) : null}
 
