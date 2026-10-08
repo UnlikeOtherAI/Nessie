@@ -25,7 +25,9 @@ dbTest('an incremental poll refreshes workflow columns without issue changes and
         reads += 1
         return { states: [{ id: 'todo', name: 'Ready renamed', suggestedCategory: 'todo' },
           { id: 'release', name: 'New release', suggestedCategory: 'done' }], projects: [], fields: [], members: [] }
-      }, fetchPage: async (_context: ConnectionContext, _container: Record<string, unknown>, current: SyncCheckpoint) => {
+      }, fetchPage: async (
+        _context: ConnectionContext, _container: Record<string, unknown>, current: SyncCheckpoint,
+      ) => {
         reads += 1
         return { items: [], checkpoint: current, hasMore: false }
       },
@@ -38,7 +40,8 @@ dbTest('an incremental poll refreshes workflow columns without issue changes and
     assert.deepEqual((await s.prisma.boardColumn.findMany({ where: { boardId: s.board.id },
       orderBy: { position: 'asc' } })).map(column => [column.name, column.sourceStateRetired]),
     [['Ready renamed', false], ['New release', false], ['Canceled', true]])
-    assert.deepEqual((await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).checkpoint, checkpoint)
+    const refreshed = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
+    assert.deepEqual(refreshed.checkpoint, checkpoint)
     await s.prisma.organizationMember.update({ where: { organizationId_userId: {
       organizationId: s.org.id, userId: s.user.id } }, data: { deactivatedAt: new Date() } })
     assert.deepEqual(await executeBoardSourceSync(deps, { sourceId: s.source.id }),

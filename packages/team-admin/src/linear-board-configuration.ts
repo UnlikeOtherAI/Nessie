@@ -41,7 +41,8 @@ export const putLinearBoardConfiguration = async (
           organizationId: input.viewer.organizationId, provider: 'linear' }, include: { connection: true } })
         if (!source) throw new Error('SOURCE_NOT_FOUND')
         if (input.refreshConfiguration
-          && JSON.stringify(parseLinearBoardConfig(source.linearBoardConfig)) !== JSON.stringify(input.refreshConfiguration)) {
+          && JSON.stringify(parseLinearBoardConfig(source.linearBoardConfig))
+            !== JSON.stringify(input.refreshConfiguration)) {
           throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
         }
         if (source.connection.ownerUserId !== input.viewer.userId) throw new Error('CONNECTION_NOT_OWNED')
@@ -77,7 +78,8 @@ export const putLinearBoardConfiguration = async (
           if (await projectOwningTeamId(tx, projectId) !== input.viewer.teamId
             || !await canModifyProject(tx, viewer, projectId)) throw new Error('LINEAR_DESTINATION_FORBIDDEN')
         }
-        if (!input.refreshConfiguration && await hasUnsettledTicketPublications(tx, { organizationId: input.viewer.organizationId,
+        if (!input.refreshConfiguration && await hasUnsettledTicketPublications(tx, {
+          organizationId: input.viewer.organizationId,
           sourceId: source.id })) throw new Error('LINEAR_PUBLICATION_PENDING')
         const freshProjects = new Map((input.description.projects ?? []).map(row => [row.id, row]))
         const distinct = new Set(input.body.projectRoutes.map(row => row.externalProjectId))
