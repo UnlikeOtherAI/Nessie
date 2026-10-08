@@ -1,6 +1,7 @@
 import { Notice } from '../../primitives/Notice'
 import { connectErrorPresentation } from '../../../facades/apps/connect-error-copy'
 import { appText } from '../../../i18n/apps'
+import { isReactNativeWebView } from '../../../lib/native-shell'
 import {
   connectShowsSlowProviderNote,
   connectSteps,
@@ -18,8 +19,9 @@ import {
  *
  * Nothing here can render a credential. The only server-authored strings it
  * shows are the normalized error code and its message, and those sit inside a
- * closed disclosure; the authorization URL appears solely as the `href` of the
- * link a person clicks when their browser blocked the window.
+ * closed disclosure; the authorization URL appears solely as the `href` of a
+ * user-gesture link. Browsers that return an already-closed popup handle still
+ * need this link after the connection read cannot confirm authorization.
  */
 
 type ConnectProgressProps = {
@@ -75,6 +77,17 @@ const TechnicalDetails = ({ code, detail }: { code: string; detail: string | nul
   </details>
 )
 
+const AuthorizationLink = ({ url }: { url: string }) => (
+  <a
+    className="admin-button admin-button-secondary admin-button-compact"
+    href={url}
+    rel="noopener noreferrer"
+    target="_blank"
+  >
+    {appText('connect.openSignIn')}
+  </a>
+)
+
 export const ConnectProgress = ({
   appName,
   onAddSecret,
@@ -90,23 +103,31 @@ export const ConnectProgress = ({
   if (state.phase === 'idle' || state.phase === 'connected') return null
 
   const provider = providerName ?? appName
+  const nativeAuthorization = isReactNativeWebView()
 
   if (state.phase === 'error' && state.error) {
     const presentation = connectErrorPresentation(state.error.code, {
       appName,
       providerName,
     })
+    const recoveryUrl = state.error.code === 'AUTH_CANCELLED' && !nativeAuthorization
+      ? state.authorizationUrl : null
     return (
       <Notice role="alert" tone={presentation.tone}>
         <p>{presentation.message}</p>
-        {presentation.retryLabel ? (
-          <button
-            className="admin-button admin-button-primary admin-button-compact mt-3"
-            onClick={onRetry}
-            type="button"
-          >
-            {presentation.retryLabel}
-          </button>
+        {presentation.retryLabel || recoveryUrl ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {presentation.retryLabel ? (
+              <button
+                className="admin-button admin-button-primary admin-button-compact"
+                onClick={onRetry}
+                type="button"
+              >
+                {presentation.retryLabel}
+              </button>
+            ) : null}
+            {recoveryUrl ? <AuthorizationLink url={recoveryUrl} /> : null}
+          </div>
         ) : null}
         <TechnicalDetails code={state.error.code} detail={state.error.detail} />
       </Notice>
@@ -159,13 +180,13 @@ export const ConnectProgress = ({
             </p>
           ) : null}
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <button
+            {nativeAuthorization ? <button
               className="text-xs font-semibold text-[color:var(--accent)] underline"
               onClick={onReopenAuthorization}
               type="button"
             >
               {appText('connect.reopenSignIn')}
-            </button>
+            </button> : state.authorizationUrl ? <AuthorizationLink url={state.authorizationUrl} /> : null}
             {onDismiss ? (
               <button
                 className="text-xs text-[color:var(--tx3)] underline"
@@ -191,18 +212,9 @@ export const ConnectProgress = ({
           <p>
             {appText('connect.popupBlocked')}
           </p>
-          {/* Same rule as the popup, said in markup: the page this opens is a
-              third party's, and it must not hold a reference back to this tab.
-              Completion comes back through the status read on focus either
-              way — a plain link hands the flow to a tab we cannot watch. */}
-          <a
-            className="admin-button admin-button-secondary admin-button-compact mt-2"
-            href={state.authorizationUrl}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {appText('connect.openSignIn')}
-          </a>
+          {/* A direct gesture keeps the provider's origin visible and leaves
+              this page alive to read the same connection when it returns. */}
+          <div className="mt-2"><AuthorizationLink url={state.authorizationUrl} /></div>
         </div>
       ) : null}
     </div>
