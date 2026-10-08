@@ -46,6 +46,7 @@ export const submitSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
     return action(previous.id, input.applicationId, previous.state)
   }
   const application = await ownSmsApplication(deps.prisma, actor, input.applicationId)
+  if (application.revision !== input.revision) throw new SmsDomainError('REVISION_CHANGED')
   const regulation = (await smsRegulations(deps.provider, application.country))
     .find((row) => row.sid === application.regulationSid)
   if (!regulation) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')

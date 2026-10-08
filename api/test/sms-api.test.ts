@@ -31,6 +31,22 @@ test('real auth and SMS routes expose provider management while UOA quotes are u
     assert.equal(quote.quotation, 'unavailable')
     assert.equal(quote.numbers[0]?.mobile, true)
     assert.equal(fixture.transport.requests.some((row) => row.path.includes('/Pricing') || row.path.includes('/Countries/GB')), false)
+    const mutationHeaders = { ...owner, origin: 'http://localhost:5455' }
+    const routing = await fixture.app.inject({ method: 'POST', url: `/api/sms/numbers/${fixture.number.id}/routing`,
+      headers: mutationHeaders, payload: { revision: 0, idempotencyKey: randomUUID() } })
+    assert.equal(routing.statusCode, 200, routing.body)
+    assert.equal(routing.json().data.state, 'succeeded')
+    assert.equal((await fixture.prisma.smsNumber.findUniqueOrThrow({ where: { id: fixture.number.id } })).status, 'active')
+    const pause = await fixture.app.inject({ method: 'POST', url: `/api/sms/numbers/${fixture.number.id}/pause`,
+      headers: mutationHeaders, payload: { revision: 1, paused: true } })
+    assert.equal(pause.statusCode, 200, pause.body)
+    const messaging = await fixture.app.inject({ method: 'POST', url: `/api/sms/numbers/${fixture.number.id}/messaging`,
+      headers: mutationHeaders, payload: { revision: 2, idempotencyKey: randomUUID(),
+        smartEncoding: true, validityPeriod: 3600 } })
+    assert.equal(messaging.statusCode, 200, messaging.body)
+    assert.equal(messaging.json().data.state, 'succeeded')
+    assert.equal((await fixture.prisma.smsNumber.findUniqueOrThrow({ where: { id: fixture.number.id } })).status, 'paused',
+      'Changing or reconciling routing settings cannot undo an explicit pause')
     await fixture.prisma.organizationMember.update({ where: { organizationId_userId: {
       organizationId: fixture.organization.id, userId: fixture.owner.id,
     } }, data: { role: 'member' } })

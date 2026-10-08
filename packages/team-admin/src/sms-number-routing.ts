@@ -58,7 +58,7 @@ export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
       actorUserId: actor.userId, numberId: current.id, key: input.idempotencyKey, kind: 'routing',
         state: 'dispatching', input } })
     await tx.smsNumber.update({ where: { id: current.id }, data: {
-      routingReady: false, status: 'setup', ...input.settings,
+      routingReady: false, status: current.status === 'paused' ? 'paused' : 'setup', ...input.settings,
     } })
     await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'read_only' } })
     return { operation, execute: true, number: { ...current, ...input.settings }, allocation }
@@ -177,10 +177,12 @@ export const reconcileSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
     const active = await tx.smsAllocation.findFirst({ where: { numberId: number.id, endedAt: null } })
     if (current.revision !== number.revision || ['released', 'suspended', 'unacquired'].includes(current.status)
       || active?.id !== allocation.id) throw new SmsDomainError('NUMBER_CHANGED')
+    const sending = registrationReady && current.status !== 'paused'
     await tx.smsNumber.update({ where: { id: number.id }, data: { serviceSid, routingReady: true,
-      registrationReady, status: registrationReady ? 'active' : 'setup', revision: { increment: 1 } } })
+      registrationReady, status: current.status === 'paused' ? 'paused' : sending ? 'active' : 'setup',
+      revision: { increment: 1 } } })
     await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: {
-      status: registrationReady ? 'active' : 'read_only' } })
+      status: sending ? 'active' : 'read_only' } })
     await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded', errorCode: null } })
     await smsAudit(tx, actor, 'number.routing', number.id)
     return { state: 'succeeded' }

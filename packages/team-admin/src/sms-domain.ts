@@ -34,6 +34,7 @@ export type SmsDomainDeps = {
   /** Supported UOA rating admission and independently verified destination entitlement; absent is unavailable. */
   authorizeOutbound?: (input: {
     organizationId: string; numberId: string; destination: string; idempotencyKey: string; body: string
+    allowedDestinationCountries: string[]
   }) => Promise<boolean>
   verifyDestinationReadiness?: (input: {
     numberId: string; country: string; serviceSid: string
