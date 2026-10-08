@@ -8,6 +8,7 @@ import {
   runAgentConversationsListTool,
   runConversationReferenceTool,
 } from './agent-conversations.js'
+import { recordStructuralConversationDirectoryRead } from './agent-conversation-directory.js'
 
 import {
   ACTOR_ID, DESTINATION_CHANNEL_ID, NEW_THREAD_ID, ORIGIN_THREAD_ID, ORIGIN_CHANNEL_ID,
@@ -195,7 +196,11 @@ test('agent_conversations_list prints one line per conversation', async () => {
   const prisma = fixture.context.prisma as unknown as {
     $queryRaw: (query: { sql?: string; strings?: string[] }) => Promise<unknown>
     thread: { findMany: (args: unknown) => Promise<unknown> }
+    channel: { findMany: (args: unknown) => Promise<unknown> }
   }
+  prisma.channel.findMany = async () => [{
+    id: DESTINATION_CHANNEL_ID, visibility: 'public', type: 'standard', systemChannelType: null,
+  }]
   // A conversation is listed once something has been said in it, so this one
   // has an answer to the last-activity aggregate and nothing else.
   prisma.$queryRaw = async (query) =>
@@ -228,6 +233,14 @@ test('agent_conversations_list prints one line per conversation', async () => {
   assert.match(
     result.outputPreview,
     new RegExp(`- Pricing scan · #research \\(Website\\) · idle · threadId=${NEW_THREAD_ID}`),
+  )
+})
+
+test('a disappeared channel cannot turn a scoped conversation title into a public line', async () => {
+  const fixture = makeFixture()
+  await assert.rejects(
+    recordStructuralConversationDirectoryRead(fixture.context, [DESTINATION_CHANNEL_ID]),
+    /Conversation access changed/,
   )
 })
 
