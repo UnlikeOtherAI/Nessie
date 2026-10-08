@@ -27,11 +27,12 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env) => {
   try { origin = new URL(env.UOA_BASE_URL ?? 'https://authentication.unlikeotherai.com') } catch { return null }
   if ((!['https:', ...(env.NODE_ENV === 'production' ? [] : ['http:'])].includes(origin.protocol))
     || origin.username || origin.password || origin.pathname !== '/' || origin.search || origin.hash) return null
-  const post = async (path: string, body: Record<string, unknown>) => {
+  const post = async (path: string, body: Record<string, unknown>, missingAllowed = false) => {
     const response = await safeFetch(new URL(path, origin), { method: 'POST',
       signal: AbortSignal.timeout(30000),
       headers: { 'X-UOA-App-Key': appKey, 'Content-Type': 'application/json', Accept: 'application/json',
         'Cache-Control': 'no-store' }, body: JSON.stringify({ product: 'nessie', ...body }) }, { maxRedirects: 0 })
+    if (missingAllowed && response.status === 404) return null
     if (response.status === 402) {
       const value = await response.json() as Record<string, unknown> | null
       if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 3
@@ -51,6 +52,14 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env) => {
     return value
   }
   return {
+    numberStatus: async (resourceId: string) => {
+      const value = await post(BILLING_SMS_PATHS.numberRuntimeStatus, { resource_id: resourceId }, true)
+      if (value === null) return null
+      if (!validateNumber(value) || value.resource_id !== resourceId) {
+        return invalidUoaBillingResponse('an invalid SMS monthly resource')
+      }
+      return value
+    },
     standingStatus: async (resourceId: string, allocationId: string) => {
       const value = await post(BILLING_SMS_PATHS.standingStatus, { number_id: resourceId, allocation_id: allocationId })
       if (!validateHold(value) || value.number_id !== resourceId || value.allocation_id !== allocationId) {
