@@ -217,7 +217,6 @@ export const authorizeToolExecution = async (
     toolName,
     auth.allowedToolIds,
     BUILTIN_TOOL_DEFINITIONS,
-  resolvePrivateTicketWorkAuthority,
     toolPolicy,
     auth.parentAgentId,
     auth.agentKind,
