@@ -111,6 +111,8 @@ file is the rule**.
   failed sign-in or a pre-auth connection failure. The card explains that the
   provider account may need setup or permission review. Upstream MCP error
   strings stay private because they can contain endpoint or credential data.
+  The OAuth return page names completed sign-in only; the card and connection
+  status decide whether the subsequent MCP probe actually made the app ready.
   The OAuth state binds a card callback to its request and attempt revision;
   a later retry cannot be settled or have its credential replaced by an earlier
   callback; credential replacement locks and verifies that exact attempt. A `connecting`
