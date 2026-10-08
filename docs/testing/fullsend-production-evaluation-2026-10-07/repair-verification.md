@@ -27,7 +27,16 @@ deliverables remain unverified.
 The new integration branch is `codex/fullsend-research-progress`. Separate Sol
 worktrees own the requested DeepWater card, its actual backend stage/summary
 contract, and the everyday pending-reminder list/cancel gap. Root owns prompt
-wording and live acceptance. No new changes are deployed yet.
+wording and live acceptance. The Nessie tranche is not deployed. Supporting
+Ledger PR [#60](https://github.com/UnlikeOtherAI/ledger/pull/60) merged at
+`e1d34826cea8da9d9aec6bfaa7035dc935a2ebf3` after all required checks passed.
+Normal Deploy `37706915704` succeeded. Root verified running API/admin
+containers, database readiness and the deployed research-contract source hash.
+Water PR [#203](https://github.com/UnlikeOtherAI/water/pull/203) is not merged:
+CI `37707372460` passed shards 2–4, while shard 1 reported an uncaught database
+termination after all 861 assertions passed. A demonstrated reader-process
+teardown ordering gap is being repaired; attribution is not established solely
+by Vitest naming the report-sharing test.
 
 ### First post-deployment results
 
@@ -134,8 +143,8 @@ private home and DeepSeek V4 Flash, confirmed on its agent page. Its private
 home was opened successfully. Creation is
 only a partial pass: the proposal and completion promise web search/fetch only,
 but its Access surface shows 357 enabled tools including mailbox and connector
-categories. No research has been requested from this new agent while that
-mismatch is investigated. The stored policy is only `{"web_search": true}`:
+categories. The bounded read-only research below proceeded with explicit
+no-contact/no-outside-write instructions. The stored policy is only `{"web_search": true}`:
 creation persisted it correctly, but omitted keys retain catalogue defaults.
 Root clarified sparse-map semantics in the create/update tool descriptions;
 this does not itself fix the already-created agent or prove corrected behavior.
@@ -160,6 +169,40 @@ correctly places SCIM on Professional and renders exactly five comparison
 rows and three decisions. No contact or signup action ran. This is a pass
 for the specified correction and response-shape feedback, not comprehensive
 pricing accuracy or durable cross-conversation learning.
+
+The next ordinary request asked for a decision note and reusable headcount
+spreadsheet. Run `bc561da9-5958-423a-8370-5b141df5d7dd` saved spreadsheet
+`8ce81ae3-4372-4802-b9ed-2d6d12fa5440`, then terminated during inference at
+00:23:54 UTC before the document compose tool executed. Preview text was not
+a saved document. Ledger restarted shortly afterward during its normal deploy;
+timing alone does not prove the cause. Unknown inference usage prevents a safe
+automatic retry until reconciled, and this terminal path clears crash-resume
+state. Generic unexpected-error wording did not explain the partial saved work.
+
+The natural continuation, message `d97ff2ca-3505-4c66-9520-dff9993eda1c`,
+completed as run `3c7d5da0-7f4e-43ba-9193-290316b3af8f`. It read and reused
+the existing spreadsheet, recovered from two tool errors, and saved decision
+note `7ecff368-655d-40e9-abe2-e70c94ec765c`. There was no second sheet-create
+call. Both returned links opened. The note has five comparison rows, three
+open decisions and source links. This is new-turn recovery from saved artifacts,
+not automatic crash continuation.
+
+The UI Excel export downloaded a 9,621-byte workbook with Cost model, Open
+decisions and Sources tabs. Read-only XML inspection confirms numeric B2=6,
+monthly formulas `$B$2*C8` and `$B$2*C12`, annual formulas `D8*12` and
+`D12*12`, and matching cached totals 150/1800 and 390/4680. All seven plan
+rows retain formulas. This proves export preservation, not native Excel
+recalculation. The agent's tool receipts show its six/eight/six input exercise.
+The rendered spreadsheet has clipped labels and notes. A natural readability
+correction and future-preference request was submitted; its outcome and durable
+cross-conversation recall remain unverified.
+
+Reminder testing also identified an existing local-mode isolation gap:
+`Team.projectId` is not unique, local `createTeamForUser` can bind two teams
+to one project, and the legacy project anchor admits it for both. UOA-bound
+creation creates its own project and does not use this path. The reminder
+regression covers distinct-project teams; it cannot establish isolation for
+the shared-project topology. A proper team-model repair remains outstanding.
 
 ### Earlier parallel repair and app checks
 
