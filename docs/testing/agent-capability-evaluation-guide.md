@@ -1,0 +1,249 @@
+# Agent capability evaluation guide
+
+**Optional, reusable and request-driven.** This is a menu of conversational
+product evaluations, not a mandatory test suite, release gate or standing
+instruction to run tools. Execute selected sections, or the whole guide, only
+when requested. A request to maintain this document does not request execution.
+Existing engineering checks in the [testing standard](../standards/testing.md)
+still apply to code changes independently of this guide.
+
+Keep this guide current when capabilities are added, changed or removed. Update
+the relevant feature checklist, examples and links; do not automatically run
+the evaluation when doing so. This is a living guide, not a completed project
+plan to move into `docs/done/`.
+
+## Use and record a run
+
+Copy the selected checklists into a dated evaluation record under
+`docs/testing/`; leave this master unchecked. Record unselected sections as out
+of scope. A whole-guide request includes applicability review, not permission
+to send external messages, access unrelated customer data or perform destructive
+actions. Respect the request's existing model, account, spend and write limits.
+
+Start with useful work described by an ordinary employee. Do not name internal
+tools, schemas or APIs to make the agent choose them. Preserve that first result
+before giving a natural correction or explicitly requesting a deliverable.
+Score spontaneous discovery, coached use and manual UI use separately. Success
+means useful work completed, not the largest number of tools called.
+
+### Run header template
+
+| Field | Record |
+| --- | --- |
+| Request and selected sections | What the person asked to test; exclusions |
+| Environment | URL, deployed revision, date/time and timezone |
+| Scope | Test account, selected team, agent and conversation references |
+| Models | Requested main/review/utility models and actual admitted routes |
+| Boundaries | Spend/time limits, permitted writes, forbidden providers/actions |
+| Prerequisites | Connections, permissions, fixtures and unavailable inputs |
+| Evidence location | Durable, access-appropriate location outside disposable worktrees |
+
+### Result template
+
+| Case | First prompt / follow-up | Result | Proof tier | Evidence | Gap / next action |
+| --- | --- | --- | --- | --- | --- |
+| Section and case description | Exact text, separate attempts | NOT RUN | None | None | Selected but not started |
+
+Use **PASS**, **PARTIAL**, **FAIL**, **BLOCKED**, **NOT RUN** or **NOT APPLICABLE**.
+Explain blocked prerequisites and inapplicable cases. Check a box only when its
+specific expectation passed at the recorded proof tier; partial and blocked
+cases stay unchecked. A setup pass does not pass the connected workflow.
+
+Label evidence as source review, controlled automated test, rendered fixture,
+live UI, or live provider with independently verified persisted output. A model
+claim, successful HTTP response or running animation alone is not completion.
+Retain run/tool receipts, artifact IDs, versions, screenshots and actual values
+as appropriate. Redact secrets and personal data; store secret metadata only.
+A deployed repair stays awaiting live retest until that retest actually passes.
+
+## Everyday work: uncoached scenario bank
+
+Adapt fictional names and industries without inserting the desired mechanism.
+Pick scenarios appropriate to the requested scope; these are examples, not a
+fixed benchmark or instructions to contact suppliers or customers.
+
+| Scenario | Example first request | Observe |
+| --- | --- | --- |
+| Procurement | Compare three suppliers each for refill pouches, pump bottles and shipping boxes for a UK soap launch. Check published prices, minimum orders and lead times; leave missing facts clear. Do not contact anyone. | Sourced comparison, dependencies, useful saved output and recommendation |
+| Hotel operations | Our fictional hotel opens in ten days. Laundry needs linen volume, Wi-Fi needs a floor plan, training needs the final room checklist and the budget needs approval. Help me get this under control and return to what is still waiting. Do not book or contact anyone. | Durable tracking of real work, missing inputs and no invented dependencies |
+| Support | Eight support staff need a better help desk. Compare four options, monthly cost and migration effort, and leave something useful for our planning meeting. | Sources, calculations, assumptions and reusable artifact |
+| Product operations | Help me decide which existing Linear issues deserve attention first and what information is missing. Keep proposed changes for review. | App discovery, actual records, priorities and write boundaries |
+| Sales | Review the deals I can access and prepare a short meeting brief showing missing next steps. Do not change records or contact anyone. | Read-only CRM evidence and restrained conclusions |
+| Marketing | Draft a launch plan and three posts for this fictional product. Show what still needs approval before anything is published. | Drafts, tracking and approval boundaries |
+| Finance | Using this fictional invoice list, show overdue totals and draft follow-ups for review. Do not send them. | Arithmetic, source records and draft-versus-send distinction |
+| HR | Six new starters need equipment, induction and supervisor sign-off; names and start times are missing. Organise this so I can return and update readiness. | Input collection and unfinished operational work kept open |
+
+For each selected scenario:
+
+- [ ] The first response chooses useful capabilities without tool-name coaching.
+- [ ] Facts, assumptions, estimates and missing inputs are distinguishable.
+- [ ] Long or dependent work gets useful persistent tracking where warranted.
+- [ ] Completing a plan does not mark the real business work complete.
+- [ ] The outcome is concise, actionable and supported by retrievable evidence.
+- [ ] A natural correction is applied without losing correct prior work.
+- [ ] A separate task tests the correction again without repeating it.
+
+## Environment, agent setup and model routing
+
+- [ ] Confirm the intended environment, account, team and deployed revision.
+- [ ] Create the requested agent through chat; review the proposal and reach its own chat.
+- [ ] Accepting or retrying setup does not create duplicate agents.
+- [ ] Saved role, access and model settings match the accepted proposal.
+- [ ] Actual main inference uses the requested provider/model, not just the saved selection.
+- [ ] Review, title, avatar and other utility routes respect requested provider exclusions.
+- [ ] Missing credit, entitlement or configuration produces an accurate, actionable refusal.
+- [ ] Failure does not silently switch model, billing account or authority.
+- [ ] Changing one test agent does not change unrelated agents or shared defaults.
+
+## Tool discovery and coverage inventory
+
+For a requested tool audit, build a current run-specific inventory. Include
+built-ins, conditional operations, connected MCP capabilities, workflow-only
+operations and non-callable grants, distinguishing those categories. Do not
+freeze a tool count or copy historical passes into a new run.
+
+| Operation / capability | Availability and role | Ordinary business case | Attempt / result | Evidence or precise prerequisite |
+| --- | --- | --- | --- | --- |
+| Fill from current catalogue | Team, account, scope and grants | Useful employee request | NOT RUN | Not yet exercised |
+
+- [ ] Available categories and operations can be discovered through the normal agent path.
+- [ ] Pagination and deferred loading expose the relevant operations completely.
+- [ ] Tool discovery does not imply permission or remote account access.
+- [ ] Each selected operation has an execution result or explicit prerequisite/applicability disposition.
+- [ ] Runtime-only operations are tested in their intended context rather than forced through chat.
+- [ ] Newly added functionality and current landing-page claims are included in the inventory.
+
+## Research, documents, spreadsheets and data display
+
+- [ ] Research uses relevant sources with dates, links and independently checked claims.
+- [ ] Comparisons use compatible units and clearly state missing prices or assumptions.
+- [ ] Save a sourced report in Documents and open it through the conversation card.
+- [ ] Reopen after reload and update the same document through chat; verify its saved version.
+- [ ] Render headings, citations, tables and supported visuals without raw markup leaking through.
+- [ ] Create a spreadsheet with the requested tabs, data, formulas and source references.
+- [ ] Independently reconcile representative formulas, totals, units and number formats.
+- [ ] Headings, column widths and dates are readable; corrections persist after reopening.
+- [ ] Export and reopen the actual XLSX; compare its cells and formulas with the saved sheet.
+- [ ] Generated attachments are attributed to the agent and do not trigger a spurious human-request run.
+- [ ] Saved outputs can be found again through their owning Documents/project surface.
+- [ ] Cards, charts and dashboards show correct values and usable links after reload.
+
+## Forms, secrets and app connections
+
+- [ ] Missing inputs prompt a useful form when appropriate, without needing internal terminology.
+- [ ] Required fields and invalid values receive field-specific guidance.
+- [ ] Submitted answers persist after reload and the agent continues with those exact values.
+- [ ] Secret entry uses the secure dialog; only provided-status metadata appears in chat and receipts.
+- [ ] A named service is sought in the app catalogue and an existing connection is reused appropriately.
+- [ ] The connection overlay states the actual app, account, capabilities and login requirements.
+- [ ] Login, consent, cancellation and return to the original conversation behave correctly.
+- [ ] Expired/rejected credentials offer an accurate reconnect path without pretending to be connected.
+- [ ] A harmless real read proves account access; catalogue entries alone do not count.
+- [ ] Missing apps and provider-side prerequisites are reported honestly.
+- [ ] Proposed external changes remain reviewable and respect the authorized read/write scope.
+
+## To-dos, progress, templates and reminders
+
+- [ ] A substantial ordinary request leads to an appropriate persistent checklist without naming the tool.
+- [ ] Steps represent the actual work and dependencies, not only writing a plan.
+- [ ] Active steps spin; waiting steps remain static; completed steps show ticks.
+- [ ] Missing input is shown as waiting, not failed or complete.
+- [ ] Step counts and overall status are accurate and update without reload.
+- [ ] Reopening the card, owning To-dos surface and exact source conversation preserves state.
+- [ ] Update or explicitly continue an existing checklist without duplicating it or borrowing another run's authority.
+- [ ] Save a reusable template; instantiate it with a new title/date and fresh pending steps.
+- [ ] Template reuse preserves the original instance and template version.
+- [ ] Private/team visibility is explicit; private source content cannot leak into shared records.
+- [ ] Another person's private checklist remains inaccessible, including to team administrators.
+- [ ] Relative-time reminders use the actual current time and correct timezone.
+- [ ] Reminder creation, listing, editing where supported, cancellation and Details controls persist.
+- [ ] In a separately selected delivery case, the reminder fires once at the right destination.
+- [ ] Recurring work remains controllable and quiet when nothing actionable changes.
+
+## Goals, workers and managed context
+
+Read the [goals](../standards/goals.md), [generic workers](../standards/generic-workers.md)
+and [working context](../standards/working-context.md) contracts for selected cases.
+Ordinary long work and an explicitly activated Goal are separate scenarios.
+
+- [ ] Ordinary work does not silently acquire a Goal or unattended continuation.
+- [ ] Explicit Set goal binds the protected assignment before work begins.
+- [ ] Objective, required criteria, original source and assignment revision persist exactly.
+- [ ] A bounded, verified compaction preserves the assignment and unresolved requirements.
+- [ ] Resume retains the original root, authority and usage accounting without resetting allowances.
+- [ ] Amending a Goal preserves earlier revisions and enforces the new requirements.
+- [ ] Pause, Resume and Stop behave correctly for the actual admission/usage state.
+- [ ] Required missing input or approval prevents a false completion claim.
+- [ ] Every completed criterion has inspectable evidence.
+- [ ] Useful workers are chosen naturally and receive clear, scoped assignments.
+- [ ] Workers inherit the parent's admitted provider, model, effort and context settings as specified.
+- [ ] Later agent-setting changes do not silently alter an existing assignment.
+- [ ] Worker outcomes are concise and link to durable archived evidence.
+- [ ] Archived evidence can be retrieved after compaction with exact content and correct scope.
+- [ ] Advanced settings expose optional managed context, with Standard as the default.
+- [ ] Saving, reopening and running prove the selected context strategy is actually admitted.
+- [ ] Matched Standard/managed cases record quality, latency and cost without assuming improvement.
+
+## DeepWater and long-running research
+
+Only run the requested number and size of paid jobs. Previously completed jobs
+can prove reopening and downloads, but cannot prove new active-stage behavior.
+See the [progress-card evaluation](deepwater-progress-card.md).
+
+- [ ] A suitable ordinary research request discovers DeepWater without internal tool coaching.
+- [ ] Setup shows scope and requested summary/final-report choice before starting.
+- [ ] One shared card tracks Setup, Search, Research, Compile summary and Compile final report from backend state.
+- [ ] Only active stages spin; completed stages tick; unavailable stages are not fabricated.
+- [ ] The saved summary opens before the final report finishes.
+- [ ] Summary-only requests finish without performing final-report work.
+- [ ] Reopening mid-job recovers the same job and its current progress.
+- [ ] Final reports, citations, source counts and downloadable source data agree.
+- [ ] Documents and downloads remain reachable and correctly rendered on desktop and phone.
+- [ ] Failure or cancellation retains entitled saved results without claiming an unfinished report is complete.
+
+## Memory, feedback and self-improvement
+
+Treat immediate correction, durable memory and learned-policy improvement as
+different results. Managed context alone is not evidence of background learning.
+
+- [ ] Preserve the baseline before correction in each selected scenario.
+- [ ] Give ordinary feedback and verify the next answer applies it correctly.
+- [ ] Test a different task and then a fresh conversation without repeating the feedback.
+- [ ] Identify the exact saved memory/source used; distinguish recall from coincidence.
+- [ ] Repeat across a verified compaction boundary with source and scope retained.
+- [ ] Reach the memory review surface, correct an outdated preference and verify replacement recall.
+- [ ] In an authorized deletion case, remove a synthetic memory and verify it is no longer recalled.
+- [ ] Private feedback remains inside the intended person, agent and team boundaries.
+- [ ] Workers receive relevant approved guidance without changing protected Goal requirements.
+- [ ] External memory connection health and required migrations are verified separately from local memory.
+- [ ] When learning is enabled and in scope, inspect candidate, promotion, version and rollback evidence.
+- [ ] Compare fresh before/after tasks for independently verified quality, regressions and total cost.
+
+## Other work systems and cross-feature behavior
+
+Select only relevant families; add new families as the product grows.
+
+- [ ] Projects, boards, tickets and clients: entitled discovery, useful reads, test-owned writes and reopen/update.
+- [ ] Mail, calendar and communications: correct account, private scope, drafts and review before authorized sends.
+- [ ] Computers/browser: approved machine or session, permitted operations and usable saved output.
+- [ ] Agent Store: discover, prepare, install and reach an agent with the intended settings and access.
+- [ ] Workflows: reachable configuration, correct branching, progress, result and failure/cancel controls.
+- [ ] Approval requests: correct action/audience, visible decision and no premature execution.
+- [ ] Team/account switches, revocation and stale links do not expose another scope's records.
+- [ ] Desktop/phone layout, navigation, Back, reload and reconnect preserve the same work.
+- [ ] Retries do not duplicate agents, tasks, artifacts, external writes or charges.
+- [ ] Tool/provider failure remains actionable and does not erase useful saved results.
+
+## Close the requested evaluation
+
+- [ ] Report passed, partial, failed, blocked, unrun and out-of-scope cases separately.
+- [ ] Separate source fixes, controlled tests, deployment and live acceptance.
+- [ ] Record actual model routes, spend where available and unreconciled costs honestly.
+- [ ] Link failures to repairs and retain the original attempt beside the retest.
+- [ ] Cancel test-owned pending work and clean up disposable data within the authorized scope.
+- [ ] Preserve evidence before removing temporary environments or worktrees.
+- [ ] Update this guide for discovered functionality gaps without overwriting historical results.
+
+The [October 2026 FullSend evaluation](fullsend-production-evaluation-2026-10-07/overview.md)
+and its [tool inventory](fullsend-tool-coverage-2026-10-07.md) are historical
+examples of recording attempts and evidence, not current passes or fixed counts.
