@@ -67,6 +67,7 @@ databaseTest('private work derives board scope, admits only durable live lineage
     where: { organizationId_userId: { organizationId: org.id, userId: user.id } },
     data: { deactivatedAt: null } })
   assert.equal(await resolvePrivateTicketWorkAuthority(prisma, input, { uoaConfigured: true, settings: null }), null)
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { status: 'cancelled' } })
+  await prisma.agentTicketWork.update({ where: { id: work.id },
+    data: { status: 'cancelled', endedAt: new Date(), endedReason: 'left_flow', endedBy: 'system' } })
   assert.equal(await resolve(), null)
 })
