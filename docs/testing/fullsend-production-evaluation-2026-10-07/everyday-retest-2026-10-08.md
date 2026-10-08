@@ -168,6 +168,16 @@ manifest are archived outside the disposable worktree.
 This closes downloaded-content verification, not the separate report-reader
 formatting, requested brevity or new progress-stage acceptance cases.
 
+After the Docs reader release `e8da5738a`, the existing report's visible My Docs
+entry opened native headings, links and citation controls. Selecting Source 12
+on the first paragraph opened the Sources panel with references 12, 13 and 18,
+matching that paragraph. Evidence is `deepwater-report-live-citation-sources.png`.
+The older card's query link still landed in My Docs without selecting the
+document; the visible tree entry worked. This routing observation was sent to
+the Docs owner. A comparison table remains literal pipes because the downloaded
+upstream Markdown puts it directly after a list item without a separating blank
+line. These limits remain separate from the successful source-panel check.
+
 ## Data Parrot OAuth failed twice
 
 A fresh ordinary request to connect HubSpot for read-only deal review reached
