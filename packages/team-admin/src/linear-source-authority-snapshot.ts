@@ -8,7 +8,8 @@ import { canModifyProject } from './resource-authority.js'
 
 const include = { connection: { select: { ownerUserId: true } } } as const
 type Source = Prisma.BoardSourceGetPayload<{ include: typeof include }>
-const accountSelect = { activeOrgId: true, activeTeamId: true, uoaSub: true, uoaTokenVersion: true, status: true } as const
+const accountSelect = { activeOrgId: true, activeTeamId: true,
+  uoaSub: true, uoaTokenVersion: true, status: true } as const
 const sourcePin = (source: Omit<Source, 'connection'>) => JSON.stringify({ id: source.id,
   organizationId: source.organizationId, projectId: source.projectId, boardId: source.boardId,
   connectionId: source.connectionId, provider: source.provider, containerKey: source.containerKey,
@@ -45,7 +46,8 @@ export const createLinearSourceAuthorityReader = (prisma: PrismaClient, sourceId
     }
     const preparedUoaRead = await prepareUoaEntitlementRead(prisma, { organizationId: before.organizationId,
       userId: before.connection.ownerUserId, allowStoredIdentity: true })
-    const authority = await readLinearSourceAuthority(prisma, sourceId, { liveUserIds: roster.users }, { preparedUoaRead })
+    const authority = await readLinearSourceAuthority(prisma, sourceId,
+      { liveUserIds: roster.users }, { preparedUoaRead })
     const after = await prisma.boardSource.findUniqueOrThrow({ where: { id: sourceId }, include })
     if (sourcePin(after) !== sourcePin(before) || after.connection.ownerUserId !== authority.viewer.userId) {
       throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
@@ -70,7 +72,8 @@ export const assertLinearSourceAuthoritySnapshot = async (
   }
   const owner = await tx.boardSourceConnection.findUnique({ where: { id: source.connectionId },
     select: { ownerUserId: true } })
-  const org = await tx.organization.findUnique({ where: { id: source.organizationId }, select: { externalOrgId: true } })
+  const org = await tx.organization.findUnique({ where: { id: source.organizationId },
+    select: { externalOrgId: true } })
   if (!owner || owner.ownerUserId !== snapshot.viewer.userId || !org || org.externalOrgId !== snapshot.externalOrgId
     || await projectOwningTeamId(tx, source.projectId) !== snapshot.viewer.teamId) {
     throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
@@ -95,7 +98,8 @@ export const assertLinearSourceAuthoritySnapshot = async (
     for (const id of snapshot.liveUserIds) if (!current.has(id)) snapshot.liveUserIds.delete(id)
   }
   const config = parseLinearBoardConfig(source.linearBoardConfig)
-  const aggregate = config && await tx.board.findUnique({ where: { id: config.aggregateBoardId }, select: { projectId: true } })
+  const aggregate = config && await tx.board.findUnique({ where: { id: config.aggregateBoardId },
+    select: { projectId: true } })
   const projects = [source.projectId, ...(config ? [config.fallback.projectId,
     ...config.projectRoutes.map(row => row.projectId), ...(aggregate ? [aggregate.projectId] : [])] : [])]
   for (const id of new Set(projects)) {

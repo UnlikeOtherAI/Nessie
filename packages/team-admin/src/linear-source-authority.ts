@@ -47,7 +47,8 @@ export const readLinearSourceAuthority = async (
   for (const projectId of [...new Set(projects)]) {
     if (!await canModifyProject(prisma, viewer, projectId)) throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
   }
-  const liveUserIds = input.liveUserIds ? new Set(input.liveUserIds) : await readLinearSourceTeamUsers(prisma as PrismaClient, { organizationId: source.organizationId,
+  const liveUserIds = input.liveUserIds ? new Set(input.liveUserIds)
+    : await readLinearSourceTeamUsers(prisma as PrismaClient, { organizationId: source.organizationId,
     teamId, userId, ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}) })
   liveUserIds.add(userId) // The owner already passed exact-team live entitlement, including its UOA admin arm.
   return { viewer, liveUserIds }

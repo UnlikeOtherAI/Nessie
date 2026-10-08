@@ -35,6 +35,7 @@ export const fixture = async () => {
     updatedAt: new Date().toISOString() }
   const effects: string[] = []
   let beforeEffect = async () => {}
+  let afterEffect = async () => {}
   const adapter = { provider: 'linear', describeContainer: async () => ({ fields: [], members: [], states:
     states.map(([id, name, suggestedCategory]) => ({ id, name, suggestedCategory })) }),
   fetchItems: async () => [fresh], applyChange: async (_ctx, _container, _issue, change, options) => {
@@ -46,6 +47,7 @@ export const fixture = async () => {
       ...(change.title !== undefined ? { title: change.title } : {}),
       ...(change.description !== undefined ? { description: change.description } : {}),
       archived: stateId === 'canceled' || stateId === 'duplicate' }
+    await afterEffect()
     return fresh
   } } satisfies Pick<BoardSourceAdapter, 'provider' | 'describeContainer' | 'fetchItems' | 'applyChange'>
   const writeBack = createBoardSourceWriteBack({ prisma: s.prisma, encryptionSecret: secret,
@@ -59,7 +61,8 @@ export const fixture = async () => {
       actorId: s.user.id, actorContext, columnId: column.id, origin: { kind: 'session' } }, writeBack)
   }
   return { ...s, effects, fresh: () => fresh, setFresh: (item: NormalisedItem) => { fresh = item }, move,
-    beforeEffect: (callback: () => Promise<void>) => { beforeEffect = callback }, writeBack, actorContext, adapter }
+    beforeEffect: (callback: () => Promise<void>) => { beforeEffect = callback },
+    afterEffect: (callback: () => Promise<void>) => { afterEffect = callback }, writeBack, actorContext, adapter }
 }
 
 dbTest('every distinct workflow ID moves exactly, including same-category releases and terminal columns', async t => {
@@ -210,3 +213,81 @@ for (const change of ['revoked', 'rotated', 'repointed'] as const) {
     assert.equal((await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })).remoteStateId, 'todo')
   })
 }
+
+const barrier = () => {
+  let release!: () => void
+  const promise = new Promise<void>(resolve => { release = resolve })
+  return { promise, release }
+}
+
+dbTest('slow provider preflight holds no project or target-pool locks', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  const entered = barrier()
+  const resume = barrier()
+  t.after(resume.release)
+  const other = await s.prisma.task.create({ data: { organizationId: s.org.id, projectId: s.project.id,
+    boardId: s.board.id, title: 'Unrelated work', status: 'in_progress' } })
+  const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
+  await s.prisma.taskBoardPlacement.create({ data: { taskId: other.id, boardId: s.board.id,
+    sourceId: s.source.id, columnId: column.id, position: 0 } })
+  s.beforeEffect(async () => { entered.release(); await resume.promise })
+  const pending = s.move('started')
+  await entered.promise
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    await Promise.race([
+      s.prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${other.id}::uuid FOR NO KEY UPDATE`
+        await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
+        await tx.task.update({ where: { id: other.id }, data: { title: 'Concurrent unrelated change' } })
+      }),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Broad lock held')), 2_000) }),
+    ])
+  } finally { clearTimeout(timer); resume.release() }
+  assert.equal('error' in await pending, false)
+  assert.equal((await s.prisma.task.findUniqueOrThrow({ where: { id: other.id } })).title,
+    'Concurrent unrelated change')
+})
+
+for (const kind of ['state', 'metadata'] as const) {
+  dbTest(`lost ${kind} effect response retries by fresh absolute values without a second mutation`, async t => {
+    const s = await fixture()
+    t.after(s.cleanup)
+    let lost = false
+    s.afterEffect(async () => { if (!lost) { lost = true; throw new Error('Synthetic response lost') } })
+    const change = () => kind === 'state' ? s.move('started') : updateProjectTask(s.prisma, {
+      taskId: s.task.id, organizationId: s.org.id, actorId: s.user.id, actorContext: s.actorContext,
+      fields: { title: 'Accepted metadata' } }, s.writeBack)
+    assert.ok('error' in await change())
+    assert.equal(s.effects.length, 1)
+    assert.equal('error' in await change(), false)
+    assert.equal(s.effects.length, 1, 'an uncertain accepted mutation is read back, never blindly repeated')
+    const task = await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })
+    assert.equal(kind === 'state' ? task.status : task.title, kind === 'state' ? 'in_progress' : 'Accepted metadata')
+  })
+}
+
+dbTest('provider success then local apply failure leaves ordinary polling able to recover', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  const { applyInboundItem, parseFieldMappings, parseStateMapping } = await import('../src/board-source-apply.js')
+  const before = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })
+  const failing = s.prisma.$extends({ query: { task: { async update({ args, query }) {
+    if (args.where.id === s.task.id && args.data.status === 'in_progress') throw new Error('Synthetic local failure')
+    return query(args)
+  } } } }) as unknown as PrismaClient
+  const writeBack = createBoardSourceWriteBack({ prisma: failing, encryptionSecret: secret,
+    resolveAdapter: () => s.adapter as BoardSourceAdapter })
+  const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
+  assert.ok('error' in await moveProjectTaskToColumn(failing, { taskId: s.task.id, organizationId: s.org.id,
+    actorId: s.user.id, actorContext: s.actorContext, columnId: column.id }, writeBack))
+  const failed = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })
+  assert.equal(failed.outboundFingerprint, before.outboundFingerprint)
+  assert.equal(failed.lastOutboundAt?.getTime(), before.lastOutboundAt?.getTime())
+  const source = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
+  await applyInboundItem(s.prisma, { ...source, stateMapping: parseStateMapping(source.stateMapping),
+    fieldMappings: parseFieldMappings(source.fieldMappings), identityByExternalUserId: new Map() }, s.fresh())
+  assert.equal((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).status, 'in_progress')
+  assert.equal(s.effects.length, 1)
+})
