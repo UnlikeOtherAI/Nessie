@@ -24,7 +24,7 @@ export const withSourceActivityTask = async <T>(
           select: { organizationId: true, projectId: true } })
         if (!task) return undefined
         if (task.projectId) await tx.$queryRaw`SELECT id FROM projects WHERE id = ${task.projectId}::uuid FOR UPDATE`
-        await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${source.id}::uuid FOR UPDATE`
+        await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${source.id}::uuid FOR UPDATE NOWAIT`
         const link = await tx.taskExternalLink.findFirst({ where: { taskId, sourceId: source.id }, include: {
           source: { include: { board: { select: { archivedAt: true } } } },
           task: { include: { board: { select: { archivedAt: true } } } },

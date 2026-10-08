@@ -375,3 +375,67 @@ dbTest('delayed project lock expires prepared standing, releases locks and refre
   assert.ok(pools >= 3, 'expired first snapshot releases its transaction before renewed standing and a new pool')
   assert.deepEqual(s.effects, ['started'])
 })
+
+
+dbTest('uncertain newer dispatch durably supersedes an older echo, then ordinary polling recovers without another effect',
+  async t => {
+    const s = await fixture()
+    t.after(s.cleanup)
+    const entered = barrier()
+    const resume = barrier()
+    t.after(resume.release)
+    let once = false
+    const delayed = s.prisma.$extends({ query: { taskBoardPlacement: { async findMany({ args, query }) {
+      if (!once) { once = true; entered.release(); await resume.promise }
+      return query(args)
+    } } } }) as unknown as PrismaClient
+    const writeBack = createBoardSourceWriteBack({ prisma: delayed, encryptionSecret: secret,
+      resolveAdapter: () => s.adapter as BoardSourceAdapter })
+    const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
+    const pending = moveProjectTaskToColumn(delayed, { taskId: s.task.id, organizationId: s.org.id,
+      actorId: s.user.id, actorContext: s.actorContext, columnId: column.id }, writeBack)
+    await entered.promise
+    try {
+      s.afterEffect(async () => { throw new Error('Newer accepted response lost') })
+      assert.ok('error' in await s.move('review'))
+    } finally { resume.release() }
+    const result = await pending
+    assert.equal('error' in result && result.error, 'SOURCE_REJECTED')
+    const { applyInboundItem, parseFieldMappings, parseStateMapping } = await import('../src/board-source-apply.js')
+    const source = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
+    await applyInboundItem(s.prisma, { ...source, stateMapping: parseStateMapping(source.stateMapping),
+      fieldMappings: parseFieldMappings(source.fieldMappings), identityByExternalUserId: new Map() }, s.fresh())
+    assert.equal((await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })).remoteStateId,
+      'review')
+    assert.deepEqual(s.effects, ['started', 'review'])
+  })
+
+dbTest('busy provider source refuses different-ticket activity without a project lock convoy', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  const { withSourceActivityTask } = await import('../src/board-source-activity-authority.js')
+  const other = await s.prisma.task.create({ data: { organizationId: s.org.id, projectId: s.project.id,
+    boardId: s.board.id, title: 'Other mirrored ticket' } })
+  await s.prisma.taskExternalLink.create({ data: { organizationId: s.org.id, sourceId: s.source.id,
+    taskId: other.id, externalId: 'other', externalKey: 'KM-2', externalUrl: 'https://linear.app/other',
+    remoteProjectKnown: true, remoteProjectId: null, remoteStateId: 'todo' } })
+  const entered = barrier()
+  const resume = barrier()
+  t.after(resume.release)
+  s.beforeEffect(async () => { entered.release(); await resume.promise })
+  const pending = s.move('started')
+  await entered.promise
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    await Promise.race([
+      assert.rejects(withSourceActivityTask(s.prisma, s.source, other.id, async () => 'should not apply')),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Activity held broad locks')), 2_000) }),
+    ])
+    clearTimeout(timer)
+    await Promise.race([s.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
+      await tx.project.update({ where: { id: s.project.id }, data: { name: 'No indirect convoy' } })
+    }), new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Native write stalled')), 2_000) })])
+  } finally { clearTimeout(timer); resume.release() }
+  assert.equal('error' in await pending, false)
+})
