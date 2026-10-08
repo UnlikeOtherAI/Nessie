@@ -1,8 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { UoaRosterUnavailableError } from '@nessie/team-admin'
 
 import {
-  deriveUoaTeamDirectoryFromTeams,
   readUoaTeamDirectory,
 } from './uoa-directory-cache.js'
 import {
@@ -20,9 +20,8 @@ type ActorDirectoryInput = {
 /**
  * The UOA teams this person holds, from the bounded session directory.
  *
- * Empty wherever it cannot answer: no UOA identity, no directory, an empty
- * one. The cold-cache fallback is the person's own `TeamMember` rows, which is
- * membership by construction.
+ * No identity answers empty. A cold directory that could not be read is an
+ * unavailable answer, never local membership or a verified empty directory.
  */
 export const readActorUoaTeams = async (
   prisma: PrismaClient,
@@ -49,7 +48,7 @@ export const readActorUoaTeams = async (
   }
 
   const directory = readUoaTeamDirectory(input.userId)
-    ?? await deriveUoaTeamDirectoryFromTeams(prisma, input.userId)
+  if (!directory) throw new UoaRosterUnavailableError('The current team directory could not be verified.')
   return directory.entries
 }
 

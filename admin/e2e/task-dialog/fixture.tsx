@@ -1,3 +1,5 @@
+import { applyOverflowFixture } from './overflow-fixture'
+import { AgentDocumentFixture } from './document-fixture'
 import { createChecklistFixture } from './checklist-fixture'
 import { createTaskDocumentsFixture } from './documents-fixture'
 import { createColumnsFixture, createFixtureBoard } from './columns-fixture'
@@ -180,14 +182,6 @@ const task: TaskRecord = {
   viewerCanEdit: scenario !== 'viewer',
 } as unknown as TaskRecord
 
-if (params.get('overflow') === '1') {
-  task.title = 'Exporty statistik: vratné položky (vouchery/zálohy) nesedí mezi reporty a kontrolním přehledem objednávek'
-  task.detail = 'Klient nedokáže srovnat zářijové tržby z našich exportů s vlastním dashboardem.\n\n'
-    + 'Identifikátor: ' + 'ExportStatistikVratnePolozky'.repeat(12)
-    + '\n\n| Report | Tržby | Zálohy | Vouchery | Kontrola |\n| --- | --- | --- | --- | --- |\n'
-    + '| Zářijový kontrolní přehled objednávek | 123456789 | 123456789 | 123456789 | Kontrola exportu |'
-  task.purpose = 'Porovnat tržby a zálohy mezi exporty a kontrolním přehledem.'
-}
 
 const attachment = (
   id: string,
@@ -238,6 +232,7 @@ let attachments: TaskAttachmentRecord[] = [
   }),
 ]
 if (!mirrored) attachments = [attachments[0]!, attachment(PDF_ID, 'requirements.pdf', 'application/pdf')]
+applyOverflowFixture(task, attachments, params.get('overflow') === '1', params.get('unsafeIssue'))
 // A file a colleague marked removed two hours ago, with a reason: still here,
 // still downloadable, and not counted on the card.
 attachments = [
@@ -489,6 +484,7 @@ const BackProbe = () => {
 }
 
 const Scenario = () => {
+  if (scenario === 'documents') return <AgentDocumentFixture />
   if (scenario === 'settings' || scenario === 'columns' || scenario === 'types') {
     return (
       <Routes>

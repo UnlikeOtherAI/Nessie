@@ -27,6 +27,7 @@ type FinderTreeSidebarProps = {
   rootQuery: { isError: boolean; isLoading: boolean; refetch: () => unknown }
   rowsIn: (parentPageId: string | null) => KnowledgePageRecord[]
   selectedSpaceId?: string
+  scopedSpaceId?: string
 }
 
 const stateOf = (query: { isError: boolean; isLoading: boolean }) =>

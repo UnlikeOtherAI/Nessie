@@ -158,6 +158,30 @@ const SCENARIOS = [
 
 SCENARIOS.push(
   {
+    name: 'public-host-wait-recovery', path: `/channels/${ids.announcements}?task=fixture-ticket`,
+    teams: [{ ...ELSEWHERE, active: true }], hostTeam: GENERAL_IDS, publicHostHang: true,
+    check: async ({ page, world }) => {
+      await page.getByText('Loading team…', { exact: true }).waitFor()
+      await page.clock.fastForward(30_100)
+      await page.getByRole('alert').waitFor()
+      await page.getByRole('button', { name: 'Try again' }).waitFor()
+      assert.equal(await page.locator(SHELL).count(), 0, 'a stalled resolver cannot mount the previous team')
+      assert.deepEqual(world.teamAsks, [])
+      assert.equal(new URL(page.url()).search, '?task=fixture-ticket')
+    },
+  },
+  {
+    name: 'public-host-outage', path: `/channels/${ids.announcements}?task=fixture-ticket`,
+    teams: [{ ...ELSEWHERE, active: true }], hostTeam: GENERAL_IDS, publicHostFailure: true,
+    check: async ({ page, world }) => {
+      await page.getByRole('alert').getByText('Your access could not be checked right now. Try again in a moment.').waitFor()
+      assert.equal(await page.locator(SHELL).count(), 0, 'unverified host never renders the previous team')
+      assert.deepEqual(world.teamAsks, [])
+      await page.getByRole('button', { name: 'Try again' }).waitFor()
+      assert.equal(new URL(page.url()).search, '?task=fixture-ticket')
+    },
+  },
+  {
     name: 'one-team-lookup-recovery', path: `/channels/${ids.announcements}?task=fixture-ticket`,
     teams: [GENERAL, { ...ELSEWHERE, active: true }], hostTeam: GENERAL_IDS,
     hostTeamFailure: true, addresses: { [GENERAL.teamId]: ORIGIN },
@@ -242,13 +266,17 @@ const openWorld = (scenario) => {
     const url = new URL(request.url())
     const path = url.pathname
     if (path === '/api/hosts/resolve') {
+      if (scenario.publicHostHang) return
+      if (scenario.publicHostFailure) return route.fulfill({ status: 503,
+        json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
       return json(route, url.searchParams.get('host') === HOST
         ? { kind: 'organisation', organisation: ORGANISATION, signInOrigin: ADMIN_URL }
         : { kind: null })
     }
     if (path === '/api/hosts/team') {
       world.teamAsks.push(url.searchParams.get('host'))
-      if (scenario.hostTeamFailure && world.teamAsks.length <= 2) return route.fulfill({ status: 503, json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
+      if (scenario.hostTeamFailure && world.teamAsks.length <= 2) return route.fulfill({ status: 503,
+        json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
       return json(route, { team: scenario.hostTeam })
     }
     if (path === '/api/hosts/address') {
@@ -294,6 +322,7 @@ const run = async (browser, viewportName, scenario) => {
   }
   await context.route('**/api/**', world.respond)
   const page = await context.newPage()
+  if (scenario.publicHostHang) await page.clock.install()
   page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(300_000)
   const errors = []

@@ -8,7 +8,6 @@ import { FormField } from '../../../shared/FormField'
 import { Input, Textarea } from '../../../shared/FormControls'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { PROVIDER_LABEL } from '../../../../facades/board-sources/hooks'
 import { useTicketDestination } from '../../../../facades/boards/ticket-destination-hooks'
 import {
   type CreateTaskInput,
@@ -295,7 +294,8 @@ export const TaskDialog = ({
     } catch (cause) {
       const refusal = taskHierarchyRefusal(cause, t)
       if (refusal?.field === 'typeId' || refusal?.field === 'parentTaskId') setFieldRefusal(refusal)
-      else setError(refusal?.message ?? taskAssignmentError(cause, t) ?? formErrorMessage(cause, t('taskDialog.unknownError')))
+      else setError(refusal?.message ?? taskAssignmentError(cause, t)
+        ?? formErrorMessage(cause, t('taskDialog.unknownError')))
     }
   }
 
@@ -332,26 +332,6 @@ export const TaskDialog = ({
       size="xl"
       title={isEdit ? t('taskDialog.details') : t('taskDialog.newTask')}
     >
-      {task?.externalLink ? (
-        <Notice className="mb-4" size="sm" tone="info">
-          {t('taskDialog.linkedTo', { provider: PROVIDER_LABEL[task.externalLink.provider] })}{' '}
-          <a
-            className="underline"
-            href={task.externalLink.externalUrl}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {task.externalLink.externalKey}
-          </a>
-          {task.externalLink.remoteStateName
-            ? ` · ${task.externalLink.remoteStateName}`
-            : ''}
-          {task.externalLink.writeMode === 'read_only'
-            ? ` · ${t('taskDialog.readOnlySource', { provider: PROVIDER_LABEL[task.externalLink.provider] })}`
-            : ''}
-        </Notice>
-      ) : null}
-
       {isEdit && task ? (
         <div className="mb-5">
           <TabBar<TaskDialogTab>
@@ -443,7 +423,7 @@ export const TaskDialog = ({
                   projectId={task.projectId}
                 />
               ) : null}
-              <TaskAttachmentsSection canEdit={canEdit} taskId={task.id} />
+              <TaskAttachmentsSection canEdit={canEdit} externalLink={task.externalLink} taskId={task.id} />
               <TaskCommentsSection
                 canComment={canEdit}
                 externalLink={task.externalLink}

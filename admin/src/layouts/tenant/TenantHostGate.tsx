@@ -14,6 +14,7 @@ import { TeamSwitchCurtain, useCurtainReveal } from './TeamSwitchCurtain'
 import { TenantBrandFrame } from './tenant-brand'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
+import { Notice } from '../../components/primitives/Notice'
 
 /**
  * What the browser's hostname means, decided once, above the router.
@@ -50,10 +51,11 @@ import { tenantTeamSwitchNeeded } from './tenant-team-switch'
  * invisible in a chain of early returns and obvious in an enumeration.
  */
 export const TenantHostGate = ({ children }: { children: ReactNode }) => {
-  const { data, isLoading } = useTenantHost()
+  const { data, isLoading, isError: hostFailed } = useTenantHost()
   const { me, sessionState, switchUoaTeam, token } = useAuthSession()
   const switched = useRef<string | null>(null)
   const [switchState, setSwitchState] = useState<'idle' | 'switching' | 'failed'>('idle')
+  const [waitExpired, setWaitExpired] = useState(false)
 
   // The ids only exist for a signed-in caller — the public resolver above
   // never carries them. On a team host they are that team's; on an
@@ -120,6 +122,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     // every ordinary load would flash an empty frame waiting for a request it
     // never made.
     hostResolved: Boolean(data) || !isLoading,
+    hostFailed,
     recovering: Boolean(recoveryHref),
     sessionState,
     signedIn: Boolean(token),
@@ -130,7 +133,17 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     teamKnown: Boolean(team),
   })
 
-  if (render === 'recovering' || render === 'resolving') return null
+  const waiting = render === 'resolving' || render === 'waiting'
+  useEffect(() => {
+    if (!waiting) { setWaitExpired(false); return }
+    const timer = window.setTimeout(() => setWaitExpired(true), 30_000)
+    return () => window.clearTimeout(timer)
+  }, [waiting])
+
+  if (waiting && waitExpired) return <HostResolutionUnavailable />
+  if (render === 'recovering') return null
+  if (render === 'resolving') return <HostResolutionPending />
+  if (render === 'unavailable' && !data?.kind) return <HostResolutionUnavailable />
   if (render === 'portal' && data?.kind === 'organisation') {
     return <OrgPortal organisation={data.organisation} signInOrigin={data.signInOrigin} />
   }
@@ -153,8 +166,29 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
 
   // Off a tenant host there is no tenant to brand a wait with, and nothing that
   // would render the wrong team underneath.
-  if (render === 'waiting') return null
+  if (render === 'waiting') return <HostResolutionPending />
   return <>{children}</>
+}
+
+const HostResolutionPending = () => {
+  const { t } = useTranslation('shell')
+  return <main className="flex min-h-screen items-center justify-center p-6">{t('loadingTeam')}</main>
+}
+
+/** An unavailable public resolver cannot establish that this is the ordinary host. */
+const HostResolutionUnavailable = () => {
+  const { t } = useTranslation('shell')
+  const { t: tCommon } = useTranslation('common')
+  return (
+    <main className="flex min-h-screen items-center justify-center p-6">
+      <Notice role="alert" tone="danger">
+        {tCommon('forms.accessUnavailable')}{' '}
+        <button className="underline" onClick={() => window.location.reload()} type="button">
+          {t('tenantPortal.tryAgain')}
+        </button>
+      </Notice>
+    </main>
+  )
 }
 
 /**

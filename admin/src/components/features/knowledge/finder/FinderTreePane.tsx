@@ -26,6 +26,7 @@ type FinderTreePaneProps = {
   rootQuery: { isError: boolean; isLoading: boolean; refetch: () => unknown }
   rowsIn: (parentPageId: string | null) => KnowledgePageRecord[]
   selectedSpaceId?: string
+  scopedSpaceId?: string
   documentPane?: ReactNode
   /** The Finder's screen header, over the reading pane rather than the tree. */
   header?: ReactNode
@@ -78,6 +79,7 @@ export const FinderTreePane = ({
   rootQuery,
   rowsIn,
   selectedSpaceId,
+  scopedSpaceId,
   documentPane,
   footer,
   header,
@@ -124,6 +126,7 @@ export const FinderTreePane = ({
             rootQuery={rootQuery}
             rowsIn={rowsIn}
             selectedSpaceId={selectedSpaceId}
+            scopedSpaceId={scopedSpaceId}
           />
           <BrowserColumnResizeHandle
             max={MAX_TREE_WIDTH}

@@ -249,7 +249,7 @@ export const PageEditor = ({
         ) : undefined}
       >
         <div className="h-full overflow-y-auto">
-          <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-6 py-10 sm:px-10 sm:py-14 lg:px-16">
+          <div className="kb-editor-body mx-auto flex min-h-full w-full max-w-5xl flex-col px-6 py-10 sm:px-10 sm:py-14 lg:px-16">
             {mode === 'create' ? (
               <div className="mb-8 flex items-center gap-2 text-sm text-[color:var(--tx3)]">
                 <span>{t('location')}</span>

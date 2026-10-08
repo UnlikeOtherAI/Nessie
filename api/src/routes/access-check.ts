@@ -44,7 +44,9 @@ export type SystemAdminAuthority = (actor: AuthorizedActionContext) => Promise<b
 const liveSystemAdminAuthority: SystemAdminAuthority = async (actor) => {
   if (!actor.actionContext.uoaIdentity) return false
   try {
-    return await readUoaSystemAdminCapability(actor.actionContext.uoaIdentity.organizationId, actor.actionContext.uoaIdentity)
+    return await readUoaSystemAdminCapability(
+      actor.actionContext.uoaIdentity.organizationId, actor.actionContext.uoaIdentity,
+    )
   } catch (error) {
     if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterRejectedError) return false
     throw error

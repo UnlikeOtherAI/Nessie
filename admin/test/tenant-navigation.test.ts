@@ -243,7 +243,8 @@ test('OrgPortal leaves the portal host through the shared policy', () => {
   // own client is bound to the previous team and refuses to run after the
   // switch, which read as "no address" and sent every pick to the canonical
   // origin (seen on production, 2026-10-06).
-  assert.match(portal, /fetchTeamHostUrl\(createApiClient\(readCurrentToken\(\)\), team\.teamId, \{ throwOnError: true \}\)/)
+  assert.match(portal,
+    /fetchTeamHostUrl\(createApiClient\(readCurrentToken\(\)\), team\.teamId, \{ throwOnError: true \}\)/)
   assert.doesNotMatch(portal, /useApiClient/)
 })
 
@@ -327,7 +328,8 @@ test('an organisation address that is its own team keeps it, and gives up any ot
 
 test('the host gate asks which team an organisation address opens, as it does for a team address', () => {
   const gate = readSource('../src/layouts/tenant/TenantHostGate.tsx')
-  assert.match(gate, /useTenantTeam\(\s*Boolean\(token\) && Boolean\(data\?\.kind\) && sessionState === 'authenticated' && Boolean\(me\),?\s*\)/)
+  assert.match(gate, /useTenantTeam\(\s*Boolean\(token\) && Boolean\(data\?\.kind\)/)
+  assert.match(gate, /&& sessionState === 'authenticated' && Boolean\(me\)/)
   // The portal is drawn only when the decision says so; everything else on a
   // tenant host goes through the one curtained subtree.
   assert.match(gate, /if \(render === 'portal' && data\?\.kind === 'organisation'\)/)
