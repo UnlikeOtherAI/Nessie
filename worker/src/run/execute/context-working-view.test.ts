@@ -27,7 +27,8 @@ test('initial admission keeps the stable history prefix and places inherited wor
 })
 
 test('standard compaction keeps historical notes before the request and working tool groups after it', async () => {
-  const current = block('current', user('CURRENT'), true)
+  const protectedSource = { id: 'protected:request', version: '1', hash: 'protected-fixture' }
+  const current = admitContextBlock({ ...block('current', user('CURRENT'), true), sources: [protectedSource] })
   const tool = block('tool', [{ role: 'assistant', content: null,
     toolCalls: [{ toolCallId: 'call', toolName: 'read', arguments: {} }] },
   { role: 'tool', toolCallId: 'call', content: 'result' }])
@@ -37,6 +38,8 @@ test('standard compaction keeps historical notes before the request and working 
   const noteIndex = result.findIndex(item => item.messages.some(message => message.content?.includes('Historical state.')))
   assert(noteIndex >= 0, 'the historical span receives a retained compaction note')
   assert(noteIndex < result.findIndex(item => item.id === current.id))
+  assert(result[noteIndex]!.sources.some(item => item.id === protectedSource.id),
+    'derived compaction retains the protected context admitted by its utility invocation')
   assert(result.findIndex(item => item.id === current.id) < result.findIndex(item => item.id === tool.id))
   assert.deepEqual(result.find(item => item.id === tool.id), tool)
   assert.deepEqual(result.filter(item => item.retention === 'protected'), [current])
