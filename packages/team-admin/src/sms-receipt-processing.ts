@@ -26,7 +26,7 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
     if (receipt.kind === 'inbound') {
       const event = SmsInboundWebhook.parse(receipt.fields)
       const allocation = receipt.allocation
-      if (event.OptOutType === 'STOP' || event.OptOutType === 'START') {
+      if (event.OptOutType === 'STOP' || (event.OptOutType === 'START' && !allocation.endedAt)) {
         await tx.smsOptOut.upsert({ where: { numberId_address: { numberId: allocation.numberId, address: event.From } },
           create: { numberId: allocation.numberId, address: event.From, optedOut: event.OptOutType === 'STOP' },
           update: { optedOut: event.OptOutType === 'STOP' },
@@ -76,7 +76,13 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
         throw new Error('SMS_RECEIPT_CORRELATION_CHANGED')
       }
       if (['sent', 'delivered', 'read'].includes(event.MessageStatus)) {
-        await settleCommsReply(tx, { clientRequestId: fields.nessieSendKey, deliveryState: 'sent', providerMessageId: event.MessageSid })
+        const terminalFailure = await tx.smsReceipt.findFirst({ where: {
+          accountSid: receipt.accountSid, messageSid: receipt.messageSid, processedAt: { not: null },
+          kind: { in: ['delivery:failed', 'delivery:undelivered', 'delivery:canceled'] },
+        }, select: { id: true } })
+        if (!terminalFailure) await settleCommsReply(tx, {
+          clientRequestId: fields.nessieSendKey, deliveryState: 'sent', providerMessageId: event.MessageSid,
+        })
       } else if (['undelivered', 'failed', 'canceled'].includes(event.MessageStatus)) {
         await settleCommsReply(tx, { clientRequestId: fields.nessieSendKey, deliveryState: 'failed',
           confirmedDeliveryFailure: true,

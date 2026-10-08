@@ -12087,6 +12087,8 @@ model CommsMessage {
   sendActionId       String?           @map("send_action_id") @db.Uuid
   replyToMessageId   String?           @map("reply_to_message_id") @db.Uuid
   replyClaimId       String?           @map("reply_claim_id") @db.Uuid
+  /// Durable receipt attribution after the transient send claim is released.
+  replySettlementId  String?           @map("reply_settlement_id") @db.Uuid
   kind               CommsMessageKind
   body               String
   authorUserId       String?           @map("author_user_id") @db.Uuid
@@ -12115,6 +12117,7 @@ model CommsMessage {
   @@unique([streamId, providerMessageId])
   @@index([conversationId, occurredAt])
   @@index([replyClaimId])
+  @@index([replySettlementId])
   @@map("comms_messages")
 }
 

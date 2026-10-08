@@ -52,6 +52,17 @@ export const settleCommsReply = async (
       await tx.commsMessage.update({ where: { id: outbound.id }, data: {
         deliveryState: 'failed', ...metadata, deliveryErrorCode: input.deliveryErrorCode,
       } })
+      await tx.commsMessage.updateMany({ where: { replySettlementId: input.clientRequestId,
+        noReplyNeededAt: null, importedAt: null }, data: { repliedAt: null, replySettlementId: null } })
+      const oldest = await tx.commsMessage.findFirst({ where: { conversationId: outbound.conversationId,
+        kind: 'inbound', repliedAt: null, noReplyNeededAt: null, importedAt: null },
+      orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }], select: { occurredAt: true } })
+      // Preserve newer explicit resolve/snooze/close decisions; failure remains visible on the send.
+      await tx.commsConversation.updateMany({ where: { id: outbound.conversationId,
+        state: { in: ['waiting_on_customer', 'needs_reply'] } }, data: {
+        revision: { increment: 1 }, oldestNeedsReplyAt: oldest?.occurredAt ?? null,
+        ...(oldest ? { state: 'needs_reply' } : {}),
+      } })
       return
     }
     if (input.deliveryState === 'sent' && Object.keys(metadata).length > 0) {
@@ -85,7 +96,7 @@ export const settleCommsReply = async (
         repliedAt: null,
         noReplyNeededAt: null,
       },
-      data: { repliedAt: new Date() },
+      data: { repliedAt: new Date(), replySettlementId: input.clientRequestId },
     })
   }
   await tx.commsMessage.updateMany({

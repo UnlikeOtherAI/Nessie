@@ -73,13 +73,19 @@ export const releaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw
     await smsReleaseNumber(deps.provider, claimed.providerSid)
   } catch (error) {
     const uncertain = !(error instanceof SmsProviderError) || error.uncertain
-    await deps.prisma.smsOperation.update({ where: { id: claimed.operation.id }, data: {
-      state: uncertain ? 'uncertain' : 'failed', errorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE',
-    } })
-    if (!uncertain) await deps.prisma.smsNumber.update({ where: { id: input.numberId }, data: { status: 'paused' } })
+    await deps.prisma.$transaction(async (tx) => {
+      await lockSmsNumber(tx, input.numberId)
+      const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: claimed.operation.id }, include: { number: true } })
+      if (current.state === 'succeeded' || current.number?.status === 'released') return
+      await tx.smsOperation.update({ where: { id: current.id }, data: {
+        state: uncertain ? 'uncertain' : 'failed', errorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE',
+      } })
+      if (!uncertain) await tx.smsNumber.update({ where: { id: input.numberId }, data: { status: 'paused' } })
+    })
     throw new SmsDomainError(uncertain ? 'RELEASE_UNCERTAIN' : 'RELEASE_REFUSED')
   }
   await deps.prisma.$transaction(async (tx) => {
+    await lockSmsNumber(tx, input.numberId)
     await tx.smsNumber.update({ where: { id: input.numberId }, data: { status: 'released', routingReady: false } })
     await tx.smsOperation.update({ where: { id: claimed.operation.id }, data: { state: 'succeeded' } })
     const allocation = await tx.smsAllocation.findFirst({ where: { numberId: input.numberId, endedAt: null } })
@@ -98,8 +104,13 @@ export const reconcileSmsRelease = async (deps: SmsDomainDeps, actor: SmsActor, 
   if (!operation?.number?.providerSid) throw new SmsDomainError('NOT_FOUND', 404)
   if (operation.state === 'succeeded') return 'succeeded'
   const providerNumber = await smsReadOwnedNumber(deps.provider, operation.number.providerSid)
-  await deps.prisma.$transaction(async (tx) => {
+  return deps.prisma.$transaction(async (tx) => {
     await lockSmsNumber(tx, operation.numberId!)
+    const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: operation.id }, include: { number: true } })
+    if (current.state === 'succeeded' || current.number?.status === 'released') return 'succeeded'
+    if (current.state !== operation.state || current.number?.revision !== operation.number!.revision) {
+      throw new SmsDomainError('OPERATION_CHANGED')
+    }
     await tx.smsNumber.update({ where: { id: operation.numberId! }, data: {
       status: providerNumber ? 'paused' : 'released', ...(providerNumber ? {} : { routingReady: false }),
       revision: { increment: 1 },
@@ -111,6 +122,6 @@ export const reconcileSmsRelease = async (deps: SmsDomainDeps, actor: SmsActor, 
       where: { numberId: operation.numberId!, endedAt: null }, data: { endedAt: new Date() },
     })
     await smsAudit(tx, actor, 'number.release.reconcile', operation.numberId!)
+    return providerNumber ? 'failed' : 'succeeded'
   })
-  return providerNumber ? 'failed' : 'succeeded'
 }
