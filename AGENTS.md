@@ -452,8 +452,8 @@ when one changes, the same turn updates it, not this section.
   room may read, anything more is fetched on request as that person, and what
   they ask to be shared becomes the room's own content.
   Authorized executor access has no additional private-conversation write veto.
-  Read [`docs/standards/disclosure-boundaries.md`](docs/standards/disclosure-boundaries.md)
-  before writing code here.
+  Private conversation directory output and search follow the same
+  [disclosure standard](docs/standards/disclosure-boundaries.md); read it before writing code here.
 - **Agent ownership, visibility and edit authority.** An agent belongs to a
   person, the org tree is a read-time JOIN, and ownership — not the org-owner
   role — decides who may edit which field.
