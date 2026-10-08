@@ -149,6 +149,7 @@ export const ChannelHeader = ({
     ...renameConversationHeaderActions(conversationRename),
     ...(hasPendingReminders && canOpenDetails ? [{
       compact: true,
+      icon: 'notifications',
       id: 'reminders',
       label: t('reminders.title'),
       onSelect: onOpenDetails,
