@@ -6,6 +6,7 @@ import { Pool } from 'pg'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { cleanLocalMemory, seedLocalMemory, type LocalMemoryFixture } from '../../../packages/runtime/test/explicit-personal-thought-fixture.js'
 import { changeLocalMemory } from '../../../api/src/services/agent-local-memories.js'
+import { estimateMessagesTokens } from '../../src/run/context-management.js'
 import { buildMemoryContext, recallMemories } from '../../src/run/execute/memory.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { RecallMemoriesOptions } from '../../src/run/execute/memory.js'
@@ -41,8 +42,11 @@ const recall = (f: LocalMemoryFixture, prisma: PrismaClient, pool: Pool, input: 
 
 dbTest('unrelated fresh owner-home turn recalls explicit preference while learning is off, with canonical receipt and lineage', () => fixture(async (f, prisma, pool) => {
   const thought = await f.save()
+  await pool.query('UPDATE thoughts SET embedding=$2::vector, embedding_model=$3,dims=$4 WHERE id=$1',
+    [thought.id, `[${[1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)].join(',')}]`, 'fixture', EMBEDDING_DIMENSIONS])
   const result = await recall(f, prisma, pool)
   assert.deepEqual(result.memories.map(memory => memory.id), [thought.id])
+  assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: thought.id } }), 1, 'semantic/keyed receipt is not duplicated')
   assert.equal(result.learned, null)
   assert.ok(result.memories[0]?.recallId)
   assert.deepEqual(result.lineages[0]?.sources.map(source => source.sourceAuthorUserId), [f.user.id, f.user.id])
@@ -60,6 +64,7 @@ dbTest('keyed preference recall excludes background, foreign/sibling-team, deleg
     { interactive: false }, { userId: f.other.id }, { teamId: f.b.id },
     { context: { run: { ...f.run, delegationInvocationId: randomUUID() } } as Partial<RunContext> },
     { options: { holdsProjectWriteTools: true } },
+    { options: { privateTodoScope: { principalUserId: f.user.id, homeChannelId: f.channel.id } } },
   ]) assert.deepEqual((await recall(f, prisma, pool, input)).memories, [], JSON.stringify(input))
   await prisma.channelMember.create({ data: { channelId: f.channel.id, userId: f.other.id } })
   assert.deepEqual((await recall(f, prisma, pool)).memories, [], 'another member invalidates the owner-only home')
@@ -97,5 +102,6 @@ dbTest('stable personal recall uses at most five slots and the existing 220-char
   assert.equal(context.split('\n').length, 6)
   for (const row of context.split('\n').slice(1)) assert.ok(row.length <= 223)
   console.log(JSON.stringify({ fixture: 'explicit-personal-context', records: first.memories.length,
-    utf8Bytes: Buffer.byteLength(context), utf16Units: context.length }))
+    utf8Bytes: Buffer.byteLength(context), utf16Units: context.length,
+    estimatedTokens: estimateMessagesTokens([{ role: 'user', content: context }]) }))
 }))

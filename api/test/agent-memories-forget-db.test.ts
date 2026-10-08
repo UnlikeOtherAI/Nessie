@@ -424,7 +424,7 @@ dbTest('linked local Forget finishes a remote outage through its tombstone, neve
     const run = await prisma.run.create({ data: { agentId: f.agentId, threadId: f.threadId,
       status: 'completed', triggerMessageId: f.messageId } })
     const thought = await prisma.thought.create({ data: {
-      content: 'At most three decisions.', organizationId: f.organizationId, projectId: f.a.project.id,
+      content: 'At most three decisions.', contentHash: createHash('sha256').update('at most three decisions.').digest('hex'), organizationId: f.organizationId, projectId: f.a.project.id,
       teamId: f.a.team.id, channelId: f.a.room.id, threadId: f.threadId, memoryCategory: 'preference',
       ownerType: 'user', ownerId: f.ana, userId: f.ana, audienceType: 'user', audienceId: f.ana,
       visibility: 'private', metadata: { memory_origin: 'agent_memory_save', requested_by_user_id: f.ana,
