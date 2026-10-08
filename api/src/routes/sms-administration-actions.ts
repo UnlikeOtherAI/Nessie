@@ -4,7 +4,7 @@ import {
   createSmsApplication, saveSmsApplicationDraft, refreshSmsApplicationStatus, uploadSmsApplicationDocument,
   createSmsLegalAddress, purchaseSmsNumber, allocateSmsNumber, pauseSmsNumber, releaseSmsNumber,
   configureSmsNumberRouting, resumeSmsNumberRouting, reconcileSmsNumberRouting, reconcileSmsAcquisition,
-  reconcileSmsRelease, reconcileSmsLegalAddress, SmsDomainError,
+  reconcileSmsRelease, reconcileSmsLegalAddress, SmsDomainError, createUoaSmsRuntime,
   submitSmsApplication, resumeSmsApplicationSubmission,
   setSmsDestinationPermission,
 } from '@nessie/team-admin'
@@ -27,7 +27,18 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
       if (!persisted || !actor.billing) throw new SmsDomainError('NOT_FOUND', 404)
       if (action === 'continue') return purchaseSmsNumber(sms, actor,
         persisted.input as Parameters<typeof purchaseSmsNumber>[2])
-      const payment = await (await actor.billing()).numberStatus(persisted.id)
+      const billing = await actor.billing()
+      const machine = createUoaSmsRuntime()
+      if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
+      const proof = await machine.numberStatus(persisted.id)
+      if (!proof) {
+        if (persisted.state !== 'awaiting_payment') throw new SmsDomainError('RECONCILIATION_REQUIRED')
+        const frozen = z.object({ number: z.string() }).parse(persisted.input)
+        // This only permits replay of the same frozen begin; it never proves cancellation.
+        return { id: persisted.numberId, operationId: persisted.id, state: 'payment_not_started',
+          checkoutUrl: null, phoneNumber: frozen.number }
+      }
+      const payment = await billing.numberStatus(persisted.id)
       return { id: persisted.numberId, operationId: persisted.id, state: persisted.state,
         paymentState: payment.state, checkoutUrl: payment.checkout_url, phoneNumber: payment.phone_number,
         paymentQuote: payment.paymentQuote }
