@@ -141,6 +141,9 @@ test('an upstream outage is retryable and never becomes a cached no-team answer'
     assert.equal(response.statusCode, 503)
     assert.equal(response.json().error.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
     assert.equal(response.body.includes('private upstream detail'), false)
+    const publicResolution = await app.inject({ url: `/api/hosts/resolve?host=acme.${BASE}` })
+    assert.equal(publicResolution.statusCode, 503)
+    assert.equal(publicResolution.json().error.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
   })
 })
 

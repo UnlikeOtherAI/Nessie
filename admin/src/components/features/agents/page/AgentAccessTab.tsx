@@ -143,7 +143,9 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
             a reader and an editor never see two different catalogues. */}
         <AgentAvailableTools agent={agent} editable={!builtIn} />
       </Section>
-      {canCheckAccess ? <CheckAccessDialog agentId={agent.id} onClose={() => setCheckOpen(false)} open={checkOpen} /> : null}
+      {canCheckAccess ? (
+        <CheckAccessDialog agentId={agent.id} onClose={() => setCheckOpen(false)} open={checkOpen} />
+      ) : null}
 
       {!hasCapabilityGrants ? null : (
         <Section title={t('access.cloudBrowser')}>

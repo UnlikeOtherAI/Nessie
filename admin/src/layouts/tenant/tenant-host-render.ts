@@ -40,6 +40,7 @@ export type TenantHostRender =
 export const tenantHostRender = ({
   hostKind,
   hostResolved,
+  hostFailed = false,
   recovering,
   sessionState,
   signedIn,
@@ -53,6 +54,8 @@ export const tenantHostRender = ({
   hostKind: 'organisation' | 'team' | null
   /** Whether that question has been answered at all. */
   hostResolved: boolean
+  /** Public resolution failed; the hostname has not been verified as ordinary. */
+  hostFailed?: boolean
   recovering: boolean
   sessionState: 'loading' | 'unauthenticated' | 'bootstrap' | 'authenticated'
   /**
@@ -79,6 +82,7 @@ export const tenantHostRender = ({
   teamKnown: boolean
 }): TenantHostRender => {
   if (recovering) return 'recovering'
+  if (hostFailed) return 'unavailable'
   if (!hostResolved) return 'resolving'
   if (hostKind === null) return 'app'
 
