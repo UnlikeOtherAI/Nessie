@@ -22,12 +22,12 @@ const client = {
   get: async (path: string) => {
     if (path === `/api/approvals/${id}`) return {
       id, action: 'tool.invoke', toolName: 'ticket_comment_add', agentId,
-      status: mode === 'unknown' ? 'approved' : 'pending', requiredApproverUserId: 'owner',
-      context: { publicationPreview: true, publicationUnconfirmed: mode === 'unknown',
+      status: ['unknown', 'posted'].includes(mode) ? 'approved' : 'pending', requiredApproverUserId: 'owner',
+      context: { publicationPreview: true, publicationUnconfirmed: mode === 'unknown', publicationPosted: mode === 'posted',
         headline: 'Post the login fix update', audience: 'People who can read KM-1 will see the comment and screenshot.' },
     }
     if (path === `/api/approvals/${id}/ticket-comment`) {
-      if (mode === 'closed' || mode === 'unknown') throw new ApiClientError('Not found', 'NOT_FOUND', 404)
+      if (['closed', 'unknown', 'posted'].includes(mode)) throw new ApiClientError('Not found', 'NOT_FOUND', 404)
       return { approvalId: id, body: `The login error is fixed.\n\n![Login confirmation](${previewPath})`,
         awaitsAnswer: true, destination: { ticketTitle: 'Login fails', externalKey: 'KM-1', provider: 'linear' },
         expiresAt: '2099-10-08T14:00:00.000Z', state: 'pending', files: [{ id: fileId,
@@ -47,7 +47,8 @@ declare global {
 }
 window.__ticketPublication = { posts, setMode: async next => {
   mode = next
-  await queryClient.invalidateQueries({ queryKey: approvalKeys.all })
+  // Unknown status must arrive through the real card's poll after draft access closes.
+  if (next !== 'unknown') await queryClient.invalidateQueries({ queryKey: approvalKeys.all })
 } }
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
