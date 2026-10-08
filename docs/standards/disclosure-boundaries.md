@@ -715,6 +715,11 @@ Facts not restated there:
   attachment's original bytes; the stored HTML body is only a derived view.
   Provider-boundary revalidation compares the receipt with that same persisted
   source hash, plus current home, team, version-basis and deletion authority.
+  Page-tree listings omit bodies but retain an exact body integrity hash for
+  legacy versions with no persisted source hash. A title returned by `kb_list`
+  can therefore be admitted without turning its omitted body into a false
+  revocation at the next provider boundary. The original body and all access
+  checks are still re-read there; a changed body or revoked entitlement fails.
 - Worker runs distinguish a current UOA refusal from a UOA check that could not
   complete. A 401/403 or changed subject remains a denial. An unavailable
   check admits no source, tool result or checkpoint and retries the same run
