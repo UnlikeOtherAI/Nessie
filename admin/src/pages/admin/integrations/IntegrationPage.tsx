@@ -4,6 +4,7 @@ import { AccountsList } from '../../../components/features/accounts/AccountsList
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { Section } from '../../../components/shared/PageBody'
 import { SettingsPanel } from '../../../components/shared/SettingsPanel'
+import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../components/shared/SettingsRows'
 import { useAccounts } from '../../../facades/accounts/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useTranslation } from 'react-i18next'
@@ -23,28 +24,23 @@ const WAY_LABEL = { company: 'company', project: 'project', you: 'you' } as cons
 
 type Translate = (key: string, options?: Record<string, string>) => string
 
-const WayRow = ({ label, way, t }: { label: string; way: IntegrationWay; t: Translate }) => (
-  <li className="grid gap-0.5 border-t border-[color:var(--sep)] py-2 first:border-t-0">
-    <span className="text-sm font-medium text-[color:var(--tx)]">{label}</span>
-    <span className="text-sm text-[color:var(--tx2)]">
-      {t(`integrations.${way.sentence}`, { service: label })}
-      {way.href ? (
-        <>
-          {' '}
-          <Link className="text-[color:var(--lnk)] hover:underline" to={way.href}>{t(`integrations.${way.hrefLabel}`)}</Link>
-        </>
-      ) : null}
-    </span>
-  </li>
-)
+// A way done on another page is the door to that page: the whole row is the
+// link. A way done here, or not offered at all, is a statement with nothing to
+// press — the page's own connect control sits above this list.
+const WayRow = ({ label, way, t }: { label: string; way: IntegrationWay; t: Translate }) => {
+  const sentence = t(`integrations.${way.sentence}`, { service: label })
+  return way.href
+    ? <SettingsLinkRow description={sentence} title={label} to={way.href} />
+    : <SettingsRow description={sentence} title={label}>{null}</SettingsRow>
+}
 
 const Ways = ({ integration, integrationName, t }: {
   integration: Integration
   integrationName: string
   t: Translate
 }) => (
-  <Section title={t('integrations.waysTitle')}>
-    <ul className="grid" data-testid="integration-ways">
+  <div data-testid="integration-ways">
+    <SettingsGroup title={t('integrations.waysTitle')}>
       <WayRow
         label={t(`integrations.for.${WAY_LABEL.you}`)}
         way={integration.ways.you}
@@ -60,8 +56,8 @@ const Ways = ({ integration, integrationName, t }: {
         way={integration.ways.company}
         t={(key) => t(key, { service: integrationName })}
       />
-    </ul>
-  </Section>
+    </SettingsGroup>
+  </div>
 )
 
 /** Research, local models and memory are switched on, not signed in to: none has accounts to list. */
@@ -106,8 +102,8 @@ export const IntegrationPage = () => {
       title={integrationName}
     >
       <div className="grid gap-8" data-testid={`integration-${integration.slug}`}>
-        <Ways integration={integration} integrationName={integrationName} t={t} />
-        <IntegrationConnect accounts={accounts} slug={integration.slug} />
+        {/* Its own width, never the column's: a connect button is not a banner. */}
+        <div className="grid justify-items-start gap-3"><IntegrationConnect accounts={accounts} slug={integration.slug} /></div>
         {HAS_ACCOUNTS(integration) ? (
           <Section title={t('integrations.accounts')}>
             <AccountsList
@@ -118,6 +114,9 @@ export const IntegrationPage = () => {
             />
           </Section>
         ) : null}
+        {/* Who it can be connected for comes last: it explains the choices,
+            where the control and the accounts above are what a person acts on. */}
+        <Ways integration={integration} integrationName={integrationName} t={t} />
         {communityNote ? (
           <p className="text-xs text-[color:var(--tx3)]">{communityNote}</p>
         ) : null}

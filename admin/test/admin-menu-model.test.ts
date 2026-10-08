@@ -79,7 +79,7 @@ test('Admin presents flat content homes with stable labels and icons', () => {
   assert.equal(model.groups[0]?.header?.collapsible, false)
   assert.deepEqual(rows(group(model, 'admin-homes')).map((held) => held.label), [
     'Agents', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
-    'Apps and connections', 'Preferences', 'Appearance', 'People', 'AI models',
+    'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models',
     'Client tools', 'Advanced',
   ])
   assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), ['admin-homes'])

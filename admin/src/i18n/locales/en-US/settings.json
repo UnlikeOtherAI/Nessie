@@ -590,7 +590,7 @@
     "status": "Status",
     "saved": "Secret saved.",
     "saveSecurely": "Save secret",
-    "title": "Secret",
+    "title": "Access keys",
     "reference": "Reference",
     "secretReference": "Secret reference",
     "scope": "Scope",

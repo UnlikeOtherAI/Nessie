@@ -381,7 +381,7 @@
     "companyConnections": "Connexions de l’entreprise",
     "whoseConnections": "Connexions de",
     "companyConnectionsRefusal": "Seuls les propriétaires et administrateurs de l’organisation gèrent les connexions de l’entreprise.",
-    "keys": "Clés",
+    "keys": "Clés d’accès",
     "whoseKeys": "Clés de",
     "keysRefusal": "Seul le propriétaire ou administrateur de l’organisation gère les clés de l’organisation et des équipes. Les clés qui vous sont attribuées et les vôtres se trouvent dans vos clés enregistrées.",
     "openSavedKeys": "Ouvrir les clés enregistrées",

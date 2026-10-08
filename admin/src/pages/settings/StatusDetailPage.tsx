@@ -8,7 +8,7 @@ import { toFormErrors } from '../../facades/forms/form-errors'
 import { Icon } from '../../components/primitives/icons'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
-import { FormActions, FormError } from '../../components/shared/FormActions'
+import { FormError } from '../../components/shared/FormActions'
 import { Input, Select } from '../../components/shared/FormControls'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
@@ -118,9 +118,23 @@ export const StatusDetailPage = () => {
       title={status.label}
     >
       <div className="grid gap-8">
-        {/* Whether people see this status right now leads the page, as the
-            switch that changes it. */}
+        {/* One object: what the status is — its picture, its words, when it
+            ends by itself, saved together — and under a rule whether people
+            see it right now. */}
         <SettingsGroup title={t('statuses.status')}>
+          <form className="settings-group-inset grid gap-2" onSubmit={save}>
+            <div className="flex flex-wrap items-center gap-3">
+              <StatusEmojiPicker className="h-9 w-11 justify-center [&>span:first-child]:text-xl [&>svg]:hidden" label={t('statuses.statusIcon')} onChange={setEmoji} value={emoji} />
+              <Input className="min-w-40 flex-1" onChange={(event) => setLabel(event.target.value)} placeholder={t('statuses.statusLabelPlaceholder')} value={label} />
+              <label className="text-sm text-[color:var(--tx2)]" htmlFor="status-clear-after">{t('statuses.clearAutomatically')}</label>
+              <Select className="max-w-44" id="status-clear-after" onChange={(event) => setClearAfterMinutes(event.target.value === '' ? null : Number(event.target.value))} value={clearAfterMinutes ?? ''}>
+                <option value="">{t('statuses.clearNever')}</option>
+                {[15, 30, 60, 120, 240, 480, 1440].map((minutes) => <option key={minutes} value={minutes}>{t(`statuses.duration${minutes}`)}</option>)}
+              </Select>
+              <button className="admin-button admin-button-primary" type="submit">{t('statuses.saveStatus')}</button>
+            </div>
+            <FormError>{saveError}</FormError>
+          </form>
           <SettingsRow
             layout="compact-action"
             title={status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
@@ -133,22 +147,6 @@ export const StatusDetailPage = () => {
             />
           </SettingsRow>
         </SettingsGroup>
-
-        <form className="grid gap-4" onSubmit={save}>
-          {/* The three things a status is: its picture, its words, and when
-              it goes away by itself — one line. */}
-          <div className="flex flex-wrap items-center gap-3">
-            <StatusEmojiPicker className="h-9 w-11 justify-center [&>span:first-child]:text-xl [&>svg]:hidden" label={t('statuses.statusIcon')} onChange={setEmoji} value={emoji} />
-            <Input className="min-w-40 flex-1" onChange={(event) => setLabel(event.target.value)} placeholder={t('statuses.statusLabelPlaceholder')} value={label} />
-            <label className="text-sm text-[color:var(--tx2)]" htmlFor="status-clear-after">{t('statuses.clearAutomatically')}</label>
-            <Select className="max-w-44" id="status-clear-after" onChange={(event) => setClearAfterMinutes(event.target.value === '' ? null : Number(event.target.value))} value={clearAfterMinutes ?? ''}>
-              <option value="">{t('statuses.clearNever')}</option>
-              {[15, 30, 60, 120, 240, 480, 1440].map((minutes) => <option key={minutes} value={minutes}>{t(`statuses.duration${minutes}`)}</option>)}
-            </Select>
-          </div>
-          <FormError>{saveError}</FormError>
-          <FormActions><button className="admin-button admin-button-primary" type="submit">{t('statuses.saveStatus')}</button></FormActions>
-        </form>
 
         <StatusScheduleForm
           createSchedule={createSchedule}
