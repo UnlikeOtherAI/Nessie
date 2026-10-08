@@ -333,6 +333,21 @@
     "teamAfterPurchase": "Après avoir ajouté le numéro, vous choisirez l’équipe qui paiera les SMS. Les SMS utilisent les crédits prépayés de cette équipe."
   },
   "prepaid": {
-    "agentConsent": "En enregistrant, vous autorisez cet agent à utiliser les crédits prépayés de l’équipe pour les SMS envoyés depuis ce numéro."
+    "agentConsent": "En enregistrant, vous autorisez cet agent à utiliser les crédits prépayés de l’équipe pour les SMS envoyés depuis ce numéro.",
+    "title": "SMS prépayés",
+    "explanation": "Les SMS sont payés avec les crédits prépayés de {{team}}. Un crédit disponible suffisant est nécessaire pour envoyer des SMS.",
+    "reserved": "Crédits réservés : {{credits}}",
+    "additionalCredits": "Crédits supplémentaires pour les SMS entrants",
+    "reserveHelp": "Réservez des crédits existants de l’équipe pour les SMS entrants sur ce numéro.",
+    "reserve": "Réserver des crédits",
+    "saved": "Les crédits ont été réservés.",
+    "agentActive": "L’agent responsable est autorisé à utiliser les crédits prépayés pour les SMS sortants.",
+    "agentUnavailable": "Enregistrez l’attribution de l’agent pour autoriser les frais des SMS sortants.",
+    "incoming": {
+      "active": "Les SMS entrants utilisent les crédits réservés pour ce numéro.",
+      "retired": "Le financement des SMS entrants est terminé pour cette attribution.",
+      "reconciliation": "Les frais entrants sont en cours de vérification. Les crédits restent réservés jusqu’à leur confirmation.",
+      "unavailable": "Le financement des SMS entrants n’a pas été confirmé. Vérifiez le statut avant de réserver davantage de crédits."
+    }
   }
 }

@@ -333,6 +333,21 @@
     "teamAfterPurchase": "Después de añadir el número elegirás el equipo que pagará los mensajes. Los mensajes usan los créditos prepago de ese equipo."
   },
   "prepaid": {
-    "agentConsent": "Al guardar, autorizas a este agente a usar los créditos prepago del equipo para enviar mensajes desde este número."
+    "agentConsent": "Al guardar, autorizas a este agente a usar los créditos prepago del equipo para enviar mensajes desde este número.",
+    "title": "Mensajes prepago",
+    "explanation": "Los mensajes se pagan con los créditos prepago de {{team}}. Para enviar se necesita suficiente crédito disponible.",
+    "reserved": "Créditos reservados: {{credits}}",
+    "additionalCredits": "Créditos adicionales para mensajes entrantes",
+    "reserveHelp": "Reserva créditos existentes del equipo para mensajes entrantes en este número.",
+    "reserve": "Reservar créditos",
+    "saved": "Se han reservado los créditos.",
+    "agentActive": "El agente responsable está autorizado a usar créditos prepago para mensajes salientes.",
+    "agentUnavailable": "Guarda la asignación del agente para autorizar los cargos de mensajes salientes.",
+    "incoming": {
+      "active": "Los mensajes entrantes usan los créditos reservados para este número.",
+      "retired": "La financiación de mensajes entrantes para esta asignación ha finalizado.",
+      "reconciliation": "Se están comprobando los cargos entrantes. Los créditos permanecen reservados hasta confirmar los cargos.",
+      "unavailable": "No se ha confirmado la financiación de mensajes entrantes. Comprueba el estado antes de reservar más créditos."
+    }
   }
 }

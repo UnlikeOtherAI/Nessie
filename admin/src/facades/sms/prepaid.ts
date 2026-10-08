@@ -1,0 +1,23 @@
+import { useQuery } from '@tanstack/react-query'
+import { z } from 'zod'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { smsKeys } from './keys'
+
+const PrepaidStatus = z.object({
+  incoming: z.enum(['active', 'retired', 'reconciliation', 'unavailable']),
+  outgoing: z.enum(['active', 'revoked', 'unavailable']),
+  reservedCredits: z.string().nullable(),
+})
+
+/** Read current UOA authority; never persist or calculate a second credit balance. */
+export const useSmsPrepaid = (teamId: string, numberId: string) => {
+  const api = useApiClient()
+  const context = useTeamContentContext()
+  return useQuery({
+    queryKey: [...smsKeys.all, 'prepaid', context.generation, teamId, numberId],
+    queryFn: async () => PrepaidStatus.parse(await api.get('/api/sms/teams/'
+      + encodeURIComponent(teamId) + '/numbers/' + encodeURIComponent(numberId) + '/prepaid')),
+    retry: false,
+  })
+}

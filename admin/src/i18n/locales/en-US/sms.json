@@ -333,6 +333,21 @@
     "teamAfterPurchase": "You'll choose the team that pays for texts after adding the number. Texts use that team's prepaid credits."
   },
   "prepaid": {
-    "agentConsent": "Saving authorizes this agent to use the team's prepaid credits for outgoing texts from this number."
+    "agentConsent": "Saving authorizes this agent to use the team's prepaid credits for outgoing texts from this number.",
+    "title": "Prepaid texts",
+    "explanation": "Texts are paid from {{team}}’s prepaid credits. Outgoing texts require enough available credit.",
+    "reserved": "Credits set aside: {{credits}}",
+    "additionalCredits": "Additional credits for incoming texts",
+    "reserveHelp": "Set aside existing team credits for incoming texts on this number.",
+    "reserve": "Set aside credits",
+    "saved": "Credits have been set aside.",
+    "agentActive": "The responsible agent is authorized to use prepaid credits for outgoing texts.",
+    "agentUnavailable": "Save the agent assignment to authorize outgoing text charges.",
+    "incoming": {
+      "active": "Incoming texts use the credits set aside for this number.",
+      "retired": "Incoming text funding has ended for this assignment.",
+      "reconciliation": "Incoming charges are being checked. Credits remain set aside until the charges are confirmed.",
+      "unavailable": "Incoming text funding has not been confirmed. Check the status before setting more credit aside."
+    }
   }
 }
