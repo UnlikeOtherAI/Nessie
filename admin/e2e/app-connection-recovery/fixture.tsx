@@ -20,7 +20,14 @@ let card: AppSetupCardPresenter = {
   recovery: { failedAt: '2026-09-30T08:05:00.000Z', pausedRoutineCount: 3, resumedAt: null },
 }
 const fixture = { calls: [] as string[], failResume: false, failSecret: false,
-  unavailable: false, secretWasReceived: false }
+  unavailable: false, secretWasReceived: false,
+  showOAuthProbeFailure: () => {
+    card = { ...card, action: 'reconnect', status: 'failed', failureCode: 'oauth_probe_failed',
+      selectedCatalogEntryId: catalogEntryId, recovery: null,
+      candidates: [{ ...card.candidates[0]!, displayName: 'Data Parrot',
+        shortDescription: 'CRM records and account context', authMethod: 'oauth2' }] }
+    void queryClient.invalidateQueries()
+  } }
 Object.assign(window, { __appRecoveryFixture: fixture })
 const apiClient = {
   get: async () => { if (fixture.unavailable) throw new Error('not found'); return structuredClone(card) },

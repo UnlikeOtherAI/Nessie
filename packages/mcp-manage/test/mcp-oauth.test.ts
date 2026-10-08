@@ -133,6 +133,7 @@ const noneCatalogEntry: McpCatalogEntryRow = {
 type StubOptions = {
   instance?: McpInstanceRow | null
   catalogEntry?: McpCatalogEntryRow | null
+  staleBoundRequest?: boolean
 }
 
 type CredentialUpsert = {
@@ -147,9 +148,13 @@ const makePrismaStub = (options: StubOptions = {}): {
   upserts: CredentialUpsert[]
   /** Every `mcpServerInstance.update` the flow wrote, in order. */
   instanceUpdates: Record<string, unknown>[]
+  requestUpdates: Record<string, unknown>[]
+  requestWheres: Record<string, unknown>[]
 } => {
   const upserts: CredentialUpsert[] = []
   const instanceUpdates: Record<string, unknown>[] = []
+  const requestUpdates: Record<string, unknown>[] = []
+  const requestWheres: Record<string, unknown>[] = []
   // Mutable: the credential this flow stores has to be readable by the probe
   // that follows it. A stub answering the pre-callback row would let a probe
   // pass while resolving nothing.
@@ -178,7 +183,13 @@ const makePrismaStub = (options: StubOptions = {}): {
       findFirst: async (args: { where?: { name?: unknown } }) =>
         args?.where?.name === undefined ? catalogEntry : null,
     },
-    agentAppConnectionRequest: { updateMany: async () => ({ count: 1 }) },
+    agentAppConnectionRequest: { updateMany: async ({ data, where }: {
+      data: Record<string, unknown>; where: Record<string, unknown>
+    }) => {
+      requestUpdates.push(data)
+      requestWheres.push(where)
+      return { count: 1 }
+    } },
     mcpServerCredentialOverride: {
       findUnique: async (args: {
         where: { instanceId_principalType_principalId: Record<string, string> }
@@ -205,9 +216,12 @@ const makePrismaStub = (options: StubOptions = {}): {
     },
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> =>
       fn({
-        $queryRaw: async () => [{ id: current?.id }],
+        $queryRaw: async (strings: TemplateStringsArray) =>
+          options.staleBoundRequest && strings.join('').includes('agent_app_connection_requests')
+            ? [] : [{ id: current?.id }],
         mcpCatalogEntry: {
           findFirst: async () => catalogEntry,
+          updateMany: async () => ({ count: 1 }),
         },
         mcpServerInstance: {
           findFirst: async () => current && { ...current, catalogEntry },
@@ -227,7 +241,7 @@ const makePrismaStub = (options: StubOptions = {}): {
         },
       }),
   }
-  return { prisma: prisma as unknown as PrismaClient, upserts, instanceUpdates }
+  return { prisma: prisma as unknown as PrismaClient, upserts, instanceUpdates, requestUpdates, requestWheres }
 }
 
 // ─── generateState ──────────────────────────────────────────────────────────
@@ -937,7 +951,7 @@ test('completeOAuth probes with the stored credential so a sign-in ends connecte
   // `pending_setup` — which the App Store renders as "connecting". The person
   // who just authorised successfully watches the poll exhaust and is told
   // nothing was saved, and no tools are ever projected.
-  const { prisma, instanceUpdates } = makePrismaStub()
+  const { prisma, instanceUpdates, requestUpdates } = makePrismaStub()
   const store = createInMemoryStateStore()
   const start = await startOAuth({
     prisma,
@@ -946,6 +960,7 @@ test('completeOAuth probes with the stored credential so a sign-in ends connecte
     actorContext,
     callbackUrl: 'https://app.example/cb',
     resolveHost: publicResolver,
+    requestBinding: { requestId: 'request-1', attemptRevision: 1 },
   })
   const secret = makeSecretStore()
   const dialledWith: string[] = []
@@ -978,6 +993,7 @@ test('completeOAuth probes with the stored credential so a sign-in ends connecte
   // The probe dialled with the credential this callback just minted, rather
   // than with whatever happened to be on the row before.
   assert.deepEqual(dialledWith, ['secret_test_ref_1'])
+  assert.deepEqual(requestUpdates, [], 'a successful MCP probe was marked failed')
 })
 
 test('completeOAuth keeps the credential when the probe fails, and records the failure', async () => {
@@ -985,7 +1001,7 @@ test('completeOAuth keeps the credential when the probe fails, and records the f
   // failing the callback here would tell the person the opposite of what
   // happened. `testInstance` writes the failure onto the row instead, which is
   // where the connections surface reads it from.
-  const { prisma, upserts, instanceUpdates } = makePrismaStub()
+  const { prisma, upserts, instanceUpdates, requestUpdates, requestWheres } = makePrismaStub()
   const store = createInMemoryStateStore()
   const start = await startOAuth({
     prisma,
@@ -994,6 +1010,7 @@ test('completeOAuth keeps the credential when the probe fails, and records the f
     actorContext,
     callbackUrl: 'https://app.example/cb',
     resolveHost: publicResolver,
+    requestBinding: { requestId: 'request-1', attemptRevision: 1 },
   })
   const secret = makeSecretStore()
 
@@ -1015,6 +1032,23 @@ test('completeOAuth keeps the credential when the probe fails, and records the f
     instanceUpdates.map((update) => update.lifecycleState),
     ['error'],
   )
+  assert.deepEqual(requestUpdates, [{ status: 'failed', failureCode: 'oauth_probe_failed' }])
+  assert.equal(requestWheres[0]?.id, 'request-1')
+  assert.equal(requestWheres[0]?.connectAttemptRevision, 1)
+})
+
+test('a replaced card attempt cannot install an older OAuth callback credential', async () => {
+  const { prisma, upserts, instanceUpdates } = makePrismaStub({ staleBoundRequest: true })
+  const store = createInMemoryStateStore()
+  const started = await startOAuth({ prisma, store, instanceId: 'instance-1', actorContext,
+    callbackUrl: 'https://app.example/cb', resolveHost: publicResolver,
+    requestBinding: { requestId: 'request-1', attemptRevision: 1 } })
+  await assert.rejects(completeOAuth({ prisma, store, secretStore: makeSecretStore().store,
+    tokenExchange: stubTokenExchange(), state: started.state, code: 'auth-code-123',
+    callbackUrl: 'https://app.example/cb', resolveHost: publicResolver,
+  }), (error: unknown) => error instanceof McpOAuthError && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID)
+  assert.deepEqual(upserts, [], 'a stale callback replaced the later credential')
+  assert.deepEqual(instanceUpdates, [], 'a stale callback changed connector lifecycle')
 })
 
 test('defaultTokenExchange POSTs client_id + client_secret in the form body', async () => {

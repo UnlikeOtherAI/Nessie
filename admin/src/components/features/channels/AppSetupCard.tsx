@@ -149,6 +149,15 @@ export const AppSetupCardView = ({
   const failure = isAppConnectionFailureCode(card.failureCode) ? card.failureCode : null
   const app = (card.candidates.find((candidate) => candidate.catalogEntryId === card.selectedCatalogEntryId)
     ?? card.candidates[0])?.displayName ?? ''
+  const detail = card.detail || (card.status === 'offered'
+    ? t('child.appSetup.offeredDetail', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })
+    : card.status === 'expired' ? t('child.appSetup.expiredDetail')
+      : card.status === 'needs_client' ? t('child.appSetup.needsOwnAppDetail', { app })
+        : card.status === 'failed' && failure === 'oauth_probe_failed' ? null
+          : card.status === 'failed' && failure ? t('child.appSetup.failedFixableDetail')
+            : card.status === 'failed' ? t('child.appSetup.failedDetail')
+              : card.status === 'ready' ? t('child.appSetup.readyDetail', { name: card.agent.name })
+                : t('child.appSetup.updatingDetail'))
 
   return (
     <section
@@ -162,14 +171,7 @@ export const AppSetupCardView = ({
         </div>
         <Pill size="sm" tone={statusTone[card.status]}>{t(`child.appSetup.${statusKey[card.status]}`)}</Pill>
       </div>
-      <p className="mt-2 text-sm leading-5 text-[color:var(--tx2)]">{card.detail || (card.status === 'offered'
-        ? t('child.appSetup.offeredDetail', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })
-        : card.status === 'expired' ? t('child.appSetup.expiredDetail')
-          : card.status === 'needs_client' ? t('child.appSetup.needsOwnAppDetail', { app })
-          : card.status === 'failed' && failure ? t('child.appSetup.failedFixableDetail')
-          : card.status === 'failed' ? t('child.appSetup.failedDetail')
-            : card.status === 'ready' ? t('child.appSetup.readyDetail', { name: card.agent.name })
-              : t('child.appSetup.updatingDetail'))}</p>
+      {detail ? <p className="mt-2 text-sm leading-5 text-[color:var(--tx2)]">{detail}</p> : null}
       {card.recovery ? (
         <p className="mt-2 text-sm text-[color:var(--tx2)]" data-testid="app-recovery-status">
           {card.recovery.resumedAt ? t('child.appSetup.resumed') : t('child.appSetup.pausedRoutines', {
