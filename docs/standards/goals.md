@@ -37,7 +37,8 @@ bounded assignment, never an implicit resurrection or reset of unfinished work.
 
 The Set goal composer action marks the exact authenticated human source
 message. An idempotent send retry retains that marker; reusing its send key
-with a different intent is refused. The worker checks the persisted message
+with a different intent or another human/agent source is refused. The worker
+checks the persisted message
 and physical Run, then offers the existing `create_goal` operation immediately.
 Before that tool binds the Run to a Goal, only catalogue inspection and
 `create_goal` can dispatch; other tools receive `GOAL_SETUP_REQUIRED` without

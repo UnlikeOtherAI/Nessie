@@ -203,6 +203,11 @@ export const registerCreateThreadMessageRoute = (
       // A transport retry keeps the original immutable intent. Reusing its
       // idempotency key with different intent cannot retrofit a Goal request
       // onto an already queued ordinary message, or discard one.
+      if (result.message.threadId !== thread.id || result.message.role !== 'user'
+        || result.message.userId !== actorContext.actor.actorId) {
+        sendApiError(reply, 409, 'MESSAGE_SEND_CONFLICT', 'This send key belongs to another message.')
+        return reply
+      }
       const originalMetadata = result.message.metadata
       const originalGoalIntent = typeof originalMetadata === 'object' && originalMetadata !== null
         && !Array.isArray(originalMetadata)

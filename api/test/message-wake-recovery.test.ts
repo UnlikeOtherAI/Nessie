@@ -89,6 +89,26 @@ dbTest('Set goal send keeps its exact human marker through replay and refuses in
   assert.equal((await f.send(ordinaryKey, { explicitGoalIntent: true })).statusCode, 409)
 })
 
+dbTest('Set goal cannot reuse another human or an agent message send key', async (t) => {
+  const f = await withMessages(t, { goalConversation: true })
+  const otherKey = randomUUID()
+  await f.prisma.message.create({ data: { clientMessageId: otherKey, content: 'other person',
+    metadata: { authorship: 'person', explicitGoalIntent: true }, role: 'user',
+    threadId: f.seed.threadId, userId: f.seed.otherUserId } })
+  const other = await f.send(otherKey, { explicitGoalIntent: true })
+  assert.equal(other.statusCode, 409)
+  assert.equal(other.json().error.code, 'MESSAGE_SEND_CONFLICT')
+  const agentId = (await f.prisma.agentBinding.findFirstOrThrow({ where: {
+    channelId: f.seed.channelId,
+  } })).agentId
+  const agentKey = randomUUID()
+  await f.prisma.message.create({ data: { agentId, clientMessageId: agentKey, content: 'agent output',
+    metadata: { explicitGoalIntent: true }, role: 'assistant', threadId: f.seed.threadId } })
+  const agent = await f.send(agentKey, { explicitGoalIntent: true })
+  assert.equal(agent.statusCode, 409)
+  assert.equal(agent.json().error.code, 'MESSAGE_SEND_CONFLICT')
+})
+
 dbTest('publication failure cannot lose a committed message wake; same-key retry confirms it once', async (t) => {
   const f = await withMessages(t, { failPublish: true })
   const key = randomUUID()
