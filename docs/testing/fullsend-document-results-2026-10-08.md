@@ -50,8 +50,8 @@ Node/WASM cases reproduce the defect independently of the guard. A real-DB
 case covers useful quoting guidance, unchanged head/version/styles/inputs on
 refusal and corrected quoted formatting. The positive correction exposed and
 now covers the existing clear/style operation-ID collision: distinct deterministic
-step keys preserve both edits and idempotent replay without advancing the head. This does not claim comprehensive
-format parsing or rewrite historical workbooks.
+step keys preserve both edits and idempotent replay without advancing the head.
+This does not claim comprehensive format parsing or rewrite historical workbooks.
 
 ## Context size
 
@@ -86,7 +86,12 @@ The focused selectors use Turbo with `DATABASE_URL` exported:
 ```sh
 pnpm exec turbo run test:document-links --filter=@nessie/worker --concurrency=2
 pnpm exec turbo run test:sheet-export --filter=@nessie/worker --concurrency=2
-pnpm exec turbo run build lint typecheck --filter=@nessie/worker --concurrency=2
+pnpm exec turbo run test:document-recovery --filter=@nessie/worker --concurrency=2
+pnpm exec turbo run test:document-recovery --filter=@nessie/api --concurrency=2
+pnpm exec turbo run test --filter=@nessie/schemas --concurrency=2
+pnpm exec turbo run test --filter=@nessie/spreadsheet --concurrency=2
+pnpm exec turbo run build lint typecheck --filter=@nessie/worker --filter=@nessie/knowledge \
+  --filter=@nessie/spreadsheet --filter=@nessie/api --filter=@nessie/schemas --concurrency=2
 ```
 
 `test:document-links` covers canonical encoded paths, unsafe label characters,
@@ -97,8 +102,47 @@ requester, ignored supplied owner IDs, correctable destination repair with a
 retained saved artifact, wrong-owner/already-linked rejection, restricted
 source refusal before storage, no-person refusal and sibling-team denial.
 
-Verification is pending on Minis. The first cold non-DB build was intentionally
-paused at resource coordination before assertions; its partial log is not a
-pass. No paid provider call, production write or live re-export was performed
-by this repair tranche. Post-deployment model/rendered-link and exported-file
-delivery acceptance remains a separate live check.
+All focused checks passed on Windows Minis using the dedicated migrated
+`nessie_document_result_links_test` database. The final source/static revision
+is `460cb53cd359d0fc12787357d71907ca76151378`; its last change removes an
+unused type-only import and does not change emitted runtime behavior. The
+proof-document commit that follows changes documentation only.
+
+| Gate | Tested revision | Passed / skipped | Safe log filename |
+| --- | --- | --- | --- |
+| Schema contract | `6aec86380` | 570 / 0 | `schema-contract-current.log` |
+| Pinned Node/WASM spreadsheet suite | `7230867cc` | 156 / 0 | `currency-pinned-final.log` |
+| Knowledge result links | `6aec86380` | 35 / 0 | `document-links-current.log` |
+| Export delivery and durable GBP format/replay | `29d7ce789` | 11 / 0 | `sheet-export-29d7-final.log` |
+| Worker document recovery | `29d7ce789` | 30 / 0 | `document-recovery-29d7-final.log` |
+| API document recovery/target authority | `b42e76c56` | 19 / 0 | `document-target-api-b42-final.log` |
+| Five-package build/lint/typecheck and dependency chain | `460cb53cd` | 108 tasks successful | `artifact-static-460-final.log` |
+
+Later revisions only refine test fixtures/formatting and remove that unused
+import; the earlier passing engine/schema/link inputs remain behaviorally
+unchanged. Local test tasks bypassed test-result caching; dependency builds
+and static tasks used the normal shared Turbo cache. The static gate includes
+the required worker build, and all 28 changed code files satisfy the 500-line
+limit. No build or test ran on the Mac.
+
+The passing logs exist under `.evidence/` in the dedicated Minis checkout
+`C:/Users/ondre/Projects/Nessie/.worktrees/fullsend-document-result-links`
+and were copied individually to the same directory in the assigned Mac
+worktree. Archive these seven named logs outside disposable worktrees before
+cleanup; do not archive environment loaders or the whole evidence directory.
+No owned test/server process needs to remain alive. The isolated database is
+retained for coordinated cleanup, not as a service prerequisite.
+
+Diagnostic history is not a pass: the first cold build was intentionally
+paused before assertions; initial export runs exposed missing fixture grants,
+the clear/style collision and an incomplete command-attachment metadata tuple.
+The initial API run denied a deliberately revoked target earlier than the
+fixture expected; its controlled revocation now occurs after the actual
+override write to prove the late summary/event fence. The first static run
+found the unused type import; the final warm retry passed all 108 tasks.
+
+No paid provider call, production write or live re-export was performed by
+this tranche. These are synthetic real-database and pinned-engine proofs,
+not a complete repository CI pass or production acceptance. Post-deployment
+model/rendered-link and exported-file delivery acceptance remain separate
+live checks owned by the release orchestrator.
