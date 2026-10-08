@@ -254,6 +254,8 @@ test('routes phone Knowledge selections and Projects rows to stack details', () 
   const finderNavigation = readSource(
     '../src/components/features/knowledge/finder/useFinderRootNavigation.ts',
   )
+  const provider = readSource('../src/components/features/knowledge/KnowledgeProvider.tsx')
+  const documentRoute = readSource('../src/components/features/knowledge/useKnowledgeDocumentRoute.ts')
   const projectsSidebar = readSource(
     '../src/layouts/admin-shell/ProjectsSidebarNav.tsx',
   )
@@ -267,10 +269,11 @@ test('routes phone Knowledge selections and Projects rows to stack details', () 
   // dies with the popped layer.
   assert.match(finderNavigation, /withFinderQuery\('\/knowledge-base\/latest', search\)/)
   assert.match(finderNavigation, /withFinderQuery\('\/knowledge-base\/shared-with-me', search\)/)
-  assert.match(
-    finderNavigation,
-    /withFinderQuery\(\s*`\/knowledge-base\/spaces\/\$\{encodeURIComponent\(row\.space\.spaceId\)\}`/,
-  )
+  // Space selection has one route owner, shared with menus and sibling spaces.
+  assert.match(finderNavigation, /knowledge\.selectSpace\(row\.space\.spaceId\)/)
+  assert.match(provider, /selectSpace: documentRoute\.selectSpace/)
+  assert.match(documentRoute, /write\(\[\], spaceId\)/)
+  assert.match(documentRoute, /knowledgeDocumentPath\(ownerPath, space, path\)/)
   assert.match(
     finderNavigation,
     /withFinderQuery\(\s*`\/knowledge-base\/views\/\$\{encodeURIComponent\(row\.view\)\}`/,
