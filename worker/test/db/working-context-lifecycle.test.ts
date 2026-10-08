@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
-import { hashJsonValue } from '@deep/agent'
+import { createContextManifest, hashJsonValue } from '@deep/agent'
 import type { ProviderMessage } from '@nessie/runtime'
-import { createConversationGoal, initialGoalBudget } from '@nessie/team-admin'
+import { createConversationGoal, GoalBudgetError, initialGoalBudget, reserveRootInference,
+  inheritRunContextFields, runContinuationContextSelect, updateAgentRecord } from '@nessie/team-admin'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { createRunContextController } from '../../src/run/execute/context-controller.js'
 import { readContextView } from '../../src/run/execute/context-state-store.js'
@@ -140,4 +141,111 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
       finally { await pipeline.stop() }
     }
   })
+}
+
+for (const strategy of ['standard', 'agent_managed'] as const) {
+  runDatabaseTest(`${strategy}: repeated history has distinct physical block IDs without resetting inherited work`,
+    async () => {
+      const pipeline = await startMockPipeline({ workers: 0 })
+      const { prisma } = pipeline
+      const scope = await seedScope(prisma, `context-repeated-history-${strategy}`)
+      const runIds: string[] = []
+      const original = 'Zachovej původní zadání Ω-009 a kontrolní součet 00:Č:0042.'
+      const policyRevision = strategy === 'standard' ? 'standard:1' : 'agent-managed:1'
+      const budget = initialGoalBudget({ maxTokens: 100, maxCalls: 10, maxToolCalls: 10,
+        maxActiveMs: 60_000, maxWallMs: 86_400_000 })
+      budget.reservations.push({ invocationId: 'already-confirmed', state: 'confirmed', tokens: 100,
+        calls: 1, toolCalls: 0, activeMs: 0 })
+      try {
+        const parent = await seedRun(prisma, scope, original)
+        runIds.push(parent.runId)
+        await prisma.run.update({ where: { id: parent.runId }, data: {
+          triggerMessageId: parent.messageId, contextStrategy: strategy, contextPolicyRevision: policyRevision,
+          goalBudgetRootRunId: parent.runId, goalBudgetState: budget,
+        } })
+        await pipeline.enqueueRun(parent.payload)
+        const system = () => cover({ role: 'system' as const, content: 'Follow the admitted task.' }, 'prompt_system')
+        const answer = 'Historical progress for Ω-009.'
+        await withRunExecutorFence(parent.runId, async () => {
+          assert.equal((await claimRunForExecution(prisma, parent.runId)).claimed, true)
+          const context = await loadRunContext(prisma, parent.payload)
+          assert(context)
+          context.consumedSources.recordAdmittedVersion!({ kind: 'message', id: parent.messageId,
+            version: '1', hash: hashJsonValue(original) })
+          const controller = await createRunContextController(pipeline.deps, parent.payload, context)
+          await controller.prepare([system(), cover({ role: 'user', content: original }, 'direct_prompt'),
+            cover({ role: 'assistant', content: answer }, 'assistant_output')])
+        })
+        await prisma.run.update({ where: { id: parent.runId }, data: { status: 'completed' } })
+        const parentView = (await readContextView(prisma, parent.runId))!
+        const inheritedBlocks = parentView.manifest.blocks.filter(block => block.kind === 'request'
+          || block.retention === 'editable')
+        assert.equal(inheritedBlocks.length, 2)
+
+        // An agent setting edit must not repin the existing work's context or accounting.
+        await updateAgentRecord(prisma, scope.agentId, {
+          organizationId: scope.organizationId, teamId: scope.teamId, userId: scope.userId,
+        }, { organizationId: scope.organizationId,
+          contextStrategy: strategy === 'standard' ? 'agent_managed' : 'standard' })
+        const snapshot = await prisma.run.findUniqueOrThrow({ where: { id: parent.runId },
+          select: runContinuationContextSelect })
+        const next = await seedRun(prisma, scope, 'Continue the admitted task.')
+        runIds.push(next.runId)
+        await prisma.message.update({ where: { id: next.messageId }, data: { threadId: parent.threadId } })
+        await prisma.run.update({ where: { id: next.runId }, data: {
+          ...inheritRunContextFields(snapshot, parent.runId), continuationOfRunId: parent.runId,
+          threadId: parent.threadId, triggerMessageId: next.messageId,
+        } })
+        const nextPayload = { ...next.payload, threadId: parent.threadId,
+          actorContext: { ...next.payload.actorContext, actionContext: {
+            ...next.payload.actorContext.actionContext, threadId: parent.threadId,
+          } } }
+        await pipeline.enqueueRun(nextPayload)
+        await withRunExecutorFence(next.runId, async () => {
+          assert.equal((await claimRunForExecution(prisma, next.runId)).claimed, true)
+          const context = await loadRunContext(prisma, nextPayload)
+          assert(context)
+          const controller = await createRunContextController(pipeline.deps, nextPayload, context)
+          const messages = await controller.prepare([system(),
+            cover({ role: 'user', content: original }, 'conversation'),
+            cover({ role: 'assistant', content: answer }, 'conversation'),
+            cover({ role: 'user', content: 'Continue the admitted task.' }, 'direct_prompt')])
+          const view = (await readContextView(prisma, next.runId))!
+          assert.equal(view.manifest.strategy, strategy)
+          assert.equal(view.manifest.policyRevision, policyRevision)
+          assert.equal(view.manifest.blocks.length, new Set(view.manifest.blocks.map(block => block.id)).size)
+          for (const block of view.manifest.blocks) assert.deepEqual(block.scope, view.manifest.scope)
+          assert.equal(view.manifest.scope.work, next.runId)
+          assert.equal(view.manifest.scope.team, parentView.manifest.scope.team)
+          assert.equal(view.manifest.scope.principal, parentView.manifest.scope.principal)
+          for (const originalBlock of inheritedBlocks) {
+            const carried = view.manifest.blocks.find(block => block.id === originalBlock.id)!
+            assert(carried)
+            assert.equal(carried.hash, originalBlock.hash)
+            assert.equal(carried.retention, originalBlock.retention)
+            assert.deepEqual(carried.messages, originalBlock.messages)
+            assert.deepEqual(carried.sources, originalBlock.sources)
+          }
+          assert.throws(() => createContextManifest({ ...view.manifest,
+            blocks: [...view.manifest.blocks, view.manifest.blocks[0]!] }), /Duplicate block id/)
+          assert.throws(() => createContextManifest({ ...view.manifest, blocks: view.manifest.blocks.map((block,
+            index) => index ? block : { ...block, scope: { ...block.scope, team: 'another-team' } }) }),
+          /inconsistent context scope/)
+          const resumed = await createRunContextController(pipeline.deps, nextPayload, context)
+          assert.deepEqual(await resumed.prepare(messages), messages)
+          assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: parent.runId } })).goalBudgetState,
+            budget)
+          await assert.rejects(reserveRootInference(prisma, { rootRunId: parent.runId,
+            invocationId: 'must-not-reset-budget', inputTokens: 1, maxOutputTokens: 1 }),
+          error => error instanceof GoalBudgetError && error.code === 'GOAL_BUDGET_EXHAUSTED')
+          assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: parent.runId } })).goalBudgetState,
+            budget)
+          await prisma.message.update({ where: { id: parent.messageId }, data: { deletedAt: new Date() } })
+          await assert.rejects(resumed.prepare(messages), /revoked|unavailable/i)
+        })
+      } finally {
+        try { await cleanupScope(prisma, pipeline.pool, scope, runIds) }
+        finally { await pipeline.stop() }
+      }
+    })
 }
