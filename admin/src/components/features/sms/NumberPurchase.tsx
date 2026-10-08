@@ -1,43 +1,63 @@
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
 import { useSmsAction, useSmsInventory } from '../../../facades/sms/hooks'
-import type { SmsApplication } from '../../../facades/sms/contracts'
+import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
+import { smsReviewEnabled } from '../../../lib/sms-review'
 import { SmsError, SmsQuery } from './SmsPage'
 import { WizardActions } from './WizardActions'
+import { NumberPrices } from './NumberPrices'
+import { BusinessAddress } from './BusinessAddress'
 
-export const NumberPurchase = ({ application, onBack, active = true }: {
-  application: SmsApplication; onBack?: () => void; active?: boolean
+export const NumberPurchase = ({ application, business, onBack, active = true }: {
+  application: SmsApplication; business: SmsBusiness; onBack?: () => void; active?: boolean
 }) => {
-  const { t, i18n } = useTranslation('sms')
-  const priceFormat = new Intl.NumberFormat(i18n.resolvedLanguage, {
-    minimumFractionDigits: 2, maximumFractionDigits: 4,
-  })
+  const { t } = useTranslation('sms')
   const navigate = useNavigate()
   const inventory = useSmsInventory(application.id, application.status === 'approved')
   const [number, setNumber] = useState('')
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
-  const [accepted, setAccepted] = useState(false)
-  const [idempotencyKey] = useState(() => crypto.randomUUID())
+  const [addressId, setAddressId] = useState('')
+  const [consent, setConsent] = useState('')
+  const [clock, setClock] = useState(Date.now)
+  const [attempt, setAttempt] = useState<{ signature: string; key: string }>()
   const action = useSmsAction()
   const formId = useId()
+  const monthly = inventory.data?.monthlyQuote ?? null
+  const messages = inventory.data?.messageQuotes ?? []
+  const selected = inventory.data?.numbers.find((row) => row.number === number)
+  const expired = Boolean(monthly && [monthly, ...messages].some((quote) => Date.parse(quote.expiresAt) <= clock))
+  const signature = JSON.stringify({ monthly, messages, number, addressId })
+  const accepted = consent === signature
+  const addressRequired = selected && selected.addressRequirements !== 'none'
+  const addressReady = !addressRequired || business.addresses.some((row) => row.id === addressId && row.state === 'ready'
+    && (selected.addressRequirements === 'any' || (selected.addressRequirements === 'local'
+      ? row.country === application.country : row.country !== application.country)))
+  const canPurchase = monthly && inventory.data?.quotation === 'available' && !expired && selected && addressReady
+  useEffect(() => {
+    const interval = window.setInterval(() => setClock(Date.now()), 1000)
+    return () => window.clearInterval(interval)
+  }, [])
   if (application.status !== 'approved') return <p>{t('approvalBeforePurchase')}</p>
-  return <Section title={t('chooseNumber')} description={t('inventoryExplanation')}>
+  return <Section title={t('chooseNumber')} description={t(smsReviewEnabled ? 'inventoryExplanation' : 'liveInventoryExplanation')}>
     <SmsQuery query={inventory}>{() => <form id={formId} className="grid gap-5" onSubmit={(event) => {
       event.preventDefault()
+      if (!canPurchase || !accepted || Date.parse(monthly.expiresAt) <= Date.now()) return
+      const key = attempt?.signature === signature ? attempt.key : crypto.randomUUID()
+      setAttempt({ signature, key })
       action.mutate({ path: 'applications/' + application.id + '/purchase', body: {
-        number, name, description, quoteId: inventory.data?.quoteId, idempotencyKey,
-      } }, { onSuccess: (result) => void navigate('/admin/phone-numbers/' + result.id) })
+        number, name, description, quoteId: monthly.id, addressId: addressRequired ? addressId : null, idempotencyKey: key,
+      } }, { onSuccess: (result) => { if (result.id) void navigate('/admin/phone-numbers/' + result.id) } })
     }}>
       <FormField label={t('availableNumber')} required><Select required value={number}
-        onChange={(event) => setNumber(event.target.value)}>
+        onChange={(event) => { setNumber(event.target.value); setConsent('') }}>
         <option value="">{t('selectNumber')}</option>
-        {inventory.data?.numbers.filter((row) => row.mobile && row.sms).map((row) =>
+        {inventory.data?.numbers.map((row) =>
           <option value={row.number} key={row.number}>{row.number} · {t('mobileSms')}</option>)}
       </Select></FormField>
       {inventory.data?.numbers.length === 0 && <p>{t('noInventory')}</p>}
@@ -45,16 +65,17 @@ export const NumberPurchase = ({ application, onBack, active = true }: {
         placeholder={t('nameExample')} onChange={(event) => setName(event.target.value)} /></FormField>
       <FormField label={t('description')}><Textarea value={description}
         onChange={(event) => setDescription(event.target.value)} /></FormField>
-      <p className="font-medium">{t('individualNumberCharge')}</p>
-      <p>{t('pricing', { price: inventory.data && priceFormat.format(inventory.data.monthlyPrice),
-        currency: inventory.data?.currency,
-        segment: inventory.data && priceFormat.format(inventory.data.segmentPrice) })}</p>
-      <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={accepted}
-        onChange={(event) => setAccepted(event.target.checked)} />{t('purchaseConsent')}</label>
+      {addressRequired && <BusinessAddress application={application} business={business} value={addressId}
+        onChange={setAddressId} restriction={selected.addressRequirements} />}
+      <NumberPrices monthly={monthly} messages={messages} expired={expired} busy={inventory.isFetching || action.isPending}
+        onRefresh={() => { setConsent(''); void inventory.refetch() }} />
+      <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={accepted && !expired}
+        disabled={!canPurchase || action.isPending} onChange={(event) => setConsent(event.target.checked ? signature : '')} />
+        {t(smsReviewEnabled ? 'purchaseConsent' : 'livePurchaseConsent')}</label>
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
       <WizardActions onBack={onBack} busy={action.isPending} active={active}>
-        <button className="admin-button admin-button-primary" disabled={!number || !accepted || action.isPending}
-          type="submit" form={formId}>{t('addSampleNumber')}</button>
+        <button className="admin-button admin-button-primary" disabled={!canPurchase || !accepted || action.isPending}
+          type="submit" form={formId}>{t(smsReviewEnabled ? 'addSampleNumber' : 'addNumber')}</button>
       </WizardActions>
     </form>}</SmsQuery>
   </Section>

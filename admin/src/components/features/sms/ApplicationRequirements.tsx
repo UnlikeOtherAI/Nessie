@@ -9,6 +9,7 @@ import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts
 import { SmsError } from './SmsPage'
 import { ApplicationDocument } from './ApplicationDocument'
 import { WizardActions } from './WizardActions'
+import { smsDocumentMatches } from '../../../facades/sms/documents'
 
 export const ApplicationRequirements = ({ application, business, onSaved, onBack }: {
   application: SmsApplication; business: SmsBusiness; onSaved: () => void
@@ -35,11 +36,11 @@ export const ApplicationRequirements = ({ application, business, onSaved, onBack
         label={requirement.label} help={requirement.hint} required={requirement.required}
         error={application.issues.find((issue) => issue.key === requirement.key)?.message}>
         {requirement.type === 'document' ? <ApplicationDocument application={application} business={business}
-          kind={requirement.key} label={requirement.label} required={requirement.required}
+          requirement={requirement}
           value={documents.find((id) => business.documents.some((document) =>
-            document.id === id && document.kind === requirement.key)) ?? ''}
+            document.id === id && smsDocumentMatches(requirement, document.kind))) ?? ''}
           onChange={(selectedId) => setDocuments((current) => [...current.filter((id) =>
-            !business.documents.some((document) => document.id === id && document.kind === requirement.key)),
+            !business.documents.some((document) => document.id === id && smsDocumentMatches(requirement, document.kind))),
           selectedId].filter(Boolean))}
         /> : requirement.type === 'select' ? <Select required={requirement.required}
           value={fields[requirement.key] ?? ''}

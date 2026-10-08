@@ -674,3 +674,18 @@ deduplication, delivery, billing and regulatory-account verification.
 ## Number acquisition modal
 
 Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/new`. Each step replaces the previous screen: country, business, then the required application or number selection. Back / Next preserve selections; Back from the application saves partial details and document assignments. An existing approval skips application screens. The application detail reuses the same forms. Closing returns to Phone numbers. Country, business, application and current step survive a reload in the route query. This presentation is a Nessie UX choice; the underlying country/type/end-user requirements and approval gate still follow the Twilio sources above.
+
+## Production UI wiring checkpoint — 8 October 2026
+
+The admin now consumes the shared SMS schemas. Final quote amounts stay decimal
+strings through formatting; country labels come from the user's locale. Purchase
+requires a current quote and renewed consent after a changed or expired quote.
+Only the Mobile/SMS inventory is accepted. No provider-cost or margin fields are
+part of the customer contract. Sample prices and sample actions remain confined
+to the explicit review mode.
+
+Applications render the provider's actual document types and per-type attributes,
+including same-business address selection. Number settings expose setup and
+operation reconciliation. This checkpoint is implementation in progress: its
+rendered checks have not run yet, and live acquisition still requires the missing
+UOA quote authority. The earlier mock pass does not certify these changes.

@@ -1,3 +1,4 @@
+import { smsCountryName } from '../../facades/sms/display'
 import { Navigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../components/primitives/TabBar'
@@ -10,7 +11,7 @@ import { ApplicationStep } from '../../components/features/sms/ApplicationStep'
 const steps = ['requirements', 'verification', 'review', 'chooseNumber'] as const
 
 export const SmsApplicationPage = () => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const { applicationId } = useParams()
   const directory = useSmsDirectory()
   const canManage = useIsOrganizationAdmin()
@@ -24,7 +25,7 @@ export const SmsApplicationPage = () => {
     + new URLSearchParams({ country: application.country, business: application.businessId,
       application: application.id, step: 'chooseNumber' }).toString()} />
   return <SmsPage title={application
-    ? t('applicationTitle', { country: t(`countries.${application.country}`) }) : t('application')}
+    ? t('applicationTitle', { country: smsCountryName(application.country, i18n.resolvedLanguage) }) : t('application')}
     back="/admin/phone-numbers?tab=applications" help="help.wizard"
     tabs={<TabBar ariaLabel={t('setupSteps')} items={visibleSteps.map((value, index) => ({
       value, label: (index + 1) + '. ' + t(value === 'verification' ? 'verificationTitle' : value),
@@ -32,7 +33,7 @@ export const SmsApplicationPage = () => {
     {!canManage ? <p>{t('adminRequired')}</p> : <SmsQuery query={directory} empty={!application || !business}>
       {() => application && business && <>
         <div className="flex flex-wrap items-center gap-3"><SmsStatus status={application.status} />
-          <span className="text-sm">{business.name || t('businessDetailsNeeded')} · {t(`countries.${application.country}`)}</span></div>
+          <span className="text-sm">{business.name || t('businessDetailsNeeded')} · {smsCountryName(application.country, i18n.resolvedLanguage)}</span></div>
         <ApplicationStep application={application} business={business} step={step} onStep={setStep} />
       </>}
     </SmsQuery>}

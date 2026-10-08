@@ -1,3 +1,4 @@
+import { smsCountryName } from '../../../facades/sms/display'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -67,12 +68,12 @@ const AgentAssignment = ({ number }: { number: SmsNumber }) => {
 }
 
 export const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numberId: string }) => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const directory = useSmsDirectory(teamId)
   const number = directory.data?.numbers.find((row) => row.id === numberId)
   return <SmsQuery query={directory} empty={!number}>{() => number && <>
     <Section title={number.name + ' · ' + number.number} description={number.description}>
-      <p>{t(`countries.${number.country}`)} · {number.businessName}</p>
+      <p>{smsCountryName(number.country, i18n.resolvedLanguage)} · {number.businessName}</p>
       <p>{t('team')}: {number.teamName}</p><div><SmsStatus status={number.status} /></div>
     </Section>
     <AgentAssignment key={number.id} number={number} />

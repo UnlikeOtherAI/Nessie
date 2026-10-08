@@ -1,3 +1,4 @@
+import { smsCountryName } from '../../../facades/sms/display'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,22 +9,29 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { useSmsAction } from '../../../facades/sms/hooks'
 import type { SmsNumber } from '../../../facades/sms/contracts'
 import { SmsError, SmsStatus } from './SmsPage'
+import { SmsOperation } from './SmsOperation'
+import { smsReviewEnabled } from '../../../lib/sms-review'
 
 export const NumberSettings = ({ number, teams }: {
   number: SmsNumber; teams: { id: string; name: string }[]
 }) => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const [name, setName] = useState(number.name)
   const [description, setDescription] = useState(number.description)
   const [teamId, setTeamId] = useState(number.teamId ?? '')
   const [confirm, setConfirm] = useState<'assign' | 'release' | null>(null)
   const action = useSmsAction()
+  const [releaseKey] = useState(() => crypto.randomUUID())
+  const [routingKey] = useState(() => crypto.randomUUID())
+  const busy = action.isPending || Boolean(number.operation
+    && ['dispatching', 'uncertain', 'reserved'].includes(number.operation.state))
   const save = () => action.mutate({ path: 'numbers/' + number.id + '/settings', body: {
     name, description, teamId: teamId || null, revision: number.revision,
   } }, { onSuccess: () => setConfirm(null) })
   return <>
+    {number.operation && <SmsOperation operation={number.operation} />}
     <Section title={t('numberDetails')} description={t('orgAssignmentExplanation')}>
-      <p>{number.number} · {t(`countries.${number.country}`)} · {t('mobileSms')}</p>
+      <p>{number.number} · {smsCountryName(number.country, i18n.resolvedLanguage)} · {t('mobileSms')}</p>
       <p>{number.businessName}</p>
       <form className="grid gap-5" onSubmit={(event) => {
         event.preventDefault()
@@ -50,25 +58,33 @@ export const NumberSettings = ({ number, teams }: {
       ].map(([label, ready]) => <div key={String(label)} className="flex items-center justify-between gap-3">
         <span>{t(`readinessItems.${label}`)}</span><SmsStatus status={ready ? 'ready' : 'setup'} />
       </div>)}
+      {!number.routingReady && number.status !== 'unacquired' && <div>
+        <button type="button" className="admin-button admin-button-primary" disabled={!number.canManage || busy}
+          onClick={() => action.mutate({ path: 'numbers/' + number.id + '/routing',
+            body: { revision: number.revision, idempotencyKey: routingKey } })}>{t('setUpMessaging')}</button>
+      </div>}
+      {!number.registrationReady && <p className="text-sm">{t('registrationUnverified')}</p>}
     </Section>
     <Section title={t('numberLifecycle')} description={t('releaseExplanation')}>
       <div className="flex flex-wrap gap-3">
-        <button className="admin-button admin-button-secondary" disabled={!number.canManage || action.isPending}
+        <button className="admin-button admin-button-secondary" disabled={!number.canManage || busy || number.status === 'unacquired'}
           onClick={() => action.mutate({ path: 'numbers/' + number.id + '/pause',
             body: { paused: number.status !== 'paused', revision: number.revision } })} type="button">
           {t(number.status === 'paused' ? 'resumeSending' : 'pauseSending')}
         </button>
-        <button className="admin-button admin-button-secondary" disabled={!number.canManage || action.isPending}
+        <button className="admin-button admin-button-secondary" disabled={!number.canManage || busy || number.status === 'unacquired'}
           onClick={() => setConfirm('release')} type="button">{t('releaseNumber')}</button>
       </div>
     </Section>
     <ConfirmDialog open={confirm !== null}
       title={t(confirm === 'release' ? 'releaseNumber' : 'changeTeam') + ' · ' + number.number}
-      body={t(confirm === 'release' ? 'releaseConfirm' : 'changeTeamConfirm')} destructive={confirm === 'release'}
+      body={t(confirm === 'release' ? smsReviewEnabled ? 'releaseConfirm' : 'liveReleaseConfirm' : 'changeTeamConfirm')}
+      destructive={confirm === 'release'}
       confirmLabel={t(confirm === 'release' ? 'releaseNumber' : 'confirm')} cancelLabel={t('cancel')} pending={action.isPending}
       onCancel={() => setConfirm(null)} onConfirm={() => {
         if (confirm === 'assign') save()
-        else action.mutate({ path: 'numbers/' + number.id + '/release', body: { revision: number.revision } },
+        else action.mutate({ path: 'numbers/' + number.id + '/release',
+          body: { revision: number.revision, idempotencyKey: releaseKey } },
           { onSuccess: () => setConfirm(null) })
       }} />
   </>

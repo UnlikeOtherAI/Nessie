@@ -10,11 +10,10 @@ import { useTabParam } from '../../navigation/useTabParam'
 import { TeamOverridesPage } from '../settings/team/TeamOverridesPage'
 import { TeamProfilePage } from '../settings/team/TeamProfilePage'
 import { TeamNumbersPanel } from '../../components/features/sms/TeamNumbers'
-import { smsReviewEnabled } from '../../lib/sms-review'
 
 type TeamTab = 'general' | 'overrides' | 'phoneNumbers'
 
-const TEAM_TABS: readonly TeamTab[] = smsReviewEnabled ? ['general', 'overrides', 'phoneNumbers'] : ['general', 'overrides']
+const TEAM_TABS: readonly TeamTab[] = ['general', 'overrides', 'phoneNumbers']
 
 /**
  * One team's page, reached from Admin › Teams. The team is the one the address

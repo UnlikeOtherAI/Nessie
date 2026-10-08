@@ -1,3 +1,4 @@
+import { smsCountryName } from '../../../facades/sms/display'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
 import { Select } from '../../shared/FormControls'
@@ -14,7 +15,7 @@ export const NumberBusinessChoice = ({ country, businesses, applications, applic
   applicationId: string | null
   onStart: (id: string, step: string) => void; onBack: () => void
 }) => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
   const active = businesses.filter((business) => !business.archived && business.name)
   const approved = applications.filter((row) => row.country === country && row.status === 'approved'
@@ -53,7 +54,7 @@ export const NumberBusinessChoice = ({ country, businesses, applications, applic
         <p className="font-medium">{business.name}</p>
         {application && <div><SmsStatus status={application.status} /></div>}
         <p>{t(application?.status === 'approved' ? 'reuseApproval' : pending ? 'resumePending'
-          : application ? 'resumeDraft' : 'businessNeedsApplication', { country: t(`countries.${country}`) })}</p>
+          : application ? 'resumeDraft' : 'businessNeedsApplication', { country: smsCountryName(country, i18n.resolvedLanguage) })}</p>
       </>}
     <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
     {!choosing && active.length > 0 && <div><button type="button" className="admin-button admin-button-secondary"

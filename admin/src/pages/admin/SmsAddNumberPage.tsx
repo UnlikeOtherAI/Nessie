@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
-import { smsReviewEnabled } from '../../lib/sms-review'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
 import { NumberWizard } from '../../components/features/sms/NumberWizard'
 import { SmsNumbersPage } from './SmsNumbersPage'
@@ -12,7 +11,7 @@ export const SmsAddNumberPage = () => {
   const canManage = useIsOrganizationAdmin()
   return <>
     <SmsNumbersPage />
-    {canManage && smsReviewEnabled && <NumberWizard onClose={() => {
+    {canManage && <NumberWizard onClose={() => {
       if (navigation) navigation.performRouteBack()
       else void navigate('/admin/phone-numbers', { replace: true })
     }} />}
