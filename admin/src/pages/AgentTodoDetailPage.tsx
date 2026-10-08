@@ -50,9 +50,13 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const location = useLocation()
   const { pushToast } = useToasts()
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const canManageTemplates = isOrganizationAdmin || hasPersonalAgentTodoScope(agent)
-  const canSchedule = isOrganizationAdmin && holdsTriggers(agent)
   const { data: channels = [] } = useChannels()
+  const privateHomeAvailable = hasPersonalAgentTodoScope(agent) || channels.some((channel) =>
+    agent.channelIds.includes(channel.id) && channel.type === 'dm'
+    && channel.visibility === 'private' && !channel.isGroupDm && !channel.dmUserId)
+  const canManageTemplates = isOrganizationAdmin || privateHomeAvailable
+  const canManageTemplate = template?.visibility === 'private' || isOrganizationAdmin
+  const canSchedule = isOrganizationAdmin && holdsTriggers(agent)
   const { data: triggers = [] } = useAgentTriggers(agent.id, canSchedule)
   const approvals = useApprovalRequests(Boolean(template))
   const createTemplate = useCreateAgentTodoTemplate()
@@ -65,6 +69,8 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const [editorMode, setEditorMode] = useState<EditorMode | null>(null)
   const [runChannelId, setRunChannelId] = useState('')
   const runnableChannels = channels.filter((channel) => agent.channelIds.includes(channel.id)
+    && (todo?.visibility !== 'private' || (channel.type === 'dm'
+      && channel.visibility === 'private' && !channel.isGroupDm && !channel.dmUserId))
     && (!hasPersonalAgentTodoScope(agent) || channel.systemChannelType ===
       (agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'system_agent')))
   useEffect(() => {
@@ -76,30 +82,39 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
     name: string
     description: string | null
     steps: AgentTodoTemplateStepInput[]
+    visibility: 'private' | 'team'
   }) => {
-    if (!canManageTemplates) throw new Error(t('todos.ownerOnly'))
+    if (!(template && editorMode === 'template-edit' ? canManageTemplate : canManageTemplates)) {
+      throw new Error(t('todos.ownerOnly'))
+    }
     if (template && editorMode === 'template-edit') {
       await updateTemplate.mutateAsync({
-        ...value,
+        name: value.name,
+        description: value.description,
+        steps: value.steps,
         agentId: agent.id,
         templateId: template.id,
         version: template.version,
       })
       return
     }
-    await createTemplate.mutateAsync({ ...value, agentId: agent.id, status: 'active' })
+    await createTemplate.mutateAsync({ ...value, agentId: agent.id, status: 'active',
+      visibility: todo?.visibility === 'private' ? 'private' : value.visibility })
   }
 
-  const saveTodo = async (value: { title: string; steps: AgentTodoTemplateStepInput[]; templateId?: string }) => {
+  const saveTodo = async (value: { title: string; steps: AgentTodoTemplateStepInput[];
+    templateId?: string; visibility: 'private' | 'team' }) => {
     const sourceTemplate = editorMode === 'create-from-template' ? template : undefined
     const unchanged = sourceTemplate
       && value.title === sourceTemplate.name
       && value.steps.length === sourceTemplate.steps.length
       && value.steps.every((step, index) => step.title === sourceTemplate.steps[index]?.title
         && step.instructions === sourceTemplate.steps[index]?.instructions)
+    const targetVisibility = sourceTemplate?.visibility === 'private' ? 'private' : value.visibility
     const created = await createTodo.mutateAsync(unchanged
-      ? { agentId: agent.id, templateId: sourceTemplate.id }
-      : { agentId: agent.id, title: value.title, steps: value.steps })
+      ? { agentId: agent.id, templateId: sourceTemplate.id, visibility: targetVisibility }
+      : { agentId: agent.id, title: value.title, steps: value.steps,
+        visibility: targetVisibility })
     if (todo || template) void navigate(`/admin/agents/${agent.id}/todos/${created.id}${location.search}`, { replace: true })
   }
 
@@ -175,8 +190,12 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
             {editorMode === 'make-template' ? (
               <TodoItemEditor
                 allowTemplateCreation={canManageTemplates}
+                allowPrivate={privateHomeAvailable}
+                allowTeamTemplate={isOrganizationAdmin && !hasPersonalAgentTodoScope(agent)}
                 initialName={todo.title}
                 initialSteps={todo.steps.map(({ key, title, instructions }) => ({ key, title, instructions }))}
+                initialVisibility={todo.visibility === 'team' && !isOrganizationAdmin
+                  && privateHomeAvailable ? 'private' : todo.visibility}
                 onCancel={() => setEditorMode(null)}
                 onSaveTemplate={saveTemplate}
                 onSaveTodo={saveTodo}
@@ -201,7 +220,7 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
               </button>
             </div>
             <TodoTemplateCard
-              canManageTemplates={canManageTemplates}
+              canManageTemplates={canManageTemplate}
               canSchedule={canSchedule}
               agent={agent}
               channels={channels}
@@ -214,9 +233,13 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
             />
             {editorMode === 'template-edit' || editorMode === 'create-from-template' ? (
               <TodoItemEditor
-                allowTemplateCreation={canManageTemplates}
+                allowTemplateCreation={canManageTemplate}
+                allowPrivate={privateHomeAvailable}
+                allowTeamTemplate={isOrganizationAdmin && !hasPersonalAgentTodoScope(agent)}
                 initialName={editorMode === 'create-from-template' ? template.name : undefined}
                 initialSteps={editorMode === 'create-from-template' ? template.steps.map(({ key, title, instructions }) => ({ key, title, instructions })) : undefined}
+                initialVisibility={editorMode === 'create-from-template' && privateHomeAvailable
+                  ? 'private' : template.visibility}
                 onCancel={() => setEditorMode(null)}
                 onSaveTemplate={saveTemplate}
                 onSaveTodo={saveTodo}

@@ -1,4 +1,4 @@
-import { agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
+import { agentTodoInventoryWhere, agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AgentTodoTemplateRecordSchema,
@@ -28,14 +28,14 @@ type AgentTodoTemplateIdentity = AgentTodoScope & {
 
 export const listAgentTodoTemplates = async (
   prisma: PrismaLike,
-  input: AgentTodoTemplateIdentity & { includeArchived?: boolean },
+  input: AgentTodoTemplateIdentity & { includeArchived?: boolean; visiblePrincipalUserId?: string | null },
 ): Promise<AgentTodoTemplateRecord[]> => {
   const rows = await prisma.agentTodoTemplate.findMany({
     orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
     where: {
       agentId: input.agentId,
       organizationId: input.organizationId,
-      ...agentTodoScopeWhere(input),
+      ...agentTodoInventoryWhere(input),
       ...(input.includeArchived ? {} : { status: { not: 'archived' as const } }),
     },
   })

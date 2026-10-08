@@ -22,7 +22,7 @@ import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import { runHasSocialReach } from '../social-comment-reach.js'
 import { buildRunMcpToolset } from './run-setup-mcp.js'
 import { deepCrmRoutingFacts } from './deepcrm-routing.js'
-import { loadAgentTodoPromptFacts } from '@nessie/team-admin'
+import { hasPersonalAgentTodoScope, loadAgentTodoPromptFacts } from '@nessie/team-admin'
 import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../tool-policy.js'
 import { projectOperatorRunInputOfJob, resolveRunProjectOperatorToolIds } from '../project-operator-admission.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
@@ -249,6 +249,8 @@ export const prepareRunExecution = async (
           ...todoScope,
           agentId: context.agent.id,
           organizationId: context.channel.organizationId,
+          includeSharedWithPrivate: Boolean(todoScope.principalUserId
+            && !hasPersonalAgentTodoScope(context.agent)),
         })
       : Promise.resolve(null),
   ])
