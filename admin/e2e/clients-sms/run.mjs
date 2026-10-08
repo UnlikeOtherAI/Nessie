@@ -8,6 +8,7 @@ import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { teamId, otherTeamId } from './seed.mjs'
 import { smsConversationId } from './comms.mjs'
 import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
+import { verifyNumberPayments } from './payments.mjs'
 import { verifyLegalDocuments } from './legal.mjs'
 import { verifyApplicationRecovery } from './recovery.mjs'
 
@@ -81,6 +82,7 @@ try {
   await verifyRegionalPrices({ page, origin, artifacts, control })
   pass('Regional final prices: GB/CZ at phone and desktop widths; mobile-only inventory, no private pricing disclosure')
   await verifyQuoteConsent({ page, origin, artifacts })
+  await verifyNumberPayments({ page, origin, artifacts, control })
   pass('Changed quotes clear consent; expired and missing quotes block purchase without showing stale amounts')
   await verifyLegalDocuments({ page, origin, artifacts, control })
   pass('Document-type metadata renders address and identity attributes; evidence above5MB never uploads')

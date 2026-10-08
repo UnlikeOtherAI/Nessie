@@ -307,5 +307,24 @@
     "none": "Aucune adresse requise.",
     "local": "Une adresse dans le pays du numéro est requise.",
     "foreign": "Une adresse hors du pays du numéro est requise."
+  },
+  "prepaidMessages": "Les SMS utilisent les crédits prépayés de l’équipe affectée. Ajoutez du crédit avant d’envoyer des messages. Les textes longs peuvent comporter plusieurs segments SMS facturés.",
+  "payment": {
+    "title": "Payer ce numéro",
+    "next": "Passer au paiement",
+    "pay": "Ouvrir le paiement sécurisé",
+    "continue": "Terminer l’ajout du numéro",
+    "acquired": "Le numéro a été ajouté. Vous pouvez maintenant l’affecter à une équipe.",
+    "states": {
+      "payment_required": "Payez les frais mensuels pour ajouter ce numéro. La page de paiement sécurisée affiche le montant final avant votre confirmation.",
+      "payment_pending": "Votre paiement est en cours de traitement. Vérifiez à nouveau dans un instant ; aucun autre paiement n’est nécessaire.",
+      "paid": "Paiement confirmé. Continuez pour ajouter le numéro choisi.",
+      "active": "Le paiement mensuel est actif. La configuration du numéro est en cours de confirmation.",
+      "ending": "L’annulation est en cours de traitement.",
+      "ended": "Le paiement mensuel a pris fin.",
+      "recovery_required": "Ce numéro nécessite une assistance pour la facturation. Vérifiez son statut avant de payer à nouveau.",
+      "refund_required": "Le numéro choisi n’a pas pu être ajouté. L’annulation ou le remboursement doit être confirmé avant une nouvelle tentative.",
+      "unavailable": "Le statut du paiement est indisponible. Vérifiez à nouveau avant de continuer."
+    }
   }
 }

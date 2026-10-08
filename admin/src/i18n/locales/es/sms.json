@@ -307,5 +307,24 @@
     "none": "No se requiere dirección.",
     "local": "Se requiere una dirección en el país del número.",
     "foreign": "Se requiere una dirección fuera del país del número."
+  },
+  "prepaidMessages": "Los SMS utilizan los créditos prepagados del equipo asignado. Añade crédito antes de enviar mensajes. Los textos largos pueden contener varios segmentos SMS de pago.",
+  "payment": {
+    "title": "Pagar este número",
+    "next": "Continuar al pago",
+    "pay": "Abrir pago seguro",
+    "continue": "Terminar de añadir el número",
+    "acquired": "Se ha añadido el número. Ahora puedes asignarlo a un equipo.",
+    "states": {
+      "payment_required": "Paga la cuota mensual para añadir este número. La página de pago seguro muestra el importe final antes de confirmar.",
+      "payment_pending": "Tu pago se está procesando. Comprueba el estado en breve; no hace falta otro pago.",
+      "paid": "Pago confirmado. Continúa para añadir el número elegido.",
+      "active": "El pago mensual está activo. Se está confirmando la configuración del número.",
+      "ending": "Se está procesando la cancelación.",
+      "ended": "El pago mensual ha finalizado.",
+      "recovery_required": "Este número necesita asistencia de facturación. Comprueba su estado antes de volver a pagar.",
+      "refund_required": "No se ha podido añadir el número elegido. Debe confirmarse la cancelación o el reembolso antes de volver a intentarlo.",
+      "unavailable": "El estado del pago no está disponible. Compruébalo de nuevo antes de continuar."
+    }
   }
 }

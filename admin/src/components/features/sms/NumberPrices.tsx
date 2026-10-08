@@ -12,6 +12,7 @@ export const NumberPrices = ({ monthly, messages, expired, onRefresh, busy }: {
   const locale = i18n.resolvedLanguage
   return <div className="grid gap-3" aria-live="polite">
     <p className="font-medium">{t('individualNumberCharge')}</p>
+    <p className="text-sm">{t('prepaidMessages')}</p>
     {smsReviewEnabled && monthly && !expired && <p className="text-xs text-[color:var(--tx2)]">{t('sampleData')}</p>}
     {monthly && !expired ? <>
       <p className="font-medium">{t('monthlyFinalPrice', {
