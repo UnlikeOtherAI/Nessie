@@ -111,6 +111,8 @@ export const buildModelPrompt = (
   prompt: string,
   memoryContext: string | null,
   options: {
+    /** Authenticated Set goal composer action on this run's exact source message. */
+    explicitGoalIntent?: boolean
     /**
      * Untrusted working notes from an earlier incomplete run in this thread,
      * already framed by `buildCheckpointInjection`.
