@@ -53,7 +53,7 @@ file is the rule**.
   URL is an open redirect); it posts a fixed message to its opener at a
   server-resolved origin, and the popup's opener is severed before its first
   navigation to the third-party authorize URL.
-  The Apps sign-in panel also keeps a user-clicked, reviewed authorization link
+  The Apps sign-in panel also keeps a user-clicked, validated authorization link
   available while waiting and after a window closes without a confirmed
   connection. Some embedded browsers return a popup handle that is already
   closed; that must not strand the person behind automatic popup reopening.
