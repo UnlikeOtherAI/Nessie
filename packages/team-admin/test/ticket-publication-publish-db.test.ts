@@ -200,3 +200,46 @@ dbTest('confirmed local reconciliation refuses another issue or modified provide
   assert.equal(await s.prisma.attachment.count({ where: { id: s.draft.files[0]!.attachmentId } }), 1)
   assert.deepEqual(s.calls, ['upload', 'comment'])
 })
+
+
+dbTest('archive and read-only changes after a confirmed post do not block its immutable local reconciliation', async t => {
+  for (const change of ['archive', 'read_only'] as const) {
+    const s = await seedApproved()
+    t.after(s.cleanup)
+    const failing = s.prisma.$extends({ query: { taskComment: {
+      async upsert() { throw new Error('synthetic local transaction failure') },
+    } } }) as unknown as PrismaClient
+    await assert.rejects(publishApprovedTicketComment(failing, s.receipt, s.actor, s.deps), /posted to Linear/)
+    if (change === 'archive') await s.prisma.task.update({ where: { id: s.task.id }, data: { archivedAt: new Date() } })
+    else await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { writeMode: 'read_only' } })
+    await assert.rejects(assertLiveTicketPublication(s.prisma, s.draft, { runId: s.receipt.runId }))
+    assert.equal(await reconcilePostedTicketPublication(s.prisma, s.files, { publicationId: s.draft.publicationId,
+      organizationId: s.org.id, teamId: s.team.id }), true)
+    assert.deepEqual(s.calls, ['upload', 'comment'])
+    assert.equal(await hasUnsettledTicketPublications(s.prisma, { organizationId: s.org.id, taskIds: [s.task.id] }), false)
+    if (change === 'archive') assert.ok((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).archivedAt)
+    else assert.equal((await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).writeMode, 'read_only')
+    await assert.rejects(assertLiveTicketPublication(s.prisma, s.draft, { runId: s.receipt.runId }))
+  }
+})
+
+dbTest('removing a confirmed publication destination settles without recreating it or exposing copied bytes', async t => {
+  const s = await seedApproved()
+  t.after(s.cleanup)
+  const failing = s.prisma.$extends({ query: { taskComment: {
+    async upsert() { throw new Error('synthetic local transaction failure') },
+  } } }) as unknown as PrismaClient
+  await assert.rejects(publishApprovedTicketComment(failing, s.receipt, s.actor, s.deps))
+  await s.prisma.taskExternalLink.delete({ where: { taskId: s.task.id } })
+  const input = { publicationId: s.draft.publicationId, organizationId: s.org.id, teamId: s.team.id }
+  assert.equal(await reconcilePostedTicketPublication(s.prisma, s.files, input), true)
+  assert.equal(await reconcilePostedTicketPublication(s.prisma, s.files, input), false)
+  assert.equal(await s.prisma.taskExternalLink.count({ where: { taskId: s.task.id } }), 0)
+  assert.equal(await s.prisma.taskComment.count({ where: { taskId: s.task.id } }), 0)
+  const copy = await s.prisma.attachment.findUniqueOrThrow({ where: { id: s.draft.files[0]!.attachmentId } })
+  assert.equal(copy.taskId, null)
+  assert.equal(copy.taskCommentId, null)
+  assert.equal(copy.uploaderId, null)
+  assert.equal(await hasUnsettledTicketPublications(s.prisma, { organizationId: s.org.id, taskIds: [s.task.id] }), false)
+  assert.deepEqual(s.calls, ['upload', 'comment'])
+})
