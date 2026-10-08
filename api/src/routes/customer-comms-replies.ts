@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { CommsReplyFailure, sendHumanCommsReply } from '../services/comms/reply.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
+import type { CommsSmsRuntime } from '@nessie/team-admin'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
@@ -14,6 +15,7 @@ export const registerCustomerCommsReplyRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
   meta: CommsMetaRuntime | null = null,
+  sms: CommsSmsRuntime | null = null,
 ): void => {
   const metaReplies = meta
     ? { client: meta.client, humanAgentTag: meta.config.humanAgentTag } : null
@@ -30,6 +32,7 @@ export const registerCustomerCommsReplyRoutes = (
         encryptionSecret: deps.encryptionKeyRing,
         threadTokenSecret: deps.authSecret,
         meta: metaReplies,
+        sms,
       }, actor, params.id, input)
       return createApiResponse(result)
     } catch (error) {

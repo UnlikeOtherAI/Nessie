@@ -157,7 +157,46 @@ only that team's name. SMS responsible-agent replacement/clear is one shared
 role-writer transaction under number then endpoint locks, advances the number
 revision and rejects stale revisions, including on_request assignments.
 
-The a249 worker closure failed before build: installed private @deep/agent lacks
-managed-context exports expected by existing worker code; the owned SMS label
-mapping is corrected in this checkpoint. This remains under installation
-investigation. No fake exports or unrelated context changes are introduced.
+The a249 worker closure failed before build because the installed exact-pinned
+private Deep packages had source but no prepared dist after offline installation.
+Their official pinned TypeScript build configuration now prepares identity,
+memory and agent correctly on Minis. No package sources or exports were changed.
+
+Legal submission is a durable operation: explicit notification email, end user,
+bundle, supporting documents, assignments, compliant evaluation, then pending
+review. Every mutation has a persisted claim and exact account/resource receipt;
+response loss reconciles the same resource before advancing. Missing results
+never authorize another uncertain create. Submission state survives reload.
+Validated /save checks complete same-business document groups. Existing-business
+drafts prefill only declared fields; expired approval renewal remains unsupported.
+
+Supporting-document file necessity is unknown where provider metadata does not
+declare it. Metadata-only documents are supported without inventing a file rule;
+optional JPEG/PNG/PDF bytes retain the official 5,000,000-byte limit and private
+FileService ownership. Provider evaluation remains authoritative for acceptance.
+
+Official sources rechecked 2026-10-08:
+https://www.twilio.com/docs/phone-numbers/regulatory/api/end-users,
+https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents,
+https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles,
+https://www.twilio.com/docs/phone-numbers/regulatory/api/evaluations,
+and https://www.twilio.com/docs/phone-numbers/regulatory/api/item-assignments.
+Their documented list/read resources support bounded fixed-host recovery.
+
+https://www.twilio.com/en-us/guidelines/gb/sms,
+https://www.twilio.com/en-us/guidelines/cz/sms and
+https://www.twilio.com/en-us/guidelines/de/sms document supported domestic long
+codes with provisioning N/A. The default registration predicate covers only these
+domestic senders and verifies current account-owned number SMS capability. This
+does not authorize international destinations, account geo permissions, carrier
+compatibility or customer rating. Unknown countries remain unverified. Destination
+enablement requires independent verified entitlement; disabling a local permission
+works even when provider capability is unknown. Messaging settings use routing's
+durable idempotencyKey and operation resume/reconcile contract.
+
+Human API and worker agent replies now dispatch through the shared SMS service,
+fresh legal/routing checks, terminal provider status invariant and canonical
+grantor authority. Absent supported UOA financial admission refuses sends.
+Regulatory refresh and signed notifications immediately fence replies on loss
+of approval, with exact account/bundle authority reads. New migrations preserve
+application contact and allow metadata-only legal documents.

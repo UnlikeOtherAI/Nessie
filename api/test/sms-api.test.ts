@@ -52,12 +52,32 @@ test('new business starts a legal draft; partial draft differs from validated co
     const invalid = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/save`, headers,
       payload: { revision: 1, fields: { business_name: '' }, documentIds: [] } })
     assert.equal(invalid.statusCode, 400, invalid.body)
+    const address = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/addresses`, headers,
+      payload: { idempotencyKey: randomUUID(), customerName: 'Legal example', street: '1 Example Street',
+        city: 'London', region: 'London', postalCode: 'SW1A 1AA', country: 'GB' } })
+    assert.equal(address.statusCode, 200, address.body)
+    const document = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/documents`, headers,
+      payload: { revision: 1, name: 'Registered address', kind: 'address',
+        attributes: { address_sids: [address.json().data.id] } } })
+    assert.equal(document.statusCode, 200, document.body)
     const valid = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/save`, headers,
-      payload: { revision: 1, fields: { business_name: 'Legal example' }, documentIds: [] } })
+      payload: { revision: 2, fields: { business_name: 'Legal example' }, documentIds: [document.json().data.id] } })
     assert.equal(valid.statusCode, 200, valid.body)
     const application = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id },
       include: { business: true } })
     assert.deepEqual(application.business.details, { business_name: 'Legal example' })
+    fixture.transport.controls.loseNext = 'end-user'
+    const submit = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/submit`, headers,
+      payload: { revision: 3, idempotencyKey: randomUUID(), contactEmail: 'legal@example.test' } })
+    assert.equal(submit.statusCode, 200, submit.body)
+    assert.equal(submit.json().data.state, 'uncertain')
+    const recovered = await fixture.app.inject({ method: 'POST',
+      url: `/api/sms/operations/${submit.json().data.operationId}/reconcile`, headers })
+    assert.equal(recovered.statusCode, 200, recovered.body)
+    assert.equal(recovered.json().data.state, 'succeeded')
+    assert.equal(fixture.transport.requests.filter((row) => row.method === 'POST'
+      && row.path.endsWith('/EndUsers')).length, 1, 'Lost response must not create another legal end user')
+    assert.equal((await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })).status, 'pending')
   } finally { await fixture.close() }
 })
 

@@ -3,7 +3,8 @@ import { claimCommsReply } from './comms-reply-admission.js'
 import type { CommsReplyClaimInput } from './comms-reply-admission.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import { recoverCommsReply } from './comms-reply-recovery.js'
-import { commsAgentRoleAuthorized, findAgentChannelRole } from './comms-channel-responder.js'
+import { findAgentChannelRole } from './comms-channel-responder.js'
+import { smsAgentGrantAuthorized } from './sms-agent-authority.js'
 import { SmsDomainError } from './sms-domain.js'
 import { SmsProviderError } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
@@ -30,7 +31,7 @@ const authorStillSends = async (tx: Prisma.TransactionClient, input: CommsSmsRep
   }
   if (conversation.assignedUserId || conversation.automationPausedAt) return false
   const role = await findAgentChannelRole(tx, { endpointId, agentId: input.author.agentId })
-  return role !== null && await commsAgentRoleAuthorized(tx, {
+  return role !== null && await smsAgentGrantAuthorized(tx, {
     endpointId, grantedByUserId: role.grantorUserId, organizationId: input.organizationId,
   })
 }

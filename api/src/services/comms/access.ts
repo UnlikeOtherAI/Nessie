@@ -199,6 +199,9 @@ export const loadCommsConversationAccess = async (
         include: {
           mailboxConnection: { select: { status: true } },
           metaPageConnection: { select: { status: true } },
+          smsAllocations: { where: { endedAt: null }, select: { number: {
+            select: { status: true, routingReady: true, registrationReady: true },
+          } } },
           grants: { where: { userId: actor.actor.actorId } },
         },
       } } } } },
@@ -218,8 +221,11 @@ export const loadCommsConversationAccess = async (
     && conversation.streams.some(({ stream: { endpoint } }) => endpoint.status === 'active'
       && (endpoint.provider === 'email'
         ? endpoint.mailboxConnection?.status === 'active'
-        : (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
-          && endpoint.metaPageConnection?.status === 'active'))
+        : endpoint.provider === 'sms'
+          ? endpoint.smsAllocations[0]?.number.status === 'active'
+            && endpoint.smsAllocations[0].number.routingReady && endpoint.smsAllocations[0].number.registrationReady
+          : (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
+            && endpoint.metaPageConnection?.status === 'active'))
   const permissions = {
     canRead: true,
     canNote: canHandle,

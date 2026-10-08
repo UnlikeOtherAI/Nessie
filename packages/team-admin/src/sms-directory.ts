@@ -17,7 +17,8 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
     ...(teamId ? { allocations: { some: { endedAt: null, endpoint: { teamId } } } } : {}),
   }, include: { business: true, allocations: { where: { endedAt: null }, include: {
     endpoint: { include: { agentAccess: { include: { agent: true }, orderBy: { updatedAt: 'desc' }, take: 1 } } },
-  } }, operations: { where: { state: { in: ['dispatching', 'uncertain'] } }, orderBy: { createdAt: 'desc' }, take: 1 } } })
+  } }, operations: { where: { state: { in: ['dispatching', 'uncertain', 'failed'] } },
+    orderBy: { createdAt: 'desc' }, take: 1 } } })
   const projectedNumbers = numbers.map((number) => {
     const allocation = number.allocations[0], agent = allocation?.endpoint.agentAccess[0]?.agent
     const business = strings.parse(number.business.details)
@@ -42,7 +43,10 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
   // Team administration sees only allocated numbers, never org legal evidence or applications.
   if (teamId) return { businesses: [], numbers: projectedNumbers, applications: [], teams }
   const businesses = await deps.prisma.smsBusiness.findMany({ where: { organizationId: actor.organizationId },
-    include: { documents: true, addresses: true, applications: { include: { numbers: { select: { id: true } } } } } })
+    include: { documents: true, addresses: true, applications: { include: { numbers: { select: { id: true } },
+      operations: { where: { kind: 'submission', state: { in: ['dispatching', 'uncertain', 'failed'] } },
+        orderBy: { createdAt: 'desc' }, take: 1 },
+    } } } })
   const projectedBusinesses = businesses.map((business) => {
     const details = strings.parse(business.details)
     return SmsBusinessSchema.parse({ id: business.id, revision: business.revision,
@@ -53,6 +57,7 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       archived: business.archived, documents: business.documents.map((document) => ({
         id: document.id, name: document.name, kind: document.kind, status: document.status,
         uploadedAt: document.uploadedAt.toISOString(), reason: null, attributes: document.attributes,
+        hasFile: document.attachmentId !== null,
       })), addresses: business.addresses.map((address) => ({
         ...strings.parse(address.details), id: address.id, state: address.state, operationId: address.operationId,
       })),
@@ -67,6 +72,9 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       id: application.id, revision: application.revision, businessId: application.businessId,
         country: application.country,
       status: application.status, fields: application.fields, documentIds: application.documentIds, requirements,
+      contactEmail: application.contactEmail,
+      operation: application.operations[0] ? { id: application.operations[0].id,
+        kind: application.operations[0].kind, state: application.operations[0].state } : null,
       issues: application.issues, submittedAt: application.submittedAt?.toISOString() ?? null,
       updatedAt: application.updatedAt.toISOString(), validUntil: application.validUntil?.toISOString() ?? null,
       numberId: application.numbers[0]?.id ?? null, verification, history: [],

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { captureSmsReceipt, verifySmsWebhook, SmsDomainError, smsReadInboundCreation } from '@nessie/team-admin'
+import { captureSmsReceipt, verifySmsWebhook, SmsDomainError, smsReadInboundCreation,
+  applySmsRegulatoryCallback } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
@@ -18,11 +19,11 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
         }
         done(null, fields)
       })
-    for (const kind of ['inbound', 'status'] as const) {
+    for (const kind of ['inbound', 'status', 'regulatory'] as const) {
       scope.post(`/api/comms/webhooks/sms/${kind}`, { config: { public: true } }, async (request, reply) => {
         if (!sms) return sendApiError(reply, 404, 'NOT_FOUND', 'Not found')
         const querySchema = kind === 'inbound' ? z.object({ allocation: z.string().uuid() }).strict()
-          : z.object({ send: z.string().uuid() }).strict()
+          : kind === 'status' ? z.object({ send: z.string().uuid() }).strict() : z.object({}).strict()
         const query = querySchema.safeParse(request.query)
         const fields = request.body as Record<string, string> | null
         if (!query.success || !fields || Object.getPrototypeOf(fields) !== null
@@ -32,13 +33,17 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
         const allocationId = 'allocation' in query.data ? query.data.allocation : undefined
         const sendKey = 'send' in query.data ? query.data.send : undefined
         const exactUrl = kind === 'inbound' ? `${sms.publicInboundUrl}?allocation=${allocationId}`
-          : `${sms.publicStatusUrl}?send=${sendKey}`
+          : kind === 'status' ? `${sms.publicStatusUrl}?send=${sendKey}` : sms.publicRegulatoryUrl
         const signature = request.headers['x-twilio-signature']
         if (typeof signature !== 'string' || !verifySmsWebhook({ publicUrl: exactUrl, fields,
           signature, authToken: sms.provider.config.webhookAuthToken })) {
           return sendApiError(reply, 403, 'SIGNATURE_INVALID', 'Invalid callback signature')
         }
         try {
+          if (kind === 'regulatory') {
+            await applySmsRegulatoryCallback(sms, fields)
+            return reply.type('text/xml; charset=utf-8').send('<Response/>')
+          }
           await captureSmsReceipt(deps.prisma, { kind: kind === 'inbound' ? 'inbound' : 'delivery',
             fields, accountSid: sms.provider.config.accountSid, allocationId, sendKey,
             readInboundCreation: (input) => smsReadInboundCreation(sms.provider, input) })
