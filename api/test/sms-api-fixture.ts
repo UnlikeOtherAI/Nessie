@@ -69,7 +69,8 @@ export const createSmsApiFixture = async () => {
     await prisma.user.deleteMany({ where: { id: { in: [owner.id, member.id] } } })
     await prisma.$disconnect()
   }
-  return { ...built, context, prisma, organization, project, team, owner, member, application, number, allocation, transport,
+  return { ...built, context, prisma, organization, project, team, owner, member, application, number,
+    allocation, transport,
     ownerToken: ownerSession.token, memberToken: memberSession.token, close }
 }
 

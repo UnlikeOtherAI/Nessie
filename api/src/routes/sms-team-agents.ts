@@ -24,7 +24,8 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       sendApiError(reply, 404, 'NOT_FOUND', 'Number unavailable'); return null
     }
     const allocation = await deps.prisma.smsAllocation.findFirst({ where: {
-      numberId: params.id, endedAt: null, endpoint: { teamId: params.teamId, organizationId: actor.tenant.organizationId },
+      numberId: params.id, endedAt: null, endpoint: { teamId: params.teamId,
+        organizationId: actor.tenant.organizationId },
     }, include: { number: true } })
     if (!allocation) { sendApiError(reply, 404, 'NOT_FOUND', 'Number unavailable'); return null }
     return { actor, params, allocation }
