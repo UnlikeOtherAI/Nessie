@@ -40,6 +40,9 @@ test('the exact authenticated Set goal source survives a same-run crash replay',
   assert.equal(await load(), true)
   assert.equal(await load(), true)
   assert.equal(await load(fixture({ run: { goalOwnerId: 'bound-goal' } })), false)
+  assert.equal(await load(fixture({ run: {
+    goalOwnerId: 'bound-goal', continuationOfRunId: 'owner-run', delegationRootRunId: 'owner-run',
+  } }), { ...payload, interactive: false }), false)
 })
 
 test('ordinary human turn and untrusted marker cannot gain explicit Goal admission', async () => {
@@ -58,6 +61,8 @@ test('mixed pending turn, changed source, actor and restart fail before ordinary
     { prisma: fixture({ run: { restartOfRunId: 'earlier-run' } }), source: payload },
     { prisma: fixture({ run: { continuationOfRunId: 'earlier-run' } }), source: payload },
     { prisma: fixture({ run: { delegationRootRunId: 'parent-run' } }), source: payload },
+    { prisma: fixture({ message: { deletedAt: new Date() } }), source: payload },
+    { prisma: fixture({ message: { rootMessageId: 'another-source' } }), source: payload },
   ]
   for (const { prisma, source } of cases) {
     await assert.rejects(load(prisma, source as RunExecuteJobPayload), ExplicitGoalIntentAdmissionError)

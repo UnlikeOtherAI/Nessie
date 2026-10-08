@@ -50,18 +50,22 @@ export const loadExplicitGoalIntent = async (
   }
   // The marker has authority only when it was stamped by the authenticated
   // human message creation path. A client or queue payload cannot mint it.
-  if (!isPersonAuthoredMessageMetadata(message.metadata) || message.role !== 'user'
-    || message.deletedAt || message.rootMessageId) return false
-  if (payload.interactive !== true || payload.actorContext.actor.actorType !== 'user'
-    || message.threadId !== input.threadId || message.userId !== payload.actorContext.actor.actorId
-    || (payload.batchMessageIds?.length && (payload.batchMessageIds.length !== 1
-      || payload.batchMessageIds[0] !== payload.messageId))) throw new ExplicitGoalIntentAdmissionError()
+  if (!isPersonAuthoredMessageMetadata(message.metadata) || message.role !== 'user') return false
+  if (message.deletedAt || message.rootMessageId) throw new ExplicitGoalIntentAdmissionError()
   const run = await prisma.run.findUnique({ where: { id: input.runId }, select: {
     triggerMessageId: true, continuationOfRunId: true, restartOfRunId: true,
     delegationRootRunId: true, goalOwnerId: true,
   } })
-  if (!run || run.triggerMessageId !== payload.messageId || run.continuationOfRunId
+  if (!run) throw new ExplicitGoalIntentAdmissionError()
+  // A bound continuation or helper is already under the canonical Goal owner
+  // admission; this first-turn marker grants it nothing. That service checks
+  // the current owner, source and budget rather than this historical click.
+  if (run.goalOwnerId) return false
+  if (payload.interactive !== true || payload.actorContext.actor.actorType !== 'user'
+    || message.threadId !== input.threadId || message.userId !== payload.actorContext.actor.actorId
+    || (payload.batchMessageIds?.length && (payload.batchMessageIds.length !== 1
+      || payload.batchMessageIds[0] !== payload.messageId))) throw new ExplicitGoalIntentAdmissionError()
+  if (run.triggerMessageId !== payload.messageId || run.continuationOfRunId
     || run.restartOfRunId || run.delegationRootRunId) throw new ExplicitGoalIntentAdmissionError()
-  // A crash after create_goal committed resumes as the already-bound Goal.
-  return !run.goalOwnerId
+  return true
 }

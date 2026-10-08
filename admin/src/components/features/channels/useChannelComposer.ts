@@ -15,6 +15,7 @@ import {
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useUoaBillingCapability } from '../../../facades/billing/hooks'
 import type { ChannelRecord, ThreadMessageRecord } from '../../../lib/api-client'
+import type { OptimisticMessage } from './channel-feed'
 import { useDraft } from '../../../navigation/useDraft'
 import {
   composerAttachmentIdsMatch,
@@ -360,7 +361,6 @@ export const useChannelComposer = ({
       setPendingInviteMessageIds, creditCap, canSetCreditCap, t],
   )
 
-  // A held draft goes back into the editor, so Cancel leaves it where it was.
   const restoreDraft = useCallback((text: string) => {
     setMessage(text)
     mentionRef.current?.setText(text)
