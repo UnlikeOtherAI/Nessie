@@ -157,7 +157,8 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.equal(await resolvePrivateTicketWorkAuthority(prisma, authorityInput), null)
   assert.equal(await startAutoContinuation(prisma, { ...continuation, checkpointId: revokedCheckpointId,
     source: revokedSource, stoppedRun: { ...continuation.stoppedRun, id: auto.id } }), null)
-  assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: revokedCheckpointId } })).consumedByRunId, null)
+  const unclaimed = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: revokedCheckpointId } })
+  assert.equal(unclaimed.consumedByRunId, null)
   await prisma.run.update({ where: { id: auto.id }, data: { status: 'waiting_approval' } })
   await assert.rejects(prisma.$transaction(tx => resumeSuspendedRun(tx, {
     organizationId: s.organizationId, runId: auto.id, suspendedStatus: 'waiting_approval',
@@ -167,6 +168,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: auto.id } })).status, 'waiting_approval')
   await assert.rejects(runTicketReadTool(context, { ticketId: task.id }))
   const viewer = await resolveDisclosureViewer(prisma, s.organizationId, s.editorId, { teamId: s.teamId })
-  assert.equal(viewerSatisfiesBasis(basis.map(row => ({ scopeId: row.scopeId, scopeType: row.scopeType })), viewer), false)
+  const kickoffBasis = basis.map(row => ({ scopeId: row.scopeId, scopeType: row.scopeType }))
+  assert.equal(viewerSatisfiesBasis(kickoffBasis, viewer), false)
 
 })
