@@ -20,7 +20,8 @@
     "session": "Session",
     "sessionId": "Session ID",
     "issued": "Issued",
-    "autoRedirect": "Automatic redirect"
+    "autoRedirect": "Automatic redirect",
+    "detailsGroup": "Account details"
   },
   "avatar": {
     "saveFailed": "Failed to save photo",
@@ -107,7 +108,8 @@
     "unmuteFailed": "{{name}} could not be unmuted.",
     "budgetPushDescription": "A budget reaching its warning level, or stopping work, this period.",
     "mutedLoadFailed": "Muted conversations could not be loaded.",
-    "mutedLoading": "Loading muted conversations…"
+    "mutedLoading": "Loading muted conversations…",
+    "schedule": "Schedule"
   },
   "appearance": {
     "title": "Appearance",
@@ -122,14 +124,19 @@
       "classicHint": "Conversations with an agent are listed in a column beside the chat, and documents open in columns or a list.",
       "treeHint": "Conversations are listed under each agent in the menu on the left, and documents open as a tree. The chat has no conversations column.",
       "saved": "Saved.",
-      "saveFailed": "Couldn't save this choice. Try again."
+      "saveFailed": "Couldn't save this choice. Try again.",
+      "group": "Navigation"
     },
     "theme": {
       "title": "Theme",
       "description": "Choose the admin color palette for your account.",
       "legend": "Admin theme",
       "organisation": "Organization",
-      "organisationDescription": "Your organization's colors."
+      "organisationDescription": "Your organization's colors.",
+      "group": "Visual style",
+      "choose": "Theme",
+      "chooseDescription": "Choose the colors used across the app.",
+      "defaultTheme": "Default theme"
     },
     "themes": {
       "nessie": {
@@ -187,7 +194,8 @@
     },
     "textSize": {
       "title": "Text size",
-      "description": "Sets the text size across every page. Saved to your account."
+      "description": "Sets the text size across every page. Saved to your account.",
+      "group": "Text"
     },
     "textSizes": {
       "small": {
@@ -207,7 +215,8 @@
       "title": "App icon",
       "description": "Sets the Nessie icon on this phone's Home Screen.",
       "dark": "Dark",
-      "light": "Light"
+      "light": "Light",
+      "group": "Home screen"
     },
     "custom": {
       "upload": "Upload Custom Theme",

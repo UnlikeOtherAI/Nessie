@@ -14,10 +14,9 @@ import {
 import { NotificationPreferencesForm } from './notifications/NotificationPreferencesForm'
 import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { Switch } from '../../components/primitives/Switch'
-import { Card } from '../../components/shared/Card'
 import { QueryState } from '../../components/shared/QueryState'
+import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 
 const getBrowserTimeZone = (): string =>
   Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
@@ -76,30 +75,23 @@ export const NotificationsPage = () => {
         } satisfies PageHeaderAction,
       ]}
     >
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.8fr)]">
+      <div className="settings-content-stack">
         {/* Focus Mode reads its own provider (not `me.user.preferences`) and
             stays mounted across a user switch, so it lives outside the
             preferences form's `key={me.user.id}` remount boundary below. */}
         <div className="grid gap-4">
-          <section className="admin-card p-4">
-            <SectionLabel>{t('notifications.focusMode')}</SectionLabel>
-            <div className="mt-4 flex items-center justify-between gap-4">
-              <div>
-                <div className="font-semibold text-[color:var(--tx)]">{t('notifications.pauseDistractions')}</div>
-                <div className="mt-1 text-sm text-[color:var(--tx2)]">
-                  {focusModeEnabled
-                    ? t('notifications.focusEnabledDescription')
-                    : t('notifications.focusDisabledDescription')}
-                </div>
-              </div>
+          <SettingsGroup title={t('notifications.focusMode')}>
+            <SettingsRow layout="compact-action" description={focusModeEnabled
+              ? t('notifications.focusEnabledDescription')
+              : t('notifications.focusDisabledDescription')} title={t('notifications.pauseDistractions')}>
               <Switch
                 checked={focusModeEnabled}
                 disabled={focusModeUpdating}
                 label={t('notifications.toggleFocus')}
                 onChange={setFocusModeEnabled}
               />
-            </div>
-          </section>
+            </SettingsRow>
+          </SettingsGroup>
 
           <NotificationPreferencesForm
             browserTimeZone={browserTimeZone}
@@ -109,9 +101,8 @@ export const NotificationsPage = () => {
           />
         </div>
 
-        <Card variant="section">
-          <SectionLabel>{t('notifications.mutedLabel')}</SectionLabel>
-          <div className="mt-4">
+        <SettingsGroup title={t('notifications.mutedLabel')}>
+          <div className="settings-group-inset">
             <QueryState
               className="py-4"
               errorLabel={t('notifications.mutedLoadFailed')}
@@ -127,10 +118,10 @@ export const NotificationsPage = () => {
               )}
             </QueryState>
           </div>
-          <div className="mt-3">
+          <div className="settings-group-feedback">
             <FeedbackBanner feedback={channelFeedback} />
           </div>
-        </Card>
+        </SettingsGroup>
       </div>
     </SettingsPanel>
   )

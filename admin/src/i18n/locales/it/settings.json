@@ -20,7 +20,8 @@
     "session": "Sessione",
     "sessionId": "ID sessione",
     "issued": "Emessa",
-    "autoRedirect": "Reindirizzamento automatico"
+    "autoRedirect": "Reindirizzamento automatico",
+    "detailsGroup": "Dettagli account"
   },
   "avatar": {
     "saveFailed": "Impossibile salvare la foto",
@@ -107,7 +108,8 @@
     "unmuteFailed": "Impossibile riattivare {{name}}.",
     "budgetPushDescription": "Un budget raggiunge la soglia di avviso o interrompe il lavoro in questo periodo.",
     "mutedLoadFailed": "Impossibile caricare le conversazioni silenziate.",
-    "mutedLoading": "Caricamento delle conversazioni silenziate…"
+    "mutedLoading": "Caricamento delle conversazioni silenziate…",
+    "schedule": "Programmazione"
   },
   "appearance": {
     "title": "Aspetto",
@@ -122,14 +124,19 @@
       "classicHint": "Le conversazioni con un agente compaiono in una colonna accanto alla chat e i documenti si aprono in colonne o in un elenco.",
       "treeHint": "Le conversazioni compaiono sotto ogni agente nel menu a sinistra e i documenti si aprono come albero. La chat non ha una colonna delle conversazioni.",
       "saved": "Salvato.",
-      "saveFailed": "Impossibile salvare questa scelta. Riprova."
+      "saveFailed": "Impossibile salvare questa scelta. Riprova.",
+      "group": "Navigazione"
     },
     "theme": {
       "title": "Tema",
       "description": "Scegli la palette colori dell’amministrazione per il tuo account.",
       "legend": "Tema amministrazione",
       "organisation": "Organizzazione",
-      "organisationDescription": "I colori della tua organizzazione."
+      "organisationDescription": "I colori della tua organizzazione.",
+      "group": "Stile visivo",
+      "choose": "Tema",
+      "chooseDescription": "Scegli i colori usati nell’app.",
+      "defaultTheme": "Tema predefinito"
     },
     "themes": {
       "nessie": {
@@ -187,7 +194,8 @@
     },
     "textSize": {
       "title": "Dimensione del testo",
-      "description": "Imposta la dimensione del testo in tutte le pagine. Viene salvata nel tuo account."
+      "description": "Imposta la dimensione del testo in tutte le pagine. Viene salvata nel tuo account.",
+      "group": "Testo"
     },
     "textSizes": {
       "small": {
@@ -207,7 +215,8 @@
       "title": "Icona app",
       "description": "Imposta l’icona Nessie nella schermata Home di questo telefono.",
       "dark": "Scura",
-      "light": "Chiara"
+      "light": "Chiara",
+      "group": "Schermata Home"
     },
     "custom": {
       "upload": "Carica tema personalizzato",

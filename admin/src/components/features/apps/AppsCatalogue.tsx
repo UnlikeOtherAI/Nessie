@@ -32,6 +32,7 @@ import { useApps } from '../../../facades/apps/hooks'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { appText } from '../../../i18n/apps'
 import { CATALOGUE_GRID_CLASS, useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
+import { AdminSectionLinks } from '../../shared/AdminSectionLinks'
 
 /**
  * Apps › All apps — every app in the catalogue, behind search, badged by who
@@ -191,8 +192,8 @@ export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
         line explaining that apps connect you to tools names no decision
         (AGENTS.md rule zero #3).
       */}
-      <div className="min-h-0 flex-1 overflow-y-auto bg-[color:var(--main)]">
-        <div className="w-full px-[var(--page-gutter)] py-6">
+      <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto bg-[color:var(--main)] px-0 py-6">
+        <div className="w-full">
           <AppsToolbar
             activeCategory={activeCategory}
             filter={filter}
@@ -320,6 +321,7 @@ export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
               </EmptyState>
             </div>
           )}
+          <AdminSectionLinks pathname="/admin/apps" />
         </div>
       </div>
     </>

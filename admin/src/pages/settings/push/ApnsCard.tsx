@@ -9,7 +9,6 @@ import {
   useTestPush,
   useUploadApns,
 } from '../../../facades/platform-push/hooks'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { PushResultBanner, PushStatusRow, type PushFeedback } from './push-status'
 import i18n from '../../../i18n/i18n'
@@ -92,9 +91,7 @@ export const ApnsCard = ({ status }: ApnsCardProps) => {
   }
 
   return (
-    <section className="admin-card p-4">
-      <SectionLabel>{t('push.apple')}</SectionLabel>
-
+    <section className="admin-form-surface p-4">
       {status?.configured && (
         <div className="mt-3 grid gap-1.5 rounded-md bg-[color:var(--main-hover)] p-3 text-sm">
           <div className="font-semibold text-[color:var(--accent)]">{t('push.configured')} ✓</div>

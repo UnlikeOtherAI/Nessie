@@ -73,7 +73,7 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
   }
 
   return (
-    <section className="flex h-full min-h-0 flex-col">
+    <section className="settings-page flex h-full min-h-0 flex-col">
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it. */}
       <ScreenHeader
@@ -100,15 +100,16 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
               : t('audit.downloadAll'),
           },
         ] : undefined}
-        eyebrow={host?.eyebrow ?? t('policy.organisation')}
+        eyebrow={host ? host.eyebrow : t('policy.organisation')}
         tabs={host?.tabs}
         title={host?.title ?? t('audit.title')}
       />
       <OrganizationAdminGate>
         <PageBody>
-          <AuditVerificationResult verification={verification} />
-          <FormError>{exportError}</FormError>
-          <Section title={t('audit.events')}>
+          <div className="settings-panel-content">
+            <AuditVerificationResult verification={verification} />
+            <FormError>{exportError}</FormError>
+            <Section title={t('audit.events')}>
             <AuditFilters
               enabled={isOrganizationAdmin}
               filters={filters}
@@ -136,7 +137,8 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 </>
               )}
             </QueryState>
-          </Section>
+            </Section>
+          </div>
         </PageBody>
       <PageFooter><PaginationFooter {...rows} /></PageFooter>
       </OrganizationAdminGate>

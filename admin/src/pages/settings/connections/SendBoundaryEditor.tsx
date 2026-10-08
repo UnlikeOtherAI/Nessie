@@ -34,7 +34,7 @@ export const SendBoundaryEditor = ({
       <div className="flex flex-wrap gap-1.5">
         {BOUNDARY_PRESETS.map((preset) => (
           <button
-            className="rounded border border-[color:var(--sep)] px-2 py-1 text-[11px] text-[color:var(--tx2)]"
+            className="admin-button admin-button-secondary admin-button-compact"
             disabled={disabled}
             key={preset.labelKey}
             onClick={() => {
@@ -49,7 +49,7 @@ export const SendBoundaryEditor = ({
       </div>
       <textarea
         aria-label={t('boundary.ariaLabel')}
-        className="mt-2 h-24 w-full rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] p-2 text-xs leading-5 text-[color:var(--tx)]"
+        className="admin-input mt-2 min-h-24 w-full"
         disabled={disabled}
         onChange={(event) => {
           setTouched(true)
@@ -58,11 +58,11 @@ export const SendBoundaryEditor = ({
         placeholder={t('boundary.placeholder')}
         value={value}
       />
-      <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
+      <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
         {t('boundary.help')}
       </p>
       {touched && value.trim().length === 0 ? (
-        <p className="mt-1 text-[11px] text-[color:var(--danger-text)]">
+        <p className="mt-1 text-xs text-[color:var(--danger-text)]">
           {t('boundary.emptyError')}
         </p>
       ) : null}

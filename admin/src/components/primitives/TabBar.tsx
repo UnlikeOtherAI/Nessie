@@ -242,7 +242,7 @@ export const TabBar = <T extends string>({
 
   return (
     <div
-      className={`tabbar-shell${fullWidth ? ' tabbar-shell-full' : ''}`}
+      className={`tabbar-shell tabbar-shell-segmented${fullWidth ? ' tabbar-shell-full' : ''}`}
       ref={shellRef}
     >
       {collapsed ? (
@@ -252,7 +252,7 @@ export const TabBar = <T extends string>({
             aria-expanded={menuOpen}
             aria-haspopup="listbox"
             aria-label={ariaLabel}
-            className={`tabbar-trigger tabbar-trigger-${size}${touchTarget ? ' tabbar-trigger-touch' : ''}`}
+            className={`tabbar-trigger tabbar-trigger-${size} tabbar-trigger-segmented${touchTarget ? ' tabbar-trigger-touch' : ''}`}
             onClick={() => setMenuOpen((open) => !open)}
             ref={triggerRef}
             type="button"
@@ -306,7 +306,7 @@ export const TabBar = <T extends string>({
       ) : (
         <div
           aria-label={ariaLabel}
-          className={`tabbar tabbar-${size}${fullWidth ? ' tabbar-full' : ''}${touchTarget ? ' tabbar-touch' : ''}`}
+          className={`tabbar tabbar-${size} tabbar-segmented${fullWidth ? ' tabbar-full' : ''}${touchTarget ? ' tabbar-touch' : ''}`}
           onKeyDown={onKeyDown}
           ref={trackRef}
           role={role}

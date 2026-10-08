@@ -6,13 +6,11 @@ import {
   type OrganizationTheme,
 } from '@nessie/schemas'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { Card } from '../../../components/shared/Card'
 import { ColourField } from '../../../components/shared/ColourField'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { FormField } from '../../../components/shared/FormField'
 import { Notice } from '../../../components/primitives/Notice'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { TabBar } from '../../../components/primitives/TabBar'
 import { ThemeChecks } from './ThemeChecks'
 import {
@@ -22,6 +20,7 @@ import {
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
 import { useTheme } from '../../../providers/ThemeProvider'
 import type { PageHeaderAction } from '../../../components/shared/ResponsivePageHeader'
+import { SettingsGroup } from '../../../components/shared/SettingsRows'
 
 /**
  * Where an organisation's colours are authored
@@ -140,17 +139,15 @@ export const OrganizationAppearancePage = ({ host }: { host?: SettingsTabHostPro
 
   return (
     <SettingsPanel actions={actions} eyebrow={t('organization.organisation')} host={host} title={t('appearance.title')}>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card as="section">
-          <SectionLabel>{t('appearance.theme.title')}</SectionLabel>
+      <div className="settings-content-stack lg:grid lg:grid-cols-2 lg:items-start">
+        <SettingsGroup
+          description={t('organization.themeDescription', { organization: organization?.name ?? t('organization.organisation') })}
+          title={t('appearance.theme.title')}
+        >
           {isLoading ? (
             <div className="mt-2 text-sm text-[color:var(--tx2)]">{t('common.loading')}</div>
           ) : (
             <>
-              <div className="mt-2 text-sm text-[color:var(--tx2)]">
-                {t('organization.themeDescription', { organization: organization?.name ?? t('organization.organisation') })}
-              </div>
-
               {saved ? null : (
                 <Notice className="mt-4" tone="neutral">
                   {t('organization.noTheme')}
@@ -251,7 +248,7 @@ export const OrganizationAppearancePage = ({ host }: { host?: SettingsTabHostPro
               </div>
             </>
           )}
-        </Card>
+        </SettingsGroup>
 
         <section className="grid gap-4 content-start">
           <Notice tone="info">

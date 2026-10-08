@@ -1,7 +1,7 @@
 import { contrastRatio, type EvaluatedTheme } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Pill } from '../../../components/primitives/Pill'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
+import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
 
 /**
  * What this palette does to the text on it
@@ -63,23 +63,21 @@ export const ThemeChecks = ({ evaluated }: { evaluated: EvaluatedTheme }) => {
   ]
 
   return (
-    <section>
-      <SectionLabel>{t('organization.checks.title')}</SectionLabel>
-      <ul className="mt-3 grid gap-2">
+    <SettingsGroup title={t('organization.checks.title')}>
         {rows.map((row) => (
-          <li className="flex items-start gap-3" key={`${row.label}-${row.tone}`}>
+          <SettingsRow key={`${row.label}-${row.tone}`} title={row.label}>
+            <div className="flex min-w-0 items-start gap-3">
             <Pill tone={row.tone}>
               {row.ratio === undefined ? row.tone === 'danger' ? t('organization.checks.blocked') : t('organization.checks.check') : `${round1(row.ratio)}:1`}
             </Pill>
-            <div className="min-w-0">
-              <div className="text-sm text-[color:var(--tx)]">{row.label}</div>
+            <div className="min-w-0 flex-1">
               {row.detail ? (
                 <div className="mt-0.5 text-sm text-[color:var(--tx2)]">{row.detail}</div>
               ) : null}
             </div>
-          </li>
+            </div>
+          </SettingsRow>
         ))}
-      </ul>
-    </section>
+    </SettingsGroup>
   )
 }

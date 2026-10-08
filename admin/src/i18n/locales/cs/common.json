@@ -94,7 +94,8 @@
     "remove": "Odebrat",
     "fileHint": "PNG nebo JPG. Nejlépe fungují čtvercové obrázky.",
     "removeBody": "Fotografie bude odebrána.",
-    "removeTitle": "Odebrat fotografii?"
+    "removeTitle": "Odebrat fotografii?",
+    "currentPhoto": "Aktuální fotka"
   },
   "close": "Zavřít",
   "closeNamed": "Zavřít {{name}}",

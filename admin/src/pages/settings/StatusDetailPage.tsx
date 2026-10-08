@@ -147,12 +147,12 @@ export const StatusDetailPage = () => {
       <div className="grid gap-7">
         <form className="grid gap-5" onSubmit={save}>
           <div className="grid gap-3 sm:grid-cols-[88px_minmax(0,1fr)] sm:items-center">
-            <StatusEmojiPicker className="h-[72px] w-[88px] justify-center [&>span:first-child]:text-4xl [&>svg]:hidden" label={t('statuses.statusIcon')} onChange={setEmoji} value={emoji} />
-            <Input className="h-[72px] rounded-2xl px-5 text-2xl font-semibold" onChange={(event) => setLabel(event.target.value)} placeholder={t('statuses.statusLabelPlaceholder')} value={label} />
+            <StatusEmojiPicker className="h-10 w-11 justify-center [&>span:first-child]:text-2xl [&>svg]:hidden" label={t('statuses.statusIcon')} onChange={setEmoji} value={emoji} />
+            <Input className="text-base font-semibold" onChange={(event) => setLabel(event.target.value)} placeholder={t('statuses.statusLabelPlaceholder')} value={label} />
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm text-[color:var(--tx2)]">
             <label htmlFor="status-clear-after">{t('statuses.clearAutomatically')}</label>
-            <select className="admin-input h-11 min-w-44" id="status-clear-after" onChange={(event) => setClearAfterMinutes(event.target.value === '' ? null : Number(event.target.value))} value={clearAfterMinutes ?? ''}>
+            <select className="admin-input min-w-44" id="status-clear-after" onChange={(event) => setClearAfterMinutes(event.target.value === '' ? null : Number(event.target.value))} value={clearAfterMinutes ?? ''}>
               <option value="">{t('statuses.clearNever')}</option>
               {[15, 30, 60, 120, 240, 480, 1440].map((minutes) => <option key={minutes} value={minutes}>{t(`statuses.duration${minutes}`)}</option>)}
             </select>
