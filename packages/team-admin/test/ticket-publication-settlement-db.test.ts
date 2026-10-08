@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client'
 import { seedApproved } from './ticket-publication-approved-fixture.js'
 import { publishApprovedTicketComment } from '../src/ticket-publication-publish.js'
 import { finishTicketPublicationPost } from '../src/ticket-publication-effects.js'
+import { readFrozenPublicationFile } from '../src/ticket-publication-files.js'
 import { hasUnsettledTicketPublications } from '../src/ticket-publication-route-fence.js'
 import { cleanupTicketCommentPublications } from '../src/ticket-publication-cleanup.js'
 import { rehomeLinearTask } from '../src/linear-task-route.js'
@@ -85,7 +86,9 @@ for (const change of ['rehome', 'reconfigure', 'remove_source'] as const) {
     assert.equal(copy.taskId, null)
     assert.equal(copy.taskCommentId, null)
     assert.equal(copy.uploaderId, null)
-    assert.equal(copy.sizeBytes, s.draft.files[0]!.sizeBytes)
+    assert.equal(copy.sizeBytes, BigInt(s.draft.files[0]!.sizeBytes))
+    assert.equal((await readFrozenPublicationFile(s.files, s.org.id, s.draft.files[0]!)).length,
+      s.draft.files[0]!.sizeBytes)
     assert.equal(await s.prisma.attachment.count({ where: { id: s.original.attachment.id } }), 1)
     assert.deepEqual(s.calls, ['upload', 'comment'])
     const completed = s.signals.find(signal => signal.input.idempotencyKey?.includes(':completed:'))
