@@ -124,8 +124,8 @@ export const storeSteps = async (context, viewport) => {
   assert.equal(await actionOf('lead-qualifier'), 'Open')
   await shoot(yours, viewport, 'store-yours')
 
-  // "Publish an agent" opens the picker; an agent that cannot be published says why.
-  await yours.getByRole('button', { name: 'Publish an agent' }).first().click()
+  // "Publish your agent" opens the picker; an agent that cannot be published says why.
+  await yours.getByRole('button', { name: 'Publish your agent' }).first().click()
   const picker = yours.getByTestId('publish-agent-picker')
   await picker.getByText('Shipping Tracker').waitFor()
   await picker.getByText('A built-in agent cannot be published.').waitFor()
