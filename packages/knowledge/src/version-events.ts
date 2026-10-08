@@ -12,7 +12,8 @@ import type { MarkdownAttachmentReader } from './markdown-projection.js'
  */
 
 export type KnowledgeVersionIndexedEvent = {
-  inferenceOrigin?: KnowledgeInferenceOrigin
+  /** Explicit null forbids falling back to the snapshot caller. */
+  inferenceOrigin?: KnowledgeInferenceOrigin | null
   organizationId: string
   pageId: string
   versionId: string

@@ -143,7 +143,9 @@ export const createSpreadsheetSnapshot = async (
       trust: 'explicitly_confirmed',
       body: rendered.body,
       sourceContentHash: rendered.sourceContentHash,
-      inferenceOrigin: rendered.inferenceOrigin,
+      // Explicit null keeps a later snapshot caller from supplying authority
+      // for earlier bytes whose head writer had no admitted identity.
+      inferenceOrigin: rendered.inferenceOrigin ?? null,
     })
   } catch (error) {
     // Never leave a blob behind that no row points at.
