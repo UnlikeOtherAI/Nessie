@@ -20,15 +20,15 @@ export const reconcilePostedTicketPublication = async (
   const row = await prisma.ticketCommentPublication.findFirst({ where: {
     id: input.publicationId, organizationId: input.organizationId, teamId: input.teamId, state: 'posted',
   }, select: { approvalId: true, taskId: true, sourceId: true, projectId: true, providerComment: true } })
-  if (!row?.approvalId) return false
+  if (!row) return false
   // Removing the destination does not make a confirmed external post uncertain.
   // Settle only its lifecycle; do not recreate a task, source, comment or file link.
-  if (!await prisma.taskExternalLink.count({ where: { taskId: row.taskId, sourceId: row.sourceId,
+  if (!row.approvalId || !await prisma.taskExternalLink.count({ where: { taskId: row.taskId, sourceId: row.sourceId,
     organizationId: input.organizationId, source: { organizationId: input.organizationId } } })) {
     return prisma.$transaction(async tx => {
       await lockTicketForWork(tx, row.taskId)
       await tx.$queryRaw`SELECT id FROM projects WHERE id = ${row.projectId}::uuid FOR UPDATE`
-      if (await tx.taskExternalLink.count({ where: { taskId: row.taskId, sourceId: row.sourceId,
+      if (row.approvalId && await tx.taskExternalLink.count({ where: { taskId: row.taskId, sourceId: row.sourceId,
         organizationId: input.organizationId } })) return false
       ConfirmedTicketPublicationEchoSchema.parse(row.providerComment)
       const changed = await tx.ticketCommentPublication.updateMany({ where: {
@@ -39,6 +39,7 @@ export const reconcilePostedTicketPublication = async (
     })
   }
 
+  if (!row.approvalId) return false
   const approved = { ...input, approvalId: row.approvalId }
   const { draft } = await loadConfirmedTicketPublication(prisma, approved)
   for (const file of draft.files) await readFrozenPublicationFile(files, draft.organizationId, file)

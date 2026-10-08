@@ -91,7 +91,7 @@ export const finishTicketPublicationPost = async (
   } : null
   const changed = await prisma.ticketCommentPublication.updateMany({ where: {
     id: row.id, organizationId: receipt.organizationId, teamId: receipt.teamId,
-    approvalId: receipt.approvalId, state: 'posting',
+    approvalId: receipt.approvalId, state: { in: result.kind === 'confirmed' ? ['posting', 'unknown'] : ['posting'] },
   }, data: result.kind === 'confirmed'
     ? { state: 'posted', providerComment: confirmed as unknown as Prisma.InputJsonValue }
     : { state: 'unknown' } })
