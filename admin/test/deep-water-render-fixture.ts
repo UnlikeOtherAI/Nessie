@@ -61,4 +61,3 @@ export const render = (element: ReactElement): Document => {
 
 export const texts = (doc: Document, selector: string): string[] =>
   [...doc.querySelectorAll(selector)].map((node) => node.textContent?.trim() ?? '')
-
