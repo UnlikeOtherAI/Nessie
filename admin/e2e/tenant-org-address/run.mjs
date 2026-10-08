@@ -240,7 +240,7 @@ SCENARIOS.push(
       await page.waitForURL(`${ADMIN_URL}/login?intent=add-account`)
       assert.equal(new URL(page.url()).searchParams.has('return'), false,
         'an unhosted team must not loop back to the portal after sign-in')
-      await page.getByRole('button', { name: 'Sign in with UnlikeOtherAI' }).waitFor()
+      await page.getByRole('button', { name: 'UnlikeOtherAI', exact: true }).waitFor()
       assert.equal(await page.locator(SHELL).count(), 0,
         'canonical stored session cannot silently open a different team')
       assert.ok(world.canonicalTeamIds.length > 0, 'the canonical origin restored its own stored session')
