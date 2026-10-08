@@ -19,7 +19,7 @@ export const publishTicketPublicationStatus = async (
   await realtime.publishWs([{ kind: 'user', organizationId: parseOrganizationId(row.organizationId),
     userId: parseUserId(row.ownerUserId) }], {
     event: 'approval.resolved', ts: resolvedAt,
-    idempotencyKey: `ticket-publication:${row.id}:${row.state}`,
+    idempotencyKey: `ticket-publication:${row.id}:${row.state}:${approval.status}`,
     data: { approvalId: approval.id, taskId: parseTaskId(row.taskId), agentId: parseAgentId(row.agentId),
       outcome: approval.status === 'rejected' ? 'rejected' : approval.status === 'expired' ? 'expired' : 'approved',
       resolvedAt },

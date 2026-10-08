@@ -8,7 +8,7 @@ import { assetIsPrivateLinear, TicketPublicationAssetsSchema } from './ticket-pu
 import { ticketPublicationProviderBody } from './ticket-publication-render.js'
 import type { TicketPublicationReceipt } from './ticket-publication-receipt.js'
 
-const Echo = z.object({ externalId: z.string().min(1).max(1024), issueExternalId: z.string().min(1),
+export const ConfirmedTicketPublicationEchoSchema = z.object({ externalId: z.string().min(1).max(1024), issueExternalId: z.string().min(1),
   body: z.string(), createdAt: z.string().datetime(), updatedAt: z.string().datetime(),
   author: z.null(), publicationRunId: z.string().uuid() }).strict()
 
@@ -18,7 +18,7 @@ export const loadConfirmedTicketPublication = async (
   input: { approvalId: string; organizationId: string; teamId: string },
 ) => {
   const { row, approval, draft } = await loadTicketPublicationApproval(prisma, input)
-  const echo = Echo.parse(row.providerComment)
+  const echo = ConfirmedTicketPublicationEchoSchema.parse(row.providerComment)
   const assets = TicketPublicationAssetsSchema.parse(row.uploadedAssets)
   if (row.state !== 'posted' || row.commentId || approval.status !== 'approved' || !approval.proofConsumedAt
     || !approval.continuationToken || approval.resolverId !== draft.ownerUserId
@@ -34,7 +34,7 @@ export const loadConfirmedTicketPublication = async (
     organizationId: draft.organizationId, agentId: draft.agentId, ownerUserId: draft.ownerUserId,
     teamId: draft.teamId, projectId: draft.projectId, boardId: draft.boardId,
     channelId: '', taskId: draft.ticketId, workId: draft.ticketWorkId, triggerId: draft.triggerId, threadId: draft.threadId,
-  })
+  }, { confirmedReplay: true })
   if (destination.destinationHash !== draft.destinationHash || destination.link.sourceId !== draft.sourceId
     || destination.link.externalId !== draft.externalIssueId
     || destination.link.source.connectionId !== draft.connectionId) throw ticketPublicationRefused()
