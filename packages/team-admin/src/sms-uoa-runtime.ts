@@ -32,7 +32,12 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env) => {
       signal: AbortSignal.timeout(30000),
       headers: { 'X-UOA-App-Key': appKey, 'Content-Type': 'application/json', Accept: 'application/json',
         'Cache-Control': 'no-store' }, body: JSON.stringify({ product: 'nessie', ...body }) }, { maxRedirects: 0 })
-    if (missingAllowed && response.status === 404) return null
+    if (missingAllowed && response.status === 404) {
+      const value = await response.json() as Record<string, unknown>
+      if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 2
+        && value.code === 'BILLING_SMS_RESOURCE_NOT_FOUND' && value.resource_id === body.resource_id) return null
+      return invalidUoaBillingResponse('an unproved missing SMS resource')
+    }
     if (response.status === 402) {
       const value = await response.json() as Record<string, unknown> | null
       if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 3
