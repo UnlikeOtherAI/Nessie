@@ -94,7 +94,7 @@ test('kb_page_read returns the page body when the agent is allowed to read it', 
 
   const result = await runKbPageReadTool(context, { pageId: 'page-1' })
 
-  assert.match(result.outputPreview, /Title: Runbook/)
+  assert.match(result.outputPreview, /Title: \[Runbook\]/)
   assert.match(result.outputPreview, /\[Runbook\]\(\/knowledge-base\/spaces\/space-1\?pageId=page-1\)/)
   assert.match(result.outputPreview, /Restart the service, then check logs\./)
   assert.match(result.outputPreview, /versionId=version-1 versionNumber=1/)

@@ -31,7 +31,7 @@ test('space catalogue, page tree and ticket list use names while retaining machi
 
 test('an empty readable space retains its named doorway', async () => {
   const result = await runKbListTool(makeContext(buildFakePrisma({ space })), { spaceId: space.id })
-  assert.equal(result.outputPreview, `Docs [private] has no pages yet. ${spaceLink}`)
+  assert.equal(result.outputPreview, `${spaceLink} has no pages yet.`)
 })
 
 test('search returns an escaped exact-page link alongside its identifiers and snippet', async () => {

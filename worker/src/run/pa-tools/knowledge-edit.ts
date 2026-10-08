@@ -206,10 +206,10 @@ export const runKbDocumentEditTool = async (
     return {
       inputSummary: `pageId=${pageId} edits=${edits.length}`,
       outputPreview:
-        `Applied ${edits.length} edit${edits.length === 1 ? '' : 's'} to "${document.title}" `
+        `Applied ${edits.length} edit${edits.length === 1 ? '' : 's'} to `
+        + `${formatNessieResourceLink({ kind: 'document', id: pageId, name: document.title, spaceId: space.id })} `
         + `(${delta >= 0 ? '+' : ''}${delta} characters, now ${applied.length}). `
         + `pageId=${pageId}${versionNumber ? `, version ${versionNumber}` : ''}.`
-        + ` ${formatNessieResourceLink({ kind: 'document', id: pageId, name: document.title, spaceId: space.id })}.`
         + (space.ownerAgentId === null
           ? ''
           : published
