@@ -19,6 +19,12 @@ as owner and refuse broad DACLs when normalizing an elevated creator's owner.
 coordinator mutation while a second host receives an idle response. It proves
 the busy release retains its request token, retries it and frees shared capacity
 without restarting either host or discarding an uncertain generation.
+`executor/test/local-inference-lock-recovery.test.ts` releases a second host's
+mutex after shape validation but before its native DACL read. It also retains
+live and replaced locks and propagates I/O and unsafe-DACL refusals. Set
+`NESSIE_TEST_NATIVE_SECURITY_HELPER` to the built Windows helper for the focused
+run to use real private DACLs and the native missing-path wire result. The native
+Windows suite independently distinguishes file/path absence from access denial.
 
 The 2026-09-21 shared-resource checks add real independent-process coordinator
 competition and restart recovery (`executor/test/local-inference-coordinator.test.ts`),
