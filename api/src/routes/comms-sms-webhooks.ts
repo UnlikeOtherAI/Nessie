@@ -10,9 +10,9 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
   app.register(async (scope) => {
     scope.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 65536 },
       (_request, body, done) => {
-        const fields: Record<string, string> = {}
+        const fields: Record<string, string> = Object.create(null) as Record<string, string>
         for (const [key, value] of new URLSearchParams(String(body))) {
-          if (Object.hasOwn(fields, key)) return done(new Error('Repeated form field refused'))
+          if (Object.hasOwn(fields, key)) return done(Object.assign(new Error('Repeated form field refused'), { statusCode: 400 }))
           fields[key] = value
         }
         done(null, fields)

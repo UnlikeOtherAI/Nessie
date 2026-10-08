@@ -1,9 +1,13 @@
 import { z } from 'zod'
+import type { Prisma } from '@prisma/client'
 import { SmsCountryCode, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
 const root = '/v2/RegulatoryCompliance'
-const attributes = z.record(z.unknown())
+const json: z.ZodType<Prisma.InputJsonValue | null> = z.lazy(() => z.union([
+  z.string(), z.number().finite(), z.boolean(), z.null(), z.array(json), z.record(json),
+]))
+const attributes = z.record(json)
 const Regulation = z.object({
   sid: smsSid('RN'), iso_country: SmsCountryCode, number_type: z.literal('mobile'),
   end_user_type: z.literal('business'), requirements: attributes,
