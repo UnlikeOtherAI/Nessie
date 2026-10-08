@@ -210,3 +210,24 @@ lint 11/11. Headless two-tab, late old-team response, reload and phone flows
 passed. Source is integrated into the follow-on branch, not yet released.
 A newly opened tab truthfully following the browser-wide current team is not
 this bug; private resource URLs do not grant or choose another team.
+
+
+The Goal discovery brief omitted Goals entirely while their operations lived in
+Agents & delegation. Root replaced that brief with one naming explicit goals,
+agent configuration and delegation while retaining the protected Designer
+boundary. This on-demand catalogue text shrinks by 19 UTF-8 bytes; no stable
+system prompt changes. Typed composer admission is separately under repair.
+
+The printer workbook was reopened through Docs → Latest in the native grid.
+Both tabs are present and pound values render correctly. The header wraps into
+an insufficient-height row, so readability remains partial. Screenshot:
+`printer-native-quotes-18bb.png`. Latest also labels the workbook Draft and
+Indexing failed; these states are not treated as successful indexing.
+A separate native Export → Download attempt closed its dialog, but browser
+download capture again timed out. No exported bytes were verified in this probe.
+
+The existing DeepWater report was reopened through Docs → Latest without a new
+job. It now renders actual headings and source buttons, replacing the previous
+single raw paragraph. A comparison table remains literal pipe text inside a
+list, and a warning still exposes its Markdown marker. Full formatting and
+brevity acceptance therefore remain open.
