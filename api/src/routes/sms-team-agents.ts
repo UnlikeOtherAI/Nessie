@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import {
   resolveSelectedTeamManagement, setCommsEndpointAgentAccess, listCommsEndpointAgentCandidates,
-  SmsDomainError,
+  SmsDomainError, lockSmsNumber,
 } from '@nessie/team-admin'
 import { parseInput, sendApiError } from '../lib/api.js'
 import { visibleCommsTeamIds } from '../services/comms/access.js'
@@ -53,6 +53,7 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
             status: { notIn: ['released', 'suspended', 'unacquired'] } },
         } })
         if (!current) throw new SmsDomainError('REVISION_CHANGED')
+        await tx.smsNumber.update({ where: { id: params.id }, data: { revision: { increment: 1 } } })
         await tx.commsEndpointGrant.upsert({ where: { endpointId_userId: {
           endpointId: allocation.endpointId, userId: actor.actor.actorId,
         } }, create: { endpointId: allocation.endpointId, userId: actor.actor.actorId, role: 'manager',
@@ -60,14 +61,11 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
         update: { role: 'manager' } })
         return true
       }
-      const current = await deps.prisma.commsEndpointAgentAccess.findMany({ where: { endpointId: allocation.endpointId } })
-      for (const row of current) if (row.agentId !== body.agentId) await setCommsEndpointAgentAccess(deps.prisma, {
-        organizationId: actor.tenant.organizationId, endpointId: allocation.endpointId, agentId: row.agentId,
-        mode: null, actorUserId: actor.actor.actorId, authorize,
-      })
-      if (body.agentId) await setCommsEndpointAgentAccess(deps.prisma, {
-        organizationId: actor.tenant.organizationId, endpointId: allocation.endpointId, agentId: body.agentId,
-        mode: body.mode, actorUserId: actor.actor.actorId, authorize, replaceResponder: true,
+      await setCommsEndpointAgentAccess(deps.prisma, {
+        organizationId: actor.tenant.organizationId, endpointId: allocation.endpointId,
+        agentId: body.agentId ?? actor.actor.actorId, mode: body.agentId ? body.mode : null,
+        actorUserId: actor.actor.actorId, authorize, replaceResponder: true,
+        beforeEndpointLock: async (tx) => { await lockSmsNumber(tx, params.id) },
       })
       return { id: params.id }
     })

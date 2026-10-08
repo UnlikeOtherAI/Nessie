@@ -1,0 +1,89 @@
+import { randomUUID } from 'node:crypto'
+import { join } from 'node:path'
+import { homedir } from 'node:os'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { createServerContext } from '../src/lib/server-context.js'
+import { buildApp } from '../src/index.js'
+import { smsProviderFixture } from './sms-provider-fixture.js'
+import { createFileService, getStorage } from '@nessie/runtime'
+
+/** Real request admission, session registry, permission predicates, routes and PostgreSQL; injected provider only. */
+export const createSmsApiFixture = async () => {
+  if (!process.env.DATABASE_URL) throw new Error('SMS API fixture requires its dedicated migrated DATABASE_URL')
+  const context = createServerContext(), prisma = context.prisma
+  const suffix = randomUUID()
+  const organization = await prisma.organization.create({ data: { name: `SMS API fixture ${suffix}` } })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Customer support' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Support' } })
+  const owner = await prisma.user.create({ data: { email: `sms-api-owner-${suffix}@example.test`, displayName: 'SMS owner' } })
+  const member = await prisma.user.create({ data: { email: `sms-api-member-${suffix}@example.test`, displayName: 'SMS member' } })
+  await prisma.organizationMember.createMany({ data: [
+    { organizationId: organization.id, userId: owner.id, role: 'owner' },
+    { organizationId: organization.id, userId: member.id, role: 'member' },
+  ] })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: owner.id, role: 'admin' }, { teamId: team.id, userId: member.id, role: 'member' },
+  ] })
+  const transport = smsProviderFixture()
+  const business = await prisma.smsBusiness.create({ data: { organizationId: organization.id,
+    details: { business_name: 'Fixture company' } } })
+  const application = await prisma.smsApplication.create({ data: { businessId: business.id, country: 'GB',
+    regulationSid: transport.regulationSid, bundleSid: transport.bundleSid, requirements: transport.requirements,
+    fields: { business_name: 'Fixture company' }, issues: [], status: 'approved' } })
+  const number = await prisma.smsNumber.create({ data: { organizationId: organization.id, businessId: business.id,
+    applicationId: application.id, accountSid: transport.provider.config.accountSid,
+    providerSid: 'PN' + randomUUID().replaceAll('-', ''), number: '+447700900123', country: 'GB',
+    name: 'Customer support', status: 'setup' } })
+  const endpoint = await prisma.commsEndpoint.create({ data: { organizationId: organization.id, teamId: team.id,
+    provider: 'sms', externalAccountId: randomUUID(), label: number.name, address: number.number, status: 'read_only' } })
+  const allocation = await prisma.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id,
+    startedAt: new Date(Date.now() - 60000) } })
+  const session = async (userId: string, role: string) => context.buildSessionForUser({ userId,
+    organizationId: organization.id, projectId: project.id, teamId: team.id, providerId: 'local',
+    providerType: 'local-bootstrap', roles: [role] })
+  const ownerSession = await session(owner.id, 'owner'), memberSession = await session(member.id, 'member')
+  context.config.storage.localPath = join(homedir(), '.nessie', 'testing', 'sms-production-sol', 'files')
+  const smsRuntime = { prisma, provider: transport.provider, quoteAuthority: null,
+    noBundleRequired: async () => false, publicInboundUrl: 'https://sms-api.example.test/api/comms/webhooks/sms/inbound',
+    publicStatusUrl: 'https://sms-api.example.test/api/comms/webhooks/sms/status',
+    publicRegulatoryUrl: 'https://sms-api.example.test/api/comms/webhooks/sms/regulatory' }
+  const built = await buildApp({ serverContext: context, smsRuntime })
+  const close = async () => {
+    await built.app.close()
+    const receipts = await prisma.smsReceipt.findMany({ where: { accountSid: transport.provider.config.accountSid } })
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: receipts.map((row) => `sms-receipt:${row.id}`) } } })
+    await prisma.smsReceipt.deleteMany({ where: { accountSid: transport.provider.config.accountSid } })
+    await prisma.smsOperation.deleteMany({ where: { organizationId: organization.id } })
+    await prisma.smsAllocation.deleteMany({ where: { number: { organizationId: organization.id } } })
+    await prisma.smsNumber.deleteMany({ where: { organizationId: organization.id } })
+    const attachments = await prisma.smsDocument.findMany({ where: { business: { organizationId: organization.id } } })
+    await prisma.smsDocument.deleteMany({ where: { business: { organizationId: organization.id } } })
+    const files = createFileService({ prisma, storage: getStorage(context.config.storage),
+      maxUploadBytes: context.config.storage.maxUploadBytes })
+    for (const document of attachments) await files.delete(document.attachmentId, organization.id,
+      { organizationId: organization.id, actorId: owner.id })
+    await prisma.smsApplication.deleteMany({ where: { business: { organizationId: organization.id } } })
+    await prisma.smsAddress.deleteMany({ where: { business: { organizationId: organization.id } } })
+    await prisma.smsBusiness.deleteMany({ where: { organizationId: organization.id } })
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.deleteMany({ where: { id: { in: [owner.id, member.id] } } })
+    await prisma.$disconnect()
+  }
+  return { ...built, context, prisma, organization, project, team, owner, member, application, number, allocation, transport,
+    ownerToken: ownerSession.token, memberToken: memberSession.token, close }
+}
+
+if (process.argv.includes('--serve')) {
+  const fixture = await createSmsApiFixture()
+  const port = Number(process.env.NESSIE_API_PORT)
+  if (!Number.isInteger(port) || port < 1024) throw new Error('Set the fixture worktree API port explicitly')
+  await fixture.app.listen({ host: '127.0.0.1', port })
+  const artifactRoot = join(homedir(), '.nessie', 'testing', 'sms-production-sol')
+  await mkdir(artifactRoot, { recursive: true })
+  await writeFile(join(artifactRoot, 'api-fixture.json'), JSON.stringify({ port,
+    organizationId: fixture.organization.id, teamId: fixture.team.id, applicationId: fixture.application.id,
+    ownerToken: fixture.ownerToken, memberToken: fixture.memberToken }))
+  console.log(`SMS real API fixture healthy at http://127.0.0.1:${port}; auth metadata saved outside checkout`)
+  const stop = async () => { await fixture.close(); process.exit(0) }
+  process.once('SIGINT', stop); process.once('SIGTERM', stop)
+}

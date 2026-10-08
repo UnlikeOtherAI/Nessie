@@ -55,6 +55,7 @@ import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-
 import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
 import { resolveCommsSmsRuntime } from './routes/comms/sms-runtime.js'
+import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
 import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
@@ -156,7 +157,9 @@ import {
   createDashboardCredentialStore,
 } from './services/dashboard-runtime.js'
 
-export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerApiRoutes = (
+  app: FastifyInstance, deps: RouteDeps, overrides: { smsRuntime?: CommsSmsRuntime | null } = {},
+): void => {
   // Dashboard HTTP and dashboard secret-card presses need the same namespaced
   // credential store. Construct it once so both routes preserve the exact same
   // write-only boundary.
@@ -216,7 +219,8 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   const commsMeta = resolveCommsMetaRuntime(process.env, {
     warn: (message) => app.log.warn(message),
   })
-  const commsSms = resolveCommsSmsRuntime({ prisma: deps.prisma, env: process.env,
+  const commsSms = overrides.smsRuntime !== undefined ? overrides.smsRuntime : resolveCommsSmsRuntime({
+    prisma: deps.prisma, env: process.env,
     warn: (message) => app.log.warn(message) })
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
