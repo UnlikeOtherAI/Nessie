@@ -1,4 +1,5 @@
 {
+  "teamSetupNeeded": "Ein Organisationsadministrator muss die SMS-Einrichtung für diese Nummer abschließen.",
   "applicationSubmissionUnconfirmed": "Übermittlung nicht bestätigt",
   "applicationSubmissionInterrupted": "Übermittlung unterbrochen",
   "operationSubmissionReady": "Die Übermittlung wurde unterbrochen. Fahren Sie beim letzten gespeicherten Schritt fort.",

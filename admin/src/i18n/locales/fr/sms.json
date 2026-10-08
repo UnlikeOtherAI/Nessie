@@ -1,4 +1,5 @@
 {
+  "teamSetupNeeded": "Un administrateur de l’organisation doit terminer la configuration des SMS pour ce numéro.",
   "applicationSubmissionUnconfirmed": "Envoi non confirmé",
   "applicationSubmissionInterrupted": "Envoi interrompu",
   "operationSubmissionReady": "L’envoi a été interrompu. Reprenez à la dernière étape enregistrée.",

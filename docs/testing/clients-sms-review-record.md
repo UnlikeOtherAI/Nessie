@@ -135,7 +135,7 @@ browser errors and zero provider requests. Its 65 screenshots are in
 `C:/Users/ondre/.nessie/testing/sms-country-first/document-final` on Minis.
 This includes contact email, expired approvals, fixed-footer price consent and
 metadata-only evidence creation. Admin typecheck passed all 11 tasks at that
-revision. The actual API browser runner is separate and has not yet run.
+revision. The actual API browser runner was still pending at that checkpoint.
 
 The next Opus review inspected all 58 screenshots from that gate. Adopted
 findings: keep price consent in the fixed wizard footer, include its final
@@ -204,7 +204,7 @@ At `fa5ef0f12`, the focused `--recovery-only` group passed at both widths and
 also proved that uncertain routing retains Continue setup. Its evidence is in
 `C:/Users/ondre/.nessie/testing/sms-country-first/routing-recovery`. Focused ESLint
 for the recovery component and runner passed at integration revision `d07794d3b`.
-The actual API browser evaluation remains a separate, unexecuted gate.
+The actual API browser evaluation has its own result below.
 
 The focused Opus follow-up examined 20 changed screenshots and found no blockers.
 Adopted: recovery headings distinguish unconfirmed from interrupted submission,
@@ -219,3 +219,33 @@ and does not repeat an uncertain create. Further sample wording, address country
 picker and fixture expiry refinements were nonblocking and were not adopted in
 this backend integration. Sample data remains explicitly marked throughout the
 preview; still images do not establish behavior, which has separate assertions.
+
+## Actual API browser verification
+
+At `6bcea671a`, all six actual-API groups passed on Minis at 390 and 1280 px,
+with zero browser runtime errors and zero live provider requests. The browser
+used ordinary Vite, registered owner/member sessions, normal authorization,
+PostgreSQL and FileService. Only the server's Twilio transport was simulated.
+Evidence and ten screenshots are in
+`C:/Users/ondre/.nessie/testing/sms-country-first/actual-api-evidence`.
+
+The run proves mobile-country selection and approval reuse, missing customer
+quotes blocking purchase, number edits surviving reload, a new legal application
+with address and synthetic PDF, saved contact email, submission and pending state
+surviving reload, selected-team agent assignment, and a member's read-only team
+view with organisation inventory denied. Bound-UOA access has separate database
+tests; this browser fixture is an unbound local installation.
+
+Two harness corrections preceded the pass: explicitly allow the custom Admin
+origin, and wait for uploaded evidence to become selected before clicking Next.
+The native form correctly refused to advance while its required selection was
+empty. The runner now records rejected writes and screenshots failures. Focused
+runner ESLint passed. The exact fixture organisations, test principals and three
+synthetic files were removed after the run, and the mock preview was restored.
+Start the served fixture in an interactive tool session if using stdin `close`;
+ordinary closed stdin cannot deliver the cleanup command.
+
+No live Twilio approval, purchase, release, international delivery or billing was
+performed. UOA customer quotation/rating and destination admission remain absent;
+paid acquisition and outbound sending stay disabled. Generic hosted identity/QR
+and approval renewal remain unsupported rather than simulated in production.

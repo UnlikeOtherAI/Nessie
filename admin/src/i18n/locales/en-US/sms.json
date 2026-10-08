@@ -1,4 +1,5 @@
 {
+  "teamSetupNeeded": "An organization administrator needs to complete SMS setup for this number.",
   "applicationSubmissionUnconfirmed": "Submission not confirmed",
   "applicationSubmissionInterrupted": "Submission interrupted",
   "operationSubmissionReady": "Your submission was interrupted. Continue from the last saved step.",

@@ -108,6 +108,7 @@ try {
     await page.getByText('Production fixture 1280', { exact: true }).click()
     await page.getByRole('heading', { name: 'Responsible agent', exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Save assignment', exact: true }).count(), 0)
+    assert.equal(await page.getByRole('checkbox').isDisabled(), true)
     await shot(page, 'production-member-team-read-only')
     results.push('Real member session cannot read organisation inventory; selected-team number remains reachable and read-only')
   } finally { await context.close() }

@@ -45,6 +45,7 @@ export const verifyActualLegalApplication = async ({ page, origin, width, shot }
   await draftSaved
   await page.reload()
   assert.equal(await dialog.getByLabel('Application contact email', { exact: false }).inputValue(), 'applications@example.test')
+  await dialog.getByText(/1 Synthetic Road, London, London, SW1A 1AA/).waitFor()
   await shot(page, 'production-application-review-' + width)
   await dialog.getByRole('button', { name: 'Submit application', exact: true }).click()
   await dialog.getByRole('heading', { name: 'Application submitted', exact: true }).waitFor()
@@ -52,6 +53,10 @@ export const verifyActualLegalApplication = async ({ page, origin, width, shot }
   await dialog.getByRole('heading', { name: 'Application submitted', exact: true }).waitFor()
   assert.equal(await dialog.getByRole('button', { name: 'Submit application', exact: true }).count(), 0)
   await shot(page, 'production-application-submitted-' + width)
+  await dialog.getByRole('button', { name: 'Back', exact: true }).click()
+  await dialog.getByRole('heading', { name: 'Submitted details', exact: true }).waitFor()
+  assert.equal(await dialog.getByRole('button', { name: 'Submit application', exact: true }).count(), 0)
+  assert.equal(await dialog.getByRole('textbox').count(), 0, 'Submitted details stay read-only after Back')
   return applicationId
 }
 
