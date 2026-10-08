@@ -228,3 +228,4 @@ export * from './goals.js'
 export * from './goal-policy.js'
 
 export * from './ticket-comment-publication.js'
+export * from './managed-board-target.js'
