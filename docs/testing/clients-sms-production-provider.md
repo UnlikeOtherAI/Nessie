@@ -65,3 +65,5 @@ Callback intake requires an immutable allocation id for inbound events, includin
 delayed first deliveries, and the persisted send key for status callbacks. Static
 unscoped inbound callbacks are refused. Allocation routing configuration must
 establish that URL before readiness can become active.
+
+Initial Minis Turbo gate at11682b547: FAIL before test execution (unclosed provider configuration function). Dependency build closure passed; zero assertions or domain coverage. The source error is corrected in the subsequent checkpoint; rerun evidence is pending.
