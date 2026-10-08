@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 import type { NormalisedItem } from '@nessie/board-sources'
-import { createLinearBoardSourceAdapter } from '../../board-source-linear/src/adapter.js'
+import { createLinearAdapter } from '../../board-source-linear/src/adapter.js'
 import { bindTicketPublicationApproval } from '../src/ticket-publication-approval.js'
 import { discardTicketCommentPublication } from '../src/ticket-publication-cleanup.js'
 import { ticketPublicationHash } from '../src/ticket-publication-content.js'
@@ -47,7 +47,7 @@ const seedApproved = async () => {
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
   const calls: string[] = []
   const assetUrl = `https://uploads.linear.app/fixture/${randomUUID()}/login.png`
-  const adapter = { ...createLinearBoardSourceAdapter(), fetchItems: async () => [item],
+  const adapter = { ...createLinearAdapter({}), fetchItems: async () => [item],
     uploadAsset: async (_ctx: unknown, asset: { bytes: Uint8Array; beforeEffect?: () => Promise<void> }) => {
       await asset.beforeEffect?.()
       assert.deepEqual(Buffer.from(asset.bytes), png)
