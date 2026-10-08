@@ -279,11 +279,13 @@ export type AgentMemoryScope = z.infer<typeof AgentMemoryScopeSchema>
 
 export const AgentMemoryListQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).max(100_000).optional(),
+  store: z.enum(['local', 'remember']).default('remember'),
   query: z.string().max(2000).optional(),
   scope: AgentMemoryScopeSchema.default('personal'),
 }).strict()
 
 export const AgentMemoryItemSchema = z.object({
+  store: z.enum(['local', 'remember']).optional(),
   /** Learned by another agent of the team: readable here, changed through that agent. */
   otherAgent: z.boolean(),
   recordId: z.string(),
@@ -321,6 +323,9 @@ export const AgentMemorySourceSchema = z.object({
 export type AgentMemorySource = z.infer<typeof AgentMemorySourceSchema>
 
 export const AgentMemoryDetailSchema = z.object({
+  /** Linked service records retain reviewed draft correction semantics. */
+  correctionState: z.enum(['active', 'draft']).optional(),
+  store: z.enum(['local', 'remember']).optional(),
   canEdit: z.boolean(),
   canForget: z.boolean(),
   createdAt: z.string(),
@@ -344,6 +349,6 @@ export const AgentMemoryEditBodySchema = z.object({
 
 export const AgentMemoryEditResultSchema = z.object({
   revisionId: z.string().nullable(),
-  state: z.literal('draft'),
+  state: z.enum(['draft', 'active']),
 })
 export type AgentMemoryEditResult = z.infer<typeof AgentMemoryEditResultSchema>

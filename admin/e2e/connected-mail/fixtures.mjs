@@ -341,6 +341,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
   }
 
   return {
+    channel,
     calls,
     ids: { ...ids, gmailDraft: gmailDraftId, mailboxComposeCard: mailboxComposeCardId },
     unhandled,

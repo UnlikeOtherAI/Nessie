@@ -29,7 +29,7 @@ import { useIntentActionId } from './useIntentActionId'
  * the research starts or runs it streams where it stands (`ResearchProgress`).
  */
 
-const documentHref = (report: NonNullable<DeepWaterResearchRunView['report']>): string =>
+const documentHref = (report: { spaceId: string; pageId: string }): string =>
   `/knowledge-base?spaceId=${encodeURIComponent(report.spaceId)}&pageId=${encodeURIComponent(report.pageId)}`
 
 export const ResearchRunOutcome = ({
@@ -88,7 +88,7 @@ export const ResearchRunOutcome = ({
     case 'completed': {
       const sources = sourcesLabel(run.sourceCount)
       if (sources) lines.push(t('outcome.finishedWith', { sources }))
-      if (run.reportKind === 'summary') lines.push(t('outcome.summaryNote'))
+      if (run.reportKind === 'summary' && run.outputTier !== 'summary') lines.push(t('outcome.summaryNote'))
       if (run.truncated) lines.push(t('outcome.truncated', { report: reportNoun(run.reportKind) }))
       break
     }
@@ -104,10 +104,25 @@ export const ResearchRunOutcome = ({
 
   const blocked = run.delivery.state === 'blocked' && run.delivery.blockedReason
   const underway = (run.status === 'running' || run.status === 'starting') && !blocked
+  const summaryAction = run.summary ? (
+    <Link className="admin-button admin-button-secondary admin-button-compact min-h-11" to={documentHref(run.summary)}>
+      {t('outcome.openSummary')}
+    </Link>
+  ) : null
+  const summaryIsReport = run.summary && run.report?.pageId === run.summary.pageId
+    && run.report.spaceId === run.summary.spaceId
+  const reportAction = run.report && !summaryIsReport ? (
+    <Link className="admin-button admin-button-secondary admin-button-compact min-h-11" to={documentHref(run.report)}>
+      {t('outcome.openDocument', { report: reportNoun(run.reportKind) })}
+    </Link>
+  ) : null
   return (
     <div className="flex flex-col gap-2" data-testid="research-run-outcome">
       {actionsOnly ? null : lines.map((line) => <p className="text-sm text-[color:var(--tx2)]" key={line}>{line}</p>)}
-      {!actionsOnly && underway ? <ResearchProgress run={run} /> : null}
+      {!actionsOnly && (underway || run.stages) ? (
+        <ResearchProgress reportAction={reportAction} run={run} summaryAction={summaryAction} />
+      ) : null}
+      {summaryAction && (actionsOnly || !run.stages) ? <div>{summaryAction}</div> : null}
       {!actionsOnly && run.cancelFailure && run.viewer.canCancel ? (
         <ResearchCancelFailure message={cancelFailureCopy(run.cancelFailure.code)} />
       ) : null}
@@ -129,13 +144,7 @@ export const ResearchRunOutcome = ({
         </div>
       ) : null}
       {retryError ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{retryError}</p> : null}
-      {run.report && !actionsOnly ? (
-        <div>
-          <Link className="text-sm font-semibold text-[color:var(--accent)]" to={documentHref(run.report)}>
-            {t('outcome.openDocument', { report: reportNoun(run.reportKind) })}
-          </Link>
-        </div>
-      ) : null}
+      {reportAction && !run.stages && !actionsOnly ? <div>{reportAction}</div> : null}
       <ResearchArtifactActions run={run} />
       {run.status === 'failed' && ownPersonResearch && onStartAgain ? (
         <div>

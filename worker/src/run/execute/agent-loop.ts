@@ -274,7 +274,7 @@ export const runExecutionAgentLoop = async (
     }, async (boundedSignal, expiresBy) => {
       boundedSignal.throwIfAborted()
     if (toolName === CONTEXT_VIEW_TOOL) return { inputSummary: summarizeToolInput(args),
-      ...await workingContext.execute(args, toolCallId) }
+      ...await workingContext.execute(args, toolCallId, boundedSignal) }
     if (toolName === TOOL_CATALOG_NAME) {
       if (args.action === 'open' && args.capabilityId === 'local-computers'
         && typeof args.server === 'string') {

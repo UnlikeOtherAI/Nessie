@@ -20,7 +20,7 @@ import { DetailsGeneral } from './DetailsGeneral'
 import { DetailsNotifications } from './DetailsNotifications'
 import { DetailsAddPeople, DetailsPeople, canAddPeople } from './DetailsPeople'
 import { DetailsResponses } from './DetailsResponses'
-import { detailsSections, isRoom } from './details-sections'
+import { detailsPath, detailsSections, isRoom } from './details-sections'
 import { useDetailsSection } from './useDetailsSection'
 
 type ConversationDetailsProps = {
@@ -87,7 +87,7 @@ export const ConversationDetails = ({
       ? [{
           id: 'add-people',
           label: t('overhaul.addPeople'),
-          onSelect: () => void navigate(`/channels/${channel.id}/info/members/add${location.search}`),
+          onSelect: () => void navigate(`${detailsPath(channel.id, 'people', '', route?.threadId)}/add${location.search}`),
           primary: true,
           priority: 100,
         }]

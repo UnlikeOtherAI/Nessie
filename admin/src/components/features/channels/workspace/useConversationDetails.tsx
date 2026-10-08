@@ -77,14 +77,15 @@ export const useConversationDetails = ({
       threadId={threadId}
     />
   ) : null
-  const onDetailsRoute = isConversationDetailsRoute(getConversationRoute(location.pathname))
+  const route = getConversationRoute(location.pathname)
+  const onDetailsRoute = isConversationDetailsRoute(route)
 
   return {
     openDetails: () => {
-      if (activeChannel) void navigate(detailsPath(activeChannel.id, 'general', location.search))
+      if (activeChannel) void navigate(detailsPath(activeChannel.id, 'general', location.search, route?.threadId))
     },
     openMembers: () => {
-      if (activeChannel) void navigate(detailsPath(activeChannel.id, 'people', location.search))
+      if (activeChannel) void navigate(detailsPath(activeChannel.id, 'people', location.search, route?.threadId))
     },
     screen: phoneLayout && onDetailsRoute ? details : null,
     sheet: phoneLayout ? null : details,

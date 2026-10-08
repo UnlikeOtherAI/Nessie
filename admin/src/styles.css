@@ -5014,15 +5014,15 @@ button.reaction-pill-active:focus-visible {
   color: var(--tx3);
 }
 
-.todo-card-step[data-status='completed'] .todo-card-mark {
+.todo-card-mark[data-status='completed'] {
   color: var(--success);
 }
 
-.todo-card-step[data-status='failed'] .todo-card-mark {
+.todo-card-mark[data-status='failed'] {
   color: var(--danger);
 }
 
-.todo-card-step[data-status='running'] .todo-card-mark {
+.todo-card-mark[data-status='running'] {
   color: var(--accent);
 }
 
@@ -6229,6 +6229,26 @@ button.reaction-pill-active:focus-visible {
 .kb-prose pre code {
   padding: 0;
   background: transparent;
+}
+.kb-prose .tableWrapper {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.kb-prose table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.kb-prose td,
+.kb-prose th {
+  border: 1px solid var(--sep);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.kb-prose th {
+  background: var(--hover);
+  font-weight: 600;
 }
 .kb-prose hr {
   margin: 1rem 0;

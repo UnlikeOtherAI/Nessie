@@ -6,7 +6,7 @@ import { specialistTeamKeys } from '../specialist-teams/keys'
 import { outcomeJobKeys } from '../outcome-jobs/keys'
 import { agentCardKeys } from '../agent-cards/keys'
 import { appConnectionRequestKeys } from '../app-connection-requests/keys'
-import { agentTodoKeys } from '../agent-todos/keys'
+import { invalidateAgentTodo, invalidateAgentTodosForRun } from '../agent-todos/realtime'
 import { approvalKeys } from '../approvals/keys'
 import { channelKeys } from '../channels/keys'
 import { dashboardKeys } from '../dashboards/keys'
@@ -178,6 +178,7 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.event === 'run.updated') {
+      void invalidateAgentTodosForRun(queryClient, message.data.agentId, message.data.status)
       void queryClient.invalidateQueries({ queryKey: specialistTeamKeys.all })
       void queryClient.invalidateQueries({ queryKey: outcomeJobKeys.all })
       invalidateAgentCaches(message.data.agentId)
@@ -219,15 +220,7 @@ export const useAgentRealtime = (input: {
     if (message.event === 'agent.todo.updated') {
       // The event carries no title, step, or note. A to-do card can therefore
       // only repaint after its regular entitled API read succeeds.
-      void queryClient.invalidateQueries({
-        queryKey: agentTodoKeys.instances(message.data.agentId),
-      })
-      void queryClient.invalidateQueries({
-        queryKey: agentTodoKeys.items(message.data.agentId),
-      })
-      void queryClient.invalidateQueries({
-        queryKey: agentTodoKeys.card(message.data.todoId),
-      })
+      void invalidateAgentTodo(queryClient, message.data.agentId, message.data.todoId)
       return
     }
 

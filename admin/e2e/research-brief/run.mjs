@@ -19,7 +19,9 @@ import {
   walkResearchPages,
   walkStartAgain,
 } from './steps.mjs'
-import { walkAgentBriefSignIn, walkLostNewBrief, walkNotReadyNewBrief, walkOutdatedTeam } from './steps-recovery.mjs'
+import {
+  walkAgentBriefSignIn, walkLostNewBrief, walkLostSummaryStart, walkNotReadyNewBrief, walkOutdatedTeam,
+} from './steps-recovery.mjs'
 import { walkHeroCancelRefused, walkHeroCancelUnseen, walkReadinessUnread } from './steps-hero.mjs'
 import {
   walkCancelEndsReplying,
@@ -193,6 +195,9 @@ try {
   // 07b — the answer to opening a brief is lost after the brief was opened: the same key opens the same brief.
   const lostAnswer = await open(desktop, 'create=lost-once')
   await walkLostNewBrief(lostAnswer, snap)
+  const summaryStartQuery = 'at=' + encodeURIComponent('/channels/c?research=50000000-0000-4000-8000-000000000001')
+    + '&start=lost-once&preserveDraft=1'
+  await walkLostSummaryStart(await open(desktop, summaryStartQuery), snap)
   await lostAnswer.close()
   const reply = await open(desktop)
   await walkReplyThreadBrief(reply)
@@ -423,6 +428,7 @@ try {
   const phonePage = await open(phone, 'at=/channels/c?research=50000000-0000-4000-8000-000000000001')
   await phonePage.getByTestId('research-brief-workspace').waitFor()
   await snap(phonePage, '19-brief-phone.png')
+  await walkLostSummaryStart(await open(phone, summaryStartQuery), snap, 'phone')
   const cancelledPhone = await open(phone)
   await walkCancelEndsReplying(cancelledPhone, snap, 'phone')
   await cancelledPhone.close()

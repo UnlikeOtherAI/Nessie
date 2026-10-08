@@ -271,11 +271,11 @@
   "todo": {
     "unavailable": "I dettagli dell’attività non sono disponibili.",
     "loading": "Caricamento attività…",
-    "stepsFinished_one": "{{complete}}/{{count}} passaggio completato",
-    "stepsFinished_few": "{{complete}}/{{count}} passaggi completati",
-    "stepsFinished_many": "{{complete}}/{{count}} passaggi completati",
-    "stepsFinished_other": "{{complete}}/{{count}} passaggi completati",
-    "stepsFinished": "{{complete}}/{{count}} passaggi completati",
+    "stepsCompleted_one": "{{complete}}/{{count}} passaggio completato",
+    "stepsCompleted_few": "{{complete}}/{{count}} passaggi completati",
+    "stepsCompleted_many": "{{complete}}/{{count}} passaggi completati",
+    "stepsCompleted_other": "{{complete}}/{{count}} passaggi completati",
+    "stepsCompleted": "{{complete}}/{{count}} passaggi completati",
     "stepsLabel": "Passaggi di {{title}}",
     "moreStepsLabel": "Altri passaggi di {{title}}",
     "progressOf": "{{done}} di {{total}}",
@@ -650,7 +650,8 @@
         "oauth_invalid_client": "{{app}} non ha accettato questo ID client e questo segreto.",
         "oauth_redirect_mismatch": "L’URI di reindirizzamento nella tua app {{app}} non corrisponde. Copia lì quello qui sotto, poi riprova.",
         "oauth_access_denied": "La connessione è stata annullata in {{app}}.",
-        "oauth_no_organisation": "Non è stata scelta alcuna organizzazione in {{app}}."
+        "oauth_no_organisation": "Non è stata scelta alcuna organizzazione in {{app}}.",
+        "oauth_probe_failed": "L’accesso è stato completato, ma {{app}} non ha potuto verificare la connessione. Controlla la configurazione e le autorizzazioni dell’account presso il fornitore, poi riprova."
       }
     },
     "restrictedWithheld": "Questa risposta usa fonti a cui non hai accesso, quindi non viene mostrata.",

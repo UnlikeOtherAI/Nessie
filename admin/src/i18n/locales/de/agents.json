@@ -948,6 +948,11 @@
       "MEMORY_WRITE_DENIED": "Du kannst diese Erinnerung nicht ändern.",
       "MEMORY_UNCHANGED": "Es wurde nichts geändert.",
       "generic": "Etwas ist schiefgelaufen. Versuch es erneut."
-    }
+    },
+    "savedPreferences": "Gespeicherte Vorlieben",
+    "localAvailable": "Vorlieben, die dieser Agent auf Ihre Bitte speichert, bleiben auch bei ausgeschaltetem oder getrenntem Lerngedächtnis verfügbar.",
+    "savePreference": "Präferenz speichern",
+    "personalEditGuidance": "Ändern Sie, was sich der Agent für Sie merken soll. Die vorherige Version wird nicht mehr verwendet.",
+    "corrected": "Ihre gespeicherte Vorliebe wurde aktualisiert."
   }
 }
