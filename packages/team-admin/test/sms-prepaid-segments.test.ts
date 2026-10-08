@@ -16,5 +16,5 @@ test('prepaid counts extension escapes, emoji surrogate pairs and verified Smart
   assert.equal(smsOutboundSegments('😀'.repeat(36), false), 2)
   assert.equal(smsOutboundSegments('“'.repeat(160), true), 1)
   assert.equal(smsOutboundSegments('“'.repeat(160), false), 3)
-  assert.ok(smsOutboundSegments('😀'.repeat(1600), false) <= 48)
+  assert.equal(smsOutboundSegments('😀'.repeat(1600), false), 49)
 })
