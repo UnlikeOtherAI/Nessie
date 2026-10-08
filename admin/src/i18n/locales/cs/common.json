@@ -297,5 +297,11 @@
     "hide": "Skrýt nápovědu",
     "show": "Zobrazit nápovědu",
     "guide": "Přečíst celý průvodce"
+  },
+  "delegatedTicket": {
+    "identity": "{{name}} ★",
+    "formerMember": "Bývalý člen",
+    "explanation": "{{name}} delegoval(a) tuto práci. Agent a jeho konverzace zůstávají soukromé.",
+    "label": "{{name}} ★ (delegováno)"
   }
 }

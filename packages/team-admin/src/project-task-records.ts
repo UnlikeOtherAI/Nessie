@@ -47,6 +47,7 @@ export type ProjectTaskRecord = {
   assigneeUserId: string | null
   assigneeAgentId: string | null
   assigneeName: string | null
+  assigneeDelegated?: boolean
   ownerUserId: string | null
   ownerName: string | null
   createdByUserId: string | null

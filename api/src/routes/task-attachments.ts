@@ -6,8 +6,9 @@ import {
   TaskAttachmentListSchema,
   TaskAttachmentRecordSchema,
 } from '@nessie/schemas'
-import { projectOwningTeamId, publishTaskActivity } from '@nessie/team-admin'
+import { projectTicketAttachments, projectOwningTeamId, publishTaskActivity } from '@nessie/team-admin'
 
+import { ticketDisplayViewer } from '../services/ticket-display-viewer.js'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import {
   linkTaskAttachments,
@@ -26,6 +27,8 @@ import type { RouteDeps } from './types.js'
 export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, realtimeHub } = deps
   const gate = createTaskActivityGate(deps)
+  const display = (access: NonNullable<Awaited<ReturnType<typeof gate>>>) =>
+    ticketDisplayViewer(prisma, access.actorContext)
   // Content-free, on the ticket's project's team; a projectless ticket repaints no board.
   const announce = async (organizationId: string, taskId: string, projectId: string | null): Promise<void> => {
     const teamId = projectId ? await projectOwningTeamId(prisma, projectId) : null
@@ -41,7 +44,8 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
       sendTaskActivityError(reply, result)
       return reply
     }
-    return createApiResponse(TaskAttachmentListSchema.parse(result))
+    return createApiResponse(TaskAttachmentListSchema.parse({ attachments:
+      await projectTicketAttachments(prisma, result.attachments, display(access)) }))
   })
 
   app.post('/api/tasks/:taskId/attachments', async (request, reply) => {
@@ -58,7 +62,8 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
     if (result.attachments.length > 0) {
       await announce(access.actor.organizationId, taskId, result.projectId)
     }
-    return createApiResponse(TaskAttachmentListSchema.parse({ attachments: result.attachments }))
+    return createApiResponse(TaskAttachmentListSchema.parse({ attachments:
+      await projectTicketAttachments(prisma, result.attachments, display(access)) }))
   })
 
   app.delete('/api/tasks/:taskId/attachments/:attachmentId', async (request, reply) => {
@@ -78,6 +83,7 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
       return reply
     }
     await announce(access.actor.organizationId, taskId, result.projectId)
-    return createApiResponse(TaskAttachmentRecordSchema.parse(result.attachment))
+    return createApiResponse(TaskAttachmentRecordSchema.parse(
+      (await projectTicketAttachments(prisma, [result.attachment], display(access)))[0]))
   })
 }

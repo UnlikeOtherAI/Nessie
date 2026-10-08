@@ -155,3 +155,21 @@ test:ticket-source-work --filter=@nessie/team-admin
 `DATABASE_URL` and the deterministic CI encryption ring. It checks source
 assignment, polling, write-back refusals, provider removal, live access,
 transaction rollback and the existing execution authority/race contracts.
+
+### Private workers on shared tickets
+
+A reader who does not own a private worker sees its canonical UOA owner with
+`★` and a finite work status. Its accessible label and pressable localized
+explanation identify the delegation. Organization administrators have the
+same public view. Public records never contain the private agent id/name, work
+id, private home or thread, trigger/configuration, goals or reminder notes.
+Work-history and public comment/file-removal actors use the same owner
+attribution. Stored authorship and audit lineage remain the actual agent.
+Owners retain their detailed work view; shared agents retain their normal view.
+REST, MCP and worker ticket adapters use the same projection. The selected-team
+boundary also applies to historical private agent references. No attribution or signature
+is inserted into a provider comment body.
+
+The canonical UOA directory resolves names without profile persistence or stale
+fallback. The existing legacy identity migration boundary and the focused privacy
+verification are documented in [the delivery evidence](../evidence/2026-10-08-delegated-ticket-identity.md).

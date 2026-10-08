@@ -297,5 +297,11 @@
     "hide": "Hide help",
     "show": "Show help",
     "guide": "Read the full guide"
+  },
+  "delegatedTicket": {
+    "identity": "{{name}} ★",
+    "formerMember": "Former member",
+    "explanation": "{{name}} delegated this work. Their agent and its conversation stay private.",
+    "label": "{{name}} ★ (delegated)"
   }
 }

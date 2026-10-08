@@ -3,6 +3,7 @@ import {
   createTaskCommentWriteBackFromSource,
   deleteTaskComment,
   listTaskComments,
+  projectTicketComments,
   projectOwningTeamId,
   publishTaskActivity,
   updateTaskComment,
@@ -15,6 +16,7 @@ import { z } from 'zod'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId } from './access.js'
 import { agentTaskActorFor, resolveTicketMember, type TicketMember } from './ticket-member.js'
+import { ticketDisplayViewer } from './ticket-display.js'
 import {
   assertProjectWriteDestination,
   IdSchema,
@@ -117,7 +119,11 @@ const authorText = (author: TaskCommentAuthor): string => {
       return `person userId=${author.userId}`
     case 'agent':
       return `agent agentId=${author.agentId}`
-    default:
+    case 'delegated':
+      return `person userId=${author.owner.userId} (delegated)`
+    case 'unavailable':
+      return 'unavailable author'
+    case 'external':
       return `provider user "${author.displayName}" (${author.provider}, externalUserId=${author.externalUserId})`
   }
 }
@@ -148,7 +154,9 @@ export const runTicketCommentListTool = async (
     ...(args.limit ? { limit: args.limit } : {}),
   })
   if ('error' in listed) return refuse(listed)
-  const page = listed
+  const page = { ...listed, comments: await projectTicketComments(
+    context.prisma, listed.comments, ticketDisplayViewer(member),
+  ) }
   // Comments are project material: reading them into the run is a read of
   // the project, stamped exactly as ticket_read stamps it.
   recordProjectRead(context, member, ticket.projectId!)

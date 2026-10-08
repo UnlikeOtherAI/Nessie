@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
-import { catalogText } from './support/localization-assertions.js'
+import test, { before } from 'node:test'
+import { catalogText, initializeTestLocalization } from './support/localization-assertions.js'
 
 import {
   standingPolicyRefusalSentence,
@@ -22,6 +22,8 @@ import {
 // project sees"): a place in the queue and why, a machine gone offline,
 // machine access not set up, paused or ended, the hours and budget limits,
 // and a wake that ran without a machine. None of it names a machine.
+
+before(initializeTestLocalization)
 
 const record = (over: Partial<TicketWorkChipRecord>): TicketWorkChipRecord => ({
   agent: { id: 'a1111111-1111-4111-8111-111111111111' as never, name: 'CTO' },

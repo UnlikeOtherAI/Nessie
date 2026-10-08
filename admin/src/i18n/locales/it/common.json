@@ -297,5 +297,11 @@
     "hide": "Nascondi l’aiuto",
     "show": "Mostra l’aiuto",
     "guide": "Leggi la guida completa"
+  },
+  "delegatedTicket": {
+    "identity": "{{name}} ★",
+    "formerMember": "Ex membro",
+    "explanation": "{{name}} ha delegato questo lavoro. Il suo agente e la sua conversazione restano privati.",
+    "label": "{{name}} ★ (delegato)"
   }
 }

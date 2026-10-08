@@ -1,3 +1,4 @@
+import { ticketLinesFor } from './ticket-display.js'
 import {
   listAccessibleProjectIds,
   listAssignableProjectTaskUsers,
@@ -17,7 +18,6 @@ import {
   projectFor,
   recordProjectRead,
   result,
-  ticketLine,
 } from './ticket-context.js'
 import { postTicketListCard, presentedTicketListNote } from './ticket-list-card.js'
 
@@ -114,7 +114,7 @@ export const runTicketSearchTool = async (
     .map(([key, value]) => `${key}=${String(value)}`)
     .join(' ') || 'everything'
   const output = tickets.length
-    ? `Tickets (${tickets.length})\n${tickets.map(ticketLine).join('\n')}`
+    ? `Tickets (${tickets.length})\n${(await ticketLinesFor(context, member, tickets)).join('\n')}`
     : 'No tickets matched.'
   const completeOutput = page.meta.hasMore
     ? `${output}\n\nThe search needs a narrower query before it can finish.`

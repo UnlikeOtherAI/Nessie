@@ -1,3 +1,6 @@
+import { BackProbe } from './back-fixture'
+import { createFixtureComment, createFixtureComments } from './comments-fixture'
+import { applyDelegatedFixture } from './delegated-fixture'
 import { applyOverflowFixture } from './overflow-fixture'
 import { AgentDocumentFixture } from './document-fixture'
 import { createChecklistFixture } from './checklist-fixture'
@@ -7,15 +10,14 @@ import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/clien
 import { DndContext } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import type { TaskAttachmentRecord, TaskCommentRecord, TaskLabelRecord, TaskRecord } from '@nessie/schemas'
+import type { TaskAttachmentRecord, TaskLabelRecord, TaskRecord } from '@nessie/schemas'
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
 import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18n'
-import { LocalBackProvider, useLocalBackSnapshot } from '../../src/navigation/LocalBackContext'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
@@ -24,28 +26,12 @@ import { ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-wor
 import { taskTypeFixture } from './task-types'
 
 /**
- * The ticket dialog over a stubbed API (docs/plans/2026-09-21-ticket-comments-
- * attachments-labels/delivery.md §6.5).
- *
- * The real `TaskDialog`, `KanbanCard` and `BoardSettingsPage` render; only
- * the transport is fake, so what a screenshot shows is what a person gets. The
- * scenario is chosen with `?scenario=`: `details` (a Linear-mirrored ticket,
- * read & write, with every kind of comment and file, one of them removed),
- * `mirrored-readonly`, `viewer` (`viewerCanEdit: false`), `create`, `settings`
- * (Board → Settings → Labels), `types` (Board → Settings → Types), `type-field`
- * (the dialog's Type field, on a Bug: `task-types.ts`), `card` and `ticket` (the Create menu's Ticket:
- * no project given, so the dialog asks for project and board; `&keep=1`
- * reopens it with this device's storage, to prove the choice is remembered). `&work=` gives the ticket an agent's
- * work (`ticketWorkFor`): the chip in the dialog and the dot on the card, in
- * each state T1 can reach, T3's reminder and question, and T4's machine
- * states. Bytes (`/api/attachments/…`,
- * `/api/uploads`) and the session (`/api/auth/me`) are answered by the
- * runner's `page.route`, because they leave through `fetch`/XHR, not the
- * ApiClient.
- *
- * Labels belong to a board: the ticket's board (the project's default) has
- * seven, a second board has two of its own, and only the first seven may ever
- * reach the ticket's field.
+ * The real ticket dialog/card/settings render over a synthetic API transport.
+ * `scenario` selects editable/read-only/creation/settings/card/document flows;
+ * `work` selects worker states and `delegated=1` exercises the minimal public
+ * owner projection. Comments and files come from the shared scenario factories.
+ * Fetch-only session/upload bytes are intercepted by the browser runner.
+ * Labels/types/columns keep their own board, including the second-board fixtures.
  */
 
 const params = new URLSearchParams(location.search)
@@ -249,62 +235,22 @@ attachments = [
   }),
 ]
 
-const comment = (n: number, author: TaskCommentRecord['author'], body: string, extra: Partial<TaskCommentRecord> = {}) =>
-  ({
-    attachments: [],
-    author,
-    body,
-    createdAt: `2026-09-20T1${n}:00:00.000Z`,
-    editedAt: null,
-    external: null,
-    id: `60000000-0000-4000-8000-00000000000${n}`,
-    taskId: TASK,
-    updatedAt: T0,
-    viewerCanDelete: false,
-    viewerCanEdit: false,
-    ...extra,
-  }) as TaskCommentRecord
-
-let comments: TaskCommentRecord[] = [
-  comment(1, { displayName: 'Petr Linear', externalUserId: 'lin-user-1', kind: 'external', provider: 'linear' },
-    'Reproduced on staging. The cart API returns in 200 ms, so it is the render.', {
-      external: { externalId: 'c-1', provider: 'linear', sourceId: SOURCE, url: 'https://linear.app/acme/issue/ENG-142#comment-1' },
-    }),
-  comment(2, { kind: 'agent', agentId: AGENT },
-    'I profiled the checkout: `CartLine` re-renders **60×** per keystroke. Memoising it should fix most of it.'),
-  comment(3, { kind: 'user', userId: PERSON }, 'Thanks — I will take the memoisation.', {
-    editedAt: '2026-09-20T13:05:00.000Z',
-    external: mirrored ? { externalId: 'c-3', provider: 'linear', sourceId: SOURCE, url: null } : null,
-    viewerCanDelete: scenario !== 'viewer',
-    viewerCanEdit: scenario !== 'viewer',
-  }),
-]
-if (scenario === 'details') {
-  comments[2] = { ...comments[2]!, external: null }
-}
-if (scenario === 'viewer-back') {
-  // A comment that carries a picture, so the viewer can be opened from both of
-  // the dialog's owners of it: the Attachments list and a comment's files.
-  comments[1] = {
-    ...comments[1]!,
-    attachments: [attachment(COMMENT_IMAGE_ID, 'render-trace.png', 'image/png', {
-      commentId: comments[1]!.id, hasThumbnail: true, height: 180, sizeBytes: '65536',
-      thumbnailPath: `/api/attachments/${COMMENT_IMAGE_ID}/thumbnail`, width: 320,
-    })],
-  }
-}
+let comments = createFixtureComments({ taskId: TASK, sourceId: SOURCE, agentId: AGENT, userId: PERSON,
+  at: T0, imageId: COMMENT_IMAGE_ID, scenario, mirrored, attachment })
 
 // An agent's work on the ticket in the state `&work=` names (`ticket-work.ts`).
+const delegatedFixture = params.get('delegated') === '1' ? applyDelegatedFixture(task, comments, PERSON) : null
 const WORK_STATE = params.get('work')
 // A board editor's Cancel takes the reminder away, as the route does.
 let reminderCancelled = false
-const ticketWorkFor = (state: string | null) => ticketWorkForState(state, AGENT, { reminderCancelled })
-const cardWork = WORK_STATE && WORK_STATE !== 'skipped'
+const ticketWorkFor = (state: string | null) => delegatedFixture?.work
+  ?? ticketWorkForState(state, AGENT, { reminderCancelled })
+const cardWork = delegatedFixture?.card ?? (WORK_STATE && WORK_STATE !== 'skipped'
   ? (() => {
       const record = ticketWorkFor(WORK_STATE).records[0]!
       return { agentId: AGENT, agentName: 'Perf agent', stateReason: record.stateReason, status: record.status, taskId: TASK }
     })()
-  : null
+  : null)
 
 const calls: { body?: unknown; method: string; path: string }[] = []
 Object.assign(window, { taskDialogCalls: calls })
@@ -398,7 +344,7 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
       commentPostFailed = true
       throw new ApiClientError('Could not post the comment', 'INTERNAL', 500)
     }
-    const created = comment(9, { kind: 'user', userId: PERSON }, String(body?.body), {
+    const created = createFixtureComment(TASK, now(), 9, { kind: 'user', userId: PERSON }, String(body?.body), {
       createdAt: now(), viewerCanDelete: true, viewerCanEdit: true,
     })
     comments = [...comments, created]
@@ -457,31 +403,6 @@ const client = {
 } as unknown as ApiClient
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-
-/**
- * What the phone header Back does: read the one local Back registry and invoke
- * its active owner. Every overlay registers there with its kind's priority, so
- * the runner can ask who owns Back and press it without a shell around the
- * dialog.
- */
-const BackProbe = () => {
-  const snapshot = useLocalBackSnapshot()
-  const latest = useRef(snapshot)
-  latest.current = snapshot
-  useEffect(() => {
-    Object.assign(window, {
-      taskDialogBack: {
-        active: () => latest.current?.active?.id ?? null,
-        press: () => {
-          const owner = latest.current?.active
-          owner?.onBack()
-          return owner?.id ?? null
-        },
-      },
-    })
-  }, [])
-  return null
-}
 
 const Scenario = () => {
   if (scenario === 'documents') return <AgentDocumentFixture />
