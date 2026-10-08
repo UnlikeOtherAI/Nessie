@@ -474,7 +474,7 @@ export const runTicketTransitionTool = async (
     actorId: member.userId,
     ...ticketEventAuthorFor(context),
   })
-  if ('error' in changed) throwTicketTransitionError(changed, args.status)
+  if ('error' in changed) return throwTicketTransitionError(changed, args.status)
   return result(
     'ticket_transition',
     `ticketId=${args.ticketId} status=${args.status}`,
