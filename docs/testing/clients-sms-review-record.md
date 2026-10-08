@@ -1,7 +1,8 @@
 # Clients SMS Admin: review record
 
-This records the country-first UI review with an isolated HTTP mock and normal
-Admin routing. It is not live Twilio acceptance. The full acceptance contract is
+This records the country-first UI review with both an isolated HTTP mock and
+the actual API/provider-transport fixture. It is not live Twilio acceptance.
+The full acceptance contract is
 [the evaluation](clients-sms-ui-evaluation.md); sources and provider boundaries
 are in [the provider contract](clients-sms-provider-contract.md).
 
@@ -249,3 +250,20 @@ No live Twilio approval, purchase, release, international delivery or billing wa
 performed. UOA customer quotation/rating and destination admission remain absent;
 paid acquisition and outbound sending stay disabled. Generic hosted identity/QR
 and approval renewal remain unsupported rather than simulated in production.
+
+The final actual-API rerun at `10afb4456` passed all six groups, with zero browser
+errors and zero provider requests, after adding the full selected legal address
+to the review summary. Its evidence is in
+`C:/Users/ondre/.nessie/testing/sms-country-first/actual-api-final`. Both widths
+assert the address before submission and prove that Back after submission opens
+read-only details. The member view exposes its disabled automatic-reply setting.
+Opus reviewed all ten final screenshots and found no remaining blockers. The
+file label followed by the separate legal address was judged clear enough and
+retained; no new features or styling changes were added from that review.
+
+At that same revision, focused UI/runner ESLint, all seven locale catalogues,
+Markdown structure and navigation-surface checks passed; Admin typecheck passed
+all 11 tasks and the team-admin build passed all 16 tasks. The served fixture
+closed successfully through its stdin cleanup command, and the mock preview
+was restored on the same ports. Backend unit/database checks are recorded in
+the [production boundary ledger](clients-sms-production-provider.md).

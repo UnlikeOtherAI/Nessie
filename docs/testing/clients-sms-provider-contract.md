@@ -1,8 +1,10 @@
 # SMS Admin review: provider contract
 
 Checked against official Twilio documentation on 2026-10-08. This is the
-source ledger for the mock UI, not a claim that a live integration exists.
-Recheck each row when implementing the corresponding provider adapter.
+source ledger for the reviewed UI and implemented provider boundary. Adapter
+coverage and verification are recorded in the
+[production boundary](clients-sms-production-provider.md); neither ledger claims
+a live purchase, legal submission or SMS send.
 
 | UI step or setting | Verified provider behaviour | Source |
 | --- | --- | --- |
@@ -68,7 +70,8 @@ with SSH and open `http://localhost:<admin-port>/admin/phone-numbers`. The separ
 mock handoff is a simple page that may use the LAN URL for cross-device scanning.
 The preview enables `VITE_SMS_UI_REVIEW=1` only in development. The HTTP mock
 server binds loopback and never forwards any request to Twilio or a real API.
-Normal production builds omit the navigation entries and refuse the review pages.
+Normal production builds omit the review harness. The real Phone numbers routes
+and navigation use the server's configuration and permission gates.
 
 Run `pnpm --filter @nessie/admin test:e2e:clients-sms` against that preview.
 Run `pnpm --filter @nessie/admin test:e2e:clients-sms-providers` for the existing
@@ -81,8 +84,8 @@ downloaded browser. Screenshots and `results.json` go to
 The interface has all seven locale catalogues to satisfy the repository's
 translation gate. Country requirement labels in the mock provider responses
 remain English. Results and remaining journey coverage belong in
-[the evaluation](clients-sms-ui-evaluation.md). This is a UI review, not a
-production-ready Twilio integration.
+[the evaluation](clients-sms-ui-evaluation.md). Mock screenshots are UI evidence;
+the separate actual-API browser fixture proves the production route integration.
 
 New applications reuse only details actually saved on the business. The user
 supplies the representative phone, registration authority and classification;
@@ -101,8 +104,9 @@ sender-selection features cannot silently replace it.
 Routing callbacks are Nessie-managed and their readiness is shown read-only.
 Geo permissions and Advanced Opt-Out identify the required Console operation.
 Messaging registration is a separate readiness state, not inferred from bundle
-approval. Service membership is displayed; changing pools and account/subaccount
-topology awaits the provider adapter decision. No account balance is invented.
+approval. The backend establishes the selected number's service membership and
+resumable routing; arbitrary pool and account/subaccount administration remain
+outside this surface. No account balance is invented.
 
 Budgets/rate limits, consent storage, message redaction, document retention,
 provider funding and account restrictions need their real backend contracts

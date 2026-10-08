@@ -1,6 +1,9 @@
 # Clients SMS: implementation handoff
 
-Status: implementation authorised after the mock Admin interface review.
+Status: Admin and backend integrated; final verification and merge in progress.
+Live purchases and outbound sending await the verified UOA customer quotation,
+rating and destination-admission contract. Tariff administration and payment
+collection remain deferred by the user.
 
 The user explicitly requested Sol orchestration for the real implementation.
 The reviewed interface and its semantics are the starting point, not a separate
@@ -82,7 +85,8 @@ an absent contract is an explicit integration dependency, never a local fallback
 or an invented endpoint. Currency conversion must use UOA's established policy.
 
 For now the UI contains the individual-monthly-charge notice and sample final
-quotes. The user deferred tariff administration and payment collection; do not
+quotes in the isolated review harness; production displays final quotes only
+when its authority is configured. The user deferred tariff administration and payment collection; do not
 invent a new subscription/billing workflow. Implement verified provider price
 retrieval and the agreed internal final-quote calculation as part of the real
 adapter, with the final calculation owned by UOA, preserving decimal precision
