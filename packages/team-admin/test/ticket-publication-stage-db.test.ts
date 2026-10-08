@@ -10,7 +10,7 @@ import { prepareTicketCommentPublication } from '../src/ticket-publication-stage
 import { seedTicketPublication } from './ticket-publication-db-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aNWQAAAAASUVORK5CYII=', 'base64')
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMwTT3wHwAEhwJaH2s03gAAAABJRU5ErkJggg==', 'base64')
 const secret = 'ticket-publication-fixture-secret'
 
 dbTest('staging creates immutable accounted private copies; cleanup removes only unused copies', async t => {
