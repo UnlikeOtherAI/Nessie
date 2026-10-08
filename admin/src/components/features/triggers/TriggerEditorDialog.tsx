@@ -146,6 +146,7 @@ export const TriggerEditorDialog = ({
   )
 
   const isTicketTrigger = form.triggerType === 'ticket_changed'
+  const privateTicket = isTicketTrigger && selectedAgent?.visibility === 'private'
   const isDocumentTrigger = form.triggerType === 'document_changed'
   // The catalogue is an ordinary agent's (`EventTriggerFields`); where its
   // chosen event opens threads decides the channel field.
@@ -331,9 +332,9 @@ export const TriggerEditorDialog = ({
             agentChannels={agentChannels}
             {...(worksInProject
               ? {
-                  channelEmptyLabel: t('meta.addAgentToPublicChannel'),
+                  channelEmptyLabel: t(privateTicket ? 'meta.privateHomeUnavailable' : 'meta.addAgentToPublicChannel'),
                   channelError: fieldErrors.targetChannelId,
-                  channelHint: catalogueEvent
+                  channelHint: privateTicket ? t('meta.privateTicketHomeHint') : catalogueEvent
                     ? t('meta.internalEventChannelHint', { subject: internalEventSubject(catalogueEvent) })
                     : isDocumentTrigger ? t('meta.documentChannelHint') : t('meta.ticketChannelHint'),
                 }
@@ -386,6 +387,7 @@ export const TriggerEditorDialog = ({
             <TicketTriggerFields
               errors={fieldErrors}
               form={form}
+              privateHome={privateTicket}
               projectId={targetChannel?.projectId ?? null}
               setForm={setForm}
             />

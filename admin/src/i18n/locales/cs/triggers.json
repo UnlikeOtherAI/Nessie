@@ -289,7 +289,9 @@
     "addAgentToPublicChannel": "Nejprve přidejte agenta do veřejného projektového kanálu",
     "documentChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: agent zde kontroluje každou změnu ve vlákně, takže každý, kdo může číst kanál, musí mít přístup i ke sledovaným dokumentům.",
     "ticketChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: každý úkol tu dostane vlastní pracovní vlákno a každý, kdo může číst úkol, jej musí také umět otevřít.",
-    "internalEventChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: agent zde otevře vlákno pro každý {{subject}} a každý, kdo může číst kanál, jej může otevřít."
+    "internalEventChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: agent zde otevře vlákno pro každý {{subject}} a každý, kdo může číst kanál, jej může otevřít.",
+    "privateHomeUnavailable": "Soukromý domov agenta není dostupný",
+    "privateTicketHomeHint": "Práce probíhá ve vašem soukromém domově agenta. Čtenáři úkolu vidí delegovaný postup, nikoli tuto konverzaci."
   },
   "errors": {
     "nameRequired": "Název triggeru je povinný.",
@@ -758,7 +760,10 @@
     },
     "onAssignment": "Začít po přiřazení úkolu tomuto agentovi",
     "typesTitle": "Typy úkolů",
-    "typesHint": "Bez výběru platí pro všechny typy úkolů."
+    "typesHint": "Bez výběru platí pro všechny typy úkolů.",
+    "workProject": "Projekt práce",
+    "chooseWorkProject": "Vyberte projekt práce",
+    "privateAssignmentHint": "Práce začne, až člověk tohoto agenta výslovně přiřadí k úkolu."
   },
   "document": {
     "space": "Prostor",
