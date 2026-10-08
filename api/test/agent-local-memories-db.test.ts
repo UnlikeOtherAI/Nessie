@@ -7,7 +7,7 @@ import { Pool } from 'pg'
 import { computeFingerprint } from '@nessie/memory'
 import { isAgentAccessibleToActor } from '@nessie/runtime'
 import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
-import { cleanLocalMemory, seedLocalMemory, type LocalMemoryFixture } from '../../packages/runtime/test/explicit-personal-thought-fixture.js'
+import { cleanLocalMemory, seedLocalMemory, seedOtherAgentPreferences, type LocalMemoryFixture } from '../../packages/runtime/test/explicit-personal-thought-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const fixture = async (body: (f: LocalMemoryFixture, deps: {
@@ -115,4 +115,17 @@ dbTest('untraceable source and another saving agent never become reviewable thro
   await d.prisma.thought.update({ where: { id: thought.id }, data: { metadata: { ...metadata, source_run_id: otherRun.id } } })
   assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
   assert.equal((await d.call('POST', `/local.${thought.id}/forget`)).statusCode, 404)
+}))
+
+dbTest('saving agent is selected before pagination despite thirty newer personal records from another agent', () => fixture(async (f, d) => {
+  const own = []
+  for (let index = 0; index < 5; index++) own.push(await f.save(`This agent preference ${index}`))
+  const foreign = await seedOtherAgentPreferences(d.prisma, f)
+  const list = await d.call('GET', '?store=local')
+  assert.equal(list.statusCode, 200, list.body)
+  assert.deepEqual(new Set(list.json().data.records.map((row: { revisionId: string }) => row.revisionId)),
+    new Set(own.map(row => `local.${row.id}`)))
+  assert.equal(list.json().data.nextOffset, null)
+  assert.deepEqual((await d.call('GET', '?store=local&query=Other')).json().data.records, [])
+  assert.equal((await d.call('GET', `/local.${foreign[0]!.id}`)).statusCode, 404)
 }))

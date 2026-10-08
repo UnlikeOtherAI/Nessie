@@ -376,3 +376,9 @@ A linked local ID can finish a prior failed remote Forget through its exact
 forgotten tombstone under the same current source authority. It cannot reopen,
 edit or recall that tombstone. The materialised service record must name that
 exact original Thought; local retirement alone never confirms remote erasure.
+
+Candidate pagination for explicit personal records joins the original `source_run_id`
+to its actual saving agent before the 25-row limit/offset. The saving agent is not
+copied into a trusted metadata field. Review and keyed recall share this bounded
+selection and revalidate every loaded record's current original source authority;
+newer same-person records saved by other agents cannot hide this agent's records.

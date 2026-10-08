@@ -1,5 +1,5 @@
 import { channelInTeamWhere } from '@nessie/db'
-import { personalThoughtWhere, resolveExplicitPersonalThoughtAuthority, originalHumanAuthorId,
+import { findExplicitPersonalThoughtCandidates, resolveExplicitPersonalThoughtAuthority, originalHumanAuthorId,
   type LiveEntitlements } from '@nessie/runtime'
 import { resolveAccessibleScopes, type SearchResult, type ThoughtDisclosureLineage } from '@nessie/memory'
 import { privateAgentHomeKey, sharedAgentDmKey, type RunExecuteJobPayload } from '@nessie/schemas'
@@ -48,8 +48,7 @@ export const recallExplicitPersonalPreferences = async (deps: RecallDeps, contex
   if (!home) return { memories: [], lineages: [], basis: [] }
   const scopes = await resolveAccessibleScopes({ ...home, entitlements, mode: 'personal_assistant' }, deps.searchConfig.pool)
   const scope = { ...home, readableScopeKeys: new Set(scopes.audienceTypes.map((type, i) => `${type}:${scopes.audienceIds[i]}`)) }
-  const rows = await deps.prisma.thought.findMany({ where: { ...personalThoughtWhere(scope), memoryCategory: 'preference' },
-    include: { disclosureSources: true }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 25 })
+  const rows = await findExplicitPersonalThoughtCandidates(deps.prisma, scope)
   const memories: SearchResult[] = []
   const lineages: ThoughtDisclosureLineage[] = []
   const basis: Array<{ scopeType: string; scopeId: string }> = []

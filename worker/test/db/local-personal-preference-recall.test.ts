@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
-import { cleanLocalMemory, seedLocalMemory, type LocalMemoryFixture } from '../../../packages/runtime/test/explicit-personal-thought-fixture.js'
+import { cleanLocalMemory, seedLocalMemory, seedOtherAgentPreferences, type LocalMemoryFixture } from '../../../packages/runtime/test/explicit-personal-thought-fixture.js'
 import { changeLocalMemory } from '../../../api/src/services/agent-local-memories.js'
 import { estimateMessagesTokens } from '../../src/run/context-management.js'
 import { buildMemoryContext, recallMemories } from '../../src/run/execute/memory.js'
@@ -114,4 +114,13 @@ dbTest('unknown original authority and suppressed explicit preferences add no ke
   await prisma.thought.update({ where: { id: thought.id }, data: { metadata: { ...metadata, suppressed: true } } })
   assert.deepEqual((await recall(f, prisma, pool)).memories, [])
   assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: thought.id } }), 0)
+}))
+
+dbTest("thirty newer other-agent personal saves cannot starve this agent's five keyed preferences", () => fixture(async (f, prisma, pool) => {
+  const own = []
+  for (let index = 0; index < 5; index++) own.push(await f.save(`This agent preference ${index}`))
+  const foreign = await seedOtherAgentPreferences(prisma, f)
+  const result = await recall(f, prisma, pool)
+  assert.deepEqual(new Set(result.memories.map(row => row.id)), new Set(own.map(row => row.id)))
+  assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: { in: foreign.map(row => row.id) } } }), 0)
 }))
