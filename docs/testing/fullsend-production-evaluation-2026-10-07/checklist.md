@@ -410,7 +410,9 @@ paid DeepWater job is authorized by this receipt.
 - [x] Fix DeepWater rejecting same-team assistant homes; 30 database regressions and live PA brief creation verified.
 - [x] Remove stale planner activity after cancellation; desktop/phone browser suite passed; deployed.
 - [x] Retest the corrected DeepWater doorway; record the remaining terminal-delivery delay separately.
-- [ ] Resolve the DeepWater terminal-delivery delay (deferred).
+- [ ] Verify terminal brief-action delivery after deployment; the canonical
+  immediate-delivery path has passed local database and rendered-flow checks.
+  A second paid DeepWater job is not part of this acceptance run.
 - [x] Correct the DeepSeek request bound without billing bypass; main calls
   and an agent-generated form now execute. Subsequent-turn compatibility is
   a separate outstanding repair.
@@ -421,6 +423,13 @@ paid DeepWater job is authorized by this receipt.
 - [x] Merge initial fixes only after required checks pass; verify deployed Nessie d9d8060e and Ledger 2ee4e08 separately.
 - [ ] Repeat affected cases in fresh production conversations after deployment.
 - [ ] Preserve evidence, remove completed worktrees/branches safely, report limitations.
+
+Cleanup progress on 8 October: 13 clean, completed FullSend worktrees whose
+tips were already ancestors of `main` were removed, along with 12 matching
+remote branches (one remote branch was already absent). The cleanup first
+checked tracked, untracked and ignored files and excluded every worktree with
+local evidence. Current release worktrees, unintegrated branch tips and
+unarchived evidence remain preserved; the overall cleanup box stays open.
 
 ### Parallel follow-up repairs
 

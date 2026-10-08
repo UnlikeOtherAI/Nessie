@@ -138,6 +138,23 @@ retain the observed failure and correct persisted facts separately.
 
 ## Actual model audit
 
+The bounded refresh at 12:57 UTC on 8 October found 507 FullSend receipts
+whose actual wire model is `deepseek-v4-flash`, including 44 follow-up-review
+and two utility calls. No V4 Pro wire request was recorded. These are physical
+receipts, not 507 independent completed user jobs. The 62 Muse Spark rows
+attributed to system components are avatar prompts (6), home suggestions (18)
+and conversation titles (38); they must not be misclassified as researcher
+model fallback merely because they carry an agent id. Agent Designer's own
+Muse Spark calls and the separate Maxis Gemma trial also exist in this team.
+The earlier narrower snapshot below is retained with its original count.
+
+The same team/date-window cost inspection found null provider-cost amounts
+throughout and only partial estimated costs in Nessie's ledger rows. It does
+not establish the evaluation's total billed cost: other FullSend activity is
+present, and authoritative Ledger settlement plus failed-attempt and learning
+overhead reconciliation is still required. Do not report these estimates as
+a paid invoice or close the total-cost acceptance box from this snapshot.
+
 Bounded production receipts since 7 October contain 345 FullSend V4 Flash
 request records: 295 main records labelled V4 Flash, 32 main records labelled
 `deepseek-flash` whose wire request was V4 Flash, and 18 worker records with
