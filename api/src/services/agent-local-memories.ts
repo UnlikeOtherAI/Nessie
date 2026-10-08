@@ -57,7 +57,9 @@ export const listLocalMemories = async (deps: AgentMemoriesDeps, actor: Authoriz
   const offset = input.offset ?? 0
   const rows = await findExplicitPersonalThoughtCandidates(deps.prisma, scope, { offset, query: input.query })
   const records: AgentMemoryItem[] = []
-  for (const row of rows) if (await resolveExplicitPersonalThoughtAuthority(deps.prisma, scope, row)) records.push(itemOf(row))
+  for (const row of rows) {
+    if (await resolveExplicitPersonalThoughtAuthority(deps.prisma, scope, row)) records.push(itemOf(row))
+  }
   return { card: null, nextOffset: rows.length === 25 ? offset + 25 : null, records, retrieval: 'list', scope: input.scope }
 }
 
