@@ -1,9 +1,10 @@
+import { fenceSmsApplicationNumbers } from './sms-regulatory-callback.js'
 import { z } from 'zod'
 import { SmsCountryCode } from './sms-provider-request.js'
 import { SmsDomainError, ownSmsApplication, requireSmsAdmin, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { smsRegulations, smsReadBundle } from './sms-provider-regulatory.js'
-import { smsRegulatoryRequirements } from './sms-regulatory-requirements.js'
+import { smsRegulatoryRequirements, smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
 
 const Create = z.object({ country: SmsCountryCode, businessId: z.string().uuid().nullable(),
   business: z.record(z.string()).optional(), newBusiness: z.literal(true).optional() }).strict()
@@ -29,14 +30,17 @@ export const createSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
     if (prior) return prior
     const application = await tx.smsApplication.create({ data: { businessId: business.id, country: input.country,
       regulationSid: regulation?.sid ?? null, requirements: regulation?.requirements ?? {},
-      fields: {}, issues: [], status: mapped ? 'draft' : 'approved', checkedAt: new Date(),
+      fields: Object.fromEntries(Object.entries(z.record(z.string()).parse(business.details))
+        .filter(([key]) => mapped?.requirements.some((field) => field.type !== 'document' && field.key === key))),
+      issues: [], status: mapped ? 'draft' : 'approved', checkedAt: new Date(),
     } })
     await smsAudit(tx, actor, 'application.create', application.id)
     return application
   })
 }
 const Save = z.object({ applicationId: z.string().uuid(), revision: z.number().int().nonnegative(),
-  fields: z.record(z.string().max(2000)), documentIds: z.array(z.string().uuid()).max(30) }).strict()
+  fields: z.record(z.string().max(2000)), documentIds: z.array(z.string().uuid()).max(30),
+  contactEmail: z.string().email().nullable().optional() }).strict()
 export const saveSmsApplicationDraft = async (
   deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Save>, validateFields = false,
 ) => {
@@ -54,6 +58,13 @@ export const saveSmsApplicationDraft = async (
     if (validateFields && fields.some((field) => field.required && !input.fields[field.key]?.trim())) {
       throw new SmsDomainError('APPLICATION_FIELDS_REQUIRED', 400)
     }
+    if (validateFields) {
+      const documents = await deps.prisma.smsDocument.findMany({ where: { id: { in: input.documentIds },
+        businessId: observed.businessId, status: 'ready' } })
+      if (smsValidateApplicationEvidence(regulation, input.fields, documents).length) {
+        throw new SmsDomainError('APPLICATION_EVIDENCE_REQUIRED', 400)
+      }
+    }
   }
   return deps.prisma.$transaction(async (tx) => {
     await requireSmsAdmin(tx, actor)
@@ -61,12 +72,15 @@ export const saveSmsApplicationDraft = async (
     const application = await ownSmsApplication(tx, actor, input.applicationId)
     if (application.revision !== input.revision) throw new SmsDomainError('REVISION_CHANGED')
     if (!['draft', 'rejected'].includes(application.status)) throw new SmsDomainError('APPLICATION_READ_ONLY')
+    if (await tx.smsOperation.count({ where: { applicationId: application.id, kind: 'submission',
+      state: { in: ['pending', 'dispatching', 'uncertain'] } } })) throw new SmsDomainError('SUBMISSION_PENDING')
     const docs = await tx.smsDocument.findMany({ where: { id: { in: input.documentIds },
       businessId: application.businessId,
       status: 'ready' }, select: { id: true } })
     if (docs.length !== new Set(input.documentIds).size) throw new SmsDomainError('DOCUMENT_UNAVAILABLE')
     const updated = await tx.smsApplication.update({ where: { id: application.id }, data: {
       fields: input.fields, documentIds: [...new Set(input.documentIds)], revision: { increment: 1 },
+      ...(input.contactEmail !== undefined ? { contactEmail: input.contactEmail } : {}),
     } })
     if (validateFields) await tx.smsBusiness.update({ where: { id: application.businessId }, data: {
       details: input.fields, revision: { increment: 1 },
@@ -86,7 +100,7 @@ export const refreshSmsApplicationStatus = async (deps: SmsDomainDeps, actor: Sm
     throw new SmsDomainError('APPLICATION_PROVIDER_MISMATCH')
   }
   const expired = bundle.valid_until && new Date(bundle.valid_until) <= (deps.now?.() ?? new Date())
-  return deps.prisma.$transaction(async (tx) => {
+  const updated = await deps.prisma.$transaction(async (tx) => {
     await requireSmsAdmin(tx, actor)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-application:${id}`}))`
     const current = await ownSmsApplication(tx, actor, id)
@@ -99,4 +113,6 @@ export const refreshSmsApplicationStatus = async (deps: SmsDomainDeps, actor: Sm
       checkedAt: new Date(), revision: { increment: 1 },
     } })
   })
+  if (updated.status !== 'approved') await fenceSmsApplicationNumbers(deps, id)
+  return updated
 }

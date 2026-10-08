@@ -10,8 +10,8 @@ import { smsReadAddress } from './sms-provider-addresses.js'
 
 const Input = z.object({
   applicationId: z.string().uuid(), revision: z.number().int().nonnegative(), name: z.string().trim().min(1).max(200),
-  kind: z.string().min(1).max(100), contentType: z.enum(['application/pdf', 'image/jpeg', 'image/png']),
-  contentBase64: z.string().min(1).max(7000000),
+  kind: z.string().min(1).max(100), contentType: z.enum(['application/pdf', 'image/jpeg', 'image/png']).optional(),
+  contentBase64: z.string().min(1).max(7000000).optional(),
   attributes: z.record(z.union([z.string().max(2000), z.array(z.string().uuid()).max(10)])),
 }).strict()
 
@@ -52,15 +52,19 @@ export const uploadSmsApplicationDocument = async (
     }
     attributes[key] = sids
   }
-  const bytes = Buffer.from(input.contentBase64, 'base64')
-  if (!bytes.length || bytes.length > 5000000 || bytes.toString('base64') !== input.contentBase64) {
+  if ((input.contentType === undefined) !== (input.contentBase64 === undefined)) {
+    throw new SmsDomainError('DOCUMENT_BYTES_INVALID')
+  }
+  const bytes = Buffer.from(input.contentBase64 ?? '', 'base64')
+  if (input.contentBase64 !== undefined && (!bytes.length || bytes.length > 5000000
+    || bytes.toString('base64') !== input.contentBase64)) {
     throw new SmsDomainError('DOCUMENT_BYTES_INVALID')
   }
   const attribution = { organizationId: actor.organizationId, actorId: actor.userId, userId: actor.userId }
-  const stored = await files.store({ organizationId: actor.organizationId, uploaderId: null,
+  const stored = input.contentType ? await files.store({ organizationId: actor.organizationId, uploaderId: null,
     filename: input.name, mime: input.contentType, body: Readable.from(bytes), attribution,
     admit: async () => { await requireSmsAdmin(deps.prisma, actor) },
-  })
+  }) : null
   try {
     return await deps.prisma.$transaction(async (tx) => {
       await requireSmsAdmin(tx, actor)
@@ -68,10 +72,13 @@ export const uploadSmsApplicationDocument = async (
       const current = await ownSmsApplication(tx, actor, application.id)
       if (current.revision !== input.revision) throw new SmsDomainError('REVISION_CHANGED')
       if (!['draft', 'rejected'].includes(current.status)) throw new SmsDomainError('APPLICATION_READ_ONLY')
+      if (await tx.smsOperation.count({ where: { applicationId: current.id, kind: 'submission',
+        state: { in: ['pending', 'dispatching', 'uncertain'] } } })) throw new SmsDomainError('SUBMISSION_PENDING')
       const document = await tx.smsDocument.create({ data: {
-        businessId: current.businessId, kind: input.kind, name: input.name, contentType: input.contentType,
-        byteSize: stored.bytesWritten, digest: createHash('sha256').update(bytes).digest('hex'),
-        attachmentId: stored.attachment.id, attributes,
+        businessId: current.businessId, kind: input.kind, name: input.name,
+        contentType: input.contentType ?? 'application/octet-stream',
+        byteSize: stored?.bytesWritten ?? 0, digest: createHash('sha256').update(bytes).digest('hex'),
+        attachmentId: stored?.attachment.id ?? null, attributes,
       } })
       await tx.smsApplication.update({ where: { id: current.id }, data: {
         documentIds: [...new Set([...current.documentIds, document.id])], revision: { increment: 1 },
@@ -80,7 +87,7 @@ export const uploadSmsApplicationDocument = async (
       return { id: document.id }
     })
   } catch (error) {
-    await files.delete(stored.attachment.id, actor.organizationId, attribution)
+    if (stored) await files.delete(stored.attachment.id, actor.organizationId, attribution)
     throw error
   }
 }

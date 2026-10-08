@@ -3,6 +3,7 @@ import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { SmsDirectorySchema, SmsInventorySchema, SmsStatusSchema } from '@nessie/schemas'
 import { createSmsApiFixture } from './sms-api-fixture.js'
+import { lockSmsNumber } from '@nessie/team-admin'
 
 test('real auth and SMS routes expose provider management while UOA quotes are unavailable', { timeout: 60000 }, async () => {
   const fixture = await createSmsApiFixture()
@@ -52,12 +53,32 @@ test('new business starts a legal draft; partial draft differs from validated co
     const invalid = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/save`, headers,
       payload: { revision: 1, fields: { business_name: '' }, documentIds: [] } })
     assert.equal(invalid.statusCode, 400, invalid.body)
+    const address = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/addresses`, headers,
+      payload: { idempotencyKey: randomUUID(), customerName: 'Legal example', street: '1 Example Street',
+        city: 'London', region: 'London', postalCode: 'SW1A 1AA', country: 'GB' } })
+    assert.equal(address.statusCode, 200, address.body)
+    const document = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/documents`, headers,
+      payload: { revision: 1, name: 'Registered address', kind: 'address',
+        attributes: { address_sids: [address.json().data.id] } } })
+    assert.equal(document.statusCode, 200, document.body)
     const valid = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/save`, headers,
-      payload: { revision: 1, fields: { business_name: 'Legal example' }, documentIds: [] } })
+      payload: { revision: 2, fields: { business_name: 'Legal example' }, documentIds: [document.json().data.id] } })
     assert.equal(valid.statusCode, 200, valid.body)
     const application = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id },
       include: { business: true } })
     assert.deepEqual(application.business.details, { business_name: 'Legal example' })
+    fixture.transport.controls.loseNext = 'end-user'
+    const submit = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/submit`, headers,
+      payload: { revision: 3, idempotencyKey: randomUUID(), contactEmail: 'legal@example.test' } })
+    assert.equal(submit.statusCode, 200, submit.body)
+    assert.equal(submit.json().data.state, 'uncertain')
+    const recovered = await fixture.app.inject({ method: 'POST',
+      url: `/api/sms/operations/${submit.json().data.operationId}/reconcile`, headers })
+    assert.equal(recovered.statusCode, 200, recovered.body)
+    assert.equal(recovered.json().data.state, 'succeeded')
+    assert.equal(fixture.transport.requests.filter((row) => row.method === 'POST'
+      && row.path.endsWith('/EndUsers')).length, 1, 'Lost response must not create another legal end user')
+    assert.equal((await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })).status, 'pending')
   } finally { await fixture.close() }
 })
 
@@ -87,4 +108,44 @@ test('real webhook validates exact URL and every original form field, refusing d
       headers: { ...headers, 'x-twilio-signature': sign(`http://untrusted.example.test${path}`) }, payload })
     assert.equal(forged.statusCode, 403)
   } finally { await fixture.close() }
+})
+
+test('overlapping responsible-agent replacements admit one revision and clear atomically',
+  { timeout: 60000 }, async () => {
+  const fixture = await createSmsApiFixture()
+  let release!: () => void, locked!: () => void
+  const finish = new Promise<void>((resolve) => { release = resolve })
+  const acquired = new Promise<void>((resolve) => { locked = resolve })
+  try {
+    const hold = fixture.prisma.$transaction(async (tx) => {
+      await lockSmsNumber(tx, fixture.number.id); locked(); await finish
+    }, { timeout: 20000 })
+    await acquired
+    const headers = { authorization: `Bearer ${fixture.ownerToken}`, origin: 'http://localhost:5455' }
+    const url = `/api/sms/teams/${fixture.team.id}/numbers/${fixture.number.id}`
+    const pending = fixture.agents.map((agent) => fixture.app.inject({ method: 'POST', url, headers,
+      payload: { revision: 0, agentId: agent.id, mode: 'on_request' } }))
+    const started = Date.now()
+    while (true) {
+      const waiting = await fixture.prisma.$queryRaw<{ count: bigint }[]>`
+        SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted
+        AND objid = (hashtext(${`sms-number:${fixture.number.id}`})::bigint & 4294967295)::oid`
+      if (Number(waiting[0]!.count) === 2) break
+      if (Date.now() - started > 10000) throw new Error('Both requests failed to reach number lock')
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+    release(); await hold
+    const results = await Promise.all(pending)
+    assert.deepEqual(results.map((row) => row.statusCode).sort(), [200, 409])
+    assert.equal(await fixture.prisma.commsEndpointAgentAccess.count({ where: {
+      endpointId: fixture.allocation.endpointId,
+    } }), 1)
+    const clear = await fixture.app.inject({ method: 'POST', url, headers,
+      payload: { revision: 1, agentId: null, mode: 'on_request' } })
+    assert.equal(clear.statusCode, 200, clear.body)
+    assert.equal(await fixture.prisma.commsEndpointAgentAccess.count({ where: {
+      endpointId: fixture.allocation.endpointId,
+    } }), 0)
+    assert.equal((await fixture.prisma.smsNumber.findUniqueOrThrow({ where: { id: fixture.number.id } })).revision, 2)
+  } finally { release(); await fixture.close() }
 })

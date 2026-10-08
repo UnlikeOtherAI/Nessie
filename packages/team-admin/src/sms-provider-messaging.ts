@@ -41,7 +41,7 @@ export const smsReadInboundCreation = async (context: SmsProviderContext, input:
   return new Date(value.date_created)
 }
 
-/** One service per number prevents a setting silently affecting unrelated senders. */
+/** New services start with one number; check current membership before later settings mutations. */
 export const smsCreateMessagingService = async (context: SmsProviderContext, input: {
   name: string; inboundUrl: string; statusCallback: string
 }): Promise<string> => {
@@ -106,4 +106,15 @@ export const smsReadMessagingService = async (context: SmsProviderContext, sid: 
   if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError(
     'RECEIPT_MISMATCH')
   return result
+}
+
+export const smsListServiceNumbers = async (context: SmsProviderContext, serviceSid: string) => {
+  const result = z.object({ phone_numbers: z.array(z.object({ sid: smsSid('PN'), service_sid: smsSid('MG'),
+    account_sid: smsSid('AC'), phone_number: SmsE164 })),
+    meta: z.object({ next_page_url: z.string().nullable() }) }).parse(await smsProviderRequest(context, 'messaging',
+    `/v1/Services/${smsSid('MG').parse(serviceSid)}/PhoneNumbers?PageSize=1000`))
+  if (result.meta.next_page_url) throw new SmsProviderError('SERVICE_NUMBERS_INCOMPLETE')
+  if (result.phone_numbers.some((row) => row.account_sid !== context.config.accountSid
+    || row.service_sid !== serviceSid)) throw new SmsProviderError('RECEIPT_MISMATCH')
+  return result.phone_numbers
 }
