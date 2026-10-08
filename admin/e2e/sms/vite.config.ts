@@ -11,6 +11,10 @@ export default defineConfig(() => {
     root: fileURLToPath(new URL('../..', import.meta.url)),
     cacheDir: '.vite-sms-preview',
     plugins: [react(), tailwindcss()],
+    optimizeDeps: { entries: ['e2e/sms/index.html'] },
+    resolve: { alias: Object.fromEntries(['schemas', 'client-core', 'screen-bar'].map((name) => [
+      `@nessie/${name}`, fileURLToPath(new URL(`../../../packages/${name}/src/index.ts`, import.meta.url)),
+    ])) },
     server: { host: '0.0.0.0', port: resolveAdminPort(), strictPort: true, watch: { usePolling: true } },
   }
 })
