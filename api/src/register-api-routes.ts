@@ -55,7 +55,7 @@ import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-
 import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
 import { resolveCommsSmsRuntime } from './routes/comms/sms-runtime.js'
-import { createUoaSmsRuntime } from './services/uoa-sms-runtime.js'
+import { createUoaSmsRuntime } from '@nessie/team-admin'
 import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'

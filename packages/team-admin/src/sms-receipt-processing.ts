@@ -1,5 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
+import { enqueueQueueJob } from '@nessie/db'
+import { SMS_INBOUND_FINANCIAL_TOPIC } from './sms-financial-recovery.js'
 import type { CommsAgentArrival } from './comms-meta-intake.js'
 import { settleSmsProviderStatus } from './sms-delivery-settlement.js'
 import { SmsInboundWebhook, SmsDeliveryWebhook } from './sms-provider-webhook.js'
@@ -71,6 +73,8 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
             endpointId, streamId: stream.id, conversationId, messageId: message.id })
         }
       }
+      await enqueueQueueJob(tx, { topic: SMS_INBOUND_FINANCIAL_TOPIC, payload: { receiptId: receipt.id },
+        idempotencyKey: `sms-inbound-financial:${receipt.id}`, maxAttempts: 24 })
     } else {
       const event = SmsDeliveryWebhook.parse(receipt.fields)
       const fields = z.object({ nessieSendKey: z.string().uuid() }).parse(receipt.fields)
