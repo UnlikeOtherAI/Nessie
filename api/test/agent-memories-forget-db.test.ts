@@ -441,6 +441,7 @@ const linkedPersonal = async (prisma: PrismaClient, pool: Pool, f: Fixture, stub
 
 dbTest('linked local Forget finishes a remote outage through its tombstone, never through foreign or revoked authority', async () => {
   await withMemories(async ({ app, f, forget, outage, pool, prisma, stub }) => {
+    await prisma.channel.update({ where: { id: f.a.room.id }, data: { visibility: 'private' } })
     const { thought, memory } = await linkedPersonal(prisma, pool, f, stub)
     const localId = `local.${thought.id}`
     outage.forget = true

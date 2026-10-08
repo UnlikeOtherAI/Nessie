@@ -67,8 +67,7 @@ dbTest('both-entitled sibling team, other requester and revoked original source 
   for (const [team, user] of [[f.b.id, f.user.id], [f.a.id, f.other.id]]) {
     d.select(team, user)
     const listed = await d.call('GET', '?store=local')
-    if (team === f.b.id) assert.equal(listed.statusCode, 404, 'canonical Agent access rejects a sibling-team agent')
-    else assert.deepEqual(listed.json().data.records, [])
+    assert.equal(listed.statusCode, 404, 'canonical Agent access rejects sibling-team and foreign private-home callers')
     assert.equal((await d.call('GET', `/${id}`)).statusCode, 404)
     assert.equal((await d.call('POST', `/${id}/revisions`, { markdown: 'foreign', requestId: randomUUID() })).statusCode, 404)
     assert.equal((await d.call('POST', `/${id}/forget`)).statusCode, 404)
