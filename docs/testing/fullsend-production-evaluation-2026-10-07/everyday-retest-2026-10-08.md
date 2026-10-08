@@ -183,8 +183,16 @@ Nessie request `2d8e7805-7fa9-45bc-963e-1041fa4be311` remains failed with
 `CONNECTION_FAILED`, instance `1f3bfedf-e6a5-480f-9526-a1a0bb2fb95f`, last
 updated at 09:55:32 UTC. No corresponding OAuth state row remained at inspection;
 that alone cannot distinguish a missing state from a consumed callback.
-Provider transaction storage and callback routing remain under investigation.
-No CRM record read or write was verified. Evidence is
+Subsequent bounded inspection resolves the Nessie-side sequence: callbacks at
+09:51:23 and 09:55:30 carried code/state, and successful token exchanges created
+encrypted secret records at 09:51:24.414 and 09:55:30.871. The second stored
+credential is the instance's current credential. Its post-authentication MCP
+probe then returned the safe provider error: `MCP error -32600: A HubSpot account
+is required. Sign in with HubSpot to connect Data Parrot MCP.` No credential
+contents were inspected or retained. Nessie's current failure is therefore a
+missing provider-side HubSpot prerequisite, not an expired Nessie OAuth state.
+The separate provider popup error remains unexplained. No CRM record read or
+write was verified; no further blind login retry was made. Evidence is
 `dataparrot-fresh-retry-provider-error.png` and
 `dataparrot-nessie-failed-card.png` in the external artifact directory.
 
