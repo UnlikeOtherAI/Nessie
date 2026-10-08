@@ -69,6 +69,8 @@ server binds loopback and never forwards any request to Twilio or a real API.
 Normal production builds omit the navigation entries and refuse the review pages.
 
 Run `pnpm --filter @nessie/admin test:e2e:clients-sms` against that preview.
+Run `pnpm --filter @nessie/admin test:e2e:clients-sms-providers` for the existing
+email, Facebook and Instagram reader/composer regression at desktop/phone sizes.
 Set `CHROMIUM_PATH` to the headless Chrome executable when Playwright has no
 downloaded browser. Screenshots and `results.json` go to
 `~/.nessie/testing/clients-sms-admin`, outside the disposable checkout;

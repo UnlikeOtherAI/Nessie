@@ -52,12 +52,13 @@ wording, automatic currency formatting and the shell's existing resizing/tab
 behaviour remain follow-up design polish. The existing shared agent picker and
 navigation were retained; no separate picker or cross-section shortcut was added.
 
-The existing Clients regression runner had a stale CRM-settings Back assertion:
-the navigation registry already places that page under Admin on the base branch.
-The assertion now checks Back to Admin and the existing Agents landing page.
-No CRM navigation behaviour was changed.
-Saved-reply assertions now find the title in the shared table; those rows already
-used the table's row action rather than an HTML link on the base branch.
+The broad legacy Clients runner encountered stale CRM-settings Back and saved
+reply link expectations, followed by a removed local Team dropdown. The broad
+Meta runner passed its desktop walk after the fixture repair below, then stopped
+at a stale phone Add channel menu expectation. These full suites are **FAIL**,
+not a green regression result. Their unrelated navigation/setting controls were
+not changed for SMS. The focused `test:e2e:clients-sms-providers` runner exercises
+email, Facebook and Instagram on the affected reader/composer at 1280 and 390 px.
 The shared mail/Clients HTTP fixture also lacked the shell's current theme
 catalogue response. It now supplies an empty catalogue with the normal default,
 so the regression suites retain their strict unexpected-request assertion.
