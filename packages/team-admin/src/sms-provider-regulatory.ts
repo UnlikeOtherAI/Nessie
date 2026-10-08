@@ -13,6 +13,7 @@ const Regulation = z.object({
   sid: smsSid('RN'), iso_country: SmsCountryCode, number_type: z.literal('mobile'),
   end_user_type: z.literal('business'), requirements: attributes,
 })
+export const SmsRegulationSchema = Regulation
 const Bundle = z.object({
   sid: smsSid('BU'), account_sid: smsSid('AC'), regulation_sid: smsSid('RN'),
   status: z.enum(['draft', 'pending-review', 'in-review', 'twilio-rejected',
