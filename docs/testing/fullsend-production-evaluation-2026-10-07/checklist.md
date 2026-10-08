@@ -172,7 +172,10 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Open the actual app setup overlay with accurate capabilities/login state.
 - [x] Exercise another relevant app discovery case and unavailable-app handling;
   Asana and Sentry returned honest unavailable results, Jira reached an offer.
-- [ ] Record real OAuth prerequisites separately from a rendered connection offer.
+- [x] Record real OAuth prerequisites separately from a rendered connection offer:
+  Data Parrot completed OAuth token exchange twice, then rejected MCP discovery
+  because its account lacks a linked HubSpot account. This is a recorded blocker,
+  not successful connector acceptance or a read-only deal review.
 - [ ] Recover a rejected Linear credential through an accurate sign-in flow.
 - [ ] Connect Sentry through its official HTTP endpoint and finish a read-only
   error review; custom-app discovery currently saved legacy SSE and failed.
