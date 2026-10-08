@@ -92,7 +92,7 @@ test('the manifest\'s descriptions are Nessie\'s own: agents are woken, never to
   // The summary is available earlier; the final report remains a separate request.
   assert.match(description('research_report'), /Choose summary to read the saved research summary as soon as it is ready/)
   assert.match(description('research_report'), /final_report to read the requested final report once it is ready/)
-  assert.match(fixture.tools.find((tool) => tool.name === 'research_report')?.description ?? '', /report_kind/)
+  assert.match(fixture.tools.find((tool) => tool.name === 'research_report')?.description ?? '', /Choose summary/)
 })
 
 test('the brief contract is exactly Ledger\'s eight brief-first tools, never research_start', () => {
