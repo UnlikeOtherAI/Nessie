@@ -11824,8 +11824,25 @@ model SmsBusiness {
   applications SmsApplication[]
   documents SmsDocument[]
   numbers SmsNumber[]
+  addresses SmsAddress[]
   @@index([organizationId, archived])
   @@map("sms_businesses")
+}
+
+/// Scoped legal submission data, not a duplicate UOA human profile.
+model SmsAddress {
+  id String @id @default(uuid()) @db.Uuid
+  businessId String @map("business_id") @db.Uuid
+  accountSid String @map("account_sid")
+  providerSid String? @unique @map("provider_sid")
+  operationId String @unique @map("operation_id") @db.Uuid
+  details Json
+  country String @db.Char(2)
+  state String @default("dispatching")
+  createdAt DateTime @default(now()) @map("created_at")
+  business SmsBusiness @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  @@index([businessId, country, state])
+  @@map("sms_addresses")
 }
 
 model SmsApplication {

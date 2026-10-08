@@ -17,6 +17,8 @@ export const settleCommsReply = async (
     providerMessageId?: string | null
     /** Why a Meta send failed (a `MetaErrorCode`); written with `failed` only. */
     deliveryErrorCode?: string | null
+    /** A correlated provider receipt can report final failure after transport accepted a send. */
+    confirmedDeliveryFailure?: boolean
   },
 ): Promise<void> => {
   const outbound = await tx.commsMessage.findUnique({
@@ -46,6 +48,12 @@ export const settleCommsReply = async (
       ? {} : { providerMessageId: input.providerMessageId }),
   }
   if (current.deliveryState === 'sent') {
+    if (input.deliveryState === 'failed' && input.confirmedDeliveryFailure) {
+      await tx.commsMessage.update({ where: { id: outbound.id }, data: {
+        deliveryState: 'failed', ...metadata, deliveryErrorCode: input.deliveryErrorCode,
+      } })
+      return
+    }
     if (input.deliveryState === 'sent' && Object.keys(metadata).length > 0) {
       await tx.commsMessage.update({
         where: { id: outbound.id },

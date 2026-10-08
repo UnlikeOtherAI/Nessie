@@ -12,7 +12,7 @@ export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, in
   await lockSmsNumber(tx, input.numberId)
   const number = await ownSmsNumber(tx, actor, input.numberId)
   if (number.revision !== input.revision) throw new SmsDomainError('REVISION_CHANGED')
-  if (number.status === 'released') throw new SmsDomainError('NUMBER_RELEASED')
+  if (['released', 'suspended', 'unacquired'].includes(number.status)) throw new SmsDomainError('NUMBER_UNAVAILABLE')
   const allocation = await tx.smsAllocation.findFirst({
     where: { numberId: number.id, endedAt: null }, include: { endpoint: true },
   })
