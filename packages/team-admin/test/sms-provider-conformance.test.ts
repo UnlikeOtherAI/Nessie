@@ -25,8 +25,8 @@ const pricing = () => provider((url) => url.includes('/PhoneNumbers/')
     ] },
   ] })
 const finalQuote = (): SmsFinalQuote => ({
-  id: 'opaque-quote', organizationId, country: 'CZ', numberType: 'mobile', direction: 'outbound',
-  carrier: 'Carrier A', mcc: '230', mnc: '01', amount: '0.0000987654321', currency: 'EUR',
+  id: 'opaque-quote', organizationId, country: 'CZ', numberType: 'mobile', direction: 'monthly',
+  carrier: null, mcc: null, mnc: null, amount: '0.0000987654321', currency: 'EUR',
   expiresAt: new Date(Date.now() + 60_000).toISOString(),
 })
 const authority = (quote: SmsFinalQuote): SmsQuoteAuthority => ({
@@ -35,19 +35,18 @@ const authority = (quote: SmsFinalQuote): SmsQuoteAuthority => ({
 
 test('only authoritative final prices cross the quotation boundary without losing tiny amounts', async () => {
   const expected = finalQuote()
-  let receivedCosts = false
+  let receivedScope = false
   const quotes = await smsCustomerQuotes({ organizationId, country: 'CZ', provider: pricing(), authority: {
     ...authority(expected),
     quote: async (input) => {
-      receivedCosts = true
+      receivedScope = true
       assert.equal(input.organizationId, organizationId)
-      assert.equal(input.costs[0]?.amount, '1.123456789123456789')
-      assert.equal(input.costs[1]?.amount, '0.0000123456789123456789')
-      assert.equal(input.costs[1]?.currency, 'USD')
+      assert.equal(input.country, 'CZ')
+      assert.deepEqual(Object.keys(input).sort(), ['country', 'organizationId'])
       return [expected]
     },
   } })
-  assert.equal(receivedCosts, true)
+  assert.equal(receivedScope, true)
   assert.deepEqual(quotes, [expected])
   assert.equal(JSON.stringify(quotes).includes('1.123456789123456789'), false)
 })
@@ -55,7 +54,7 @@ test('only authoritative final prices cross the quotation boundary without losin
 test('quotation rejects expired or cross-tenant, country, direction and carrier responses', async () => {
   const invalid: Partial<SmsFinalQuote>[] = [
     { organizationId: '87654321-4321-4321-8321-abcdef123456' }, { country: 'GB' },
-    { expiresAt: '2000-01-01T00:00:00.000Z' }, { direction: 'inbound' },
+    { expiresAt: '2000-01-01T00:00:00.000Z' }, { direction: 'outbound' },
     { carrier: 'Carrier B' }, { mcc: '234' }, { mnc: '02' },
   ]
   for (const changed of invalid) {

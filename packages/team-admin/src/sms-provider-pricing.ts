@@ -28,7 +28,7 @@ export type SmsFinalQuote = z.infer<typeof SmsFinalQuoteSchema>
 
 /** UOA owns rating and FX. Absence of its supported SMS quotation contract fails closed. */
 export type SmsQuoteAuthority = {
-  quote(input: { organizationId: string; costs: readonly SmsProviderCost[] }): Promise<SmsFinalQuote[]>
+  quote(input: { organizationId: string; country: string }): Promise<SmsFinalQuote[]>
   verify(input: { organizationId: string; quoteId: string; country: string;
     direction: 'monthly' | 'inbound' | 'outbound' }): Promise<SmsFinalQuote>
 }
@@ -78,17 +78,14 @@ export const smsCustomerQuotes = async (input: {
   organizationId: string; country: string; provider: SmsProviderContext; authority: SmsQuoteAuthority | null
 }): Promise<SmsFinalQuote[]> => {
   if (!input.authority) throw new SmsProviderError('QUOTE_AUTHORITY_UNAVAILABLE')
-  const costs = await Promise.all([smsMonthlyCost(input.provider, input.country), smsMessageCosts(
-    input.provider, input.country)])
-  const quotes = await input.authority.quote({ organizationId: input.organizationId, costs: [costs[0], ...costs[1]] })
+  SmsCountryCode.parse(input.country)
+  const quotes = await input.authority.quote({ organizationId: input.organizationId, country: input.country })
   return quotes.map((quote) => {
     const parsed = SmsFinalQuoteSchema.parse(quote)
     if (parsed.organizationId !== input.organizationId || parsed.country !== input.country
       || new Date(parsed.expiresAt) <= new Date()) throw new SmsProviderError('QUOTE_SCOPE_INVALID')
-    const matches = [costs[0], ...costs[1]].some((cost) => cost.numberType === parsed.numberType
-      && cost.direction === parsed.direction && cost.carrier === parsed.carrier
-      && cost.mcc === parsed.mcc && cost.mnc === parsed.mnc)
-    if (!matches) throw new SmsProviderError('QUOTE_SCOPE_INVALID')
+    if (parsed.direction === 'outbound' || parsed.carrier !== null || parsed.mcc !== null
+      || parsed.mnc !== null) throw new SmsProviderError('QUOTE_SCOPE_INVALID')
     return parsed
   })
 }

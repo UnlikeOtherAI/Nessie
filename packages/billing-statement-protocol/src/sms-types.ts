@@ -1,0 +1,109 @@
+import type { BillingSubjectRequest } from './funding-schema-primitives.js';
+
+export const BILLING_SMS_PROTOCOL_VERSION = '1.0.0' as const;
+export const BILLING_SMS_PATHS = {
+  quote: '/billing/v1/sms/quotes',
+  verifyQuote: '/billing/v1/sms/quotes/verify',
+  reserve: '/billing/v1/sms/reservations',
+  reservation: '/billing/v1/sms/reservations/read',
+  claim: '/billing/v1/sms/reservations/claim',
+  receipt: '/billing/v1/sms/reservations/receipt',
+  release: '/billing/v1/sms/reservations/release',
+  numberBegin: '/billing/v1/sms/numbers/begin',
+  numberStatus: '/billing/v1/sms/numbers/status',
+  numberAttach: '/billing/v1/sms/numbers/attach',
+  numberEnd: '/billing/v1/sms/numbers/end',
+} as const;
+
+export type BillingSmsDirection = 'monthly' | 'inbound' | 'outbound';
+export type BillingSmsQuoteScope = {
+  organisation_id: string;
+  country: string;
+  number_type: 'mobile';
+  direction: BillingSmsDirection;
+  destination: string | null;
+  carrier: string | null;
+  mcc: string | null;
+  mnc: string | null;
+};
+
+/** Customer-safe exact final price. No private provider or tariff evidence. */
+export type BillingSmsFinalQuoteV1 = {
+  id: string;
+  amount: string;
+  currency: 'USD';
+  expires_at: string;
+  rate_basis: 'monthly_mobile' | 'inbound_mobile' | 'maximum_mobile_carrier';
+  scope: BillingSmsQuoteScope;
+};
+
+export type BillingSmsQuoteRequestV1 = BillingSubjectRequest &
+  Omit<BillingSmsQuoteScope, 'organisation_id'>;
+
+export type BillingSmsVerifyQuoteRequestV1 = BillingSmsQuoteRequestV1 & { quote_id: string };
+
+/** A physical dispatch identity stays unchanged through retry and reallocation. */
+export type BillingSmsDispatchBindingV1 = {
+  dispatch_id: string;
+  request_fingerprint: string;
+  number_id: string;
+  allocation_id: string;
+  account_sid: string;
+  from: string;
+  to: string;
+};
+
+export type BillingSmsReserveRequestV1 = BillingSubjectRequest & BillingSmsDispatchBindingV1 & {
+  quote_id: string;
+  max_segments: number;
+};
+
+export type BillingSmsReservationReadRequestV1 = { product: string; dispatch_id: string };
+export type BillingSmsClaimRequestV1 = BillingSmsReservationReadRequestV1 & {
+  request_fingerprint: string;
+};
+export type BillingSmsReceiptRequestV1 = BillingSmsClaimRequestV1 & { message_sid: string };
+export type BillingSmsReleaseRequestV1 = BillingSmsClaimRequestV1 & {
+  proof: 'no_provider_dispatch';
+  dispatch_token: string | null;
+};
+
+export type BillingSmsReservationV1 = {
+  dispatch_id: string;
+  reservation_id: string;
+  state: 'reserved' | 'dispatching' | 'uncertain' | 'settled' | 'released' | 'reconciliation';
+  /** Opaque fence returned only to the backend which claimed provider dispatch. */
+  dispatch_token: string | null;
+  reserved_credits: string;
+  consumed_credits: string | null;
+  message_sid: string | null;
+};
+
+export type BillingSmsNumberBeginRequestV1 = BillingSubjectRequest & {
+  resource_id: string;
+  quote_id: string;
+  phone_number: string;
+};
+export type BillingSmsNumberStatusRequestV1 = BillingSubjectRequest & { resource_id: string };
+export type BillingSmsNumberAttachRequestV1 = {
+  product: string;
+  resource_id: string;
+  account_sid: string;
+  phone_number_sid: string;
+};
+export type BillingSmsNumberEndRequestV1 = BillingSmsNumberStatusRequestV1 & {
+  reason: 'released' | 'acquisition_unavailable';
+};
+
+/** Payment pins the accepted quote; display expiry cannot invalidate paid terms. */
+export type BillingSmsNumberV1 = {
+  resource_id: string;
+  organisation_id: string;
+  phone_number: string;
+  state: 'payment_required' | 'payment_pending' | 'paid' | 'active' | 'ending' |
+    'ended' | 'recovery_required' | 'refund_required';
+  quote: BillingSmsFinalQuoteV1;
+  acquisition_authorized: boolean;
+  checkout_url: string | null;
+  disabled_reason: string | null;
+};
