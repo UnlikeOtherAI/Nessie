@@ -39,10 +39,14 @@ export const removeBoard = async (
     const target = input.action === 'move'
       ? remaining.find((candidate) => candidate.id === input.targetBoardId)
       : null
-    if (input.action === 'move' && !target) return { error: 'BOARD_TARGET_INVALID' }
+    if (input.action === 'move' && (!target || target.managedSourceId)) return { error: 'BOARD_TARGET_INVALID' }
     const replacementId = input.newDefaultBoardId ?? target?.id
     if (board.isDefault && !remaining.some((candidate) => candidate.id === replacementId)) {
       return { error: 'BOARD_DEFAULT_REPLACEMENT_REQUIRED' }
+    }
+
+    if (board.isDefault && remaining.find(candidate => candidate.id === replacementId)?.managedSourceId) {
+      return { error: 'BOARD_TARGET_INVALID' }
     }
 
     // Lock the sources before changing tasks: an inbound apply takes the same

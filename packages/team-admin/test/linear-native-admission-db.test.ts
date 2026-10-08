@@ -5,6 +5,8 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { managedFixture } from './linear-route-lifecycle-fixture.js'
 import { createProjectTask } from '../src/project-tasks.js'
 import { moveProjectTaskToColumn } from '../src/project-task-move.js'
+import { updateBoard } from '../src/board-structure.js'
+import { removeBoard } from '../src/board-lifecycle.js'
 import { setProjectTaskIteration } from '../src/project-task-iteration.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -20,6 +22,12 @@ dbTest('native create refuses explicit and implicit managed homes; regular creat
   await s.prisma.board.update({ where: { id: s.board.id }, data: { isDefault: false } })
   const native = await s.prisma.board.create({ data: { organizationId: s.org.id, projectId: s.project.id,
     name: 'Native', isDefault: true, position: 2 } })
+  assert.deepEqual(await updateBoard(s.prisma, s.project.id, s.board.id, { isDefault: true }),
+    { error: 'BOARD_TARGET_INVALID' })
+  assert.deepEqual(await removeBoard(s.prisma, s.project.id, native.id, {
+    action: 'move', targetBoardId: s.board.id }), { error: 'BOARD_TARGET_INVALID' })
+  assert.deepEqual(await removeBoard(s.prisma, s.project.id, native.id, {
+    action: 'archive', newDefaultBoardId: s.board.id }), { error: 'BOARD_TARGET_INVALID' })
   const created = await createProjectTask(s.prisma, input)
   assert.ok(!('error' in created))
   assert.equal(created.boardId, null)
