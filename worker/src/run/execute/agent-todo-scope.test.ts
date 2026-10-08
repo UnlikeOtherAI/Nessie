@@ -45,7 +45,7 @@ test('ordinary private scope needs a live one-person DM with only its bound agen
     channel: { organizationId: 'org', owningTeamId: 'team', visibility: 'private',
       type: 'dm', memberUserIds: ['alice'], deletedAt: null, archivedAt: null,
       dmKey: sharedAgentDmKey({ agentId: 'hotel', organizationId: 'org',
-        teamId: 'team', userId: 'alice' }) } } as RunContext
+        teamId: 'team', userId: 'alice' }) } } as unknown as RunContext
   assert.deepEqual(resolveRunAgentTodoScope(base, actor('alice')),
     { principalUserId: 'alice', teamId: 'team' })
   for (const change of [
