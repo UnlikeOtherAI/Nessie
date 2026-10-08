@@ -8677,3 +8677,16 @@ select.admin-input:disabled {
     calc((100% - var(--admin-content-max)) / 2 + var(--admin-content-pad))
   );
 }
+
+/* The row's overflow menu button, at the compact control height so it lines
+   up with a compact dropdown beside it. */
+.settings-row-icon-action.settings-row-icon-action-compact {
+  width: var(--control-height-compact);
+  height: var(--control-height-compact);
+  background: var(--panel);
+}
+
+.settings-row-icon-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

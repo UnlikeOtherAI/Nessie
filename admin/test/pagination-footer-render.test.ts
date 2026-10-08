@@ -89,3 +89,10 @@ test('hiding on a single page is opt-in but preserves a stale page\'s return pat
   assert.match(render({ hideWhenSinglePage: true, page: 1, pageCount: 1 }), /Previous/)
   assert.match(render({ pageCount: 1 }), /Items per page/)
 })
+
+test('a list that fits on one page draws no pager, unless its size was widened', () => {
+  const onePage = { canNext: false, canPrevious: false, label: '1–2 of 2', page: 0, pageCount: 1 }
+  assert.equal(render(onePage), '')
+  assert.equal(render({ ...onePage, pageSize: 10 }), '')
+  assert.match(render({ ...onePage, pageSize: 100 }), /Items per page/)
+})
