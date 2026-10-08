@@ -7,6 +7,30 @@ import { SOURCE_FETCH_TIMEOUT_MS, SOURCE_RESPONSE_LIMIT_BYTES } from './http.js'
 
 const refused = () => new SourceRejectedError('ASSET_UPLOAD_REFUSED', 'The screenshot could not be uploaded.')
 
+const assertPrivateAcl = (key: string, value: string): void => {
+  if (key.startsWith('x-amz-grant-') || key.startsWith('x-goog-grant-')) throw refused()
+  if (['x-amz-acl', 'x-goog-acl'].includes(key)
+    && !['private', 'bucket-owner-full-control'].includes(value)) throw refused()
+}
+
+/** Signed query fields can carry an ACL too; never repair a signed unsafe plan. */
+export const privateAssetUploadUrl = (rawUrl: string, allowedHosts: readonly string[]): URL => {
+  let url: URL
+  try { url = new URL(rawUrl) } catch { throw refused() }
+  if (url.protocol !== 'https:' || url.username || url.password || url.hash
+    || (url.port && url.port !== '443') || url.hostname.length > 253) throw refused()
+  if (!allowedHosts.includes(url.hostname)) {
+    throw new SourceRejectedError('ASSET_UPLOAD_HOST_UNSUPPORTED',
+      `The provider returned an unsupported upload host: ${url.hostname}.`)
+  }
+  for (const [key, value] of url.searchParams) {
+    const name = key.toLowerCase()
+    assertPrivateAcl(name, value)
+    if (['acl', 'defaultobjectacl', 'predefinedacl'].includes(name)) throw refused()
+  }
+  return url
+}
+
 /** A declaration alone never makes arbitrary bytes an uploadable screenshot. */
 export const assertUploadScreenshot = (asset: UploadAssetInput): void => {
   if (asset.bytes.byteLength === 0 || asset.bytes.byteLength > EXECUTOR_RESULT_IMAGE_MAX_BYTES
@@ -31,9 +55,7 @@ export const privateAssetUploadHeaders = (
     const key = header.key.toLowerCase()
     if (seen.has(key) || !(key.startsWith('x-amz-') || key.startsWith('x-goog-')
       || ['content-type', 'cache-control', 'content-disposition'].includes(key))) throw refused()
-    if (key.startsWith('x-amz-grant-') || key.startsWith('x-goog-grant-')) throw refused()
-    if (['x-amz-acl', 'x-goog-acl'].includes(key)
-      && !['private', 'bucket-owner-full-control'].includes(header.value)) throw refused()
+    assertPrivateAcl(key, header.value)
     seen.add(key)
     headers[header.key] = header.value
   }
@@ -63,9 +85,7 @@ export const sourceUploadAsset = async (
 ): Promise<void> => {
   assertUploadScreenshot(input.asset)
   try {
-    const url = new URL(input.url)
-    if (url.protocol !== 'https:' || url.username || url.password || url.hash
-      || (url.port && url.port !== '443') || !input.allowedHosts.includes(url.hostname)) throw refused()
+    const url = privateAssetUploadUrl(input.url, input.allowedHosts)
     const headers = new Headers(privateAssetUploadHeaders(
       Object.entries(input.headers).map(([key, value]) => ({ key, value })), input.asset.mime,
     ))
