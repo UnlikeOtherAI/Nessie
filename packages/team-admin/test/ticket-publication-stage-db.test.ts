@@ -63,7 +63,7 @@ dbTest('frozen destination and live assignment reject source rebound, revoked ow
   await s.prisma.organizationMember.update({
     where: { organizationId_userId: { organizationId: s.org.id, userId: s.user.id } }, data: { deactivatedAt: null },
   })
-  await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: { status: 'cancelled', endedAt: new Date() } })
+  await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: { status: 'cancelled', endedAt: new Date(), endedReason: 'left_flow' } })
   await assert.rejects(assertLiveTicketPublication(s.prisma, draft))
 })
 
