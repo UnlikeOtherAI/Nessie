@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { DataTable } from '../../src/components/shared/DataTable'
 import { Section } from '../../src/components/shared/PageBody'
 import { IdentityTile } from '../../src/components/primitives/IdentityTile'
@@ -9,10 +8,10 @@ import { businesses, type BusinessKey, type DesignProps } from './model'
 
 export const AgentMark = () => <IdentityTile size={40} imageUrl={null} fallback={{ kind: 'glyph', glyph: '🦊' }} label="Scout" />
 
-export const Channels = ({ scenario, business, go }: DesignProps) => {
-  const [paused, setPaused] = useState(false)
-  const [agentEnabled, setAgentEnabled] = useState(true)
-  const entity = businesses[business]
+export const Channels = ({ scenario, business, go, entities, draft, setDraft }: DesignProps) => {
+  const paused = draft.paused
+  const agentEnabled = draft.agent !== 'none'
+  const entity = entities[business]
   if (scenario === 'empty') return (
     <div className="sms-welcome">
       <span className="sms-welcome-icon" aria-hidden>↗</span>
@@ -36,7 +35,7 @@ export const Channels = ({ scenario, business, go }: DesignProps) => {
         columns={[
           { key: 'channel', header: 'SMS channel', render: (row) => <div className="grid gap-1"><strong>{row.label}</strong>
             <span className="sms-muted">{row.id === 'uk' ? businesses.uk.number : 'Number not acquired yet'}</span>
-            <span className="sms-muted">{businesses[row.id].name}</span>
+            <span className="sms-muted">{entities[row.id].name}</span>
             <span className="sms-muted sm:hidden">{row.agent}</span></div> },
           { key: 'status', header: 'Status', render: (row) => <Pill tone={row.id === 'uk' ? 'success' : 'info'} uppercase={false}>
             {row.state}</Pill> },
@@ -75,15 +74,17 @@ export const Channels = ({ scenario, business, go }: DesignProps) => {
           <p className="sms-muted">{agentEnabled ? 'Answers new messages automatically' : 'Automatic replies are off'}</p></div>
           <Action onClick={() => go('agent')} secondary>View agent</Action></div>
         <Field label="Automatic replies"><select className="admin-input" value={agentEnabled ? 'on' : 'off'}
-          onChange={(event) => setAgentEnabled(event.target.value === 'on')}><option value="on">On — Scout</option>
+          onChange={(event) => setDraft({ ...draft, agent: event.target.value === 'on' ? 'Scout' : 'none' })}>
+          <option value="on">On — Scout</option>
           <option value="off">Off — people reply</option></select></Field>
-        <p className="sms-muted">Maya is the human handover contact. Scout asks Maya about pricing exceptions and complaints.</p>
+        <p className="sms-muted">Handover contact: Maya. {draft.handover}</p>
       </Section>
-      <Section title="Sending" description="£25 monthly message budget. Rental is billed separately.">
+      <Section title="Sending" description={`£${draft.budget} monthly message budget. Rental is billed separately.`}>
         {paused ? <Notice tone="warning">People and agents cannot send. Incoming messages still arrive in the inbox.</Notice>
           : <p className="sms-muted">Text replies are available. Opted-out customers are blocked from further SMS.</p>}
         <div className="sms-actions"><Action onClick={() => go('inbox')}>Open SMS inbox</Action>
-          <Action secondary onClick={() => setPaused(!paused)}>{paused ? 'Resume sending' : 'Pause sending'}</Action></div>
+          <Action secondary onClick={() => setDraft({ ...draft, paused: !paused })}>
+            {paused ? 'Resume sending' : 'Pause sending'}</Action></div>
       </Section>
     </>
   )

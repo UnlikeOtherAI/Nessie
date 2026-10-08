@@ -5,12 +5,12 @@ import { Notice } from '../../src/components/primitives/Notice'
 import { useTabParam } from '../../src/navigation/useTabParam'
 import { Action } from './setup'
 import { AgentMark } from './channels'
-import { businesses, type DesignProps } from './model'
+import type { DesignProps } from './model'
 
 const modes = ['reply', 'note'] as const
 
-export const Conversation = ({ scenario, business, go }: DesignProps) => {
-  const [owner, setOwner] = useState<'agent' | 'you'>('agent')
+export const Conversation = ({ scenario, business, go, entities, draft }: DesignProps) => {
+  const [owner, setOwner] = useState<'agent' | 'you'>(draft.agent === 'none' ? 'you' : 'agent')
   const [mode, setMode] = useTabParam('compose', modes, 'reply')
   const [reply, setReply] = useState('')
   const [note, setNote] = useState('')
@@ -19,14 +19,14 @@ export const Conversation = ({ scenario, business, go }: DesignProps) => {
   const optedOut = scenario === 'optout'
   const unknown = scenario === 'unknown'
   const failed = scenario === 'failed'
-  const disabled = mode === 'reply' && (owner === 'agent' || optedOut || unknown)
+  const disabled = mode === 'reply' && (owner === 'agent' || optedOut || unknown || draft.paused)
   const text = mode === 'reply' ? reply : note
 
   return (
     <div className="sms-thread">
       <div className="flex flex-wrap items-center gap-2">
         <Pill tone={resolved ? 'muted' : 'warning'} uppercase={false}>{resolved ? 'Resolved' : 'Needs reply'}</Pill>
-        <span className="sms-muted">SMS · UK sales · {businesses[business].name}</span>
+        <span className="sms-muted">SMS · {business === 'uk' ? 'UK sales' : 'Czech sales'} · {entities[business].name}</span>
       </div>
       <div className="sms-owner"><AgentMark /><div className="flex-1"><strong>{owner === 'agent' ? 'Scout is responsible' : 'You are responsible'}</strong>
         <p className="sms-muted">{owner === 'agent' ? 'Take over to reply yourself.' : 'Scout’s automatic replies are paused for this conversation.'}</p></div>
@@ -53,6 +53,7 @@ export const Conversation = ({ scenario, business, go }: DesignProps) => {
       {failed ? <Notice tone="warning">The last message was not delivered. Check the customer’s number before sending a new message.</Notice> : null}
       {unknown ? <Notice tone="warning">We cannot confirm whether the last message was sent. Sending is paused while we check,
         so Alex does not receive it twice.</Notice> : null}
+      {draft.paused ? <Notice tone="warning">Sending is paused for this channel. Incoming messages and internal notes remain available.</Notice> : null}
       <div className="sms-composer">
         <TabBar ariaLabel="Message type" value={mode} onChange={setMode}
           items={[{ value: 'reply', label: 'SMS reply' }, { value: 'note', label: 'Internal note' }]} />

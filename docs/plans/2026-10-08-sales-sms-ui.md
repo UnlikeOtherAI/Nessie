@@ -1,0 +1,125 @@
+# SMS in Sales: reviewable UI proposal
+
+Status: **design preview, awaiting product review**. No SMS integration, provider
+account, real number, purchase, verification submission or outbound send is
+implemented by this change. The user asked to begin with the UI so the workflow
+can be reviewed before implementation.
+
+## Product decisions
+
+SMS belongs in the existing Sales communications surfaces (currently implemented
+under `/comms`). A number is a team-owned `CommsEndpoint`, and messages use the
+existing stream, conversation, response obligation, claim and send-fence model.
+The home is **Sales → Channels**. Doorways are **Add SMS channel**, an SMS
+conversation's **View SMS channel**, and **Agent → Communication channels**.
+There is no separate SMS inbox, agent messaging database or local user account.
+
+One UOA organisation can contain several **legal businesses**. UnlikeOtherAI
+Ltd (UK) and UnlikeOtherAI s.r.o. (Czech Republic) appear together in the example.
+These are business-registration settings, not new UOA organisations or teams,
+and not customer CRM business records. Each number records its actual legal
+business and selected team. Verification of one entity never verifies another.
+The number country is a separate choice from the business's incorporation
+country; eligibility remains a provider decision.
+
+Organisation administrators manage legal business details; selected-team access
+governs channels and messages. Another team's accounts, numbers, conversations
+and documents must not become visible through a business selector. Product
+registration details do not replace UOA's human identity or membership authority.
+Compliance evidence is not available to agents.
+
+“An agent has SMS” means an explicit permission and reply assignment on this
+channel, with its legal sender shown. A person can take over a conversation,
+which pauses its automatic replies until explicitly resumed. Switching off an
+agent's replies differs from pausing all sending on the channel.
+
+## Review walkthrough
+
+The preview opens on two existing channels: active UK sales for the Ltd, and a
+Czech setup awaiting provider review for the s.r.o. Use the separate **View**
+selector at the top to inspect first-visit, pending and failure states.
+
+1. **First visit** explains SMS and starts setup.
+2. **Choose business** selects an existing legal entity or adds another in the
+   browser-only demo. This does not create an organisation or a team.
+3. **Choose number** separates country, a new number and an existing Twilio
+   number. Inventory and rates are explicitly illustrative, not a reservation.
+4. **Business verification** shows an example adaptive-form layout. The real
+   requirements must come from Twilio. File selection does not upload bytes.
+5. **Under review / Action needed** gives the current step and the next action.
+   Provider approvals never happen merely because someone clicked Continue.
+6. **Ready to activate** selects automatic replies, handover instructions,
+   destinations and a message budget. Explicit confirmation enables activation.
+7. **Active channel** shows business, team, replies, limits and pause/resume.
+8. **Agent's channels** uses the same channel detail, without a second setup.
+9. **Conversation** shows sender attribution, delivery state, takeover, separate
+   SMS/internal-note drafts and simulated sending. Opt-out and uncertain
+   delivery block sending even after takeover; internal notes remain available.
+
+The future product must keep setup drafts and document references across Back
+and re-entry; the prototype currently keeps business selection in the URL and
+reply settings in browser memory, and resets the demonstration on refresh.
+This preview establishes interaction and visual decisions, not persistence,
+authorisation, consent enforcement, accurate pricing or provider delivery.
+
+## Decisions for review
+
+- Keep the legal-business picker in SMS setup; management of our own legal
+  businesses should also be reachable from organisation settings, clearly
+  distinct from the Sales customer-business directory.
+- Default to people answering until an administrator deliberately enables an
+  agent. The returning example demonstrates Scout already enabled.
+- Show acquisition and usage charges before a real purchase. The current
+  preview has no live quote and therefore contains no purchase action.
+- Choose the first supported countries and who operates the parent Twilio
+  account before implementing the live onboarding process. Country rules,
+  subaccount boundaries, billing and live entitlement checks need their own
+  implementation review; this preview does not silently settle them.
+
+## Implementation constraints after UI review
+
+Extend the existing provider vocabulary and the Meta/shared-mail transport seam.
+Do not apply the personal OAuth `CommsEvent` connector as a second Sales store.
+Keep actual provider credentials sealed and out of browser/API responses and
+agent prompts. Verify inbound and delivery signatures before enqueueing,
+deduplicate provider IDs, use durable jobs, and preserve the existing unknown
+delivery fence rather than retrying an uncertain send or number purchase.
+
+Activation must distinguish number capability, business/number regulation,
+sender registration, destination permissions and operator authority. Pending,
+rejected, provisional, expired and manual-action states are not “active”.
+STOP/START signals supplied as provider structure can update suppression;
+natural-language objections are model-judged under the existing intent standard.
+The application must preserve consent evidence and recheck suppression at send.
+
+Twilio primary references checked during design:
+
+- [Subaccounts and Messaging Services](https://www.twilio.com/docs/messaging/onboarding/build-your-account)
+- [Regulatory bundles and statuses](https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles)
+- [Request signature validation](https://www.twilio.com/docs/usage/webhooks/webhooks-security)
+- [Inbound messaging event and opt-out metadata](https://www.twilio.com/docs/events/event-types/messaging/inbound-message)
+
+These inform the design only. No live provider credentials or customer data were used.
+
+## Run the prototype
+
+Source: `admin/e2e/sms/`. Uses the real ScreenHeader, SidebarMenu, DataTable,
+Section, IdentityTile, Pill, Notice, TabBar, HelpRail and URL tab state.
+It is a standalone development fixture, not a production route or build input.
+
+From an installed workspace, set `NESSIE_SMS_E2E_FIXTURE=1` and
+`NESSIE_ADMIN_PORT` to the worktree's free, fixed port; run:
+
+```text
+pnpm exec vite --config admin/e2e/sms/vite.config.ts
+```
+
+Open `/e2e/sms/index.html`. With the same port exported, run the headless
+walkthrough with `node admin/e2e/sms/run.mjs`; screenshots go to the fixture's
+ignored `artifacts/` folder. No API or database is needed or contacted.
+
+The verification covers 15 states at 1280 and 390 pixels, horizontal overflow,
+browser errors, legal-business selection, form gating, activation, pause/resume,
+takeover, independent drafts and opt-out/uncertain-delivery send blocking.
+Provider integration, live costs, actual jurisdiction requirements, native shell
+gestures and translated product copy are outside this design preview.
