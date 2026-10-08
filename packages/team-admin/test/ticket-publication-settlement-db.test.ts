@@ -37,8 +37,9 @@ for (const change of ['rehome', 'reconfigure', 'remove_source'] as const) {
     assert.equal(await hasUnsettledTicketPublications(s.prisma, scope), true)
     const row = await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: s.draft.publicationId } })
     await s.prisma.ticketCommentPublication.update({ where: { id: row.id }, data: { expiresAt: new Date(0) } })
-    assert.equal(await hasUnsettledTicketPublications(s.prisma, scope), false)
+    assert.equal(await hasUnsettledTicketPublications(s.prisma, scope), true)
     await cleanupTicketCommentPublications(s.prisma, s.files)
+    assert.equal(await hasUnsettledTicketPublications(s.prisma, scope), false)
     assert.equal((await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: row.id } })).state, 'unknown')
     const source = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
     const config = s.managedConfig!
