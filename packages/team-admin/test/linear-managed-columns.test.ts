@@ -14,13 +14,14 @@ const workflow = (): ContainerDescription => ({ states: [
   { id: 'backlog', name: 'Backlog', suggestedCategory: 'todo' },
   { id: 'todo', name: 'Todo', suggestedCategory: 'todo' },
   ...['started', 'review', 'main', 'demo', 'insiders'].map((id) =>
-    ({ id, name: id === 'started' || id === 'review' ? 'In progress' : id, suggestedCategory: 'in_progress' as const })),
+    ({ id, name: id === 'started' || id === 'review' ? 'In progress' : id,
+      suggestedCategory: 'in_progress' as const })),
   { id: 'stable', name: 'Stable Release', suggestedCategory: 'done' },
   { id: 'canceled', name: 'Canceled', suggestedCategory: 'archived' },
   { id: 'duplicate', name: 'Duplicate', suggestedCategory: 'archived' },
 ], fields: [], members: [] })
 
-test('automatic workflow mapping preserves exact state IDs, defaults and terminal lifecycle independently of names', () => {
+test('automatic mapping preserves exact IDs, defaults and terminal lifecycle independently of names', () => {
   const rows = linearManagedStateMapping(workflow(), [])
   assert.equal(rows.length, 10)
   assert.equal(rows.filter((row) => row.externalStateName === 'In progress').length, 2)
@@ -31,7 +32,7 @@ test('automatic workflow mapping preserves exact state IDs, defaults and termina
 })
 
 const fixture = async (db: PrismaClient) => {
-  const person = await db.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Local test owner' } })
+  const person = await db.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Test owner' } })
   const org = await db.organization.create({ data: { name: 'Synthetic managed boards' } })
   const general = await db.project.create({ data: { organizationId: org.id, name: 'General' } })
   const team = await db.team.create({ data: { projectId: general.id, name: 'Synthetic team' } })
@@ -56,7 +57,7 @@ const fixture = async (db: PrismaClient) => {
   return { org, person, team, general, dev, all, fallback, engineering, source, config }
 }
 
-dbTest('managed columns update idempotently, retain retired history and expose only current authorized source placements',
+dbTest('managed columns update idempotently, retain history and expose only authorized source placements',
   async (t) => {
     const db = new PrismaClient()
     const s = await fixture(db)
@@ -126,10 +127,12 @@ dbTest('routing resolves custom fields in the canonical destination and retains 
   const field = await db.taskFieldDefinition.create({ data: { organizationId: s.org.id,
     projectId: s.general.id, name: 'Estimate', type: 'number', position: 0 } })
   const task = await db.task.create({ data: { organizationId: s.org.id, projectId: s.general.id,
-    boardId: s.fallback.id, title: 'Retained identity', fieldValues: { [field.id]: 5, legacy: 'Retained in history' } } })
+    boardId: s.fallback.id, title: 'Retained identity',
+    fieldValues: { [field.id]: 5, legacy: 'Retained in history' } } })
   const mappings = await db.$transaction(async tx => {
     const rows = await linearSourceFieldMappings(tx, { organizationId: s.org.id, sourceProjectId: s.general.id,
-      projectId: s.dev.id, mappings: [{ externalKey: 'estimate', externalLabel: 'Estimate', target: `field:${field.id}` }] })
+      projectId: s.dev.id,
+      mappings: [{ externalKey: 'estimate', externalLabel: 'Estimate', target: `field:${field.id}` }] })
     await rehomeLinearTaskFields(tx, { taskId: task.id, sourceId: s.source.id, organizationId: s.org.id,
       fromProjectId: s.general.id, projectId: s.dev.id })
     return rows
@@ -152,7 +155,7 @@ dbTest('routing resolves custom fields in the canonical destination and retains 
   /LINEAR_FIELD_TARGET_CONFLICT/)
 })
 
-dbTest('saved-connection setup retries reuse boards; inactive, revoked and foreign-team routes leave no writes', async t => {
+dbTest('setup retries reuse boards; inactive, revoked and foreign-team routes leave no writes', async t => {
   const db = new PrismaClient()
   const s = await fixture(db)
   t.after(async () => {
@@ -177,7 +180,9 @@ dbTest('saved-connection setup retries reuse boards; inactive, revoked and forei
     refreshAuthority: async () => ({ viewer, liveUserIds: new Set<string>() }) }), /OWNER_ACCESS_REVOKED/)
   await assert.rejects(putLinearBoardConfiguration(db, { ...input, body: { ...body,
     projectRoutes: [{ ...body.projectRoutes[0]!, externalProjectId: 'completed' }] },
-    description: { ...description, projects: [{ id: 'completed', name: 'Closed project', state: 'completed', archived: false }] },
+    description: { ...description, projects: [
+      { id: 'completed', name: 'Closed project', state: 'completed', archived: false },
+    ] },
   }), /PROJECT_NOT_ACTIVE/)
   const other = await db.team.create({ data: { name: 'Other team' } })
   const foreign = await db.project.create({ data: { organizationId: s.org.id, teamId: other.id, name: 'Foreign' } })

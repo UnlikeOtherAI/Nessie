@@ -44,7 +44,9 @@ export const putLinearBoardConfiguration = async (
         const projects = [...new Set([source.projectId, ...destinations.map(row => row.projectId),
           ...(previous ? [previous.fallback.projectId, ...previous.projectRoutes.map(row => row.projectId)] : []),
           ...pool.flatMap(row => row.task.projectId ? [row.task.projectId] : [])])].sort()
-        await tx.$queryRaw(Prisma.sql`SELECT id FROM projects WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE`)
+        await tx.$queryRaw(Prisma.sql`
+          SELECT id FROM projects WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE
+        `)
         await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${source.id}::uuid FOR UPDATE`
         const currentSource = await tx.boardSource.findUnique({ where: { id: source.id } })
         if (!currentSource
@@ -126,7 +128,8 @@ export const putLinearBoardConfiguration = async (
           select: { taskId: true, remoteProjectKnown: true, remoteProjectId: true,
             remoteStateId: true, remoteAssigneeExternalId: true }, orderBy: { taskId: 'asc' } })
         const identities = await tx.boardSourceIdentityLink.findMany({ where: {
-          organizationId: source.organizationId, provider: 'linear', externalTenantKey: source.connection.externalTenantId,
+          organizationId: source.organizationId, provider: 'linear',
+          externalTenantKey: source.connection.externalTenantId,
         }, select: { externalUserId: true, userId: true } })
         const users = new Map(identities.flatMap(row => row.userId && liveUserIds.has(row.userId)
           ? [[row.externalUserId, row.userId] as const] : []))

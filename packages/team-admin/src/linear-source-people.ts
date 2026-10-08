@@ -23,7 +23,9 @@ export const readLinearSourceTeamUsers = async (
   let identity = input.uoaIdentity
   if (!identity) {
     const link = await prisma.productAccountLink.findUnique({ where: {
-      organizationId_userId_productSlug: { organizationId: input.organizationId, userId: input.userId, productSlug: 'nessie' },
+      organizationId_userId_productSlug: {
+        organizationId: input.organizationId, userId: input.userId, productSlug: 'nessie',
+      },
     }, select: { activeOrgId: true, activeTeamId: true, uoaSub: true, uoaTokenVersion: true, status: true } })
     if (link?.status !== 'linked' || link.activeOrgId !== organization.externalOrgId || !link.activeTeamId
       || !link.uoaSub || link.uoaTokenVersion === null) throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
