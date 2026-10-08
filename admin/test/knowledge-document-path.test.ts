@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { isKnowledgeAncestorPath, knowledgeDocumentPath, readKnowledgeDocumentPath } from '../src/navigation/knowledge-document-path'
 import { surfaceScreen } from '../src/navigation/surface-lookup'
+import { ownsKnowledgeDocumentStage } from '../src/navigation/knowledge-document-path'
 
 test('folder ancestry and a document are retained in a reloadable address', () => {
   const path = knowledgeDocumentPath('/knowledge-base/latest', 'space', ['parent', 'child', 'report'])
@@ -34,4 +35,16 @@ test('Back to an ancestor replaces while forward and sibling browsing push', () 
   assert.equal(isKnowledgeAncestorPath(['folder'], ['folder', 'report']), false)
   assert.equal(isKnowledgeAncestorPath(['folder', 'report'], ['other']), false)
   assert.equal(isKnowledgeAncestorPath(['folder'], ['folder']), false)
+})
+
+test('retained Knowledge directories cannot claim a selected document from its actual owner', () => {
+  for (const path of ['/knowledge-base', '/knowledge-base/latest', '/knowledge-base/shared-with-me', '/knowledge-base/agents']) {
+    assert.equal(ownsKnowledgeDocumentStage(path), false)
+  }
+  for (const path of [
+    '/knowledge-base/spaces/s/items/f/d', '/knowledge-base/agents/a/items/d',
+    '/projects/p/docs/spaces/s/items/d', '/projects/p/docs', '/admin/agents/a',
+  ]) {
+    assert.equal(ownsKnowledgeDocumentStage(path), true)
+  }
 })

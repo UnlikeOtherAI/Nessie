@@ -31,6 +31,10 @@ export const knowledgeDocumentOwnerPath = (pathname: string): string | null => {
   return match ? owner[1]! : null
 }
 
+/** Retained Knowledge directories never own another route's selected reader. */
+export const ownsKnowledgeDocumentStage = (pathname: string): boolean =>
+  !/^\/knowledge-base(?:\/|$)/.test(pathname) || knowledgeDocumentOwnerPath(pathname) !== null
+
 /** An in-pane Back replaces the detail so browser Back cannot reopen it. */
 export const isKnowledgeAncestorPath = (current: readonly string[], next: readonly string[]): boolean =>
   next.length < current.length && next.every((id, index) => current[index] === id)

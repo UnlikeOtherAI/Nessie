@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
-import { knowledgeDocumentOwnerPath } from '../../../navigation/knowledge-document-path'
+import { ownsKnowledgeDocumentStage } from '../../../navigation/knowledge-document-path'
 import { useKnowledgePage, useKnowledgeVersions } from '../../../facades/knowledge/hooks'
 import { useProjects } from '../../../facades/projects/hooks'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
@@ -131,8 +131,7 @@ export const KnowledgeWorkspace = ({
   const editorOpen = Boolean(editor) && canWrite
   // A seeded Knowledge directory shares selection with the live space, but
   // must not claim its document before that space's folder stages mount.
-  const ownsDocument = !pathname.startsWith('/knowledge-base') || knowledgeDocumentOwnerPath(pathname) !== null
-  const documentOpen = ownsDocument && Boolean(current) && (stacked || !editorOpen)
+  const documentOpen = ownsKnowledgeDocumentStage(pathname) && Boolean(current) && (stacked || !editorOpen)
   const browserVisible = stacked || !editorOpen
   // On split layouts the Finder renders the document inline, so its nested
   // stage is inactive. The dialog must render at the workspace level there.
