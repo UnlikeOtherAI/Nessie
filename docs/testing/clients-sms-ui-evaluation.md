@@ -718,3 +718,8 @@ requires matching fixed worktree ports and no `VITE_SMS_UI_REVIEW` flag. Ephemer
 fixture tokens are read from an external local metadata file, never printed or
 committed. Browser responses are not intercepted; only the server-side Twilio
 transport is simulated. Its result records are distinct from the mock evaluation.
+The actual-API browser script covers synthetic document bytes and address
+creation, saved contact email, submission through the provider adapter, reload,
+and selected-team agent assignment. A separate member session must remain
+read-only and unable to read organisation evidence. These are runnable cases;
+only the review record's explicit passes establish their execution status.

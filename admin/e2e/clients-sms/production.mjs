@@ -5,6 +5,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
+import { verifyActualLegalApplication, verifyActualAgentAssignment } from './production-legal.mjs'
 
 // Start api/test/sms-api-fixture.ts --serve and the ordinary Vite admin first.
 // The actual server owns auth, authorization, persistence and provider adapter calls.
@@ -74,6 +75,21 @@ try {
       assert.equal(await page.getByText('Responsible agent', { exact: true }).count(), 0)
       await shot(page, 'production-number-' + width)
       results.push(width + ': real owner routes, mobile wizard, missing quote blocks purchase, saved number survives reload')
+      const applicationId = await verifyActualLegalApplication({ page, origin, width, shot })
+      const savedDirectory = await read('/api/sms/directory', metadata.ownerToken)
+      const application = savedDirectory.applications.find((row) => row.id === applicationId)
+      assert.equal(application.status, 'pending')
+      assert.equal(application.contactEmail, 'applications@example.test')
+      assert.equal(application.operation, null)
+      const business = savedDirectory.businesses.find((row) => row.id === application.businessId)
+      assert.equal(business.documents.find((row) => application.documentIds.includes(row.id)).hasFile, true)
+      results.push(width + ': real application, address, synthetic file, persisted contact and provider submission')
+      if (width === 1280) {
+        await verifyActualAgentAssignment({ page, origin, metadata, shot })
+        const team = await read('/api/sms/teams/' + metadata.teamId, metadata.ownerToken)
+        assert.equal(team.numbers.find((row) => row.id === metadata.numberId).agentId, metadata.agentIds[0])
+        results.push('Responsible agent assignment persists through actual selected-team API')
+      }
     } finally { await context.close() }
   }
   const { context, page } = await openContext(metadata.memberToken, 390)
