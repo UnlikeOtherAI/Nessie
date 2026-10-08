@@ -376,5 +376,15 @@
       "summary": "Compiling summary",
       "final_report": "Compiling final report"
     }
+  },
+  "reader": {
+    "sources": "Sources",
+    "hint": "Hover a paragraph to see its sources. Click to pin them.",
+    "tapHint": "Tap a paragraph or reference to see its sources.",
+    "unpin": "Unpin sources",
+    "sourceNumber": "Source {{number}}",
+    "unavailable": "Source details are not included in this report.",
+    "table": "Report table",
+    "close": "Close"
   }
 }

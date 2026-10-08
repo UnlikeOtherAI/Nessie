@@ -376,5 +376,15 @@
       "summary": "Sestavování shrnutí",
       "final_report": "Sestavování závěrečné zprávy"
     }
+  },
+  "reader": {
+    "sources": "Zdroje",
+    "hint": "Najeďte na odstavec a zobrazte jeho zdroje. Kliknutím je připnete.",
+    "tapHint": "Klepnutím na odstavec nebo odkaz zobrazíte jeho zdroje.",
+    "unpin": "Odepnout zdroje",
+    "sourceNumber": "Zdroj {{number}}",
+    "unavailable": "Podrobnosti o zdroji nejsou v této zprávě uvedeny.",
+    "table": "Tabulka zprávy",
+    "close": "Zavřít"
   }
 }

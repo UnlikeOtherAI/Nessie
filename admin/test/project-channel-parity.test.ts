@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { surfaceScreen } from '../src/navigation/surface-lookup'
 import { fileURLToPath } from 'node:url'
 
 const source = (path: string): string => readFileSync(
@@ -76,7 +77,9 @@ test('every project section is reachable from the Projects sidebar', () => {
   // scrollers; the remaining project tabs retain the document surface. Both
   // route entries still have to cover every sidebar doorway.
   assert.ok(surfaces.includes('(?:\\/board)?$'), 'project board route is missing')
-  assert.match(surfaces, /backlog\|insights\|docs\|dashboards\|settings\)/)
+  for (const section of ['backlog', 'insights', 'docs', 'dashboards', 'settings']) {
+    assert.equal(surfaceScreen(`/projects/project-id/${section}`)?.section, 'projects')
+  }
   assert.match(projectSectionRows, /projectSections\(\{ assignedWorkCount, isScrum, knowledgeCount, projectId \}\)/)
 })
 

@@ -376,5 +376,15 @@
       "summary": "Preparando resumen",
       "final_report": "Preparando informe final"
     }
+  },
+  "reader": {
+    "sources": "Fuentes",
+    "hint": "Pasa el cursor sobre un párrafo para ver sus fuentes. Haz clic para fijarlas.",
+    "tapHint": "Toca un párrafo o una referencia para ver sus fuentes.",
+    "unpin": "Desfijar fuentes",
+    "sourceNumber": "Fuente {{number}}",
+    "unavailable": "Este informe no incluye los detalles de la fuente.",
+    "table": "Tabla del informe",
+    "close": "Cerrar"
   }
 }
