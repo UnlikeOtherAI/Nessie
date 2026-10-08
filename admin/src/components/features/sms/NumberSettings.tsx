@@ -59,7 +59,8 @@ export const NumberSettings = ({ number, teams }: {
         <span>{t(`readinessItems.${label}`)}</span><SmsStatus status={ready ? 'ready' : 'setup'} />
       </div>)}
       {!number.routingReady && number.status !== 'unacquired' && <div>
-        <button type="button" className="admin-button admin-button-primary" disabled={!number.canManage || busy}
+        <button type="button" className="admin-button admin-button-primary"
+          disabled={!number.canManage || busy || !number.teamId}
           onClick={() => action.mutate({ path: 'numbers/' + number.id + '/routing',
             body: { revision: number.revision, idempotencyKey: routingKey } })}>{t('setUpMessaging')}</button>
       </div>}
