@@ -4297,6 +4297,8 @@ model Run {
   // across queue redelivery and pending-message drains.
   principalUserId                     String?                         @map("principal_user_id") @db.Uuid
   triggerId                           String?                         @map("trigger_id") @db.Uuid
+  /// Canonical ticket-work lineage, written only by server admission and retained on continuation.
+  ticketWorkId                        String?                         @map("ticket_work_id") @db.Uuid
   triggerDeliveryId                   String?                         @unique @map("trigger_delivery_id") @db.Uuid
   status                              RunStatus                       @default(pending)
   startedAt                           DateTime?                       @map("started_at")
@@ -4383,6 +4385,7 @@ model Run {
   agent                               Agent                           @relation(fields: [agentId], references: [id], onDelete: Cascade)
   thread                              Thread                          @relation(fields: [threadId], references: [id], onDelete: Cascade)
   trigger                             AgentTrigger?                   @relation(fields: [triggerId], references: [id], onDelete: SetNull)
+  ticketWork                          AgentTicketWork?                @relation(fields: [ticketWorkId], references: [id], onDelete: SetNull)
   triggerDelivery                     AgentTriggerDelivery?           @relation("RunTriggerDelivery", fields: [triggerDeliveryId], references: [id], onDelete: SetNull)
   cancelRequestedBy                   User?                           @relation("RunCancelledBy", fields: [cancelRequestedByUserId], references: [id], onDelete: SetNull)
   pauseRequestedBy                    User?                           @relation("RunPausedBy", fields: [pauseRequestedByUserId], references: [id], onDelete: SetNull)
@@ -4443,6 +4446,7 @@ model Run {
   @@index([agentId, threadId], map: "runs_agent_id_thread_id_history_idx")
   @@index([threadId, createdAt])
   @@index([triggerId, createdAt])
+  @@index([ticketWorkId])
   @@index([restartOfRunId])
   @@index([continuationOfRunId])
   @@index([delegationRootRunId])
@@ -5203,6 +5207,7 @@ model AgentTicketWork {
   startedByEvent   TaskEvent?              @relation(fields: [startedByEventId], references: [id], onDelete: SetNull)
   reminders        AgentReminder[]
   executorBindings ExecutorBinding[]
+  runs             Run[]
 
   @@index([triggerId, taskId])
   @@index([taskId, status])
