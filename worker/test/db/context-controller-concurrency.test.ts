@@ -51,9 +51,19 @@ runDatabaseTest('parallel context evidence reads retain both spans and settle bo
       assert.equal(budget.reservations.filter(row => row.state === 'confirmed').length, 2)
       assert.equal(budget.reservations.reduce((sum, row) => sum + row.toolCalls, 0), 2)
 
-      await assert.rejects(controller.execute({ action: 'evidence', evidenceId: refs[0] },
-        'expired-evidence', AbortSignal.abort()), /aborted/)
+      const expiredRef = await retainContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+        payload: { label: 'expired', text: 'This must remain out of the view.' }, sourceReceipts: [receipt] })
+      const leading = controller.execute({ action: 'inspect' }, 'queue-leading-inspect')
+      const cancellation = new AbortController()
+      const queued = controller.execute({ action: 'evidence', evidenceId: expiredRef },
+        'expired-evidence', cancellation.signal)
+      const denied = assert.rejects(queued, /aborted/)
+      cancellation.abort()
+      await leading
+      await denied
       assert.equal((await readContextView(pipeline.prisma, seeded.runId))!.manifest.revision, 3)
+      assert(!(await readContextView(pipeline.prisma, seeded.runId))!.spanSources
+        ?.some(span => span.evidenceRef === expiredRef))
 
       const readAndEdit = await Promise.all([
         controller.execute({ action: 'inspect' }, 'parallel-inspect'),
