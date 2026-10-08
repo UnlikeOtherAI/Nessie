@@ -112,6 +112,11 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:provider-admission": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "lint": {
       "dependsOn": ["^lint"],
       "outputs": []
