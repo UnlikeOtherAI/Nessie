@@ -250,6 +250,57 @@ runDatabaseTest('private assignment fails closed for another owner, selected tea
   assert.equal((await prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId } })).localAgentAssignment, false)
 })
 
+for (const change of ['archive', 'project', 'team'] as const) {
+  runDatabaseTest(`assignment refuses a ${change} change after its preflight read`, async (t) => {
+    const prisma = new PrismaClient()
+    const s = await seed(prisma)
+    t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
+    const { taskId } = await mirror(prisma, s)
+    const eventCount = await prisma.taskEvent.count({ where: { taskId } })
+    let changed = false
+    const racing = prisma.$extends({ query: { task: { async findFirst({ args, query }) {
+      const result = await query(args)
+      if (!changed && args.where?.id === taskId) {
+        changed = true
+        if (change === 'archive') await prisma.task.update({ where: { id: taskId }, data: { archivedAt: new Date() } })
+        else if (change === 'team') await prisma.project.update({ where: { id: s.projectId }, data: { teamId: null } })
+        else {
+          const project = await prisma.project.create({ data: {
+            organizationId: s.organizationId, teamId: s.teamId, name: 'Moved project',
+          } })
+          await prisma.task.update({ where: { id: taskId }, data: { projectId: project.id } })
+        }
+      }
+      return result
+    } } } })
+    assert.deepEqual(await assignWorker(racing as unknown as PrismaClient, s, taskId), { error: 'NOT_FOUND' })
+    assert.equal(changed, true)
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).assigneeAgentId, null)
+    assert.equal((await prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId } })).localAgentAssignment, false)
+    assert.equal(await prisma.taskEvent.count({ where: { taskId } }), eventCount)
+  })
+}
+
+runDatabaseTest('clearing local work does not restore a deleted provider-mapped agent', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
+  const { taskId } = await mirror(prisma, s)
+  await assignWorker(prisma, s, taskId)
+  const work = await startWork(prisma, s, taskId)
+  await prisma.boardSourceIdentityLink.updateMany({ where: { organizationId: s.organizationId }, data: {
+    userId: null, agentId: s.agentId,
+  } })
+  await prisma.agent.update({ where: { id: s.agentId }, data: { deletedAt: new Date() } })
+  const result = await assignProjectTask(prisma, {
+    taskId, organizationId: s.organizationId, actorContext: actor(s), origin: { kind: 'session' },
+  })
+  assert.ok(!('error' in result))
+  assert.equal(result.assigneeAgentId, null)
+  assert.equal(result.assigneeUserId, null)
+  assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).status, 'cancelled')
+})
+
 runDatabaseTest('assignment failure rolls back local marker, event and work teardown', async (t) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
