@@ -356,13 +356,13 @@ the old descriptor is not an omitted conversational tool.
 | `social_comments_list` | social | Shared | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L38) | NOT_RUN | PRIVATE_READ |
 | `sheet_create` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L345) | PASS_SETUP: receipt a6561f7c in run 6f3ed664 created page 57628822 after one missing-space refusal; formulas/fictional data verified in UI and exported XLSX | OWNED_WRITE |
 | `sheet_describe` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L40) | NOT_RUN | TEAM_READ |
-| `sheet_export` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L384) | NOT_RUN | TEAM_READ |
+| `sheet_export` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L384) | PARTIAL — run `9439dc66`, XLSX stored (9563 bytes), post failed ownership check; final download link malformed; reopen pending | TEAM_READ |
 | `sheet_filter` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L279) | NOT_RUN | OWNED_WRITE |
 | `sheet_find` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L91) | NOT_RUN | TEAM_READ |
-| `sheet_format_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L195) | NOT_RUN | OWNED_WRITE |
+| `sheet_format_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L195) | PARTIAL — run `9439dc66`, 12 persisted formatting-operation receipts; rendered workbook/readability not yet verified | OWNED_WRITE |
 | `sheet_read_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L53) | PASS_SETUP: receipt acea905c in run 6f3ed664 read Quotes A1:D9; values/formulas independently reconciled | TEAM_READ |
 | `sheet_replace` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L124) | NOT_RUN | OWNED_WRITE |
-| `sheet_structure` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L233) | NOT_RUN | OWNED_WRITE |
+| `sheet_structure` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L233) | PARTIAL — run `9439dc66`, resize/freeze operation receipts; rendered workbook not yet verified | OWNED_WRITE |
 | `sheet_tabs` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L320) | NOT_RUN | TEAM_READ |
 | `sheet_versions` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L413) | NOT_RUN | TEAM_READ |
 | `sheet_write_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L154) | NOT_RUN | OWNED_WRITE |

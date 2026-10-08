@@ -5,6 +5,14 @@ progress card is the in-context doorway; normal completion stores its id-only
 `todoRef` on the reply, and the client resolves that instance through its normal
 access route.
 
+An executing step is running. A missing input leaves it pending, with the
+blocker in a note when its provenance permits one. Failed means an attempted
+operation failed; completed means its work is done. Progress counts measure
+work within that step, never the checklist-wide completion fraction. The loaded
+step-update schema states this distinction; it adds nothing to the always-present
+system prompt. Live verification must check the persisted state as well as the
+agent's prose description.
+
 Run the focused worker gate through Turbo with an exported, migrated disposable
 `DATABASE_URL`:
 
