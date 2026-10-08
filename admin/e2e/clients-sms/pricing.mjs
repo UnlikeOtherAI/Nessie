@@ -39,7 +39,9 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
       assert.ok(options.length > 1)
       assert.ok(options.slice(1).every((option) => option.startsWith(prefix) && option.includes('Mobile · SMS')))
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No horizontal overflow')
-      const close = await dialog.getByRole('button', { name: 'Close', exact: true }).boundingBox()
+      const closeButton = dialog.getByRole('button', { name: 'Close', exact: true })
+      await closeButton.click({ trial: true }) // Wait for the modal's opening transform to settle.
+      const close = await closeButton.boundingBox()
       assert.ok(close && close.width >= 44 && close.height >= 44, 'Close remains a touch target')
       await page.screenshot({ path: join(artifacts, 'pricing-' + country + '-' + width + '.png'),
         fullPage: true, animations: 'disabled' })
