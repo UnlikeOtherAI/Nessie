@@ -471,7 +471,7 @@ export const putBoardSourceMappings = async (
       include: sourceInclude,
     })
   })
-  if (isBoardSourceError(updated)) return updated
+  if ('error' in updated) return updated
   // A mapping a person makes today is about work that already exists: without
   // this, every card already assigned to that provider user would keep showing
   // an unknown name until somebody upstream happened to touch it.
