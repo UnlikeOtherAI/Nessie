@@ -100,6 +100,10 @@ the screen it goes to that conversation, which opens the brief itself.
   answering, and `DEEP_WATER_NOT_READY` names the readiness remedy for the
   viewer's role and refetches the products list, so a dialog holding a stale
   "ready" verdict gives way to `ResearchReadinessScreen`.
+  A terminal answer to Discard, Cancel or opening a brief completes delivery
+  through the watch's shared status follow-up immediately. Verified summary
+  capture still precedes final delivery, including its identity and retry
+  guards; a temporary summary read failure waits for the existing watch.
 - **Every composer's Research button is always there** — the conversation's; a
   reply thread's and a Threads inbox card's, whose brief carries the thread's
   `rootMessageId` so the research card and its result land under that root; and
