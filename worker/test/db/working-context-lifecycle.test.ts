@@ -170,6 +170,8 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
           assert.equal((await claimRunForExecution(prisma, parent.runId)).claimed, true)
           const context = await loadRunContext(prisma, parent.payload)
           assert(context)
+          context.consumedSources.recordAdmittedVersion!({ kind: 'message', id: parent.messageId,
+            version: '1', hash: hashJsonValue(original) })
           const controller = await createRunContextController(pipeline.deps, parent.payload, context)
           await controller.prepare([system(), cover({ role: 'user', content: original }, 'direct_prompt'),
             cover({ role: 'assistant', content: answer }, 'assistant_output')])
@@ -234,7 +236,7 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
             budget)
           await assert.rejects(reserveRootInference(prisma, { rootRunId: parent.runId,
             invocationId: 'must-not-reset-budget', inputTokens: 1, maxOutputTokens: 1 }),
-          error => error instanceof GoalBudgetError && error.code === 'GOAL_TOKEN_LIMIT')
+          error => error instanceof GoalBudgetError && error.code === 'GOAL_BUDGET_EXHAUSTED')
           await prisma.message.update({ where: { id: parent.messageId }, data: { deletedAt: new Date() } })
           await assert.rejects(resumed.prepare(messages), /revoked|unavailable/i)
         })
