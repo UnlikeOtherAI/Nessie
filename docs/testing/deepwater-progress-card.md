@@ -40,8 +40,11 @@ browser also exercises the real document controller and popup over fixture REST:
 two active edits followed by authoritative Saved bytes at desktop and phone
 widths. This does not prove production persistence or live provider execution.
 The stored summary-only choice and uncertain Start key are covered by
-`deep-water-brief-sent-action.test.ts`; browser verification of the production
-wiring is required before delivery. The original preview screenshots remain
+`deep-water-brief-sent-action.test.ts` and the existing
+`test:e2e:research-brief` fixture, which changes the actual Start selector,
+loses an answer, reloads and compares the entire replayed request body on
+desktop and phone. Browser verification of the production wiring is required
+before delivery. The original preview screenshots remain
 layout evidence, not production wiring acceptance.
 
 ## Production wiring fixture
