@@ -6,6 +6,7 @@ import {
   type TaskEventOrigin,
 } from '@nessie/schemas'
 import { isAgentAccessibleToActor } from './access-checks.js'
+import { ticketAssigneeUserWhere } from './ticket-assignee-filter.js'
 import { projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import {
   isUuid,
@@ -86,11 +87,13 @@ export const listProjectTasks = async (
     where: {
       organizationId,
       ...(filters.ids ? { id: { in: [...filters.ids] } } : {}),
-      ...(filters.assigneeUserId ? { assigneeUserId: filters.assigneeUserId } : {}),
       ...(filters.ownerUserId ? { ownerUserId: filters.ownerUserId } : {}),
       ...(filters.status ? { status: filters.status } : {}),
       ...(filters.projectId ? { projectId: filters.projectId } : {}),
-      ...(visibility ? projectTaskVisibilityWhere(visibility) : {}),
+      AND: [
+        ...(filters.assigneeUserId ? [ticketAssigneeUserWhere(filters.assigneeUserId)] : []),
+        ...(visibility ? [projectTaskVisibilityWhere(visibility)] : []),
+      ],
     },
     include: projectTaskInclude,
     orderBy: { updatedAt: 'desc' },

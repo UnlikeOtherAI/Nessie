@@ -1,3 +1,4 @@
+import { ticketLinesFor } from './ticket-display.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   countEpicTickets,
@@ -10,7 +11,7 @@ import {
 } from '@nessie/team-admin'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { canTicketMemberReadRunDerived, projectTicketFor, ticketLine } from './ticket-context.js'
+import { canTicketMemberReadRunDerived, projectTicketFor } from './ticket-context.js'
 import type { TicketMember } from './ticket-member.js'
 
 /**
@@ -75,7 +76,7 @@ export const ticketEpicLines = async (
   const held = await countEpicTickets(context.prisma, { id: ticket.id, projectId: ticket.projectId }, { isReadable })
   return [
     `Tickets in this epic: ${progress.done} of ${progress.total} done`,
-    ...page.data.map(ticketLine),
+    ...(await ticketLinesFor(context, member, page.data)),
     ...(held > page.data.length
       ? [`…and ${held - page.data.length} more: ticket_search with parentTicketId=${ticket.id} lists them all.`]
       : []),

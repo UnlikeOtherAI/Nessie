@@ -12,6 +12,7 @@ import { useActorNames } from '../../../shared/ActorName'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { MessageAttachments } from '../../../shared/MessageAttachments'
+import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import { TaskCommentInput } from './TaskCommentInput'
 import { draftKey, useDraft } from '../../../../navigation/useDraft'
@@ -162,9 +163,12 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
           <UserAvatar displayName={actor?.name ?? t('comments.person')} size={28} token={token} userId={author.userId} />
         ) : author.kind === 'agent' ? (
           <AgentAvatar agentId={author.agentId} size={28} token={token} />
-        ) : (
+        ) : author.kind === 'delegated' ? (
+          <UserAvatar displayName={author.owner.name ?? t('comments.person')} size={28} token={token}
+            userId={author.owner.userId} />
+        ) : author.kind === 'external' ? (
           <ProviderTile provider={author.provider} />
-        )}
+        ) : null}
       </div>
       <div className="grid min-w-0 flex-1 gap-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)]">
@@ -172,12 +176,14 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
             {actor ? (
               // The avatar already says person or agent; the audit-log suffix is noise here.
               <span title={actor.id}>{actor.name}</span>
+            ) : author.kind === 'delegated' ? (
+              <DelegatedTicketIdentity owner={author.owner} />
             ) : author.kind === 'external' ? (
               <span title={t('comments.providerUser', { provider: PROVIDER_LABEL[author.provider], id: author.externalUserId })}>
                 {author.displayName}
                 <span className="font-normal text-[color:var(--tx3)]"> · {PROVIDER_LABEL[author.provider]}</span>
               </span>
-            ) : null}
+            ) : <span>{t('comments.person')}</span>}
           </span>
           <time dateTime={comment.createdAt} title={exactTime(comment.createdAt, i18n.language)}>
             {relativeTime(comment.createdAt, Date.now(), t, i18n.language)}

@@ -4,6 +4,7 @@ import { BoardSourceProviderSchema } from './board-sources.js'
 import { AgentIdSchema, TaskIdSchema, UserIdSchema } from './ids.js'
 import { TimestampSchema } from './schema-primitives.js'
 import { TASK_ATTACHMENT_LINK_MAX, TaskAttachmentRecordSchema } from './task-attachments.js'
+import { DelegatedTicketOwnerSchema } from './delegated-ticket.js'
 
 /**
  * Ticket comments (data-model.md §1.4). A flat thread; the author is a person,
@@ -14,6 +15,8 @@ import { TASK_ATTACHMENT_LINK_MAX, TaskAttachmentRecordSchema } from './task-att
 export const TaskCommentAuthorSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('user'), userId: UserIdSchema }),
   z.object({ kind: z.literal('agent'), agentId: AgentIdSchema }),
+  z.object({ kind: z.literal('delegated'), owner: DelegatedTicketOwnerSchema }).strict(),
+  z.object({ kind: z.literal('unavailable') }).strict(),
   z.object({
     kind: z.literal('external'),
     provider: BoardSourceProviderSchema,

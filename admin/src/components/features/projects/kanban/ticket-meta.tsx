@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
+import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity'
 import { Pill } from '../../../primitives/Pill'
 import { RemotePersonPill } from './RemotePersonPill'
 import { PRIORITY_SIGNAL, formatDueDate, isOverdue } from './task-meta'
@@ -40,10 +41,10 @@ export const TicketAssigneePill = ({
   task,
 }: {
   className?: string
-  task: Pick<TaskRecord, 'assigneeName' | 'externalLink'>
+  task: Pick<TaskRecord, 'assigneeName' | 'assigneeDelegated' | 'externalLink'>
 }) => {
   const { t } = useTranslation('projects')
-  return task.assigneeName === null && task.externalLink?.remoteAssigneeDisplay ? (
+  return !task.assigneeDelegated && task.assigneeName === null && task.externalLink?.remoteAssigneeDisplay ? (
     <RemotePersonPill
       className={className}
       displayName={task.externalLink.remoteAssigneeDisplay}
@@ -55,7 +56,8 @@ export const TicketAssigneePill = ({
       size="sm"
       uppercase={false}
     >
-      {task.assigneeName ?? t('board.assigneeFilter.unassigned')}
+      {task.assigneeDelegated ? <DelegatedTicketIdentity owner={{ name: task.assigneeName }} />
+        : task.assigneeName ?? t('board.assigneeFilter.unassigned')}
     </Pill>
   )
 }

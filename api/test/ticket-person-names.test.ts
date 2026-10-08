@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import type { PrismaClient } from '@prisma/client'
+import { ticketPersonNames } from '../src/services/ticket-person-names.js'
+import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
+
+const identity = { organizationId: 'org', subject: 'viewer', teamId: 'team', tokenVersion: 1 }
+const prisma = {
+  organization: { findUnique: async () => ({ externalOrgId: 'org' }) },
+  user: { findMany: async (input: { select: Record<string, unknown>; where: unknown }) => {
+    assert.deepEqual(input.select, { id: true, uoaSub: true }, 'bound people never select a local profile')
+    assert.deepEqual(input.where, { id: { in: ['owner', 'former'] },
+      organizationMembers: { some: { organizationId: 'local' } } })
+    return [{ id: 'owner', uoaSub: 'subject' }, { id: 'former', uoaSub: 'removed' }]
+  } },
+} as unknown as PrismaClient
+
+test('ticket attribution uses active canonical UOA subjects, without a former-member profile fallback', async () => {
+  const directory = createUoaIdentityDirectory({ loadPage: async () => ({
+    items: [{ uoaSub: 'subject', displayName: 'Canonical person', email: 'canonical@example.test', orgRole: 'member' }],
+    meta: { hasMore: false, nextCursor: null, prevCursor: null }, permissions: {},
+  }) })
+  const read = ticketPersonNames(prisma, { organizationId: 'local', uoaIdentity: identity }, directory)
+  const names = await read(['owner', 'former'])
+  assert.deepEqual([...names], [['owner', 'Canonical person']])
+})
+
+test('a missing or unavailable UOA session fails closed instead of serving copied names', async () => {
+  const missing = ticketPersonNames(prisma, { organizationId: 'local', uoaIdentity: undefined })
+  await assert.rejects(missing(['owner', 'former']), /current UOA session/)
+  const wrongOrg = ticketPersonNames(prisma, { organizationId: 'local',
+    uoaIdentity: { ...identity, organizationId: 'other' } })
+  await assert.rejects(wrongOrg(['owner', 'former']), /current UOA session/)
+  const directory = createUoaIdentityDirectory({ loadPage: async () => { throw new Error('provider offline') } })
+  const offline = ticketPersonNames(prisma, { organizationId: 'local', uoaIdentity: identity }, directory)
+  await assert.rejects(offline(['owner', 'former']), /provider offline/)
+})

@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BoardTicketWorkRecord, EpicSummary, TicketWorkCardRecord } from '@nessie/schemas'
+import type { BoardTicketWorkRecord, EpicSummary, TicketWorkCardRecord, DelegatedTicketCard } from '@nessie/schemas'
 
 import type { BoardColumnRecord, BoardTaskRecord } from '../../../../facades/boards/hooks'
 import { Icon } from '../../../primitives/icons'
@@ -37,7 +37,7 @@ type RowContext = {
   onAddToEpic: ((epicId: string) => void) | undefined
   onOpenTask: (task: { id: string }) => void
   toggle: (epicId: string) => void
-  workByTask: ReadonlyMap<string, TicketWorkCardRecord>
+  workByTask: ReadonlyMap<string, TicketWorkCardRecord | DelegatedTicketCard>
 }
 
 const isOpen = (epic: EpicSummary): boolean =>
@@ -73,7 +73,10 @@ export const BoardListView = ({
     [board.columns, t],
   )
   const workByTask = useMemo(
-    () => new Map((ticketWork?.cards ?? []).map((card) => [card.taskId as string, card])),
+    () => new Map<string, TicketWorkCardRecord | DelegatedTicketCard>(
+      [...(ticketWork?.cards ?? []), ...(ticketWork?.delegatedCards ?? [])]
+        .map((card) => [card.taskId as string, card]),
+    ),
     [ticketWork],
   )
   const folded = epicIdsWithTickets(tree)
