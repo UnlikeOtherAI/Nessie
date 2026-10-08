@@ -51,7 +51,8 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
       const key = attempt?.signature === signature ? attempt.key : crypto.randomUUID()
       setAttempt({ signature, key })
       action.mutate({ path: 'applications/' + application.id + '/purchase', body: {
-        number, name, description, quoteId: monthly.id, addressId: addressRequired ? addressId : null, idempotencyKey: key,
+        number, name, description, quoteId: monthly.id,
+        addressId: addressRequired ? addressId : null, idempotencyKey: key,
       } }, { onSuccess: (result) => { if (result.id) void navigate('/admin/phone-numbers/' + result.id) } })
     }}>
       <FormField label={t('availableNumber')} required><Select required value={number}
@@ -67,7 +68,8 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
         onChange={(event) => setDescription(event.target.value)} /></FormField>
       {addressRequired && <BusinessAddress application={application} business={business} value={addressId}
         onChange={setAddressId} restriction={selected.addressRequirements} />}
-      <NumberPrices monthly={monthly} messages={messages} expired={expired} busy={inventory.isFetching || action.isPending}
+      <NumberPrices monthly={monthly} messages={messages} expired={expired}
+        busy={inventory.isFetching || action.isPending}
         onRefresh={() => { setConsent(''); void inventory.refetch() }} />
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={accepted && !expired}
         disabled={!canPurchase || action.isPending} onChange={(event) => setConsent(event.target.checked ? signature : '')} />

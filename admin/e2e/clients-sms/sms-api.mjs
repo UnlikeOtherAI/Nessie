@@ -130,7 +130,8 @@ export const createSmsApi = () => {
         if (purchases.has(body.idempotencyKey)) return { id: purchases.get(body.idempotencyKey) }
         if (application.status !== 'approved') throw error('Approval required.', 409)
         const inventory = await handle({ path: path.replace('/purchase', '/inventory'), method: 'GET', teamId, role, origin })
-        if (!inventory.numbers.some((row) => row.number === body.number) || inventory.monthlyQuote.id !== body.quoteId) {
+        if (!inventory.numbers.some((row) => row.number === body.number)
+          || inventory.monthlyQuote.id !== body.quoteId) {
           throw error('The number or quote is no longer available. Refresh the inventory.', 409)
         }
         if (state.numbers.some((row) => row.number === body.number)) throw error('This number has already been added.', 409)
