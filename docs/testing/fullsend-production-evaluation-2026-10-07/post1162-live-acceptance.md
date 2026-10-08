@@ -316,3 +316,25 @@ the record and five pending steps remain as evidence. Screenshot:
 Friday retains two completed/three pending steps and Saturday five pending.
 No external party was contacted. Optional per-instance template titles are
 being repaired; no model retry or execution allowance reset was performed.
+
+## Live reminder Details and cancellation
+
+On deployed `18bb2f355`, fresh Hotel conversation
+`29e44eb2-d8d1-48d7-8b51-d1df48a9823f` received the ordinary request:
+“Remind me here in 30 minutes to check the linen volume for our pretend hotel.
+Do not contact anyone else.” Run `d1f8cfd4-88e1-48cc-90cd-af748677410e`
+completed with five DeepSeek V4 Flash main calls, one Flash completion review,
+Standard context and no Goal owner. Reminder
+`b70103c6-2b4f-48e9-bea5-469980631389` was due at 16:35:13.725 UTC,
+1799.990 seconds after creation. The reply explicitly labelled UTC; Details
+correctly rendered 17:35:13 in the browser's local timezone.
+
+The actual header Details retained the exact thread route. General displayed
+the pending reminder and an on-screen Cancel control. Switching to People
+retained the thread, returning to General and reloading recovered the same
+reminder. Cancelling through that control removed the row. Independent
+read-only database verification found `status=cancelled`, `cancelledReason=person`
+and no `firedAt`. Closing Details returned to the same conversation. This is
+live desktop doorway/reload/cancellation proof; it does not prove reminder
+delivery because the synthetic reminder was cancelled before its due time.
+Screenshot: durable evidence `reminder-details-live-18bb.png`.

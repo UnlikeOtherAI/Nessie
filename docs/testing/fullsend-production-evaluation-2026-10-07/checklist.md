@@ -213,7 +213,8 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Exercise applicable projects, tickets, memory, schedules and communication tools.
 - [x] Cancel the new test reminder through ordinary chat, then independently
   verify its cancelled state and zero pending reminders across all five trial
-  researchers. The separate Details navigation defect remains open.
+  researchers. A fresh live Details/reload/manual-cancellation trial also passed
+  on `18bb2f355`; delivery remains untested.
 
 A separate manager-dashboard baseline in thread
 `671d12f9-74bd-41fd-aab7-c36abb041327`, run
@@ -272,8 +273,10 @@ request created `639cdb81-c93b-43ee-9a79-b8ba6cf0219c` in run `cfb7fcb8`, due
 Independent inspection confirmed status `cancelled`, reason `person`, and zero
 pending reminders across the five trial researchers. This time no administrative
 cleanup was needed. Delivery remains untested because cancellation preceded it.
-The Details doorway still loses the thread route and therefore hides the new
-reminder section; a rendered fixture alone did not catch that live route defect.
+That earlier Details route defect is now closed by the fresh `18bb2f355`
+production trial: header entry, section changes, reload, direct cancellation
+and return all retained the same conversation. The independent persisted result
+was cancelled/person with no firing; see the post-release acceptance record.
 
 ### Explicit goals and context
 
