@@ -11,7 +11,8 @@ const verification = () => ({ state: 'not-required', mode: 'manual', url: null, 
   provider: 'Twilio', detail: 'No separate camera-based identity check is asserted by this sample country application.' })
 export const makeApplication = (id, business, country, status = 'draft') => ({
   id, revision: 1, businessId: business.id, country, status,
-  fields: { businessName: business.name, businessAddress: business.address + ', ' + business.city + ', ' + business.country,
+  fields: { businessName: business.name,
+    businessAddress: [business.address, business.city, business.postalCode, business.country].filter(Boolean).join(', '),
     registrationNumber: business.registration, representative: business.representative, email: business.email,
     website: business.website, registrationAuthority: '', representativePhone: '',
     classification: '', assignToCustomers: '', representativeAddress: '' },
