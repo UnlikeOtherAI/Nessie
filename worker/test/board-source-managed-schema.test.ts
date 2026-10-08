@@ -15,7 +15,7 @@ dbTest('an incremental poll refreshes workflow columns without issue changes and
     t.after(async () => { clearBoardSourceAdapters(); await s.cleanup() })
     await s.mutate(s.config)
     await s.prisma.boardSourceConnection.update({ where: { id: s.connection.id }, data: { authMethod: 'api_key' } })
-    await s.prisma.boardSourceCredential.create({ data: { connectionId: s.connection.id,
+    await s.prisma.boardSourceConnectionCredential.create({ data: { connectionId: s.connection.id,
       accessTokenCiphertext: sealSecret(keyRing, 'synthetic-key', 'board-source.credential') } })
     const checkpoint = { phase: 'incremental', watermark: '2026-10-08T00:00:00Z', openIssuesBackfilled: true }
     await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { checkpoint } })
