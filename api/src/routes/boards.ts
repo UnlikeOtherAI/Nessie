@@ -3,6 +3,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   BOARD_TASK_LIMIT,
+  isAdminActor,
   BoardListQuerySchema,
   BoardRouteParamsSchema,
   RemoveBoardBodySchema,
@@ -66,6 +67,9 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
         return
       case 'BOARD_TARGET_INVALID':
         sendApiError(reply, 400, result.error, 'Choose another active board in this project.')
+        return
+      case 'COLUMN_MANAGED':
+        sendApiError(reply, 409, result.error, 'Linear manages these columns automatically. Refresh the source to update them.')
         return
       case 'COLUMN_NOT_FOUND':
         sendApiError(reply, 404, 'COLUMN_NOT_FOUND', 'Column not found')
@@ -220,6 +224,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
+      isOrganizationAdmin: isAdminActor(actorContext),
     })
     return createApiResponse(BoardTasksResponseSchema.parse(read))
   })
@@ -249,6 +254,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     if (!body) return reply
 
     const column = await createBoardColumn(prisma, board, body)
+    if (isBoardMutationError(column)) { boardMutationError(reply, column); return reply }
     return reply.code(201).send(createApiResponse(BoardColumnRecordSchema.parse(column)))
   })
 

@@ -24,6 +24,7 @@ databaseTest('column emoji survives create, read, copy, unrelated edits and expl
     assert.ok(board)
     assert.equal(board.columns[0]?.iconEmoji, null)
     const column = await createBoardColumn(prisma, { id: board.id, organizationId: organization.id }, { name: 'Review queue', category: 'review', iconEmoji: '👀' })
+    assert.ok('id' in column)
     assert.equal(BoardColumnRecordSchema.parse(column).iconEmoji, '👀')
     const renamed = await updateBoardColumn(prisma, board.id, column.id, { name: 'Review queue renamed' })
     assert.ok('iconEmoji' in renamed)

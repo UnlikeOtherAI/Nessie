@@ -5,6 +5,7 @@ import {
 } from '@nessie/schemas'
 import { openOpaqueCursor, sealOpaqueCursor } from '@nessie/runtime'
 
+import { readLinearBoardProjection } from './linear-board-projection.js'
 import { boardTaskPoolWhere } from './board-placement.js'
 import { ticketAssigneeUserWhere } from './ticket-assignee-filter.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
@@ -178,10 +179,11 @@ export const searchProjectTasks = async (
   const board = filters.boardId
     ? await prisma.board.findFirst({
         where: { id: filters.boardId, organizationId },
-        select: { id: true, isDefault: true, projectId: true },
+        select: { id: true, isDefault: true, projectId: true, managedSourceId: true },
       })
     : null
   if (filters.boardId && !board) return EMPTY_PAGE
+  const managed = board?.managedSourceId ? await readLinearBoardProjection(prisma, board.id, options.projectIds) : null
 
   const text = filters.text?.trim()
   const unmapped = filters.unmappedAssignee?.trim()
@@ -243,11 +245,11 @@ export const searchProjectTasks = async (
         ...(filters.unassigned
           ? { assigneeUserId: null, assigneeAgentId: null, NOT: { externalLink: UNMAPPED_LINK } }
           : {}),
-        ...(filters.includeArchived ? {} : { archivedAt: null }),
+        ...(filters.includeArchived || managed ? {} : { archivedAt: null }),
         AND: [
           ...(filters.assigneeUserId ? [ticketAssigneeUserWhere(filters.assigneeUserId)] : []),
-          ...(board ? [{ projectId: board.projectId }, boardTaskPoolWhere(board)] : []),
-          ...(filters.projectId ? [{ projectId: filters.projectId }] : []),
+          ...(board ? managed ? [managed.where] : [{ projectId: board.projectId }, boardTaskPoolWhere(board)] : []),
+          ...(filters.projectId && !(managed?.aggregate && filters.projectId === board?.projectId) ? [{ projectId: filters.projectId }] : []),
           ...(options.projectIds ? [{ projectId: { in: options.projectIds } }] : []),
           ...(text ? [textWhere(text)] : []),
           ...(unmapped ? [unmappedWhere(unmapped)] : []),

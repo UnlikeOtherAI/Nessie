@@ -8,6 +8,9 @@ import { linearManagedStateMapping, reconcileLinearBoardColumns } from '../src/l
 import { readLinearBoardProjection } from '../src/linear-board-projection.js'
 import { linearSourceFieldMappings, rehomeLinearTaskFields } from '../src/linear-source-fields.js'
 import { putLinearBoardConfiguration } from '../src/linear-board-configuration.js'
+import { findBoard, createBoardColumn, updateBoardColumn, deleteBoardColumn } from '../src/board-structure.js'
+import { listBoardTasks } from '../src/board-placement.js'
+import { managedColumnTargetState } from '@nessie/schemas'
 import { transitionProjectTask } from '../src/project-tasks.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -112,6 +115,36 @@ dbTest('managed columns update idempotently, retain history and expose only auth
     assert.equal((await read()).length, 0, 'All without canonical entitlement fails closed')
     assert.equal((await read([s.general.id])).length, 0, 'All alone never reveals Dev')
     assert.deepEqual((await read([s.dev.id])).map((row) => row.id), [task.id])
+    const all = await findBoard(db, s.general.id, s.all.id)
+    assert.ok(all)
+    assert.equal((await listBoardTasks(db, all, { limit: 1, accessibleProjectIds: [s.general.id] })).tasks.length, 0)
+    const visible = await listBoardTasks(db, all, { limit: 1, accessibleProjectIds: [s.dev.id] })
+    assert.equal(visible.truncated, false)
+    assert.equal(visible.tasks[0]?.id, task.id)
+    assert.equal(visible.tasks[0]?.columnId, columns[1]!.id)
+    const link = visible.tasks[0]!.externalLink!
+    assert.equal(link.validStateIds?.includes('new-state'), true)
+    assert.equal(link.validStateIds?.includes('duplicate'), false)
+    assert.equal(managedColumnTargetState(link, all.columns.find(row => row.id === columns[1]!.id)!, s.source.id), 'todo')
+    assert.equal(managedColumnTargetState(link, all.columns.find(row => row.id === columns[9]!.id)!, s.source.id), null)
+    assert.equal(await createBoardColumn(db, all, { name: 'Manual', category: 'todo' }).then(row =>
+      'error' in row ? row.error : 'created'), 'COLUMN_MANAGED')
+    assert.deepEqual(await updateBoardColumn(db, all.id, columns[1]!.id, { name: 'Manual rename' }),
+      { error: 'COLUMN_MANAGED' })
+    assert.deepEqual(await deleteBoardColumn(db, all.id, columns[1]!.id), { error: 'COLUMN_MANAGED' })
+    await db.task.update({ where: { id: task.id }, data: { status: 'cancelled', archivedAt: new Date() } })
+    await db.taskExternalLink.update({ where: { taskId: task.id }, data: { remoteStateId: 'canceled' } })
+    const canceled = await db.boardColumn.findMany({ where: {
+      boardId: { in: [s.all.id, s.engineering.id] },
+      stateBindings: { array_contains: [{ sourceId: s.source.id, externalStateId: 'canceled' }] } } })
+    for (const column of canceled) {
+      await db.taskBoardPlacement.update({ where: { taskId_boardId: { taskId: task.id, boardId: column.boardId } },
+        data: { columnId: column.id } })
+    }
+    const terminal = await listBoardTasks(db, all, { limit: 1, accessibleProjectIds: [s.dev.id] })
+    assert.equal(terminal.tasks[0]?.status, 'cancelled')
+    assert.equal(terminal.tasks[0]?.columnId, canceled.find(column => column.boardId === all.id)?.id)
+
     await db.taskBoardPlacement.update({ where: { taskId_boardId: { taskId: task.id, boardId: s.all.id } },
       data: { sourceId: null } })
     assert.equal((await read([s.dev.id])).length, 0, 'an ordinary local pin never supplies source membership')
