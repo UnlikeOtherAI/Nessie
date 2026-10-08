@@ -138,8 +138,8 @@ the old descriptor is not an omitted conversational tool.
 | `agent_avatar_generate` | agents | Identity specialist | [builtin-agent-avatar-tools.ts](../../packages/runtime/src/builtin-agent-avatar-tools.ts#L12) | NOT_RUN | OWNED_WRITE |
 | `agent_avatar_update` | agents | Identity specialist | [builtin-agent-avatar-tools.ts](../../packages/runtime/src/builtin-agent-avatar-tools.ts#L50) | NOT_RUN | OWNED_WRITE |
 | `agent_bind_channel` | agents | PA | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L336) | NOT_RUN | OWNED_WRITE |
-| `agent_conversation_start` | agents | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L8) | NOT_RUN | OWNED_WRITE |
-| `agent_conversations_list` | agents | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L56) | NOT_RUN | TEAM_READ |
+| `agent_conversation_start` | agents | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L8) | PARTIAL: run `58842aa7` created conversation `ee93e1e5`; its five-Flash-call run completed, but this was an unwanted duplicate workaround | OWNED_WRITE |
+| `agent_conversations_list` | agents | Default | [builtin-conversation-tools.ts](../../packages/runtime/src/builtin-conversation-tools.ts#L56) | FAILED: run `58842aa7` listed two entitled private conversations, then its unknown title-author provenance aborted the next provider boundary | TEAM_READ |
 | `agent_create` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L76) | PASS_SETUP: Hotel Operations Scout saved with requested model | OWNED_WRITE |
 | `agent_deepwater_access_set` | agents | Identity specialist | [builtin-agent-tools.ts](../../packages/runtime/src/builtin-agent-tools.ts#L333) | NOT_RUN | OWNED_WRITE |
 | `agent_delete` | agents | Identity specialist | [builtin-agent-lifecycle-tools.ts](../../packages/runtime/src/builtin-agent-lifecycle-tools.ts#L15) | NOT_RUN | OWNED_REMOVE |
