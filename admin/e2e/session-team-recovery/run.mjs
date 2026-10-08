@@ -87,6 +87,11 @@ try {
   await b.getByTestId('team-data').getByText(successor).waitFor()
   assert.equal(await b.getByTestId('session-state').innerText(), 'authenticated')
   await b.screenshot({ path: resolve(shots, 'second-tab-reconciled.png'), fullPage: true })
+  await b.reload()
+  await b.getByTestId('team-name').getByText(successor).waitFor()
+  await b.setViewportSize({ width: 390, height: 844 })
+  assert.equal(await b.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
+  await b.screenshot({ path: resolve(shots, 'second-tab-reconciled-phone.png'), fullPage: true })
   await context.close()
   console.log(`Two-tab team recovery passed; evidence: ${shots}`)
 } finally {
