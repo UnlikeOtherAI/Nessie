@@ -24,6 +24,7 @@ type ApprovalResolveErrorCode = Extract<
 >['error']
 
 const APPROVAL_RESOLVE_ERROR_MAP: Record<ApprovalResolveErrorCode, { code: number; message: string }> = {
+  PUBLICATION_CHANGED: { code: 409, message: 'This ticket draft changed or its work access ended. Prepare a new draft.' },
   ALREADY_RESOLVED: { code: 409, message: 'Approval already resolved' },
   SELF_APPROVAL: { code: 403, message: 'Cannot approve your own request' },
   // The strongest refusal on this surface: an approval pinned to a specific
@@ -54,6 +55,7 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
   const { prisma, realtimeHub, requireActorContext } = deps
 
   app.get('/api/approvals', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store')
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -71,6 +73,7 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
   })
 
   app.get('/api/approvals/pending/count', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store')
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -79,6 +82,7 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
   })
 
   app.get('/api/approvals/:approvalId', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store')
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -93,6 +97,7 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
   })
 
   app.post('/api/approvals/:approvalId/resolve', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store')
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 

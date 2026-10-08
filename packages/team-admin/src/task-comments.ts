@@ -15,6 +15,9 @@ import {
 import type { BoardSourceCommentWriteBackError as BoardSourceWriteBackError } from './board-source-writeback.js'
 import { findAccessibleTask, isUuid, SYSTEM_TASK_EVENT_ORIGIN, taskEventBy, type TaskActor } from './task-access.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
+import { linkApprovedTicketPublication } from './ticket-publication-link.js'
+import type { TicketPublicationReceipt } from './ticket-publication-receipt.js'
+import { lockTicketForWork } from './ticket-work-lock.js'
 import {
   attachmentRemover,
   linkUploadsToTask,
@@ -247,7 +250,7 @@ export const createTaskComment = async (
      */
     awaitsAnswer?: boolean
   },
-  deps: { writeBack?: TaskCommentWriteBack } = {},
+  deps: { writeBack?: TaskCommentWriteBack; publicationReceipt?: TicketPublicationReceipt } = {},
 ): Promise<
   | { comment: TaskCommentRecord; projectId: string | null; propagated: boolean }
   | TaskCommentError
@@ -262,12 +265,17 @@ export const createTaskComment = async (
     if (outcome && 'error' in outcome) return outcome
     echo = outcome?.comment ?? null
   }
+  if (deps.publicationReceipt && !echo) throw new Error('The approved publication has no confirmed provider comment.')
   const by = taskEventBy(actor)
   const author = {
     authorUserId: actor.agentId ? null : actor.userId,
     authorAgentId: actor.agentId ?? null,
   }
   const commentId = await prisma.$transaction(async (tx) => {
+    if (deps.publicationReceipt) {
+      await lockTicketForWork(tx, task.id)
+      await tx.$queryRaw`SELECT id FROM projects WHERE id = ${task.projectId}::uuid FOR UPDATE`
+    }
     const external = echo && link
       ? {
           sourceId: link.sourceId,
@@ -276,7 +284,7 @@ export const createTaskComment = async (
           externalUpdatedAt: new Date(echo.updatedAt),
         }
       : null
-    const body = echo?.body ?? input.body
+    const body = deps.publicationReceipt ? input.body : echo?.body ?? input.body
     // A webhook for our own post can land first; the row it wrote is ours.
     const comment = external
       ? await tx.taskComment.upsert({
@@ -315,7 +323,11 @@ export const createTaskComment = async (
       },
       scope: { organizationId: task.organizationId, projectId: task.projectId },
     })
-    const linked = await linkUploadsToTask(tx, {
+    const linked = deps.publicationReceipt && echo
+      ? await linkApprovedTicketPublication(tx, deps.publicationReceipt, actor, {
+          taskId: task.id, commentId: comment.id, body, externalId: echo.externalId,
+        })
+      : await linkUploadsToTask(tx, {
       organizationId: task.organizationId,
       uploaderUserId: actor.userId,
       taskId: task.id,

@@ -727,7 +727,14 @@
       "statusApproved": "Approved",
       "statusRejected": "Rejected",
       "statusExpired": "Expired",
-      "statusCancelled": "Cancelled"
+      "statusCancelled": "Cancelled",
+      "ticketCommentToPublish": "Comment to publish",
+      "ticketAwaitsAnswer": "This comment asks for an answer.",
+      "publicationUnknown": "Could not confirm whether the comment was posted. Check Linear before retrying.",
+      "screenshotLoading": "Loading screenshot…",
+      "screenshotUnavailable": "Screenshot unavailable. The comment cannot be approved.",
+      "ticketDraftLoading": "Loading the exact comment…",
+      "ticketDraftUnavailable": "This draft is unavailable or its work access ended. Prepare a new draft."
     },
     "documentStream": {
       "errBudget": "The run stopped at its budget before the document was saved.",

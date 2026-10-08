@@ -729,7 +729,14 @@
       "statusApproved": "Schváleno",
       "statusRejected": "Zamítnuto",
       "statusExpired": "Platnost vypršela",
-      "statusCancelled": "Zrušeno"
+      "statusCancelled": "Zrušeno",
+      "ticketCommentToPublish": "Komentář ke zveřejnění",
+      "ticketAwaitsAnswer": "Tento komentář žádá o odpověď.",
+      "publicationUnknown": "Nepodařilo se ověřit, zda byl komentář zveřejněn. Před dalším pokusem zkontrolujte Linear.",
+      "screenshotLoading": "Načítání snímku obrazovky…",
+      "screenshotUnavailable": "Snímek obrazovky není dostupný. Komentář nelze schválit.",
+      "ticketDraftLoading": "Načítání přesného komentáře…",
+      "ticketDraftUnavailable": "Tento návrh není dostupný nebo skončilo oprávnění k práci. Připravte nový návrh."
     },
     "documentStream": {
       "errBudget": "Běh dosáhl limitu a dokument se neuložil.",

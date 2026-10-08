@@ -727,7 +727,14 @@
       "statusApproved": "Genehmigt",
       "statusRejected": "Abgelehnt",
       "statusExpired": "Abgelaufen",
-      "statusCancelled": "Abgebrochen"
+      "statusCancelled": "Abgebrochen",
+      "ticketCommentToPublish": "Kommentar zur Veröffentlichung",
+      "ticketAwaitsAnswer": "Dieser Kommentar bittet um eine Antwort.",
+      "publicationUnknown": "Es konnte nicht bestätigt werden, ob der Kommentar veröffentlicht wurde. Prüfe Linear, bevor du es erneut versuchst.",
+      "screenshotLoading": "Screenshot wird geladen…",
+      "screenshotUnavailable": "Screenshot nicht verfügbar. Der Kommentar kann nicht genehmigt werden.",
+      "ticketDraftLoading": "Der genaue Kommentar wird geladen…",
+      "ticketDraftUnavailable": "Dieser Entwurf ist nicht verfügbar oder die Arbeitsberechtigung ist abgelaufen. Erstellen Sie einen neuen Entwurf."
     },
     "documentStream": {
       "errBudget": "Der Lauf hat sein Budget erreicht, bevor das Dokument gespeichert wurde.",

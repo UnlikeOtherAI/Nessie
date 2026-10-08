@@ -1,5 +1,7 @@
 import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
+import type { FileService } from '@nessie/runtime'
+import { cleanupTicketCommentPublications } from '@nessie/team-admin'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 
 import { sweepExpiredAgentCards } from './agent-card-sweep.js'
@@ -37,9 +39,13 @@ const LOCAL_INFERENCE_TRANSPORT_SWEEP_LOCK = 'api-maintenance:expired-local-infe
 const runApprovalSweep = async (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
+  fileService?: FileService,
 ): Promise<void> => {
   try {
-    await withSweepLock(lockPool, APPROVAL_SWEEP_LOCK, () => sweepExpiredApprovals(prisma))
+    await withSweepLock(lockPool, APPROVAL_SWEEP_LOCK, async () => {
+      await sweepExpiredApprovals(prisma)
+      if (fileService) await cleanupTicketCommentPublications(prisma, fileService)
+    })
   } catch {
     console.error('[approval-sweep] Failed to sweep expired approvals')
   }
@@ -123,9 +129,10 @@ export const startApiMaintenance = (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
   cardRealtime: CardSweepRealtime,
+  fileService?: FileService,
 ): (() => void) => {
   const approvalInterval = setInterval(() => {
-    void runApprovalSweep(prisma, lockPool)
+    void runApprovalSweep(prisma, lockPool, fileService)
   }, 60_000)
   const agentCardInterval = setInterval(() => {
     void runAgentCardSweep(prisma, lockPool, cardRealtime)

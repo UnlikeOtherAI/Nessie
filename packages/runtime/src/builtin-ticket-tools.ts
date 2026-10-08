@@ -1,4 +1,5 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+import { TICKET_PUBLICATION_FILE_MAX } from '@nessie/schemas'
 
 const UUID = { type: 'string', description: 'The UUID returned by a resolving tool.' } as const
 // Optional on every tool a shared agent can be lent: it is lent them only in
@@ -117,6 +118,8 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       properties: {
         ticketId: UUID,
         body: { type: 'string' },
+        attachmentIds: { type: 'array', items: UUID, maxItems: TICKET_PUBLICATION_FILE_MAX,
+          description: 'Optional image attachment ids. A private agent working on its assigned ticket stages only its owner’s uploads or screenshots from that exact work; the owner must approve the exact comment and images before publication.' },
         awaitsAnswer: {
           type: 'boolean',
           description: 'Set true when your comment asks the people on the ticket something. While your ticket work waits for an answer it is not woken just because nothing happened; a comment from a person who can edit the board wakes you. Also call check_back_in, in case nobody answers.',
