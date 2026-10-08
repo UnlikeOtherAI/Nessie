@@ -120,9 +120,9 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 
 - [ ] Create Packaging Scout through conversation and open its own chat.
 - [x] Create Hotel Operations Scout through conversation and open its own chat; persisted DeepSeek V4 Flash selection verified.
-- [ ] Create Market Scout through conversation and open its own chat. Saved
-  with V4 Flash and a private home; its promised two-tool restriction conflicts
-  with the Access page showing 357 tools. Investigate before research.
+- [x] Create Market Scout through conversation and open its own chat. Its
+  saved model is V4 Flash. The separately promised two-tool restriction failed:
+  a positive-only policy retains defaults, and Access shows 357 tools.
 - [ ] Research useful supplier/service/product comparisons with checkable sources.
 - [x] Display supplied comparison data correctly in the conversation; the
   laundry chart probe rendered text bars and a correct cost-per-room table.

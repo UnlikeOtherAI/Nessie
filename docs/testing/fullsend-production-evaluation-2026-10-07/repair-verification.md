@@ -130,11 +130,16 @@ reproduced the overlapping-text defect awaiting deployment.
 The fresh Cedar Desk setup request in conversation
 `3aa545d8-5de8-4b9f-b2b8-adfc5d023ce2` produced a proposal, which was accepted
 once. Market Scout `e8a6d415-87e5-4be6-9e5c-4ea506ca6404` was saved with a
-private home and DeepSeek V4 Flash, confirmed on its agent page. Creation is
+private home and DeepSeek V4 Flash, confirmed on its agent page. Its private
+home was opened successfully. Creation is
 only a partial pass: the proposal and completion promise web search/fetch only,
 but its Access surface shows 357 enabled tools including mailbox and connector
 categories. No research has been requested from this new agent while that
-mismatch is investigated. Avatar generation separately failed with an image
+mismatch is investigated. The stored policy is only `{"web_search": true}`:
+creation persisted it correctly, but omitted keys retain catalogue defaults.
+Root clarified sparse-map semantics in the create/update tool descriptions;
+this does not itself fix the already-created agent or prove corrected behavior.
+Avatar generation separately failed with an image
 provider invalid-key response. Repeated setup narration and duplicate proposal
 text remain communication-quality defects.
 
