@@ -56,3 +56,15 @@ export const throwIfHierarchyRefused = (
     throw new Error(taskHierarchyRefusalSentence(refusal, options))
   }
 }
+
+/** Creation may only land a native ticket on a regular board. */
+export const throwTaskCreateRefusal = (outcome: { error: string; count?: number }): never => {
+  if (outcome.error === 'BOARD_MANAGED') {
+    throw new Error('Create native tickets on a regular board; this board is managed by its source.')
+  }
+  throwIfLabelRefused(outcome)
+  throwIfTypeRefused(outcome)
+  throwIfHierarchyRefused(outcome)
+  throw new Error(['PROJECT_NOT_FOUND', 'ITERATION_NOT_FOUND', 'BOARD_NOT_FOUND'].includes(outcome.error)
+    ? 'Project, board or iteration not found.' : 'Assignee or owner is not available to you.')
+}
