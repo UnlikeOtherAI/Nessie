@@ -6,11 +6,13 @@ import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { PageBody } from '../../src/components/shared/PageBody'
-import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
+import { HelpButton, HelpRailLayout, useHelpRail } from '../../src/components/shared/HelpRail'
+import { Icon } from '../../src/components/primitives/icons'
 import { SidebarMenu, nothingFolds, type SidebarMenuModel } from '../../src/components/shared/sidebar-menu'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { Setup } from './setup'
-import { Channels } from './channels'
+import { AgentMark, Channels } from './channels'
+import { SmsHelp } from './help'
 import { Conversation } from './conversation'
 import { businesses, scenarios, isScenario, type Scenario, type BusinessKey, type Business, type SmsDraft } from './model'
 import '../../src/styles.css'
@@ -29,7 +31,7 @@ const Fixture = () => {
   const raw = params.get('scenario')
   const scenario = isScenario(raw) ? raw : 'channels'
   const [entities, setEntities] = useState<Record<string, Business>>(businesses)
-  const requestedBusiness = params.get('business') ?? 'uk'
+  const requestedBusiness = params.get('business') ?? (['review', 'action', 'requirements'].includes(scenario) ? 'cz' : 'uk')
   const business: BusinessKey = entities[requestedBusiness] ? requestedBusiness : 'uk'
   const [drafts, setDrafts] = useState<Record<string, SmsDraft>>({})
   const draft: SmsDraft = drafts[business] ?? { country: '', agent: business === 'uk' && scenario !== 'activate' ? 'Scout' : 'none',
@@ -78,27 +80,14 @@ const Fixture = () => {
       <div className="sms-workspace">
         <div className={`sms-sidebar ${menuOpen ? 'sms-sidebar-open' : ''}`}><SidebarMenu model={menu} expansion={nothingFolds} /></div>
         <main className="sms-main"><HelpRailLayout wide={help.wide} open={help.open} onClose={() => help.setOpen(false)} rail={(
-          <HelpRail id="sms-help" onClose={() => help.setOpen(false)}>
-            <HelpRailSection title={conversation ? 'One conversation, one responder' : 'A channel for your team'}>
-              {conversation ? 'Scout answers until a person takes over. Taking over pauses automatic replies in this conversation. Resume them when you are ready.'
-                : 'SMS arrives in the existing Sales inbox. A number belongs to one team, even when the organisation has several businesses.'}
-            </HelpRailSection>
-            <HelpRailSection title="Which business?">The Ltd and s.r.o. are separate legal businesses under UnlikeOtherAI.
-              Each has its own registrations. The business receiving the number must meet that country’s requirements.
-            </HelpRailSection>
-            <HelpRailSection title={conversation ? 'Permission to send' : 'When can we send?'}>
-              {conversation ? 'A phone number or an earlier enquiry is not blanket marketing permission. Opt-outs stop SMS for people and agents.'
-                : 'Only after the number supports two-way SMS, the required registrations are approved and destinations are enabled. A number being available does not guarantee eligibility.'}
-            </HelpRailSection>
-            <HelpRailSection title="Costs">Numbers have a monthly rental. Messages are charged by segment, so long messages
-              and some characters cost more. Spending limits apply before sending.</HelpRailSection>
-          </HelpRail>
+          <SmsHelp scenario={scenario} onClose={() => help.setOpen(false)} />
         )}>
           <ScreenHeader title={titles[scenario]} flowOwnsBack backLabel="Back" onBack={back[scenario] ? () => go(back[scenario]!) : undefined}
-            leading={<span aria-hidden className="text-lg">{conversation ? '↔' : '▤'}</span>}
+            leading={scenario === 'agent' ? <AgentMark /> : <Icon name="message" size="lg" />}
             actions={scenario === 'channels' ? [{ id: 'add', icon: 'plus', label: 'Add SMS channel', primary: true,
               priority: 100, onSelect: () => go('business') }] : []} />
-          <div className="sms-context"><span>{conversation ? '+44 7700 900456 · Alex Morgan' : 'Sales / Channels'}
+          <div className="sms-context"><span>{conversation ? '+44 7700 900456 · Alex Morgan'
+            : scenario === 'agent' ? 'Agents / Scout / Communication channels' : 'Sales / Channels'}
             </span>{!help.open ? <HelpButton onClick={() => help.setOpen(true)} /> : null}</div>
           <PageBody>
             {conversation ? <Conversation {...props} key={`${scenario}:${business}`} />
