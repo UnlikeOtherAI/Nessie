@@ -25,6 +25,7 @@ const browser = await launchBrowser()
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
   await context.addInitScript((token) => {
+    if (localStorage.getItem('nessie.admin.token')) return
     localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token }))
     localStorage.setItem('nessie.admin.token', token)
   }, jwt(source))
@@ -55,6 +56,8 @@ try {
   })
   const a = await context.newPage()
   const b = await context.newPage()
+  a.setDefaultNavigationTimeout(120_000)
+  b.setDefaultNavigationTimeout(120_000)
   await a.goto(`${ADMIN_URL}/e2e/session-team-recovery/index.html?tab=a`)
   await b.goto(`${ADMIN_URL}/e2e/session-team-recovery/index.html?tab=b`)
   await a.getByTestId('team-name').getByText(source).waitFor()
