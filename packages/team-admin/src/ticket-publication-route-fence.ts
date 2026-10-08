@@ -1,0 +1,15 @@
+import type { PrismaClient } from '@prisma/client'
+
+/** Explicit ownership/source reconfiguration must not retarget a pending or uncertain publication. */
+export const hasUnsettledTicketPublications = async (
+  prisma: PrismaClient,
+  input: { organizationId: string; sourceId?: string; taskIds?: readonly string[] },
+): Promise<boolean> => {
+  if (!input.sourceId && !input.taskIds?.length) return false
+  return (await prisma.ticketCommentPublication.count({ where: {
+    organizationId: input.organizationId,
+    state: { in: ['staging', 'staged', 'uploading', 'posting', 'posted', 'unknown'] },
+    ...(input.sourceId ? { sourceId: input.sourceId } : {}),
+    ...(input.taskIds?.length ? { taskId: { in: [...input.taskIds] } } : {}),
+  } })) > 0
+}
