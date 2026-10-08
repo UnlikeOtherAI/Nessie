@@ -150,8 +150,10 @@ export const registerCreateThreadMessageRoute = (
       // and voice credentials are refused on this route by the auth hook.
       authorship: PERSON_MESSAGE_AUTHORSHIP,
       actorContext,
+      ...(body.creditBudgetIntent ? { creditBudgetIntent: body.creditBudgetIntent } : {}),
       ...(workThread ? { ticketWorkSteer: true as const } : {}),
       content,
+      attachmentIds: body.attachmentIds,
       threadId: thread.id,
       userId: actorContext.actor.actorId,
       ...(clientMessageId ? { clientMessageId } : {}),
@@ -212,43 +214,19 @@ export const registerCreateThreadMessageRoute = (
       return reply
     }
 
-    // Link pre-uploaded attachments. Scoped to the sender's own still-unlinked
-    // uploads so one member cannot attach another member's pending upload to
-    // their message by guessing its id.
-    let linkedAttachmentCount = 0
-    if (body.attachmentIds && body.attachmentIds.length > 0) {
-      const linked = await prisma.attachment.updateMany({
-        where: {
-          id: { in: body.attachmentIds },
-          organizationId: actorContext.tenant.organizationId,
-          uploaderId: actorContext.actor.actorId,
-          messageId: null,
-          // An executor command's image names its uploader but is the run's:
-          // posting it would read it into this room's history past the
-          // run's own disclosure.
-          executorCommandId: null,
-        },
-        data: { messageId: result.message.id },
-      })
-      // The authoritative count is what actually linked, not what was asked
-      // for: an id the sender does not own is silently skipped above.
-      linkedAttachmentCount = linked.count
-    }
-
-    // Everything past the row — memory, realtime, alerts, push, and the run
-    // this message starts — is one shared step, because the voice call's
-    // `pa_send` posts as the person too and a second copy of it would drift.
+    // Announce the committed message and capture memory through the same
+    // post-commit service as voice and conversation opening. Its agent wake
+    // and attachment links already committed with the message.
     await deliverCreatedMessage(
       { buildChannelRealtimeScopes, messageMemoryCaptureConfig, prisma, realtimeHub },
-      { actorContext, content, log: request.log, result, thread,
-        ...(body.creditBudgetIntent ? { creditBudgetIntent: body.creditBudgetIntent } : {}),
+      { actorContext, log: request.log, result, thread,
         ticketWorkThread: workThread !== null },
     )
 
     return reply.code(201).send(
       createApiResponse({
         message: ThreadMessageRecordSchema.parse(
-          mapMessageRecord(result.message, linkedAttachmentCount),
+          mapMessageRecord(result.message, result.linkedAttachmentCount),
         ),
         pendingAgentInvites: result.pendingAgentInvites,
         // Present only when this message named its conversation (the first

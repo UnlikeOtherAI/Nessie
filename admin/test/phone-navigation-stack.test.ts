@@ -303,6 +303,33 @@ test('a route pushed over open stages returns to the topmost stage on Back', () 
   assert.equal(back.entries.length, 4, 'the outgoing info screen is retained for its slide')
 })
 
+test('Docs item addresses retain stage order within one owner and release it when the owner changes', () => {
+  for (const [owner, otherOwner] of [
+    ['/knowledge-base/spaces/s', '/knowledge-base/spaces/other'],
+    ['/knowledge-base/agents/a', '/knowledge-base/agents/other'],
+    ['/projects/p/docs/spaces/s', '/projects/p/docs/spaces/other'],
+  ]) {
+    const folder = `${owner}/items/f`
+    const document = `${folder}/d`
+    const stack = pushPhoneNavigationStage(
+      pushPhoneNavigationStage(stackAt(folder), 'folder', 'folder payload'),
+      'document', 'document payload',
+    )
+    const opened = advancePhoneNavigationStack(stack, document, 'document route payload')
+    assert.deepEqual(keys(opened), keys(stack))
+    assert.equal(opened.currentIndex, stack.currentIndex)
+    assert.equal(committedPhoneNavigationRoute(opened).pathname, document)
+    assert.equal(opened.entries[1], stack.entries[1])
+    assert.equal(opened.entries[2], stack.entries[2])
+    const back = advancePhoneNavigationStack(popPhoneNavigationStage(opened, 'document'), folder, 'folder route payload')
+    assert.equal(currentPhoneNavigationEntry(back).key, 'stage:folder')
+    assert.equal(committedPhoneNavigationRoute(back).pathname, folder)
+    const switched = advancePhoneNavigationStack(opened, `${otherOwner}/items/d`, 'other owner')
+    assert.equal(hasPhoneNavigationStage(switched, 'folder'), false)
+    assert.equal(hasPhoneNavigationStage(switched, 'document'), false)
+  }
+})
+
 test('with a seed, a fresh stack carries the parent chain as render-only entries beneath the route', () => {
   const seed = (pathname: string) => `seed:${pathname}`
   const cold = createPhoneNavigationStack('/channels/channel_a/info', 'payload:info', 'single', seed)

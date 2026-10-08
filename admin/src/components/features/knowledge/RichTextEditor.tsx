@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { EditorContent, useEditor } from '@tiptap/react'
 import Placeholder from '@tiptap/extension-placeholder'
 import StarterKit from '@tiptap/starter-kit'
+import { knowledgeTableKit } from './knowledge-table'
 import { RichTextToolbar, ToolbarButton } from '../../shared/markdown-editor/RichTextToolbar'
 import { Wikilink } from './wikilink/wikilink-node'
 import { WidgetEmbedEditing } from './widget-embed/WidgetEmbedView'
@@ -24,6 +25,7 @@ export const RichTextEditor = ({ onChange, placeholder, value }: RichTextEditorP
     },
     extensions: [
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
+      knowledgeTableKit,
       Placeholder.configure({ placeholder: placeholder ?? 'Write something…' }),
       Wikilink,
       WikilinkSuggestion,

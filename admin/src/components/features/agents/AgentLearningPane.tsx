@@ -83,12 +83,13 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
   const [selection, setSelection] = useState<{ revisionId: string; scope: AgentMemoryScope } | null>(null)
-  const [notice, setNotice] = useState<'saved' | 'forgotten' | null>(null)
+  const [notice, setNotice] = useState<'saved' | 'corrected' | 'forgotten' | null>(null)
   const selected = selection?.scope === scope ? selection.revisionId : null
   const connection = settings.data?.connection
   const ready = Boolean(connection?.configured && connection.identityReady)
   const memories = useAgentMemories(agentId, scope, query, ready)
-  const detail = useAgentMemory(agentId, ready ? selected : null)
+  const personal = useAgentMemories(agentId, scope, query, true, 'local')
+  const detail = useAgentMemory(agentId, selected)
   const detailRef = useRef<HTMLDivElement>(null)
   const sideBySide = useViewport().atLeast.lg
 
@@ -111,7 +112,9 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
   const pages = memories.data?.pages ?? []
   const card = pages[0]?.card ?? null
   const records = pages.flatMap((page) => page.records)
-  const nothing = memories.isSuccess && records.length === 0 && !card?.slots.length && !card?.entries.length
+  const saved = personal.data?.pages.flatMap(page => page.records) ?? []
+  const nothing = personal.isSuccess && (!ready || memories.isSuccess) && saved.length === 0
+    && records.length === 0 && !card?.slots.length && !card?.entries.length
 
   return (
     <section aria-label={t('memories.title')} className="h-full overflow-y-auto p-4" data-testid="agent-memories">
@@ -140,6 +143,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
             </p>
           </div>
         ) : null}
+        <p className="text-sm text-[color:var(--tx3)]">{t('memories.localAvailable')}</p>
         {update.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(update.error, t)}</p> : null}
         {settings.isPending ? <p role="status">{t('memories.loading')}</p> : null}
         {settings.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(settings.error, t)}</p> : null}
@@ -152,7 +156,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
         {connection?.configured && !connection.identityReady ? (
           <Notice size="sm" tone="warning">{t('memories.identityRequired')}</Notice>
         ) : null}
-        {ready ? (
+        {settings.data ? (
           <>
             <TabBar
               ariaLabel={t('memories.scope')}
@@ -195,8 +199,19 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
             {notice === 'forgotten' ? <Notice role="status" size="sm" tone="success">{t('memories.forgotten')}</Notice> : null}
             <div className="grid gap-4 lg:grid-cols-[minmax(14rem,2fr)_minmax(0,3fr)]">
               <div className="grid content-start gap-4" data-testid="memory-list">
-                {memories.isPending ? <p role="status">{t('memories.loading')}</p> : null}
-                {memories.isError ? (
+                {personal.isPending ? <p role="status">{t('memories.loading')}</p> : null}
+                {personal.isError ? (
+                  <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(personal.error, t)}</p>
+                ) : null}
+                <RowGroup items={saved} label={t('memories.savedPreferences')} onSelect={select} selected={selected} />
+                {personal.hasNextPage ? (
+                  <button className="admin-button admin-button-secondary justify-self-start"
+                    disabled={personal.isFetchingNextPage} onClick={() => void personal.fetchNextPage()} type="button">
+                    {t('memories.loadMore')}
+                  </button>
+                ) : null}
+                {ready && memories.isPending ? <p role="status">{t('memories.loading')}</p> : null}
+                {ready && memories.isError ? (
                   <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(memories.error, t)}</p>
                 ) : null}
                 {nothing ? <EmptyState>{t(query ? 'memories.emptySearch' : 'memories.empty')}</EmptyState> : null}
@@ -226,21 +241,25 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
               </div>
               {/* Beside a long list the reading pane stays in view; under it, it is scrolled to. */}
               <div className="min-w-0 scroll-mt-4 lg:sticky lg:top-0 lg:self-start" ref={detailRef}>
-                {!selected && !nothing && memories.isSuccess ? (
+                {!selected && !nothing && personal.isSuccess ? (
                   <p className="text-sm text-[color:var(--tx3)]">{t('memories.select')}</p>
                 ) : null}
                 {selected && detail.isPending ? <p role="status">{t('memories.loading')}</p> : null}
                 {selected && detail.isError ? (
                   <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(detail.error, t)}</p>
                 ) : null}
-                {notice === 'saved' ? <Notice className="mb-3" role="status" size="sm" tone="success">{t('memories.saved')}</Notice> : null}
+                {notice === 'saved' || notice === 'corrected' ? (
+                  <Notice className="mb-3" role="status" size="sm" tone="success">
+                    {t(notice === 'corrected' ? 'memories.corrected' : 'memories.saved')}
+                  </Notice>
+                ) : null}
                 {detail.data && selected ? (
                   <AgentMemoryDetail
                     agentId={agentId}
                     key={detail.data.revisionId}
                     memory={detail.data}
-                    onChanged={({ forgotten, revisionId }) => {
-                      setNotice(forgotten ? 'forgotten' : 'saved')
+                    onChanged={({ forgotten, revisionId, state }) => {
+                      setNotice(forgotten ? 'forgotten' : state === 'active' ? 'corrected' : 'saved')
                       setSelection(revisionId ? { revisionId, scope } : null)
                     }}
                   />

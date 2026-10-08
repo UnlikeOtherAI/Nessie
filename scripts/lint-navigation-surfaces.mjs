@@ -30,6 +30,7 @@ const SURFACE_FILES = [
   'admin/src/navigation/settings-surfaces.ts',
   'admin/src/navigation/connected-mail-surfaces.ts',
   'admin/src/navigation/clients-surfaces.ts',
+  'admin/src/navigation/sms-surfaces.ts',
 ]
 
 const readRepoFile = (relativePath) =>
@@ -226,6 +227,9 @@ export const SHADOWED_PATHS = new Set([
   '/channels/:channelId/threads/:threadId/replies/:rootMessageId',
   '/channels/:channelId/threads/:threadId',
   '/channels/:channelId/tools/:toolId',
+  '/channels/:channelId/threads/:threadId/info',
+  '/channels/:channelId/threads/:threadId/info/members',
+  '/channels/:channelId/threads/:threadId/info/members/add',
   '/channels/:channelId/info',
   '/channels/:channelId/info/members',
   '/channels/:channelId/info/members/add',

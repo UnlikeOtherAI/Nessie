@@ -13,6 +13,26 @@ const AGENT_DRAFT = '50000000-0000-4000-8000-000000000002'
 const posts = (page, path) => page.evaluate((target) =>
   window.__research.calls.filter((call) => call.method === 'POST' && call.path === target), path)
 
+/** The output choice and uncertain Start key survive a full reload, then replay the same body. */
+export const walkLostSummaryStart = async (page, snap, viewport = 'desktop') => {
+  const dialog = page.getByTestId('research-brief-dialog')
+  const choice = dialog.getByRole('combobox', { name: 'Output', exact: true })
+  await choice.selectOption('summary')
+  await dialog.getByRole('button', { name: 'Start research', exact: true }).click()
+  await dialog.getByRole('alert').getByText('Nessie didn’t answer.', { exact: false }).waitFor()
+  const path = `${RUNS}/50000000-0000-4000-8000-000000000001/start`
+  const [first] = await posts(page, path)
+  assert.equal(first.body.outputTier, 'summary')
+  await snap(page, `summary-start-answer-lost-${viewport}.png`)
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => document.querySelector('[data-testid="research-brief-start"] select')?.value === 'summary')
+  await dialog.getByRole('button', { name: 'Start research', exact: true }).click()
+  await dialog.getByText('Starting the research…', { exact: true }).waitFor()
+  const [second] = await posts(page, path)
+  assert.deepEqual(second.body, first.body, 'reload retries the same revision, tier and action key')
+  await snap(page, `summary-start-replayed-${viewport}.png`)
+}
+
 /**
  * Opening a brief whose answer was lost after the brief was opened: the form
  * never says the request didn't arrive, and pressing the button again — even

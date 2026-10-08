@@ -4,6 +4,11 @@ Chapter of [Navigation — how it is done](overview.md). §4–§6: the surface
 registry and the one controller that pushes, the single Back resolver behind
 every doorway, the `single | split` layout decision, and nested stages.
 
+Conversation Details retain the originating thread in their route when opened
+from a conversation: `/channels/:channelId/threads/:threadId/info`, with the
+same People and Add people suffixes. Their cold Back returns to that exact
+thread; channel General Details keeps its existing channel route.
+
 ## 4. Registry, controller and Back — **built** (steps 3–4)
 
 ### 4.1 The surface registry — `admin/src/navigation/surfaces.ts`

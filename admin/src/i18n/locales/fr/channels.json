@@ -271,11 +271,11 @@
   "todo": {
     "unavailable": "Les détails de la tâche sont indisponibles.",
     "loading": "Chargement de la tâche…",
-    "stepsFinished_one": "{{complete}}/{{count}} étape terminée",
-    "stepsFinished_few": "{{complete}}/{{count}} étapes terminées",
-    "stepsFinished_many": "{{complete}}/{{count}} étapes terminées",
-    "stepsFinished_other": "{{complete}}/{{count}} étapes terminées",
-    "stepsFinished": "{{complete}}/{{count}} étapes terminées",
+    "stepsCompleted_one": "{{complete}}/{{count}} étape terminée",
+    "stepsCompleted_few": "{{complete}}/{{count}} étapes terminées",
+    "stepsCompleted_many": "{{complete}}/{{count}} étapes terminées",
+    "stepsCompleted_other": "{{complete}}/{{count}} étapes terminées",
+    "stepsCompleted": "{{complete}}/{{count}} étapes terminées",
     "stepsLabel": "Étapes de {{title}}",
     "moreStepsLabel": "Autres étapes de {{title}}",
     "progressOf": "{{done}} sur {{total}}",
@@ -650,7 +650,8 @@
         "oauth_invalid_client": "{{app}} n’a pas accepté cet ID client et ce secret.",
         "oauth_redirect_mismatch": "L’URI de redirection de votre application {{app}} ne correspond pas. Copiez-y celle ci-dessous, puis réessayez.",
         "oauth_access_denied": "La connexion a été annulée dans {{app}}.",
-        "oauth_no_organisation": "Aucune organisation n’a été choisie dans {{app}}."
+        "oauth_no_organisation": "Aucune organisation n’a été choisie dans {{app}}.",
+        "oauth_probe_failed": "La connexion au compte est terminée, mais {{app}} n’a pas pu vérifier l’accès. Vérifiez la configuration et les autorisations du compte auprès du fournisseur, puis réessayez."
       }
     },
     "restrictedWithheld": "Cette réponse utilise des sources auxquelles vous n’avez pas accès ; elle n’est donc pas affichée.",
@@ -1124,6 +1125,14 @@
     "peopleCount_few": "{{count}} personnes",
     "agentCount": "{{count}} agents",
     "agentCount_few": "{{count}} agents"
+  },
+  "reminders": {
+    "title": "Rappels de suivi",
+    "due": "Prévu le {{time}}",
+    "cancel": "Annuler",
+    "more": "Afficher plus de rappels",
+    "loadFailed": "Impossible de charger les rappels. Rouvrez cette conversation.",
+    "cancelFailed": "Impossible d’annuler ce rappel. Il a peut-être déjà commencé."
   },
   "emailCard": {
     "showWhole": "Afficher tout le message",

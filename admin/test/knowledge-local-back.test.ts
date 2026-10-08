@@ -122,7 +122,7 @@ test('an inline host delegates document placement to the active Finder view', ()
   // full-surface detail. History remains an overlay over either Finder view.
   assert.match(
     team,
-    /const documentOpen = Boolean\(current\) && \(stacked \|\| !editorOpen\)/,
+    /const documentOpen = ownsKnowledgeDocumentStage\(pathname\) && Boolean\(current\) && \(stacked \|\| !editorOpen\)/,
   )
   assert.match(
     team,

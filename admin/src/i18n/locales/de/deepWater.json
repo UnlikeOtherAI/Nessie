@@ -279,7 +279,10 @@
     "discard": "Verwerfen",
     "stop": "Recherche beenden",
     "keep": "Behalten",
-    "start": "Recherche starten"
+    "start": "Recherche starten",
+    "output": "Ausgabe",
+    "fullReport": "Vollständiger Bericht",
+    "summaryOnly": "Nur Zusammenfassung"
   },
   "conversation": {
     "plannerFailed": "Der Rechercheplaner von DeepWater konnte nicht antworten.",
@@ -347,6 +350,41 @@
     "openDocument": "{{report}} in Documents öffnen",
     "startAgain": "Erneut starten",
     "resultElsewhere": "DeepWater recherchiert. Das Ergebnis erscheint in der Unterhaltung, in der die Recherche angefragt wurde.",
-    "resultHere": "DeepWater recherchiert. Das Ergebnis erscheint in dieser Unterhaltung."
+    "resultHere": "DeepWater recherchiert. Das Ergebnis erscheint in dieser Unterhaltung.",
+    "openSummary": "Zusammenfassung öffnen"
+  },
+  "stages": {
+    "labels": {
+      "setup": "Vorbereitung",
+      "search": "Suche",
+      "research": "Recherche",
+      "summary": "Zusammenfassung erstellen",
+      "final_report": "Abschlussbericht erstellen"
+    },
+    "states": {
+      "pending": "Ausstehend",
+      "active": "In Bearbeitung",
+      "completed": "Abgeschlossen",
+      "failed": "Fehlgeschlagen",
+      "stopped": "Gestoppt",
+      "skipped": "Übersprungen"
+    },
+    "active": {
+      "setup": "Vorbereitung",
+      "search": "Suche",
+      "research": "Recherche",
+      "summary": "Zusammenfassung wird erstellt",
+      "final_report": "Abschlussbericht wird erstellt"
+    }
+  },
+  "reader": {
+    "sources": "Quellen",
+    "hint": "Bewegen Sie den Mauszeiger über einen Absatz, um seine Quellen zu sehen. Zum Anheften klicken.",
+    "tapHint": "Tippen Sie auf einen Absatz oder Verweis, um seine Quellen zu sehen.",
+    "unpin": "Quellen lösen",
+    "sourceNumber": "Quelle {{number}}",
+    "unavailable": "Angaben zu dieser Quelle fehlen im Bericht.",
+    "table": "Berichtstabelle",
+    "close": "Schließen"
   }
 }

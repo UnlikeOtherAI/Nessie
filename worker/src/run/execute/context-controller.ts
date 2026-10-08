@@ -76,6 +76,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const policy = await loadRunContextPolicy(deps.prisma, context)
   const scope = { ...runContextScope(payload, context),
     work: contextKey === 'root' ? context.run.id : `${context.run.id}:${contextKey}` }
+  const groupNamespace = hashJsonValue(scope)
   let goal = await readRunGoalAssignment(deps, payload, context, view?.goalRevision)
   const inherited = view ? null : options.inherited ?? await inheritProtectedRunContext(deps, payload, context, goal)
   let lastProjection: { hash: string; length: number } | null = null
@@ -136,7 +137,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const normalizedRaw: ProviderMessage[] = group.map(message => message.role === 'system' && !platform
         ? { content: message.content, role: 'user' } : structuredClone(message))
       const normalized = JSON.parse(JSON.stringify(normalizedRaw)) as ProviderMessage[]
-      const id = `group:${hashContextContent(JSON.stringify(normalized))}:${view?.manifest.revision ?? 0}:${offset}`
+      // Repeated history is a new admission in this physical work. Carried blocks
+      // keep their original IDs and lineage; identical bytes must not collide with them.
+      const id = `group:${groupNamespace}:${hashContextContent(JSON.stringify(normalized))}:${view?.manifest.revision ?? 0}:${offset}`
       // New model-derived work depends on its exact admitted input; raw source components keep their own receipts.
       const derived = view && group[0]?.role === 'assistant' && !providerInputSourceReceiptsOf(group[0])
         ? receiptsFor(view) : []
@@ -441,5 +444,20 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     assembleContextManifest({ manifest: view.manifest, inputTokens, schemaTokens,
       estimate: estimateMessagesTokens, isSourceAllowed: source => allowed.has(source.id) })
   }
-  return { prepare, captureTerminal, restore, maintain, execute, assertCapacity, strategy }
+  // A model may issue several context_view calls in one tool batch. Each call
+  // must observe the preceding call's committed view before deriving a new
+  // revision; the database CAS still fences a different controller or executor.
+  let toolTail: Promise<void> = Promise.resolve()
+  const executeSerially = async (args: Record<string, unknown>, callId: string, signal?: AbortSignal) => {
+    signal?.throwIfAborted()
+    const result = toolTail.then(() => {
+      // A bounded call may expire while awaiting an earlier tool. It must not
+      // mutate the view later after its allowance became unknown.
+      signal?.throwIfAborted()
+      return execute(args, callId)
+    })
+    toolTail = result.then(() => undefined, () => undefined)
+    return result
+  }
+  return { prepare, captureTerminal, restore, maintain, execute: executeSerially, assertCapacity, strategy }
 }

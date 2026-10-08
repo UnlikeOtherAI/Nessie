@@ -715,6 +715,13 @@ Facts not restated there:
   attachment's original bytes; the stored HTML body is only a derived view.
   Provider-boundary revalidation compares the receipt with that same persisted
   source hash, plus current home, team, version-basis and deletion authority.
+- Worker runs distinguish a current UOA refusal from a UOA check that could not
+  complete. A 401/403 or changed subject remains a denial. An unavailable
+  check admits no source, tool result or checkpoint and retries the same run
+  through the bounded queue path with a fresh authority check; it never uses a
+  cached grant. If all attempts fail, the run reports that access could not be
+  confirmed, rather than claiming revocation. This does not change the
+  selected-team, private-audience or source revalidation rules.
 - A withheld row carries no metadata, reactions, or reply participants; the
   share affordance goes only to a reader who satisfies the basis directly,
   never a grant recipient. The WS/SSE terminal events carry `restricted: true`

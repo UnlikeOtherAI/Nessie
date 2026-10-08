@@ -128,6 +128,7 @@ export const useBriefDraft = (brief: DeepWaterBriefView) => {
     sendAgain: sendAgainMessage(draft.unanswered, brief),
     setEdits,
     setMessage,
+    setOutputTier: (outputTier: BriefDraft['outputTier']) => setDraft((current) => ({ ...current, outputTier })),
     /** The keys for Start, kept the same way. */
     startIds,
   }

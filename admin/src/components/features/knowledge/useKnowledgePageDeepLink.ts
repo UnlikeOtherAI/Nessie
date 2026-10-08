@@ -18,7 +18,7 @@ const PAGE_INTENTS = ['spaceId', 'pageId'] as const
 export const useKnowledgePageDeepLink = (): void => {
   const { openPageDeepLink } = useKnowledge()
   const pageLookup = useKnowledgePageLookup()
-  const { serial, values } = useConsumedIntents(PAGE_INTENTS)
+  const { pending, serial, values } = useConsumedIntents(PAGE_INTENTS)
   const { pageId, spaceId } = values
 
   // The link is the trigger, so the effect keys on the link alone —
@@ -32,10 +32,12 @@ export const useKnowledgePageDeepLink = (): void => {
   openers.current = { openPageDeepLink, pageLookup }
 
   useEffect(() => {
-    if (!pageId) return undefined
+    // A canonical item address must follow the shared deferred strip; otherwise
+    // its old directory pathname can replace the newly opened document.
+    if (!pageId || pending) return undefined
     const { openPageDeepLink: open, pageLookup: lookup } = openers.current
     if (spaceId) {
-      open({ pageId, spaceId })
+      open({ pageId, spaceId, replace: true })
       return undefined
     }
     // Cancellation is scoped to unmount and to the next arrival only; the
@@ -46,7 +48,7 @@ export const useKnowledgePageDeepLink = (): void => {
       .mutateAsync(pageId)
       .then((page) => {
         if (cancelled) return
-        openers.current.openPageDeepLink({ pageId: page.id, spaceId: page.spaceId })
+        openers.current.openPageDeepLink({ pageId: page.id, spaceId: page.spaceId, replace: true })
       })
       .catch(() => {
         // Page no longer exists / not visible to this user — nothing to open.
@@ -54,5 +56,5 @@ export const useKnowledgePageDeepLink = (): void => {
     return () => {
       cancelled = true
     }
-  }, [pageId, serial, spaceId])
+  }, [pageId, pending, serial, spaceId])
 }

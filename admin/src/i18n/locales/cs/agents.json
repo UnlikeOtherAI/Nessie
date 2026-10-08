@@ -951,6 +951,11 @@
       "MEMORY_WRITE_DENIED": "Tuto vzpomínku nemůžete měnit.",
       "MEMORY_UNCHANGED": "Nic se nezměnilo.",
       "generic": "Něco se pokazilo. Zkuste to znovu."
-    }
+    },
+    "savedPreferences": "Uložené preference",
+    "localAvailable": "Preference, které tohoto agenta požádáte uložit, zůstávají dostupné i při vypnuté nebo odpojené naučené paměti.",
+    "savePreference": "Uložit předvolbu",
+    "personalEditGuidance": "Upravte, co si má agent o vás pamatovat. Předchozí verze se přestane používat.",
+    "corrected": "Vaše uložená preference byla aktualizována."
   }
 }

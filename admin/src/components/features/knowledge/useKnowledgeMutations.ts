@@ -41,13 +41,13 @@ export const useKnowledgeMutations = ({
 }: UseKnowledgeMutationsInput) => {
   const {
     closeOverlays,
+    openPagePath,
+    browseTo,
     readEditor,
     readPagePath,
     selectedSpaceId,
+    selectSpace,
     setEditor,
-    setOpenPageId,
-    setPagePath,
-    setSelectedSpaceId,
     setSpaceSettingsOpen,
   } = navigation
 
@@ -70,9 +70,7 @@ export const useKnowledgeMutations = ({
       projectId: projectId ?? sessionProjectId,
       visibility,
     })
-    setSelectedSpaceId(created.id)
-    setPagePath([])
-    setOpenPageId(undefined)
+    selectSpace(created.id)
     closeOverlays()
     return created
   }, [
@@ -80,9 +78,7 @@ export const useKnowledgeMutations = ({
     createSpaceMutation,
     projectId,
     sessionProjectId,
-    setOpenPageId,
-    setPagePath,
-    setSelectedSpaceId,
+    selectSpace,
   ])
 
   const updateSpace = useCallback(async (
@@ -113,20 +109,18 @@ export const useKnowledgeMutations = ({
         parentPath.unshift(current.id)
         current = current.parentPageId ? pagesById.get(current.parentPageId) : undefined
       }
-      setPagePath([...parentPath, created.id])
+      openPagePath([...parentPath, created.id])
     } else {
-      setPagePath([created.id])
+      openPagePath([created.id])
     }
-    setOpenPageId(created.id)
     setEditor(null)
   }, [
     createPageMutation,
     pagesById,
+    openPagePath,
     publishPageMutation,
     readEditor,
     setEditor,
-    setOpenPageId,
-    setPagePath,
     updatePageMutation,
   ])
 
@@ -163,10 +157,9 @@ export const useKnowledgeMutations = ({
     const currentPath = readPagePath()
     const pageIndex = currentPath.indexOf(pageId)
     const nextPath = pageIndex >= 0 ? currentPath.slice(0, pageIndex) : []
-    setPagePath(nextPath)
-    setOpenPageId(nextPath.at(-1))
+    browseTo(nextPath)
     closeOverlays()
-  }, [archivePageMutation, closeOverlays, readPagePath, setOpenPageId, setPagePath])
+  }, [archivePageMutation, browseTo, closeOverlays, readPagePath])
 
   // Memoized so the provider's context value can be memoized in turn: this
   // object changes identity only when a wrapper or a pending flag moved.

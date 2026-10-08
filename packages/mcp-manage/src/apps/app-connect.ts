@@ -239,6 +239,7 @@ export const runConnectHandshake = async (
         callbackUrl: ctx.oauth.callbackUrl,
         discovery: ctx.oauth.discovery,
         resolveHost: ctx.oauth.resolveHost,
+        requestBinding: ctx.oauth.requestBinding,
       })
       return {
         status: 'authorize',

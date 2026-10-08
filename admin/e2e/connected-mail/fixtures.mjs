@@ -153,6 +153,8 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
   }
 
   const shellResponse = (pathname) => {
+    if (pathname === '/api/themes') return { themes: [], organizationDefault: null, teamDefault: null,
+      effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false }
     if (pathname === '/api/agents' || pathname === '/api/agents/all') return []
     if (pathname === '/api/channels') return [channel]
     if (pathname === '/api/projects' || pathname === '/api/teams' || pathname === '/api/users' || pathname === '/api/favorites') return []
@@ -339,6 +341,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
   }
 
   return {
+    channel,
     calls,
     ids: { ...ids, gmailDraft: gmailDraftId, mailboxComposeCard: mailboxComposeCardId },
     unhandled,

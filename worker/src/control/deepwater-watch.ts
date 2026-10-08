@@ -7,6 +7,7 @@ import {
   holdDeepWaterScopeStartReplay,
   isDeepWaterActionJobLive,
   readDeepWaterBriefRun,
+  needsDeepWaterSummary,
   retryDeepWaterWatchSoon,
   settleStaleDeepWaterAction,
   type DeepWaterBriefRun,
@@ -36,6 +37,7 @@ import {
 import { deliverDeepWaterResearch, type DeepWaterDeliveryDeps } from './deepwater-delivery.js'
 import { deepWaterTopicPreview, ensureDeepWaterResearchCard, postDeepWaterNotice } from './deepwater-messages.js'
 import { handleDeepWaterTurnWake } from './deepwater-turn-wake.js'
+import { saveDeepWaterSummary } from './deepwater-summary.js'
 import { wakeDeepWaterAgent } from './deepwater-wake.js'
 
 /**
@@ -261,6 +263,24 @@ const readResearch = async (
     runId: run.id,
     status: parsed.data,
   }))
+  await finishDeepWaterStatusProjection(deps, run, applied, parsed.data.summaryReady)
+}
+
+/** A status answer owes the same verified summary and terminal delivery whether read by a watch or an action. */
+export const finishDeepWaterStatusProjection = async (
+  deps: DeepWaterWatchDeps,
+  run: DeepWaterBriefRun,
+  applied: DeepWaterProjectionOutcome,
+  summaryReady: boolean,
+): Promise<void> => {
+  if (applied.applied && summaryReady && needsDeepWaterSummary(applied.run)) {
+    const summary = await saveDeepWaterSummary(deps, applied.run)
+    if (summary === 'identity') return blockOnIdentity(deps, applied.run)
+    if (summary === 'blocked') return
+    if (summary === 'retry' && needsDeepWaterSummary(applied.run)) {
+      return retryLater(deps, applied.run, { outcome: 'unavailable', reason: 'Verified summary is not saved yet' })
+    }
+  }
   await followUp(deps, run, applied)
 }
 
@@ -379,6 +399,12 @@ export const watchDeepWaterRun = async (deps: DeepWaterWatchDeps, run: DeepWater
     if (run.status === 'queued' && run.originKind === 'agent') {
       await replayAgentScopeStart(deps, run, run.uoaIdentity, run.connectorId)
     }
+    return
+  }
+  if (run.status === 'cancelled' && run.deliveredAt === null && needsDeepWaterSummary(run)) {
+    const summary = await saveDeepWaterSummary(deps, run)
+    if (summary === 'identity') return blockOnIdentity(deps, run)
+    if (summary === 'retry') return retryLater(deps, run, { outcome: 'unavailable', reason: 'Verified summary is not saved yet' })
     return
   }
   if (run.status === 'drafting') return readBrief(deps, run, run.uoaIdentity, run.connectorId)

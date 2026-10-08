@@ -43,7 +43,7 @@ import {
   type DeepWaterCancelOutcome,
 } from './deepwater-cancel-outcome.js'
 import { ensureDeepWaterResearchCard } from './deepwater-messages.js'
-import type { DeepWaterWatchDeps } from './deepwater-watch.js'
+import { finishDeepWaterStatusProjection, type DeepWaterWatchDeps } from './deepwater-watch.js'
 
 /**
  * A person's brief action, carried out by the worker (Water plan nessie.md
@@ -104,6 +104,7 @@ const ledgerCall = (
       args: {
         id,
         revision: action.revision,
+        ...(action.outputTier !== undefined ? { output_tier: action.outputTier } : {}),
         ...(action.pillars !== undefined ? { pillars: action.pillars } : {}),
         ...(action.settings !== undefined ? { settings: toLedgerBriefSettings(action.settings) } : {}),
         // Only a person publishes, and only when they chose to (overview §8).
@@ -138,8 +139,9 @@ const applyAnswer = async (
   deps: DeepWaterWatchDeps,
   payload: DeepWaterBriefActionJobPayload,
   apply: (tx: Prisma.TransactionClient, announce: DeepWaterAnnouncements) => Promise<DeepWaterProjectionOutcome>,
-): Promise<DeepWaterProjectionOutcome> =>
-  runDeepWaterTransaction(deps, async (tx, announce) => {
+  summaryReady = false,
+): Promise<DeepWaterProjectionOutcome> => {
+  const outcome = await runDeepWaterTransaction(deps, async (tx, announce) => {
     const outcome = await apply(tx, announce)
     if (payload.actor.role === 'requester') {
       const renewed = await refreshDeepWaterRunIdentity(tx, {
@@ -152,6 +154,14 @@ const applyAnswer = async (
     if (outcome.applied && outcome.changed) announce.run(outcome.run)
     return outcome
   })
+  if (outcome.applied && outcome.ledgerTerminal) {
+    // The transaction may have renewed the requester's identity. Read that
+    // committed capture before importing summary bytes or delivering the result.
+    const run = await readDeepWaterBriefRun(deps.prisma, payload)
+    if (run) await finishDeepWaterStatusProjection(deps, run, { ...outcome, run }, summaryReady)
+  }
+  return outcome
+}
 
 const applySuccess = async (
   deps: DeepWaterWatchDeps,
@@ -197,9 +207,9 @@ const applySuccess = async (
   const parsed = LedgerResearchStatusDtoSchema.safeParse(structured)
   if (!parsed.success) return malformed(deps, run, payload, 'the cancel answer is outside the contract')
   const outcome = await applyAnswer(deps, payload, (tx) =>
-    applyDeepWaterStatusRead(tx, { ...target, status: parsed.data }))
-  // A research that finished before the cancel reached it is delivered by the
-  // watch, which the read rescheduled; nothing here posts its result.
+    applyDeepWaterStatusRead(tx, { ...target, status: parsed.data }), parsed.data.summaryReady)
+  // A research that finished before cancellation is delivered through the
+  // same summary capture and final-claim path as the watch, without its backoff.
   log(run, payload, outcome.applied ? `cancel answered ${parsed.data.status}` : `not applied (${outcome.reason})`)
 }
 

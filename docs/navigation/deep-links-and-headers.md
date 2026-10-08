@@ -239,3 +239,32 @@ Like the landing redirect, this resolves outside the shell: a redirect has no
 screen for the navigation stack to retain.
 The root directory clears the prior selection on entry; it preserves the
 authorized page-only intent's subsequent document selection.
+
+### Documents and folder paths
+
+Docs records its drill path at `/knowledge-base/spaces/:spaceId/items/:ancestorId/.../:pageId`.
+Each folder and the selected document is part of the URL. Project Docs retains
+`/projects/:projectId/docs/spaces/:spaceId/items/...`; agent homes retain
+`/knowledge-base/agents/:agentId/items/...`. Stable IDs survive title changes.
+The shared Finder restores the leaf and resolves its current ancestors from the
+entitled space listing, replacing stale ancestry after a move. Reload and browser
+Back/Forward restore the same folder or reader. These paths keep the owning
+screen's identity: the existing nested stages still own phone motion and Back.
+Old `?pageId=&spaceId=` and `?folder=` links upgrade to the durable path.
+An in-pane exit to an ancestor replaces the current detail entry, because these
+Finder panes share one registered screen and a cold link has no known folder
+predecessor to pop. Browser Back after closing never reopens the closed document.
+On phones, item-path changes inside the same space, agent home or project space
+retain the Finder's stage order. The routed selection opens and closes those
+stages; changing the owning space or agent releases them as a sibling route.
+Legacy page intents resolve the entitled ancestor chain before opening the
+reader, so a phone's folder stages are beneath the document from its first render.
+Seeded Knowledge directory pages retain their browser; only the addressed Docs
+owner activates its document stage from the shared selection.
+
+Document query intents wait for the shared deferred strip to commit before
+replacing the directory address with its canonical item path. The intent hook
+exposes `pending` for this ordering; a canonical upgrade cannot race the strip's
+old pathname. If an item is missing from a still-fresh visited directory, the
+shared document restoration re-reads that entitled list once per arrival. A
+refused read keeps the document closed and uses the existing query error state.
