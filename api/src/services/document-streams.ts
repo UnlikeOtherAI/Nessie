@@ -12,7 +12,6 @@ import {
   type DocumentStreamDetailResponse,
   type DocumentStreamStatus,
   type DocumentStreamSummary,
-  type DocumentStreamTarget,
   type SseEvent,
   type StreamDocumentTargetEvent,
   type UoaSessionIdentity,
