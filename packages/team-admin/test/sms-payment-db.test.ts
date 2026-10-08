@@ -13,7 +13,9 @@ test('unpaid exact acquisition survives reload, paid expired terms dispatch once
       description: '', quoteId: 'quote-paid', addressId: null, idempotencyKey: randomUUID() }
     const payment: SmsNumberPayment = { resource_id: '', phone_number: input.number,
       state: 'payment_required', acquisition_authorized: false, checkout_url: 'https://checkout.stripe.com/c/pay' }
-    let quoted = 0, acquired = 0, attached = 0
+    let quoted = 0, acquired = 0, attached = 0, cancelled = 0, paidInventories = 0
+    let winnerAttached!: () => void
+    const attachment = new Promise<void>((resolve) => { winnerAttached = resolve })
     f.deps.noBundleRequired = async () => true
     f.actor.billing = async () => ({ authority: { quote: async () => [], verify: async () => {
       quoted++
@@ -25,12 +27,19 @@ test('unpaid exact acquisition survives reload, paid expired terms dispatch once
       payment.resource_id = resourceId
       return payment
     }, numberStatus: async () => payment })
-    f.deps.attachNumberBilling = async (binding) => { attached++; assert.equal(binding.resourceId, payment.resource_id) }
+    f.deps.attachNumberBilling = async (binding) => {
+      attached++; assert.equal(binding.resourceId, payment.resource_id); winnerAttached()
+    }
+    f.deps.endNumberBilling = async () => { cancelled++ }
     f.deps.provider.fetchImpl = async (_url, init) => {
       if (init?.method === 'POST') {
         acquired++
         return new Response(JSON.stringify({ sid: 'PN' + 'a'.repeat(32), account_sid: f.number.accountSid,
           phone_number: input.number }))
+      }
+      if (payment.state === 'paid' && ++paidInventories === 2) {
+        await attachment
+        return Response.json({ available_phone_numbers: [] })
       }
       return new Response(JSON.stringify({ available_phone_numbers: [{ phone_number: input.number,
         iso_country: 'GB', capabilities: { sms: true }, address_requirements: 'none' }] }))
@@ -40,9 +49,14 @@ test('unpaid exact acquisition survives reload, paid expired terms dispatch once
     assert.equal((await purchaseSmsNumber(f.deps, f.actor, input)).state, 'awaiting_payment')
     payment.state = 'paid'; payment.acquisition_authorized = true; payment.checkout_url = null
     await Promise.all([purchaseSmsNumber(f.deps, f.actor, input), purchaseSmsNumber(f.deps, f.actor, input)])
-    assert.equal(acquired, 1); assert.equal(attached, 1); assert.equal(quoted, 1)
+    assert.equal(acquired, 1); assert.equal(attached, 1); assert.equal(quoted, 1); assert.equal(cancelled, 0)
+    assert.notEqual((await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: awaiting.id! } })).status, 'unacquired')
     await purchaseSmsNumber(f.deps, f.actor, input)
     assert.equal(acquired, 1)
     await assert.rejects(purchaseSmsNumber(f.deps, f.actor, { ...input, number: '+447700900125' }),
       { code: 'OPERATION_KEY_REUSED' })
+    await f.prisma.smsOperation.update({ where: { id: payment.resource_id }, data: { state: 'awaiting_payment' } })
+    payment.state = 'active'
+    assert.equal((await purchaseSmsNumber(f.deps, f.actor, input)).state, 'uncertain')
+    assert.equal(acquired, 1); assert.equal(cancelled, 0)
   }))
