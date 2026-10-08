@@ -6,13 +6,14 @@ import { FormActions } from '../../shared/FormActions'
 /** The same footer on every number-setup step, including the reused application forms. */
 export const WizardFooter = createContext<HTMLDivElement | null | undefined>(undefined)
 
-export const WizardActions = ({ children, onBack, busy = false, active = true }: {
-  children: ReactNode; onBack?: () => void; busy?: boolean; active?: boolean
+export const WizardActions = ({ children, onBack, busy = false, active = true, beforeActions }: {
+  children: ReactNode; onBack?: () => void; busy?: boolean; active?: boolean; beforeActions?: ReactNode
 }) => {
   const { t } = useTranslation('sms')
   const footer = useContext(WizardFooter)
   if (!active || footer === null) return null
   const actions = <div aria-busy={busy}>
+    {beforeActions}
     {busy && <p role="status" className="pt-2 text-sm text-[color:var(--tx2)]">{t('saving')}</p>}
     <FormActions className="border-t border-[color:var(--sep)] pt-3 [&_button]:min-h-11">
     {onBack && <button type="button" className="admin-button admin-button-secondary" disabled={busy}

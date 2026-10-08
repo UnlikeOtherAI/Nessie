@@ -21,10 +21,11 @@ export const NumberDestinations = ({ number }: { number: SmsNumber }) => {
           { key: 'allow', header: t('nessiePermission'), width: '8rem', render: (row) => <label
             className="flex min-h-11 items-center gap-2">
             <input type="checkbox" aria-label={t('allowDestination', { country: row.name })}
-              checked={row.enabled} disabled={row.providerState !== 'ready' || !number.canManage || action.isPending}
+              checked={row.enabled} disabled={(!row.enabled && row.providerState !== 'ready')
+                || !number.canManage || action.isPending}
               onChange={(event) => action.mutate({ path: 'numbers/' + number.id + '/destinations',
                 body: { country: row.country, enabled: event.target.checked, revision: number.revision } })} />
-            {t(row.enabled ? 'allowed' : 'blocked')}
+            {t('allowSending')}
           </label> },
         ]} />
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />

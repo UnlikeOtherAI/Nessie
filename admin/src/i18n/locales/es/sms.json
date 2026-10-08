@@ -1,4 +1,11 @@
 {
+  "newEvidenceFor": "Añadir un nuevo documento: {{document}}",
+  "documentFile": "Archivo del documento",
+  "documentFileUnknown": "Añada un PDF, JPEG o PNG si dispone de él. La revisión de Twilio confirmará si se necesita un archivo.",
+  "addDocument": "Añadir documento",
+  "priceConsent": "Acepto {{price}} {{currency}} al mes por este número, más los cargos por uso de SMS.",
+  "samplePriceConsent": "Solo un ejemplo: {{price}} {{currency}} al mes por este número, más los SMS. No se cobra nada.",
+  "allowSending": "Permitir envíos",
   "approvalExpired": "Esta aprobación ha caducado. Nessie aún no permite renovarla. Tras completar la renovación con Twilio, compruebe aquí el estado antes de añadir otro número.",
   "applicationContactEmail": "Correo de contacto de la solicitud",
   "applicationContactEmailHelp": "Twilio envía las actualizaciones del estado de la solicitud a esta dirección.",

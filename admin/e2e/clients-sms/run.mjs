@@ -156,6 +156,7 @@ try {
     await page.getByLabel('Upload ' + label, { exact: true }).setInputFiles({
       name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 sample only'),
     })
+    await page.getByRole('group', { name: label, exact: true }).getByRole('button', { name: 'Add document', exact: true }).click()
     await upload
     await page.getByRole('option', { name: name + ' · Ready', exact: true }).waitFor({ state: 'attached' })
   }
