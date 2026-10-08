@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:sms": "node --test --test-concurrency=1 --import tsx test/sms-api.test.ts test/attachment-unlinked-access.test.ts test/agent-avatar.test.ts test/custom-themes*.test.ts",
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/attachment-signed-download.test.ts test/attachment-unlinked-access.test.ts test/uploads-authorization.test.ts test/finance-guidance-migration.test.ts",
     "test:finance-browser": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/browser-sign-in-progress.test.ts test/browser-sign-in-card.test.ts test/agent-card-browser-field.test.ts test/browser-direct-routes.test.ts test/browser-cloud-viewer-races.test.ts",
     "build": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json",

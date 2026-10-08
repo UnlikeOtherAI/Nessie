@@ -37,7 +37,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     if (previous.kind !== 'acquire' || stableStringify(previous.input) !== stableStringify(input)) {
       throw new SmsDomainError('OPERATION_KEY_REUSED')
     }
-    return { id: previous.numberId, state: previous.state }
+    return { id: previous.numberId, operationId: previous.id, state: previous.state }
   }
   const application = await requireSmsAcquisitionApproval(deps, actor, input.applicationId)
   if (!deps.quoteAuthority) throw new SmsDomainError('QUOTE_AUTHORITY_UNAVAILABLE')
@@ -100,7 +100,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     await smsAudit(tx, actor, 'number.acquire.claim', number.id)
     return { ...created, execute: true }
   })
-  if (!operation.execute) return { id: operation.numberId, state: operation.state }
+  if (!operation.execute) return { id: operation.numberId, operationId: operation.id, state: operation.state }
   try {
     const result = await smsAcquireNumber(deps.provider, { number: input.number, operationId: operation.id,
       bundleSid: application.bundleSid, addressSid, inboundUrl: deps.publicInboundUrl })
@@ -109,16 +109,22 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
       await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
       await smsAudit(tx, actor, 'number.acquire', operation.numberId!)
     })
-    return { id: operation.numberId, state: 'succeeded' }
+    return { id: operation.numberId, operationId: operation.id, state: 'succeeded' }
   } catch (error) {
     const uncertain = !(error instanceof SmsProviderError) || error.uncertain
-    await deps.prisma.smsOperation.update({ where: { id: operation.id }, data: {
-      state: uncertain ? 'uncertain' : 'failed',
-        errorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE',
-    } })
-    if (!uncertain) await deps.prisma.smsNumber.update({ where: { id: operation.numberId! },
-      data: { status: 'unacquired' } })
-    throw new SmsDomainError(uncertain ? 'ACQUISITION_UNCERTAIN' : 'ACQUISITION_REFUSED')
+    try {
+      await deps.prisma.$transaction(async (tx) => {
+        await tx.smsOperation.update({ where: { id: operation.id }, data: {
+          state: uncertain ? 'uncertain' : 'failed',
+          errorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE',
+        } })
+        if (!uncertain) await tx.smsNumber.update({ where: { id: operation.numberId! }, data: { status: 'unacquired' } })
+      })
+    } catch {
+      // The pre-dispatch claim is durable even when recording this outcome is unavailable.
+      return { id: operation.numberId, operationId: operation.id, state: 'uncertain' }
+    }
+    return { id: operation.numberId, operationId: operation.id, state: uncertain ? 'uncertain' : 'failed' }
   }
 }
 

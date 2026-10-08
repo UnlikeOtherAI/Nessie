@@ -43,6 +43,7 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
             fields, accountSid: sms.provider.config.accountSid, allocationId, sendKey,
             readInboundCreation: (input) => smsReadInboundCreation(sms.provider, input) })
         } catch (error) {
+          if (error instanceof z.ZodError) return sendApiError(reply, 400, 'CALLBACK_INVALID', 'Invalid callback')
           if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code, error.message)
           request.log.error({ name: error instanceof Error ? error.name : 'unknown' },
             'SMS callback could not be queued')

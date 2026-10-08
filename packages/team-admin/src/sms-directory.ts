@@ -6,8 +6,8 @@ import { smsRegulatoryRequirements } from './sms-regulatory-requirements.js'
 import { SmsRegulationSchema } from './sms-provider-regulatory.js'
 
 const strings = z.record(z.string())
-const verification = { state: 'unavailable', mode: 'manual', url: null, qrImage: null, expiresAt: null,
-  provider: 'Twilio', detail: 'Hosted identity verification is unavailable' }
+const verification = { state: 'not-required', mode: 'manual', url: null, qrImage: null, expiresAt: null,
+  provider: 'Twilio', detail: 'No separate hosted identity requirement is established by this supported regulation' }
 
 /** Product rows are explicitly projected; provider credentials, private prices and blob keys cannot escape. */
 export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
@@ -22,12 +22,13 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
     const allocation = number.allocations[0], agent = allocation?.endpoint.agentAccess[0]?.agent
     const business = strings.parse(number.business.details)
     return SmsNumberSchema.parse({
-      id: number.id, revision: number.revision, number: number.number, name: number.name, description: number.description,
+      id: number.id, revision: number.revision, number: number.number, name: number.name,
+        description: number.description,
       country: number.country, businessId: number.businessId, businessName: business.name ?? business.business_name ?? '',
       applicationId: number.applicationId, teamId: allocation?.endpoint.teamId ?? null,
       teamName: teams.find((team) => team.id === allocation?.endpoint.teamId)?.name ?? null,
-      agentId: agent?.id ?? null, agentName: agent?.name ?? null,
-      automaticReplies: allocation?.endpoint.agentAccess[0]?.mode === 'auto',
+      agentId: teamId ? agent?.id ?? null : null, agentName: teamId ? agent?.name ?? null : null,
+      automaticReplies: Boolean(teamId) && allocation?.endpoint.agentAccess[0]?.mode === 'auto',
       status: number.status, monthlyQuote: null, routingReady: number.routingReady,
       registrationReady: number.registrationReady, serviceName: number.serviceSid ? number.name : '',
       serviceNumbers: number.serviceSid ? [number.number] : [], smartEncoding: number.smartEncoding,
@@ -63,7 +64,8 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       end_user_type: 'business', requirements: application.requirements,
     })).requirements : []
     return SmsApplicationSchema.parse({
-      id: application.id, revision: application.revision, businessId: application.businessId, country: application.country,
+      id: application.id, revision: application.revision, businessId: application.businessId,
+        country: application.country,
       status: application.status, fields: application.fields, documentIds: application.documentIds, requirements,
       issues: application.issues, submittedAt: application.submittedAt?.toISOString() ?? null,
       updatedAt: application.updatedAt.toISOString(), validUntil: application.validUntil?.toISOString() ?? null,
