@@ -93,7 +93,10 @@ runDatabaseTest('export delivery retains the existing private source basis and c
   t.after(fixture.cleanup)
   const context = actingContext(fixture)
   const events: Array<{ data: { restricted?: boolean; contentPreview?: string } }> = []
-  context.realtimeTransport.publishWs = async (_scopes, event) => { events.push(event as typeof events[number]) }
+  context.realtimeTransport.publishWs = async (_scopes, event) => {
+    events.push(event as typeof events[number])
+    return undefined as never
+  }
   const sink = createConsumedSourceSink()
   sink.add({ scopeType: 'user', scopeId: fixture.userId })
   context.consumedSources = sink
