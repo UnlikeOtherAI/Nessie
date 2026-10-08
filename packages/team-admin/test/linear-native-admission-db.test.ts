@@ -36,6 +36,23 @@ dbTest('native create refuses explicit and implicit managed homes; regular creat
   assert.equal(planned.iterationId, sprint.id)
   assert.equal((await s.prisma.board.findUniqueOrThrow({ where: { id: native.id } })).managedSourceId, null)
 
+  const nativeColumn = await s.prisma.boardColumn.create({ data: { organizationId: s.org.id,
+    boardId: native.id, name: 'Inbox', category: 'todo', position: 0 } })
+  let movedDuringDiscovery = false
+  const moving = s.prisma.$extends({ query: { board: { async findMany({ args, query }) {
+    const rows = await query(args)
+    if (!movedDuringDiscovery) {
+      movedDuringDiscovery = true
+      await s.prisma.board.update({ where: { id: native.id }, data: { managedSourceId: s.source.id } })
+    }
+    return rows
+  } } } }) as unknown as PrismaClient
+  assert.deepEqual(await moveProjectTaskToColumn(moving, { organizationId: s.org.id, taskId: created.id,
+    actorId: s.user.id, columnId: nativeColumn.id }), { error: 'COLUMN_NOT_FOUND' })
+  assert.equal(movedDuringDiscovery, true)
+  assert.equal(await s.prisma.taskBoardPlacement.count({ where: { taskId: created.id } }), 0)
+  await s.prisma.board.update({ where: { id: native.id }, data: { managedSourceId: null } })
+
   let changed = false
   const racing = s.prisma.$extends({ query: { board: { async findUnique({ args, query }) {
     const row = await query(args)

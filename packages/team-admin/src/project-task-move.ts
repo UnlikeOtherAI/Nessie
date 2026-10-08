@@ -365,7 +365,7 @@ export const moveProjectTaskToColumn = async (
     const row = await tx.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
     return row ? { row, leftEpicId: detached.leftEpicId } : null
   }))
-  if (moved && 'error' in moved) return moved
+  if (moved && 'error' in moved && moved.error) return moved
   if (!moved) return { error: 'INVALID_TRANSITION', from: existing.status }
   return { ...mapProjectTask(moved.row), leftEpicId: moved.leftEpicId }
 }

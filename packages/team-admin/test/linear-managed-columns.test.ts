@@ -264,6 +264,17 @@ dbTest('setup retries reuse boards; inactive, revoked and foreign-team routes le
     aggregate: { ...body.aggregate, boardId: native.id } } }), /DESTINATION_HAS_NATIVE_TICKETS/)
   assert.equal((await db.board.findUniqueOrThrow({ where: { id: native.id } })).managedSourceId, null)
   assert.equal((await db.task.findUniqueOrThrow({ where: { id: ticket.id } })).boardId, null)
+  const freshProject = await db.project.create({ data: { organizationId: s.org.id, teamId: s.team.id, name: 'New destination' } })
+  const freshDefault = await db.board.create({ data: { organizationId: s.org.id, projectId: freshProject.id,
+    name: 'Native default', isDefault: true, position: 0 } })
+  const automatic = await putLinearBoardConfiguration(db, { ...input, body: { ...body,
+    aggregate: { projectId: freshProject.id, boardId: null, name: 'All' },
+    fallback: { projectId: freshProject.id, boardId: null, name: 'General' } } })
+  assert.notEqual(automatic.aggregateBoardId, freshDefault.id)
+  assert.notEqual(automatic.fallback.boardId, freshDefault.id)
+  assert.equal((await db.board.findUniqueOrThrow({ where: { id: freshDefault.id } })).managedSourceId, null)
+  assert.equal((await db.board.findUniqueOrThrow({ where: { id: freshDefault.id } })).isDefault, true)
+
 })
 
 dbTest('configuration checks the previous aggregate project and retries changed canonical ownership before any write',
