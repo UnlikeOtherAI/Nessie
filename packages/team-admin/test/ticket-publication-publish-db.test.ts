@@ -50,6 +50,7 @@ const seedApproved = async () => {
     priority: null, dueDate: null, labels: [], fields: {}, archived: false,
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
   const calls: string[] = []
+  const signals: { scopes: unknown; input: { event: string; data: unknown; idempotencyKey?: string } }[] = []
   const assetUrl = `https://uploads.linear.app/fixture/${randomUUID()}/login.png`
   const adapter = { ...createLinearAdapter({}), fetchItems: async () => [item],
     uploadAsset: async (_ctx: unknown, asset: { bytes: Uint8Array; beforeEffect?: () => Promise<void> }) => {
@@ -68,12 +69,13 @@ const seedApproved = async () => {
       return { externalId: randomUUID(), issueExternalId: draft.externalIssueId, body, author: null,
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
     } }
-  const deps = { files: s.files, encryptionSecret: 'fixture', currentBasis: () => ({
+  const deps = { files: s.files, encryptionSecret: 'fixture',
+    realtime: { publishWs: async (scopes: unknown, input: { event: string; data: unknown; idempotencyKey?: string }) => { signals.push({ scopes, input }) } }, currentBasis: () => ({
     basis: s.input.basis, privateSources: s.input.privateSources }), resolveAdapter: () => adapter,
     loadConnection: async () => ({ connectionId: s.connection.id, organizationId: s.org.id,
       ownerUserId: s.user.id, provider: 'linear' as const, externalAccountId: s.connection.externalAccountId,
       externalTenantId: s.connection.externalTenantId, credential: { accessToken: 'synthetic-test-only', scopes: ['read', 'write'] } }) }
-  return { ...s, original, draft, receipt, actor, deps, calls, assetUrl, adapter }
+  return { ...s, original, draft, receipt, actor, deps, calls, signals, assetUrl, adapter }
 }
 
 dbTest('approved screenshot publication posts once, preserves agent authorship and links only the fresh copy', async t => {
@@ -81,6 +83,14 @@ dbTest('approved screenshot publication posts once, preserves agent authorship a
   t.after(s.cleanup)
   const result = await publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps)
   assert.deepEqual(s.calls, ['upload', 'comment'])
+  assert.equal(s.signals.length, 2)
+  for (const signal of s.signals) {
+    assert.deepEqual(signal.scopes, [{ kind: 'user', organizationId: s.org.id, userId: s.user.id }])
+    assert.equal(signal.input.event, 'approval.resolved')
+    assert.equal(JSON.stringify(signal.input).includes(s.original.attachment.id), false)
+    assert.equal(JSON.stringify(signal.input).includes(s.thread.id), false)
+    assert.equal(JSON.stringify(signal.input).includes(s.assetUrl), false)
+  }
   assert.ok(result.comment.body.includes(s.draft.files[0]!.attachmentId))
   assert.equal(result.comment.body.includes(s.original.attachment.id), false)
   const comment = await s.prisma.taskComment.findUniqueOrThrow({ where: { id: result.comment.id } })
@@ -112,6 +122,8 @@ dbTest('lost comment response preserves copies and cannot blindly post again', a
   await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps), /Check Linear before retrying/)
   const row = await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: s.draft.publicationId } })
   assert.equal(row.state, 'unknown')
+  assert.equal(s.signals.length, 1)
+  assert.deepEqual(s.signals[0]!.scopes, [{ kind: 'user', organizationId: s.org.id, userId: s.user.id }])
   assert.equal(await s.prisma.attachment.count({ where: { id: s.draft.files[0]!.attachmentId } }), 1)
   await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps))
   assert.deepEqual(s.calls, ['upload', 'comment'])
