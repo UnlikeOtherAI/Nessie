@@ -34,9 +34,9 @@ export const requirements = (country) => {
     { ...field('businessAddressCountry', 'Business address country', 'A German business address is required.', 'select'),
       options: [{ value: 'DE', label: 'Germany' }] },
     field('email', 'Representative’s email', '', 'email'),
-    field('registration', 'German business evidence', 'Commercial-register excerpt, trade licence or tax notification.',
+    field('germanRegistration', 'German business evidence', 'Commercial-register excerpt, trade licence or tax notification.',
       'document', ['commercial-register', 'trade-licence', 'tax-notification']),
-    field('address', 'German address evidence', 'The German address must match the official business evidence. No PO boxes.',
+    field('germanAddress', 'German address evidence', 'The German address must match the official business evidence. No PO boxes.',
       'document', ['commercial-register', 'trade-licence', 'tax-notification']),
   ]
   return []

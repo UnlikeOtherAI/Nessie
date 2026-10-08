@@ -25,7 +25,7 @@ export const makeNumber = (id, business, application, overrides = {}) => ({
   id, revision: 1, number: '+44 7700 900123', name: 'Sales', description: 'First enquiries and follow-ups with UK clients.',
   country: application.country, businessId: business.id, businessName: business.name, applicationId: application.id,
   teamId, teamName: 'Support', agentId, agentName: 'Alex · client assistant', automaticReplies: true,
-  status: 'active', rental: 2.5, currency: 'GBP', routingReady: true, registrationReady: true,
+  status: 'active', rental: 5.5, currency: 'EUR', routingReady: true, registrationReady: true,
   serviceName: 'UK client messages', serviceNumbers: ['+44 7700 900123'], smartEncoding: true,
   validityPeriod: 36000, monthlyBudget: 100, canManage: true,
   destinations: [
