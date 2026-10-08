@@ -9,7 +9,7 @@ import { readLinearSourceTeamUsers } from './linear-source-people.js'
 /** A source's saved owner is its delegated actor; no task placement creates that delegation. */
 export const readLinearSourceAuthority = async (
   prisma: PrismaClient, sourceId: string,
-  input: { uoaIdentity?: UoaSessionIdentity; userId?: string } = {},
+  input: { uoaIdentity?: UoaSessionIdentity; userId?: string; liveUserIds?: Set<string> } = {},
 ) => {
   const source = await prisma.boardSource.findUnique({ where: { id: sourceId }, include: {
     connection: { select: { ownerUserId: true, externalTenantId: true } },
@@ -46,7 +46,7 @@ export const readLinearSourceAuthority = async (
   for (const projectId of [...new Set(projects)]) {
     if (!await canModifyProject(prisma, viewer, projectId)) throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
   }
-  const liveUserIds = await readLinearSourceTeamUsers(prisma, { organizationId: source.organizationId,
+  const liveUserIds = input.liveUserIds ? new Set(input.liveUserIds) : await readLinearSourceTeamUsers(prisma, { organizationId: source.organizationId,
     teamId, userId, ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}) })
   liveUserIds.add(userId) // The owner already passed exact-team live entitlement, including its UOA admin arm.
   return { viewer, liveUserIds }

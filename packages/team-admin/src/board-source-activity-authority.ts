@@ -1,7 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { linearIssueRouteMatches, parseLinearBoardConfig } from '@nessie/schemas'
 import { lockTaskRows } from './task-hierarchy.js'
-import { readLinearSourceAuthority } from './linear-source-authority.js'
+import { createLinearSourceAuthorityReader, assertLinearSourceAuthoritySnapshot,
+  type LinearSourceAuthoritySnapshot } from './linear-source-authority-snapshot.js'
 import { canModifyProject } from './resource-authority.js'
 import type { ActivitySourceContext } from './board-source-apply-activity.js'
 
@@ -10,31 +11,36 @@ export const withSourceActivityTask = async <T>(
   prisma: PrismaClient, source: Pick<ActivitySourceContext, 'id'>, taskId: string,
   apply: (tx: Prisma.TransactionClient, scope: { organizationId: string; projectId: string | null },
     liveUserIds: Set<string> | null) => Promise<T>,
-): Promise<T | undefined> => prisma.$transaction(async tx => {
-  await lockTaskRows(tx, [taskId])
-  const task = await tx.task.findUnique({ where: { id: taskId },
-    select: { organizationId: true, projectId: true } })
-  if (!task) return undefined
-  if (task.projectId) await tx.$queryRaw`SELECT id FROM projects WHERE id = ${task.projectId}::uuid FOR UPDATE`
-  await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${source.id}::uuid FOR UPDATE`
-  const link = await tx.taskExternalLink.findFirst({ where: { taskId, sourceId: source.id }, include: {
-    source: { include: { board: { select: { archivedAt: true } } } },
-    task: { include: { board: { select: { archivedAt: true } } } },
-  } })
-  if (!link || link.source.healthState === 'paused' || link.source.board?.archivedAt
-    || link.task.board?.archivedAt) return undefined
-  const config = parseLinearBoardConfig(link.source.linearBoardConfig)
-  let liveUserIds: Set<string> | null = null
-  if (config) {
-    if (!link.remoteProjectKnown || !linearIssueRouteMatches({ config,
-      externalProjectId: link.remoteProjectId, projectId: link.task.projectId, boardId: link.task.boardId })) {
-      return undefined
+  readAuthority?: () => Promise<LinearSourceAuthoritySnapshot | null>,
+): Promise<T | undefined> => {
+  const authority = await (readAuthority ?? createLinearSourceAuthorityReader(prisma, source.id))()
+  return prisma.$transaction(async tx => {
+    await lockTaskRows(tx, [taskId])
+    const task = await tx.task.findUnique({ where: { id: taskId },
+      select: { organizationId: true, projectId: true } })
+    if (!task) return undefined
+    if (task.projectId) await tx.$queryRaw`SELECT id FROM projects WHERE id = ${task.projectId}::uuid FOR UPDATE`
+    await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${source.id}::uuid FOR UPDATE`
+    const link = await tx.taskExternalLink.findFirst({ where: { taskId, sourceId: source.id }, include: {
+      source: { include: { board: { select: { archivedAt: true } } } },
+      task: { include: { board: { select: { archivedAt: true } } } },
+    } })
+    if (!link || link.source.healthState === 'paused' || link.source.board?.archivedAt
+      || link.task.board?.archivedAt) return undefined
+    const config = parseLinearBoardConfig(link.source.linearBoardConfig)
+    let liveUserIds: Set<string> | null = null
+    if (config) {
+      if (!link.remoteProjectKnown || !linearIssueRouteMatches({ config,
+        externalProjectId: link.remoteProjectId, projectId: link.task.projectId, boardId: link.task.boardId })) {
+        return undefined
+      }
+      if (!authority) throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
+      await assertLinearSourceAuthoritySnapshot(tx, link.source, authority)
+      if (!link.task.projectId || !await canModifyProject(tx, authority.viewer, link.task.projectId)) {
+        throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
+      }
+      liveUserIds = authority.liveUserIds
     }
-    const authority = await readLinearSourceAuthority(prisma, source.id)
-    if (!link.task.projectId || !await canModifyProject(tx, authority.viewer, link.task.projectId)) {
-      throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
-    }
-    liveUserIds = authority.liveUserIds
-  }
-  return apply(tx, task, liveUserIds)
-}, { timeout: 30_000 })
+    return apply(tx, task, liveUserIds)
+  }, { timeout: 30_000 })
+}
