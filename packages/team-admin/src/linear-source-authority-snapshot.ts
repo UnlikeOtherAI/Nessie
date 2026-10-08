@@ -23,11 +23,11 @@ export type LinearSourceAuthoritySnapshot = Awaited<ReturnType<typeof readLinear
 
 /** Only roster presentation IDs are reused, in one operation for at most one second.
  * Owner entitlement is requested fresh on every read. Neither cache nor local pins grant UOA standing. */
-export const createLinearSourceAuthorityReader = (prisma: PrismaClient, sourceId: string) => {
+export const createLinearSourceAuthorityReader = (prisma: PrismaClient, sourceId: string, allowUnmanaged = false) => {
   let roster: { key: string; at: number; users: Set<string> } | undefined
   return async (): Promise<LinearSourceAuthoritySnapshot | null> => {
     const before = await prisma.boardSource.findUnique({ where: { id: sourceId }, include })
-    if (!before || !parseLinearBoardConfig(before.linearBoardConfig)) return null
+    if (!before || !allowUnmanaged && !parseLinearBoardConfig(before.linearBoardConfig)) return null
     const organization = await prisma.organization.findUniqueOrThrow({ where: { id: before.organizationId },
       select: { externalOrgId: true } })
     const account = organization.externalOrgId ? await prisma.productAccountLink.findUnique({ where: {
