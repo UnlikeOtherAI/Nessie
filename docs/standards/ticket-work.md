@@ -181,3 +181,14 @@ test:ticket-source-work --filter=@nessie/team-admin
 `DATABASE_URL` and the deterministic CI encryption ring. It checks source
 assignment, polling, write-back refusals, provider removal, live access,
 transaction rollback and the existing execution authority/race contracts.
+
+### Private work and machine disclosure
+
+The private owner-home destination does not relax the machine disclosure policy.
+Once a standing machine policy binds a machine, or the work has ever held a coding
+session, the run cannot use web, browser, connectors or delegate/sub-agent tools.
+Machine binding happens at setup, so configured machine access can impose this
+restriction from the first turn. Research can happen in a separately authorized
+conversation before machine work; it is not an unrestricted phase within an
+already machine-bound ticket run. Exact owner-approved publication is a separate
+capability and does not grant web access or delegation.
