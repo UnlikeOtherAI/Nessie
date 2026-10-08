@@ -57,9 +57,11 @@ export const publishApprovedTicketComment = async (
       if (items.length !== 1 || items[0]?.externalId !== draft.externalIssueId || items[0].archived) {
         throw ticketPublicationRefused()
       }
-      if (destination.managedRoute && (items[0].externalProjectId !== destination.managedRoute.externalProjectId
+      const remoteProjectId = items[0].externalProjectId
+      if (destination.managedRoute && (remoteProjectId === undefined
+        || remoteProjectId !== destination.managedRoute.externalProjectId
         || !linearIssueRouteMatches({ config: destination.managedRoute.config,
-          externalProjectId: items[0].externalProjectId, projectId: draft.projectId, boardId: draft.boardId }))) {
+          externalProjectId: remoteProjectId, projectId: draft.projectId, boardId: draft.boardId }))) {
         throw ticketPublicationRefused()
       }
       await assertLiveTicketPublication(prisma, draft, { runId: receipt.runId })

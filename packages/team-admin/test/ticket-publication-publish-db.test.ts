@@ -165,20 +165,21 @@ dbTest('managed source admission refuses unknown project metadata and malformed 
   await assert.rejects(prepareTicketCommentPublication(s.prisma, s.input, deps))
 })
 
-dbTest('an unpolled provider project move closes every new upload or post', async t => {
-  for (const changeAfterUpload of [false, true]) {
+dbTest('an unpolled provider project move or unread project closes every new upload or post', async t => {
+  for (const change of ['before_upload', 'after_upload', 'unknown_project'] as const) {
     const s = await seedApproved(true)
     t.after(s.cleanup)
-    if (changeAfterUpload) {
+    if (change === 'after_upload') {
       const upload = s.adapter.uploadAsset
       s.adapter.uploadAsset = async (ctx, asset) => {
         const result = await upload(ctx, asset)
         s.item.externalProjectId = randomUUID()
         return result
       }
-    } else s.item.externalProjectId = randomUUID()
+    } else if (change === 'unknown_project') delete s.item.externalProjectId
+    else s.item.externalProjectId = randomUUID()
     await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps))
-    assert.deepEqual(s.calls, changeAfterUpload ? ['upload'] : [])
+    assert.deepEqual(s.calls, change === 'after_upload' ? ['upload'] : [])
     assert.equal(await s.prisma.attachment.count({ where: { id: s.draft.files[0]!.attachmentId } }), 0)
     assert.equal((await s.prisma.ticketCommentPublication.findUniqueOrThrow({
       where: { id: s.draft.publicationId } })).state, 'discarded')
