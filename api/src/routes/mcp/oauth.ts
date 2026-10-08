@@ -192,13 +192,13 @@ export const buildOAuthCallbackPage = (
       adminOrigin,
     )
     : null
-  const heading = outcome.ok ? 'Connected ✓' : 'Sign-in didn’t finish'
+  const heading = outcome.ok ? 'Sign-in finished ✓' : 'Sign-in didn’t finish'
   const body = outcome.ok
-    ? 'Your account is linked. You can close this tab and return to Nessie.'
+    ? 'Return to Nessie to check whether this app is ready.'
     : 'Nothing was connected. You can close this tab and try again in Nessie.'
   const html = `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>${outcome.ok ? 'Connected' : 'Sign-in didn’t finish'}</title>
+<head><meta charset="utf-8"><title>${outcome.ok ? 'Sign-in finished' : 'Sign-in didn’t finish'}</title>
 <style>${CALLBACK_PAGE_STYLE}</style></head>
 <body><div class="card">
   <h1>${heading}</h1>
