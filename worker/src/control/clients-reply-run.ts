@@ -8,6 +8,7 @@ import {
 import {
   bindCommsRoomAgent,
   commsAgentRoleAuthorized,
+  smsAgentGrantAuthorized,
   ensureCommsConversationThread,
   findChannelResponder,
   lockCommsConversation,
@@ -124,7 +125,8 @@ export const queueClientsReplyRun = async (
   if (conversation.state === 'needs_routing') return skipped('needs_routing')
   const pause = { organizationId: endpoint.organizationId, conversationId: conversation.id,
     endpointId: endpoint.id, agentId: responder.agentId, now }
-  const authorized = await commsAgentRoleAuthorized(tx, {
+  const authorizeGrant = endpoint.provider === 'sms' ? smsAgentGrantAuthorized : commsAgentRoleAuthorized
+  const authorized = await authorizeGrant(tx, {
     endpointId: endpoint.id, grantedByUserId: responder.grantorUserId, organizationId: endpoint.organizationId,
   })
   if (!authorized) {

@@ -5,6 +5,8 @@ import {
   createSmsLegalAddress, purchaseSmsNumber, allocateSmsNumber, pauseSmsNumber, releaseSmsNumber,
   configureSmsNumberRouting, resumeSmsNumberRouting, reconcileSmsNumberRouting, reconcileSmsAcquisition,
   reconcileSmsRelease, reconcileSmsLegalAddress, SmsDomainError,
+  submitSmsApplication, resumeSmsApplicationSubmission,
+  setSmsDestinationPermission,
 } from '@nessie/team-admin'
 import { parseInput } from '../lib/api.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
@@ -26,7 +28,8 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
   })
   for (const action of ['draft', 'save'] as const) app.post(`/api/sms/applications/:id/${action}`, async (request, reply) => {
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
-    const body = parseInput(Revision.extend({ fields: z.record(z.string()), documentIds: z.array(z.string().uuid()) })
+    const body = parseInput(Revision.extend({ fields: z.record(z.string()), documentIds: z.array(z.string().uuid()),
+      contactEmail: z.string().email().nullable().optional() })
       .strict(), request.body, reply)
     if (!actor || !params || !body) return reply
     return operation(reply, async (sms) => {
@@ -39,10 +42,17 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
     if (!actor || !params) return reply
     return operation(reply, async (sms) => ({ id: (await refreshSmsApplicationStatus(sms, actor, params.id)).id }))
   })
+  app.post('/api/sms/applications/:id/submit', async (request, reply) => {
+    const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
+    const body = parseInput(Key.extend({ contactEmail: z.string().email() }).strict(), request.body, reply)
+    if (!actor || !params || !body) return reply
+    return operation(reply, (sms) => submitSmsApplication(sms, actor, deps.fileService,
+      { ...body, applicationId: params.id }))
+  })
   app.post('/api/sms/applications/:id/documents', { bodyLimit: 7100000 }, async (request, reply) => {
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(Revision.extend({ name: z.string(), kind: z.string(), contentType:
-      z.enum(['application/pdf', 'image/jpeg', 'image/png']), contentBase64: z.string(),
+      z.enum(['application/pdf', 'image/jpeg', 'image/png']).optional(), contentBase64: z.string().optional(),
       attributes: z.record(z.union([z.string(), z.array(z.string().uuid())])) }).strict(), request.body, reply)
     if (!actor || !params || !body) return reply
     return operation(reply, (sms) => uploadSmsApplicationDocument(sms, actor, deps.fileService,
@@ -88,6 +98,22 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
     return operation(reply, async (sms) => ({ id: (await pauseSmsNumber(sms, actor, { ...body,
       numberId: params.id })).id }))
   })
+  app.post('/api/sms/numbers/:id/messaging', async (request, reply) => {
+    const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
+    const body = parseInput(Key.extend({ smartEncoding: z.boolean(),
+      validityPeriod: z.number().int().min(1).max(36000) }).strict(), request.body, reply)
+    if (!actor || !params || !body) return reply
+    return operation(reply, (sms) => configureSmsNumberRouting(sms, actor, { numberId: params.id,
+      revision: body.revision, idempotencyKey: body.idempotencyKey,
+      settings: { smartEncoding: body.smartEncoding, validityPeriod: body.validityPeriod } }))
+  })
+  app.post('/api/sms/numbers/:id/destinations', async (request, reply) => {
+    const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
+    const body = parseInput(Revision.extend({ country: z.string().regex(/^[A-Z]{2}$/),
+      enabled: z.boolean() }).strict(), request.body, reply)
+    if (!actor || !params || !body) return reply
+    return operation(reply, (sms) => setSmsDestinationPermission(sms, actor, { ...body, numberId: params.id }))
+  })
   for (const action of ['release', 'routing'] as const) app.post(`/api/sms/numbers/:id/${action}`, async (request, reply) => {
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(Key.strict(), request.body, reply)
@@ -104,6 +130,8 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
         id: params.id, organizationId: actor.organizationId,
       } })
       if (!persisted) throw new SmsDomainError('NOT_FOUND', 404)
+      if (persisted.kind === 'submission') return resumeSmsApplicationSubmission(sms, actor, deps.fileService,
+        persisted.id, action === 'reconcile')
       if (persisted.kind === 'routing') return action === 'resume' ? resumeSmsNumberRouting(sms, actor, persisted.id)
         : reconcileSmsNumberRouting(sms, actor, persisted.id)
       if (action === 'resume') throw new SmsDomainError('RESUME_UNAVAILABLE')

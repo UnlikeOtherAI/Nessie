@@ -11,7 +11,7 @@ const requirements = z.object({ end_user: z.array(entity), supporting_document: 
 export type SmsRequirement = {
   key: string; label: string; required: boolean; type: 'text' | 'document'; hint: string
   alternatives: string[]; options: { value: string; label: string }[]
-  documentTypes: { value: string; label: string; fields: {
+  documentTypes: { value: string; label: string; fileRequirement: 'unknown'; fields: {
     key: string; label: string; hint: string; required: boolean; type: 'text' | 'address'
   }[] }[]
 }
@@ -45,7 +45,7 @@ export const smsRegulatoryRequirements = (regulation: SmsRegulation) => {
       alternatives: [...new Set(group.flatMap((item) => item.accepted_documents.map((doc) => doc.type)))],
       options: group.flatMap((item) => item.accepted_documents.map((doc) => ({ value: doc.type, label: doc.name }))),
       documentTypes: group.flatMap((item) => item.accepted_documents.map((doc) => ({
-        value: doc.type, label: doc.name, fields: doc.fields.map((key) => {
+        value: doc.type, label: doc.name, fileRequirement: 'unknown' as const, fields: doc.fields.map((key) => {
           const details = doc.detailed_fields.find((entry) => entry.machine_name === key)
           if (!details) throw new SmsProviderError('REGULATORY_METADATA_UNSUPPORTED')
           return { key, label: details.friendly_name, hint: details.description, required: true,

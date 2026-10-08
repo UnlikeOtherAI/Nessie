@@ -230,7 +230,7 @@ export const registerApiRoutes = (
   registerCustomerCommsConversationRoutes(app, deps, commsMeta)
   registerCustomerCommsAutomationRoutes(app, deps)
   registerCustomerCommsEndpointAgentRoutes(app, deps)
-  registerCustomerCommsReplyRoutes(app, deps, commsMeta)
+  registerCustomerCommsReplyRoutes(app, deps, commsMeta, commsSms)
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   registerCustomerCommsDispositionRoutes(app, deps)
   registerCustomerCommsMessageRoutes(app, deps)
