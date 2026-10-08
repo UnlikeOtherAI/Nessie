@@ -105,3 +105,13 @@ dbTest('stable personal recall uses at most five slots and the existing 220-char
     utf8Bytes: Buffer.byteLength(context), utf16Units: context.length,
     estimatedTokens: estimateMessagesTokens([{ role: 'user', content: context }]) }))
 }))
+
+dbTest('unknown original authority and suppressed explicit preferences add no keyed context', () => fixture(async (f, prisma, pool) => {
+  const thought = await f.save()
+  const metadata = thought.metadata as Record<string, string>
+  await prisma.thought.update({ where: { id: thought.id }, data: { metadata: { ...metadata, source_run_id: randomUUID() } } })
+  assert.deepEqual((await recall(f, prisma, pool)).memories, [])
+  await prisma.thought.update({ where: { id: thought.id }, data: { metadata: { ...metadata, suppressed: true } } })
+  assert.deepEqual((await recall(f, prisma, pool)).memories, [])
+  assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: thought.id } }), 0)
+}))
