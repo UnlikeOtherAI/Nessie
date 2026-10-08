@@ -83,6 +83,18 @@ try {
     await card.getByText('Didn’t finish', { exact: true }).waitFor()
     await openSummary('production-summary-after-failure')
 
+    const cancelled = await openRun(`Heat pumps cancelled ${width}`)
+    await ledger.update(cancelled, ['completed', 'completed', 'completed', 'completed', 'active'])
+    await ledger.update(cancelled, ['completed', 'completed', 'completed', 'completed', 'stopped'],
+      { terminal: 'cancelled' })
+    const cancelledCard = page.getByTestId('research-card').filter({ hasText: cancelled.topic }).first()
+    await cancelledCard.getByText('Cancelled', { exact: true }).waitFor()
+    assert.equal(await cancelledCard.locator('[aria-current="step"]').count(), 0)
+    await cancelledCard.screenshot({ path: resolve(shots, `production-cancelled-${width}.png`) })
+    await cancelledCard.getByRole('link', { name: 'Open summary', exact: true }).click()
+    await page.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
+    await page.goBack({ waitUntil: 'domcontentloaded' })
+
     const summary = await openRun(`Heat pumps summary only ${width}`)
     const before = ledger.calls.length
     await ledger.update(summary, ['completed', 'completed', 'completed', 'completed', 'skipped'],
@@ -102,7 +114,7 @@ try {
     await page.screenshot({ path: resolve(shots, `production-summary-only-document-${width}.png`) })
     assert.deepEqual(errors, [])
     await context.close()
-    console.log(`research-stages-real: production stages, overlapping work, saved summary/reload/failure and summary-only passed at ${width}px`)
+    console.log(`research-stages-real: production stages, overlap, saved summary/reload/failure/cancel and summary-only passed at ${width}px`)
   }
 } catch (error) {
   if (activePage && !activePage.isClosed()) {
