@@ -83,7 +83,8 @@ export const recordInboundItemEvents = async (
   await recordColumnEntered(tx, {
     taskId: input.taskId,
     scope,
-    fromColumnId: input.fromColumnId !== undefined ? input.fromColumnId : (await placementOf(previous))?.columnId ?? null,
+    fromColumnId: input.fromColumnId !== undefined
+      ? input.fromColumnId : (await placementOf(previous))?.columnId ?? null,
     toColumnId: input.toColumnId !== undefined ? input.toColumnId : (await placementOf(next))?.columnId ?? null,
     authorship,
   })

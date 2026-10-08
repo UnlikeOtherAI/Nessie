@@ -8,7 +8,8 @@ export const withEditableBoardColumns = async <T>(
   const board = await tx.board.findUnique({ where: { id: boardId }, select: { projectId: true } })
   if (!board) return { error: 'BOARD_NOT_FOUND' }
   await tx.$queryRaw`SELECT id FROM projects WHERE id = ${board.projectId}::uuid FOR UPDATE`
-  const current = await tx.board.findUnique({ where: { id: boardId }, select: { managedSourceId: true, archivedAt: true } })
+  const current = await tx.board.findUnique({ where: { id: boardId },
+    select: { managedSourceId: true, archivedAt: true } })
   if (!current) return { error: 'BOARD_NOT_FOUND' }
   if (current.managedSourceId) return { error: 'COLUMN_MANAGED' }
   if (current.archivedAt) return { error: 'BOARD_ARCHIVED' }
