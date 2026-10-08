@@ -11,6 +11,7 @@ import { GlobalAgentPlacementError } from './execute/global-agent-placement.js'
 import { PrivateAgentPlacementError } from './execute/private-agent-placement.js'
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
 import { CompletionReviewFormatError } from './follow-up-review.js'
+import { RunAuthorityUnavailableError } from './run-live-authority.js'
 
 export type FailoverReason =
   | 'auth'
@@ -22,6 +23,7 @@ export type FailoverReason =
   | 'root_allowance_exhausted'
   | 'root_usage_unknown'
   | 'requester_identity'
+  | 'identity_authority_unavailable'
   | 'billing'
   | 'billing_configuration'
   | 'provider_forbidden'
@@ -76,6 +78,8 @@ export const userMessageForFailureReason = (
       return 'Execution usage for this work could not be confirmed. Further work is blocked until that usage is reconciled.'
     case 'requester_identity':
       return 'I can\'t act for you right now because your sign-in has changed. Sign in again, then ask me again.'
+    case 'identity_authority_unavailable':
+      return 'I couldn\'t confirm your access right now. Please try again shortly.'
     case 'billing':
       return 'The model provider reported a billing or quota problem. Ask a team owner or admin to review the provider account, then try again.'
     case 'billing_configuration':
@@ -114,6 +118,7 @@ const isContextOverflowMessage = (message: string): boolean =>
 
 export const classifyError = (error: unknown): FailoverReason => {
   if (isRootAllowanceExhausted(error)) return 'root_allowance_exhausted'
+  if (error instanceof RunAuthorityUnavailableError) return 'identity_authority_unavailable'
   if (error instanceof GoalBudgetError && error.code === 'GOAL_USAGE_UNKNOWN') return 'root_usage_unknown'
   if (error instanceof PrivateAgentPlacementError) return 'private_agent_placement'
   if (error instanceof GlobalAgentPlacementError) return 'global_agent_placement'
@@ -282,6 +287,9 @@ export const resolveRecovery = (
   // Only the person can fix a changed sign-in; retrying repeats the refusal,
   // and an answer-shaped apology would hide it from whoever is owed the result.
   if (reason === 'requester_identity') {
+    return { action: 'fail_run' }
+  }
+  if (reason === 'identity_authority_unavailable') {
     return { action: 'fail_run' }
   }
   if (reason === 'billing_configuration') {
