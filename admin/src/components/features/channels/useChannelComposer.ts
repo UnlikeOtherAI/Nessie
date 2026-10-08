@@ -201,7 +201,7 @@ export const useChannelComposer = ({
       rawText: string,
       agentMentions: AgentMention[] = [],
       extraAttachments: StagedAttachment[] = [],
-      options: { ownsSendLock?: boolean; preserveDraftText?: boolean } = {},
+      options: { ownsSendLock?: boolean; preserveDraftText?: boolean; explicitGoalIntent?: true } = {},
     ) => {
       if (sendInFlightRef.current && !options.ownsSendLock) return
       const text = rawText.trim()
@@ -262,6 +262,7 @@ export const useChannelComposer = ({
         content: attemptText,
         extras: getSendExtras?.() ?? {},
         ...(creditBudgetIntent ? { creditBudgetIntent } : {}),
+        ...(options.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
         ...(requiresConfirmation && activeChannel.adminOnlyPosting && !getSendExtras
           ? { requiresConfirmation: true as const } : {}),
       }
@@ -307,6 +308,7 @@ export const useChannelComposer = ({
           clientMessageId: sendAttempt.clientMessageId,
           content: attemptText,
           ...(sendAttempt.creditBudgetIntent ? { creditBudgetIntent: sendAttempt.creditBudgetIntent } : {}),
+          ...(sendAttempt.explicitGoalIntent ? { explicitGoalIntent: true } : {}),
           ...(sendAttempt.agentMentions.length > 0 ? { agentMentions: sendAttempt.agentMentions } : {}),
           ...(attemptAttachmentIds.length > 0 ? { attachmentIds: attemptAttachmentIds } : {}),
           ...sendAttempt.extras,
@@ -391,7 +393,8 @@ export const useChannelComposer = ({
   // A draft the delivery path would refuse anyway (too long, carrying a
   // secret, empty) goes straight there, so its own dialog comes first.
   const sendText = useCallback(
-    async (rawText: string, agentMentions: AgentMention[] = []) => {
+    async (rawText: string, agentMentions: AgentMention[] = [],
+      options: { explicitGoalIntent?: true } = {}) => {
       if (draft.draft.sendAttempt) {
         await deliverText(draft.draft.text, draft.draft.sendAttempt.agentMentions)
         return
@@ -405,7 +408,7 @@ export const useChannelComposer = ({
           return
         }
       }
-      await deliverText(rawText, agentMentions)
+      await deliverText(rawText, agentMentions, [], options)
     },
     [clearToSend, deliverText, draft.draft, t],
   )

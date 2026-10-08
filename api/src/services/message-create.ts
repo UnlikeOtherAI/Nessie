@@ -196,6 +196,8 @@ export const createThreadMessage = async (
   const messageMetadata = {
     mentions: mergedMentions,
     ...authorship,
+    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.explicitGoalIntent
+      ? { explicitGoalIntent: true } : {}),
     ...(input.ticketWorkSteer ? { [TICKET_WORK_STEER_METADATA_KEY]: true } : {}),
   } as Prisma.InputJsonValue
 

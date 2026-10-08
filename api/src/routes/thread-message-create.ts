@@ -104,6 +104,13 @@ export const registerCreateThreadMessageRoute = (
     // asked live on every post, because what they write steers the agent's
     // work (docs/standards/ticket-work.md → "The work thread").
     const workThread = await findTicketWorkThread(prisma, thread.id)
+    if (body.explicitGoalIntent && (actorContext.actor.actorType !== 'user'
+      || thread.agentId === null || body.rootMessageId || workThread
+      || !body.content?.trim() || body.alsoSendToChannel || body.requiresConfirmation)) {
+      sendApiError(reply, 400, 'GOAL_INTENT_UNAVAILABLE',
+        'Set goal requires a signed-in person posting to an agent conversation.')
+      return reply
+    }
     if (workThread && !(await canPostInTicketWorkThread(prisma, {
       thread: workThread,
       userId: actorContext.actor.actorId,
@@ -151,6 +158,7 @@ export const registerCreateThreadMessageRoute = (
       authorship: PERSON_MESSAGE_AUTHORSHIP,
       actorContext,
       ...(body.creditBudgetIntent ? { creditBudgetIntent: body.creditBudgetIntent } : {}),
+      ...(body.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
       ...(workThread ? { ticketWorkSteer: true as const } : {}),
       content,
       attachmentIds: body.attachmentIds,
