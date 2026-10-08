@@ -95,7 +95,17 @@ dbTest('legacy streamed destinations hydrate only current readable targets in th
     basisScopes: { create: { organizationId: org.id, scopeType: 'user', scopeId: other.id } },
   } })
   const events: unknown[] = []
-  let revokeAfterAdmission = false
+  let revokeAfterOverride = false
+  const retargetPrisma = prisma.$extends({ query: { runDocumentSession: {
+    async update({ args, query }) {
+      const updated = await query(args)
+      if (revokeAfterOverride && args.data.overrideSpaceId) await prisma.organizationMember.update({
+        where: { organizationId_userId: { organizationId: org.id, userId: user.id } },
+        data: { deactivatedAt: new Date() },
+      })
+      return updated
+    },
+  } } }) as unknown as PrismaClient
   const ctx = {
     actorContext: { actor: { actorId: user.id, actorType: 'user', roles: ['owner'] },
       actionContext: { requestId: randomUUID() },
@@ -107,16 +117,12 @@ dbTest('legacy streamed destinations hydrate only current readable targets in th
         const viewer = await loadSpaceViewer(prisma, org.id, { actorType: 'user', actorId: user.id }, {
           liveEntitlements, teamId: selected.team.id,
         })
-        if (revokeAfterAdmission) await prisma.organizationMember.update({
-          where: { organizationId_userId: { organizationId: org.id, userId: user.id } },
-          data: { deactivatedAt: new Date() },
-        })
         return viewer
       },
     },
     publishSse: async (_threadId: string, _event: string, data: unknown) => { events.push(data) },
   }
-  const retarget = (parentPageId: string) => retargetDocumentStream(prisma, ctx, {
+  const retarget = (parentPageId: string) => retargetDocumentStream(retargetPrisma, ctx, {
     ...input, parentPageId, spaceId: selected.space.id,
   })
   const beforeOverride = await prisma.runDocumentSession.findUniqueOrThrow({ where: { id: session.id } })
@@ -130,7 +136,7 @@ dbTest('legacy streamed destinations hydrate only current readable targets in th
   assert.deepEqual(events, [{ restricted: true, runId: run.id, sessionId: session.id }],
     'a readable destination for the actor is not a room-wide title grant')
   events.length = 0
-  revokeAfterAdmission = true
+  revokeAfterOverride = true
   assert.deepEqual(await retarget(selected.parent.id), { kind: 'space_forbidden' })
   assert.deepEqual(events, [], 'a post-admission revocation cannot publish target metadata')
   assert.deepEqual((await getThreadDocumentStream(prisma, input))?.session.target, empty)
