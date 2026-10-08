@@ -75,7 +75,8 @@
     "required": "Vérification nécessaire",
     "not-required": "Aucun contrôle d’identité distinct requis",
     "blocked": "Bloqué par Twilio",
-    "registration": "Enregistrement nécessaire"
+    "registration": "Enregistrement nécessaire",
+    "unacquired": "Non acquis"
   },
   "document": "Document",
   "documentKinds": {
@@ -243,5 +244,48 @@
   "next": "Suivant",
   "done": "Terminé",
   "applicationSubmitted": "Demande envoyée",
-  "individualNumberCharge": "Chaque numéro de téléphone est facturé séparément chaque mois. Les SMS sont facturés en supplément."
+  "individualNumberCharge": "Chaque numéro de téléphone est facturé séparément chaque mois. Les SMS sont facturés en supplément.",
+  "monthlyFinalPrice": "{{currency}} {{price}} par numéro / mois.",
+  "messageFinalPrice": "{{country}} · {{direction}} : {{currency}} {{price}} / segment SMS.",
+  "regionalMessageRates": "Les tarifs SMS dépendent du pays de destination, de l’opérateur et du sens. Les messages longs peuvent utiliser plusieurs segments.",
+  "quoteValidUntil": "Prix valable jusqu’au {{time}}.",
+  "quoteExpired": "Ce prix a expiré. Actualisez les prix et confirmez le nouveau prix avant d’ajouter le numéro.",
+  "pricingUnavailable": "Les prix sont temporairement indisponibles. Votre demande est enregistrée ; l’achat nécessite un prix final disponible.",
+  "refreshPrices": "Actualiser les prix",
+  "liveInventoryExplanation": "Choisissez un numéro mobile SMS disponible. La disponibilité et le prix final seront revérifiés avant l’achat.",
+  "livePurchaseConsent": "J’accepte le prix mensuel récurrent affiché et les frais SMS facturés séparément.",
+  "liveSubmitApplication": "Envoyer la demande",
+  "liveReleaseConfirm": "Libérer définitivement ce numéro ? Son attribution sera supprimée et le numéro pourrait être irrécupérable.",
+  "documentType": "Type de document",
+  "liveInvalidDocument": "Choisissez un fichier PDF, JPEG ou PNG de moins de 10 Mo.",
+  "documentReadFailed": "Impossible de lire le document. Sélectionnez à nouveau le fichier.",
+  "documentUploadExplanation": "Le document est conservé de manière sécurisée avec cette demande et transmis à Twilio pour examen lors de son envoi.",
+  "numberAddress": "Adresse de ce numéro",
+  "selectAddress": "Sélectionner une adresse professionnelle vérifiée",
+  "addBusinessAddress": "Ajouter une adresse professionnelle",
+  "saveAddress": "Enregistrer l’adresse",
+  "operationPending": "Le fournisseur n’a pas encore confirmé le résultat. Vérifiez son statut avant de réessayer.",
+  "operationFailed": "Le fournisseur n’a pas pu terminer cette action. Vérifiez le résultat avant de continuer.",
+  "continueSetup": "Continuer la configuration",
+  "setUpMessaging": "Configurer la messagerie",
+  "registrationUnverified": "L’enregistrement de messagerie n’a pas été vérifié. L’envoi reste indisponible jusqu’à la réussite des vérifications.",
+  "providerNotConfigured": "La configuration des numéros n’est pas encore connectée. Un administrateur doit configurer le fournisseur SMS.",
+  "quoteDirection": {
+    "outbound": "Sortant",
+    "inbound": "Entrant"
+  },
+  "addressFields": {
+    "customerName": "Raison sociale",
+    "street": "Adresse postale",
+    "city": "Ville",
+    "region": "Région / État",
+    "postalCode": "Code postal",
+    "country": "Code pays (deux lettres)"
+  },
+  "addressRequirement": {
+    "any": "Choisissez une adresse appartenant à cette entreprise.",
+    "none": "Aucune adresse requise.",
+    "local": "Une adresse dans le pays du numéro est requise.",
+    "foreign": "Une adresse hors du pays du numéro est requise."
+  }
 }

@@ -1,7 +1,6 @@
 import type { SidebarMenuRow } from '../../components/shared/sidebar-menu';
 import { personalSettingsPath } from '../../navigation/personal-settings-path';
 import { SETTINGS_NAV, isSettingsNavItemVisible } from './settings-nav-items';
-import { smsReviewEnabled } from '../../lib/sms-review';
 
 /**
  * What the nav knows about the person reading it. Visibility is decided from
@@ -120,7 +119,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       },
       { path: '/admin/teams', label: 'Teams', visibleTo: ownerOrAdmin, leading: { icon: 'team' } },
       { path: '/admin/phone-numbers', label: 'Phone numbers', leading: { icon: 'phone' },
-        visibleTo: (viewer) => smsReviewEnabled && ownerOrAdmin(viewer) },
+        visibleTo: (viewer) => ownerOrAdmin(viewer) },
       {
         path: '/admin/organisation',
         label: 'Organisation',

@@ -1,3 +1,4 @@
+import { smsCountryName } from '../../../facades/sms/display'
 import { useTranslation } from 'react-i18next'
 import { Section } from '../../shared/PageBody'
 import { useSmsAction } from '../../../facades/sms/hooks'
@@ -7,13 +8,15 @@ import { SmsError, SmsStatus } from './SmsPage'
 import { ApplicationRequirements } from './ApplicationRequirements'
 import { IdentityVerification } from './IdentityVerification'
 import { WizardActions } from './WizardActions'
+import { smsDocumentMatches } from '../../../facades/sms/documents'
+import { smsReviewEnabled } from '../../../lib/sms-review'
 
 /** One application form, shared by the acquisition wizard and its saved detail. */
 export const ApplicationStep = ({ application, business, step, onStep, onBack, onDone }: {
   application: SmsApplication; business: SmsBusiness; step: string
   onStep: (step: 'requirements' | 'verification' | 'review' | 'chooseNumber') => void; onBack?: () => void; onDone?: () => void
 }) => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
   const editable = ['draft', 'rejected', 'expired'].includes(application.status)
   const verified = ['not-required', 'verified'].includes(application.verification.state)
@@ -27,7 +30,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
         || application.fields[requirement.when.key] === requirement.when.equals).map((requirement) =>
         <div key={requirement.key}><dt className="text-xs text-[color:var(--tx2)]">{requirement.label}</dt>
           <dd>{requirement.type === 'document' ? business.documents.find((document) =>
-            document.kind === requirement.key && application.documentIds.includes(document.id))?.name
+            smsDocumentMatches(requirement, document.kind) && application.documentIds.includes(document.id))?.name
             : requirement.options.find((option) => option.value === application.fields[requirement.key])?.label
               ?? application.fields[requirement.key]}</dd></div>)}</dl>
       <WizardActions onBack={onBack}><button type="button" className="admin-button admin-button-primary"
@@ -44,7 +47,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
   return <Section title={t(editable ? 'reviewApplication' : application.status === 'approved'
     ? 'approvalReady' : 'applicationSubmitted')}>
     {editable && <>
-      <p>{t('reviewExplanation', { business: business.name, country: t(`countries.${application.country}`) })}</p>
+      <p>{t('reviewExplanation', { business: business.name, country: smsCountryName(application.country, i18n.resolvedLanguage) })}</p>
       <p>{t('newApproval')}</p>
     </>}
     {application.verification.state !== 'not-required' && <div><SmsStatus status={application.verification.state} /></div>}
@@ -58,10 +61,12 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
       {editable ? <button type="button" className="admin-button admin-button-primary"
         disabled={action.isPending || !verified}
         onClick={() => action.mutate({ path: 'applications/' + application.id + '/submit',
-          body: { revision: application.revision } })}>{t('submitApplication')}</button>
+          body: { revision: application.revision } })}>{t(smsReviewEnabled ? 'submitApplication' : 'liveSubmitApplication')}</button>
         : application.status === 'approved' ? <button type="button" className="admin-button admin-button-primary"
           onClick={() => onStep('chooseNumber')}>{t('chooseNumber')}</button>
-          : onDone && <button type="button" className="admin-button admin-button-primary" onClick={onDone}>
+          : <button type="button" className="admin-button admin-button-secondary" disabled={action.isPending}
+            onClick={() => action.mutate({ path: 'applications/' + application.id + '/refresh' })}>{t('checkStatus')}</button>}
+      {!editable && onDone && <button type="button" className="admin-button admin-button-primary" onClick={onDone}>
             {t('done')}
           </button>}
     </WizardActions>

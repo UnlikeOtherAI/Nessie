@@ -182,16 +182,16 @@ try {
   await control({ reset: true })
   await open('/admin/phone-numbers/new?country=CZ', 'Add number')
   await wizardMove('Next')
-  await page.getByLabel('Legal business', { exact: true }).selectOption('cz')
+  await page.getByLabel('Legal business', { exact: true }).selectOption('51116d69-9e0e-4605-8f3d-8f2cdd417736')
   await wizardMove('Next')
   await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
-  assert.ok(page.url().includes('application=pending-cz'))
+  assert.ok(page.url().includes('application=fa3b0969-d3ce-477b-8931-9723e9fc3534'))
   pass('One business is selected automatically; existing pending country application resumes instead of duplicating')
 
   await open('/admin/phone-numbers/new?country=DE', 'Add number')
   await page.getByText('German mobile numbers require', { exact: false }).waitFor()
   await wizardMove('Next')
-  await page.getByLabel('Legal business', { exact: true }).selectOption('uk')
+  await page.getByLabel('Legal business', { exact: true }).selectOption('5cc81f55-3405-45e7-8685-112fe460ffff')
   await wizardMove('Next')
   await page.getByLabel(/^Local business address in Germany/).fill('Sample Street 12, 10115 Berlin')
   await page.getByLabel(/^Business address country/).selectOption('DE')
@@ -244,7 +244,7 @@ try {
   await shot('04-organisation-team-allocation')
   pass('J07/J08: approved bundle purchase, persisted number details, organisation assigns only team')
 
-  await open('/admin/phone-numbers/applications/identity-demo?step=verification')
+  await open('/admin/phone-numbers/applications/b4360372-a950-4de6-8d08-f0e2763777d6?step=verification')
   await page.getByRole('button', { name: 'Start identity verification', exact: true }).click()
   await page.getByRole('img', { name: 'Scan to open the sample identity-verification handoff' }).waitFor()
   const link = page.getByRole('link', { name: 'Open on this device', exact: true })
@@ -255,7 +255,7 @@ try {
   await shot('05-verification-qr-phone')
   await page.setViewportSize({ width: 1280, height: 900 })
   const expiredLink = target
-  await control({ applicationId: 'identity-demo', verificationState: 'expired' })
+  await control({ applicationId: 'b4360372-a950-4de6-8d08-f0e2763777d6', verificationState: 'expired' })
   await page.reload()
   await page.getByRole('button', { name: 'Get a new verification link', exact: true }).waitFor()
   assert.equal(await page.getByRole('link', { name: 'Open on this device', exact: true }).count(), 0)
@@ -276,7 +276,7 @@ try {
   await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
   pass('J17: QR / same-device handoff, provider return and separate pending application')
 
-  await control({ applicationId: 'identity-demo', status: 'rejected' })
+  await control({ applicationId: 'b4360372-a950-4de6-8d08-f0e2763777d6', status: 'rejected' })
   await page.reload()
   await chooseTab('Number setup steps', '1. Requirements')
   await page.getByText('Sample review: replace the illegible identity document.', { exact: true }).first().waitFor()
@@ -291,19 +291,19 @@ try {
   await page.getByRole('button', { name: 'Save assignment', exact: true }).click()
   await page.reload()
   assert.equal(await page.getByLabel('Allow the agent to reply automatically').isChecked(), false)
-  await open('/admin/teams/' + otherTeamId + '/phone-numbers/uk-sales')
+  await open('/admin/teams/' + otherTeamId + '/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735')
   await page.getByText('Select this team in the team switcher', { exact: false }).waitFor()
   assert.equal(await page.getByText('Alex · client assistant', { exact: true }).count(), 0)
   pass('J09/J15: team-owned agent setting persists and another team detail is refused')
 
-  await open('/admin/phone-numbers/uk-sales?tab=destinations')
+  await open('/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735?tab=destinations')
   assert.equal(await page.getByLabel('Allow sending to Germany').isDisabled(), true)
   await page.getByLabel('Allow sending to Czechia').click()
   await page.locator('input[aria-label="Allow sending to Czechia"]:not(:checked)').waitFor()
   await page.reload()
   assert.equal(await page.getByLabel('Allow sending to Czechia').isChecked(), false)
   await shot('08-destinations')
-  await open('/admin/phone-numbers/uk-sales?tab=messaging', 'Sales')
+  await open('/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735?tab=messaging', 'Sales')
   await page.getByLabel('Queue validity (seconds)', { exact: true }).fill('900')
   await page.getByRole('button', { name: 'Save service settings', exact: true }).click()
   await page.getByRole('button', { name: 'Save service settings', exact: true }).waitFor({ state: 'visible' })
@@ -324,9 +324,9 @@ try {
   await page.setViewportSize({ width: 390, height: 844 })
   for (const [path, name] of [
     ['/admin/phone-numbers/new', '10-country-first-phone'], ['/admin/phone-numbers', '11-numbers-phone'],
-    ['/admin/phone-numbers/applications/identity-demo?step=requirements', '12-application-phone'],
-    ['/admin/teams/' + teamId + '/phone-numbers/uk-sales', '13-agent-phone'],
-    ['/admin/phone-numbers/uk-sales?tab=destinations', '13-destinations-phone'],
+    ['/admin/phone-numbers/applications/b4360372-a950-4de6-8d08-f0e2763777d6?step=requirements', '12-application-phone'],
+    ['/admin/teams/' + teamId + '/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735', '13-agent-phone'],
+    ['/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735?tab=destinations', '13-destinations-phone'],
   ]) {
     await open(path)
     await page.getByRole('heading', { level: 1 }).waitFor()
@@ -354,7 +354,7 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Save changes', exact: true }).count(), 0)
   pass('J14: saving preserves sending pause, release requires confirmation and removes controls')
 
-  await open('/admin/phone-numbers/uk-sales', 'Sales')
+  await open('/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735', 'Sales')
   await page.getByLabel('Assigned team', { exact: true }).selectOption(otherTeamId)
   await page.getByRole('button', { name: 'Save changes', exact: true }).click()
   await page.getByText('Changing the team clears the responsible agent', { exact: false }).waitFor()
@@ -365,7 +365,7 @@ try {
   assert.equal(await page.getByRole('textbox', { name: 'Reply', exact: true }).count(), 0)
   await shot('15-reallocated-history')
   await control({ teamId: otherTeamId })
-  await open('/admin/teams/' + otherTeamId + '/phone-numbers/uk-sales')
+  await open('/admin/teams/' + otherTeamId + '/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735')
   await page.getByRole('heading', { name: 'Responsible agent', exact: true }).waitFor()
   assert.equal(await page.getByLabel('Allow the agent to reply automatically').isChecked(), false)
   await open('/comms/conversations/' + smsConversationId)

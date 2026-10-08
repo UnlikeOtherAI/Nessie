@@ -19,17 +19,17 @@ export const SmsPage = ({ title, back, actions, children, tabs, help = 'help.num
   return <HelpRailLayout open={rail.open} wide={rail.wide} onClose={() => rail.setOpen(false)}
     rail={<HelpRail id="sms-help" onClose={() => rail.setOpen(false)}>
       <HelpRailSection title={t('howItWorks')}>{t(help)}</HelpRailSection>
-      <HelpRailSection title={t('sampleData')}>{t('sampleExplanation')}</HelpRailSection>
+      {smsReviewEnabled && <HelpRailSection title={t('sampleData')}>{t('sampleExplanation')}</HelpRailSection>}
     </HelpRail>}>
     <ScreenHeader title={title} leading={<Icon name="phone" />}
-      actions={smsReviewEnabled ? actions : []}
+      actions={actions}
       onBack={back ? () => void navigate(back) : undefined} />
     <PageBody>
       <div className="flex min-w-0 items-center justify-between gap-3">
-        {tabs ?? <Pill tone="info" uppercase={false}>{t('sampleData')}</Pill>}
+        {tabs ?? (smsReviewEnabled ? <Pill tone="info" uppercase={false}>{t('sampleData')}</Pill> : <span />)}
         <HelpButton onClick={() => rail.setOpen(!rail.open)} />
       </div>
-      {smsReviewEnabled ? children : <p>{t('unavailable')}</p>}
+      {children}
     </PageBody>
   </HelpRailLayout>
 }

@@ -75,7 +75,8 @@
     "required": "Verification needed",
     "not-required": "No separate identity check required",
     "blocked": "Blocked by Twilio",
-    "registration": "Registration needed"
+    "registration": "Registration needed",
+    "unacquired": "Not acquired"
   },
   "document": "Document",
   "documentKinds": {
@@ -243,5 +244,48 @@
   "next": "Next",
   "done": "Done",
   "applicationSubmitted": "Application submitted",
-  "individualNumberCharge": "Each phone number is charged separately every month. SMS usage is additional."
+  "individualNumberCharge": "Each phone number is charged separately every month. SMS usage is additional.",
+  "monthlyFinalPrice": "{{currency}} {{price}} per number / month.",
+  "messageFinalPrice": "{{country}} · {{direction}}: {{currency}} {{price}} / SMS segment.",
+  "regionalMessageRates": "SMS rates depend on the destination, carrier and direction. Longer messages may use several segments.",
+  "quoteValidUntil": "Price valid until {{time}}.",
+  "quoteExpired": "This price has expired. Refresh prices and confirm the new price before adding the number.",
+  "pricingUnavailable": "Pricing is temporarily unavailable. Your application is saved; a number cannot be purchased until its final price is available.",
+  "refreshPrices": "Refresh prices",
+  "liveInventoryExplanation": "Choose an available SMS mobile number. Availability and the final price are checked again before purchase.",
+  "livePurchaseConsent": "I accept the displayed recurring monthly price and separate SMS usage charges.",
+  "liveSubmitApplication": "Submit application",
+  "liveReleaseConfirm": "Release this number permanently? Its assignment will be removed and the number may not be recoverable.",
+  "documentType": "Document type",
+  "liveInvalidDocument": "Choose a PDF, JPEG or PNG under 10 MB.",
+  "documentReadFailed": "The document could not be read. Select the file again.",
+  "documentUploadExplanation": "The document is saved securely with this application and shared with Twilio for review when submitted.",
+  "numberAddress": "Address for this number",
+  "selectAddress": "Select a verified business address",
+  "addBusinessAddress": "Add a business address",
+  "saveAddress": "Save address",
+  "operationPending": "The provider has not confirmed the result yet. Check its status before trying again.",
+  "operationFailed": "The provider could not complete this action. Check the result before continuing.",
+  "continueSetup": "Continue setup",
+  "setUpMessaging": "Set up messaging",
+  "registrationUnverified": "Messaging registration has not been verified. Sending stays unavailable until the required checks pass.",
+  "providerNotConfigured": "Phone number setup is not connected yet. An administrator must configure the SMS provider.",
+  "quoteDirection": {
+    "outbound": "Outgoing",
+    "inbound": "Incoming"
+  },
+  "addressFields": {
+    "customerName": "Business name",
+    "street": "Street address",
+    "city": "City",
+    "region": "Region / state",
+    "postalCode": "Postcode",
+    "country": "Country code (two letters)"
+  },
+  "addressRequirement": {
+    "any": "Choose an address belonging to this business.",
+    "none": "No address is required.",
+    "local": "An address in the number’s country is required.",
+    "foreign": "An address outside the number’s country is required."
+  }
 }

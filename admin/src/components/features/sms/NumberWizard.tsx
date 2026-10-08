@@ -1,3 +1,4 @@
+import { smsCountryName } from '../../../facades/sms/display'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -17,7 +18,7 @@ import { WizardActions, WizardFooter } from './WizardActions'
 const steps = ['country', 'business', 'requirements', 'verification', 'review', 'chooseNumber'] as const
 
 export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const directory = useSmsDirectory()
   const options = useSmsCountries()
   const action = useSmsAction()
@@ -57,7 +58,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
     <WizardFooter.Provider value={footer}>
     <div className="grid gap-5" data-sms-wizard-step={step}>
       <p className="text-sm text-[color:var(--tx2)] outline-none" ref={focus} tabIndex={-1} aria-live="polite">
-        {t('mobileSms')}{country ? ' · ' + t(`countries.${country}`) : ''}
+        {t('mobileSms')}{country ? ' · ' + smsCountryName(country, i18n.resolvedLanguage) : ''}
       </p>
       <SmsQuery query={options}>{() => <SmsQuery query={directory}>{() => <>
         {step === 'country' && <Section title={t('chooseCountry')} description={t('countryExplanation')}>
@@ -65,7 +66,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
             onChange={(event) => setCountry(event.target.value)}>
             <option value="">{t('selectCountry')}</option>
             {options.data?.map((row) => <option key={row.country} value={row.country}>
-              {t(`countries.${row.country}`)}</option>)}
+              {smsCountryName(row.country, i18n.resolvedLanguage)}</option>)}
           </Select></FormField>
           {selected && <><p className="text-sm">{selected.reason}</p>
             <a href={selected.source} target="_blank" rel="noreferrer" className="text-sm text-[color:var(--lnk)]">
@@ -86,7 +87,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
             onBack={step === 'requirements' ? previousBusiness : () => setStep(step === 'verification'
               || application.verification.state === 'not-required' ? 'requirements' : 'verification')} />
           {application.status === 'approved' && <div hidden={step !== 'chooseNumber'}>
-            <NumberPurchase key={application.id} application={application} onBack={previousBusiness}
+            <NumberPurchase key={application.id} application={application} business={business} onBack={previousBusiness}
               active={step === 'chooseNumber'} />
           </div>}
         </>}

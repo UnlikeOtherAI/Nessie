@@ -1,7 +1,8 @@
 // Reviewed against Twilio's business/mobile guidelines on 2026-10-08.
 // Fixtures illustrate response-driven forms; they are not a production regulation catalogue.
 const field = (key, label, hint = '', type = 'text', alternatives = []) => ({
-  key, label, hint, type, alternatives, required: true,
+  key, label, hint, type, alternatives, required: true, options: [],
+  documentTypes: alternatives.map((value) => ({ value, label: value.replaceAll('-', ' '), fields: [] })),
 })
 export const requirements = (country) => {
   const common = [field('businessName', 'Legal business name'),
@@ -58,5 +59,5 @@ export const eligibility = (business, applications) => ['GB', 'CZ', 'DE', 'FR', 
   }
   return { country, name: ({ GB: 'United Kingdom', CZ: 'Czechia', DE: 'Germany', FR: 'France', US: 'United States' })[country],
     state, reason, source: 'https://www.twilio.com/en-us/guidelines/' + country.toLowerCase() + '/regulatory',
-    checkedAt: '2026-10-08', applicationId: application?.id ?? null, requirements: requirements(country) }
+    checkedAt: '2026-10-08T10:00:00.000Z', applicationId: application?.id ?? null, requirements: requirements(country) }
 })

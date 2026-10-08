@@ -3,10 +3,10 @@ import { join } from 'node:path'
 
 /** Exercise the final customer projection through the ordinary acquisition modal. */
 export const verifyRegionalPrices = async ({ page, origin, artifacts, control }) => {
-  await control({ applicationId: 'pending-cz', status: 'approved' })
+  await control({ applicationId: 'fa3b0969-d3ce-477b-8931-9723e9fc3534', status: 'approved' })
   for (const [country, application, monthly, segment, prefix] of [
-    ['GB', 'approved-uk', '5.50', '0.046', '+44'],
-    ['CZ', 'pending-cz', '8.50', '0.069', '+420'],
+    ['GB', '9e90726b-163e-4bd9-869f-c986ae966e5e', '5.50', '0.046', '+44'],
+    ['CZ', 'fa3b0969-d3ce-477b-8931-9723e9fc3534', '8.50', '0.069', '+420'],
   ]) {
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
@@ -15,10 +15,11 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
       await page.goto(origin + '/admin/phone-numbers/new?country=' + country
         + '&application=' + application + '&step=chooseNumber')
       const inventory = (await (await response).json()).data
-      assert.deepEqual(Object.keys(inventory).sort(), ['currency', 'monthlyPrice', 'numbers', 'quoteId', 'segmentPrice'])
-      assert.equal(inventory.currency, 'EUR')
-      assert.equal(inventory.monthlyPrice, Number(monthly))
-      assert.equal(inventory.segmentPrice, Number(segment))
+      assert.deepEqual(Object.keys(inventory).sort(), ['messageQuotes', 'monthlyQuote', 'numbers', 'quotation'])
+      assert.equal(inventory.monthlyQuote.currency, 'EUR')
+      assert.equal(inventory.monthlyQuote.amount, monthly)
+      assert.equal(inventory.messageQuotes[0].amount, segment)
+      assert.equal(inventory.quotation, 'available')
       assert.ok(inventory.numbers.length > 0)
       for (const number of inventory.numbers) {
         assert.equal(number.country, country)
@@ -28,9 +29,9 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
       const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
       await dialog.getByText('Each phone number is charged separately every month. SMS usage is additional.',
         { exact: true }).waitFor()
-      await dialog.getByText('Sample monthly price: EUR ' + monthly + ' per number.', { exact: false }).waitFor()
-      await dialog.getByText('Sample domestic outbound SMS: EUR ' + segment + ' / segment.', { exact: false }).waitFor()
-      await dialog.getByText('SMS rates vary by destination.', { exact: false }).waitFor()
+      await dialog.getByText('EUR ' + monthly + ' per number / month.', { exact: true }).waitFor()
+      await dialog.getByText('Outgoing: EUR ' + segment + ' / SMS segment.', { exact: false }).waitFor()
+      await dialog.getByText('SMS rates depend on the destination, carrier and direction.', { exact: false }).waitFor()
       const copy = await dialog.innerText()
       assert.doesNotMatch(copy, /15\s*%|€\s*3\b|EUR\s*3\b|markup|provider cost|Twilio cost/i)
       const options = await dialog.getByLabel(/^Available mobile number/).locator('option').allTextContents()
