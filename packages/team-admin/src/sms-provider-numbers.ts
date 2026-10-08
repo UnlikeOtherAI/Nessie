@@ -64,7 +64,16 @@ export const smsReadOwnedNumber = async (context: SmsProviderContext, sid: strin
 }
 
 export const smsConfigureNumber = async (context: SmsProviderContext, sid: string, inboundUrl: string): Promise<void> => {
-  await smsProviderRequest(context, 'api', `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`, {
+  const result = parseSmsMutation(acquired, await smsProviderRequest(context, 'api',
+    `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`, {
     method: 'POST', fields: { SmsUrl: z.string().url().parse(inboundUrl), SmsMethod: 'POST' },
-  })
+  }))
+  if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError('RECEIPT_MISMATCH', true)
+}
+
+export const smsReadNumberRouting = async (context: SmsProviderContext, sid: string) => {
+  const result = acquired.extend({ sms_url: z.string().url().nullable(), sms_method: z.string() }).parse(
+    await smsProviderRequest(context, 'api', `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`))
+  if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError('RECEIPT_MISMATCH')
+  return result
 }

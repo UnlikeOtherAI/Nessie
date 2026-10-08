@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { SmsDomainDeps, SmsQuoteAuthority, SmsProviderContext } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
+import { safeFetch } from '@nessie/runtime'
 
 export type CommsSmsRuntime = SmsDomainDeps
 const Config = z.object({
@@ -27,7 +28,7 @@ export const resolveCommsSmsRuntime = (input: {
     input.warn('SMS public callback origin must be an exact HTTPS origin')
     return null
   }
-  return { prisma: input.prisma, provider: input.provider ?? { config: parsed.data },
+  return { prisma: input.prisma, provider: input.provider ?? { config: parsed.data, fetchImpl: safeFetch },
     quoteAuthority: input.quoteAuthority ?? null, noBundleRequired: input.noBundleRequired ?? (async () => false),
     publicInboundUrl: `${origin.origin}/api/comms/webhooks/sms/inbound`,
     publicStatusUrl: `${origin.origin}/api/comms/webhooks/sms/status`,

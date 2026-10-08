@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { captureSmsReceipt, verifySmsWebhook, SmsDomainError } from '@nessie/team-admin'
+import { captureSmsReceipt, verifySmsWebhook, SmsDomainError, smsReadInboundCreation } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
@@ -36,7 +36,8 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
         }
         try {
           await captureSmsReceipt(deps.prisma, { kind: kind === 'inbound' ? 'inbound' : 'delivery',
-            fields: fields.data, accountSid: sms.provider.config.accountSid, allocationId, sendKey })
+            fields: fields.data, accountSid: sms.provider.config.accountSid, allocationId, sendKey,
+            readInboundCreation: (input) => smsReadInboundCreation(sms.provider, input) })
         } catch (error) {
           if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code, error.message)
           request.log.error({ name: error instanceof Error ? error.name : 'unknown' }, 'SMS callback could not be queued')
