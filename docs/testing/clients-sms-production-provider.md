@@ -92,3 +92,14 @@ retain provider metadata, gate document reuse by the same legal business, and
 refresh exact account/regulation bundle status without treating provisional
 approval as purchase permission. User-facing API and document-byte integration
 are still pending at this checkpoint.
+
+The production API now has SMS configuration/status, current mobile inventory,
+regulatory requirement, application draft/status and signed callback routes.
+`TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`,
+`TWILIO_AUTH_TOKEN` and exact HTTPS `NESSIE_SMS_PUBLIC_ORIGIN` are required.
+The account Auth Token signs callbacks; API-key secret never substitutes for it.
+Partial configuration disables provider routes honestly. Quote authority absence
+is localized to monetary actions; inventory and legal management remain usable.
+The worker consumes persisted receipt jobs with the existing Clients wake path.
+Deployment configuration and UI reachability documentation will be updated with
+final wired evidence; this checkpoint is not complete delivery.

@@ -54,6 +54,9 @@ import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-end
 import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-comms-endpoint-lifecycle.js'
 import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
+import { resolveCommsSmsRuntime } from './routes/comms/sms-runtime.js'
+import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
+import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
 import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
 import { registerCustomerCommsAutomationRoutes } from './routes/customer-comms-automation.js'
@@ -213,6 +216,10 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   const commsMeta = resolveCommsMetaRuntime(process.env, {
     warn: (message) => app.log.warn(message),
   })
+  const commsSms = resolveCommsSmsRuntime({ prisma: deps.prisma, env: process.env,
+    warn: (message) => app.log.warn(message) })
+  registerSmsAdministrationRoutes(app, deps, commsSms)
+  registerCommsSmsWebhookRoutes(app, deps, commsSms)
   registerCustomerCommsEndpointRoutes(app, deps)
   registerCommsOverviewRoutes(app, deps)
   registerCustomerCommsEndpointLifecycleRoutes(app, deps, commsMeta)

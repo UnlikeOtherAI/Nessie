@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { SmsProviderError } from './sms-provider-request.js'
+import { SmsProviderError, smsSid } from './sms-provider-request.js'
 import type { SmsRegulation } from './sms-provider-regulatory.js'
 
 const field = z.object({ machine_name: z.string().min(1), friendly_name: z.string().min(1), description: z.string() })
@@ -56,8 +56,9 @@ export const smsValidateApplicationEvidence = (regulation: SmsRegulation, fields
       if (doc.kind !== accepted.type || doc.status !== 'ready') return false
       const attrs = z.record(z.unknown()).safeParse(doc.attributes)
       if (!attrs.success) return false
-      return accepted.fields.every((key) => attrs.data[key] !== undefined && attrs.data[key] !== null
-        && attrs.data[key] !== '')
+      return accepted.fields.every((key) => key === 'address_sids'
+        ? z.array(smsSid('AD')).min(1).safeParse(attrs.data[key]).success
+        : typeof attrs.data[key] === 'string' && (attrs.data[key] as string).trim().length > 0)
     })))
     if (!valid) issues.push({ key: `evidence_${index}`, message: 'Accepted evidence required' })
   }

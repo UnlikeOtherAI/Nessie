@@ -52,7 +52,7 @@ export type ClientsReplyRunOutcome =
   | { kind: 'skipped'; reason: ClientsReplySkipReason }
 
 const HOUR_MS = 60 * 60 * 1000
-const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
+const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS' }
 
 const skipped = (reason: ClientsReplySkipReason): ClientsReplyRunOutcome => ({ kind: 'skipped', reason })
 
@@ -99,6 +99,9 @@ export const queueClientsReplyRun = async (
       select: {
         id: true, organizationId: true, teamId: true, label: true, provider: true, status: true,
         roomChannelId: true, metaPageConnection: { select: { status: true } },
+        smsAllocations: { where: { endedAt: null }, select: { number: { select: {
+          status: true, routingReady: true, registrationReady: true,
+        } } } },
       },
     }),
     findChannelResponder(tx, arrival.endpointId),
@@ -111,7 +114,11 @@ export const queueClientsReplyRun = async (
   // A person always wins: an assigned or paused conversation wakes nobody.
   if (conversation.assignedUserId) return skipped('person_owns')
   if (conversation.automationPausedAt) return skipped('paused')
-  if (endpoint.status !== 'active' || endpoint.metaPageConnection?.status !== 'active') {
+  const smsNumber = endpoint.smsAllocations[0]?.number
+  const providerReady = endpoint.provider === 'sms'
+    ? smsNumber?.status === 'active' && smsNumber.routingReady && smsNumber.registrationReady
+    : endpoint.metaPageConnection?.status === 'active'
+  if (endpoint.status !== 'active' || !providerReady) {
     return skipped('channel_not_sending')
   }
   if (conversation.state === 'needs_routing') return skipped('needs_routing')
