@@ -114,6 +114,8 @@ type DialogProps = {
   initialFocusRef?: RefObject<HTMLElement | null>
   /** Actions that belong beside the close control, such as expanding a reader. */
   headerActions?: ReactNode
+  /** A fixed action row below the scrolling body, for multi-step forms. */
+  footer?: ReactNode
   onClose: () => void
   open: boolean
   size?: DialogSize
@@ -126,6 +128,7 @@ export const Dialog = ({
   description,
   dismissDisabled = false,
   headerActions,
+  footer,
   initialFocusRef,
   onClose,
   open,
@@ -165,10 +168,12 @@ export const Dialog = ({
           className="create-channel-panel"
           ref={overlay.panelRef}
           role="dialog"
-          style={PANEL_STYLE[size]}
+          style={{ ...PANEL_STYLE[size], ...(footer ? {
+            display: 'flex', flexDirection: 'column', overflow: 'hidden',
+          } as CSSProperties : undefined) }}
           tabIndex={-1}
         >
-          <div className="create-channel-header">
+          <div className="create-channel-header shrink-0">
             <div className="min-w-0">
               <h2 className="text-lg font-bold text-[color:var(--tx)]" id={titleId}>
                 {title}
@@ -183,7 +188,7 @@ export const Dialog = ({
               {headerActions}
               <button
                 aria-label={t('close')}
-                className={closeButtonClass}
+                className={closeButtonClass + (footer ? ' min-h-11 min-w-11' : '')}
                 onClick={requestClose}
                 type="button"
               >
@@ -206,7 +211,12 @@ export const Dialog = ({
               dialog that holds it. A `blocking` panel announces nothing: it
               sits at 80, above every popover layer there is, so claiming an
               owner would promise a menu it still cannot rise above. */}
-          <OverlayOwnerProvider value={blocking ? null : 'modal'}>{children}</OverlayOwnerProvider>
+          <OverlayOwnerProvider value={blocking ? null : 'modal'}>
+            {footer ? <>
+              <div className="min-h-0 overflow-y-auto">{children}</div>
+              <div className="shrink-0">{footer}</div>
+            </> : children}
+          </OverlayOwnerProvider>
         </div>
       </div>
     </OverlayPortal>

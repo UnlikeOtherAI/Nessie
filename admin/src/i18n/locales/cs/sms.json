@@ -129,7 +129,7 @@
   "restartVerification": "Získat nový ověřovací odkaz",
   "checkStatus": "Zkontrolovat stav",
   "applicationDetails": "Údaje firmy a dokumenty",
-  "dynamicRequirements": "Požadavky pro zemi čísla a typ firmy. Před pokračováním zkontrolujte předvyplněné údaje.",
+  "dynamicRequirements": "Vyplňte požadované údaje o firmě a přiložte dokumenty pro zemi telefonního čísla.",
   "selectDocument": "Použít uložený dokument nebo níže nahrát nový",
   "selectAnswer": "Vyberte odpověď",
   "saveDraft": "Uložit koncept",

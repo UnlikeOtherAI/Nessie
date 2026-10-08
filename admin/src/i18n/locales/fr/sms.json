@@ -129,7 +129,7 @@
   "restartVerification": "Obtenir un nouveau lien",
   "checkStatus": "Vérifier l’état",
   "applicationDetails": "Informations de l’entreprise et documents",
-  "dynamicRequirements": "Exigences pour le pays du numéro et le type d’entreprise. Vérifiez les informations préremplies.",
+  "dynamicRequirements": "Fournissez les informations et documents de l’entreprise requis pour le pays du numéro.",
   "selectDocument": "Utiliser un document enregistré ou en importer un ci-dessous",
   "selectAnswer": "Choisir une réponse",
   "saveDraft": "Enregistrer le brouillon",

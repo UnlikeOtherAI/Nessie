@@ -129,7 +129,7 @@
   "restartVerification": "Obtener un nuevo enlace de verificación",
   "checkStatus": "Comprobar estado",
   "applicationDetails": "Datos de la empresa y documentos",
-  "dynamicRequirements": "Requisitos para el país del número y el tipo de empresa. Revisa los datos rellenados antes de continuar.",
+  "dynamicRequirements": "Proporcione los datos y documentos de la empresa requeridos para el país del número.",
   "selectDocument": "Usa un documento guardado o sube uno abajo",
   "selectAnswer": "Elige una respuesta",
   "saveDraft": "Guardar borrador",
