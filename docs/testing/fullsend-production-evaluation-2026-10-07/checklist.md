@@ -323,6 +323,16 @@ were subsequently checked: the Markdown contains 19 references and the CSV's
 19 unique source URLs match exactly; hashes and archived evidence are recorded
 in the [8 October retest](everyday-retest-2026-10-08.md).
 
+The implementation and local rendered-flow checks below are complete through
+`dac16fad8`, integrated at `e222f7094`. The [rendered verification receipt](../deepwater-progress-card.md)
+records real local API/database research and reminder journeys, plus the
+production renderer with HTTP/socket fixtures for Docs and to-dos, at desktop
+and phone widths. Both to-do surfaces prove an animated running indicator,
+stationary waiting steps, completion ticks and terminal status refresh. These
+are not deployed-provider acceptance: the production boxes stay open until the
+combined release is deployed and the affected surfaces are reopened. No second
+paid DeepWater job is authorized by this receipt.
+
 - [ ] Display Setup, Search, Research, Compile summary and Compile final report in
   one shared progress card, using real backend state.
 - [ ] Show a spinner only for active work and ticks only for completed work.
@@ -339,7 +349,7 @@ in the [8 October retest](everyday-retest-2026-10-08.md).
 - [ ] Explicitly request DeepWater in a separate ordinary product-level case if needed.
 - [x] Verify a real DeepWater job was created with the expected user/team scope.
 - [x] Show coarse running status and elapsed time in the Nessie card; detailed
-  stage progress and early summary remain unimplemented.
+  stage progress and early summary have passed local checks but are not deployed.
 - [x] Reopen the conversation mid-job and recover the same running card.
 - [x] Show the completed report and source count in the card; independently
   download and check the report and source CSV, including matching source URLs.
