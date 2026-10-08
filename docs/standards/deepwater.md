@@ -682,7 +682,7 @@ Both end in the same reads, so results come back with the push switched off.
   attempt (`delivery:<runId>:report`), stores the exact `report.md` and an RFC
   4180 `sources.csv` through `FileService` (`recordDeepWaterArtifactFile` keeps
   the first), imports the report to a page whose id is fixed by the run (the
-  requester's My Docs for a DM or Personal Assistant conversation, otherwise the
+  requester's My Docs for a DM, Personal Assistant or standalone group, otherwise the
   project's Project Documents; notes for a summary or a truncated report lead
   the page; a page deleted in Documents — which archives it — or whose marker
   no longer names this run's stored report blocks rather than being

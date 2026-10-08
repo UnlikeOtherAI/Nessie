@@ -15,7 +15,7 @@ for (const name of ['LEDGER_PROXY_TOKEN', 'LEDGER_DEEPWATER_MCP_URL', 'LEDGER_PU
 }
 Object.assign(process.env, { NESSIE_MODE: 'local', NESSIE_DB_URL: databaseUrl(), NESSIE_MODEL_API_KEY: 'navigation-e2e' })
 const shots = resolve(process.env.RESEARCH_CARD_SCREENSHOT_DIR ?? resolve(REPO_ROOT, '.evidence/research-stages-real'))
-let api, admin, browser, ledger, activePage, seed
+let api, admin, browser, ledger, activePage, seed, journeyError
 const written = { connectorId: null, organizationId: null, runIds: [], teamId: null }
 try {
   api = await startApi({ reuseExisting: false })
@@ -117,6 +117,7 @@ try {
     console.log(`research-stages-real: production stages, overlap, saved summary/reload/failure/cancel and summary-only passed at ${width}px`)
   }
 } catch (error) {
+  journeyError = error
   if (activePage && !activePage.isClosed()) {
     await activePage.screenshot({ path: resolve(shots, 'production-failure.png'), fullPage: true })
     console.error(await activePage.locator('body').innerText())
@@ -125,10 +126,16 @@ try {
 } finally {
   try {
     await browser?.close()
+    const cleanupErrors = []
     for (const pageId of ledger?.pageIds ?? []) {
-      await call(`/api/knowledge-base/pages/${pageId}`, { method: 'DELETE', token: seed.token })
+      try { await call(`/api/knowledge-base/pages/${pageId}`, { method: 'DELETE', token: seed.token }) }
+      catch (error) { cleanupErrors.push(error) }
     }
     if (ledger && written.organizationId) await ledger.cleanup(written)
+    if (cleanupErrors.length) {
+      if (journeyError) console.error('research-stages cleanup errors', cleanupErrors)
+      else throw new AggregateError(cleanupErrors, 'research-stages cleanup failed')
+    }
   } finally {
     await ledger?.close()
     await stopProcess(admin)

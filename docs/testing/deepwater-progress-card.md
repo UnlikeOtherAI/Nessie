@@ -58,4 +58,7 @@ no paid research or model intent is simulated. At 1280 and 390 px it follows the
 production card into the saved summary, returns, reloads the card and document,
 preserves the link after final failure, and finishes summary-only through one
 normal report import with four visible stages. This proves local wiring and
-stored bytes; live upstream planning and acquisition remain separate acceptance.
+stored bytes. Standalone group summaries and reports belong in the requester’s
+My Docs within the research team; the card is the doorway, and another viewer
+still needs ordinary private-document access. Project-bound groups retain
+Project Documents. Live upstream planning and acquisition remain separate acceptance.
