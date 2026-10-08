@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { taskInTeamWhere } from '@nessie/db'
 import { parseUserId, type AuthorizedActionContext, type TaskEventOrigin } from '@nessie/schemas'
 
 import { isAgentAccessibleToActor } from './access-checks.js'
@@ -65,9 +66,9 @@ export const assignProjectTask = async (
   },
   writeBack?: BoardSourceWriteBack,
 ): Promise<ProjectTaskRecord | ProjectTaskAssignError | BoardSourceWriteBackError> => {
-  if (input.actorContext.tenant.organizationId !== input.organizationId) return { error: 'NOT_FOUND' }
+  if (!input.actorContext.tenant.teamId || input.actorContext.tenant.organizationId !== input.organizationId) return { error: 'NOT_FOUND' }
   const existing = await prisma.task.findFirst({
-    where: { id: input.taskId, organizationId: input.organizationId },
+    where: { id: input.taskId, organizationId: input.organizationId, AND: [taskInTeamWhere(input.actorContext.tenant.teamId)] },
     select: { id: true, status: true, assigneeAgentId: true, assigneeUserId: true, projectId: true, archivedAt: true },
   })
   if (!existing || existing.archivedAt) return { error: 'NOT_FOUND' }
