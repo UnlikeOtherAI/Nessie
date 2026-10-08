@@ -635,6 +635,14 @@ copied into shared ticket checklists. Legacy unscoped records are inaccessible.
 
 Personal template creation uses the same private route authority as its owner's
 UI and saves active; ordinary shared-agent templates retain admin publication.
+Ordinary agents also use requester-private checklist state in an exact
+one-person agent home. The To-dos page joins the caller's private rows with
+entitled team rows without granting other members or admins private access.
+Ordinary agents can copy an active shared template into a new private instance;
+an existing shared instance remains shared when addressed from a private home.
+Private-source content never enters that shared row. Private template authoring
+belongs to the home owner, while shared template administration retains its
+existing admin gate.
 Private prompt facts and tool receipts stamp the principal's user disclosure
 scope. Agent-authored personal templates may reuse only that owner's user scope
 and exact home channel, with private conversation sources authored by the owner
@@ -660,14 +668,13 @@ pointing at the older completed instance. Terminal cleanup releases unfinished
 work to `open`; a later run must claim it before writing its progress.
 
 
-Model-authored private standalone checklist titles/steps, step notes and a
-step's progress `unit` use the same intrinsic owner/home source predicate as
-personal templates. This prevents foreign-source text from becoming an
-owner-stamped fact on a later run. Existing same-principal template/to-do
-claims, status updates and progress counts (`done`, `total`, `failed` — a
-structural fact, not words) without a note or unit remain available after
-other reads. The step-update schema has no title/instruction editing or other
-free-text write surface.
+Model-authored private standalone checklist titles/steps, step notes and
+non-null progress measurements use the same intrinsic owner/home source
+predicate as personal templates. This prevents foreign-source text or numbers
+from becoming an owner-stamped fact on a later run. Existing same-principal
+template/to-do claims, status-only updates and explicit measurement clearing
+remain available after other reads. The step-update schema has no
+title/instruction editing or other free-text write surface.
 
 When a private home run is offered any checklist write tool, automatic thought
 recall admits only that same intrinsic owner/home lineage, including its

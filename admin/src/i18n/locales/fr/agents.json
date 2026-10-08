@@ -513,6 +513,11 @@
     "userAgentsTitle": "Agents"
   },
   "todos": {
+    "visibility": {
+      "label": "Visibilité",
+      "private": "Vous seul",
+      "team": "Partagé avec l’équipe"
+    },
     "disabledTitle": "Les tâches sont désactivées",
     "disabledOwner": "Activez les tâches dans les paramètres de la page de l’agent pour lui donner des listes de contrôle réutilisables.",
     "disabledMember": "Les tâches ne sont pas activées pour cet agent. Un propriétaire ou administrateur de l’organisation peut les activer dans les paramètres de la page de l’agent.",

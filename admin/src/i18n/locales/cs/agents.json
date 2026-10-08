@@ -513,6 +513,11 @@
     "userAgentsTitle": "Agenti"
   },
   "todos": {
+    "visibility": {
+      "label": "Viditelnost",
+      "private": "Pouze vy",
+      "team": "Sdíleno s týmem"
+    },
     "disabledTitle": "Úkoly jsou vypnuté",
     "disabledOwner": "Zapněte úkoly v Nastavení na stránce agenta, aby mohl používat opakovaně použitelné kontrolní seznamy.",
     "disabledMember": "Tento agent nemá zapnuté úkoly. Vlastník nebo správce organizace je může zapnout v Nastavení na stránce agenta.",

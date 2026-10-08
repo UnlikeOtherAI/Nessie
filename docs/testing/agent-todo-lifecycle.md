@@ -73,6 +73,22 @@ promise that another fresh conversation will succeed. The existing human
 authoring doorway is this agent's To-dos tab → New to-do → Save as template.
 Manual creation and later agent reuse are separate acceptance cases from an
 agent-authored proposal; neither is evidence that the blocked proposal worked.
+An ordinary agent's exact one-person home can save requester-private templates
+and instances. The existing To-dos inventory shows the caller's private rows
+beside entitled team rows; another member or organization admin cannot read
+those private rows. A team template can be copied into a new private instance.
+The home admission checks the live single member, single agent binding, DM
+type, non-archived lifecycle and owning project team, not only its key.
+Existing team rows retain team ownership, including when addressed by id from
+a private home. The worker refuses text-bearing starts, dated titles, notes and
+progress measurements when their consumed sources do not fit the persisted
+target scope; status-only updates remain writable. No legacy row is reowned
+from its conversation, and mixed private sources cannot be saved into a private
+checklist. The create editor offers Only you in a verified private home and
+Shared with team when team creation is allowed.
+Run `pnpm --filter @nessie/admin test:e2e:todo-private-visibility` on the owned
+admin port for desktop and phone proof of the private badge and default
+visibility control. Its HTTP fixture proves rendering, not backend ACL.
 An agent may start an active template with an optional instance title, for
 example a dated handover. That changes only the new instance title; it does not
 rename the template, change its version or steps, or rename an existing to-do.
