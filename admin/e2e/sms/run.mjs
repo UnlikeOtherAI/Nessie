@@ -10,7 +10,7 @@ await mkdir(artifacts, { recursive: true })
 const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
 const states = ['empty', 'channels', 'business', 'new-business', 'number', 'requirements', 'review',
-  'action', 'activate', 'active', 'agent', 'inbox', 'failed', 'unknown', 'optout']
+  'action', 'purchase', 'registration', 'activate', 'active', 'agent', 'inbox', 'failed', 'unknown', 'optout']
 try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 1000 } })
@@ -41,9 +41,17 @@ try {
     await page.getByRole('button', { name: 'Submit for verification' }).click()
     await page.getByText('Your business verification is under review', { exact: true }).waitFor()
     assert.match(page.url(), /business=cz/)
+    await page.getByRole('button', { name: 'Simulate provider approval' }).click()
+    assert.equal(await page.getByRole('button', { name: 'Confirm number purchase' }).isDisabled(), true)
+    await page.getByLabel('I confirm this business', { exact: false }).check()
+    await page.getByRole('button', { name: 'Confirm number purchase' }).click()
+    await page.getByText('Messaging approval pending', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Simulate provider approval' }).click()
+    assert.equal(await page.getByRole('combobox', { name: 'Automatic replies', exact: true }).inputValue(), 'none')
     await page.goto(`${base}?scenario=activate`)
     assert.equal(await page.getByRole('button', { name: 'Activate SMS channel' }).isDisabled(), true)
     await page.getByLabel('I confirm the business', { exact: false }).check()
+    await page.getByRole('combobox', { name: 'Automatic replies', exact: true }).selectOption('Scout')
     await page.getByRole('button', { name: 'Activate SMS channel' }).click()
     await page.getByRole('button', { name: 'Pause sending' }).click()
     await page.getByText('Sending paused', { exact: true }).waitFor()

@@ -3,7 +3,7 @@ import { DataTable } from '../../src/components/shared/DataTable'
 import { Section } from '../../src/components/shared/PageBody'
 import { Pill } from '../../src/components/primitives/Pill'
 import { Notice } from '../../src/components/primitives/Notice'
-import { businesses, type BusinessKey, type DesignProps } from './model'
+import { businesses, exampleNumber, type BusinessKey, type DesignProps } from './model'
 
 export const Action = ({ children, onClick, secondary = false, disabled = false }: {
   children: ReactNode; onClick: () => void; secondary?: boolean; disabled?: boolean
@@ -25,8 +25,7 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
   const [filename, setFilename] = useState('')
   const [companyName, setCompanyName] = useState('')
   const [companyCountry, setCompanyCountry] = useState('CZ')
-  const number = numberCountry === 'GB' ? businesses.uk.number : numberCountry === 'CZ'
-    ? businesses.cz.number : '+1 202 555 0148'
+  const number = exampleNumber(numberCountry)
 
   if (scenario === 'business') return (
     <>
@@ -45,7 +44,7 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
         ))}
       </fieldset>
       <div className="sms-actions"><Action onClick={() => {
-        setDraft({ ...draft, country: entities[selected].code }); go('number', selected)
+        setDraft({ ...draft, country: entities[selected].code, agent: 'none' }, selected); go('number', selected)
       }}>Continue</Action>
         <Action onClick={() => go('new-business')} secondary>Add a legal business</Action></div>
     </>
@@ -124,6 +123,32 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
         Submit for verification</button>
     </form>
   )
+  if (scenario === 'purchase') return (
+    <>
+      <Pill tone="success" uppercase={false}>Business verification approved</Pill>
+      <p className="sms-intro">Get {number} for {entity.name}</p>
+      <Notice tone="info">Example quote for design review. These amounts are illustrative, not live Twilio prices.</Notice>
+      <dl className="sms-facts"><div><dt>Number rental</dt><dd>£2.00 / month</dd></div>
+        <div><dt>Outbound SMS</dt><dd>£0.05 / segment</dd></div>
+        <div><dt>Incoming SMS</dt><dd>£0.01 / segment</dd></div></dl>
+      <p className="sms-muted">Actual charges and applicable taxes will be shown before a real purchase.
+        Longer messages and some characters use multiple segments. Messaging approval may still be required after purchase.</p>
+      <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={confirmed} className="mt-1"
+        onChange={(event) => setConfirmed(event.target.checked)} />I confirm this business, number and recurring charges.</label>
+      <Action disabled={!confirmed} onClick={() => go('registration')}>Confirm number purchase</Action>
+    </>
+  )
+  if (scenario === 'registration') return (
+    <>
+      <Pill tone="info" uppercase={false}>Messaging approval pending</Pill>
+      <p className="sms-intro">Your number is acquired. Sending is not enabled yet.</p>
+      <p>{number} · {entity.name}</p>
+      <p className="sms-muted">We are checking the sender registration and allowed destinations.
+        We’ll notify you if more business information or a provider-console step is needed.</p>
+      <Notice tone="info">Do not share this as your active customer number until setup is complete.</Notice>
+      <Action onClick={() => go('channels')} secondary>Back to channels</Action>
+    </>
+  )
   if (scenario === 'review' || scenario === 'action') return (
     <>
       <Pill tone={scenario === 'action' ? 'warning' : 'info'} uppercase={false}>
@@ -169,7 +194,9 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
       <label className="flex items-start gap-3 text-sm"><input checked={confirmed} type="checkbox" className="mt-1"
         onChange={(event) => setConfirmed(event.target.checked)} />
         I confirm the business, number, reply settings and sending limits above.</label>
-      <Action disabled={!confirmed || Number(draft.budget) <= 0} onClick={() => go('active')}>Activate SMS channel</Action>
+      <Action disabled={!confirmed || Number(draft.budget) <= 0} onClick={() => {
+        setDraft(draft); go('active')
+      }}>Activate SMS channel</Action>
     </>
   )
 }

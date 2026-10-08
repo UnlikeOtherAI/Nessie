@@ -4,6 +4,7 @@
 .sms-design-bar > span { color: var(--tx3); flex: 1; }
 .sms-design-bar label { display: flex; align-items: center; gap: 8px; }
 .sms-design-bar select { background: var(--main); color: var(--tx); border: 1px solid var(--sep); padding: 6px; border-radius: 6px; }
+.sms-simulation { min-height: 36px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .sms-product-bar { display: flex; align-items: center; gap: 36px; padding: 12px 24px; background: var(--navigation-rail, var(--rail)); color: var(--navigation-tx, var(--tx)); }
 .sms-product-bar > strong { font-size: 22px; letter-spacing: -.7px; }
 .sms-product-bar > span { flex: 1; font-size: 13px; }

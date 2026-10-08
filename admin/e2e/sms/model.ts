@@ -6,11 +6,14 @@ export const businesses = {
 export type BusinessKey = string
 export type Business = { name: string; country: string; code: string; number: string }
 export type SmsDraft = { country: string; agent: string; budget: string; handover: string; paused: boolean }
+export const exampleNumber = (country: string) => country === 'GB' ? businesses.uk.number
+  : country === 'CZ' ? businesses.cz.number : '+1 202 555 0148'
 
 export const scenarios = [
   ['empty', 'First visit'], ['channels', 'Channels'], ['business', 'Choose business'],
   ['new-business', 'Add business'], ['number', 'Choose number'], ['requirements', 'Business verification'],
-  ['review', 'Under review'], ['action', 'Action needed'], ['activate', 'Ready to activate'],
+  ['review', 'Under review'], ['action', 'Action needed'], ['purchase', 'Confirm number cost'],
+  ['registration', 'Messaging registration'], ['activate', 'Ready to activate'],
   ['active', 'Active channel'], ['agent', 'Agent’s channels'], ['inbox', 'SMS conversation'],
   ['failed', 'Delivery failed'], ['unknown', 'Delivery unconfirmed'], ['optout', 'Opted out'],
 ] as const
@@ -22,7 +25,7 @@ export type DesignProps = {
   entities: Record<string, Business>
   addBusiness: (business: Business) => void
   draft: SmsDraft
-  setDraft: (draft: SmsDraft) => void
+  setDraft: (draft: SmsDraft, business?: BusinessKey) => void
   go: (scenario: Scenario, business?: BusinessKey) => void
   scenario: Scenario
 }
