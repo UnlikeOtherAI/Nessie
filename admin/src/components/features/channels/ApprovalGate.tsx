@@ -190,7 +190,8 @@ export const ApprovalGate = ({
       data-testid="approval-gate"
     >
       <p className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">
-        {t('child.approvalGate.needsApproval')}
+        {t(isTicketPublication && approval.data?.status === 'approved'
+          ? 'child.approvalGate.actionApproved' : 'child.approvalGate.needsApproval')}
         {asker ? <span className="ml-1 normal-case font-normal">· <ActorName actor={asker} /></span> : null}
       </p>
       <p className="mt-1 text-sm font-semibold text-[color:var(--tx)]">
