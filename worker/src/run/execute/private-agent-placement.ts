@@ -49,6 +49,11 @@ export const assertPrivateAgentExecutionPlacement = async (
     select: { ticketWorkId: true, ticketWork: { select: { taskId: true } } },
   })
   if (lineage?.ticketWorkId) {
+    const actor = payload.actorContext
+    if (actor.actionContext.purpose !== 'ticket.work'
+      || actor.actionContext.ticketWorkId !== lineage.ticketWorkId
+      || actor.actor.actorType !== 'agent' || actor.actor.actorId !== context.agent.id
+      || actor.actionContext.effectiveUserId) throw new PrivateAgentPlacementError()
     const authority = lineage.ticketWork && await resolvePrivateTicketWorkAuthority(prisma, {
       organizationId: context.channel.organizationId, agentId: context.agent.id,
       runId: context.run.id, threadId: context.run.threadId,
