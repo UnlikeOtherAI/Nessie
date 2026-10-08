@@ -1,9 +1,11 @@
 # Clients SMS: UI journeys and evaluation
 
-Status: **planned acceptance evaluation; no cases have run against the new UI**.
+Status: **real Admin mock UI implemented; focused browser evaluation in progress**.
 Product decisions and Twilio documentation checked on **8 October 2026**.
 This is the review and test contract for building directly into Nessie's existing
-Admin, Teams and Clients screens with mock API data. It does not implement SMS.
+Admin, Teams and Clients screens with mock API data. It does not implement live
+SMS. The [provider contract](clients-sms-provider-contract.md) records sources,
+the runnable preview and settings dispositions.
 
 ## 1. Agreed scope and sitemap
 
@@ -494,6 +496,29 @@ UI permission fixtures are not a substitute for server access tests.
 | UX-07 | Ask whether UK approval permits Czech purchase, and whether foreign inbound permits replying | Reviewer can explain the separate application and outbound gates from the interface alone |
 | UX-08 | Run existing inbox types and normal organisation/team navigation after SMS integration | No regression, extra setup step or mock controls in unrelated flows |
 
+### J17. External identity verification and returning to Nessie
+
+This step is conditional on an authorised provider capability, not required for
+every country. A Console QR does not establish a public QR API. See the
+[verified boundary](clients-sms-provider-contract.md#external-verification-and-qr-handoff).
+
+| Case | Starting state and actions | Expected result |
+| --- | --- | --- |
+| HANDOFF-01 | Provider supplies an authorised hosted link and QR | Explain the required original evidence, scanning or same-device opening, provider instructions/consent, and returning to Nessie; link and QR target the same inquiry |
+| HANDOFF-02 | Open the handoff on another device; leave the Admin page | Application remains saved; provider completion is read on return, with no inference from closing the external page |
+| HANDOFF-03 | Verification link expires before completion | Remove expired link and QR; explain expiry; offer a fresh inquiry; old inquiry is refused |
+| HANDOFF-04 | Provider fails, user cancels, or generation fails | Preserve application and evidence selections; show reason and retry where supported; do not approve the application |
+| HANDOFF-05 | Identity succeeds, number application is still pending | Distinct Verified and Submitted/Under review states; no number purchase until the applicable approval is ready |
+| HANDOFF-06 | Provider supports only embedded or manual verification | Use the supported method; never fabricate a QR, hosted URL or generic identity endpoint |
+| HANDOFF-07 | No separate identity check is required | Skip the step in Continue; direct step navigation explains that no separate check is required and requests no camera/ID |
+| HANDOFF-08 | Attempt to view another organisation's inquiry or reuse a consumed inquiry | Deny access; no identity evidence, tokens or signed links in logs; production adapter authorisation tested separately |
+
+The review's `identity-demo` is explicitly synthetic. Its QR opens a local mock
+page that collects no personal data or camera evidence. The 15-minute lifetime
+is a mock scenario, not a claimed Twilio mobile-regulatory lifetime. Live
+HANDOFF-01/02/06/08 remain blocked on provider-program entitlement and a confirmed
+adapter contract; passing the mock cannot unblock them.
+
 ## 6. Twilio and Nessie settings coverage inventory
 
 This inventory prevents “all settings” from becoming a set of misleading
@@ -602,11 +627,13 @@ Follow [testing](../standards/testing.md#browser-usability-evaluations),
 Use the real Admin mock-boundary pattern already used by
 [client import](client-import-e2e.md); do not copy a whole application shell.
 
-There is **no new SMS runner command yet**. Add it to
-[browser suites](browser-suites.md) when implemented, together with exact fixture
-activation and artifact paths. Use this worktree's fixed port pair and headless
-Playwright. Reuse an appropriate existing server or start the real Admin dev
-server under the repository's normal lifecycle; verify health after starting.
+The runner is `pnpm --filter @nessie/admin test:e2e:clients-sms`, against
+`pnpm --filter @nessie/admin dev:sms-review`. See
+[browser suites](browser-suites.md) and the
+[provider contract](clients-sms-provider-contract.md#running-the-review) for
+activation, fixed ports and durable artifact paths. The runner uses headless
+Playwright against the actual Admin routes and stateful HTTP mocks. Starting the
+preview verifies both API health and the Vite-served Admin.
 
 For each case record:
 

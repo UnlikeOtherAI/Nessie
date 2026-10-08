@@ -14,7 +14,7 @@ export const createSmsSurfaces = (root: string): Surface[] => [
   { pattern: /^\/admin\/phone-numbers\/applications\/([^/]+)$/, section: 'admin', root, type: 'flow', depth: 2,
     fillsViewport: true, intent: { state: ['step'] },
     parentOf: () => ({ pathname: '/admin/phone-numbers?tab=applications', label: 'Applications' }) },
-  { pattern: /^\/admin\/phone-numbers\/([^/]+)$/, section: 'admin', root, type: 'detail', depth: 2,
+  { pattern: /^\/admin\/phone-numbers\/(?!new$)([^/]+)$/, section: 'admin', root, type: 'detail', depth: 2,
     fillsViewport: true, intent: { state: ['tab'] },
     parentOf: () => ({ pathname: '/admin/phone-numbers', label: 'Phone numbers' }) },
   { pattern: /^\/admin\/teams\/([^/]+)\/phone-numbers\/([^/]+)$/, section: 'admin', root, type: 'detail', depth: 3,
