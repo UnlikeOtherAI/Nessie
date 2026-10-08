@@ -56,6 +56,9 @@ The existing Clients regression runner had a stale CRM-settings Back assertion:
 the navigation registry already places that page under Admin on the base branch.
 The assertion now checks Back to Admin and the existing Agents landing page.
 No CRM navigation behaviour was changed.
+The shared mail/Clients HTTP fixture also lacked the shell's current theme
+catalogue response. It now supplies an empty catalogue with the normal default,
+so the regression suites retain their strict unexpected-request assertion.
 
 ## Evidence and acceptance boundary
 

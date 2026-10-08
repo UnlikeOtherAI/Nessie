@@ -60,6 +60,10 @@ Use `pnpm --filter @nessie/admin dev:sms-review` with this worktree's
 `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT`. `SMS_REVIEW_ORIGIN` may name its LAN
 Admin URL so a phone can scan the mock QR. The real Admin routes are
 `/admin/businesses`, `/admin/phone-numbers`, and each team's Phone numbers tab.
+The Admin itself needs a secure browser context: open it on `localhost` or HTTPS,
+not plain HTTP on a LAN IP. For a remote Minis preview, forward the Admin port
+with SSH and open `http://localhost:<admin-port>/admin/businesses`. The separate
+mock handoff is a simple page that may use the LAN URL for cross-device scanning.
 The preview enables `VITE_SMS_UI_REVIEW=1` only in development. The HTTP mock
 server binds loopback and never forwards any request to Twilio or a real API.
 Normal production builds omit the navigation entries and refuse the review pages.
