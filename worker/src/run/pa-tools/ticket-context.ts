@@ -2,7 +2,8 @@ import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import { isAdminRole } from '@nessie/schemas'
 
 import type { ProjectTaskRecord } from '@nessie/team-admin'
-import { getProjectTask, isAgentAccessibleToActor, isProjectAccessibleToUser } from '@nessie/team-admin'
+import { assertConsumedTicketPublication, assertTicketPublicationInvocationBasis,
+  getProjectTask, isAgentAccessibleToActor, isProjectAccessibleToUser } from '@nessie/team-admin'
 import { canUserReadRunDerivedRecord, runCarriesDisclosureBasis } from '@nessie/runtime'
 import { z } from 'zod'
 
@@ -234,6 +235,19 @@ export const assertProjectWriteDestination = async (
     if (!work || input.destination?.kind !== 'ticket_comment' || input.destination.taskId !== work.taskId) {
       throw new Error(TICKET_WORK_HOST_OUTPUT_REFUSAL)
     }
+  }
+  const receipt = context.ticketPublicationReceipt
+  if (receipt) {
+    const draft = await assertConsumedTicketPublication(context.prisma, receipt)
+    if (context.agentId !== draft.agentId || context.run.id !== receipt.runId
+      || input.destination?.kind !== 'ticket_comment' || input.destination.taskId !== draft.ticketId
+      || input.organizationId !== draft.organizationId || input.projectId !== draft.projectId || input.agentId) {
+      throw new Error('This approval is limited to its exact ticket comment.')
+    }
+    assertTicketPublicationInvocationBasis(draft,
+      [...(context.consumedSources?.list() ?? []), ...(context.consumedSources?.organizationWideReads() ?? [])],
+      context.consumedSources?.privateConversationSources() ?? [])
+    return
   }
   const members = await context.prisma.projectMember.findMany({
     where: { projectId: input.projectId },

@@ -38,6 +38,7 @@ import {
   resolveFrozenGmailSendApproval,
 } from './gmail-send-approval.js'
 import type { RunContext } from './types.js'
+import { resolveFrozenTicketPublicationApproval, suspendTicketPublication } from './ticket-publication-approval.js'
 export type { ToolActorContext, ToolAuthorizationDecision, ToolAuthorizationContext,
   ToolAuthorizationAuditEmitter, ToolAuthorizationHooks } from './tool-authorization-contract.js'
 import type { ToolAuthorizationDecision, ToolAuthorizationContext,
@@ -272,8 +273,13 @@ export const authorizeToolExecution = async (
   const resumedGmail = toolName === 'gmail_draft_send'
     ? await resolveFrozenGmailSendApproval(prisma, context, toolActorContext, args)
     : null
-  const executionArgs = resumedGmail?.executionArgs ?? args
+  const privatePublication = toolName === 'ticket_comment_add' && context.agent.visibility === 'private'
+    && baseActorContext.actionContext.purpose === 'ticket.work'
+  const resumedPublication = privatePublication
+    ? await resolveFrozenTicketPublicationApproval(prisma, context, toolActorContext, args) : null
+  const executionArgs = resumedPublication?.executionArgs ?? resumedGmail?.executionArgs ?? args
   if (resumedGmail) args = resumedGmail.authorizationArgs
+  if (resumedPublication) args = resumedPublication.authorizationArgs
 
   const rawPolicyDecision = await evaluateToolInvokePolicy(
     prisma,
@@ -285,6 +291,17 @@ export const authorizeToolExecution = async (
   const verifiedApprovalId = rawPolicyDecision.allowed
     ? rawPolicyDecision.verifiedApprovalId
     : undefined
+  if (privatePublication && !resumedPublication
+    && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')) {
+    return suspendTicketPublication(prisma, context, toolActorContext, args, toolCallId, auth)
+  }
+  if (resumedPublication && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')
+    && (verifiedApprovalId !== resumedPublication.receipt.approvalId
+    || auth.consumeApprovalProof === false)) {
+    return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
+      message: 'This comment needs its exact owner approval before it can be posted.', reason: 'approval_required',
+    }) }
+  }
 
   const { policyDecision, boundaryReason, gmailDraftSendStandingAuthorized, structuralApprover, structuralContext } =
     await applyToolStandingConsent({
@@ -422,6 +439,7 @@ export const authorizeToolExecution = async (
       decision: 'allow',
       executionArgs,
       ...(resumedGmail ? { gmailDraftSendApproved: true as const } : {}),
+      ...(resumedPublication ? { ticketPublicationReceipt: resumedPublication.receipt } : {}),
       ...(gmailDraftSendStandingAuthorized ? { gmailDraftSendStandingAuthorized: true as const } : {}),
       toolActorContext,
     }

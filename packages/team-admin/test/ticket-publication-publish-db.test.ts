@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
+import test from 'node:test'
+import type { NormalisedItem } from '@nessie/board-sources'
+import { createLinearBoardSourceAdapter } from '../../board-source-linear/src/adapter.js'
+import { bindTicketPublicationApproval } from '../src/ticket-publication-approval.js'
+import { discardTicketCommentPublication } from '../src/ticket-publication-cleanup.js'
+import { ticketPublicationHash } from '../src/ticket-publication-content.js'
+import { publishApprovedTicketComment } from '../src/ticket-publication-publish.js'
+import { prepareTicketCommentPublication } from '../src/ticket-publication-stage.js'
+import { seedTicketPublication } from './ticket-publication-db-fixture.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMwTT3wHwAEhwJaH2s03gAAAABJRU5ErkJggg==', 'base64')
+const seedApproved = async () => {
+  const s = await seedTicketPublication()
+  const original = await s.files.store({ organizationId: s.org.id, uploaderId: s.user.id,
+    filename: 'login.png', mime: 'image/png', body: Readable.from(png),
+    attribution: { organizationId: s.org.id, actorId: s.user.id, userId: s.user.id } })
+  const draft = await prepareTicketCommentPublication(s.prisma, { ...s.input,
+    body: `The login error is fixed.\n\n![Login](/api/attachments/${original.attachment.id})`,
+    attachmentIds: [original.attachment.id], awaitsAnswer: true,
+  }, { fileService: s.files, encryptionSecret: 'fixture', canOwnerReadOriginal: async () => true })
+  const proof = randomUUID()
+  const approval = await s.prisma.approvalRequest.create({ data: { organizationId: s.org.id,
+    teamId: s.team.id, channelId: s.channel.id, runId: s.run.id, agentId: s.agent.id,
+    requesterId: s.agent.id, action: 'tool.invoke', reason: 'Publish exact comment',
+    continuationToken: proof, toolName: 'ticket_comment_add', argsHash: ticketPublicationHash(draft),
+    resumeState: { args: draft }, requiredApproverUserId: s.user.id, expiresAt: new Date(Date.now() + 60_000) } })
+  await bindTicketPublicationApproval(s.prisma, { publicationId: draft.publicationId, approvalId: approval.id,
+    organizationId: s.org.id, teamId: s.team.id })
+  await s.prisma.approvalRequest.update({ where: { id: approval.id }, data: { status: 'approved',
+    resolverId: s.user.id, resolvedAt: new Date(), proofConsumedAt: new Date() } })
+  const run = await s.prisma.run.create({ data: { agentId: s.agent.id, threadId: s.thread.id,
+    triggerId: s.trigger.id, ticketWorkId: s.work.id, status: 'running', continuationOfRunId: s.run.id } })
+  await s.prisma.run.update({ where: { id: s.run.id }, data: { status: 'completed' } })
+  const receipt = { approvalId: approval.id, proof, organizationId: s.org.id, teamId: s.team.id,
+    agentId: s.agent.id, runId: run.id, threadId: s.thread.id, ticketWorkId: s.work.id,
+    taskId: s.task.id, basisHash: draft.basisHash }
+  const actor = { organizationId: s.org.id, teamId: s.team.id, userId: null, isOrganizationAdmin: false,
+    agentId: s.agent.id, unattended: true, origin: { kind: 'agent' as const, agentId: s.agent.id, runId: run.id } }
+  const item: NormalisedItem = { externalId: draft.externalIssueId, externalKey: 'KM-1',
+    url: 'https://linear.app/fixture/issue/KM-1', title: 'Login fails', description: null,
+    stateId: 'in-progress', stateName: 'In progress', externalProjectId: null, assignee: null,
+    priority: null, dueDate: null, labels: [], fields: {}, archived: false,
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+  const calls: string[] = []
+  const assetUrl = `https://uploads.linear.app/fixture/${randomUUID()}/login.png`
+  const adapter = { ...createLinearBoardSourceAdapter(), fetchItems: async () => [item],
+    uploadAsset: async (_ctx: unknown, asset: { bytes: Uint8Array; beforeEffect?: () => Promise<void> }) => {
+      await asset.beforeEffect?.()
+      assert.deepEqual(Buffer.from(asset.bytes), png)
+      calls.push('upload')
+      return { assetUrl }
+    },
+    createComment: async (_ctx: unknown, _container: unknown, _issue: unknown, body: string,
+      options?: { beforeEffect?: () => Promise<void> }) => {
+      await options?.beforeEffect?.()
+      calls.push('comment')
+      assert.equal(body.includes(original.attachment.id), false)
+      assert.equal(body.includes(draft.files[0]!.attachmentId), false)
+      assert.ok(body.includes(assetUrl))
+      return { externalId: randomUUID(), issueExternalId: draft.externalIssueId, body, author: null,
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+    } }
+  const deps = { files: s.files, encryptionSecret: 'fixture', currentBasis: () => ({
+    basis: s.input.basis, privateSources: s.input.privateSources }), resolveAdapter: () => adapter,
+    loadConnection: async () => ({ connectionId: s.connection.id, organizationId: s.org.id,
+      ownerUserId: s.user.id, provider: 'linear' as const, externalAccountId: s.connection.externalAccountId,
+      externalTenantId: s.connection.externalTenantId, credential: { accessToken: 'synthetic-test-only', scopes: ['read', 'write'] } }) }
+  return { ...s, original, draft, receipt, actor, deps, calls, assetUrl, adapter }
+}
+
+dbTest('approved screenshot publication posts once, preserves agent authorship and links only the fresh copy', async t => {
+  const s = await seedApproved()
+  t.after(s.cleanup)
+  const result = await publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps)
+  assert.deepEqual(s.calls, ['upload', 'comment'])
+  assert.ok(result.comment.body.includes(s.draft.files[0]!.attachmentId))
+  assert.equal(result.comment.body.includes(s.original.attachment.id), false)
+  const comment = await s.prisma.taskComment.findUniqueOrThrow({ where: { id: result.comment.id } })
+  assert.equal(comment.authorAgentId, s.agent.id)
+  assert.equal(comment.authorUserId, null)
+  const copy = await s.prisma.attachment.findUniqueOrThrow({ where: { id: s.draft.files[0]!.attachmentId } })
+  assert.equal(copy.taskId, s.task.id)
+  assert.equal(copy.taskCommentId, comment.id)
+  assert.equal(copy.executorCommandId, null)
+  assert.equal(copy.uploaderId, null)
+  const original = await s.prisma.attachment.findUniqueOrThrow({ where: { id: s.original.attachment.id } })
+  assert.equal(original.taskId, null)
+  assert.equal(original.uploaderId, s.user.id)
+  const asset = await s.prisma.taskExternalAsset.findUniqueOrThrow({
+    where: { sourceId_externalUrl: { sourceId: s.source.id, externalUrl: s.assetUrl } } })
+  assert.equal(asset.attachmentId, copy.id)
+  assert.equal(asset.status, 'stored')
+  assert.equal((await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: s.draft.publicationId } })).state, 'completed')
+  await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps))
+  assert.deepEqual(s.calls, ['upload', 'comment'])
+  assert.equal(await discardTicketCommentPublication(s.prisma, s.files, {
+    publicationId: s.draft.publicationId, organizationId: s.org.id, teamId: s.team.id }), false)
+})
+
+dbTest('lost comment response preserves copies and cannot blindly post again', async t => {
+  const s = await seedApproved()
+  t.after(s.cleanup)
+  s.adapter.createComment = async () => { s.calls.push('comment'); throw new Error('synthetic ambiguous response') }
+  await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps), /Check Linear before retrying/)
+  const row = await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: s.draft.publicationId } })
+  assert.equal(row.state, 'unknown')
+  assert.equal(await s.prisma.attachment.count({ where: { id: s.draft.files[0]!.attachmentId } }), 1)
+  await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps))
+  assert.deepEqual(s.calls, ['upload', 'comment'])
+})
+
+dbTest('destination changed after upload refuses the post and cleans unpublished copies', async t => {
+  const s = await seedApproved()
+  t.after(s.cleanup)
+  const upload = s.adapter.uploadAsset
+  s.adapter.uploadAsset = async (ctx, asset) => {
+    const result = await upload(ctx, asset)
+    await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id }, data: { externalId: randomUUID() } })
+    return result
+  }
+  await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps))
+  assert.deepEqual(s.calls, ['upload'])
+  assert.equal(await s.prisma.attachment.count({ where: { id: s.draft.files[0]!.attachmentId } }), 0)
+  assert.equal(await s.prisma.attachment.count({ where: { id: s.original.attachment.id } }), 1)
+  assert.equal((await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: s.draft.publicationId } })).state, 'discarded')
+})
