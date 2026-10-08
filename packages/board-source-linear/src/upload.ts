@@ -6,9 +6,9 @@ import {
 import type { LinearGraphQl } from './lanes.js'
 import { LINEAR_ASSET_HOSTS } from './normalise.js'
 
-// The documented private storage host. Additional signed-upload hosts require
-// hostname-only evidence from this source's live fileUpload response.
-export const LINEAR_UPLOAD_HOSTS = LINEAR_ASSET_HOSTS
+// Linear's private asset host plus the exact signed-upload host returned by
+// this source's live fileUpload probe. No wildcard storage host is admitted.
+export const LINEAR_UPLOAD_HOSTS = [...LINEAR_ASSET_HOSTS, 'storage.googleapis.com'] as const
 
 export const FILE_UPLOAD_MUTATION = `
   mutation FileUpload($contentType: String!, $filename: String!, $size: Int!) {

@@ -66,6 +66,24 @@ test('caller mutation during the GraphQL await cannot change uploaded bytes', as
   assert.equal(h.puts[0]?.asset.bytes[8], 1)
 })
 
+test('the observed Google storage host preserves signed fields without forwarding Linear credentials', async () => {
+  const upload = {
+    ...file(), uploadUrl: 'https://storage.googleapis.com/linear-storage/image?signature=private-signature',
+    headers: [
+      { key: 'x-goog-content-length-range', value: '0,4194304' },
+      { key: 'Content-Disposition', value: 'inline; filename="screen.png"' },
+    ],
+  }
+  const h = harness(upload)
+  await uploadLinearAsset(h.gql, ctx, screenshot(), h.put)
+  assert.equal(new URL(h.puts[0]?.url ?? '').hostname, 'storage.googleapis.com')
+  for (const header of upload.headers) assert.equal(h.puts[0]?.headers[header.key], header.value)
+  assert.ok(!JSON.stringify(h.puts).includes(ctx.credential.accessToken))
+  const malicious = harness({ ...upload, uploadUrl: upload.uploadUrl.replace('.com/', '.com.evil.test/') })
+  await assert.rejects(uploadLinearAsset(malicious.gql, ctx, screenshot(), malicious.put))
+  assert.equal(malicious.puts.length, 0)
+})
+
 test('revocation between requesting the target and uploading prevents the PUT', async () => {
   const h = harness()
   await assert.rejects(uploadLinearAsset(h.gql, ctx, {
