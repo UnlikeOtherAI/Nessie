@@ -272,6 +272,8 @@ file first. Standards files live in `docs/standards/` and are authoritative;
 when one changes, the same turn updates it, not this section.
 
 - All standards, specs, and design decisions live in `docs/`.
+- Designer tool-policy overrides and their catalogue defaults follow
+  [global agents](docs/standards/global-agents.md); positive entries are not an allowlist.
 - Generic task workers, purpose metadata, inherited model lanes and their durable receipt/resume contract follow [generic workers](docs/standards/generic-workers.md).
 - Agent Store publication, preparation, review and independent installation follow [the Agent Store standard](docs/standards/agent-store.md).
 - When a document is finished, move it to `docs/done/`.

@@ -239,6 +239,12 @@ conversations and existing return queues without widening identity-tool access.
   test and the proposal-card fixture suite (`admin/e2e/agent-proposal-card`),
   which renders both placements — the unplaced one a researcher, whose job
   needs no room, with no `#` anywhere on its card.
+- **A tool policy is a sparse override map, not an allowlist.** Omitted keys
+  retain their catalogue defaults on creation and remain unchanged on update.
+  Enabling a research tool does not disable other tools. The Designer reads
+  `agent_tool_catalog`, writes explicit false entries for requested restrictions,
+  and verifies the resulting access before claiming that only named tools are
+  enabled. Protected grants retain their separate admission and mutation path.
 - **The Designer hands a person links, and its tools hand it data.**
   `agent_create`, `agent_bind_channel`, `agent_list`, `channel_create`,
   `project_create`, `project_list`, `team_create`, `agent_trigger_create`,
