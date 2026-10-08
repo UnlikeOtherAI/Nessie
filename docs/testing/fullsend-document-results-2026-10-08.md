@@ -37,9 +37,9 @@ measurements, not provider token measurements or production content.
 | Read title and retained metadata | 175 | 173 | -2 |
 | Page tree row | 133 | 131 | -2 |
 | Task-linked list row | 149 | 147 | -2 |
-| Space catalogue row | 155 | 153 | -2 |
-| Empty space | 138 | 136 | -2 |
-| Space header | 121 | 119 | -2 |
+| Space catalogue row | 111 | 109 | -2 |
+| Empty space | 94 | 92 | -2 |
+| Space header | 77 | 75 | -2 |
 | Compose result | 228 | 223 | -5 |
 | Edit result | 188 | 183 | -5 |
 
