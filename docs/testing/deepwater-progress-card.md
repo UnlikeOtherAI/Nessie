@@ -69,3 +69,40 @@ Project Documents. Live upstream planning and acquisition remain separate accept
 For a bounded terminal-success follow-up, set `RESEARCH_STAGES_SCENARIO=full-success`
 with the same command. The default journey retains every early-summary, failure,
 cancellation and summary-only assertion and also runs full completion.
+
+## Local verification receipt — 8 October 2026
+
+All commands below ran headless or through Turbo on Minis, using the dedicated
+worktree and exported isolated database URL. Revisions identify the exact tested
+source; later fixture-only commits retain those runtime bodies.
+
+| Gate | Tested revision | Result |
+| --- | --- | --- |
+| Worker build | `81d1e8d38` | 32/32 tasks, cached |
+| Worker DeepWater database gate | `d800bc78c` | 105/105, zero skips |
+| Full admin unit suite | `81d1e8d38` | 2407/2407, zero skips |
+| API/worker/admin build, typecheck and lint | `81d1e8d38` | 119/119 tasks |
+| Focused admin `test:deepwater-research` | `f5fbfd908` | 123/123, zero skips |
+| Latest Details source admin typecheck/lint | `d5560a82b` | 11/11 tasks each |
+| Latest fixture admin lint | `59a2285b5` | 11/11 tasks |
+| Real research stages | `f0089605d` | 1280/390: Setup, overlapping active stages, early summary, reload, failure, cancellation, summary-only |
+| Real full-success follow-up | `b75efc18c` | 1280/390: five ticks, distinct persisted summary/final links, report reload and Back |
+| Shared document reader | `b75efc18c` | 1280/390: existing query link, hierarchy, canonical routes, reload, Back/Forward, citations and native content |
+| Real reminder Details | `d5560a82b` | 1280/390: exact thread, sections, reload, Back, persisted cancel, visible Cancel and no horizontal overflow |
+| Todo chat and detail | `59a2285b5` | 1280/390: actual spin, reduced motion, terminal refetch, waiting notes, ticks and reload |
+
+Todo DOM evidence records `animationName: spin`, `animationPlayState: running`,
+`animationDuration: 1s`, and `none` under reduced motion, in both owning surfaces.
+Every final browser flow reports zero page errors; Todo and the shared reader
+also assert zero console errors and unhandled fixture requests. Intermediate
+fixture failures remain archived and are not counted as passes.
+
+Logs and screenshots are outside disposable worktrees in
+`fullsend-evidence/research-card-live-2026-10-08`, under
+`todo-81d-gates`, `final-f5fb-browser`, `final-f008-browser`,
+`final-b75ef-browser`, `final-d5560-browser` and `final-59a228-browser`.
+The production research and reminder journeys use real local API/database paths;
+research doubles only Ledger status/report and the identity signer. Todo and the
+shared reader double HTTP/activity boundaries while rendering production
+router/components/cache/CSS. No paid research, live model status creation,
+production deployment or upstream execution is established by these checks.
