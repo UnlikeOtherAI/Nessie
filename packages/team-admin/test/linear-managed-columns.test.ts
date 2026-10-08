@@ -130,7 +130,7 @@ dbTest('managed columns update idempotently, retain history and expose only auth
     const restricted = await projectManagedSourceRecords(db, [], viewer, names, all)
     assert.equal(restricted[0]?.itemCount, 0)
     assert.equal(restricted[0]?.connectionOwnerDisplayName, 'Live canonical owner')
-    assert.equal(restricted[0]?.linearBoardConfig, undefined)
+    assert.equal('linearBoardConfig' in restricted[0]!, false)
     await db.projectMember.create({ data: { projectId: s.dev.id, userId: s.person.id } })
     const entitled = await projectManagedSourceRecords(db, [], viewer, names, all)
     assert.equal(entitled[0]?.itemCount, 1)
@@ -168,7 +168,9 @@ dbTest('managed columns update idempotently, retain history and expose only auth
     await assert.rejects(db.taskBoardPlacement.create({ data: { taskId: task.id, boardId: s.fallback.id,
       columnId: (await db.boardColumn.findFirstOrThrow({ where: { boardId: s.fallback.id } })).id,
       sourceId: s.source.id } }), /Source placement does not match/)
-    const foreign = await db.team.create({ data: { name: 'Another team' } })
+    const foreign = await db.team.create({ data: { name: 'Another team', project: { create: {
+      organizationId: s.org.id, name: 'Another team root',
+    } } } })
     await db.project.update({ where: { id: s.dev.id }, data: { teamId: foreign.id } })
     assert.equal((await read([s.dev.id])).length, 0, 'a formerly authorized route cannot cross the selected team')
     await db.team.delete({ where: { id: foreign.id } })
@@ -241,7 +243,9 @@ dbTest('setup retries reuse boards; inactive, revoked and foreign-team routes le
       { id: 'completed', name: 'Closed project', state: 'completed', archived: false },
     ] },
   }), /PROJECT_NOT_ACTIVE/)
-  const other = await db.team.create({ data: { name: 'Other team' } })
+  const other = await db.team.create({ data: { name: 'Other team', project: { create: {
+    organizationId: s.org.id, name: 'Other team root',
+  } } } })
   const foreign = await db.project.create({ data: { organizationId: s.org.id, teamId: other.id, name: 'Foreign' } })
   await assert.rejects(putLinearBoardConfiguration(db, { ...input, body: { ...body,
     projectRoutes: [{ ...body.projectRoutes[0]!, projectId: foreign.id }] } }), /DESTINATION_FORBIDDEN/)
