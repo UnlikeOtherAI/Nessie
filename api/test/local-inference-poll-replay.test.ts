@@ -14,6 +14,7 @@ test('a committed poll replays its exact admission, including a paused no-invoke
   const organizationId = randomUUID()
   const requestId = randomUUID()
   const attemptId = randomUUID()
+  const runId = randomUUID()
   const keyRing = { activeVersion: 'fixture', keys: { fixture: 'fixture-secret' } }
   const admission = { id: randomUUID(), attemptId, fence: randomUUID(), resourceId: randomUUID(), state: 'running' }
   let paused = false
@@ -21,10 +22,14 @@ test('a committed poll replays its exact admission, including a paused no-invoke
   const host = { id: hostId, organizationId, publicKey, connectionEpoch: 1, executorId: null, transport: 'desktop' }
   const tx = {
     $executeRaw: async () => 0,
+    $queryRaw: async () => [],
+    run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
     localInferenceHost: { findFirst: async () => paused ? null : host },
     localInferenceResource: { findUnique: async () => ({ pausedAt: paused ? new Date() : null, healthReason: null }) },
     inferenceResourceAdmission: { findUnique: async () => admission },
     localInferenceAttempt: {
+      findFirst: async () => ({ id: attemptId, runId, state: 'leased',
+        deadlineAt: new Date(Date.now() + 300_000), leaseExpiresAt: new Date(Date.now() + 60_000) }),
       findUnique: async ({ where }: { where: { pollRequestId: string } }) => {
         assert.equal(where.pollRequestId, requestId)
         return {

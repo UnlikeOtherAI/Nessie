@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 
 import type { FastifyInstance } from 'fastify'
-import { claimLocalInferenceAttemptAdmission, openLocalInferenceAttempt, sealLocalInferenceAttempt } from '@nessie/runtime'
+import { inspectLocalInferenceAttemptLifecycle, sealLocalInferenceAttempt } from '@nessie/runtime'
 import {
   LOCAL_INFERENCE_MAX_FRAME_BYTES,
   LOCAL_INFERENCE_MAX_RESULT_BYTES,
@@ -18,6 +18,7 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { authenticateLocalInferenceDaemonEnvelope } from '../services/local-inference-daemon-intake.js'
 import { controlLocalInferenceAttempt } from '../services/local-inference-attempt-control.js'
+import { pollLocalInferenceAttempt } from '../services/local-inference-attempt-poll.js'
 import type { RouteDeps } from './types.js'
 
 export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -30,68 +31,11 @@ export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: 
       body: body.poll, envelope: body.envelope, purpose: 'poll',
     })
     if (!daemon) return unavailable(reply)
-    const now = new Date()
     const attempt = await prisma.$transaction(async (tx) => {
       if (!await daemon.stillAuthorized(tx)) return null
-      const previous = await tx.localInferenceAttempt.findUnique({ where: { pollRequestId: body.poll.requestId } })
-      if (previous) {
-        if (previous.hostId !== daemon.hostId || !previous.encryptedRequest || !previous.resourceAdmissionId) {
-          return null
-        }
-        const admission = await tx.inferenceResourceAdmission.findUnique({
-          where: { id: previous.resourceAdmissionId },
-        })
-        if (!admission || admission.attemptId !== previous.id || admission.state !== 'running') return null
-        const active = await tx.localInferenceHost.findFirst({
-          where: { id: daemon.hostId, pausedAt: null, revokedAt: null }, select: { id: true },
-        })
-        const resource = await tx.localInferenceResource.findUnique({ where: { id: admission.resourceId } })
-        return {
-          admission: { admissionId: admission.id, fence: admission.fence, resourceId: admission.resourceId },
-          dispatchFence: active && resource && !resource.pausedAt && !resource.healthReason
-            ? previous.dispatchFence : null,
-          request: openLocalInferenceAttempt<Record<string, unknown>>(
-            deps.encryptionKeyRing, previous.encryptedRequest,
-          ),
-        }
-      }
-      const active = await tx.localInferenceHost.findFirst({
-        where: { id: daemon.hostId, pausedAt: null, revokedAt: null }, select: { id: true, inferenceResourceId: true },
+      return pollLocalInferenceAttempt(tx, {
+        hostId: daemon.hostId, requestId: body.poll.requestId, encryptionKeyRing: deps.encryptionKeyRing,
       })
-      if (!active?.inferenceResourceId) return null
-      await tx.localInferenceAttempt.updateMany({
-        where: { deadlineAt: { lte: now }, hostId: daemon.hostId, state: { in: ['queued', 'leased', 'accepted'] } },
-        data: { failureReason: 'deadline_exceeded', state: 'expired', terminalAt: now },
-      })
-      const candidates = await tx.localInferenceAttempt.findMany({
-        where: {
-          deadlineAt: { gt: now }, hostId: daemon.hostId,
-          OR: [{ state: 'queued' }, { leaseExpiresAt: { lt: now }, state: 'leased' }],
-        },
-        orderBy: { createdAt: 'asc' },
-        select: { dispatchFence: true, encryptedRequest: true, id: true, runId: true, resourceAdmissionId: true },
-        take: 100,
-      })
-      for (const candidate of candidates) {
-        if (!candidate.encryptedRequest || candidate.resourceAdmissionId) continue
-        const admission = await claimLocalInferenceAttemptAdmission(tx, {
-          attemptId: candidate.id, resourceId: active.inferenceResourceId, runId: candidate.runId,
-        })
-        if (admission.kind !== 'admitted') continue
-        const leased = await tx.localInferenceAttempt.updateMany({
-          where: { id: candidate.id, OR: [{ state: 'queued' }, { leaseExpiresAt: { lt: now }, state: 'leased' }] },
-          data: { leaseExpiresAt: new Date(now.getTime() + 60_000), pollRequestId: body.poll.requestId, state: 'leased' },
-        })
-        if (leased.count !== 1) throw new Error('Inference attempt changed while its resource was locked.')
-        return {
-          admission: admission.admission,
-          dispatchFence: candidate.dispatchFence,
-          request: openLocalInferenceAttempt<Record<string, unknown>>(
-            deps.encryptionKeyRing, candidate.encryptedRequest,
-          ),
-        }
-      }
-      return null
     })
     return createApiResponse({
       admission: attempt?.admission ?? null, attempt: attempt?.request ?? null,
@@ -110,7 +54,6 @@ export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: 
       attemptId: body.control.attemptId,
       dispatchFence: body.control.dispatchFence,
       hostId: daemon.hostId,
-      now: new Date(),
       stillAuthorized: () => daemon.stillAuthorized(tx),
       tx,
     }))
@@ -132,11 +75,10 @@ export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: 
     const digest = crypto.createHash('sha256').update(data).digest('hex')
     const recorded = await prisma.$transaction(async (tx) => {
       if (!await daemon.stillAuthorized(tx)) return 'fenced' as const
-      const attempt = await tx.localInferenceAttempt.findFirst({
-        where: { id: body.frame.attemptId, hostId: daemon.hostId, state: { in: ['leased', 'accepted'] } },
-        select: { dispatchFence: true, id: true },
+      const { state, attempt } = await inspectLocalInferenceAttemptLifecycle(tx, {
+        attemptId: body.frame.attemptId, hostId: daemon.hostId, dispatchFence: body.frame.dispatchFence,
       })
-      if (!attempt || attempt.dispatchFence !== body.frame.dispatchFence) return 'fenced' as const
+      if (state !== 'active' || !attempt || !['leased', 'accepted'].includes(attempt.state)) return 'fenced' as const
       // A lost acknowledgement may replay a committed frame while the window
       // is full. Exact replay consumes no credit; changed bytes remain fenced.
       const existing = await tx.localInferenceFrame.findFirst({
@@ -200,12 +142,12 @@ export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: 
     const digest = crypto.createHash('sha256').update(JSON.stringify(body.receipt.result)).digest('hex')
     const completed = await prisma.$transaction(async (tx) => {
       if (!await daemon.stillAuthorized(tx)) return false
-      const attempt = await tx.localInferenceAttempt.findFirst({
-        where: { id: body.receipt.attemptId, hostId: daemon.hostId },
-        select: { deadlineAt: true, dispatchFence: true, modelDigest: true, resultDigest: true, state: true },
+      const { state, attempt } = await inspectLocalInferenceAttemptLifecycle(tx, {
+        attemptId: body.receipt.attemptId, hostId: daemon.hostId, dispatchFence: body.receipt.dispatchFence,
       })
-      if (!attempt || attempt.dispatchFence !== body.receipt.dispatchFence) return false
-      if (attempt.state === 'completed') return attempt.resultDigest === digest
+      if (!attempt) return false
+      if (state === 'completed') return attempt.resultDigest === digest
+      if (state !== 'active') return false
       const expired = attempt.deadlineAt <= new Date()
       if (expired || attempt.modelDigest !== body.receipt.result.modelDigest) {
         await tx.localInferenceAttempt.updateMany({
