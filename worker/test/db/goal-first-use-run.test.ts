@@ -100,7 +100,7 @@ runDatabaseTest('Goal completion requires every criterion and resolved input and
   assert.equal(calls.length, 5)
   assert.match(calls[1]!.outputPreview ?? '', /comparison/)
   for (const refusal of calls.slice(2, 4)) assert.match(refusal.outputPreview ?? '', /remains unresolved/)
-  assert.equal(calls[4]!.status, 'succeeded')
+  assert.equal(calls[4]!.success, true)
   assert.equal(h.inferenceRequests.length, 7, 'completion makes no additional review or summary request')
 })
 
