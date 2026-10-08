@@ -75,6 +75,15 @@ try {
       const bounds = details?.getBoundingClientRect()
       return bounds && bounds.left >= 0 && bounds.right <= innerWidth + 1
     })
+    const reminderCancel = page.getByRole('button', { name: 'Cancel', exact: true })
+    const cancelBox = await reminderCancel.boundingBox()
+    assert.ok(cancelBox && cancelBox.x >= 0 && cancelBox.x + cancelBox.width <= width,
+      'Cancellation must be reachable without automatic horizontal scrolling')
+    const contentWidths = await page.getByTestId('conversation-details').locator('.admin-page-body').evaluate(body => ({
+      client: body.clientWidth, scroll: body.scrollWidth,
+    }))
+    assert.ok(contentWidths.scroll <= contentWidths.client + 1,
+      `Details content must fit its owning pane: ${JSON.stringify(contentWidths)}`)
     await page.screenshot({ path: resolve(shots, `thread-details-${width}.png`) })
     const historyLength = await page.evaluate(() => history.length)
     await chooseSection(page, 'People')
