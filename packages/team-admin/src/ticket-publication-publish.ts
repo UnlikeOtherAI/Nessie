@@ -106,7 +106,7 @@ export const publishApprovedTicketComment = async (
     })
     // Upstream error text and signed upload plans never reach the model or approval metadata.
     throw new Error(confirmed
-      ? 'The comment was posted to Linear. Its Nessie copy could not be added yet. Check Linear to view it.'
+      ? 'The comment was posted to Linear. Its Nessie copy could not be added. Check Linear to view it.'
       : posting
       ? 'Could not confirm whether the comment was posted. Check Linear before retrying.'
       : 'This comment could not be posted. Prepare a new draft for its owner to review.')
