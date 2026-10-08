@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../components/primitives/TabBar'
 import { useTabParam } from '../../navigation/useTabParam'
@@ -6,7 +6,6 @@ import { useSmsDirectory } from '../../facades/sms/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsPage'
 import { ApplicationStep } from '../../components/features/sms/ApplicationStep'
-import { NumberPurchase } from '../../components/features/sms/NumberPurchase'
 
 const steps = ['requirements', 'verification', 'review', 'chooseNumber'] as const
 
@@ -21,10 +20,13 @@ export const SmsApplicationPage = () => {
     && (value !== 'chooseNumber' || application?.status === 'approved'))
   const [step, setStep] = useTabParam('step', visibleSteps, 'requirements')
   const purchasing = application?.status === 'approved' && step === 'chooseNumber'
-  return <SmsPage title={purchasing ? t('addNumber') : application
+  if (purchasing && canManage) return <Navigate replace to={'/admin/phone-numbers/new?'
+    + new URLSearchParams({ country: application.country, business: application.businessId,
+      application: application.id, step: 'chooseNumber' }).toString()} />
+  return <SmsPage title={application
     ? t('applicationTitle', { country: t(`countries.${application.country}`) }) : t('application')}
-    back={purchasing ? '/admin/phone-numbers' : '/admin/phone-numbers?tab=applications'} help="help.wizard"
-    tabs={!purchasing && <TabBar ariaLabel={t('setupSteps')} items={visibleSteps.map((value, index) => ({
+    back="/admin/phone-numbers?tab=applications" help="help.wizard"
+    tabs={<TabBar ariaLabel={t('setupSteps')} items={visibleSteps.map((value, index) => ({
       value, label: (index + 1) + '. ' + t(value === 'verification' ? 'verificationTitle' : value),
     }))} value={step} onChange={setStep} />}>
     {!canManage ? <p>{t('adminRequired')}</p> : <SmsQuery query={directory} empty={!application || !business}>
@@ -32,7 +34,6 @@ export const SmsApplicationPage = () => {
         <div className="flex flex-wrap items-center gap-3"><SmsStatus status={application.status} />
           <span className="text-sm">{business.name || t('businessDetailsNeeded')} · {t(`countries.${application.country}`)}</span></div>
         <ApplicationStep application={application} business={business} step={step} onStep={setStep} />
-        {step === 'chooseNumber' && <NumberPurchase application={application} />}
       </>}
     </SmsQuery>}
   </SmsPage>

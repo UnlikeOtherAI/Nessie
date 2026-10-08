@@ -24,12 +24,15 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
   const [params, setParams] = useSearchParams()
   const [country, setCountry] = useTabParam('country', ['', ...(options.data?.map((row) => row.country) ?? [])], '',
     { clears: ['business', 'application', 'step'] })
-  const [step, setStep] = useTabParam('step', steps, 'country')
   const focus = useRef<HTMLParagraphElement>(null)
   const selected = options.data?.find((row) => row.country === country)
   const blocked = !selected || ['unknown', 'unavailable'].includes(selected.state)
   const applicationId = params.get('application')
   const application = directory.data?.applications.find((row) => row.id === applicationId && row.country === country)
+  const availableSteps = steps.filter((value) => (value !== 'verification'
+    || (application && application.verification.state !== 'not-required'))
+    && (value !== 'chooseNumber' || application?.status === 'approved'))
+  const [step, setStep] = useTabParam('step', availableSteps, 'country')
   const business = directory.data?.businesses.find((row) => row.id === application?.businessId)
   const hasBusinesses = directory.data?.businesses.some((row) => !row.archived && row.name)
   const previousBusiness = () => setStep(hasBusinesses ? 'business' : 'country')
