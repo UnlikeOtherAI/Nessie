@@ -27,10 +27,8 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
       } })
       if (!persisted || !actor.billing) throw new SmsDomainError('NOT_FOUND', 404)
       if (action === 'cancel-payment') {
-        const machine = createUoaSmsRuntime()
-        if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
-        return cancelSmsNumberPayment(sms, actor, persisted.id,
-          (resourceId) => machine.cancelNumber(resourceId, 'acquisition_unavailable'))
+        if (!sms.cancelNumberPayment) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
+        return cancelSmsNumberPayment(sms, actor, persisted.id, sms.cancelNumberPayment)
       }
       if (action === 'continue') return purchaseSmsNumber(sms, actor,
         persisted.input as Parameters<typeof purchaseSmsNumber>[2])
