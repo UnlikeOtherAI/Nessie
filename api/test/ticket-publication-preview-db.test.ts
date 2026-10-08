@@ -107,7 +107,8 @@ for (const state of ['unknown', 'completed'] as const) {
     t.after(() => app.close())
     await s.prisma.approvalRequest.update({ where: { id: s.approval.id }, data: { status: 'approved',
       resolverId: s.user.id, proofConsumedAt: new Date(), context: { publicationPreview: true } } })
-    await s.prisma.ticketCommentPublication.update({ where: { id: s.draft.publicationId }, data: { state, commentId: null, expiresAt: new Date(0) } })
+    await s.prisma.ticketCommentPublication.update({ where: { id: s.draft.publicationId },
+      data: { state, commentId: null, expiresAt: new Date(0) } })
     await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: { status: 'cancelled', endedAt: new Date(), endedReason: 'left_flow' } })
     const actor = { actor: { actorId: s.user.id, actorType: 'user', roles: ['member'] },
       tenant: { organizationId: s.org.id, teamId: s.team.id }, actionContext: { requestId: 'closed-publication-status' } } as AuthorizedActionContext
