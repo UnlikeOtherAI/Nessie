@@ -1,0 +1,62 @@
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
+import { ApprovalGate } from '../../src/components/features/channels/ApprovalGate'
+import { initializeLocalization } from '../../src/i18n/i18n'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { ToastProvider } from '../../src/providers/ToastProvider'
+import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
+import { approvalKeys } from '../../src/facades/approvals/keys'
+import '../../src/styles.css'
+
+const id = '80000000-0000-4000-8000-000000000001'
+const fileId = '80000000-0000-4000-8000-000000000002'
+const agentId = '80000000-0000-4000-8000-000000000003'
+const previewPath = `/api/approvals/${id}/ticket-comment/files/${fileId}`
+const params = new URLSearchParams(location.search)
+let mode = params.get('mode') ?? 'pending'
+const posts: unknown[] = []
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const client = {
+  get: async (path: string) => {
+    if (path === `/api/approvals/${id}`) return {
+      id, action: 'tool.invoke', toolName: 'ticket_comment_add', agentId,
+      status: mode === 'unknown' ? 'approved' : 'pending', requiredApproverUserId: 'owner',
+      context: { publicationPreview: true, publicationUnconfirmed: mode === 'unknown',
+        headline: 'Post the login fix update', audience: 'People who can read KM-1 will see the comment and screenshot.' },
+    }
+    if (path === `/api/approvals/${id}/ticket-comment`) {
+      if (mode === 'closed' || mode === 'unknown') throw new ApiClientError('Not found', 'NOT_FOUND', 404)
+      return { approvalId: id, body: `The login error is fixed.\n\n![Login confirmation](${previewPath})`,
+        awaitsAnswer: true, destination: { ticketTitle: 'Login fails', externalKey: 'KM-1', provider: 'linear' },
+        expiresAt: '2099-10-08T14:00:00.000Z', state: 'pending', files: [{ id: fileId,
+          filename: 'login.png', mime: 'image/png', sizeBytes: 70, previewPath, inline: true }] }
+    }
+    if (path.startsWith('/api/agents')) return [{ id: agentId, name: 'Private CTO', visibility: 'private' }]
+    if (path.startsWith('/api/users')) return []
+    return null
+  },
+  post: async (_path: string, body: unknown) => { posts.push(body); return { ok: true } },
+} as unknown as ApiClient
+
+declare global {
+  interface Window {
+    __ticketPublication: { posts: unknown[]; setMode: (next: string) => Promise<void> }
+  }
+}
+window.__ticketPublication = { posts, setMode: async next => {
+  mode = next
+  await queryClient.invalidateQueries({ queryKey: approvalKeys.all })
+} }
+await initializeLocalization()
+createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={queryClient}><ApiClientProvider client={client}>
+    <MemoryRouter><LocalBackProvider><ToastProvider><AgentIdentityProvider>
+      <main className="mx-auto min-h-screen max-w-3xl bg-[var(--main)] p-4 text-[var(--tx)]">
+        <ApprovalGate metadata={{ approvalGate: { action: 'tool.invoke', approvalId: id,
+          status: 'pending', toolName: 'ticket_comment_add' } }} />
+      </main>
+    </AgentIdentityProvider></ToastProvider></LocalBackProvider></MemoryRouter>
+  </ApiClientProvider></QueryClientProvider>,
+)
