@@ -53,5 +53,10 @@ export const useSmsNumberPayment = (operationId: string, active = true) => {
     onSuccess: (result) => { cache.setQueryData(queryKey, result) },
     onSettled: async () => { await cache.invalidateQueries({ queryKey: smsKeys.all }) },
   })
-  return { query, refresh, openPayment, complete }
+  const cancel = useMutation({
+    mutationFn: async () => SmsActionResultSchema.parse(await api.post(path + '/cancel-payment', {})),
+    onSuccess: (result) => { cache.setQueryData(queryKey, result) },
+    onSettled: async () => { await cache.invalidateQueries({ queryKey: smsKeys.all }) },
+  })
+  return { query, refresh, openPayment, complete, cancel }
 }

@@ -7,7 +7,7 @@ import { NumberPayment } from './NumberPayment'
 export const SmsOperation = ({ operation }: { operation: { id: string; kind: string; state: string } }) => {
   const { t } = useTranslation('sms')
   const action = useSmsAction()
-  if (operation.kind === 'acquire' && operation.state === 'awaiting_payment') {
+  if (operation.kind === 'acquire' && ['awaiting_payment', 'payment_cancellation_pending', 'cancelled'].includes(operation.state)) {
     return <NumberPayment operationId={operation.id} />
   }
   const pending = ['pending', 'dispatching', 'uncertain', 'reserved',

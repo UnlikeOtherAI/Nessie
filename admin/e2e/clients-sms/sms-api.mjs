@@ -30,7 +30,8 @@ export const createSmsApi = () => {
   const fundingKeys = new Set()
   const paymentResult = (number) => ({ id: number.id, operationId: number.operation.id,
     phoneNumber: number.number, paymentQuote: sampleQuote(number.country, 'monthly', '5.50'),
-    state: number.operation.state, paymentState: payments.get(number.operation.id),
+    state: payments.get(number.operation.id) === 'not_started' ? 'payment_not_started' : number.operation.state,
+    paymentState: payments.get(number.operation.id) === 'not_started' ? undefined : payments.get(number.operation.id),
     checkoutUrl: payments.get(number.operation.id) === 'payment_required'
       ? 'https://checkout.stripe.com/c/pay/cs_test_sms_fixture' : null })
   const numberById = (id) => {
@@ -112,7 +113,19 @@ export const createSmsApi = () => {
       if (number) {
         if (payments.has(id)) {
           if (operation === 'payment-status') return paymentResult(number)
+          if (operation === 'cancel-payment') {
+            if (payments.get(id) === 'ended' || payments.get(id) === 'payment_required') {
+              number.operation.state = 'cancelled'; payments.set(id, 'ended')
+            } else {
+              number.operation.state = 'payment_cancellation_pending'; payments.set(id, 'ending')
+            }
+            return paymentResult(number)
+          }
           if (operation === 'continue') {
+            if (payments.get(id) === 'not_started') {
+              payments.set(id, 'payment_required')
+              return paymentResult(number)
+            }
             if (payments.get(id) !== 'paid') throw error('Payment has not been confirmed.', 409)
             number.operation.state = 'succeeded'
             payments.set(id, 'active')

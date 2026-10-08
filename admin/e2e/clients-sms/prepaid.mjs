@@ -43,6 +43,23 @@ export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) =>
     await reserve.scrollIntoViewIfNeeded()
     await page.screenshot({ path: join(artifacts, `team-prepaid-${width}.png`), fullPage: true })
     await page.unroute('**/api/sms/teams/*/numbers/*/prepaid')
+    await page.route('**/api/billing/capability', (route) => route.fulfill({ json: { data: {
+      canManageBilling: true, canReadStatement: true, scope: { organisationId: 'sms-fixture-org',
+        teamId, tokenVersion: 1, userId: 'sms-fixture-owner' },
+    } } }))
+    await page.route('**/api/sms/teams/*/numbers/*/prepaid', (route) => route.request().method() === 'POST'
+      ? route.fulfill({ status: 402, json: { error: {
+        code: 'BILLING_SMS_INSUFFICIENT_CREDITS', message: 'Not enough prepaid credit',
+      } } }) : route.continue())
+    await credits.fill('100')
+    await reserve.click()
+    await page.getByText('There are not enough available prepaid credits to set this amount aside.', { exact: true }).waitFor()
+    await page.getByRole('link', { name: 'Manage credits', exact: true }).waitFor()
+    assert.equal(await credits.inputValue(), '100')
+    await page.getByTestId('billing-recovery').scrollIntoViewIfNeeded()
+    await page.screenshot({ path: join(artifacts, `team-prepaid-refused-${width}.png`), fullPage: true })
+    await page.unroute('**/api/sms/teams/*/numbers/*/prepaid')
+    await page.unroute('**/api/billing/capability')
   }
   await control({ reset: true })
   await page.setViewportSize({ width: 390, height: 844 })
