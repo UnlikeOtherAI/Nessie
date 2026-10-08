@@ -1125,6 +1125,14 @@
     "agentCount": "{{count}} Agents",
     "agentCount_few": "{{count}} Agents"
   },
+  "reminders": {
+    "title": "Erinnerungen zur Nachverfolgung",
+    "due": "Fällig {{time}}",
+    "cancel": "Abbrechen",
+    "more": "Weitere Erinnerungen anzeigen",
+    "loadFailed": "Erinnerungen konnten nicht geladen werden. Öffne diese Unterhaltung erneut.",
+    "cancelFailed": "Diese Erinnerung konnte nicht abgebrochen werden. Sie wurde möglicherweise bereits gestartet."
+  },
   "emailCard": {
     "showWhole": "Ganze E-Mail anzeigen",
     "unknownSender": "Unbekannter Absender",
