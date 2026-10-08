@@ -146,6 +146,8 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env,
     if (!validateNumber(value) || value.resource_id !== input.resourceId || value.state !== 'active'
       || !value.acquisition_authorized) return invalidUoaBillingResponse('an invalid phone number attachment')
   }, endNumber: async (resourceId: string, reason: 'released' | 'acquisition_unavailable') => {
-    await cancelNumber(resourceId, reason)
+    const proof = await cancelNumber(resourceId, reason)
+    // Ending/refund recovery is not cancellation completion. Keep the durable caller operation pending.
+    if (proof.state !== 'ended') throw new SmsDomainError('BILLING_RECOVERY_REQUIRED', 503)
   } }
 }
