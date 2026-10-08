@@ -59,6 +59,10 @@ export const trimWorkingContext = (manifest: ContextManifest, allowance: number)
 export const compactWorkingContext = async (manifest: ContextManifest, allowance: number,
   generateNote: (prompt: string) => Promise<string | null>): Promise<ContextBlock[]> => {
   const blocks: ContextBlock[] = []
+  // Utility inference receives the admitted protected context too. Its derived
+  // notes keep that invocation lineage even when replacing just one editable span.
+  const sources = [...new Map(manifest.blocks.filter(block => block.retention !== 'archived')
+    .flatMap(block => block.sources).map(source => [hashJsonValue(source), source])).values()]
   for (const [spanIndex, span] of workingSpans(manifest.blocks, allowance).entries()) {
     const messages = span.blocks.flatMap(block => block.messages)
     if (estimateMessagesTokens(messages) <= span.allowance) blocks.push(...span.blocks)
@@ -66,8 +70,6 @@ export const compactWorkingContext = async (manifest: ContextManifest, allowance
       const compacted = span.allowance > 0 ? await runContextCompaction({ messages,
         targetTokens: span.allowance, generateNote }) : null
       const next = trimConversationToFit(compacted ?? messages, span.allowance)
-      const sources = [...new Map(span.blocks.flatMap(block => block.sources).map(source =>
-        [hashJsonValue(source), source])).values()]
       for (const [index, group] of groupMessages(next).entries()) {
         blocks.push(admitContextBlock({ id: `compact:${manifest.revision + 1}:${spanIndex}:${index}`,
           scope: manifest.scope, kind: 'working', retention: 'editable', trust: 'derived', sources,
