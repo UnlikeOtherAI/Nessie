@@ -68,7 +68,11 @@ try {
       await shot(page, 'production-quotes-unavailable-' + width)
       await page.goto(origin + '/admin/phone-numbers/' + number.id)
       await page.getByLabel(/^Number name/).fill('Production fixture ' + width)
+      const savedNumber = page.waitForResponse((response) => response.url().endsWith('/numbers/' + number.id + '/settings')
+        && response.request().method() === 'POST')
       await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+      const savedResponse = await savedNumber
+      assert.equal(savedResponse.status(), 200, (await savedResponse.json()).error?.code ?? 'Number settings rejected')
       await page.getByRole('heading', { name: 'Production fixture ' + width, exact: true }).waitFor()
       await page.reload()
       assert.equal(await page.getByLabel(/^Number name/).inputValue(), 'Production fixture ' + width)
@@ -90,6 +94,9 @@ try {
         assert.equal(team.numbers.find((row) => row.id === metadata.numberId).agentId, metadata.agentIds[0])
         results.push('Responsible agent assignment persists through actual selected-team API')
       }
+    } catch (error) {
+      await page.screenshot({ path: join(artifacts, 'failure-' + width + '.png'), fullPage: true })
+      throw error
     } finally { await context.close() }
   }
   const { context, page } = await openContext(metadata.memberToken, 390)
