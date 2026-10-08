@@ -253,8 +253,9 @@ The static inventory's 240 original NOT_RUN rows comprised 108 ordinary-agent
 role/grant candidates, 127 blocked by missing role or explicit grant, four
 workflow-only operations and one noncallable grant. Two stale rows are now
 reconciled using exact receipts: `memory_save` (`af0af5fb`) and `memory_search`
-(`99b25708`, `7a2e9dd3`). This leaves 238 NOT_RUN rows, not 238 demonstrated
-product failures. Runtime prerequisites still constrain the ordinary candidates.
+(`99b25708`, `7a2e9dd3`). That reconciliation left 238 NOT_RUN rows. The three spreadsheet operations
+below subsequently move to PARTIAL, leaving 235 NOT_RUN rows, not 235
+demonstrated product failures. Runtime prerequisites still constrain the ordinary candidates.
 No trial researcher has a hosted mailbox, specialist roster or client endpoint
 access; FullSend has no Facebook/Instagram endpoint. DeepWater's eight live
 agent operations require explicit grants absent from these researchers; the
@@ -266,6 +267,78 @@ data displays and tracked work; assignment continuity and authorised
 coordination; and preference review/correction/forget with spontaneous recall.
 Linear authentication and Data Parrot's HubSpot consent remain prerequisites.
 Sentry's successful read case does not authorize its write or Seer operations.
+
+## Reusable hotel handover and actual progress
+
+Ordinary request in fresh thread `93574456-5c08-470d-8b75-46b187255fc4`
+asked for a reusable five-stage morning handover and tomorrow's instance, with
+no contact to anyone. Run `0d603961-865d-4143-bbd6-ab20a7ec37a0` saved private
+page `74f916da-6c0c-441a-856f-a31a12226bbc` and started to-do
+`c686bd8e-7415-48ee-bcfc-165409b826fc`, all five steps pending. It deliberately
+kept reuse as a document because a shared template proposal requires owner
+review. No template was created (`templateId` is null); the template acceptance
+box stays open. The agent spontaneously searched and found the saved personal
+meeting-note preference, separate from automatic context recall.
+
+A fictional update said arrivals/departures were checked, room readiness lacked
+the housekeeping list, and the other three steps were waiting. Run
+`b4e5f6c0-0efa-4406-a70a-a3d25a8542b3` reclaimed that exact checklist, completed
+arrivals, marked rooms failed with a blocker note and left three pending. The
+card then displayed **2/5 steps finished**, counting the failed step as finished.
+This fails the requested one-completed/one-blocked presentation. Its added
+“no open flags” and “only thing standing ... fully clear morning” wording also
+exceeds the supplied facts, since three checks remain pending.
+
+The root-authored step-update schema now distinguishes active execution
+(running), waiting inputs (pending, with an allowed blocker note), unsuccessful
+attempts (failed) and completed work. It also clarifies that counts belong to
+the individual step. These replace existing descriptions: **+151 bytes only
+when that tool schema is loaded**, zero always-present prompt growth. The shared
+card's count and pending-note rendering are being repaired separately. Live
+retest is still required. Wire evidence records ten Flash calls for creation
+and nine for the update. No shared template or external message was sent.
+
+A further ordinary correction completed as `8427ca2a-0174-4872-bf71-344821f2e117`
+at 11:03:53 UTC. It changed rooms back to pending and removed the invented
+no-flags assertion. The database then held one completed/four pending steps,
+`status=open`, `activeRunId=null`, but the rendered card still said RUNNING.
+The user independently reported this screenshot and requested spinners on
+actually running steps. The existing step renderer already animates structural
+`running`; completion invalidation and real running/waiting transitions need
+verification. The model also wrongly copied overall `1 of 5` progress onto two
+individual steps; the schema clarification above addresses that misuse without
+client-side text heuristics.
+
+## Spreadsheet creation passed; delivery failed
+
+Fresh Market conversation `8852a772-b263-4338-b1f4-2605a08530d5` supplied five
+fictional coffee quotes for 18 people, explicit 20% VAT, a deliberately unknown
+Dune delivery charge, and requested two tabs plus an Excel download. Run
+`9439dc66-243a-472c-ae48-4582d7b982d7` used 17 verified Flash wire calls. It
+created page `9cbf96c6-9e06-4674-9ae4-c7cce1b97c27`, read both tabs, formatted
+cells, resized columns, froze headings and exported a 9,563-byte XLSX. Returned
+ranges correctly show Amber/Cedar £122.40 including VAT (£6.80/person), Birch
+£132 (£7.33/person), Elm £144 (£8/person), and Dune totals as “Not stated”.
+This is supplied-data spreadsheet proof, not researched-price evidence.
+
+The first two export-post attempts supplied both channel and thread and were
+correctably refused. After selecting one destination, posting still failed:
+“Each attachment must be one of your own still-unlinked uploads in this
+organization.” The tool nevertheless returned success with `posted:false`.
+The final answer admitted attachment failure but returned malformed `link=`
+prefixes for both the document and download URLs. File creation does not close
+usable delivery. The source repair is assigned to the artifact owner without
+weakening canonical attachment ownership/disclosure checks.
+
+Docs → Latest listed the workbook, but opening it then produced root and space
+page reads with HTTP 403 (request IDs `req-2y2d`, `req-2y2h`, `req-2y65`,
+`req-2y66`) while the UI still identified FullSend. A single retry cleared the
+root error but had not yet opened the sheet. This is a separate authority/read
+observation, not proof of the confirmed document-route race. Excel contents and
+visual readability have not been independently reopened yet.
+
+External evidence: `everyday-checklist-workbook-oct8.json`,
+`checklist-blocked-counted-finished.png`, `coffee-workbook-broken-delivery.png`.
 
 ## Durable evidence
 
