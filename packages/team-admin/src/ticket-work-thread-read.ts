@@ -15,6 +15,7 @@ export const canReadPrivateTicketWorkThread = async (
     userId: string
     uoaIdentity?: UoaSessionIdentity
     work: TicketWorkThread
+    task: { organizationId: string; projectId: string | null } | null
   },
 ): Promise<boolean> => {
   const thread = await prisma.thread.findUnique({
@@ -24,11 +25,8 @@ export const canReadPrivateTicketWorkThread = async (
   const home = parsePrivateAgentHomeKey(thread?.channel.dmKey)
   if (!home) return true
   if (home.organizationId !== input.organizationId || home.ownerUserId !== input.userId) return false
-  const task = await prisma.task.findFirst({
-    where: { id: input.work.taskId, organizationId: input.organizationId },
-    select: { projectId: true },
-  })
-  if (!task?.projectId) return false
+  const task = input.task
+  if (!task?.projectId || task.organizationId !== input.organizationId) return false
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
     teamId: input.teamId, uoaIdentity: input.uoaIdentity,
   })

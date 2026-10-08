@@ -442,7 +442,11 @@ export const loadTicketWorkThreadGate = async (
   if (!visible) return undefined
   const work = await findTicketWorkThread(prisma, input.threadId)
   if (!work || work.organizationId !== input.organizationId) return null
-  if (!await canReadPrivateTicketWorkThread(prisma, { ...input, work })) return undefined
+  const task = await prisma.task.findUnique({
+    where: { id: work.taskId },
+    select: { organizationId: true, projectId: true, externalLink: { select: { externalKey: true } }, title: true },
+  })
+  if (!await canReadPrivateTicketWorkThread(prisma, { ...input, work, task })) return undefined
   // The record a message would wake — the live one, else the newest — as the
   // dispatcher picks it (`ticketWorkThreadMessageOutcome`).
   const trigger = { select: { config: true, enabled: true, status: true } } as const
@@ -455,10 +459,6 @@ export const loadTicketWorkThreadGate = async (
     select: { status: true, trigger },
   })
   const config = TicketChangedStoredConfigSchema.safeParse(record?.trigger?.config)
-  const task = await prisma.task.findUnique({
-    where: { id: work.taskId },
-    select: { externalLink: { select: { externalKey: true } }, title: true },
-  })
   return {
     taskId: parseTaskId(work.taskId),
     projectId: work.projectId,
