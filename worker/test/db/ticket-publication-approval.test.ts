@@ -62,7 +62,7 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
   const owner = AuthorizedActionContextSchema.parse({ actor: { actorId: s.user.id, actorType: 'user', roles: ['member'] },
     tenant: { organizationId: s.org.id, teamId: s.team.id, projectId: s.project.id },
     actionContext: { requestId: randomUUID() } })
-  const tooEarly = await resolveApprovalRequest(s.prisma, owner, approval.id, 'approved')
+  const tooEarly = await resolveApprovalRequest(s.prisma, approval.id, owner, 'approved')
   assert.equal(tooEarly && 'error' in tooEarly ? tooEarly.error : null, 'RUN_NOT_WAITING')
   await persistRunCheckpoint(s.prisma, { agentId: s.agent.id, organizationId: s.org.id,
     runId: s.run.id, taskId: s.task.id, threadId: s.thread.id, basis: s.input.basis,
@@ -71,8 +71,8 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
   await s.prisma.run.update({ where: { id: s.run.id }, data: { status: 'waiting_approval' } })
   const other = AuthorizedActionContextSchema.parse({ ...owner,
     actor: { ...owner.actor, actorId: randomUUID(), roles: ['owner'] } })
-  assert.equal(await resolveApprovalRequest(s.prisma, other, approval.id, 'approved'), null)
-  const resolved = await resolveApprovalRequest(s.prisma, owner, approval.id, 'approved')
+  assert.equal(await resolveApprovalRequest(s.prisma, approval.id, other, 'approved'), null)
+  const resolved = await resolveApprovalRequest(s.prisma, approval.id, owner, 'approved')
   assert.ok(resolved && !('error' in resolved), JSON.stringify(resolved))
   const continued = await s.prisma.run.findFirstOrThrow({ where: { continuationOfRunId: s.run.id } })
   assert.equal(continued.ticketWorkId, s.work.id)
