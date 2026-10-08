@@ -30,8 +30,9 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
           || Object.values(fields).some((value) => typeof value !== 'string')) {
           return sendApiError(reply, 400, 'CALLBACK_INVALID', 'Invalid callback')
         }
-        const allocationId = 'allocation' in query.data ? query.data.allocation : undefined
-        const sendKey = 'send' in query.data ? query.data.send : undefined
+        const allocationId = 'allocation' in query.data && typeof query.data.allocation === 'string'
+          ? query.data.allocation : undefined
+        const sendKey = 'send' in query.data && typeof query.data.send === 'string' ? query.data.send : undefined
         const exactUrl = kind === 'inbound' ? `${sms.publicInboundUrl}?allocation=${allocationId}`
           : kind === 'status' ? `${sms.publicStatusUrl}?send=${sendKey}` : sms.publicRegulatoryUrl
         const signature = request.headers['x-twilio-signature']
