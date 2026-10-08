@@ -123,7 +123,10 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Create Market Scout through conversation and open its own chat. Its
   saved model is V4 Flash. The separately promised two-tool restriction failed:
   a positive-only policy retains defaults, and Access shows 357 tools.
-- [ ] Research useful supplier/service/product comparisons with checkable sources.
+- [x] Research a bounded product comparison with official sources: Market Scout
+  searched/fetched Help Scout and Front, rendered links/table, then corrected
+  the identified SCIM contradiction and shortened it after feedback. Supplier
+  coverage and comprehensive factual accuracy remain separate checks.
 - [x] Display supplied comparison data correctly in the conversation; the
   laundry chart probe rendered text bars and a correct cost-per-room table.
   Rich chart widgets and researched values remain separate cases.

@@ -153,7 +153,13 @@ requested and contradicted itself about Front SCIM availability. The
 [official Front pricing page](https://front.com/pricing) lists SCIM on
 Professional, agreeing with the table but not the later advice. A natural
 five-row/three-decision correction was submitted as
-`824b717b-c781-4df7-92ff-38e20ffa2751`; outcome verification remains pending.
+`824b717b-c781-4df7-92ff-38e20ffa2751`. Follow-up run
+`34ebd5e3-94e7-49b8-9c20-02f53d1763c0` completed, fetching four pages and
+performing one search. Reply `e9b74556-5e78-4d0a-8c2b-ccbf81726a95`
+correctly places SCIM on Professional and renders exactly five comparison
+rows and three decisions. No contact or signup action ran. This is a pass
+for the specified correction and response-shape feedback, not comprehensive
+pricing accuracy or durable cross-conversation learning.
 
 ### Earlier parallel repair and app checks
 
