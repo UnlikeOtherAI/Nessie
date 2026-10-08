@@ -454,7 +454,6 @@ export const runTicketMoveTool = async (
   return result(
     'ticket_move',
     `ticketId=${args.ticketId} columnId=${args.columnId}`,
-    // An epic and its tickets share a board, so a ticket moved to another one left its epic.
     `Moved ticket\n${ticketLine(moved)}${moved.leftEpicId ? `\nIt left its epic (ticketId=${moved.leftEpicId}), which stays on its own board.` : ''}`,
   )
 }
