@@ -27,12 +27,13 @@ test('a restarted transport reuses only its never-started poll token across OS p
   const { stdout } = await promisify(execFile)(process.execPath, ['--import', 'tsx', child, directory, hostId])
   const reservation = JSON.parse(stdout) as { publicKey: string; requestId: string }
   assert.equal(reservation.publicKey, desktop.identity.publicKey)
-  assert.equal(await desktop.acquire(randomUUID()), null)
+  const waitingHost = randomUUID()
+  assert.equal(await desktop.acquire(waitingHost), null)
   const restarted = await LocalInferenceCoordinator.open({ directory, security })
   const recovered = await restarted.acquire(hostId)
   assert.equal(recovered?.requestId, reservation.requestId)
   await recovered?.releaseIdle()
-  assert.ok(await desktop.acquire())
+  assert.ok(await desktop.acquire(waitingHost), 'The waiting host can poll after the original token is reconciled.')
 })
 
 test('two OS processes racing first enrollment publish one key and admit only one poll', async (t) => {

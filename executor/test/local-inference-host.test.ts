@@ -147,7 +147,7 @@ test('a lost poll response keeps its exact request token and cannot admit a seco
   await loop.pollOnce()
   assert.equal(ids.length, 2)
   assert.equal(ids[0], ids[1])
-  assert.ok(await coordinator.acquire())
+  assert.ok(await coordinator.acquire('different-host'), 'The waiting transport gets the freed physical slot.')
 })
 
 test('one host can fill two configured slots while a third call waits', async (t) => {
