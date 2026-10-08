@@ -51,6 +51,52 @@ creates reusable templates spontaneously. Those require separate real-provider
 conversation evidence. One active checklist and the absence of agent-authored
 step-text editing remain intentional contracts.
 
+Step updates distinguish measured progress from checklist completion. Omitting
+`progress` preserves the saved measurement; explicit `progress: null` clears it
+without changing the step's status or note beyond the other supplied fields.
+API and worker share the same bounded count validation. Clearing retains the
+selected-team/private-home, live-run ownership and human terminal-status fences.
+The worker lifecycle gate includes count preservation and explicit clearing;
+the API `test:todo-lifecycle` gate covers the authorized write/read round-trip.
+No renderer infers whether a measurement was erroneous or silently removes it.
+
+The instance's Open thread link resolves the current entitled conversation and
+uses its canonical channel/thread path. Missing, refused or previous-thread
+placeholder reads expose no destination. Run `test:e2e:todo-doorway` on the
+owned admin port for desktop/phone exact arrival, reload, Back and refusal.
+Its HTTP/socket fixture renders the production shell and shared navigation;
+it does not prove a live model corrects previously recorded measurements.
+
+Shared template proposals reject scoped context before creating a draft. A fresh
+human conversation can itself carry scoped sources, so the refusal must not
+promise that another fresh conversation will succeed. The existing human
+authoring doorway is this agent's To-dos tab → New to-do → Save as template.
+Manual creation and later agent reuse are separate acceptance cases from an
+agent-authored proposal; neither is evidence that the blocked proposal worked.
+An ordinary agent's exact one-person home can save requester-private templates
+and instances. The existing To-dos inventory shows the caller's private rows
+beside entitled team rows; another member or organization admin cannot read
+those private rows. A team template can be copied into a new private instance.
+The home admission checks the live single member, single agent binding, DM
+type, non-archived lifecycle and owning project team, not only its key.
+The additive database trigger admits ordinary-agent private principals only
+for that exact home and permits a shared template to seed a private instance;
+built-in private-only rules, legacy shared rows and immutable ownership remain.
+Existing team rows retain team ownership, including when addressed by id from
+a private home. The worker refuses text-bearing starts, dated titles, notes and
+progress measurements when their consumed sources do not fit the persisted
+target scope; status-only updates remain writable. No legacy row is reowned
+from its conversation, and mixed private sources cannot be saved into a private
+checklist. The create editor offers Only you in a verified private home and
+Shared with team when team creation is allowed.
+Run `pnpm --filter @nessie/admin test:e2e:todo-private-visibility` on the owned
+admin port for desktop and phone proof of the private badge and default
+visibility control. Its HTTP fixture proves rendering, not backend ACL.
+An agent may start an active template with an optional instance title, for
+example a dated handover. That changes only the new instance title; it does not
+rename the template, change its version or steps, or rename an existing to-do.
+The title passes the same private-text provenance check as standalone steps.
+
 The conversation card counts only `completed` steps as completed. Failed and
 skipped steps retain their distinct marks. Pending notes remain visible outside
 the fold so waiting for input is not hidden. The same accessible step mark is

@@ -57,6 +57,7 @@ import { useAccountSessions } from './useAccountSessions'
 import { useSessionLogout } from './useSessionLogout'
 import { useSessionRestoration } from './useSessionRestoration'
 import { useTeamSessionRecovery } from './useTeamSessionRecovery'
+import { useCrossTabSessionRecovery } from './useCrossTabSessionRecovery'
 import { authKeys } from '../facades/auth/keys'
 
 export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
@@ -232,6 +233,10 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ambientRefreshGate, applySession, authApi, clearSession, coordinatorGeneration, sessionQueryBoundary],
   )
+  useCrossTabSessionRecovery({ accountSlotRef, applySession, authApi,
+    clearTenantQueries: sessionQueryBoundary.clear, importedApplyTracker,
+    importedSessionTokenRef, invalidate: sessionMutations.invalidate, meRef,
+    setBootstrapState, setCoordinatorGeneration, setMe, setSessionState, setToken, tokenRef })
   const reconcileSession = useCallback((): Promise<SessionPayload | null> => {
     // A terminal fence/logout ends every ambient path at once, synchronously:
     // no refresh-cookie consumption until an explicit login/recovery applies.

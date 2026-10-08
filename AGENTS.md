@@ -235,6 +235,8 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
+- Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md) as functionality changes; execute selected sections or the whole guide only on request, never as a mandatory release checklist.
+
 - SMS Admin mock review and Twilio field/flow evidence follow [the provider contract](docs/testing/clients-sms-provider-contract.md) and [journey evaluation](docs/testing/clients-sms-ui-evaluation.md); `dev:sms-review` uses the worktree's normal port resolver and no live provider calls.
 
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](docs/testing/agent-store-real.md) also describes its real-stack browser evaluation.
@@ -452,8 +454,8 @@ when one changes, the same turn updates it, not this section.
   room may read, anything more is fetched on request as that person, and what
   they ask to be shared becomes the room's own content.
   Authorized executor access has no additional private-conversation write veto.
-  Read [`docs/standards/disclosure-boundaries.md`](docs/standards/disclosure-boundaries.md)
-  before writing code here.
+  Private conversation directory output and search follow the same
+  [disclosure standard](docs/standards/disclosure-boundaries.md); read it before writing code here.
 - **Agent ownership, visibility and edit authority.** An agent belongs to a
   person, the org tree is a read-time JOIN, and ownership — not the org-owner
   role — decides who may edit which field.

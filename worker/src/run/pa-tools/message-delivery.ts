@@ -52,16 +52,31 @@ const attachmentIdsForMessage = (value: unknown): string[] => {
   return ids
 }
 
-export const runSendMessageTool = async (
+type MessageDeliveryInput = {
+  attachmentIds?: unknown
+  channelId?: string
+  content: string
+  targetUserId?: string
+  threadId?: string
+}
+
+/** Explicit delegated send remains a human-authored ingress. */
+export const runSendMessageTool = (
+  context: BuiltinToolRuntimeContext, input: MessageDeliveryInput,
+): Promise<ToolExecutionResult> => deliverToolMessage(context, input, 'delegated_user')
+
+/** Generated artifacts are output of this agent, not a new human request. */
+export const postAgentArtifactMessage = (
+  context: BuiltinToolRuntimeContext, input: MessageDeliveryInput,
+): Promise<ToolExecutionResult> => deliverToolMessage(context, input, 'agent_artifact')
+
+const deliverToolMessage = async (
   context: BuiltinToolRuntimeContext,
-  input: {
-    attachmentIds?: unknown
-    channelId?: string
-    content: string
-    targetUserId?: string
-    threadId?: string
-  },
+  input: MessageDeliveryInput,
+  authorship: 'delegated_user' | 'agent_artifact',
 ): Promise<ToolExecutionResult> => {
+  const delegatedUser = authorship === 'delegated_user'
+  const role = delegatedUser ? 'user' : 'assistant'
   const userId = requireActingUserId(context)
   // Every human ingress refuses a credential before persistence; `send_message`
   // is the agent's ingress and had no such guard. Redacting rather than
@@ -117,11 +132,17 @@ export const runSendMessageTool = async (
         metadata: {
           delegatedByAgentId: context.agentId,
           delegatedFromRunId: context.run.id,
-          ...(workThread ? { [TICKET_WORK_STEER_METADATA_KEY]: true } : {}),
+          ...(workThread && delegatedUser ? { [TICKET_WORK_STEER_METADATA_KEY]: true } : {}),
         } as Prisma.InputJsonValue,
-        role: 'user',
+        role,
         threadId: parseThreadId(destination.threadId),
-        userId: parseUserId(userId),
+        ...(delegatedUser ? { userId: parseUserId(userId) } : {
+          agentId: context.agentId,
+          // Only the verified PA presence carries this structural principal;
+          // a shared agent's effective upload owner is not PA authorship.
+          ...(context.agentKind === 'personal_assistant' && context.run.principalUserId
+            ? { onBehalfOfUserId: context.run.principalUserId } : {}),
+        }),
       },
       select: {
         id: true,
@@ -162,7 +183,7 @@ export const runSendMessageTool = async (
     })
     // A steer wakes the thread's work record, decided by the worker as a
     // `thread_message` follow; enqueued with the message so neither lands alone.
-    if (workThread) {
+    if (workThread && delegatedUser) {
       await enqueueTicketWorkThreadMessage(tx, {
         organizationId: workThread.organizationId,
         messageId: created.id,
@@ -196,10 +217,10 @@ export const runSendMessageTool = async (
   // not become a memory that later recall serves without the restriction, so a
   // stamped post is not captured at all.
   // Filed in the run's team: a person's memory is recalled only there.
-  const memoryTeamId = context.memoryCaptureConfig && destinationBasis.length === 0
+  const memoryTeamId = delegatedUser && context.memoryCaptureConfig && destinationBasis.length === 0
     ? resolveRunTeamId(context)
     : null
-  if (context.memoryCaptureConfig && destinationBasis.length === 0 && isSelectedTeam(memoryTeamId)) {
+  if (delegatedUser && context.memoryCaptureConfig && destinationBasis.length === 0 && isSelectedTeam(memoryTeamId)) {
     await captureUserMessageMemory(
       {
         channelId: destination.channelId,
@@ -235,7 +256,7 @@ export const runSendMessageTool = async (
     }),
     {
       data: {
-        agentId: undefined,
+        agentId: delegatedUser ? undefined : context.agentId,
         channelId: parseChannelId(destination.channelId),
         // Channel-wide push: a restricted post goes out content-free, since the
         // wire reaches every connected member regardless of entitlement.
@@ -243,7 +264,7 @@ export const runSendMessageTool = async (
           ? { restricted: true }
           : { contentPreview: notificationPreview(content, 200) }),
         messageId: message.id,
-        role: 'user',
+        role,
         threadId: parseThreadId(destination.threadId),
       },
       event: 'message.new',
@@ -253,7 +274,7 @@ export const runSendMessageTool = async (
   // Agent-authored @mentions (the PA posting as its owner) create the same
   // durable alerts as human-authored ones — but never for a restricted post,
   // which would hand a non-entitled recipient its existence and a way in.
-  if (destinationBasis.length === 0) {
+  if (delegatedUser && destinationBasis.length === 0) {
     await createMessageMentionAlerts(
       { prisma: context.prisma, realtimeTransport: context.realtimeTransport },
       {
@@ -277,7 +298,7 @@ export const runSendMessageTool = async (
   let queuedReplyCount = 0
   // A work thread's message starts no ordinary run: the job enqueued above is
   // the agent's only way to hear it.
-  if (destination.channelAgents.length > 0 && !workThread) {
+  if (delegatedUser && destination.channelAgents.length > 0 && !workThread) {
     // The shared chokepoint, not a raw enqueue: it resolves the destination
     // channel and stamps the delegated identity that destination implies. This
     // path used to stamp `effectiveUserId` unconditionally with the *current*
@@ -294,7 +315,7 @@ export const runSendMessageTool = async (
         channelId: parseChannelId(destination.channelId),
         content,
         messageId: message.id,
-        role: 'user',
+        role,
         threadId: parseThreadId(destination.threadId),
       },
       `orchestrate:${message.id}`,

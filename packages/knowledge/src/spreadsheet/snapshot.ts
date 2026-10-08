@@ -2,6 +2,7 @@ import { Readable } from 'node:stream'
 
 import { Prisma } from '@prisma/client'
 import type { LedgerAttribution } from '@nessie/runtime'
+import type { KnowledgeInferenceOrigin } from '@nessie/schemas'
 import { canonicalHash, projectWorkbook } from '@nessie/spreadsheet'
 
 import { exportXlsxBytes } from './engine.js'
@@ -12,6 +13,7 @@ import {
   modelAtHead,
 } from './head.js'
 import type { SpreadsheetServiceDeps, SpreadsheetWriteActor } from './deps.js'
+import { readSpreadsheetInferenceOrigin } from './inference-origin.js'
 
 /**
  * Durable versions — the safety net the whole design leans on.
@@ -65,6 +67,7 @@ type RenderedWorkbook = {
   xlsx: Buffer
   body: string
   sourceContentHash: string
+  inferenceOrigin?: KnowledgeInferenceOrigin
 }
 
 const renderAtHead = async (
@@ -76,6 +79,10 @@ const renderAtHead = async (
     const head = await loadHead(tx as never, input.organizationId, input.pageId)
     assertEngineMatches(head)
     const workbook = await modelAtHead(deps, tx as never, head)
+    const page = await tx.knowledgePage.findFirstOrThrow({
+      where: { id: input.pageId, organizationId: input.organizationId },
+      select: { organizationId: true, teamId: true },
+    })
     return {
       seq: Number(head.headSeq),
       batchesAtSnapshot: head.batchesSinceSnapshot,
@@ -88,6 +95,7 @@ const renderAtHead = async (
       // Never a hash of the bytes: `toBytes()` is not byte-deterministic, so
       // an unchanged workbook would hash differently on every save.
       sourceContentHash: canonicalHash(workbook.model),
+      inferenceOrigin: readSpreadsheetInferenceOrigin(head.inferenceOrigin, page, Number(head.headSeq)),
     }
   })
 
@@ -135,6 +143,9 @@ export const createSpreadsheetSnapshot = async (
       trust: 'explicitly_confirmed',
       body: rendered.body,
       sourceContentHash: rendered.sourceContentHash,
+      // Explicit null keeps a later snapshot caller from supplying authority
+      // for earlier bytes whose head writer had no admitted identity.
+      inferenceOrigin: rendered.inferenceOrigin ?? null,
     })
   } catch (error) {
     // Never leave a blob behind that no row points at.

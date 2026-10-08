@@ -157,6 +157,7 @@ export const AgentTodoTemplateRecordSchema = z.object({
   id: z.string().uuid(),
   organizationId: OrganizationIdSchema,
   agentId: AgentIdSchema,
+  visibility: z.enum(['private', 'team']).default('team'),
   name: z.string().max(AGENT_TODO_TEMPLATE_NAME_MAX),
   description: z.string().max(AGENT_TODO_TEMPLATE_DESCRIPTION_MAX).nullable(),
   steps: AgentTodoTemplateStepsSchema,
@@ -186,6 +187,18 @@ export const AgentTodoStepProgressSchema = z.object({
 }).strict()
 export type AgentTodoStepProgress = z.infer<typeof AgentTodoStepProgressSchema>
 
+/** Omission preserves measured counts; null explicitly clears them. */
+export const AgentTodoStepProgressUpdateSchema = AgentTodoStepProgressSchema
+  .nullable().optional().superRefine((progress, issue) => {
+    if (!progress || progress.total === undefined) return
+    if (progress.done > progress.total || (progress.failed ?? 0) > progress.total) {
+      issue.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `progress counts more than its total: done and failed must each be at most ${progress.total}.`,
+      })
+    }
+  })
+
 export const AgentTodoStepRecordSchema = z.object({
   id: z.string().uuid(),
   todoId: z.string().uuid(),
@@ -207,6 +220,7 @@ export const AgentTodoRecordSchema = z.object({
   id: z.string().uuid(),
   organizationId: OrganizationIdSchema,
   agentId: AgentIdSchema,
+  visibility: z.enum(['private', 'team']).default('team'),
   templateId: z.string().uuid().nullable(),
   templateVersion: z.number().int().positive().nullable(),
   title: z.string(),

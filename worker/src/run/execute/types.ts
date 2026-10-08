@@ -155,6 +155,10 @@ export type RunContext = {
      */
     owningTeamId?: string | null
     visibility: string
+    type?: string
+    deletedAt?: Date | null
+    archivedAt?: Date | null
+    memberUserIds?: readonly string[]
     systemChannelType: ChannelSystemType | null
     dmKey?: string | null
   }
