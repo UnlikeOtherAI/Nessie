@@ -130,6 +130,22 @@ export const moveManagedLinearTask = async (
     const localPin = (link: object) => {
       return JSON.stringify(Object.fromEntries(Object.entries(link).filter(([key]) => key !== 'source')))
     }
+    // A durable attempt claim must survive a later uncertain provider result/transaction rollback.
+    const claim = await prisma.$transaction(async tx => {
+      await lockTaskRows(tx, [input.taskId])
+      await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR UPDATE`
+      const link = await tx.taskExternalLink.findUniqueOrThrow({ where: { taskId: input.taskId },
+        include: { source: { include: sourceInclude }, task: { include: taskInclude } } })
+      assertSource(link.source)
+      if (link.task.projectId !== first.task.projectId || link.task.boardId !== first.task.boardId) {
+        throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+      }
+      await assertLive(tx, link.source, link)
+      const attemptId = randomUUID()
+      const claimed = await tx.taskExternalLink.update({ where: { id: link.id },
+        data: { managedWriteAttemptId: attemptId } })
+      return { attemptId, localPin: localPin({ ...claimed, task: link.task }) }
+    }, { timeout: 30_000 })
     const effect = await prisma.$transaction(async tx => {
       await lockTaskRows(tx, [input.taskId])
       await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR UPDATE`
@@ -151,9 +167,10 @@ export const moveManagedLinearTask = async (
         'Choose an available Linear workflow column for this ticket.'))
 
       await assertLive(tx, source, link)
-      const attemptId = randomUUID()
-      const claimed = await tx.taskExternalLink.update({ where: { id: link.id },
-        data: { managedWriteAttemptId: attemptId } })
+      if (link.managedWriteAttemptId !== claim.attemptId || localPin(link) !== claim.localPin) {
+        throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_SUPERSEDED',
+          'This ticket changed before the provider update. Sync it before another change.'))
+      }
       const change: OutboundChange = input.change ?? { stateId }
       const controller = new AbortController()
       const deadline = setTimeout(() => controller.abort(), 15_000)
@@ -194,7 +211,7 @@ export const moveManagedLinearTask = async (
           throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_REQUIRED',
             'Linear returned different ticket details. Sync the source before another change.'))
         }
-        return { echo, stateId, attemptId, localPin: localPin({ ...claimed, task: link.task }) }
+        return { echo, stateId, ...claim }
       } finally { clearTimeout(deadline) }
     }, { timeout: 30_000 })
     const readOwner = createLinearSourceAuthorityReader(prisma, first.sourceId)
@@ -230,7 +247,7 @@ export const moveManagedLinearTask = async (
               ? [row.task.projectId] : [])])].sort()
           await tx.$queryRaw(Prisma.sql`SELECT id FROM projects
             WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE`)
-          await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR UPDATE`
+          await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR UPDATE NOWAIT`
           const source = await tx.boardSource.findUniqueOrThrow({ where: { id: first.sourceId },
             include: sourceInclude })
           assertSource(source)
