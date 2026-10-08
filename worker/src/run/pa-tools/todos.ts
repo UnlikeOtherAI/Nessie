@@ -112,7 +112,8 @@ const assertPrivateTodoTextSources = (
 }
 
 const PROPOSAL_RESTRICTED_MESSAGE =
-  'This conversation drew on restricted material — a person should author this template, or ask me again in a clean conversation.'
+  'This conversation’s source restrictions prevent saving this template. '
+  + 'A person can author one in this agent’s To-dos tab: New to-do → Save as template.'
 
 /**
  * Shared templates refuse scoped sources. Personal templates accept only the

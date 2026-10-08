@@ -51,6 +51,13 @@ creates reusable templates spontaneously. Those require separate real-provider
 conversation evidence. One active checklist and the absence of agent-authored
 step-text editing remain intentional contracts.
 
+Shared template proposals reject scoped context before creating a draft. A fresh
+human conversation can itself carry scoped sources, so the refusal must not
+promise that another fresh conversation will succeed. The existing human
+authoring doorway is this agent's To-dos tab → New to-do → Save as template.
+Manual creation and later agent reuse are separate acceptance cases from an
+agent-authored proposal; neither is evidence that the blocked proposal worked.
+
 The conversation card counts only `completed` steps as completed. Failed and
 skipped steps retain their distinct marks. Pending notes remain visible outside
 the fold so waiting for input is not hidden. The same accessible step mark is
