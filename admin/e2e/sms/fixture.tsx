@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useSearchParams } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { PageBody } from '../../src/components/shared/PageBody'
@@ -68,7 +69,8 @@ const Fixture = () => {
                 : 'SMS arrives in the existing Sales inbox. A number belongs to one team, even when the organisation has several businesses.'}
             </HelpRailSection>
             <HelpRailSection title="Which business?">The Ltd and s.r.o. are separate legal businesses under UnlikeOtherAI.
-              Each has its own registrations. The company receiving the number must meet the chosen country’s requirements.</HelpRailSection>
+              Each has its own registrations. The company receiving the number must meet the chosen country’s requirements.
+            </HelpRailSection>
             <HelpRailSection title={conversation ? 'Permission to send' : 'When can we send?'}>
               {conversation ? 'A phone number or an earlier enquiry is not blanket marketing permission. Opt-outs stop SMS for people and agents.'
                 : 'Only after the number supports two-way SMS, the required registrations are approved and destinations are enabled. A number being available does not guarantee eligibility.'}
@@ -97,6 +99,8 @@ const Fixture = () => {
 await initializeLocalization()
 const root = document.getElementById('root')
 if (!root) throw new Error('SMS fixture root is missing')
-createRoot(root).render(<QueryClientProvider client={new QueryClient()}><BrowserRouter><LocalBackProvider>
+const client = createApiClient({ baseUrl: '', token: 'sms-design-fixture' })
+createRoot(root).render(<QueryClientProvider client={new QueryClient()}><ApiClientProvider client={client}>
+  <BrowserRouter><LocalBackProvider>
   <Fixture />
-</LocalBackProvider></BrowserRouter></QueryClientProvider>)
+</LocalBackProvider></BrowserRouter></ApiClientProvider></QueryClientProvider>)
