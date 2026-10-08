@@ -22,6 +22,7 @@ export const threadKeys = {
   message: (threadId?: string, messageId?: string) =>
     ['threads', threadId, 'message', messageId] as const,
   messages: (threadId?: string) => ['threads', threadId, 'messages'] as const,
+  reminders: (threadId?: string) => ['threads', threadId, 'reminders'] as const,
   replies: (threadId?: string) => ['threads', threadId, 'replies'] as const,
   repliesOf: (threadId?: string, rootMessageId?: string) =>
     ['threads', threadId, 'replies', rootMessageId] as const,

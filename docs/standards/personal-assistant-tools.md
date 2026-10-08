@@ -572,9 +572,10 @@ initial capability directory and reject an invalid or over-budget batch without
 partially installing it. See [personal checklist scope](../plans/2026-09-30-personal-todos-and-tool-discovery.md).
 
 Runs with resolved to-do tools receive concise guidance in the existing
-bounded to-do facts block: when authorized work needs tracking across steps or
-turns, discover To-dos and start or reuse a checklist while doing the work.
-Missing inputs stay pending; dependencies and completion must not be invented.
+bounded to-do facts block: for authorized multi-step work, discover To-dos and
+start or reuse tracking before replying instead of offering to create it later.
+Track the person's deliverables, not the steps of writing a plan. Missing inputs
+stay pending; preserve stated dependencies and complete only finished deliverables.
 This applies to every admitted agent; withheld runs receive neither the pointer nor the facts.
 The model judges relevance. Full instructions and schemas remain on demand in
 the catalogue; the pointer adds no tool authority or task-management operations.

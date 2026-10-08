@@ -9,16 +9,22 @@ records, model routing and rendered results must be real.
 - [Tracked acceptance checklist](checklist.md)
 - [Method and fixed business scenarios](method-and-scenarios.md)
 - [Production evidence](production-evidence.md)
+- [Everyday production retest — 8 October](everyday-retest-2026-10-08.md)
 - [Repair verification and completion criteria](repair-verification.md)
 - [Full tool inventory](../fullsend-tool-coverage-2026-10-07.md)
 - [Apps evidence](../fullsend-apps-evidence-2026-10-07.md)
 
 ## Current release gate
 
-The integrated source is pushed. Focused database and rendered-flow checks passed
-on Minis. CI at `80cb90227` refused the oversized evaluation document before
-compilation; this chapter split retains the evidence and fixed prompts. The
-subsequent reminder test exposed an hour-rounded prompt clock; its exact-time
-repair and focused regression are integrated. Final combined CI, merge, exact
-deployment and production retests remain required.
-Most tool operations remain untested; DeepWater is deferred.
+On 8 October the user requested immediate release of finished fixes and completion
+of the remaining acceptance work. The release branch is
+`codex/fullsend-research-progress`. At `f91f6dbd1` it includes the reviewed
+continuation-context, atomic message/wake, conversation-reminder and live-authority
+repairs, plus current main. Individual Sol gates passed; combined Minis and CI
+verification are running. No final release PR or deployment is yet claimed.
+
+The initial release does not close the outstanding acceptance cases. Production
+card wiring, live Goal/context proofs, app authentication, industry workflows and
+memory usability/learning remain tracked in the checklist. One small DeepWater
+job completed; no further paid DeepWater job is planned. The user's instruction
+to finish authorizes the previously previewed Setup-first card wiring.

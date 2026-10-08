@@ -122,6 +122,22 @@ const withController = async (
   }
 }
 
+test('public composition paints live deltas without fetching an edit snapshot', async () => {
+  const get: ApiClient['get'] = async () => {
+    throw new Error('Public composition must not wait for a snapshot read')
+  }
+  await withController(get, async (controller) => {
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.start', { mode: 'compose', runId, sessionId })
+      controller().handleDocumentFrame('stream.document.delta', { content: '# Title', offset: 0, seq: 1, sessionId })
+      controller().handleDocumentFrame('stream.document.delta', { content: '\n\nBody', offset: 7, seq: 2, sessionId })
+      await settle()
+    })
+    assert.equal(controller().documentStore.read(sessionId)?.markdown, '# Title\n\nBody')
+    assert.equal(controller().documentStore.read(sessionId)?.status, 'streaming')
+  })
+})
+
 test('an entitled viewer hydrates a restricted frame from authorised detail', async () => {
   const calls: string[] = []
   const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
@@ -273,5 +289,93 @@ test('completion waits for a pending earlier detail then refreshes the final sta
     })
     assert.equal(calls, 2)
     assert.equal(controller().documentStore.read(sessionId)?.status, 'saved')
+  })
+})
+
+test('an edit continues updating after an ambiguous snapshot without replaying its buffered splice', async () => {
+  const base = 'Old title\nOld body'
+  let text = 'New title\nOld body'
+  let release: ((value: DocumentStreamDetailResponse) => void) | undefined
+  let calls = 0
+  const get: ApiClient['get'] = async <TData,>(): Promise<TData> => {
+    calls += 1
+    if (calls === 1) return new Promise((resolve) => { release = resolve }) as Promise<TData>
+    return { ...detail, markdown: text, offset: text.length } as TData
+  }
+  await withController(get, async (controller) => {
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.start', { mode: 'edit', runId, sessionId })
+      await settle()
+      controller().handleDocumentFrame('stream.document.edit', { editIndex: 0, offset: 0, removeLength: 3, sessionId })
+      controller().handleDocumentFrame('stream.document.delta', { content: 'New', offset: 0, seq: 1, sessionId })
+      release?.({ ...detail, markdown: text, offset: text.length })
+      await settle()
+    })
+    assert.equal(controller().documentStore.read(sessionId)?.markdown, text)
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 300)) })
+    assert.equal(calls, 2, 'one later read settles ambiguous buffered frames')
+    assert.notEqual(controller().documentStore.read(sessionId)?.markdown, base)
+    text = 'New title\nUpdated body'
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.edit', { editIndex: 1, offset: 10, removeLength: 3, sessionId })
+      controller().handleDocumentFrame('stream.document.delta', { content: 'Updated', offset: 10, seq: 2, sessionId })
+      await new Promise((resolve) => setTimeout(resolve, 300))
+    })
+    assert.equal(controller().documentStore.read(sessionId)?.markdown, text)
+    assert.equal(controller().documentStore.read(sessionId)?.status, 'streaming')
+  })
+})
+
+test('a delayed live splice after a zero-watermark snapshot does not duplicate its text', async () => {
+  const text = 'New title\nBody'
+  let calls = 0
+  const get: ApiClient['get'] = async <TData,>(): Promise<TData> => {
+    calls += 1
+    return { ...detail, markdown: text, offset: text.length } as TData
+  }
+  await withController(get, async (controller) => {
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.start', { mode: 'edit', runId, sessionId })
+      await settle()
+    })
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.edit', { editIndex: 0, offset: 0, removeLength: 3, sessionId })
+      controller().handleDocumentFrame('stream.document.delta', { content: 'New', offset: 0, seq: 1, sessionId })
+    })
+    assert.equal(controller().documentStore.read(sessionId)?.markdown, text, 'no speculative splice into opaque snapshot')
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 600)) })
+    assert.equal(controller().documentStore.read(sessionId)?.markdown, text)
+    assert.equal(calls, 3, 'one coalesced frame repair, then one quiet definitive read')
+  })
+})
+
+test('unrestricted saved completion refreshes final bytes after an earlier edit read', async () => {
+  let release: ((value: DocumentStreamDetailResponse) => void) | undefined
+  let calls = 0
+  const finalText = '**Start date:** 12 October\n\n**Status legend:** Ready'
+  const get: ApiClient['get'] = async <TData,>(): Promise<TData> => {
+    calls += 1
+    if (calls === 1) return new Promise((resolve) => { release = resolve }) as Promise<TData>
+    return { ...detail, markdown: finalText, offset: finalText.length,
+      session: { ...detail.session, status: 'saved', pageId: 'page-1', versionNumber: 2,
+        target: { ...detail.session.target, spaceId: 'space-1' } } } as TData
+  }
+  await withController(get, async (controller) => {
+    await act(async () => {
+      controller().handleDocumentFrame('stream.document.start', { mode: 'edit', runId, sessionId })
+      await settle()
+      controller().handleDocumentFrame('stream.document.edit', { editIndex: 0, offset: 0, removeLength: 5, sessionId })
+      controller().handleDocumentFrame('stream.document.delta', { content: 'Ready', offset: 0, seq: 1, sessionId })
+      controller().handleDocumentFrame('stream.document.done', { chars: finalText.length, pageId: 'page-1',
+        published: true, sessionId, spaceId: 'space-1', versionNumber: 2 })
+      assert.notEqual(controller().documentStore.read(sessionId)?.status, 'saved', 'final bytes have not been read yet')
+      release?.({ ...detail, markdown: 'nothing ready yet', offset: 17 })
+      await settle()
+      await settle()
+    })
+    assert.equal(calls, 2)
+    assert.equal(controller().documentStore.read(sessionId)?.markdown, finalText)
+    assert.equal(controller().documentStore.read(sessionId)?.status, 'saved')
+    assert.equal(controller().documentStore.read(sessionId)?.result?.versionNumber, 2)
   })
 })

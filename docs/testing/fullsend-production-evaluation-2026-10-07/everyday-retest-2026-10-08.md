@@ -1,0 +1,136 @@
+# Everyday production retest — 8 October
+
+[Checklist](checklist.md). These observations precede the pending integrated
+release. Production API, worker, admin and web were independently verified on
+`a7e8ada74730ab18f089667d34b3739ecfd2824b` at 07:31 UTC.
+
+## Finance: fictional cash meeting
+
+Market Scout `e8a6d415-87e5-4be6-9e5c-4ea506ca6404`, conversation
+`8ed73e12-2d62-4837-81fa-38a5d5db2221`, used managed context and no Goal.
+Requests were ordinary business language, without internal tool names.
+
+1. “For our pretend consultancy, Alder owes £1,200 and is 12 days overdue,
+   Birch owes £800 and is 4 days overdue, and Cedar owes £2,000 but disputes
+   £500 of it. We have not agreed a due date for Cedar. Help me prepare our
+   weekly cash meeting, with a draft follow-up for each customer and a clear
+   way to keep track of the next actions. Keep the working material here so
+   I can come back to it. Use only these fictional details and do not send
+   anything to anyone.”
+2. “I need this in our Documents so I can reopen it for the meeting, with the
+   follow-ups clearly marked as drafts. Do not invent escalation dates or
+   owners. Also, Birch has now paid the full £800. Update the figures and next
+   actions accordingly, keep anything that still needs a decision open, and
+   do not send any messages.”
+3. “Cedar has now agreed that the undisputed £1,500 is payable on 20 October
+   2026. The £500 dispute is still unresolved. Update that same saved meeting
+   pack, keep the disputed amount separate and leave the unresolved work
+   open. Please give me just the changed figures and a link when it is saved.”
+
+| Attempt | Run | Actual result |
+| --- | --- | --- |
+| Initial | `6ef99c13-7315-42cd-84d6-2248adf8899d` | Completed with zero tools. Correct £4,000 total, £500 dispute and £2,000 overdue, but only prose tracking; invented a five-day escalation threshold and assumed owners. |
+| Save and payment correction | `b954f887-7ce6-44b4-98f7-6ddfb79022c6` | Three catalogue calls, `kb_list`, `kb_search`, `kb_document_compose`, all successful. Saved the pack with Birch paid and owner/date blanks. |
+| Update same pack | `351be178-7e9d-471c-b131-1f5ff6ea73b6` | Three catalogue calls, `kb_page_read`, `kb_document_edit`, all successful. Independently opened version 2 and checked Cedar's date and unresolved dispute. |
+
+Saved page `ff2b1401-7ba2-44e7-898b-ec1a69b9aeb7` in Market Scout's Documents
+space `2475dc66-3c71-4545-ad36-1a633f78fc02` renders native headings and tables.
+Version 2 shows £4,000 invoiced, £800 paid, £3,200 outstanding, £500 disputed
+and £1,200 overdue. Cedar's agreed date applies only to £1,500. Follow-ups
+remain marked DRAFT, NOT SENT; the dispute and outstanding decisions stay open.
+No external communication tool was called. This is supplied-data document
+creation/editing proof, not the sourced-report or durable to-do acceptance case.
+Market's saved `todosEnabled` setting was false. The initial response therefore
+does not test whether the model chooses an available to-do tool; it does test
+whether it saves useful working material through the available document tools.
+
+The initial saved-document preview remained “Still writing” at 497 characters
+despite the completed run and complete canonical document. Hiding it offered
+“Stop — nothing is saved”, which was false. After the second edit, the chip
+showed Saved. Both chat links retained an invalid literal `link=` prefix;
+the canonical page was verified by opening its intended address separately.
+The Latest list selected the Markdown file on double-click without opening it.
+These doorway/preview failures remain distinct from correct persisted content.
+
+The first task did not spontaneously apply the previously saved three-decision
+preference. Corrections changed the immediate document, but this is not proof
+of durable learning. Token receipts record DeepSeek V4 Flash main calls and
+separate `deepseek-flash` labels; those labels alone are not fallback evidence.
+
+## Sentry reconnect
+
+For the existing test-owned Sentry entry
+`e5a540a0-ad03-4353-9513-0ced1ec604da`, Manage saved Streamable HTTP for the
+unchanged `https://mcp.sentry.dev/mcp` address. Reconnect on personal account
+`d99d2472-d0e6-45f9-94a2-8bd23399c756` progressed through server discovery and
+sign-in preparation, then displayed `AUTH_CANCELLED`. No provider tab opened.
+Closing the dialog returned to Accounts without reopening it. Authentication
+and a read-only Sentry error review remain unproved; no credentials were copied.
+
+## Packaging setup
+
+The unchanged setup request in Designer conversation
+`518b0aa6-76cd-41b7-9c18-d8d3e7baccb6` produced run
+`82816912-f94c-4f93-8857-e262f15b09de`. One catalogue call succeeded before
+“Context authority was revoked”. Bounded logs do not establish whether the
+upstream authority was actually revoked or temporarily unavailable. The two
+Packaging Scouts from the earlier duplicate-creation incident still exist;
+no third agent was created and neither existing agent was deleted.
+
+The existing Packaging Scout `7a35daf0-b84f-4447-9a92-8ff8a22e81fe` was then
+opened through Shared agents → Open conversation. The unchanged first packaging
+business request from the checklist was sent in conversation
+`fd7e846d-62d9-4e51-8ad2-f8fa7cb11677`. Run
+`5e702869-b9fd-4ec1-bcca-36628757046f` failed before tools with HTTP 503 and
+“No usable upstream key configured for deepseek”. An ordinary “Please try
+again.” also failed. Read-only Ledger inspection found the existing enabled,
+decryptable provider credential exhausted with “Credit expired”. FullSend's
+Nessie credits are separate. Further paid attempts were stopped pending the
+provider account renewal; no replacement key or billing bypass was introduced.
+The member-facing overload/try-again copy is misleading for this condition.
+
+## Actual model audit
+
+Bounded production receipts since 7 October contain 345 FullSend V4 Flash
+request records: 295 main records labelled V4 Flash, 32 main records labelled
+`deepseek-flash` whose wire request was V4 Flash, and 18 worker records with
+that same alias/request pairing. All five saved trial researcher configurations
+select V4 Flash. No FullSend V4 Pro request was found. The one authorized
+DeepWater job used Muse Spark internally, not Pro.
+
+The unrelated Pro entries visible in Ledger belong to the SalesNerd API token:
+2,839 successful direct Pro calls, 39 client errors and seven upstream errors;
+its DeepWater Pro calls comprise 93 successes, eight upstream errors and two
+policy refusals. These counts describe the bounded inspection, not subsequent
+traffic or Nessie test spending.
+
+## Completed DeepWater downloads
+
+The existing finished research card for Ledger `rs_20ffe96c78c725b0` downloaded
+both artifacts without starting another paid research job. The Markdown report
+contains 40,916 bytes, 13 headings and 19 references. The source CSV contains
+3,217 bytes and 19 rows with `title`, `url`, `accessed_at` headers; its 19 unique
+URLs exactly match the report references. Both downloaded files and the proof
+manifest are archived outside the disposable worktree.
+
+| File | SHA-256 |
+| --- | --- |
+| `in-house-vs-outsourced-hotel-laundry.md` | `a13c9157c6b62d7faf3fdf5f569313a7393ec749bcfcb6e9f7900ecd2e4239a2` |
+| `in-house-vs-outsourced-hotel-laundry.csv` | `dc7f51630c3dac525ef2d9a0cf5810b4eafd15f26f57c34a58256b90881af831` |
+
+This closes downloaded-content verification, not the separate report-reader
+formatting, requested brevity or new progress-stage acceptance cases.
+
+## Durable evidence
+
+Sanitized run receipts are retained in the root's owned
+`.evidence/live-acceptance/finance-oct8.json` and `packaging-oct8.json`.
+Screenshots are outside the disposable worktree, under the task's
+`fullsend-evidence` artifact directory:
+`finance-document-preview-before-release.png`, `finance-canonical-document.png`,
+`finance-updated-canonical-v2.png`, and `sentry-http-reconnect-cancelled.png`.
+Additional evidence is `deepseek-credit-expired.png`,
+`packaging-business-oct8.json` and `deepwater-download-proof.json`, alongside the
+downloaded Markdown and CSV files.
+No credential contents are evidence. These results do not close remaining
+production retests or justify marking unexecuted tools passed.

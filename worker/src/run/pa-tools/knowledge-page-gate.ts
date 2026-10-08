@@ -10,7 +10,8 @@ import {
   type KnowledgeSpaceRecord,
   type SpaceViewer,
 } from '@nessie/knowledge'
-import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewer } from '@nessie/runtime'
+import { resolveDisclosureViewer, type DisclosureViewer } from '@nessie/runtime'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -43,7 +44,7 @@ export const resolveKnowledgeAccessViewers = async (
   const organizationId = String(context.channel.organizationId)
   const effectiveUserId = resolveEffectiveUserId(context)
   const liveEntitlements = effectiveUserId
-    ? await resolveLiveEntitlements(context.prisma, {
+    ? await resolveRunLiveEntitlements(context.prisma, {
         organizationId,
         userId: effectiveUserId,
         uoaIdentity: context.actorContext.actionContext.uoaIdentity,

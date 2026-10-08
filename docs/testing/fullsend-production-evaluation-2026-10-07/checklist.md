@@ -9,13 +9,25 @@ item remains outstanding, including an attempted case blocked before execution.
 The per-operation checklist is the [full tool inventory](../fullsend-tool-coverage-2026-10-07.md);
 its initial 258 conversational built-ins are not 258 successful tests.
 
+Current work on 8 October: release the completed repairs first, then finish the
+remaining acceptance cases. Context identity, atomic message/wake persistence,
+reminder controls and typed live-authority recovery are integrated and pushed at
+`7b45a7a65`, including current main. Combined static and rendered-flow gates
+passed on Minis. CI `37748292922` passed every job except API shards 1/3 and
+3/3: 19 existing tests omit the newly required message-wake authorizer context.
+The guard remains enforced while callers and fixtures are repaired. Desktop CI
+`37748293023` passed. Merge and deployment remain pending. Historical attempts below retain
+their original results. An unchecked box is not silently converted to a pass by
+a source fix, fixture, prerequisite disposition or the instruction to finish.
+
 ### Primary acceptance: the agent chooses how to do the work
 
 The user's priority is spontaneous, useful feature use from ordinary employee
 requests. The agent must recognise when a multi-step job benefits from saved
 tasks, a form, an app connection, a document or a worker. Clicking those controls
 manually is supporting UI proof only. A prompted demonstration cannot replace
-the first uncoached attempt. DeepWater is deferred at the user's request.
+the first uncoached attempt. DeepWater is limited to one small live test and
+the requested progress-card improvement; everyday knowledge work stays primary.
 
 For each scenario preserve the first request and response, actual tool receipts,
 task/artifact identifiers, status changes and final result. Evaluate whether the
@@ -117,15 +129,24 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 
 ### Ordinary employee workflows
 
-- [ ] Create Packaging Scout through conversation and open its own chat.
+- [x] Create Packaging Scout through conversation and open its own chat;
+  the earlier duplicate-creation defect remains open. Its first business request
+  on 8 October was blocked before tools by expired DeepSeek provider credit.
 - [x] Create Hotel Operations Scout through conversation and open its own chat; persisted DeepSeek V4 Flash selection verified.
-- [ ] Create Market Scout through conversation and open its own chat.
-- [ ] Research useful supplier/service/product comparisons with checkable sources.
+- [x] Create Market Scout through conversation and open its own chat. Its
+  saved model is V4 Flash. The separately promised two-tool restriction failed:
+  a positive-only policy retains defaults, and Access shows 357 tools.
+- [x] Research a bounded product comparison with official sources: Market Scout
+  searched/fetched Help Scout and Front, rendered links/table, then corrected
+  the identified SCIM contradiction and shortened it after feedback. Supplier
+  coverage and comprehensive factual accuracy remain separate checks.
 - [x] Display supplied comparison data correctly in the conversation; the
   laundry chart probe rendered text bars and a correct cost-per-room table.
   Rich chart widgets and researched values remain separate cases.
 - [ ] Save a sourced report in Documents; reopen it and update it through chat.
-- [ ] Create an Excel spreadsheet in Documents with researched values/formulas.
+- [x] Create an Excel spreadsheet in Documents with researched values/formulas;
+  Market's three-tab CedarDesk workbook reopens and exports with seven monthly
+  and annual formulas. Its readability correction failed and remains open.
 - [x] Export/reopen a supplied-data spreadsheet and independently reconcile
   formulas and totals in its XLSX and native Excel. Default narrow columns
   clip several headings; researched-data and formatting quality remain open.
@@ -136,7 +157,9 @@ blocker, not evidence that the agent chose or failed to choose a feature.
   history rejection remain defects.
 - [x] Render secure secret capture; save a synthetic trial value through it.
 - [x] Verify saved secret metadata and absence of the value from chat/receipts.
-- [ ] Create, display and update durable to-dos; verify done/pending states.
+- [x] Create, display and update durable to-dos; the corrected opening case
+  persisted one completed linen-volume step and eleven pending steps, verified
+  in the reopened To-dos UI. Spontaneous creation on the initial request failed.
 - [ ] Save/reuse a to-do template in a fresh conversation.
 - [x] Manually create/reopen a private template, persist user step changes after reload, and cancel an unchanged copy (supporting UI proof only).
 - [x] Discover the existing Linear account from an ordinary work request;
@@ -247,20 +270,54 @@ cancellation remain a separate gap.
 
 ### DeepWater from Nessie
 
-Deferred at the user's request. Preserve existing evidence; do not run further
-DeepWater cases or deploy the separate terminal-delivery follow-up.
+The user reopened one small public-source hotel-laundry test and requested a
+live progress card. The earlier terminal-delivery follow-up remains separate
+and unintegrated. Do not expand this into a broader paid research campaign.
+
+The manual composer test created Nessie run
+`16259f3b-134a-4673-84a7-9a61c51eb7c3`, Ledger `rs_20ffe96c78c725b0`, and Water
+`b9018798-e8bd-43ae-b417-92aff492d485` in private conversation
+`4d1079a1-676f-416b-b712-6927b3d764f6`. It uses a pretend 40-room hotel, public
+sources, Light/Brief/Plain settings and no publication. This is UI launch proof,
+not spontaneous agent discovery. At 23:06 UTC on 7 October, Nessie still showed
+Researching with no report artifact or failure; reopening recovered the same
+run. Water's earlier snapshot had completed core research while the full report
+was still synthesising, demonstrating the need for early-summary access.
+
+On 8 October the same production card reached Finished with 19 sources and
+report/source download controls. Its Documents link opened saved page
+`179cee76-da67-5d43-a663-4d373d390fe2` in My Docs. Delivery and the doorway work,
+but the report renders as one plain-text paragraph with literal Markdown,
+tables and `report-visual` data. It is also far longer than the requested short
+comparison with two or three useful sources. Treat this as partial acceptance;
+formatted rendering and concise output still need verification. Both downloads
+were subsequently checked: the Markdown contains 19 references and the CSV's
+19 unique source URLs match exactly; hashes and archived evidence are recorded
+in the [8 October retest](everyday-retest-2026-10-08.md).
+
+- [ ] Display Setup, Search, Research, Compile summary and Compile final report in
+  one shared progress card, using real backend state.
+- [ ] Show a spinner only for active work and ticks only for completed work.
+- [ ] Make the saved summary accessible before the final artifact finishes.
+- [ ] Finish summary-only requests after the summary, without final-report work.
+- [ ] Preserve useful saved results through final-stage failure or cancellation,
+  subject to current access checks.
+- [ ] Verify desktop and phone states, reload recovery and result doorways.
 
 - [x] Enable DeepWater in FullSend through Apps and confirm the saved team setting.
 - [x] Open Research from the composer and submit a synthetic public-source brief.
 - [x] Persist a Nessie brief and receive Ledger's research identifier from the project-channel path.
 - [ ] Ask for useful deep research in Nessie and observe whether it discovers DeepWater.
 - [ ] Explicitly request DeepWater in a separate ordinary product-level case if needed.
-- [ ] Verify a real DeepWater job was created with the expected user/team scope.
-- [ ] Show live progress in the Nessie card while the job actually runs.
-- [ ] Reopen the conversation mid-job and recover current progress without duplication.
-- [ ] Show the completed report and sources in the correct card/result surface.
-- [ ] Open the report from its card and verify the actual report content.
-- [ ] Save the report in Documents when requested and verify persistence.
+- [x] Verify a real DeepWater job was created with the expected user/team scope.
+- [x] Show coarse running status and elapsed time in the Nessie card; detailed
+  stage progress and early summary remain unimplemented.
+- [x] Reopen the conversation mid-job and recover the same running card.
+- [x] Show the completed report and source count in the card; independently
+  download and check the report and source CSV, including matching source URLs.
+- [x] Open the report from its card and inspect the actual content; formatting
+  and requested brevity fail and remain repair requirements.
+- [x] Save the report in Documents and verify the persisted page is reachable.
 - [ ] Verify error/cancel states and absence of a false completed-report claim.
 
 ### Memory and improvement throughout
@@ -284,9 +341,16 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [ ] Record an initial result before feedback in each industry workflow.
 - [ ] Give a plain-language correction and verify the next result applies it.
 - [ ] Test the same preference on a different task without repeating the correction.
-- [ ] Repeat in a fresh conversation and identify the actual saved memory used.
+- [x] Explicitly retrieve a preference in a fresh conversation and identify
+  the actual saved memory used: Market run `3f2451df` called `memory_search`
+  and recalled Thought `b628baa9`, then corrected its answer.
+- [ ] Apply that preference spontaneously in a fresh conversation; initial
+  Market run `9aef5ce1` ignored the three-decision limit and had no recall rows.
 - [ ] Repeat across a verified compaction boundary; retain source and scope.
-- [ ] Inspect where saved facts/preferences are visible and editable to the user.
+- [x] Inspect the memory-review doorway; Market's Memories tab says the service
+  is disconnected and does not expose the successfully saved local Thought.
+- [ ] Make the saved preference reachable for review and correction from its
+  owning memory surface; the observed doorway is not a usability pass.
 - [ ] Correct an outdated saved fact and prove later answers use its replacement.
 - [ ] Remove a synthetic saved preference and verify it is no longer recalled.
 - [ ] Verify private feedback stays inside its intended person/agent/team scope.

@@ -164,7 +164,6 @@ export const registerVoiceConversationRoutes = (
         { buildChannelRealtimeScopes, messageMemoryCaptureConfig, prisma, realtimeHub },
         {
           actorContext,
-          content: body.text,
           log: request.log,
           result,
           thread,
