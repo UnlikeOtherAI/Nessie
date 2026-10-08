@@ -8,7 +8,7 @@ import { publishMessageCreated } from '../execute/realtime.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { formatSection } from './tool-output.js'
-import { agentNotFound, describeRoom, describeStatus, resolveAddressableAgent, recordConversationDirectoryRead } from './agent-conversation-directory.js'
+import { agentNotFound, describeRoom, describeStatus, resolveAddressableAgent, recordStructuralConversationDirectoryRead } from './agent-conversation-directory.js'
 export { runAgentConversationStartTool, AgentConversationStartToolOutputSchema } from './agent-conversation-start.js'
 export type { AgentConversationStartToolOutput } from './agent-conversation-start.js'
 
@@ -70,6 +70,7 @@ export const runAgentConversationsListTool = async (
     agentId: target.id,
     cursor: args.cursor,
     search: args.query,
+    publicSearchOnly: Boolean(args.query?.trim()),
     organizationId: member.organizationId,
     teamId: member.teamId,
     userId: member.userId,
@@ -78,18 +79,29 @@ export const runAgentConversationsListTool = async (
     throw agentNotFound(agent)
   }
 
-  await recordConversationDirectoryRead(context, page.data.map((record) => record.channel.id))
-  const lines = page.data.map((record) =>
-    `- ${record.title} · ${describeRoom(record.channel)} · ${describeStatus(record)}`
-    + ` · threadId=${record.id} channelId=${record.channel.id}`,
+  const privateChannels = await recordStructuralConversationDirectoryRead(
+    context, page.data.map((record) => record.channel.id),
   )
+  const lines = page.data.map((record) => {
+    const name = privateChannels.has(record.channel.id)
+      ? 'Private conversation'
+      : `${record.title} · ${describeRoom(record.channel)}`
+    return `- ${name} · ${describeStatus(record)}`
+      + ` · threadId=${record.id} channelId=${record.channel.id}`
+  })
+  const privateHint = privateChannels.size > 0
+    ? 'Private titles are omitted. Read a conversation to inspect its contents.' : null
+  const searchHint = args.query?.trim() ? 'Search covers public conversations only.' : null
   return {
     inputSummary: `agent="${agent}"`,
     outputPreview:
       lines.length > 0
         ? [formatSection(`Conversations with ${target.name} (${lines.length})`, lines),
-        `nextCursor=${page.meta.nextCursor ?? 'none'}`].join('\n')
-      : `You cannot see any conversation with "${target.name}" yet.`,
+        `nextCursor=${page.meta.nextCursor ?? 'none'}`,
+        ...[privateHint, searchHint].filter((value): value is string => value !== null)].join('\n')
+      : searchHint
+        ? ['No matching public conversations.', searchHint].join('\n')
+        : `You cannot see any conversation with "${target.name}" yet.`,
     toolName: 'agent_conversations_list',
   }
 }

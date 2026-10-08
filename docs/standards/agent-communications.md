@@ -73,7 +73,13 @@ saved authorizer cannot acquire somebody's personal access.
 
 - `agent_conversations_list` discovers permitted conversations. Omit `agent`
   for the current agent, or name another. Search and cursor paging let a run
-  find earlier work without loading every conversation into its prompt.
+  find earlier work without loading every conversation into its prompt. Private
+  rows show only their ids and structural run status: a title, room label,
+  project name or preview has no reliable original-author lineage at this
+  directory layer. The agent can read an entitled conversation by id to inspect
+  its content with the message reader's original-author checks. A title query
+  searches public conversations only, with the public filter applied before
+  matching and pagination; the person's UI list keeps its own full search.
 - `message_history` accepts the returned `threadId` to read that exact
   conversation, rechecking the requester. Its ordinary channel-only mode keeps
   its existing memory-access boundary. Reads record their source scopes and
