@@ -7,6 +7,7 @@ import { useActivateStatus, useClearActiveStatus, useCreateStatus, useStatuses }
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { FormError } from '../../components/shared/FormActions'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
+import { Section } from '../../components/shared/PageBody'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { createListPageStore } from '../../components/shared/list-page-state'
@@ -161,20 +162,19 @@ export const StatusesPage = () => {
         statuses={pageStatuses}
       />
 
-      <section className="mt-7 grid gap-3">
-        <h2 className="text-base font-semibold text-[color:var(--tx)]">{t('statuses.quickAdd')}</h2>
+      <Section className="mt-8" title={t('statuses.quickAdd')}>
         <div className="flex flex-wrap gap-2">
           {([
             ['📅', t('statuses.presetMeeting')],
             ['🤒', t('statuses.presetSick')],
             ['🌴', t('statuses.presetVacation')],
           ] as const).map(([emoji, label]) => (
-            <button className="admin-button admin-button-secondary rounded-full" disabled={createStatus.isPending || activateStatus.isPending} key={label} onClick={() => void quickAdd(emoji, label)} type="button">
+            <button className="admin-button admin-button-secondary" disabled={createStatus.isPending || activateStatus.isPending} key={label} onClick={() => void quickAdd(emoji, label)} type="button">
               <span aria-hidden>{emoji}</span><span>{label}</span>
             </button>
           ))}
         </div>
-      </section>
+      </Section>
 
       <CreateStatusDialog onClose={() => setCreateOpen(false)} open={createOpen} />
     </SettingsPanel>

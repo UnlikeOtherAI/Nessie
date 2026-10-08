@@ -7,11 +7,9 @@ import { useSetUserDeactivated, useUpdateUserRole } from '../../../facades/users
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import i18n from '../../../i18n/i18n'
 import { Pill } from '../../primitives/Pill'
-import { Icon } from '../../primitives/icons'
 import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
 import { FormError } from '../../shared/FormActions'
-import { Select } from '../../shared/FormControls'
 import { Row } from '../../shared/RowList'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { OwnershipTransferDialog } from './OwnershipTransferDialog'
@@ -73,28 +71,43 @@ export const LocalPersonRow = ({
     }
   }
 
-  // The role is the value a person reads and changes in the row; what is done
-  // rarely — taking access away, handing the organisation over — sits behind
-  // one menu rather than as two more buttons beside it.
-  const manageable = scope === 'organization' && !isSelf
-  const menuItems: ContextMenuItem[] = [
-    ...(manageable && person.orgRole !== 'owner' ? [{
+  // One control per person: it reads as their role and opens one menu that
+  // holds the roles and, under a rule, what is done rarely — taking access
+  // away, handing the organisation over. A second button beside the role
+  // would be a second kind of dropdown for the same person.
+  const manageable = scope === 'organization' && !isSelf && person.orgRole !== 'owner'
+  const roleItems: ContextMenuItem[] = deactivated ? [] : LOCAL_ROLE_OPTIONS.map((option) => ({
+    kind: 'radio' as const,
+    id: `role-${option.value}`,
+    label: roleWord(option.value),
+    checked: person.orgRole === option.value,
+    onSelect: () => {
+      if (option.value === person.orgRole) return
+      void act(() => updateRole.mutateAsync({ role: option.value, userId: person.userId }), 'changeRoleFailed')
+    },
+  }))
+  const actionItems: ContextMenuItem[] = [
+    {
       kind: 'item' as const,
       id: 'access',
       label: deactivated ? t('people.reactivate') : t('people.deactivate'),
       destructive: !deactivated,
-      disabled: !canManage,
       onSelect: () => void act(
         () => setDeactivated.mutateAsync({ deactivated: !deactivated, userId: person.userId }),
         'memberUpdateFailed',
       ),
-    }] : []),
-    ...(manageable && canTransferOwnership && !deactivated ? [{
+    },
+    ...(canTransferOwnership && !deactivated ? [{
       kind: 'item' as const,
       id: 'ownership',
       label: t('ownership.action'),
       onSelect: () => setHandoverOpen(true),
     }] : []),
+  ]
+  const menuItems: ContextMenuItem[] = [
+    ...roleItems,
+    ...(roleItems.length > 0 ? [{ kind: 'separator' as const }] : []),
+    ...actionItems,
   ]
 
   const controls = (
@@ -104,49 +117,32 @@ export const LocalPersonRow = ({
           {t('people.deactivated')}
         </Pill>
       ) : null}
-      {scope !== 'organization' ? null : person.orgRole === 'owner' ? (
-        <Pill size="sm" uppercase={false}>{roleWord('owner')}</Pill>
+      {scope !== 'organization' ? null : !manageable ? (
+        <Pill size="sm" uppercase={false}>{roleWord(person.orgRole)}</Pill>
       ) : (
-        <Select
-          aria-label={t('people.roleFor', { value: person.displayName })}
-          disabled={!canManage || isSelf || deactivated || busy}
-          onChange={(event) => void act(
-            () => updateRole.mutateAsync({ role: event.target.value, userId: person.userId }),
-            'changeRoleFailed',
-          )}
-          size="compact"
-          value={person.orgRole}
-        >
-          {LOCAL_ROLE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>{roleWord(option.value)}</option>
-          ))}
-        </Select>
-      )}
-      {menuItems.length > 0 ? (
         <>
           <button
             aria-expanded={menu.anchor !== null}
             aria-haspopup="menu"
-            aria-label={t('people.moreActionsFor', { value: person.displayName })}
-            className="settings-row-icon-action settings-row-icon-action-compact"
-            disabled={busy}
+            aria-label={t('people.roleFor', { value: person.displayName })}
+            className="admin-input admin-input-compact admin-select text-left"
+            disabled={!canManage || busy}
             onClick={(event) => menu.openFor(event.currentTarget)}
             ref={menuButton}
-            title={t('people.moreActionsFor', { value: person.displayName })}
             type="button"
           >
-            <Icon name="ellipsis" size="md" />
+            {roleWord(person.orgRole)}
           </button>
           <ContextMenu
             anchor={menu.anchor}
             items={menuItems}
-            label={t('people.moreActionsFor', { value: person.displayName })}
+            label={t('people.roleFor', { value: person.displayName })}
             onClose={menu.close}
             placement="bottom-end"
             returnFocusRef={menuButton}
           />
         </>
-      ) : null}
+      )}
     </>
   )
 

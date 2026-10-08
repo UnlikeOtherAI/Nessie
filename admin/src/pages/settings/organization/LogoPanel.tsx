@@ -11,7 +11,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { IdentityTile } from '../../../components/primitives/IdentityTile'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
+import { SettingsGroup, SettingsMediaRow, SettingsRow } from '../../../components/shared/SettingsRows'
 
 const ADMIN_ROLES = new Set(['owner', 'admin'])
 
@@ -79,42 +79,27 @@ export const LogoPanel = () => {
       description={t('organization.logoDescription', { organization: organization.name })}
       title={t('organization.logo')}
     >
-      <SettingsRow title={t('organization.companyLogo')}>
-        <div className="flex w-full flex-wrap items-center gap-4">
-        <IdentityTile
-          background="var(--accent-soft)"
-          border
-          color="var(--accent)"
-          fallback={{ kind: 'initials', text: getInitials(organization.name) }}
-          imageUrl={logoUrl ?? null}
-          label={t('organization.companyLogo')}
-          size={96}
-        />
-
-        <div className="min-w-0 flex-1">
-        {canEdit ? (
-          <div className="flex flex-col gap-2">
-            <div className="flex gap-2">
+      <SettingsMediaRow
+        actions={canEdit ? (
+          <>
+            <button
+              className="admin-button admin-button-secondary"
+              disabled={busy}
+              onClick={() => inputRef.current?.click()}
+              type="button"
+            >
+              {organization.logoAttachmentId ? t('organization.replaceLogo') : t('organization.uploadLogo')}
+            </button>
+            {organization.logoAttachmentId && (
               <button
-                className="admin-button admin-button-primary"
+                className="admin-button admin-button-secondary admin-button-danger"
                 disabled={busy}
-                onClick={() => inputRef.current?.click()}
+                onClick={handleRemove}
                 type="button"
               >
-                {organization.logoAttachmentId ? t('organization.replaceLogo') : t('organization.uploadLogo')}
+                {t('organization.removeLogo')}
               </button>
-              {organization.logoAttachmentId && (
-                <button
-                  className="admin-button admin-button-secondary"
-                  disabled={busy}
-                  onClick={handleRemove}
-                  type="button"
-                >
-                  {t('organization.removeLogo')}
-                </button>
-              )}
-            </div>
-            <div className="text-xs text-[color:var(--tx3)]">{t('organization.logoFileHint')}</div>
+            )}
             <input
               accept="image/*"
               className="hidden"
@@ -122,17 +107,25 @@ export const LogoPanel = () => {
               ref={inputRef}
               type="file"
             />
-          </div>
-        ) : (
-          <div className="text-sm text-[color:var(--tx3)]">
-            {t('organization.logoPermission')}
-          </div>
+          </>
+        ) : undefined}
+        description={canEdit ? t('organization.logoFileHint') : t('organization.logoPermission')}
+        media={(
+          <IdentityTile
+            background="var(--accent-soft)"
+            border
+            color="var(--accent)"
+            fallback={{ kind: 'initials', text: getInitials(organization.name) }}
+            imageUrl={logoUrl ?? null}
+            label={t('organization.companyLogo')}
+            size={56}
+          />
         )}
-        <FormError className="mt-2">{error}</FormError>
-        {!error ? <FormSuccess className="mt-2">{notice}</FormSuccess> : null}
-        </div>
-      </div>
-      </SettingsRow>
+        title={t('organization.companyLogo')}
+      >
+        <FormError className="mt-1">{error}</FormError>
+        {!error ? <FormSuccess className="mt-1">{notice}</FormSuccess> : null}
+      </SettingsMediaRow>
 
       {selectedFile && (
         <CircleImageCropper

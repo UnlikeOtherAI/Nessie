@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleImageCropper } from './CircleImageCropper'
 import { ConfirmDialog } from './ConfirmDialog'
-import { SettingsGroup, SettingsRow } from './SettingsRows'
+import { SettingsGroup, SettingsMediaRow } from './SettingsRows'
 
 type AvatarUploadPanelProps = {
   busy: boolean
@@ -63,31 +63,27 @@ export const AvatarUploadPanel = ({
   return (
     <>
       <SettingsGroup description={hint} title={title}>
-        <SettingsRow layout="responsive" title={t('avatarUpload.currentPhoto')}>
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
-            {preview}
-            <div className="flex min-w-0 flex-col gap-2">
-              <div className="flex flex-wrap gap-2">
+        <SettingsMediaRow
+          actions={(
+            <>
+              <button
+                className="admin-button admin-button-secondary"
+                disabled={busy}
+                onClick={() => inputRef.current?.click()}
+                type="button"
+              >
+                {hasCustom ? (replaceLabel ?? t('avatarUpload.replacePhoto')) : (uploadLabel ?? t('avatarUpload.uploadPhoto'))}
+              </button>
+              {hasCustom ? (
                 <button
-                  className="admin-button admin-button-primary"
+                  className="admin-button admin-button-secondary admin-button-danger"
                   disabled={busy}
-                  onClick={() => inputRef.current?.click()}
+                  onClick={() => setConfirmingRemove(true)}
                   type="button"
                 >
-                  {hasCustom ? (replaceLabel ?? t('avatarUpload.replacePhoto')) : (uploadLabel ?? t('avatarUpload.uploadPhoto'))}
+                  {removeLabel ?? t('avatarUpload.remove')}
                 </button>
-                {hasCustom ? (
-                  <button
-                    className="admin-button admin-button-secondary"
-                    disabled={busy}
-                    onClick={() => setConfirmingRemove(true)}
-                    type="button"
-                  >
-                    {removeLabel ?? t('avatarUpload.remove')}
-                  </button>
-                ) : null}
-              </div>
-              <div className="text-xs text-[color:var(--tx3)]">{helperText ?? t('avatarUpload.fileHint')}</div>
+              ) : null}
               <input
                 accept="image/*"
                 className="hidden"
@@ -95,10 +91,14 @@ export const AvatarUploadPanel = ({
                 ref={inputRef}
                 type="file"
               />
-            </div>
-            {error ? <div className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</div> : null}
-          </div>
-        </SettingsRow>
+            </>
+          )}
+          description={helperText ?? t('avatarUpload.fileHint')}
+          media={preview}
+          title={t('avatarUpload.currentPhoto')}
+        >
+          {error ? <div className="mt-1 text-sm text-[color:var(--danger-text)]" role="alert">{error}</div> : null}
+        </SettingsMediaRow>
       </SettingsGroup>
       {selectedFile ? (
         <CircleImageCropper
