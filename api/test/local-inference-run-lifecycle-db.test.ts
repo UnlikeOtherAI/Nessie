@@ -22,7 +22,7 @@ const fixture = async (t: TestContext) => {
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@lifecycle-fixture.test`, displayName: 'Lifecycle' } })
   const org = await prisma.organization.create({ data: { name: `local-lifecycle-${randomUUID()}` } })
   const project = await prisma.project.create({ data: { name: 'Lifecycle', organizationId: org.id } })
-  const team = await prisma.team.create({ data: { name: 'Lifecycle', organizationId: org.id, projectId: project.id } })
+  const team = await prisma.team.create({ data: { name: 'Lifecycle', projectId: project.id } })
   const channel = await prisma.channel.create({ data: {
     label: 'Lifecycle', organizationId: org.id, projectId: project.id, teamId: team.id,
   } })
