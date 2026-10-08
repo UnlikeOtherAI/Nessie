@@ -100,9 +100,9 @@ export const moveManagedLinearTask = async (
     }
     const assertLive = async (tx: Prisma.TransactionClient, source: typeof first.source,
       link: typeof first, prepared?: Parameters<typeof authorizeManagedTaskMove>[3]) => {
+      const currentActor = await authorizeManagedTaskMove(prisma, tx, actorInput, prepared)
       if (!link.remoteProjectKnown || !linearIssueRouteMatches({ config, externalProjectId: link.remoteProjectId,
-        projectId: link.task.projectId, boardId: link.task.boardId })
-        || !await authorizeManagedTaskMove(prisma, tx, actorInput, prepared)) {
+        projectId: link.task.projectId, boardId: link.task.boardId }) || !currentActor) {
         throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
       }
       const display = await tx.board.findUnique({ where: { id: target.board.id },
@@ -129,6 +129,7 @@ export const moveManagedLinearTask = async (
       if (source.healthState === 'paused' || source.board?.archivedAt || link.task.board?.archivedAt) {
         throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
       }
+      return currentActor
     }
 
     // Provider latency holds only this canonical task and source, never the project or ordering pool.
@@ -262,7 +263,12 @@ export const moveManagedLinearTask = async (
             `${row.taskId}:${row.task.projectId}:${row.task.parentTaskId ?? ''}`).sort().join(',')
           if (fingerprint(currentPool) !== fingerprint(snapshot)) throw new MovePoolChanged()
           await assertLinearSourceAuthoritySnapshot(tx, source, authority)
-          await assertLive(tx, source, link, { preparedUoaRead })
+          const currentActor = await assertLive(tx, source, link, { preparedUoaRead })
+          const currentReadable = currentActor.userId === null ? [actorInput.projectId]
+            : await linearReadableProjectIds(tx as PrismaClient, target.board.id, currentActor) ?? []
+          if (currentPool.some(row => !row.task.projectId || !currentReadable.includes(row.task.projectId))) {
+            throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+          }
           const column = await tx.boardColumn.findFirst({ where: { id: input.columnId,
             boardId: target.board.id, board: { managedSourceId: source.id, archivedAt: null } } })
           const validStateIds = link.task.archivedAt ? [] : parseStateMapping(source.stateMapping)
