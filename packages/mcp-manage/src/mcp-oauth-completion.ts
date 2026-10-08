@@ -29,6 +29,7 @@ import {
   type OAuthStateStore,
   type SecretStore,
 } from './mcp-oauth.js'
+import { connectingOAuthRequestWhere } from './mcp-oauth-request-binding.js'
 
 /**
  * Adapter for the token exchange HTTP call. Lets tests inject a fake instead
@@ -348,7 +349,7 @@ export const completeOAuth = async (
     tokens = await tokenExchange(exchangeParams)
   } catch (error) {
     await input.prisma.agentAppConnectionRequest.updateMany({
-      where: { mcpInstanceId: instance.id, status: 'connecting' },
+      where: connectingOAuthRequestWhere(record),
       data: { status: 'failed', failureCode: error instanceof McpOAuthError && error.code === 'oauth_invalid_client'
         ? 'oauth_invalid_client' : 'CONNECTION_FAILED' },
     })
@@ -428,7 +429,7 @@ export const completeOAuth = async (
     const resources = listed.connections.map((connection) => ({ id: connection.tenantId, name: connection.tenantName }))
     if (!resources.length) {
       await input.prisma.agentAppConnectionRequest.updateMany({
-        where: { mcpInstanceId: instance.id, status: 'connecting' },
+        where: connectingOAuthRequestWhere(record),
         data: { status: 'failed', failureCode: 'oauth_no_organisation' },
       })
       throw new McpOAuthError('oauth_no_organisation', 'No Xero organisation was authorised.')
@@ -439,7 +440,7 @@ export const completeOAuth = async (
         transportConfig: { ...(current.transportConfig as Record<string, Prisma.InputJsonValue>), resources },
       } })
       await input.prisma.agentAppConnectionRequest.updateMany({
-        where: { mcpInstanceId: instance.id, status: 'connecting' }, data: { status: 'selecting_resources' },
+        where: connectingOAuthRequestWhere(record), data: { status: 'selecting_resources' },
       })
       return { instanceId: instance.id }
     }
@@ -453,16 +454,16 @@ export const completeOAuth = async (
     credentialRef,
     transportUrl: record.transportUrl,
   })
-  if (!verified) {
+  if (!verified && record.requestBinding) {
     // The code exchange and encrypted credential write succeeded. Keep that
     // fact distinct from a failed OAuth login or a generic pre-auth probe.
     await input.prisma.agentAppConnectionRequest.updateMany({
-      where: { mcpInstanceId: record.instanceId, requestedByUserId: record.actorId, status: 'connecting' },
+      where: connectingOAuthRequestWhere(record),
       data: { status: 'failed', failureCode: 'oauth_probe_failed' },
     })
   }
   if (firstPartyProviderOf(catalog?.defaultTransportConfig)) await input.prisma.agentAppConnectionRequest.updateMany({
-    where: { mcpInstanceId: record.instanceId, requestedByUserId: record.actorId, status: 'connecting' },
+    where: connectingOAuthRequestWhere(record),
     data: { status: 'awaiting_grant' },
   })
   return { instanceId: record.instanceId }

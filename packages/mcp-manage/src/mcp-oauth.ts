@@ -37,6 +37,7 @@ import {
   STATE_TTL_MS,
   defaultOAuthStateStore,
   generateState,
+  type OAuthStateRecord,
   type OAuthStateStore,
 } from './mcp-oauth-state.js'
 
@@ -48,6 +49,7 @@ import {
 export * from './mcp-oauth-errors.js'
 export * from './oauth-client-resolution.js'
 export * from './mcp-oauth-state.js'
+export * from './mcp-oauth-request-binding.js'
 
 /**
  * OAuth handshake for MCP server instances. Two modes share one entry point:
@@ -287,6 +289,7 @@ export type StartOAuthInput = {
    */
   clientResolution?: OAuthClientResolutionConfig
   secretResolver?: import('./secret-resolver.js').SecretResolver
+  requestBinding?: OAuthStateRecord['requestBinding']
 }
 
 export type StartOAuthResult = {
@@ -390,6 +393,7 @@ export const startOAuth = async (
       codeVerifier: pkce.verifier,
       ...(resource ? { resource } : {}),
       ...(transportUrl ? { transportUrl } : {}),
+      ...(input.requestBinding ? { requestBinding: input.requestBinding } : {}),
     })
 
     // Per RFC 6749 §4.1.1 the authorization request MUST carry `client_id`.
@@ -466,6 +470,7 @@ export const startOAuth = async (
     tokenEndpoint: config.tokenEndpoint,
     resource: config.resource,
     transportUrl: transport.url,
+    ...(input.requestBinding ? { requestBinding: input.requestBinding } : {}),
   })
 
   const authUrl = new URL(config.authorizationEndpoint)

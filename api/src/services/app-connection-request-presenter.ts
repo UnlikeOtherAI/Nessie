@@ -3,6 +3,7 @@ import {
   fingerprintMcpToolDescriptor,
   isMcpOperationAllowed,
   mcpToolDescriptorAnnotationsFromMetadata,
+  storeCatalogWhere,
 } from '@nessie/mcp-manage'
 import {
   AppConnectionRequestConsentSnapshotSchema,
@@ -160,13 +161,22 @@ export const getAppConnectionRequestPresenter = async (
     return null
   }
 
-  // The consent snapshot fixes which apps the person was offered, but a
-  // registry entry can learn its authentication method during the first probe.
-  // Refresh only that fact; never change the offered app identity or scope.
+  const channel = request.thread.channel
+  const hasLiveConversationAccess =
+    channel.members.some((member) => member.userId === userId)
+    && request.agent.id === request.agentId
+    && request.agent.bindings.some((binding) => binding.channelId === channel.id)
+  if (!hasLiveConversationAccess) return null
+
+  // The consent snapshot fixes the app choices. A registry probe can learn
+  // OAuth later, so refresh only the authentication fact after proving this
+  // requester can still read the conversation and each current store entry.
   const currentAuth = await prisma.mcpCatalogEntry.findMany({
     where: {
-      id: { in: request.candidateCatalogEntryIds },
-      OR: [{ organizationId: null }, { organizationId }],
+      AND: [
+        storeCatalogWhere(actorContext),
+        { id: { in: request.candidateCatalogEntryIds } },
+      ],
     },
     select: { id: true, authMethod: true },
   })
@@ -175,13 +185,6 @@ export const getAppConnectionRequestPresenter = async (
     ...candidate,
     authMethod: authById.get(candidate.catalogEntryId) ?? candidate.authMethod,
   }))
-
-  const channel = request.thread.channel
-  const hasLiveConversationAccess =
-    channel.members.some((member) => member.userId === userId)
-    && request.agent.id === request.agentId
-    && request.agent.bindings.some((binding) => binding.channelId === channel.id)
-  if (!hasLiveConversationAccess) return null
 
   const recoveryState = request.recoveryCredentialRef
     ? await getAppConnectionRecoveryState(prisma, actorContext, request) : null

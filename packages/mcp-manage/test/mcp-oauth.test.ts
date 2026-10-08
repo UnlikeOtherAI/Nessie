@@ -148,10 +148,12 @@ const makePrismaStub = (options: StubOptions = {}): {
   /** Every `mcpServerInstance.update` the flow wrote, in order. */
   instanceUpdates: Record<string, unknown>[]
   requestUpdates: Record<string, unknown>[]
+  requestWheres: Record<string, unknown>[]
 } => {
   const upserts: CredentialUpsert[] = []
   const instanceUpdates: Record<string, unknown>[] = []
   const requestUpdates: Record<string, unknown>[] = []
+  const requestWheres: Record<string, unknown>[] = []
   // Mutable: the credential this flow stores has to be readable by the probe
   // that follows it. A stub answering the pre-callback row would let a probe
   // pass while resolving nothing.
@@ -180,8 +182,11 @@ const makePrismaStub = (options: StubOptions = {}): {
       findFirst: async (args: { where?: { name?: unknown } }) =>
         args?.where?.name === undefined ? catalogEntry : null,
     },
-    agentAppConnectionRequest: { updateMany: async ({ data }: { data: Record<string, unknown> }) => {
+    agentAppConnectionRequest: { updateMany: async ({ data, where }: {
+      data: Record<string, unknown>; where: Record<string, unknown>
+    }) => {
       requestUpdates.push(data)
+      requestWheres.push(where)
       return { count: 1 }
     } },
     mcpServerCredentialOverride: {
@@ -232,7 +237,7 @@ const makePrismaStub = (options: StubOptions = {}): {
         },
       }),
   }
-  return { prisma: prisma as unknown as PrismaClient, upserts, instanceUpdates, requestUpdates }
+  return { prisma: prisma as unknown as PrismaClient, upserts, instanceUpdates, requestUpdates, requestWheres }
 }
 
 // ─── generateState ──────────────────────────────────────────────────────────
@@ -951,6 +956,7 @@ test('completeOAuth probes with the stored credential so a sign-in ends connecte
     actorContext,
     callbackUrl: 'https://app.example/cb',
     resolveHost: publicResolver,
+    requestBinding: { requestId: 'request-1', attemptRevision: 1 },
   })
   const secret = makeSecretStore()
   const dialledWith: string[] = []
@@ -991,7 +997,7 @@ test('completeOAuth keeps the credential when the probe fails, and records the f
   // failing the callback here would tell the person the opposite of what
   // happened. `testInstance` writes the failure onto the row instead, which is
   // where the connections surface reads it from.
-  const { prisma, upserts, instanceUpdates, requestUpdates } = makePrismaStub()
+  const { prisma, upserts, instanceUpdates, requestUpdates, requestWheres } = makePrismaStub()
   const store = createInMemoryStateStore()
   const start = await startOAuth({
     prisma,
@@ -1000,6 +1006,7 @@ test('completeOAuth keeps the credential when the probe fails, and records the f
     actorContext,
     callbackUrl: 'https://app.example/cb',
     resolveHost: publicResolver,
+    requestBinding: { requestId: 'request-1', attemptRevision: 1 },
   })
   const secret = makeSecretStore()
 
@@ -1022,6 +1029,8 @@ test('completeOAuth keeps the credential when the probe fails, and records the f
     ['error'],
   )
   assert.deepEqual(requestUpdates, [{ status: 'failed', failureCode: 'oauth_probe_failed' }])
+  assert.equal(requestWheres[0]?.id, 'request-1')
+  assert.equal(requestWheres[0]?.connectAttemptRevision, 1)
 })
 
 test('defaultTokenExchange POSTs client_id + client_secret in the form body', async () => {
