@@ -17,7 +17,8 @@ export const withLockedInboundItem = async <T>(
   prisma: PrismaClient,
   input: { id: string; organizationId: string; projectId: string },
   item: NormalisedItem,
-  write: (tx: Prisma.TransactionClient, current: LockedBoardSource | null, existing: LockedSourceLink | null) => Promise<T>,
+  write: (tx: Prisma.TransactionClient, current: LockedBoardSource | null,
+    existing: LockedSourceLink | null) => Promise<T>,
 ): Promise<T> => {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {
@@ -47,7 +48,9 @@ export const withLockedInboundItem = async <T>(
         const current = await tx.boardSource.findFirst({ where: { id: input.id,
           organizationId: input.organizationId, projectId: input.projectId }, include: sourceInclude })
         if (current && (JSON.stringify(current.linearBoardConfig) !== JSON.stringify(source.linearBoardConfig)
-          || JSON.stringify(current.stateMapping) !== JSON.stringify(source.stateMapping))) throw new SourceItemChanged()
+          || JSON.stringify(current.stateMapping) !== JSON.stringify(source.stateMapping))) {
+          throw new SourceItemChanged()
+        }
         return write(tx, current, locked)
       }, { timeout: 30_000 })
     } catch (error) {

@@ -249,7 +249,8 @@ export const searchProjectTasks = async (
         AND: [
           ...(filters.assigneeUserId ? [ticketAssigneeUserWhere(filters.assigneeUserId)] : []),
           ...(board ? managed ? [managed.where] : [{ projectId: board.projectId }, boardTaskPoolWhere(board)] : []),
-          ...(filters.projectId && !(managed?.aggregate && filters.projectId === board?.projectId) ? [{ projectId: filters.projectId }] : []),
+          ...(filters.projectId && !(managed?.aggregate && filters.projectId === board?.projectId)
+            ? [{ projectId: filters.projectId }] : []),
           ...(options.projectIds ? [{ projectId: { in: options.projectIds } }] : []),
           ...(text ? [textWhere(text)] : []),
           ...(unmapped ? [unmappedWhere(unmapped)] : []),
