@@ -47,6 +47,7 @@ export const putLinearBoardConfiguration = async (
     const ids = new Set(pool.map(row => row.taskId))
     try {
       return await prisma.$transaction(async tx => {
+          await tx.$queryRaw`SELECT set_config('lock_timeout', '750ms', true)`
         await lockTaskRows(tx, pool.flatMap(row =>
           [row.taskId, ...(row.task.parentTaskId ? [row.task.parentTaskId] : [])]))
         const source = await tx.boardSource.findFirst({ where: { id: input.sourceId,

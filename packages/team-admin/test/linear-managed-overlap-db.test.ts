@@ -1,0 +1,151 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
+import type { PrismaClient } from '@prisma/client'
+import type { BoardSourceAdapter } from '@nessie/board-sources'
+import { fixture, secret } from './linear-managed-move-fixture.js'
+import { createBoardSourceWriteBack } from '../src/board-source-writeback.js'
+import { moveProjectTaskToColumn } from '../src/project-task-move.js'
+import { applyInboundItem, createInboundItemApplier, parseFieldMappings, parseStateMapping }
+  from '../src/board-source-apply.js'
+import { waitForLinearSourceRetry, LINEAR_SOURCE_RETRY_WINDOW_MS, LinearSourceContentionError }
+  from '../src/linear-source-retry.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const barrier = () => {
+  let release!: () => void
+  const promise = new Promise<void>(resolve => { release = resolve })
+  return { promise, release }
+}
+const sourceContext = async (s: Awaited<ReturnType<typeof fixture>>) => {
+  const source = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
+  return { ...source, stateMapping: parseStateMapping(source.stateMapping),
+    fieldMappings: parseFieldMappings(source.fieldMappings), identityByExternalUserId: new Map() }
+}
+const pausedMove = async (s: Awaited<ReturnType<typeof fixture>>) => {
+  const entered = barrier()
+  const resume = barrier()
+  let once = false
+  const delayed = s.prisma.$extends({ query: { taskBoardPlacement: { async findMany({ args, query }) {
+    if (!once) { once = true; entered.release(); await resume.promise }
+    return query(args)
+  } } } }) as unknown as PrismaClient
+  const writeBack = createBoardSourceWriteBack({ prisma: delayed, encryptionSecret: secret,
+    resolveAdapter: () => s.adapter as BoardSourceAdapter })
+  const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
+  const pending = moveProjectTaskToColumn(delayed, { taskId: s.task.id, organizationId: s.org.id,
+    actorId: s.user.id, actorContext: s.actorContext, columnId: column.id, origin: { kind: 'session' } }, writeBack)
+  await entered.promise
+  return { pending, resume }
+}
+
+for (const order of ['webhook-first', 'move-first'] as const) {
+  dbTest(`confirmed own echo reconciles once with the real actor: ${order}`, async t => {
+    const s = await fixture()
+    t.after(s.cleanup)
+    const context = await sourceContext(s)
+    if (order === 'webhook-first') {
+      const { pending, resume } = await pausedMove(s)
+      t.after(resume.release)
+      try {
+        await applyInboundItem(s.prisma, context, s.fresh())
+        await applyInboundItem(s.prisma, context, s.fresh())
+      } finally { resume.release() }
+      assert.equal('error' in await pending, false)
+    } else {
+      assert.equal('error' in await s.move('started'), false)
+      await applyInboundItem(s.prisma, context, s.fresh())
+      await applyInboundItem(s.prisma, context, s.fresh())
+    }
+    const events = await s.prisma.taskEvent.findMany({ where: { taskId: s.task.id,
+      eventType: { in: ['status_changed', 'column_entered'] } } })
+    const columns = events.filter(row => row.eventType === 'column_entered')
+    assert.equal(columns.length, 1)
+    assert.ok(events.every(row => (row.payload as { by: string }).by === s.user.id))
+    assert.ok(events.every(row => (row.payload as { origin: { kind: string } }).origin.kind === 'session'))
+    assert.deepEqual(s.effects, ['started'])
+    const link = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })
+    assert.equal(link.remoteStateId, 'started')
+    assert.ok(link.outboundFingerprint)
+  })
+}
+
+for (const intervening of ['remote-aba', 'local-edit'] as const) {
+  dbTest(`an own echo cannot bless an intervening ${intervening}`, async t => {
+    const s = await fixture()
+    t.after(s.cleanup)
+    const context = await sourceContext(s)
+    const { pending, resume } = await pausedMove(s)
+    t.after(resume.release)
+    try {
+      await applyInboundItem(s.prisma, context, s.fresh())
+      if (intervening === 'remote-aba') {
+        await applyInboundItem(s.prisma, context, { ...s.fresh(), stateId: 'review', stateName: 'In Review' })
+        await applyInboundItem(s.prisma, context, s.fresh()) // same fingerprint and provider timestamp as A
+      } else await s.prisma.task.update({ where: { id: s.task.id }, data: { title: 'New local edit' } })
+    } finally { resume.release() }
+    const result = await pending
+    assert.equal('error' in result && result.error, 'SOURCE_REJECTED')
+    assert.deepEqual(s.effects, ['started'])
+    if (intervening === 'local-edit') assert.equal((await s.prisma.task.findUniqueOrThrow({
+      where: { id: s.task.id } })).title, 'New local edit')
+    const actorEvents = await s.prisma.taskEvent.findMany({ where: { taskId: s.task.id,
+      eventType: 'column_entered' } })
+    assert.equal(actorEvents.filter(row => (row.payload as { by: string }).by === s.user.id).length, 1)
+  })
+}
+
+dbTest('inbound waits over one second refresh standing outside locks and complete without failing the page', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  const context = await sourceContext(s)
+  const entered = barrier()
+  const resume = barrier()
+  t.after(resume.release)
+  const holder = s.prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
+    entered.release(); await resume.promise
+  }, { timeout: 10_000 })
+  await entered.promise
+  let reads = 0
+  const observed = s.prisma.$extends({ query: { boardSource: { async findUnique({ args, query }) {
+    reads += 1
+    return query(args)
+  } } } }) as unknown as PrismaClient
+  const pending = applyInboundItem(observed, context, { ...s.fresh(), stateId: 'started', stateName: 'In Progress' })
+  try { await delay(1_250) } finally { resume.release() }
+  await holder
+  assert.equal((await pending).applied, 'updated')
+  assert.ok(reads >= 4, 'fresh owner preparation is repeated after releasing the timed-out transaction')
+  assert.equal((await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })).remoteStateId,
+    'started')
+  assert.deepEqual(s.effects, [])
+})
+
+dbTest('one page reuses its bounded roster but still refuses revoked owner standing on the next item', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  const context = await sourceContext(s)
+  let rosters = 0
+  const observed = s.prisma.$extends({ query: { teamMember: { async findMany({ args, query }) {
+    if (!args.where?.userId) rosters += 1
+    return query(args)
+  } } } }) as unknown as PrismaClient
+  const apply = createInboundItemApplier(observed, context)
+  await apply(s.fresh())
+  await apply(s.fresh())
+  assert.equal(rosters, 1)
+  await s.prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: s.org.id, userId: s.user.id } }, data: { deactivatedAt: new Date() } })
+  await assert.rejects(apply(s.fresh()), /LINEAR_OWNER_ACCESS_REVOKED/)
+})
+
+dbTest('exhausted source contention is a bounded transient refusal with no locks or provider mutation', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  await assert.rejects(waitForLinearSourceRetry(s.prisma, s.source.id, { code: '55P03' },
+    Date.now() - LINEAR_SOURCE_RETRY_WINDOW_MS), LinearSourceContentionError)
+  await s.prisma.project.update({ where: { id: s.project.id }, data: { name: 'Still available' } })
+  assert.deepEqual(s.effects, [])
+  assert.equal((await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).healthState, 'active')
+})
