@@ -8,6 +8,7 @@ import { detachForBoardMove } from './task-hierarchy.js'
 import { rehomeTaskLabels } from './task-labels.js'
 import { rehomeTaskType } from './task-type-rehome.js'
 import { rehomeLinearTaskFields } from './linear-source-fields.js'
+import { resolveTaskHomeBoard } from './board-placement.js'
 
 /** Caller holds the canonical task and sorted old/new project locks, with live destination grants. */
 export const rehomeLinearTask = async (
@@ -16,13 +17,27 @@ export const rehomeLinearTask = async (
     externalProjectId: string | null; providerUserId: string | null },
 ): Promise<boolean> => {
   const route = linearIssueDestination(input.config, input.externalProjectId)
-  if (!route) return false // Leaving an import filter retains canonical history, never invents a new home.
   const task = await tx.task.findFirst({ where: { id: input.taskId, organizationId: input.organizationId },
     select: { projectId: true, boardId: true, assigneeAgentId: true } })
   if (!task?.projectId) throw new Error('LINEAR_TICKET_SCOPE_CHANGED')
-  if (task.projectId === route.projectId && task.boardId === route.boardId) return false
+  const home = await resolveTaskHomeBoard(tx, task)
+  const sameHome = route && task.projectId === route.projectId && home?.id === route.boardId
+  if (sameHome && !route.archived) {
+    // Null already means the default board. Make the source pin explicit without ending unchanged work.
+    if (task.boardId === null) await tx.task.update({ where: { id: input.taskId }, data: { boardId: route.boardId } })
+    return false
+  }
   if (await hasUnsettledTicketPublications(tx, { organizationId: input.organizationId, taskIds: [input.taskId] })) {
     throw new Error('LINEAR_PUBLICATION_PENDING')
+  }
+  const authorship = sourceEventAuthorship(input.sourceId)
+  if (!route || sameHome && route.archived) {
+    // Excluded/inactive provider routes retain canonical history; their old local worker has no live grant.
+    await applyTicketWorkLeftBoard(tx, { taskId: input.taskId, by: authorship.by })
+    await tx.task.update({ where: { id: input.taskId }, data: {
+      assigneeAgentId: null, assigneeUserId: input.providerUserId } })
+    await tx.taskExternalLink.update({ where: { taskId: input.taskId }, data: { localAgentAssignment: false } })
+    return false
   }
   const target = await tx.board.findFirst({ where: { id: route.boardId, projectId: route.projectId,
     organizationId: input.organizationId, managedSourceId: input.sourceId, archivedAt: null },
@@ -31,7 +46,6 @@ export const rehomeLinearTask = async (
   if (!target || !teamId || await projectOwningTeamId(tx, target.projectId) !== teamId) {
     throw new Error('LINEAR_DESTINATION_CHANGED')
   }
-  const authorship = sourceEventAuthorship(input.sourceId)
   await detachForBoardMove(tx, { taskId: input.taskId, projectId: task.projectId,
     scope: { organizationId: input.organizationId, projectId: task.projectId }, authorship })
   await applyTicketWorkLeftBoard(tx, { taskId: input.taskId, by: authorship.by })
