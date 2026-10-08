@@ -149,8 +149,10 @@ Nessie customer price is Twilio's monthly number cost plus **EUR 3 per number**;
 individual SMS charges are Twilio's corresponding cost **multiplied by 1.15**.
 The fixed EUR 3 does not apply to messages, and the 15% does not apply to rental.
 Provider cost and markup stay on the server; the browser receives final quotes.
-Sample quotes use illustrative EUR costs of 2.50/month and 0.04/segment, yielding
-5.50/month and 0.046/segment. They are not authenticated Twilio prices.
+Final sample quotes vary by country: GB 5.50/month and 0.046/domestic outbound
+segment, CZ 8.50 and 0.069, DE 7.50 and 0.092, all EUR. These are illustrative
+customer prices, not authenticated Twilio prices. The UK fixture's internal
+sample provider costs are 2.50/month and 0.04/segment.
 This UI change contains only the notice and sample quote; tariff administration
 and collection of recurring payments are deferred. The production handoff must
 preserve the agreed formula and explicitly convert non-EUR provider costs using
@@ -171,5 +173,9 @@ this provider cost. No authenticated lookup has been executed in this UI review.
 Messaging usage has its own authenticated
 `GET /v1/Messaging/Countries/{IsoCountry}` resource with inbound rates and
 outbound rates by carrier/type. A number's monthly price does not include SMS.
+The displayed domestic example is not an international flat rate. Production
+quotes must use the destination's actual pricing and number type, plus the
+private commercial rule. Only SMS-capable mobile-number inventory is offered;
+an absent mobile quote or stock never falls back to local/landline inventory.
 Sources: [phone-number pricing](https://www.twilio.com/docs/phone-numbers/pricing)
 and [messaging pricing](https://www.twilio.com/docs/messaging/api/pricing).

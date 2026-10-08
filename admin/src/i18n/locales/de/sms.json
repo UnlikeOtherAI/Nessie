@@ -141,7 +141,7 @@
   "numberName": "Name der Nummer",
   "nameExample": "Zum Beispiel Vertrieb oder Support",
   "description": "Beschreibung",
-  "pricing": "Beispielmiete: {{currency}} {{price}} pro Monat. Beispielversand: {{currency}} {{segment}} pro Segment. Steuern und Netzbetreibergebühren können hinzukommen.",
+  "pricing": "Monatlicher Beispielpreis: {{price}} {{currency}} pro Nummer. Beispielpreis für ausgehende Inlands-SMS: {{segment}} {{currency}} / Segment. SMS-Preise variieren nach Ziel. Steuern und Netzbetreibergebühren können hinzukommen.",
   "purchaseConsent": "Ich verstehe die laufende Miete und die Nachrichtenkosten. Diese Demo berechnet nichts.",
   "addSampleNumber": "Beispielnummer hinzufügen",
   "applicationTitle": "Mobilnummer: {{country}}",

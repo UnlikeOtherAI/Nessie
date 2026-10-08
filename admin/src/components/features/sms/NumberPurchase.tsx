@@ -47,7 +47,8 @@ export const NumberPurchase = ({ application, onBack, active = true }: {
         onChange={(event) => setDescription(event.target.value)} /></FormField>
       <p className="font-medium">{t('individualNumberCharge')}</p>
       <p>{t('pricing', { price: inventory.data && priceFormat.format(inventory.data.monthlyPrice),
-        currency: inventory.data?.currency, segment: inventory.data && priceFormat.format(inventory.data.segmentPrice) })}</p>
+        currency: inventory.data?.currency,
+        segment: inventory.data && priceFormat.format(inventory.data.segmentPrice) })}</p>
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={accepted}
         onChange={(event) => setAccepted(event.target.checked)} />{t('purchaseConsent')}</label>
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />

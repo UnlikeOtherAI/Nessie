@@ -141,7 +141,7 @@
   "numberName": "Nombre del número",
   "nameExample": "Por ejemplo, Ventas o Soporte",
   "description": "Descripción",
-  "pricing": "Alquiler de ejemplo: {{currency}} {{price}} / mes. Precio de envío de ejemplo: {{currency}} {{segment}} / segmento. Pueden aplicarse impuestos y cargos del operador.",
+  "pricing": "Precio mensual de ejemplo: {{price}} {{currency}} por número. SMS nacional saliente de ejemplo: {{segment}} {{currency}} / segmento. Las tarifas SMS varían según el destino. Pueden aplicarse impuestos y cargos del operador.",
   "purchaseConsent": "Entiendo el alquiler recurrente y los cargos por mensaje. Esta demo no cobra nada.",
   "addSampleNumber": "Añadir número de ejemplo",
   "applicationTitle": "Número móvil de {{country}}",

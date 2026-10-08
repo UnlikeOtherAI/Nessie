@@ -141,7 +141,7 @@
   "numberName": "Number name",
   "nameExample": "For example, Sales or Support",
   "description": "Description",
-  "pricing": "Sample rental: {{currency}} {{price}} / month. Sample outbound price: {{currency}} {{segment}} / segment. Taxes and carrier fees may apply.",
+  "pricing": "Sample monthly price: {{currency}} {{price}} per number. Sample domestic outbound SMS: {{currency}} {{segment}} / segment. SMS rates vary by destination. Taxes and carrier fees may apply.",
   "purchaseConsent": "I understand the recurring rental and per-message charges. This demo does not charge anything.",
   "addSampleNumber": "Add sample number",
   "applicationTitle": "{{country}} mobile number",
