@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Prisma, type PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import type { ContainerDescription } from '@nessie/board-sources'
 import type { LinearBoardConfig } from '@nessie/schemas'
 import { managedFixture } from './linear-route-lifecycle-fixture.js'
@@ -33,7 +33,8 @@ dbTest('polling refreshes exact states idempotently without rewinding history or
   assert.equal(after[1]!.id, before.find(column => column.name === 'Todo')!.id)
   assert.deepEqual(after.map(column => [column.name, column.sourceStateRetired]),
     [['Ready', false], ['Ready', false], ['Canceled', true]])
-  assert.deepEqual((await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).checkpoint, checkpoint)
+  const refreshed = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
+  assert.deepEqual(refreshed.checkpoint, checkpoint)
   assert.equal((await s.prisma.agentTicketWork.findUniqueOrThrow({ where: { id: s.work.id } })).status, 'active')
 
   const ownerBoard = await s.prisma.board.create({ data: { organizationId: s.org.id,
