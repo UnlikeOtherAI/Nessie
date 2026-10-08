@@ -53,63 +53,64 @@ runDatabaseTest('first-use create_goal, answer and completion settle in the real
     && message.content?.includes('"state":"complete"'))), 'completed owner receipt survives terminal capture')
 })
 
-runDatabaseTest('Goal completion requires every criterion and resolved input and approval in the real runner', async t => {
-  const h = await useHarness()
-  const room = await h.seedRoom(t)
-  const started = await h.startRun(room, ORIGINAL)
-  const evidence = ['answer', 'comparison'].map(criterionId => ({ criterionId, result: 'satisfied',
-    evidence: { kind: 'answer', messageId: '' } }))
-  const dependencyId = randomUUID()
-  const spec = { ...SPEC, criteria: [...SPEC.criteria,
-    { id: 'comparison', requirement: 'Compare the two eclipse types.', required: true }] }
-  h.script([
-    catalogTurn('Loading Goal controls.', randomUUID(), { action: 'load', operationIds: ['create_goal', 'update_goal'] }),
-    call('create_goal', { spec }),
-    call('update_goal', { action: 'complete', revision: 1, answer: ANSWER }),
-    call('update_goal', { action: 'complete', revision: 1, evidence: [evidence[0]!] }),
-    call('update_goal', { action: 'complete', revision: 1, evidence }),
-    call('update_goal', { action: 'complete', revision: 1, evidence }),
-    call('update_goal', { action: 'complete', revision: 1, evidence }),
-  ], async (_body, index) => {
-    if (index >= 4) {
-      const receipt = await h.prisma.toolCall.findFirstOrThrow({ where: { runId: started.runId,
-        toolName: 'update_goal' }, orderBy: { startedAt: 'desc' } })
-      if (index === 4) assert.match(receipt.outputPreview ?? '', /comparison/)
-      else if (index < 7) assert.match(receipt.outputPreview ?? '', /remains unresolved/)
-      else assert.fail(`Final completion did not settle: ${receipt.outputPreview}`)
-    }
-    if (index === 3) {
-      const answer = await h.prisma.message.findFirstOrThrow({ where: { threadId: room.threadId,
-        role: 'assistant', content: ANSWER, metadata: { path: ['runId'], equals: started.runId } } })
-      for (const row of evidence) row.evidence.messageId = answer.id
-    }
-    if (index === 4) await h.prisma.run.create({ data: { id: dependencyId, agentId: room.agentId,
-      threadId: room.threadId, goalBudgetRootRunId: started.runId, status: 'waiting_input' } })
-    if (index === 5 || index === 6) {
-      const root = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
-      assert(root.goalOwnerId)
-      assert.notEqual((await getGoal(h.prisma, started.payload.actorContext,
-        { kind: 'outcome_job', id: root.goalOwnerId })).state, 'complete',
-      'an unresolved durable dependency cannot be reported complete')
-      await h.prisma.run.update({ where: { id: dependencyId }, data: {
-        status: index === 5 ? 'waiting_approval' : 'completed' } })
-    }
+for (const waitingStatus of ['waiting_input', 'waiting_approval'] as const) {
+  runDatabaseTest(`Goal completion requires every criterion and resolved ${waitingStatus} in the real runner`, async t => {
+    const h = await useHarness()
+    const room = await h.seedRoom(t)
+    const started = await h.startRun(room, ORIGINAL)
+    const evidence = ['answer', 'comparison'].map(criterionId => ({ criterionId, result: 'satisfied',
+      evidence: { kind: 'answer', messageId: '' } }))
+    const dependencyId = randomUUID()
+    const spec = { ...SPEC, criteria: [...SPEC.criteria,
+      { id: 'comparison', requirement: 'Compare the two eclipse types.', required: true }] }
+    h.script([
+      catalogTurn('Loading Goal controls.', randomUUID(), { action: 'load', operationIds: ['create_goal', 'update_goal'] }),
+      call('create_goal', { spec }),
+      call('update_goal', { action: 'complete', revision: 1, answer: ANSWER }),
+      call('update_goal', { action: 'complete', revision: 1, evidence: [evidence[0]!] }),
+      call('update_goal', { action: 'complete', revision: 1, evidence }),
+      call('update_goal', { action: 'complete', revision: 1, evidence }),
+    ], async (_body, index) => {
+      if (index >= 4) {
+        const receipt = await h.prisma.toolCall.findFirstOrThrow({ where: { runId: started.runId,
+          toolName: 'update_goal' }, orderBy: { startedAt: 'desc' } })
+        if (index === 4) assert.match(receipt.outputPreview ?? '', /comparison/)
+        else if (index < 6) assert.match(receipt.outputPreview ?? '', /remains unresolved/)
+        else assert.fail(`Final completion did not settle: ${receipt.outputPreview}`)
+      }
+      if (index === 3) {
+        const answer = await h.prisma.message.findFirstOrThrow({ where: { threadId: room.threadId,
+          role: 'assistant', content: ANSWER, metadata: { path: ['runId'], equals: started.runId } } })
+        for (const row of evidence) row.evidence.messageId = answer.id
+      }
+      if (index === 4) await h.prisma.run.create({ data: { id: dependencyId, agentId: room.agentId,
+        threadId: room.threadId, goalBudgetRootRunId: started.runId, status: waitingStatus } })
+      if (index === 5) {
+        const root = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+        assert(root.goalOwnerId)
+        assert.notEqual((await getGoal(h.prisma, started.payload.actorContext,
+          { kind: 'outcome_job', id: root.goalOwnerId })).state, 'complete',
+        'an unresolved durable dependency cannot be reported complete')
+        await h.prisma.run.update({ where: { id: dependencyId }, data: {
+          status: 'completed' } })
+      }
+    })
+    await h.pipeline.enqueueRun(started.payload)
+    await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+    const root = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+    assert(root.goalOwnerId)
+    const goal = await getGoal(h.prisma, started.payload.actorContext,
+      { kind: 'outcome_job', id: root.goalOwnerId })
+    assert.equal(goal.state, 'complete')
+    const calls = await h.prisma.toolCall.findMany({ where: { runId: root.id, toolName: 'update_goal' },
+      orderBy: { startedAt: 'asc' } })
+    assert.equal(calls.length, 4)
+    assert.match(calls[1]!.outputPreview ?? '', /comparison/)
+    assert.match(calls[2]!.outputPreview ?? '', /remains unresolved/)
+    assert.equal(calls[3]!.success, true)
+    assert.equal(h.inferenceRequests.length, 6, 'completion makes no additional review or summary request')
   })
-  await h.pipeline.enqueueRun(started.payload)
-  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
-  const root = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
-  assert(root.goalOwnerId)
-  const goal = await getGoal(h.prisma, started.payload.actorContext,
-    { kind: 'outcome_job', id: root.goalOwnerId })
-  assert.equal(goal.state, 'complete')
-  const calls = await h.prisma.toolCall.findMany({ where: { runId: root.id, toolName: 'update_goal' },
-    orderBy: { startedAt: 'asc' } })
-  assert.equal(calls.length, 5)
-  assert.match(calls[1]!.outputPreview ?? '', /comparison/)
-  for (const refusal of calls.slice(2, 4)) assert.match(refusal.outputPreview ?? '', /remains unresolved/)
-  assert.equal(calls[4]!.success, true)
-  assert.equal(h.inferenceRequests.length, 7, 'completion makes no additional review or summary request')
-})
+}
 
 runDatabaseTest('human Goal Pause and Resume finish the same protected assignment without renewing allowance', async t => {
   const h = await useHarness()
