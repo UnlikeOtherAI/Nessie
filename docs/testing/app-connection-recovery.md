@@ -54,3 +54,14 @@ Durable, content-free fixture evidence is on Minis outside the worktree at
   `screenshots-final/phone-oauth-return.png`: callback page.
 - `api-final.log`: `test:app-recovery` through Turbo, 45 passed, zero skipped.
 - `mcp-final.log`: MCP management tests through Turbo, 528 passed, zero skipped.
+
+At source `02125ab9fcb1cee6cd4563ee4d491224faaa85d8`, the final Minis
+`static-final-rerun.log` records 40/40 Turbo typecheck tasks passed and
+`lint-final.log` records 40/40 Turbo lint tasks passed with zero warnings.
+`translation.log` records the seven-locale translation lint pass. The final
+headless card and callback runs above passed at desktop and phone widths; the
+four screenshot paths above are the visual evidence. These are fixture and
+source gates. Live Data Parrot OAuth code exchange completed, but its MCP
+probe did not establish a ready connection because the provider requested
+HubSpot account setup. No Data Parrot tool read or provider-side transaction
+repair is claimed.
