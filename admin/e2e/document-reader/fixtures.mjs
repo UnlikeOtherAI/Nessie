@@ -13,6 +13,7 @@ export const otherPageId = '00000000-0000-4000-8000-000000000097'
 export const agentSpaceId = '00000000-0000-4000-8000-000000000098'
 export const agentPageId = '00000000-0000-4000-8000-000000000099'
 export const agentId = '00000000-0000-4000-8000-000000000100'
+export const htmlId = '00000000-0000-4000-8000-000000000101'
 export const projectId = ids.project
 const stamp = '2026-10-08T12:00:00.000Z'
 export const markdown = `# Laundry options
@@ -49,6 +50,10 @@ const pages = [
   page(reportId, 'In-house vs outsourced hotel laundry', 'document', nestedId,
     { deepWaterReport: { runId: reportId, reportFileId: reportId } }),
   page(plainId, 'Markdown notes', 'document', nestedId),
+  { ...page(htmlId, 'Rich text notes', 'document', nestedId), latestVersion: {
+    id: htmlId, body: '<h2>Rich text section</h2><p><strong>Legacy</strong> document.</p>',
+    createdAt: stamp, authorType: 'user',
+  } },
 ]
 const otherPage = { ...page(otherPageId, 'Other space notes', 'document', null), spaceId: otherSpaceId }
 const agentPage = { ...page(agentPageId, 'Agent notes', 'document', null), spaceId: agentSpaceId }
@@ -86,7 +91,7 @@ export const installDocumentFixtures = async (context) => {
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
     if (path === '/api/knowledge-base/root') return json({
-      myDocuments: space, projects: [], shared: [], agentHomes: [],
+      myDocuments: space, projects: [], shared: [otherSpace], agentHomes: [agentSpace],
       agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
     })
     if (path === '/api/knowledge-base/spaces') {

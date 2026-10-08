@@ -5,7 +5,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import {
-  agentId, agentPageId, folderId, installDocumentFixtures, nestedId,
+  agentId, agentPageId, folderId, htmlId, installDocumentFixtures, markdown, nestedId,
   otherPageId, otherSpaceId, plainId, projectId, reportId, spaceId,
 } from './fixtures.mjs'
 
@@ -17,7 +17,7 @@ try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const context = await browser.newContext({ hasTouch: width < 1024, viewport: { width, height: 900 } })
     const fixture = await installDocumentFixtures(context)
     const page = await context.newPage()
     const errors = []
@@ -66,6 +66,12 @@ try {
       await current.getByRole('cell', { name: 'Equipment room' }).waitFor()
       assert.equal(await current.getByTestId('research-report-reader').count(), 0)
       await page.screenshot({ path: resolve(artifacts, `markdown-${width}.png`), fullPage: true })
+      await current.getByRole('button', { name: 'Edit', exact: true }).click()
+      assert.equal(await current.getByRole('textbox', { name: 'Markdown source' }).inputValue(), markdown)
+      await current.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await page.goto(`${ADMIN_URL}${path}/${htmlId}?view=tree`)
+      await current.getByRole('heading', { name: 'Rich text section' }).waitFor()
+      assert.equal(await current.getByTestId('research-report-reader').count(), 0)
       await page.goto(`${ADMIN_URL}${base}?pageId=${reportId}&view=tree`)
       await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
       await page.waitForURL(`**${path}/${reportId}?*`)
@@ -87,14 +93,20 @@ try {
       const otherPath = `/knowledge-base/spaces/${otherSpaceId}/items/${otherPageId}`
       await page.goto(`${ADMIN_URL}${base}/items/${folderId}/${nestedId}/${reportId}`)
       await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
-      await page.goto(`${ADMIN_URL}${otherPath}`)
-      await current.getByRole('heading', { name: 'Other space notes', exact: true }).waitFor()
+      if (width >= 1024) {
+        await current.locator(`[data-finder-row="${otherSpaceId}"]`).first().click()
+        await current.locator(`[data-finder-row="${otherPageId}"]`).first().click()
+        await page.waitForURL(`**${otherPath}`)
+      } else await page.goto(`${ADMIN_URL}${otherPath}`)
+      await current.getByRole('heading', { level: 1, name: 'Other space notes', exact: true }).waitFor()
       await current.getByRole('heading', { name: 'Key takeaways' }).waitFor()
       assert.equal(await current.getByTestId('research-report-reader').count(), 0)
       await page.reload({ waitUntil: 'domcontentloaded' })
-      await current.getByRole('heading', { name: 'Other space notes', exact: true }).waitFor()
+      await current.getByRole('heading', { level: 1, name: 'Other space notes', exact: true }).waitFor()
       assert.equal(new URL(page.url()).pathname, otherPath)
       assert.deepEqual(errors, [])
+      assert.deepEqual(consoleErrors, [])
+      assert.deepEqual(fixture.unhandled, [])
       console.log(`Document reader ${width}px passed: hierarchy, folder/document reload, Back/Forward, close then Back, Markdown, citations, legacy links.`)
     } catch (error) {
       await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), fullPage: true })
