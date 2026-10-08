@@ -38,6 +38,7 @@ import { registerTaskLabelRoutes } from './routes/task-labels.js'
 import { registerTaskTypeRoutes } from './routes/task-types.js'
 import { registerBoardSourceConnectionRoutes } from './routes/board-sources/connections.js'
 import { registerBoardSourceRoutes } from './routes/board-sources/sources.js'
+import { registerLinearBoardRoutes } from './routes/board-sources/linear-boards.js'
 import { registerBoardSourceWebhookRoutes } from './routes/board-sources/webhooks.js'
 import { registerCallRoutes } from './routes/calls.js'
 import { registerCapabilityRoutes } from './routes/capabilities.js'
@@ -286,6 +287,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerTaskAttachmentRoutes(app, deps)
   registerBoardSourceConnectionRoutes(app, deps)
   registerBoardSourceRoutes(app, deps)
+  registerLinearBoardRoutes(app, deps)
   registerBoardSourceWebhookRoutes(app, deps)
   registerIterationRoutes(app, deps)
   registerTeamRoutes(app, deps)
