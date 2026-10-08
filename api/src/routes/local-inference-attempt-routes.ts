@@ -137,6 +137,13 @@ export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: 
         select: { dispatchFence: true, id: true },
       })
       if (!attempt || attempt.dispatchFence !== body.frame.dispatchFence) return 'fenced' as const
+      // A lost acknowledgement may replay a committed frame while the window
+      // is full. Exact replay consumes no credit; changed bytes remain fenced.
+      const existing = await tx.localInferenceFrame.findFirst({
+        where: { attemptId: attempt.id, dispatchFence: attempt.dispatchFence, sequence: body.frame.sequence },
+        select: { digest: true },
+      })
+      if (existing) return existing.digest === digest ? 'duplicate' as const : 'fenced' as const
       const frames = await tx.localInferenceFrame.findMany({
         where: { acknowledgedAt: null, attemptId: attempt.id, dispatchFence: attempt.dispatchFence },
         select: { encryptedData: true }, take: 9,
