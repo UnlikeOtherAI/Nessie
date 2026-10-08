@@ -9,6 +9,7 @@ import {
   BoardSourceStateMappingsSchema,
   type BoardSourceWriteMode,
   parseProjectId,
+  parseLinearBoardConfig,
   parseUserId,
 } from '@nessie/schemas'
 
@@ -67,7 +68,9 @@ const pollingMinutes = (provider: BoardSourceProvider): number | null => {
   return intervalMs === null ? null : Math.round(intervalMs / 60_000)
 }
 
-export const mapBoardSource = (source: SourceRow): BoardSourceRecord => ({
+type SourceRecordRow = Omit<SourceRow, 'connection'> & { connection: {
+  ownerUserId: string; externalTenantId: string | null; owner?: { displayName: string | null } | null } }
+export const mapBoardSource = (source: SourceRecordRow): BoardSourceRecord => ({
   id: source.id,
   boardId: source.boardId,
   projectId: parseProjectId(source.projectId),
@@ -93,6 +96,7 @@ export const mapBoardSource = (source: SourceRow): BoardSourceRecord => ({
   connectionOwnerDisplayName: source.connection.owner?.displayName ?? null,
   itemCount: source._count.links,
   stateMapping: parseStateMapping(source.stateMapping),
+  ...(parseLinearBoardConfig(source.linearBoardConfig) ? { managedBoards: true } : {}),
 })
 
 export const listBoardSources = async (

@@ -226,6 +226,7 @@ export const BoardSourceRecordSchema = z.object({
   // is far cheaper than one detail fetch per source.
   stateMapping: BoardSourceStateMappingsSchema,
   linearBoardConfig: LinearBoardConfigSchema.nullable().optional(),
+  managedBoards: z.boolean().optional(),
 })
 export type BoardSourceRecord = z.infer<typeof BoardSourceRecordSchema>
 
