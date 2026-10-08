@@ -10,6 +10,7 @@ export const SmsFinalQuoteSchema = z.object({
   expiresAt: Timestamp, organizationId: Id, country: Country, numberType: z.literal('mobile'),
   direction: z.enum(['monthly', 'inbound', 'outbound']),
   carrier: z.string().nullable(), mcc: z.string().nullable(), mnc: z.string().nullable(),
+  rateBasis: z.enum(['monthly_mobile', 'inbound_mobile', 'maximum_mobile_carrier']).optional(),
 }).strict()
 export type SmsFinalQuote = z.infer<typeof SmsFinalQuoteSchema>
 
