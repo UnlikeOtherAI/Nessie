@@ -105,6 +105,12 @@ export const moveManagedLinearTask = async (
         || !await authorizeManagedTaskMove(prisma, tx, actorInput, prepared)) {
         throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
       }
+      const display = await tx.board.findUnique({ where: { id: target.board.id },
+        select: { projectId: true, managedSourceId: true, archivedAt: true } })
+      if (!display || display.projectId !== actorInput.displayProjectId
+        || display.managedSourceId !== source.id || display.archivedAt) {
+        throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+      }
       if (!prepared) await readLinearSourceAuthority(prisma, source.id)
       const connection = await tx.boardSourceConnection.findUnique({ where: { id: context.connectionId },
         include: { credential: true } })
