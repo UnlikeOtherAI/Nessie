@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { Select } from './FormControls'
+import { Select } from '../../components/shared/FormControls'
 import {
   ADMIN_NAV,
   getAdminNavHome,
@@ -11,8 +11,8 @@ import {
   isAdminNavItemVisible,
   type AdminNavGroup,
   type AdminNavViewer,
-} from '../../layouts/admin-shell/admin-nav-items'
-import { useAdminNavViewer } from '../../layouts/admin-shell/admin-menu/useAdminNavViewer'
+} from './admin-nav-items'
+import { useAdminNavViewer } from './admin-menu/useAdminNavViewer'
 
 /** Keeps personal and organisation versions of one control set explicit. */
 export const AdminScopeSwitch = ({ pathname, pageTabs }: {

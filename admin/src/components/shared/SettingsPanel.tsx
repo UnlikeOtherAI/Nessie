@@ -3,8 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { PageFooter } from './PageBody'
 import { ScreenHeader } from './ScreenHeader'
 import type { PageHeaderAction } from './ResponsivePageHeader'
-import { ADMIN_NAV, isAdminNavItemActive } from '../../layouts/admin-shell/admin-nav-items'
-import { AdminSectionLinks } from './AdminSectionLinks'
+import { useAdminContentFrame } from './AdminContentFrame'
 
 /**
  * A settings page that is one tab of a larger screen. The host owns the
@@ -70,10 +69,9 @@ export const SettingsPanel = ({
   title,
 }: SettingsPanelProps) => {
   const { pathname } = useLocation()
-  const isRegisteredAdminRoute = ADMIN_NAV.some((group) =>
-    group.items.some((item) => item.path === pathname))
-  const isAdminOwnedRoute = ADMIN_NAV.some((group) =>
-    group.items.some((item) => isAdminNavItemActive(item, pathname)))
+  const { isHome, owns, SectionLinks } = useAdminContentFrame()
+  const isRegisteredAdminRoute = isHome(pathname)
+  const isAdminOwnedRoute = owns(pathname)
   const back = host?.onBack ?? onBack
   const label = host?.onBack ? host.backLabel : backLabel
   return (
@@ -91,7 +89,7 @@ export const SettingsPanel = ({
       <div className={`admin-page-body min-h-0 flex-1 overflow-y-auto ${isAdminOwnedRoute ? 'admin-content-page-body px-0' : 'px-[var(--page-gutter)]'} py-5`}>
         <div className="settings-panel-content">
           {children}
-          {isRegisteredAdminRoute ? <AdminSectionLinks pathname={pathname} /> : null}
+          {isRegisteredAdminRoute ? <SectionLinks pathname={pathname} /> : null}
         </div>
       </div>
       {footer ? <PageFooter>{footer}</PageFooter> : null}

@@ -65,31 +65,38 @@ export const ColoursPanel = ({ onUpload }: { onUpload?: () => void }) => {
     try { await operations.remove.mutateAsync(deleting); setDeleting(null) }
     catch (failure) { setError(failure instanceof Error ? failure.message : t('appearance.custom.failed')); setDeleting(null) }
   }
-  const selectedOption = themes.find((option) => option.id === selectedTheme)
-  const selectedSwatches = selectedOption?.custom
+  const swatchesFor = (option: (typeof themes)[number] | undefined) => option?.custom
     ? (['rail', 'accent', 'tx'] as const).map((key) =>
-      customThemeColour(customThemeNavigation(selectedOption.custom!.manifest).colors[key]))
-    : selectedOption?.id === 'organization'
+      customThemeColour(customThemeNavigation(option.custom!.manifest).colors[key]))
+    : option?.id === 'organization'
       ? [organizationTheme?.tokens.rail, organizationTheme?.tokens.accent, organizationTheme?.tokens.tx]
-      : THEME_SWATCHES[selectedTheme as Exclude<BuiltInTheme, 'organization'>]
+      : option ? THEME_SWATCHES[option.id as Exclude<BuiltInTheme, 'organization'>] : []
+  // "Use default" leads: it is a choice like any other, drawn in the colours
+  // it currently resolves to, so following the team is seen rather than read.
+  const choices = [
+    { colors: swatchesFor(themes.find((option) => option.id === defaultTheme)),
+      label: t('appearance.custom.useDefault'), value: 'team-default' as const },
+    ...themes.map((option) => ({
+      colors: swatchesFor(option), label: label(option.id, option.custom), value: option.id,
+    })),
+  ]
+  const chosen = followsDefault ? 'team-default' : selectedTheme
 
   return <div className="grid gap-4">
     <SettingsGroup title={t('appearance.theme.group')}>
       <SettingsRow
         description={t('appearance.theme.chooseDescription')}
+        layout="stacked"
         title={t('appearance.theme.choose')}
       >
-        <div className="flex min-w-0 items-center gap-2">
-          <ThemePreview colors={selectedSwatches ?? []} />
-          <Select aria-label={t('appearance.theme.choose')} className="min-w-40"
-            onChange={(event) => setTheme(event.target.value === 'team-default'
-              ? 'team-default' : event.target.value as Theme)}
-            size="compact" value={followsDefault ? 'team-default' : selectedTheme}>
-            <option value="team-default">{t('appearance.custom.useDefault')}</option>
-            {themes.map((option) => <option key={option.id} value={option.id}>
-              {label(option.id, option.custom)}
-            </option>)}
-          </Select>
+        <div aria-label={t('appearance.theme.choose')} className="settings-theme-choices" role="radiogroup">
+          {choices.map((choice) => (
+            <button aria-checked={chosen === choice.value} className="settings-theme-choice"
+              key={choice.value} onClick={() => setTheme(choice.value)} role="radio" type="button">
+              <ThemePreview colors={choice.colors ?? []} />
+              <span className="settings-theme-choice-label">{choice.label}</span>
+            </button>
+          ))}
         </div>
       </SettingsRow>
       {onUpload ? <SettingsRow layout="compact-action" title={t('appearance.custom.upload')}>

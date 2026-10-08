@@ -9,6 +9,7 @@ import { LocalPersonRow } from '../../components/features/people/LocalPersonRow'
 import { TabBar } from '../../components/primitives/TabBar'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { QueryState } from '../../components/shared/QueryState'
+import { RowList } from '../../components/shared/RowList'
 import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { useAgents, usePausedPrivateAgentCount } from '../../facades/agents/queries'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
@@ -107,15 +108,13 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
         priority: 1,
         ...(add.allowed ? {} : { title: add.refusal }),
       }] : undefined}
-      eyebrow={t('adminPages.organisation')}
       host={host}
       title={t('adminPages.people')}
     >
-      <div className="grid w-full grid-cols-1 gap-6 py-4">
+      <div className="grid w-full grid-cols-1 gap-4">
         <TabBar
           ariaLabel={t('adminPages.memberStatus')}
           collapse="never"
-          fullWidth
           idPrefix={`local-members-${scope}`}
           items={[
             { compactLabel: t('adminPages.active'), label: t('adminPages.activeMembers'), value: 'active' },
@@ -133,7 +132,8 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
           query={roster.query}
         >
           {() => (
-            <div className="grid grid-cols-1 gap-2" data-testid="local-people">
+            <div data-testid="local-people">
+            <RowList label={t('adminPages.people')}>
               {roster.items.map((person) => (
                 <LocalPersonRow
                   canManage={permissions?.changeRole === true}
@@ -146,6 +146,7 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
                   token={token}
                 />
               ))}
+            </RowList>
             </div>
           )}
         </QueryState>

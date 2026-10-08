@@ -32,7 +32,7 @@ import { useApps } from '../../../facades/apps/hooks'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { appText } from '../../../i18n/apps'
 import { CATALOGUE_GRID_CLASS, useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
-import { AdminSectionLinks } from '../../shared/AdminSectionLinks'
+import { useAdminContentFrame } from '../../shared/AdminContentFrame'
 
 /**
  * Apps › All apps — every app in the catalogue, behind search, badged by who
@@ -60,6 +60,7 @@ type AppsCatalogueProps = {
 }
 
 export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
+  const { SectionLinks } = useAdminContentFrame()
   const [query, setQuery] = useState('')
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({})
   const [activeCategory, setActiveCategory] = useState<AppCategory | null>(null)
@@ -321,7 +322,7 @@ export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
               </EmptyState>
             </div>
           )}
-          <AdminSectionLinks pathname="/admin/apps" />
+          <SectionLinks pathname="/admin/apps" />
         </div>
       </div>
     </>

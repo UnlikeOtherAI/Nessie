@@ -19,8 +19,7 @@ import {
   type PageHeaderAction,
   type PageHeaderCustomAction,
 } from './ResponsivePageHeader'
-import { AdminScopeSwitch } from './AdminScopeSwitch'
-import { ADMIN_NAV, isAdminNavItemActive } from '../../layouts/admin-shell/admin-nav-items'
+import { useAdminContentFrame } from './AdminContentFrame'
 
 // The one header every screen renders (docs/navigation/overview.md §9, plan §4.9).
 //
@@ -125,11 +124,10 @@ export const ScreenHeader = ({
   // stay mounted under their own location, so several headers publish at
   // once and the shell reads the one for the live route.
   const pathname = location.pathname
-  const ownsAdminDestination = ADMIN_NAV.some((group) =>
-    group.items.some((item) => isAdminNavItemActive(item, pathname)),
-  )
+  const adminFrame = useAdminContentFrame()
+  const ownsAdminDestination = adminFrame.owns(pathname)
   const tabsContent = ownsAdminDestination && role === 'screen'
-    ? <AdminScopeSwitch pageTabs={tabs} pathname={pathname} />
+    ? <adminFrame.ScopeSwitch pageTabs={tabs} pathname={pathname} />
     : tabs
   useEffect(() => {
     if (role !== 'screen' || !active) return undefined

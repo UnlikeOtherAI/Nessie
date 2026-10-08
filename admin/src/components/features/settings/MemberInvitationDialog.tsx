@@ -180,7 +180,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
       open={open}
       title={t('members.invite.title')}
     >
-      <div className="space-y-4 p-4">
+      <div className="space-y-4">
         {/*
           Rule zero's in-context doorway: inviting people one at a time is
           exactly where "should they just join automatically?" occurs to

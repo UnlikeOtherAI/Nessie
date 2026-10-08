@@ -334,12 +334,12 @@ export const ResponsivePageHeader = ({
       ref={headerRef}
     >
       <div className={[
-        'flex min-h-[var(--page-header-height)] flex-shrink-0 items-center gap-[var(--page-header-gap)] px-[var(--page-gutter)]',
+        'page-header-row flex min-h-[var(--page-header-height)] flex-shrink-0 items-center gap-[var(--page-header-gap)] px-[var(--page-gutter)]',
         wrapTitle ? 'h-auto py-2' : 'h-[var(--page-header-height)]',
       ].join(' ')}>
         <div className="flex min-w-0 flex-1 items-center gap-[var(--page-header-gap)]">
           {leading || onBack ? (
-            <div className="flex flex-shrink-0 items-center gap-[var(--page-header-gap)]">
+            <div className="page-header-leading flex flex-shrink-0 items-center gap-[var(--page-header-gap)]">
               {leading}
               {onBack ? (
                 <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
@@ -349,7 +349,7 @@ export const ResponsivePageHeader = ({
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <div className={teamLeading ? 'sr-only' : titleAside ? 'min-w-0 flex-1 md:flex-none' : 'min-w-0 flex-1'}>
               {eyebrow ? (
-                <div className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--tx3)]">
+                <div className="page-header-eyebrow truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--tx3)]">
                   {eyebrow}
                 </div>
               ) : null}
@@ -429,7 +429,7 @@ export const ResponsivePageHeader = ({
       {titleAside ? (
         <div className="min-w-0 px-[var(--page-gutter)] pb-2 md:hidden">{titleAside}</div>
       ) : null}
-      {below ? <div className="min-w-0 px-[var(--page-gutter)] pb-2">{below}</div> : null}
+      {below ? <div className="page-header-below min-w-0 px-[var(--page-gutter)] pb-2">{below}</div> : null}
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
         <div

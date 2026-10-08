@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SkeletonBlock } from '../primitives/Skeleton'
+import { EmptyState } from './EmptyState'
 import { ExpandableTable } from './ExpandableTable'
 
 /**
@@ -295,7 +296,9 @@ export const DataTable = <T,>({
   )
 
   if (!loading && rows.length === 0 && empty) {
-    return <>{empty}</>
+    // A bare sentence gets the shared empty frame, so "no rows yet" looks the
+    // same under every table; a caller with its own composed state passes it.
+    return typeof empty === 'string' ? <EmptyState>{empty}</EmptyState> : <>{empty}</>
   }
 
   return (
