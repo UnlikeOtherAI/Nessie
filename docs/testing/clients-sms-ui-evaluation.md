@@ -343,6 +343,10 @@ remain mocked. Test number acquisition separately from messaging activation.
 | BUY-07 | Purchase succeeds but routing/registration fails | Number appears as owned with setup/action needed; resume remaining setup without another purchase |
 | BUY-08 | Configure name Sales, description, business attribution and assigned team; reload | Detail/list agree; number/country/legal ownership cannot be casually edited like a nickname; agent chosen later in team context |
 | BUY-09 | Inventory changes while user is away, or another admin acquires the selected number | Stale selection is handled on return/confirmation; no duplicate local inventory rows |
+| BUY-10 | Compare UK and Czech mobile quotes, then vary outbound destination, carrier and direction | Number rental follows the numbering country; SMS rates follow their actual destination/carrier/direction. A domestic example never becomes an international flat rate |
+| BUY-11 | Return a tiny nonzero SMS price, missing/null mobile price, or a price in another currency | Preserve the authoritative final amount and currency without rounding a paid segment to zero; unavailable mobile pricing blocks acquisition without substituting landline stock |
+| BUY-12 | Expire or replace the quote during the provider inventory/address checks | Recheck the accepted quote before claiming the purchase; require confirmation of changed terms, with zero purchase calls under the expired quote |
+| BUY-13 | Remove the UOA quotation capability; inspect customer responses, errors and rendered prices | Explicit quotation-unavailable state; applications and existing-number administration remain reachable. No provider cost, markup, local FX assumption or synthetic production quote is exposed |
 
 Number provisioning and configuration use
 [IncomingPhoneNumbers](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource).
@@ -484,6 +488,8 @@ conversation screen; combine with J01–J14 rather than testing a separate UI.
 | ACCESS-05 | Disconnect during each mutating operation and restore connection | Preserve confirmed data; reconcile ambiguous writes; never treat every retry as a fresh purchase/submission/send |
 | ACCESS-06 | Inject slow/loading/empty/404/409/429/5xx for lists and details | Distinct loading, no data, no matches, no access and error states; clear retry action without layout collapse |
 | ACCESS-07 | Open two orgs/teams in separate browser contexts | Drafts, request scope and event subscriptions remain independent; cached response from one cannot populate the other |
+| ACCESS-08 | As a current org admin, allocate to an active team the admin does not belong to; then delete or disable that team in UOA | Fresh UOA org-management authority and exact live target-team binding decide allocation. No team membership is silently granted; a stale local binding cannot authorize a deleted/disabled target |
+| ACCESS-09 | Leave a local admin role intact after UOA demotion; make the live hierarchy/role read unavailable | Bound organisations refuse stale authority and report retryable unavailability. Only an unbound installation uses its own local membership authority |
 
 UI permission fixtures are not a substitute for server access tests.
 
