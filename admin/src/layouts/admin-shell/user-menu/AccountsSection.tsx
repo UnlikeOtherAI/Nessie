@@ -9,14 +9,14 @@ import { useSignedInAccounts } from '../../../facades/auth/accounts'
 import { useAuthProviders } from '../../../facades/auth/hooks'
 import { useTeamSwitchNavigation } from '../../../facades/team/navigation'
 import { startAddAccount } from '../../../lib/external-auth'
-import { canAddSignedInAccount, otherSignedInAccounts } from '../../../lib/signed-in-accounts'
+import { ADD_ACCOUNT_LOGIN_PATH, canAddSignedInAccount, otherSignedInAccounts } from '../../../lib/signed-in-accounts'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../../providers/FocusModeProvider'
 import { useTheme } from '../../../providers/ThemeProvider'
 import { useToasts } from '../../../providers/ToastProvider'
 
 /** The sign-in screen, in the mode that adds an account beside the current one. */
-export const ADD_ACCOUNT_LOGIN_PATH = '/login?intent=add-account'
+export { ADD_ACCOUNT_LOGIN_PATH } from '../../../lib/signed-in-accounts'
 
 type AccountsSectionProps = {
   onClose: () => void

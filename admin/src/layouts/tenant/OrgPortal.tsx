@@ -51,6 +51,7 @@ export const OrgPortal = ({
 
   const signedIn = sessionState === 'authenticated' && Boolean(me)
   const [busyTeamId, setBusyTeamId] = useState<string | null>(null)
+  const [needsCanonicalSignIn, setNeedsCanonicalSignIn] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   /**
@@ -63,6 +64,7 @@ export const OrgPortal = ({
   const openTeam = async (team: Team) => {
     if (busyTeamId) return
     setError(null)
+    setNeedsCanonicalSignIn(false)
     setBusyTeamId(team.teamId)
     try {
       if (tenantTeamSwitchNeeded(me, { externalOrgId: team.organizationId, externalTeamId: team.teamId })) {
@@ -89,7 +91,12 @@ export const OrgPortal = ({
         window.location.assign(destination.href)
         return
       }
-      setError(t('tenantPortal.openFailed'))
+      if (destination.kind === 'none') {
+        setNeedsCanonicalSignIn(Boolean(signInOrigin))
+        setError(t('tenantPortal.signInToOpen'))
+      } else {
+        setError(t('tenantPortal.openFailed'))
+      }
     } catch (cause) {
       // Leave the portal up rather than a blank screen; the person can retry
       // or pick another team.
@@ -146,6 +153,7 @@ export const OrgPortal = ({
             </li>
           ))}
         </ul>
+        {needsCanonicalSignIn ? <TenantSignInButton signInOrigin={signInOrigin} returnToTenant={false} /> : null}
         {error ? <p className="max-w-sm text-center text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
         </div>
       )}

@@ -12,4 +12,3 @@ test('private ticket work withholds explicit conversation and memory reads befor
   assert.ok(!confined.has('web_search'))
   assert.ok(!confined.has('kb_page_read'))
 })
-
