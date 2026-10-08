@@ -113,7 +113,10 @@ export const deepWaterToolInputSchemas = {
     output_tier: { default: 'full', type: 'string', enum: ['full', 'summary'] },
   }, ['id', 'revision']),
   research_status: plainObject({ id: researchId }, ['id']),
-  research_report: plainObject({ id: researchId }, ['id']),
+  research_report: plainObject({
+    id: researchId,
+    kind: { type: 'string', enum: ['summary', 'final_report'] },
+  }, ['id']),
   research_cancel: plainObject({ id: researchId }, ['id']),
   research_list: plainObject({
     limit: { default: 20, type: 'integer', minimum: 1, maximum: 100 },
