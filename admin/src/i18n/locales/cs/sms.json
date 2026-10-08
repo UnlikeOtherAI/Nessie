@@ -144,6 +144,7 @@
   "applicationDetails": "Údaje žádosti",
   "dynamicRequirements": "Požadavky pro zemi čísla a typ firmy. Před pokračováním zkontrolujte předvyplněné údaje.",
   "selectDocument": "Vyberte stávající doklad",
+  "selectAnswer": "Vyberte odpověď",
   "addDocumentsInBusiness": "Chybějící doklady můžete přidat níže a poté je vybrat v žádosti.",
   "saveDraft": "Uložit koncept",
   "approvalBeforePurchase": "Než přidáte číslo, musí být tato žádost schválena.",

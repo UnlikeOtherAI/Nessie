@@ -11,8 +11,10 @@ export const BusinessSchema = z.object({
 })
 export type SmsBusiness = z.infer<typeof BusinessSchema>
 export const RequirementSchema = z.object({
-  key: z.string(), label: z.string(), required: z.boolean(), type: z.enum(['text', 'email', 'document']),
+  key: z.string(), label: z.string(), required: z.boolean(), type: z.enum(['text', 'email', 'document', 'select']),
   hint: z.string(), alternatives: z.array(z.string()),
+  options: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+  when: z.object({ key: z.string(), equals: z.string() }).optional(),
 })
 export const EligibilitySchema = z.object({
   country: z.string(), name: z.string(), state: z.enum([

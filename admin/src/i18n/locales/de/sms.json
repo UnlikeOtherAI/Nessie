@@ -144,6 +144,7 @@
   "applicationDetails": "Antragsangaben",
   "dynamicRequirements": "Anforderungen für das Nummernland und den Unternehmenstyp. Prüfen Sie die vorausgefüllten Angaben.",
   "selectDocument": "Vorhandenen Nachweis auswählen",
+  "selectAnswer": "Antwort auswählen",
   "addDocumentsInBusiness": "Fehlende Nachweise können Sie unten hinzufügen und anschließend im Antrag auswählen.",
   "saveDraft": "Entwurf speichern",
   "approvalBeforePurchase": "Dieser Antrag muss genehmigt sein, bevor eine Nummer hinzugefügt werden kann.",

@@ -8,9 +8,12 @@ const requireRevision = (row, body) => {
   if (row.revision !== body.revision) throw error('This record changed. Refresh before saving again.', 409)
 }
 const validateApplication = (application, business) => {
-  const issues = application.requirements.filter((requirement) => requirement.required && (requirement.type === 'document'
+  const issues = application.requirements.filter((requirement) => (!requirement.when
+    || application.fields[requirement.when.key] === requirement.when.equals) && requirement.required && (requirement.type === 'document'
     ? !business.documents.some((document) => document.kind === requirement.key && document.status === 'ready'
-      && application.documentIds.includes(document.id)) : !application.fields[requirement.key]?.trim()))
+      && application.documentIds.includes(document.id)) : requirement.type === 'select'
+      ? !requirement.options.some((option) => option.value === application.fields[requirement.key])
+      : !application.fields[requirement.key]?.trim()))
   if (issues.length) throw error('Complete: ' + issues.map((row) => row.label).join(', '))
 }
 

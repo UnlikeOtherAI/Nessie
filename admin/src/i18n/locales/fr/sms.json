@@ -144,6 +144,7 @@
   "applicationDetails": "Informations de la demande",
   "dynamicRequirements": "Exigences pour le pays du numéro et le type d’entreprise. Vérifiez les informations préremplies.",
   "selectDocument": "Choisir un justificatif existant",
+  "selectAnswer": "Choisir une réponse",
   "addDocumentsInBusiness": "Ajoutez ci-dessous les justificatifs manquants, puis sélectionnez-les dans cette demande.",
   "saveDraft": "Enregistrer le brouillon",
   "approvalBeforePurchase": "Cette demande doit être approuvée avant d’ajouter un numéro.",
