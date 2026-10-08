@@ -103,6 +103,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
     name: 'Unrelated board', position: 1 } })
   const boardRead = await runTicketBoardReadTool(context, {})
   assert.ok(!boardRead.outputPreview.includes(otherBoard.id))
+  await prisma.projectMember.create({ data: { projectId: s.projectId, userId: s.outsiderId } })
   context.consumedSources?.add({ scopeType: 'agent', scopeId: s.agentId })
   await assert.rejects(runTicketCommentAddTool(context, { ticketId: task.id, body: 'Private process text' }))
   assert.equal(await prisma.taskComment.count({ where: { taskId: task.id } }), 0)
