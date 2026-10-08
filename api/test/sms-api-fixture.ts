@@ -144,12 +144,12 @@ if (process.argv.includes('--serve')) {
         acquisition_authorized: paid, checkout_url: paid ? null : 'https://checkout.stripe.com/c/pay/cs_test_synthetic',
         paymentQuote: quote }
     } })
-    fixture.app.post('/__sms_fixture/paid', async (request, reply) => {
+    fixture.app.post('/api/__sms_fixture/paid', async (request, reply) => {
       if (request.headers.authorization !== `Bearer ${fixture.ownerToken}`) return reply.code(403).send()
       paid = true
       return { paid }
     })
-    fixture.app.get('/__sms_fixture/evidence', async (request, reply) => {
+    fixture.app.get('/api/__sms_fixture/evidence', async (request, reply) => {
       if (request.headers.authorization !== `Bearer ${fixture.ownerToken}`) return reply.code(403).send()
       return { purchases: fixture.transport.requests.filter((row) => row.method === 'POST'
         && row.path.endsWith('/IncomingPhoneNumbers.json')).length, payments: payments.size }

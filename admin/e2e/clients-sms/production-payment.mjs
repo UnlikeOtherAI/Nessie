@@ -22,7 +22,7 @@ context.on('request', (request) => {
   if (!['localhost', '127.0.0.1'].includes(new URL(request.url()).hostname)) externalRequests.push(request.url())
 })
 const headers = { authorization: 'Bearer ' + metadata.ownerToken }
-const evidence = async () => (await fetch(origin + '/__sms_fixture/evidence', { headers })).json()
+const evidence = async () => (await fetch(origin + '/api/__sms_fixture/evidence', { headers })).json()
 let completed = false
 try {
   await page.goto(origin + '/admin/phone-numbers/new?country=GB&application=' + metadata.applicationId
@@ -40,7 +40,7 @@ try {
   await dialog.getByRole('button', { name: 'Open secure payment', exact: true }).waitFor()
   await page.screenshot({ path: join(artifacts, 'actual-payment-before-purchase.png'), fullPage: true })
   assert.deepEqual(await evidence(), { purchases: 0, payments: 1 })
-  assert.equal((await fetch(origin + '/__sms_fixture/paid', { method: 'POST', headers })).status, 200)
+  assert.equal((await fetch(origin + '/api/__sms_fixture/paid', { method: 'POST', headers })).status, 200)
   await dialog.getByRole('button', { name: /already paid/i }).click()
   await dialog.getByRole('button', { name: 'Continue setup', exact: true }).click()
   await page.getByRole('heading', { name: 'Paid browser support', exact: true }).waitFor()
