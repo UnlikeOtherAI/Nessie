@@ -723,3 +723,7 @@ creation, saved contact email, submission through the provider adapter, reload,
 and selected-team agent assignment. A separate member session must remain
 read-only and unable to read organisation evidence. These are runnable cases;
 only the review record's explicit passes establish their execution status.
+
+After an isolated recovery-control change, `test:e2e:clients-sms --recovery-only`
+runs just the durable interrupted-submission and routing-resume browser cases.
+Its result is one focused group and must not be reported as the full suite.

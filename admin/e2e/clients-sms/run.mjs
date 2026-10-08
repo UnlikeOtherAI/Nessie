@@ -77,6 +77,7 @@ const chooseTab = async (label, name) => {
   }
 }
 try {
+  if (!process.argv.includes('--recovery-only')) {
   await verifyRegionalPrices({ page, origin, artifacts, control })
   pass('Regional final prices: GB/CZ at phone and desktop widths; mobile-only inventory, no private pricing disclosure')
   await verifyQuoteConsent({ page, origin, artifacts })
@@ -409,6 +410,7 @@ try {
   await open('/admin/phone-numbers', 'Phone numbers')
   await page.getByText('UnlikeOtherAI Ltd', { exact: true }).first().waitFor()
   pass('J08/J15: reallocation preserves private history, removes agent, refuses member and permits admin')
+  }
   await verifyApplicationRecovery({ page, origin, artifacts, control })
   pass('Interrupted submissions survive reload, prevent duplicate submission and resume through the application')
   await control({ reset: true, role: 'owner', teamId })
