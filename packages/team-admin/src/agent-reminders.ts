@@ -197,7 +197,9 @@ export const cancelTicketWorkReminder = async (
     where: {
       id: input.reminderId,
       status: 'pending',
-      work: { taskId: input.taskId, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
+      work: { taskId: input.taskId, status: { in: [...TICKET_WORK_LIVE_STATUSES] },
+        agent: { OR: [{ visibility: { not: 'private' } },
+          { visibility: 'private', ownerUserId: input.byUserId, deletedAt: null }] } },
     },
     select: { workId: true, threadId: true },
   })
