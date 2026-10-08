@@ -89,6 +89,15 @@ try {
       assert.equal(await dialog.evaluate((node) => node.scrollWidth > node.clientWidth), false,
         'the expanded read-only markdown table stays within the dialog')
       await page.screenshot({ path: resolve(output, `ticket-readonly-${width}.png`), fullPage: true })
+      await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?scenario=mirrored-readonly&overflow=1`)
+      await page.getByTestId('task-source-issue').getByText(
+        'Linear owns this task’s status, assignee and title.', { exact: false },
+      ).waitFor()
+      assert.equal(await page.getByText('Linked to Linear', { exact: false }).count(), 0)
+      assert.equal(await dialog.evaluate((node) => node.scrollWidth > node.clientWidth), false,
+        'the read-only source warning wraps inside the original issue row')
+      await page.getByTestId('task-source-issue').scrollIntoViewIfNeeded()
+      await page.screenshot({ path: resolve(output, `ticket-source-readonly-${width}.png`), fullPage: true })
       console.log(`ok ticket overflow ${width}×954`)
     } finally { await context.close() }
   }

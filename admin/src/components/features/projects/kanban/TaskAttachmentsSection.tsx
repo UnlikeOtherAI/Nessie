@@ -362,6 +362,11 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
                 {PROVIDER_LABEL[externalLink.provider]} {externalLink.externalKey}
               </span>
               <span className="truncate text-xs text-[color:var(--tx3)]">{hostOf(externalLink.externalUrl)}</span>
+              {externalLink.writeMode === 'read_only' ? (
+                <p className="mt-1 text-xs text-[color:var(--tx3)]">
+                  {t('taskDialog.readOnlySource', { provider: PROVIDER_LABEL[externalLink.provider] })}
+                </p>
+              ) : null}
             </div>
             {sourceUrl ? <a
               className="flex-none text-xs text-[color:var(--tx2)] underline hover:text-[color:var(--tx)]"
