@@ -20,7 +20,6 @@ import {
   LocalInferenceReceiptError,
   type LocalInferenceResultReceipt as JournalResultReceipt,
 } from './local-inference-receipts.js'
-import { streamOllamaChat, OllamaChatError } from './ollama-chat.js'
 import {
   isStructurallyLocalOllamaModel,
   observeOllamaInventory,
@@ -29,8 +28,10 @@ import {
 import { type OllamaFetch } from './ollama-client.js'
 import type { LocalInferenceCoordinator, LocalInferenceCoordinatorLease } from './local-inference-coordinator.js'
 import { encodeLocalInferenceFrames, type LocalInferenceStreamFrameType } from './local-inference-frames.js'
+import { LocalInferenceFrameDelivery } from './local-inference-frame-delivery.js'
+import { runLocalInferenceGeneration } from './local-inference-generation.js'
+import { localInferenceFailure, type LocalInferenceFailure } from './local-inference-failure.js'
 
-const MAX_OUTPUT_BYTES = 512 * 1024
 const CONTROL_POLL_INTERVAL_MS = 250
 
 export type LocalInferenceHostIdentity = {
@@ -142,6 +143,7 @@ export class LocalInferenceHostLoop {
   #stopped = false
   #pendingPoll: LocalInferenceCoordinatorLease | null = null
   #sequences = new Map<LocalInferenceEnvelopePurpose, number>()
+  #frames: LocalInferenceFrameDelivery
 
   constructor(private readonly dependencies: {
     api: LocalInferenceDaemonApi
@@ -152,8 +154,13 @@ export class LocalInferenceHostLoop {
     journal: EncryptedLocalInferenceReceiptJournal
     controlIntervalMs?: number
     now?: () => Date
+    onFailure?: (failure: LocalInferenceFailure & { attemptId: string; generationTerminated: boolean }) => void
     origin: string
-  }) {}
+  }) {
+    this.#frames = new LocalInferenceFrameDelivery({
+      api: dependencies.api, envelope: (frame) => this.envelope('frames', frame),
+    })
+  }
 
   async heartbeat(): Promise<void> {
     await this.syncResource()
@@ -259,6 +266,7 @@ export class LocalInferenceHostLoop {
   ): Promise<LocalInferencePollOutcome> {
     let invoked = false
     let confirmed = false
+    let receiptRecorded = false
     const controller = new AbortController()
     this.#active.set(attempt.attemptId, controller)
     this.#frameSequences.set(attempt.attemptId, 1)
@@ -289,20 +297,28 @@ export class LocalInferenceHostLoop {
       }
 
       invoked = true
-      const result = await this.invoke(attempt, dispatchFence, model, controller.signal)
-      await slot.finish(true)
-      confirmed = true
+      const result = await this.invoke(attempt, dispatchFence, model, controller.signal, async () => {
+        await slot.finish(true)
+        confirmed = true
+      })
       // A second observation catches a selected tag changing while Ollama was
       // generating. A terminal result is never accepted on that stale digest.
       if (await this.selectedModel(attempt) === undefined) return { attemptId: attempt.attemptId, kind: 'fenced' }
       const receipt = { attemptId: attempt.attemptId, dispatchFence, result }
       await this.dependencies.journal.record(receipt)
+      receiptRecorded = true
       await this.submitReceipt(receipt)
       return { attemptId: attempt.attemptId, kind: 'completed' }
     } catch (error) {
+      const failure = localInferenceFailure(error)
+      const diagnostic = { attemptId: attempt.attemptId, generationTerminated: confirmed, ...failure }
+      if (this.dependencies.onFailure) this.dependencies.onFailure(diagnostic)
+      else console.error('[nessie-executor] local inference failed:', diagnostic)
+      // A durable successful receipt owns recovery. A lost result ACK must not
+      // poison its already streamed answer with a new error frame or receipt.
+      if (receiptRecorded) return { attemptId: attempt.attemptId, kind: 'completed' }
       if (model === undefined) return { attemptId: attempt.attemptId, kind: 'fenced' }
-      const code = error instanceof OllamaChatError ? error.code : 'ollama_unreachable'
-      await this.submitErrorFrame(attempt, dispatchFence, code).catch(() => undefined)
+      await this.submitErrorFrame(attempt, dispatchFence, failure.code).catch(() => undefined)
       const receipt = { attemptId: attempt.attemptId, dispatchFence, result: errorResult(attempt, model, this.now()) }
       try {
         await this.dependencies.journal.record(receipt)
@@ -317,75 +333,37 @@ export class LocalInferenceHostLoop {
       clearInterval(controlTimer)
       this.#active.delete(attempt.attemptId)
       this.#frameSequences.delete(attempt.attemptId)
-      if (!confirmed) await slot.finish(!invoked)
+      if (!confirmed) { controller.abort('host_failed'); await slot.finish(!invoked) }
     }
   }
 
-  private async invoke(
+  private invoke(
     attempt: LocalInferenceAttemptRequest,
     dispatchFence: number,
     model: EligibleModel,
     signal: AbortSignal,
+    terminal: () => Promise<void>,
   ): Promise<LocalInferenceResult> {
-    let content = ''
-    let reasoning = ''
-    let finishReason: LocalInferenceResult['finishReason'] = 'other'
-    let inputTokens: number | null = null
-    let outputTokens: number | null = null
-    let toolCalls: LocalInferenceResult['toolCalls'] = []
-    const submitStream = async (type: LocalInferenceStreamFrameType, text: string): Promise<void> => {
-      for (const data of encodeLocalInferenceFrames(type, text)) {
-        const frame = {
-          attemptId: attempt.attemptId,
-          data,
-          dispatchFence,
-          sequence: this.nextFrameSequence(attempt.attemptId),
-        }
-        await this.dependencies.api.submitFrame({ envelope: this.envelope('frames', frame), frame })
-      }
-    }
-    for await (const event of streamOllamaChat({
-      attempt, fetchImpl: this.dependencies.fetchImpl, origin: this.dependencies.origin, signal,
+    return runLocalInferenceGeneration({
+      attempt, capability: () => capabilityFor(attempt, model, this.now()),
+      fetchImpl: this.dependencies.fetchImpl, origin: this.dependencies.origin, signal, terminal,
       think: attempt.thinking === true && knownCapabilities(model).includes('thinking'),
-    })) {
-      if (event.thinking !== undefined) {
-        if (Buffer.byteLength(reasoning + event.thinking, 'utf8') > MAX_OUTPUT_BYTES) {
-          throw new OllamaChatError('protocol_error')
+      publish: async (type: LocalInferenceStreamFrameType, text: string) => {
+        for (const data of encodeLocalInferenceFrames(type, text)) {
+          await this.#frames.submit({
+            attemptId: attempt.attemptId, data, dispatchFence,
+            sequence: this.nextFrameSequence(attempt.attemptId),
+          }, signal)
         }
-        reasoning += event.thinking
-        await submitStream('reasoning_text.delta', event.thinking)
-      }
-      if (event.text !== undefined) {
-        if (Buffer.byteLength(content + event.text, 'utf8') > MAX_OUTPUT_BYTES) {
-          throw new OllamaChatError('protocol_error')
-        }
-        content += event.text
-        await submitStream('output_text.delta', event.text)
-      }
-      if (event.toolCalls !== undefined) toolCalls = event.toolCalls
-      if (event.done) {
-        finishReason = event.finishReason ?? 'other'
-        inputTokens = event.inputTokens ?? null
-        outputTokens = event.outputTokens ?? null
-      }
-    }
-    return {
-      capability: capabilityFor(attempt, model, this.now()),
-      content: content || null,
-      finishReason,
-      modelDigest: attempt.modelDigest,
-      reasoning: reasoning || null,
-      remoteHost: null,
-      remoteModel: null,
-      toolCalls,
-      usage: { inputTokens, outputTokens },
-    }
+      },
+    })
   }
 
   private async submitErrorFrame(
     attempt: LocalInferenceAttemptRequest,
     dispatchFence: number,
     code: string,
+    signal?: AbortSignal,
   ): Promise<void> {
     const frame = {
       attemptId: attempt.attemptId,
@@ -393,7 +371,7 @@ export class LocalInferenceHostLoop {
       dispatchFence,
       sequence: this.nextFrameSequence(attempt.attemptId),
     }
-    await this.dependencies.api.submitFrame({ envelope: this.envelope('frames', frame), frame })
+    await this.#frames.submit(frame, signal)
   }
 
   private async submitReceipt(receipt: JournalResultReceipt): Promise<void> {
