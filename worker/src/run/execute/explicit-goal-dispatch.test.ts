@@ -22,8 +22,10 @@ test('catalogue and create_goal remain callable; ordinary tools wait for persist
   const gate = gateExplicitGoalDispatch(prisma, 'run-one', original, name => name)
   const refusal = { code: 'GOAL_SETUP_REQUIRED', requiredOperation: 'create_goal' }
   assert.deepEqual(JSON.parse((await gate.executeTool('web_search', {}, 'call-1')).output), refusal)
-  assert.deepEqual(JSON.parse((await (await gate.prepareTool('kb_document_compose', {}, 'call-2'))
-    .execute()).output), refusal)
+  const prepared = await gate.prepareTool('kb_document_compose', {}, 'call-2')
+  assert.equal(prepared.kind, 'execute')
+  if (prepared.kind !== 'execute') return
+  assert.deepEqual(JSON.parse((await prepared.execute()).output), refusal)
   assert.deepEqual(calls, [])
   assert.equal((await gate.executeTool('tool_catalog', { action: 'list' }, 'call-3')).success, true)
   assert.deepEqual(JSON.parse((await gate.executeTool('tool_catalog', {
