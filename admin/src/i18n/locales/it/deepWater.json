@@ -348,5 +348,15 @@
     "startAgain": "Avvia di nuovo",
     "resultElsewhere": "DeepWater sta facendo ricerca. Il risultato tornerà nella conversazione in cui è stata richiesta.",
     "resultHere": "DeepWater sta facendo ricerca. Il risultato tornerà in questa conversazione."
+  },
+  "reader": {
+    "sources": "Fonti",
+    "hint": "Passa il mouse su un paragrafo per vedere le fonti. Fai clic per fissarle.",
+    "tapHint": "Tocca un paragrafo o un riferimento per vedere le fonti.",
+    "unpin": "Sblocca fonti",
+    "sourceNumber": "Fonte {{number}}",
+    "unavailable": "I dettagli della fonte non sono inclusi nel rapporto.",
+    "table": "Tabella del rapporto",
+    "close": "Chiudi"
   }
 }

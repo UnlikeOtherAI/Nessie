@@ -12,6 +12,7 @@ import { FormError } from '../../shared/FormActions'
 import { Pill } from '../../primitives/Pill'
 import { KnowledgePane } from './KnowledgePane'
 import { knowledgePageAncestors } from './page-ancestors'
+import { isKnowledgeHtml } from '../../../lib/knowledge-body'
 import { RichTextEditor } from './RichTextEditor'
 
 // One unsent page edit. Kept whole so leaving the editor loses nothing,
@@ -286,11 +287,18 @@ export const PageEditor = ({
             ) : null}
 
             <div className="mt-8 flex min-h-[28rem] flex-1 flex-col">
-              <RichTextEditor
+              {page?.latestVersion?.body && !isKnowledgeHtml(page.latestVersion.body) ? (
+                <textarea
+                  aria-label={t('markdownSource')}
+                  className="min-h-[28rem] w-full flex-1 resize-y bg-transparent font-mono text-sm outline-none"
+                  onChange={(event) => setBody(event.target.value)}
+                  value={body}
+                />
+              ) : <RichTextEditor
                 onChange={setBody}
                 placeholder={t('editorPlaceholder')}
                 value={body}
-              />
+              />}
             </div>
 
             <div className="mt-10 grid gap-2 border-t border-[color:var(--sep)] py-5">

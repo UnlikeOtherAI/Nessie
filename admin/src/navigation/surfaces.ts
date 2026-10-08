@@ -327,7 +327,7 @@ export const SURFACES: Surface[] = [
     keyScope: () => 'project',
     intent: PROJECT_INTENT,
     parentOf: toProjects,
-    pattern: /^\/projects\/([^/]+)\/(?:backlog|insights|docs|dashboards|settings)$/,
+    pattern: /^\/projects\/([^/]+)\/(?:backlog|insights|docs(?:\/spaces\/[^/]+(?:\/items\/.+)?)?|dashboards|settings)$/,
     root: PROJECTS_ROOT,
     section: 'projects',
     type: 'tabHost',

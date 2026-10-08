@@ -38,7 +38,6 @@ import {
   finderBarTitle,
   FINDER_VIEWS,
   type FinderColumnSlot,
-  useFinderFolderParam,
   useFinderColumnWidths,
 } from './finder-view'
 import { buildAgentOpenAction } from './finder-toolbar-actions'
@@ -115,17 +114,6 @@ export const DocumentsFinder = ({
       if (knowledge.pagesLoadFailed) knowledge.refetchPages()
     },
   }
-
-  // `?folder=` — the deepest open folder, read cold and mirrored on browse.
-  useFinderFolderParam({
-    browseTo,
-    pageById,
-    pagePath,
-    pagesLoading: knowledge.pagesLoading,
-    searchParams,
-    selectedSpaceId,
-    setSearchParams,
-  })
 
   // ── Needs review ──────────────────────────────────────────────────────────
   const [needsReviewOnly, setNeedsReviewOnly] = useState(false)

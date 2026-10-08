@@ -1,0 +1,84 @@
+import { useCallback, useEffect, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
+import { knowledgeDocumentPath, readKnowledgeDocumentPath } from '../../../navigation/knowledge-document-path'
+import type { KnowledgeNavigation } from './useKnowledgeNavigation'
+
+/** The Finder and the router share one drill path, including its open document. */
+export const useKnowledgeDocumentRoute = (
+  navigation: KnowledgeNavigation,
+  pages: KnowledgePageRecord[],
+) => {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const live = useRef({ location, navigation, pages })
+  live.current = { location, navigation, pages }
+  const restored = useRef<string | null>(null)
+
+  const write = useCallback((path: string[], spaceId?: string, replace = false) => {
+    const current = live.current
+    const space = spaceId ?? current.navigation.selectedSpaceId
+    if (!space) return
+    // Agent detail embeds keep their own tab; the full Docs surface owns URLs.
+    if (!/^\/(knowledge-base|projects\/[^/]+\/docs)(\/|$)/.test(current.location.pathname)) return
+    const pathname = knowledgeDocumentPath(current.location.pathname, space, path)
+    const search = new URLSearchParams(current.location.search)
+    for (const key of ['pageId', 'spaceId', 'folder']) search.delete(key)
+    if (pathname === current.location.pathname && `?${search}` === current.location.search) return
+    void navigate({ pathname, search: search.toString() }, { replace })
+  }, [navigate])
+
+  useEffect(() => {
+    const legacyFolder = new URLSearchParams(location.search).get('folder')
+    const routePath = readKnowledgeDocumentPath(location.pathname) ?? (legacyFolder ? [legacyFolder] : null)
+    if (!routePath || restored.current === location.pathname) return
+    const last = routePath.at(-1)
+    const target = pages.find((page) => page.id === last)
+    if (!target || target.spaceId !== navigation.selectedSpaceId) return
+    // Resolve current parents from entitled data: a saved link survives a move.
+    const byId = new Map(pages.map((page) => [page.id, page]))
+    const path: string[] = []
+    const visited = new Set<string>()
+    let page: KnowledgePageRecord | undefined = target
+    while (page && !visited.has(page.id)) {
+      visited.add(page.id)
+      path.unshift(page.id)
+      page = page.parentPageId ? byId.get(page.parentPageId) : undefined
+    }
+    restored.current = location.pathname
+    if (target.kind === 'folder') navigation.browseTo(path)
+    else navigation.openPagePath(path)
+    if (legacyFolder || path.join('/') !== routePath.join('/')) write(path, target.spaceId, true)
+  }, [location.pathname, location.search, navigation, pages, write])
+
+  // Browser Back to the space is a real close, even though the provider lives on.
+  useEffect(() => {
+    if (readKnowledgeDocumentPath(location.pathname)) return
+    if (restored.current !== null) live.current.navigation.browseTo([])
+    restored.current = null
+  }, [location.pathname])
+
+  const browseTo = useCallback((path: string[]) => {
+    live.current.navigation.browseTo(path)
+    write(path)
+  }, [write])
+  const openPagePath = useCallback((path: string[]) => {
+    live.current.navigation.openPagePath(path)
+    write(path)
+  }, [write])
+  const openPageDeepLink = useCallback((input: { pageId: string; spaceId: string }) => {
+    live.current.navigation.openPageDeepLink(input)
+    write([input.pageId], input.spaceId, true)
+  }, [write])
+  const openRootPage = useCallback((id: string) => openPagePath([id]), [openPagePath])
+  const drillTo = useCallback((depth: number, id: string) => {
+    openPagePath([...live.current.navigation.readPagePath().slice(0, depth + 1), id])
+  }, [openPagePath])
+  const popTo = useCallback((depth: number) => {
+    const path = live.current.navigation.readPagePath().slice(0, depth)
+    const target = live.current.pages.find((page) => page.id === path.at(-1))
+    if (target && target.kind !== 'folder') openPagePath(path)
+    else browseTo(path)
+  }, [browseTo, openPagePath])
+  return { browseTo, drillTo, openPageDeepLink, openPagePath, openRootPage, popTo }
+}

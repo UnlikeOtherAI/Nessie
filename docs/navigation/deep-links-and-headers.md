@@ -239,3 +239,15 @@ Like the landing redirect, this resolves outside the shell: a redirect has no
 screen for the navigation stack to retain.
 The root directory clears the prior selection on entry; it preserves the
 authorized page-only intent's subsequent document selection.
+
+### Documents and folder paths
+
+Docs records its drill path at `/knowledge-base/spaces/:spaceId/items/:ancestorId/.../:pageId`.
+Each folder and the selected document is part of the URL. Project Docs retains
+`/projects/:projectId/docs/spaces/:spaceId/items/...`; agent homes retain
+`/knowledge-base/agents/:agentId/items/...`. Stable IDs survive title changes.
+The shared Finder restores the leaf and resolves its current ancestors from the
+entitled space listing, replacing stale ancestry after a move. Reload and browser
+Back/Forward restore the same folder or reader. These paths keep the owning
+screen's identity: the existing nested stages still own phone motion and Back.
+Old `?pageId=&spaceId=` and `?folder=` links upgrade to the durable path.
