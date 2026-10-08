@@ -18,4 +18,3 @@ export const findMessageByClientKey = async (
 // would read as "your message failed".
 export const isDuplicateClientKey = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
-
