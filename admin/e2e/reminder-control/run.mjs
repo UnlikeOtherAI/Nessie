@@ -36,7 +36,7 @@ try {
   await page.getByText('Check the report').waitFor()
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'pending-phone.png') })
   await page.getByRole('button', { name: 'Cancel' }).click()
-  await page.getByRole('alert').getByText('This reminder could not be canceled. It may have already started.').waitFor()
+  await page.getByRole('alert').getByText('This reminder could not be cancelled. It may have already started.').waitFor()
   assert.equal(await page.getByText('Check the report').count(), 1)
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'cancel-failed-phone.png') })
   await page.setViewportSize({ width: 1280, height: 800 })
