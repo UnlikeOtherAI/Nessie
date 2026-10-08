@@ -133,6 +133,7 @@ export const createSmsApi = () => {
         if (state.numbers.some((row) => row.number === body.number)) throw error('This number has already been added.', 409)
         if (!body.name?.trim() || !body.idempotencyKey) throw error('A name and purchase reference are required.')
         const number = makeNumber(randomUUID(), business, application, { number: body.number, name: body.name,
+          rental: inventory.monthlyPrice, currency: inventory.currency,
           description: body.description, teamId: null, teamName: null, agentId: null, agentName: null,
           automaticReplies: false, status: 'setup', serviceNumbers: [body.number], serviceName: body.name + ' messages' })
         state.numbers.push(number)
