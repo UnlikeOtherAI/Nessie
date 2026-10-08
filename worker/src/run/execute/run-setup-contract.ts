@@ -21,6 +21,8 @@ export type RunExecutionSetup = {
   /** A live person's own interactive turn, which a `requiresLiveRequester` verb needs on every arm. */
   liveRequester: boolean
   executorToolset: ExecutorToolset
+  /** Verified Set goal composer action on this exact human source turn. */
+  explicitGoalIntent: boolean
   initialMessages: ProviderMessage[]
   mcpToolset: McpToolset
   memories: RetrievedMemory[]
@@ -43,4 +45,3 @@ export const runArmToolIds = (setup: RunExecutionSetup): Pick<
   projectDelegatedToolIds: setup.projectDelegatedToolIds,
   projectOperatorToolIds: setup.projectOperatorToolIds,
 })
-

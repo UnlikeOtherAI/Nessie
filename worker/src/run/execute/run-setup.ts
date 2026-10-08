@@ -71,6 +71,7 @@ import {
   resolveAgentDocumentsHome,
 } from './agent-documents.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
+import { loadExplicitGoalIntent } from './explicit-goal-intent.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
 // conversation window, recalled memories, any checkpoint left by an earlier
@@ -89,6 +90,9 @@ export const prepareRunExecution = async (
   },
 ): Promise<RunExecutionSetup> => {
   await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
+  const explicitGoalIntent = await loadExplicitGoalIntent(deps.prisma, {
+    payload, runId: context.run.id, threadId: context.run.threadId,
+  })
   const { allowedBuiltinIds: admittedToolIds, selectedOperationIds } =
     await loadToolSelection(deps.prisma, context)
   const allowedToolIds = genericWorkerOperationIds(context.workerAssignment ?? null, admittedToolIds)
@@ -413,6 +417,7 @@ export const prepareRunExecution = async (
 
   return {
     allowedToolIds,
+    explicitGoalIntent,
     checkpoint,
     identityToolIds,
     projectDelegatedToolIds,
@@ -420,6 +425,7 @@ export const prepareRunExecution = async (
     liveRequester,
     executorToolset,
     initialMessages: buildModelPrompt(conversation, context, input.prompt, memoryContext, {
+      explicitGoalIntent,
       approvalInstruction,
       emailConversation: emailContext?.block ?? null,
       checkpointNotes: checkpoint ? buildCheckpointInjection(checkpoint) : null,
