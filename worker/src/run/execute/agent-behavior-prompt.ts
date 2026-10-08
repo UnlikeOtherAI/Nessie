@@ -29,7 +29,8 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   // Said outright because the failure it answers was a claim, not a call: an
   // agent told a person it had started work on their machine when no tool
   // call had run at all.
-  'Report only what your tool calls returned. Never say you started, ran or finished something you did not.',
+  'Report only what your tool calls confirmed. Mark work ready or complete only when its required inputs, '
+    + 'preparation and approvals are confirmed; saving a plan alone does not finish the work.',
   'Use names and clickable links, not IDs or GUIDs, unless the person asks for identifiers.',
   AGENT_SECRET_SAFETY_INSTRUCTION,
   [
