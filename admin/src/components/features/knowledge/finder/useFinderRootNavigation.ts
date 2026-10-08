@@ -69,10 +69,7 @@ export const useFinderRootNavigation = (input: {
       case 'space':
         knowledge.selectSpace(row.space.spaceId)
         dispatch({ columnKey: `space:${row.space.spaceId}`, type: 'enterColumn' })
-        return void navigate(withFinderQuery(
-          `/knowledge-base/spaces/${encodeURIComponent(row.space.spaceId)}`,
-          search,
-        ))
+        return
       case 'product-view':
         knowledge.selectProductView(row.view)
         return void navigate(withFinderQuery(
