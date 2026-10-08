@@ -63,3 +63,7 @@ Normal production builds omit the navigation entries and refuse the review pages
 
 The implementation is still under verification. Results and the remaining
 journey coverage belong in [the evaluation](clients-sms-ui-evaluation.md).
+Review copy remains English until UI approval, following the UI design skill's
+review-before-translation sequence. All locale catalogues use that one review
+catalogue; the two navigation doorways are translated. This is not a translated
+or production-ready Twilio integration.

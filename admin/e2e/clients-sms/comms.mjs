@@ -25,6 +25,13 @@ export const createClientsFixture = (smsApi) => {
     await fixture.respond({ fulfill: (options) => { result = options } }, request)
     return result
   }
+  const withAutomation = (conversation, number) => ({ ...conversation,
+    automation: number.agentId && number.automaticReplies ? {
+      state: conversation.assignedUserId ? 'paused_by_person' : 'on',
+      agent: { id: number.agentId, name: number.agentName }, mode: 'auto', detail: null,
+      activity: null, canResume: Boolean(conversation.assignedUserId),
+    } : conversation.automation,
+  })
   return { base, async respond(route, request, selectedTeam) {
     const url = new URL(request.url())
     const path = url.pathname
@@ -44,24 +51,26 @@ export const createClientsFixture = (smsApi) => {
       const answer = await capture(sms, translated)
       const response = replace(JSON.parse(answer.body))
       if (response.data?.conversation) {
+        response.data.conversation = withAutomation(response.data.conversation, number)
         response.data.conversation.permissions.canReply = number.status === 'active'
         response.data.conversation.streams[0].replyLimit = null
       }
       return route.fulfill({ ...answer, body: JSON.stringify(response) })
     }
     const answer = await capture(base, request)
-    if (accessible && request.method() === 'GET' && ['/api/comms/endpoints', '/api/comms/conversations'].includes(path)) {
+    if (request.method() === 'GET' && ['/api/comms/endpoints', '/api/comms/conversations'].includes(path)) {
       const response = JSON.parse(answer.body)
       const extra = replace(JSON.parse((await capture(sms, request)).body).data)
       if (path.endsWith('/endpoints')) {
-        const endpoint = extra.endpoints[0]
-        endpoint.label = number.name
-        endpoint.canSync = false
-        endpoint.canManage = false
-        endpoint.canReply = number.status === 'active'
-        endpoint.mailboxConnectionId = null
-        response.data.endpoints.push(endpoint)
-      } else response.data.conversations.push(extra.conversations[0])
+        for (const allocated of smsApi.state.numbers.filter((row) => row.teamId === selectedTeam && row.status !== 'released')) {
+          response.data.endpoints.push({ ...extra.endpoints[0],
+            id: allocated.id === 'uk-sales' ? smsEndpointId : allocated.id === 'uk-support'
+              ? 'a2222222-2222-4222-8222-222222222223' : allocated.id,
+            label: allocated.name, address: allocated.number, teamId: selectedTeam,
+            canSync: false, canManage: false, canReply: allocated.status === 'active', mailboxConnectionId: null,
+          })
+        }
+      } else if (accessible) response.data.conversations.push(withAutomation(extra.conversations[0], number))
       return route.fulfill({ ...answer, body: JSON.stringify(response) })
     }
     return route.fulfill(answer)
