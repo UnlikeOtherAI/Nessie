@@ -9,6 +9,14 @@ item remains outstanding, including an attempted case blocked before execution.
 The per-operation checklist is the [full tool inventory](../fullsend-tool-coverage-2026-10-07.md);
 its initial 258 conversational built-ins are not 258 successful tests.
 
+Current work on 8 October: release the completed repairs first, then finish the
+remaining acceptance cases. Context identity, atomic message/wake persistence,
+reminder controls and typed live-authority recovery are integrated and pushed at
+`f91f6dbd1`, including current main. Their individual gates passed; combined
+verification and deployment remain pending. Historical attempts below retain
+their original results. An unchecked box is not silently converted to a pass by
+a source fix, fixture, prerequisite disposition or the instruction to finish.
+
 ### Primary acceptance: the agent chooses how to do the work
 
 The user's priority is spontaneous, useful feature use from ordinary employee
