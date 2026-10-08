@@ -22,7 +22,7 @@ export const NumberSettings = ({ number, teams }: {
   } }, { onSuccess: () => setConfirm(null) })
   return <>
     <Section title={t('numberDetails')} description={t('orgAssignmentExplanation')}>
-      <p>{number.number} · {t('countries.' + number.country)} · {t('mobileSms')}</p>
+      <p>{number.number} · {t(`countries.${number.country}`)} · {t('mobileSms')}</p>
       <p>{number.businessName}</p>
       <form className="grid gap-5" onSubmit={(event) => {
         event.preventDefault()
@@ -47,7 +47,7 @@ export const NumberSettings = ({ number, teams }: {
       {[
         ['routing', number.routingReady], ['registration', number.registrationReady], ['team', Boolean(number.teamId)],
       ].map(([label, ready]) => <div key={String(label)} className="flex items-center justify-between gap-3">
-        <span>{t('readinessItems.' + label)}</span><SmsStatus status={ready ? 'ready' : 'setup'} />
+        <span>{t(`readinessItems.${label}`)}</span><SmsStatus status={ready ? 'ready' : 'setup'} />
       </div>)}
     </Section>
     <Section title={t('numberLifecycle')} description={t('releaseExplanation')}>
@@ -89,7 +89,8 @@ export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
           onChange={(event) => setSmartEncoding(event.target.checked)} />{t('smartEncoding')}</label>
         <p className="text-sm text-[color:var(--tx2)]">{t('smartEncodingExplanation')}</p>
         <FormField label={t('validityPeriod')} help={t('validityExplanation')}><Input type="number" min={1} max={36000}
-          value={validityPeriod} disabled={!number.canManage} onChange={(event) => setValidityPeriod(Number(event.target.value))} /></FormField>
+          value={validityPeriod} disabled={!number.canManage}
+          onChange={(event) => setValidityPeriod(Number(event.target.value))} /></FormField>
         <SmsError error={action.error} />
         <div><button type="submit" className="admin-button admin-button-primary"
           disabled={action.isPending || !number.canManage}>{t('saveService')}</button></div>
@@ -98,8 +99,8 @@ export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
     <Section title={t('managedSettings')} description={t('managedExplanation')}>
       <dl className="grid gap-4">
         {['webhooks', 'senderSelection', 'optOut', 'voice'].map((key) => <div key={key}>
-          <dt className="font-medium">{t('settings.' + key)}</dt>
-          <dd className="mt-1 text-sm text-[color:var(--tx2)]">{t('settings.' + key + 'Detail')}</dd>
+          <dt className="font-medium">{t(`settings.${key}`)}</dt>
+          <dd className="mt-1 text-sm text-[color:var(--tx2)]">{t(`settings.${key}Detail`)}</dd>
         </div>)}
       </dl>
       <a className="text-sm text-[color:var(--lnk)]" href="https://www.twilio.com/docs/messaging/services"

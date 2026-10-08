@@ -111,7 +111,8 @@ export const createSmsApi = () => {
         if (application.status !== 'approved') throw error('Approval required.', 409)
         return { numbers: [{ number: application.country === 'GB' ? '+44 7700 900789' : '+420 730 000 789',
           country: application.country, mobile: true, sms: true }]
-          .filter((candidate) => !state.numbers.some((owned) => owned.number === candidate.number)), monthlyPrice: 2.5, segmentPrice: 0.04,
+          .filter((candidate) => !state.numbers.some((owned) => owned.number === candidate.number)),
+          monthlyPrice: 2.5, segmentPrice: 0.04,
           currency: 'GBP', quoteId: 'sample-quote-' + id }
       }
       if (operation === 'purchase') {
@@ -145,7 +146,9 @@ export const createSmsApi = () => {
         application.verification = { ...application.verification, state: 'waiting', url, expiresAt,
           qrImage: await QRCode.toDataURL(url, { margin: 4, width: 240 }) }
       } else if (operation === 'save' || operation === 'draft') {
-        if (!['draft', 'rejected', 'expired'].includes(application.status)) throw error('This application is already submitted.', 409)
+        if (!['draft', 'rejected', 'expired'].includes(application.status)) {
+          throw error('This application is already submitted.', 409)
+        }
         const updated = { ...application, fields: body.fields, documentIds: body.documentIds }
         if (operation === 'save') validateApplication(updated, business)
         Object.assign(application, updated)

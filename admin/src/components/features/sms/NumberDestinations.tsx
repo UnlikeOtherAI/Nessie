@@ -13,7 +13,7 @@ export const NumberDestinations = ({ number }: { number: SmsNumber }) => {
       <DataTable expandable={false} label={t('destinations')} rows={number.destinations} rowKey={(row) => row.country}
         columns={[
           { key: 'country', header: t('destination'), render: (row) => <div>{row.name}
-            <p className="text-xs text-[color:var(--tx2)]">{t('twoWay.' + row.twoWay)}</p></div> },
+            <p className="text-xs text-[color:var(--tx2)]">{t(`twoWay.${row.twoWay}`)}</p></div> },
           { key: 'provider', header: t('providerStatus'), render: (row) => <SmsStatus status={row.providerState} /> },
           { key: 'allow', header: t('nessiePermission'), render: (row) => <label className="flex min-h-11 items-center gap-2">
             <input type="checkbox" aria-label={t('allowDestination', { country: row.name })}

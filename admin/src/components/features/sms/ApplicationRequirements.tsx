@@ -34,7 +34,7 @@ export const ApplicationRequirements = ({ application, business, onSaved }: {
           <option value="">{t('selectDocument')}</option>
           {business.documents.filter((document) => document.kind === requirement.key).map((document) =>
             <option key={document.id} value={document.id} disabled={document.status !== 'ready'}>
-              {document.name} · {t('status.' + document.status)}
+              {document.name} · {t(`status.${document.status}`)}
             </option>)}
         </Select> : <Input required={requirement.required} type={requirement.type} value={fields[requirement.key] ?? ''}
           onChange={(event) => setFields({ ...fields, [requirement.key]: event.target.value })} />}
