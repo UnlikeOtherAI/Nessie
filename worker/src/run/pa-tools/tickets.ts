@@ -242,7 +242,7 @@ export const runTicketCreateTool = async (
         }
       : {}),
   })
-  if ('error' in created) throwTaskCreateRefusal(created)
+  if ('error' in created) return throwTaskCreateRefusal(created)
   return result(
     'ticket_create',
     `projectId=${args.projectId} title="${args.title}"`,
