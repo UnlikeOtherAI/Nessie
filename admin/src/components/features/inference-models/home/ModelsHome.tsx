@@ -7,6 +7,7 @@ import { Icon, type IconName } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { Switch } from '../../../primitives/Switch'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
+import { EmptyState } from '../../../shared/EmptyState'
 import { Input } from '../../../shared/FormControls'
 import { HelpButton, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import { ListToolbar } from '../../../shared/ListToolbar'
@@ -235,7 +236,7 @@ export const ModelsHome = ({
 
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} rail={rail} wide={help.wide}>
-      <ScreenHeader leading={<PageIcon name="aiModels" />} title={pagesT('adminPages.models')} />
+      <ScreenHeader title={pagesT('adminPages.models')} />
       <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5">
         {/* Below the header's rule, like every page: the sentence that says what this is, then the strip,
             with the help icon at the strip's right end once the rail is closed. */}
@@ -383,9 +384,7 @@ export const ModelsHome = ({
             <DataTable
               columns={columns}
               empty={
-                <p className="rounded-xl border border-[color:var(--sep)] px-4 py-12 text-center text-sm text-[color:var(--tx3)]">
-                  {filtersActive ? t('models.noMatches') : t('models.noModels')}
-                </p>
+                <EmptyState>{filtersActive ? t('models.noMatches') : t('models.noModels')}</EmptyState>
               }
               expandable={false}
               label={t('models.table.label')}

@@ -25,7 +25,7 @@ export const CheckAccessDialog = ({
     size="lg"
     title={t('accountsPresentation.checkTitle')}
   >
-    <div className="p-4">{open ? <CheckAccess agentId={agentId} /> : null}</div>
+    <div>{open ? <CheckAccess agentId={agentId} /> : null}</div>
   </Dialog>
   )
 }

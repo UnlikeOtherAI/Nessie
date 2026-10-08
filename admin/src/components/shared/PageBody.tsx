@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { SectionLabel } from '../primitives/SectionLabel'
-import { ADMIN_NAV, isAdminNavItemActive } from '../../layouts/admin-shell/admin-nav-items'
-import { AdminSectionLinks } from './AdminSectionLinks'
+import { useAdminContentFrame } from './AdminContentFrame'
 
 type PageBodyProps = {
   children: ReactNode
@@ -29,10 +28,9 @@ type PageBodyProps = {
  */
 export const PageBody = ({ children, className }: PageBodyProps) => {
   const { pathname } = useLocation()
-  const isRegisteredAdminRoute = ADMIN_NAV.some((group) =>
-    group.items.some((item) => item.path === pathname))
-  const isAdminOwnedRoute = ADMIN_NAV.some((group) =>
-    group.items.some((item) => isAdminNavItemActive(item, pathname)))
+  const { isHome, owns, SectionLinks } = useAdminContentFrame()
+  const isRegisteredAdminRoute = isHome(pathname)
+  const isAdminOwnedRoute = owns(pathname)
   return (
     // The class carries no styling of its own here: it is the hook the installed
     // Android shell's bottom clearance hangs on (admin/src/styles.css), so a
@@ -40,7 +38,7 @@ export const PageBody = ({ children, className }: PageBodyProps) => {
     <div className={`admin-page-body min-h-0 min-w-0 flex-1 overflow-y-auto ${isAdminOwnedRoute ? 'admin-content-page-body px-0' : 'px-[var(--page-gutter)]'} py-5`}>
     <div className={['grid min-w-0 w-full grid-cols-1 gap-6', isAdminOwnedRoute ? 'admin-content-page-stack' : '', className ?? ''].filter(Boolean).join(' ')}>
         {children}
-        {isRegisteredAdminRoute ? <AdminSectionLinks pathname={pathname} /> : null}
+        {isRegisteredAdminRoute ? <SectionLinks pathname={pathname} /> : null}
       </div>
     </div>
   )
@@ -49,8 +47,7 @@ export const PageBody = ({ children, className }: PageBodyProps) => {
 /** Closing row outside the owning surface's content scroller. */
 export const PageFooter = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation()
-  const isAdminOwnedRoute = ADMIN_NAV.some((group) =>
-    group.items.some((item) => isAdminNavItemActive(item, pathname)))
+  const isAdminOwnedRoute = useAdminContentFrame().owns(pathname)
   return (
     <div className={`admin-page-footer shrink-0 ${isAdminOwnedRoute ? 'admin-content-page-footer px-0' : 'px-[var(--page-gutter)]'}`}>
       {isAdminOwnedRoute

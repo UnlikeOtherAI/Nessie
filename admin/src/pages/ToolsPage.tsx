@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ToolRegistryEntryStatus, ToolRegistrySource } from '@nessie/schemas'
 import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
-import { AdminSectionLinks } from '../components/shared/AdminSectionLinks'
+import { useAdminContentFrame } from '../components/shared/AdminContentFrame'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { Select } from '../components/shared/FormControls'
 import { ListToolbar } from '../components/shared/ListToolbar'
@@ -64,6 +64,7 @@ const STATUS_OPTIONS: Array<{ label: string; value: StatusFilter }> = [
  * bundle tools with source, transport, tags and status.
  */
 export const ToolsPage = () => {
+  const { SectionLinks } = useAdminContentFrame()
   const navigate = useNavigate()
   const { t } = useTranslation('workflowTools')
   // Still the page's own flag: the registry read below stays disabled for a
@@ -273,7 +274,7 @@ export const ToolsPage = () => {
             />
           </div>
         </OrganizationAdminGate>
-        <AdminSectionLinks pathname="/admin/advanced/tools" />
+        <SectionLinks pathname="/admin/advanced/tools" />
       </div>
 
       {/* Always visible: an empty or single-page list keeps its size control,

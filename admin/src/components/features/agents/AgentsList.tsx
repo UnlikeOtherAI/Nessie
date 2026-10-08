@@ -20,9 +20,10 @@ import { AGENT_LIST_TABS } from './agents-list-tabs'
 import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
 import { useAgentDmDoorway } from '../../../facades/channels/dm-navigation'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
-import { AdminSectionLinks } from '../../shared/AdminSectionLinks'
+import { useAdminContentFrame } from '../../shared/AdminContentFrame'
 
 export const AgentsList = () => {
+  const { SectionLinks } = useAdminContentFrame()
   const { t } = useTranslation('agents')
   const { t: commonT } = useTranslation('common')
   const navigate = useNavigate()
@@ -124,7 +125,7 @@ export const AgentsList = () => {
             token={token}
           />
           <div className="mt-8">
-            <AdminSectionLinks pathname="/admin/agents" />
+            <SectionLinks pathname="/admin/agents" />
           </div>
         </div>
       </div>

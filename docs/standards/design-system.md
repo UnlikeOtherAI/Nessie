@@ -579,6 +579,45 @@ show two, three, four and five ascending bars in the existing priority colours.
 Optional board and column emoji controls share `EmojiField` and the framework
 Popover with the existing emoji picker.
 
+### One control system
+
+The last block of `admin/src/styles.css` ("One control system") is the single
+statement of how a control, a framed surface and an Admin page frame look. It
+is written against the shared class names, never against a page, so a change
+there reaches every section at once. A surface that must differ gets a
+modifier in that block; a utility at the call site loses to these unlayered
+rules.
+
+- **Fields and dropdowns** are `.admin-input` (36px, 32px compact, 8px
+  radius). Every single-value `<select>` draws the same chevron from
+  `--select-chevron` at the same inset; the native arrow is off. Hover is
+  `--border-strong`, focus is an `--accent` border with a 3px `--accent-soft`
+  ring, on every field.
+- **Buttons** are `.admin-button`: primary is the `--accent` fill, secondary
+  is the page's own `--panel` with a `--sep` border and `--tx` text. Header
+  actions (`.admin-page-action-*`) match them.
+- **Framed surfaces** — `.admin-card`, `.record-list-frame` (`RowList`),
+  `.admin-table-frame` (`DataTable`), `.admin-form-surface`,
+  `.settings-group-rows` and `.admin-empty-state` (`EmptyState`) — share
+  `--surface-radius` (14px). A table given a bare sentence as `empty` wraps it
+  in `EmptyState` itself.
+- **The Admin page frame.** The title, the tab row, the body and the footer
+  share one centred column (`--admin-content-max`, `--admin-content-pad`).
+  These screens draw no eyebrow, so the title sits at the same height on every
+  page. Which routes get the frame is the Admin menu's decision, handed down
+  by the shell through `components/shared/AdminContentFrame.tsx`; shared
+  components never import the menu's table.
+- **A setting is read and changed in its row.** `SettingsRow` puts the value's
+  control at the row's end; `layout="stacked"` puts a choice shown as previews
+  (the theme strip) under the row's words. A row that leads to another page is
+  `SettingsLinkRow`: the whole row is the link and ends in a chevron. A home's
+  child destinations are one group of those rows, never a button per row.
+- **A record with something to change** is a `Row` in a `RowList` whose
+  `trailing` holds the control — People shows each person's role as the
+  dropdown that changes it.
+- **A dialog's panel owns its 24px padding.** The body passed to `Dialog`
+  carries layout classes only.
+
 ### List pagination and scroll ownership
 
 Full-page lists place `PaginationFooter` inside `PageFooter`, after `PageBody`,

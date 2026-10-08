@@ -43,9 +43,6 @@ export type AdminNavItem = {
   scopeHint?: 'personal' | 'team' | 'organisation' | 'teamOrOrganisation';
   /** Localized copy for its owning-home doorway, when it needs a distinct explanation. */
   linkDescriptionKey?: string;
-  /** Specific row text or action label for compact destination doorways. */
-  linkRowTitleKey?: string;
-  linkActionLabelKey?: string;
 };
 
 export type AdminNavGroupId =
@@ -62,7 +59,6 @@ export type AdminNavGroup = {
   /** Specific copy for the destination section placed on this group's home. */
   doorwayTitleKey?: string;
   doorwayDescriptionKey?: string;
-  doorwayLayout?: 'group' | 'sections';
   /** Folded shut until the reader opens it (the choice then persists). */
   collapsedByDefault?: boolean;
   /**
@@ -99,19 +95,15 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'Agents',
     leading: { icon: 'person' },
     collapsedByDefault: true,
-    doorwayLayout: 'sections',
     items: [
       { path: '/admin/agents', label: 'Agents', leading: { icon: 'person' } },
       {
         path: '/admin/agent-store', label: 'Agent Store', leading: { icon: 'agentStore' },
         linkDescriptionKey: 'adminNav.adminNavigation.agentsHome.storeDescription',
-        linkRowTitleKey: 'agentStore:store.search',
-        linkActionLabelKey: 'agentStore:store.browse',
       },
       {
         path: '/admin/automations', label: 'Automations', leading: { icon: 'automations' },
         linkDescriptionKey: 'adminNav.adminNavigation.agentsHome.automationsDescription',
-        linkRowTitleKey: 'triggers:automations.tabs.triggers',
       },
     ],
   },
@@ -198,15 +190,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       {
         ...personalAdminItem('notifications'),
         linkDescriptionKey: 'adminNav.adminNavigation.preferenceDescriptions.notifications',
-        linkRowTitleKey: 'adminNav.adminNavigation.preferenceRows.notifications',
       },
       {
         ...personalAdminItem('status'),
         linkDescriptionKey: 'adminNav.adminNavigation.preferenceDescriptions.status',
-        linkRowTitleKey: 'adminNav.adminNavigation.preferenceRows.status',
       },
     ],
-    doorwayLayout: 'sections',
   },
   {
     id: 'appearance',

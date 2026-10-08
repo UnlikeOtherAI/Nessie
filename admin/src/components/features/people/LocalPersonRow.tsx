@@ -7,9 +7,9 @@ import { useSetUserDeactivated, useUpdateUserRole } from '../../../facades/users
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import i18n from '../../../i18n/i18n'
 import { Pill } from '../../primitives/Pill'
-import { Card } from '../../shared/Card'
 import { FormError } from '../../shared/FormActions'
 import { Select } from '../../shared/FormControls'
+import { Row } from '../../shared/RowList'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { OwnershipTransferDialog } from './OwnershipTransferDialog'
 import { PersonAgents } from '../members/PersonAgents'
@@ -68,80 +68,84 @@ export const LocalPersonRow = ({
     }
   }
 
+  const controls = (
+    <>
+      {deactivated ? (
+        <Pill className="shrink-0" radius="chip" size="sm" tone="warning" uppercase={false}>
+          {t('people.deactivated')}
+        </Pill>
+      ) : null}
+      {scope !== 'organization' ? null : person.orgRole === 'owner' ? (
+        <Pill size="sm" uppercase={false}>{roleWord('owner')}</Pill>
+      ) : (
+        <Select
+          aria-label={t('people.roleFor', { value: person.displayName })}
+          disabled={!canManage || isSelf || deactivated || busy}
+          onChange={(event) => void act(
+            () => updateRole.mutateAsync({ role: event.target.value, userId: person.userId }),
+            'changeRoleFailed',
+          )}
+          size="compact"
+          value={person.orgRole}
+        >
+          {LOCAL_ROLE_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>{roleWord(option.value)}</option>
+          ))}
+        </Select>
+      )}
+      {scope !== 'organization' || isSelf || person.orgRole === 'owner' ? null : (
+        <button
+          className="admin-button admin-button-secondary admin-button-compact"
+          disabled={!canManage || busy}
+          onClick={() => void act(
+            () => setDeactivated.mutateAsync({ deactivated: !deactivated, userId: person.userId }),
+            'memberUpdateFailed',
+          )}
+          type="button"
+        >
+          {deactivated ? t('people.reactivate') : t('people.deactivate')}
+        </button>
+      )}
+      {scope === 'organization' && canTransferOwnership && !isSelf && !deactivated ? (
+        <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
+          onClick={() => setHandoverOpen(true)} type="button">{t('ownership.action')}</button>
+      ) : null}
+    </>
+  )
+
+  // One row of the shared list: who they are on the left, and what an owner
+  // may change about them — role, access, ownership — at the row's end, so the
+  // value is read and changed in the same place.
   return (
     <>
-    <Card variant="row">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <UserAvatar
-            avatarAttachmentId={person.avatarAttachmentId}
-            avatarUrl={person.avatarUrl}
-            className={deactivated ? 'opacity-60' : undefined}
-            displayName={person.displayName}
-            size={40}
-            token={token}
-            userId={person.userId}
-          />
-          <div className="min-w-0">
-            <div className="truncate font-semibold text-[color:var(--tx)]">
-              {person.displayName}
-              {isSelf ? <span className="ml-1 text-[color:var(--tx3)]">{t('people.you')}</span> : null}
-            </div>
-            <div className="mt-1 truncate text-sm text-[color:var(--tx2)]">
-              {scope === 'team' && person.teamRole
-                ? [person.email, t('people.roleInTeam', { role: roleWord(person.teamRole) })].join(' · ')
-                : [person.email, localTeamsLine(person)].join(' · ')}
-            </div>
-          </div>
-        </div>
-        {deactivated ? (
-          <Pill className="shrink-0" radius="chip" size="sm" tone="warning" uppercase={false}>
-            {t('people.deactivated')}
-          </Pill>
-        ) : null}
-      </div>
-
+    <Row
+      className="flex-wrap px-5 py-3"
+      leading={(
+        <UserAvatar
+          avatarAttachmentId={person.avatarAttachmentId}
+          avatarUrl={person.avatarUrl}
+          className={deactivated ? 'opacity-60' : undefined}
+          displayName={person.displayName}
+          size={40}
+          token={token}
+          userId={person.userId}
+        />
+      )}
+      subtitle={scope === 'team' && person.teamRole
+        ? [person.email, t('people.roleInTeam', { role: roleWord(person.teamRole) })].join(' · ')
+        : [person.email, localTeamsLine(person)].join(' · ')}
+      title={(
+        <span className="font-semibold">
+          {person.displayName}
+          {isSelf ? <span className="ml-1 font-normal text-[color:var(--tx3)]">{t('people.you')}</span> : null}
+        </span>
+      )}
+      trailing={controls}
+    >
       {/* This person's agents, at the organisation's scope. */}
-      {ownedAgents ? <PersonAgents agents={ownedAgents} token={token} /> : null}
-
-      {scope === 'organization' ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {person.orgRole === 'owner' ? <Pill size="sm" uppercase={false}>{roleWord('owner')}</Pill> : <Select
-            aria-label={t('people.roleFor', { value: person.displayName })}
-            disabled={!canManage || isSelf || deactivated || busy}
-            onChange={(event) => void act(
-              () => updateRole.mutateAsync({ role: event.target.value, userId: person.userId }),
-              'changeRoleFailed',
-            )}
-            size="compact"
-            value={person.orgRole}
-          >
-            {LOCAL_ROLE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>{roleWord(option.value)}</option>
-            ))}
-          </Select>}
-          {isSelf || person.orgRole === 'owner' ? null : (
-            <button
-              className="admin-button admin-button-secondary admin-button-compact"
-              disabled={!canManage || busy}
-              onClick={() => void act(
-                () => setDeactivated.mutateAsync({ deactivated: !deactivated, userId: person.userId }),
-                'memberUpdateFailed',
-              )}
-              type="button"
-            >
-              {deactivated ? t('people.reactivate') : t('people.deactivate')}
-            </button>
-          )}
-          {canTransferOwnership && !isSelf && !deactivated ? (
-            <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
-              onClick={() => setHandoverOpen(true)} type="button">{t('ownership.action')}</button>
-          ) : null}
-        </div>
-      ) : null}
-
+      {ownedAgents ? <PersonAgents agents={ownedAgents} flush token={token} /> : null}
       <FormError className="mt-2">{error}</FormError>
-    </Card>
+    </Row>
     <OwnershipTransferDialog memberId={person.userId} name={person.displayName}
       onClose={() => setHandoverOpen(false)} open={handoverOpen} />
     </>

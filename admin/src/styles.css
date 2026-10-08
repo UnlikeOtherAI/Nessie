@@ -3758,14 +3758,6 @@ html[data-desktop-platform='linux'] #root {
   padding-top: 0;
 }
 
-.settings-page > header:not(.admin-content-screen-header) > div:first-child,
-.settings-page > header:not(.admin-content-screen-header) > div:nth-child(2) {
-  width: 100%;
-  max-width: 1152px;
-  margin-inline: auto;
-  padding-inline: calc(var(--page-gutter) + clamp(16px, 3vw, 48px));
-}
-
 .admin-content-screen-header > div:not([aria-hidden="true"]) {
   width: 100%;
   max-width: 1120px;
@@ -3979,11 +3971,6 @@ html[data-desktop-platform='linux'] #root {
 }
 
 @media (max-width: 639px) {
-  .settings-page > header > div:first-child,
-  .settings-page > header > div:nth-child(2) {
-    padding-inline: var(--page-gutter);
-  }
-
   .settings-panel-content {
     padding: 8px 0 24px;
   }
@@ -8209,4 +8196,409 @@ select.admin-input.admin-input-compact {
     height: 56px;
     width: 56px;
   }
+}
+
+/* ==========================================================================
+   One control system.
+
+   Everything below is the single statement of how a form control, a button, a
+   framed list and an Admin page frame look. It sits last so it wins on source
+   order over the per-surface rules above, and it is written against the
+   shared class names (`.admin-input`, `.admin-button`, `.admin-card`,
+   `.record-list-frame`, `.admin-table-frame`, `.settings-row`), never against
+   a page — so a dropdown in a dialog, a table footer and a settings row is the
+   same dropdown. A surface that needs to differ gets a modifier here, not a
+   utility at the call site (these rules are unlayered and would beat it).
+   ========================================================================== */
+:root {
+  --control-height: 36px;
+  --control-height-compact: 32px;
+  --control-radius: 8px;
+  --surface-radius: 14px;
+  --admin-content-max: 1120px;
+  --admin-content-pad: clamp(16px, 3vw, 48px);
+  /* A neutral mid-grey that reads on every theme's panel; a `<select>` cannot
+     take `currentColor` through a background image. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23868b94' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/* --- Text fields and dropdowns ------------------------------------------ */
+.admin-input {
+  border-radius: var(--control-radius);
+  font-size: 14px;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.admin-input:hover:not(:disabled):not(:focus):not(:focus-within) {
+  border-color: var(--border-strong);
+}
+
+.admin-input:focus,
+.admin-input.admin-token-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.admin-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+/* The one dropdown. A native `<select>` draws its own arrow, differently on
+   every platform and at a different inset from the field's text; this draws
+   the same chevron at the same place for all of them. */
+select.admin-input:not([multiple]),
+select.admin-input.admin-input-compact:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px 16px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+select.admin-input:disabled {
+  cursor: not-allowed;
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+.admin-button {
+  gap: 8px;
+  border-radius: var(--control-radius);
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
+}
+
+.admin-button-primary {
+  border: 1px solid transparent;
+}
+
+.admin-button-secondary {
+  border-color: var(--sep);
+  background: var(--panel);
+  color: var(--tx);
+  font-weight: var(--font-weight-medium);
+}
+
+.admin-button-secondary:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: var(--border-strong);
+  background: var(--main-hover);
+  opacity: 1;
+}
+
+.admin-button.admin-button-danger:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+
+.admin-button:focus-visible,
+.settings-row-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.admin-page-action {
+  border-radius: var(--control-radius);
+}
+
+.admin-page-action-secondary {
+  background: var(--panel);
+  color: var(--tx);
+  font-weight: var(--font-weight-medium);
+}
+
+.admin-page-action-secondary:hover:not(:disabled),
+.admin-page-action-secondary:focus-visible:not(:disabled) {
+  background: var(--main-hover);
+}
+
+/* --- Framed surfaces: card, list, table --------------------------------- */
+.admin-card,
+.record-list-frame,
+.admin-table-frame,
+.admin-form-surface {
+  border-radius: var(--surface-radius);
+}
+
+/* --- The Admin page frame ----------------------------------------------- */
+/* One column: the title, the tab row, the body and the footer share a left
+   edge and a width. The eyebrow is gone from these screens — the sidebar
+   already says where the person is, and a title that moves down 15px on the
+   pages that had one is what made two neighbouring pages read as two apps. */
+.admin-content-screen-header .page-header-eyebrow,
+.settings-page > header .page-header-eyebrow {
+  display: none;
+}
+
+.admin-content-screen-header .page-header-leading:empty,
+.settings-page > header .page-header-leading:empty {
+  display: none;
+}
+
+.settings-page > header > div:not([aria-hidden='true']),
+.admin-content-screen-header > div:not([aria-hidden='true']) {
+  width: 100%;
+  max-width: var(--admin-content-max);
+  margin-inline: auto;
+  padding-inline: var(--admin-content-pad);
+  box-sizing: border-box;
+}
+
+.admin-content-screen-header .page-header-row,
+.settings-page > header .page-header-row {
+  height: auto;
+  min-height: 72px;
+  padding-top: 12px;
+}
+
+.admin-content-screen-header h1:not(.sr-only),
+.settings-page > header h1:not(.sr-only) {
+  font-size: 1.75rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.01em;
+  line-height: 2.125rem;
+}
+
+.admin-content-screen-header .page-header-below,
+.settings-page > header .page-header-below {
+  padding-bottom: 12px;
+  color: var(--tx2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.admin-content-screen-header .page-header-below > div,
+.settings-page > header .page-header-below > div {
+  gap: 12px;
+}
+
+.settings-page > .admin-page-body,
+.admin-page-body.admin-content-page-body {
+  padding: 24px 0 32px;
+}
+
+.settings-panel-content,
+.admin-content-page-stack,
+.admin-content-page-body > :not(.settings-panel-content) {
+  max-width: var(--admin-content-max);
+  padding-inline: var(--admin-content-pad);
+}
+
+.settings-panel-content {
+  padding-block: 0;
+}
+
+/* A page that composes one frame inside another keeps the outer gutter only. */
+:is(.settings-panel-content, .admin-content-page-stack) :is(.settings-panel-content, .admin-content-page-stack) {
+  max-width: none;
+  padding-inline: 0;
+}
+
+@media (max-width: 639px) {
+  :root {
+    --admin-content-pad: 16px;
+  }
+
+  .admin-content-screen-header .page-header-row,
+  .settings-page > header .page-header-row {
+    min-height: 56px;
+    padding-top: 4px;
+  }
+
+  .admin-content-screen-header h1:not(.sr-only),
+  .settings-page > header h1:not(.sr-only) {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+  }
+}
+
+/* --- Settings rows ------------------------------------------------------ */
+.settings-group-rows {
+  border-radius: var(--surface-radius);
+}
+
+.settings-row {
+  min-height: 64px;
+  padding: 14px 20px;
+}
+
+.settings-row-title {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.settings-row-description {
+  margin-top: 2px;
+  color: var(--tx3);
+  font-size: 0.8125rem;
+}
+
+.settings-row-control .admin-input {
+  min-width: 10rem;
+}
+
+/* A row that is itself the way in: the whole row is the link and a chevron
+   says so, the list-row pattern, instead of a button parked at its end. */
+.settings-row-link {
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+
+.settings-row-link:hover {
+  background: var(--main-hover);
+}
+
+.settings-row-link .settings-row-control {
+  color: var(--tx3);
+}
+
+.settings-row-leading {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--tx3);
+}
+
+.admin-section-links {
+  margin-top: 0;
+}
+
+/* --- Empty state -------------------------------------------------------- */
+/* The frame a list would have had, with the sentence where its rows would be:
+   solid and on the page's own surface, so "nothing here yet" reads as the
+   list's resting state rather than as a dashed drop target. */
+.admin-empty-state {
+  border: 1px solid var(--sep);
+  border-radius: var(--surface-radius);
+  background: var(--panel);
+  padding: 20px;
+}
+
+/* --- Dialog ------------------------------------------------------------- */
+.create-channel-header {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.create-channel-header h2 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.create-channel-header h2 + div {
+  margin-top: 4px;
+  color: var(--tx2);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* --- A choice shown as previews ----------------------------------------- */
+.settings-row.settings-row-stacked {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-row-stacked .settings-row-control {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.settings-theme-choices {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px;
+}
+
+.settings-theme-choice {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 6px;
+  border-radius: 10px;
+  padding: 4px;
+  text-align: left;
+}
+
+.settings-theme-choice .settings-theme-preview {
+  width: 100%;
+  height: 60px;
+  border-radius: var(--control-radius);
+  transition: box-shadow 120ms ease;
+}
+
+.settings-theme-choice:hover .settings-theme-preview {
+  box-shadow: 0 0 0 2px var(--border-strong);
+}
+
+.settings-theme-choice[aria-checked='true'] .settings-theme-preview {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent);
+}
+
+.settings-theme-choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-theme-choice-label {
+  max-width: 100%;
+  overflow: hidden;
+  padding-inline: 2px;
+  color: var(--tx2);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-theme-choice[aria-checked='true'] .settings-theme-choice-label {
+  color: var(--tx);
+  font-weight: var(--font-weight-medium);
+}
+
+/* The preview is drawn from the theme's own rail and accent alone: the page is
+   the rail colour, the side strip and the text lines are that colour pulled
+   toward mid-grey, so they stay visible on a light theme and a dark one
+   without knowing which it is. */
+.settings-theme-preview {
+  --theme-preview-page: var(--theme-preview-rail);
+}
+
+.settings-theme-preview-rail {
+  width: 22%;
+  background: color-mix(in srgb, var(--theme-preview-rail), #808080 16%);
+}
+
+.settings-theme-preview-page {
+  gap: 5px;
+  padding: 8px;
+}
+
+.settings-theme-preview-line {
+  background: color-mix(in srgb, var(--theme-preview-rail), #808080 42%);
+}
+
+.settings-theme-preview-action {
+  width: 34%;
+  height: 6px;
+}
+
+.settings-row-control input.admin-input:not([type='color']):not([type='checkbox']):not([type='radio']) {
+  min-width: min(16rem, 100%);
+}
+
+/* A row's controls wrap under its words on a narrow screen rather than
+   running off the frame's edge. */
+.record-list-frame .finder-row-trailing {
+  max-width: 100%;
+  flex-wrap: wrap;
 }
