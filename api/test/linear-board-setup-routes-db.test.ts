@@ -7,6 +7,7 @@ import { clearBoardSourceAdapters, registerBoardSourceAdapter, type BoardSourceA
 import { sealSecret } from '@nessie/runtime'
 import { registerLinearBoardRoutes } from '../src/routes/board-sources/linear-boards.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { searchTasksForUser } from '../src/services/tasks.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const keyRing = { activeVersion: 'test', keys: { test: 'synthetic-encryption-secret' } } as const
@@ -81,6 +82,23 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   assert.equal(configured.statusCode, 200, configured.body)
   assert.equal(await db.boardSourceConnection.count({ where: { organizationId: org.id } }), 1)
   assert.equal(await db.boardColumn.count({ where: { board: { managedSourceId: source.id } } }), 2)
+  const config = configured.json().data
+  const task = await db.task.create({ data: { organizationId: org.id, projectId: project.id,
+    boardId: config.fallback.boardId, title: 'Shared search managed mirror' } })
+  await db.taskExternalLink.create({ data: { organizationId: org.id, taskId: task.id, sourceId: source.id,
+    externalId: 'KM-1', externalKey: 'KM-1', externalUrl: 'https://linear.app/example/issue/KM-1',
+    remoteProjectKnown: true, remoteProjectId: null, remoteStateId: 'ready' } })
+  for (const boardId of [config.aggregateBoardId, config.fallback.boardId]) {
+    const column = await db.boardColumn.findFirstOrThrow({ where: { boardId } })
+    await db.taskBoardPlacement.create({ data: { taskId: task.id, boardId, columnId: column.id,
+      sourceId: source.id } })
+  }
+  await db.task.create({ data: { organizationId: org.id, projectId: project.id,
+    title: 'Shared search native task outside the projection' } })
+  const search = await searchTasksForUser(db, org.id, { boardId: config.aggregateBoardId,
+    projectId: project.id, text: 'Shared search', limit: 10 }, [project.id], 'synthetic-cursor-secret',
+  owner.id, undefined, team.id, { mode: 'semantic', embeddingModel: null, queryEmbedding: null })
+  assert.deepEqual(search.data.map(row => row.id), [task.id], 'semantic mode cannot bypass managed membership')
   await db.organizationMember.update({ where: { organizationId_userId: {
     organizationId: org.id, userId: owner.id } }, data: { deactivatedAt: new Date() } })
   const priorReads = reads
