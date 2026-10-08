@@ -33,7 +33,7 @@ The focused rendering and reconciliation gate is
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/admin --concurrency=2`.
 It covers the shared stages, production outcome rows and summary links through
 later failure/cancellation, summary-only completion, existing brief/outcome
-rendering, source-restricted
+rendering, safe native HTML table parsing and edit/reopen fidelity, source-restricted
 document sessions, delayed previous-thread reads, and zero-watermark edit
 snapshot recovery, and direct public composition without snapshot reads. The
 browser also exercises the real document controller and popup over fixture REST:
@@ -58,7 +58,9 @@ no paid research or model intent is simulated. At 1280 and 390 px it follows the
 production card into the saved summary, returns, reloads the card and document,
 preserves the link after final failure, and finishes summary-only through one
 normal report import with four visible stages. This proves local wiring and
-stored bytes. Standalone group summaries and reports belong in the requester’s
+stored bytes. The shared reader and editor preserve native HTML tables through
+one table schema; unsupported HTML and executable attributes remain outside
+the parser’s schema. Standalone group summaries and reports belong in the requester’s
 My Docs within the research team; the card is the doorway, and another viewer
 still needs ordinary private-document access. Project-bound groups retain
 Project Documents. Live upstream planning and acquisition remain separate acceptance.

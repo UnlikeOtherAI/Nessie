@@ -6211,6 +6211,26 @@ button.reaction-pill-active:focus-visible {
   padding: 0;
   background: transparent;
 }
+.kb-prose .tableWrapper {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.kb-prose table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.kb-prose td,
+.kb-prose th {
+  border: 1px solid var(--sep);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.kb-prose th {
+  background: var(--hover);
+  font-weight: 600;
+}
 .kb-prose hr {
   margin: 1rem 0;
   border: none;
