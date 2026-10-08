@@ -120,7 +120,7 @@ export const ThoughtProcessDialog = ({
             aria-modal="true"
             className={[
               'flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col overflow-hidden',
-              'rounded-xl border border-[var(--sep)] bg-[var(--panel)] shadow-2xl',
+              'admin-dialog-panel',
             ].join(' ')}
             data-testid="thought-process-dialog"
             ref={overlay.panelRef}

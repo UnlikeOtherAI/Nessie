@@ -21,6 +21,7 @@ import { SettingsPanel, type SettingsTabHostProps } from '../../../components/sh
 import { useTheme } from '../../../providers/ThemeProvider'
 import type { PageHeaderAction } from '../../../components/shared/ResponsivePageHeader'
 import { SettingsGroup } from '../../../components/shared/SettingsRows'
+import { SwitchRow } from '../../../components/shared/SwitchRow'
 
 /**
  * Where an organisation's colours are authored
@@ -125,16 +126,6 @@ export const OrganizationAppearancePage = ({ host }: { host?: SettingsTabHostPro
       primary: true,
       priority: 1,
     },
-    ...(saved
-      ? [{
-        disabled: updateTheme.isPending,
-        id: 'remove-theme',
-        label: t('organization.removeTheme'),
-        onSelect: () => setConfirmingRemove(true),
-        priority: 2,
-        tone: 'danger' as const,
-      }]
-      : []),
   ]
 
   return (
@@ -206,19 +197,14 @@ export const OrganizationAppearancePage = ({ host }: { host?: SettingsTabHostPro
                   label={t('organization.sidebar')}
                 >
                   <div className="grid gap-2">
-                    <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
-                      <input
-                        checked={deriveSidebar}
-                        onChange={(event) => {
-                          setDeriveSidebar(event.target.checked)
-                          update({
-                            sidebar: event.target.checked ? null : evaluated.tokens.sb,
-                          })
-                        }}
-                        type="checkbox"
-                      />
-                      {t('organization.deriveSidebar')}
-                    </label>
+                    <SwitchRow
+                      checked={deriveSidebar}
+                      label={t('organization.deriveSidebar')}
+                      onChange={(derive) => {
+                        setDeriveSidebar(derive)
+                        update({ sidebar: derive ? null : evaluated.tokens.sb })
+                      }}
+                    />
                     <ColourField
                       disabled={deriveSidebar}
                       label={t('organization.sidebar')}
@@ -232,6 +218,16 @@ export const OrganizationAppearancePage = ({ host }: { host?: SettingsTabHostPro
               <div className="mt-4 grid gap-2">
                 <FormError>{feedback.error ?? blockingMessage}</FormError>
                 <FormSuccess>{feedback.success}</FormSuccess>
+                {saved ? (
+                  <button
+                    className="admin-button admin-button-secondary admin-button-danger admin-button-compact justify-self-start"
+                    disabled={updateTheme.isPending}
+                    onClick={() => setConfirmingRemove(true)}
+                    type="button"
+                  >
+                    {t('organization.removeTheme')}
+                  </button>
+                ) : null}
                 {dirty ? (
                   <button
                     className="justify-self-end text-sm text-[color:var(--lnk)] hover:underline"

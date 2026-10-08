@@ -65,7 +65,7 @@ try {
   await open()
   assert.equal(await page.locator('#admin-nav-connections').count(), 0)
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
-  assert.equal(await page.getByRole('checkbox').count(), GOOGLE_CAPABILITIES.length)
+  assert.equal(await page.getByRole('switch').count(), GOOGLE_CAPABILITIES.length)
   assert.deepEqual(await productIcons('fieldset'), expectedProducts)
   assert.deepEqual(await page.locator('fieldset svg[data-google-product]').first().boundingBox()
     .then((box) => [box?.width, box?.height]), [20, 20])
@@ -75,9 +75,9 @@ try {
   await page.waitForURL('**/google-consent-fixture')
   assert.deepEqual((await request()).capabilities, GOOGLE_CAPABILITIES.map(({ id }) => id))
   await open()
-  // `all()` does not wait, so collect the checkboxes only once the picker is up.
+  // `all()` does not wait, so collect the switches only once the picker is up.
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
-  for (const box of await page.getByRole('checkbox').all()) await box.uncheck()
+  for (const box of await page.getByRole('switch').all()) await box.uncheck()
   assert.equal(await page.getByRole('button', { name: 'Grant selected permissions' }).isDisabled(), true)
   await page.getByLabel('Read your calendar', { exact: false }).check()
   await page.getByRole('button', { name: 'Grant selected permissions' }).click()

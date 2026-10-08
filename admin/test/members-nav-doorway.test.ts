@@ -97,7 +97,7 @@ test('a current UOA billing manager can reach credit limits without a local admi
 test('organisation destinations keep their existing entitlement gates under content headings', () => {
   const admin = viewer({ canManageOrganization: true, isAdmin: true })
   const organisationPaths = new Set([
-    '/admin/overview', '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models',
+    '/admin/people', '/admin/overview', '/admin/teams', '/admin/organisation', '/admin/models',
     '/admin/connections', '/admin/keys', '/admin/usage', '/admin/billing', '/admin/security',
   ])
   const visibleOrganisationPaths = (who: AdminNavViewer) => ADMIN_NAV.flatMap((entry) => entry.items)
@@ -107,23 +107,25 @@ test('organisation destinations keep their existing entitlement gates under cont
   assert.deepEqual(
     visibleOrganisationPaths(admin),
     [
-      '/admin/billing', '/admin/usage', '/admin/security', '/admin/keys', '/admin/connections', '/admin/overview',
-      '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models',
+      '/admin/billing', '/admin/usage', '/admin/security', '/admin/keys', '/admin/connections', '/admin/people',
+      '/admin/overview', '/admin/teams', '/admin/organisation', '/admin/models',
     ],
   )
   const owner = viewer({ canManageOrganization: true, isOwner: true })
   assert.deepEqual(
     visibleOrganisationPaths(owner),
     [
-      '/admin/billing', '/admin/usage', '/admin/security', '/admin/keys', '/admin/connections', '/admin/overview',
-      '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models',
+      '/admin/billing', '/admin/usage', '/admin/security', '/admin/keys', '/admin/connections', '/admin/people',
+      '/admin/overview', '/admin/teams', '/admin/organisation', '/admin/models',
     ],
   )
 })
 
 test('Overview remains available in the People category for the people who decide', () => {
   const overview = navItem('/admin/overview')
-  assert.equal(group('people').items[0]?.path, '/admin/overview')
+  // People is the group's home; Overview is a row beneath it.
+  assert.equal(group('people').items[0]?.path, '/admin/people')
+  assert.equal(group('people').items.includes(overview), true)
   assert.equal(isAdminNavItemVisible(overview, viewer({ isOwner: true })), true)
   assert.equal(isAdminNavItemVisible(overview, viewer({ isAdmin: true })), true)
   // The sign-in provider's administration standing, without a local admin role.

@@ -100,7 +100,7 @@ export const WorkflowNodeConfigFields = ({
         <label className="grid gap-1.5">
           <span className={settingsLabelClass}>{t('channel')}</span>
           <select
-            className={settingsInputClass}
+            className={`${settingsInputClass} admin-select`}
             onChange={(event) => onConfigPatch({ channelId: event.target.value })}
             value={channelId}
           >

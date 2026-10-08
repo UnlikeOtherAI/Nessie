@@ -8,6 +8,7 @@ import { TabBar } from '../../../primitives/TabBar'
 import { HelpButton, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { SettingsGroup, SettingsLinkRow } from '../../../shared/SettingsRows'
 import { CommandLineTab } from './CommandLineTab'
 import { ComputersHelpRail } from './ComputersHelpRail'
 import { ComputersTable } from './ComputersTable'
@@ -61,13 +62,13 @@ export const ComputersHome = ({
   title,
 }: ComputersHomeProps) => {
   const { t } = useTranslation('computersHome')
+  const { t: te } = useTranslation('executors')
   const hasTerminal = publishedTerminalChannels(manifest).length > 0
   const tabs = hasTerminal ? HOME_TABS : HOME_TABS.filter((value) => value !== 'cli')
   const [tab, setTab] = useTabParam('tab', tabs, data.firstTime ? 'install' : 'computers')
   const scroll = useScrollMemory(scrollKey)
   const help = useHelpRail('computers-home', initialHelpOpen)
   const actions: PageHeaderAction[] = [
-    ...(sessionsHref ? [{ href: sessionsHref, id: 'sessions', kind: 'link' as const, label: t('sessions'), priority: 60 }] : []),
     { icon: 'plus', id: 'add-computer', label: t('addComputer'), onSelect: onAddComputer, primary: true, priority: 100 },
   ]
   const drafts = data.drafts
@@ -78,13 +79,10 @@ export const ComputersHome = ({
       rail={<ComputersHelpRail guideHref={GUIDE_HREF} onClose={() => help.setOpen(false)} />}
       wide={help.wide}
     >
-      <ScreenHeader actions={actions} title={title} />
-      <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5" onScroll={scroll.onScroll}
-        ref={scroll.ref}>
-        {/* Below the header's rule, like every page: the sentence that says what this is, then the strip,
-            with the help icon at the strip's right end once the rail is closed. */}
-        <div className="mb-6 grid gap-3">
-          <p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t('description')}</p>
+      <ScreenHeader
+        actions={actions}
+        subtitle={t('description')}
+        tabs={(
           <div className="flex items-center justify-between gap-3">
             <TabBar
               ariaLabel={t('tabs.label')}
@@ -98,7 +96,11 @@ export const ComputersHome = ({
             />
             {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
-        </div>
+        )}
+        title={title}
+      />
+      <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5" onScroll={scroll.onScroll}
+        ref={scroll.ref}>
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
             {tab === 'install' ? (
               <InstallTab manifest={manifest} nessieAddress={nessieAddress} onAddComputer={onAddComputer}
@@ -152,6 +154,11 @@ export const ComputersHome = ({
                   </p>
                 ) : null}
               </>
+            ) : null}
+            {sessionsHref ? (
+              <SettingsGroup title={t('sessions')}>
+                <SettingsLinkRow description={te('sessions.subtitle')} title={te('sessions.list')} to={sessionsHref} />
+              </SettingsGroup>
             ) : null}
         </div>
       </div>

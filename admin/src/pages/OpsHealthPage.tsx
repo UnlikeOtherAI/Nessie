@@ -1,10 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../providers/useContentMutation'
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../components/primitives/icons'
 import { Pill, type PillTone } from '../components/primitives/Pill'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { SuperAdminGate, useIsSuperAdmin } from '../components/shared/SuperAdminGate'
 import { StatGrid, StatTile } from '../components/shared/StatTile'
 import { PageBody, Section } from '../components/shared/PageBody'
@@ -92,27 +92,25 @@ export const OpsHealthPage = () => {
 
   const worker = data?.worker
   const heartbeat = worker?.heartbeatAgeSeconds
-  const headerActions: PageHeaderAction[] = [
-    {
-      disabled: refresh.isPending,
-      id: 'refresh',
-      label: t('health.refresh'),
-      onSelect: () => refresh.mutate(),
-      priority: 100,
-    },
-  ]
 
   return (
     <section className="flex h-full min-h-0 flex-col">
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it
           (docs/navigation/deep-links-and-headers.md §9). */}
-      <ScreenHeader actions={headerActions} eyebrow={t('rootPages.advanced')} title={t('health.title')} />
+      <ScreenHeader eyebrow={t('rootPages.advanced')} title={t('health.title')} />
       <SuperAdminGate>
         <PageBody className="gap-8">
-          <p className="text-sm text-[color:var(--tx2)]">
-            {t('health.description')}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-[color:var(--tx2)]">
+              {t('health.description')}
+            </p>
+            <button className="admin-button admin-button-secondary admin-button-compact"
+              disabled={refresh.isPending} onClick={() => refresh.mutate()} type="button">
+              <Icon name="refresh" size="sm" />
+              {t('health.refresh')}
+            </button>
+          </div>
 
           <QueryState
             errorLabel={t('health.loadFailed')}

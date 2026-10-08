@@ -49,7 +49,7 @@ export const runNativeGoogleJourneys = async ({ browser, html, screenshots }) =>
       await page.waitForFunction((before) => Number(sessionStorage.getItem('google-fixture-account-reads')) > before, reads)
       assert.equal(await page.getByText('alex@example.com', { exact: true }).count(), 0)
       await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
-      for (const box of await page.getByRole('checkbox').all()) await box.uncheck()
+      for (const box of await page.getByRole('switch').all()) await box.uncheck()
       await page.getByLabel('Read your calendar', { exact: false }).check()
       await page.screenshot({ path: resolve(screenshots, `google-ios-${device}-picker.png`), fullPage: true })
       await page.getByRole('button', { name: 'Grant selected permissions' }).click()

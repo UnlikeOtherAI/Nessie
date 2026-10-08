@@ -109,24 +109,6 @@ export const CommsContactDetailPage = () => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
-        actions={contact ? [
-          {
-            disabled: !contact.canAct,
-            id: 'link',
-            label: contact.recordLink ? t('contact.change') : t('contact.link'),
-            onSelect: () => open({ link: '1' }),
-            priority: 20,
-            title: standing,
-          },
-          {
-            disabled: !contact.canAct,
-            id: 'merge-into',
-            label: t('contact.mergeInto'),
-            onSelect: () => open({ review: REVIEW_CHOOSE }),
-            priority: 10,
-            title: standing,
-          },
-        ] : undefined}
         leading={face}
         subtitleContent={contact ? (
           <span className="text-xs text-[color:var(--tx3)]">
@@ -149,7 +131,16 @@ export const CommsContactDetailPage = () => {
                 contact={contact}
                 onReview={(suggestion) => open(suggestion.kind === 'merge' ? { review: suggestion.id } : { link: '1' })}
               />
-              <Section title={t('contact.identities')}>
+              <Section
+                actions={(
+                  <button className="admin-button admin-button-secondary admin-button-compact"
+                    disabled={!contact.canAct} onClick={() => open({ review: REVIEW_CHOOSE })} title={standing}
+                    type="button">
+                    {t('contact.mergeInto')}
+                  </button>
+                )}
+                title={t('contact.identities')}
+              >
                 <RowList label={t('contact.identities')}>
                   {contact.identities.map((identity) => (
                     <IdentityRow

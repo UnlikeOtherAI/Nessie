@@ -13,6 +13,7 @@ import { Section } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { createListPageStore } from '../components/shared/list-page-state'
 import { SettingsPanel } from '../components/shared/SettingsPanel'
+import { SwitchRow } from '../components/shared/SwitchRow'
 import { SuperAdminGate, useIsSuperAdmin } from '../components/shared/SuperAdminGate'
 import {
   useDeleteArticle,
@@ -60,10 +61,7 @@ const BannerEditor = ({ banner }: { banner: Banner | null }) => {
           <FormField help={t('linkHelp')} label={t('linkOptional')}>
             <Input onChange={(event) => setLinkUrl(event.target.value)} type="text" value={linkUrl} />
           </FormField>
-          <label className="flex items-center gap-2 text-sm text-[color:var(--tx)]">
-            <input checked={active} onChange={(event) => setActive(event.target.checked)} type="checkbox" />
-            {t('showEveryone')}
-          </label>
+          <SwitchRow checked={active} label={t('showEveryone')} onChange={setActive} />
           <FormError>{feedback.error}</FormError>
           <FormSuccess>{feedback.success}</FormSuccess>
           <FormActions>
@@ -193,11 +191,7 @@ const NewsEditorDialog = ({
           <Input onChange={(event) => patch({ youtubeUrl: event.target.value || null })}
             value={draft.youtubeUrl ?? ''} />
         </FormField>
-        <label className="flex items-center gap-2 text-sm text-[color:var(--tx)]">
-          <input checked={draft.published} onChange={(event) => patch({ published: event.target.checked })}
-            type="checkbox" />
-          {t('published')}
-        </label>
+        <SwitchRow checked={draft.published} label={t('published')} onChange={(published) => patch({ published })} />
         <FormError>{feedback.error}</FormError>
         <FormSuccess>{successMessage}</FormSuccess>
         <FormActions destructive={currentId ? (

@@ -8249,7 +8249,8 @@ select.admin-input.admin-input-compact {
    every platform and at a different inset from the field's text; this draws
    the same chevron at the same place for all of them. */
 select.admin-input:not([multiple]),
-select.admin-input.admin-input-compact:not([multiple]) {
+select.admin-input.admin-input-compact:not([multiple]),
+select.admin-select {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 34px;
@@ -8601,4 +8602,39 @@ select.admin-input:disabled {
 .record-list-frame .finder-row-trailing {
   max-width: 100%;
   flex-wrap: wrap;
+}
+
+/* `.admin-select` is the chevron alone, for a dropdown on a surface that keeps
+   its own palette — a chat card, the workflow designer's settings panel. It is
+   the same arrow at the same place; only the field's paint is the surface's. */
+
+/* A field with a leading glyph and a trailing clear button over it. */
+.admin-input.admin-input-search {
+  padding-inline: 36px;
+}
+
+/* --- The modal panel ---------------------------------------------------- */
+/* What `Dialog` draws, for the full-height viewers that lay themselves out:
+   one frame for every modal, whichever component builds its inside. */
+.admin-dialog-panel {
+  border: 1px solid var(--sep);
+  border-radius: var(--surface-radius);
+  background: var(--panel);
+}
+
+/* A home's child destinations follow its own content at the page's group
+   rhythm; a grid body already supplies that gap. */
+.settings-panel-content > .admin-section-links {
+  margin-top: 32px;
+}
+
+/* A body or footer that follows an Admin header without the shared frame's
+   own wrapper still sits in the same column: the gutter is computed so its
+   content starts under the title and is no wider than the column. */
+.admin-content-screen-header ~ .admin-page-body:not(.admin-content-page-body),
+.admin-content-screen-header ~ .admin-page-footer:not(.admin-content-page-footer) {
+  padding-inline: max(
+    var(--admin-content-pad),
+    calc((100% - var(--admin-content-max)) / 2 + var(--admin-content-pad))
+  );
 }

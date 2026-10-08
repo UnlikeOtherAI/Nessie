@@ -6,6 +6,7 @@ import { useAuthorizeCommsConnection } from '../../../facades/connections/author
 import { useCommsProviders } from '../../../facades/connections/hooks'
 import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
+import { Switch } from '../../primitives/Switch'
 import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
 import { GoogleCapabilityIcon } from './GoogleProductIcon'
 
@@ -41,19 +42,14 @@ export const GoogleConnect = () => {
                 </span>
               )}
               key={id}
-              title={(
-                <label className="cursor-pointer" htmlFor={`google-capability-${id}`}>
-                  {t(`googleCapability.${id}.label`)}
-                </label>
-              )}
+              title={t(`googleCapability.${id}.label`)}
             >
-              <input
+              <Switch
                 checked={selected.includes(id)}
                 disabled={!available || start.isPending}
-                id={`google-capability-${id}`}
-                onChange={() => setSelected((current) => current.includes(id)
-                  ? current.filter((entry) => entry !== id) : [...current, id])}
-                type="checkbox"
+                label={t(`googleCapability.${id}.label`)}
+                onChange={(on) => setSelected((current) => on
+                  ? [...current.filter((entry) => entry !== id), id] : current.filter((entry) => entry !== id))}
               />
             </SettingsRow>
           ))}

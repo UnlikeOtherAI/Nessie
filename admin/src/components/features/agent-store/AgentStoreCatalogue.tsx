@@ -89,7 +89,7 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-[color:var(--main)]">
-      <div className="w-full px-[var(--page-gutter)] py-6">
+      <div className="admin-content-page-stack py-6">
         <AgentStoreToolbar
           activeCategory={activeCategory}
           audience={audience}

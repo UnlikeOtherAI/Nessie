@@ -4,6 +4,7 @@ import i18n from '../../../i18n/i18n'
 
 import type { ResolvedSetting, SettingScope } from '../../../facades/settings/hooks'
 import { Notice } from '../../primitives/Notice'
+import { SwitchRow } from '../../shared/SwitchRow'
 
 /**
  * A control somebody with more standing could use: still on screen, greyed
@@ -84,20 +85,12 @@ export const ScopedSettingLock = ({
   const below = scope === 'organization' ? t('settingsGate.teamsAndPeople') : t('settingsGate.people')
   const scopeName = scope === 'organization' ? t('settingsGate.thisOrganisation') : t('settingsGate.thisTeam')
   return (
-    <label className="flex items-start gap-2 text-sm text-[color:var(--tx2)]">
-      <input
-        checked={locked}
-        className="mt-0.5"
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-        type="checkbox"
-      />
-      <span>
-        {t('settingsGate.preventOverridesBelow', { scope: scopeName })}{' '}
-        <span className="text-[color:var(--tx3)]">
-          {t('settingsGate.cannotOverride', { below })}
-        </span>
-      </span>
-    </label>
+    <SwitchRow
+      checked={locked}
+      description={t('settingsGate.cannotOverride', { below })}
+      disabled={disabled}
+      label={t('settingsGate.preventOverridesBelow', { scope: scopeName })}
+      onChange={onChange}
+    />
   )
 }
