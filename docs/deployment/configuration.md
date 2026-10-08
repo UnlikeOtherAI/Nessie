@@ -65,6 +65,11 @@ production settings:
 | Clients: Facebook Login configuration | `NESSIE_META_LOGIN_CONFIG_ID` | optional; a Facebook Login for Business configuration id. Without it the seven permissions are requested as `scope` |
 | Clients: Graph API version | `NESSIE_META_GRAPH_VERSION` | optional; default `v26.0` |
 | Clients: Human Agent window | `NESSIE_META_HUMAN_AGENT_TAG` | optional; `true` lets a person reply for 7 days instead of 24 hours. Set it only after Meta granted the Human Agent feature; an agent's reply never uses it |
+| Clients SMS: account | `TWILIO_ACCOUNT_SID` | Optional capability; together with all four settings below enables the SMS provider runtime. Use the account that owns the mobile numbers and regulatory resources. |
+| Clients SMS: API key | `TWILIO_API_KEY_SID` | The account's API key SID for server-to-Twilio requests. API and worker receive the same key. |
+| Clients SMS: API secret | `TWILIO_API_KEY_SECRET` | Secret for API-key authentication; never a webhook signing token or customer payload. |
+| Clients SMS: webhook token | `TWILIO_AUTH_TOKEN` | Secret account Auth Token used only to verify Twilio webhook signatures. An API-key secret cannot substitute for it. |
+| Clients SMS: callback origin | `NESSIE_SMS_PUBLIC_ORIGIN` | Exact public HTTPS API origin, for example `https://api.nessie.works`, with no path, query, fragment or embedded credentials. API and worker must agree. |
 | Jitsi call domain | `NESSIE_JITSI_DOMAIN` | optional; hostname (and optional port) used for server-minted Jitsi links. Defaults to `meet.jit.si`; do not include a scheme or path |
 | Call ring timeout | `NESSIE_CALL_RING_TIMEOUT_MS` | optional; delayed durable queue timeout for an unanswered call. Defaults to `45000` (45 seconds). Never implemented with an API-process timer. |
 | Active-call expiry | `NESSIE_CALL_MAX_ACTIVE_HOURS` | optional; worker sweep backstop for a call that remains active without an explicit end. Defaults to `8` hours. |
@@ -73,6 +78,52 @@ Communications connectors register from env at API and worker startup via
 `@nessie/comms-providers`; a provider whose vars are unset simply does not
 register, and its sync jobs park cleanly on `ConnectorNotRegisteredError`.
 Startup logs one line listing the registered providers (no secrets).
+
+### Clients SMS runtime
+
+SMS phone assets and Clients endpoints use the shared `resolveCommsSmsRuntime`
+runtime, separately from individual Communications Connectors. Put the five
+SMS settings in the existing host-only
+`/srv/nessie/infrastructure/compose/.env` through the operator's approved secret
+configuration process. Both `nessie-api` and `nessie-worker` already inherit this
+same file through `env_file`; their explicit Compose environments do not override
+these keys. No additional secret pass-through or image build argument is needed.
+Restart through the normal [redeployment procedure](redeploying.md), rather than
+placing credentials in Git, frontend build variables, command output or a config
+payload. Hosted legal evidence uses the API and worker's existing shared object
+storage configuration.
+
+All five values are required. Missing or invalid configuration leaves SMS
+unconfigured; format validation does not establish provider account entitlement.
+`GET /api/sms/status` reports configured capability separately from quotation
+availability. Fresh provider reads still determine inventory, regulatory and
+owned-number readiness. Org administrators reach assets and applications through
+Phone numbers; the selected team's phone-number controls assign its responsible
+agent, and inbound messages appear in the existing Clients inbox.
+
+The exact signed callback paths are `/api/comms/webhooks/sms/inbound` (immutable
+allocation query), `/api/comms/webhooks/sms/status` (persisted send query), and
+`/api/comms/webhooks/sms/regulatory`. Number/service configuration and application
+submission generate the complete callback URLs; an untrusted forwarded origin
+is never used for signature validation. Do not configure all allocated numbers
+with an unversioned generic inbound URL.
+
+Only documented SMS-capable mobile inventory is supported. Live regulatory
+requirements and same-business legal addresses/evidence govern acquisition.
+Documented GB/CZ/DE domestic long-code registration rules are distinct from
+destination/carrier compatibility and account permissions. No generic hosted
+identity or QR capability is enabled; geo-permission mutation and Advanced
+Opt-Out retain their documented Console-only disposition.
+
+The supported UOA SMS customer quotation/rating contract is not yet available.
+Final quotation, outbound financial admission and destination entitlement remain
+explicit injected service boundaries with no production default or substitute
+environment price table. Acquisition and sends that need those authorities
+refuse honestly; configured country, application, evidence and owned-number
+management remain reachable. Nessie does not calculate customer prices, choose
+an ad hoc FX policy or introduce tariff/subscription administration. See the
+[production provider ledger](../testing/clients-sms-production-provider.md) for
+official sources, recovery semantics and verification limits.
 
 ### At-rest encryption rotation
 
