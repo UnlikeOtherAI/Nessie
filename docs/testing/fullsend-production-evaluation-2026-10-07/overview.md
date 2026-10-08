@@ -10,6 +10,7 @@ records, model routing and rendered results must be real.
 - [Method and fixed business scenarios](method-and-scenarios.md)
 - [Production evidence](production-evidence.md)
 - [Everyday production retest — 8 October](everyday-retest-2026-10-08.md)
+- [Post-1162 production acceptance](post1162-live-acceptance.md)
 - [Repair verification and completion criteria](repair-verification.md)
 - [Full tool inventory](../fullsend-tool-coverage-2026-10-07.md)
 - [Apps evidence](../fullsend-apps-evidence-2026-10-07.md)
@@ -24,11 +25,15 @@ All required checks passed on branch head `3b1759bdd`: CI `37753336604` and
 Desktop CI `37753336679`. Normal Deploy workflow `37755496942` succeeded.
 Independent inspection confirmed healthy API/admin/web and the running worker
 on the merged image tag and the verified identical-tree OCI revision.
-The follow-on integration branch is `codex/fullsend-evaluation-completion`.
-It contains the independently verified OAuth recovery and expanded Goal/context
-fixtures, typed provider-refusal handling and the verified parallel context
-evidence repair (focused database gate 7/7, zero skips). Memory usability and
-the production progress card are completing their gates.
+The follow-on release merged as PR #1162 (`18bb2f355`) after all twelve
+required checks passed. Normal Deploy `37789203930` succeeded; independent
+inspection confirmed all four production services on that image tag. Live
+running-step/completion refresh, local preference recall/correction and saved
+note creation/correction/reopen now have production receipts. The active
+follow-on branch is `codex/fullsend-post1162-acceptance`; it addresses newly
+observed doorway/progress, cross-tab session and export authorship defects.
+Explicit Goal activation still failed the fresh bakery task. See the
+[post-release acceptance](post1162-live-acceptance.md) for exact proof boundaries.
 Ledger's companion repair merged as PR #63 (`1b769cf`); normal Deploy
 `37758724692` succeeded and both running containers are healthy. Its images
 do not carry a source-revision label, so the workflow supplies revision evidence.
