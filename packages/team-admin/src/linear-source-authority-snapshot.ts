@@ -1,4 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { prepareUoaEntitlementRead, type PreparedUoaEntitlementRead } from '@nessie/runtime'
+import { readLinearSourceTeamUsers } from './linear-source-people.js'
 import { projectOwningTeamId } from '@nessie/db'
 import { isAdminRole, parseLinearBoardConfig } from '@nessie/schemas'
 import { readLinearSourceAuthority } from './linear-source-authority.js'
@@ -15,6 +17,7 @@ const sourcePin = (source: Omit<Source, 'connection'>) => JSON.stringify({ id: s
 
 export type LinearSourceAuthoritySnapshot = Awaited<ReturnType<typeof readLinearSourceAuthority>> & {
   sourceId: string; pin: string; checkedAt: number; externalOrgId: string | null; accountPin: string
+  preparedUoaRead: PreparedUoaEntitlementRead | null
 }
 
 /** Only roster presentation IDs are reused, in one operation for at most one second.
@@ -31,17 +34,23 @@ export const createLinearSourceAuthorityReader = (prisma: PrismaClient, sourceId
         userId: before.connection.ownerUserId, productSlug: 'nessie' },
     }, select: accountSelect }) : null
     const key = `${sourcePin(before)}:${before.connection.ownerUserId}:${JSON.stringify(account)}`
-    const authority = await readLinearSourceAuthority(prisma, sourceId, {
-      ...(roster?.key === key && Date.now() - roster.at < 1_000 ? { liveUserIds: roster.users } : {}),
-    })
+    // Roster transport finishes before the fresh owner read starts its one-second lock budget.
+    if (!roster || roster.key !== key || Date.now() - roster.at >= 1_000) {
+      await readLinearSourceAuthority(prisma, sourceId, { liveUserIds: new Set() })
+      const teamId = await projectOwningTeamId(prisma, before.projectId)
+      if (!teamId) throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
+      roster = { key, at: Date.now(), users: await readLinearSourceTeamUsers(prisma, {
+        organizationId: before.organizationId, userId: before.connection.ownerUserId, teamId }) }
+      roster.at = Date.now()
+    }
+    const preparedUoaRead = await prepareUoaEntitlementRead(prisma, { organizationId: before.organizationId,
+      userId: before.connection.ownerUserId, allowStoredIdentity: true })
+    const authority = await readLinearSourceAuthority(prisma, sourceId, { liveUserIds: roster.users }, { preparedUoaRead })
     const after = await prisma.boardSource.findUniqueOrThrow({ where: { id: sourceId }, include })
     if (sourcePin(after) !== sourcePin(before) || after.connection.ownerUserId !== authority.viewer.userId) {
       throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
     }
-    if (!roster || roster.key !== key || Date.now() - roster.at >= 1_000) {
-      roster = { key, at: Date.now(), users: authority.liveUserIds }
-    }
-    return { ...authority, sourceId, pin: sourcePin(after), checkedAt: Date.now(),
+    return { ...authority, preparedUoaRead, sourceId, pin: sourcePin(after), checkedAt: Date.now(),
       externalOrgId: organization.externalOrgId, accountPin: JSON.stringify(account) }
   }
 }
@@ -53,6 +62,12 @@ export const assertLinearSourceAuthoritySnapshot = async (
 ): Promise<void> => {
   if (snapshot.sourceId !== source.id || snapshot.pin !== sourcePin(source)
     || Date.now() - snapshot.checkedAt > 1_000) throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
+  const live = await readLinearSourceAuthority(tx, source.id, { liveUserIds: snapshot.liveUserIds },
+    { preparedUoaRead: snapshot.preparedUoaRead })
+  if (live.viewer.userId !== snapshot.viewer.userId || live.viewer.teamId !== snapshot.viewer.teamId
+    || live.viewer.isOrganizationAdmin !== snapshot.viewer.isOrganizationAdmin) {
+    throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
+  }
   const owner = await tx.boardSourceConnection.findUnique({ where: { id: source.connectionId },
     select: { ownerUserId: true } })
   const org = await tx.organization.findUnique({ where: { id: source.organizationId }, select: { externalOrgId: true } })
