@@ -22,6 +22,9 @@ run `4385acb3-dfbf-4073-9a8d-665834336bf6` with five retained source receipts,
 zero unknown private authors and zero missing private source scope bindings.
 The unintended follow-up `ba63292d-c80a-49d7-9bc7-63887388342d` had seven
 receipts, one unknown private author and no missing private source scopes.
+The generated post itself retained one known original private source, with
+no unknown private source. This check does not identify which source in the
+follow-up caused its refusal; it does not establish a lost export lineage.
 The existing context refusal is therefore an authority boundary, not grounds
 to invent an author or relax tracing. This patch prevents the spurious wake;
 it does not silently repair legacy unknown source records.
@@ -34,6 +37,14 @@ wrong-owner, linked, executor-owned, restricted, sibling-team and no-person
 negatives remain. Unit cases also exclude user-memory capture and shared-agent
 PA misattribution. Run through Turbo with the dedicated database exported,
 then the required worker build/lint/typecheck. Verification is pending on Minis.
+
+The spreadsheet indexing follow-on captures the admitted writer's scoped UOA
+identity with the exact workbook head sequence. A later compaction supplies
+that same origin to the normal knowledge indexing path. It will not reuse an
+earlier writer's authority after an unadmitted edit; legacy heads stay null.
+The additive `inference_origin` column is not backfilled. Focused tests cover
+head binding, worker-style compaction, clearing and mismatched actors/scopes.
+Production embedding and downloadable `.xlsx` bytes remain unverified here.
 
 No production mutation, paid provider call, prompt/schema instruction change,
 identity copy, budget reset or authority fallback is part of this repair.

@@ -1,0 +1,64 @@
+import type { Prisma } from '@prisma/client'
+import { KnowledgeConflictError } from './errors.js'
+import { replaceKnowledgePageVersionChunks, type ChunkablePage } from './native-chunks.js'
+import { replaceKnowledgePageLinks } from './native-links.js'
+import { isMarkdownAttachment, projectMarkdownAttachment, type MarkdownProjection } from './markdown-projection.js'
+import type { KnowledgeVersionIndexedEvent, NativeKnowledgeProviderOptions } from './version-events.js'
+
+type AttachmentLookupClient = Pick<Prisma.TransactionClient, 'attachment'>
+
+export const markdownProjectionForAttachment = async (
+  client: AttachmentLookupClient,
+  options: NativeKnowledgeProviderOptions,
+  organizationId: string,
+  attachmentId: string,
+): Promise<MarkdownProjection | null> => {
+  const attachment = await client.attachment.findUnique({
+    where: { id: attachmentId },
+    select: { filename: true, mime: true, organizationId: true },
+  })
+  if (!attachment || attachment.organizationId !== organizationId) {
+    throw new KnowledgeConflictError('Knowledge file attachment was not found in this organization')
+  }
+  if (!isMarkdownAttachment(attachment)) return null
+  if (!options.readMarkdownAttachment) {
+    throw new KnowledgeConflictError('Markdown file versions require a FileService reader')
+  }
+  return projectMarkdownAttachment(options.readMarkdownAttachment, attachmentId, organizationId)
+}
+
+// The chunk write is the single indexing seam for every new version. Keeping
+// links and embedding enqueueing behind its written gate preserves the
+// transaction behavior while giving callers one writer hook to extend.
+export const indexVersionChunks = async (
+  tx: Prisma.TransactionClient,
+  options: NativeKnowledgeProviderOptions,
+  // `kind` is read but not required by ChunkablePage: every caller passes a
+  // page row that carries it, and a caller that somehow does not is treated as
+  // a content page, which is what it was before folders existed.
+  page: ChunkablePage & { kind?: string },
+  version: { body: string | null; id: string },
+  inferenceOrigin?: KnowledgeVersionIndexedEvent['inferenceOrigin'],
+): Promise<void> => {
+  // A folder is never indexed: it has no version to chunk, and a chunk row for
+  // one would answer retrieval with a name and no content.
+  if (page.kind === 'folder') return
+  // This written gate is shared by create/update/restore and publish. A
+  // repeated publish of an already-indexed version must not rewrite chunks or
+  // links that already reflect the version's body.
+  const written = await replaceKnowledgePageVersionChunks(tx, { page, version })
+  if (!written) return
+  await replaceKnowledgePageLinks(tx, {
+    organizationId: page.organizationId,
+    sourcePageId: page.id,
+    bodyHtml: version.body,
+  })
+  if (options.onVersionChunksReplaced) {
+    await options.onVersionChunksReplaced(tx, {
+      organizationId: page.organizationId,
+      pageId: page.id,
+      versionId: version.id,
+      ...(inferenceOrigin ? { inferenceOrigin } : {}),
+    })
+  }
+}

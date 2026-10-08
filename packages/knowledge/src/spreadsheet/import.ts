@@ -24,6 +24,8 @@ import { lockSpreadsheetPage, loadHead } from './head.js'
 import { createSpreadsheetSnapshot } from './snapshot.js'
 import { toSpreadsheetActor, type SpreadsheetServiceDeps, type SpreadsheetWriteActor } from './deps.js'
 import type { KnowledgePageRecord } from '../types.js'
+import { captureSpreadsheetInferenceOrigin, readSpreadsheetInferenceOrigin } from './inference-origin.js'
+import { Prisma } from '@prisma/client'
 
 /**
  * Import, and converting an uploaded file node into a spreadsheet.
@@ -179,6 +181,9 @@ export const stageSpreadsheetImport = async (
       pageId: page.id,
       organizationId: input.organizationId,
       workbook,
+      inferenceOrigin: captureSpreadsheetInferenceOrigin({
+        attribution: input.attribution, actor: input.actor, page, seq: 0,
+      }),
     }),
   )
 
@@ -230,6 +235,15 @@ export const completeSpreadsheetImport = async (
     await lockSpreadsheetPage(tx as never, input.pageId)
     const head = await loadHead(tx as never, input.organizationId, input.pageId)
     const next = Number(head.headSeq) + 1
+    const page = await tx.knowledgePage.findFirstOrThrow({
+      where: { id: input.pageId, organizationId: input.organizationId },
+      select: { organizationId: true, teamId: true },
+    })
+    const stagedOrigin = readSpreadsheetInferenceOrigin(head.inferenceOrigin, page, Number(head.headSeq))
+    if (stagedOrigin && (input.actor.type === 'user' ? stagedOrigin.userId !== input.actor.id
+      : stagedOrigin.agentId !== input.actor.id)) {
+      throw new Error('Spreadsheet import origin does not match its admitted author')
+    }
     await tx.spreadsheetOpBatch.create({
       data: {
         pageId: input.pageId,
@@ -255,6 +269,9 @@ export const completeSpreadsheetImport = async (
       where: { pageId: input.pageId },
       data: {
         headSeq: BigInt(next),
+        inferenceOrigin: stagedOrigin
+          ? { organizationId: input.organizationId, seq: next, origin: stagedOrigin } as Prisma.InputJsonValue
+          : Prisma.DbNull,
         hotSnapshot: bytes,
         hotSnapshotSeq: BigInt(next),
         engineVersion: engineVersion(),
