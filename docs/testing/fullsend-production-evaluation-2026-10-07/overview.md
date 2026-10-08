@@ -9,6 +9,7 @@ records, model routing and rendered results must be real.
 - [Tracked acceptance checklist](checklist.md)
 - [Method and fixed business scenarios](method-and-scenarios.md)
 - [Production evidence](production-evidence.md)
+- [Everyday production retest — 8 October](everyday-retest-2026-10-08.md)
 - [Repair verification and completion criteria](repair-verification.md)
 - [Full tool inventory](../fullsend-tool-coverage-2026-10-07.md)
 - [Apps evidence](../fullsend-apps-evidence-2026-10-07.md)
