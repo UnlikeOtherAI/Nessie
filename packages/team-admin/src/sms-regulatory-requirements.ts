@@ -15,6 +15,14 @@ export type SmsRequirement = {
 
 /** Provider alternatives remain grouped; flattening them would falsely require every alternative. */
 export const smsRegulatoryRequirements = (regulation: SmsRegulation) => {
+  const hasUnsupportedConstraints = (value: unknown): boolean => {
+    if (Array.isArray(value)) return value.some(hasUnsupportedConstraints)
+    if (!value || typeof value !== 'object') return false
+    return Object.entries(value).some(([key, entry]) =>
+      (key === 'constraints' && entry !== null && entry !== undefined
+        && (typeof entry !== 'object' || Object.keys(entry).length > 0)) || hasUnsupportedConstraints(entry))
+  }
+  if (hasUnsupportedConstraints(regulation.requirements)) throw new SmsProviderError('REGULATORY_CONSTRAINTS_UNSUPPORTED')
   const parsed = requirements.safeParse(regulation.requirements)
   if (!parsed.success) throw new SmsProviderError('REGULATORY_METADATA_UNSUPPORTED')
   const value = parsed.data

@@ -8,6 +8,7 @@ import { SmsDomainError } from './sms-domain.js'
 import { SmsProviderError } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 import { smsSendText } from './sms-provider-messaging.js'
+import { settleSmsProviderStatus } from './sms-delivery-settlement.js'
 
 export type CommsSmsReplyInput = Omit<CommsReplyClaimInput, 'endpointId'> & {
   authorize: () => Promise<boolean>
@@ -126,11 +127,9 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
     })
     throw new SmsDomainError(uncertain ? 'DELIVERY_UNKNOWN' : 'PROVIDER_REJECTED')
   }
-  await prisma.$transaction((tx) => settleCommsReply(tx, { clientRequestId: input.idempotencyKey,
-    providerMessageId: response.sid,
-    deliveryState: ['sent', 'delivered', 'read'].includes(response.status) ? 'sent'
-      : ['failed', 'undelivered', 'canceled'].includes(response.status) ? 'failed' : 'dispatching',
-    deliveryErrorCode: response.error_code === null ? null : `TWILIO_${response.error_code}`,
+  await prisma.$transaction((tx) => settleSmsProviderStatus(tx, { clientRequestId: input.idempotencyKey,
+    accountSid: response.account_sid, messageSid: response.sid, status: response.status,
+    errorCode: response.error_code === null ? null : `TWILIO_${response.error_code}`,
   }))
   const message = await prisma.commsMessage.findUniqueOrThrow({ where: { clientRequestId: input.idempotencyKey },
     select: { id: true, deliveryState: true },

@@ -79,3 +79,10 @@ failure restores those obligations only, preserving later explicit human states.
 Retired allocations may record STOP but cannot re-enable a current sender through
 late START. Release reconciliation rechecks the locked operation/revision before
 applying a provider read, so a stale read cannot revive a released number.
+
+Provider status settlement is shared by HTTP send completion and webhook processing,
+including callbacks that arrive before the HTTP response. Terminal provider status
+is durable. Unsupported nonempty regulatory constraints fail explicitly rather
+than generating an incomplete form. Focused database fixtures use real transactions,
+immutable receipt attribution, and overlap barriers for release/reconciliation;
+no fixture performs a live provider action.

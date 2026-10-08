@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import type { CommsAgentArrival } from './comms-meta-intake.js'
-import { settleCommsReply } from './comms-reply-settlement.js'
+import { settleSmsProviderStatus } from './sms-delivery-settlement.js'
 import { SmsInboundWebhook, SmsDeliveryWebhook } from './sms-provider-webhook.js'
 
 export const processSmsReceipt = async (prisma: PrismaClient, input: {
@@ -75,22 +75,9 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
         || (message.providerMessageId && message.providerMessageId !== event.MessageSid)) {
         throw new Error('SMS_RECEIPT_CORRELATION_CHANGED')
       }
-      if (['sent', 'delivered', 'read'].includes(event.MessageStatus)) {
-        const terminalFailure = await tx.smsReceipt.findFirst({ where: {
-          accountSid: receipt.accountSid, messageSid: receipt.messageSid, processedAt: { not: null },
-          kind: { in: ['delivery:failed', 'delivery:undelivered', 'delivery:canceled'] },
-        }, select: { id: true } })
-        if (!terminalFailure) await settleCommsReply(tx, {
-          clientRequestId: fields.nessieSendKey, deliveryState: 'sent', providerMessageId: event.MessageSid,
-        })
-      } else if (['undelivered', 'failed', 'canceled'].includes(event.MessageStatus)) {
-        await settleCommsReply(tx, { clientRequestId: fields.nessieSendKey, deliveryState: 'failed',
-          confirmedDeliveryFailure: true,
-          providerMessageId: event.MessageSid, deliveryErrorCode: event.ErrorCode ? `TWILIO_${event.ErrorCode}` : 'SMS_DELIVERY_FAILED' })
-      } else {
-        await tx.commsMessage.updateMany({ where: { id: message.id, providerMessageId: null },
-          data: { providerMessageId: event.MessageSid } })
-      }
+      await settleSmsProviderStatus(tx, { clientRequestId: fields.nessieSendKey,
+        accountSid: event.AccountSid, messageSid: event.MessageSid, status: event.MessageStatus,
+        errorCode: event.ErrorCode ? `TWILIO_${event.ErrorCode}` : null })
     }
     await tx.smsReceipt.update({ where: { id: receipt.id }, data: { processedAt: new Date() } })
   })
