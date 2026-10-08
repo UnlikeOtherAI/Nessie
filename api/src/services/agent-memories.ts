@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   forgetThoughtOfRecord,
+  thoughtRecordId,
   memoryEditGrant,
   memoryForgetGrant,
   RememberRequestError,
@@ -355,16 +356,20 @@ export const editAgentMemory = async (
   agentId: string,
   revisionId: string,
   input: { markdown: string; requestId: string },
+  expectedThoughtId?: string,
 ): Promise<AgentMemoryEditResult> => {
   if (isLocalMemoryId(revisionId)) {
     const { thought } = await loadLocalMemory(deps, actor, agentId, revisionId)
     const linked = linkedMemoryRevision(thought)
-    if (linked) return editAgentMemory(deps, actor, agentId, linked, input)
+    if (linked) return editAgentMemory(deps, actor, agentId, linked, input, thought.id)
     return { revisionId: await changeLocalMemory(deps, actor, agentId, revisionId, input), state: 'active' }
   }
   const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
   if (!(await writable(deps, viewer, agentId, revision.cohort))) {
     throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
+  }
+  if (expectedThoughtId && revision.recordId !== thoughtRecordId(expectedThoughtId)) {
+    throw new AgentMemoryError(404, 'MEMORY_NOT_FOUND', 'Memory not found')
   }
   const markdownHash = rememberContentHash(input.markdown)
   if (markdownHash === revision.canonicalHash) throw new AgentMemoryError(400, 'MEMORY_UNCHANGED', 'Nothing was changed.')
@@ -424,17 +429,21 @@ export const forgetAgentMemory = async (
   actor: AuthorizedActionContext,
   agentId: string,
   revisionId: string,
+  expectedThoughtId?: string,
 ): Promise<{ forgotten: true }> => {
   if (isLocalMemoryId(revisionId)) {
-    const { thought } = await loadLocalMemory(deps, actor, agentId, revisionId)
+    const { thought } = await loadLocalMemory(deps, actor, agentId, revisionId, true)
     const linked = linkedMemoryRevision(thought)
-    if (linked) return forgetAgentMemory(deps, actor, agentId, linked)
+    if (linked) return forgetAgentMemory(deps, actor, agentId, linked, thought.id)
     await changeLocalMemory(deps, actor, agentId, revisionId, null)
     return { forgotten: true }
   }
   const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
   if (!(await writable(deps, viewer, agentId, revision.cohort))) {
     throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot forget this memory.')
+  }
+  if (expectedThoughtId && revision.recordId !== thoughtRecordId(expectedThoughtId)) {
+    throw new AgentMemoryError(404, 'MEMORY_NOT_FOUND', 'Memory not found')
   }
   await forgetThoughtOfRecord(
     {

@@ -31,13 +31,13 @@ const scopeOf = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
 }
 
 export const loadLocalMemory = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
-  agentId: string, revisionId: string) => {
+  agentId: string, revisionId: string, finishLinkedForget = false) => {
   const id = revisionId.slice(PREFIX.length)
   if (!isLocalMemoryId(revisionId) || !z.string().uuid().safeParse(id).success) throw notFound()
   const scope = await scopeOf(deps, actor, agentId)
-  const thought = await deps.prisma.thought.findFirst({ where: { ...personalThoughtWhere(scope), id },
+  const thought = await deps.prisma.thought.findFirst({ where: { ...personalThoughtWhere(scope), ...(finishLinkedForget ? { deletedAt: undefined } : {}), id },
     include: { disclosureSources: true } })
-  if (!thought || !await resolveExplicitPersonalThoughtAuthority(deps.prisma, scope, thought)) throw notFound()
+  if (!thought || !await resolveExplicitPersonalThoughtAuthority(deps.prisma, scope, thought, { finishLinkedForget })) throw notFound()
   return { thought, scope }
 }
 
