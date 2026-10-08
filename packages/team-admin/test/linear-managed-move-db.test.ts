@@ -291,3 +291,54 @@ dbTest('provider success then local apply failure leaves ordinary polling able t
   assert.equal((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).status, 'in_progress')
   assert.equal(s.effects.length, 1)
 })
+
+
+for (const intervening of ['outbound', 'inbound'] as const) {
+  dbTest(`a newer ${intervening} change between phases supersedes the captured echo even with equal timestamps`, async t => {
+    const s = await fixture()
+    t.after(s.cleanup)
+    const entered = barrier()
+    const resume = barrier()
+    t.after(resume.release)
+    let once = false
+    const delayed = s.prisma.$extends({ query: { taskBoardPlacement: { async findMany({ args, query }) {
+      if (!once) { once = true; entered.release(); await resume.promise }
+      return query(args)
+    } } } }) as unknown as PrismaClient
+    const writeBack = createBoardSourceWriteBack({ prisma: delayed, encryptionSecret: secret,
+      resolveAdapter: () => s.adapter as BoardSourceAdapter })
+    const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
+    const pending = moveProjectTaskToColumn(delayed, { taskId: s.task.id, organizationId: s.org.id,
+      actorId: s.user.id, actorContext: s.actorContext, columnId: column.id }, writeBack)
+    await entered.promise // A1 committed; A2 has not acquired broad locks.
+    try {
+      if (intervening === 'outbound') assert.equal('error' in await s.move('review'), false)
+      else {
+        const { applyInboundItem, parseFieldMappings, parseStateMapping } = await import('../src/board-source-apply.js')
+        const source = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
+        s.setFresh({ ...s.fresh(), stateId: 'review', stateName: 'In Review' }) // unchanged provider timestamp
+        await applyInboundItem(s.prisma, { ...source, stateMapping: parseStateMapping(source.stateMapping),
+          fieldMappings: parseFieldMappings(source.fieldMappings), identityByExternalUserId: new Map() }, s.fresh())
+      }
+    } finally { resume.release() }
+    const result = await pending
+    assert.equal('error' in result && result.error, 'SOURCE_REJECTED')
+    assert.equal((await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })).remoteStateId,
+      'review', 'older phase2 cannot regress the provider-confirmed newer workflow')
+    assert.equal(s.effects.length, intervening === 'outbound' ? 2 : 1)
+  })
+}
+
+dbTest('credential revocation after an accepted effect refuses local reconciliation without suppressing recovery', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  const before = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })
+  s.afterEffect(async () => {
+    await s.prisma.boardSourceConnection.update({ where: { id: s.connection.id }, data: { status: 'revoked' } })
+  })
+  assert.ok('error' in await s.move('started'))
+  assert.equal(s.effects.length, 1)
+  const link = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })
+  assert.equal(link.remoteStateId, 'todo')
+  assert.equal(link.outboundFingerprint, before.outboundFingerprint)
+})
