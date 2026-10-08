@@ -106,7 +106,7 @@ type KnowledgeContextValue = {
   browseTo: (path: string[]) => void
   openPagePath: (path: string[]) => void
   openRootPage: (pageId: string) => void
-  openPageDeepLink: (input: { spaceId: string; pageId: string }) => void
+  openPageDeepLink: (input: { spaceId: string; pageId: string; replace?: boolean }) => void
   drillTo: (depth: number, childPageId: string) => void
   popTo: (depth: number) => void
   editor: KnowledgeEditorState

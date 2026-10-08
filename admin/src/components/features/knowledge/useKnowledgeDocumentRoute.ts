@@ -66,9 +66,9 @@ export const useKnowledgeDocumentRoute = (
     live.current.navigation.openPagePath(path)
     write(path)
   }, [write])
-  const openPageDeepLink = useCallback((input: { pageId: string; spaceId: string }) => {
+  const openPageDeepLink = useCallback((input: { pageId: string; spaceId: string; replace?: boolean }) => {
     live.current.navigation.openPageDeepLink(input)
-    write([input.pageId], input.spaceId, true)
+    write([input.pageId], input.spaceId, input.replace ?? false)
   }, [write])
   const openRootPage = useCallback((id: string) => openPagePath([id]), [openPagePath])
   const drillTo = useCallback((depth: number, id: string) => {
