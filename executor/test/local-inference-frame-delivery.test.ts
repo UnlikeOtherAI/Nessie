@@ -23,6 +23,7 @@ const fixture = async (t: test.TestContext, input: {
   frame: (request: FrameRequest, signal: AbortSignal) => Promise<Response>
   lines?: unknown[]
   control?: 'active' | 'cancelled'
+  loseResultAck?: boolean
 }) => {
   const keys = machineKeys()
   const coordinator = await coordinatorFixture(t)
@@ -42,6 +43,15 @@ const fixture = async (t: test.TestContext, input: {
   })
   api.submitFrame = relay.submitFrame
   api.control = async () => ({ state: input.control ?? 'active' })
+  if (input.loseResultAck) {
+    const submitResult = api.submitResult
+    let dropped = false
+    api.submitResult = async (request) => {
+      const result = await submitResult(request)
+      if (!dropped) { dropped = true; throw new LocalInferenceApiError('LOCAL_INFERENCE_API_UNREACHABLE') }
+      return result
+    }
+  }
   let chatCalls = 0
   let chatSignal: AbortSignal | undefined
   const loop = new LocalInferenceHostLoop({
@@ -171,4 +181,18 @@ test('two active generations cannot reorder a frame purpose while the first deli
   assert.deepEqual(requests.map((request) => request.envelope.sequence), [1, 2, 3])
   assert.deepEqual(requests.slice(0, 2).map((request) => request.frame), [frame, frame])
   assert.equal(requests[2]?.frame.attemptId, HOST_ID)
+})
+
+test('a lost terminal receipt ACK replays the durable success without an error frame or another generation', async (t) => {
+  const f = await fixture(t, { frame: async () => ack(), loseResultAck: true })
+  await f.loop.pollOnce()
+  await f.loop.pollOnce()
+  assert.equal(f.chatCalls(), 1)
+  assert.deepEqual(f.requests.map(({ frame }) => frameEvent(frame).type), ['output_text.delta', 'output_text.delta'])
+  assert.equal(f.calls.results.length, 2)
+  assert.deepEqual(f.calls.results[0]?.receipt, f.calls.results[1]?.receipt)
+  assert.equal(f.calls.results[1]?.receipt.result.finishReason, 'stop')
+  assert.equal(f.calls.results[1]?.receipt.result.content, 'hello world')
+  assert.equal(f.failures[0]?.generationTerminated, true)
+  assert.equal(await f.coordinator.healthReason(), null)
 })

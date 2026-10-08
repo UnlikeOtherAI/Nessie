@@ -72,6 +72,8 @@ The rules below are the standing implementation contract.
   and end of stream prove generation stopped; abort or incomplete drain does not.
   A recovered terminal proof releases physical capacity but the receipt remains an
   error. No relay failure starts another model call or becomes `ollama_unreachable`.
+  A successful result already recorded in the encrypted journal retains that
+  exact receipt after a lost result ACK; recovery adds no contradictory error frame.
   Host failure diagnostics contain only the attempt id, termination-proof flag,
   closed failure codes and HTTP status, never prompts, keys or raw exceptions.
 - A model's separate thinking is asked for on a live, shown turn whose agent

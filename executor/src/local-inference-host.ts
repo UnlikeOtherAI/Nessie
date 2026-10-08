@@ -266,6 +266,7 @@ export class LocalInferenceHostLoop {
   ): Promise<LocalInferencePollOutcome> {
     let invoked = false
     let confirmed = false
+    let receiptRecorded = false
     const controller = new AbortController()
     this.#active.set(attempt.attemptId, controller)
     this.#frameSequences.set(attempt.attemptId, 1)
@@ -305,6 +306,7 @@ export class LocalInferenceHostLoop {
       if (await this.selectedModel(attempt) === undefined) return { attemptId: attempt.attemptId, kind: 'fenced' }
       const receipt = { attemptId: attempt.attemptId, dispatchFence, result }
       await this.dependencies.journal.record(receipt)
+      receiptRecorded = true
       await this.submitReceipt(receipt)
       return { attemptId: attempt.attemptId, kind: 'completed' }
     } catch (error) {
@@ -312,6 +314,9 @@ export class LocalInferenceHostLoop {
       const diagnostic = { attemptId: attempt.attemptId, generationTerminated: confirmed, ...failure }
       if (this.dependencies.onFailure) this.dependencies.onFailure(diagnostic)
       else console.error('[nessie-executor] local inference failed:', diagnostic)
+      // A durable successful receipt owns recovery. A lost result ACK must not
+      // poison its already streamed answer with a new error frame or receipt.
+      if (receiptRecorded) return { attemptId: attempt.attemptId, kind: 'completed' }
       if (model === undefined) return { attemptId: attempt.attemptId, kind: 'fenced' }
       await this.submitErrorFrame(attempt, dispatchFence, failure.code).catch(() => undefined)
       const receipt = { attemptId: attempt.attemptId, dispatchFence, result: errorResult(attempt, model, this.now()) }
