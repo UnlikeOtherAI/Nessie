@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { createServerContext } from '../src/lib/server-context.js'
 import { buildApp } from '../src/index.js'
+import { issueRefreshToken } from '../src/services/refresh-token-issuance.js'
 import { smsProviderFixture } from './sms-provider-fixture.js'
 import { createFileService, getStorage } from '@nessie/runtime'
 import { resolveCommsSmsRuntime } from '@nessie/team-admin'
@@ -43,9 +44,14 @@ export const createSmsApiFixture = async () => {
     provider: 'sms', externalAccountId: randomUUID(), label: number.name, address: number.number, status: 'read_only' } })
   const allocation = await prisma.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id,
     startedAt: new Date(Date.now() - 60000) } })
-  const session = async (userId: string, role: string) => context.buildSessionForUser({ userId,
-    organizationId: organization.id, projectId: project.id, teamId: team.id, providerId: 'local',
-    providerType: 'local-bootstrap', roles: [role] })
+  const session = async (userId: string, role: string) => {
+    const issued = await context.buildSessionForUser({ userId,
+      organizationId: organization.id, projectId: project.id, teamId: team.id, providerId: 'local',
+      providerType: 'local-bootstrap', roles: [role] })
+    await issueRefreshToken(prisma, { userId, organizationId: organization.id, sessionId: issued.sessionId,
+      providerId: 'local', providerType: 'local-bootstrap', ttlSeconds: 3600 })
+    return issued
+  }
   const ownerSession = await session(owner.id, 'owner'), memberSession = await session(member.id, 'member')
   context.config.storage.localPath = join(homedir(), '.nessie', 'testing', 'sms-production-sol', 'files')
   const config = transport.provider.config
