@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { resolvePrivateTicketWorkAuthority, type PrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { FrozenTicketCommentPublication } from '@nessie/schemas'
 
@@ -7,7 +7,7 @@ import { assertTicketPublicationBasis, ticketPublicationBasisHash, ticketPublica
 
 /** Pin the canonical source/home board, never an optional display placement. */
 export const loadTicketPublicationDestination = async (
-  prisma: PrismaClient, authority: PrivateTicketWorkAuthority,
+  prisma: PrismaClient | Prisma.TransactionClient, authority: PrivateTicketWorkAuthority,
 ) => {
   const link = await prisma.taskExternalLink.findFirst({
     where: { taskId: authority.taskId, task: { organizationId: authority.organizationId,
@@ -36,7 +36,7 @@ export const loadTicketPublicationDestination = async (
 
 /** Used for preview, approval, consumption and each external effect. */
 export const assertLiveTicketPublication = async (
-  prisma: PrismaClient, draft: FrozenTicketCommentPublication,
+  prisma: PrismaClient | Prisma.TransactionClient, draft: FrozenTicketCommentPublication,
   input: { runId?: string; mode?: 'read' | 'mutate' | 'resume' } = {},
 ): Promise<PrivateTicketWorkAuthority> => {
   const runId = input.runId ?? draft.runId

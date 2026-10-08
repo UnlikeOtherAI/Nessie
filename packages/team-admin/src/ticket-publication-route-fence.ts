@@ -1,8 +1,8 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 /** Explicit ownership/source reconfiguration must not retarget a pending or uncertain publication. */
 export const hasUnsettledTicketPublications = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: { organizationId: string; sourceId?: string; taskIds?: readonly string[] },
 ): Promise<boolean> => {
   if (!input.sourceId && !input.taskIds?.length) return false

@@ -13,13 +13,20 @@ export const discardTicketCommentPublication = async (
     where: { id: input.publicationId, organizationId: input.organizationId, teamId: input.teamId },
   })
   if (!row || !['staging', 'staged', 'uploading', 'discarded'].includes(row.state)) return false
-  const inventory = InventorySchema.safeParse(row.files)
-  if (!inventory.success) return false
   const claimed = await prisma.ticketCommentPublication.updateMany({
     where: { id: row.id, organizationId: input.organizationId, teamId: input.teamId,
       state: { in: ['staging', 'staged', 'uploading', 'discarded'] } }, data: { state: 'discarded' },
   })
   if (claimed.count !== 1) return false
+  // Copy admission can append while the initial read is in flight. Claim
+  // first so no new copy can register, then read the final inventory rather
+  // than clearing a stale snapshot and orphaning accounted bytes.
+  const final = await prisma.ticketCommentPublication.findFirst({
+    where: { id: row.id, organizationId: input.organizationId, teamId: input.teamId, state: 'discarded' },
+    select: { files: true },
+  })
+  const inventory = InventorySchema.safeParse(final?.files)
+  if (!inventory.success) return false
   for (const file of inventory.data) {
     // An already-linked published copy is never cleanup's property, even if
     // older/corrupt state incorrectly left its lifecycle row as staged.
